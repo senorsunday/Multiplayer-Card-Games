@@ -507,12 +507,12 @@
     "tabletSplitMode": "四面平板模式"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "私密洗牌",
-    "PRIVATE_SHUFFLING_badge": "私密洗牌",
-    "PRIVATE_SHUFFLING_explanation": "所有裝置一齊洗牌，連房主都睇唔到未摸嘅牌同其他人嘅手牌。",
-    "HOST_DEALT_title": "房主派牌（快速 / 多人枱）",
-    "HOST_DEALT_badge": "房主派牌",
-    "HOST_DEALT_explanation": "快節奏或多人牌枱由房主即時派牌，每局完結都會做簽名核對。"
+    "PRIVATE_SHUFFLING_title": "點對點牌枱",
+    "PRIVATE_SHUFFLING_badge": "點對點",
+    "PRIVATE_SHUFFLING_explanation": "適合 2 至 10 位玩家嘅點對點牌枱，各裝置使用共享派牌種子並加密同步每一步出牌。",
+    "HOST_DEALT_title": "房主協調（快速 / 多人枱）",
+    "HOST_DEALT_badge": "房主協調",
+    "HOST_DEALT_explanation": "快節奏或多人牌枱由房主裝置協調，令每一步出牌即時生效。"
   },
   "vibes": {
     "FAMILY_title": "親子家庭",

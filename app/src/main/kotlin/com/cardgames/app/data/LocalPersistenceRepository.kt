@@ -80,6 +80,7 @@ interface AppPersistenceGateway {
     fun saveNetworkSettings(settings: NetworkSettings)
     fun loadCustomGameNames(): Map<String, String> = emptyMap()
     fun saveCustomGameNames(names: Map<String, String>) {}
+    fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {}
     fun eraseAllLocalData(): PlayerProfile = loadOrCreateProfile()
 }
 
@@ -117,10 +118,17 @@ class LocalPersistenceRepository(
         private const val MAX_STAT_ENTRIES = 500
     }
 
-    private fun readBoundedBytes(file: File, maxBytes: Int): ByteArray? {
+    private sealed class SecretsLoadResult {
+        data object Missing : SecretsLoadResult()
+        data class Loaded(val json: JSONObject) : SecretsLoadResult()
+        data class Failed(val reason: String, val cause: Throwable? = null) : SecretsLoadResult()
+    }
+
+    private fun readBoundedBytes(file: File, maxBytes: Int, allowEmpty: Boolean = false): ByteArray? {
         if (!file.exists() || !file.isFile) return null
         val len = file.length()
-        if (len <= 0L || len > maxBytes.toLong()) return null
+        val minLen = if (allowEmpty) 0L else 1L
+        if (len < minLen || len > maxBytes.toLong()) return null
         return runCatching { file.readBytes() }.getOrNull()?.takeIf { it.size <= maxBytes }
     }
 
@@ -154,10 +162,14 @@ class LocalPersistenceRepository(
     private val statsFile = File(baseDir, "stats.json")
     private val prefsFile = File(baseDir, "ui_prefs.json")
 
-    private fun loadSecretsJson(): JSONObject {
-        val raw = readBoundedText(secretsFile, MAX_SMALL_FILE_BYTES) ?: return JSONObject()
-        val decrypted = SecretStorageCipher.decrypt(raw) ?: return JSONObject()
-        return runCatching { JSONObject(decrypted) }.getOrDefault(JSONObject())
+    private fun loadSecretsResult(): SecretsLoadResult {
+        if (!secretsFile.exists()) return SecretsLoadResult.Missing
+        val raw = readBoundedText(secretsFile, MAX_SMALL_FILE_BYTES)
+            ?: return SecretsLoadResult.Failed("Encrypted secrets file is unreadable or exceeds size limit")
+        val decrypted = SecretStorageCipher.decrypt(raw)
+            ?: return SecretsLoadResult.Failed("Encrypted secrets could not be decrypted (Keystore may be temporarily unavailable)")
+        return runCatching { SecretsLoadResult.Loaded(JSONObject(decrypted)) }
+            .getOrElse { SecretsLoadResult.Failed("Encrypted secrets payload is malformed", it) }
     }
 
     private fun saveSecretsJson(obj: JSONObject) {
@@ -166,42 +178,23 @@ class LocalPersistenceRepository(
         writeAtomically(secretsFile, SecretStorageCipher.encrypt(obj.toString()), ownerOnly = true)
     }
 
-    override fun loadOrCreateProfile(): PlayerProfile {
-        val raw = readBoundedText(profileFile, MAX_SMALL_FILE_BYTES)
-        if (raw != null) {
-            runCatching {
-                val obj = JSONObject(raw)
-                val displayName = obj.getString("displayName")
-                val avatarColorHex = obj.getLong("avatarColorHex")
-                val publicKeyHex = obj.getString("publicKeyHex")
-                val legacyPrivateKey = obj.optString("privateKeyHex", "")
-                val secretPrivateKey = loadSecretsJson().optString("privateKeyHex", "")
-                val resolvedPrivateKey = secretPrivateKey.ifBlank { legacyPrivateKey }
-                if (resolvedPrivateKey.isNotBlank()) {
-                    val profile = PlayerProfile(
-                        displayName = displayName,
-                        avatarColorHex = avatarColorHex,
-                        publicKeyHex = publicKeyHex,
-                        privateKeyHex = resolvedPrivateKey
-                    )
-                    // Seamlessly migrate legacy plaintext private key out of backup-eligible profile.json
-                    if (legacyPrivateKey.isNotBlank() || secretPrivateKey.isBlank()) {
-                        saveProfile(profile)
+    private fun deriveAuthoritativePublicKeyHex(privateKeyHex: String, fallbackPublicKeyHex: String): String {
+        val derived = runCatching {
+            val seed = com.cardgames.core.crypto.hexToBytesOrNull(privateKeyHex)
+            if (seed != null && seed.size == 32) {
+                try {
+                    Ed25519.derivePublicKey(seed).let { bytes ->
+                        bytes.joinToString("") { "%02x".format(it) }
                     }
-                    return profile
+                } finally {
+                    seed.fill(0)
                 }
-                // After restoring from cloud backup on a new device without mcg_secrets, mint a fresh local keypair
-                val regenerated = Ed25519.createProfile(displayName).copy(avatarColorHex = avatarColorHex)
-                saveProfile(regenerated)
-                return regenerated
-            }
-        }
-        val created = Ed25519.createProfile("Player")
-        saveProfile(created)
-        return created
+            } else null
+        }.getOrNull()
+        return derived ?: fallbackPublicKeyHex
     }
 
-    override fun saveProfile(profile: PlayerProfile) {
+    private fun writeProfileJsonOnly(profile: PlayerProfile) {
         baseDir.mkdirs()
         restrictToOwner(baseDir, isDir = true)
         val obj = JSONObject().apply {
@@ -210,9 +203,110 @@ class LocalPersistenceRepository(
             put("publicKeyHex", profile.publicKeyHex)
         }
         writeAtomically(profileFile, obj.toString())
-        val secrets = loadSecretsJson()
-        secrets.put("privateKeyHex", profile.privateKeyHex)
+    }
+
+    override fun loadOrCreateProfile(): PlayerProfile {
+        val secretsRes = loadSecretsResult()
+        if (secretsRes is SecretsLoadResult.Failed) {
+            // Preserve the existing encrypted secrets file rather than regenerating and overwriting
+            // the player's identity or TURN credentials on a transient Keystore failure.
+            throw IllegalStateException(secretsRes.reason, secretsRes.cause)
+        }
+        val secretsObj = (secretsRes as? SecretsLoadResult.Loaded)?.json ?: JSONObject()
+        val secretPrivateKey = secretsObj.optString("privateKeyHex", "")
+        val secretPublicKey = secretsObj.optString("publicKeyHex", "")
+
+        val raw = readBoundedText(profileFile, MAX_SMALL_FILE_BYTES)
+        if (raw != null) {
+            val parsedObj = runCatching { JSONObject(raw) }.getOrNull()
+            if (parsedObj != null) {
+                val displayName = parsedObj.optString("displayName", "Player").ifBlank { "Player" }
+                val avatarColorHex = parsedObj.optLong("avatarColorHex", 0xFF1565C0L)
+                val filePublicKey = parsedObj.optString("publicKeyHex", "")
+                val legacyPrivateKey = parsedObj.optString("privateKeyHex", "")
+
+                if (secretPrivateKey.isNotBlank()) {
+                    // Authoritative private key is in encrypted device storage; derive/verify its
+                    // matching public key so an interrupted rotation can never pair mismatched halves.
+                    val authoritativePub = deriveAuthoritativePublicKeyHex(
+                        secretPrivateKey,
+                        secretPublicKey.ifBlank { filePublicKey }
+                    )
+                    val profile = PlayerProfile(
+                        displayName = displayName,
+                        avatarColorHex = avatarColorHex,
+                        publicKeyHex = authoritativePub,
+                        privateKeyHex = secretPrivateKey
+                    )
+                    if (legacyPrivateKey.isNotBlank() || filePublicKey != authoritativePub) {
+                        runCatching { writeProfileJsonOnly(profile) }
+                    }
+                    if (secretPublicKey != authoritativePub) {
+                        runCatching {
+                            secretsObj.put("publicKeyHex", authoritativePub)
+                            saveSecretsJson(secretsObj)
+                        }
+                    }
+                    return profile
+                }
+
+                if (legacyPrivateKey.isNotBlank()) {
+                    val authoritativePub = deriveAuthoritativePublicKeyHex(legacyPrivateKey, filePublicKey)
+                    val legacyProfile = PlayerProfile(
+                        displayName = displayName,
+                        avatarColorHex = avatarColorHex,
+                        publicKeyHex = authoritativePub,
+                        privateKeyHex = legacyPrivateKey
+                    )
+                    // Commit encrypted secrets BEFORE stripping the legacy key from profile.json;
+                    // if encryption fails transiently, retain the legacy profile for retry next launch.
+                    runCatching { saveProfile(legacyProfile) }
+                    return legacyProfile
+                }
+
+                // Restored from cloud backup on a new device where mcg_secrets/ was excluded:
+                // mint a fresh device-bound keypair while preserving displayName & avatar,
+                // and rebind restored paused-match seats from the backed-up publicKeyHex.
+                val regenerated = Ed25519.createProfile(displayName).copy(avatarColorHex = avatarColorHex)
+                saveProfile(regenerated)
+                if (filePublicKey.isNotBlank() && filePublicKey != regenerated.publicKeyHex) {
+                    runCatching { rebindPausedMatchesPeerId(filePublicKey, regenerated.publicKeyHex) }
+                }
+                return regenerated
+            }
+        }
+
+        if (secretPrivateKey.isNotBlank()) {
+            val authoritativePub = deriveAuthoritativePublicKeyHex(secretPrivateKey, secretPublicKey)
+            val recovered = PlayerProfile(
+                displayName = "Player",
+                avatarColorHex = 0xFF1565C0L,
+                publicKeyHex = authoritativePub,
+                privateKeyHex = secretPrivateKey
+            )
+            runCatching { writeProfileJsonOnly(recovered) }
+            return recovered
+        }
+
+        val created = Ed25519.createProfile("Player")
+        saveProfile(created)
+        return created
+    }
+
+    override fun saveProfile(profile: PlayerProfile) {
+        val authoritativePub = deriveAuthoritativePublicKeyHex(profile.privateKeyHex, profile.publicKeyHex)
+        val normalized = if (authoritativePub == profile.publicKeyHex) profile else profile.copy(publicKeyHex = authoritativePub)
+        val secretsRes = loadSecretsResult()
+        if (secretsRes is SecretsLoadResult.Failed) {
+            throw IllegalStateException("Refusing to overwrite unreadable encrypted secrets: ${secretsRes.reason}", secretsRes.cause)
+        }
+        val secrets = (secretsRes as? SecretsLoadResult.Loaded)?.json ?: JSONObject()
+        secrets.put("privateKeyHex", normalized.privateKeyHex)
+        secrets.put("publicKeyHex", normalized.publicKeyHex)
+        // Commit the complete encrypted keypair BEFORE updating backup-eligible profile.json
+        // so an interrupted write or legacy migration can never leave a torn pair or drop the key.
         saveSecretsJson(secrets)
+        writeProfileJsonOnly(normalized)
     }
 
     override fun eraseAllLocalData(): PlayerProfile {
@@ -282,7 +376,7 @@ class LocalPersistenceRepository(
     }
 
     override fun loadPausedMatches(): List<PausedMatchSnapshot> {
-        val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES)
+        val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
         if (pbBytes != null) {
             val decoded = runCatching {
                 com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(pbBytes)
@@ -343,6 +437,7 @@ class LocalPersistenceRepository(
             pausedMatchesPbFile,
             com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(updated)
         )
+        if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
     }
 
     override fun removePausedMatch(matchId: String) {
@@ -351,6 +446,34 @@ class LocalPersistenceRepository(
             pausedMatchesPbFile,
             com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(remaining)
         )
+        if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
+    }
+
+    override fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {
+        if (oldPeerId.isBlank() || newPeerId.isBlank() || oldPeerId == newPeerId) return
+        val matches = loadPausedMatches()
+        if (matches.isEmpty()) return
+        var changed = false
+        val rebound = matches.map { snap ->
+            val updatedSeats = snap.seats.map { seat ->
+                val nextPeer = if (seat.peerId == oldPeerId) newPeerId else seat.peerId
+                val nextRunner = if (seat.aiRunnerPeerId == oldPeerId) newPeerId else seat.aiRunnerPeerId
+                if (nextPeer != seat.peerId || nextRunner != seat.aiRunnerPeerId) {
+                    changed = true
+                    seat.copy(peerId = nextPeer, aiRunnerPeerId = nextRunner)
+                } else {
+                    seat
+                }
+            }
+            if (updatedSeats != snap.seats) snap.copy(seats = updatedSeats) else snap
+        }
+        if (changed) {
+            writeAtomicallyBytes(
+                pausedMatchesPbFile,
+                com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(rebound)
+            )
+            if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
+        }
     }
 
     override fun loadDealHistory(): List<DealReplayRecord> {
@@ -535,7 +658,9 @@ class LocalPersistenceRepository(
                 (0 until minOf(arr.length(), 16)).map { arr.getString(it) }
             } ?: NetworkSettings().stunUrls
             val legacyTurnCred = obj.optString("turnCredential", "")
-            val secretTurnCred = loadSecretsJson().optString("turnCredential", "")
+            val secretsRes = loadSecretsResult()
+            val secretTurnCred = (secretsRes as? SecretsLoadResult.Loaded)
+                ?.json?.optString("turnCredential", "") ?: ""
             val resolvedTurnCred = secretTurnCred.ifBlank { legacyTurnCred }
             val loaded = NetworkSettings(
                 signalingServerUrl = obj.optString("signalingServerUrl", NetworkSettings().signalingServerUrl),
@@ -547,14 +672,27 @@ class LocalPersistenceRepository(
                 autoRefreshOnlineRooms = obj.optBoolean("autoRefreshOnlineRooms", false)
             )
             // Migrate legacy plaintext TURN credential out of backup-eligible network.json
-            if (legacyTurnCred.isNotBlank()) {
-                saveNetworkSettings(loaded)
+            // only when encrypted secrets store is healthy; on failure keep legacy copy for retry.
+            if (legacyTurnCred.isNotBlank() && secretsRes !is SecretsLoadResult.Failed) {
+                runCatching { saveNetworkSettings(loaded) }
             }
             loaded
         }.getOrDefault(NetworkSettings())
     }
 
     override fun saveNetworkSettings(settings: NetworkSettings) {
+        val secretsRes = loadSecretsResult()
+        if (secretsRes is SecretsLoadResult.Failed) {
+            throw IllegalStateException("Refusing to overwrite unreadable encrypted secrets: ${secretsRes.reason}", secretsRes.cause)
+        }
+        val secrets = (secretsRes as? SecretsLoadResult.Loaded)?.json ?: JSONObject()
+        if (settings.turnCredential.isNotBlank()) {
+            secrets.put("turnCredential", settings.turnCredential)
+        } else {
+            secrets.remove("turnCredential")
+        }
+        // Commit encrypted secrets BEFORE stripping any legacy turnCredential from network.json.
+        saveSecretsJson(secrets)
         val obj = JSONObject().apply {
             put("signalingServerUrl", settings.signalingServerUrl)
             put("stunUrls", JSONArray(settings.stunUrls.take(16)))
@@ -564,13 +702,6 @@ class LocalPersistenceRepository(
             put("autoRefreshOnlineRooms", settings.autoRefreshOnlineRooms)
         }
         writeAtomically(networkFile, obj.toString())
-        val secrets = loadSecretsJson()
-        if (settings.turnCredential.isNotBlank()) {
-            secrets.put("turnCredential", settings.turnCredential)
-        } else {
-            secrets.remove("turnCredential")
-        }
-        saveSecretsJson(secrets)
     }
 
     private fun encodeStatMap(map: Map<String, StatBucket>): JSONObject = JSONObject().apply {

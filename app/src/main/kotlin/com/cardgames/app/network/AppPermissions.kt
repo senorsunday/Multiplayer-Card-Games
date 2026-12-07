@@ -51,7 +51,8 @@ object AppPermissions {
             Manifest.permission.BLUETOOTH_SCAN,
             Manifest.permission.BLUETOOTH_ADVERTISE,
             Manifest.permission.BLUETOOTH_CONNECT,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
         )
         else -> listOf(
             Manifest.permission.ACCESS_FINE_LOCATION
@@ -65,6 +66,10 @@ object AppPermissions {
     fun wifiDiscoveryPermissionsForSdk(sdkInt: Int = Build.VERSION.SDK_INT): List<String> = when {
         sdkInt >= Build.VERSION_CODES.TIRAMISU -> listOf(
             Manifest.permission.NEARBY_WIFI_DEVICES
+        )
+        sdkInt >= Build.VERSION_CODES.S -> listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
         )
         else -> listOf(
             Manifest.permission.ACCESS_FINE_LOCATION

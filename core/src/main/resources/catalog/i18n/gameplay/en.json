@@ -507,12 +507,12 @@
   },
   "locale": "en",
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Private Shuffling",
-    "PRIVATE_SHUFFLING_badge": "Private Shuffling",
-    "PRIVATE_SHUFFLING_explanation": "Every device shuffles the deck together. Not even the host can see undrawn cards or anyone else's hand.",
-    "HOST_DEALT_title": "Host-Dealt (Fast / Large Table)",
+    "PRIVATE_SHUFFLING_title": "Peer-to-Peer Table",
+    "PRIVATE_SHUFFLING_badge": "Peer Table",
+    "PRIVATE_SHUFFLING_explanation": "Direct peer-to-peer table for 2–10 players where devices exchange encrypted moves using a shared deal seed.",
+    "HOST_DEALT_title": "Host-Coordinated (Fast / Large Table)",
     "HOST_DEALT_badge": "Host-Dealt",
-    "HOST_DEALT_explanation": "Fast-action and big-group tables deal through the host's device so plays register instantly. Every deal is signed and checked when finished."
+    "HOST_DEALT_explanation": "Fast-action and big-group tables coordinate through the host's device so plays register immediately."
   },
   "vibes": {
     "FAMILY_title": "Family & Kids",

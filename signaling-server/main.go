@@ -21,6 +21,7 @@ func main() {
 		Addr:              ":" + port,
 		Handler:           sigServer.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		MaxHeaderBytes:    16 * 1024,
 	}

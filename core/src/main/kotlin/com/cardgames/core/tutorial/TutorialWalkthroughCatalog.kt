@@ -53,12 +53,21 @@ object GameTutorialCatalog {
         )
     }
 
-    fun forPreset(preset: PresetMetadata): GameTutorialWalkthrough {
+    fun forPreset(preset: PresetMetadata, localeTag: String = "en"): GameTutorialWalkthrough {
         val bp = blueprints[preset.id] ?: fallbackBlueprint(preset)
         val deck = DeckSystems.get(preset.defaultRuleset.deckSystemId)
         val recSeats = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
         val fairPlay = preset.fairPlayForSeatCount(recSeats)
         val difficulty = preset.difficultyLabel
+        val localized = if (localeTag.isNotBlank() && !localeTag.equals("en", ignoreCase = true)) {
+            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeTag)
+        } else null
+        val displayName = localized?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
+        val localizedTitles = localized?.tutorialStepTitles.orEmpty()
+        val localizedSummary = localized?.summary?.takeIf { it.isNotBlank() }
+        val localizedTurnFlow = localized?.turnFlow?.takeIf { it.isNotBlank() } ?: preset.quickRules.turnFlow
+        val localizedObjective = localized?.objective?.takeIf { it.isNotBlank() } ?: preset.quickRules.objective
+        val localizedScoring = localized?.scoringSummary?.takeIf { it.isNotBlank() } ?: preset.quickRules.scoringSummary
         val deckOverview = "${deck.displayName} (${deck.singlePackSize} cards/pack) • " +
             "${preset.minPlayers}–${preset.maxPlayers} players (best with ${preset.recommendedPlayers.sorted().joinToString("/")}) • " +
             "${fairPlay.shortBadge}"
@@ -66,44 +75,54 @@ object GameTutorialCatalog {
         val steps = listOf(
             TutorialStep(
                 stepNumber = 1,
-                title = "Deck & Table Setup",
-                headline = "How ${preset.displayName} sets up before Turn 1",
-                explanation = "$deckOverview.\n\n${bp.setupDetail}",
+                title = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "Deck & Table Setup",
+                headline = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
+                    ?: "How $displayName sets up before Turn 1",
+                explanation = if (localizedSummary != null) "$localizedSummary\n\n$deckOverview" else "$deckOverview.\n\n${bp.setupDetail}",
                 exampleScenario = "Fair-Play Mode for $recSeats seats: ${fairPlay.title} — ${fairPlay.plainEnglishExplanation}",
                 coachTip = "Learner Overlays can be toggled anytime to show card points, suit badges, or month tiers while you learn."
             ),
             TutorialStep(
                 stepNumber = 2,
-                title = "Core Turn Flow",
-                headline = "What you do on every turn",
-                explanation = preset.quickRules.turnFlow,
+                title = localizedTitles.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "Core Turn Flow",
+                headline = localizedTitles.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "What you do on every turn",
+                explanation = localizedTurnFlow,
                 exampleScenario = bp.turnExample,
                 coachTip = "Legal cards are automatically highlighted in your hand fan—tap a card to select it, then tap Play."
             ),
             TutorialStep(
                 stepNumber = 3,
-                title = bp.signatureRuleTitle,
-                headline = "The signature rule that defines ${preset.displayName}",
-                explanation = bp.signatureRuleDetail,
+                title = localizedTitles.getOrNull(2)?.takeIf { it.isNotBlank() } ?: bp.signatureRuleTitle,
+                headline = localizedTitles.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
+                    ?: "The signature rule that defines $displayName",
+                explanation = if (localized != null && localized.funFact.isNotBlank()) {
+                    "${bp.signatureRuleDetail}\n\n${localized.funFact}"
+                } else {
+                    bp.signatureRuleDetail
+                },
                 exampleScenario = bp.signatureExample,
                 coachTip = "Watch for this rule first—mastering it separates casual players from strong regulars."
             ),
             TutorialStep(
                 stepNumber = 4,
-                title = "Scoring & Winning",
-                headline = "How points add up and how you win",
-                explanation = "Goal: ${preset.quickRules.objective}\n\nScoring: ${preset.quickRules.scoringSummary}",
+                title = localizedTitles.getOrNull(3)?.takeIf { it.isNotBlank() } ?: "Scoring & Winning",
+                headline = localizedTitles.getOrNull(3)?.takeIf { it.isNotBlank() } ?: "How points add up and how you win",
+                explanation = if (localized != null) {
+                    "$localizedObjective\n\n$localizedScoring"
+                } else {
+                    "Goal: $localizedObjective\n\nScoring: $localizedScoring"
+                },
                 exampleScenario = bp.scoringExample,
                 coachTip = "Open the Rules & History sheet anytime mid-Deal if you want a quick reminder of point values."
             ),
             TutorialStep(
                 stepNumber = 5,
-                title = "Strategy & Live Practice",
-                headline = "Winning habits & mistakes to avoid",
+                title = localizedTitles.getOrNull(4)?.takeIf { it.isNotBlank() } ?: "Strategy & Live Practice",
+                headline = localizedTitles.getOrNull(4)?.takeIf { it.isNotBlank() } ?: "Winning habits & mistakes to avoid",
                 explanation = bp.strategyTip,
                 exampleScenario = "Watch out for:\n" + bp.commonMistakes.joinToString("\n") { "• $it" },
                 coachTip = "Ready to try it live? Launch a Guided Practice Deal against friendly Tier-2 AI with live move-by-move Coach Hints!",
-                practicePrompt = "Tap 'Practice Live with Coach' to play a guided Deal of ${preset.displayName} right now."
+                practicePrompt = "Tap 'Practice Live with Coach' to play a guided Deal of $displayName right now."
             )
         )
 
@@ -133,8 +152,11 @@ object GameTutorialCatalog {
 /**
  * Interactive tutorial walkthrough state machine + live Guided Practice Coach Hint generator.
  */
-class TutorialSessionController(val preset: PresetMetadata) {
-    val walkthrough: GameTutorialWalkthrough = GameTutorialCatalog.forPreset(preset)
+class TutorialSessionController(
+    val preset: PresetMetadata,
+    val localeTag: String = "en"
+) {
+    val walkthrough: GameTutorialWalkthrough = GameTutorialCatalog.forPreset(preset, localeTag)
 
     var currentStepIndex: Int = 0
         private set

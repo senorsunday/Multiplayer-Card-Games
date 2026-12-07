@@ -317,8 +317,15 @@ fun UhfTurnDialog(
         if (granted) {
             transceiver.startListening(band) { packet ->
                 if (packet.type == UhfAcousticModem.PacketType.TURN_STATE) {
-                    transceiver.transmitAck(packet.packetId, band)
-                    onTurnBytesReceived(packet.payload)
+                    val validTurn = runCatching {
+                        com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
+                    }.getOrNull() != null
+                    if (validTurn) {
+                        transceiver.transmitAck(packet.packetId, band)
+                        onTurnBytesReceived(packet.payload)
+                    } else {
+                        infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
+                    }
                 }
             }
         } else {
@@ -377,8 +384,15 @@ fun UhfTurnDialog(
                                 infoMessage = "Listening for opponent's turn burst…"
                                 transceiver.startListening(band) { packet ->
                                     if (packet.type == UhfAcousticModem.PacketType.TURN_STATE) {
-                                        transceiver.transmitAck(packet.packetId, band)
-                                        onTurnBytesReceived(packet.payload)
+                                        val validTurn = runCatching {
+                                            com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
+                                        }.getOrNull() != null
+                                        if (validTurn) {
+                                            transceiver.transmitAck(packet.packetId, band)
+                                            onTurnBytesReceived(packet.payload)
+                                        } else {
+                                            infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
+                                        }
                                     }
                                 }
                             } else {

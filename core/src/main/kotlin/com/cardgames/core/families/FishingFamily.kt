@@ -246,13 +246,14 @@ object FishingEngine {
                 }
             }
             captured[seatIndex] = seatCaptured
+            val isSakura = state.ruleset.presetId == "sakura-hanafuda"
             val yakuPts = evaluateHanafudaYaku(seatCaptured, state.ruleset).sumOf { it.points }
             val prevPts = state.lastYakuPoints.getValue(seatIndex)
             val updatedYakuPts = state.lastYakuPoints + (seatIndex to yakuPts)
 
-            // If Seat improved Yaku and still has cards left, offer Koi-Koi (push-your-luck) vs. Stop!
-            val canKoiKoi = yakuPts > prevPts && updatedHands.getValue(seatIndex).isNotEmpty()
-            val autoWin = yakuPts > prevPts && !canKoiKoi
+            // Sakura plays all cards without early Koi-Koi stop; Koi-Koi / Go-Stop offer push-your-luck stop
+            val canKoiKoi = !isSakura && yakuPts > prevPts && updatedHands.getValue(seatIndex).isNotEmpty()
+            val autoWin = !isSakura && yakuPts > prevPts && !canKoiKoi
             return state.copy(
                 hands = updatedHands,
                 tablePool = pool,
@@ -267,7 +268,8 @@ object FishingEngine {
         } else {
             val presetId = state.ruleset.presetId
             val targetSum = state.ruleset.intRule("captureTargetSum", 0)
-            // Variant-authentic capture rules: Pisti, Basra, Escoba (sum=15), Pasur (sum=11), or Scopa
+            val aceSweeps = state.ruleset.boolRule("aceSweepsTable", false)
+            // Variant-authentic capture rules: Pisti, Basra, Scopa d'Assi, Ronda, Escoba (sum=15), Pasur (sum=11), or Scopa
             if (presetId == "pisti") {
                 val pistiPts = evaluatePistiCapture(handCard, pool)
                 if (pistiPts > 0) {
@@ -286,6 +288,39 @@ object FishingEngine {
                 seatCaptured.addAll(pool)
                 pool.clear()
                 lastCapturer = seatIndex
+            } else if (aceSweeps && (handCard.rank == 1 || handCard.rank == 14)) {
+                if (pool.isNotEmpty()) {
+                    val soleAce = pool.size == 1 && (pool.first().rank == 1 || pool.first().rank == 14)
+                    seatCaptured += handCard
+                    seatCaptured.addAll(pool)
+                    pool.clear()
+                    lastCapturer = seatIndex
+                    if (soleAce && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
+                        sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("scopaSweepBonus", 1)
+                    }
+                } else {
+                    pool += handCard
+                }
+            } else if (presetId == "ronda") {
+                val match = pool.firstOrNull { it.rank == handCard.rank }
+                if (match != null) {
+                    val taken = mutableListOf(match)
+                    var nextRank = handCard.rank + 1
+                    while (true) {
+                        val chain = pool.firstOrNull { it.rank == nextRank && it !in taken } ?: break
+                        taken += chain
+                        nextRank++
+                    }
+                    pool.removeAll(taken.toSet())
+                    seatCaptured += handCard
+                    seatCaptured.addAll(taken)
+                    lastCapturer = seatIndex
+                    if (pool.isEmpty() && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
+                        sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("scopaSweepBonus", 1)
+                    }
+                } else {
+                    pool += handCard
+                }
             } else {
                 val options = when {
                     presetId == "escoba" || targetSum == 15 -> findEscobaSum15Captures(handCard, pool)
@@ -385,9 +420,34 @@ object FishingEngine {
         else -> 10
     }
 
+    private fun scoreSakuraSeat(capturedCards: List<Card>): Int {
+        var pts = 0
+        for (c in capturedCards) {
+            pts += when (c.attr("tier")) {
+                "BRIGHT" -> 20
+                "ANIMAL" -> 10
+                "RIBBON" -> 5
+                else -> 0
+            }
+        }
+        val subtypes = capturedCards.mapNotNull { it.attr("subtype") }.toSet()
+        val ribbons = capturedCards.filter { it.attr("tier") == "RIBBON" }
+        val brights = capturedCards.filter { it.attr("tier") == "BRIGHT" }
+        if (ribbons.count { it.attr("subtype") == "POETRY" } >= 3) pts += 50
+        if (ribbons.count { it.attr("subtype") == "BLUE" } >= 3) pts += 50
+        if (setOf("BOAR", "DEER", "BUTTERFLIES").all { it in subtypes }) pts += 50
+        if (brights.size >= 3) pts += 50
+        return pts
+    }
+
     fun scoreDeal(state: FishingDealState): Map<Int, Int> {
         val isHanafuda = state.ruleset.deckSystemId == DeckSystemIds.HANAFUDA_48
         if (isHanafuda) {
+            if (state.ruleset.presetId == "sakura-hanafuda") {
+                return (0 until state.seatCount).associateWith { seat ->
+                    scoreSakuraSeat(state.captured[seat].orEmpty())
+                }
+            }
             val winner = state.dealEndedBySeat ?: return (0 until state.seatCount).associateWith { 0 }
             var pts = evaluateHanafudaYaku(state.captured.getValue(winner), state.ruleset).sumOf { it.points }
             if (state.ruleset.boolRule("doubleAtSevenPoints", true) && pts >= 7) {
@@ -398,7 +458,7 @@ object FishingEngine {
             if (opponentCalledKoiKoi) pts *= 2
             return (0 until state.seatCount).associateWith { seat -> if (seat == winner) pts else 0 }
         } else if (state.ruleset.deckSystemId == DeckSystemIds.LATIN_40 || state.ruleset.deckSystemId == DeckSystemIds.LATIN_48) {
-            // Authentic Latin Scopa / Escoba scoring: Sweeps + Most Cards (1) + Most Coins (1) + Settebello 7 Coins (1) + Primiera (1)
+            // Authentic Latin Scopa / Escoba scoring: Sweeps + Most Cards (1) + Most Coins (1) + Settebello 7 Coins (1) + Primiera/Most Sevens (1)
             val scores = (0 until state.seatCount).associateWith { state.sweeps.getValue(it) }.toMutableMap()
             val cardCounts = state.captured.mapValues { it.value.size }
             val maxCards = cardCounts.values.maxOrNull() ?: 0
@@ -417,36 +477,54 @@ object FishingEngine {
                     scores[seat] = scores.getValue(seat) + 1 // Settebello
                 }
             }
-            // Primiera: requires >= 1 card in each of the 4 Latin suits; highest sum of best card per suit wins +1
-            val latinSuits = listOf("COINS", "CUPS", "SWORDS", "BATONS")
-            val primieraScores = state.captured.mapValues { (_, list) ->
-                val bySuit = list.groupBy { it.suit }
-                if (latinSuits.all { bySuit[it]?.isNotEmpty() == true }) {
-                    latinSuits.sumOf { s -> bySuit.getValue(s).maxOf { primieraValue(it.rank) } }
-                } else -1
-            }
-            val maxPrim = primieraScores.values.maxOrNull() ?: -1
-            if (maxPrim > 0 && primieraScores.values.count { it == maxPrim } == 1) {
-                val w = primieraScores.entries.first { it.value == maxPrim }.key
-                scores[w] = scores.getValue(w) + 1
+            if (state.ruleset.presetId == "escoba") {
+                val sevenCounts = state.captured.mapValues { (_, list) -> list.count { it.rank == 7 } }
+                val maxSevens = sevenCounts.values.maxOrNull() ?: 0
+                if (maxSevens > 0 && sevenCounts.values.count { it == maxSevens } == 1) {
+                    val w = sevenCounts.entries.first { it.value == maxSevens }.key
+                    scores[w] = scores.getValue(w) + 1
+                }
+            } else {
+                // Primiera: requires >= 1 card in each of the 4 Latin suits; highest sum of best card per suit wins +1
+                val latinSuits = listOf("COINS", "CUPS", "SWORDS", "BATONS")
+                val primieraScores = state.captured.mapValues { (_, list) ->
+                    val bySuit = list.groupBy { it.suit }
+                    if (latinSuits.all { bySuit[it]?.isNotEmpty() == true }) {
+                        latinSuits.sumOf { s -> bySuit.getValue(s).maxOf { primieraValue(it.rank) } }
+                    } else -1
+                }
+                val maxPrim = primieraScores.values.maxOrNull() ?: -1
+                if (maxPrim > 0 && primieraScores.values.count { it == maxPrim } == 1) {
+                    val w = primieraScores.entries.first { it.value == maxPrim }.key
+                    scores[w] = scores.getValue(w) + 1
+                }
             }
             return scores
         } else {
-            // French-52 Fishing games (Casino, Basra, Pasur, Pişti): Sweeps/Pişti + Most Cards + Most Spades/Clubs + Bonus Cards
+            // French-52 Fishing games (Casino, Basra, Pasur, Pişti): Sweeps/Pişti + Most Cards + Most Spades/7+ Clubs + Bonus Cards
             val scores = (0 until state.seatCount).associateWith { state.sweeps.getValue(it) }.toMutableMap()
-            val cardCounts = state.captured.mapValues { it.value.size }
-            val maxCards = cardCounts.values.maxOrNull() ?: 0
-            if (cardCounts.values.count { it == maxCards } == 1) {
-                val w = cardCounts.entries.first { it.value == maxCards }.key
-                scores[w] = scores.getValue(w) + 3
-            }
             val isPisti = state.ruleset.presetId == "pisti"
-            val majorSuit = if (state.ruleset.presetId == "pasur") "CLUBS" else "SPADES"
-            if (!isPisti) {
-                val suitCounts = state.captured.mapValues { (_, list) -> list.count { it.suit == majorSuit } }
-                val maxSuit = suitCounts.values.maxOrNull() ?: 0
-                if (maxSuit > 0 && suitCounts.values.count { it == maxSuit } == 1) {
-                    val w = suitCounts.entries.first { it.value == maxSuit }.key
+            val isPasur = state.ruleset.presetId == "pasur"
+            if (!isPasur) {
+                val cardCounts = state.captured.mapValues { it.value.size }
+                val maxCards = cardCounts.values.maxOrNull() ?: 0
+                if (cardCounts.values.count { it == maxCards } == 1) {
+                    val w = cardCounts.entries.first { it.value == maxCards }.key
+                    scores[w] = scores.getValue(w) + 3
+                }
+            }
+            if (isPasur) {
+                val clubCounts = state.captured.mapValues { (_, list) -> list.count { it.suit == "CLUBS" } }
+                val maxClubs = clubCounts.values.maxOrNull() ?: 0
+                if (maxClubs >= 7 && clubCounts.values.count { it == maxClubs } == 1) {
+                    val w = clubCounts.entries.first { it.value == maxClubs }.key
+                    scores[w] = scores.getValue(w) + 7
+                }
+            } else if (!isPisti) {
+                val spadeCounts = state.captured.mapValues { (_, list) -> list.count { it.suit == "SPADES" } }
+                val maxSpades = spadeCounts.values.maxOrNull() ?: 0
+                if (maxSpades > 0 && spadeCounts.values.count { it == maxSpades } == 1) {
+                    val w = spadeCounts.entries.first { it.value == maxSpades }.key
                     scores[w] = scores.getValue(w) + 1
                 }
             }
@@ -454,11 +532,11 @@ object FishingEngine {
                 var cardPts = 0
                 for (c in list) {
                     cardPts += when {
-                        c.suit == "DIAMONDS" && c.rank == 10 -> if (isPisti) 3 else 2 // Big Casino / 10♦
-                        c.suit == "CLUBS" && c.rank == 2 && (isPisti || state.ruleset.presetId == "pasur") -> 2
-                        c.suit == "SPADES" && c.rank == 2 && !isPisti -> 1 // Little Casino
+                        c.suit == "DIAMONDS" && c.rank == 10 -> if (isPisti || isPasur) 3 else 2 // Big Casino / 10♦
+                        c.suit == "CLUBS" && c.rank == 2 && (isPisti || isPasur) -> 2
+                        c.suit == "SPADES" && c.rank == 2 && !isPisti && !isPasur -> 1 // Little Casino
                         c.rank == 14 || c.rank == 1 -> 1
-                        isPisti && c.rank == 11 -> 1
+                        (isPisti || isPasur) && c.rank == 11 -> 1
                         else -> 0
                     }
                 }

@@ -83,7 +83,8 @@ fun LobbySetupScreen(
     onStopWebHost: () -> Unit = {},
     onOpenNfcInvite: () -> Unit = {},
     onOpenUhfInvite: () -> Unit = {},
-    onOpenImportTurn: () -> Unit = {}
+    onOpenImportTurn: () -> Unit = {},
+    onBuildInviteDeepLink: (() -> String)? = null
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -148,10 +149,15 @@ fun LobbySetupScreen(
             onCodeScanned = { code ->
                 showRulesetQrScanner = false
                 runCatching { RulesetCodec.fromShareCode(code.trim()) }
-                    .onSuccess {
-                        ruleset = it
-                        importCodeInput = ""
-                        importError = null
+                    .onSuccess { imported ->
+                        if (imported.familyId != preset.familyId || imported.presetId != preset.id) {
+                            importCodeInput = code.trim()
+                            importError = "Share code is for ${imported.presetId}, not $localizedPresetName"
+                        } else {
+                            ruleset = imported
+                            importCodeInput = ""
+                            importError = null
+                        }
                     }
                     .onFailure {
                         importCodeInput = code.trim()
@@ -1640,13 +1646,14 @@ fun LobbySetupScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         FilledTonalButton(
                                             onClick = {
-                                                val sharePayload = InviteLinkCodec.encode(
-                                                    InviteLinkPayload(
-                                                        roomCode = roomState.roomCode,
-                                                        presetId = preset.id,
-                                                        rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
+                                                    ?: InviteLinkCodec.encode(
+                                                        InviteLinkPayload(
+                                                            roomCode = roomState.roomCode,
+                                                            presetId = preset.id,
+                                                            rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                        )
                                                     )
-                                                )
                                                 onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$sharePayload")
                                             },
                                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
@@ -1886,10 +1893,14 @@ fun LobbySetupScreen(
                                 OutlinedButton(
                                     onClick = {
                                         runCatching { RulesetCodec.fromShareCode(importCodeInput.trim()) }
-                                            .onSuccess {
-                                                ruleset = it
-                                                importCodeInput = ""
-                                                importError = null
+                                            .onSuccess { imported ->
+                                                if (imported.familyId != preset.familyId || imported.presetId != preset.id) {
+                                                    importError = "Share code is for ${imported.presetId}, not $localizedPresetName"
+                                                } else {
+                                                    ruleset = imported
+                                                    importCodeInput = ""
+                                                    importError = null
+                                                }
                                             }
                                             .onFailure {
                                                 importError = GameplayLocalization.ui("invalidShareCodeError", activeLocale.code)
@@ -1905,8 +1916,11 @@ fun LobbySetupScreen(
                 }
 
                 item {
+                    val canStartTable = !roomState.isActive || roomState.isHost
                     Button(
+                        enabled = canStartTable,
                         onClick = {
+                            if (!canStartTable) return@Button
                             val usedBotNames = mutableSetOf<String>()
                             val builtSeats = (0 until seatCount).map { idx ->
                                 val seatAi = isSeatAi(idx)
@@ -1942,7 +1956,15 @@ fun LobbySetupScreen(
                     ) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("${strings.startTable} • ${timeEstimate.formattedRange(activeLocale.code)} (${fairPlay.shortBadge})")
+                        Text(
+                            if (canStartTable) {
+                                "${strings.startTable} • ${timeEstimate.formattedRange(activeLocale.code)} (${fairPlay.shortBadge})"
+                            } else if (roomState.isSpectator) {
+                                "Spectating room — waiting for host to start"
+                            } else {
+                                "Waiting for host to start table…"
+                            }
+                        )
                     }
                 }
             }

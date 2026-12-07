@@ -45,7 +45,29 @@ object CompendiumEngine {
         CompendiumContract("domino-sevens", "Domino / Sevens (+45/+20/+5/-5)", LayoutAddingEngine.FAMILY_ID, +1, true)
     )
 
-    fun createMatch(ruleset: Ruleset, seatCount: Int = 4, contracts: List<CompendiumContract> = BARBU_CONTRACTS): CompendiumMatchState =
+    val KING_CONTRACTS: List<CompendiumContract> = listOf(
+        CompendiumContract("no-tricks", "No Tricks (-20/trick)", TrickTakingEngine.FAMILY_ID, -20, false),
+        CompendiumContract("no-hearts", "No Hearts (-20/Heart)", TrickTakingEngine.FAMILY_ID, -20, false),
+        CompendiumContract("no-men", "No Boys / Jacks & Kings (-30 each)", TrickTakingEngine.FAMILY_ID, -30, false),
+        CompendiumContract("no-queens", "No Queens (-50/Queen)", TrickTakingEngine.FAMILY_ID, -50, false),
+        CompendiumContract("no-king-hearts", "No King of Hearts (-160)", TrickTakingEngine.FAMILY_ID, -160, false),
+        CompendiumContract("no-last-two", "No Last Two Tricks (-90 each)", TrickTakingEngine.FAMILY_ID, -90, false),
+        CompendiumContract("trumps-1", "Trumps Round 1 (+25/trick)", TrickTakingEngine.FAMILY_ID, +25, true),
+        CompendiumContract("trumps-2", "Trumps Round 2 (+25/trick)", TrickTakingEngine.FAMILY_ID, +25, true),
+        CompendiumContract("trumps-3", "Trumps Round 3 (+25/trick)", TrickTakingEngine.FAMILY_ID, +25, true),
+        CompendiumContract("trumps-4", "Trumps Round 4 (+25/trick)", TrickTakingEngine.FAMILY_ID, +25, true)
+    )
+
+    fun defaultContractsForPreset(presetId: String): List<CompendiumContract> = when (presetId) {
+        "king", "king-rifki-turkish" -> KING_CONTRACTS
+        else -> BARBU_CONTRACTS
+    }
+
+    fun createMatch(
+        ruleset: Ruleset,
+        seatCount: Int = 4,
+        contracts: List<CompendiumContract> = defaultContractsForPreset(ruleset.presetId)
+    ): CompendiumMatchState =
         CompendiumMatchState(
             ruleset = ruleset,
             seatCount = seatCount,
@@ -54,6 +76,7 @@ object CompendiumEngine {
         )
 
     fun selectContract(state: CompendiumMatchState, dealerSeat: Int, contractId: String): CompendiumMatchState {
+        require(state.activeContract == null) { "Active contract ${state.activeContract?.id} must be scored before selecting another" }
         require(dealerSeat == state.activeDealerSeat) { "Only active Dealer may pick contract" }
         val pool = state.availableContractsPerDealer.getValue(dealerSeat)
         val chosen = requireNotNull(pool.firstOrNull { it.id == contractId }) { "Contract $contractId unavailable for Seat $dealerSeat" }
@@ -71,6 +94,7 @@ object CompendiumEngine {
     }
 
     fun recordDealScores(state: CompendiumMatchState, rawDealScores: Map<Int, Int>): CompendiumMatchState {
+        require(state.activeContract != null) { "No active Compendium contract to score" }
         val updated = state.cumulativeScores.toMutableMap()
         for ((seat, delta) in rawDealScores) {
             updated[seat] = updated.getValue(seat) + delta

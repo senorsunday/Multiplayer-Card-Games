@@ -34,7 +34,7 @@ An MIT-licensed multiplayer card game platform for Android (Kotlin + Jetpack Com
 # With Gradle:
 gradle :core:test
 
-# Offline using local Kotlin compiler + JUnit 4:
+# Offline targeted core seam subset (6 JUnit 4 seam test classes, no Gradle required):
 ./scripts/run-core-tests-offline.sh
 ```
 

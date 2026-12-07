@@ -1,8 +1,12 @@
 package main
 
 import (
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha1"
 	"crypto/subtle"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"math/big"
@@ -38,6 +42,7 @@ type SignalEnvelope struct {
 	Room         string          `json:"room,omitempty"`         // 6-char Room Code
 	PeerID       string          `json:"peerId,omitempty"`       // Sender's peer ID
 	HostID       string          `json:"hostId,omitempty"`       // Room creator's peer ID
+	HostToken    string          `json:"hostToken,omitempty"`    // Secret token issued to room creator to authenticate Star host reclaim
 	Target       string          `json:"target,omitempty"`       // Destination peer ID for relay/SDP/ICE
 	Topology     string          `json:"topology,omitempty"`     // mesh | star
 	MaxPeers     int             `json:"maxPeers,omitempty"`     // Optional room capacity (2..32)
@@ -147,6 +152,7 @@ func (l *ipRateLimiter) PruneStale(maxIdle time.Duration) {
 type room struct {
 	code       string
 	hostID     string
+	hostToken  string
 	topology   string
 	maxPeers   int
 	isPublic   bool
@@ -160,26 +166,31 @@ const (
 	DefaultMaxConns      = 4096
 	DefaultMaxConnsPerIP = 64
 	DefaultPreJoinTTL    = 30 * time.Second
+	DefaultTurnTTL       = 3600 * time.Second
+	maxHTTPBodyBytes     = 4096
 )
 
 type SignalingServer struct {
-	mu             sync.Mutex
-	rooms          map[string]*room
-	roomTTL        time.Duration
-	preJoinTimeout time.Duration
-	maxRooms       int
-	maxConns       int
-	maxConnsPerIP  int
-	activeConns    int
-	connsByIP      map[string]int
-	metricsToken   string
-	trustXFF       bool
-	trustFlyIP     bool
-	nowFunc        func() time.Time
-	startedAt      time.Time
-	connLimiter    *ipRateLimiter
-	msgLimiter     *ipRateLimiter
-	iceServers     []IceServerConfig
+	mu               sync.Mutex
+	rooms            map[string]*room
+	roomTTL          time.Duration
+	preJoinTimeout   time.Duration
+	maxRooms         int
+	maxConns         int
+	maxConnsPerIP    int
+	activeConns      int
+	connsByIP        map[string]int
+	metricsToken     string
+	trustXFF         bool
+	trustFlyIP       bool
+	nowFunc          func() time.Time
+	startedAt        time.Time
+	connLimiter      *ipRateLimiter
+	msgLimiter       *ipRateLimiter
+	iceServers       []IceServerConfig
+	turnURL          string
+	turnSharedSecret string
+	turnCredTTL      time.Duration
 
 	totalRoomsCreated   atomic.Int64
 	totalMessagesRelay  atomic.Int64
@@ -209,21 +220,30 @@ func NewSignalingServer(roomTTL time.Duration) *SignalingServer {
 			maxConnsPerIP = parsed
 		}
 	}
+	turnTTL := DefaultTurnTTL
+	if raw := strings.TrimSpace(os.Getenv("TURN_CREDENTIAL_TTL_SECONDS")); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 60 && parsed <= 86400 {
+			turnTTL = time.Duration(parsed) * time.Second
+		}
+	}
 	nowFn := time.Now
 	s := &SignalingServer{
-		rooms:          make(map[string]*room),
-		roomTTL:        roomTTL,
-		preJoinTimeout: DefaultPreJoinTTL,
-		maxRooms:       maxRooms,
-		maxConns:       maxConns,
-		maxConnsPerIP:  maxConnsPerIP,
-		connsByIP:      make(map[string]int),
-		metricsToken:   strings.TrimSpace(os.Getenv("METRICS_TOKEN")),
-		trustXFF:       strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_X_FORWARDED_FOR")), "true"),
-		trustFlyIP:     strings.TrimSpace(os.Getenv("FLY_APP_NAME")) != "" || strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_FLY_CLIENT_IP")), "true"),
-		nowFunc:        nowFn,
-		startedAt:      nowFn(),
-		iceServers:     loadIceServersFromEnv(),
+		rooms:            make(map[string]*room),
+		roomTTL:          roomTTL,
+		preJoinTimeout:   DefaultPreJoinTTL,
+		maxRooms:         maxRooms,
+		maxConns:         maxConns,
+		maxConnsPerIP:    maxConnsPerIP,
+		connsByIP:        make(map[string]int),
+		metricsToken:     strings.TrimSpace(os.Getenv("METRICS_TOKEN")),
+		trustXFF:         strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_X_FORWARDED_FOR")), "true"),
+		trustFlyIP:       strings.TrimSpace(os.Getenv("FLY_APP_NAME")) != "" || strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_FLY_CLIENT_IP")), "true"),
+		nowFunc:          nowFn,
+		startedAt:        nowFn(),
+		iceServers:       loadIceServersFromEnv(),
+		turnURL:          strings.TrimSpace(os.Getenv("TURN_URL")),
+		turnSharedSecret: strings.TrimSpace(os.Getenv("TURN_SHARED_SECRET")),
+		turnCredTTL:      turnTTL,
 	}
 	s.connLimiter = newIPRateLimiter(DefaultConnBurst, DefaultConnRefill, func() time.Time { return s.nowFunc() })
 	s.msgLimiter = newIPRateLimiter(DefaultMsgBurst, DefaultMsgRefill, func() time.Time { return s.nowFunc() })
@@ -254,7 +274,12 @@ func loadIceServersFromEnv() []IceServerConfig {
 		}
 	}
 	servers := []IceServerConfig{{URLs: stunURLs}}
-	if turnURL := strings.TrimSpace(os.Getenv("TURN_URL")); turnURL != "" {
+	// Never expose reusable static TURN credentials on unauthenticated /ice-servers by default.
+	// Operators should configure TURN_SHARED_SECRET for short-lived coturn HMAC REST credentials,
+	// or explicitly opt in via ALLOW_PUBLIC_STATIC_TURN=true for dedicated public TURN instances.
+	if turnURL := strings.TrimSpace(os.Getenv("TURN_URL")); turnURL != "" &&
+		strings.TrimSpace(os.Getenv("TURN_SHARED_SECRET")) == "" &&
+		strings.EqualFold(strings.TrimSpace(os.Getenv("ALLOW_PUBLIC_STATIC_TURN")), "true") {
 		servers = append(servers, IceServerConfig{
 			URLs:       []string{turnURL},
 			Username:   strings.TrimSpace(os.Getenv("TURN_USERNAME")),
@@ -264,12 +289,40 @@ func loadIceServersFromEnv() []IceServerConfig {
 	return servers
 }
 
+func (s *SignalingServer) buildIceServersForRequest() []IceServerConfig {
+	out := make([]IceServerConfig, 0, len(s.iceServers)+1)
+	out = append(out, s.iceServers...)
+	if s.turnURL != "" && s.turnSharedSecret != "" {
+		expiry := s.nowFunc().Add(s.turnCredTTL).Unix()
+		nonce := make([]byte, 8)
+		if _, err := rand.Read(nonce); err == nil {
+			username := fmt.Sprintf("%d:%s", expiry, hex.EncodeToString(nonce))
+			mac := hmac.New(sha1.New, []byte(s.turnSharedSecret))
+			_, _ = mac.Write([]byte(username))
+			credential := base64.StdEncoding.EncodeToString(mac.Sum(nil))
+			out = append(out, IceServerConfig{
+				URLs:       []string{s.turnURL},
+				Username:   username,
+				Credential: credential,
+			})
+		}
+	}
+	return out
+}
+
+func boundedHTTPHandler(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxHTTPBodyBytes)
+		next(w, r)
+	}
+}
+
 func (s *SignalingServer) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", s.handleHealth)
-	mux.HandleFunc("/metrics", s.handleMetrics)
-	mux.HandleFunc("/ice-servers", s.handleIceServers)
-	mux.HandleFunc("/rooms", s.handleRooms)
+	mux.HandleFunc("/healthz", boundedHTTPHandler(s.handleHealth))
+	mux.HandleFunc("/metrics", boundedHTTPHandler(s.handleMetrics))
+	mux.HandleFunc("/ice-servers", boundedHTTPHandler(s.handleIceServers))
+	mux.HandleFunc("/rooms", boundedHTTPHandler(s.handleRooms))
 	mux.HandleFunc("/ws", s.handleWS)
 	return mux
 }
@@ -350,7 +403,7 @@ func (s *SignalingServer) handleIceServers(w http.ResponseWriter, r *http.Reques
 	}
 	setSecurityHeaders(w)
 	_ = json.NewEncoder(w).Encode(map[string]any{
-		"iceServers": s.iceServers,
+		"iceServers": s.buildIceServersForRequest(),
 	})
 }
 
@@ -370,6 +423,11 @@ func (s *SignalingServer) handleRooms(w http.ResponseWriter, r *http.Request) {
 	for _, rm := range s.rooms {
 		if !rm.isPublic {
 			continue
+		}
+		if rm.topology == TopologyStar {
+			if _, hostActive := rm.peers[rm.hostID]; !hostActive {
+				continue
+			}
 		}
 		if now.Sub(rm.lastActive) > s.roomTTL {
 			continue
@@ -568,7 +626,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				preJoinErrors = 0
 			}
 			conn.writeMu.Lock()
-			code, createErr := s.createRoom(peerID, topology, maxPeers, env.IsPublic, env.PresetID, env.HostName, conn)
+			code, hostToken, createErr := s.createRoom(peerID, topology, maxPeers, env.IsPublic, env.PresetID, env.HostName, conn)
 			if createErr != "" {
 				s.sendEnvelopeLocked(conn, SignalEnvelope{Type: "error", Error: createErr})
 				conn.writeMu.Unlock()
@@ -584,6 +642,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				Room:         code,
 				PeerID:       peerID,
 				HostID:       peerID,
+				HostToken:    hostToken,
 				Topology:     topology,
 				MaxPeers:     maxPeers,
 				Peers:        []string{peerID},
@@ -610,7 +669,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 			// Hold conn.writeMu across registration + room_joined write so concurrent peers'
 			// peer_joined notifications can never overtake room_joined on this socket.
 			conn.writeMu.Lock()
-			res, others, joinErr := s.joinRoom(code, peerID, conn)
+			res, others, joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn)
 			if joinErr != "" {
 				s.sendEnvelopeLocked(conn, SignalEnvelope{Type: "error", Room: code, Error: joinErr})
 				conn.writeMu.Unlock()
@@ -708,7 +767,7 @@ func trimField(raw string, maxRunes int) string {
 	return strings.TrimSpace(b.String())
 }
 
-func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPublic bool, presetID, hostName string, conn *wsConn) (string, string) {
+func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPublic bool, presetID, hostName string, conn *wsConn) (string, string, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.nowFunc()
@@ -724,18 +783,23 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 			}
 		}
 		if len(s.rooms) >= s.maxRooms {
-			return "", "server busy: room capacity reached"
+			return "", "", "server busy: room capacity reached"
 		}
+	}
+	hostToken, err := generateHostToken()
+	if err != nil {
+		return "", "", "unable to allocate host token"
 	}
 	for attempt := 0; attempt < 64; attempt++ {
 		code, err := generateRoomCode()
 		if err != nil {
-			return "", "unable to allocate room code"
+			return "", "", "unable to allocate room code"
 		}
 		if _, exists := s.rooms[code]; !exists {
 			s.rooms[code] = &room{
 				code:       code,
 				hostID:     peerID,
+				hostToken:  hostToken,
 				topology:   topology,
 				maxPeers:   maxPeers,
 				isPublic:   isPublic,
@@ -745,13 +809,13 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 				lastActive: now,
 			}
 			s.totalRoomsCreated.Add(1)
-			return code, ""
+			return code, hostToken, ""
 		}
 	}
-	return "", "unable to allocate unique room code"
+	return "", "", "unable to allocate unique room code"
 }
 
-func (s *SignalingServer) joinRoom(code, peerID string, conn *wsConn) (joinResult, []*wsConn, string) {
+func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn) (joinResult, []*wsConn, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rm, exists := s.rooms[code]
@@ -759,20 +823,41 @@ func (s *SignalingServer) joinRoom(code, peerID string, conn *wsConn) (joinResul
 		return joinResult{}, nil, "room not found"
 	}
 	if s.nowFunc().Sub(rm.lastActive) > s.roomTTL {
+		for _, c := range rm.peers {
+			_ = c.Close()
+		}
 		delete(s.rooms, code)
+		s.totalExpiredCleaned.Add(1)
 		return joinResult{}, nil, "room expired"
 	}
 	if existing, already := rm.peers[peerID]; already {
 		if existing != conn {
 			return joinResult{}, nil, "peerId already active in room"
 		}
-	} else if len(rm.peers) >= rm.maxPeers {
-		return joinResult{}, nil, fmt.Sprintf("room full (max %d peers)", rm.maxPeers)
+	} else {
+		// Prevent unauthenticated takeover of a vacated host slot (especially in Star mode where
+		// rm.hostID carries privileged routing authority).
+		if peerID == rm.hostID {
+			if rm.hostToken == "" || len(hostToken) != len(rm.hostToken) ||
+				subtle.ConstantTimeCompare([]byte(hostToken), []byte(rm.hostToken)) != 1 {
+				return joinResult{}, nil, "host reclaim requires valid hostToken"
+			}
+		}
+		if len(rm.peers) >= rm.maxPeers {
+			return joinResult{}, nil, fmt.Sprintf("room full (max %d peers)", rm.maxPeers)
+		}
 	}
 
 	others := make([]*wsConn, 0, len(rm.peers))
 	if rm.topology == TopologyStar {
-		if hostConn, ok := rm.peers[rm.hostID]; ok && rm.hostID != peerID {
+		if peerID == rm.hostID {
+			// Authenticated host rejoined a Star room: notify all waiting guests so they restore channels.
+			for id, c := range rm.peers {
+				if id != peerID {
+					others = append(others, c)
+				}
+			}
+		} else if hostConn, ok := rm.peers[rm.hostID]; ok {
 			others = append(others, hostConn)
 		}
 	} else {
@@ -847,6 +932,10 @@ func (s *SignalingServer) removePeer(code, peerID string, conn *wsConn) {
 		delete(rm.peers, peerID)
 	}
 	hostLeft := peerID == rm.hostID
+	if hostLeft {
+		// Stop advertising the room in GET /rooms once the host leaves.
+		rm.isPublic = false
+	}
 	remaining := make([]*wsConn, 0, len(rm.peers))
 	for _, c := range rm.peers {
 		remaining = append(remaining, c)
@@ -898,4 +987,12 @@ func generateRoomCode() (string, error) {
 		b[i] = roomCodeChars[n.Int64()]
 	}
 	return string(b), nil
+}
+
+func generateHostToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
 }

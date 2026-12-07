@@ -96,7 +96,9 @@ fun HomeShellScreen(
     onToggleAutoScan: (Boolean) -> Unit = {},
     onStopScanLobbies: () -> Unit = {},
     permissionNotice: String? = null,
-    onDismissPermissionNotice: () -> Unit = {}
+    onDismissPermissionNotice: () -> Unit = {},
+    onRotateIdentityKey: () -> Unit = {},
+    onEraseAllLocalData: () -> Unit = {}
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -232,6 +234,8 @@ fun HomeShellScreen(
                         onSelectLanguageTag = onSelectLanguageTag,
                         onUpdateNetworkSettings = onUpdateNetworkSettings,
                         onResumePausedMatch = onResumePausedMatch,
+                        onRotateIdentityKey = onRotateIdentityKey,
+                        onEraseAllLocalData = onEraseAllLocalData,
                         onBack = { onSelectTab(HomeTab.PLAY) },
                         showBackButton = false,
                         registry = registry

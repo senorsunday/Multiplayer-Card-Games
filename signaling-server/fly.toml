@@ -4,6 +4,9 @@ primary_region = "sea"
 [build]
   dockerfile = "Dockerfile"
 
+# Room state lives strictly in RAM with zero database persistence.
+# Keep this service scaled to a single Fly Machine (`fly scale count 1 --region sea`)
+# so host and guests joining by room code always land on the same Machine.
 [http_service]
   internal_port = 8080
   force_https = true

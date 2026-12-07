@@ -296,6 +296,7 @@ private fun Camera2QrPreview(
 }
 
 private class Camera2Holder {
+    private val lock = Any()
     private val sessionGen = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var active: Boolean = false
     private var thread: HandlerThread? = null
@@ -315,8 +316,11 @@ private class Camera2Holder {
         onError: (String) -> Unit
     ) {
         close()
-        val myGen = sessionGen.incrementAndGet()
-        active = true
+        val myGen: Int
+        synchronized(lock) {
+            myGen = sessionGen.incrementAndGet()
+            active = true
+        }
         runCatching {
             val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
             val cameraId = manager?.cameraIdList?.firstOrNull { id ->
@@ -324,16 +328,13 @@ private class Camera2Holder {
                 chars.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
             } ?: manager?.cameraIdList?.firstOrNull()
             if (manager == null || cameraId == null) {
-                active = false
+                synchronized(lock) { if (sessionGen.get() == myGen) active = false }
                 onError("No camera available on this device.")
                 return
             }
 
             val bgThread = HandlerThread("MCG-QrCamera").apply { start() }
             val bgHandler = Handler(bgThread.looper)
-            thread = bgThread
-            handler = bgHandler
-
             val reader = ImageReader.newInstance(640, 480, ImageFormat.YUV_420_888, 2)
             reader.setOnImageAvailableListener({ r ->
                 val image = r.acquireLatestImage() ?: return@setOnImageAvailableListener
@@ -367,16 +368,38 @@ private class Camera2Holder {
                     image.close()
                 }
             }, bgHandler)
-            imageReader = reader
+
+            val published = synchronized(lock) {
+                if (sessionGen.get() != myGen) {
+                    false
+                } else {
+                    thread = bgThread
+                    handler = bgHandler
+                    imageReader = reader
+                    true
+                }
+            }
+            if (!published) {
+                runCatching { reader.close() }
+                runCatching { bgThread.quitSafely() }
+                return
+            }
 
             manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
                 override fun onOpened(device: CameraDevice) {
-                    if (sessionGen.get() != myGen) {
+                    val accepted = synchronized(lock) {
+                        if (sessionGen.get() != myGen) {
+                            false
+                        } else {
+                            cameraDevice = device
+                            true
+                        }
+                    }
+                    if (!accepted) {
                         // Dialog was closed or app backgrounded while camera was opening; release immediately.
                         runCatching { device.close() }
                         return
                     }
-                    cameraDevice = device
                     runCatching {
                         surfaceTexture.setDefaultBufferSize(640, 480)
                         val previewSurface = Surface(surfaceTexture)
@@ -390,12 +413,19 @@ private class Camera2Holder {
                             listOf(previewSurface, readerSurface),
                             object : CameraCaptureSession.StateCallback() {
                                 override fun onConfigured(session: CameraCaptureSession) {
-                                    if (sessionGen.get() != myGen) {
+                                    val sessionAccepted = synchronized(lock) {
+                                        if (sessionGen.get() != myGen) {
+                                            false
+                                        } else {
+                                            captureSession = session
+                                            true
+                                        }
+                                    }
+                                    if (!sessionAccepted) {
                                         runCatching { session.close() }
                                         runCatching { device.close() }
                                         return
                                     }
-                                    captureSession = session
                                     runCatching {
                                         session.setRepeatingRequest(reqBuilder.build(), null, bgHandler)
                                     }
@@ -417,37 +447,56 @@ private class Camera2Holder {
                 }
 
                 override fun onDisconnected(device: CameraDevice) {
+                    synchronized(lock) {
+                        if (cameraDevice === device) cameraDevice = null
+                        if (sessionGen.get() == myGen) active = false
+                    }
                     runCatching { device.close() }
-                    if (cameraDevice === device) cameraDevice = null
-                    if (sessionGen.get() == myGen) active = false
                 }
 
                 override fun onError(device: CameraDevice, error: Int) {
+                    val report = synchronized(lock) {
+                        if (cameraDevice === device) cameraDevice = null
+                        if (sessionGen.get() == myGen) {
+                            active = false
+                            true
+                        } else {
+                            false
+                        }
+                    }
                     runCatching { device.close() }
-                    if (cameraDevice === device) cameraDevice = null
-                    if (sessionGen.get() == myGen) {
-                        active = false
+                    if (report) {
                         onError("Camera error ($error).")
                     }
                 }
             }, bgHandler)
         }.onFailure { err ->
-            active = false
+            synchronized(lock) { if (sessionGen.get() == myGen) active = false }
             onError(err.message ?: "Camera unavailable.")
         }
     }
 
     fun close() {
-        sessionGen.incrementAndGet()
-        active = false
-        runCatching { captureSession?.close() }
-        runCatching { cameraDevice?.close() }
-        runCatching { imageReader?.close() }
-        runCatching { thread?.quitSafely() }
-        captureSession = null
-        cameraDevice = null
-        imageReader = null
-        handler = null
-        thread = null
+        val oldSession: CameraCaptureSession?
+        val oldDevice: CameraDevice?
+        val oldReader: ImageReader?
+        val oldThread: HandlerThread?
+        synchronized(lock) {
+            sessionGen.incrementAndGet()
+            active = false
+            oldSession = captureSession
+            oldDevice = cameraDevice
+            oldReader = imageReader
+            oldThread = thread
+            captureSession = null
+            cameraDevice = null
+            imageReader = null
+            handler = null
+            thread = null
+        }
+        runCatching { oldSession?.close() }
+        runCatching { oldDevice?.close() }
+        runCatching { oldReader?.close() }
+        runCatching { oldThread?.quitSafely() }
     }
 }

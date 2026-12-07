@@ -339,7 +339,8 @@ class ExtendedMultiplayerAppTest {
                 override fun startDiscovery(
                     profile: com.cardgames.core.model.PlayerProfile,
                     settings: com.cardgames.app.network.NetworkSettings,
-                    listener: com.cardgames.app.network.LobbyDiscoveryListener
+                    listener: com.cardgames.app.network.LobbyDiscoveryListener,
+                    forceRefreshOnlineRooms: Boolean
                 ) {
                     startDiscoveryCalls++
                 }
@@ -720,11 +721,12 @@ class ExtendedMultiplayerAppTest {
             NfcHcePayloadStore.clear()
         }
 
-        // Insecure ws:// remote host warning helper
+        // Insecure ws:// remote host warning helper (aligned with network_security_config.xml: loopback-only cleartext)
         assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://relay.example.com/ws"))
         assertFalse(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("wss://relay.example.com/ws"))
-        assertFalse(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://192.168.1.50:8080/ws"))
+        assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://192.168.1.50:8080/ws"))
         assertFalse(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://localhost:8080/ws"))
+        assertFalse(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://127.0.0.1:8080/ws"))
     }
 
     @Test
@@ -1532,9 +1534,7 @@ class ExtendedMultiplayerAppTest {
             }
 
             // Build a genuinely encrypted relay data frame from Bob -> Alice using msgId = 42
-            val alicePubField = com.cardgames.app.network.RemoteRelayTransport::class.java.getDeclaredField("localPubKeyEncoded")
-            alicePubField.isAccessible = true
-            val alicePub = alicePubField.get(aliceTransport) as String
+            val alicePub = aliceTransport.currentLocalPubKeyEncoded
             val sharedKey = com.cardgames.app.network.PeerChannelCrypto.deriveSharedAesKey(
                 localPrivateKey = bobKp.private,
                 remotePublicKeyEncoded = alicePub,
@@ -1545,7 +1545,7 @@ class ExtendedMultiplayerAppTest {
             val ct = com.cardgames.app.network.PeerChannelCrypto.encrypt(
                 sharedKey,
                 com.cardgames.app.network.WireCodec.encode(hello),
-                "MCG-WS-RELAY-V1".toByteArray(Charsets.UTF_8)
+                com.cardgames.app.network.RemoteRelayTransport.relayDataAad(bob.publicKeyHex, alice.publicKeyHex, 42)
             )
             val b64 = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(ct)
 
@@ -1556,6 +1556,13 @@ class ExtendedMultiplayerAppTest {
                 org.json.JSONObject().put("mcg_relay", true).put("k", "d").put("id", 42).put("i", 0).put("n", 1).put("b", badB64)
             )
             assertEquals(0, received.size)
+
+            // Relay tampering envelope "id" from 42 to 43 must fail GCM AAD authentication (S11/S12)
+            aliceTransport.handleRelayPayload(
+                bob.publicKeyHex,
+                org.json.JSONObject().put("mcg_relay", true).put("k", "d").put("id", 43).put("i", 0).put("n", 1).put("b", b64)
+            )
+            assertEquals("Tampered msgId envelope must fail GCM AAD authentication", 0, received.size)
 
             // Genuine msgId = 42 succeeds once
             val validDataFrame = org.json.JSONObject().put("mcg_relay", true).put("k", "d").put("id", 42).put("i", 0).put("n", 1).put("b", b64)
@@ -1624,6 +1631,186 @@ class ExtendedMultiplayerAppTest {
             assertEquals(com.cardgames.app.data.UiPreferences(), prefs)
         } finally {
             storeDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun codeRabbitSecurityAndIntegrityRegressions() {
+        // 1. UTF-8 multi-byte LobbyBeaconCodec encoding stays strictly <= 63 UTF-8 bytes (#22)
+        val unicodeName = "🃏プレイヤー🎉🔥".repeat(5)
+        val beacon = com.cardgames.app.network.LobbyBeaconCodec.encode(unicodeName, "hanafuda-koi-koi", 4, "AB12CD")
+        assertTrue(
+            "Beacon UTF-8 byte length must be <= 63, was ${beacon.toByteArray(Charsets.UTF_8).size}",
+            beacon.toByteArray(Charsets.UTF_8).size <= 63
+        )
+        val parsedBeacon = com.cardgames.app.network.LobbyBeaconCodec.parse(beacon)
+        assertEquals("AB12CD", parsedBeacon.roomCode)
+        assertEquals(4, parsedBeacon.maxPlayers)
+
+        // 2. PeerReady cannot steal another peer's claimed seat (#24) & SeatMove cannot spoof another seat (#13)
+        val hostProfile = com.cardgames.core.crypto.Ed25519.createProfile("Host")
+        val guestA = com.cardgames.core.crypto.Ed25519.createProfile("GuestA")
+        val guestB = com.cardgames.core.crypto.Ed25519.createProfile("GuestB")
+        val coord = com.cardgames.app.network.MultiplayerSessionCoordinator(hostProfile)
+        val transport = object : com.cardgames.core.protocol.PeerTransport {
+            override val localPeerId = hostProfile.publicKeyHex
+            var listener: ((String, com.cardgames.core.protocol.TableMessage) -> Unit)? = null
+            override fun sendToPeer(targetPeerId: String, message: com.cardgames.core.protocol.TableMessage) = Unit
+            override fun broadcast(message: com.cardgames.core.protocol.TableMessage) = Unit
+            override fun setMessageListener(listener: (String, com.cardgames.core.protocol.TableMessage) -> Unit) {
+                this.listener = listener
+            }
+            override fun connectedPeerIds(): Set<String> = setOf(guestA.publicKeyHex, guestB.publicKeyHex)
+        }
+        coord.attachTransport(transport, com.cardgames.app.network.TransportChannelKind.LOCAL_LAN)
+        val registry = com.cardgames.core.families.DefaultFamilyRegistry.create()
+        val spades = registry.getPreset("spades")!!
+        val code = coord.hostRoom(spades, spades.defaultRuleset, 4, com.cardgames.app.network.TransportChannelKind.LOCAL_LAN)
+        transport.listener?.invoke(guestA.publicKeyHex, com.cardgames.core.protocol.TableMessage.PeerHello(code, guestA.publicKeyHex, "GuestA"))
+        transport.listener?.invoke(guestB.publicKeyHex, com.cardgames.core.protocol.TableMessage.PeerHello(code, guestB.publicKeyHex, "GuestB"))
+        transport.listener?.invoke(guestA.publicKeyHex, com.cardgames.core.protocol.TableMessage.PeerReady(code, guestA.publicKeyHex, true, claimedSeatIndex = 1))
+        assertEquals(guestA.publicKeyHex, coord.roomState.value.claimedSeats[1])
+        // GuestB attempts to steal seat 1 — must be rejected!
+        transport.listener?.invoke(guestB.publicKeyHex, com.cardgames.core.protocol.TableMessage.PeerReady(code, guestB.publicKeyHex, true, claimedSeatIndex = 1))
+        assertEquals("Seat 1 must remain owned by GuestA", guestA.publicKeyHex, coord.roomState.value.claimedSeats[1])
+        // Out-of-bounds seat claim must be rejected
+        transport.listener?.invoke(guestB.publicKeyHex, com.cardgames.core.protocol.TableMessage.PeerReady(code, guestB.publicKeyHex, true, claimedSeatIndex = 99))
+        assertNull(coord.roomState.value.claimedSeats[99])
+
+        // SeatMove seat-spoofing check (#13, S07)
+        val deliveredMoves = mutableListOf<String>()
+        coord.onRemoteSeatMove = { _, _, encoded -> deliveredMoves += encoded }
+        coord.updateActiveMatchContext(
+            "m-spoof",
+            listOf(
+                Seat(0, hostProfile.publicKeyHex, "Host"),
+                Seat(1, guestA.publicKeyHex, "GuestA"),
+                Seat(2, guestB.publicKeyHex, "GuestB")
+            )
+        )
+        // GuestA owns seat 1 but encodes ACT:0:PASS targeting host seat 0 — must be dropped!
+        transport.listener?.invoke(
+            guestA.publicKeyHex,
+            com.cardgames.core.protocol.TableMessage.SeatMove("m-spoof", seatIndex = 1, encodedAction = "ACT:0:PASS", sequenceNumber = 1)
+        )
+        assertTrue("Spoofed seat in encodedAction must be dropped", deliveredMoves.isEmpty())
+        // Genuine seat 1 move is accepted
+        transport.listener?.invoke(
+            guestA.publicKeyHex,
+            com.cardgames.core.protocol.TableMessage.SeatMove("m-spoof", seatIndex = 1, encodedAction = "ACT:1:PASS", sequenceNumber = 2)
+        )
+        assertEquals(listOf("ACT:1:PASS"), deliveredMoves)
+
+        // 3. Stale turn packet rollback & unauthorized outsider rejection (S15, summary #11/#17)
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        val (malloryVm, malloryDir) = newViewModel("Mallory")
+        try {
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
+            )
+            aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
+            assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
+
+            // Advance Bob's local table by 1 move
+            val activeCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val activeSeat = activeCtrl.snapshot().activeSeatIndex
+            val snapBefore = activeCtrl.snapshot(defaultViewerSeat = activeSeat, forceViewerSeat = true)
+            if (snapBefore.legalCardIds.isNotEmpty()) {
+                val card = snapBefore.handCards.first { it.id in snapBefore.legalCardIds }
+                activeCtrl.playSelectedCardsWithResult(activeSeat, listOf(card))
+            } else {
+                activeCtrl.triggerAction(activeSeat, "DRAW")
+            }
+            val advancedCount = activeCtrl.currentActionHistory().size
+            assertTrue("Local match must have advanced", advancedCount > 0)
+
+            // Re-importing the older signed firstCode must be rejected without rolling back progress
+            assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
+            val afterStaleCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertEquals(advancedCount, afterStaleCtrl.currentActionHistory().size)
+
+            // Outsider Mallory signing a newer packet for the same matchId must be rejected (S15)
+            val forgedResync = activeCtrl.exportResyncState().let { st ->
+                st.copy(actionHistory = st.actionHistory + "ACT:0:DRAW")
+            }
+            val forgedPacket = com.cardgames.core.protocol.MessageTurnCodec.createSignedPacket(
+                resyncState = forgedResync,
+                profile = malloryVm.uiState.value.profile,
+                turnSequence = 999_999
+            )
+            val forgedCode = com.cardgames.core.protocol.MessageTurnCodec.encode(forgedPacket)
+            assertNull("Outsider signed turn packet must be rejected", bobVm.importTurnCode(forgedCode))
+
+            // 4. Pass-and-Play forceViewerSeat prevents Browser Host hand leakage (S05)
+            val pnpCtrl = com.cardgames.core.engine.TableMatchController(
+                matchId = "pnp-s05",
+                preset = preset,
+                ruleset = preset.defaultRuleset,
+                playMode = PlayMode.PASS_AND_PLAY,
+                seats = seats
+            )
+            pnpCtrl.confirmPassAndPlayHandoff()
+            val seat0View = pnpCtrl.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
+            val seat1View = pnpCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+            assertEquals(0, seat0View.viewingSeatIndex)
+            assertEquals(1, seat1View.viewingSeatIndex)
+            assertNotEquals(
+                "Seat 1 forced browser snapshot must not receive seat 0's hand",
+                seat0View.handCards.map { it.id },
+                seat1View.handCards.map { it.id }
+            )
+        } finally {
+            aliceDir.deleteRecursively()
+            bobDir.deleteRecursively()
+            malloryDir.deleteRecursively()
+        }
+
+        // 5. Deleting last paused match retires legacy JSON & empty pb is authoritative (#16),
+        //    and restoring backed-up profile.json + paused_matches.pb without secrets rebinds local seat (#25)
+        val persistDir = java.nio.file.Files.createTempDirectory("mcg-cr-persist").toFile()
+        try {
+            val repo1 = com.cardgames.app.data.LocalPersistenceRepository(persistDir)
+            val origProfile = repo1.loadOrCreateProfile()
+            val preset = com.cardgames.core.families.DefaultFamilyRegistry.create().getPreset("spades")!!
+            val paused = com.cardgames.core.storage.PausedMatchSnapshot(
+                matchId = "restore-m1",
+                rulesetCode = com.cardgames.core.model.RulesetCodec.toShareCode(preset.defaultRuleset),
+                familyId = preset.familyId,
+                presetId = preset.id,
+                fairPlayMode = com.cardgames.core.model.FairPlayMode.HOST_DEALT,
+                dealNumber = 1,
+                seatScores = mapOf("0" to 0, "1" to 0),
+                savedAtEpochMs = System.currentTimeMillis(),
+                playMode = PlayMode.SOLO_AI,
+                seats = listOf(
+                    Seat(0, "other-peer", "Other"),
+                    Seat(1, origProfile.publicKeyHex, "OriginalName")
+                )
+            )
+            repo1.savePausedMatch(paused)
+            // Simulate cloud backup restore: delete device-bound .mcg_secrets directory while retaining profile.json & paused_matches.pb
+            java.io.File(persistDir, ".mcg_secrets").deleteRecursively()
+            val repo2 = com.cardgames.app.data.LocalPersistenceRepository(persistDir)
+            val restoredProfile = repo2.loadOrCreateProfile()
+            assertNotEquals("Restore must mint a fresh keypair", origProfile.publicKeyHex, restoredProfile.publicKeyHex)
+            val restoredMatches = repo2.loadPausedMatches()
+            assertEquals(1, restoredMatches.size)
+            assertEquals(
+                "Restored paused match seat 1 must be rebound to new device identity",
+                restoredProfile.publicKeyHex,
+                restoredMatches.first().seats.first { it.seatIndex == 1 }.peerId
+            )
+            // Deleting the last paused match writes 0-byte pb and returns empty even if a legacy JSON file existed
+            java.io.File(persistDir, "paused_matches.json").writeText("""[{"matchId":"stale"}]""")
+            repo2.removePausedMatch("restore-m1")
+            assertTrue("Empty paused_matches.pb must be authoritative", repo2.loadPausedMatches().isEmpty())
+            assertFalse("Legacy paused_matches.json must be retired", java.io.File(persistDir, "paused_matches.json").exists())
+        } finally {
+            persistDir.deleteRecursively()
         }
     }
 

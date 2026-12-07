@@ -21,6 +21,7 @@ import (
 
 const (
 	wsMagicGUID             = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+	opContinuationFrame     = 0x0
 	opTextFrame             = 0x1
 	opCloseFrame            = 0x8
 	opPingFrame             = 0x9
@@ -28,6 +29,7 @@ const (
 	defaultWriteTimeout     = 5 * time.Second
 	maxControlFramePayload  = 125
 	maxControlFramesPerRead = 16
+	controlFrameWindow      = 10 * time.Second
 )
 
 var (
@@ -79,6 +81,9 @@ func upgradeWebSocket(w http.ResponseWriter, r *http.Request) (*wsConn, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Clear any HTTP server ReadTimeout carried over from the upgrade request;
+	// handleWS sets explicit WebSocket read deadlines via SetReadTimeout.
+	_ = netConn.SetReadDeadline(time.Time{})
 
 	accept := computeAcceptKey(key)
 	resp := fmt.Sprintf(
@@ -143,6 +148,10 @@ func (c *wsConn) SetReadTimeout(d time.Duration) {
 
 func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 	controlCount := 0
+	controlWindowStart := time.Now()
+	inFragment := false
+	var fragBuf []byte
+
 	if c.readTimeout > 0 {
 		// Enforce a single overall deadline across control frames so Ping/Pong traffic
 		// cannot repeatedly extend preJoinTimeout or readTimeout.
@@ -160,12 +169,12 @@ func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 		if !c.isClient && !masked {
 			return nil, ErrUnmaskedFrame
 		}
-		if !fin || rsv != 0 {
+		if rsv != 0 {
 			return nil, ErrProtocol
 		}
 		length := int64(header[1] & 0x7F)
 		isControl := (opcode & 0x08) != 0
-		if isControl && length > maxControlFramePayload {
+		if isControl && (!fin || length > maxControlFramePayload) {
 			return nil, ErrProtocol
 		}
 
@@ -207,14 +216,40 @@ func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 
 		switch opcode {
 		case opTextFrame:
-			return payload, nil
+			if inFragment {
+				return nil, ErrProtocol
+			}
+			if fin {
+				return payload, nil
+			}
+			inFragment = true
+			fragBuf = append(fragBuf[:0], payload...)
+		case opContinuationFrame:
+			if !inFragment {
+				return nil, ErrProtocol
+			}
+			if int64(len(fragBuf))+int64(len(payload)) > maxBytes {
+				return nil, ErrPayloadTooLarge
+			}
+			fragBuf = append(fragBuf, payload...)
+			if fin {
+				return fragBuf, nil
+			}
 		case opPingFrame:
+			if time.Since(controlWindowStart) >= controlFrameWindow {
+				controlCount = 0
+				controlWindowStart = time.Now()
+			}
 			controlCount++
 			if controlCount > maxControlFramesPerRead {
 				return nil, ErrTooManyControlFrames
 			}
 			_ = c.writeFrame(opPongFrame, payload)
 		case opPongFrame:
+			if time.Since(controlWindowStart) >= controlFrameWindow {
+				controlCount = 0
+				controlWindowStart = time.Now()
+			}
 			controlCount++
 			if controlCount > maxControlFramesPerRead {
 				return nil, ErrTooManyControlFrames

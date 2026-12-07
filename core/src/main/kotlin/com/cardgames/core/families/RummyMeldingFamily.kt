@@ -43,12 +43,29 @@ object RummyMeldingEngine {
         return false
     }
 
+    private val CANASTA_PRESETS = setOf(
+        "canasta", "buraco", "hand-and-foot", "samba-canasta", "bolivia-canasta", "tranca-brazil", "biriba-greek"
+    )
+
+    private fun isCanastaFamily(ruleset: Ruleset): Boolean =
+        ruleset.presetId in CANASTA_PRESETS || ruleset.boolRule("allowSevenCardSets", false)
+
     fun isValidSet(cards: List<Card>, ruleset: Ruleset, cutWildRank: Int? = null): Boolean {
-        if (cards.size !in 3..4) return false
+        val canasta = isCanastaFamily(ruleset)
+        val maxSize = if (canasta) 7 else 4
+        if (cards.size !in 3..maxSize) return false
+        val wilds = cards.filter { isWild(it, ruleset, cutWildRank) }
         val naturals = cards.filterNot { isWild(it, ruleset, cutWildRank) }
-        if (naturals.isEmpty()) return false
+        if (naturals.isEmpty()) {
+            return canasta && ruleset.boolRule("wildCanastaAllowed", false) && cards.size == 7
+        }
         val rank = naturals.first().rank
         if (naturals.any { it.rank != rank }) return false
+        if (canasta) {
+            if (naturals.size < 2 && wilds.isNotEmpty()) return false
+            if (wilds.size > 3) return false
+            return true
+        }
         val requireDistinctSuits = ruleset.boolRule("distinctSuitSets", true)
         return !requireDistinctSuits || naturals.map { it.suit }.toSet().size == naturals.size
     }
@@ -111,32 +128,29 @@ object RummyMeldingEngine {
         return sets >= requiredSets && runs >= requiredRuns
     }
 
-    /**
-     * Finds the optimal disjoint meld partition minimizing unmatched deadwood, honoring:
-     *  - Sets (3–4 of a kind) and Runs (Ace-high Q-K-A AND Ace-low A-2-3)
-     *  - Wild cards (Jokers / Deuces when enabled)
-     *  - Exact backtracking search on standard hands (<= 15 cards) so Sets vs Runs never greedily block Gin.
-     */
-    fun extractOptimalMelds(hand: List<Card>, ruleset: Ruleset): Pair<List<RummyMeld>, Int> {
-        if (hand.isEmpty()) return emptyList<RummyMeld>() to 0
+    private fun buildCandidateMelds(hand: List<Card>, ruleset: Ruleset): List<RummyMeld> {
         val wilds = hand.filter { isWild(it, ruleset) }
         val naturals = hand.filterNot { isWild(it, ruleset) }
         val candidates = mutableListOf<RummyMeld>()
 
-        // 1. Candidate Sets (natural-only and wild-assisted)
+        // 1. Candidate Sets (enumerate every 3-card subset of a 4-of-a-kind so a 4th card stays free for runs)
         for ((_, group) in naturals.groupBy { it.rank }) {
             val distinctSuit = group.distinctBy { it.suit }
-            if (distinctSuit.size >= 3) {
-                val c3 = distinctSuit.take(3)
-                if (isValidSet(c3, ruleset)) candidates += RummyMeld(MeldType.SET, c3, isPureNatural = true)
-            }
-            if (distinctSuit.size >= 4) {
-                val c4 = distinctSuit.take(4)
-                if (isValidSet(c4, ruleset)) candidates += RummyMeld(MeldType.SET, c4, isPureNatural = true)
+            if (distinctSuit.size == 3) {
+                if (isValidSet(distinctSuit, ruleset)) candidates += RummyMeld(MeldType.SET, distinctSuit, isPureNatural = true)
+            } else if (distinctSuit.size >= 4) {
+                val base4 = distinctSuit.take(4)
+                for (drop in 0 until 4) {
+                    val c3 = base4.filterIndexed { i, _ -> i != drop }
+                    if (isValidSet(c3, ruleset)) candidates += RummyMeld(MeldType.SET, c3, isPureNatural = true)
+                }
+                if (isValidSet(base4, ruleset)) candidates += RummyMeld(MeldType.SET, base4, isPureNatural = true)
             }
             if (distinctSuit.size == 2 && wilds.isNotEmpty()) {
-                val cw = distinctSuit + wilds.first()
-                if (isValidSet(cw, ruleset)) candidates += RummyMeld(MeldType.SET, cw, isPureNatural = false)
+                for (w in wilds) {
+                    val cw = distinctSuit + w
+                    if (isValidSet(cw, ruleset)) candidates += RummyMeld(MeldType.SET, cw, isPureNatural = false)
+                }
             }
         }
 
@@ -150,7 +164,6 @@ object RummyMeldingEngine {
                 orderings += suited.distinctBy { it.rank }.map { (if (it.rank == 14) 1 else it.rank) to it }.sortedBy { it.first }
             }
             for (ord in orderings) {
-                // Pure runs of length 3..5
                 for (start in ord.indices) {
                     var end = start
                     while (end + 1 < ord.size && ord[end + 1].first == ord[end].first + 1) {
@@ -164,7 +177,6 @@ object RummyMeldingEngine {
                         }
                     }
                 }
-                // Wild-assisted 3-card runs (e.g., 5-wild-7 or 5-6-wild)
                 if (wilds.isNotEmpty()) {
                     for (i in 0 until ord.size - 1) {
                         val gap = ord[i + 1].first - ord[i].first
@@ -180,12 +192,21 @@ object RummyMeldingEngine {
                 }
             }
         }
+        return candidates.distinctBy { it.type to it.cards.map { c -> c.id }.toSet() }
+    }
 
-        val uniqueCandidates = candidates.distinctBy { it.type to it.cards.map { c -> c.id }.toSet() }
+    /**
+     * Finds the optimal disjoint meld partition minimizing unmatched deadwood, honoring:
+     *  - Sets (3–4 of a kind, with every 3-card subset of a 4-of-a-kind explored) and Runs (Ace-high & Ace-low)
+     *  - Wild cards (Jokers / Deuces when enabled)
+     *  - Exact backtracking search on standard hands (<= 15 cards) so Sets vs Runs never greedily block Gin.
+     */
+    fun extractOptimalMelds(hand: List<Card>, ruleset: Ruleset): Pair<List<RummyMeld>, Int> {
+        if (hand.isEmpty()) return emptyList<RummyMeld>() to 0
+        val uniqueCandidates = buildCandidateMelds(hand, ruleset)
         val totalHandDw = hand.sumOf { cardDeadwoodValue(it) }
         if (uniqueCandidates.isEmpty()) return emptyList<RummyMeld>() to totalHandDw
 
-        // Exact backtracking over disjoint candidate melds (fast for <= 15 cards)
         val candIdSets = uniqueCandidates.map { it.cards.map { c -> c.id }.toSet() }
         val candSavedDw = uniqueCandidates.map { it.cards.sumOf { c -> cardDeadwoodValue(c) } }
         var bestSaved = 0
@@ -215,10 +236,65 @@ object RummyMeldingEngine {
         return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
     }
 
+    /**
+     * Searches specifically for a disjoint meld partition of [hand] (combined with [existingTableMelds])
+     * whose unmatched deadwood is <= [maxDeadwood] AND satisfies Indian Rummy's sequence rules
+     * (at least 1 pure natural sequence and 2 total sequences).
+     */
+    fun findValidIndianRummyDeclaration(
+        hand: List<Card>,
+        ruleset: Ruleset,
+        existingTableMelds: List<RummyMeld> = emptyList(),
+        maxDeadwood: Int = 0
+    ): Pair<List<RummyMeld>, Int>? {
+        if (hand.isEmpty()) {
+            return if (validateIndianRummyDeclaration(existingTableMelds, ruleset)) emptyList<RummyMeld>() to 0 else null
+        }
+        // Prefer runs first so sequence-satisfying partitions are discovered early
+        val uniqueCandidates = buildCandidateMelds(hand, ruleset).sortedByDescending {
+            when {
+                it.type == MeldType.RUN && it.isPureNatural -> 2
+                it.type == MeldType.RUN -> 1
+                else -> 0
+            }
+        }
+        val totalHandDw = hand.sumOf { cardDeadwoodValue(it) }
+        val candIdSets = uniqueCandidates.map { it.cards.map { c -> c.id }.toSet() }
+        val candSavedDw = uniqueCandidates.map { it.cards.sumOf { c -> cardDeadwoodValue(c) } }
+        var best: Pair<List<RummyMeld>, Int>? = null
+        var nodesVisited = 0
+        val maxNodes = 8_000
+
+        fun dfs(idx: Int, usedIds: MutableSet<Int>, currentSaved: Int, chosen: MutableList<RummyMeld>) {
+            if (++nodesVisited > maxNodes) return
+            val remainingDw = (totalHandDw - currentSaved).coerceAtLeast(0)
+            if (remainingDw <= maxDeadwood &&
+                validateIndianRummyDeclaration(chosen + existingTableMelds, ruleset) &&
+                (best == null || remainingDw < best!!.second)
+            ) {
+                best = chosen.toList() to remainingDw
+            }
+            if (best?.second == 0 || idx >= uniqueCandidates.size) return
+            for (i in idx until uniqueCandidates.size) {
+                val ids = candIdSets[i]
+                if (ids.none { it in usedIds }) {
+                    usedIds.addAll(ids)
+                    chosen += uniqueCandidates[i]
+                    dfs(i + 1, usedIds, currentSaved + candSavedDw[i], chosen)
+                    chosen.removeAt(chosen.size - 1)
+                    usedIds.removeAll(ids)
+                }
+            }
+        }
+        dfs(0, mutableSetOf(), 0, mutableListOf())
+        return best
+    }
+
     fun estimateDeadwood(hand: List<Card>, ruleset: Ruleset): Int =
         extractOptimalMelds(hand, ruleset).second
 
     fun createDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): RummyDealState {
+        require(seatCount >= 1) { "seatCount must be >= 1" }
         val handSize = ruleset.intRule(
             "initialHandSize",
             when (ruleset.presetId) {
@@ -228,10 +304,15 @@ object RummyMeldingEngine {
                 else -> 7
             }
         )
+        require(handSize >= 1) { "initialHandSize must be >= 1" }
+        val required = seatCount * handSize + 1
+        require(shuffledCards.size >= required) {
+            "Insufficient cards (${shuffledCards.size}) for $seatCount seats × $handSize cards + starter (need $required)"
+        }
         var cursor = 0
         val hands = linkedMapOf<Int, List<Card>>()
         for (s in 0 until seatCount) {
-            hands[s] = shuffledCards.subList(cursor, (cursor + handSize).coerceAtMost(shuffledCards.size)).toList()
+            hands[s] = shuffledCards.subList(cursor, cursor + handSize).toList()
             cursor += handSize
         }
         val firstDiscard = shuffledCards.getOrNull(cursor)
@@ -279,10 +360,18 @@ object RummyMeldingEngine {
         require(card in hand) { "Card ${card.code} not in Seat $seatIndex hand" }
         val remaining = hand - card
         val updatedHands = state.hands + (seatIndex to remaining)
-        val (melds, deadwood) = extractOptimalMelds(remaining, state.ruleset)
-        val pureSeqOk = !state.ruleset.boolRule("requirePureSequence", false) ||
-            validateIndianRummyDeclaration(melds + state.tableMelds.filter { it.first == seatIndex }.map { it.second }, state.ruleset)
-        val wentOut = (remaining.isEmpty() || deadwood == 0) && pureSeqOk
+        val seatTableMelds = state.tableMelds.filter { it.first == seatIndex }.map { it.second }
+        val requirePure = state.ruleset.boolRule("requirePureSequence", false)
+        val deadwood: Int
+        val wentOut: Boolean
+        if (requirePure) {
+            val validDecl = findValidIndianRummyDeclaration(remaining, state.ruleset, seatTableMelds, maxDeadwood = 0)
+            deadwood = validDecl?.second ?: extractOptimalMelds(remaining, state.ruleset).second
+            wentOut = validDecl != null
+        } else {
+            deadwood = extractOptimalMelds(remaining, state.ruleset).second
+            wentOut = remaining.isEmpty() || deadwood == 0
+        }
         val nextStateBase = state.copy(
             hands = updatedHands,
             discardPile = state.discardPile + card,
@@ -303,10 +392,11 @@ object RummyMeldingEngine {
     }
 
     fun supportsTableMelds(ruleset: Ruleset): Boolean =
-        ruleset.presetId != "gin-rummy"
+        ruleset.presetId != "gin-rummy" && ruleset.boolRule("tableMeldingAllowed", true)
 
     fun meldCards(state: RummyDealState, seatIndex: Int, cards: List<Card>): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex && state.hasDrawnThisTurn)
+        require(supportsTableMelds(state.ruleset)) { "Table melding is disabled by House Rules" }
         require(cards.size >= 3) { "A meld requires at least 3 cards." }
         val hand = state.hands.getValue(seatIndex)
         require(cards.all { c -> hand.any { it.id == c.id } }) { "All melded cards must be in your hand." }
@@ -319,10 +409,17 @@ object RummyMeldingEngine {
         val sortedCards = if (meldType == MeldType.RUN) cards.sortedBy { it.rank } else cards
         val meld = RummyMeld(type = meldType, cards = sortedCards, isPureNatural = pureNatural)
         val remaining = hand.filter { c -> cards.none { it.id == c.id } }
+        val nextTableMelds = state.tableMelds + (seatIndex to meld)
         val wentOut = remaining.isEmpty()
+        if (wentOut && state.ruleset.boolRule("requirePureSequence", false)) {
+            val seatMelds = nextTableMelds.filter { it.first == seatIndex }.map { it.second }
+            require(validateIndianRummyDeclaration(seatMelds, state.ruleset)) {
+                "Cannot go out without at least 1 pure natural sequence and 2 total sequences"
+            }
+        }
         val nextState = state.copy(
             hands = state.hands + (seatIndex to remaining),
-            tableMelds = state.tableMelds + (seatIndex to meld)
+            tableMelds = nextTableMelds
         )
         return if (wentOut) {
             nextState.copy(
@@ -336,7 +433,7 @@ object RummyMeldingEngine {
     }
 
     fun findLayOffTargets(state: RummyDealState, seatIndex: Int): List<Pair<Card, Int>> {
-        if (state.tableMelds.isEmpty()) return emptyList()
+        if (state.tableMelds.isEmpty() || !supportsTableMelds(state.ruleset)) return emptyList()
         val hand = state.hands[seatIndex].orEmpty()
         val results = mutableListOf<Pair<Card, Int>>()
         for (card in hand) {
@@ -358,6 +455,7 @@ object RummyMeldingEngine {
 
     fun layOffCard(state: RummyDealState, seatIndex: Int, card: Card, meldIndex: Int): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex && state.hasDrawnThisTurn)
+        require(supportsTableMelds(state.ruleset)) { "Table melding is disabled by House Rules" }
         require(meldIndex in state.tableMelds.indices) { "Invalid meld index" }
         val hand = state.hands.getValue(seatIndex)
         require(hand.any { it.id == card.id }) { "Card not in hand" }
@@ -369,9 +467,16 @@ object RummyMeldingEngine {
         }
         require(valid) { "${card.displayName} cannot be laid off onto that meld." }
         val updatedMelds = state.tableMelds.toMutableList()
-        updatedMelds[meldIndex] = ownerSeat to meld.copy(cards = candidate)
+        val pureNatural = candidate.none { isWild(it, state.ruleset) }
+        updatedMelds[meldIndex] = ownerSeat to meld.copy(cards = candidate, isPureNatural = pureNatural)
         val remaining = hand.filter { it.id != card.id }
         val wentOut = remaining.isEmpty()
+        if (wentOut && state.ruleset.boolRule("requirePureSequence", false)) {
+            val seatMelds = updatedMelds.filter { it.first == seatIndex }.map { it.second }
+            require(validateIndianRummyDeclaration(seatMelds, state.ruleset)) {
+                "Cannot go out without at least 1 pure natural sequence and 2 total sequences"
+            }
+        }
         val nextState = state.copy(
             hands = state.hands + (seatIndex to remaining),
             tableMelds = updatedMelds
@@ -392,14 +497,19 @@ object RummyMeldingEngine {
 
     fun knockDeal(state: RummyDealState, seatIndex: Int): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex)
-        val (knockerMelds, knockerDw) = extractOptimalMelds(state.hands.getValue(seatIndex), state.ruleset)
+        val hand = state.hands.getValue(seatIndex)
         val threshold = state.ruleset.intRule("knockThreshold", 10)
-        require(knockerDw <= threshold) { "Deadwood $knockerDw exceeds knock limit $threshold" }
+        val knockerDw: Int
         if (state.ruleset.boolRule("requirePureSequence", false)) {
-            val allMelds = knockerMelds + state.tableMelds.filter { it.first == seatIndex }.map { it.second }
-            require(validateIndianRummyDeclaration(allMelds, state.ruleset)) {
-                "Declaration requires at least 1 pure natural sequence and 2 total sequences"
-            }
+            val seatTableMelds = state.tableMelds.filter { it.first == seatIndex }.map { it.second }
+            val decl = findValidIndianRummyDeclaration(hand, state.ruleset, seatTableMelds, maxDeadwood = threshold)
+                ?: throw IllegalArgumentException(
+                    "Declaration requires deadwood <= $threshold with at least 1 pure natural sequence and 2 total sequences"
+                )
+            knockerDw = decl.second
+        } else {
+            knockerDw = extractOptimalMelds(hand, state.ruleset).second
+            require(knockerDw <= threshold) { "Deadwood $knockerDw exceeds knock limit $threshold" }
         }
         val deadwoods = state.hands.mapValues { (_, h) -> estimateDeadwood(h, state.ruleset) }
         val opponents = deadwoods.filterKeys { it != seatIndex }

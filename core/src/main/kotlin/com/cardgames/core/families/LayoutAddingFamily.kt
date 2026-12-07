@@ -141,6 +141,10 @@ object LayoutAddingEngine {
     }
 
     fun createNinetyNineDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): NinetyNineDealState {
+        require(seatCount >= 1) { "seatCount must be >= 1" }
+        require(shuffledCards.size >= seatCount * 3) {
+            "Insufficient cards (${shuffledCards.size}) to deal 3 cards to $seatCount seats in 99"
+        }
         var cursor = 0
         val hands = linkedMapOf<Int, List<Card>>()
         for (s in 0 until seatCount) {

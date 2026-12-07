@@ -84,6 +84,8 @@ class TableMatchControllerSeamTest {
         assertTrue(controller.playSelectedCards(opener, listOf(card0)))
         val handoffSnap = controller.snapshot()
         assertEquals(other, handoffSnap.awaitingPrivacyHandoffForSeat)
+        assertTrue("Incoming player's hand must be redacted before privacy handoff confirmation", handoffSnap.handCards.isEmpty())
+        assertTrue("Legal card IDs must be redacted before privacy handoff confirmation", handoffSnap.legalCardIds.isEmpty())
 
         // Other Seat confirms handoff -> sees their own Hand
         controller.confirmPassAndPlayHandoff()
@@ -107,6 +109,7 @@ class TableMatchControllerSeamTest {
         assertTrue(ohCtrl.triggerAction(1, "BID_1"))
         assertTrue(ohCtrl.triggerAction(2, "BID_1"))
         assertTrue(ohCtrl.triggerAction(3, "BID_1"))
+        ohCtrl.confirmPassAndPlayHandoff()
         val totalTricks = ohCtrl.snapshot(0).handCards.size
         val forbiddenDealerBid = totalTricks - 3
         if (forbiddenDealerBid in 0..totalTricks) {
@@ -123,6 +126,7 @@ class TableMatchControllerSeamTest {
         assertTrue(tCtrl.triggerAction(2, "BID_3"))
         assertTrue(tCtrl.triggerAction(3, "BID_2"))
         assertTrue(tCtrl.triggerAction(0, "BID_2"))
+        tCtrl.confirmPassAndPlayHandoff()
         val trumpSnap = tCtrl.snapshot(1)
         assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, trumpSnap.phase)
         assertTrue(trumpSnap.actionButtons.any { it.id == "TRUMP_HEARTS" })

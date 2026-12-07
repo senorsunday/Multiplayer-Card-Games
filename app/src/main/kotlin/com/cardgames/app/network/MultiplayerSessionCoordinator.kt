@@ -6,6 +6,7 @@ import com.cardgames.core.protocol.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.security.SecureRandom
 import java.util.UUID
 
@@ -61,7 +62,7 @@ data class MultiplayerRoomState(
  */
 class MultiplayerSessionCoordinator(
     profile: PlayerProfile,
-    private var transport: PeerTransport? = null,
+    @Volatile private var transport: PeerTransport? = null,
     var onLobbySynced: (TableMessage.LobbySync) -> Unit = {},
     var onRemoteSeatMove: (matchId: String, seatIndex: Int, encodedAction: String) -> Unit = { _, _, _ -> },
     var onRulesPreviewReceived: (TableMessage.LobbyRulesPreview) -> Unit = {},
@@ -82,11 +83,12 @@ class MultiplayerSessionCoordinator(
     private val _roomState = MutableStateFlow(MultiplayerRoomState())
     val roomState: StateFlow<MultiplayerRoomState> = _roomState.asStateFlow()
 
+    @Volatile
     var tableSession: CardTableSession? = null
         private set
 
-    private var activeMatchId: String? = null
-    private var activeSeats: List<Seat> = emptyList()
+    @Volatile private var activeMatchId: String? = null
+    @Volatile private var activeSeats: List<Seat> = emptyList()
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
@@ -101,9 +103,10 @@ class MultiplayerSessionCoordinator(
         if (resetSession) {
             leaveRoom()
         } else {
-            val cur = _roomState.value
-            if (cur.isActive && localPeerId in cur.connectedPeers) {
-                _roomState.value = cur.copy(connectedPeers = cur.connectedPeers + (localPeerId to newProfile.displayName))
+            _roomState.update { cur ->
+                if (cur.isActive && localPeerId in cur.connectedPeers) {
+                    cur.copy(connectedPeers = cur.connectedPeers + (localPeerId to newProfile.displayName))
+                } else cur
             }
         }
     }
@@ -112,17 +115,26 @@ class MultiplayerSessionCoordinator(
         transport = newTransport
         // Construct CardTableSession first, then register our multiplexer listener so both receive every message.
         tableSession = CardTableSession(profile = profile, transport = newTransport)
-        newTransport.setMessageListener { fromPeerId, msg -> handleIncoming(fromPeerId, msg) }
+        newTransport.setMessageListener { fromPeerId, msg ->
+            if (transport !== newTransport) return@setMessageListener
+            handleIncoming(fromPeerId, msg)
+        }
         newTransport.setConnectionLifecycleListener(
-            onPeerDisconnected = { droppedPeerId -> handleTransportPeerDisconnected(droppedPeerId) },
-            onReconnected = { handleTransportReconnected() }
+            onPeerDisconnected = { droppedPeerId ->
+                if (transport !== newTransport) return@setConnectionLifecycleListener
+                handleTransportPeerDisconnected(droppedPeerId)
+            },
+            onReconnected = {
+                if (transport !== newTransport) return@setConnectionLifecycleListener
+                handleTransportReconnected()
+            }
         )
-        _roomState.value = _roomState.value.copy(transportKind = kind)
+        _roomState.update { it.copy(transportKind = kind) }
     }
 
     /**
      * Deterministically elects the backup Host when the active Host drops mid-match:
-     * chooses the lowest [Seat.seatIndex] non-AI human seat that is still connected.
+     * chooses the lowest [Seat.seatIndex] non-AI human seat with a valid P2P peer ID that is still connected.
      * Falls back to lexicographically lowest connected peer ID if seat roster is not yet finalized.
      */
     fun electBackupHost(
@@ -131,12 +143,19 @@ class MultiplayerSessionCoordinator(
         oldHostPeerId: String
     ): String? {
         val candidateFromSeats = seats
-            .filter { !it.isAi && !it.sittingOut && it.peerId != oldHostPeerId && it.peerId !in disconnectedPeerIds }
+            .filter {
+                !it.isAi &&
+                    !it.sittingOut &&
+                    it.peerId.isNotBlank() &&
+                    !it.peerId.startsWith("web-seat-") &&
+                    it.peerId != oldHostPeerId &&
+                    it.peerId !in disconnectedPeerIds
+            }
             .minByOrNull { it.seatIndex }
             ?.peerId
         if (candidateFromSeats != null) return candidateFromSeats
         return _roomState.value.connectedPeers.keys
-            .filter { it != oldHostPeerId && it !in disconnectedPeerIds }
+            .filter { it.isNotBlank() && !it.startsWith("web-seat-") && it != oldHostPeerId && it !in disconnectedPeerIds }
             .minOrNull()
     }
 
@@ -158,7 +177,11 @@ class MultiplayerSessionCoordinator(
         } else {
             InviteLinkCodec.encode(InviteLinkPayload(roomCode = code, presetId = preset.id))
         }
-        transport?.setMessageListener { fromPeerId, msg -> handleIncoming(fromPeerId, msg) }
+        val activeTransport = transport
+        activeTransport?.setMessageListener { fromPeerId, msg ->
+            if (transport !== activeTransport) return@setMessageListener
+            handleIncoming(fromPeerId, msg)
+        }
         val existingPeers = _roomState.value.connectedPeers.takeIf { _roomState.value.isActive }
             ?: mapOf(localPeerId to profile.displayName)
         val existingSpectators = if (_roomState.value.isActive) _roomState.value.spectators else emptyList()
@@ -188,23 +211,34 @@ class MultiplayerSessionCoordinator(
         roomCode: String,
         hostPeerId: String? = null,
         transportKind: TransportChannelKind = _roomState.value.transportKind,
-        asSpectator: Boolean = false
+        asSpectator: Boolean = false,
+        sendHello: Boolean = true
     ) {
         val clean = roomCode.trim().uppercase()
-        transport?.setMessageListener { fromPeerId, msg -> handleIncoming(fromPeerId, msg) }
+        val activeTransport = transport
+        activeTransport?.setMessageListener { fromPeerId, msg ->
+            if (transport !== activeTransport) return@setMessageListener
+            handleIncoming(fromPeerId, msg)
+        }
+        val prev = _roomState.value
+        val effectiveHostPeerId = when {
+            !hostPeerId.isNullOrBlank() -> hostPeerId
+            prev.isActive && prev.roomCode == clean && prev.hostPeerId.isNotBlank() -> prev.hostPeerId
+            else -> ""
+        }
         val peers = linkedMapOf<String, String>()
         if (!asSpectator) {
             peers[localPeerId] = profile.displayName
         }
-        if (!hostPeerId.isNullOrBlank() && hostPeerId != localPeerId) {
-            peers[hostPeerId] = "Host"
+        if (effectiveHostPeerId.isNotBlank() && effectiveHostPeerId != localPeerId) {
+            peers[effectiveHostPeerId] = prev.connectedPeers[effectiveHostPeerId] ?: "Host"
         }
         val localSpectators = if (asSpectator) listOf(Spectator(localPeerId, profile.displayName)) else emptyList()
         _roomState.value = MultiplayerRoomState(
             isActive = true,
             isHost = false,
             isSpectator = asSpectator,
-            hostPeerId = hostPeerId.orEmpty(),
+            hostPeerId = effectiveHostPeerId,
             hostTerm = 0,
             roomCode = clean,
             transportKind = transportKind,
@@ -216,14 +250,24 @@ class MultiplayerSessionCoordinator(
                 "Connected to Room $clean via ${transportKind.label}"
             }
         )
+        if (sendHello) {
+            sendPeerHelloNow()
+        }
+    }
+
+    /** Sends [TableMessage.PeerHello] for the active room once a transport link is actually ready. */
+    fun sendPeerHelloNow(targetPeerId: String? = null) {
+        val cur = _roomState.value
+        if (!cur.isActive || cur.isHost || cur.roomCode.isBlank()) return
         val hello = TableMessage.PeerHello(
-            roomCode = clean,
+            roomCode = cur.roomCode,
             peerId = localPeerId,
             displayName = profile.displayName,
-            isSpectator = asSpectator
+            isSpectator = cur.isSpectator
         )
-        if (!hostPeerId.isNullOrBlank()) {
-            transport?.sendToPeer(hostPeerId, hello)
+        val dest = targetPeerId?.takeIf { it.isNotBlank() } ?: cur.hostPeerId.takeIf { it.isNotBlank() }
+        if (dest != null) {
+            transport?.sendToPeer(dest, hello)
         } else {
             transport?.broadcast(hello)
         }
@@ -233,20 +277,26 @@ class MultiplayerSessionCoordinator(
     fun setLocalReady(ready: Boolean, claimedSeatIndex: Int = -1) {
         val cur = _roomState.value
         if (!cur.isActive || cur.isSpectator) return
-        val nextReady = if (ready) cur.readyPeers + localPeerId else cur.readyPeers - localPeerId
-        val nextClaimed = cur.claimedSeats.toMutableMap().apply {
-            if (claimedSeatIndex >= 0) {
-                entries.removeAll { it.value == localPeerId }
-                put(claimedSeatIndex, localPeerId)
+        var acceptedClaim = -1
+        _roomState.update { state ->
+            val nextReady = if (ready) state.readyPeers + localPeerId else state.readyPeers - localPeerId
+            val maxSeats = (state.previewSeatCount ?: 32).coerceIn(2, 32)
+            val nextClaimed = state.claimedSeats.toMutableMap().apply {
+                val owner = this[claimedSeatIndex]
+                if (claimedSeatIndex in 0 until maxSeats && (owner == null || owner == localPeerId)) {
+                    entries.removeAll { it.value == localPeerId }
+                    put(claimedSeatIndex, localPeerId)
+                    acceptedClaim = claimedSeatIndex
+                }
             }
+            state.copy(readyPeers = nextReady, claimedSeats = nextClaimed)
         }
-        _roomState.value = cur.copy(readyPeers = nextReady, claimedSeats = nextClaimed)
         transport?.broadcast(
             TableMessage.PeerReady(
                 roomCode = cur.roomCode,
                 peerId = localPeerId,
                 ready = ready,
-                claimedSeatIndex = claimedSeatIndex
+                claimedSeatIndex = acceptedClaim
             )
         )
     }
@@ -539,38 +589,49 @@ class MultiplayerSessionCoordinator(
     }
 
     private fun handleIncoming(fromPeerId: String, msg: TableMessage) {
-        tableSession?.dispatchMessage(fromPeerId, msg)
         val cur = _roomState.value
         when (msg) {
             is TableMessage.PeerHello -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 if (msg.isSpectator) {
-                    if (cur.spectators.none { it.peerId == msg.peerId } && cur.spectators.size >= MAX_PEERS_OR_SPECTATORS) return
-                    val updatedSpecs = (cur.spectators.filterNot { it.peerId == msg.peerId } +
-                        Spectator(msg.peerId, cleanName))
-                    _roomState.value = cur.copy(
-                        spectators = updatedSpecs,
-                        statusMessage = "$cleanName is spectating Room ${cur.roomCode}"
-                    )
+                    _roomState.update { state ->
+                        if (state.spectators.none { it.peerId == msg.peerId } && state.spectators.size >= MAX_PEERS_OR_SPECTATORS) {
+                            state
+                        } else {
+                            val updatedSpecs = (state.spectators.filterNot { it.peerId == msg.peerId } +
+                                Spectator(msg.peerId, cleanName))
+                            state.copy(
+                                spectators = updatedSpecs,
+                                statusMessage = "$cleanName is spectating Room ${state.roomCode}"
+                            )
+                        }
+                    }
                 } else {
-                    if (!cur.connectedPeers.containsKey(msg.peerId) && cur.connectedPeers.size >= MAX_PEERS_OR_SPECTATORS) return
-                    val updated = cur.connectedPeers + (msg.peerId to cleanName)
-                    _roomState.value = cur.copy(
-                        connectedPeers = updated,
-                        disconnectedPeerIds = cur.disconnectedPeerIds - msg.peerId,
-                        statusMessage = "$cleanName joined Room ${cur.roomCode} (${updated.size} peers)"
-                    )
+                    _roomState.update { state ->
+                        if (!state.connectedPeers.containsKey(msg.peerId) && state.connectedPeers.size >= MAX_PEERS_OR_SPECTATORS) {
+                            state
+                        } else {
+                            val updated = state.connectedPeers + (msg.peerId to cleanName)
+                            state.copy(
+                                connectedPeers = updated,
+                                disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
+                                statusMessage = "$cleanName joined Room ${state.roomCode} (${updated.size} peers)"
+                            )
+                        }
+                    }
                 }
                 // Host automatically sends current rules preview to newly joined peers (#60)
-                if (cur.isHost && cur.previewPresetId != null && cur.syncedRulesetCode != null) {
+                val latest = _roomState.value
+                if (latest.isHost && latest.previewPresetId != null && latest.syncedRulesetCode != null) {
                     transport?.sendToPeer(
                         msg.peerId,
                         TableMessage.LobbyRulesPreview(
-                            roomCode = cur.roomCode,
-                            presetId = cur.previewPresetId,
-                            rulesetCode = cur.syncedRulesetCode,
-                            seatCount = cur.previewSeatCount ?: 4
+                            roomCode = latest.roomCode,
+                            presetId = latest.previewPresetId,
+                            rulesetCode = latest.syncedRulesetCode,
+                            seatCount = latest.previewSeatCount ?: 4
                         )
                     )
                 }
@@ -578,49 +639,65 @@ class MultiplayerSessionCoordinator(
             is TableMessage.PeerReady -> {
                 // Prevent a remote peer from forging another player's ready status or stealing their seat claim
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
-                val nextReady = if (msg.ready) cur.readyPeers + msg.peerId else cur.readyPeers - msg.peerId
-                val nextClaimed = cur.claimedSeats.toMutableMap().apply {
-                    if (msg.claimedSeatIndex >= 0) {
-                        entries.removeAll { it.value == msg.peerId }
-                        put(msg.claimedSeatIndex, msg.peerId)
+                tableSession?.dispatchMessage(fromPeerId, msg)
+                _roomState.update { state ->
+                    val nextReady = if (msg.ready) state.readyPeers + msg.peerId else state.readyPeers - msg.peerId
+                    val maxSeats = (state.previewSeatCount ?: 32).coerceIn(2, 32)
+                    val nextClaimed = state.claimedSeats.toMutableMap().apply {
+                        val owner = this[msg.claimedSeatIndex]
+                        if (msg.claimedSeatIndex in 0 until maxSeats && (owner == null || owner == msg.peerId)) {
+                            entries.removeAll { it.value == msg.peerId }
+                            put(msg.claimedSeatIndex, msg.peerId)
+                        }
                     }
+                    state.copy(readyPeers = nextReady, claimedSeats = nextClaimed)
                 }
-                _roomState.value = cur.copy(readyPeers = nextReady, claimedSeats = nextClaimed)
             }
             is TableMessage.LobbyRulesPreview -> {
                 if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return
-                _roomState.value = cur.copy(
-                    syncedRulesetCode = msg.rulesetCode,
-                    previewPresetId = msg.presetId,
-                    previewSeatCount = msg.seatCount,
-                    statusMessage = "Host selected ${msg.presetId} (${msg.seatCount} seats)"
-                )
+                tableSession?.dispatchMessage(fromPeerId, msg)
+                _roomState.update { state ->
+                    state.copy(
+                        syncedRulesetCode = msg.rulesetCode,
+                        previewPresetId = msg.presetId,
+                        previewSeatCount = msg.seatCount,
+                        statusMessage = "Host selected ${msg.presetId} (${msg.seatCount} seats)"
+                    )
+                }
                 onRulesPreviewReceived(msg)
             }
             is TableMessage.LobbySync -> {
-                // Once a host is established, reject spoofed LobbySync messages from non-host peers
+                // Enforce host authorization BEFORE forwarding to tableSession so a non-host peer
+                // cannot tamper with session host/seat/fairPlay state.
+                if (fromPeerId.isNotBlank() && msg.hostPeerId.isNotBlank() && msg.hostPeerId != fromPeerId) return
                 if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return
+                if (cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 activeMatchId = msg.matchId
                 activeSeats = msg.seats
                 val peerNames = msg.seats.filter { !it.isAi }.associate { it.peerId to it.displayName }
-                val amSpectator = msg.spectators.any { it.peerId == localPeerId } ||
-                    (cur.isSpectator && msg.seats.none { it.peerId == localPeerId })
-                _roomState.value = cur.copy(
-                    hostPeerId = msg.hostPeerId,
-                    isHost = msg.hostPeerId == localPeerId,
-                    isSpectator = amSpectator,
-                    fairPlayMode = msg.fairPlayMode,
-                    syncedRulesetCode = msg.rulesetCode,
-                    connectedPeers = cur.connectedPeers + peerNames,
-                    spectators = msg.spectators,
-                    botHeldSeats = emptySet(),
-                    disconnectedPeerIds = emptySet(),
-                    statusMessage = "Host started Match (${msg.seats.size} seats • ${msg.fairPlayMode.shortBadge})"
-                )
+                _roomState.update { state ->
+                    val amSpectator = msg.spectators.any { it.peerId == localPeerId } ||
+                        (state.isSpectator && msg.seats.none { it.peerId == localPeerId })
+                    state.copy(
+                        hostPeerId = msg.hostPeerId,
+                        isHost = msg.hostPeerId == localPeerId,
+                        isSpectator = amSpectator,
+                        fairPlayMode = msg.fairPlayMode,
+                        syncedRulesetCode = msg.rulesetCode,
+                        connectedPeers = state.connectedPeers + peerNames,
+                        spectators = msg.spectators,
+                        botHeldSeats = emptySet(),
+                        disconnectedPeerIds = emptySet(),
+                        statusMessage = "Host started Match (${msg.seats.size} seats • ${msg.fairPlayMode.shortBadge})"
+                    )
+                }
                 onLobbySynced(msg)
             }
             is TableMessage.SeatMove -> {
                 if (activeMatchId != null && msg.matchId != activeMatchId) return
+                val encodedSeat = msg.encodedAction.split(":", limit = 3).getOrNull(1)?.toIntOrNull()
+                if (encodedSeat == null || encodedSeat != msg.seatIndex) return
                 val targetSeat = activeSeats.firstOrNull { it.seatIndex == msg.seatIndex }
                 if (targetSeat != null && fromPeerId.isNotBlank()) {
                     val isSeatOwner = !targetSeat.isAi && targetSeat.peerId == fromPeerId
@@ -633,45 +710,57 @@ class MultiplayerSessionCoordinator(
                         return
                     }
                 }
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {
                 if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 registerProposal(msg)
             }
             is TableMessage.HouseRuleVote -> {
                 if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 applyProposalVote(msg)
             }
             is TableMessage.ResyncRequest -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
-                _roomState.value = cur.copy(
-                    connectedPeers = cur.connectedPeers + (msg.peerId to cleanName),
-                    disconnectedPeerIds = cur.disconnectedPeerIds - msg.peerId,
-                    statusMessage = "$cleanName reconnected — syncing table"
-                )
+                _roomState.update { state ->
+                    state.copy(
+                        connectedPeers = state.connectedPeers + (msg.peerId to cleanName),
+                        disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
+                        statusMessage = "$cleanName reconnected — syncing table"
+                    )
+                }
                 onResyncRequested(fromPeerId, msg)
             }
             is TableMessage.ResyncState -> {
                 if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 activeMatchId = msg.matchId
                 activeSeats = msg.seats
                 val peerNames = msg.seats.filter { !it.isAi }.associate { it.peerId to it.displayName }
-                _roomState.value = cur.copy(
-                    connectedPeers = cur.connectedPeers + peerNames,
-                    spectators = msg.spectators,
-                    botHeldSeats = msg.botHeldSeats,
-                    disconnectedPeerIds = cur.disconnectedPeerIds - localPeerId,
-                    syncedRulesetCode = msg.rulesetCode,
-                    statusMessage = "Resynced Deal #${msg.dealNumber} (${msg.actionHistory.size} actions)"
-                )
+                _roomState.update { state ->
+                    state.copy(
+                        connectedPeers = state.connectedPeers + peerNames,
+                        spectators = msg.spectators,
+                        botHeldSeats = msg.botHeldSeats,
+                        disconnectedPeerIds = state.disconnectedPeerIds - localPeerId,
+                        syncedRulesetCode = msg.rulesetCode,
+                        statusMessage = "Resynced Deal #${msg.dealNumber} (${msg.actionHistory.size} actions)"
+                    )
+                }
                 onResyncStateReceived(msg)
             }
             is TableMessage.SeatBotTakeover -> {
                 if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return
-                val nextHeld = if (msg.botHolding) cur.botHeldSeats + msg.seatIndex else cur.botHeldSeats - msg.seatIndex
-                _roomState.value = cur.copy(botHeldSeats = nextHeld)
+                tableSession?.dispatchMessage(fromPeerId, msg)
+                _roomState.update { state ->
+                    val nextHeld = if (msg.botHolding) state.botHeldSeats + msg.seatIndex else state.botHeldSeats - msg.seatIndex
+                    state.copy(botHeldSeats = nextHeld)
+                }
                 onBotTakeoverReceived(msg)
             }
             is TableMessage.HostMigration -> {
@@ -696,22 +785,27 @@ class MultiplayerSessionCoordinator(
                     (expectedSuccessor == null || expectedSuccessor == msg.newHostPeerId)
 
                 if (isVoluntaryHandoff || isAuthorizedFailover) {
+                    tableSession?.dispatchMessage(fromPeerId, msg)
                     val newHostName = cur.connectedPeers[msg.newHostPeerId] ?: msg.newHostPeerId.take(8)
                     val amNewHost = msg.newHostPeerId == localPeerId
-                    _roomState.value = cur.copy(
-                        isHost = amNewHost,
-                        hostPeerId = msg.newHostPeerId,
-                        hostTerm = msg.term,
-                        statusMessage = if (amNewHost) {
-                            "You are now the Table Host (Term #${msg.term})"
-                        } else {
-                            "Host migrated to $newHostName (Term #${msg.term})"
-                        }
-                    )
+                    _roomState.update { state ->
+                        state.copy(
+                            isHost = amNewHost,
+                            hostPeerId = msg.newHostPeerId,
+                            hostTerm = msg.term,
+                            statusMessage = if (amNewHost) {
+                                "You are now the Table Host (Term #${msg.term})"
+                            } else {
+                                "Host migrated to $newHostName (Term #${msg.term})"
+                            }
+                        )
+                    }
                     onHostMigrated(msg.newHostPeerId, msg.term)
                 }
             }
-            else -> Unit
+            else -> {
+                tableSession?.dispatchMessage(fromPeerId, msg)
+            }
         }
     }
 

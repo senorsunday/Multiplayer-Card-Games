@@ -372,49 +372,32 @@ object ScoringHandInspector {
 
     private fun inspectRummy(visible: List<Card>, ruleset: Ruleset): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
-        val usedIds = mutableSetOf<Int>()
+        val (optimalMelds, deadwoodPts) = RummyMeldingEngine.extractOptimalMelds(visible, ruleset)
+        val usedIds = optimalMelds.flatMap { m -> m.cards.map { it.id } }.toSet()
 
-        // Valid Sets (3-4 of a kind)
-        for ((_, group) in visible.groupBy { it.rank }) {
-            if (group.size >= 3 && RummyMeldingEngine.isValidSet(group.take(4), ruleset)) {
-                val meldCards = group.take(4)
-                usedIds += meldCards.map { it.id }
+        for (meld in optimalMelds) {
+            if (meld.type == MeldType.SET) {
+                val natRank = meld.cards.firstOrNull { !RummyMeldingEngine.isWild(it, ruleset) }?.rank ?: meld.cards.first().rank
                 out += ScoringHandEntry(
-                    title = "Set of ${rankName(meldCards.first().rank)}s",
-                    detail = "${meldCards.size}-card matching rank meld.",
+                    title = "Set of ${rankName(natRank)}s",
+                    detail = "${meld.cards.size}-card matching rank meld.",
                     pointsLabel = "SET",
-                    cards = meldCards,
+                    cards = meld.cards,
+                    highlighted = true
+                )
+            } else {
+                val natSuit = meld.cards.firstOrNull { !RummyMeldingEngine.isWild(it, ruleset) }?.suit ?: meld.cards.first().suit
+                out += ScoringHandEntry(
+                    title = "Run of ${meld.cards.size} (${suitTitle(natSuit)})",
+                    detail = meld.cards.joinToString(" – ") { rankShort(it.rank) },
+                    pointsLabel = "RUN",
+                    cards = meld.cards,
                     highlighted = true
                 )
             }
         }
 
-        // Valid Runs (3+ consecutive same suit)
-        for ((suit, suitCards) in visible.groupBy { it.suit }) {
-            val sorted = suitCards.distinctBy { it.rank }.sortedBy { it.rank }
-            var i = 0
-            while (i < sorted.size) {
-                var j = i
-                while (j + 1 < sorted.size && sorted[j + 1].rank == sorted[j].rank + 1) j++
-                if (j - i + 1 >= 3) {
-                    val run = sorted.subList(i, j + 1)
-                    if (RummyMeldingEngine.isValidRun(run, ruleset)) {
-                        usedIds += run.map { it.id }
-                        out += ScoringHandEntry(
-                            title = "Run of ${run.size} (${suitTitle(suit)})",
-                            detail = run.joinToString(" – ") { rankShort(it.rank) },
-                            pointsLabel = "RUN",
-                            cards = run,
-                            highlighted = true
-                        )
-                    }
-                }
-                i = j + 1
-            }
-        }
-
         val deadwoodCards = visible.filter { it.id !in usedIds }
-        val deadwoodPts = deadwoodCards.sumOf { RummyMeldingEngine.cardDeadwoodValue(it) }
         out += ScoringHandEntry(
             title = if (deadwoodPts == 0) "Zero Deadwood (Gin!)" else "Unmatched Deadwood: $deadwoodPts pts",
             detail = if (deadwoodCards.isEmpty()) "All visible cards are melded." else "${deadwoodCards.size} unmatched card${if (deadwoodCards.size == 1) "" else "s"}.",

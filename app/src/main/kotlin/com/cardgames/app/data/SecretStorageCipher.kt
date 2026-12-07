@@ -3,6 +3,7 @@ package com.cardgames.app.data
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
+import java.security.Security
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -13,8 +14,9 @@ import javax.crypto.spec.GCMParameterSpec
  * Encrypts device-bound secrets (Ed25519 private key & optional TURN credentials) at rest using
  * an Android Keystore AES-256-GCM key (`AndroidKeyStore`, non-exportable, API 26+).
  *
- * When running in pure-JVM host unit tests where `AndroidKeyStore` is unavailable, gracefully falls
- * back to a clearly prefixed envelope so tests remain deterministic without Robolectric.
+ * When running in pure-JVM host unit tests where `AndroidKeyStore` is absent (non-Android JVM
+ * without the `AndroidKeyStore` JCA provider), uses a clearly prefixed test envelope so unit tests
+ * remain deterministic without Robolectric. On Android runtimes, Keystore errors always fail closed.
  */
 internal object SecretStorageCipher {
     private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
@@ -26,26 +28,21 @@ internal object SecretStorageCipher {
     private const val PREFIX_JVM_FALLBACK = "jvm0:"
 
     fun encrypt(plaintext: String): String {
-        if (!isAndroidKeyStoreAvailable()) {
+        if (isHostJvmWithoutAndroidKeyStore()) {
             return PREFIX_JVM_FALLBACK + Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
         }
-        val firstAttempt = runCatching {
-            encryptWithKeystoreKey(getOrCreateKeystoreKey(forceRecreate = false), plaintext)
-        }
-        if (firstAttempt.isSuccess) return firstAttempt.getOrThrow()
-
-        // If an older Keystore alias was invalidated (e.g., lock-screen/keystore reset), regenerate once rather than downgrading to plaintext.
-        val retryKey = getOrCreateKeystoreKey(forceRecreate = true)
-        return encryptWithKeystoreKey(retryKey, plaintext)
+        // Fail closed on Android: never downgrade to plaintext/Base64 and never delete an existing
+        // alias on a transient Keystore failure while saved ciphertext still depends on it.
+        return encryptWithKeystoreKey(getOrCreateKeystoreKey(), plaintext)
     }
 
     fun decrypt(encoded: String): String? {
         val trimmed = encoded.trim()
         return when {
             trimmed.startsWith(PREFIX_KEYSTORE) -> {
-                if (!isAndroidKeyStoreAvailable()) return null
+                if (isHostJvmWithoutAndroidKeyStore()) return null
                 runCatching {
-                    val key = getOrCreateKeystoreKey(forceRecreate = false)
+                    val key = getExistingKeystoreKey() ?: return null
                     val combined = Base64.getDecoder().decode(trimmed.removePrefix(PREFIX_KEYSTORE))
                     if (combined.size <= IV_BYTES + TAG_BITS / 8) return null
                     val iv = combined.copyOfRange(0, IV_BYTES)
@@ -56,6 +53,7 @@ internal object SecretStorageCipher {
                 }.getOrNull()
             }
             trimmed.startsWith(PREFIX_JVM_FALLBACK) -> {
+                if (!isHostJvmWithoutAndroidKeyStore()) return null
                 runCatching {
                     String(Base64.getDecoder().decode(trimmed.removePrefix(PREFIX_JVM_FALLBACK)), Charsets.UTF_8)
                 }.getOrNull()
@@ -76,7 +74,7 @@ internal object SecretStorageCipher {
     }
 
     fun deleteKeystoreKey() {
-        if (!isAndroidKeyStoreAvailable()) return
+        if (isHostJvmWithoutAndroidKeyStore()) return
         runCatching {
             val ks = KeyStore.getInstance(KEYSTORE_PROVIDER)
             ks.load(null)
@@ -86,18 +84,32 @@ internal object SecretStorageCipher {
         }
     }
 
-    private fun isAndroidKeyStoreAvailable(): Boolean = runCatching {
-        KeyStore.getInstance(KEYSTORE_PROVIDER).load(null)
-        true
-    }.getOrDefault(false)
+    private fun isAndroidRuntime(): Boolean {
+        val vmName = System.getProperty("java.vm.name").orEmpty()
+        val vendor = System.getProperty("java.vendor").orEmpty()
+        val runtimeName = System.getProperty("java.runtime.name").orEmpty()
+        return vmName.contains("Dalvik", ignoreCase = true) ||
+            vmName.contains("ART", ignoreCase = true) ||
+            vendor.contains("Android", ignoreCase = true) ||
+            runtimeName.contains("Android", ignoreCase = true)
+    }
 
-    private fun getOrCreateKeystoreKey(forceRecreate: Boolean): SecretKey {
+    private fun isHostJvmWithoutAndroidKeyStore(): Boolean =
+        !isAndroidRuntime() && Security.getProvider(KEYSTORE_PROVIDER) == null
+
+    private fun getExistingKeystoreKey(): SecretKey? {
         val ks = KeyStore.getInstance(KEYSTORE_PROVIDER)
         ks.load(null)
-        if (forceRecreate) {
-            runCatching { ks.deleteEntry(KEY_ALIAS) }
-        } else {
-            (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        if (!ks.containsAlias(KEY_ALIAS)) return null
+        return ks.getKey(KEY_ALIAS, null) as? SecretKey
+    }
+
+    private fun getOrCreateKeystoreKey(): SecretKey {
+        val ks = KeyStore.getInstance(KEYSTORE_PROVIDER)
+        ks.load(null)
+        if (ks.containsAlias(KEY_ALIAS)) {
+            return (ks.getKey(KEY_ALIAS, null) as? SecretKey)
+                ?: throw IllegalStateException("AndroidKeyStore alias '$KEY_ALIAS' exists but is temporarily unreadable")
         }
         val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER)
         val spec = KeyGenParameterSpec.Builder(

@@ -42,7 +42,8 @@ data class MatchingSheddingState(
     val direction: Int = 1, // +1 clockwise, -1 counter-clockwise
     val pendingDrawPenalty: Int = 0,
     val lastCardCalledSeats: Set<Int> = emptySet(),
-    val winnerSeat: Int? = null
+    val winnerSeat: Int? = null,
+    val pendingTargetPickSeat: Int? = null
 )
 
 data class ClimbingDealState(
@@ -78,7 +79,8 @@ data class DurakDealState(
     val defendingPhase: Boolean = false
 ) {
     val activeSeatIndex: Int get() = if (defendingPhase) defenderSeat else attackerSeat
-    val isDealComplete: Boolean get() = loserSeat != null || hands.values.count { it.isNotEmpty() } <= 1 && stock.isEmpty()
+    val hasOpenBout: Boolean get() = tableBouts.any { it.defense == null }
+    val isDealComplete: Boolean get() = loserSeat != null || (!hasOpenBout && hands.values.count { it.isNotEmpty() } <= 1 && stock.isEmpty())
     val winnerSeat: Int?
         get() = finishOrder.firstOrNull()
             ?: if (isDealComplete) hands.entries.firstOrNull { it.value.isEmpty() }?.key else null
@@ -100,8 +102,14 @@ object SheddingClimbingEngine {
         rng: Random = Random.Default,
         preShuffledCards: List<Card>? = null
     ): MatchingSheddingState {
+        require(seatCount >= 1) { "seatCount must be >= 1" }
         val handSize = ruleset.intRule("initialHandSize", 7)
-        val deck = if (preShuffledCards != null && preShuffledCards.size >= seatCount * handSize + 1) {
+        require(handSize >= 1) { "initialHandSize must be >= 1" }
+        val minRequired = seatCount * handSize + 1
+        val deck = if (preShuffledCards != null) {
+            require(preShuffledCards.size >= minRequired) {
+                "Pre-shuffled deck (${preShuffledCards.size}) cannot supply $seatCount seats × $handSize cards + starter (need $minRequired)"
+            }
             preShuffledCards.toMutableList()
         } else {
             val scaled = DeckScaler.buildScaledDeck(
@@ -112,6 +120,9 @@ object SheddingClimbingEngine {
                 explicitCopies = ruleset.deckCopiesOverride,
                 customSuits = AdventurousHouseRules.parseCustomSuits(ruleset)
             )
+            require(scaled.cards.size >= minRequired) {
+                "Deck (${scaled.cards.size}) cannot supply $seatCount seats × $handSize cards + starter (need $minRequired)"
+            }
             scaled.cards.shuffled(rng).toMutableList()
         }
         val hands = linkedMapOf<Int, MutableList<Card>>()
@@ -140,6 +151,7 @@ object SheddingClimbingEngine {
         if (card.deckSystemId == DeckSystemIds.FOUR_COLOR_ACTION_108 ||
             card.deckSystemId == DeckSystemIds.FIVE_SYMBOL_54
         ) return false
+        if (ruleset.boolRule("exactDuplicateMatch", false)) return false
         val wildRank = ruleset.intRule("wildRank", 8)
         return card.rank == wildRank
     }
@@ -149,14 +161,25 @@ object SheddingClimbingEngine {
         "PICK_THREE" -> 3
         "WILD_DRAW_4" -> 4
         else -> if (card.deckSystemId != DeckSystemIds.FOUR_COLOR_ACTION_108 &&
-            card.deckSystemId != DeckSystemIds.FIVE_SYMBOL_54 &&
-            ruleset.boolRule("twosDrawTwo", true) && card.rank == 2
-        ) 2 else 0
+            card.deckSystemId != DeckSystemIds.FIVE_SYMBOL_54
+        ) {
+            when {
+                card.rank == 2 && ruleset.boolRule("twosDrawTwo", true) -> 2
+                card.rank == 7 && ruleset.boolRule("sevensDrawTwo", false) -> 2
+                card.rank == 3 && ruleset.boolRule("threesDrawThree", false) -> 3
+                card.rank == 13 && card.suit == "SPADES" && ruleset.boolRule("kingOfSpadesDrawFour", false) -> 4
+                else -> 0
+            }
+        } else 0
     }
 
     fun legalMatchingPlays(state: MatchingSheddingState, seatIndex: Int): List<Card> {
         val hand = state.hands.getValue(seatIndex)
         val top = state.discardPile.last()
+        if (state.ruleset.boolRule("exactDuplicateMatch", false)) {
+            if (state.pendingTargetPickSeat == seatIndex) return hand
+            return hand.filter { it.suit == top.suit && it.rank == top.rank }
+        }
         if (state.pendingDrawPenalty > 0) {
             if (!state.ruleset.boolRule("stackDrawPenalties", true)) return emptyList()
             val topPen = drawPenaltyValue(top, state.ruleset)
@@ -197,6 +220,26 @@ object SheddingClimbingEngine {
         val remaining = hand - card
         hands[seatIndex] = remaining
 
+        // Sampen exact-duplicate match: after slamming the exact twin, same player chooses any next target card
+        if (state.ruleset.boolRule("exactDuplicateMatch", false)) {
+            val discard = state.discardPile + card
+            val winner = if (remaining.isEmpty()) seatIndex else null
+            val enteringTargetPick = winner == null && state.pendingTargetPickSeat != seatIndex
+            val nextSeat = when {
+                winner != null -> winner
+                enteringTargetPick -> seatIndex
+                else -> Math.floorMod(seatIndex + state.direction, state.seatCount)
+            }
+            return state.copy(
+                hands = hands,
+                discardPile = discard,
+                activeColorOrSuit = card.suit,
+                activeSeatIndex = nextSeat,
+                pendingTargetPickSeat = if (enteringTargetPick) seatIndex else null,
+                winnerSeat = winner
+            )
+        }
+
         // House Rule: 7-Swap-Hands & 0-Rotate-All-Hands
         if (remaining.isNotEmpty()) {
             if (state.ruleset.boolRule("sevenSwapHands", false) && card.rank == 7 && swapTargetSeat != null && swapTargetSeat != seatIndex) {
@@ -233,7 +276,7 @@ object SheddingClimbingEngine {
         val winner = if (hands.getValue(seatIndex).isEmpty()) seatIndex else null
         var dir = state.direction
         var step = 1
-        var penalty = state.pendingDrawPenalty + drawPenaltyValue(card, state.ruleset)
+        val penalty = state.pendingDrawPenalty + drawPenaltyValue(card, state.ruleset)
 
         when (card.attr("action")) {
             "SKIP", "SUSPENSION" -> step = 2
@@ -241,8 +284,20 @@ object SheddingClimbingEngine {
             "REVERSE" -> if (state.seatCount == 2) step = 2 else dir = -dir
         }
         if (card.deckSystemId != DeckSystemIds.FOUR_COLOR_ACTION_108 && card.deckSystemId != DeckSystemIds.FIVE_SYMBOL_54) {
+            if (card.rank == 4 && state.ruleset.boolRule("foursSkipTurn", false)) step = 2
+            if (card.rank == 8 && state.ruleset.boolRule("eightsSkip", false)) step = 2
+            if (card.rank == 8 && state.ruleset.boolRule("eightsPlayAgain", false)) step = 0
+            if (card.rank == 9 && state.ruleset.boolRule("ninesSkip", false)) step = 2
+            if (card.rank == 10 && state.ruleset.boolRule("tensReverse", false)) {
+                if (state.seatCount == 2) step = 2 else dir = -dir
+            }
             if (card.rank == 11 && state.ruleset.boolRule("jacksSkip", false)) step = 2
             if (card.rank == 12 && state.ruleset.boolRule("queensReverse", false)) {
+                if (state.seatCount == 2) step = 2 else dir = -dir
+            }
+            if (card.rank == 13 && state.ruleset.boolRule("kingPlaysAgain", false)) step = 0
+            if (card.rank == 14 && state.ruleset.boolRule("acesSkip", false)) step = 2
+            if (card.rank == 14 && state.ruleset.boolRule("acesReverse", false)) {
                 if (state.seatCount == 2) step = 2 else dir = -dir
             }
         }
@@ -262,24 +317,92 @@ object SheddingClimbingEngine {
             activeSeatIndex = nextSeat,
             direction = dir,
             pendingDrawPenalty = penalty,
+            pendingTargetPickSeat = null,
             winnerSeat = winner
         )
     }
 
     fun drawOrAcceptPenalty(state: MatchingSheddingState, seatIndex: Int): MatchingSheddingState {
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn" }
-        val drawCount = if (state.pendingDrawPenalty > 0) state.pendingDrawPenalty else 1
+        val repeatDraw = state.pendingDrawPenalty == 0 && (
+            state.ruleset.presetId in setOf("go-boom", "page-one") ||
+                state.ruleset.boolRule("drawUntilPlayable", false)
+            )
         var drawPile = state.drawPile.toMutableList()
         var discard = state.discardPile.toMutableList()
-        val drawn = mutableListOf<Card>()
-        repeat(drawCount) {
+
+        fun drawOneFromStock(): Card? {
             if (drawPile.isEmpty() && discard.size > 1) {
                 val top = discard.removeAt(discard.size - 1)
                 val seed = discard.fold(19L) { acc, c -> acc * 31L + c.id } + seatIndex
                 drawPile.addAll(discard.shuffled(Random(seed)))
                 discard = mutableListOf(top)
             }
-            if (drawPile.isNotEmpty()) drawn += drawPile.removeAt(0)
+            return if (drawPile.isNotEmpty()) drawPile.removeAt(0) else null
+        }
+
+        // Sampen (exactDuplicateMatch): if another seat holds the exact twin, pass turn to them;
+        // otherwise flip a fresh card from Stock onto the discard pile as the new target!
+        if (state.ruleset.boolRule("exactDuplicateMatch", false)) {
+            val top = discard.last()
+            val holder = (1..state.seatCount)
+                .map { Math.floorMod(seatIndex + it * state.direction, state.seatCount) }
+                .firstOrNull { s -> state.hands[s].orEmpty().any { it.suit == top.suit && it.rank == top.rank } }
+            if (holder != null && holder != seatIndex) {
+                return state.copy(activeSeatIndex = holder, pendingTargetPickSeat = null)
+            }
+            // Sampen does not reshuffle dead matched pairs back into Stock; once Stock runs dry, fewest cards wins.
+            val flipped = if (drawPile.isNotEmpty()) drawPile.removeAt(0) else null
+            if (flipped != null) {
+                discard.add(flipped)
+                val nextHolder = (0 until state.seatCount)
+                    .map { Math.floorMod(seatIndex + (it + 1) * state.direction, state.seatCount) }
+                    .firstOrNull { s -> state.hands[s].orEmpty().any { it.suit == flipped.suit && it.rank == flipped.rank } }
+                    ?: Math.floorMod(seatIndex + state.direction, state.seatCount)
+                return state.copy(
+                    drawPile = drawPile,
+                    discardPile = discard,
+                    activeColorOrSuit = flipped.suit,
+                    activeSeatIndex = nextHolder,
+                    pendingTargetPickSeat = null
+                )
+            }
+            // No cards left to flip and no exact twin in any hand -> fewest cards wins
+            val winner = state.hands.minByOrNull { it.value.size }?.key ?: seatIndex
+            return state.copy(winnerSeat = winner, pendingTargetPickSeat = null)
+        }
+
+        if (repeatDraw) {
+            val currentHand = state.hands.getValue(seatIndex).toMutableList()
+            var candidateState = state
+            while (true) {
+                val card = drawOneFromStock() ?: break
+                currentHand += card
+                candidateState = state.copy(
+                    hands = state.hands + (seatIndex to currentHand.toList()),
+                    drawPile = drawPile.toList(),
+                    discardPile = discard.toList(),
+                    pendingDrawPenalty = 0
+                )
+                if (legalMatchingPlays(candidateState, seatIndex).isNotEmpty()) {
+                    // Stay on the same seat so the newly drawn playable card can be played this turn
+                    return candidateState.copy(activeSeatIndex = seatIndex)
+                }
+            }
+            val nextSeat = Math.floorMod(seatIndex + state.direction, state.seatCount)
+            return state.copy(
+                hands = state.hands + (seatIndex to currentHand.toList()),
+                drawPile = drawPile,
+                discardPile = discard,
+                pendingDrawPenalty = 0,
+                activeSeatIndex = nextSeat
+            )
+        }
+
+        val drawCount = if (state.pendingDrawPenalty > 0) state.pendingDrawPenalty else 1
+        val drawn = mutableListOf<Card>()
+        repeat(drawCount) {
+            drawOneFromStock()?.let { drawn += it }
         }
         val updatedHands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + drawn))
         val nextSeat = Math.floorMod(seatIndex + state.direction, state.seatCount)
@@ -308,9 +431,10 @@ object SheddingClimbingEngine {
     }
 
     fun climbingSuitOrder(card: Card, ruleset: Ruleset): Int {
-        val bigTwoOrder = ruleset.stringRule("suitTiebreakerOrder", "SPADES_HIGH")
-        return when (bigTwoOrder) {
+        val order = ruleset.stringRule("suitTiebreakerOrder", "SPADES_HIGH")
+        return when (order) {
             "HEARTS_HIGH" -> when (card.suit) { "HEARTS" -> 4; "DIAMONDS" -> 3; "CLUBS" -> 2; else -> 1 } // Tien Len
+            "DIAMONDS_HIGH" -> when (card.suit) { "DIAMONDS" -> 4; "HEARTS" -> 3; "SPADES" -> 2; else -> 1 } // Pusoy Dos (♣ < ♠ < ♥ < ♦)
             else -> when (card.suit) { "SPADES" -> 4; "HEARTS" -> 3; "CLUBS" -> 2; else -> 1 } // Big Two
         }
     }
@@ -324,6 +448,15 @@ object SheddingClimbingEngine {
         val top = sorted.last()
         val topRank = climbingRankOrder(top, ruleset, revolution)
         val topSuit = climbingSuitOrder(top, ruleset)
+        val minStraight = ruleset.intRule("minStraightLength", 5)
+
+        fun isStraightCards(): Boolean {
+            val ranks = cards.map { it.rank }.sorted()
+            return ranks.size >= minStraight &&
+                ranks.toSet().size == ranks.size &&
+                ranks.none { it == 2 || it >= 15 } &&
+                ranks.last() - ranks.first() == ranks.size - 1
+        }
 
         return when (cards.size) {
             1 -> ClimbingCombo(ComboKind.SINGLE, sorted, topRank, topSuit)
@@ -334,21 +467,20 @@ object SheddingClimbingEngine {
                     ClimbingCombo(ComboKind.PAIR, sorted, topRank, topSuit)
                 } else null
             }
-            3 -> if (cards.map { it.rank }.toSet().size == 1) {
-                ClimbingCombo(ComboKind.TRIPLE, sorted, topRank, topSuit)
-            } else null
-            4 -> if (cards.map { it.rank }.toSet().size == 1) {
-                ClimbingCombo(ComboKind.BOMB_FOUR_OF_A_KIND, sorted, topRank, topSuit)
-            } else null
+            3 -> when {
+                cards.map { it.rank }.toSet().size == 1 -> ClimbingCombo(ComboKind.TRIPLE, sorted, topRank, topSuit)
+                isStraightCards() -> ClimbingCombo(ComboKind.STRAIGHT, sorted, topRank, topSuit)
+                else -> null
+            }
+            4 -> when {
+                cards.map { it.rank }.toSet().size == 1 -> ClimbingCombo(ComboKind.BOMB_FOUR_OF_A_KIND, sorted, topRank, topSuit)
+                isStraightCards() -> ClimbingCombo(ComboKind.STRAIGHT, sorted, topRank, topSuit)
+                else -> null
+            }
             else -> {
                 val counts = cards.groupingBy { it.rank }.eachCount()
                 val sameSuit = cards.size == 5 && cards.map { it.suit }.toSet().size == 1
-                val minStraight = ruleset.intRule("minStraightLength", 5)
-                val ranks = cards.map { it.rank }.sorted()
-                val isConsecutive = ranks.size >= minStraight &&
-                    ranks.toSet().size == ranks.size &&
-                    ranks.none { it == 2 || it >= 15 } &&
-                    ranks.last() - ranks.first() == ranks.size - 1
+                val isConsecutive = isStraightCards()
                 when {
                     cards.size == 5 && sameSuit && isConsecutive ->
                         ClimbingCombo(ComboKind.STRAIGHT_FLUSH, sorted, topRank, topSuit)
@@ -396,8 +528,71 @@ object SheddingClimbingEngine {
         return ruleset.boolRule("useSuitTiebreaker", true) && candidate.tiebreakerSuitOrder > previous.tiebreakerSuitOrder
     }
 
+    fun findFirstLegalClimbingResponse(state: ClimbingDealState, seatIndex: Int): List<Card>? {
+        val prev = state.lastPlay ?: return state.hands[seatIndex].orEmpty().firstOrNull()?.let { listOf(it) }
+        val hand = state.hands[seatIndex].orEmpty().sortedWith(
+            compareBy<Card> { climbingRankOrder(it, state.ruleset, state.revolutionActive) }
+                .thenBy { climbingSuitOrder(it, state.ruleset) }
+        )
+        if (hand.isEmpty()) return null
+        val ruleset = state.ruleset
+        val rev = state.revolutionActive
+        // 1. Same-size matching combo (cheapest beating play first)
+        when (prev.kind) {
+            ComboKind.SINGLE -> hand.firstOrNull { c ->
+                classifyCombo(listOf(c), ruleset, rev)?.let { canBeatClimbingPlay(it, prev, ruleset) } == true
+            }?.let { return listOf(it) }
+            ComboKind.PAIR -> hand.groupBy { it.rank }.values
+                .filter { it.size >= 2 }
+                .map { it.take(2) }
+                .firstOrNull { pair ->
+                    classifyCombo(pair, ruleset, rev)?.let { canBeatClimbingPlay(it, prev, ruleset) } == true
+                }?.let { return it }
+            ComboKind.TRIPLE -> hand.groupBy { it.rank }.values
+                .filter { it.size >= 3 }
+                .map { it.take(3) }
+                .firstOrNull { tri ->
+                    classifyCombo(tri, ruleset, rev)?.let { canBeatClimbingPlay(it, prev, ruleset) } == true
+                }?.let { return it }
+            ComboKind.STRAIGHT -> {
+                val len = prev.cards.size
+                val byRank = hand.filter { it.rank != 2 && it.rank < 15 }.groupBy { it.rank }
+                val ranks = byRank.keys.sorted()
+                for (i in 0..ranks.size - len) {
+                    val slice = ranks.subList(i, i + len)
+                    if (slice.last() - slice.first() == len - 1) {
+                        val pick = slice.map { r -> byRank.getValue(r).maxBy { climbingSuitOrder(it, ruleset) } }
+                        val combo = classifyCombo(pick, ruleset, rev)
+                        if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return pick
+                    }
+                }
+            }
+            else -> Unit
+        }
+        // 2. Four-of-a-kind bomb
+        for ((_, grp) in hand.groupBy { it.rank }) {
+            if (grp.size >= 4) {
+                val quad = grp.take(4)
+                val combo = classifyCombo(quad, ruleset, rev)
+                if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return quad
+            }
+        }
+        // 3. Joker Rocket bomb
+        val jokers = hand.filter { it.suit == "JOKER" }
+        if (jokers.size >= 2) {
+            val rocket = jokers.take(2)
+            val combo = classifyCombo(rocket, ruleset, rev)
+            if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return rocket
+        }
+        return null
+    }
+
+    fun hasLegalClimbingResponse(state: ClimbingDealState, seatIndex: Int): Boolean =
+        findFirstLegalClimbingResponse(state, seatIndex) != null
+
     fun playClimbingCombo(state: ClimbingDealState, seatIndex: Int, cards: List<Card>): ClimbingDealState {
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn" }
+        require(cards.map { it.id }.toSet().size == cards.size) { "Duplicate card IDs in climbing play" }
         val hand = state.hands.getValue(seatIndex)
         require(cards.all { it in hand }) { "Cards not in hand" }
         if (state.mustIncludeStarterCard && state.lastPlay == null) {
@@ -407,7 +602,8 @@ object SheddingClimbingEngine {
             }
         }
         val combo = requireNotNull(classifyCombo(cards, state.ruleset, state.revolutionActive)) { "Invalid combo" }
-        require(canBeatClimbingPlay(combo, state.lastPlay, state.ruleset)) { "Combo does not beat previous play" }
+        val comparablePrev = state.lastPlay?.let { classifyCombo(it.cards, state.ruleset, state.revolutionActive) ?: it }
+        require(canBeatClimbingPlay(combo, comparablePrev, state.ruleset)) { "Combo does not beat previous play" }
 
         val newHand = hand - cards.toSet()
         val updatedHands = state.hands + (seatIndex to newHand)
@@ -417,12 +613,17 @@ object SheddingClimbingEngine {
         } else {
             state.revolutionActive
         }
+        val storedCombo = if (flippedRevolution != state.revolutionActive) {
+            classifyCombo(cards, state.ruleset, flippedRevolution) ?: combo
+        } else {
+            combo
+        }
 
         val nextSeat = nextActiveClimbingSeat(updatedHands, seatIndex, state.seatCount)
         return state.copy(
             hands = updatedHands,
             activeSeatIndex = nextSeat,
-            lastPlay = combo,
+            lastPlay = storedCombo,
             lastPlaySeat = seatIndex,
             consecutivePasses = 0,
             revolutionActive = flippedRevolution,
@@ -434,12 +635,20 @@ object SheddingClimbingEngine {
     fun passClimbingTurn(state: ClimbingDealState, seatIndex: Int): ClimbingDealState {
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn" }
         require(state.lastPlay != null) { "Cannot pass when leading a fresh climbing trick" }
+        if (state.ruleset.boolRule("mustBeatIfAble", false)) {
+            require(!hasLegalClimbingResponse(state, seatIndex)) {
+                "Must beat the active play when able"
+            }
+        }
         val activeCount = state.hands.values.count { it.isNotEmpty() }
+        val lastPlaySeat = state.lastPlaySeat
+        val lastSeatActive = lastPlaySeat != null && state.hands[lastPlaySeat].orEmpty().isNotEmpty()
+        val requiredPasses = if (lastSeatActive) (activeCount - 1).coerceAtLeast(1) else activeCount.coerceAtLeast(1)
         val passes = state.consecutivePasses + 1
         val nextSeat = nextActiveClimbingSeat(state.hands, seatIndex, state.seatCount)
-        return if (passes >= activeCount - 1) {
+        return if (passes >= requiredPasses) {
             // Trick clears; lastPlaySeat (or next active if finished) leads fresh
-            val leader = if (state.hands[state.lastPlaySeat].orEmpty().isNotEmpty()) state.lastPlaySeat!! else nextSeat
+            val leader = if (lastSeatActive) lastPlaySeat else nextSeat
             state.copy(activeSeatIndex = leader, lastPlay = null, lastPlaySeat = null, consecutivePasses = 0)
         } else {
             state.copy(activeSeatIndex = nextSeat, consecutivePasses = passes)
@@ -464,9 +673,15 @@ object SheddingClimbingEngine {
 
     fun canDurakPassAttack(state: DurakDealState, card: Card): Boolean {
         if (!state.ruleset.boolRule("durakPassingEnabled", true)) return false
-        if (state.tableBouts.any { it.defense != null }) return false
-        val firstRank = state.tableBouts.firstOrNull()?.attack?.rank ?: return false
-        return card.rank == firstRank
+        val kyivMidBout = state.ruleset.boolRule("kyivMidBoutTransfer", false)
+        if (!kyivMidBout && state.tableBouts.any { it.defense != null }) return false
+        val openAttacks = state.tableBouts.filter { it.defense == null }
+        if (openAttacks.isEmpty()) return false
+        return if (kyivMidBout) {
+            openAttacks.any { it.attack.rank == card.rank }
+        } else {
+            card.rank == openAttacks.first().attack.rank
+        }
     }
 
     fun createDurakDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): DurakDealState {
@@ -513,7 +728,8 @@ object SheddingClimbingEngine {
             val target = state.tableBouts.firstOrNull { it.defense == null }?.attack ?: return emptyList()
             val beaters = hand.filter { canDurakBeat(target, it, state.trumpSuit) }
             val nextDef = nextActiveClimbingSeat(state.hands, state.defenderSeat, state.seatCount)
-            val canPass = state.hands[nextDef].orEmpty().size >= state.tableBouts.size + 1
+            val undefendedAfterPass = state.tableBouts.count { it.defense == null } + 1
+            val canPass = nextDef != state.defenderSeat && state.hands[nextDef].orEmpty().size >= undefendedAfterPass
             val passers = if (canPass) hand.filter { canDurakPassAttack(state, it) } else emptyList()
             return (beaters + passers).distinctBy { it.id }
         }
@@ -547,7 +763,10 @@ object SheddingClimbingEngine {
             val target = state.tableBouts[openIdx].attack
             val canBeat = canDurakBeat(target, card, state.trumpSuit)
             val nextDef = nextActiveClimbingSeat(updatedHands, state.defenderSeat, state.seatCount)
-            val canPassNow = canDurakPassAttack(state, card) && updatedHands[nextDef].orEmpty().size >= state.tableBouts.size + 1
+            val undefendedAfterPass = state.tableBouts.count { it.defense == null } + 1
+            val canPassNow = nextDef != state.defenderSeat &&
+                canDurakPassAttack(state, card) &&
+                updatedHands[nextDef].orEmpty().size >= undefendedAfterPass
             if (canPassNow && !canBeat) {
                 return checkDurakEnd(
                     state.copy(
@@ -638,7 +857,7 @@ object SheddingClimbingEngine {
     }
 
     private fun checkDurakEnd(state: DurakDealState): DurakDealState {
-        if (state.stock.isNotEmpty()) return state
+        if (state.stock.isNotEmpty() || state.hasOpenBout) return state
         val remainingSeats = state.hands.filterValues { it.isNotEmpty() }.keys.sorted()
         return if (remainingSeats.size <= 1) {
             state.copy(loserSeat = remainingSeats.firstOrNull() ?: state.defenderSeat)
@@ -712,14 +931,7 @@ class SheddingClimbingAiPlayer(private val tier: Int, private val rng: Random = 
             }
             return listOf(hand.first())
         }
-        if (prev.kind == ComboKind.SINGLE) {
-            val beat = hand.firstOrNull { c ->
-                val combo = SheddingClimbingEngine.classifyCombo(listOf(c), state.ruleset, state.revolutionActive)
-                combo != null && SheddingClimbingEngine.canBeatClimbingPlay(combo, prev, state.ruleset)
-            }
-            if (beat != null) return listOf(beat)
-        }
-        return null // Pass
+        return SheddingClimbingEngine.findFirstLegalClimbingResponse(state, seatIndex)
     }
 }
 

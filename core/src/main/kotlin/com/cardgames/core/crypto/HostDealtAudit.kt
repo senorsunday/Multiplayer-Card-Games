@@ -72,18 +72,29 @@ object HostDealtAudit {
         Ed25519.verify(payload, commitment.signatureHex.hexToBytes(), commitment.hostPublicKeyHex.hexToBytes())
     }.getOrDefault(false)
 
+    private val HEX_32_REGEX = Regex("^[0-9a-f]{32}$")
+
     /**
      * Post-Deal verification: checks that the revealed deck permutation is duplicate-free,
-     * matches the pre-Deal signed commitment, AND matches every observed card slot played or revealed during the Deal.
+     * matches the expected card set (when supplied or `0 until deckOrder.size`), matches the
+     * pre-Deal signed commitment, AND matches every observed card slot played or revealed during the Deal.
      */
     fun verifyPostDealAudit(
         commitment: HostDealCommitment,
         auditReveal: HostDealAuditReveal,
-        observedSlotCardIds: Map<Int, Int>
+        observedSlotCardIds: Map<Int, Int>,
+        expectedCardIds: Collection<Int>? = null
     ): Boolean = runCatching {
         if (commitment.dealId != auditReveal.dealId) return false
+        if (!HEX_32_REGEX.matches(auditReveal.dealNonceHex)) return false
         if (auditReveal.deckOrder.isEmpty() || auditReveal.deckOrder.size > 1024) return false
-        if (auditReveal.deckOrder.distinct().size != auditReveal.deckOrder.size) return false
+        if (auditReveal.deckOrder.any { it < 0 }) return false
+        val revealedSet = auditReveal.deckOrder.toSet()
+        if (revealedSet.size != auditReveal.deckOrder.size) return false
+        if (expectedCardIds != null) {
+            val expectedSet = expectedCardIds.toSet()
+            if (auditReveal.deckOrder.size != expectedCardIds.size || revealedSet != expectedSet) return false
+        }
         if (!verifyCommitment(commitment)) return false
         val expectedHash = computeDeckHash(auditReveal.dealId, auditReveal.deckOrder, auditReveal.dealNonceHex)
         if (!java.security.MessageDigest.isEqual(

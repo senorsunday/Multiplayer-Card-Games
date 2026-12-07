@@ -76,8 +76,9 @@ class LanSocketTransport(
         30L,
         TimeUnit.SECONDS,
         java.util.concurrent.SynchronousQueue(),
-        ThreadPoolExecutor.DiscardPolicy()
+        ThreadPoolExecutor.AbortPolicy()
     )
+    private val sendExecutor = Executors.newSingleThreadExecutor()
     private val reconnectScheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val localKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
     private val localPubKeyEncoded = PeerChannelCrypto.encodePublicKey(localKeyPair)
@@ -91,7 +92,9 @@ class LanSocketTransport(
     @Volatile private var isHostMode = false
     @Volatile private var lastHostAddress: String? = null
     @Volatile private var lastHostPort: Int = -1
+    @Volatile private var lastConnectErrorCallback: ((String) -> Unit)? = null
     private val reconnectAttempt = AtomicInteger(0)
+    private val hostStartGeneration = AtomicInteger(0)
 
     val localBoundPort: Int
         get() = serverSocket?.localPort ?: 0
@@ -100,8 +103,8 @@ class LanSocketTransport(
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
     @Volatile private var reconnectListener: (() -> Unit)? = null
 
-    private var registrationListener: NsdManager.RegistrationListener? = null
-    private var discoveryListener: NsdManager.DiscoveryListener? = null
+    @Volatile private var registrationListener: NsdManager.RegistrationListener? = null
+    @Volatile private var discoveryListener: NsdManager.DiscoveryListener? = null
 
     data class DiscoveredLanLobby(val serviceName: String, val host: InetAddress, val port: Int)
 
@@ -110,25 +113,50 @@ class LanSocketTransport(
         onStarted: (port: Int) -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
+        val gen = hostStartGeneration.incrementAndGet()
         running = true
         isHostMode = true
-        ioExecutor.execute {
-            try {
-                val ss = ServerSocket(0)
-                serverSocket = ss
-                registerNsdService(ss.localPort, serviceLabel)
-                onStarted(ss.localPort)
-                while (running && !ss.isClosed) {
-                    val accepted = ss.accept()
-                    if (peerSockets.size >= MAX_PEERS) {
-                        runCatching { accepted.close() }
-                        continue
+        try {
+            ioExecutor.execute {
+                var ss: ServerSocket? = null
+                try {
+                    if (!running || hostStartGeneration.get() != gen) return@execute
+                    ss = ServerSocket(0)
+                    if (!running || hostStartGeneration.get() != gen) {
+                        runCatching { ss.close() }
+                        return@execute
                     }
-                    handleAcceptedSocket(accepted, isReconnect = false)
+                    serverSocket = ss
+                    val boundPort = ss.localPort
+                    registerNsdService(
+                        port = boundPort,
+                        serviceLabel = serviceLabel,
+                        onRegistered = {
+                            if (running && hostStartGeneration.get() == gen) {
+                                onStarted(boundPort)
+                            }
+                        },
+                        onRegistrationError = { err ->
+                            if (running && hostStartGeneration.get() == gen) {
+                                onError(err)
+                            }
+                        }
+                    )
+                    while (running && hostStartGeneration.get() == gen && !ss.isClosed) {
+                        val accepted = ss.accept()
+                        if (peerSockets.size >= MAX_PEERS) {
+                            runCatching { accepted.close() }
+                            continue
+                        }
+                        handleAcceptedSocket(accepted, isReconnect = false)
+                    }
+                } catch (e: Exception) {
+                    runCatching { ss?.close() }
+                    if (running && hostStartGeneration.get() == gen) onError(e.message ?: "LAN host failed")
                 }
-            } catch (e: Exception) {
-                if (running) onError(e.message ?: "LAN host failed")
             }
+        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            onError("LAN worker pool saturated")
         }
     }
 
@@ -137,6 +165,7 @@ class LanSocketTransport(
         onLobbyLost: (serviceName: String) -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
+        stopDiscovery()
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(regType: String) = Unit
             override fun onServiceFound(serviceInfo: NsdServiceInfo) {
@@ -167,7 +196,18 @@ class LanSocketTransport(
         nsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
     }
 
-    fun connectToHost(host: String, port: Int, onError: (String) -> Unit = {}) {
+    fun stopDiscovery() {
+        val current = discoveryListener ?: return
+        discoveryListener = null
+        runCatching { nsdManager.stopServiceDiscovery(current) }
+    }
+
+    fun connectToHost(
+        host: String,
+        port: Int,
+        onConnected: (hostPeerId: String) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
         val cleanHost = host.trim()
         if (port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(cleanHost)) {
             onError("Refusing non-local LAN host or invalid port")
@@ -177,28 +217,46 @@ class LanSocketTransport(
         isHostMode = false
         lastHostAddress = cleanHost
         lastHostPort = port
+        lastConnectErrorCallback = onError
         reconnectAttempt.set(0)
-        dialHost(cleanHost, port, isReconnect = false, onError = onError)
+        dialHost(cleanHost, port, isReconnect = false, onConnected = onConnected, onError = onError)
     }
 
-    private fun dialHost(host: String, port: Int, isReconnect: Boolean, onError: (String) -> Unit = {}) {
+    private fun dialHost(
+        host: String,
+        port: Int,
+        isReconnect: Boolean,
+        onConnected: (hostPeerId: String) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
         if (port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(host)) {
             if (!isReconnect) onError("Refusing non-local LAN host or invalid port")
             return
         }
-        ioExecutor.execute {
-            val socket = Socket()
-            try {
-                socket.connect(java.net.InetSocketAddress(host, port), HANDSHAKE_TIMEOUT_MS)
-                handleAcceptedSocket(socket, isReconnect = isReconnect)
-            } catch (e: Exception) {
-                runCatching { socket.close() }
-                if (isReconnect) {
-                    scheduleClientReconnect()
-                } else {
-                    onError(e.message ?: "LAN connect failed")
+        try {
+            ioExecutor.execute {
+                val socket = Socket()
+                try {
+                    socket.connect(java.net.InetSocketAddress(host, port), HANDSHAKE_TIMEOUT_MS)
+                    handleAcceptedSocket(
+                        socket = socket,
+                        isReconnect = isReconnect,
+                        onHandshakeSucceeded = onConnected,
+                        onHandshakeFailed = { reason ->
+                            if (!isReconnect) onError(reason)
+                        }
+                    )
+                } catch (e: Exception) {
+                    runCatching { socket.close() }
+                    if (isReconnect) {
+                        scheduleClientReconnect()
+                    } else {
+                        onError(e.message ?: "LAN connect failed")
+                    }
                 }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            if (!isReconnect) onError("LAN worker pool saturated")
         }
     }
 
@@ -207,7 +265,10 @@ class LanSocketTransport(
         val port = lastHostPort
         if (!running || isHostMode || port <= 0) return
         val attempt = reconnectAttempt.getAndIncrement()
-        if (attempt >= RECONNECT_BACKOFF_MS.size) return
+        if (attempt >= RECONNECT_BACKOFF_MS.size) {
+            lastConnectErrorCallback?.invoke("Lost connection to LAN host after ${RECONNECT_BACKOFF_MS.size} reconnect attempts")
+            return
+        }
         val delayMs = RECONNECT_BACKOFF_MS[attempt]
         runCatching {
             reconnectScheduler.schedule(
@@ -222,30 +283,52 @@ class LanSocketTransport(
         }
     }
 
-    private fun registerNsdService(port: Int, serviceLabel: String? = null) {
+    private fun registerNsdService(
+        port: Int,
+        serviceLabel: String? = null,
+        onRegistered: () -> Unit = {},
+        onRegistrationError: (String) -> Unit = {}
+    ) {
+        val rawLabel = serviceLabel?.takeIf { it.isNotBlank() } ?: "MCG-$displayName"
+        val safeServiceName = LobbyBeaconCodec.truncateUtf8Bytes(rawLabel, LobbyBeaconCodec.MAX_DNS_SD_BYTES)
+            .ifBlank { "MCG-Host" }
         val info = NsdServiceInfo().apply {
-            serviceName = (serviceLabel?.takeIf { it.isNotBlank() } ?: "MCG-$displayName").take(60)
+            serviceName = safeServiceName
             serviceType = SERVICE_TYPE
             setPort(port)
         }
         val listener = object : NsdManager.RegistrationListener {
-            override fun onServiceRegistered(serviceInfo: NsdServiceInfo) = Unit
-            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit
+            override fun onServiceRegistered(serviceInfo: NsdServiceInfo) {
+                onRegistered()
+            }
+            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                onRegistrationError("LAN service registration failed ($errorCode)")
+            }
             override fun onServiceUnregistered(serviceInfo: NsdServiceInfo) = Unit
             override fun onUnregistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit
         }
         registrationListener = listener
-        nsdManager.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
+        runCatching {
+            nsdManager.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
+        }.onFailure { err ->
+            onRegistrationError(err.message ?: "LAN service registration failed")
+        }
     }
 
     private val peerRegisterLock = Any()
 
-    private fun handleAcceptedSocket(socket: Socket, isReconnect: Boolean) {
+    private fun handleAcceptedSocket(
+        socket: Socket,
+        isReconnect: Boolean,
+        onHandshakeSucceeded: (String) -> Unit = {},
+        onHandshakeFailed: (String) -> Unit = {}
+    ) {
         try {
             ioExecutor.execute {
                 var remotePeerId: String? = null
                 var registeredOutput: DataOutputStream? = null
                 var registeredKey: SecretKey? = null
+                var handshakeDone = false
                 try {
                     // Enforce handshake timeout so slowloris LAN connections cannot hold threads open indefinitely
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -327,11 +410,14 @@ class LanSocketTransport(
                     remotePeerId = peerId
                     registeredOutput = output
                     registeredKey = sharedKey
+                    handshakeDone = true
 
                     if (!isHostMode) {
                         reconnectAttempt.set(0)
                         if (isReconnect) {
                             reconnectListener?.invoke()
+                        } else {
+                            onHandshakeSucceeded(peerId)
                         }
                     }
 
@@ -346,7 +432,7 @@ class LanSocketTransport(
                         msgListener?.invoke(peerId, msg)
                     }
                 } catch (_: Exception) {
-                    // Socket closed
+                    // Socket closed or handshake failed
                 } finally {
                     val droppedPeer = remotePeerId
                     if (droppedPeer != null && peerSockets.remove(droppedPeer, socket)) {
@@ -357,13 +443,38 @@ class LanSocketTransport(
                         }
                     }
                     runCatching { socket.close() }
-                    if (running && !isHostMode) {
+                    if (!handshakeDone && !isHostMode && !isReconnect && running) {
+                        onHandshakeFailed("LAN handshake failed")
+                    } else if (running && !isHostMode && handshakeDone) {
                         scheduleClientReconnect()
                     }
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             runCatching { socket.close() }
+            if (!isHostMode && !isReconnect) {
+                onHandshakeFailed("LAN worker pool saturated")
+            }
+        }
+    }
+
+    private fun enqueuePeerWrite(peerId: String, out: DataOutputStream, sealed: ByteArray) {
+        if (!running) return
+        runCatching {
+            sendExecutor.execute {
+                if (!running) return@execute
+                val ok = runCatching {
+                    synchronized(out) {
+                        out.writeInt(sealed.size)
+                        out.write(sealed)
+                        out.flush()
+                    }
+                }.isSuccess
+                if (!ok) {
+                    // Treat write failure as a connection failure so peers never silently diverge.
+                    peerSockets[peerId]?.let { sock -> runCatching { sock.close() } }
+                }
+            }
         }
     }
 
@@ -371,15 +482,7 @@ class LanSocketTransport(
         val out = peerOutputs[targetPeerId] ?: return
         val key = peerKeys[targetPeerId] ?: return
         val sealed = LanFrameCrypto.seal(key, WireCodec.encode(message))
-        ioExecutor.execute {
-            runCatching {
-                synchronized(out) {
-                    out.writeInt(sealed.size)
-                    out.write(sealed)
-                    out.flush()
-                }
-            }
-        }
+        enqueuePeerWrite(targetPeerId, out, sealed)
     }
 
     override fun broadcast(message: TableMessage) {
@@ -387,15 +490,7 @@ class LanSocketTransport(
         for ((peerId, out) in peerOutputs.entries) {
             val key = peerKeys[peerId] ?: continue
             val sealed = LanFrameCrypto.seal(key, raw)
-            ioExecutor.execute {
-                runCatching {
-                    synchronized(out) {
-                        out.writeInt(sealed.size)
-                        out.write(sealed)
-                        out.flush()
-                    }
-                }
-            }
+            enqueuePeerWrite(peerId, out, sealed)
         }
     }
 
@@ -414,16 +509,21 @@ class LanSocketTransport(
     override fun connectedPeerIds(): Set<String> = peerSockets.keys.toSet()
 
     fun stopAll() {
+        hostStartGeneration.incrementAndGet()
         running = false
         lastHostAddress = null
         lastHostPort = -1
+        lastConnectErrorCallback = null
         registrationListener?.let { runCatching { nsdManager.unregisterService(it) } }
-        discoveryListener?.let { runCatching { nsdManager.stopServiceDiscovery(it) } }
+        registrationListener = null
+        stopDiscovery()
         runCatching { serverSocket?.close() }
+        serverSocket = null
         peerSockets.values.forEach { runCatching { it.close() } }
         peerSockets.clear()
         peerOutputs.clear()
         peerKeys.clear()
         runCatching { reconnectScheduler.shutdownNow() }
+        runCatching { sendExecutor.shutdownNow() }
     }
 }

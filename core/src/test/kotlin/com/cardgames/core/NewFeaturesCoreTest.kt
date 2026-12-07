@@ -166,6 +166,8 @@ class NewFeaturesCoreTest {
         val restored = TableMatchController.fromResyncState(decoded, hearts, PlayMode.WEBRTC_P2P)
         assertEquals(controller.dealNumber, restored.dealNumber)
         assertEquals(controller.cumulativeScores, restored.cumulativeScores)
+        assertEquals(controller.snapshot().dealScoreLedger, restored.snapshot().dealScoreLedger)
+        assertEquals(1, restored.snapshot().dealScoreLedger.size)
         assertEquals(controller.snapshot().tableCards.map { it.id }, restored.snapshot().tableCards.map { it.id })
         assertEquals(controller.snapshot().activeSeatIndex, restored.snapshot().activeSeatIndex)
     }

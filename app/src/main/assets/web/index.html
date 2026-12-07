@@ -51,7 +51,9 @@
       display: flex; flex-direction: column; justify-content: space-between; padding: 6px;
       font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.35); user-select: none;
       border: 2px solid #d5d0c5; transition: transform 0.12s, border-color 0.12s;
+      font-family: inherit; font-size: 1rem; text-align: left; align-items: stretch;
     }
+    button.card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .card.red { color: var(--red); }
     .card.playable { cursor: pointer; border-color: #2f9e44; }
     .card.selected { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 10px 18px rgba(0,0,0,0.45); }
@@ -114,7 +116,7 @@
     </div>
 
     <div class="muted" style="text-align:center;font-size:11px;padding:6px 0;">
-      Multiplayer Card Games • MIT License • Independent open-source tabletop app (not affiliated with third-party publishers)
+      Multiplayer Card Games • MIT License • Local Wi-Fi Play (use only on trusted private Wi-Fi)
     </div>
   </div>
 
@@ -130,6 +132,9 @@
     let stateVersion = -1;
     let selectedIds = new Set();
     let latestState = null;
+    let sessionGen = 0;
+    let pollTimer = null;
+    let activePollController = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -143,6 +148,19 @@
         const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
         window.history.replaceState({}, '', cleanUrl);
       } catch (_) {}
+    }
+
+    function restartPolling(waitMs) {
+      sessionGen += 1;
+      if (pollTimer !== null) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+      if (activePollController) {
+        try { activePollController.abort(); } catch (_) {}
+        activePollController = null;
+      }
+      pollOnce(waitMs, sessionGen);
     }
 
     $('joinBtn').onclick = async () => {
@@ -163,7 +181,7 @@
         token = data.token;
         sessionStorage.setItem('mcg_web_token', token);
         stateVersion = -1;
-        pollOnce(0);
+        restartPolling(0);
       } catch (e) {
         $('joinError').textContent = 'Connection error: ' + e.message;
       }
@@ -209,35 +227,49 @@
     }
 
     function renderCard(card, opts = {}) {
-      const el = document.createElement('div');
+      const isInteractive = Boolean(opts.playable && opts.onClick);
+      const el = document.createElement(isInteractive ? 'button' : 'div');
       const glyph = SUIT_GLYPHS[card.suit] || String(card.suit || '').slice(0, 1);
       const rank = String(card.rank || '');
       const isRed = RED_SUITS.has(card.suit);
       el.className = 'card' + (isRed ? ' red' : '') + (opts.playable ? ' playable' : '') +
         (opts.selected ? ' selected' : '') + (opts.dim ? ' dim' : '');
+      if (isInteractive) {
+        el.type = 'button';
+        el.dataset.cardId = String(card.id);
+        el.setAttribute('aria-pressed', opts.selected ? 'true' : 'false');
+        const label = card.label || `${rank} ${card.suit || ''}`.trim();
+        el.setAttribute('aria-label', `${label}${opts.selected ? ', selected' : ''}`);
+      }
       const top = document.createElement('div');
+      top.setAttribute('aria-hidden', 'true');
       top.textContent = rank;
       const mid = document.createElement('div');
       mid.className = 'card-center';
+      mid.setAttribute('aria-hidden', 'true');
       mid.textContent = glyph;
       const bot = document.createElement('div');
       bot.style.textAlign = 'right';
       bot.style.fontSize = '0.75rem';
+      bot.setAttribute('aria-hidden', 'true');
       bot.textContent = rank + glyph;
       el.appendChild(top);
       el.appendChild(mid);
       el.appendChild(bot);
-      if (opts.onClick) el.onclick = opts.onClick;
+      if (isInteractive) el.onclick = opts.onClick;
       return el;
     }
 
-    function renderState(st) {
+    function renderState(st, opts = {}) {
       latestState = st;
+      const previouslyFocusedCardId = opts.restoreCardId ||
+        (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cardId : null);
+
       $('title').textContent = st.lobby.gameTitle || 'Multiplayer Card Games';
       $('subtitle').textContent = `Host: ${st.lobby.hostDisplayName} • ${st.lobby.fairPlayLabel}`;
 
       const joined = st.seatIndex !== null && st.seatIndex !== undefined;
-      if (!joined && token) {
+      if (!joined && token && opts.requestHadToken) {
         token = '';
         try { sessionStorage.removeItem('mcg_web_token'); } catch (_) {}
       }
@@ -301,10 +333,17 @@
           onClick: playable ? () => {
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
-            renderState(latestState);
+            renderState(latestState, { restoreCardId: String(c.id), requestHadToken: Boolean(token) });
           } : null
         }));
       });
+
+      if (previouslyFocusedCardId) {
+        const btn = Array.from(hc.querySelectorAll('button.card')).find(
+          (node) => node.dataset.cardId === previouslyFocusedCardId
+        );
+        if (btn) btn.focus();
+      }
 
       const playBtn = $('playSelectedBtn');
       playBtn.style.display = (m.canPlayCardsNow && selectedIds.size > 0) ? 'inline-block' : 'none';
@@ -314,6 +353,7 @@
       ab.innerHTML = '';
       (m.actionButtons || []).forEach((b) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = b.emphasized ? 'primary' : '';
         btn.textContent = b.label;
         btn.onclick = () => sendAction(b.id);
@@ -329,23 +369,37 @@
       });
     }
 
-    async function pollOnce(waitMs) {
+    async function pollOnce(waitMs, myGen) {
+      if (myGen !== sessionGen) return;
+      const requestToken = token;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      activePollController = controller;
       try {
         const q = new URLSearchParams({ since: String(stateVersion), waitMs: String(waitMs) });
-        const headers = token ? { 'X-MCG-Token': token } : {};
-        const res = await fetch('/api/state?' + q.toString(), { headers });
+        const headers = requestToken ? { 'X-MCG-Token': requestToken } : {};
+        const fetchOpts = controller ? { headers, signal: controller.signal } : { headers };
+        const res = await fetch('/api/state?' + q.toString(), fetchOpts);
+        if (myGen !== sessionGen) return;
         if (res.ok) {
           const st = await res.json();
+          if (myGen !== sessionGen) return;
           stateVersion = st.version;
-          renderState(st);
+          renderState(st, { requestHadToken: Boolean(requestToken) });
         }
       } catch (_e) {
+        if (myGen !== sessionGen) return;
         await new Promise((r) => setTimeout(r, 1200));
+      } finally {
+        if (activePollController === controller) {
+          activePollController = null;
+        }
       }
-      setTimeout(() => pollOnce(15000), 120);
+      if (myGen === sessionGen) {
+        pollTimer = setTimeout(() => pollOnce(15000, myGen), 120);
+      }
     }
 
-    pollOnce(0);
+    restartPolling(0);
   </script>
 </body>
 </html>

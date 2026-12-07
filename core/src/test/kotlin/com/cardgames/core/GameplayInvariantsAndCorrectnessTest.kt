@@ -262,6 +262,10 @@ class GameplayInvariantsAndCorrectnessTest {
             val snap = original.snapshot()
             if (snap.awaitingPrivacyHandoffForSeat != null) {
                 sawHandoff = true
+                assertTrue(
+                    "Pass-and-play snapshot must redact private hand while handoff is pending",
+                    snap.handCards.isEmpty() && snap.legalCardIds.isEmpty() && !snap.canPlayCardsNow
+                )
                 original.confirmPassAndPlayHandoff()
             }
             assertTrue(driveOneTurn(original))
@@ -270,10 +274,10 @@ class GameplayInvariantsAndCorrectnessTest {
         assertTrue("Pass-and-Play with 2 humans must trigger privacy handoff between human turns", sawHandoff)
 
         // Export paused snapshot mid-deal and verify deterministic reconstruction matches exactly
-        val beforeSnap = original.snapshot(defaultViewerSeat = 0)
+        val beforeSnap = original.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
         val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
         val restored = TableMatchController.fromPausedSnapshot(paused, spades, spades.defaultRuleset)
-        val afterSnap = restored.snapshot(defaultViewerSeat = 0)
+        val afterSnap = restored.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
 
         assertEquals(beforeSnap.phase, afterSnap.phase)
         assertEquals(beforeSnap.activeSeatIndex, afterSnap.activeSeatIndex)

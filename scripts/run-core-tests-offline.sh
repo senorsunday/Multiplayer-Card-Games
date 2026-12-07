@@ -26,6 +26,7 @@ TEST_FILES=$(find "$ROOT_DIR/core/src/test/kotlin" -name '*.kt' | sort)
 java -cp "$COMPILER_CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
     -no-stdlib \
     -jvm-target 17 \
+    -Xfriend-paths="$OUT_DIR/main" \
     -classpath "$KOTLIN_STDLIB:$JUNIT_JAR:$HAMCREST_JAR:$OUT_DIR/main" \
     -d "$OUT_DIR/test" \
     $TEST_FILES

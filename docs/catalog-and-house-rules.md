@@ -20,8 +20,8 @@ UI copy avoids networking and cryptographic jargon:
 
 | Fair-Play Mode (UI Label) | When Active | Plain-English Explanation Shown to Players |
 | :--- | :--- | :--- |
-| **Private Shuffling** | Turn-based games, 2–10 peers (default) | *"Every device shuffles the deck together. Not even the host can see undrawn cards or anyone else's hand."* |
-| **Host-Dealt (Fast / Large Table)** | Automatic for Real-Time reflex games or >10 peers | *"Fast-action and big-group tables deal through the host's device so plays register instantly. Every deal is signed and checked when finished."* |
+| **Private Shuffling (Mesh)** | Turn-based games, 2–10 peers (default) | *"Peer-to-peer mesh table for 2–10 players with end-to-end encrypted moves. Live deals currently use shared deterministic deal seeds; cryptographic Mental Poker shuffling primitives live in `:core` (`PrivateShuffling` / `CardTableSession`)."* |
+| **Host-Dealt (Fast / Large Table)** | Automatic for Real-Time reflex games or >10 peers | *"Fast-action and big-group tables coordinate through the host's device so plays register immediately. Signed commitment and post-deal audit primitives live in `:core` (`HostDealtAudit`)."* |
 
 ---
 

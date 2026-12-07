@@ -25,21 +25,58 @@ data class DiscoveredLobby(
 data class ParsedBeacon(
     val hostName: String,
     val presetId: String? = null,
-    val maxPlayers: Int? = null
+    val maxPlayers: Int? = null,
+    val roomCode: String? = null
 )
 
 /**
  * Encodes and parses compact table metadata inside LAN mDNS service names and Nearby endpoint names
- * (<= 60 chars for DNS-SD compatibility) while remaining backwards-compatible with legacy "MCG-<host>" names.
+ * (<= 63 UTF-8 bytes for DNS-SD compatibility) while remaining backwards-compatible with legacy "MCG-<host>" names.
  */
 object LobbyBeaconCodec {
     private const val PREFIX = "MCG|"
+    const val MAX_DNS_SD_BYTES = 63
 
-    fun encode(hostName: String, presetId: String?, maxPlayers: Int?): String {
-        val cleanHost = hostName.replace("|", " ").trim().ifBlank { "Host" }.take(20)
-        val cleanPreset = presetId?.replace("|", "")?.trim()?.take(24).orEmpty()
+    /** Truncates [input] strictly on Unicode code-point boundaries so its UTF-8 encoding is <= [maxBytes]. */
+    fun truncateUtf8Bytes(input: String, maxBytes: Int): String {
+        if (maxBytes <= 0 || input.isEmpty()) return ""
+        val sb = StringBuilder()
+        var usedBytes = 0
+        var i = 0
+        while (i < input.length) {
+            val cp = input.codePointAt(i)
+            val charCount = Character.charCount(cp)
+            val cpBytes = when {
+                cp <= 0x7F -> 1
+                cp <= 0x7FF -> 2
+                cp <= 0xFFFF -> 3
+                else -> 4
+            }
+            if (usedBytes + cpBytes > maxBytes) break
+            sb.appendCodePoint(cp)
+            usedBytes += cpBytes
+            i += charCount
+        }
+        return sb.toString()
+    }
+
+    fun encode(
+        hostName: String,
+        presetId: String?,
+        maxPlayers: Int?,
+        roomCode: String? = null
+    ): String {
+        val cleanCode = roomCode?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(8).orEmpty()
+        val cleanPreset = truncateUtf8Bytes(presetId?.replace("|", "")?.trim().orEmpty(), 20)
         val seats = maxPlayers?.takeIf { it in 2..32 }?.toString().orEmpty()
-        return "$PREFIX$cleanHost|$cleanPreset|$seats".take(60)
+        val suffix = if (cleanCode.isNotEmpty()) "|$cleanPreset|$seats|$cleanCode" else "|$cleanPreset|$seats"
+        val hostBudget = (MAX_DNS_SD_BYTES - PREFIX.toByteArray(Charsets.UTF_8).size - suffix.toByteArray(Charsets.UTF_8).size)
+            .coerceAtLeast(4)
+        val cleanHost = truncateUtf8Bytes(
+            hostName.replace("|", " ").filter { !it.isISOControl() }.trim().ifBlank { "Host" },
+            hostBudget
+        ).ifBlank { "Host" }
+        return truncateUtf8Bytes("$PREFIX$cleanHost$suffix", MAX_DNS_SD_BYTES)
     }
 
     fun parse(rawLabel: String): ParsedBeacon {
@@ -49,7 +86,8 @@ object LobbyBeaconCodec {
             val host = parts.getOrNull(0)?.trim()?.take(32)?.ifBlank { "Host" } ?: "Host"
             val preset = parts.getOrNull(1)?.trim()?.take(48)?.ifBlank { null }
             val seats = parts.getOrNull(2)?.trim()?.toIntOrNull()?.takeIf { it in 2..32 }
-            return ParsedBeacon(hostName = host, presetId = preset, maxPlayers = seats)
+            val code = parts.getOrNull(3)?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(16)?.ifBlank { null }
+            return ParsedBeacon(hostName = host, presetId = preset, maxPlayers = seats, roomCode = code)
         }
         val legacyHost = trimmed.removePrefix("MCG-").trim().take(32).ifBlank { "Local Host" }
         return ParsedBeacon(hostName = legacyHost)
@@ -71,7 +109,8 @@ interface LobbyDiscoveryCoordinator {
     fun startDiscovery(
         profile: PlayerProfile,
         settings: NetworkSettings,
-        listener: LobbyDiscoveryListener
+        listener: LobbyDiscoveryListener,
+        forceRefreshOnlineRooms: Boolean = false
     )
 
     fun refreshInternetRooms(
@@ -97,7 +136,8 @@ class AndroidLobbyDiscoveryCoordinator(
     override fun startDiscovery(
         profile: PlayerProfile,
         settings: NetworkSettings,
-        listener: LobbyDiscoveryListener
+        listener: LobbyDiscoveryListener,
+        forceRefreshOnlineRooms: Boolean
     ) {
         stopDiscovery()
 
@@ -122,6 +162,7 @@ class AndroidLobbyDiscoveryCoordinator(
                                 channel = TransportChannelKind.LOCAL_LAN,
                                 hostName = parsed.hostName,
                                 presetId = parsed.presetId,
+                                roomCode = parsed.roomCode,
                                 lanHost = hostAddr,
                                 lanPort = found.port,
                                 maxPlayers = parsed.maxPlayers
@@ -148,7 +189,12 @@ class AndroidLobbyDiscoveryCoordinator(
             listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Permission required")
         } else {
             runCatching {
-                val nearby = NearbyConnectionsTransport(appContext, profile.publicKeyHex, profile.displayName)
+                val nearby = NearbyConnectionsTransport(
+                    context = appContext,
+                    localPeerId = profile.publicKeyHex,
+                    displayName = profile.displayName,
+                    localPrivateKeyHex = profile.privateKeyHex
+                )
                 nearbyScanner = nearby
                 listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Scanning Nearby...")
                 nearby.startDiscovery(
@@ -160,6 +206,7 @@ class AndroidLobbyDiscoveryCoordinator(
                                 channel = TransportChannelKind.OFFLINE_NEARBY,
                                 hostName = parsed.hostName,
                                 presetId = parsed.presetId,
+                                roomCode = parsed.roomCode,
                                 nearbyEndpointId = endpointId,
                                 maxPlayers = parsed.maxPlayers
                             )
@@ -180,8 +227,8 @@ class AndroidLobbyDiscoveryCoordinator(
             }
         }
 
-        // 3. Internet Open Rooms Directory — only query automatically when user opted in
-        if (settings.autoRefreshOnlineRooms) {
+        // 3. Internet Open Rooms Directory — query automatically only when opted in, or once on manual Refresh
+        if (settings.autoRefreshOnlineRooms || forceRefreshOnlineRooms) {
             refreshInternetRooms(settings, listener)
         } else {
             listener.onChannelStatus(TransportChannelKind.INTERNET_WEBRTC, "Auto-refresh off • Tap Refresh")

@@ -1,6 +1,7 @@
 package com.cardgames.core.protocol
 
 import com.cardgames.core.crypto.*
+import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
 import com.cardgames.core.storage.PausedMatchSnapshot
 import java.io.ByteArrayOutputStream
@@ -380,6 +381,23 @@ object TableMessageProtobufCodec {
                 if (message.botHeldSeats.isNotEmpty()) {
                     writePackedInt32(10, message.botHeldSeats.sorted())
                 }
+                for (entry in message.dealScoreLedger) {
+                    writeMessage(11) {
+                        writeInt32(1, entry.dealNumber, writeDefault = true)
+                        for ((k, v) in entry.deltasBySeat) {
+                            writeMessage(2) {
+                                writeInt32(1, k, writeDefault = true)
+                                writeSInt32(2, v, writeDefault = true)
+                            }
+                        }
+                        for ((k, v) in entry.totalsBySeat) {
+                            writeMessage(3) {
+                                writeInt32(1, k, writeDefault = true)
+                                writeSInt32(2, v, writeDefault = true)
+                            }
+                        }
+                    }
+                }
             }
             is TableMessage.SeatBotTakeover -> writeMessage(24) {
                 writeString(1, message.matchId)
@@ -490,7 +508,7 @@ object TableMessageProtobufCodec {
 
     private const val MAX_PROTO_SEATS = 64
     private const val MAX_PROTO_DECK_ITEMS = 1024
-    private const val MAX_PROTO_ACTIONS = 2_000
+    const val MAX_PROTO_ACTIONS = 16_384
 
     private fun readLobbySync(r: ProtoReader): TableMessage.LobbySync {
         var matchId = ""
@@ -963,6 +981,7 @@ object TableMessageProtobufCodec {
         val seats = mutableListOf<Seat>()
         val spectators = mutableListOf<Spectator>()
         val botHeld = mutableListOf<Int>()
+        val ledger = mutableListOf<DealScoreEntry>()
         while (r.hasMore()) {
             val tag = r.readTag()
             val wire = tag and 0x07
@@ -974,7 +993,10 @@ object TableMessageProtobufCodec {
                 5 -> dealSeed = r.readSInt64()
                 6 -> {
                     val act = r.readString()
-                    if (actions.size < MAX_PROTO_ACTIONS) actions += act
+                    require(actions.size < MAX_PROTO_ACTIONS) {
+                        "ResyncState action history exceeds maximum of $MAX_PROTO_ACTIONS actions"
+                    }
+                    actions += act
                 }
                 7 -> {
                     val sub = r.readSubReader()
@@ -1014,6 +1036,50 @@ object TableMessageProtobufCodec {
                     val v = r.readInt32()
                     if (botHeld.size < MAX_PROTO_SEATS) botHeld += v
                 }
+                11 -> {
+                    val sub = r.readSubReader()
+                    var dNum = 1
+                    val deltas = linkedMapOf<Int, Int>()
+                    val totals = linkedMapOf<Int, Int>()
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> dNum = sub.readInt32()
+                            2 -> {
+                                val pair = sub.readSubReader()
+                                var k = 0
+                                var v = 0
+                                while (pair.hasMore()) {
+                                    val pt = pair.readTag()
+                                    when (pt ushr 3) {
+                                        1 -> k = pair.readInt32()
+                                        2 -> v = pair.readSInt32()
+                                        else -> pair.skipField(pt and 0x07)
+                                    }
+                                }
+                                if (deltas.size < MAX_PROTO_SEATS || deltas.containsKey(k)) deltas[k] = v
+                            }
+                            3 -> {
+                                val pair = sub.readSubReader()
+                                var k = 0
+                                var v = 0
+                                while (pair.hasMore()) {
+                                    val pt = pair.readTag()
+                                    when (pt ushr 3) {
+                                        1 -> k = pair.readInt32()
+                                        2 -> v = pair.readSInt32()
+                                        else -> pair.skipField(pt and 0x07)
+                                    }
+                                }
+                                if (totals.size < MAX_PROTO_SEATS || totals.containsKey(k)) totals[k] = v
+                            }
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    if (ledger.size < 256) {
+                        ledger += DealScoreEntry(dealNumber = dNum, deltasBySeat = deltas, totalsBySeat = totals)
+                    }
+                }
                 else -> r.skipField(wire)
             }
         }
@@ -1027,7 +1093,8 @@ object TableMessageProtobufCodec {
             cumulativeScores = scores,
             seats = seats,
             spectators = spectators,
-            botHeldSeats = botHeld.toSet()
+            botHeldSeats = botHeld.toSet(),
+            dealScoreLedger = ledger
         )
     }
 
@@ -1099,8 +1166,13 @@ object InviteLinkProtobufCodec {
  * Standard Protobuf v3 binary codec for persisting [PausedMatchSnapshot] lists matching `PausedMatchStoreProto`.
  */
 object PausedMatchProtobufCodec {
+    const val MAX_PAUSED_ACTIONS = 16_384
+
     fun encodeList(matches: List<PausedMatchSnapshot>): ByteArray = ProtoWriter().apply {
         for (m in matches) {
+            require(m.dealActionHistory.size <= MAX_PAUSED_ACTIONS) {
+                "Paused match '${m.matchId}' has ${m.dealActionHistory.size} actions, exceeding maximum $MAX_PAUSED_ACTIONS"
+            }
             writeMessage(1) {
                 writeString(1, m.matchId)
                 writeString(2, m.rulesetCode)
@@ -1136,7 +1208,6 @@ object PausedMatchProtobufCodec {
 
     private const val MAX_PAUSED_MATCHES = 64
     private const val MAX_PAUSED_SEATS = 64
-    private const val MAX_PAUSED_ACTIONS = 2_000
     private const val MAX_PAUSED_EVENTS = 256
 
     fun decodeList(bytes: ByteArray): List<PausedMatchSnapshot> {
@@ -1216,7 +1287,10 @@ object PausedMatchProtobufCodec {
                 12 -> dealSeed = r.readSInt64()
                 13 -> {
                     val act = r.readString()
-                    if (actionHistory.size < MAX_PAUSED_ACTIONS) actionHistory += act
+                    require(actionHistory.size < MAX_PAUSED_ACTIONS) {
+                        "Paused match action history exceeds maximum of $MAX_PAUSED_ACTIONS actions"
+                    }
+                    actionHistory += act
                 }
                 14 -> {
                     val ev = r.readString()

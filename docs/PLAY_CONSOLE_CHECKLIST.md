@@ -22,7 +22,8 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
   - `app/build.gradle.kts` currently targets `targetSdk = 35` (Android 15). Confirm Google Play's active API-level requirement at submission time (upgrade to `targetSdk = 36` if submitting after August 31, 2026).
 - [ ] **Configure release signing & Play App Signing:**
   - Generate an upload keystore (store securely outside git) and enroll in **Google Play App Signing**.
-  - Build release AAB with `./gradlew :app:bundleRelease` (verify ProGuard/R8 rules do not strip Compose/Kotlinx Serialization/Ed25519 classes).
+  - Configure a `signingConfigs.release` block in `app/build.gradle.kts` (reading keystore path/passwords from environment variables or an untracked `keystore.properties` file) **before** building the upload AAB, since the repository's default release build type is intentionally unsigned for public CI.
+  - Build the signed release AAB with `./gradlew :app:bundleRelease` (verify ProGuard/R8 rules do not strip Compose/Kotlinx Serialization/Ed25519 classes).
 
 ---
 

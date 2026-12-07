@@ -25,7 +25,9 @@ data class BlackjackTableDealState(
     val activeSeatIndex: Int,
     val activeSubHandIndex: Int = 0,
     val remainingDeck: List<Card>,
-    val isDealComplete: Boolean = false
+    val isDealComplete: Boolean = false,
+    val bankerSeatIndex: Int? = null,
+    val seatStacks: Map<Int, Long> = emptyMap()
 )
 
 object BlackjackTableSubEngine {
@@ -53,6 +55,12 @@ object BlackjackTableSubEngine {
     fun isNaturalBlackjack(cards: List<Card>): Boolean =
         cards.size == 2 && evaluateTotal(cards).first == 21
 
+    private fun availableFundsForExtraWager(state: BlackjackTableDealState, seatIndex: Int): Long {
+        val stack = state.seatStacks[seatIndex] ?: return Long.MAX_VALUE
+        val committed = state.seatHands[seatIndex].orEmpty().sumOf { it.wager }
+        return (stack - committed).coerceAtLeast(0L)
+    }
+
     fun canSplit(state: BlackjackTableDealState, seatIndex: Int): Boolean {
         if (state.isDealComplete || state.activeSeatIndex != seatIndex) return false
         val hands = state.seatHands[seatIndex].orEmpty()
@@ -62,13 +70,18 @@ object BlackjackTableSubEngine {
             !current.stood &&
             !current.busted &&
             cardBlackjackRankValue(current.cards[0]) == cardBlackjackRankValue(current.cards[1]) &&
-            state.remainingDeck.size >= 2
+            state.remainingDeck.size >= 2 &&
+            availableFundsForExtraWager(state, seatIndex) >= current.wager
     }
 
     fun canDoubleDown(state: BlackjackTableDealState, seatIndex: Int): Boolean {
         if (state.isDealComplete || state.activeSeatIndex != seatIndex) return false
         val current = state.seatHands[seatIndex]?.getOrNull(state.activeSubHandIndex) ?: return false
-        return current.cards.size == 2 && !current.stood && !current.busted && state.remainingDeck.isNotEmpty()
+        return current.cards.size == 2 &&
+            !current.stood &&
+            !current.busted &&
+            state.remainingDeck.isNotEmpty() &&
+            availableFundsForExtraWager(state, seatIndex) >= current.wager
     }
 
     fun canSurrender(state: BlackjackTableDealState, seatIndex: Int): Boolean {
@@ -90,19 +103,29 @@ object BlackjackTableSubEngine {
         ruleset: Ruleset,
         seatIndices: List<Int>,
         shuffledCards: List<Card>,
-        wagerAmount: Long
+        wagerAmount: Long,
+        dealerSeatIndex: Int? = null,
+        seatStacks: Map<Int, Long> = emptyMap()
     ): BlackjackTableDealState {
+        val ordered = seatIndices.sorted()
+        val bankerSeat = if (ruleset.boolRule("rotatingPlayerBanker", false) && ordered.size >= 2) {
+            if (dealerSeatIndex != null && dealerSeatIndex in ordered) dealerSeatIndex else ordered.first()
+        } else {
+            null
+        }
+        val playerSeats = if (bankerSeat != null) ordered.filter { it != bankerSeat } else ordered
         var cursor = 0
         val hands = linkedMapOf<Int, List<BlackjackSeatHand>>()
-        for (s in seatIndices.sorted()) {
+        for (s in playerSeats) {
             val c1 = shuffledCards[cursor++]
             val c2 = shuffledCards[cursor++]
             val cards = listOf(c1, c2)
             val natural = isNaturalBlackjack(cards)
+            val effectiveWager = seatStacks[s]?.let { minOf(wagerAmount, it).coerceAtLeast(1L) } ?: wagerAmount
             hands[s] = listOf(
                 BlackjackSeatHand(
                     cards = cards,
-                    wager = wagerAmount,
+                    wager = effectiveWager,
                     stood = natural
                 )
             )
@@ -114,10 +137,12 @@ object BlackjackTableSubEngine {
             dealerCards = listOf(d1, d2),
             dealerHoleRevealed = false,
             seatHands = hands,
-            activeSeatIndex = seatIndices.sorted().first(),
+            activeSeatIndex = playerSeats.first(),
             activeSubHandIndex = 0,
             remainingDeck = shuffledCards.drop(cursor),
-            isDealComplete = false
+            isDealComplete = false,
+            bankerSeatIndex = bankerSeat,
+            seatStacks = seatStacks
         )
         return advanceToNextActionableSeatOrFinish(initial)
     }
@@ -241,7 +266,7 @@ object BlackjackTableSubEngine {
         val dealerNatural = isNaturalBlackjack(state.dealerCards)
         val isSixToFive = state.ruleset.stringRule("blackjackPayout", "3:2") == "6:5"
 
-        return state.seatHands.mapValues { (_, hands) ->
+        val deltas = state.seatHands.mapValuesTo(linkedMapOf()) { (_, hands) ->
             var net = 0L
             for (h in hands) {
                 val playerTotal = evaluateTotal(h.cards).first
@@ -258,6 +283,11 @@ object BlackjackTableSubEngine {
             }
             net
         }
+        val banker = state.bankerSeatIndex
+        if (banker != null) {
+            deltas[banker] = -deltas.values.sum()
+        }
+        return deltas
     }
 
     fun chooseAiAction(state: BlackjackTableDealState, seatIndex: Int): String {
@@ -295,7 +325,8 @@ data class TrucoTableDealState(
     val lastNote: String = "",
     val manoSeat: Int = 0,
     val lastTrucoCallerSeat: Int? = null,
-    val pendingEnvidoCaller: Int? = null
+    val pendingEnvidoCaller: Int? = null,
+    val resumeSeatAfterCall: Int? = null
 ) {
     val isDealComplete: Boolean get() = winnerSeat != null
     val hasPendingCall: Boolean get() = pendingTrucoCaller != null || pendingEnvidoCaller != null
@@ -373,6 +404,7 @@ object TrucoTableSubEngine {
     fun playCard(state: TrucoTableDealState, seatIndex: Int, card: Card): TrucoTableDealState {
         require(!state.isDealComplete && !state.hasPendingCall) { "Cannot play card right now" }
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn" }
+        require(state.currentTrickPlays.none { it.first == seatIndex }) { "Seat $seatIndex already played in this trick" }
         val hand = state.hands.getValue(seatIndex)
         require(hand.any { it.id == card.id }) { "Card not in hand" }
 
@@ -412,6 +444,7 @@ object TrucoTableSubEngine {
         val responder = ordered[(ordered.indexOf(seatIndex) + 1) % ordered.size]
         return state.copy(
             pendingEnvidoCaller = seatIndex,
+            resumeSeatAfterCall = state.activeSeatIndex,
             activeSeatIndex = responder,
             lastNote = "Envido! (2 pts)"
         )
@@ -423,6 +456,7 @@ object TrucoTableSubEngine {
         val responder = ordered[(ordered.indexOf(callerSeat) + 1) % ordered.size]
         return state.copy(
             pendingTrucoCaller = callerSeat,
+            resumeSeatAfterCall = state.activeSeatIndex,
             activeSeatIndex = responder,
             lastNote = nextTrucoCallName(state.trucoLevel)
         )
@@ -434,6 +468,7 @@ object TrucoTableSubEngine {
         if (envidoCaller != null) {
             require(responderSeat == state.activeSeatIndex) { "Not responder's turn" }
             val updatedBonus = state.bonusPointsBySeat.toMutableMap()
+            val resumeSeat = state.resumeSeatAfterCall ?: envidoCaller
             return if (accept) {
                 val ordered = state.hands.keys.sorted()
                 val manoIdx = ordered.indexOf(state.manoSeat).coerceAtLeast(0)
@@ -450,7 +485,8 @@ object TrucoTableSubEngine {
                 state.copy(
                     envidoPlayed = true,
                     pendingEnvidoCaller = null,
-                    activeSeatIndex = envidoCaller,
+                    resumeSeatAfterCall = null,
+                    activeSeatIndex = resumeSeat,
                     bonusPointsBySeat = updatedBonus,
                     lastNote = "Quiero Envido! Seat ${envidoWinner + 1} wins with $maxScore (+2 pts)"
                 )
@@ -459,7 +495,8 @@ object TrucoTableSubEngine {
                 state.copy(
                     envidoPlayed = true,
                     pendingEnvidoCaller = null,
-                    activeSeatIndex = envidoCaller,
+                    resumeSeatAfterCall = null,
+                    activeSeatIndex = resumeSeat,
                     bonusPointsBySeat = updatedBonus,
                     lastNote = "No Quiero Envido! Caller wins +1 pt"
                 )
@@ -468,17 +505,20 @@ object TrucoTableSubEngine {
 
         val caller = requireNotNull(state.pendingTrucoCaller) { "No pending Truco call" }
         require(responderSeat == state.activeSeatIndex) { "Not responder's turn" }
+        val resumeSeat = state.resumeSeatAfterCall ?: caller
         return if (accept) {
             state.copy(
                 trucoLevel = (state.trucoLevel + 1).coerceAtMost(4),
                 pendingTrucoCaller = null,
+                resumeSeatAfterCall = null,
                 lastTrucoCallerSeat = caller,
-                activeSeatIndex = caller,
+                activeSeatIndex = resumeSeat,
                 lastNote = "Quiero! Stakes raised to ${state.trucoLevel + 1} pts"
             )
         } else {
             state.copy(
                 pendingTrucoCaller = null,
+                resumeSeatAfterCall = null,
                 winnerSeat = caller,
                 lastNote = "No Quiero! Caller wins ${state.trucoLevel} pt(s)"
             )

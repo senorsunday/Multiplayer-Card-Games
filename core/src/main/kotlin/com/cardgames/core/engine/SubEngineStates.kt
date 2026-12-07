@@ -151,8 +151,23 @@ object TrickBiddingSubEngine {
         shuffledCards: List<Card>,
         dealerSeat: Int
     ): TrickBiddingState {
-        val defaultPerSeat = (shuffledCards.size / seatCount).coerceAtMost(13)
-        val cardsPerSeat = ruleset.intRule("cardsPerSeat", defaultPerSeat).coerceAtMost(shuffledCards.size / seatCount)
+        require(seatCount >= 1) { "seatCount must be >= 1" }
+        val needsTrump = presetId in TRUMP_CALL_PRESET_IDS
+        val trumpModeStr = ruleset.stringRule("trumpMode", "FIXED")
+        val needsTurnUp = trumpModeStr !in setOf(TrumpMode.NO_TRUMP.name, "NONE") &&
+            ruleset.stringRule("fixedTrumpSuit", "").isBlank() &&
+            !needsTrump
+        val reserve = if (needsTurnUp) 1 else 0
+        val maxPerSeat = (shuffledCards.size - reserve) / seatCount
+        require(maxPerSeat >= 1) {
+            "Insufficient cards (${shuffledCards.size}) to deal to $seatCount seats (reserve=$reserve)"
+        }
+        val defaultPerSeat = maxPerSeat.coerceAtMost(13)
+        val requestedPerSeat = ruleset.intRule("cardsPerSeat", defaultPerSeat)
+        require(requestedPerSeat in 1..maxPerSeat) {
+            "Invalid cardsPerSeat=$requestedPerSeat for $seatCount seats with ${shuffledCards.size} cards (max=$maxPerSeat)"
+        }
+        val cardsPerSeat = requestedPerSeat
         val hands = linkedMapOf<Int, List<Card>>()
         var cursor = 0
         for (s in 0 until seatCount) {
@@ -162,9 +177,8 @@ object TrickBiddingSubEngine {
         val stock = shuffledCards.drop(cursor)
         val allowNil = ruleset.boolRule("allowNil", true) || presetId in setOf("spades", "spades-with-jokers", "oh-hell", "judgement-kachuful")
         val screw = ruleset.boolRule("screwTheDealer", presetId in setOf("oh-hell", "judgement-kachuful", "estimation-egypt"))
-        val needsTrump = presetId in TRUMP_CALL_PRESET_IDS
         val defaultTrump = when {
-            ruleset.stringRule("trumpMode", "FIXED") in setOf(TrumpMode.NO_TRUMP.name, "NONE") -> null
+            trumpModeStr in setOf(TrumpMode.NO_TRUMP.name, "NONE") -> null
             ruleset.stringRule("fixedTrumpSuit", "").isNotBlank() -> ruleset.stringRule("fixedTrumpSuit", "SPADES")
             else -> stock.firstOrNull()?.suit ?: "SPADES"
         }
@@ -242,7 +256,15 @@ object TrickBiddingSubEngine {
         } else {
             state.ruleset.withHouseRule("trumpMode", TrumpMode.FIXED.name).withHouseRule("fixedTrumpSuit", trump)
         }
-        val orderedCards = (0 until state.seatCount).flatMap { state.hands.getValue(it) } + state.stock
+        // Interleave hands in round-robin order so TrickTakingEngine.createDeal preserves the exact bid hands
+        val orderedCards = buildList(state.seatCount * state.totalTricks + state.stock.size) {
+            for (r in 0 until state.totalTricks) {
+                for (s in 0 until state.seatCount) {
+                    state.hands[s]?.getOrNull(r)?.let { add(it) }
+                }
+            }
+            addAll(state.stock)
+        }
         return TrickTakingEngine.createDeal(
             ruleset = effectiveRules,
             seatCount = state.seatCount,
@@ -259,7 +281,7 @@ object TrickBiddingSubEngine {
 // ============================================================
 
 /**
- * 1. Sevens / Fan Tan / Cinquillo / Satte Pe Satta / Stops layout sub-engine.
+ * 1. Sevens / Fan Tan / Cinquillo / Satte Pe Satta / Devyatka / Stops layout sub-engine.
  */
 data class SevensDealState(
     val ruleset: Ruleset,
@@ -278,15 +300,35 @@ data class SevensDealState(
 object SevensSubEngine {
     val PRESET_IDS = setOf(
         "sevens", "fan-tan-parliament", "satte-pe-satta", "cinquillo-spanish",
-        "pope-joan-stops", "play-or-pay", "snip-snap-snorem"
+        "devyatka-ukrainian-nine", "pope-joan-stops", "play-or-pay", "snip-snap-snorem"
     )
+
+    private fun parseConfiguredStarter(ruleset: Ruleset): Pair<Int, String>? {
+        val raw = ruleset.stringRule("starterCard", "").trim()
+        if (raw.isEmpty()) return null
+        val parts = raw.split("_")
+        if (parts.size != 2) return null
+        val rank = parts[0].toIntOrNull() ?: return null
+        return rank to parts[1].uppercase()
+    }
+
+    private fun matchesStarter(card: Card, starter: Pair<Int, String>): Boolean {
+        val (rank, suit) = starter
+        if (card.rank != rank) return false
+        return card.suit == suit || (suit == "DIAMONDS" && card.suit == "COINS")
+    }
 
     fun createDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): SevensDealState {
         val hands = (0 until seatCount).associateWith { mutableListOf<Card>() }
         shuffledCards.forEachIndexed { idx, card -> hands.getValue(idx % seatCount) += card }
         val anchor = ruleset.intRule("anchorRank", 7)
-        val opener = hands.entries.firstOrNull { (_, h) ->
-            h.any { it.rank == anchor && (it.suit == "HEARTS" || it.suit == "DIAMONDS") }
+        val starter = parseConfiguredStarter(ruleset)
+        val opener = if (starter != null) {
+            hands.entries.firstOrNull { (_, h) -> h.any { matchesStarter(it, starter) } }?.key
+        } else {
+            null
+        } ?: hands.entries.firstOrNull { (_, h) ->
+            h.any { it.rank == anchor && (it.suit == "HEARTS" || it.suit == "DIAMONDS" || it.suit == "COINS") }
         }?.key ?: hands.entries.firstOrNull { (_, h) -> h.any { it.rank == anchor } }?.key ?: 0
         return SevensDealState(
             ruleset = ruleset,
@@ -300,6 +342,13 @@ object SevensSubEngine {
     fun legalPlays(state: SevensDealState, seatIndex: Int): List<Card> {
         if (state.isDealComplete || seatIndex != state.activeSeatIndex) return emptyList()
         val hand = state.hands[seatIndex].orEmpty()
+        if (state.playedCards.isEmpty()) {
+            val starter = parseConfiguredStarter(state.ruleset)
+            if (starter != null) {
+                val matching = hand.filter { matchesStarter(it, starter) }
+                if (matching.isNotEmpty()) return matching
+            }
+        }
         return hand.filter { LayoutAddingEngine.isLegalSevensPlay(it, state.layoutBySuit, state.ruleset) }
     }
 
@@ -807,7 +856,7 @@ object SpeedSubEngine {
             hands[s] = slice.take(5)
             stacks[s] = slice.drop(5)
         }
-        return SpeedDealState(
+        val base = SpeedDealState(
             ruleset = ruleset.withHouseRule("speedWrapAround", wrap.toString()),
             seatCount = seatCount,
             hands = hands,
@@ -816,6 +865,8 @@ object SpeedSubEngine {
             rightPile = right,
             sideReserve = side
         )
+        val firstPlayable = (0 until seatCount).firstOrNull { legalPlays(base, it).isNotEmpty() } ?: 0
+        return base.copy(activeSeatIndex = firstPlayable)
     }
 
     fun legalPlays(state: SpeedDealState, seatIndex: Int): List<Card> {
@@ -847,34 +898,53 @@ object SpeedSubEngine {
             nextStack = nextStack.drop(1)
         }
         val winner = if (nextHand.isEmpty() && nextStack.isEmpty()) seatIndex else null
-        return state.copy(
+        val updated = state.copy(
             hands = state.hands + (seatIndex to nextHand),
             drawStacks = state.drawStacks + (seatIndex to nextStack),
             leftPile = nextLeft,
             rightPile = nextRight,
-            activeSeatIndex = winner ?: ((seatIndex + 1) % state.seatCount),
             winnerSeat = winner
         )
+        val nextSeat = winner ?: (1..state.seatCount)
+            .map { (seatIndex + it) % state.seatCount }
+            .firstOrNull { legalPlays(updated, it).isNotEmpty() }
+            ?: ((seatIndex + 1) % state.seatCount)
+        return updated.copy(activeSeatIndex = nextSeat)
     }
 
+    fun anySeatHasLegalPlay(state: SpeedDealState): Boolean =
+        (0 until state.seatCount).any { legalPlays(state, it).isNotEmpty() }
+
     fun flipCenterPiles(state: SpeedDealState): SpeedDealState {
-        if (state.isDealComplete) return state
-        val reserve = if (state.sideReserve.size >= 2) state.sideReserve else (state.leftPile.dropLast(1) + state.rightPile.dropLast(1)).reversed()
-        if (reserve.size < 2) {
-            val winner = state.hands.keys.minByOrNull { state.hands.getValue(it).size + state.drawStacks.getValue(it).size } ?: 0
-            return state.copy(winnerSeat = winner)
+        if (state.isDealComplete || anySeatHasLegalPlay(state)) return state
+        val flipped = if (state.sideReserve.size >= 2) {
+            state.copy(
+                leftPile = state.leftPile + state.sideReserve[0],
+                rightPile = state.rightPile + state.sideReserve[1],
+                sideReserve = state.sideReserve.drop(2)
+            )
+        } else {
+            val recyclable = (state.sideReserve + state.leftPile + state.rightPile).reversed()
+            if (recyclable.size < 2) {
+                val winner = state.hands.keys.minByOrNull { state.hands.getValue(it).size + state.drawStacks.getValue(it).size } ?: 0
+                return state.copy(winnerSeat = winner)
+            }
+            state.copy(
+                leftPile = listOf(recyclable[0]),
+                rightPile = listOf(recyclable[1]),
+                sideReserve = recyclable.drop(2)
+            )
         }
-        return state.copy(
-            leftPile = listOf(reserve[0]),
-            rightPile = listOf(reserve[1]),
-            sideReserve = reserve.drop(2),
-            activeSeatIndex = (state.activeSeatIndex + 1) % state.seatCount
-        )
+        val nextSeat = (1..state.seatCount)
+            .map { (state.activeSeatIndex + it) % state.seatCount }
+            .firstOrNull { legalPlays(flipped, it).isNotEmpty() }
+            ?: ((state.activeSeatIndex + 1) % state.seatCount)
+        return flipped.copy(activeSeatIndex = nextSeat)
     }
 }
 
 /**
- * 6. War / Rang Milanti / Money (Floos) flip-battle sub-engine.
+ * 6. War / Pianytsia / Rang Milanti / Money (Floos) flip-battle sub-engine.
  */
 data class WarDealState(
     val ruleset: Ruleset,
@@ -892,7 +962,7 @@ data class WarDealState(
 }
 
 object WarSubEngine {
-    val PRESET_IDS = setOf("war-battle", "rang-milanti", "money-floos")
+    val PRESET_IDS = setOf("war-battle", "rang-milanti", "money-floos", "pianytsia-ukrainian")
 
     fun createDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): WarDealState {
         val isMoney = ruleset.boolRule("pictureCardBank", false)
@@ -927,21 +997,52 @@ object WarSubEngine {
         if (matchSuitOnly || isMoney) {
             val stacks = state.stacks.toMutableMap()
             val banks = state.bankCards.toMutableMap()
-            var stack = stacks.getValue(seatIndex)
+            val stack = stacks.getValue(seatIndex)
             if (stack.isEmpty() && isMoney && banks[seatIndex].orEmpty().isNotEmpty()) {
-                // Spend 1 banked Court card to buy up to 5 cards from center/opponent!
+                // Spend 1 banked Court card to buy up to 5 cards from center (or opponent stack when center is empty)
                 val spent = banks.getValue(seatIndex).first()
                 banks[seatIndex] = banks.getValue(seatIndex).drop(1)
-                val bought = state.centerPile.take(5)
-                if (bought.isNotEmpty()) {
-                    stacks[seatIndex] = bought
+                val boughtFromCenter = state.centerPile.take(5)
+                if (boughtFromCenter.isNotEmpty()) {
+                    stacks[seatIndex] = boughtFromCenter
                     return state.copy(
                         stacks = stacks,
                         bankCards = banks,
-                        centerPile = listOf(spent) + state.centerPile.drop(bought.size),
-                        lastOutcomeNote = "Seat ${seatIndex + 1} spent ${spent.code} from Bank to buy ${bought.size} cards!"
+                        centerPile = listOf(spent) + state.centerPile.drop(boughtFromCenter.size),
+                        roundsPlayed = state.roundsPlayed + 1,
+                        lastOutcomeNote = "Seat ${seatIndex + 1} spent ${spent.code} from Bank to buy ${boughtFromCenter.size} cards!"
                     )
                 }
+                val donorSeat = (0 until state.seatCount)
+                    .filter { it != seatIndex && stacks[it].orEmpty().isNotEmpty() }
+                    .maxByOrNull { stacks.getValue(it).size }
+                if (donorSeat != null) {
+                    val donorStack = stacks.getValue(donorSeat)
+                    val bought = donorStack.take(5)
+                    stacks[donorSeat] = donorStack.drop(bought.size)
+                    stacks[seatIndex] = bought
+                    banks[donorSeat] = banks[donorSeat].orEmpty() + spent
+                    return state.copy(
+                        stacks = stacks,
+                        bankCards = banks,
+                        roundsPlayed = state.roundsPlayed + 1,
+                        lastOutcomeNote = "Seat ${seatIndex + 1} paid ${spent.code} to Seat ${donorSeat + 1} for ${bought.size} cards!"
+                    )
+                }
+                val nextSeat = (seatIndex + 1) % state.seatCount
+                val stillHasCards = stacks.values.any { it.isNotEmpty() } || banks.values.any { it.isNotEmpty() }
+                val winner = if (!stillHasCards || state.roundsPlayed + 1 >= 60) {
+                    (0 until state.seatCount).maxByOrNull { (state.capturedCounts[it] ?: 0) + (stacks[it]?.size ?: 0) + (banks[it]?.size ?: 0) } ?: 0
+                } else null
+                return state.copy(
+                    stacks = stacks,
+                    bankCards = banks,
+                    centerPile = state.centerPile + spent,
+                    activeSeatIndex = winner ?: nextSeat,
+                    roundsPlayed = state.roundsPlayed + 1,
+                    lastOutcomeNote = "Seat ${seatIndex + 1} played banked ${spent.code}",
+                    winnerSeat = winner
+                )
             }
             if (stack.isEmpty()) {
                 val winner = (0 until state.seatCount).maxByOrNull { (stacks[it]?.size ?: 0) + (state.capturedCounts[it] ?: 0) } ?: 0
@@ -971,7 +1072,10 @@ object WarSubEngine {
                 nextSeat = (seatIndex + 1) % state.seatCount
                 note = "Flipped ${flipped.code}"
             }
-            val allEmpty = stacks.values.all { it.isEmpty() } || state.roundsPlayed >= 60
+            val anyBankCanBuy = isMoney && (0 until state.seatCount).any { s ->
+                banks[s].orEmpty().isNotEmpty() && (finalPile.isNotEmpty() || stacks.any { (k, v) -> k != s && v.isNotEmpty() })
+            }
+            val allEmpty = (stacks.values.all { it.isEmpty() } && !anyBankCanBuy) || state.roundsPlayed >= 60
             val winner = if (allEmpty) {
                 (0 until state.seatCount).maxByOrNull { (nextCaptured[it] ?: 0) + (stacks[it]?.size ?: 0) } ?: 0
             } else null
@@ -987,7 +1091,7 @@ object WarSubEngine {
             )
         }
 
-        // Classic / Quadruple War simultaneous battle!
+        // Classic / Pianytsia / Quadruple War simultaneous battle!
         val stacks = state.stacks.toMutableMap()
         val flippedBySeat = linkedMapOf<Int, Card>()
         val pot = mutableListOf<Card>()
@@ -1000,9 +1104,14 @@ object WarSubEngine {
             }
         }
         val reverseRank = state.ruleset.boolRule("reverseRankOrder", false)
-        fun warPower(card: Card): Int = if (reverseRank) 20 - card.rank else card.rank
-        val maxRank = flippedBySeat.values.maxOfOrNull { warPower(it) } ?: 0
-        var contenders = flippedBySeat.filterValues { warPower(it) == maxRank }.keys.toList()
+        val sixBeatsAce = state.ruleset.boolRule("sixBeatsAce", false)
+        fun warPower(card: Card, roundCards: Collection<Card>): Int {
+            if (reverseRank) return 20 - card.rank
+            if (sixBeatsAce && card.rank == 6 && roundCards.any { it.rank == 14 }) return 15
+            return card.rank
+        }
+        val maxRank = flippedBySeat.values.maxOfOrNull { warPower(it, flippedBySeat.values) } ?: 0
+        var contenders = flippedBySeat.filterValues { warPower(it, flippedBySeat.values) == maxRank }.keys.toList()
         val warDown = state.ruleset.intRule("warFaceDownCount", 1).coerceIn(1, 4)
         var warCount = 0
         while (contenders.size > 1 && warCount++ < 3) {
@@ -1019,8 +1128,8 @@ object WarSubEngine {
                     stacks[s] = rest.drop(1)
                 }
             }
-            val topTie = tieFlips.values.maxOfOrNull { warPower(it) } ?: break
-            contenders = tieFlips.filterValues { warPower(it) == topTie }.keys.toList()
+            val topTie = tieFlips.values.maxOfOrNull { warPower(it, tieFlips.values) } ?: break
+            contenders = tieFlips.filterValues { warPower(it, tieFlips.values) == topTie }.keys.toList()
         }
         val battleWinner = contenders.firstOrNull() ?: 0
         stacks[battleWinner] = stacks.getValue(battleWinner) + pot

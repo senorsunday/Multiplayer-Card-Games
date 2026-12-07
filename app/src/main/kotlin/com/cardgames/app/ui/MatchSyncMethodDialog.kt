@@ -331,7 +331,9 @@ fun MatchSyncMethodDialog(
                             onClick = {
                                 viewModel.selectJoinTransport(TransportChannelKind.INTERNET_WEBRTC)
                                 viewModel.updateJoinInput(roomCodeInput)
-                                viewModel.submitJoinDialog()
+                                if (viewModel.submitJoinDialog()) {
+                                    onDismiss()
+                                }
                             },
                             enabled = roomCodeInput.length == 6
                         ) { Text("Join") }

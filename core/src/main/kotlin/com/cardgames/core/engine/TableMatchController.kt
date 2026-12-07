@@ -683,7 +683,9 @@ class TableMatchController(
                             ruleset = ruleset,
                             seatIndices = stacks.keys.sorted(),
                             shuffledCards = shuffled,
-                            wagerAmount = bet
+                            wagerAmount = bet,
+                            dealerSeatIndex = effectiveDealer,
+                            seatStacks = stacks
                         )
                         log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
                     }
@@ -817,7 +819,7 @@ class TableMatchController(
                 .copy(deckSystemId = ruleset.deckSystemId)
             sevensState = SevensSubEngine.createDeal(sevensRules, seats.size, pendingCompendiumDeck)
         } else {
-            val isTrumps = chosen.id == "trumps"
+            val isTrumps = chosen.id == "trumps" || chosen.id.startsWith("trumps-")
             val subRules = Ruleset(
                 id = "comp-${chosen.id}",
                 familyId = TrickTakingEngine.FAMILY_ID,
@@ -1616,15 +1618,26 @@ class TableMatchController(
                 }
             }
             speedState != null -> {
-                val legal = SpeedSubEngine.legalPlays(speedState!!, seatIdx)
-                if (legal.isNotEmpty()) playSelectedCards(seatIdx, listOf(legal.first())) else triggerAction(seatIdx, "FLIP")
+                val st = speedState!!
+                val legal = SpeedSubEngine.legalPlays(st, seatIdx)
+                if (legal.isNotEmpty()) {
+                    playSelectedCards(seatIdx, listOf(legal.first()))
+                } else if (!SpeedSubEngine.anySeatHasLegalPlay(st)) {
+                    triggerAction(seatIdx, "FLIP")
+                } else {
+                    val nextWithPlay = (1..st.seatCount).map { (seatIdx + it) % st.seatCount }
+                        .firstOrNull { SpeedSubEngine.legalPlays(st, it).isNotEmpty() }
+                    if (nextWithPlay != null) speedState = st.copy(activeSeatIndex = nextWithPlay)
+                }
             }
             warState != null -> {
                 triggerAction(seatIdx, "FLIP")
             }
             ratscrewState != null -> {
                 val st = ratscrewState!!
-                if (RealTimeReflexEngine.isSlappable(st.centerPile, ruleset) && dealRng.nextInt(10) < tier) {
+                val slappable = RealTimeReflexEngine.isSlappable(st.centerPile, ruleset)
+                val seatEmpty = st.stacks[seatIdx].orEmpty().isEmpty() && st.pendingChallengeAwardSeat == null
+                if (slappable && (seatEmpty || dealRng.nextInt(10) < tier)) {
                     triggerAction(seatIdx, "SLAP")
                 } else {
                     triggerAction(seatIdx, "FLIP")
@@ -1634,13 +1647,14 @@ class TableMatchController(
                 val st = rummyState!!
                 val ai = RummyAiPlayer(tier)
                 val currentHand = st.hands.getValue(seatIdx)
-                val currentDw = RummyMeldingEngine.estimateDeadwood(currentHand, ruleset)
-                val canDeclare = !ruleset.boolRule("requirePureSequence", false) ||
-                    RummyMeldingEngine.validateIndianRummyDeclaration(
-                        RummyMeldingEngine.extractOptimalMelds(currentHand, ruleset).first,
-                        ruleset
-                    )
-                if (!st.hasDrawnThisTurn && currentDw <= ruleset.intRule("knockThreshold", 10) && canDeclare) {
+                val threshold = ruleset.intRule("knockThreshold", 10)
+                val seatMelds = st.tableMelds.filter { it.first == seatIdx }.map { it.second }
+                val canKnock = if (ruleset.boolRule("requirePureSequence", false)) {
+                    RummyMeldingEngine.findValidIndianRummyDeclaration(currentHand, ruleset, seatMelds, maxDeadwood = threshold) != null
+                } else {
+                    RummyMeldingEngine.estimateDeadwood(currentHand, ruleset) <= threshold
+                }
+                if (!st.hasDrawnThisTurn && canKnock) {
                     triggerAction(seatIdx, "KNOCK")
                 } else {
                     var drewDiscardId: Int? = null
@@ -1771,11 +1785,12 @@ class TableMatchController(
     fun snapshot(
         defaultViewerSeat: Int = 0,
         localeTag: String = this.localeTag,
-        isSpectator: Boolean = false
+        isSpectator: Boolean = false,
+        forceViewerSeat: Boolean = false
     ): TableUiSnapshot {
         val loc = localeTag
         val active = activeSeatIndex()
-        val viewer = if (playMode == PlayMode.PASS_AND_PLAY) {
+        val viewer = if (!forceViewerSeat && playMode == PlayMode.PASS_AND_PLAY) {
             if (seats.firstOrNull { it.seatIndex == active }?.isAi == false) active else lastHumanSeatViewed
         } else defaultViewerSeat
 
@@ -1833,23 +1848,29 @@ class TableMatchController(
             blackjackState != null -> {
                 val st = blackjackState!!
                 tableCards = if (st.dealerHoleRevealed) st.dealerCards else st.dealerCards.take(1)
-                val myHands = st.seatHands[viewer].orEmpty()
-                val curHand = myHands.getOrNull(if (active == viewer) st.activeSubHandIndex else 0) ?: myHands.firstOrNull()
-                hand = curHand?.cards.orEmpty()
-                val myTotal = curHand?.let { BlackjackTableSubEngine.evaluateTotal(it.cards).first } ?: 0
-                val dealerShown = BlackjackTableSubEngine.evaluateTotal(tableCards).first
-                banner = "$dealPrefix • ${GameplayLocalization.banner("blackjackStatusFormat", loc, myTotal, dealerShown)}"
-                if (!st.isDealComplete && active == viewer) {
-                    buttons += TableActionButton("BJ_HIT", GameplayLocalization.action("hit", loc), emphasized = true)
-                    buttons += TableActionButton("BJ_STAND", GameplayLocalization.action("stand", loc))
-                    if (BlackjackTableSubEngine.canDoubleDown(st, viewer)) {
-                        buttons += TableActionButton("BJ_DOUBLE", GameplayLocalization.action("doubleDown", loc))
-                    }
-                    if (BlackjackTableSubEngine.canSplit(st, viewer)) {
-                        buttons += TableActionButton("BJ_SPLIT", GameplayLocalization.action("split", loc))
-                    }
-                    if (BlackjackTableSubEngine.canSurrender(st, viewer)) {
-                        buttons += TableActionButton("BJ_SURRENDER", GameplayLocalization.action("surrender", loc))
+                if (st.bankerSeatIndex == viewer) {
+                    hand = st.dealerCards
+                    val bankerTotal = BlackjackTableSubEngine.evaluateTotal(st.dealerCards).first
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("blackjackStatusFormat", loc, bankerTotal, bankerTotal)}"
+                } else {
+                    val myHands = st.seatHands[viewer].orEmpty()
+                    val curHand = myHands.getOrNull(if (active == viewer) st.activeSubHandIndex else 0) ?: myHands.firstOrNull()
+                    hand = curHand?.cards.orEmpty()
+                    val myTotal = curHand?.let { BlackjackTableSubEngine.evaluateTotal(it.cards).first } ?: 0
+                    val dealerShown = BlackjackTableSubEngine.evaluateTotal(tableCards).first
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("blackjackStatusFormat", loc, myTotal, dealerShown)}"
+                    if (!st.isDealComplete && active == viewer) {
+                        buttons += TableActionButton("BJ_HIT", GameplayLocalization.action("hit", loc), emphasized = true)
+                        buttons += TableActionButton("BJ_STAND", GameplayLocalization.action("stand", loc))
+                        if (BlackjackTableSubEngine.canDoubleDown(st, viewer)) {
+                            buttons += TableActionButton("BJ_DOUBLE", GameplayLocalization.action("doubleDown", loc))
+                        }
+                        if (BlackjackTableSubEngine.canSplit(st, viewer)) {
+                            buttons += TableActionButton("BJ_SPLIT", GameplayLocalization.action("split", loc))
+                        }
+                        if (BlackjackTableSubEngine.canSurrender(st, viewer)) {
+                            buttons += TableActionButton("BJ_SURRENDER", GameplayLocalization.action("surrender", loc))
+                        }
                     }
                 }
             }
@@ -2036,7 +2057,11 @@ class TableMatchController(
                 val revPrefix = if (st.revolutionActive) GameplayLocalization.banner("revolutionPrefix", loc) else ""
                 banner = "$dealPrefix • $revPrefix${GameplayLocalization.banner("toBeatFormat", loc, seatName(active))}"
                 if (active == viewer && st.lastPlay != null && !st.isDealComplete) {
-                    buttons += TableActionButton("PASS", GameplayLocalization.action("pass", loc))
+                    val mustBeat = ruleset.boolRule("mustBeatIfAble", false) &&
+                        SheddingClimbingEngine.hasLegalClimbingResponse(st, viewer)
+                    if (!mustBeat) {
+                        buttons += TableActionButton("PASS", GameplayLocalization.action("pass", loc))
+                    }
                 }
             }
             fishingState != null -> {
@@ -2056,7 +2081,7 @@ class TableMatchController(
                 hand = st.hands[viewer].orEmpty()
                 legalIds = if (!st.isDealComplete) SpeedSubEngine.legalPlays(st, viewer).map { it.id }.toSet() else emptySet()
                 banner = "$dealPrefix • ${GameplayLocalization.banner("speedStatusFormat", loc, st.leftPile.lastOrNull()?.code ?: "—", st.rightPile.lastOrNull()?.code ?: "—", st.drawStacks[viewer]?.size ?: 0)}"
-                if (!st.isDealComplete && legalIds.isEmpty()) {
+                if (!st.isDealComplete && !SpeedSubEngine.anySeatHasLegalPlay(st)) {
                     buttons += TableActionButton("FLIP", GameplayLocalization.action("flipCenterPiles", loc), emphasized = true)
                 }
             }
@@ -2524,13 +2549,15 @@ class TableMatchController(
             PokerVyingEngine.effectiveStartingBet(ruleset)
         } else null
 
-        val effectiveHand = if (isSpectator) emptyList() else hand
-        val effectiveLegalIds = if (isSpectator) emptySet() else legalIds
-        val effectiveFaceDown = if (isSpectator) emptySet() else faceDown
-        val effectiveButtons = if (isSpectator) emptyList() else buttons.toList()
-        val effectiveCanPlay = if (isSpectator) false else canPlayCardsNow
-        val effectiveDisabledHint = if (isSpectator) null else cardPlayDisabledHint
-        val effectiveRaiseBounds = if (isSpectator) null else raiseBounds
+        val pendingHandoff = !isSpectator && !forceViewerSeat && awaitingHandoffSeat != null
+        val redactPrivateHand = isSpectator || pendingHandoff
+        val effectiveHand = if (redactPrivateHand) emptyList() else hand
+        val effectiveLegalIds = if (redactPrivateHand) emptySet() else legalIds
+        val effectiveFaceDown = if (redactPrivateHand) emptySet() else faceDown
+        val effectiveButtons = if (redactPrivateHand) emptyList() else buttons.toList()
+        val effectiveCanPlay = if (redactPrivateHand) false else canPlayCardsNow
+        val effectiveDisabledHint = if (redactPrivateHand) null else cardPlayDisabledHint
+        val effectiveRaiseBounds = if (redactPrivateHand) null else raiseBounds
 
         return TableUiSnapshot(
             matchId = matchId,
@@ -2542,7 +2569,7 @@ class TableMatchController(
             seats = seats,
             viewingSeatIndex = viewer,
             activeSeatIndex = active,
-            awaitingPrivacyHandoffForSeat = if (isSpectator) null else awaitingHandoffSeat,
+            awaitingPrivacyHandoffForSeat = if (isSpectator || forceViewerSeat) null else awaitingHandoffSeat,
             statusBanner = banner,
             tableCards = tableCards,
             handCards = effectiveHand,
@@ -2624,7 +2651,8 @@ class TableMatchController(
             } else seat
         },
         spectators = spectators,
-        botHeldSeats = botHeldSeats.toSet()
+        botHeldSeats = botHeldSeats.toSet(),
+        dealScoreLedger = dealScoreLedger.toList()
     )
 
     fun exportPausedSnapshot(nowMs: Long = System.currentTimeMillis()): PausedMatchSnapshot = PausedMatchSnapshot(
@@ -2758,33 +2786,39 @@ class TableMatchController(
             return order.mapIndexed { idx, seat -> seat to (payouts.getOrNull(idx) ?: -5) }.toMap()
         }
         if (trick == null) return seatIndices.associateWith { 0 }
-        return when (contract.id) {
-            "no-tricks" -> seatIndices.associateWith { s -> -2 * (trick.tricksWon[s] ?: 0) }
-            "no-hearts" -> seatIndices.associateWith { s ->
+        val isKing = preset.id == "king" || preset.id == "king-rifki-turkish"
+        return when {
+            contract.id == "no-tricks" -> seatIndices.associateWith { s -> contract.baseMultiplier * (trick.tricksWon[s] ?: 0) }
+            contract.id == "no-hearts" -> seatIndices.associateWith { s ->
                 trick.capturedCards[s].orEmpty()
                     .filter { it.suit == "HEARTS" }
-                    .sumOf { if (it.rank == 14) -6 else -2 }
+                    .sumOf { if (!isKing && it.rank == 14) -6 else contract.baseMultiplier }
             }
-            "no-queens" -> seatIndices.associateWith { s ->
-                -6 * trick.capturedCards[s].orEmpty().count { it.rank == 12 }
+            contract.id == "no-men" -> seatIndices.associateWith { s ->
+                contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 11 || it.rank == 13 }
             }
-            "no-king-hearts" -> seatIndices.associateWith { s ->
-                if (trick.capturedCards[s].orEmpty().any { it.suit == "HEARTS" && it.rank == 13 }) -20 else 0
+            contract.id == "no-queens" -> seatIndices.associateWith { s ->
+                contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 12 }
             }
-            "no-last-two" -> {
+            contract.id == "no-king-hearts" -> seatIndices.associateWith { s ->
+                if (trick.capturedCards[s].orEmpty().any { it.suit == "HEARTS" && it.rank == 13 }) contract.baseMultiplier else 0
+            }
+            contract.id == "no-last-two" -> {
                 val scores = seatIndices.associateWith { 0 }.toMutableMap()
                 val order = trick.trickWinnerOrder
                 if (order.size >= 2) {
                     val secondLast = order[order.size - 2]
-                    scores[secondLast] = (scores[secondLast] ?: 0) - 10
+                    scores[secondLast] = (scores[secondLast] ?: 0) + contract.baseMultiplier
                 }
                 if (order.isNotEmpty()) {
                     val last = order.last()
-                    scores[last] = (scores[last] ?: 0) - 20
+                    val lastPen = if (isKing) contract.baseMultiplier else contract.baseMultiplier * 2
+                    scores[last] = (scores[last] ?: 0) + lastPen
                 }
                 scores
             }
-            "trumps" -> seatIndices.associateWith { s -> 5 * (trick.tricksWon[s] ?: 0) }
+            contract.id == "trumps" || contract.id.startsWith("trumps-") ->
+                seatIndices.associateWith { s -> contract.baseMultiplier * (trick.tricksWon[s] ?: 0) }
             else -> TrickTakingEngine.scoreDeal(trick)
         }
     }
@@ -3180,7 +3214,10 @@ class TableMatchController(
         heartsPassState != null -> heartsPassState!!.hands[seatIdx].orEmpty()
         trickState != null -> trickState!!.hands[seatIdx].orEmpty()
         trucoState != null -> trucoState!!.hands[seatIdx].orEmpty()
-        blackjackState != null -> blackjackState!!.seatHands[seatIdx]?.firstOrNull()?.cards.orEmpty()
+        blackjackState != null -> {
+            val bj = blackjackState!!
+            if (bj.bankerSeatIndex == seatIdx) bj.dealerCards else bj.seatHands[seatIdx]?.firstOrNull()?.cards.orEmpty()
+        }
         pokerState != null -> pokerState!!.seats[seatIdx]?.holeCards.orEmpty()
         matchingState != null -> matchingState!!.hands[seatIdx].orEmpty()
         durakState != null -> durakState!!.hands[seatIdx].orEmpty()
@@ -3314,6 +3351,15 @@ class TableMatchController(
                 }
             }
             controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
+            for (entry in resync.dealScoreLedger.take(256)) {
+                if (controller.dealScoreLedger.none { it.dealNumber == entry.dealNumber }) {
+                    controller.dealScoreLedger += DealScoreEntry(
+                        dealNumber = entry.dealNumber,
+                        deltasBySeat = entry.deltasBySeat.filterKeys { it in restoredSeats.indices },
+                        totalsBySeat = entry.totalsBySeat.filterKeys { it in restoredSeats.indices }
+                    )
+                }
+            }
             controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
             for (entry in resync.actionHistory.take(2_000)) {
                 controller.applySerializedAction(entry, recordInHistory = false)

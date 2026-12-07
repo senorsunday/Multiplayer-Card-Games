@@ -206,3 +206,6 @@ fun String.hexToBytes(): ByteArray {
     require(length % 2 == 0) { "Hex string must have even length" }
     return ByteArray(length / 2) { i -> substring(i * 2, i * 2 + 2).toInt(16).toByte() }
 }
+
+fun hexToBytesOrNull(hex: String): ByteArray? =
+    if (hex.length % 2 != 0) null else runCatching { hex.hexToBytes() }.getOrNull()

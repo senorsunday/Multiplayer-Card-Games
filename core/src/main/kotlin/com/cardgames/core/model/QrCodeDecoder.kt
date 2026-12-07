@@ -1,26 +1,67 @@
 package com.cardgames.core.model
 
 /**
- * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code decoder (Versions 1..6, EC Level L, Byte mode)
- * paired with [QrCodeMatrix] for offline in-app Room Invite (`mcg://join?...`) and House-Rule (`MCG1:...`)
+ * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code decoder supporting:
+ * - [QrCodeMatrix] (Versions 1..6, EC Level L, Byte mode)
+ * - [QrCodeEncoder.QrMatrix] (Versions 1..20, EC Level M, Byte mode)
+ * for offline in-app Room Invite (`mcg://join?...` / `MCGJ2:`), Turn Sync (`MCGT1:`), and House-Rule (`MCG1:`)
  * camera scanning (Issue #53).
  *
  * Supports both direct matrix decoding ([decodeMatrix]) and camera luminance frame decoding ([decodeGrayscale]).
  */
 object QrCodeDecoder {
 
-    private data class VerSpec(val ver: Int, val size: Int, val dataBytes: Int, val ecBytes: Int, val align: Int?)
+    private enum class EcLevel { L, M }
 
-    private val SPECS = listOf(
-        VerSpec(1, 21, 19, 7, null),
-        VerSpec(2, 25, 34, 10, 18),
-        VerSpec(3, 29, 55, 15, 22),
-        VerSpec(4, 33, 80, 20, 26),
-        VerSpec(5, 37, 108, 26, 30),
-        VerSpec(6, 41, 136, 36, 34)
+    private data class VerSpec(
+        val ver: Int,
+        val size: Int,
+        val ecLevel: EcLevel,
+        val ecPerBlock: Int,
+        val g1Blocks: Int,
+        val g1Data: Int,
+        val g2Blocks: Int,
+        val g2Data: Int,
+        val alignCenters: IntArray
+    ) {
+        val dataBytes: Int get() = g1Blocks * g1Data + g2Blocks * g2Data
+        val ecBytes: Int get() = (g1Blocks + g2Blocks) * ecPerBlock
+    }
+
+    private val SPECS_L = listOf(
+        VerSpec(1, 21, EcLevel.L, 7, 1, 19, 0, 0, intArrayOf()),
+        VerSpec(2, 25, EcLevel.L, 10, 1, 34, 0, 0, intArrayOf(6, 18)),
+        VerSpec(3, 29, EcLevel.L, 15, 1, 55, 0, 0, intArrayOf(6, 22)),
+        VerSpec(4, 33, EcLevel.L, 20, 1, 80, 0, 0, intArrayOf(6, 26)),
+        VerSpec(5, 37, EcLevel.L, 26, 1, 108, 0, 0, intArrayOf(6, 30)),
+        VerSpec(6, 41, EcLevel.L, 18, 2, 68, 0, 0, intArrayOf(6, 34))
     )
 
-    private val SPECS_BY_SIZE = SPECS.associateBy { it.size }
+    private val SPECS_M = listOf(
+        VerSpec(1, 21, EcLevel.M, 10, 1, 16, 0, 0, intArrayOf()),
+        VerSpec(2, 25, EcLevel.M, 16, 1, 28, 0, 0, intArrayOf(6, 18)),
+        VerSpec(3, 29, EcLevel.M, 26, 1, 44, 0, 0, intArrayOf(6, 22)),
+        VerSpec(4, 33, EcLevel.M, 18, 2, 32, 0, 0, intArrayOf(6, 26)),
+        VerSpec(5, 37, EcLevel.M, 24, 2, 43, 0, 0, intArrayOf(6, 30)),
+        VerSpec(6, 41, EcLevel.M, 16, 4, 27, 0, 0, intArrayOf(6, 34)),
+        VerSpec(7, 45, EcLevel.M, 18, 4, 31, 0, 0, intArrayOf(6, 22, 38)),
+        VerSpec(8, 49, EcLevel.M, 22, 2, 38, 2, 39, intArrayOf(6, 24, 42)),
+        VerSpec(9, 53, EcLevel.M, 22, 3, 36, 2, 37, intArrayOf(6, 26, 46)),
+        VerSpec(10, 57, EcLevel.M, 26, 4, 43, 1, 44, intArrayOf(6, 28, 50)),
+        VerSpec(11, 61, EcLevel.M, 30, 1, 50, 4, 51, intArrayOf(6, 30, 54)),
+        VerSpec(12, 65, EcLevel.M, 22, 6, 36, 2, 37, intArrayOf(6, 32, 58)),
+        VerSpec(13, 69, EcLevel.M, 22, 8, 37, 1, 38, intArrayOf(6, 34, 62)),
+        VerSpec(14, 73, EcLevel.M, 24, 4, 40, 5, 41, intArrayOf(6, 26, 46, 66)),
+        VerSpec(15, 77, EcLevel.M, 24, 5, 41, 5, 42, intArrayOf(6, 26, 48, 70)),
+        VerSpec(16, 81, EcLevel.M, 28, 7, 45, 3, 46, intArrayOf(6, 26, 50, 74)),
+        VerSpec(17, 85, EcLevel.M, 28, 10, 46, 1, 47, intArrayOf(6, 30, 54, 78)),
+        VerSpec(18, 89, EcLevel.M, 26, 9, 43, 4, 44, intArrayOf(6, 30, 56, 82)),
+        VerSpec(19, 93, EcLevel.M, 26, 3, 44, 11, 45, intArrayOf(6, 30, 58, 86)),
+        VerSpec(20, 97, EcLevel.M, 26, 3, 41, 13, 42, intArrayOf(6, 34, 62, 90))
+    )
+
+    private val SPECS = SPECS_M
+    private val SPECS_BY_SIZE = (SPECS_L + SPECS_M).groupBy { it.size }
 
     private val GF_EXP = IntArray(512)
     private val GF_LOG = IntArray(256)
@@ -42,27 +83,37 @@ object QrCodeDecoder {
     private fun gfInv(a: Int): Int = GF_EXP[255 - GF_LOG[a]]
 
     /**
-     * Decodes a [QrCodeMatrix] (or any sampled boolean module grid of size 21, 25, 29, 33, 37, or 41)
-     * into its UTF-8 string payload, returning `null` if invalid or unreadable.
+     * Decodes a [QrCodeMatrix] (Versions 1..6, EC Level L) into its UTF-8 payload.
      */
     fun decodeMatrix(matrix: QrCodeMatrix): String? =
         decodeModules(matrix.size) { r, c -> matrix.isDark(r, c) }
 
-    fun decodeModules(size: Int, isDark: (row: Int, col: Int) -> Boolean): String? {
-        val spec = SPECS_BY_SIZE[size] ?: return null
-        val reserved = buildReservedMask(spec)
+    /**
+     * Decodes a high-capacity [QrCodeEncoder.QrMatrix] (Versions 1..20, EC Level M) into its UTF-8 payload.
+     */
+    fun decodeMatrix(matrix: QrCodeEncoder.QrMatrix): String? =
+        decodeModules(matrix.size) { r, c -> matrix.isDark(c, r) }
 
-        // Read 15-bit format info (mask pattern is bits 12..10 after XOR 0x5412)
+    fun decodeModules(size: Int, isDark: (row: Int, col: Int) -> Boolean): String? {
+        val candidates = SPECS_BY_SIZE[size] ?: return null
+
+        // Read 15-bit format info (EC level bits 14..13, mask pattern bits 12..10 after XOR 0x5412)
         val rawFormat = readFormatBits(size, isDark)
         val unmaskedFormat = rawFormat xor 0x5412
+        val ecBits = (unmaskedFormat ushr 13) and 0x03
+        val preferredEc = if (ecBits == 0b00) EcLevel.M else EcLevel.L
         val maskPattern = (unmaskedFormat ushr 10) and 0x07
 
+        val orderedSpecs = candidates.sortedBy { if (it.ecLevel == preferredEc) 0 else 1 }
         val triedMasks = listOf(maskPattern) + (0..7).filter { it != maskPattern }
-        for (mask in triedMasks) {
-            val codewords = extractCodewords(spec, reserved, mask, isDark)
-            val dataBytes = recoverDataBytes(spec, codewords) ?: continue
-            val decoded = parseByteModePayload(dataBytes)
-            if (decoded != null) return decoded
+        for (spec in orderedSpecs) {
+            val reserved = buildReservedMask(spec)
+            for (mask in triedMasks) {
+                val codewords = extractCodewords(spec, reserved, mask, isDark)
+                val dataBytes = recoverDataBytes(spec, codewords) ?: continue
+                val decoded = parseByteModePayload(dataBytes, spec.ver)
+                if (decoded != null) return decoded
+            }
         }
         return null
     }
@@ -101,7 +152,7 @@ object QrCodeDecoder {
         return null
     }
 
-    private data class FinderCenter(val x: Float, val y: Float, val moduleSize: Float)
+    private data class FinderCenter(val x: Float, val y: Float, val moduleSize: Float, val hits: Int = 1)
 
     private fun findFinderCenters(lum: ByteArray, w: Int, h: Int, threshold: Int): List<FinderCenter> {
         val candidates = mutableListOf<FinderCenter>()
@@ -203,7 +254,13 @@ object QrCodeDecoder {
             val e = list[i]
             val dist = kotlin.math.hypot((e.x - c.x).toDouble(), (e.y - c.y).toDouble())
             if (dist < maxOf(e.moduleSize, c.moduleSize) * 2.5) {
-                list[i] = FinderCenter((e.x + c.x) / 2f, (e.y + c.y) / 2f, (e.moduleSize + c.moduleSize) / 2f)
+                val n = e.hits + c.hits
+                list[i] = FinderCenter(
+                    x = (e.x * e.hits + c.x * c.hits) / n,
+                    y = (e.y * e.hits + c.y * c.hits) / n,
+                    moduleSize = (e.moduleSize * e.hits + c.moduleSize * c.hits) / n,
+                    hits = n
+                )
                 return
             }
         }
@@ -219,8 +276,8 @@ object QrCodeDecoder {
         threshold: Int,
         centers: List<FinderCenter>
     ): String? {
-        // Identify top-left (right-angle vertex), top-right, and bottom-left among triplets
-        val top = centers.take(6)
+        // Identify top-left (right-angle vertex), top-right, and bottom-left among highest-confidence triplets
+        val top = centers.sortedByDescending { it.hits }.take(8)
         for (i in top.indices) {
             for (j in i + 1 until top.size) {
                 for (k in j + 1 until top.size) {
@@ -239,23 +296,26 @@ object QrCodeDecoder {
                     val avgMod = (tl.moduleSize + tr.moduleSize + bl.moduleSize) / 3f
                     if (avgMod <= 0.5f) continue
                     val estSpan = ((hypot(tl, tr) + hypot(tl, bl)) / 2f) / avgMod + 7f
-                    val bestSpec = SPECS.minByOrNull { kotlin.math.abs(it.size - estSpan) } ?: continue
-                    if (kotlin.math.abs(bestSpec.size - estSpan) > 3.5f) continue
+                    val spanTol = maxOf(4.5f, estSpan * 0.12f)
+                    val candidateSpecs = SPECS
+                        .filter { kotlin.math.abs(it.size - estSpan) <= spanTol }
+                        .sortedBy { kotlin.math.abs(it.size - estSpan) }
+                    for (bestSpec in candidateSpecs) {
+                        val spanModules = (bestSpec.size - 7).toFloat()
+                        val ux = (tr.x - tl.x) / spanModules
+                        val uy = (tr.y - tl.y) / spanModules
+                        val vx = (bl.x - tl.x) / spanModules
+                        val vy = (bl.y - tl.y) / spanModules
+                        val originX = tl.x - 3f * ux - 3f * vx
+                        val originY = tl.y - 3f * uy - 3f * vy
 
-                    val spanModules = (bestSpec.size - 7).toFloat()
-                    val ux = (tr.x - tl.x) / spanModules
-                    val uy = (tr.y - tl.y) / spanModules
-                    val vx = (bl.x - tl.x) / spanModules
-                    val vy = (bl.y - tl.y) / spanModules
-                    val originX = tl.x - 3f * ux - 3f * vx
-                    val originY = tl.y - 3f * uy - 3f * vy
-
-                    val decoded = decodeModules(bestSpec.size) { row, col ->
-                        val px = (originX + col * ux + row * vx).toInt().coerceIn(0, w - 1)
-                        val py = (originY + col * uy + row * vy).toInt().coerceIn(0, h - 1)
-                        (lum[py * w + px].toInt() and 0xFF) < threshold
+                        val decoded = decodeModules(bestSpec.size) { row, col ->
+                            val px = kotlin.math.round(originX + col * ux + row * vx).toInt().coerceIn(0, w - 1)
+                            val py = kotlin.math.round(originY + col * uy + row * vy).toInt().coerceIn(0, h - 1)
+                            (lum[py * w + px].toInt() and 0xFF) < threshold
+                        }
+                        if (decoded != null) return decoded
                     }
-                    if (decoded != null) return decoded
                 }
             }
         }
@@ -281,8 +341,17 @@ object QrCodeDecoder {
             mark(6, i)
             mark(i, 6)
         }
-        spec.align?.let { center ->
-            for (r in -2..2) for (c in -2..2) mark(center + r, center + c)
+        if (spec.alignCenters.isNotEmpty()) {
+            for (cy in spec.alignCenters) {
+                for (cx in spec.alignCenters) {
+                    val overlapsFinder =
+                        (cx == 6 && cy == 6) ||
+                            (cx == 6 && cy == size - 7) ||
+                            (cx == size - 7 && cy == 6)
+                    if (overlapsFinder) continue
+                    for (r in -2..2) for (c in -2..2) mark(cy + r, cx + c)
+                }
+            }
         }
         for (i in 0..8) {
             mark(8, i)
@@ -293,6 +362,14 @@ object QrCodeDecoder {
             mark(size - 1 - i, 8)
         }
         mark(size - 8, 8)
+        if (spec.ver >= 7) {
+            for (i in 0 until 6) {
+                for (j in 0 until 3) {
+                    mark(i, size - 11 + j)
+                    mark(size - 11 + j, i)
+                }
+            }
+        }
         return res
     }
 
@@ -354,25 +431,34 @@ object QrCodeDecoder {
     }
 
     private fun recoverDataBytes(spec: VerSpec, allCodewords: ByteArray): ByteArray? {
-        return if (spec.ver == 6) {
-            val b1 = ByteArray(68 + 18)
-            val b2 = ByteArray(68 + 18)
-            var idx = 0
-            for (i in 0 until 68) {
-                b1[i] = allCodewords[idx++]
-                b2[i] = allCodewords[idx++]
-            }
-            for (i in 0 until 18) {
-                b1[68 + i] = allCodewords[idx++]
-                b2[68 + i] = allCodewords[idx++]
-            }
-            if (!rsCorrectInPlace(b1, 18) || !rsCorrectInPlace(b2, 18)) return null
-            b1.copyOfRange(0, 68) + b2.copyOfRange(0, 68)
-        } else {
-            val copy = allCodewords.copyOf()
-            if (!rsCorrectInPlace(copy, spec.ecBytes)) return null
-            copy.copyOfRange(0, spec.dataBytes)
+        val totalBlocks = spec.g1Blocks + spec.g2Blocks
+        if (allCodewords.size < spec.dataBytes + spec.ecBytes) return null
+        val dataLens = IntArray(totalBlocks) { b ->
+            if (b < spec.g1Blocks) spec.g1Data else spec.g2Data
         }
+        val blocks = Array(totalBlocks) { b -> ByteArray(dataLens[b] + spec.ecPerBlock) }
+        val maxDataLen = maxOf(spec.g1Data, spec.g2Data)
+        var idx = 0
+        for (i in 0 until maxDataLen) {
+            for (b in 0 until totalBlocks) {
+                if (i < dataLens[b]) {
+                    blocks[b][i] = allCodewords[idx++]
+                }
+            }
+        }
+        for (i in 0 until spec.ecPerBlock) {
+            for (b in 0 until totalBlocks) {
+                blocks[b][dataLens[b] + i] = allCodewords[idx++]
+            }
+        }
+        val out = ByteArray(spec.dataBytes)
+        var outPos = 0
+        for (b in 0 until totalBlocks) {
+            if (!rsCorrectInPlace(blocks[b], spec.ecPerBlock)) return null
+            blocks[b].copyInto(out, outPos, 0, dataLens[b])
+            outPos += dataLens[b]
+        }
+        return out
     }
 
     /**
@@ -487,16 +573,28 @@ object QrCodeDecoder {
         return true
     }
 
-    private fun parseByteModePayload(data: ByteArray): String? {
+    private fun parseByteModePayload(data: ByteArray, ver: Int): String? {
         if (data.size < 2) return null
         val mode = (data[0].toInt() and 0xF0) ushr 4
         if (mode != 0b0100) return null // Byte mode
-        val length = ((data[0].toInt() and 0x0F) shl 4) or ((data[1].toInt() and 0xF0) ushr 4)
-        if (length <= 0 || length > data.size - 2) return null
+        val length: Int
+        val startByte: Int
+        if (ver <= 9) {
+            length = ((data[0].toInt() and 0x0F) shl 4) or ((data[1].toInt() and 0xF0) ushr 4)
+            startByte = 1
+            if (length <= 0 || length > data.size - 2) return null
+        } else {
+            if (data.size < 3) return null
+            length = ((data[0].toInt() and 0x0F) shl 12) or
+                ((data[1].toInt() and 0xFF) shl 4) or
+                ((data[2].toInt() and 0xF0) ushr 4)
+            startByte = 2
+            if (length <= 0 || length > data.size - 3) return null
+        }
         val bytes = ByteArray(length)
         for (i in 0 until length) {
-            val hi = (data[1 + i].toInt() and 0x0F) shl 4
-            val lo = (data[2 + i].toInt() and 0xF0) ushr 4
+            val hi = (data[startByte + i].toInt() and 0x0F) shl 4
+            val lo = (data[startByte + 1 + i].toInt() and 0xF0) ushr 4
             bytes[i] = (hi or lo).toByte()
         }
         return bytes.decodeToString()

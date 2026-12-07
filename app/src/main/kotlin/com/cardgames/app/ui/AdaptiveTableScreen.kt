@@ -1998,14 +1998,16 @@ private fun SplitTablePlayerZone(
         )
         if (hasSpeedHands && seatSnapshot.handCards.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(seatSnapshot.handCards, key = { it.id }) { card ->
-                    val isLegal = seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds
+                itemsIndexed(seatSnapshot.handCards, key = { _, card -> card.id }) { idx, card ->
+                    val isFaceDown = idx in seatSnapshot.faceDownHandIndices
+                    val isLegal = !isFaceDown && (seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds)
                     ProceduralCardView(
                         card = card,
                         skin = skin,
                         learnerOverlay = learnerOverlay,
                         highlightedLegal = isLegal,
-                        onClick = { onPlayCard(card) }
+                        faceDown = isFaceDown,
+                        onClick = if (isFaceDown) null else ({ onPlayCard(card) })
                     )
                 }
             }
@@ -2941,7 +2943,7 @@ private fun TabletFourSideSplitTableScreen(
                         )
                     }
                 }
-                if (seatSnap.actionButtons.isNotEmpty() && isTurn) {
+                if (seatSnap.actionButtons.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(seatSnap.actionButtons.take(4), key = { "ts-$seatIdx-${it.id}" }) { btn ->
                             FilledTonalButton(
@@ -2982,6 +2984,69 @@ private fun TabletFourSideSplitTableScreen(
         }
     }
 
+    @Composable
+    fun CenterFeltSurface(modifier: Modifier = Modifier) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = cardBorderStroke(emphasized = true),
+            modifier = modifier
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(10.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = snapshot.statusBanner,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onExit) {
+                        Icon(AppIcons.Pause, contentDescription = "Pause and exit")
+                    }
+                }
+
+                if (snapshot.tableCards.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(snapshot.tableCards, key = { "center-${it.id}" }) { card ->
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                width = 58.dp,
+                                height = 82.dp
+                            )
+                        }
+                    }
+                } else {
+                    Text(
+                        text = LocalAppStrings.current.tableClear,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (snapshot.dealComplete) {
+                    Button(
+                        onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
+                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                    ) {
+                        Text(GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
+                    }
+                }
+            }
+        }
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(8.dp),
@@ -2994,87 +3059,68 @@ private fun TabletFourSideSplitTableScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Middle row: West (Seat 2, 90°) — Center Felt — East (Seat 3, 270° if 4 seats)
-            Row(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            // Middle section adapts cleanly on narrow screens so the center pile, Pause,
+            // and Next Deal buttons are never clipped (M002).
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth().weight(1f)
             ) {
-                if (snapshot.seats.size >= 3) {
-                    SeatSidePanel(
-                        seatIdx = 2,
-                        rotationDeg = 90f,
-                        modifier = Modifier.width(150.dp)
-                    )
-                }
-
-                // Shared Center Table Felt
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = cardBorderStroke(emphasized = true),
-                    modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp)
-                ) {
+                val sideCount = (if (snapshot.seats.size >= 3) 1 else 0) + (if (snapshot.seats.size >= 4) 1 else 0)
+                val useStackedSides = sideCount > 0 && maxWidth < 480.dp
+                if (useStackedSides) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(10.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier.fillMaxSize().padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = snapshot.statusBanner,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(onClick = onExit) {
-                                Icon(AppIcons.Pause, contentDescription = "Pause and exit")
+                            if (snapshot.seats.size >= 3) {
+                                SeatSidePanel(
+                                    seatIdx = 2,
+                                    rotationDeg = 0f,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            if (snapshot.seats.size >= 4) {
+                                SeatSidePanel(
+                                    seatIdx = 3,
+                                    rotationDeg = 0f,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
-
-                        if (snapshot.tableCards.isNotEmpty()) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(snapshot.tableCards, key = { "center-${it.id}" }) { card ->
-                                    ProceduralCardView(
-                                        card = card,
-                                        skin = skin,
-                                        learnerOverlay = learnerOverlay,
-                                        width = 58.dp,
-                                        height = 82.dp
-                                    )
-                                }
-                            }
-                        } else {
-                            Text(
-                                text = LocalAppStrings.current.tableClear,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        CenterFeltSurface(
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                    }
+                } else {
+                    val sideWidth = (maxWidth * 0.24f).coerceIn(112.dp, 150.dp)
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (snapshot.seats.size >= 3) {
+                            SeatSidePanel(
+                                seatIdx = 2,
+                                rotationDeg = 90f,
+                                modifier = Modifier.width(sideWidth)
                             )
                         }
 
-                        if (snapshot.dealComplete) {
-                            Button(
-                                onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
-                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                            ) {
-                                Text(GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
-                            }
+                        CenterFeltSurface(
+                            modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp)
+                        )
+
+                        if (snapshot.seats.size >= 4) {
+                            SeatSidePanel(
+                                seatIdx = 3,
+                                rotationDeg = 270f,
+                                modifier = Modifier.width(sideWidth)
+                            )
                         }
                     }
-                }
-
-                if (snapshot.seats.size >= 4) {
-                    SeatSidePanel(
-                        seatIdx = 3,
-                        rotationDeg = 270f,
-                        modifier = Modifier.width(150.dp)
-                    )
                 }
             }
 

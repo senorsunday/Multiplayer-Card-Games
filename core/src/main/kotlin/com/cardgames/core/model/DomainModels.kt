@@ -88,14 +88,14 @@ enum class FairPlayMode(
     val plainEnglishExplanation: String
 ) {
     PRIVATE_SHUFFLING(
-        title = "Private Shuffling",
-        shortBadge = "Private Shuffling",
-        plainEnglishExplanation = "Every device shuffles the deck together. Not even the host can see undrawn cards or anyone else's hand."
+        title = "Peer-to-Peer Table",
+        shortBadge = "Peer Table",
+        plainEnglishExplanation = "Direct peer-to-peer table for 2–10 players where devices exchange encrypted moves using a shared deal seed."
     ),
     HOST_DEALT(
-        title = "Host-Dealt (Fast / Large Table)",
+        title = "Host-Coordinated (Fast / Large Table)",
         shortBadge = "Host-Dealt",
-        plainEnglishExplanation = "Fast-action and big-group tables deal through the host's device so plays register instantly. Every deal is signed and checked when finished."
+        plainEnglishExplanation = "Fast-action and big-group tables coordinate through the host's device so plays register immediately."
     )
 }
 

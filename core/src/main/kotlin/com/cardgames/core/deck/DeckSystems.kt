@@ -705,8 +705,14 @@ object DeckScaler {
             }
             if (rankTemplate.isNotEmpty()) {
                 val perCopySize = (customSuits.size * rankTemplate.size + specialCards.size).coerceAtLeast(1)
-                val copies = explicitCopies?.coerceAtLeast(1)
-                    ?: ((requiredCards + perCopySize - 1) / perCopySize).coerceAtLeast(1)
+                val copies = if (explicitCopies != null) {
+                    require(explicitCopies >= 1 && explicitCopies * perCopySize >= requiredCards) {
+                        "Explicit deckCopies=$explicitCopies supplies ${explicitCopies * perCopySize} cards, fewer than required $requiredCards"
+                    }
+                    explicitCopies
+                } else {
+                    ((requiredCards + perCopySize - 1) / perCopySize).coerceAtLeast(1)
+                }
                 val cards = mutableListOf<Card>()
                 var nextId = 0
                 for (copyIdx in 0 until copies) {
@@ -734,8 +740,14 @@ object DeckScaler {
             }
         }
 
-        val copies = explicitCopies?.coerceAtLeast(1)
-            ?: ((requiredCards + system.singlePackSize - 1) / system.singlePackSize).coerceAtLeast(1)
+        val copies = if (explicitCopies != null) {
+            require(explicitCopies >= 1 && explicitCopies * system.singlePackSize >= requiredCards) {
+                "Explicit deckCopies=$explicitCopies supplies ${explicitCopies * system.singlePackSize} cards, fewer than required $requiredCards"
+            }
+            explicitCopies
+        } else {
+            ((requiredCards + system.singlePackSize - 1) / system.singlePackSize).coerceAtLeast(1)
+        }
         val cards = mutableListOf<Card>()
         var nextId = 0
         for (copyIdx in 0 until copies) {

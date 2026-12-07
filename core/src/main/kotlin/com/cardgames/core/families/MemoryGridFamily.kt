@@ -18,6 +18,7 @@ object MemoryGridEngine {
         card.suit == "JOKER" -> ruleset.intRule("jokerPoints", -2)
         card.rank == 13 && card.suit in setOf("HEARTS", "DIAMONDS") && ruleset.boolRule("redKingsNegativeOne", false) -> -1
         card.rank == 13 -> ruleset.intRule("kingPoints", 0)
+        card.rank == 2 && ruleset.boolRule("twosNegativeTwo", false) -> -2
         card.rank == 14 -> 1
         card.rank >= 10 -> 10
         else -> card.rank
@@ -66,10 +67,14 @@ object MemoryGridEngine {
     }
 
     fun createGolfDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): GolfDealState {
+        require(seatCount >= 1) { "seatCount must be >= 1" }
         val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
         val cols = ruleset.intRule("gridCols", if (ruleset.presetId == "cabo-cambio") 2 else 3).coerceAtLeast(1)
-        val maxPerSeat = ((shuffledCards.size - 1) / seatCount.coerceAtLeast(1)).coerceAtLeast(1)
-        val perSeat = (rows * cols).coerceAtMost(maxPerSeat)
+        val perSeat = rows * cols
+        val required = perSeat * seatCount + 1
+        require(shuffledCards.size >= required) {
+            "Insufficient cards (${shuffledCards.size}) for $seatCount seats × ${rows}x$cols Golf grid (need $required)"
+        }
         var cursor = 0
         val grids = linkedMapOf<Int, List<Card>>()
         val revealed = linkedMapOf<Int, Set<Int>>()

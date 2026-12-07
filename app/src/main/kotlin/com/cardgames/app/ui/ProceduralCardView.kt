@@ -219,6 +219,9 @@ object CardVisualMapper {
             card.suit == "TRUMP" -> "T${card.rank}"
             card.suit == "EXCUSE" -> "★0"
             card.suit == "JOKER" -> "JK"
+            card.deckSystemId == DeckSystemIds.TAROT_78 -> when (card.rank) {
+                1 -> "A"; 11 -> "J"; 12 -> "Cv"; 13 -> "Q"; 14 -> "K"; else -> card.rank.toString()
+            }
             card.deckSystemId == DeckSystemIds.LATIN_40 -> when (card.rank) {
                 1 -> "A"; 8 -> "Kn"; 9 -> "Cv"; 10 -> "K"; else -> card.rank.toString()
             }

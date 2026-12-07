@@ -214,8 +214,13 @@ object CommitReveal {
         Ed25519.verify(payload, commit.signatureHex.hexToBytes(), commit.peerId.hexToBytes())
     }.getOrDefault(false)
 
+    private val HEX_32_REGEX = Regex("^[0-9a-f]{32}$")
+
     fun verifyRevealAgainstCommit(commit: SignedCommit, reveal: SignedReveal): Boolean = runCatching {
         if (commit.dealId != reveal.dealId || commit.phaseId != reveal.phaseId || commit.peerId != reveal.peerId) {
+            return false
+        }
+        if (!HEX_32_REGEX.matches(reveal.nonceHex)) {
             return false
         }
         val revealPayload = "REVEAL:${reveal.dealId}:${reveal.phaseId}:${reveal.peerId}:${reveal.choice}:${reveal.nonceHex}"

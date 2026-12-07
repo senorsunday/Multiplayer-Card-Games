@@ -293,4 +293,155 @@ class ExtendedMultiplayerCoreTest {
         assertNotNull("Demodulator should recover after out-of-bounds length call", decoded)
         assertArrayEquals(payload, decoded!!.payload)
     }
+
+    @Test
+    fun qrCodeDecoderRoundTripsExtendedV1ToV20Payloads() {
+        val samples = listOf(
+            "mcg://join?r=ABC123", // V1
+            "MCGJ2:" + "A".repeat(120), // V7 (version info + 3x3 alignment grid)
+            "MCGT1:" + "B".repeat(260), // V11 (16-bit byte length + multi-group RS)
+            "MCGT1:" + "C".repeat(480) // V16 (4x4 alignment grid + multi-group RS)
+        )
+        for (text in samples) {
+            val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)
+            val decoded = com.cardgames.core.model.QrCodeDecoder.decodeMatrix(matrix)
+            assertEquals("Failed direct decode for V${matrix.version} (${text.length}B)", text, decoded)
+
+            // Also verify camera grayscale decoding with quiet zone at 4 px/module
+            val scale = 4
+            val quiet = 4
+            val imgDim = (matrix.size + quiet * 2) * scale
+            val lum = ByteArray(imgDim * imgDim) { 240.toByte() }
+            for (y in 0 until matrix.size) {
+                for (x in 0 until matrix.size) {
+                    if (matrix.isDark(x, y)) {
+                        for (dy in 0 until scale) {
+                            for (dx in 0 until scale) {
+                                val py = (y + quiet) * scale + dy
+                                val px = (x + quiet) * scale + dx
+                                lum[py * imgDim + px] = 15.toByte()
+                            }
+                        }
+                    }
+                }
+            }
+            val camDecoded = com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(lum, imgDim, imgDim)
+            assertEquals("Failed grayscale decode for V${matrix.version} (${text.length}B)", text, camDecoded)
+        }
+    }
+
+    @Test
+    fun codeRabbitGameplayCorrectnessRegressions() {
+        val registry = com.cardgames.core.families.DefaultFamilyRegistry.create()
+        val french = com.cardgames.core.deck.DeckSystems.get(com.cardgames.core.deck.DeckSystemIds.FRENCH_52).buildSinglePack(0, 0)
+        fun card(suit: String, rank: Int, id: Int = suit.hashCode() * 31 + rank) =
+            com.cardgames.core.deck.Card(id, com.cardgames.core.deck.DeckSystemIds.FRENCH_52, 0, suit, rank, "${suit.first()}$rank", "$rank of $suit")
+
+        // M093: DeckScaler rejects explicitCopies too small for required deal
+        assertThrows(IllegalArgumentException::class.java) {
+            com.cardgames.core.deck.DeckScaler.buildScaledDeck(
+                com.cardgames.core.deck.DeckSystemIds.FRENCH_54_JOKERS, seatCount = 6, cardsPerSeat = 13, explicitCopies = 1
+            )
+        }
+
+        // M094-M095: Truco accepted Retruco resumes interrupted card turn without letting a seat play twice
+        val trucoRules = registry.getPreset("truco")!!.defaultRuleset
+        val latin = com.cardgames.core.deck.DeckSystems.get(com.cardgames.core.deck.DeckSystemIds.LATIN_40).buildSinglePack(0, 0)
+        var tr = com.cardgames.core.engine.TrucoTableSubEngine.createDeal(trucoRules, listOf(0, 1), latin, dealerSeat = 0)
+        assertEquals(1, tr.activeSeatIndex)
+        tr = com.cardgames.core.engine.TrucoTableSubEngine.callTrucoRaise(tr, 1)
+        tr = com.cardgames.core.engine.TrucoTableSubEngine.respondToTruco(tr, 0, accept = true)
+        assertEquals(1, tr.activeSeatIndex)
+        tr = com.cardgames.core.engine.TrucoTableSubEngine.playCard(tr, 1, tr.hands.getValue(1).first())
+        assertEquals(0, tr.activeSeatIndex) // Seat 0's turn to play card
+        tr = com.cardgames.core.engine.TrucoTableSubEngine.callTrucoRaise(tr, 0) // Retruco
+        tr = com.cardgames.core.engine.TrucoTableSubEngine.respondToTruco(tr, 1, accept = true)
+        assertEquals("Accepted Retruco must resume Seat 0's card turn", 0, tr.activeSeatIndex)
+
+        // M096-M097: Blackjack funds check & rotating player-banker
+        val bjRules = registry.getPreset("blackjack")!!.defaultRuleset.withHouseRule("rotatingPlayerBanker", "true")
+        val bjShoe = listOf(
+            card("SPADES", 8, 1), card("HEARTS", 8, 2), // Seat 1 pair of 8s
+            card("CLUBS", 10, 3), card("DIAMONDS", 7, 4), // Banker Seat 0 = 17
+            card("SPADES", 2, 5), card("HEARTS", 3, 6)
+        )
+        val bjLowFunds = com.cardgames.core.engine.BlackjackTableSubEngine.createDeal(
+            bjRules, listOf(0, 1), bjShoe, wagerAmount = 10L, dealerSeatIndex = 0, seatStacks = mapOf(0 to 100L, 1 to 10L)
+        )
+        assertEquals(0, bjLowFunds.bankerSeatIndex)
+        assertFalse("Seat 1 with only 10 chips on 10 wager cannot double", com.cardgames.core.engine.BlackjackTableSubEngine.canDoubleDown(bjLowFunds, 1))
+        assertFalse("Seat 1 with only 10 chips on 10 wager cannot split", com.cardgames.core.engine.BlackjackTableSubEngine.canSplit(bjLowFunds, 1))
+        val bjDone = com.cardgames.core.engine.BlackjackTableSubEngine.stand(bjLowFunds, 1)
+        val bjDeltas = com.cardgames.core.engine.BlackjackTableSubEngine.settleNetDeltas(bjDone)
+        assertEquals(-10L, bjDeltas[1])
+        assertEquals("Rotating player-banker collects player's loss", 10L, bjDeltas[0])
+
+        // M105: Bidding hands preserved identically into trick-taking deal
+        val spades = registry.getPreset("spades")!!
+        var bidSt = com.cardgames.core.engine.TrickBiddingSubEngine.createBiddingState("spades", spades.defaultRuleset, 4, french, 0)
+        val bidHandsSnapshot = bidSt.hands.mapValues { (_, h) -> h.map { it.id }.toSet() }
+        repeat(4) { bidSt = com.cardgames.core.engine.TrickBiddingSubEngine.submitBid(bidSt, bidSt.activeBidderSeat, 2) }
+        val trickDeal = com.cardgames.core.engine.TrickBiddingSubEngine.toTrickTakingDeal(bidSt)
+        assertEquals("Bid hands must not be scrambled when entering trick play", bidHandsSnapshot, trickDeal.hands.mapValues { (_, h) -> h.map { it.id }.toSet() })
+
+        // M120-M123: Compendium King 10-contract schedule & active contract guards
+        val king = registry.getPreset("king")!!
+        val kingMatch = com.cardgames.core.families.CompendiumEngine.createMatch(king.defaultRuleset, 4)
+        assertEquals(10, kingMatch.availableContractsPerDealer.getValue(0).size)
+        assertThrows(IllegalArgumentException::class.java) {
+            com.cardgames.core.families.CompendiumEngine.recordDealScores(kingMatch, mapOf(0 to 0, 1 to 0, 2 to 0, 3 to 0))
+        }
+        val activeKing = com.cardgames.core.families.CompendiumEngine.selectContract(kingMatch, 0, "no-men")
+        assertThrows(IllegalArgumentException::class.java) {
+            com.cardgames.core.families.CompendiumEngine.selectContract(activeKing, 0, "no-hearts")
+        }
+
+        // M124: Six-Card Golf Twos = -2
+        val golf6 = registry.getPreset("six-card-golf")!!.defaultRuleset
+        assertEquals(-2, com.cardgames.core.families.MemoryGridEngine.golfCardPoints(card("SPADES", 2), golf6))
+
+        // M134 & M144: Pianytsia 6 beats Ace; Devyatka routes to SevensSubEngine with 9♦ opener
+        assertTrue("pianytsia-ukrainian" in com.cardgames.core.engine.WarSubEngine.PRESET_IDS)
+        assertTrue("devyatka-ukrainian-nine" in com.cardgames.core.engine.SevensSubEngine.PRESET_IDS)
+        val pianytsia = registry.getPreset("pianytsia-ukrainian")!!.defaultRuleset
+        val warDeal = com.cardgames.core.engine.WarDealState(
+            ruleset = pianytsia, seatCount = 2,
+            stacks = mapOf(0 to listOf(card("SPADES", 6, 10), card("HEARTS", 7, 11)), 1 to listOf(card("CLUBS", 14, 12), card("DIAMONDS", 8, 13)))
+        )
+        val afterBattle = com.cardgames.core.engine.WarSubEngine.flipNext(warDeal, 0)
+        assertEquals("6 must beat Ace in Pianytsia", 3, afterBattle.stacks.getValue(0).size)
+
+        // M138-M143: Canasta 7-card set & Indian Rummy sequence-first declaration search
+        val canastaRules = registry.getPreset("canasta")!!.defaultRuleset
+        val sevenSevens = (1..7).map { i -> card(listOf("SPADES", "HEARTS", "DIAMONDS", "CLUBS")[i % 4], 7, 100 + i) }
+        assertTrue("Canasta must allow 7-card natural sets", com.cardgames.core.families.RummyMeldingEngine.isValidSet(sevenSevens, canastaRules))
+        val indianRules = registry.getPreset("indian-rummy")!!.defaultRuleset
+        val indianHand = listOf(
+            card("SPADES", 4, 201), card("SPADES", 5, 202), card("SPADES", 6, 203),
+            card("HEARTS", 4, 204), card("HEARTS", 5, 205), card("HEARTS", 6, 206),
+            card("CLUBS", 4, 207), card("CLUBS", 5, 208), card("CLUBS", 6, 209),
+            card("SPADES", 13, 210), card("HEARTS", 13, 211), card("DIAMONDS", 13, 212), card("CLUBS", 13, 213)
+        )
+        assertNotNull(
+            "Indian Rummy must find sequence-satisfying declaration even when all-sets also has 0 deadwood",
+            com.cardgames.core.families.RummyMeldingEngine.findValidIndianRummyDeclaration(indianHand, indianRules)
+        )
+
+        // M146, M155, M160: Climbing duplicate rejection, Tien Len 3-card straight, Pusoy Dos ♦ > ♥ > ♠ > ♣
+        val tienLen = registry.getPreset("tien-len")!!.defaultRuleset
+        val straight3 = listOf(card("SPADES", 4, 301), card("HEARTS", 5, 302), card("CLUBS", 6, 303))
+        assertEquals(
+            com.cardgames.core.families.ComboKind.STRAIGHT,
+            com.cardgames.core.families.SheddingClimbingEngine.classifyCombo(straight3, tienLen, false)?.kind
+        )
+        val pusoy = registry.getPreset("pusoy-dos")!!.defaultRuleset
+        assertTrue(
+            com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("DIAMONDS", 2), pusoy) >
+                com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("HEARTS", 2), pusoy)
+        )
+        assertTrue(
+            com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("SPADES", 2), pusoy) >
+                com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("CLUBS", 2), pusoy)
+        )
+    }
 }

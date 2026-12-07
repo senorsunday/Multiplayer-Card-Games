@@ -81,7 +81,8 @@ class HomeRedesignTest {
                 override fun startDiscovery(
                     profile: PlayerProfile,
                     settings: NetworkSettings,
-                    listener: LobbyDiscoveryListener
+                    listener: LobbyDiscoveryListener,
+                    forceRefreshOnlineRooms: Boolean
                 ) {
                     stopped = false
                     activeListener = listener

@@ -86,12 +86,13 @@ class UsbDirectTransport(
     private val usbManager: UsbManager? = appContext.getSystemService(Context.USB_SERVICE) as? UsbManager
     private val ioExecutor = java.util.concurrent.ThreadPoolExecutor(
         0,
-        16,
+        36,
         30L,
         java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.SynchronousQueue(),
-        java.util.concurrent.ThreadPoolExecutor.DiscardPolicy()
+        java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
     )
+    private val sendExecutor = Executors.newSingleThreadExecutor()
     private val peerOutputs = ConcurrentHashMap<String, DataOutputStream>()
     private val peerSockets = ConcurrentHashMap<String, Socket>()
 
@@ -99,12 +100,16 @@ class UsbDirectTransport(
     @Volatile private var accessoryFd: ParcelFileDescriptor? = null
     @Volatile private var usbPermissionReceiver: BroadcastReceiver? = null
     @Volatile private var running = false
+    @Volatile private var boundHostIp: String = "127.0.0.1"
     @Volatile private var messageListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
     @Volatile private var reconnectListener: (() -> Unit)? = null
 
     val boundPort: Int
         get() = serverSocket?.localPort ?: DEFAULT_USB_TCP_PORT
+
+    val boundIp: String
+        get() = boundHostIp
 
     fun connectedUsbAccessory(): UsbAccessory? = runCatching {
         usbManager?.accessoryList?.firstOrNull()
@@ -197,18 +202,26 @@ class UsbDirectTransport(
             }
         }
         serverSocket = srv
+        boundHostIp = bindIp
         val actualPort = srv.localPort
         onStatusUpdate("USB Direct hosting on $bindIp:$actualPort")
 
-        ioExecutor.execute {
-            while (running) {
-                try {
-                    val sock = srv.accept()
-                    handleTcpPeerSocket(sock)
-                } catch (_: Exception) {
-                    if (!running) break
+        try {
+            ioExecutor.execute {
+                while (running && !srv.isClosed) {
+                    try {
+                        val sock = srv.accept()
+                        handleTcpPeerSocket(sock)
+                    } catch (_: Exception) {
+                        if (!running || srv.isClosed) break
+                    }
                 }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            runCatching { srv.close() }
+            running = false
+            onError("USB worker pool saturated")
+            return -1
         }
         return actualPort
     }
@@ -226,15 +239,19 @@ class UsbDirectTransport(
 
         connectedUsbAccessory()?.let { acc ->
             if (usbManager?.hasPermission(acc) == true) {
-                openAccessoryStream(acc)
-                onConnected(null)
-                return
+                if (openAccessoryStream(acc)) {
+                    onConnected(null)
+                    return
+                }
             } else {
                 requestUsbAccessoryPermission(
                     accessory = acc,
                     onGranted = {
-                        openAccessoryStream(acc)
-                        onConnected(null)
+                        if (openAccessoryStream(acc)) {
+                            onConnected(null)
+                        } else {
+                            connectTcpFallback(cleanIp, port, onConnected, onError)
+                        }
                     },
                     onDenied = {
                         connectTcpFallback(cleanIp, port, onConnected, onError)
@@ -253,32 +270,39 @@ class UsbDirectTransport(
         onConnected: (hostPeerId: String?) -> Unit,
         onError: (String) -> Unit
     ) {
-        ioExecutor.execute {
-            var attempt = 0
-            while (running && attempt < 3) {
-                attempt++
-                try {
-                    val sock = Socket()
-                    sock.connect(InetSocketAddress(cleanIp, port), 4000)
-                    onStatusUpdate("Connected over USB ($cleanIp:$port)")
-                    onConnected(null)
-                    handleTcpPeerSocket(sock)
-                    return@execute
-                } catch (e: Exception) {
-                    if (attempt >= 3 || !running) {
-                        val msg = "USB connect failed: ${e.message}"
-                        onStatusUpdate(msg)
-                        onError(msg)
-                    } else {
-                        runCatching { Thread.sleep(600L * attempt) }
+        try {
+            ioExecutor.execute {
+                var attempt = 0
+                while (running && attempt < 3) {
+                    attempt++
+                    try {
+                        val sock = Socket()
+                        sock.connect(InetSocketAddress(cleanIp, port), 4000)
+                        onStatusUpdate("Connected over USB ($cleanIp:$port) — handshaking…")
+                        handleTcpPeerSocket(
+                            socket = sock,
+                            onHandshakeSucceeded = { peerId -> onConnected(peerId) },
+                            onHandshakeFailed = { msg -> onError(msg) }
+                        )
+                        return@execute
+                    } catch (e: Exception) {
+                        if (attempt >= 3 || !running) {
+                            val msg = "USB connect failed: ${e.message}"
+                            onStatusUpdate(msg)
+                            onError(msg)
+                        } else {
+                            runCatching { Thread.sleep(600L * attempt) }
+                        }
                     }
                 }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            onError("USB worker pool saturated")
         }
     }
 
-    private fun openAccessoryStream(accessory: UsbAccessory) {
-        val fd = runCatching { usbManager?.openAccessory(accessory) }.getOrNull() ?: return
+    private fun openAccessoryStream(accessory: UsbAccessory): Boolean {
+        val fd = runCatching { usbManager?.openAccessory(accessory) }.getOrNull() ?: return false
         accessoryFd = fd
         val input = DataInputStream(FileInputStream(fd.fileDescriptor))
         val output = DataOutputStream(FileOutputStream(fd.fileDescriptor))
@@ -290,33 +314,46 @@ class UsbDirectTransport(
             writeCrcFrame(output, WireCodec.encode(TableMessage.PeerHello(roomCode, localPeerId, displayName)))
         }
 
-        ioExecutor.execute {
-            var knownPeerId = remoteKey
-            try {
-                while (running) {
-                    val raw = readCrcFrame(input) ?: continue
-                    val msg = runCatching { WireCodec.decode(raw) }.getOrNull() ?: continue
-                    if (msg is TableMessage.PeerHello && knownPeerId == remoteKey) {
-                        val candidateId = msg.peerId.trim()
-                        if (candidateId.isBlank() || candidateId.length > 128 || candidateId == localPeerId) continue
-                        knownPeerId = candidateId
-                        peerOutputs.remove(remoteKey, output)
-                        peerOutputs[knownPeerId] = output
+        try {
+            ioExecutor.execute {
+                var knownPeerId = remoteKey
+                try {
+                    while (running) {
+                        val raw = readCrcFrame(input) ?: continue
+                        val msg = runCatching { WireCodec.decode(raw) }.getOrNull() ?: continue
+                        if (msg is TableMessage.PeerHello && knownPeerId == remoteKey) {
+                            val candidateId = msg.peerId.trim()
+                            if (candidateId.isBlank() || candidateId.length > 128 || candidateId == localPeerId) continue
+                            knownPeerId = candidateId
+                            peerOutputs.remove(remoteKey, output)
+                            peerOutputs[knownPeerId] = output
+                        }
+                        messageListener?.invoke(knownPeerId, msg)
                     }
-                    messageListener?.invoke(knownPeerId, msg)
+                } catch (_: Exception) {
+                } finally {
+                    peerOutputs.remove(knownPeerId, output)
+                    peerOutputs.remove(remoteKey, output)
+                    disconnectListener?.invoke(knownPeerId)
                 }
-            } catch (_: Exception) {
-            } finally {
-                peerOutputs.remove(knownPeerId, output)
-                peerOutputs.remove(remoteKey, output)
-                disconnectListener?.invoke(knownPeerId)
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            peerOutputs.remove(remoteKey, output)
+            runCatching { fd.close() }
+            accessoryFd = null
+            return false
         }
+        return true
     }
 
-    private fun handleTcpPeerSocket(socket: Socket) {
+    private fun handleTcpPeerSocket(
+        socket: Socket,
+        onHandshakeSucceeded: (String) -> Unit = {},
+        onHandshakeFailed: (String) -> Unit = {}
+    ) {
         if (peerSockets.size >= MAX_PEERS) {
             runCatching { socket.close() }
+            onHandshakeFailed("USB room full")
             return
         }
         try {
@@ -346,6 +383,7 @@ class UsbDirectTransport(
                             peerSockets[candidateId] = socket
                             val safeName = com.cardgames.core.model.BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "USB Peer")
                             onStatusUpdate("USB peer connected: $safeName")
+                            onHandshakeSucceeded(candidateId)
                         }
                         val sender = remotePeerId ?: continue
                         messageListener?.invoke(sender, msg)
@@ -353,6 +391,9 @@ class UsbDirectTransport(
                 } catch (_: Exception) {
                 } finally {
                     val id = remotePeerId
+                    if (id == null && running) {
+                        onHandshakeFailed("USB peer handshake failed")
+                    }
                     if (id != null && peerSockets.remove(id, socket)) {
                         registeredOutput?.let { peerOutputs.remove(id, it) }
                         disconnectListener?.invoke(id)
@@ -362,6 +403,7 @@ class UsbDirectTransport(
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             runCatching { socket.close() }
+            onHandshakeFailed("USB worker pool saturated")
         }
     }
 
@@ -395,17 +437,29 @@ class UsbDirectTransport(
             ?: (if (peerOutputs.size == 1) peerOutputs["usb-accessory"] else null)
             ?: return
         val bytes = WireCodec.encode(message)
-        ioExecutor.execute {
-            runCatching { writeCrcFrame(out, bytes) }
+        runCatching {
+            sendExecutor.execute {
+                if (!running) return@execute
+                runCatching { writeCrcFrame(out, bytes) }.onFailure {
+                    peerSockets[targetPeerId]?.let { sock -> runCatching { sock.close() } }
+                }
+            }
         }
     }
 
     override fun broadcast(message: TableMessage) {
         val bytes = WireCodec.encode(message)
-        val outs = peerOutputs.values.distinct()
-        ioExecutor.execute {
-            for (out in outs) {
-                runCatching { writeCrcFrame(out, bytes) }
+        val entries = peerOutputs.entries.map { it.key to it.value }
+        runCatching {
+            sendExecutor.execute {
+                if (!running) return@execute
+                val seen = HashSet<DataOutputStream>()
+                for ((peerId, out) in entries) {
+                    if (!seen.add(out)) continue
+                    runCatching { writeCrcFrame(out, bytes) }.onFailure {
+                        peerSockets[peerId]?.let { sock -> runCatching { sock.close() } }
+                    }
+                }
             }
         }
     }

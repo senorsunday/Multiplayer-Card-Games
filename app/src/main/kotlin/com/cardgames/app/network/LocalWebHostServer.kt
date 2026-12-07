@@ -77,7 +77,11 @@ class LocalWebHostServer(
     private val versionLock = ReentrantLock()
     private val versionChanged = versionLock.newCondition()
     private val pinFailureLock = Any()
+    private val joinGateLock = Any()
     private val failedPinAttempts = mutableMapOf<String, Pair<Int, Long>>()
+    private val activeClientSockets = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
+    private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
+    private val activeLongPolls = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var running = false
 
@@ -126,44 +130,66 @@ class LocalWebHostServer(
             onStarted(port, buildReachableUrls(port))
             return
         }
-        running = true
-        executor.execute {
-            try {
-                val ss = openServerSocket(preferredPort, bindAddress)
-                serverSocket = ss
-                val boundPort = ss.localPort
-                val urls = if (bindAddress != null && bindAddress.isLoopbackAddress) {
-                    listOf("http://127.0.0.1:$boundPort")
-                } else {
-                    buildReachableUrls(boundPort)
-                }
-                onStarted(boundPort, urls)
-                while (running && !ss.isClosed) {
-                    val client = try {
-                        ss.accept()
-                    } catch (_: Exception) {
-                        break
+        val gen = startGeneration.incrementAndGet()
+        synchronized(joinGateLock) { running = true }
+        try {
+            executor.execute {
+                var ss: ServerSocket? = null
+                try {
+                    if (!running || startGeneration.get() != gen) return@execute
+                    ss = openServerSocket(preferredPort, bindAddress)
+                    if (!running || startGeneration.get() != gen) {
+                        runCatching { ss.close() }
+                        return@execute
                     }
-                    try {
-                        executor.execute { handleClient(client) }
-                    } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        runCatching { client.close() }
+                    serverSocket = ss
+                    val boundPort = ss.localPort
+                    val urls = when {
+                        bindAddress != null && bindAddress.isLoopbackAddress -> listOf("http://127.0.0.1:$boundPort")
+                        bindAddress != null && !bindAddress.isAnyLocalAddress -> listOf("http://${bindAddress.hostAddress}:$boundPort")
+                        else -> buildReachableUrls(boundPort)
                     }
-                }
-            } catch (e: Exception) {
-                if (running) {
-                    running = false
-                    onError(e.message ?: "Could not start local web server")
+                    onStarted(boundPort, urls)
+                    while (running && startGeneration.get() == gen && !ss.isClosed) {
+                        val client = try {
+                            ss.accept()
+                        } catch (_: Exception) {
+                            break
+                        }
+                        try {
+                            executor.execute { handleClient(client) }
+                        } catch (_: java.util.concurrent.RejectedExecutionException) {
+                            runCatching { client.close() }
+                        }
+                    }
+                } catch (e: Exception) {
+                    runCatching { ss?.close() }
+                    if (running && startGeneration.get() == gen) {
+                        synchronized(joinGateLock) { running = false }
+                        onError(e.message ?: "Could not start local web server")
+                    }
                 }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            synchronized(joinGateLock) { running = false }
+            onError("Local web host worker pool saturated")
         }
     }
 
     fun stop() {
-        running = false
+        startGeneration.incrementAndGet()
+        // Synchronize with /api/join admission so no in-flight join can issue a token after stop() returns.
+        synchronized(joinGateLock) {
+            running = false
+        }
         notifyStateChanged()
         runCatching { serverSocket?.close() }
         serverSocket = null
+        val clients = activeClientSockets.toList()
+        activeClientSockets.clear()
+        for (c in clients) {
+            runCatching { c.close() }
+        }
         synchronized(pinFailureLock) { failedPinAttempts.clear() }
     }
 
@@ -181,153 +207,182 @@ class LocalWebHostServer(
     }
 
     private fun handleClient(socket: Socket) {
-        socket.use { sock ->
-            sock.soTimeout = 30_000
-            val remoteIp = sock.inetAddress?.hostAddress ?: "unknown"
-            val inp = BufferedInputStream(sock.getInputStream())
-            val out = sock.getOutputStream()
-
-            val requestLine = readLineCrlf(inp) ?: return
-            val parts = requestLine.trim().split(' ')
-            if (parts.size < 2) return
-            val method = parts[0].uppercase()
-            val rawTarget = parts[1]
-
-            val headers = mutableMapOf<String, String>()
-            var headerCount = 0
-            while (headerCount < MAX_HEADER_COUNT) {
-                val line = readLineCrlf(inp) ?: break
-                if (line.isEmpty()) break
-                val colon = line.indexOf(':')
-                if (colon > 0) {
-                    headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
-                }
-                headerCount++
-            }
-
-            // Defend against DNS rebinding attacks: reject non-local Host headers
-            val hostHeader = headers["host"]
-            if (hostHeader != null && !isAllowedLocalHostHeader(hostHeader)) {
-                writeJson(out, 403, JSONObject().put("ok", false).put("error", "Forbidden host"))
+        activeClientSockets.add(socket)
+        try {
+            if (!running) {
+                runCatching { socket.close() }
                 return
             }
-
-            val rawContentLength = headers["content-length"]
-            val contentLength = if (rawContentLength == null) {
-                0
-            } else {
-                val parsed = rawContentLength.toIntOrNull()
-                if (parsed == null || parsed < 0) {
-                    writeJson(out, 400, JSONObject().put("ok", false).put("error", "Invalid Content-Length"))
+            socket.use { sock ->
+                sock.soTimeout = 30_000
+                val remoteIp = sock.inetAddress?.hostAddress ?: ""
+                val out = sock.getOutputStream()
+                // Enforce the local Wi-Fi / loopback boundary at the transport layer.
+                if (remoteIp.isBlank() || !isStrictLocalIpOrLoopback(remoteIp)) {
+                    writeJson(out, 403, JSONObject().put("ok", false).put("error", "Local network access only"))
                     return
                 }
-                if (parsed > MAX_BODY_BYTES) {
-                    writeJson(out, 413, JSONObject().put("ok", false).put("error", "Payload too large"))
-                    return
-                }
-                parsed
-            }
-            val bodyBytes = if (contentLength > 0) readExact(inp, contentLength) else ByteArray(0)
-            val bodyStr = String(bodyBytes, StandardCharsets.UTF_8)
+                val inp = BufferedInputStream(sock.getInputStream())
 
-            val qIdx = rawTarget.indexOf('?')
-            val path = if (qIdx >= 0) rawTarget.substring(0, qIdx) else rawTarget
-            val query = if (qIdx >= 0) parseQuery(rawTarget.substring(qIdx + 1)) else emptyMap()
+                val requestLine = readLineCrlf(inp) ?: return
+                val parts = requestLine.trim().split(' ')
+                if (parts.size < 2) return
+                val method = parts[0].uppercase()
+                val rawTarget = parts[1]
 
-            // Defend against cross-site request forgery (CSRF) on /api/* endpoints
-            val originHeader = headers["origin"]
-            if (path.startsWith("/api/") && originHeader != null && !isSameOriginAsHost(originHeader, hostHeader, port)) {
-                writeJson(out, 403, JSONObject().put("ok", false).put("error", "Cross-origin request forbidden"))
-                return
-            }
-
-            when {
-                method == "GET" && (path == "/" || path == "/index.html") -> {
-                    writeResponse(out, 200, "OK", "text/html; charset=utf-8", indexHtmlProvider())
-                }
-                method == "GET" && path == "/api/health" -> {
-                    writeJson(out, 200, JSONObject().put("ok", true).put("version", bridge.currentStateVersion()))
-                }
-                method == "POST" && path == "/api/join" -> {
-                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
-                    val name = json.optString("name", "").trim()
-                    val existingToken = json.optString("token", "").ifBlank { null }
-                    val submittedPin = json.optString("pin", "").trim()
-                    val isReconnectingValidToken = !existingToken.isNullOrBlank() && bridge.resolveSeatForToken(existingToken) != null
-                    if (!joinPin.isNullOrBlank() && !isReconnectingValidToken) {
-                        if (isPinLockedOut(remoteIp)) {
-                            writeJson(out, 429, JSONObject().put("ok", false).put("error", "Too many failed PIN attempts. Wait 60 seconds and try again."))
-                            return
-                        }
-                        if (!constantTimeEquals(submittedPin, joinPin)) {
-                            recordFailedPin(remoteIp)
-                            writeJson(out, 403, JSONObject().put("ok", false).put("error", "Invalid or missing 4-digit table PIN"))
-                            return
-                        }
-                        clearFailedPin(remoteIp)
+                val headers = mutableMapOf<String, String>()
+                var headerCount = 0
+                while (headerCount < MAX_HEADER_COUNT) {
+                    val line = readLineCrlf(inp) ?: break
+                    if (line.isEmpty()) break
+                    val colon = line.indexOf(':')
+                    if (colon > 0) {
+                        headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
                     }
-                    val res = bridge.joinBrowserPlayer(name, existingToken)
-                    if (res.ok) {
-                        notifyStateChanged()
+                    headerCount++
+                }
+
+                // Defend against DNS rebinding attacks: reject non-local Host headers
+                val hostHeader = headers["host"]
+                if (hostHeader != null && !isAllowedLocalHostHeader(hostHeader)) {
+                    writeJson(out, 403, JSONObject().put("ok", false).put("error", "Forbidden host"))
+                    return
+                }
+
+                val rawContentLength = headers["content-length"]
+                val contentLength = if (rawContentLength == null) {
+                    0
+                } else {
+                    val parsed = rawContentLength.toIntOrNull()
+                    if (parsed == null || parsed < 0) {
+                        writeJson(out, 400, JSONObject().put("ok", false).put("error", "Invalid Content-Length"))
+                        return
+                    }
+                    if (parsed > MAX_BODY_BYTES) {
+                        writeJson(out, 413, JSONObject().put("ok", false).put("error", "Payload too large"))
+                        return
+                    }
+                    parsed
+                }
+                val bodyBytes = if (contentLength > 0) readExact(inp, contentLength) else ByteArray(0)
+                val bodyStr = String(bodyBytes, StandardCharsets.UTF_8)
+
+                val qIdx = rawTarget.indexOf('?')
+                val path = if (qIdx >= 0) rawTarget.substring(0, qIdx) else rawTarget
+                val query = if (qIdx >= 0) parseQuery(rawTarget.substring(qIdx + 1)) else emptyMap()
+
+                // Defend against cross-site request forgery (CSRF) on /api/* endpoints
+                val originHeader = headers["origin"]
+                if (path.startsWith("/api/") && originHeader != null && !isSameOriginAsHost(originHeader, hostHeader, port)) {
+                    writeJson(out, 403, JSONObject().put("ok", false).put("error", "Cross-origin request forbidden"))
+                    return
+                }
+
+                when {
+                    method == "GET" && (path == "/" || path == "/index.html") -> {
+                        writeResponse(out, 200, "OK", "text/html; charset=utf-8", indexHtmlProvider())
+                    }
+                    method == "GET" && path == "/api/health" -> {
+                        writeJson(out, 200, JSONObject().put("ok", true).put("version", bridge.currentStateVersion()))
+                    }
+                    method == "POST" && path == "/api/join" -> {
+                        val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                        val name = json.optString("name", "").trim()
+                        val existingToken = json.optString("token", "").ifBlank { null }
+                        val submittedPin = json.optString("pin", "").trim()
+                        val res = synchronized(joinGateLock) {
+                            if (!running) {
+                                writeJson(out, 503, JSONObject().put("ok", false).put("error", "Host session stopped"))
+                                return
+                            }
+                            val isReconnectingValidToken = !existingToken.isNullOrBlank() && bridge.resolveSeatForToken(existingToken) != null
+                            if (!joinPin.isNullOrBlank() && !isReconnectingValidToken) {
+                                if (isPinLockedOut(remoteIp)) {
+                                    writeJson(out, 429, JSONObject().put("ok", false).put("error", "Too many failed PIN attempts. Wait 60 seconds and try again."))
+                                    return
+                                }
+                                if (!constantTimeEquals(submittedPin, joinPin)) {
+                                    recordFailedPin(remoteIp)
+                                    writeJson(out, 403, JSONObject().put("ok", false).put("error", "Invalid or missing 4-digit table PIN"))
+                                    return
+                                }
+                                clearFailedPin(remoteIp)
+                            }
+                            bridge.joinBrowserPlayer(name, existingToken)
+                        }
+                        if (res.ok) {
+                            notifyStateChanged()
+                            writeJson(
+                                out,
+                                200,
+                                JSONObject()
+                                    .put("ok", true)
+                                    .put("token", res.token)
+                                    .put("seatIndex", res.seatIndex)
+                                    .put("displayName", res.displayName)
+                            )
+                        } else {
+                            writeJson(out, 409, JSONObject().put("ok", false).put("error", res.error ?: "Unable to join"))
+                        }
+                    }
+                    method == "GET" && path == "/api/state" -> {
+                        val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: query["token"].orEmpty()
+                        val since = query["since"]?.toLongOrNull() ?: -1L
+                        val waitMs = (query["waitMs"]?.toLongOrNull() ?: 0L).coerceIn(0L, 20_000L)
+                        val canLongPoll = joinPin.isNullOrBlank() || (token.isNotBlank() && bridge.resolveSeatForToken(token) != null)
+                        if (canLongPoll && waitMs > 0L && since >= 0L && bridge.currentStateVersion() <= since) {
+                            // Reserve worker threads for /api/join, /api/play, and /api/action by bounding concurrent long polls.
+                            if (activeLongPolls.incrementAndGet() <= MAX_CONCURRENT_LONG_POLLS) {
+                                try {
+                                    waitForVersionChange(since, waitMs)
+                                } finally {
+                                    activeLongPolls.decrementAndGet()
+                                }
+                            } else {
+                                activeLongPolls.decrementAndGet()
+                            }
+                        }
+                        writeJson(out, 200, buildStateJson(token))
+                    }
+                    method == "POST" && path == "/api/play" -> {
+                        val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                        val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
+                        val idsArr = json.optJSONArray("cardIds") ?: JSONArray()
+                        val count = minOf(idsArr.length(), MAX_PLAY_CARD_IDS)
+                        val cardIds = (0 until count).mapNotNull { i ->
+                            idsArr.optInt(i, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
+                        }
+                        val res = bridge.submitBrowserPlayCards(token, cardIds)
+                        if (res.ok) notifyStateChanged()
                         writeJson(
                             out,
-                            200,
-                            JSONObject()
-                                .put("ok", true)
-                                .put("token", res.token)
-                                .put("seatIndex", res.seatIndex)
-                                .put("displayName", res.displayName)
+                            if (res.ok) 200 else 400,
+                            JSONObject().put("ok", res.ok).apply {
+                                res.error?.let { put("error", it) }
+                            }
                         )
-                    } else {
-                        writeJson(out, 409, JSONObject().put("ok", false).put("error", res.error ?: "Unable to join"))
                     }
-                }
-                method == "GET" && path == "/api/state" -> {
-                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: query["token"].orEmpty()
-                    val since = query["since"]?.toLongOrNull() ?: -1L
-                    val waitMs = (query["waitMs"]?.toLongOrNull() ?: 0L).coerceIn(0L, 20_000L)
-                    val canLongPoll = joinPin.isNullOrBlank() || (token.isNotBlank() && bridge.resolveSeatForToken(token) != null)
-                    if (canLongPoll && waitMs > 0L && since >= 0L && bridge.currentStateVersion() <= since) {
-                        waitForVersionChange(since, waitMs)
+                    method == "POST" && path == "/api/action" -> {
+                        val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                        val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
+                        val actionId = json.optString("actionId", "").trim()
+                        val res = bridge.submitBrowserAction(token, actionId)
+                        if (res.ok) notifyStateChanged()
+                        writeJson(
+                            out,
+                            if (res.ok) 200 else 400,
+                            JSONObject().put("ok", res.ok).apply {
+                                res.error?.let { put("error", it) }
+                            }
+                        )
                     }
-                    writeJson(out, 200, buildStateJson(token))
-                }
-                method == "POST" && path == "/api/play" -> {
-                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
-                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
-                    val idsArr = json.optJSONArray("cardIds") ?: JSONArray()
-                    val count = minOf(idsArr.length(), MAX_PLAY_CARD_IDS)
-                    val cardIds = (0 until count).mapNotNull { i ->
-                        idsArr.optInt(i, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
+                    else -> {
+                        writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
                     }
-                    val res = bridge.submitBrowserPlayCards(token, cardIds)
-                    if (res.ok) notifyStateChanged()
-                    writeJson(
-                        out,
-                        if (res.ok) 200 else 400,
-                        JSONObject().put("ok", res.ok).apply {
-                            res.error?.let { put("error", it) }
-                        }
-                    )
-                }
-                method == "POST" && path == "/api/action" -> {
-                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
-                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
-                    val actionId = json.optString("actionId", "").trim()
-                    val res = bridge.submitBrowserAction(token, actionId)
-                    if (res.ok) notifyStateChanged()
-                    writeJson(
-                        out,
-                        if (res.ok) 200 else 400,
-                        JSONObject().put("ok", res.ok).apply {
-                            res.error?.let { put("error", it) }
-                        }
-                    )
-                }
-                else -> {
-                    writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
                 }
             }
+        } finally {
+            activeClientSockets.remove(socket)
         }
     }
 
@@ -456,6 +511,7 @@ class LocalWebHostServer(
             409 -> "Conflict"
             413 -> "Payload Too Large"
             429 -> "Too Many Requests"
+            503 -> "Service Unavailable"
             else -> "Error"
         }
         writeResponse(out, status, reason, "application/json; charset=utf-8", bytes)
@@ -532,6 +588,7 @@ class LocalWebHostServer(
 
     companion object {
         private const val MAX_WORKER_THREADS = 32
+        private const val MAX_CONCURRENT_LONG_POLLS = 20
         private const val MAX_HEADER_COUNT = 64
         private const val MAX_LINE_BYTES = 8 * 1024
         private const val MAX_BODY_BYTES = 256 * 1024
@@ -609,12 +666,46 @@ class LocalWebHostServer(
                 (uri.port == 80 && normalizedHostHeader == "$originHost:80")
         }
 
+        /**
+         * Resolves a local Wi-Fi/private LAN IPv4 address (preferring Wi-Fi/wlan/eth interfaces)
+         * so Browser Host binds strictly to a local interface rather than wildcard 0.0.0.0.
+         * Falls back to `127.0.0.1` when no private LAN interface is active.
+         */
+        fun resolvePreferredLanBindAddress(): InetAddress {
+            val candidates = mutableListOf<Pair<Int, InetAddress>>()
+            runCatching {
+                val ifaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+                for (iface in ifaces) {
+                    if (!iface.isUp || iface.isLoopback) continue
+                    val n = iface.name.lowercase()
+                    // Skip cellular interfaces (rmnet/ccmni/pdp/wwan)
+                    if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("pdp") || n.startsWith("wwan")) continue
+                    val priority = when {
+                        n.startsWith("wlan") || n.startsWith("ap") || n.startsWith("swlan") || n.startsWith("en") -> 0
+                        n.startsWith("eth") -> 1
+                        else -> 2
+                    }
+                    for (addr in iface.inetAddresses.toList()) {
+                        if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                            val host = addr.hostAddress ?: continue
+                            if (isStrictLocalIpOrLoopback(host)) {
+                                candidates += priority to addr
+                            }
+                        }
+                    }
+                }
+            }
+            return candidates.minByOrNull { it.first }?.second ?: InetAddress.getByName("127.0.0.1")
+        }
+
         fun buildReachableUrls(port: Int): List<String> {
             val urls = linkedSetOf<String>()
             runCatching {
                 val ifaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
                 for (iface in ifaces) {
                     if (!iface.isUp || iface.isLoopback) continue
+                    val n = iface.name.lowercase()
+                    if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("pdp") || n.startsWith("wwan")) continue
                     for (addr in iface.inetAddresses.toList()) {
                         if (addr is Inet4Address && !addr.isLoopbackAddress) {
                             val host = addr.hostAddress ?: continue

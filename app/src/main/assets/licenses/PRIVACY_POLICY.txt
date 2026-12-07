@@ -28,7 +28,7 @@ Solo AI, Pass-and-Play, Split-Table, and browsing the Lobbies tab make zero netw
 
 - Internet P2P (6-Character Room Codes & Direct Peer Links):
   By default, Internet rooms connect over TLS (wss://, enforced by Android Network Security Config) to our stateless, open-source Go WebSocket relay hosted on Fly.io (wss://multiplayer-card-games-signaling.fly.dev/ws), or any self-hosted server URL you enter in Settings.
-  Game messages are end-to-end encrypted between peers using Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM.
+  Game messages are end-to-end encrypted between peers using Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use (TOFU) key pinning. Compare the in-app safety codes out of band if you want protection against a compromised relay substituting peer identities on first contact.
   Rooms exist in RAM only and expire automatically after 60 minutes of inactivity. Our Go relay maintains no database and does not log IP addresses, room codes, display names, or game moves; client IPs are held transiently in RAM strictly for in-memory token-bucket rate limiting and pruned after 60 minutes. At the hosting layer, Fly.io's edge proxy still processes your IP address during TLS termination and routing under Fly.io's Privacy Policy.
   If you explicitly toggle Public Room when hosting online, your chosen display name, game preset, seat count, and room code are listed transiently in RAM on GET /rooms until the room closes or expires.
   For direct peer-to-peer NAT traversal (MCG2 manual peer links), the app queries Google's public STUN servers (stun:stun.l.google.com:19302 / stun:stun1.l.google.com:19302, or custom STUN/TURN URLs you configure), which transiently observe your IP address to report your network endpoint back to your device under Google's Privacy Policy.
@@ -38,7 +38,7 @@ Solo AI, Pass-and-Play, Split-Table, and browsing the Lobbies tab make zero netw
   Traffic stays strictly between devices on your local network or radio range. Nearby Connections uses Google Play Services Nearby under Google's Privacy Policy.
 
 - Local Wi-Fi Browser Host (Zero-Install Web Server):
-  Runs a temporary HTTP/1.1 + long-poll server directly on your phone protected by a random 4-digit table PIN (auto-embedded in the QR code), same-origin policy, and strict Content-Security-Policy headers so nearby players on Android, iOS, or laptops can join via browser on the same Wi-Fi network. Traffic never leaves your local Wi-Fi network.
+  Runs a temporary local-network HTTP/1.1 + long-poll server directly on your phone (bound to your local Wi-Fi interface and rejecting non-local client IPs) protected by a random 4-digit table PIN (auto-embedded in the QR code), same-origin policy, and strict Content-Security-Policy headers so nearby players on Android, iOS, or laptops can join via browser without installing a custom certificate. Because local browser traffic uses unencrypted HTTP on your Wi-Fi, use Browser Host only on trusted private Wi-Fi (or use app-to-app E2E-encrypted LAN/USB/Internet modes on untrusted networks). Traffic never leaves your local Wi-Fi network.
 
 - Direct USB Cable Multiplayer:
   Exchanges framed game messages directly over a physical USB-C cable (USB Accessory / USB tethering). No data is sent to the internet.

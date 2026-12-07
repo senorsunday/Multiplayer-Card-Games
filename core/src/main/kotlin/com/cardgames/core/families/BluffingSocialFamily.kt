@@ -122,11 +122,17 @@ object BluffingSocialEngine {
         val pickup = if (state.ruleset.boolRule("challengePenaltyWholePile", true)) state.centerPile else claim.actualCards
         val remainingPile = if (state.ruleset.boolRule("challengePenaltyWholePile", true)) emptyList() else state.centerPile.dropLast(claim.actualCards.size)
         val penalizedHand = burnFourOfAKind(state.hands.getValue(outcome.penalizedSeat) + pickup, state.ruleset)
-        val claimantEmpty = state.hands.getValue(claim.claimantSeat).isEmpty()
-        val confirmedWinner = if (claimantEmpty && !outcome.wasBluff) claim.claimantSeat else null
-        val nextActive = if (outcome.wasBluff) challengerSeat else (claim.claimantSeat + 1) % state.seatCount
+        val updatedHands = state.hands + (outcome.penalizedSeat to penalizedHand)
+        val claimantEmpty = updatedHands.getValue(claim.claimantSeat).isEmpty()
+        val penalizedEmpty = penalizedHand.isEmpty()
+        val confirmedWinner = when {
+            claimantEmpty && !outcome.wasBluff -> claim.claimantSeat
+            penalizedEmpty -> outcome.penalizedSeat
+            else -> null
+        }
+        val nextActive = confirmedWinner ?: if (outcome.wasBluff) challengerSeat else (claim.claimantSeat + 1) % state.seatCount
         val nextState = state.copy(
-            hands = state.hands + (outcome.penalizedSeat to penalizedHand),
+            hands = updatedHands,
             centerPile = remainingPile,
             lastClaim = null,
             pendingWinnerSeat = null,

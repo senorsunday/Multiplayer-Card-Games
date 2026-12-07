@@ -43,13 +43,23 @@ import com.cardgames.core.tutorial.TutorialSessionController
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        private const val EXTRA_INTENT_CONSUMED = "com.cardgames.app.EXTRA_INTENT_CONSUMED"
+        private const val USB_ACCESSORY_MANUFACTURER = "MultiplayerCardGames"
+        private const val USB_ACCESSORY_MODEL = "DirectLink"
+    }
+
     private lateinit var viewModel: AppViewModel
+    private val pendingExternalPayload = mutableStateOf<String?>(null)
+    private val pendingUsbHostConfirm = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel = ViewModelProvider(this, AppViewModelFactory(applicationContext))[AppViewModel::class.java]
         syncSystemLocale(resources.configuration)
-        handleLaunchIntent(intent)
+        if (savedInstanceState == null) {
+            handleLaunchIntent(intent)
+        }
 
         setContent {
             val state by viewModel.uiState.collectAsState()
@@ -146,6 +156,14 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 )
+            }
+
+            val queuedPayload = pendingExternalPayload.value
+            LaunchedEffect(queuedPayload) {
+                if (queuedPayload != null) {
+                    pendingExternalPayload.value = null
+                    handleRawPayloadWithPermission(queuedPayload, false)
+                }
             }
 
             val submitJoinWithPermission: () -> Unit = {
@@ -309,7 +327,9 @@ class MainActivity : ComponentActivity() {
                                     onToggleAutoScan = toggleAutoScan,
                                     onStopScanLobbies = { viewModel.stopLobbyDiscovery() },
                                     permissionNotice = state.permissionNotice,
-                                    onDismissPermissionNotice = { viewModel.clearPermissionNotice() }
+                                    onDismissPermissionNotice = { viewModel.clearPermissionNotice() },
+                                    onRotateIdentityKey = { viewModel.rotateIdentityKey() },
+                                    onEraseAllLocalData = { viewModel.eraseAllLocalData(applicationContext) }
                                 )
                             }
 
@@ -434,7 +454,8 @@ class MainActivity : ComponentActivity() {
                                         showNfcDialog = true
                                     },
                                     onOpenUhfInvite = { showUhfJoinDialog = true },
-                                    onOpenImportTurn = { showImportTurnDialog = true }
+                                    onOpenImportTurn = { showImportTurnDialog = true },
+                                    onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() }
                                 )
                             }
 
@@ -1055,6 +1076,31 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    if (pendingUsbHostConfirm.value) {
+                        AlertDialog(
+                            onDismissRequest = { pendingUsbHostConfirm.value = false },
+                            title = { Text("USB Direct Link Detected") },
+                            text = {
+                                Text("Start hosting a local USB Direct table on this device? Only confirm if you intentionally connected another player's device via USB.")
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        pendingUsbHostConfirm.value = false
+                                        viewModel.startUsbDirectHost()
+                                    }
+                                ) {
+                                    Text("Start USB Host")
+                                }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { pendingUsbHostConfirm.value = false }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+
                     val activePermissionNotice = state.permissionNotice
                     if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
                         AlertDialog(
@@ -1095,19 +1141,25 @@ class MainActivity : ComponentActivity() {
 
     private fun handleLaunchIntent(intent: Intent?) {
         if (intent == null || !::viewModel.isInitialized) return
+        if (intent.getBooleanExtra(EXTRA_INTENT_CONSUMED, false)) return
         // 1. NFC NDEF tag launch
         NfcJoinManager.extractPayloadFromIntent(intent)?.let { nfcPayload ->
-            if (viewModel.handleIncomingRawPayload(nfcPayload) != null) return
+            intent.putExtra(EXTRA_INTENT_CONSUMED, true)
+            pendingExternalPayload.value = nfcPayload
+            return
         }
         // 2. Shared text from SMS / WhatsApp / Messenger (`ACTION_SEND`)
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            intent.getStringExtra(Intent.EXTRA_TEXT)?.let { sharedText ->
-                if (viewModel.handleIncomingRawPayload(sharedText) != null) return
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { sharedText ->
+                intent.putExtra(EXTRA_INTENT_CONSUMED, true)
+                pendingExternalPayload.value = sharedText
+                return
             }
         }
-        // 3. Direct USB Accessory attached — verify a genuine attached accessory via UsbManager
-        //    so untrusted third-party apps cannot spoof this intent to silently open a TCP server.
+        // 3. Direct USB Accessory attached — verify a genuine attached accessory matching
+        //    usb_accessory_filter.xml AND require explicit user confirmation before binding a TCP socket (S01).
         if (intent.action == "android.hardware.usb.action.USB_ACCESSORY_ATTACHED") {
+            intent.putExtra(EXTRA_INTENT_CONSUMED, true)
             val accessory = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra(android.hardware.usb.UsbManager.EXTRA_ACCESSORY, android.hardware.usb.UsbAccessory::class.java)
             } else {
@@ -1116,14 +1168,20 @@ class MainActivity : ComponentActivity() {
             }
             val usbManager = getSystemService(android.hardware.usb.UsbManager::class.java)
             val attached = usbManager?.accessoryList
-            if (accessory != null && attached != null && attached.any { it == accessory }) {
-                viewModel.startUsbDirectHost()
+            val matchesFilter = accessory != null &&
+                accessory.manufacturer == USB_ACCESSORY_MANUFACTURER &&
+                accessory.model == USB_ACCESSORY_MODEL &&
+                attached != null &&
+                attached.any { it == accessory }
+            if (matchesFilter) {
+                pendingUsbHostConfirm.value = true
             }
             return
         }
         // 4. Deep link (`mcg://join?...` or `mcg://turn?...`)
-        intent.data?.toString()?.let { uri ->
-            viewModel.handleIncomingRawPayload(uri)
+        intent.data?.toString()?.takeIf { it.isNotBlank() }?.let { uri ->
+            intent.putExtra(EXTRA_INTENT_CONSUMED, true)
+            pendingExternalPayload.value = uri
         }
     }
 

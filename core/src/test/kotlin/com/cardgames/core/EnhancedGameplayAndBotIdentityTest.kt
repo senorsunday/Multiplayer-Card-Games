@@ -76,7 +76,7 @@ class EnhancedGameplayAndBotIdentityTest {
                     assertEquals(5, beforeHand.size)
                     val toDiscard = beforeHand.take(2)
                     assertTrue("Seat 0 should discard & replace 2 cards", ctrl.playSelectedCards(0, toDiscard))
-                    val afterHand = ctrl.snapshot(defaultViewerSeat = 0).handCards
+                    val afterHand = ctrl.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards
                     assertEquals("Hand size must remain 5 after discarding 2 & drawing 2", 5, afterHand.size)
                     assertTrue(
                         "Discarded cards must be replaced with fresh cards",

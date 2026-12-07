@@ -46,7 +46,8 @@ class UhfTransceiver(
     private val _status = MutableStateFlow(UhfTransceiverStatus())
     val status: StateFlow<UhfTransceiverStatus> = _status.asStateFlow()
 
-    private val packetCounter = AtomicInteger(1)
+    private val packetCounter = AtomicInteger(1 + java.security.SecureRandom().nextInt(254))
+    private val listenGeneration = AtomicInteger(0)
     @Volatile private var lastAckedPacketId: Int = -1
     @Volatile private var activeRecorder: AudioRecord? = null
     private var listenJob: Job? = null
@@ -65,6 +66,7 @@ class UhfTransceiver(
             _status.value = _status.value.copy(isListening = false, lastError = "Microphone permission required")
             return
         }
+        val gen = listenGeneration.incrementAndGet()
         val demod = UhfAcousticModem.StreamDemodulator(band)
         _status.value = _status.value.copy(
             isListening = true,
@@ -83,7 +85,13 @@ class UhfTransceiver(
 
             val recorder = createBestAudioRecord(minBuf * 2)
             if (recorder == null) {
-                _status.value = _status.value.copy(isListening = false, lastError = "Audio recorder unavailable")
+                if (listenGeneration.get() == gen) {
+                    _status.value = _status.value.copy(isListening = false, lastError = "Audio recorder unavailable")
+                }
+                return@launch
+            }
+            if (listenGeneration.get() != gen) {
+                runCatching { recorder.release() }
                 return@launch
             }
             activeRecorder = recorder
@@ -91,7 +99,7 @@ class UhfTransceiver(
 
             try {
                 recorder.startRecording()
-                while (isActive) {
+                while (isActive && listenGeneration.get() == gen) {
                     val n = recorder.read(readBuf, 0, readBuf.size)
                     if (n > 0) {
                         if (_status.value.isTransmitting) continue
@@ -99,46 +107,58 @@ class UhfTransceiver(
                             chunk = readBuf,
                             length = n,
                             onPacket = { packet ->
+                                if (listenGeneration.get() != gen) return@feed
                                 if (packet.type == UhfAcousticModem.PacketType.ACK) {
                                     lastAckedPacketId = packet.packetId
                                 }
                                 scope.launch(Dispatchers.Main) {
-                                    onPacketReceived(packet)
+                                    if (listenGeneration.get() == gen) {
+                                        onPacketReceived(packet)
+                                    }
                                 }
                             }
                         )
                         val (rxDone, rxTotal) = demod.chunkProgress
-                        _status.value = _status.value.copy(
-                            signalLevel = demod.lastSignalLevel,
-                            chunksReceived = rxDone,
-                            chunksExpected = rxTotal,
-                            crcErrors = demod.crcErrorsDetected
-                        )
+                        if (listenGeneration.get() == gen) {
+                            _status.value = _status.value.copy(
+                                signalLevel = demod.lastSignalLevel,
+                                chunksReceived = rxDone,
+                                chunksExpected = rxTotal,
+                                crcErrors = demod.crcErrorsDetected
+                            )
+                        }
                     } else if (n < 0) {
                         delay(25L)
                     }
                 }
             } catch (_: SecurityException) {
-                _status.value = _status.value.copy(isListening = false, lastError = "Microphone permission required")
+                if (listenGeneration.get() == gen) {
+                    _status.value = _status.value.copy(isListening = false, lastError = "Microphone permission required")
+                }
             } catch (t: Throwable) {
-                _status.value = _status.value.copy(isListening = false, lastError = t.message ?: "Audio record error")
+                if (listenGeneration.get() == gen) {
+                    _status.value = _status.value.copy(isListening = false, lastError = t.message ?: "Audio record error")
+                }
             } finally {
                 if (activeRecorder === recorder) activeRecorder = null
                 runCatching { recorder.stop() }
                 runCatching { recorder.release() }
                 readBuf.fill(0)
                 demod.reset()
-                _status.value = _status.value.copy(
-                    isListening = false,
-                    signalLevel = 0f,
-                    chunksReceived = 0,
-                    chunksExpected = 0
-                )
+                if (listenGeneration.get() == gen) {
+                    _status.value = _status.value.copy(
+                        isListening = false,
+                        signalLevel = 0f,
+                        chunksReceived = 0,
+                        chunksExpected = 0
+                    )
+                }
             }
         }
     }
 
     fun stopListening() {
+        listenGeneration.incrementAndGet()
         runCatching { activeRecorder?.stop() }
         listenJob?.cancel()
         listenJob = null
@@ -285,12 +305,17 @@ class UhfTransceiver(
             .build()
 
         try {
+            if (track.state != AudioTrack.STATE_INITIALIZED) {
+                throw IllegalStateException("AudioTrack failed to initialize")
+            }
             track.play()
             var written = 0
             while (written < samples.size) {
                 val count = minOf(2048, samples.size - written)
                 val res = track.write(samples, written, count, AudioTrack.WRITE_BLOCKING)
-                if (res <= 0) break
+                if (res <= 0) {
+                    throw IllegalStateException("AudioTrack write failed ($res)")
+                }
                 written += res
             }
             val durationMs = (byteLen.toLong() * 1000L) / (UhfAcousticModem.SAMPLE_RATE * 2L)
