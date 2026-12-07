@@ -1,0 +1,452 @@
+{
+  "titles": {
+    "trumpMode": "切り札の決定方法",
+    "mustFollowSuit": "マストフォロー",
+    "mustBreakTrump": "切り札ブレイク制限",
+    "aceTenPointOrder": "エース・テン順位",
+    "bowersEnabled": "右・左バウアー",
+    "screwTheDealer": "親縛り（フック）",
+    "shootTheMoonMode": "シュート・ザ・ムーン",
+    "bettingLimit": "ベット形式",
+    "rankingSystem": "役の強さルール",
+    "bankruptcyMode": "破産・借入ルール",
+    "straddleEnabled": "ストラドル",
+    "runItTwice": "ラン・イット・トゥワイス",
+    "deucesWild": "2をワイルドカード化",
+    "jokersWild": "ジョーカーをワイルド化",
+    "oneEyedJacksWild": "片目のジャックをワイルド化",
+    "blackjackPayout": "ナチュラル21の配当",
+    "stackDrawPenalties": "ドロー罰則の重ね出し",
+    "jumpInEnabled": "割り込み（ジャンプイン）",
+    "sevenSwapHands": "7で手札交換",
+    "zeroRotateHands": "0で全員手札回し",
+    "revolutionEnabled": "革命（4枚出し逆転）",
+    "durakPassingEnabled": "ドゥラーク攻撃パス（転送）",
+    "knockThreshold": "ノック上限点数",
+    "ginBonus": "ジンボーナス",
+    "undercutBonus": "アンダーカットボーナス",
+    "requirePureSequence": "ピュアシークエンス必須",
+    "cribbageTarget": "クリベッジ目標点",
+    "mugginsEnabled": "マギンズ（数え忘れ横取り）",
+    "skunkScoringEnabled": "スカンク／ダブルスカンク",
+    "anchorRank": "七並べの基準札",
+    "bustCeiling": "99バースト上限",
+    "viewingYakuEnabled": "花見酒・月見酒の役",
+    "doubleAtSevenPoints": "7点以上で得点2倍",
+    "scopaSweepBonus": "スコーパ（場一掃）ボーナス",
+    "slapDoubles": "ダブル（同数連続）スラップ",
+    "slapSandwich": "サンドイッチスラップ",
+    "slapTopBottom": "上下一致スラップ",
+    "slapTens": "合計10スラップ",
+    "slapMarriage": "マリッジ（K+Q）スラップ",
+    "falseSlapBurn": "お手つきペナルティ",
+    "speedWrapAround": "スピードK↔A循環接続",
+    "warFaceDownCount": "戦争引き分け時の伏せ枚数",
+    "autoBurnFourOfAKind": "4枚揃い自動捨て（ダウト）",
+    "challengePenaltyWholePile": "ダウト失敗で場札全回収",
+    "maxCardsPerClaim": "1回の宣言上限枚数",
+    "cancelMatchingColumns": "同ランク縦列＝0点",
+    "redKingsNegativeOne": "赤のK＝-1点",
+    "snapDiscardEnabled": "ターン外スナップ捨て札",
+    "dealerChoosesContract": "親がコントラクト選択",
+    "doublingEnabled": "ダブル・リダブル"
+  },
+  "descriptions": {
+    "trumpMode": "各ディールの切り札スートをどう決めるか設定します。",
+    "mustFollowSuit": "オフにするとブリスコラ風の自由出しになります。",
+    "mustBreakTrump": "切り札やハートが他スートで捨てられるまで先出し禁止にします。",
+    "aceTenPointOrder": "A（11点）と10／3（10点）を絵札より強くします。",
+    "bowersEnabled": "切り札のJと同色スートのJを最強の切り札にします。",
+    "screwTheDealer": "全員のビッド合計がトリック数と一致する宣言を禁止します。",
+    "shootTheMoonMode": "相手全員に+26点するか自分から-26点するか選びます。",
+    "bettingLimit": "ノーリミット、ポットリミット、フィックスドリミット。",
+    "rankingSystem": "通常ハイ、ショートデッキ6+、ローボール、ハイロー、ティーンパティ、バドゥーギ。",
+    "bankruptcyMode": "脱落、銀行借入、プレイヤー間借入、無料リバイから選択します。",
+    "straddleEnabled": "カードを見る前に任意の2倍ブラインドを置けます。",
+    "runItTwice": "オールイン時に残り共通カードを2回配ってポットを折半します。",
+    "deucesWild": "すべての2をワイルドカードとして扱います。",
+    "jokersWild": "セットやランでジョーカーを代用カードとして使えます。",
+    "oneEyedJacksWild": "スペードのJ（J♠）とハートのJ（J♥）をワイルドにします。",
+    "blackjackPayout": "ナチュラル21の配当倍率（3:2 または 6:5）。",
+    "stackDrawPenalties": "+2に+2、+4に+4を重ねて次へ送れます。",
+    "jumpInEnabled": "完全一致するカードがあれば順番外でも割り込み出しできます。",
+    "sevenSwapHands": "7を出すと選んだ相手と手札を丸ごと交換します。",
+    "zeroRotateHands": "0を出すと全員の手札を進行方向へ1つ回します。",
+    "revolutionEnabled": "同じ数字4枚出しでカードの強弱が完全に逆転します。",
+    "durakPassingEnabled": "同じ数字を出して攻撃を次のプレイヤーへ転送できます。",
+    "knockThreshold": "ノック宣言できる残り点数（デッドウッド）の上限。",
+    "ginBonus": "デッドウッド0点で上がった時のボーナス点。",
+    "undercutBonus": "守備側がノック側以下の点数だった時のボーナス点。",
+    "requirePureSequence": "ワイルドなしの純粋な連番を1組以上必須にします。",
+    "cribbageTarget": "61点（短縮）または121点（標準ボード）まで競います。",
+    "mugginsEnabled": "相手が数え忘れた得点を宣言して横取りできます。",
+    "skunkScoringEnabled": "相手91点未満で2勝分、61点未満で4勝分になります。",
+    "anchorRank": "各スートの列を開く最初の数字。",
+    "bustCeiling": "バーストとなる合計値の上限。",
+    "viewingYakuEnabled": "こいこいで5点役の花見酒・月見酒を有効にします。",
+    "doubleAtSevenPoints": "基本役7点以上でこいこいの得点を自動2倍にします。",
+    "scopaSweepBonus": "場の札をすべて取り切った時のボーナス点。",
+    "slapDoubles": "同じ数字が2枚連続したらスラップ可能にします。",
+    "slapSandwich": "1枚挟んで同じ数字が出たらスラップ可能にします。",
+    "slapTopBottom": "山の一番上と一番下が同じ数字ならスラップ可能にします。",
+    "slapTens": "連続する2枚の合計が10ならスラップ可能にします。",
+    "slapMarriage": "KとQが連続したらスラップ可能にします。",
+    "falseSlapBurn": "お手つき時に山札の一番下へ出すペナルティ枚数。",
+    "speedWrapAround": "スピードでAとK・2をつなげて出せるようにします。",
+    "warFaceDownCount": "引き分け時に伏せる枚数（1=基本、3=標準、4=倍増）。",
+    "autoBurnFourOfAKind": "ダウトで同じ数字が4枚揃ったら自動で捨てます。",
+    "challengePenaltyWholePile": "ダウト失敗で場札全体を取るか直前の出し分だけ取るか選びます。",
+    "maxCardsPerClaim": "ダウトで1回に伏せて出せる最大枚数。",
+    "cancelMatchingColumns": "縦列に同じ数字が揃うと0点に相殺されます。",
+    "redKingsNegativeOne": "赤のK（K♥, K♦）を-1点にします（カボ方式）。",
+    "snapDiscardEnabled": "場と同じ数字を自分の手番外でも即座に捨てられます。",
+    "dealerChoosesContract": "固定順ではなく親が残りコントラクトから選びます。",
+    "doublingEnabled": "得点差のダブル・リダブルを許可します。"
+  },
+  "groupTitles": {
+    "betting": "ベット＆ハンド設定",
+    "wild-cards": "ワイルドカード",
+    "slap-patterns": "スラップ成立条件",
+    "action-rules": "特殊アクションルール",
+    "trump-trick": "切り札＆トリック",
+    "scoring": "得点＆ボーナス",
+    "table-rules": "テーブルルール"
+  },
+  "groupSubtitles": {
+    "betting": "ベット上限・役のルール・テーブル形式を設定します。",
+    "wild-cards": "ワイルドにするカードをタップして切り替え。",
+    "slap-patterns": "スラップ対象にする組み合わせを選択。",
+    "action-rules": "重ね出し・手札交換・革命などの特殊ルールを設定。",
+    "trump-trick": "切り札決定・マストフォロー・強弱順を設定。",
+    "scoring": "目標点・ペナルティ・倍率を調整。",
+    "table-rules": "このゲームの追加ハウスルール。"
+  },
+  "shortLabels": {
+    "deucesWild": "2ワイルド",
+    "jokersWild": "ジョーカー",
+    "oneEyedJacksWild": "片目J (J♠ J♥)",
+    "slapDoubles": "ダブル",
+    "slapSandwich": "サンドイッチ",
+    "slapTopBottom": "上下一致",
+    "slapTens": "合計10",
+    "slapMarriage": "K+Q",
+    "stackDrawPenalties": "+2/+4重ね",
+    "jumpInEnabled": "割り込み",
+    "sevenSwapHands": "7手札交換",
+    "zeroRotateHands": "0手札回し",
+    "revolutionEnabled": "革命(4枚)",
+    "durakPassingEnabled": "攻撃パス",
+    "mustFollowSuit": "マストフォロー",
+    "mustBreakTrump": "ブレイク制限",
+    "bowersEnabled": "バウアー",
+    "aceTenPointOrder": "A-10順位",
+    "straddleEnabled": "ストラドル",
+    "runItTwice": "2回配り",
+    "requirePureSequence": "純連番必須",
+    "viewingYakuEnabled": "花見・月見酒",
+    "doubleAtSevenPoints": "7点以上2倍",
+    "mugginsEnabled": "マギンズ",
+    "skunkScoringEnabled": "スカンク2×/4×",
+    "cancelMatchingColumns": "縦揃い＝0",
+    "redKingsNegativeOne": "赤K＝-1",
+    "snapDiscardEnabled": "スナップ捨て",
+    "speedWrapAround": "K↔A循環",
+    "autoBurnFourOfAKind": "4枚自動捨て",
+    "challengePenaltyWholePile": "全回収罰則",
+    "dealerChoosesContract": "親選択制",
+    "doublingEnabled": "ダブルあり"
+  },
+  "optionLabels": {
+    "FIXED": "固定切り札",
+    "TURNED_UP": "めくりカード",
+    "NO_TRUMP": "ノートランプ",
+    "ADD_OTHERS": "相手全員に+26",
+    "SUBTRACT_SELF": "自分から-26",
+    "NO_LIMIT": "ノーリミット",
+    "POT_LIMIT": "ポットリミット",
+    "FIXED_LIMIT": "フィックスドリミット",
+    "STANDARD_HIGH": "通常ハイ",
+    "SHORT_DECK_6_PLUS": "ショートデッキ(6+)",
+    "LOWBALL_A_TO_5": "A〜5ローボール",
+    "LOWBALL_2_TO_7": "2〜7ローボール",
+    "HI_LO_8_OR_BETTER": "ハイロー(8以下)",
+    "THREE_CARD_TEEN_PATTI": "ティーンパティ(3枚)",
+    "BADUGI": "バドゥーギ(4スート)",
+    "ELIMINATE": "0で脱落",
+    "BANK_LOAN": "銀行から借入",
+    "PEER_OR_BANK_LOAN": "他プレイヤー／銀行借入",
+    "UNLIMITED_REBUY": "無料リバイ",
+    "true": "オン",
+    "false": "オフ"
+  },
+  "keyOptionLabels": {
+    "cribbageTarget": {
+      "61": "61点（短縮）",
+      "121": "121点（標準）"
+    },
+    "knockThreshold": {
+      "0": "0（ジンのみ）",
+      "5": "5点以下",
+      "10": "10点以下"
+    },
+    "ginBonus": {
+      "20": "+20点",
+      "25": "+25点",
+      "31": "+31点"
+    },
+    "undercutBonus": {
+      "10": "+10点",
+      "20": "+20点",
+      "25": "+25点"
+    },
+    "scopaSweepBonus": {
+      "1": "+1点",
+      "2": "+2点"
+    },
+    "falseSlapBurn": {
+      "1": "1枚ペナルティ",
+      "2": "2枚ペナルティ"
+    },
+    "warFaceDownCount": {
+      "1": "伏せ1枚（基本）",
+      "3": "伏せ3枚（標準）",
+      "4": "伏せ4枚（倍増）"
+    },
+    "maxCardsPerClaim": {
+      "2": "最大2枚",
+      "3": "最大3枚",
+      "4": "最大4枚"
+    },
+    "anchorRank": {
+      "6": "6から開始",
+      "7": "7から開始",
+      "8": "8から開始"
+    },
+    "bustCeiling": {
+      "99": "上限99",
+      "100": "上限100"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2（標準）",
+      "6:5": "6:5（ハウス）"
+    }
+  },
+  "explanations": {
+    "trumpMode": {
+      "FIXED": "固定切り札：毎回同じスート（スペード等）が切り札になります。",
+      "TURNED_UP": "めくりカード：配り終えた山札の1枚をめくって切り札を決めます。",
+      "NO_TRUMP": "ノートランプ：全スート対等で、リードされたスートの最強カードが勝ちます。"
+    },
+    "shootTheMoonMode": {
+      "ADD_OTHERS": "相手全員に+26：ハート全部とQ♠を取ると他の全員に26点加算します。",
+      "SUBTRACT_SELF": "自分から-26：達成すると自分の点数から26点差し引きます。"
+    },
+    "mustFollowSuit": {
+      "true": "オン：リードされたスートを持っていれば必ず同じスートを出します。",
+      "false": "オフ（自由出し）：ブリスコラのようにいつでも好きなカードを出せます。"
+    },
+    "mustBreakTrump": {
+      "true": "オン：誰かが別スートのトリックで切り札・ハートを捨てるまで先出しできません。",
+      "false": "オフ：第1トリックから切り札やハートをリードできます。"
+    },
+    "aceTenPointOrder": {
+      "true": "オン：欧州式A-10制で、A(11点)・10/3(10点)がK(4)・Q(3)・J(2)より強くなります。",
+      "false": "オフ：通常の強さ順（A > K > Q > J > 10 > ... > 2）です。"
+    },
+    "bowersEnabled": {
+      "true": "オン：切り札のJが右バウアー(最強1位)、同色のJが左バウアー(2位)になります。",
+      "false": "オフ：Jは通常の強さのままQの下に置かれます。"
+    },
+    "screwTheDealer": {
+      "true": "オン：全員のビッド合計がトリック数と同じになる宣言を親はできません。",
+      "false": "オフ：親も自由にビッドできます。"
+    },
+    "bettingLimit": {
+      "NO_LIMIT": "ノーリミット：いつでも全チップ（オールイン）を賭けられます。",
+      "POT_LIMIT": "ポットリミット：現在のポット額までレイズ可能です。",
+      "FIXED_LIMIT": "フィックスドリミット：固定額のみでベット・レイズします。"
+    },
+    "rankingSystem": {
+      "STANDARD_HIGH": "通常ハイ：ハイカードからロイヤルフラッシュまでの定番5枚ポーカー役。",
+      "SHORT_DECK_6_PLUS": "ショートデッキ(6+)：2〜5を除去した36枚。フラッシュがフルハウスに勝ち、A-6-7-8-9がストレートになります。",
+      "LOWBALL_A_TO_5": "A〜5ローボール：最も低いノーペア役が勝利。A-2-3-4-5が最強です。",
+      "LOWBALL_2_TO_7": "2〜7ローボール：Aは最強扱いでストレート/フラッシュも不利。異スート7-5-4-3-2が最強。",
+      "HI_LO_8_OR_BETTER": "ハイロー(8以下)：最強ハイ役と8以下の資格ロー役でポットを半分ずつ分け合います。",
+      "THREE_CARD_TEEN_PATTI": "ティーンパティ：南アジアの3枚ポーカー役（スリーカード > ストレートフラッシュ > ストレート > フラッシュ）。",
+      "BADUGI": "バドゥーギ：4スート別々の低い4枚を目指す形式（異スートA-2-3-4が最強）。"
+    },
+    "bankruptcyMode": {
+      "ELIMINATE": "0で脱落：チップが0になると次のディールから脱落し、最後の1人が優勝します。",
+      "BANK_LOAN": "銀行から借入：破産しても銀行からチップを借りて続行でき、借入額が記録されます。",
+      "PEER_OR_BANK_LOAN": "他プレイヤー／銀行借入：余裕のある相手または銀行からチップを借りられます。",
+      "UNLIMITED_REBUY": "無料リバイ：破産しても次ディールで自動的に初期チップが補充されます。"
+    },
+    "straddleEnabled": {
+      "true": "オン：ビッグブラインドの左隣がカードを見る前に2倍額の任意ブラインドを置けます。",
+      "false": "オフ：標準のスモール／ビッグブラインドのみです。"
+    },
+    "runItTwice": {
+      "true": "オン：リバー前に全員オールインなら残り共通札を2回配り、各ボードで半額ずつ勝負します。",
+      "false": "オフ：1つのボードでポット全額が決まります。"
+    },
+    "deucesWild": {
+      "true": "オン：すべての2が任意のカードの代わりになります。",
+      "false": "オフ：2は通常の数字カードです。"
+    },
+    "jokersWild": {
+      "true": "オン：ジョーカーをセットやランの代用として使えます。",
+      "false": "オフ：ワイルドジョーカーなしです。"
+    },
+    "oneEyedJacksWild": {
+      "true": "オン：J♠とJ♥がワイルドカードとして機能します。",
+      "false": "オフ：すべてのJが通常のカードです。"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2（標準）：ナチュラル21で賭け金の1.5倍配当。プレイヤー有利の定番ルール。",
+      "6:5": "6:5（ハウス）：ナチュラル21で1.2倍配当。ハウス有利になります。"
+    },
+    "stackDrawPenalties": {
+      "true": "オン：+2や+4に対し同じドロー札を重ねて合計罰則を次へ回せます。",
+      "false": "オフ：ドロー罰則は重ねられず即座に引きます。"
+    },
+    "jumpInEnabled": {
+      "true": "オン：完全に同じスート・数字を持っていれば手番外でも割り込み出しできます。",
+      "false": "オフ：常に手番順でプレイします。"
+    },
+    "sevenSwapHands": {
+      "true": "オン：7を出すと好きな相手1人と手札をすべて交換できます。",
+      "false": "オフ：7は通常の数字カードです。"
+    },
+    "zeroRotateHands": {
+      "true": "オン：0を出すと全員の手札が進行方向へ1席ずつ移動します。",
+      "false": "オフ：0は通常の数字カードです。"
+    },
+    "revolutionEnabled": {
+      "true": "オン：同数字4枚出しで革命が起き、3が2に勝つよう強弱が反転します。",
+      "false": "オフ：ディール中の強弱順は固定です。"
+    },
+    "durakPassingEnabled": {
+      "true": "オン（転送ドゥラーク）：防御前に同じ数字を足して攻撃を次の人へ回せます。",
+      "false": "オフ（基本ドゥラーク）：すべての攻撃札を返すか引き取る必要があります。"
+    },
+    "knockThreshold": {
+      "0": "0（ジンのみ）：残り札0点の完全なジンでのみ終局できます。",
+      "5": "5点以下：厳しいノック上限で、より高度なメルド作りが求められます。",
+      "10": "10点以下：定番ジン・ラミーの標準ノック上限です。"
+    },
+    "ginBonus": {
+      "20": "デッドウッド0で上がった際、相手残り点に加えて+20点ボーナスを獲得します。",
+      "25": "デッドウッド0で上がった際、定番の+25点ボーナスを獲得します。",
+      "31": "ジン達成時に大会向けの+31点ボーナスを獲得します。"
+    },
+    "undercutBonus": {
+      "10": "守備側がノック側以下のデッドウッドで逆転した時、+10点ボーナスを獲得します。",
+      "20": "アンダーカット成功時に+20点ボーナスを獲得します。",
+      "25": "アンダーカット成功時に標準の+25点ボーナスを獲得します。"
+    },
+    "requirePureSequence": {
+      "true": "オン（インディアン・ラミー）：上がりにはジョーカーなしの純粋な連番が最低1組必要です。",
+      "false": "オフ：ワイルド有無を問わず有効なメルドで上がれます。"
+    },
+    "cribbageTarget": {
+      "61": "61点（短縮）：60穴ボードを1周する約10分の手軽な試合です。",
+      "121": "121点（標準）：公式2周勝負。スカンク(<91)・ダブルスカンク(<61)に対応。"
+    },
+    "mugginsEnabled": {
+      "true": "オン：数え忘れた得点を相手が「マギンズ！」と宣言して獲得できます。",
+      "false": "オフ：すべての得点が自動計算されます。"
+    },
+    "skunkScoringEnabled": {
+      "true": "オン：121点勝利時に相手が91点未満なら2勝分、61点未満なら4勝分になります。",
+      "false": "オフ：点差に関わらず1勝は1ポイントです。"
+    },
+    "anchorRank": {
+      "6": "各スート6から開き、上はK・下はAへ並べます。",
+      "7": "定番通り各スート7から開きます。",
+      "8": "各スート8から開き、止め札の駆け引きが変わります。"
+    },
+    "bustCeiling": {
+      "99": "合計が99を超えるとライフを1つ失いラウンドがリセットされます。",
+      "100": "合計が100を超えるとライフを1つ失いラウンドがリセットされます。"
+    },
+    "viewingYakuEnabled": {
+      "true": "オン：5点の2枚役「月見酒」「花見酒」を有効にし、展開を速めます。",
+      "false": "オフ：2枚の見酒役を無効にし、光・タネ・短冊中心の伝統ルールにします。"
+    },
+    "doubleAtSevenPoints": {
+      "true": "オン：こいこいの基本役合計が7点以上に達すると自動的に得点が2倍になります。",
+      "false": "オフ：7点以上の自動2倍は適用されません。"
+    },
+    "scopaSweepBonus": {
+      "1": "場札をすべて一掃するたびに+1点ボーナス（標準）が入ります。",
+      "2": "場札一掃（スコーパ）ごとに+2点ボーナスが入ります。"
+    },
+    "slapDoubles": {
+      "true": "オン：同じ数字が2枚続くとスラップできます。",
+      "false": "オフ：ダブルではスラップできません。"
+    },
+    "slapSandwich": {
+      "true": "オン：1枚挟んで同じ数字が出るとスラップできます。",
+      "false": "オフ：サンドイッチではスラップできません。"
+    },
+    "slapTopBottom": {
+      "true": "オン：場の最上段と最下段が同じ数字ならスラップできます。",
+      "false": "オフ：上下一致スラップは無効です。"
+    },
+    "slapTens": {
+      "true": "オン：連続する2枚の数字の合計が10ならスラップできます。",
+      "false": "オフ：合計10スラップは無効です。"
+    },
+    "slapMarriage": {
+      "true": "オン：KとQが連続するとスラップできます。",
+      "false": "オフ：マリッジ（K+Q）スラップは無効です。"
+    },
+    "falseSlapBurn": {
+      "1": "お手つきすると自分の山札から1枚を中央の山の底へ入れます。",
+      "2": "お手つきすると自分の山札から2枚を中央の山の底へ入れます。"
+    },
+    "speedWrapAround": {
+      "true": "オン：スピードでAの上にKも2も出せる循環接続を有効にします。",
+      "false": "オフ：KとAの循環接続はありません。"
+    },
+    "warFaceDownCount": {
+      "1": "伏せ1枚（基本）：引き分け時に1枚伏せて1枚表にします。",
+      "3": "伏せ3枚（標準）：3枚伏せて4枚目で決着するスリリングな標準ルール。",
+      "4": "伏せ4枚（倍増）：引き分けごとに10枚動く超高速決着。"
+    },
+    "autoBurnFourOfAKind": {
+      "true": "オン：ダウトで4枚同じ数字が揃うと自動で場外へ捨てます。",
+      "false": "オフ：4枚揃っても手札に残ります。"
+    },
+    "challengePenaltyWholePile": {
+      "true": "オン：ダウトの敗者は中央の場札をすべて引き取ります。",
+      "false": "オフ：敗者は直前の出し分だけを引き取ります。"
+    },
+    "maxCardsPerClaim": {
+      "2": "ダウトで1回に1〜2枚のカードを伏せて宣言できます。",
+      "3": "ダウトで1回に1〜3枚のカードを伏せて宣言できます。",
+      "4": "ダウトで1回に1〜4枚のカードを伏せて宣言できます。"
+    },
+    "cancelMatchingColumns": {
+      "true": "オン：縦一列が同じ数字になるとその列は0点に相殺されます。",
+      "false": "オフ：縦に揃っても各カードの点数がそのまま加算されます。"
+    },
+    "redKingsNegativeOne": {
+      "true": "オン：赤のK（K♥, K♦）が+10ではなく-1点になります。",
+      "false": "オフ：すべてのKが標準のゴルフ点数になります。"
+    },
+    "snapDiscardEnabled": {
+      "true": "オン：捨て札と同じ数字なら自分の手番外でも即座に捨てられます。",
+      "false": "オフ：捨て札は自分の手番のみ可能です。"
+    },
+    "dealerChoosesContract": {
+      "true": "オン：親が残りのコントラクトから自由に選べます。",
+      "false": "オフ：固定順でコントラクトが回ります。"
+    },
+    "doublingEnabled": {
+      "true": "オン：プレイヤー間で得点差をダブル・リダブルできます。",
+      "false": "オフ：ダブルなしで通常採点します。"
+    }
+  },
+  "locale": "ja"
+}

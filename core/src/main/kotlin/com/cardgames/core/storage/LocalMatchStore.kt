@@ -1,0 +1,163 @@
+package com.cardgames.core.storage
+
+import com.cardgames.core.model.*
+
+/**
+ * Serializable snapshot of a paused Structured Match for concurrent local pause/resume.
+ */
+data class PausedMatchSnapshot(
+    val matchId: String,
+    val rulesetCode: String,
+    val familyId: String,
+    val presetId: String,
+    val fairPlayMode: FairPlayMode,
+    val dealNumber: Int,
+    val seatScores: Map<String, Int>, // peerPublicKeyHex -> cumulative score
+    val savedAtEpochMs: Long,
+    val playMode: PlayMode = PlayMode.SOLO_AI,
+    val seats: List<Seat> = emptyList(),
+    val cumulativeScoresBySeat: Map<Int, Int> = emptyMap(),
+    val dealSeed: Long = 0L,
+    val dealActionHistory: List<String> = emptyList(),
+    val recentEvents: List<String> = emptyList()
+)
+
+/**
+ * Privacy-preserving Deal replay record.
+ * Unshown folded Poker/Vying Hands are never stored; Real-Time Deals store concise event summaries.
+ */
+data class DealReplayRecord(
+    val dealId: String,
+    val matchId: String,
+    val familyId: String,
+    val presetId: String,
+    val isRealTimeSummaryOnly: Boolean,
+    val events: List<String>,
+    val shownHandsByPeer: Map<String, List<String>>, // Only Showdown/revealed hands
+    val redactedFoldedPeers: Set<String>,
+    val scoreDeltasByPeer: Map<String, Int>,
+    val completedAtEpochMs: Long,
+    val auditDeckCommitmentHash: String? = null
+)
+
+data class StatBucket(
+    val dealsPlayed: Int = 0,
+    val matchesWon: Int = 0,
+    val matchesLost: Int = 0,
+    val currentWinStreak: Int = 0,
+    val bestWinStreak: Int = 0,
+    val highestScoreOrPot: Long = 0L
+)
+
+data class LocalStatsSnapshot(
+    val byFamily: Map<String, StatBucket> = emptyMap(),
+    val byPreset: Map<String, StatBucket> = emptyMap(),
+    val headToHeadByPeerKey: Map<String, StatBucket> = emptyMap()
+)
+
+object DealReplayRecorder {
+    /**
+     * Constructs a privacy-preserving DealReplayRecord guaranteeing folded peers' private cards
+     * are stripped even if mistakenly supplied by callers.
+     */
+    fun recordDeal(
+        dealId: String,
+        matchId: String,
+        familyId: String,
+        presetId: String,
+        playTempo: PlayTempo,
+        rawEvents: List<String>,
+        candidateHandsByPeer: Map<String, List<String>>,
+        foldedPeers: Set<String>,
+        scoreDeltasByPeer: Map<String, Int>,
+        completedAtEpochMs: Long
+    ): DealReplayRecord {
+        val isRealTime = playTempo == PlayTempo.REAL_TIME_REFLEX
+        val sanitizedHands = candidateHandsByPeer.filterKeys { it !in foldedPeers }
+        val storedEvents = if (isRealTime) rawEvents.take(25) else rawEvents
+        return DealReplayRecord(
+            dealId = dealId,
+            matchId = matchId,
+            familyId = familyId,
+            presetId = presetId,
+            isRealTimeSummaryOnly = isRealTime,
+            events = storedEvents,
+            shownHandsByPeer = sanitizedHands,
+            redactedFoldedPeers = foldedPeers,
+            scoreDeltasByPeer = scoreDeltasByPeer,
+            completedAtEpochMs = completedAtEpochMs
+        )
+    }
+}
+
+/**
+ * In-memory / pluggable local Match, Ruleset, Replay, and Stats store (Issue #7 core contract).
+ */
+class LocalCardStore {
+    private val savedRulesets = linkedMapOf<String, Ruleset>()
+    private val pausedMatches = linkedMapOf<String, PausedMatchSnapshot>()
+    private val dealHistory = mutableListOf<DealReplayRecord>()
+    private val familyStats = linkedMapOf<String, StatBucket>()
+    private val presetStats = linkedMapOf<String, StatBucket>()
+    private val h2hStats = linkedMapOf<String, StatBucket>()
+    val favoritePresetIds = linkedSetOf<String>()
+
+    fun saveRuleset(ruleset: Ruleset) {
+        savedRulesets[ruleset.id] = ruleset
+    }
+
+    fun listRulesets(): List<Ruleset> = savedRulesets.values.toList()
+
+    fun savePausedMatch(snapshot: PausedMatchSnapshot) {
+        pausedMatches[snapshot.matchId] = snapshot
+    }
+
+    fun getPausedMatch(matchId: String): PausedMatchSnapshot? = pausedMatches[matchId]
+
+    fun listPausedMatches(): List<PausedMatchSnapshot> =
+        pausedMatches.values.sortedByDescending { it.savedAtEpochMs }
+
+    fun removePausedMatch(matchId: String) {
+        pausedMatches.remove(matchId)
+    }
+
+    fun recordCompletedDeal(record: DealReplayRecord) {
+        dealHistory += record
+    }
+
+    fun listDealHistory(presetId: String? = null): List<DealReplayRecord> =
+        if (presetId == null) dealHistory.toList() else dealHistory.filter { it.presetId == presetId }
+
+    fun recordMatchOutcome(
+        familyId: String,
+        presetId: String,
+        opponentPeerKeys: Collection<String>,
+        localWon: Boolean,
+        dealsPlayed: Int,
+        highlightScoreOrPot: Long = 0L
+    ) {
+        familyStats[familyId] = updateBucket(familyStats[familyId] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
+        presetStats[presetId] = updateBucket(presetStats[presetId] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
+        for (peerKey in opponentPeerKeys) {
+            h2hStats[peerKey] = updateBucket(h2hStats[peerKey] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
+        }
+    }
+
+    fun statsSnapshot(): LocalStatsSnapshot = LocalStatsSnapshot(
+        byFamily = familyStats.toMap(),
+        byPreset = presetStats.toMap(),
+        headToHeadByPeerKey = h2hStats.toMap()
+    )
+
+    private fun updateBucket(prev: StatBucket, won: Boolean, deals: Int, highlight: Long): StatBucket {
+        val nextStreak = if (won) prev.currentWinStreak + 1 else 0
+        return StatBucket(
+            dealsPlayed = prev.dealsPlayed + deals,
+            matchesWon = prev.matchesWon + if (won) 1 else 0,
+            matchesLost = prev.matchesLost + if (won) 0 else 1,
+            currentWinStreak = nextStreak,
+            bestWinStreak = maxOf(prev.bestWinStreak, nextStreak),
+            highestScoreOrPot = maxOf(prev.highestScoreOrPot, highlight)
+        )
+    }
+}

@@ -1,0 +1,282 @@
+package com.cardgames.core.tutorial
+
+import com.cardgames.core.catalog.CatalogFacets
+import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.families.*
+import com.cardgames.core.model.*
+import kotlin.random.Random
+
+internal data class PresetTutorialBlueprint(
+    val setupDetail: String,
+    val turnExample: String,
+    val signatureRuleTitle: String,
+    val signatureRuleDetail: String,
+    val signatureExample: String,
+    val scoringExample: String,
+    val strategyTip: String,
+    val commonMistakes: List<String>,
+    val estimatedMinutes: Int = 3
+)
+
+/**
+ * Generates tailored 5-step interactive tutorial walkthroughs for all 145 Curated Presets.
+ */
+object GameTutorialCatalog {
+    private val blueprints: Map<String, PresetTutorialBlueprint> by lazy {
+        buildMap {
+            putAll(trickTakingTutorialBlueprints())
+            putAll(pokerSheddingRummyTutorialBlueprints())
+            putAll(fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints())
+        }
+    }
+
+    fun registeredPresetIds(): Set<String> = blueprints.keys
+
+    fun recommendedOverlayFor(preset: PresetMetadata): LearnerOverlayConfig {
+        val deckId = preset.defaultRuleset.deckSystemId
+        val isHanafuda = deckId == DeckSystemIds.HANAFUDA_48
+        val hasPointDeck = deckId in setOf(
+            DeckSystemIds.LATIN_40, DeckSystemIds.TAROT_78, DeckSystemIds.TAROCK_54,
+            DeckSystemIds.SWISS_36, DeckSystemIds.KABUFUDA_40, DeckSystemIds.FOUR_SUIT_ROOK_57
+        )
+        val isTrick = preset.familyId == TrickTakingEngine.FAMILY_ID || preset.familyId == CompendiumEngine.FAMILY_ID
+        val isPoker = preset.familyId == PokerVyingEngine.FAMILY_ID
+        return LearnerOverlayConfig(
+            showCardPointValues = hasPointDeck || isTrick,
+            showHanafudaMonthAndTier = isHanafuda,
+            showTrumpAndRankBadges = isTrick || preset.familyId == SheddingClimbingEngine.FAMILY_ID,
+            showHandRankHelper = isPoker || preset.familyId == RummyMeldingEngine.FAMILY_ID
+        )
+    }
+
+    fun forPreset(preset: PresetMetadata): GameTutorialWalkthrough {
+        val bp = blueprints[preset.id] ?: fallbackBlueprint(preset)
+        val deck = DeckSystems.get(preset.defaultRuleset.deckSystemId)
+        val recSeats = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+        val fairPlay = preset.fairPlayForSeatCount(recSeats)
+        val difficulty = preset.difficultyLabel
+        val deckOverview = "${deck.displayName} (${deck.singlePackSize} cards/pack) • " +
+            "${preset.minPlayers}–${preset.maxPlayers} players (best with ${preset.recommendedPlayers.sorted().joinToString("/")}) • " +
+            "${fairPlay.shortBadge}"
+
+        val steps = listOf(
+            TutorialStep(
+                stepNumber = 1,
+                title = "Deck & Table Setup",
+                headline = "How ${preset.displayName} sets up before Turn 1",
+                explanation = "$deckOverview.\n\n${bp.setupDetail}",
+                exampleScenario = "Fair-Play Mode for $recSeats seats: ${fairPlay.title} — ${fairPlay.plainEnglishExplanation}",
+                coachTip = "Learner Overlays can be toggled anytime to show card points, suit badges, or month tiers while you learn."
+            ),
+            TutorialStep(
+                stepNumber = 2,
+                title = "Core Turn Flow",
+                headline = "What you do on every turn",
+                explanation = preset.quickRules.turnFlow,
+                exampleScenario = bp.turnExample,
+                coachTip = "Legal cards are automatically highlighted in your hand fan—tap a card to select it, then tap Play."
+            ),
+            TutorialStep(
+                stepNumber = 3,
+                title = bp.signatureRuleTitle,
+                headline = "The signature rule that defines ${preset.displayName}",
+                explanation = bp.signatureRuleDetail,
+                exampleScenario = bp.signatureExample,
+                coachTip = "Watch for this rule first—mastering it separates casual players from strong regulars."
+            ),
+            TutorialStep(
+                stepNumber = 4,
+                title = "Scoring & Winning",
+                headline = "How points add up and how you win",
+                explanation = "Goal: ${preset.quickRules.objective}\n\nScoring: ${preset.quickRules.scoringSummary}",
+                exampleScenario = bp.scoringExample,
+                coachTip = "Open the Rules & History sheet anytime mid-Deal if you want a quick reminder of point values."
+            ),
+            TutorialStep(
+                stepNumber = 5,
+                title = "Strategy & Live Practice",
+                headline = "Winning habits & mistakes to avoid",
+                explanation = bp.strategyTip,
+                exampleScenario = "Watch out for:\n" + bp.commonMistakes.joinToString("\n") { "• $it" },
+                coachTip = "Ready to try it live? Launch a Guided Practice Deal against friendly Tier-2 AI with live move-by-move Coach Hints!",
+                practicePrompt = "Tap 'Practice Live with Coach' to play a guided Deal of ${preset.displayName} right now."
+            )
+        )
+
+        return GameTutorialWalkthrough(
+            presetId = preset.id,
+            estimatedMinutes = bp.estimatedMinutes,
+            difficultyLabel = difficulty,
+            deckAndSetupOverview = deckOverview,
+            steps = steps,
+            commonMistakes = bp.commonMistakes,
+            recommendedLearnerOverlay = recommendedOverlayFor(preset)
+        )
+    }
+
+    private fun fallbackBlueprint(preset: PresetMetadata) = PresetTutorialBlueprint(
+        setupDetail = "Deal cards evenly using ${DeckSystems.get(preset.defaultRuleset.deckSystemId).displayName} according to your active Ruleset.",
+        turnExample = "On your turn, pick any highlighted legal card from your hand fan or tap one of the contextual table actions.",
+        signatureRuleTitle = "House Rules & Customization",
+        signatureRuleDetail = "Use the House-Rule Editor to tune deck rules, scoring targets, and wild cards, then share your Ruleset via an MCG1 code.",
+        signatureExample = "Every connected player automatically syncs the exact same Ruleset before Deal #1 begins.",
+        scoringExample = preset.quickRules.scoringSummary,
+        strategyTip = "Track cards played to the table and pace your strongest cards for decisive late-Deal turns.",
+        commonMistakes = listOf("Forgetting to check active House Rules before your first turn.")
+    )
+}
+
+/**
+ * Interactive tutorial walkthrough state machine + live Guided Practice Coach Hint generator.
+ */
+class TutorialSessionController(val preset: PresetMetadata) {
+    val walkthrough: GameTutorialWalkthrough = GameTutorialCatalog.forPreset(preset)
+
+    var currentStepIndex: Int = 0
+        private set
+
+    private val visited = mutableSetOf(0)
+
+    val totalSteps: Int get() = walkthrough.steps.size
+    val currentStep: TutorialStep get() = walkthrough.steps[currentStepIndex]
+    val isFirstStep: Boolean get() = currentStepIndex == 0
+    val isLastStep: Boolean get() = currentStepIndex == walkthrough.steps.lastIndex
+    val progressFraction: Float get() = (currentStepIndex + 1).toFloat() / totalSteps.coerceAtLeast(1)
+    val completedStepsCount: Int get() = visited.size
+
+    fun nextStep(): Boolean {
+        if (currentStepIndex >= walkthrough.steps.lastIndex) return false
+        currentStepIndex++
+        visited += currentStepIndex
+        return true
+    }
+
+    fun previousStep(): Boolean {
+        if (currentStepIndex <= 0) return false
+        currentStepIndex--
+        return true
+    }
+
+    fun jumpToStep(index: Int) {
+        require(index in walkthrough.steps.indices) { "Step index $index out of range" }
+        currentStepIndex = index
+        visited += index
+    }
+
+    /**
+     * Spawns a friendly Solo vs. Tier-2 AI [TableMatchController] for live coached practice.
+     */
+    fun createGuidedPracticeController(
+        localDisplayName: String = "You",
+        localPeerId: String = "local-learner",
+        ruleset: Ruleset = preset.defaultRuleset,
+        rng: Random = Random.Default
+    ): TableMatchController {
+        val seatCount = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers).coerceAtLeast(2)
+        val botNames = com.cardgames.core.model.BotIdentityCatalog.generateBotNames(
+            count = (seatCount - 1).coerceAtLeast(0),
+            rng = rng
+        )
+        val cleanHuman = com.cardgames.core.model.BotIdentityCatalog.sanitizeHumanName(localDisplayName, "You")
+        val seats = (0 until seatCount).map { idx ->
+            if (idx == 0) Seat(0, localPeerId, cleanHuman, isAi = false)
+            else Seat(idx, "coach-ai-$idx", botNames[idx - 1], isAi = true, aiDifficultyTier = 2, aiRunnerPeerId = localPeerId)
+        }
+        return TableMatchController(
+            matchId = "tutorial-${preset.id}",
+            preset = preset,
+            ruleset = ruleset,
+            playMode = PlayMode.SOLO_AI,
+            seats = seats,
+            rng = rng
+        )
+    }
+
+    companion object {
+        /**
+         * Produces a concrete, jargon-free live Coach Hint for the current [TableUiSnapshot].
+         */
+        fun generateLiveCoachHint(snapshot: TableUiSnapshot): String {
+            if (snapshot.dealComplete) {
+                return "Coach: Deal complete! Review the score strip and tap 'Next Deal' to practice another round or try a higher AI tier."
+            }
+            val activeSeat = snapshot.seats.firstOrNull { it.seatIndex == snapshot.activeSeatIndex }
+            if (activeSeat?.isAi == true) {
+                return "Coach: ${activeSeat.displayName} is taking their turn—watch what cards hit the table to track remaining suits and ranks."
+            }
+
+            val legalCards = if (snapshot.legalCardIds.isEmpty()) snapshot.handCards
+            else snapshot.handCards.filter { it.id in snapshot.legalCardIds }
+            val sampleLegal = legalCards.firstOrNull()
+
+            return when (snapshot.ruleset.familyId) {
+                TrickTakingEngine.FAMILY_ID, CompendiumEngine.FAMILY_ID -> {
+                    val isAvoidance = snapshot.ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
+                    if (snapshot.tableCards.isEmpty()) {
+                        if (isAvoidance) {
+                            val low = legalCards.minByOrNull { it.rank } ?: sampleLegal
+                            "Coach: You lead this trick! In avoidance play, leading a low safe card like ${low?.displayName ?: "your lowest card"} helps dodge penalty points."
+                        } else {
+                            val high = legalCards.maxByOrNull { it.rank } ?: sampleLegal
+                            "Coach: You have the opening lead! Try leading ${high?.displayName ?: "a strong card"} to control the trick—or a low card to probe opponents' suits."
+                        }
+                    } else {
+                        val leadSuit = snapshot.tableCards.first().suit
+                        val followCount = legalCards.count { it.suit == leadSuit }
+                        if (followCount > 0) {
+                            "Coach: Follow the led suit ($leadSuit). Pick ${sampleLegal?.displayName ?: "a highlighted card"} to stay legal and decide whether to win or duck."
+                        } else {
+                            "Coach: You're void in $leadSuit! You can trump in (if trumps are active) or slough an unhelpful card like ${sampleLegal?.displayName ?: "a highlighted card"}."
+                        }
+                    }
+                }
+                PokerVyingEngine.FAMILY_ID -> {
+                    val actionLabels = snapshot.actionButtons.joinToString(" / ") { it.label }
+                    "Coach: Check your pot odds and compare your hole cards against the board. Available actions: ${actionLabels.ifBlank { "Check / Call / Fold" }}."
+                }
+                SheddingClimbingEngine.FAMILY_ID -> {
+                    if (legalCards.isNotEmpty()) {
+                        "Coach: You have ${legalCards.size} playable card(s)! Try shedding ${sampleLegal?.displayName}—saving wilds or power cards for tight spots."
+                    } else {
+                        "Coach: No card in hand beats or matches the pile right now. Tap the Draw / Pass button to keep the turn moving."
+                    }
+                }
+                RummyMeldingEngine.FAMILY_ID -> {
+                    val actions = snapshot.actionButtons.map { it.label }
+                    if (actions.any { it.contains("Draw", ignoreCase = true) }) {
+                        "Coach: Start your turn by drawing from the Stock—or take the Discard pile only if that card helps complete a 3+ card Set or Run!"
+                    } else {
+                        val highDeadwood = snapshot.handCards.maxByOrNull { it.rank }
+                        "Coach: Discard a high unmatched card like ${highDeadwood?.displayName ?: "an extra card"} to shrink your deadwood toward Knocking or going Gin."
+                    }
+                }
+                FishingEngine.FAMILY_ID -> {
+                    val poolRanks = snapshot.tableCards.map { it.rank }.toSet()
+                    val directMatch = snapshot.handCards.firstOrNull { it.rank in poolRanks }
+                    if (directMatch != null) {
+                        "Coach: Great match available! Play ${directMatch.displayName} to capture from the table pool."
+                    } else {
+                        "Coach: No direct rank match on the table—trail a low card like ${sampleLegal?.displayName ?: "a safe card"} that doesn't hand opponents an easy sweep."
+                    }
+                }
+                RealTimeReflexEngine.FAMILY_ID -> {
+                    "Coach: Stay sharp! Watch the top two center cards—tap Slap the instant a legal pattern lands, or Flip quickly to keep pressure on!"
+                }
+                BluffingSocialEngine.FAMILY_ID -> {
+                    "Coach: Play truthful cards when you have the target rank, or mix in an occasional face-down bluff—tap Challenge if an opponent's claim looks suspicious!"
+                }
+                MemoryGridEngine.FAMILY_ID -> {
+                    "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
+                }
+                LayoutAddingEngine.FAMILY_ID -> {
+                    "Coach: Play a card that keeps the shared running total safely at or under the ceiling—save protective reversal/hold cards (4, 9, 10, K) for totals above 85!"
+                }
+                else -> "Coach: Tap any highlighted card (${sampleLegal?.displayName ?: "in your hand"}) or action button to take your turn."
+            }
+        }
+    }
+}

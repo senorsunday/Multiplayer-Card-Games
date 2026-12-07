@@ -1,0 +1,634 @@
+package com.cardgames.app.network
+
+import com.cardgames.core.deck.Card
+import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.model.Seat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+
+data class CardWebLobbySnapshot(
+    val hostDisplayName: String,
+    val gameTitle: String,
+    val presetId: String,
+    val fairPlayLabel: String,
+    val seats: List<Seat>,
+    val hostLanguageCode: String = "en"
+)
+
+data class CardWebJoinResult(
+    val ok: Boolean,
+    val error: String? = null,
+    val token: String? = null,
+    val seatIndex: Int? = null,
+    val displayName: String? = null
+)
+
+data class CardWebActionResult(
+    val ok: Boolean,
+    val error: String? = null
+)
+
+/**
+ * Authoritative bridge connecting [LocalWebHostServer] HTTP endpoints to [com.cardgames.app.AppViewModel].
+ */
+interface CardWebHostBridge {
+    fun currentStateVersion(): Long
+    fun currentLobbySnapshot(): CardWebLobbySnapshot
+    fun currentTableSnapshotForSeat(seatIndex: Int): TableUiSnapshot?
+    fun joinBrowserPlayer(displayName: String, existingToken: String?): CardWebJoinResult
+    fun resolveSeatForToken(token: String): Pair<Int, String>?
+    fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult
+    fun submitBrowserAction(token: String, actionId: String): CardWebActionResult
+}
+
+/**
+ * Lightweight, zero-dependency embedded HTTP/1.1 + long-poll server letting nearby players on the
+ * same local Wi-Fi join and play Multiplayer Card Games directly in any phone/tablet/laptop browser
+ * with zero app install.
+ */
+class LocalWebHostServer(
+    private val indexHtmlProvider: () -> ByteArray,
+    private val bridge: CardWebHostBridge,
+    val joinPin: String? = null
+) {
+    private val executor = ThreadPoolExecutor(
+        0,
+        MAX_WORKER_THREADS,
+        30L,
+        TimeUnit.SECONDS,
+        java.util.concurrent.SynchronousQueue()
+    )
+    private val versionLock = ReentrantLock()
+    private val versionChanged = versionLock.newCondition()
+    private val pinFailureLock = Any()
+    private val failedPinAttempts = mutableMapOf<String, Pair<Int, Long>>()
+    @Volatile private var serverSocket: ServerSocket? = null
+    @Volatile private var running = false
+
+    val isRunning: Boolean get() = running && serverSocket?.isClosed == false
+    val port: Int get() = serverSocket?.localPort ?: -1
+
+    private fun isPinLockedOut(remoteIp: String, nowMs: Long = System.currentTimeMillis()): Boolean = synchronized(pinFailureLock) {
+        val (fails, lockedUntil) = failedPinAttempts[remoteIp] ?: return false
+        if (lockedUntil > nowMs) return true
+        if (lockedUntil > 0L && lockedUntil <= nowMs) {
+            failedPinAttempts.remove(remoteIp)
+        }
+        return fails >= MAX_FAILED_PIN_ATTEMPTS && lockedUntil > nowMs
+    }
+
+    private fun recordFailedPin(remoteIp: String, nowMs: Long = System.currentTimeMillis()) = synchronized(pinFailureLock) {
+        if (!failedPinAttempts.containsKey(remoteIp) && failedPinAttempts.size >= MAX_TRACKED_PIN_IPS) {
+            failedPinAttempts.entries.removeIf { (_, entry) -> entry.second in 1L..nowMs }
+            if (failedPinAttempts.size >= MAX_TRACKED_PIN_IPS) {
+                failedPinAttempts.keys.firstOrNull()?.let { failedPinAttempts.remove(it) }
+            }
+        }
+        val prev = failedPinAttempts[remoteIp]?.first ?: 0
+        val next = prev + 1
+        val lockUntil = if (next >= MAX_FAILED_PIN_ATTEMPTS) nowMs + PIN_LOCKOUT_MS else 0L
+        failedPinAttempts[remoteIp] = next to lockUntil
+    }
+
+    private fun clearFailedPin(remoteIp: String) = synchronized(pinFailureLock) {
+        failedPinAttempts.remove(remoteIp)
+    }
+
+    fun notifyStateChanged() {
+        versionLock.withLock {
+            versionChanged.signalAll()
+        }
+    }
+
+    fun start(
+        preferredPort: Int = 8088,
+        bindAddress: InetAddress? = null,
+        onStarted: (port: Int, urls: List<String>) -> Unit = { _, _ -> },
+        onError: (String) -> Unit = {}
+    ) {
+        if (isRunning) {
+            onStarted(port, buildReachableUrls(port))
+            return
+        }
+        running = true
+        executor.execute {
+            try {
+                val ss = openServerSocket(preferredPort, bindAddress)
+                serverSocket = ss
+                val boundPort = ss.localPort
+                val urls = if (bindAddress != null && bindAddress.isLoopbackAddress) {
+                    listOf("http://127.0.0.1:$boundPort")
+                } else {
+                    buildReachableUrls(boundPort)
+                }
+                onStarted(boundPort, urls)
+                while (running && !ss.isClosed) {
+                    val client = try {
+                        ss.accept()
+                    } catch (_: Exception) {
+                        break
+                    }
+                    try {
+                        executor.execute { handleClient(client) }
+                    } catch (_: java.util.concurrent.RejectedExecutionException) {
+                        runCatching { client.close() }
+                    }
+                }
+            } catch (e: Exception) {
+                if (running) {
+                    running = false
+                    onError(e.message ?: "Could not start local web server")
+                }
+            }
+        }
+    }
+
+    fun stop() {
+        running = false
+        notifyStateChanged()
+        runCatching { serverSocket?.close() }
+        serverSocket = null
+        synchronized(pinFailureLock) { failedPinAttempts.clear() }
+    }
+
+    private fun openServerSocket(preferredPort: Int, bindAddress: InetAddress?): ServerSocket {
+        val candidates = if (preferredPort == 0) listOf(0) else listOf(preferredPort, preferredPort + 1, 8089, 8888, 0)
+        var lastError: Exception? = null
+        for (p in candidates) {
+            try {
+                return if (bindAddress != null) ServerSocket(p, 32, bindAddress) else ServerSocket(p)
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("No available port for LocalWebHostServer")
+    }
+
+    private fun handleClient(socket: Socket) {
+        socket.use { sock ->
+            sock.soTimeout = 30_000
+            val remoteIp = sock.inetAddress?.hostAddress ?: "unknown"
+            val inp = BufferedInputStream(sock.getInputStream())
+            val out = sock.getOutputStream()
+
+            val requestLine = readLineCrlf(inp) ?: return
+            val parts = requestLine.trim().split(' ')
+            if (parts.size < 2) return
+            val method = parts[0].uppercase()
+            val rawTarget = parts[1]
+
+            val headers = mutableMapOf<String, String>()
+            var headerCount = 0
+            while (headerCount < MAX_HEADER_COUNT) {
+                val line = readLineCrlf(inp) ?: break
+                if (line.isEmpty()) break
+                val colon = line.indexOf(':')
+                if (colon > 0) {
+                    headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
+                }
+                headerCount++
+            }
+
+            // Defend against DNS rebinding attacks: reject non-local Host headers
+            val hostHeader = headers["host"]
+            if (hostHeader != null && !isAllowedLocalHostHeader(hostHeader)) {
+                writeJson(out, 403, JSONObject().put("ok", false).put("error", "Forbidden host"))
+                return
+            }
+
+            val rawContentLength = headers["content-length"]
+            val contentLength = if (rawContentLength == null) {
+                0
+            } else {
+                val parsed = rawContentLength.toIntOrNull()
+                if (parsed == null || parsed < 0) {
+                    writeJson(out, 400, JSONObject().put("ok", false).put("error", "Invalid Content-Length"))
+                    return
+                }
+                if (parsed > MAX_BODY_BYTES) {
+                    writeJson(out, 413, JSONObject().put("ok", false).put("error", "Payload too large"))
+                    return
+                }
+                parsed
+            }
+            val bodyBytes = if (contentLength > 0) readExact(inp, contentLength) else ByteArray(0)
+            val bodyStr = String(bodyBytes, StandardCharsets.UTF_8)
+
+            val qIdx = rawTarget.indexOf('?')
+            val path = if (qIdx >= 0) rawTarget.substring(0, qIdx) else rawTarget
+            val query = if (qIdx >= 0) parseQuery(rawTarget.substring(qIdx + 1)) else emptyMap()
+
+            // Defend against cross-site request forgery (CSRF) on /api/* endpoints
+            val originHeader = headers["origin"]
+            if (path.startsWith("/api/") && originHeader != null && !isSameOriginAsHost(originHeader, hostHeader, port)) {
+                writeJson(out, 403, JSONObject().put("ok", false).put("error", "Cross-origin request forbidden"))
+                return
+            }
+
+            when {
+                method == "GET" && (path == "/" || path == "/index.html") -> {
+                    writeResponse(out, 200, "OK", "text/html; charset=utf-8", indexHtmlProvider())
+                }
+                method == "GET" && path == "/api/health" -> {
+                    writeJson(out, 200, JSONObject().put("ok", true).put("version", bridge.currentStateVersion()))
+                }
+                method == "POST" && path == "/api/join" -> {
+                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                    val name = json.optString("name", "").trim()
+                    val existingToken = json.optString("token", "").ifBlank { null }
+                    val submittedPin = json.optString("pin", "").trim()
+                    val isReconnectingValidToken = !existingToken.isNullOrBlank() && bridge.resolveSeatForToken(existingToken) != null
+                    if (!joinPin.isNullOrBlank() && !isReconnectingValidToken) {
+                        if (isPinLockedOut(remoteIp)) {
+                            writeJson(out, 429, JSONObject().put("ok", false).put("error", "Too many failed PIN attempts. Wait 60 seconds and try again."))
+                            return
+                        }
+                        if (!constantTimeEquals(submittedPin, joinPin)) {
+                            recordFailedPin(remoteIp)
+                            writeJson(out, 403, JSONObject().put("ok", false).put("error", "Invalid or missing 4-digit table PIN"))
+                            return
+                        }
+                        clearFailedPin(remoteIp)
+                    }
+                    val res = bridge.joinBrowserPlayer(name, existingToken)
+                    if (res.ok) {
+                        notifyStateChanged()
+                        writeJson(
+                            out,
+                            200,
+                            JSONObject()
+                                .put("ok", true)
+                                .put("token", res.token)
+                                .put("seatIndex", res.seatIndex)
+                                .put("displayName", res.displayName)
+                        )
+                    } else {
+                        writeJson(out, 409, JSONObject().put("ok", false).put("error", res.error ?: "Unable to join"))
+                    }
+                }
+                method == "GET" && path == "/api/state" -> {
+                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: query["token"].orEmpty()
+                    val since = query["since"]?.toLongOrNull() ?: -1L
+                    val waitMs = (query["waitMs"]?.toLongOrNull() ?: 0L).coerceIn(0L, 20_000L)
+                    val canLongPoll = joinPin.isNullOrBlank() || (token.isNotBlank() && bridge.resolveSeatForToken(token) != null)
+                    if (canLongPoll && waitMs > 0L && since >= 0L && bridge.currentStateVersion() <= since) {
+                        waitForVersionChange(since, waitMs)
+                    }
+                    writeJson(out, 200, buildStateJson(token))
+                }
+                method == "POST" && path == "/api/play" -> {
+                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
+                    val idsArr = json.optJSONArray("cardIds") ?: JSONArray()
+                    val count = minOf(idsArr.length(), MAX_PLAY_CARD_IDS)
+                    val cardIds = (0 until count).mapNotNull { i ->
+                        idsArr.optInt(i, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
+                    }
+                    val res = bridge.submitBrowserPlayCards(token, cardIds)
+                    if (res.ok) notifyStateChanged()
+                    writeJson(
+                        out,
+                        if (res.ok) 200 else 400,
+                        JSONObject().put("ok", res.ok).apply {
+                            res.error?.let { put("error", it) }
+                        }
+                    )
+                }
+                method == "POST" && path == "/api/action" -> {
+                    val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                    val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
+                    val actionId = json.optString("actionId", "").trim()
+                    val res = bridge.submitBrowserAction(token, actionId)
+                    if (res.ok) notifyStateChanged()
+                    writeJson(
+                        out,
+                        if (res.ok) 200 else 400,
+                        JSONObject().put("ok", res.ok).apply {
+                            res.error?.let { put("error", it) }
+                        }
+                    )
+                }
+                else -> {
+                    writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+                }
+            }
+        }
+    }
+
+    private fun buildStateJson(token: String): JSONObject {
+        val version = bridge.currentStateVersion()
+        val lobby = bridge.currentLobbySnapshot()
+        val seatInfo = if (token.isNotBlank()) bridge.resolveSeatForToken(token) else null
+        val pinRequired = !joinPin.isNullOrBlank()
+        val revealLobbyNames = !pinRequired || seatInfo != null
+        val seatIndex = seatInfo?.first ?: 0
+        val tableSnap = bridge.currentTableSnapshotForSeat(seatIndex)
+
+        val root = JSONObject()
+            .put("version", version)
+            .put("phase", if (tableSnap == null) "LOBBY" else if (tableSnap.dealComplete) "DEAL_COMPLETE" else "ACTIVE")
+            .put("seatIndex", seatInfo?.first ?: JSONObject.NULL)
+            .put("playerName", seatInfo?.second ?: JSONObject.NULL)
+            .put(
+                "lobby",
+                JSONObject()
+                    .put("hostDisplayName", if (revealLobbyNames) lobby.hostDisplayName else "Table Host")
+                    .put("gameTitle", lobby.gameTitle)
+                    .put("presetId", lobby.presetId)
+                    .put("fairPlayLabel", lobby.fairPlayLabel)
+                    .put("language", lobby.hostLanguageCode)
+                    .put("pinRequired", pinRequired)
+                    .put("seats", JSONArray().apply {
+                        for (s in lobby.seats) {
+                            put(
+                                JSONObject()
+                                    .put("seatIndex", s.seatIndex)
+                                    .put("displayName", if (revealLobbyNames) s.displayName else "Seat ${s.seatIndex + 1}")
+                                    .put("isAi", s.isAi)
+                                    .put("occupied", s.isAi || s.peerId.isNotBlank())
+                            )
+                        }
+                    })
+            )
+
+        if (tableSnap != null) {
+            val pinRequired = !joinPin.isNullOrBlank()
+            val revealMatchDetails = !pinRequired || seatInfo != null
+            val isMyTurn = seatInfo != null && tableSnap.activeSeatIndex == seatInfo.first && !tableSnap.dealComplete
+            root.put(
+                "match",
+                JSONObject()
+                    .put("matchId", if (revealMatchDetails) tableSnap.matchId else "")
+                    .put("gameTitle", tableSnap.preset.displayName)
+                    .put("dealNumber", if (revealMatchDetails) tableSnap.dealNumber else 0)
+                    .put("activeSeatIndex", if (revealMatchDetails) tableSnap.activeSeatIndex else JSONObject.NULL)
+                    .put("viewingSeatIndex", if (seatInfo != null) tableSnap.viewingSeatIndex else JSONObject.NULL)
+                    .put("isMyTurn", isMyTurn)
+                    .put("canPlayCardsNow", isMyTurn && tableSnap.canPlayCardsNow)
+                    .put("playActionLabel", if (revealMatchDetails) tableSnap.playActionLabel else "")
+                    .put("statusBanner", if (revealMatchDetails) tableSnap.statusBanner else "Enter table PIN to join")
+                    .put("dealComplete", if (revealMatchDetails) tableSnap.dealComplete else false)
+                    .put("activeTrumpSuit", if (revealMatchDetails) (tableSnap.activeTrumpSuit ?: JSONObject.NULL) else JSONObject.NULL)
+                    .put("currentPotChips", if (revealMatchDetails) (tableSnap.currentPotChips ?: JSONObject.NULL) else JSONObject.NULL)
+                    .put("seats", JSONArray().apply {
+                        if (revealMatchDetails) {
+                            for (s in tableSnap.seats) {
+                                put(
+                                    JSONObject()
+                                        .put("seatIndex", s.seatIndex)
+                                        .put("displayName", s.displayName)
+                                        .put("isAi", s.isAi)
+                                        .put("score", tableSnap.cumulativeScores[s.seatIndex] ?: 0)
+                                        .put("chips", tableSnap.seatChipStacks[s.seatIndex] ?: 0L)
+                                        .put("active", s.seatIndex == tableSnap.activeSeatIndex)
+                                )
+                            }
+                        }
+                    })
+                    .put("tableCards", if (revealMatchDetails) cardsToJson(tableSnap.tableCards) else JSONArray())
+                    .put("handCards", if (seatInfo != null) cardsToJson(tableSnap.handCards) else JSONArray())
+                    .put("legalCardIds", if (seatInfo != null) JSONArray(tableSnap.legalCardIds.toList()) else JSONArray())
+                    .put("actionButtons", JSONArray().apply {
+                        if (seatInfo != null) {
+                            for (btn in tableSnap.actionButtons) {
+                                put(
+                                    JSONObject()
+                                        .put("id", btn.id)
+                                        .put("label", btn.label)
+                                        .put("emphasized", btn.emphasized)
+                                )
+                            }
+                        }
+                    })
+                    .put("recentLog", if (revealMatchDetails) JSONArray(tableSnap.recentLog.takeLast(8)) else JSONArray())
+            )
+        }
+        return root
+    }
+
+    private fun cardsToJson(cards: List<Card>): JSONArray = JSONArray().apply {
+        for (c in cards) {
+            put(
+                JSONObject()
+                    .put("id", c.id)
+                    .put("code", c.code)
+                    .put("rank", c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() })
+                    .put("suit", c.suit)
+                    .put("label", c.displayName)
+            )
+        }
+    }
+
+    private fun waitForVersionChange(since: Long, waitMs: Long) {
+        val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs)
+        versionLock.withLock {
+            while (running && bridge.currentStateVersion() <= since) {
+                val remaining = deadlineNs - System.nanoTime()
+                if (remaining <= 0L) break
+                runCatching { versionChanged.awaitNanos(remaining) }
+            }
+        }
+    }
+
+    private fun writeJson(out: java.io.OutputStream, status: Int, obj: JSONObject) {
+        val bytes = obj.toString().toByteArray(StandardCharsets.UTF_8)
+        val reason = when (status) {
+            200 -> "OK"
+            400 -> "Bad Request"
+            403 -> "Forbidden"
+            404 -> "Not Found"
+            409 -> "Conflict"
+            413 -> "Payload Too Large"
+            429 -> "Too Many Requests"
+            else -> "Error"
+        }
+        writeResponse(out, status, reason, "application/json; charset=utf-8", bytes)
+    }
+
+    private fun writeResponse(
+        out: java.io.OutputStream,
+        status: Int,
+        reason: String,
+        contentType: String,
+        body: ByteArray
+    ) {
+        val header = buildString {
+            append("HTTP/1.1 $status $reason\r\n")
+            append("Content-Type: $contentType\r\n")
+            append("Content-Length: ${body.size}\r\n")
+            append("Cache-Control: no-store\r\n")
+            append("X-Content-Type-Options: nosniff\r\n")
+            append("X-Frame-Options: DENY\r\n")
+            append("Referrer-Policy: no-referrer\r\n")
+            append("Content-Security-Policy: default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'\r\n")
+            append("Connection: close\r\n\r\n")
+        }.toByteArray(StandardCharsets.US_ASCII)
+        out.write(header)
+        if (body.isNotEmpty()) out.write(body)
+        out.flush()
+    }
+
+    private fun constantTimeEquals(a: String, b: String): Boolean =
+        MessageDigest.isEqual(a.toByteArray(StandardCharsets.UTF_8), b.toByteArray(StandardCharsets.UTF_8))
+
+    private fun readLineCrlf(inp: InputStream): String? {
+        val out = ByteArrayOutputStream(128)
+        var prev = -1
+        while (true) {
+            val b = inp.read()
+            if (b == -1) return if (out.size() == 0) null else out.toString("UTF-8")
+            if (b == '\n'.code) {
+                val bytes = out.toByteArray()
+                val len = if (prev == '\r'.code && bytes.isNotEmpty()) bytes.size - 1 else bytes.size
+                return String(bytes, 0, len, StandardCharsets.UTF_8)
+            }
+            if (out.size() >= MAX_LINE_BYTES) return null
+            out.write(b)
+            prev = b
+        }
+    }
+
+    private fun readExact(inp: InputStream, count: Int): ByteArray {
+        val buf = ByteArray(count)
+        var offset = 0
+        while (offset < count) {
+            val n = inp.read(buf, offset, count - offset)
+            if (n <= 0) break
+            offset += n
+        }
+        return if (offset == count) buf else buf.copyOf(offset)
+    }
+
+    private fun parseQuery(raw: String): Map<String, String> {
+        val map = linkedMapOf<String, String>()
+        var count = 0
+        for (pair in raw.split('&')) {
+            if (count >= 32) break
+            val eq = pair.indexOf('=')
+            if (eq <= 0) continue
+            val k = runCatching { URLDecoder.decode(pair.substring(0, eq), "UTF-8") }.getOrDefault(pair.substring(0, eq))
+            val v = runCatching { URLDecoder.decode(pair.substring(eq + 1), "UTF-8") }.getOrDefault(pair.substring(eq + 1))
+            map[k] = v
+            count++
+        }
+        return map
+    }
+
+    companion object {
+        private const val MAX_WORKER_THREADS = 32
+        private const val MAX_HEADER_COUNT = 64
+        private const val MAX_LINE_BYTES = 8 * 1024
+        private const val MAX_BODY_BYTES = 256 * 1024
+        const val MAX_FAILED_PIN_ATTEMPTS = 5
+        private const val PIN_LOCKOUT_MS = 60_000L
+        private const val MAX_TRACKED_PIN_IPS = 256
+        private const val MAX_PLAY_CARD_IDS = 128
+
+        internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
+            val trimmed = rawHost.trim().lowercase()
+            if (trimmed.isEmpty()) return false
+            val hostOnly = if (trimmed.startsWith("[")) {
+                if (!trimmed.contains("]")) return false
+                trimmed.substringAfter("[").substringBefore("]")
+            } else {
+                trimmed.substringBefore(":")
+            }
+            if (hostOnly == "localhost" || hostOnly == "::1") return true
+            if (isValidLocalIpv4(hostOnly)) return true
+            if (hostOnly.contains(':') &&
+                (hostOnly.startsWith("fe80:") || hostOnly.startsWith("fc") || hostOnly.startsWith("fd")) &&
+                hostOnly.all { it in '0'..'9' || it in 'a'..'f' || it == ':' }
+            ) {
+                return true
+            }
+            return false
+        }
+
+        private fun isValidLocalIpv4(host: String): Boolean {
+            val octets = host.split('.')
+            if (octets.size != 4) return false
+            val parsed = IntArray(4)
+            for (i in 0..3) {
+                val part = octets[i]
+                if (part.isEmpty() || part.length > 3 || !part.all { it.isDigit() }) return false
+                val v = part.toIntOrNull() ?: return false
+                if (v !in 0..255) return false
+                parsed[i] = v
+            }
+            return parsed[0] == 127 ||
+                parsed[0] == 10 ||
+                (parsed[0] == 192 && parsed[1] == 168) ||
+                (parsed[0] == 169 && parsed[1] == 254) ||
+                (parsed[0] == 172 && parsed[1] in 16..31)
+        }
+
+        internal fun isAllowedLocalHostHeader(rawHost: String): Boolean {
+            val trimmed = rawHost.trim().lowercase()
+            if (trimmed.isEmpty() || trimmed.contains('@') || trimmed.any { it.isWhitespace() }) return false
+            if (isStrictLocalIpOrLoopback(trimmed)) return true
+            val hostOnly = if (trimmed.startsWith("[")) return false else trimmed.substringBefore(":")
+            if (hostOnly.endsWith(".local") && hostOnly.length > 6 &&
+                hostOnly.all { it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '.' }
+            ) {
+                return true
+            }
+            return false
+        }
+
+        internal fun isSameOriginAsHost(originHeader: String, hostHeader: String?, serverPort: Int = -1): Boolean {
+            val origin = originHeader.trim()
+            if (origin.isEmpty() || origin.equals("null", ignoreCase = true)) return false
+            val uri = runCatching { java.net.URI(origin) }.getOrNull() ?: return false
+            if (!uri.scheme.equals("http", ignoreCase = true)) return false
+            if (uri.userInfo != null) return false
+            val originHost = uri.host?.lowercase() ?: return false
+            if (!isAllowedLocalHostHeader(originHost)) return false
+            val effectivePort = if (uri.port > 0) uri.port else 80
+            if (hostHeader.isNullOrBlank()) {
+                return serverPort > 0 && effectivePort == serverPort
+            }
+            val normalizedHostHeader = hostHeader.trim().lowercase()
+            val expectedAuthority = if (uri.port > 0 && uri.port != 80) "$originHost:${uri.port}" else originHost
+            return normalizedHostHeader == expectedAuthority ||
+                (uri.port == 80 && normalizedHostHeader == "$originHost:80")
+        }
+
+        fun buildReachableUrls(port: Int): List<String> {
+            val urls = linkedSetOf<String>()
+            runCatching {
+                val ifaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+                for (iface in ifaces) {
+                    if (!iface.isUp || iface.isLoopback) continue
+                    for (addr in iface.inetAddresses.toList()) {
+                        if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                            val host = addr.hostAddress ?: continue
+                            if (isStrictLocalIpOrLoopback(host)) {
+                                urls += "http://$host:$port"
+                            }
+                        }
+                    }
+                }
+            }
+            if (urls.isEmpty()) {
+                urls += "http://127.0.0.1:$port"
+            }
+            return urls.toList()
+        }
+    }
+}

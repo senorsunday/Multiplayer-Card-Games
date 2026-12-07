@@ -1,0 +1,1143 @@
+package com.cardgames.app
+
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import com.cardgames.app.network.AppPermissions
+import com.cardgames.app.network.DiscoveredLobby
+import com.cardgames.app.network.NfcJoinManager
+import com.cardgames.app.network.TransportChannelKind
+import com.cardgames.app.ui.*
+import com.cardgames.app.ui.theme.CardGamesTheme
+import com.cardgames.app.ui.theme.LocalReduceMotion
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.deck.Card
+import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.model.JoinInviteCodec
+import com.cardgames.core.model.LearnerOverlayConfig
+import com.cardgames.core.model.PlayMode
+import com.cardgames.core.protocol.MessageTurnCodec
+import com.cardgames.core.tutorial.TutorialSessionController
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    private lateinit var viewModel: AppViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this, AppViewModelFactory(applicationContext))[AppViewModel::class.java]
+        syncSystemLocale(resources.configuration)
+        handleLaunchIntent(intent)
+
+        setContent {
+            val state by viewModel.uiState.collectAsState()
+            val effectiveLocale = state.effectiveLocale
+            val appStrings = remember(effectiveLocale.code) {
+                AppStringsCatalog.forLocale(effectiveLocale.code)
+            }
+            val layoutDirection = if (effectiveLocale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val isExpandedScreen = LocalConfiguration.current.screenWidthDp >= 720
+            val permissionGate = rememberRuntimePermissionGate()
+            var showGlobalJoinQrScanner by remember { mutableStateOf(false) }
+            var showSwitchGamePicker by remember { mutableStateOf(false) }
+            var showSyncMethodDialog by remember { mutableStateOf(false) }
+            var showWebHostDialog by remember { mutableStateOf(false) }
+            var showSendTurnDialog by remember { mutableStateOf(false) }
+            var showImportTurnDialog by remember { mutableStateOf(false) }
+            var showNfcDialog by remember { mutableStateOf(false) }
+            var nfcInitialTab by remember { mutableIntStateOf(0) }
+            var showUhfJoinDialog by remember { mutableStateOf(false) }
+            var showUhfTurnDialog by remember { mutableStateOf(false) }
+            var showQrTurnDisplayDialog by remember { mutableStateOf(false) }
+            var showQrTurnScanDialog by remember { mutableStateOf(false) }
+
+            val requestManualLobbyScan: () -> Unit = {
+                permissionGate.requestLobbyScanPermissions { wifiGranted, nearbyGranted, missing ->
+                    if (wifiGranted || nearbyGranted) {
+                        if (missing.isNotEmpty()) {
+                            val desc = AppPermissions.describeMissingPermissions(missing)
+                            viewModel.showPermissionNotice("$desc permission denied — scanning available channels only.")
+                        } else {
+                            viewModel.clearPermissionNotice()
+                        }
+                        viewModel.refreshLobbyDiscovery()
+                    } else {
+                        val desc = AppPermissions.describeMissingPermissions(missing)
+                        viewModel.refreshInternetRoomsOnly(
+                            "$desc permission is required to scan Wi-Fi & Bluetooth. You can still join via Room Code, QR, NFC, USB, or Internet rooms."
+                        )
+                    }
+                }
+            }
+
+            val toggleAutoScan: (Boolean) -> Unit = { enable ->
+                if (!enable) {
+                    viewModel.clearPermissionNotice()
+                    viewModel.setAutoScanWifiAndBluetooth(false)
+                } else {
+                    permissionGate.runWithPermissions(
+                        permissions = AppPermissions.lobbyScanPermissionsForSdk(),
+                        onDenied = { missing ->
+                            val desc = AppPermissions.describeMissingPermissions(missing)
+                            viewModel.showPermissionNotice("$desc permission is required before auto-scanning Wi-Fi & Bluetooth.")
+                            viewModel.setAutoScanWifiAndBluetooth(false)
+                        },
+                        onGranted = {
+                            viewModel.clearPermissionNotice()
+                            viewModel.setAutoScanWifiAndBluetooth(true)
+                        }
+                    )
+                }
+            }
+
+            val joinDiscoveredWithPermission: (DiscoveredLobby, Boolean) -> Unit = { lobby, asSpectator ->
+                val perms = AppPermissions.requiredPermissionsForChannel(lobby.channel)
+                permissionGate.runWithPermissions(
+                    permissions = perms,
+                    onDenied = { missing ->
+                        val desc = AppPermissions.describeMissingPermissions(missing)
+                        viewModel.showPermissionNotice("$desc permission is required to connect via ${lobby.channel.label}.")
+                    },
+                    onGranted = {
+                        viewModel.clearPermissionNotice()
+                        viewModel.joinDiscoveredLobby(lobby, asSpectator = asSpectator)
+                    }
+                )
+            }
+
+            val handleRawPayloadWithPermission: (String, Boolean) -> Unit = { raw, asSpectator ->
+                val decodedInvite = JoinInviteCodec.extractCode(raw)?.let { token ->
+                    runCatching { JoinInviteCodec.decode(token) }.getOrNull()
+                }
+                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                permissionGate.runWithPermissions(
+                    permissions = perms,
+                    onDenied = { missing ->
+                        val desc = AppPermissions.describeMissingPermissions(missing)
+                        viewModel.showPermissionNotice("$desc permission is required to join this invite.")
+                    },
+                    onGranted = {
+                        viewModel.clearPermissionNotice()
+                        if (viewModel.handleIncomingRawPayload(raw, asSpectator = asSpectator) == null) {
+                            viewModel.updateJoinInput(raw)
+                            viewModel.submitJoinDialog()
+                        }
+                    }
+                )
+            }
+
+            val submitJoinWithPermission: () -> Unit = {
+                val input = state.joinInput.trim()
+                val decodedInvite = JoinInviteCodec.extractCode(input)?.let { token ->
+                    runCatching { JoinInviteCodec.decode(token) }.getOrNull()
+                }
+                val perms = when {
+                    decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite)
+                    input.contains(":") -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
+                    else -> AppPermissions.requiredPermissionsForChannel(state.joinTransportKind)
+                }
+                permissionGate.runWithPermissions(
+                    permissions = perms,
+                    onDenied = { missing ->
+                        val desc = AppPermissions.describeMissingPermissions(missing)
+                        viewModel.showPermissionNotice("$desc permission is required to connect via ${state.joinTransportKind.label}.")
+                    },
+                    onGranted = {
+                        viewModel.clearPermissionNotice()
+                        viewModel.submitJoinDialog()
+                    }
+                )
+            }
+
+            val startWebHostWithPermission: () -> Unit = {
+                permissionGate.runWithPermissions(
+                    permissions = AppPermissions.notificationPermissionsForSdk(),
+                    allowProceedOnDenial = true,
+                    onGranted = {
+                        viewModel.startLocalWebHost(applicationContext)
+                    }
+                )
+            }
+
+            LaunchedEffect(state.uiPrefs.screenPrivacyEnabled) {
+                if (state.uiPrefs.screenPrivacyEnabled) {
+                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+
+            CompositionLocalProvider(
+                LocalAppLocale provides effectiveLocale,
+                LocalAppStrings provides appStrings,
+                LocalLayoutDirection provides layoutDirection
+            ) {
+                CardGamesTheme(
+                    themeMode = state.uiPrefs.themeMode,
+                    highContrast = state.uiPrefs.highContrast,
+                    reduceMotion = state.uiPrefs.reduceMotion,
+                    feltTheme = state.uiPrefs.feltTheme,
+                    cardBackPattern = state.uiPrefs.cardBackPattern
+                ) {
+                    val reduceMotion = LocalReduceMotion.current
+
+                    BackHandler(
+                        enabled = state.screen != AppScreen.Home || state.activeTab != HomeTab.PLAY
+                    ) {
+                        when (val current = state.screen) {
+                            AppScreen.Home -> viewModel.selectTab(HomeTab.PLAY)
+                            AppScreen.ProfileAndSettings -> viewModel.navigateHome(HomeTab.PLAY)
+                            is AppScreen.GlossaryIndex -> viewModel.navigateBackFromGlossary(current.returnToLobby)
+                            is AppScreen.GlossaryDetail -> viewModel.openGlossary(current.returnToLobby)
+                            is AppScreen.Tutorial -> viewModel.navigateHome()
+                            is AppScreen.Lobby -> viewModel.navigateHome()
+                            is AppScreen.ActiveTable -> viewModel.pauseAndExitTable()
+                        }
+                    }
+
+                    AnimatedContent(
+                        targetState = state.screen,
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            } else {
+                                (fadeIn(tween(200)) + scaleIn(initialScale = 0.98f, animationSpec = tween(200)))
+                                    .togetherWith(fadeOut(tween(150)))
+                            }
+                        },
+                        contentKey = { screen ->
+                            when (screen) {
+                                AppScreen.Home -> "home"
+                                AppScreen.ProfileAndSettings -> "profile"
+                                is AppScreen.GlossaryIndex -> "glossary-index"
+                                is AppScreen.GlossaryDetail -> "glossary-detail-${screen.entryId}"
+                                is AppScreen.Tutorial -> "tutorial-${screen.preset.id}"
+                                is AppScreen.Lobby -> "lobby-${screen.preset.id}"
+                                is AppScreen.ActiveTable -> "table-${screen.controller.matchId}"
+                            }
+                        },
+                        label = "appScreenTransition"
+                    ) { current ->
+                        when (current) {
+                            AppScreen.Home -> {
+                                val recentPresetIds = remember(state.dealHistory) {
+                                    state.dealHistory.map { it.presetId }.distinct().take(8)
+                                }
+                                HomeShellScreen(
+                                    activeTab = state.activeTab,
+                                    registry = viewModel.registry,
+                                    profile = state.profile,
+                                    stats = state.stats,
+                                    favoritePresetIds = state.favorites,
+                                    savedRulesets = state.savedRulesets,
+                                    pausedMatches = state.pausedMatches,
+                                    dealHistory = state.dealHistory,
+                                    recentPresetIds = recentPresetIds,
+                                    customGameNames = state.customGameNames,
+                                    currentLobbySeatCount = state.roomState.connectedPeers.size.takeIf { state.roomState.isActive },
+                                    hasActiveNotification = state.pendingInviteNotice != null || state.roomState.isActive,
+                                    uiPrefs = state.uiPrefs,
+                                    detectedSystemLocale = state.detectedSystemLocale,
+                                    networkSettings = state.networkSettings,
+                                    browseFilter = state.browseFilter,
+                                    discoveredLobbies = state.discoveredLobbies,
+                                    isScanningLobbies = state.isScanningLobbies,
+                                    lobbyChannelFilter = state.lobbyChannelFilter,
+                                    lobbyChannelStatuses = state.lobbyChannelStatuses,
+                                    roomState = state.roomState,
+                                    joinInput = state.joinInput,
+                                    joinTransportKind = state.joinTransportKind,
+                                    joinError = state.joinError,
+                                    onSelectTab = { viewModel.selectTab(it) },
+                                    onOpenBrowseWithFamily = { viewModel.openBrowseWithFamily(it) },
+                                    onOpenBrowseForLobby = { viewModel.openBrowseForLobby() },
+                                    onUpdateBrowseFilter = { viewModel.updateBrowseFilter(it) },
+                                    onClearBrowseFilters = { viewModel.clearBrowseFilters() },
+                                    onSelectLobbyChannel = { viewModel.setLobbyChannelFilter(it) },
+                                    onRefreshLobbies = requestManualLobbyScan,
+                                    onJoinDiscoveredLobby = { joinDiscoveredWithPermission(it, false) },
+                                    onUpdateJoinInput = { viewModel.updateJoinInput(it) },
+                                    onSelectJoinTransport = { viewModel.selectJoinTransport(it) },
+                                    onSubmitJoinCode = submitJoinWithPermission,
+                                    onLeaveActiveRoom = { viewModel.leaveP2pRoom() },
+                                    onResumePausedMatch = { viewModel.resumePausedMatch(it) },
+                                    onDeletePausedMatch = { viewModel.deletePausedMatch(it) },
+                                    onToggleFavorite = { viewModel.toggleFavorite(it) },
+                                    onSelectPreset = { preset, rs, mode -> viewModel.openLobby(preset, rs, mode) },
+                                    onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
+                                    onOpenGlossary = { viewModel.openGlossary() },
+                                    onOpenJoinLobby = { viewModel.openJoinDialog() },
+                                    onOpenLanguagePicker = { viewModel.openLanguageDialog() },
+                                    onUpdateProfileName = { viewModel.updateProfileName(it) },
+                                    onUpdateUiPrefs = { viewModel.updateUiPreferences(it) },
+                                    onSelectLanguageTag = { viewModel.setLanguageTag(it) },
+                                    onUpdateNetworkSettings = { viewModel.updateNetworkSettings(it) },
+                                    joinAsSpectator = state.joinAsSpectator,
+                                    onSetJoinAsSpectator = { viewModel.setJoinAsSpectator(it) },
+                                    onSpectateDiscoveredLobby = { joinDiscoveredWithPermission(it, true) },
+                                    onQrCodeScanned = { code ->
+                                        handleRawPayloadWithPermission(code, state.joinAsSpectator)
+                                    },
+                                    onOpenNfcJoin = {
+                                        nfcInitialTab = 1
+                                        showNfcDialog = true
+                                    },
+                                    onOpenUhfJoin = { showUhfJoinDialog = true },
+                                    onOpenImportTurn = { showImportTurnDialog = true },
+                                    onToggleAutoScan = toggleAutoScan,
+                                    onStopScanLobbies = { viewModel.stopLobbyDiscovery() },
+                                    permissionNotice = state.permissionNotice,
+                                    onDismissPermissionNotice = { viewModel.clearPermissionNotice() }
+                                )
+                            }
+
+                            is AppScreen.GlossaryIndex -> {
+                                GlossaryIndexScreen(
+                                    registry = viewModel.registry,
+                                    onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId, current.returnToLobby) },
+                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) }
+                                )
+                            }
+
+                            is AppScreen.GlossaryDetail -> {
+                                GlossaryDetailScreen(
+                                    entryId = current.entryId,
+                                    registry = viewModel.registry,
+                                    customGameNames = state.customGameNames,
+                                    preferredSkin = state.uiPrefs.preferredSkin,
+                                    onSelectPreset = { preset, rs -> viewModel.openLobby(preset, rs) },
+                                    onOpenRelatedTerm = { relId -> viewModel.openGlossaryEntry(relId, current.returnToLobby) },
+                                    onBack = { viewModel.openGlossary(current.returnToLobby) }
+                                )
+                            }
+
+                            AppScreen.ProfileAndSettings -> {
+                                ProfileStatsAndSettingsScreen(
+                                    profile = state.profile,
+                                    stats = state.stats,
+                                    pausedMatches = state.pausedMatches,
+                                    dealHistory = state.dealHistory,
+                                    uiPrefs = state.uiPrefs,
+                                    detectedSystemLocale = state.detectedSystemLocale,
+                                    networkSettings = state.networkSettings,
+                                    onUpdateProfileName = { viewModel.updateProfileName(it) },
+                                    onUpdateUiPrefs = { viewModel.updateUiPreferences(it) },
+                                    onSelectLanguageTag = { viewModel.setLanguageTag(it) },
+                                    onUpdateNetworkSettings = { viewModel.updateNetworkSettings(it) },
+                                    onRotateIdentityKey = { viewModel.rotateIdentityKey() },
+                                    onEraseAllLocalData = { viewModel.eraseAllLocalData(applicationContext) },
+                                    onResumePausedMatch = { viewModel.resumePausedMatch(it) },
+                                    onBack = { viewModel.navigateHome() },
+                                    registry = viewModel.registry
+                                )
+                            }
+
+                            is AppScreen.Tutorial -> {
+                                TutorialWalkthroughScreen(
+                                    preset = current.preset,
+                                    ruleset = current.ruleset,
+                                    onBack = { viewModel.navigateHome() },
+                                    onStartGuidedPractice = { preset, rs, recommendedOverlay ->
+                                        viewModel.startGuidedPractice(preset, rs, recommendedOverlay)
+                                    },
+                                    onOpenLobby = { preset, rs ->
+                                        viewModel.openLobby(preset, rs)
+                                    }
+                                )
+                            }
+
+                            is AppScreen.Lobby -> {
+                                val pausedForPreset = remember(state.pausedMatches, current.preset.id) {
+                                    state.pausedMatches.filter { it.presetId == current.preset.id }
+                                }
+                                LobbySetupScreen(
+                                    preset = current.preset,
+                                    initialRuleset = current.ruleset,
+                                    localProfile = state.profile,
+                                    initialPlayMode = current.initialPlayMode,
+                                    isFavorite = current.preset.id in state.favorites,
+                                    customName = state.customGameNames[current.preset.id],
+                                    pausedMatchesForPreset = pausedForPreset,
+                                    onResumePausedMatch = { viewModel.resumePausedMatch(it) },
+                                    roomState = state.roomState,
+                                    onHostP2pRoom = { configuredRuleset, playMode, seatCount, isPublic ->
+                                        val perms = AppPermissions.requiredPermissionsForPlayMode(playMode)
+                                        permissionGate.runWithPermissions(
+                                            permissions = perms,
+                                            allowProceedOnDenial = (playMode == PlayMode.LOCAL_WEB_HOST),
+                                            onDenied = { missing ->
+                                                if (playMode != PlayMode.LOCAL_WEB_HOST) {
+                                                    val desc = AppPermissions.describeMissingPermissions(missing)
+                                                    viewModel.showPermissionNotice("$desc permission is required to host in this mode.")
+                                                }
+                                            },
+                                            onGranted = {
+                                                viewModel.clearPermissionNotice()
+                                                viewModel.hostP2pRoom(current.preset, configuredRuleset, playMode, seatCount, isPublic)
+                                            }
+                                        )
+                                    },
+                                    onLeaveP2pRoom = { viewModel.leaveP2pRoom() },
+                                    onShareInviteText = { text -> launchShareSheet(text) },
+                                    onSwitchPreset = { targetPresetId ->
+                                        viewModel.registry.getPreset(targetPresetId)?.let { target ->
+                                            viewModel.openLobby(target, target.defaultRuleset)
+                                        }
+                                    },
+                                    onToggleFavorite = { viewModel.toggleFavorite(current.preset.id) },
+                                    onSetCustomName = { name -> viewModel.setCustomGameName(current.preset.id, name) },
+                                    onOpenGlossary = { viewModel.openGlossary(current) },
+                                    onBack = { viewModel.navigateHome() },
+                                    onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
+                                    onSaveCustomRuleset = { viewModel.saveCustomRuleset(it) },
+                                    onStartMatch = { configuredRuleset, playMode, seats ->
+                                        viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
+                                    },
+                                    isExpandedWidth = isExpandedScreen,
+                                    preferredSkin = state.uiPrefs.preferredSkin,
+                                    initialAiTier = state.uiPrefs.defaultAiTier,
+                                    onAiTierChanged = { tier -> viewModel.setDefaultAiTier(tier) },
+                                    onToggleReady = { viewModel.toggleLobbyReady() },
+                                    onClaimSeat = { sIdx -> viewModel.claimLobbySeat(sIdx) },
+                                    onBroadcastPreview = { pid, rs, sc -> viewModel.broadcastLobbyPreview(pid, rs, sc) },
+                                    webHostRunning = state.webHostRunning,
+                                    webHostUrl = state.webHostUrl,
+                                    webHostPlayers = state.webHostPlayers,
+                                    usbDirectStatus = state.usbDirectStatus,
+                                    activeLanHostDisplay = state.activeLanHostDisplay,
+                                    onStartWebHost = startWebHostWithPermission,
+                                    onStopWebHost = { viewModel.stopLocalWebHost(applicationContext) },
+                                    onOpenNfcInvite = {
+                                        nfcInitialTab = 0
+                                        showNfcDialog = true
+                                    },
+                                    onOpenUhfInvite = { showUhfJoinDialog = true },
+                                    onOpenImportTurn = { showImportTurnDialog = true }
+                                )
+                            }
+
+                            is AppScreen.ActiveTable -> {
+                                BackHandler {
+                                    viewModel.pauseAndExitTable()
+                                }
+                                val controller = current.controller
+                                val deckSupportedSkins = remember(controller.ruleset.deckSystemId) {
+                                    CardVisualMapper.cycleableSkinsFor(controller.ruleset.deckSystemId)
+                                }
+                                var activeSkin by remember(controller.ruleset.deckSystemId, state.uiPrefs.preferredSkin) {
+                                    mutableStateOf(
+                                        if (state.uiPrefs.preferredSkin in deckSupportedSkins) state.uiPrefs.preferredSkin
+                                        else deckSupportedSkins.firstOrNull() ?: DeckSystems.get(controller.ruleset.deckSystemId).defaultSkin
+                                    )
+                                }
+
+                                LaunchedEffect(controller, effectiveLocale.code) {
+                                    controller.localeTag = effectiveLocale.code
+                                }
+                                val isSpectator = state.roomState.isActive && state.roomState.isSpectator
+                                val localViewerSeat = remember(controller.matchId, state.profile.publicKeyHex, state.tableTick, state.activeSyncMode) {
+                                    viewModel.localSeatIndexFor(controller)
+                                }
+                                val snap = remember(state.tableTick, controller.matchId, effectiveLocale.code, isSpectator, localViewerSeat) {
+                                    controller.snapshot(
+                                        defaultViewerSeat = localViewerSeat,
+                                        localeTag = effectiveLocale.code,
+                                        isSpectator = isSpectator
+                                    )
+                                }
+                                val effectiveOverlay = remember(state.uiPrefs.learnerOverlay, current.recommendedOverlay) {
+                                    val rec = current.recommendedOverlay
+                                    if (rec == null) {
+                                        state.uiPrefs.learnerOverlay
+                                    } else {
+                                        LearnerOverlayConfig(
+                                            showCardPointValues = state.uiPrefs.learnerOverlay.showCardPointValues || rec.showCardPointValues,
+                                            showHanafudaMonthAndTier = state.uiPrefs.learnerOverlay.showHanafudaMonthAndTier || rec.showHanafudaMonthAndTier,
+                                            showTrumpAndRankBadges = state.uiPrefs.learnerOverlay.showTrumpAndRankBadges || rec.showTrumpAndRankBadges,
+                                            showHandRankHelper = state.uiPrefs.learnerOverlay.showHandRankHelper || rec.showHandRankHelper
+                                        )
+                                    }
+                                }
+                                val liveCoachHint = remember(snap, current.coachMode, state.soloCoachHint) {
+                                    when {
+                                        state.soloCoachHint != null -> state.soloCoachHint
+                                        current.coachMode -> TutorialSessionController.generateLiveCoachHint(snap)
+                                        else -> null
+                                    }
+                                }
+
+                                // Drive AI seats and temporarily bot-held human seats (#54, #59)
+                                LaunchedEffect(
+                                    state.tableTick,
+                                    snap.activeSeatIndex,
+                                    snap.dealComplete,
+                                    snap.awaitingPrivacyHandoffForSeat,
+                                    state.uiPrefs.aiPaceMs,
+                                    snap.botHeldSeats
+                                ) {
+                                    val activeSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
+                                    val shouldAutoStep = activeSeat != null &&
+                                        (activeSeat.isAi || activeSeat.seatIndex in snap.botHeldSeats)
+                                    if (!snap.dealComplete && snap.awaitingPrivacyHandoffForSeat == null && shouldAutoStep) {
+                                        delay(state.uiPrefs.aiPaceMs)
+                                        viewModel.stepAiTurnIfNeeded()
+                                    }
+                                }
+
+                                // Live Turn Timer countdown & auto-play on expiry (Issue #54)
+                                val timerConfig = snap.ruleset.turnTimer
+                                var turnSecondsRemaining by remember(
+                                    controller.matchId,
+                                    snap.dealNumber,
+                                    snap.activeSeatIndex,
+                                    state.tableTick,
+                                    timerConfig.enabled,
+                                    timerConfig.secondsPerTurn
+                                ) {
+                                    mutableStateOf(
+                                        if (timerConfig.enabled && !snap.dealComplete && snap.awaitingPrivacyHandoffForSeat == null) {
+                                            timerConfig.secondsPerTurn
+                                        } else null
+                                    )
+                                }
+                                LaunchedEffect(
+                                    controller.matchId,
+                                    snap.dealNumber,
+                                    snap.activeSeatIndex,
+                                    snap.dealComplete,
+                                    snap.awaitingPrivacyHandoffForSeat,
+                                    timerConfig.enabled,
+                                    timerConfig.secondsPerTurn
+                                ) {
+                                    val activeSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
+                                    val isHumanTurn = activeSeat != null && !activeSeat.isAi && activeSeat.seatIndex !in snap.botHeldSeats
+                                    if (!timerConfig.enabled || snap.dealComplete || snap.awaitingPrivacyHandoffForSeat != null || !isHumanTurn) {
+                                        turnSecondsRemaining = null
+                                        return@LaunchedEffect
+                                    }
+                                    var remaining = timerConfig.secondsPerTurn.coerceAtLeast(5)
+                                    turnSecondsRemaining = remaining
+                                    while (remaining > 0) {
+                                        delay(1000L)
+                                        remaining -= 1
+                                        turnSecondsRemaining = remaining
+                                    }
+                                    viewModel.triggerTurnTimeoutAutoPlay()
+                                }
+
+                                // Poker Blind Escalation timer (Issue #54)
+                                LaunchedEffect(controller.matchId, timerConfig.blindEscalationMinutes) {
+                                    val mins = timerConfig.blindEscalationMinutes ?: return@LaunchedEffect
+                                    if (mins <= 0) return@LaunchedEffect
+                                    while (true) {
+                                        delay(mins * 60_000L)
+                                        viewModel.escalateBlindsIfDue()
+                                    }
+                                }
+
+                                val seatSnapshots = remember(state.tableTick, controller.matchId, snap.playMode, effectiveLocale.code) {
+                                    if (snap.playMode == PlayMode.SPLIT_TABLE && snap.seats.size in 2..4) {
+                                        snap.seats.map { s -> controller.snapshot(s.seatIndex, effectiveLocale.code) }
+                                    } else {
+                                        emptyList()
+                                    }
+                                }
+
+                                AdaptiveTableScreen(
+                                    snapshot = snap,
+                                    selectedCardIds = state.selectedCardIds,
+                                    skin = activeSkin,
+                                    learnerOverlay = effectiveOverlay,
+                                    hapticsEnabled = state.uiPrefs.hapticsEnabled,
+                                    soundEnabled = state.uiPrefs.soundEnabled,
+                                    lastCalloutBanner = state.lastCallout,
+                                    coachHintBanner = liveCoachHint,
+                                    validationMessage = state.tableValidationMessage,
+                                    seatSnapshots = seatSnapshots,
+                                    onOpenTutorial = { viewModel.openTutorial(controller.preset, controller.ruleset) },
+                                    onToggleCardSelection = { card: Card -> viewModel.toggleCardSelection(card) },
+                                    onPlaySelected = { viewModel.playSelectedCards() },
+                                    onTriggerAction = { actionId -> viewModel.triggerTableAction(actionId) },
+                                    onTriggerSeatAction = { seatIdx, actionId -> viewModel.triggerSeatAction(seatIdx, actionId) },
+                                    onPlaySeatCard = { seatIdx, card -> viewModel.playSeatCard(seatIdx, card) },
+                                    onConfirmPrivacyHandoff = { viewModel.confirmPassAndPlayHandoff() },
+                                    onCycleSkin = {
+                                        if (deckSupportedSkins.size > 1) {
+                                            val curIdx = deckSupportedSkins.indexOf(activeSkin).coerceAtLeast(0)
+                                            val nextSkin = deckSupportedSkins[(curIdx + 1) % deckSupportedSkins.size]
+                                            activeSkin = nextSkin
+                                            viewModel.setPreferredSkin(nextSkin)
+                                        }
+                                    },
+                                    initialSortByRank = state.uiPrefs.sortHandByRank,
+                                    onSortByRankChanged = { viewModel.setSortHandByRank(it) },
+                                    aiPaceMs = state.uiPrefs.aiPaceMs,
+                                    onSelectAiPaceMs = { viewModel.setAiPaceMs(it) },
+                                    onUndoLastMove = { viewModel.undoLastMove() },
+                                    onEmitCallout = { text -> viewModel.emitCallout(text) },
+                                    onDismissValidation = { viewModel.clearTableValidationMessage() },
+                                    onExplainIllegalCard = { msg -> viewModel.showTableValidationMessage(msg) },
+                                    customTitle = state.customGameNames[controller.preset.id],
+                                    onPauseAndExit = { viewModel.pauseAndExitTable() },
+                                    turnSecondsRemaining = turnSecondsRemaining,
+                                    turnTimerTotalSeconds = if (timerConfig.enabled) timerConfig.secondsPerTurn else null,
+                                    onToggleAfkBot = if (!isSpectator) {
+                                        { viewModel.toggleAfkBotTakeover() }
+                                    } else null,
+                                    onRequestSoloHint = if (snap.playMode == PlayMode.SOLO_AI) {
+                                        { viewModel.requestSoloCoachHint() }
+                                    } else null,
+                                    onDismissSoloHint = { viewModel.dismissSoloCoachHint() },
+                                    onOpenSwitchGame = if (!isSpectator) {
+                                        { showSwitchGamePicker = true }
+                                    } else null,
+                                    activeRuleProposals = state.roomState.activeRuleProposals,
+                                    onProposeBetweenDealRule = { k, v -> viewModel.proposeBetweenDealRule(k, v) },
+                                    onVoteBetweenDealRule = { pid, approve -> viewModel.voteBetweenDealRule(pid, approve) },
+                                    disconnectedPeerIds = state.roomState.disconnectedPeerIds,
+                                    onRequestResync = if (current.isNetworked) {
+                                        { viewModel.requestMidGameResync() }
+                                    } else null,
+                                    isNetworked = current.isNetworked,
+                                    onOpenSyncMethods = if (snap.playMode != PlayMode.SPLIT_TABLE) {
+                                        { showSyncMethodDialog = true }
+                                    } else null,
+                                    onSendTurn = {
+                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.UHF_RADIO) {
+                                            showUhfTurnDialog = true
+                                        } else {
+                                            showSendTurnDialog = true
+                                        }
+                                    },
+                                    onImportTurn = {
+                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.UHF_RADIO) {
+                                            showUhfTurnDialog = true
+                                        } else {
+                                            showImportTurnDialog = true
+                                        }
+                                    },
+                                    pendingTurnSyncPrompt = state.pendingTurnSyncPrompt
+                                )
+                            }
+                        }
+                    }
+
+                    // Post-Match 'Play Another Game (Keep Room)' Preset Picker (Issue #58)
+                    if (showSwitchGamePicker) {
+                        val loc = effectiveLocale.code
+                        var query by remember { mutableStateOf("") }
+                        val allPresets = remember(viewModel.registry) { viewModel.registry.allPresets() }
+                        val filtered = remember(allPresets, query, loc) {
+                            val q = query.trim()
+                            if (q.isEmpty()) allPresets.take(20)
+                            else allPresets.filter { p ->
+                                val title = CatalogLocalizationRegistry.resolvePreset(p.id, loc)?.displayName ?: p.displayName
+                                title.contains(q, ignoreCase = true) || p.id.contains(q, ignoreCase = true)
+                            }.take(20)
+                        }
+                        AlertDialog(
+                            onDismissRequest = { showSwitchGamePicker = false },
+                            title = { Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc)) },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = query,
+                                        onValueChange = { query = it },
+                                        singleLine = true,
+                                        label = { Text(appStrings.searchPlaceholder) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    LazyColumn(
+                                        modifier = Modifier.heightIn(max = 280.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        items(filtered, key = { it.id }) { preset ->
+                                            val title = state.customGameNames[preset.id]
+                                                ?: CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName
+                                                ?: preset.displayName
+                                            OutlinedButton(
+                                                onClick = {
+                                                    showSwitchGamePicker = false
+                                                    viewModel.switchGameKeepingRoom(preset)
+                                                },
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(title)
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {},
+                            dismissButton = {
+                                TextButton(onClick = { showSwitchGamePicker = false }) { Text(appStrings.cancel) }
+                            }
+                        )
+                    }
+
+                    state.pendingPauseEviction?.let {
+                        val oldest = state.pausedMatches.minByOrNull { it.savedAtEpochMs }
+                        val loc = effectiveLocale.code
+                        AlertDialog(
+                            onDismissRequest = { viewModel.cancelPauseEviction() },
+                            title = { Text(GameplayLocalization.ui("savedLimitTitleFormat", loc, AppViewModel.MAX_PAUSED_MATCHES)) },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(GameplayLocalization.ui("savedLimitBody", loc))
+                                    for (saved in state.pausedMatches.sortedBy { it.savedAtEpochMs }.take(5)) {
+                                        val title = state.customGameNames[saved.presetId]
+                                            ?: CatalogLocalizationRegistry.resolvePreset(saved.presetId, loc)?.displayName
+                                            ?: viewModel.registry.getPreset(saved.presetId)?.displayName
+                                            ?: saved.presetId
+                                        val modeTag = if (saved.playMode != PlayMode.SOLO_AI) {
+                                            GameplayLocalization.ui("multiplayer", loc)
+                                        } else {
+                                            GameplayLocalization.ui("soloTable", loc)
+                                        }
+                                        OutlinedButton(
+                                            onClick = { viewModel.confirmPauseWithEviction(saved.matchId) },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(GameplayLocalization.ui("replaceMatchFormat", loc, title, modeTag, saved.dealNumber))
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                if (oldest != null) {
+                                    Button(onClick = { viewModel.confirmPauseWithEviction(oldest.matchId) }) {
+                                        Text(GameplayLocalization.ui("replaceOldest", loc))
+                                    }
+                                }
+                            },
+                            dismissButton = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    TextButton(onClick = { viewModel.confirmPauseWithEviction(null) }) {
+                                        Text(GameplayLocalization.ui("exitWithoutSaving", loc))
+                                    }
+                                    TextButton(onClick = { viewModel.cancelPauseEviction() }) {
+                                        Text(appStrings.cancel)
+                                    }
+                                }
+                            }
+                        )
+                    }
+
+                    if (state.showLanguageDialog) {
+                        LanguagePickerDialog(
+                            selectedPreferenceTag = state.uiPrefs.languageTag,
+                            detectedSystemLocale = state.detectedSystemLocale,
+                            onSelectLanguageTag = { viewModel.setLanguageTag(it) },
+                            onDismiss = { viewModel.dismissLanguageDialog() }
+                        )
+                    }
+
+                    if (showGlobalJoinQrScanner) {
+                        QrScannerDialog(
+                            title = GameplayLocalization.ui("scanQrTitle", effectiveLocale.code),
+                            subtitle = GameplayLocalization.ui("scanQrInviteSubtitle", effectiveLocale.code),
+                            localeTag = effectiveLocale.code,
+                            onCodeScanned = { code ->
+                                showGlobalJoinQrScanner = false
+                                handleRawPayloadWithPermission(code, state.joinAsSpectator)
+                            },
+                            onDismiss = { showGlobalJoinQrScanner = false }
+                        )
+                    }
+
+                    if (state.showJoinDialog) {
+                        val strings = LocalAppStrings.current
+                        val loc = effectiveLocale.code
+                        val dialogChannels = remember {
+                            listOf(
+                                TransportChannelKind.INTERNET_WEBRTC,
+                                TransportChannelKind.LOCAL_LAN,
+                                TransportChannelKind.OFFLINE_NEARBY,
+                                TransportChannelKind.USB_DIRECT
+                            )
+                        }
+                        AlertDialog(
+                            onDismissRequest = { viewModel.dismissJoinDialog() },
+                            title = { Text(strings.joinP2pLobby) },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(
+                                        text = strings.joinPrompt,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        items(dialogChannels) { kind ->
+                                            val kindLabel = when (kind) {
+                                                TransportChannelKind.LOCAL_LAN -> strings.sameWifi
+                                                TransportChannelKind.OFFLINE_NEARBY -> strings.nearbyOffline
+                                                TransportChannelKind.INTERNET_WEBRTC -> strings.internetRooms
+                                                TransportChannelKind.USB_DIRECT -> "USB Cable"
+                                                else -> kind.label
+                                            }
+                                            FilterChip(
+                                                selected = state.joinTransportKind == kind,
+                                                onClick = { viewModel.selectJoinTransport(kind) },
+                                                label = { Text(kindLabel) }
+                                            )
+                                        }
+                                        item(key = "dialog-spectator") {
+                                            FilterChip(
+                                                selected = state.joinAsSpectator,
+                                                onClick = { viewModel.setJoinAsSpectator(!state.joinAsSpectator) },
+                                                label = { Text(GameplayLocalization.ui("joinAsSpectator", loc)) }
+                                            )
+                                        }
+                                    }
+                                    OutlinedTextField(
+                                        value = state.joinInput,
+                                        onValueChange = { viewModel.updateJoinInput(it) },
+                                        label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
+                                        isError = state.joinError != null,
+                                        supportingText = {
+                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT1 turn")
+                                        },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        FilledTonalButton(
+                                            onClick = { showGlobalJoinQrScanner = true },
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("QR")
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                viewModel.dismissJoinDialog()
+                                                nfcInitialTab = 1
+                                                showNfcDialog = true
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        ) { Text("NFC") }
+                                        OutlinedButton(
+                                            onClick = {
+                                                viewModel.dismissJoinDialog()
+                                                showUhfJoinDialog = true
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        ) { Text("Audio") }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                Button(onClick = submitJoinWithPermission) {
+                                    Text(if (state.joinAsSpectator) GameplayLocalization.ui("spectateButton", loc) else strings.connect)
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { viewModel.dismissJoinDialog() }) { Text(strings.cancel) }
+                            }
+                        )
+                    }
+
+                    // Mid-match Live Sync Method & Turn-Transfer Switcher
+                    if (showSyncMethodDialog) {
+                        MatchSyncMethodDialog(
+                            uiState = state,
+                            viewModel = viewModel,
+                            onOpenWebHostDialog = {
+                                showSyncMethodDialog = false
+                                showWebHostDialog = true
+                            },
+                            onOpenSmsSend = {
+                                showSyncMethodDialog = false
+                                showSendTurnDialog = true
+                            },
+                            onOpenSmsImport = {
+                                showSyncMethodDialog = false
+                                showImportTurnDialog = true
+                            },
+                            onOpenNfc = {
+                                showSyncMethodDialog = false
+                                nfcInitialTab = 0
+                                showNfcDialog = true
+                            },
+                            onOpenUhfTurn = {
+                                showSyncMethodDialog = false
+                                showUhfTurnDialog = true
+                            },
+                            onOpenQrTurnSend = {
+                                showSyncMethodDialog = false
+                                showQrTurnDisplayDialog = true
+                            },
+                            onOpenQrTurnScan = {
+                                showSyncMethodDialog = false
+                                showQrTurnScanDialog = true
+                            },
+                            onDismiss = { showSyncMethodDialog = false }
+                        )
+                    }
+
+                    // Local Wi-Fi Browser Host Dialog
+                    if (showWebHostDialog) {
+                        LocalWebHostDialog(
+                            uiState = state,
+                            onStart = startWebHostWithPermission,
+                            onStop = { viewModel.stopLocalWebHost(applicationContext) },
+                            onDismiss = { showWebHostDialog = false }
+                        )
+                    }
+
+                    // Send Async Turn Dialog (SMS / MMS / Messenger / QR / NFC / Audio)
+                    if (showSendTurnDialog) {
+                        val activeTable = state.screen as? AppScreen.ActiveTable
+                        if (activeTable != null) {
+                            val localSeat = viewModel.localSeatIndexFor(activeTable.controller)
+                            val snap = activeTable.controller.snapshot(defaultViewerSeat = localSeat, localeTag = effectiveLocale.code)
+                            val turnCode = remember(state.tableTick) { viewModel.exportCurrentTurnCode().orEmpty() }
+                            val shareText = remember(state.tableTick) { viewModel.exportCurrentTurnShareMessage().orEmpty() }
+                            SendTurnMessageDialog(
+                                snapshot = snap,
+                                shareMessage = shareText,
+                                turnCode = turnCode,
+                                onOpenQrTurn = {
+                                    showSendTurnDialog = false
+                                    showQrTurnDisplayDialog = true
+                                },
+                                onOpenNfcTurn = {
+                                    showSendTurnDialog = false
+                                    nfcInitialTab = 0
+                                    showNfcDialog = true
+                                },
+                                onOpenUhfTurn = {
+                                    showSendTurnDialog = false
+                                    showUhfTurnDialog = true
+                                },
+                                onDismiss = {
+                                    showSendTurnDialog = false
+                                    viewModel.dismissTurnSyncPrompt()
+                                }
+                            )
+                        } else {
+                            showSendTurnDialog = false
+                        }
+                    }
+
+                    // Import Async Turn / Invite Dialog
+                    if (showImportTurnDialog) {
+                        ImportTurnMessageDialog(
+                            onImportRaw = { raw -> viewModel.handleIncomingRawPayload(raw) },
+                            onScanQr = {
+                                showImportTurnDialog = false
+                                showQrTurnScanDialog = true
+                            },
+                            onDismiss = { showImportTurnDialog = false }
+                        )
+                    }
+
+                    // NFC HCE / Tag Join & Turn Transfer Dialog
+                    if (showNfcDialog) {
+                        val isActiveTable = state.screen is AppScreen.ActiveTable
+                        val outboundUri = remember(state.screen, state.tableTick, state.roomState, state.webHostUrl) {
+                            if (isActiveTable && (state.activeSyncMode?.isAsyncTurnExchange == true || !state.roomState.isActive)) {
+                                viewModel.exportCurrentTurnCode()?.let { MessageTurnCodec.buildDeepLink(it) }
+                                    ?: viewModel.buildJoinInviteDeepLink()
+                            } else {
+                                viewModel.buildJoinInviteDeepLink()
+                            }
+                        }
+                        NfcJoinDialog(
+                            title = if (isActiveTable) "NFC Tap — Turn / Handoff" else "NFC Tap-to-Join",
+                            outboundPayloadUri = outboundUri,
+                            initialTab = nfcInitialTab,
+                            onPayloadReceived = { raw ->
+                                showNfcDialog = false
+                                handleRawPayloadWithPermission(raw, state.joinAsSpectator)
+                            },
+                            onDismiss = { showNfcDialog = false }
+                        )
+                    }
+
+                    // UHF / Audible / Phone-Call Join Dialog
+                    if (showUhfJoinDialog) {
+                        val outboundInvite = remember(state.screen, state.roomState, state.webHostUrl, state.activeLanHostDisplay, state.usbDirectIp) {
+                            viewModel.buildJoinInviteForCurrentLobby()
+                        }
+                        UhfJoinDialog(
+                            outboundInvite = outboundInvite,
+                            onInviteReceived = { invite ->
+                                showUhfJoinDialog = false
+                                val perms = AppPermissions.requiredPermissionsForJoinInvite(invite)
+                                permissionGate.runWithPermissions(
+                                    permissions = perms,
+                                    onDenied = { missing ->
+                                        val desc = AppPermissions.describeMissingPermissions(missing)
+                                        viewModel.showPermissionNotice("$desc permission is required to join this invite.")
+                                    },
+                                    onGranted = {
+                                        viewModel.clearPermissionNotice()
+                                        viewModel.applyJoinInvite(invite)
+                                    }
+                                )
+                            },
+                            onDismiss = { showUhfJoinDialog = false }
+                        )
+                    }
+
+                    // UHF / Audible / Phone-Call Turn Sync Dialog
+                    if (showUhfTurnDialog) {
+                        val outboundBytes = remember(state.tableTick) {
+                            viewModel.exportCurrentTurnCompressedBytes()
+                        }
+                        UhfTurnDialog(
+                            outboundTurnBytes = outboundBytes,
+                            onTurnBytesReceived = { bytes ->
+                                showUhfTurnDialog = false
+                                viewModel.importTurnCompressedBytes(bytes, targetMode = PlayMode.UHF_RADIO)
+                            },
+                            onDismiss = {
+                                showUhfTurnDialog = false
+                                viewModel.dismissTurnSyncPrompt()
+                            }
+                        )
+                    }
+
+                    // QR Code Turn Transfer Display Dialog
+                    if (showQrTurnDisplayDialog) {
+                        val qrTurnPayload = remember(state.tableTick) {
+                            viewModel.exportCurrentTurnCode()?.let { MessageTurnCodec.buildDeepLink(it) }.orEmpty()
+                        }
+                        QrCodeDisplayDialog(
+                            title = "Turn Sync QR Code",
+                            subtitle = "Have your opponent scan this QR code to load your turn offline.",
+                            payload = qrTurnPayload,
+                            onScanAnother = {
+                                showQrTurnDisplayDialog = false
+                                showQrTurnScanDialog = true
+                            },
+                            onDismiss = {
+                                showQrTurnDisplayDialog = false
+                                viewModel.dismissTurnSyncPrompt()
+                            }
+                        )
+                    }
+
+                    // QR Code Turn / Invite Scanner Dialog
+                    if (showQrTurnScanDialog) {
+                        QrScannerDialog(
+                            title = "Scan Turn or Invite QR",
+                            subtitle = "Scan a turn code (`MCGT1:`) or join invite (`MCGJ2:` / `mcg://join`).",
+                            localeTag = effectiveLocale.code,
+                            onCodeScanned = { code ->
+                                showQrTurnScanDialog = false
+                                handleRawPayloadWithPermission(code, state.joinAsSpectator)
+                            },
+                            onDismiss = { showQrTurnScanDialog = false }
+                        )
+                    }
+
+                    val activePermissionNotice = state.permissionNotice
+                    if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
+                        AlertDialog(
+                            onDismissRequest = { viewModel.clearPermissionNotice() },
+                            title = { Text("Permission Required") },
+                            text = { Text(activePermissionNotice) },
+                            confirmButton = {
+                                Button(onClick = { viewModel.clearPermissionNotice() }) {
+                                    Text("OK")
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (::viewModel.isInitialized) {
+            viewModel.autoSaveActiveMatchIfNeeded()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::viewModel.isInitialized) {
+            syncSystemLocale(newConfig)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent == null || !::viewModel.isInitialized) return
+        // 1. NFC NDEF tag launch
+        NfcJoinManager.extractPayloadFromIntent(intent)?.let { nfcPayload ->
+            if (viewModel.handleIncomingRawPayload(nfcPayload) != null) return
+        }
+        // 2. Shared text from SMS / WhatsApp / Messenger (`ACTION_SEND`)
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.let { sharedText ->
+                if (viewModel.handleIncomingRawPayload(sharedText) != null) return
+            }
+        }
+        // 3. Direct USB Accessory attached — verify a genuine attached accessory via UsbManager
+        //    so untrusted third-party apps cannot spoof this intent to silently open a TCP server.
+        if (intent.action == "android.hardware.usb.action.USB_ACCESSORY_ATTACHED") {
+            val accessory = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(android.hardware.usb.UsbManager.EXTRA_ACCESSORY, android.hardware.usb.UsbAccessory::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(android.hardware.usb.UsbManager.EXTRA_ACCESSORY)
+            }
+            val usbManager = getSystemService(android.hardware.usb.UsbManager::class.java)
+            val attached = usbManager?.accessoryList
+            if (accessory != null && attached != null && attached.any { it == accessory }) {
+                viewModel.startUsbDirectHost()
+            }
+            return
+        }
+        // 4. Deep link (`mcg://join?...` or `mcg://turn?...`)
+        intent.data?.toString()?.let { uri ->
+            viewModel.handleIncomingRawPayload(uri)
+        }
+    }
+
+    private fun syncSystemLocale(config: Configuration) {
+        val deviceLocale = if (!config.locales.isEmpty) config.locales[0] else java.util.Locale.getDefault()
+        viewModel.updateSystemLocale(deviceLocale.toLanguageTag())
+    }
+
+    private fun launchShareSheet(text: String) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        val title = GameplayLocalization.ui("shareTableInvite", viewModel.uiState.value.effectiveLocale.code)
+        startActivity(Intent.createChooser(shareIntent, title))
+    }
+}

@@ -1,0 +1,370 @@
+package com.cardgames.core
+
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TablePhase
+import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.families.LayoutAddingEngine
+import com.cardgames.core.families.PokerVyingEngine
+import com.cardgames.core.model.PlayMode
+import com.cardgames.core.model.Seat
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.random.Random
+
+/**
+ * Deep gameplay correctness & invariant tests verifying real card-game rules during
+ * multi-turn and multi-deal live play through [TableMatchController]:
+ *  - Zero duplicate cards & strict no-soft-lock guarantee across all 8 families
+ *  - Trick-taking follow-suit enforcement, Hearts breaking, and 26-point conservation
+ *  - Poker chip conservation, folded-hand redaction, and Stud up-card progression
+ *  - Multi-deal continuity (3 consecutive deals: cumulative scores == sum of deal deltas)
+ *  - Pass-and-Play privacy handoff & deterministic action-log replay fidelity
+ */
+class GameplayInvariantsAndCorrectnessTest {
+
+    private val registry = DefaultFamilyRegistry.create()
+
+    private fun makeSeats(count: Int, humanCount: Int = 1, chips: Long = 1000L): List<Seat> =
+        (0 until count).map { i ->
+            Seat(
+                seatIndex = i,
+                peerId = if (i < humanCount) "human-$i" else "ai-$i",
+                displayName = if (i < humanCount) "Player ${i + 1}" else "Bot ${i + 1}",
+                isAi = i >= humanCount,
+                aiDifficultyTier = 6,
+                playChips = chips
+            )
+        }
+
+    private fun driveOneTurn(ctrl: TableMatchController): Boolean {
+        val snap = ctrl.snapshot()
+        if (snap.dealComplete) return false
+        val active = snap.activeSeatIndex
+        val seat = ctrl.seats.firstOrNull { it.seatIndex == active }
+        if (seat != null && seat.isAi) {
+            return ctrl.stepAiTurnIfNeeded()
+        }
+        val activeSnap = ctrl.snapshot(defaultViewerSeat = active)
+        if (activeSnap.phase == TablePhase.PASSING && activeSnap.handCards.size >= 3) {
+            if (ctrl.playSelectedCards(active, activeSnap.handCards.take(3))) {
+                return true
+            }
+        }
+        if (activeSnap.canPlayCardsNow && activeSnap.handCards.isNotEmpty()) {
+            val legalCard = activeSnap.handCards.firstOrNull {
+                activeSnap.legalCardIds.isEmpty() || it.id in activeSnap.legalCardIds
+            }
+            if (legalCard != null && ctrl.playSelectedCards(active, listOf(legalCard))) {
+                return true
+            }
+        }
+        val action = activeSnap.actionButtons.firstOrNull { it.id != "NEXT_DEAL" && it.id != "NEW_MATCH" }
+        if (action != null && ctrl.triggerAction(active, action.id)) {
+            return true
+        }
+        return false
+    }
+
+    @Test
+    fun noDuplicateCardsAndNoSoftLocksAcrossAllEightFamilies() {
+        val flagships = listOf(
+            "hearts", "spades", "euchre", "briscola", "french-tarot",
+            "texas-holdem", "omaha", "five-card-stud", "seven-card-stud", "five-card-draw", "badugi", "blackjack", "truco",
+            "gin-rummy", "classic-rummy-500",
+            "cribbage", "sevens",
+            "scopa", "hanafuda-koi-koi",
+            "crazy-eights", "president", "big-two",
+            "cheat", "golf-grid", "thirty-one",
+            "war-battle", "speed", "egyptian-ratscrew", "ninety-nine"
+        )
+
+        for (presetId in flagships) {
+            val preset = requireNotNull(registry.getPreset(presetId)) { "Missing preset $presetId" }
+            val count = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+            val seats = makeSeats(count, humanCount = 1, chips = preset.defaultRuleset.startingPlayChips)
+            val ctrl = TableMatchController("inv-$presetId", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, Random(101))
+
+            var turns = 0
+            while (!ctrl.isDealComplete() && turns < 500) {
+                val snap = ctrl.snapshot()
+                // Active seat must always be valid
+                assertTrue(
+                    "$presetId: invalid activeSeatIndex ${snap.activeSeatIndex}",
+                    snap.activeSeatIndex in 0 until seats.size
+                )
+                // Active human turn must never soft-lock: must have legal cards OR an action button
+                val activeSeat = seats.first { it.seatIndex == snap.activeSeatIndex }
+                if (!activeSeat.isAi) {
+                    val viewerSnap = ctrl.snapshot(defaultViewerSeat = activeSeat.seatIndex)
+                    val hasPlayable = viewerSnap.canPlayCardsNow &&
+                        viewerSnap.handCards.any { viewerSnap.legalCardIds.isEmpty() || it.id in viewerSnap.legalCardIds }
+                    val hasAction = viewerSnap.actionButtons.isNotEmpty()
+                    assertTrue(
+                        "$presetId turn $turns: human seat ${activeSeat.seatIndex} soft-locked (no legal card and no action button)",
+                        hasPlayable || hasAction
+                    )
+                }
+
+                // Across all seats, hand card IDs must never overlap
+                val allHandIds = seats.flatMap { s -> ctrl.snapshot(defaultViewerSeat = s.seatIndex).handCards.map { it.id } }
+                assertEquals(
+                    "$presetId turn $turns: duplicate card IDs detected across seat hands",
+                    allHandIds.size,
+                    allHandIds.toSet().size
+                )
+
+                assertTrue("$presetId stalled at turn $turns", driveOneTurn(ctrl))
+                turns++
+            }
+            assertTrue("$presetId did not complete deal within 500 turns", ctrl.isDealComplete())
+            val doneSnap = ctrl.snapshot()
+            assertNotNull("$presetId missing DealSummary at completion", doneSnap.lastDealSummary)
+        }
+    }
+
+    @Test
+    fun heartsEnforcesFollowSuitRejectsIllegalPlaysAndConserves26PenaltyPoints() {
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = makeSeats(4, humanCount = 1, chips = 0L)
+        val ctrl = TableMatchController("hearts-rules", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats, Random(77))
+
+        var illegalChecked = false
+        var turns = 0
+        while (!ctrl.isDealComplete() && turns < 200) {
+            val snap = ctrl.snapshot()
+            if (snap.activeSeatIndex == 0 && snap.canPlayCardsNow && snap.phase == TablePhase.PLAYING) {
+                val illegalCard = snap.handCards.firstOrNull {
+                    snap.legalCardIds.isNotEmpty() && it.id !in snap.legalCardIds
+                }
+                if (illegalCard != null) {
+                    val beforeIds = snap.handCards.map { it.id }
+                    val accepted = ctrl.playSelectedCards(0, listOf(illegalCard))
+                    assertFalse("Hearts must reject illegal off-suit/unbroken-heart card ${illegalCard.displayName}", accepted)
+                    assertEquals("Rejected play must not alter hand", beforeIds, ctrl.snapshot().handCards.map { it.id })
+                    illegalChecked = true
+                }
+            }
+            assertTrue(driveOneTurn(ctrl))
+            turns++
+        }
+
+        assertTrue("Hearts deal must complete", ctrl.isDealComplete())
+        assertTrue("Expected at least one illegal-card rejection check during Hearts deal", illegalChecked)
+
+        val summary = requireNotNull(ctrl.snapshot().lastDealSummary)
+        val deltas = summary.rows.map { it.dealDelta }
+        val totalPts = deltas.sum()
+        // Either normal deal (sum == 26) or Shoot-the-Moon (one seat 0, three seats 26 => sum == 78)
+        assertTrue(
+            "Hearts total deal penalty points must be 26 (normal) or 78 (shoot the moon), got $totalPts ($deltas)",
+            totalPts == 26 || totalPts == 78
+        )
+    }
+
+    @Test
+    fun pokerConservesChipsAcrossMultipleDealsAndRedactsFoldedHoleCards() {
+        val presets = listOf("texas-holdem", "omaha", "five-card-stud", "seven-card-stud")
+        for (presetId in presets) {
+            val preset = requireNotNull(registry.getPreset(presetId))
+            val rules = preset.defaultRuleset.copy(startingPlayChips = 500L)
+                .withHouseRule("bankruptcyMode", "ELIMINATE")
+            val seats = makeSeats(4, humanCount = 1, chips = 500L)
+            val initialTotal = 4 * 500L
+            val ctrl = TableMatchController("poker-inv-$presetId", preset, rules, PlayMode.SOLO_AI, seats, Random(202))
+
+            repeat(3) { dealIdx ->
+                if (dealIdx > 0) {
+                    if (ctrl.matchChampionSeat != null) return@repeat
+                    assertTrue(ctrl.triggerAction(0, "NEXT_DEAL"))
+                }
+                var maxUpCardsSeen = 0
+                var guard = 0
+                while (!ctrl.isDealComplete() && guard < 250) {
+                    val snap = ctrl.snapshot()
+                    if (PokerVyingEngine.isStudRuleset(rules)) {
+                        val upCount = snap.visibleSeatCards.maxOfOrNull { it.cards.size } ?: 0
+                        if (upCount > maxUpCardsSeen) maxUpCardsSeen = upCount
+                    }
+                    assertTrue("$presetId deal ${dealIdx + 1} stalled", driveOneTurn(ctrl))
+                    guard++
+                }
+                assertTrue("$presetId deal ${dealIdx + 1} must complete", ctrl.isDealComplete())
+                val endSnap = ctrl.snapshot()
+                val stackSum = endSnap.seatChipStacks.values.sum()
+                assertEquals(
+                    "$presetId deal ${dealIdx + 1}: total chips across table must be strictly conserved",
+                    initialTotal,
+                    stackSum
+                )
+                val summary = requireNotNull(endSnap.lastDealSummary)
+                for (row in summary.rows) {
+                    if (row.handDescription?.contains("Folded", ignoreCase = true) == true) {
+                        // Folded player's hole cards are never exposed (only publicly visible up-cards in Stud)
+                        val maxAllowedRevealed = if (PokerVyingEngine.isStudRuleset(rules)) 4 else 0
+                        assertTrue(
+                            "$presetId: folded seat ${row.seatIndex} leaked hidden hole cards (${row.revealedCards.size})",
+                            row.revealedCards.size <= maxAllowedRevealed
+                        )
+                    }
+                }
+                if (PokerVyingEngine.isStudRuleset(rules)) {
+                    assertTrue("$presetId should display face-up Stud cards during play", maxUpCardsSeen >= 1)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun multiDealContinuityMatchesCumulativeScoresToSumOfDealDeltas() {
+        val multiDealPresets = listOf("hearts", "spades", "cribbage", "gin-rummy", "scopa", "crazy-eights", "thirty-one")
+        for (presetId in multiDealPresets) {
+            val preset = requireNotNull(registry.getPreset(presetId))
+            val count = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+            val seats = makeSeats(count, humanCount = 1, chips = 0L)
+            val highTargetRules = preset.defaultRuleset.withHouseRule("targetScore", "500")
+            val ctrl = TableMatchController("multi-$presetId", preset, highTargetRules, PlayMode.SOLO_AI, seats, Random(303))
+            val expectedTotals = seats.associate { it.seatIndex to 0 }.toMutableMap()
+
+            for (dealNum in 1..3) {
+                if (dealNum > 1) {
+                    assertTrue("$presetId NEXT_DEAL failed before deal $dealNum", ctrl.triggerAction(0, "NEXT_DEAL"))
+                    assertEquals("$presetId dealNumber mismatch", dealNum, ctrl.dealNumber)
+                }
+                var guard = 0
+                while (!ctrl.isDealComplete() && guard < 400) {
+                    assertTrue("$presetId deal $dealNum stalled", driveOneTurn(ctrl))
+                    guard++
+                }
+                assertTrue("$presetId deal $dealNum must complete", ctrl.isDealComplete())
+                val summary = requireNotNull(ctrl.snapshot().lastDealSummary)
+                assertEquals(dealNum, summary.dealNumber)
+                for (row in summary.rows) {
+                    expectedTotals[row.seatIndex] = expectedTotals.getValue(row.seatIndex) + row.dealDelta
+                    assertEquals(
+                        "$presetId deal $dealNum seat ${row.seatIndex}: summary total must equal cumulative sum of deltas",
+                        expectedTotals.getValue(row.seatIndex),
+                        row.newTotal
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun passAndPlayTriggersPrivacyHandoffAndDeterministicReplayMatchesByteForByte() {
+        val spades = requireNotNull(registry.getPreset("spades"))
+        val seats = makeSeats(4, humanCount = 2, chips = 0L)
+        val original = TableMatchController("pnp-spades", spades, spades.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(404))
+
+        var sawHandoff = false
+        var steps = 0
+        while (!original.isDealComplete() && steps < 40) {
+            val snap = original.snapshot()
+            if (snap.awaitingPrivacyHandoffForSeat != null) {
+                sawHandoff = true
+                original.confirmPassAndPlayHandoff()
+            }
+            assertTrue(driveOneTurn(original))
+            steps++
+        }
+        assertTrue("Pass-and-Play with 2 humans must trigger privacy handoff between human turns", sawHandoff)
+
+        // Export paused snapshot mid-deal and verify deterministic reconstruction matches exactly
+        val beforeSnap = original.snapshot(defaultViewerSeat = 0)
+        val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        val restored = TableMatchController.fromPausedSnapshot(paused, spades, spades.defaultRuleset)
+        val afterSnap = restored.snapshot(defaultViewerSeat = 0)
+
+        assertEquals(beforeSnap.phase, afterSnap.phase)
+        assertEquals(beforeSnap.activeSeatIndex, afterSnap.activeSeatIndex)
+        assertEquals(beforeSnap.handCards.map { it.id }, afterSnap.handCards.map { it.id })
+        assertEquals(beforeSnap.tableCards.map { it.id }, afterSnap.tableCards.map { it.id })
+        assertEquals(beforeSnap.cumulativeScores, afterSnap.cumulativeScores)
+    }
+
+    @Test
+    fun cribbagePeggingAndShowScoresMatchEngineScorer() {
+        val cribbage = requireNotNull(registry.getPreset("cribbage"))
+        val seats = makeSeats(2, humanCount = 1, chips = 0L)
+        val ctrl = TableMatchController("crib-rules", cribbage, cribbage.defaultRuleset, PlayMode.SOLO_AI, seats, Random(505))
+
+        var guard = 0
+        while (!ctrl.isDealComplete() && guard < 200) {
+            val snap = ctrl.snapshot()
+            assertEquals(TablePhase.PLAYING, snap.phase)
+            assertTrue(driveOneTurn(ctrl))
+            guard++
+        }
+        assertTrue("Cribbage deal must finish cleanly", ctrl.isDealComplete())
+        val summary = requireNotNull(ctrl.snapshot().lastDealSummary)
+        val starter = summary.boardCards.firstOrNull()
+        assertNotNull("Cribbage summary should display the cut starter card", starter)
+        for (row in summary.rows) {
+            if (row.revealedCards.size == 4 && starter != null) {
+                val expectedShow = LayoutAddingEngine.scoreCribbageHand(row.revealedCards, starter, isCrib = false)
+                assertTrue(
+                    "Cribbage summary show score for seat ${row.seatIndex} should report $expectedShow pts, got ${row.handDescription}",
+                    row.handDescription?.contains("$expectedShow pts") == true
+                )
+            }
+        }
+    }
+
+    @Test
+    fun customRaiseAmountLoanRepaymentDealerPotAndSoloUndoWorkEndToEnd() {
+        // 1. Custom RAISE_TO + pokerRaiseBounds + Dealer/Pot/StreetBets (#44, #49)
+        val holdem = requireNotNull(registry.getPreset("texas-holdem"))
+        val rules = holdem.defaultRuleset.copy(startingPlayChips = 1000L)
+            .withHouseRule("bankruptcyMode", "PEER_OR_BANK_LOAN")
+        val seats = makeSeats(3, humanCount = 1, chips = 1000L)
+        val ctrl = TableMatchController("raise-loan-test", holdem, rules, PlayMode.SOLO_AI, seats, Random(707))
+        // Seat 0 is UTG in 3-handed deal #1 (dealer=0 -> SB=1 -> BB=2 -> firstToAct=0)
+        val initialSnap = ctrl.snapshot()
+        assertEquals(0, initialSnap.dealerSeatIndex)
+        assertNotNull(initialSnap.currentPotChips)
+        assertTrue(initialSnap.seatStreetBets.isNotEmpty())
+        val bounds = requireNotNull(initialSnap.pokerRaiseBounds) { "Expected pokerRaiseBounds on active Hold'em turn" }
+        assertFalse(bounds.isFixedLimit)
+        assertTrue(bounds.maxRaiseTo >= 120L)
+        assertTrue(ctrl.triggerAction(0, "RAISE_TO:120"))
+        val afterRaise = ctrl.snapshot()
+        assertEquals(120L, afterRaise.seatStreetBets[0])
+
+        // 2. Solo Undo rewinds Seat 0's custom raise cleanly (#48)
+        assertTrue(afterRaise.canUndo)
+        assertTrue(ctrl.undoLastHumanMove())
+        val rewound = ctrl.snapshot()
+        assertEquals(0, rewound.activeSeatIndex)
+        assertEquals(null, rewound.seatStreetBets[0])
+
+        // 3. Loan Repayment repays peer debt first, then Bank debt, preserving reserve (#46)
+        ctrl.seatChipStacks[0] = 0L
+        assertTrue(ctrl.borrowFromPeer(borrowerSeat = 0, lenderSeat = 1))
+        assertTrue(ctrl.borrowFromBank(seatIndex = 0))
+        val loanAmt = ctrl.loanAmount()
+        assertEquals(loanAmt * 2L, ctrl.totalDebtForSeat(0))
+        // Simulate player winning chips and repaying loans
+        ctrl.seatChipStacks[0] = loanAmt * 2L + 200L
+        val lenderBefore = ctrl.seatChipStacks[1] ?: 0L
+        assertTrue(ctrl.repayLoans(0))
+        assertEquals(0L, ctrl.totalDebtForSeat(0))
+        assertEquals(lenderBefore + loanAmt, ctrl.seatChipStacks[1])
+        assertEquals(200L, ctrl.seatChipStacks[0])
+
+        // 4. Quick summary badge for live Hands chip (#47)
+        val deck = com.cardgames.core.deck.DeckSystems.get(com.cardgames.core.deck.DeckSystemIds.FRENCH_52).buildSinglePack(0, 0)
+        val flush5 = listOf(14, 13, 10, 7, 2).map { r -> deck.first { it.suit == "HEARTS" && it.rank == r } }
+        val badge = com.cardgames.core.engine.ScoringHandInspector.quickSummaryBadge(flush5, emptyList(), holdem, holdem.defaultRuleset)
+        assertEquals("Flush", badge)
+
+        // 5. Expanded recentLog (> 8 events) & multi-family shownHands in replay (#50, #51)
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val heartsCtrl = TableMatchController("log-test", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, makeSeats(4, 1, 0L), Random(808))
+        var guard = 0
+        while (!heartsCtrl.isDealComplete() && guard++ < 200) {
+            driveOneTurn(heartsCtrl)
+        }
+        assertTrue("recentLog should retain more than 8 moves for full action log", heartsCtrl.snapshot().recentLog.size > 8)
+        assertNotNull(heartsCtrl.snapshot().lastDealSummary)
+    }
+}

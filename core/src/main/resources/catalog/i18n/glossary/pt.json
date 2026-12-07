@@ -1,0 +1,205 @@
+{
+  "locale": "pt",
+  "entries": {
+    "trick": {
+      "term": "Vaza",
+      "definition": "Uma rodada completa onde cada jogador baixa uma carta. A carta mais alta do naipe puxado—ou o maior trunfo—vence a vaza.",
+      "example": "Em Espadas, uma mão de 4 jogadores tem 13 vazas; quem ganha uma vaza começa a próxima."
+    },
+    "trump": {
+      "term": "Trunfo",
+      "definition": "Um naipe escolhido (ou cartas especiais no Tarô) que supera todas as cartas dos demais naipes durante a mão.",
+      "example": "Se Copas é trunfo e Paus foi puxado, sem Paus você pode cortar o A♣ com o 2♥."
+    },
+    "shoot-the-moon": {
+      "term": "Virar a Lua (Shoot the Moon)",
+      "definition": "Jogada ousada em Copas onde um jogador captura TODAS as cartas de penalidade para inverter o placar.",
+      "example": "Capturar todas as 13 Copas + Q♠ soma +26 aos rivais ou subtrai -26 de você."
+    },
+    "bower": {
+      "term": "Bower (Direito e Esquerdo)",
+      "definition": "Os dois maiores trunfos em Euchre e Five Hundred. O Direito é o Valete de trunfo e o Esquerdo o Valete da mesma cor.",
+      "example": "Com Espadas trunfo, J♠ é #1 e J♣ é #2 (contando como Espadas)."
+    },
+    "lead": {
+      "term": "Saída (Puxar)",
+      "definition": "Jogar a primeira carta de uma vaza, definindo o naipe que os outros devem seguir.",
+      "example": "Em Copas, quem tem o 2♣ faz a primeira saída."
+    },
+    "follow-suit": {
+      "term": "Seguir o naipe (Assistir)",
+      "definition": "Regra de jogar uma carta do mesmo naipe da saída sempre que você tiver alguma.",
+      "example": "Se Ouros foi puxado e você tem 4♦ e A♠, deve jogar 4♦."
+    },
+    "ruff": {
+      "term": "Cortar (Com trunfo)",
+      "definition": "Jogar um trunfo quando você não tem cartas do naipe puxado para ganhar a vaza.",
+      "example": "Sem Paus, você corta o A♣ rival com uma Espada baixa."
+    },
+    "slough": {
+      "term": "Descartar (Baldar)",
+      "definition": "Jogar uma carta fora do naipe e sem trunfo quando não pode seguir o naipe.",
+      "example": "Sem Ouros em Copas, você descarrega a Q♠ sobre o A♦ adversário."
+    },
+    "renege": {
+      "term": "Renúncia",
+      "definition": "Deixar ilegalmente de seguir o naipe tendo cartas dele na mão. O jogo bloqueia renúncias acidentais.",
+      "example": "Jogar Espadas ainda tendo Copas em saída de Copas é renúncia."
+    },
+    "break-trump": {
+      "term": "Quebrar trunfo / Copas",
+      "definition": "Primeira vez que trunfo ou Copas entra em outra vaza; muitos jogos proíbem sair com esse naipe antes disso.",
+      "example": "Em Espadas, não saia de Espadas antes de alguém cortar com Espadas."
+    },
+    "nil": {
+      "term": "Zero (Nil) e Zero Cego",
+      "definition": "Aposta de zero vazas em Espadas ou Oh Hell (+100 ou +200 pontos; ganhar 1 vaza aplica a mesma penalidade).",
+      "example": "Seu parceiro aposta 6 e cobre suas cartas arriscadas durante o Nil."
+    },
+    "bags": {
+      "term": "Sacos (Vazas extras)",
+      "definition": "Vazas vencidas além da aposta em Espadas (+1 ponto e 1 saco; 10 sacos tiram -100 pontos).",
+      "example": "Apostar 5 e fazer 7 rende 52 pontos e 2 sacos."
+    },
+    "screw-the-dealer": {
+      "term": "Trava do carteador (Hook)",
+      "definition": "Regra que impede o carteador de fazer a soma das apostas igual ao total de vazas da rodada.",
+      "example": "Em 7 vazas com 5 já apostadas, o carteador não pode apostar 2."
+    },
+    "kitty": {
+      "term": "Viúva / Monte (Kitty)",
+      "definition": "Cartas reservadas viradas para baixo para troca do vencedor do leilão ou definição do trunfo.",
+      "example": "No Skat, o declarante pega as 2 cartas do monte e descarta 2."
+    },
+    "marriage": {
+      "term": "Casamento (Rei e Dama)",
+      "definition": "Ter Rei e Dama do mesmo naipe (Pinochle, 66, Belote). Em trunfo vale o dobro (40 vs 20).",
+      "example": "Declarar K♥ + Q♥ com Copas trunfo soma 40 pontos."
+    },
+    "ace-ten": {
+      "term": "Ordem Ás-Dez",
+      "definition": "Sistema europeu clássico onde Ás (11 pts) e Dez/Três (10 pts) superam Rei (4), Dama (3) e Valete (2).",
+      "example": "Na Sueca, Briscola e Skat, o 10 (ou 7 na Sueca) vale 10 pontos acima do Rei."
+    },
+    "misere": {
+      "term": "Misère (Nulo)",
+      "definition": "Contrato especial sem trunfo para não fazer nenhuma vaza.",
+      "example": "No Nulo Aberto, o jogador mostra suas cartas e ainda evita todas as vazas."
+    },
+    "ante-blinds": {
+      "term": "Ante e Blinds",
+      "definition": "Apostas obrigatórias iniciais. O Ante é pago por todos; Small e Big Blind giram à esquerda do dealer.",
+      "example": "No Texas Hold'em, os blinds garantem ação em toda mão."
+    },
+    "hole-community": {
+      "term": "Cartas fechadas e comunitárias",
+      "definition": "Cartas fechadas são privadas; comunitárias (Flop, Turn, River) ficam abertas no centro para todos.",
+      "example": "No Omaha, combine exatamente 2 das 4 fechadas com 3 comunitárias."
+    },
+    "side-pot": {
+      "term": "All-In e Pote Paralelo",
+      "definition": "Quando alguém vai All-In com menos fichas, jogadores mais profundos continuam apostando num Pote Paralelo.",
+      "example": "A vai All-In de 100; B e C apostam mais 200 no pote paralelo."
+    },
+    "straddle": {
+      "term": "Straddle",
+      "definition": "Aposta cega voluntária (2× o Big Blind) antes de ver as cartas à esquerda do Big Blind.",
+      "example": "Em blinds 10/20, um straddle de 40 dobra as apostas."
+    },
+    "run-it-twice": {
+      "term": "Bater duas vezes (Run It Twice)",
+      "definition": "Após todos irem All-In, o restante do bordo é distribuído duas vezes—cada bordo vale metade do pote.",
+      "example": "Vencendo o 1º bordo e perdendo o 2º, divide-se o pote 50/50."
+    },
+    "lowball": {
+      "term": "Lowball (A–5 vs 2–7)",
+      "definition": "Pôquer onde vence a MENOR mão. Em A–5 o Ás é baixo; em 2–7 o Ás é alto e sequências/flushes atrapalham.",
+      "example": "Em 2-7 Triple Draw, 7-5-4-3-2 de naipes variados é imbatível."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo (Divisão 8+)",
+      "definition": "Metade do pote vai para a maior mão e metade para a menor qualificada (5 cartas ≤ 8).",
+      "example": "No Omaha Hi-Lo, A-2 busca A-2-3-4-5 baixo e flush alto."
+    },
+    "showdown": {
+      "term": "Showdown (Abertura)",
+      "definition": "Revelação final das mãos após a última rodada de apostas. Cartas desistidas ficam ocultas.",
+      "example": "Se todos desistirem da sua aposta, você leva sem mostrar."
+    },
+    "meld": {
+      "term": "Jogo / Combinação (Trinca e Sequência)",
+      "definition": "Combinação válida no rummy: Trinca/Quadra (3–4 iguais) ou Sequência (3+ seguidas do mesmo naipe).",
+      "example": "7♠-7♥-7♦ é trinca; 9♣-10♣-J♣-Q♣ é sequência."
+    },
+    "pure-sequence": {
+      "term": "Sequência Pura",
+      "definition": "Sequência seguida do mesmo naipe sem coringas—obrigatória no Indian Rummy.",
+      "example": "4♥-5♥-6♥ é pura; 4♥-Coringa-6♥ não é."
+    },
+    "deadwood": {
+      "term": "Cartas mortas (Deadwood)",
+      "definition": "Cartas soltas fora de jogos. Figuras valem 10 e Ás vale 1.",
+      "example": "No Gin Rummy, só se bate (Knock) com 10 pontos ou menos."
+    },
+    "knock-gin": {
+      "term": "Bater (Knock) e Gin",
+      "definition": "Encerrar a mão com ≤ 10 pontos soltos. Bater com 0 é 'Gin' (+25 pontos extras).",
+      "example": "Com apenas um 3♦ solto, você bate com 3 pontos."
+    },
+    "undercut": {
+      "term": "Undercut",
+      "definition": "Quando o defensor iguala ou fica abaixo dos pontos soltos de quem bateu, levando +25 pontos.",
+      "example": "Alice bate com 8; Bob encaixa carta para 6 e vence o Undercut."
+    },
+    "lay-off": {
+      "term": "Encaixar (Lay Off)",
+      "definition": "Adicionar cartas soltas em jogos já abertos na mesa para diminuir seus pontos.",
+      "example": "Em 6♠-7♠-8♠ você pode encaixar 5♠ ou 9♠."
+    },
+    "canasta": {
+      "term": "Canastra (Limpa vs Suja)",
+      "definition": "Jogo de 7 cartas iguais: Limpa sem coringas (+500 pts); Suja com 2 ou Jokers (+300 pts).",
+      "example": "Completar uma Canastra é necessário para bater."
+    },
+    "crib": {
+      "term": "O Crib",
+      "definition": "Mão extra de 4 cartas do carteador no Cribbage formada pelos descartes iniciais.",
+      "example": "Evite jogar 5s ou pares no Crib do adversário."
+    },
+    "pegging-go": {
+      "term": "Pegging e 'Go'",
+      "definition": "Fase de contagem até 31 no Cribbage somando 15 (+2), pares e sequências. Sem jogada, diga 'Go'.",
+      "example": "Baixar um 7 sobre um 8 faz 15 (+2 pontos)."
+    },
+    "muggins": {
+      "term": "Muggins",
+      "definition": "Regra opcional do Cribbage onde o rival reivindica pontos que você esqueceu de somar.",
+      "example": "Se esquecer um 15-2, seu rival marca esses 2 pontos."
+    },
+    "skunk": {
+      "term": "Skunk e Duplo Skunk",
+      "definition": "Vitória elástica no Cribbage (121 pts): rival abaixo de 91 vale 2×; abaixo de 61 vale 4×.",
+      "example": "Fechar 121 contra 84 conquista um Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Limpa / Scopa",
+      "definition": "Capturar todas as cartas restantes da mesa de uma vez, ganhando bônus.",
+      "example": "Usar um 9 para levar um 4 e um 5 sozinhos marca uma Scopa (+1 pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku e Koi-Koi",
+      "definition": "No Hanafuda Koi-Koi, 'Yaku' é uma combinação floral. Você escolhe encerrar ou gritar 'Koi-Koi!' arriscando por mais pontos.",
+      "example": "Taça de Saquê (set) + Cerejeira (mar) formam 5 pontos."
+    },
+    "shedding-climbing": {
+      "term": "Descarte vs Escalada",
+      "definition": "Em descarte (Mau-Mau) iguala-se naipe/valor; em escalada (Big Two, Presidente) supera-se a combinação anterior.",
+      "example": "Em Big Two, 2♠ vence o Ás e um full só perde para full maior ou bomba."
+    },
+    "revolution": {
+      "term": "Revolução",
+      "definition": "Regra célebre de Daifugō/Presidente: baixar quatro cartas iguais inverte a força de todo o baralho.",
+      "example": "Quatro 6s fazem os 3s vencerem os 2s."
+    }
+  }
+}

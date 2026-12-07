@@ -1,0 +1,24 @@
+Multiplayer Card Games
+Copyright (c) 2026 Multiplayer Card Games Contributors
+Licensed under the MIT License (see LICENSE).
+
+This distribution includes third-party open-source software and open fonts:
+
+1. Fraunces (app/src/main/res/font/fraunces.ttf)
+   Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+
+2. Plus Jakarta Sans (app/src/main/res/font/plus_jakarta_sans.ttf)
+   Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+
+3. AndroidX & Jetpack Libraries — Copyright (c) The Android Open Source Project (Apache-2.0)
+4. Kotlin Standard Library, Coroutines, Serialization & Annotations — Copyright (c) JetBrains s.r.o. (Apache-2.0)
+5. OkHttp & Okio — Copyright (c) Square, Inc. (Apache-2.0)
+6. Guava ListenableFuture — Copyright (c) The Guava Authors / Google LLC (Apache-2.0)
+7. Google Play Services Nearby — Copyright (c) Google LLC (Google APIs Terms of Service)
+
+See THIRD_PARTY_LICENSES.md and app/src/main/assets/licenses/ for full license texts and trademark notices.
+QR Code is a registered trademark of DENSO WAVE INCORPORATED in Japan and in other countries.
+Bluetooth is a registered trademark of Bluetooth SIG, Inc. Wi-Fi and Wi-Fi Direct are registered trademarks of Wi-Fi Alliance.
+Android and Google Play are trademarks of Google LLC.

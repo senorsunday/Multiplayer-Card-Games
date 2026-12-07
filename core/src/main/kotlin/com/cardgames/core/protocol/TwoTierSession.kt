@@ -1,0 +1,757 @@
+package com.cardgames.core.protocol
+
+import com.cardgames.core.crypto.*
+import com.cardgames.core.model.*
+import java.math.BigInteger
+import java.security.SecureRandom
+
+/**
+ * Abstract P2P transport seam.
+ * Concrete Android adapters (Nearby Connections, LAN NSD+TCP, WebRTC DataChannels)
+ * and the in-memory test harness implement this interface.
+ */
+interface PeerTransport {
+    val localPeerId: String
+    fun sendToPeer(targetPeerId: String, message: TableMessage)
+    fun broadcast(message: TableMessage)
+    fun setMessageListener(listener: (fromPeerId: String, message: TableMessage) -> Unit)
+    fun connectedPeerIds(): Set<String>
+    fun setConnectionLifecycleListener(
+        onPeerDisconnected: (peerId: String) -> Unit = {},
+        onReconnected: () -> Unit = {}
+    ) = Unit
+}
+
+sealed class TableMessage {
+    data class LobbySync(
+        val matchId: String,
+        val hostPeerId: String,
+        val rulesetCode: String,
+        val playTempo: PlayTempo,
+        val fairPlayMode: FairPlayMode,
+        val seats: List<Seat>,
+        val spectators: List<Spectator>,
+        val initialDealSeed: Long = 0L
+    ) : TableMessage()
+
+    // Private Shuffling (full-mesh 2..10 turn-based)
+    data class ShufflePass(val dealId: String, val stepIndex: Int, val deckHex: List<String>) : TableMessage()
+    data class LockSlotsPass(val dealId: String, val stepIndex: Int, val lockedHex: List<String>) : TableMessage()
+    data class PrivateSlotKeyShare(val dealId: String, val slotId: Int, val keyHex: String) : TableMessage()
+    data class PublicSlotKeyReveal(val dealId: String, val slotId: Int, val keyHex: String) : TableMessage()
+    data class PassCardKeyShare(val dealId: String, val slotId: Int, val recipientPeerId: String, val keyHex: String) : TableMessage()
+    data class ResignUndrawnKeys(val dealId: String, val keysHex: Map<Int, String>) : TableMessage()
+
+    // Commit-Reveal
+    data class CommitBroadcast(val commit: SignedCommit) : TableMessage()
+    data class RevealBroadcast(val reveal: SignedReveal) : TableMessage()
+
+    // Host-Dealt (star-relayed Real-Time or >10 peers)
+    data class HostCommitBroadcast(val commitment: HostDealCommitment) : TableMessage()
+    data class HostPrivateHandGrant(val dealId: String, val targetPeerId: String, val slotToCardId: Map<Int, Int>) : TableMessage()
+    data class HostPublicCardReveal(val dealId: String, val slotId: Int, val cardId: Int) : TableMessage()
+    data class HostAuditBroadcast(val auditReveal: HostDealAuditReveal) : TableMessage()
+    data class RaceClaimMessage(val claim: RaceClaim) : TableMessage()
+    data class RaceVerdictBroadcast(val verdict: RaceVerdict) : TableMessage()
+
+    // Drop-In Between-Deal House-Rule proposal & voting
+    data class HouseRuleProposal(
+        val proposalId: String,
+        val key: String,
+        val value: String,
+        val proposedByPeerId: String
+    ) : TableMessage()
+
+    data class HouseRuleVote(
+        val proposalId: String,
+        val voterPeerId: String,
+        val approve: Boolean
+    ) : TableMessage()
+
+    // Live Lobby Presence & Deterministic Seat Moves (Issues #15, #55, #59, #60)
+    data class PeerHello(
+        val roomCode: String,
+        val peerId: String,
+        val displayName: String,
+        val isSpectator: Boolean = false
+    ) : TableMessage()
+
+    data class SeatMove(
+        val matchId: String,
+        val sequenceNumber: Int,
+        val seatIndex: Int,
+        val encodedAction: String
+    ) : TableMessage()
+
+    /** Pre-game lobby ready-check & optional guest seat claim (Issue #60). */
+    data class PeerReady(
+        val roomCode: String,
+        val peerId: String,
+        val ready: Boolean,
+        val claimedSeatIndex: Int = -1
+    ) : TableMessage()
+
+    /** Live pre-game / post-match host ruleset & preset broadcast (Issues #58, #60). */
+    data class LobbyRulesPreview(
+        val roomCode: String,
+        val presetId: String,
+        val rulesetCode: String,
+        val seatCount: Int
+    ) : TableMessage()
+
+    /** Mid-game reconnect request from a returning peer (Issue #59). */
+    data class ResyncRequest(
+        val matchId: String,
+        val peerId: String,
+        val displayName: String
+    ) : TableMessage()
+
+    /** Deterministic deal state snapshot sent by host to a reconnecting peer (Issue #59). */
+    data class ResyncState(
+        val matchId: String,
+        val presetId: String,
+        val rulesetCode: String,
+        val dealNumber: Int,
+        val dealSeed: Long,
+        val actionHistory: List<String>,
+        val cumulativeScores: Map<Int, Int>,
+        val seats: List<Seat>,
+        val spectators: List<Spectator>,
+        val botHeldSeats: Set<Int> = emptySet()
+    ) : TableMessage()
+
+    /** Broadcast when an AFK / disconnected seat is temporarily held or reclaimed from AI (Issues #54, #59). */
+    data class SeatBotTakeover(
+        val matchId: String,
+        val seatIndex: Int,
+        val botHolding: Boolean
+    ) : TableMessage()
+
+    /** Broadcast when a backup peer assumes Host authority after the previous Host drops mid-match. */
+    data class HostMigration(
+        val matchId: String,
+        val newHostPeerId: String,
+        val term: Int
+    ) : TableMessage()
+}
+
+/**
+ * Deterministic in-memory transport supporting both Full-Mesh and Host-Star relay topologies (up to 32+ peers),
+ * plus deterministic disconnect/reconnect fault injection for P2P resiliency tests.
+ */
+class InMemoryTransportHub(val starHostPeerId: String? = null) {
+    private val listeners = linkedMapOf<String, (String, TableMessage) -> Unit>()
+    private val disconnectListeners = linkedMapOf<String, (String) -> Unit>()
+    private val reconnectListeners = linkedMapOf<String, () -> Unit>()
+    private val disconnectedPeers = linkedSetOf<String>()
+    var routedMessageCount: Int = 0
+        private set
+
+    fun simulateDisconnect(peerId: String) {
+        if (!disconnectedPeers.add(peerId)) return
+        for ((destId, cb) in disconnectListeners.entries.toList()) {
+            if (destId == peerId || destId in disconnectedPeers) continue
+            cb(peerId)
+        }
+    }
+
+    fun simulateReconnect(peerId: String) {
+        if (!disconnectedPeers.remove(peerId)) return
+        reconnectListeners[peerId]?.invoke()
+    }
+
+    fun createTransport(peerId: String): PeerTransport = object : PeerTransport {
+        override val localPeerId: String = peerId
+
+        override fun sendToPeer(targetPeerId: String, message: TableMessage) {
+            if (peerId in disconnectedPeers || targetPeerId in disconnectedPeers) return
+            routedMessageCount++
+            listeners[targetPeerId]?.invoke(peerId, message)
+        }
+
+        override fun broadcast(message: TableMessage) {
+            if (peerId in disconnectedPeers) return
+            for ((destId, listener) in listeners.entries.toList()) {
+                if (destId == peerId || destId in disconnectedPeers) continue
+                // In star topology, non-host broadcasts route to the host which relays downstream
+                if (starHostPeerId != null && peerId != starHostPeerId && destId != starHostPeerId) continue
+                routedMessageCount++
+                listener(peerId, message)
+            }
+        }
+
+        override fun setMessageListener(listener: (fromPeerId: String, message: TableMessage) -> Unit) {
+            listeners[peerId] = listener
+        }
+
+        override fun connectedPeerIds(): Set<String> = listeners.keys - peerId - disconnectedPeers
+
+        override fun setConnectionLifecycleListener(
+            onPeerDisconnected: (peerId: String) -> Unit,
+            onReconnected: () -> Unit
+        ) {
+            disconnectListeners[peerId] = onPeerDisconnected
+            reconnectListeners[peerId] = onReconnected
+        }
+    }
+}
+
+/**
+ * Two-Tier Match Session coordinator.
+ * Enforces automatic Fair-Play Mode selection, Spectator Privacy, Rule Lock vs. Between-Deal voting,
+ * Private Shuffling primitives, and Host-Dealt Star-Arbiter auditing.
+ */
+class CardTableSession(
+    val profile: PlayerProfile,
+    val transport: PeerTransport,
+    val isSpectator: Boolean = false,
+    private val rng: SecureRandom = SecureRandom()
+) {
+    val localPeerId: String = profile.publicKeyHex
+
+    var matchId: String = ""
+        private set
+    var hostPeerId: String = ""
+        private set
+    var ruleset: Ruleset? = null
+        private set
+    var playTempo: PlayTempo = PlayTempo.TURN_BASED
+        private set
+    var fairPlayMode: FairPlayMode = FairPlayMode.PRIVATE_SHUFFLING
+        private set
+    var seats: List<Seat> = emptyList()
+        private set
+    var spectators: List<Spectator> = emptyList()
+        private set
+
+    // Active Deal cryptographic state
+    private var activeDealId: String? = null
+    private var activeParticipantOrder: List<String> = emptyList()
+    private var privatePeer: PrivateShufflingPeer? = null
+    private var lockedSlotCiphertexts: Map<Int, BigInteger> = emptyMap()
+    private val receivedPrivateKeys: MutableMap<Int, MutableMap<String, BigInteger>> = HashMap()
+    private val publicRevealedKeys: MutableMap<Int, MutableMap<String, BigInteger>> = HashMap()
+
+    // Decrypted local Hand & Public Table cards
+    val myPrivateHandSlotToCard: MutableMap<Int, Int> = linkedMapOf()
+    val publicRevealedSlotToCard: MutableMap<Int, Int> = linkedMapOf()
+
+    // Commit-Reveal tracking
+    val verifiedCommits: MutableMap<String, MutableMap<String, SignedCommit>> = HashMap()
+    val verifiedReveals: MutableMap<String, MutableMap<String, SignedReveal>> = HashMap()
+
+    // Host-Dealt audit & race arbitration state
+    var hostCommitment: HostDealCommitment? = null
+        private set
+    var lastAuditPassed: Boolean? = null
+        private set
+    private var pendingHostAuditReveal: HostDealAuditReveal? = null
+    private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
+    val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
+    private var hostRaceSeq: Long = 0L
+    private var hostTerm: Int = 0
+
+    // Between-Deal House-Rule proposals
+    private data class PendingProposal(val key: String, val value: String, val votes: MutableMap<String, Boolean>)
+    private val pendingProposals: MutableMap<String, PendingProposal> = HashMap()
+    var lastRejectedReason: String? = null
+        private set
+
+    companion object {
+        private const val MAX_DECK_CARDS = 1024
+        private const val MAX_PENDING_PROPOSALS = 32
+    }
+
+    init {
+        transport.setMessageListener(::onMessage)
+    }
+
+    /** Allows a higher-level session coordinator to multiplex messages into this [CardTableSession]. */
+    fun dispatchMessage(fromPeerId: String, message: TableMessage) = onMessage(fromPeerId, message)
+
+    fun hostSetupLobby(
+        matchId: String,
+        ruleset: Ruleset,
+        playTempo: PlayTempo,
+        seats: List<Seat>,
+        spectators: List<Spectator> = emptyList(),
+        initialDealSeed: Long = 0L
+    ) {
+        val resolvedMode = FairPlayResolver.resolve(playTempo, seats.size)
+        val sync = TableMessage.LobbySync(
+            matchId = matchId,
+            hostPeerId = localPeerId,
+            rulesetCode = RulesetCodec.toShareCode(ruleset),
+            playTempo = playTempo,
+            fairPlayMode = resolvedMode,
+            seats = seats,
+            spectators = spectators,
+            initialDealSeed = initialDealSeed
+        )
+        applyLobbySync(sync)
+        transport.broadcast(sync)
+    }
+
+    /**
+     * Starts a Deal using whichever Fair-Play Mode was resolved for this table:
+     *  - PRIVATE_SHUFFLING: joint multi-peer Mental Poker shuffle + per-slot locking (Spectators excluded from keys).
+     *  - HOST_DEALT: Host commits signed deck hash, distributes private hands only to active Seats (never Spectators).
+     */
+    fun hostStartDeal(
+        dealId: String,
+        totalCards: Int,
+        cardsPerSeat: Int,
+        publicPoolCount: Int = 0
+    ) {
+        require(localPeerId == hostPeerId) { "Only the Host can initiate a Deal" }
+        val activeSeatPeers = seats.filter { !it.sittingOut }.map { it.peerId }
+        activeDealId = dealId
+        activeParticipantOrder = activeSeatPeers
+        myPrivateHandSlotToCard.clear()
+        publicRevealedSlotToCard.clear()
+        receivedPrivateKeys.clear()
+        publicRevealedKeys.clear()
+        lastAuditPassed = null
+
+        if (fairPlayMode == FairPlayMode.PRIVATE_SHUFFLING) {
+            val peer = PrivateShufflingPeer(localPeerId, dealId, totalCards, rng)
+            privatePeer = peer
+            val shuffled = peer.shuffleAndEncryptDeck(peer.initialPlaintextDeck())
+            val nextPeer = activeSeatPeers.getOrNull(1)
+            if (nextPeer != null) {
+                transport.sendToPeer(nextPeer, TableMessage.ShufflePass(dealId, 1, shuffled.map { it.toString(16) }))
+            }
+        } else {
+            val deckOrder = (0 until totalCards).shuffled(rng)
+            val (commitment, auditReveal) = HostDealtAudit.createCommitment(profile, dealId, deckOrder, rng)
+            hostCommitment = commitment
+            pendingHostAuditReveal = auditReveal
+            transport.broadcast(TableMessage.HostCommitBroadcast(commitment))
+
+            var cursor = 0
+            for (seatPeer in activeSeatPeers) {
+                val handMap = linkedMapOf<Int, Int>()
+                repeat(cardsPerSeat) {
+                    val slot = cursor++
+                    handMap[slot] = deckOrder[slot]
+                }
+                if (seatPeer == localPeerId) {
+                    myPrivateHandSlotToCard.putAll(handMap)
+                } else {
+                    // Spectators are never in activeSeatPeers and never receive HostPrivateHandGrant
+                    transport.sendToPeer(seatPeer, TableMessage.HostPrivateHandGrant(dealId, seatPeer, handMap))
+                }
+            }
+            repeat(publicPoolCount) {
+                val slot = cursor++
+                val cardId = deckOrder[slot]
+                publicRevealedSlotToCard[slot] = cardId
+                transport.broadcast(TableMessage.HostPublicCardReveal(dealId, slot, cardId))
+            }
+        }
+    }
+
+    /**
+     * Private Shuffling: deals a specific slot privately to [recipientPeerId].
+     * Every active peer except [recipientPeerId] sends its inverse slot key directly to [recipientPeerId].
+     * Spectators never receive private slot keys.
+     */
+    fun releaseSlotPrivatelyTo(slotId: Int, recipientPeerId: String) {
+        if (isSpectator || localPeerId == recipientPeerId) return
+        val dealId = requireNotNull(activeDealId)
+        val peer = requireNotNull(privatePeer)
+        val keyHex = peer.releaseDecryptionKeyForSlot(slotId).toString(16)
+        transport.sendToPeer(recipientPeerId, TableMessage.PrivateSlotKeyShare(dealId, slotId, keyHex))
+    }
+
+    /**
+     * Private Shuffling: reveals a slot publicly (community card, table pool, played trick, Showdown).
+     */
+    fun revealSlotPublicly(slotId: Int) {
+        if (isSpectator) return
+        val dealId = requireNotNull(activeDealId)
+        val peer = requireNotNull(privatePeer)
+        val key = peer.releaseDecryptionKeyForSlot(slotId)
+        val msg = TableMessage.PublicSlotKeyReveal(dealId, slotId, key.toString(16))
+        recordPublicKey(localPeerId, slotId, key)
+        transport.broadcast(msg)
+    }
+
+    /**
+     * Private Shuffling: passes an owned slot privately to another Seat (Hearts pass / President tax).
+     */
+    fun passSlotPrivately(slotId: Int, recipientPeerId: String) {
+        if (isSpectator) return
+        val dealId = requireNotNull(activeDealId)
+        val peer = requireNotNull(privatePeer)
+        myPrivateHandSlotToCard.remove(slotId)
+        val keyHex = peer.releaseDecryptionKeyForSlot(slotId).toString(16)
+        transport.sendToPeer(recipientPeerId, TableMessage.PassCardKeyShare(dealId, slotId, recipientPeerId, keyHex))
+    }
+
+    /**
+     * Marks a Poker/Vying slot as folded so its decryption key is never published.
+     */
+    fun foldPrivateSlot(slotId: Int) {
+        privatePeer?.markSlotFoldedSecret(slotId)
+    }
+
+    fun submitCommitReveal(phaseId: String, choice: String): SignedReveal {
+        val dealId = requireNotNull(activeDealId)
+        val (commit, reveal) = CommitReveal.createCommit(profile, dealId, phaseId, choice, rng)
+        recordCommit(commit)
+        transport.broadcast(TableMessage.CommitBroadcast(commit))
+        return reveal
+    }
+
+    fun broadcastReveal(reveal: SignedReveal) {
+        recordReveal(reveal)
+        transport.broadcast(TableMessage.RevealBroadcast(reveal))
+    }
+
+    fun hostPublishPostDealAudit() {
+        require(localPeerId == hostPeerId) { "Only Host publishes post-Deal audit" }
+        val reveal = requireNotNull(pendingHostAuditReveal)
+        val ok = HostDealtAudit.verifyPostDealAudit(
+            requireNotNull(hostCommitment),
+            reveal,
+            publicRevealedSlotToCard + myPrivateHandSlotToCard
+        )
+        lastAuditPassed = ok
+        transport.broadcast(TableMessage.HostAuditBroadcast(reveal))
+    }
+
+    fun submitRealTimeRaceClaim(raceId: String, timestampMs: Long) {
+        val dealId = requireNotNull(activeDealId)
+        val claim = HostDealtAudit.signRaceClaim(profile, dealId, raceId, timestampMs)
+        if (localPeerId == hostPeerId) {
+            handleRaceClaimAtHost(claim)
+        } else {
+            transport.sendToPeer(hostPeerId, TableMessage.RaceClaimMessage(claim))
+        }
+    }
+
+    fun hostFinalizeRace(raceId: String): RaceVerdict? {
+        require(localPeerId == hostPeerId)
+        val dealId = requireNotNull(activeDealId)
+        val claims = hostRaceClaims.remove(raceId).orEmpty()
+        val verdict = HostDealtAudit.arbitrateRace(profile, dealId, raceId, claims, ++hostRaceSeq) ?: return null
+        verifiedRaceVerdicts[raceId] = verdict
+        transport.broadcast(TableMessage.RaceVerdictBroadcast(verdict))
+        return verdict
+    }
+
+    fun proposeBetweenDealHouseRule(proposalId: String, key: String, value: String): Boolean {
+        val rs = requireNotNull(ruleset)
+        if (rs.ruleLockEnabled) {
+            lastRejectedReason = "Rule Lock is enabled for this Structured Match"
+            return false
+        }
+        val prop = TableMessage.HouseRuleProposal(proposalId, key, value, localPeerId)
+        pendingProposals[proposalId] = PendingProposal(key, value, mutableMapOf(localPeerId to true))
+        transport.broadcast(prop)
+        return true
+    }
+
+    fun voteOnHouseRule(proposalId: String, approve: Boolean) {
+        if (isSpectator) return
+        val vote = TableMessage.HouseRuleVote(proposalId, localPeerId, approve)
+        applyHouseRuleVote(vote)
+        transport.broadcast(vote)
+    }
+
+    private fun isActiveParticipant(peerId: String): Boolean =
+        activeParticipantOrder.isEmpty() || peerId in activeParticipantOrder
+
+    private fun isValidMentalPokerDeck(deck: List<BigInteger>): Boolean =
+        deck.size in 1..MAX_DECK_CARDS &&
+            deck.all { CardCryptoGroup.isValidGroupElement(it) } &&
+            deck.toSet().size == deck.size
+
+    private fun onMessage(fromPeerId: String, msg: TableMessage) {
+        val isFromCurrentHost = hostPeerId.isEmpty() || fromPeerId.isBlank() || fromPeerId == hostPeerId
+        when (msg) {
+            is TableMessage.LobbySync -> {
+                if (!isFromCurrentHost) return
+                applyLobbySync(msg)
+            }
+
+            is TableMessage.ShufflePass -> {
+                if (isSpectator) return
+                if (activeParticipantOrder.isNotEmpty()) {
+                    val myIdx = activeParticipantOrder.indexOf(localPeerId)
+                    if (myIdx <= 0 || msg.stepIndex != myIdx) return
+                    if (fromPeerId.isNotBlank() && fromPeerId != activeParticipantOrder[myIdx - 1]) return
+                }
+                if (msg.deckHex.size !in 1..MAX_DECK_CARDS) return
+                val deck = runCatching { msg.deckHex.map { BigInteger(it, 16) } }.getOrNull() ?: return
+                if (!isValidMentalPokerDeck(deck)) return
+                activeDealId = msg.dealId
+                val peer = PrivateShufflingPeer(localPeerId, msg.dealId, deck.size, rng)
+                privatePeer = peer
+                val nextDeck = peer.shuffleAndEncryptDeck(deck)
+                val nextIdx = msg.stepIndex + 1
+                if (nextIdx < activeParticipantOrder.size) {
+                    transport.sendToPeer(
+                        activeParticipantOrder[nextIdx],
+                        TableMessage.ShufflePass(msg.dealId, nextIdx, nextDeck.map { it.toString(16) })
+                    )
+                } else if (activeParticipantOrder.isNotEmpty()) {
+                    // Begin LockSlotsPass from peer 0
+                    transport.sendToPeer(
+                        activeParticipantOrder[0],
+                        TableMessage.LockSlotsPass(msg.dealId, 0, nextDeck.map { it.toString(16) })
+                    )
+                }
+            }
+
+            is TableMessage.LockSlotsPass -> {
+                if (msg.lockedHex.size !in 1..MAX_DECK_CARDS) return
+                val deck = runCatching { msg.lockedHex.map { BigInteger(it, 16) } }.getOrNull() ?: return
+                if (!isValidMentalPokerDeck(deck)) return
+                if (msg.stepIndex == activeParticipantOrder.size) {
+                    // Only the final participant in the lock chain may publish the finalized locked deck
+                    if (activeParticipantOrder.isNotEmpty() && fromPeerId.isNotBlank() &&
+                        fromPeerId != activeParticipantOrder.last()
+                    ) return
+                    activeDealId = msg.dealId
+                    lockedSlotCiphertexts = deck.indices.associateWith { deck[it] }
+                    return
+                }
+                if (isSpectator) return
+                if (activeParticipantOrder.isNotEmpty()) {
+                    val myIdx = activeParticipantOrder.indexOf(localPeerId)
+                    if (myIdx < 0 || msg.stepIndex != myIdx) return
+                    val expectedPrev = if (myIdx == 0) activeParticipantOrder.last() else activeParticipantOrder[myIdx - 1]
+                    if (fromPeerId.isNotBlank() && fromPeerId != expectedPrev) return
+                }
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                val peer = privatePeer ?: return
+                if (deck.size != peer.totalCards) return
+                val locked = runCatching { peer.applyPerSlotKeys(deck) }.getOrNull() ?: return
+                val nextIdx = msg.stepIndex + 1
+                if (nextIdx < activeParticipantOrder.size) {
+                    transport.sendToPeer(
+                        activeParticipantOrder[nextIdx],
+                        TableMessage.LockSlotsPass(msg.dealId, nextIdx, locked.map { it.toString(16) })
+                    )
+                } else {
+                    lockedSlotCiphertexts = locked.indices.associateWith { locked[it] }
+                    transport.broadcast(TableMessage.LockSlotsPass(msg.dealId, nextIdx, locked.map { it.toString(16) }))
+                }
+            }
+
+            is TableMessage.PrivateSlotKeyShare -> {
+                if (isSpectator) return
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                if (fromPeerId.isBlank() || !isActiveParticipant(fromPeerId)) return
+                val key = runCatching { BigInteger(msg.keyHex, 16) }.getOrNull() ?: return
+                if (!CardCryptoGroup.isValidExponent(key)) return
+                recordPrivateKey(fromPeerId, msg.slotId, key)
+            }
+
+            is TableMessage.PassCardKeyShare -> {
+                if (isSpectator || msg.recipientPeerId != localPeerId) return
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                if (fromPeerId.isBlank() || !isActiveParticipant(fromPeerId)) return
+                val key = runCatching { BigInteger(msg.keyHex, 16) }.getOrNull() ?: return
+                if (!CardCryptoGroup.isValidExponent(key)) return
+                recordPrivateKey(fromPeerId, msg.slotId, key)
+            }
+
+            is TableMessage.PublicSlotKeyReveal -> {
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                if (fromPeerId.isBlank() || !isActiveParticipant(fromPeerId)) return
+                val key = runCatching { BigInteger(msg.keyHex, 16) }.getOrNull() ?: return
+                if (!CardCryptoGroup.isValidExponent(key)) return
+                recordPublicKey(fromPeerId, msg.slotId, key)
+            }
+
+            is TableMessage.ResignUndrawnKeys -> {
+                if (isSpectator) return
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                if (fromPeerId.isBlank() || !isActiveParticipant(fromPeerId)) return
+                for ((slotId, hex) in msg.keysHex.entries.take(MAX_DECK_CARDS)) {
+                    val key = runCatching { BigInteger(hex, 16) }.getOrNull() ?: continue
+                    if (!CardCryptoGroup.isValidExponent(key)) continue
+                    recordPrivateKey(fromPeerId, slotId, key)
+                }
+            }
+
+            is TableMessage.CommitBroadcast -> {
+                if (fromPeerId.isNotBlank() && msg.commit.peerId != fromPeerId) return
+                if (activeDealId != null && msg.commit.dealId != activeDealId) return
+                if (fromPeerId.isNotBlank() && !isActiveParticipant(fromPeerId)) return
+                recordCommit(msg.commit)
+            }
+            is TableMessage.RevealBroadcast -> {
+                if (fromPeerId.isNotBlank() && msg.reveal.peerId != fromPeerId) return
+                if (activeDealId != null && msg.reveal.dealId != activeDealId) return
+                if (fromPeerId.isNotBlank() && !isActiveParticipant(fromPeerId)) return
+                recordReveal(msg.reveal)
+            }
+
+            is TableMessage.HostCommitBroadcast -> {
+                if (!isFromCurrentHost) return
+                if (hostPeerId.isNotEmpty() && msg.commitment.hostPublicKeyHex != hostPeerId) return
+                if (HostDealtAudit.verifyCommitment(msg.commitment)) {
+                    activeDealId = msg.commitment.dealId
+                    hostCommitment = msg.commitment
+                    myPrivateHandSlotToCard.clear()
+                    publicRevealedSlotToCard.clear()
+                    lastAuditPassed = null
+                }
+            }
+
+            is TableMessage.HostPrivateHandGrant -> {
+                if (!isFromCurrentHost) return
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                if (!isSpectator && msg.targetPeerId == localPeerId) {
+                    myPrivateHandSlotToCard.putAll(msg.slotToCardId)
+                }
+            }
+
+            is TableMessage.HostPublicCardReveal -> {
+                if (!isFromCurrentHost) return
+                if (activeDealId != null && msg.dealId != activeDealId) return
+                publicRevealedSlotToCard[msg.slotId] = msg.cardId
+            }
+
+            is TableMessage.HostAuditBroadcast -> {
+                if (!isFromCurrentHost) return
+                val commit = hostCommitment ?: return
+                lastAuditPassed = HostDealtAudit.verifyPostDealAudit(
+                    commit,
+                    msg.auditReveal,
+                    publicRevealedSlotToCard + myPrivateHandSlotToCard
+                )
+            }
+
+            is TableMessage.RaceClaimMessage -> {
+                if (fromPeerId.isNotBlank() && msg.claim.peerId != fromPeerId) return
+                if (activeDealId != null && msg.claim.dealId != activeDealId) return
+                if (fromPeerId.isNotBlank() && !isActiveParticipant(fromPeerId)) return
+                if (localPeerId == hostPeerId) handleRaceClaimAtHost(msg.claim)
+            }
+
+            is TableMessage.RaceVerdictBroadcast -> {
+                if (!isFromCurrentHost) return
+                if (activeDealId != null && msg.verdict.dealId != activeDealId) return
+                if (hostPeerId.isNotEmpty() && msg.verdict.hostPublicKeyHex != hostPeerId) return
+                if (HostDealtAudit.verifyRaceVerdict(msg.verdict)) {
+                    verifiedRaceVerdicts[msg.verdict.raceId] = msg.verdict
+                }
+            }
+
+            is TableMessage.HouseRuleProposal -> {
+                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId) return
+                val rs = ruleset ?: return
+                if (rs.ruleLockEnabled) {
+                    lastRejectedReason = "Rejected proposal: Rule Lock is active"
+                    return
+                }
+                val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
+                if (activeHumanPeers.isNotEmpty() && msg.proposedByPeerId !in activeHumanPeers) return
+                if (pendingProposals.containsKey(msg.proposalId) || pendingProposals.size >= MAX_PENDING_PROPOSALS) return
+                pendingProposals[msg.proposalId] =
+                    PendingProposal(msg.key, msg.value, mutableMapOf(msg.proposedByPeerId to true))
+            }
+
+            is TableMessage.HouseRuleVote -> {
+                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId) return
+                applyHouseRuleVote(msg)
+            }
+            is TableMessage.HostMigration -> {
+                if (msg.term <= hostTerm) return
+                if (matchId.isNotEmpty() && msg.matchId != matchId) return
+                val targetIsSeatedHuman = seats.isEmpty() ||
+                    seats.any { !it.isAi && !it.sittingOut && it.peerId == msg.newHostPeerId }
+                if (!targetIsSeatedHuman) return
+                val hostIsAlive = hostPeerId.isNotEmpty() &&
+                    (hostPeerId == localPeerId || hostPeerId in transport.connectedPeerIds())
+                val isVoluntaryHandoff = hostPeerId.isNotEmpty() && fromPeerId == hostPeerId
+                val isFailoverFromSelf = !hostIsAlive && (fromPeerId.isBlank() || fromPeerId == msg.newHostPeerId)
+                if (isVoluntaryHandoff || isFailoverFromSelf) {
+                    hostPeerId = msg.newHostPeerId
+                    hostTerm = msg.term
+                }
+            }
+            is TableMessage.PeerHello,
+            is TableMessage.SeatMove,
+            is TableMessage.PeerReady,
+            is TableMessage.LobbyRulesPreview,
+            is TableMessage.ResyncRequest,
+            is TableMessage.ResyncState,
+            is TableMessage.SeatBotTakeover -> Unit
+        }
+    }
+
+    private fun applyLobbySync(sync: TableMessage.LobbySync) {
+        matchId = sync.matchId
+        hostPeerId = sync.hostPeerId
+        ruleset = RulesetCodec.fromShareCode(sync.rulesetCode)
+        playTempo = sync.playTempo
+        fairPlayMode = sync.fairPlayMode
+        seats = sync.seats
+        spectators = sync.spectators
+        activeParticipantOrder = sync.seats.filter { !it.sittingOut }.map { it.peerId }
+    }
+
+    private fun recordPrivateKey(fromPeerId: String, slotId: Int, key: BigInteger) {
+        val map = receivedPrivateKeys.getOrPut(slotId) { HashMap() }
+        map[fromPeerId] = key
+        val expectedOtherKeys = activeParticipantOrder.size - 1
+        val cipher = lockedSlotCiphertexts[slotId]
+        val peer = privatePeer
+        if (cipher != null && peer != null && map.size >= expectedOtherKeys) {
+            runCatching { peer.decryptOwnSlot(slotId, cipher, map.values) }
+                .getOrNull()
+                ?.let { myPrivateHandSlotToCard[slotId] = it }
+        }
+    }
+
+    private fun recordPublicKey(fromPeerId: String, slotId: Int, key: BigInteger) {
+        val map = publicRevealedKeys.getOrPut(slotId) { HashMap() }
+        map[fromPeerId] = key
+        val cipher = lockedSlotCiphertexts[slotId]
+        if (cipher != null && map.size >= activeParticipantOrder.size) {
+            val verifier = privatePeer ?: PrivateShufflingPeer(localPeerId, activeDealId ?: "", lockedSlotCiphertexts.size, rng)
+            val cardId = verifier.decryptPublicSlot(cipher, map.values)
+            if (cardId != null) {
+                publicRevealedSlotToCard[slotId] = cardId
+            }
+        }
+    }
+
+    private fun recordCommit(commit: SignedCommit) {
+        if (!CommitReveal.verifyCommitSignature(commit)) return
+        verifiedCommits.getOrPut(commit.phaseId) { HashMap() }[commit.peerId] = commit
+    }
+
+    private fun recordReveal(reveal: SignedReveal) {
+        val commit = verifiedCommits[reveal.phaseId]?.get(reveal.peerId) ?: return
+        if (!CommitReveal.verifyRevealAgainstCommit(commit, reveal)) return
+        verifiedReveals.getOrPut(reveal.phaseId) { HashMap() }[reveal.peerId] = reveal
+    }
+
+    private fun handleRaceClaimAtHost(claim: RaceClaim) {
+        if (HostDealtAudit.verifyRaceClaim(claim)) {
+            hostRaceClaims.getOrPut(claim.raceId) { mutableListOf() } += claim
+        }
+    }
+
+    private fun applyHouseRuleVote(vote: TableMessage.HouseRuleVote) {
+        val rs = ruleset ?: return
+        if (rs.ruleLockEnabled) return
+        val prop = pendingProposals[vote.proposalId] ?: return
+        val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
+        if (activeHumanPeers.isNotEmpty() && vote.voterPeerId !in activeHumanPeers) return
+        prop.votes[vote.voterPeerId] = vote.approve
+        if (prop.votes.keys.containsAll(activeHumanPeers)) {
+            if (activeHumanPeers.all { prop.votes[it] == true }) {
+                ruleset = rs.withHouseRule(prop.key, prop.value)
+            }
+            pendingProposals.remove(vote.proposalId)
+        }
+    }
+}

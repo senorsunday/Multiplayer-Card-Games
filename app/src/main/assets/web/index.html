@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Multiplayer Card Games — Web Table</title>
+  <style>
+    :root {
+      --bg: #0c261d;
+      --surface: #14362a;
+      --card-bg: #fffdf8;
+      --accent: #f2b749;
+      --text: #f3f7f4;
+      --muted: #b0c9be;
+      --red: #c92a2a;
+      --ink: #1a2421;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #174334, var(--bg));
+      color: var(--text); min-height: 100vh; padding: 14px;
+    }
+    .shell { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .panel {
+      background: rgba(20, 54, 42, 0.92); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seat {
+      padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.12); font-size: 0.9rem;
+    }
+    .seat.active { border-color: var(--accent); background: rgba(242,183,73,0.18); font-weight: 700; }
+    input[type="text"] {
+      flex: 1; min-width: 160px; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.25); color: #fff; font-size: 1rem;
+    }
+    button {
+      padding: 11px 16px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; background: rgba(255,255,255,0.16); color: #fff;
+    }
+    button.primary { background: var(--accent); color: #1d1607; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cards { display: flex; flex-wrap: wrap; gap: 8px; min-height: 86px; align-items: center; }
+    .card {
+      width: 66px; height: 94px; border-radius: 10px; background: var(--card-bg); color: var(--ink);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 6px;
+      font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.35); user-select: none;
+      border: 2px solid #d5d0c5; transition: transform 0.12s, border-color 0.12s;
+    }
+    .card.red { color: var(--red); }
+    .card.playable { cursor: pointer; border-color: #2f9e44; }
+    .card.selected { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 10px 18px rgba(0,0,0,0.45); }
+    .card.dim { opacity: 0.55; }
+    .card-center { text-align: center; font-size: 1.45rem; line-height: 1; }
+    .banner {
+      padding: 10px 12px; border-radius: 12px; background: rgba(242,183,73,0.16);
+      border: 1px solid rgba(242,183,73,0.45); font-weight: 600;
+    }
+    .error { color: #ff9f9f; font-size: 0.9rem; margin-top: 6px; }
+    .log { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 id="title">Multiplayer Card Games</h2>
+          <div id="subtitle" class="muted">Connecting to local Wi-Fi host…</div>
+        </div>
+        <div id="meBadge" class="seat" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div id="joinPanel" class="panel">
+      <h3>Join Local Table</h3>
+      <div class="row">
+        <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" />
+        <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="display:none;max-width:130px;" />
+        <button id="joinBtn" class="primary">Join Seat</button>
+      </div>
+      <div id="joinError" class="error"></div>
+    </div>
+
+    <div id="lobbyPanel" class="panel" style="display:none;">
+      <h3>Waiting for Host to Start…</h3>
+      <div id="lobbySeats" class="seats"></div>
+    </div>
+
+    <div id="matchPanel" class="panel" style="display:none;">
+      <div id="statusBanner" class="banner"></div>
+      <div style="height:10px;"></div>
+      <div id="matchSeats" class="seats"></div>
+      <div style="height:12px;"></div>
+      <div class="muted" style="margin-bottom:6px;">Table</div>
+      <div id="tableCards" class="cards"></div>
+      <div style="height:12px;"></div>
+      <div class="row" style="justify-content:space-between;">
+        <div class="muted">Your Hand</div>
+        <button id="playSelectedBtn" class="primary" style="display:none;">Play Selected</button>
+      </div>
+      <div style="height:6px;"></div>
+      <div id="handCards" class="cards"></div>
+      <div style="height:12px;"></div>
+      <div id="actionButtons" class="row"></div>
+      <div id="actionError" class="error"></div>
+      <div style="height:10px;"></div>
+      <div id="recentLog" class="log"></div>
+    </div>
+
+    <div class="muted" style="text-align:center;font-size:11px;padding:6px 0;">
+      Multiplayer Card Games • MIT License • Independent open-source tabletop app (not affiliated with third-party publishers)
+    </div>
+  </div>
+
+  <script>
+    const SUIT_GLYPHS = {
+      SPADES: '♠', HEARTS: '♥', DIAMONDS: '♦', CLUBS: '♣',
+      STARS: '★', BELLS: '🔔', ACORNS: '🌰', LEAVES: '🍃',
+      CUPS: '🏆', COINS: '🪙', SWORDS: '⚔', BATONS: '🪵'
+    };
+    const RED_SUITS = new Set(['HEARTS', 'DIAMONDS', 'CUPS', 'COINS', 'STARS']);
+
+    let token = sessionStorage.getItem('mcg_web_token') || '';
+    let stateVersion = -1;
+    let selectedIds = new Set();
+    let latestState = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Auto-fill table PIN when opened via host QR code, then strip it from the browser URL bar
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialPin = (urlParams.get('pin') || '').trim();
+    if (initialPin) {
+      $('pinInput').value = initialPin;
+      try {
+        urlParams.delete('pin');
+        const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+        window.history.replaceState({}, '', cleanUrl);
+      } catch (_) {}
+    }
+
+    $('joinBtn').onclick = async () => {
+      $('joinError').textContent = '';
+      const name = $('nameInput').value.trim() || 'Web Guest';
+      const pin = $('pinInput').value.trim();
+      try {
+        const res = await fetch('/api/join', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, token, pin })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          $('joinError').textContent = data.error || 'Could not join table';
+          return;
+        }
+        token = data.token;
+        sessionStorage.setItem('mcg_web_token', token);
+        stateVersion = -1;
+        pollOnce(0);
+      } catch (e) {
+        $('joinError').textContent = 'Connection error: ' + e.message;
+      }
+    };
+
+    $('playSelectedBtn').onclick = async () => {
+      if (!selectedIds.size) return;
+      $('actionError').textContent = '';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['X-MCG-Token'] = token;
+        const res = await fetch('/api/play', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ cardIds: Array.from(selectedIds) })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          $('actionError').textContent = data.error || 'Illegal move';
+        } else {
+          selectedIds.clear();
+        }
+      } catch (e) {
+        $('actionError').textContent = 'Connection error: ' + e.message;
+      }
+    };
+
+    async function sendAction(actionId) {
+      $('actionError').textContent = '';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['X-MCG-Token'] = token;
+        const res = await fetch('/api/action', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ actionId })
+        });
+        const data = await res.json();
+        if (!data.ok) $('actionError').textContent = data.error || 'Action unavailable';
+      } catch (e) {
+        $('actionError').textContent = 'Connection error: ' + e.message;
+      }
+    }
+
+    function renderCard(card, opts = {}) {
+      const el = document.createElement('div');
+      const glyph = SUIT_GLYPHS[card.suit] || String(card.suit || '').slice(0, 1);
+      const rank = String(card.rank || '');
+      const isRed = RED_SUITS.has(card.suit);
+      el.className = 'card' + (isRed ? ' red' : '') + (opts.playable ? ' playable' : '') +
+        (opts.selected ? ' selected' : '') + (opts.dim ? ' dim' : '');
+      const top = document.createElement('div');
+      top.textContent = rank;
+      const mid = document.createElement('div');
+      mid.className = 'card-center';
+      mid.textContent = glyph;
+      const bot = document.createElement('div');
+      bot.style.textAlign = 'right';
+      bot.style.fontSize = '0.75rem';
+      bot.textContent = rank + glyph;
+      el.appendChild(top);
+      el.appendChild(mid);
+      el.appendChild(bot);
+      if (opts.onClick) el.onclick = opts.onClick;
+      return el;
+    }
+
+    function renderState(st) {
+      latestState = st;
+      $('title').textContent = st.lobby.gameTitle || 'Multiplayer Card Games';
+      $('subtitle').textContent = `Host: ${st.lobby.hostDisplayName} • ${st.lobby.fairPlayLabel}`;
+
+      const joined = st.seatIndex !== null && st.seatIndex !== undefined;
+      if (!joined && token) {
+        token = '';
+        try { sessionStorage.removeItem('mcg_web_token'); } catch (_) {}
+      }
+      $('joinPanel').style.display = joined ? 'none' : 'block';
+      $('pinInput').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
+      $('meBadge').style.display = joined ? 'inline-block' : 'none';
+      if (joined) $('meBadge').textContent = `Seat ${st.seatIndex + 1} • ${st.playerName}`;
+
+      if (!st.match) {
+        $('lobbyPanel').style.display = 'block';
+        $('matchPanel').style.display = 'none';
+        const ls = $('lobbySeats');
+        ls.innerHTML = '';
+        st.lobby.seats.forEach((s) => {
+          const d = document.createElement('div');
+          d.className = 'seat';
+          d.textContent = `S${s.seatIndex + 1}: ${s.displayName}${s.isAi ? ' (Bot)' : ''}`;
+          ls.appendChild(d);
+        });
+        return;
+      }
+
+      $('lobbyPanel').style.display = 'none';
+      $('matchPanel').style.display = 'block';
+      const m = st.match;
+      $('statusBanner').textContent = m.statusBanner;
+
+      const ms = $('matchSeats');
+      ms.innerHTML = '';
+      m.seats.forEach((s) => {
+        const d = document.createElement('div');
+        d.className = 'seat' + (s.active ? ' active' : '');
+        const chipStr = s.chips > 0 ? ` • ${s.chips} chips` : '';
+        d.textContent = `S${s.seatIndex + 1} ${s.displayName}: ${s.score}${chipStr}`;
+        ms.appendChild(d);
+      });
+
+      const tc = $('tableCards');
+      tc.innerHTML = '';
+      if (!m.tableCards.length) {
+        tc.innerHTML = '<span class="muted">No cards on table yet</span>';
+      } else {
+        m.tableCards.forEach((c) => tc.appendChild(renderCard(c)));
+      }
+
+      const legalSet = new Set(m.legalCardIds || []);
+      const handIds = new Set(m.handCards.map((c) => c.id));
+      for (const id of Array.from(selectedIds)) {
+        if (!handIds.has(id)) selectedIds.delete(id);
+      }
+
+      const hc = $('handCards');
+      hc.innerHTML = '';
+      m.handCards.forEach((c) => {
+        const playable = m.canPlayCardsNow && (legalSet.size === 0 || legalSet.has(c.id));
+        const sel = selectedIds.has(c.id);
+        hc.appendChild(renderCard(c, {
+          playable,
+          selected: sel,
+          dim: m.canPlayCardsNow && legalSet.size > 0 && !legalSet.has(c.id),
+          onClick: playable ? () => {
+            if (selectedIds.has(c.id)) selectedIds.delete(c.id);
+            else selectedIds.add(c.id);
+            renderState(latestState);
+          } : null
+        }));
+      });
+
+      const playBtn = $('playSelectedBtn');
+      playBtn.style.display = (m.canPlayCardsNow && selectedIds.size > 0) ? 'inline-block' : 'none';
+      playBtn.textContent = `${m.playActionLabel || 'Play'} (${selectedIds.size})`;
+
+      const ab = $('actionButtons');
+      ab.innerHTML = '';
+      (m.actionButtons || []).forEach((b) => {
+        const btn = document.createElement('button');
+        btn.className = b.emphasized ? 'primary' : '';
+        btn.textContent = b.label;
+        btn.onclick = () => sendAction(b.id);
+        ab.appendChild(btn);
+      });
+
+      const rl = $('recentLog');
+      rl.innerHTML = '';
+      (m.recentLog || []).forEach((line) => {
+        const p = document.createElement('div');
+        p.textContent = '• ' + line;
+        rl.appendChild(p);
+      });
+    }
+
+    async function pollOnce(waitMs) {
+      try {
+        const q = new URLSearchParams({ since: String(stateVersion), waitMs: String(waitMs) });
+        const headers = token ? { 'X-MCG-Token': token } : {};
+        const res = await fetch('/api/state?' + q.toString(), { headers });
+        if (res.ok) {
+          const st = await res.json();
+          stateVersion = st.version;
+          renderState(st);
+        }
+      } catch (_e) {
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      setTimeout(() => pollOnce(15000), 120);
+    }
+
+    pollOnce(0);
+  </script>
+</body>
+</html>

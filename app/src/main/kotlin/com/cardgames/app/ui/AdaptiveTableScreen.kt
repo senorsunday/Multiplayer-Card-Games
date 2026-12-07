@@ -1,0 +1,3091 @@
+package com.cardgames.app.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.cardgames.app.network.ActiveRuleProposal
+import com.cardgames.app.ui.theme.LocalReduceMotion
+import com.cardgames.app.ui.theme.cardBorderStroke
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.deck.Card
+import com.cardgames.core.engine.DealScoreEntry
+import com.cardgames.core.engine.DealSummary
+import com.cardgames.core.engine.PokerRaiseBounds
+import com.cardgames.core.engine.ScoringHandInspection
+import com.cardgames.core.engine.ScoringHandInspector
+import com.cardgames.core.engine.TableEventPopup
+import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.model.*
+import kotlinx.coroutines.delay
+
+/**
+ * Adaptive Mobile Card Table UI wired to [TableUiSnapshot] (Issues #6, #19, #21, #22, #28, #52-#61):
+ *  - Full Seat chips for 2-6 Seats; automatically compacts at 7+ Seats.
+ *  - Smooth card/table transitions honoring Reduce Motion + procedural sound & haptics.
+ *  - Swipe-up-to-play cards, custom SVG suit emblems, persistent felt indicators, and Match Score Ledger.
+ *  - Turn Timer countdown, Blind Level indicator, AFK Bot Takeover & Reconnect Resync controls.
+ *  - Read-only Spectator view & Drop-In between-deal house-rule voting.
+ *  - Optional Solo Coach Hint & Post-Match 'Play Another Game (Keep Room)' flow.
+ *  - Same-Device Split-Table (2-player phones & 4-side tablets with tap-to-peek privacy).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AdaptiveTableScreen(
+    snapshot: TableUiSnapshot,
+    selectedCardIds: Set<Int>,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    hapticsEnabled: Boolean,
+    soundEnabled: Boolean = true,
+    lastCalloutBanner: String?,
+    coachHintBanner: String? = null,
+    validationMessage: String? = null,
+    seatSnapshots: List<TableUiSnapshot> = emptyList(),
+    onOpenTutorial: (() -> Unit)? = null,
+    onToggleCardSelection: (Card) -> Unit,
+    onPlaySelected: () -> Unit,
+    onTriggerAction: (String) -> Unit,
+    onTriggerSeatAction: (Int, String) -> Unit = { _, act -> onTriggerAction(act) },
+    onPlaySeatCard: (Int, Card) -> Unit = { _, _ -> },
+    onConfirmPrivacyHandoff: () -> Unit,
+    onCycleSkin: () -> Unit,
+    initialSortByRank: Boolean = false,
+    onSortByRankChanged: (Boolean) -> Unit = {},
+    aiPaceMs: Long = 380L,
+    onSelectAiPaceMs: (Long) -> Unit = {},
+    onUndoLastMove: () -> Unit = {},
+    onEmitCallout: (String) -> Unit,
+    onDismissValidation: () -> Unit = {},
+    onExplainIllegalCard: (String) -> Unit = {},
+    customTitle: String? = null,
+    onPauseAndExit: () -> Unit,
+    turnSecondsRemaining: Int? = null,
+    turnTimerTotalSeconds: Int? = null,
+    onToggleAfkBot: (() -> Unit)? = null,
+    onRequestSoloHint: (() -> Unit)? = null,
+    onDismissSoloHint: () -> Unit = {},
+    onOpenSwitchGame: (() -> Unit)? = null,
+    activeRuleProposals: List<ActiveRuleProposal> = emptyList(),
+    onProposeBetweenDealRule: ((String, String) -> Unit)? = null,
+    onVoteBetweenDealRule: ((String, Boolean) -> Unit)? = null,
+    disconnectedPeerIds: Set<String> = emptySet(),
+    onRequestResync: (() -> Unit)? = null,
+    isNetworked: Boolean = false,
+    onOpenSyncMethods: (() -> Unit)? = null,
+    onSendTurn: (() -> Unit)? = null,
+    onImportTurn: (() -> Unit)? = null,
+    pendingTurnSyncPrompt: Boolean = false
+) {
+    val haptics = LocalHapticFeedback.current
+    val reduceMotion = LocalReduceMotion.current
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    var showQuickRules by remember { mutableStateOf(false) }
+    var showHistoryDialog by remember { mutableStateOf(false) }
+    var showGlossaryDialog by remember { mutableStateOf(false) }
+    var showActionLogDialog by remember { mutableStateOf(false) }
+    var showRaiseDialog by remember { mutableStateOf(false) }
+    var showScoreLedgerDialog by remember { mutableStateOf(false) }
+    var showRuleProposalDialog by remember { mutableStateOf(false) }
+    var sortByRank by remember(initialSortByRank) { mutableStateOf(initialSortByRank) }
+    var dismissedPopupId by remember(snapshot.matchId) { mutableStateOf<Long?>(null) }
+    var toolbarFeedback by remember { mutableStateOf<String?>(null) }
+    var inspectedHand by remember(snapshot.matchId) { mutableStateOf<ScoringHandInspection?>(null) }
+
+    // Transient mid-deal cues only; post-round summary is always rendered via DealSummaryCard (Issue #43)
+    val activePopup: TableEventPopup? = snapshot.latestPopup?.takeIf { popup ->
+        popup.id != dismissedPopupId && !(snapshot.dealComplete && snapshot.lastDealSummary != null)
+    }
+
+    fun inspectCardGroup(heading: String, cards: List<Card>, extraContext: List<Card> = emptyList()) {
+        if (cards.isEmpty()) return
+        inspectedHand = ScoringHandInspector.inspect(
+            heading = heading,
+            cards = cards,
+            extraContextCards = extraContext,
+            preset = snapshot.preset,
+            ruleset = snapshot.ruleset
+        )
+    }
+
+    LaunchedEffect(activePopup?.id, reduceMotion) {
+        val popup = activePopup ?: return@LaunchedEffect
+        val durationMs = if (reduceMotion) 3400L else 2600L
+        delay(durationMs)
+        dismissedPopupId = popup.id
+    }
+
+    LaunchedEffect(toolbarFeedback) {
+        if (toolbarFeedback != null) {
+            delay(2400L)
+            toolbarFeedback = null
+        }
+    }
+
+    LaunchedEffect(validationMessage) {
+        if (validationMessage != null) {
+            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            delay(3200L)
+            onDismissValidation()
+        }
+    }
+
+    LaunchedEffect(snapshot.dealComplete) {
+        if (snapshot.dealComplete) {
+            TableFeedbackEffects.playCue(TableAudioCue.DEAL_COMPLETE, soundEnabled)
+        }
+    }
+
+    LaunchedEffect(snapshot.activeSeatIndex, snapshot.dealNumber) {
+        if (!snapshot.dealComplete && !snapshot.isSpectatorView && snapshot.activeSeatIndex == snapshot.viewingSeatIndex) {
+            TableFeedbackEffects.playCue(TableAudioCue.TURN_CHIME, soundEnabled)
+        }
+    }
+
+    // Pass-and-Play Privacy Handoff Gate
+    val handoffSeatIdx = snapshot.awaitingPrivacyHandoffForSeat
+    if (handoffSeatIdx != null) {
+        val nextPlayerName = snapshot.seats.firstOrNull { it.seatIndex == handoffSeatIdx }?.displayName
+            ?: GameplayLocalization.ui("playerNumberFormat", loc, handoffSeatIdx + 1)
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp).navigationBarsPadding(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = AppIcons.VerifiedUser,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(strings.passTheDevice, style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = GameplayLocalization.tableUi("privacyPromptFormat", loc, nextPlayerName),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(
+                    onClick = onConfirmPrivacyHandoff,
+                    modifier = Modifier.defaultMinSize(minHeight = 52.dp)
+                ) {
+                    Text(GameplayLocalization.tableUi("showMyHandFormat", loc, nextPlayerName))
+                }
+            }
+        }
+        return
+    }
+
+    // Same-Device Split-Table Mode: 2-Player (Phones/Tablets) and 3-4 Player 4-Side Tablet Table (Issue #61)
+    if (snapshot.playMode == PlayMode.SPLIT_TABLE && snapshot.seats.size == 2) {
+        SplitTableRealTimeScreen(
+            snapshot = snapshot,
+            seat0Snapshot = seatSnapshots.getOrNull(0) ?: snapshot,
+            seat1Snapshot = seatSnapshots.getOrNull(1) ?: snapshot,
+            skin = skin,
+            learnerOverlay = learnerOverlay,
+            onTriggerSeatAction = { seatIdx, action ->
+                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                TableFeedbackEffects.playCue(
+                    if (action == "SLAP") TableAudioCue.SLAP else TableAudioCue.ACTION_TAP,
+                    soundEnabled
+                )
+                onTriggerSeatAction(seatIdx, action)
+            },
+            onPlaySeatCard = { seatIdx, card ->
+                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                onPlaySeatCard(seatIdx, card)
+            },
+            onExit = onPauseAndExit
+        )
+        return
+    }
+    if (snapshot.playMode == PlayMode.SPLIT_TABLE && snapshot.seats.size in 3..4) {
+        TabletFourSideSplitTableScreen(
+            snapshot = snapshot,
+            seatSnapshots = seatSnapshots,
+            skin = skin,
+            learnerOverlay = learnerOverlay,
+            onTriggerSeatAction = { seatIdx, action ->
+                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                TableFeedbackEffects.playCue(
+                    if (action == "SLAP") TableAudioCue.SLAP else TableAudioCue.ACTION_TAP,
+                    soundEnabled
+                )
+                onTriggerSeatAction(seatIdx, action)
+            },
+            onPlaySeatCard = { seatIdx, card ->
+                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                onPlaySeatCard(seatIdx, card)
+            },
+            onExit = onPauseAndExit
+        )
+        return
+    }
+
+    val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.faceDownHandIndices) {
+        if (snapshot.faceDownHandIndices.isNotEmpty()) {
+            snapshot.handCards
+        } else if (sortByRank) {
+            snapshot.handCards.sortedWith(compareByDescending<Card> { it.rank }.thenBy { it.suit })
+        } else {
+            snapshot.handCards.sortedWith(compareBy<Card> { it.suit }.thenBy { it.rank })
+        }
+    }
+    val localizedTopTitle = remember(snapshot.preset.id, customTitle, loc) {
+        customTitle?.takeIf { it.isNotBlank() }
+            ?: CatalogLocalizationRegistry.resolvePreset(snapshot.preset.id, loc)?.displayName
+            ?: snapshot.ruleset.displayName
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                ),
+                title = {
+                    Text(
+                        text = localizedTopTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onPauseAndExit,
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Pause,
+                            contentDescription = "Pause and exit match"
+                        )
+                    }
+                },
+                actions = {
+                    if (snapshot.playMode == PlayMode.SOLO_AI && !snapshot.dealComplete && onRequestSoloHint != null) {
+                        IconButton(
+                            onClick = {
+                                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onRequestSoloHint()
+                            },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.TipsAndUpdates,
+                                contentDescription = GameplayLocalization.tableUi("soloHintButton", loc),
+                                tint = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
+                    if (snapshot.dealScoreLedger.isNotEmpty()) {
+                        IconButton(
+                            onClick = { showScoreLedgerDialog = true },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.EmojiEvents,
+                                contentDescription = GameplayLocalization.tableUi("scorecardTitle", loc),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    if (onOpenSyncMethods != null) {
+                        IconButton(
+                            onClick = {
+                                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onOpenSyncMethods()
+                            },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Sensors,
+                                contentDescription = "Sync and join methods",
+                                tint = if (isNetworked || snapshot.playMode.isAsyncTurnExchange) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    LocalContentColor.current
+                                }
+                            )
+                        }
+                    }
+                    if (isNetworked && onRequestResync != null) {
+                        IconButton(
+                            onClick = {
+                                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onRequestResync()
+                                toolbarFeedback = GameplayLocalization.tableUi("resyncRequestedToast", loc)
+                            },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = GameplayLocalization.tableUi("resyncTableButton", loc)
+                            )
+                        }
+                    }
+                    if (snapshot.playMode == PlayMode.SOLO_AI && snapshot.canUndo) {
+                        IconButton(
+                            onClick = {
+                                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onUndoLastMove()
+                            },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Undo last move"
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = {
+                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            val available = CardVisualMapper.cycleableSkinsFor(snapshot.ruleset.deckSystemId)
+                            if (available.size <= 1) {
+                                toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(skin)} (fixed for this deck)"
+                            } else {
+                                val nextSkin = available[(available.indexOf(skin).coerceAtLeast(0) + 1) % available.size]
+                                onCycleSkin()
+                                toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(nextSkin)}"
+                            }
+                        },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Palette,
+                            contentDescription = "Cycle card suit skin",
+                            tint = if (skin != RegionalSuitSkin.FRENCH_CLASSIC) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                LocalContentColor.current
+                            }
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            if (snapshot.faceDownHandIndices.isNotEmpty()) {
+                                toolbarFeedback = "Fixed card positions — hand cannot be re-sorted in this game"
+                            } else {
+                                val nextSortByRank = !sortByRank
+                                sortByRank = nextSortByRank
+                                onSortByRankChanged(nextSortByRank)
+                                val modeName = if (nextSortByRank) "Rank (High → Low)" else "Suit"
+                                toolbarFeedback = if (snapshot.handCards.size <= 1) {
+                                    "Hand sort set to $modeName (applies with 2+ cards)"
+                                } else {
+                                    "Hand sorted by $modeName"
+                                }
+                            }
+                        },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Sort,
+                            contentDescription = if (sortByRank) "Sort hand by suit" else "Sort hand by rank",
+                            tint = if (sortByRank) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                        )
+                    }
+                    IconButton(
+                        onClick = { showQuickRules = true },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.MenuBook,
+                            contentDescription = "Open quick rules and history"
+                        )
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Adaptive Seat Header (compact strip with Partnership Scores, Dealer D, AI tier, monospace bot names, stacks, bets & Cribbage track)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if ((snapshot.playMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                        border = cardBorderStroke(emphasized = pendingTurnSyncPrompt),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (pendingTurnSyncPrompt) "Turn ready — send to opponent" else "Turn-by-Turn Sync",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (onSendTurn != null) {
+                                    FilledTonalButton(
+                                        onClick = onSendTurn,
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                                    ) { Text("Send Turn", style = MaterialTheme.typography.labelSmall) }
+                                }
+                                if (onImportTurn != null) {
+                                    OutlinedButton(
+                                        onClick = onImportTurn,
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                                    ) { Text("Import", style = MaterialTheme.typography.labelSmall) }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (snapshot.partnershipScores.isNotEmpty()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = cardBorderStroke(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                for ((teamLabel, teamPts) in snapshot.partnershipScores) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "$teamLabel:",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = "$teamPts",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                            snapshot.matchTargetScore?.let { target ->
+                                Text(
+                                    text = GameplayLocalization.tableUi("targetFormat", loc, target),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                            }
+                        }
+                    }
+                }
+                val compactHeader = snapshot.seats.size >= 7
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(snapshot.seats) { seat ->
+                        val isActive = seat.seatIndex == snapshot.activeSeatIndex
+                        val isDealer = seat.seatIndex == snapshot.dealerSeatIndex
+                        val isEliminated = seat.seatIndex in snapshot.eliminatedSeats
+                        val hasPersistentChips = snapshot.seatChipStacks.isNotEmpty()
+                        val chipStack = snapshot.seatChipStacks[seat.seatIndex]
+                        val debt = snapshot.totalDebtBySeat[seat.seatIndex] ?: 0L
+                        val streetBet = snapshot.seatStreetBets[seat.seatIndex] ?: 0L
+                        val score = snapshot.cumulativeScores[seat.seatIndex] ?: 0
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = when {
+                                isEliminated -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                                isActive -> MaterialTheme.colorScheme.primaryContainer
+                                else -> MaterialTheme.colorScheme.surfaceContainer
+                            },
+                            border = cardBorderStroke(emphasized = isActive),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 40.dp)
+                                .semantics(mergeDescendants = true) {
+                                    stateDescription = when {
+                                        isEliminated -> "Eliminated"
+                                        isActive -> "Active turn"
+                                        else -> "Waiting"
+                                    }
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                if (isActive && !isEliminated) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PlayArrow,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                                if (isDealer && !isEliminated) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    ) {
+                                        Text(
+                                            text = "D",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.onTertiary,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = seat.displayName,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontFamily = if (seat.isAi) FontFamily.Monospace else FontFamily.Default,
+                                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                                    color = when {
+                                        isEliminated -> MaterialTheme.colorScheme.onErrorContainer
+                                        isActive -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        else -> MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 136.dp)
+                                )
+                                if (seat.isAi) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = if (isActive) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        }
+                                    ) {
+                                        Text(
+                                            text = "T${seat.aiDifficultyTier}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = when {
+                                        isEliminated -> "OUT"
+                                        hasPersistentChips && chipStack != null -> "${chipStack}c"
+                                        else -> "$score"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = when {
+                                        isEliminated -> MaterialTheme.colorScheme.error
+                                        isActive -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        else -> MaterialTheme.colorScheme.primary
+                                    }
+                                )
+                                if (streetBet > 0L && !snapshot.dealComplete) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                    ) {
+                                        Text(
+                                            text = GameplayLocalization.tableUi("betFormat", loc, streetBet),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
+                                if (debt > 0L) {
+                                    Text(
+                                        text = "(−${debt})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                                val isBotHeld = seat.seatIndex in snapshot.botHeldSeats
+                                val isDisconnected = seat.peerId in disconnectedPeerIds
+                                if (isBotHeld || isDisconnected) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.errorContainer
+                                    ) {
+                                        Text(
+                                            text = if (isDisconnected) {
+                                                GameplayLocalization.tableUi("reconnectingShort", loc)
+                                            } else {
+                                                GameplayLocalization.tableUi("botHoldingShort", loc)
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Compact Cribbage Pegging Progress Track (0..121)
+                snapshot.cribbageTargetScore?.let { cribTarget ->
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = cardBorderStroke(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = GameplayLocalization.tableUi("cribbagePegTrack", loc),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "0 → $cribTarget ${GameplayLocalization.tableUi("unitPoints", loc)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            for (seat in snapshot.seats) {
+                                val pts = (snapshot.cumulativeScores[seat.seatIndex] ?: 0).coerceAtLeast(0)
+                                val frac = (pts.toFloat() / cribTarget.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = seat.displayName,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = if (seat.isAi) FontFamily.Monospace else FontFamily.Default,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.width(92.dp)
+                                    )
+                                    LinearProgressIndicator(
+                                        progress = { frac },
+                                        modifier = Modifier.weight(1f).height(6.dp),
+                                        color = if (seat.seatIndex == snapshot.viewingSeatIndex) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.tertiary
+                                        }
+                                    )
+                                    Text(
+                                        text = "$pts/$cribTarget",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Live status banner with clean Material pill badge (zero developer bracket tags)
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = when (snapshot.phase) {
+                        com.cardgames.core.engine.TablePhase.BIDDING,
+                        com.cardgames.core.engine.TablePhase.PASSING,
+                        com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION,
+                        com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    border = cardBorderStroke(
+                        emphasized = snapshot.phase != com.cardgames.core.engine.TablePhase.PLAYING
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                ) {
+                    val phaseBadge = when (snapshot.phase) {
+                        com.cardgames.core.engine.TablePhase.BIDDING -> "Bidding"
+                        com.cardgames.core.engine.TablePhase.PASSING -> "Pass 3"
+                        com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION -> "Contract"
+                        com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> "Deal Summary"
+                        com.cardgames.core.engine.TablePhase.PLAYING -> null
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (phaseBadge != null) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.primary
+                            ) {
+                                Text(
+                                    text = phaseBadge,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = snapshot.statusBanner,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = when (snapshot.phase) {
+                                com.cardgames.core.engine.TablePhase.BIDDING,
+                                com.cardgames.core.engine.TablePhase.PASSING,
+                                com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION,
+                                com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> MaterialTheme.colorScheme.onPrimaryContainer
+                                else -> MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                // Persistent Felt Indicators: Trump SVG emblem, Hearts pass arrow, Blind Level, AFK Bot Takeover (#52, #54, #57)
+                val showFeltIndicators = snapshot.activeTrumpSuit != null ||
+                    snapshot.heartsPassDirection != null ||
+                    (snapshot.currentStartingBet != null && snapshot.blindLevel > 1) ||
+                    (onToggleAfkBot != null && !snapshot.isSpectatorView && !snapshot.dealComplete)
+                if (showFeltIndicators) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        snapshot.activeTrumpSuit?.let { trumpSuit ->
+                            item(key = "felt-trump") {
+                                val iconKey = SuitVectorIcons.iconKeyForSuit(trumpSuit, skin)
+                                AssistChip(
+                                    onClick = {},
+                                    leadingIcon = {
+                                        SuitEmblemIcon(
+                                            iconKey = iconKey,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            size = 16.dp
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            GameplayLocalization.tableUi(
+                                                "trumpIndicatorFormat",
+                                                loc,
+                                                GameplayLocalization.suitName(trumpSuit, loc)
+                                            )
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        snapshot.heartsPassDirection?.let { passDir ->
+                            item(key = "felt-pass") {
+                                AssistChip(
+                                    onClick = {},
+                                    label = { Text("⇄ $passDir") }
+                                )
+                            }
+                        }
+                        if (snapshot.currentStartingBet != null && snapshot.blindLevel > 1) {
+                            item(key = "felt-blinds") {
+                                AssistChip(
+                                    onClick = {},
+                                    label = {
+                                        Text(
+                                            GameplayLocalization.tableUi(
+                                                "blindLevelFormat",
+                                                loc,
+                                                snapshot.blindLevel,
+                                                snapshot.currentStartingBet
+                                            )
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        if (onToggleAfkBot != null && !snapshot.isSpectatorView && !snapshot.dealComplete) {
+                            val localBotHeld = snapshot.viewingSeatIndex in snapshot.botHeldSeats
+                            item(key = "felt-afk-bot") {
+                                FilterChip(
+                                    selected = localBotHeld,
+                                    onClick = onToggleAfkBot,
+                                    label = {
+                                        Text(
+                                            if (localBotHeld) GameplayLocalization.tableUi("reclaimSeatButton", loc)
+                                            else GameplayLocalization.tableUi("afkBotToggle", loc)
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Turn Timer countdown bar (Issue #54)
+                if (turnSecondsRemaining != null && turnTimerTotalSeconds != null && turnTimerTotalSeconds > 0 && !snapshot.dealComplete) {
+                    val frac = (turnSecondsRemaining.toFloat() / turnTimerTotalSeconds.toFloat()).coerceIn(0f, 1f)
+                    val lowTime = turnSecondsRemaining <= 5
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { frac },
+                            modifier = Modifier.weight(1f).height(6.dp),
+                            color = if (lowTime) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "${turnSecondsRemaining}s",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (lowTime) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // Read-Only Spectator Banner (Issue #55)
+                if (snapshot.isSpectatorView) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        border = cardBorderStroke(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = GameplayLocalization.tableUi("spectatorModeBanner", loc),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+
+                // Active Drop-In Between-Deal Rule Proposals & Voting Banner (Issue #55)
+                val openProposals = activeRuleProposals.filter { it.approved == null }
+                if (openProposals.isNotEmpty() && !snapshot.isSpectatorView && onVoteBetweenDealRule != null) {
+                    for (prop in openProposals.take(2)) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            border = cardBorderStroke(emphasized = true),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = GameplayLocalization.tableUi(
+                                            "ruleVotePromptFormat",
+                                            loc,
+                                            prop.proposedByName,
+                                            prop.key,
+                                            prop.value
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { onVoteBetweenDealRule(prop.proposalId, true) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                                    ) { Text(GameplayLocalization.tableUi("voteYes", loc)) }
+                                    OutlinedButton(
+                                        onClick = { onVoteBetweenDealRule(prop.proposalId, false) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                                    ) { Text(GameplayLocalization.tableUi("voteNo", loc)) }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Instant feedback pill when cycling Card Style or Hand Sort from top bar
+                AnimatedVisibility(
+                    visible = toolbarFeedback != null,
+                    enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(140)),
+                    exit = if (reduceMotion) fadeOut(tween(0)) else fadeOut(tween(120))
+                ) {
+                    toolbarFeedback?.let { msg ->
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.inverseSurface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button, onClickLabel = "Dismiss feedback") { toolbarFeedback = null }
+                        ) {
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.inverseOnSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Actionable validation feedback banner (Issue #21 — tap to dismiss)
+                AnimatedVisibility(
+                    visible = validationMessage != null,
+                    enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(150)) + slideInVertically { -it / 2 },
+                    exit = if (reduceMotion) fadeOut(tween(0)) else fadeOut(tween(120))
+                ) {
+                    validationMessage?.let { msg ->
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            border = cardBorderStroke(emphasized = true),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button, onClickLabel = "Dismiss message") { onDismissValidation() }
+                                .semantics { liveRegion = LiveRegionMode.Assertive }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Warning,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = msg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = strings.close,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                coachHintBanner?.let { hint ->
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        border = cardBorderStroke(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClickLabel = strings.close) { onDismissSoloHint() }
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.TipsAndUpdates,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(18.dp).padding(top = 2.dp)
+                            )
+                            Text(
+                                text = hint,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                lastCalloutBanner?.let { banner ->
+                    Text(
+                        text = banner,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+
+            // Center Table Play Surface, Event Popup (Issue #28), Deal Summary (Issue #22) & Action Buttons
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (snapshot.dealComplete && snapshot.lastDealSummary != null) {
+                        val summary = snapshot.lastDealSummary!!
+                        DealSummaryCard(
+                            summary = summary,
+                            matchWinnerHeadline = snapshot.matchWinnerHeadline,
+                            viewingSeatIndex = snapshot.viewingSeatIndex,
+                            skin = skin,
+                            learnerOverlay = learnerOverlay,
+                            onInspectCards = { title, cards, board ->
+                                inspectCardGroup(title, cards, board)
+                            }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (snapshot.dealScoreLedger.isNotEmpty()) {
+                                item(key = "post-deal-scorecard") {
+                                    OutlinedButton(
+                                        onClick = { showScoreLedgerDialog = true },
+                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                    ) {
+                                        Text(GameplayLocalization.tableUi("scorecardTitle", loc))
+                                    }
+                                }
+                            }
+                            if (snapshot.ruleset.matchMode == MatchMode.DROP_IN &&
+                                !snapshot.isSpectatorView &&
+                                onProposeBetweenDealRule != null &&
+                                snapshot.preset.houseRuleSpecs.isNotEmpty()
+                            ) {
+                                item(key = "post-deal-propose-rule") {
+                                    OutlinedButton(
+                                        onClick = { showRuleProposalDialog = true },
+                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                    ) {
+                                        Text(GameplayLocalization.tableUi("proposeRuleButton", loc))
+                                    }
+                                }
+                            }
+                            if (onOpenSwitchGame != null && !snapshot.isSpectatorView) {
+                                item(key = "post-deal-switch-game") {
+                                    FilledTonalButton(
+                                        onClick = onOpenSwitchGame,
+                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                    ) {
+                                        Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc))
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    } else {
+                        snapshot.currentPotChips?.let { potChips ->
+                            Surface(
+                                shape = MaterialTheme.shapes.large,
+                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                border = cardBorderStroke(emphasized = true),
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = AppIcons.EmojiEvents,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = GameplayLocalization.tableUi("potPlayChipsFormat", loc, potChips),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
+                            }
+                        }
+                        // Publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
+                        if (snapshot.visibleSeatCards.isNotEmpty()) {
+                            val visibleSectionTitle = when {
+                                snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
+                                snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
+                                else -> GameplayLocalization.tableUi("boardCards", loc)
+                            }
+                            Surface(
+                                shape = MaterialTheme.shapes.large,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = cardBorderStroke(),
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = visibleSectionTitle,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = GameplayLocalization.tableUi("tapCardsForHands", loc),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    for (seatVis in snapshot.visibleSeatCards) {
+                                        val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true
+                                        val youTag = GameplayLocalization.tableUi("youBadge", loc)
+                                        val rowHeading = if (seatVis.isViewer) {
+                                            "${seatVis.displayName} ($youTag) • $visibleSectionTitle"
+                                        } else {
+                                            "${seatVis.displayName} • $visibleSectionTitle"
+                                        }
+                                        val viewerCombined = if (seatVis.isViewer) {
+                                            val faceUpOwnHand = snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
+                                            (faceUpOwnHand + seatVis.cards).distinctBy { it.id }
+                                        } else {
+                                            seatVis.cards
+                                        }
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable(
+                                                    enabled = viewerCombined.isNotEmpty(),
+                                                    role = Role.Button,
+                                                    onClickLabel = rowHeading
+                                                ) {
+                                                    inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards)
+                                                },
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = if (seatVis.isViewer) "${seatVis.displayName} ($youTag)" else seatVis.displayName,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontFamily = if (isBotVis) FontFamily.Monospace else FontFamily.Default,
+                                                    fontWeight = if (seatVis.isViewer) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (seatVis.isViewer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                )
+                                                seatVis.statusNote?.let { note ->
+                                                    Text(
+                                                        text = note,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                            if (seatVis.cards.isNotEmpty()) {
+                                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    items(seatVis.cards, key = { "vis-${seatVis.seatIndex}-${it.id}" }) { card ->
+                                                        ProceduralCardView(
+                                                            card = card,
+                                                            skin = skin,
+                                                            learnerOverlay = learnerOverlay,
+                                                            width = 56.dp,
+                                                            height = 80.dp,
+                                                            onClick = {
+                                                                inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards)
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (snapshot.tableCards.isNotEmpty() || snapshot.visibleSeatCards.isEmpty()) {
+                            AnimatedContent(
+                                targetState = snapshot.tableCards,
+                                transitionSpec = {
+                                    if (reduceMotion) {
+                                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                    } else {
+                                        (slideInVertically(animationSpec = tween(220)) { it / 2 } +
+                                            fadeIn(tween(180)) +
+                                            scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
+                                            (slideOutVertically(animationSpec = tween(140)) { -it / 4 } + fadeOut(tween(140)))
+                                    }
+                                },
+                                label = "tableCardsTransition"
+                            ) { cardsOnTable ->
+                                if (cardsOnTable.isEmpty()) {
+                                    if (snapshot.lastCompletedTrickCards.isEmpty()) {
+                                        Text(
+                                            text = strings.tableClear,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                } else {
+                                    val boardHeading = GameplayLocalization.tableUi("boardCards", loc)
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier.clickable(
+                                            role = Role.Button,
+                                            onClickLabel = GameplayLocalization.tableUi("tapTableCardsForHands", loc)
+                                        ) {
+                                            inspectCardGroup(boardHeading, cardsOnTable)
+                                        }
+                                    ) {
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            items(cardsOnTable, key = { it.id }) { card ->
+                                                ProceduralCardView(
+                                                    card = card,
+                                                    skin = skin,
+                                                    learnerOverlay = learnerOverlay,
+                                                    onClick = {
+                                                        inspectCardGroup(boardHeading, cardsOnTable)
+                                                    }
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = GameplayLocalization.tableUi("tapTableCardsForHands", loc),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Visual Last Completed Trick Strip so players can see what won the previous trick (Issue #40)
+                        if (snapshot.lastCompletedTrickCards.isNotEmpty()) {
+                            val trickCardsOnly = snapshot.lastCompletedTrickCards.map { it.second }
+                            val trickHeading = snapshot.lastCompletedTrickLabel ?: "Last Trick"
+                            Spacer(Modifier.height(10.dp))
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = cardBorderStroke(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        role = Role.Button,
+                                        onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                                    ) {
+                                        inspectCardGroup(trickHeading, trickCardsOnly)
+                                    }
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = trickHeading,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = GameplayLocalization.tableUi("tapToInspect", loc),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(snapshot.lastCompletedTrickCards, key = { "last-${it.second.id}" }) { (playerLabel, card) ->
+                                            val isBotLabel = playerLabel.startsWith(BotIdentityCatalog.BOT_EMOJI)
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
+                                                ProceduralCardView(
+                                                    card = card,
+                                                    skin = skin,
+                                                    learnerOverlay = learnerOverlay,
+                                                    width = 50.dp,
+                                                    height = 70.dp,
+                                                    onClick = {
+                                                        inspectCardGroup(trickHeading, trickCardsOnly)
+                                                    }
+                                                )
+                                                Text(
+                                                    text = playerLabel,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontFamily = if (isBotLabel) FontFamily.Monospace else FontFamily.Default,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                    }
+
+                    if (snapshot.actionButtons.isNotEmpty()) {
+                        val canCustomRaise = snapshot.pokerRaiseBounds != null && !snapshot.pokerRaiseBounds!!.isFixedLimit
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(snapshot.actionButtons, key = { it.id }) { btn ->
+                                val suitIconKey: String? = remember(btn.id, skin) {
+                                    when {
+                                        btn.id.startsWith("TRUMP_") && btn.id != "TRUMP_NT" ->
+                                            SuitVectorIcons.iconKeyForSuit(btn.id.removePrefix("TRUMP_"), skin)
+                                        btn.id.startsWith("WILD_SUIT:") ->
+                                            SuitVectorIcons.iconKeyForSuit(btn.id.removePrefix("WILD_SUIT:"), skin)
+                                        else -> null
+                                    }
+                                }
+                                val onBtnClick: () -> Unit = {
+                                    if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    val cue = when {
+                                        btn.id == "SLAP" -> TableAudioCue.SLAP
+                                        btn.id == "NEXT_DEAL" -> TableAudioCue.SHUFFLE
+                                        btn.id in setOf("CALL", "RAISE", "CHECK", "FOLD", "BET", "ALL_IN") || btn.id.startsWith("RAISE_TO:") ->
+                                            TableAudioCue.CHIP_CLINK
+                                        else -> TableAudioCue.ACTION_TAP
+                                    }
+                                    TableFeedbackEffects.playCue(cue, soundEnabled)
+                                    if (btn.id == "RAISE" && canCustomRaise) {
+                                        showRaiseDialog = true
+                                    } else {
+                                        onTriggerAction(btn.id)
+                                    }
+                                }
+                                if (btn.emphasized) {
+                                    Button(
+                                        onClick = onBtnClick,
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        if (suitIconKey != null) {
+                                            SuitEmblemIcon(iconKey = suitIconKey, tint = MaterialTheme.colorScheme.onPrimary, size = 16.dp)
+                                            Spacer(Modifier.width(6.dp))
+                                        }
+                                        Text(btn.label)
+                                    }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = onBtnClick,
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        if (suitIconKey != null) {
+                                            SuitEmblemIcon(iconKey = suitIconKey, tint = MaterialTheme.colorScheme.primary, size = 16.dp)
+                                            Spacer(Modifier.width(6.dp))
+                                        }
+                                        Text(if (btn.id == "RAISE" && canCustomRaise) "${btn.label}…" else btn.label)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    snapshot.recentLog.lastOrNull()?.let { latest ->
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = cardBorderStroke(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    role = Role.Button,
+                                    onClickLabel = GameplayLocalization.tableUi("actionLogTitleFormat", loc, snapshot.dealNumber)
+                                ) { showActionLogDialog = true }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = latest,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = GameplayLocalization.tableUi("logCountFormat", loc, snapshot.recentLog.size),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                    val relevantCallouts = remember(snapshot.preset.id, snapshot.playMode) {
+                        com.cardgames.core.engine.TableCalloutCatalog.calloutsFor(snapshot.preset, snapshot.playMode)
+                    }
+                    if (relevantCallouts.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(relevantCallouts) { label ->
+                                TextButton(
+                                    onClick = { onEmitCallout(label) },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) { Text(label) }
+                            }
+                        }
+                    }
+                }
+
+                // Floating Tap-to-Dismiss / Auto-Dismissed Mid-Deal Event Cue (Issues #28, #43)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = activePopup != null,
+                    enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(180)) + slideInVertically { -it / 2 },
+                    exit = if (reduceMotion) fadeOut(tween(0)) else fadeOut(tween(150)) + slideOutVertically { -it / 2 },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
+                ) {
+                    activePopup?.let { popup ->
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.inverseSurface,
+                            border = cardBorderStroke(),
+                            tonalElevation = 6.dp,
+                            shadowElevation = 6.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button, onClickLabel = GameplayLocalization.tableUi("tapToDismiss", loc)) {
+                                    dismissedPopupId = popup.id
+                                }
+                                .semantics { liveRegion = LiveRegionMode.Polite }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = AppIcons.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.inversePrimary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = popup.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.inverseOnSurface
+                                    )
+                                    if (popup.detail.isNotBlank()) {
+                                        Text(
+                                            text = popup.detail,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.88f)
+                                        )
+                                    }
+                                    Text(
+                                        text = GameplayLocalization.tableUi("tapToDismiss", loc),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.65f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Phase-Aware Hand Fan with legal-card highlighting, swipe-up-to-play & Spectator privacy (Issues #21, #55, #57)
+            if (!snapshot.isSpectatorView) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val viewerName = snapshot.seats.firstOrNull { it.seatIndex == snapshot.viewingSeatIndex }?.displayName
+                            ?: GameplayLocalization.ui("playerNumberFormat", loc, snapshot.viewingSeatIndex + 1)
+                        val faceUpOwnCards = remember(sortedHand, snapshot.faceDownHandIndices) {
+                            sortedHand.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
+                        }
+                        val viewerFaceUpTableCards = snapshot.visibleSeatCards.firstOrNull { it.isViewer }?.cards.orEmpty()
+                        val inspectableOwnCards = remember(faceUpOwnCards, viewerFaceUpTableCards) {
+                            (faceUpOwnCards + viewerFaceUpTableCards).distinctBy { it.id }
+                        }
+                        val liveHandPreviewBadge = remember(
+                            inspectableOwnCards,
+                            snapshot.tableCards,
+                            snapshot.preset.id,
+                            snapshot.ruleset,
+                            learnerOverlay.showHandRankHelper
+                        ) {
+                            if (learnerOverlay.showHandRankHelper && inspectableOwnCards.isNotEmpty()) {
+                                ScoringHandInspector.quickSummaryBadge(
+                                    cards = inspectableOwnCards,
+                                    extraContextCards = snapshot.tableCards,
+                                    preset = snapshot.preset,
+                                    ruleset = snapshot.ruleset
+                                )
+                            } else null
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            val sortLabel = if (snapshot.faceDownHandIndices.isEmpty() && sortedHand.size > 1) {
+                                if (sortByRank) " • By Rank" else " • By Suit"
+                            } else ""
+                            Text(
+                                text = "$viewerName (${sortedHand.size})$sortLabel",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            if (!snapshot.canPlayCardsNow && !snapshot.cardPlayDisabledHint.isNullOrBlank()) {
+                                Text(
+                                    text = snapshot.cardPlayDisabledHint!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (inspectableOwnCards.isNotEmpty()) {
+                                val handsWord = GameplayLocalization.tableUi("handsLabel", loc)
+                                val handsChipLabel = if (liveHandPreviewBadge != null) {
+                                    "$handsWord • $liveHandPreviewBadge"
+                                } else {
+                                    handsWord
+                                }
+                                AssistChip(
+                                    onClick = {
+                                        inspectCardGroup("$viewerName ($handsWord)", inspectableOwnCards, snapshot.tableCards)
+                                    },
+                                    label = { Text(handsChipLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                                )
+                            }
+                            if (snapshot.canPlayCardsNow) {
+                                Button(
+                                    onClick = {
+                                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                        onPlaySelected()
+                                    },
+                                    enabled = selectedCardIds.isNotEmpty(),
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) {
+                                    Text(
+                                        if (selectedCardIds.isNotEmpty()) "${snapshot.playActionLabel} (${selectedCardIds.size})"
+                                        else snapshot.playActionLabel
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
+                    ) {
+                        itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card ->
+                            val isFaceDown = idx in snapshot.faceDownHandIndices
+                            val isLegal = snapshot.canPlayCardsNow &&
+                                (snapshot.legalCardIds.isEmpty() || card.id in snapshot.legalCardIds)
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
+                                highlightedLegal = isLegal,
+                                faceDown = isFaceDown,
+                                onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.heartsPassDirection == null) {
+                                    {
+                                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                        onPlaySeatCard(snapshot.viewingSeatIndex, card)
+                                    }
+                                } else null,
+                                onClick = {
+                                    if (isLegal) {
+                                        onToggleCardSelection(card)
+                                    } else {
+                                        val hint = snapshot.cardPlayDisabledHint
+                                            ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                        onExplainIllegalCard(hint)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showScoreLedgerDialog) {
+        MatchScoreLedgerDialog(
+            seats = snapshot.seats,
+            ledger = snapshot.dealScoreLedger,
+            onDismiss = { showScoreLedgerDialog = false }
+        )
+    }
+
+    if (showRuleProposalDialog && onProposeBetweenDealRule != null) {
+        DropInRuleProposalDialog(
+            preset = snapshot.preset,
+            ruleset = snapshot.ruleset,
+            onPropose = { key, value ->
+                showRuleProposalDialog = false
+                onProposeBetweenDealRule(key, value)
+            },
+            onDismiss = { showRuleProposalDialog = false }
+        )
+    }
+
+    if (showQuickRules) {
+        val activeLocale = LocalAppLocale.current
+        val specsByKey = remember(snapshot.preset.id) { snapshot.preset.houseRuleSpecs.associateBy { it.key } }
+        val localizedPreset = remember(snapshot.preset.id, activeLocale.code) {
+            CatalogLocalizationRegistry.resolvePreset(snapshot.preset.id, activeLocale.code)
+        }
+        val localizedPresetName = localizedPreset?.displayName?.takeIf { it.isNotBlank() }
+            ?: snapshot.preset.displayName
+        val displayObjective = localizedPreset?.objective?.takeIf { it.isNotBlank() }
+            ?: snapshot.preset.quickRules.objective
+        val displayTurnFlow = localizedPreset?.turnFlow?.takeIf { it.isNotBlank() }
+            ?: snapshot.preset.quickRules.turnFlow
+        val displayScoring = localizedPreset?.scoringSummary?.takeIf { it.isNotBlank() }
+            ?: snapshot.preset.quickRules.scoringSummary
+        AlertDialog(
+            onDismissRequest = { showQuickRules = false },
+            title = { Text("$localizedPresetName • ${strings.quickRules}") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("${strings.objectiveLabel}: $displayObjective", style = MaterialTheme.typography.bodyMedium)
+                    Text("${strings.turnFlowLabel}: $displayTurnFlow", style = MaterialTheme.typography.bodyMedium)
+                    Text("${strings.scoringLabel}: $displayScoring", style = MaterialTheme.typography.bodyMedium)
+                    val activeCustom = snapshot.ruleset.houseRules.entries.filter { (k, v) ->
+                        snapshot.preset.defaultRuleset.houseRules[k] != v
+                    }
+                    if (activeCustom.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text(strings.activeHouseRules, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                        for ((k, v) in activeCustom) {
+                            val spec = specsByKey[k]
+                            val label = when {
+                                spec != null -> HouseRuleFormatter.formatRuleTitle(spec, activeLocale.code)
+                                k == "startingBet" -> GameplayLocalization.tableUi("startingBetLabel", activeLocale.code)
+                                k == AdventurousHouseRules.CUSTOM_SUITS_RULE_KEY -> GameplayLocalization.tableUi("customSuitsLabel", activeLocale.code)
+                                k == "reverseRankOrder" -> GameplayLocalization.tableUi("reverseRankLabel", activeLocale.code)
+                                else -> HouseRuleFormatter.formatRuleKeyTitle(k, k, activeLocale.code)
+                            }
+                            val formattedVal = when {
+                                spec != null -> HouseRuleFormatter.formatOptionLabel(spec, v, activeLocale.code)
+                                k == "startingBet" -> GameplayLocalization.tableUi("chipsUnitFormat", activeLocale.code, v)
+                                k == AdventurousHouseRules.CUSTOM_SUITS_RULE_KEY -> GameplayLocalization.formatCustomSuitsValue(v, activeLocale.code)
+                                else -> v
+                            }
+                            Text("• $label: $formattedVal", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    if (snapshot.seats.any { it.isAi }) {
+                        HorizontalDivider()
+                        Text(GameplayLocalization.settings("paceLabel", activeLocale.code), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                        val paceOptions = listOf(
+                            750L to GameplayLocalization.settings("paceRelaxed", activeLocale.code),
+                            380L to GameplayLocalization.settings("paceNormal", activeLocale.code),
+                            120L to GameplayLocalization.settings("paceFast", activeLocale.code)
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(paceOptions) { (ms, label) ->
+                                FilterChip(
+                                    selected = aiPaceMs == ms,
+                                    onClick = { onSelectAiPaceMs(ms) },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item(key = "table-history-btn") {
+                            FilledTonalButton(
+                                onClick = {
+                                    showQuickRules = false
+                                    showHistoryDialog = true
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Icon(AppIcons.HistoryEdu, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.historyAndFacts)
+                            }
+                        }
+                        item(key = "table-glossary-btn") {
+                            OutlinedButton(
+                                onClick = {
+                                    showQuickRules = false
+                                    showGlossaryDialog = true
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Icon(AppIcons.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.glossary)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showQuickRules = false },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) { Text(strings.close) }
+            },
+            dismissButton = onOpenTutorial?.let { openTut ->
+                {
+                    OutlinedButton(
+                        onClick = {
+                            showQuickRules = false
+                            openTut()
+                        },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                    ) { Text(strings.tutorial) }
+                }
+            }
+        )
+    }
+
+    if (showHistoryDialog) {
+        GameHistoryAndFactsDialog(
+            preset = snapshot.preset,
+            onOpenTutorial = onOpenTutorial,
+            onOpenGlossary = { showGlossaryDialog = true },
+            onDismiss = { showHistoryDialog = false }
+        )
+    }
+
+    if (showGlossaryDialog) {
+        CardGlossaryDialog(onDismiss = { showGlossaryDialog = false })
+    }
+
+    if (showActionLogDialog) {
+        RoundActionLogDialog(
+            dealNumber = snapshot.dealNumber,
+            entries = snapshot.recentLog,
+            onDismiss = { showActionLogDialog = false }
+        )
+    }
+
+    if (showRaiseDialog) {
+        val bounds = snapshot.pokerRaiseBounds
+        if (bounds != null && !bounds.isFixedLimit) {
+            RaiseAmountDialog(
+                bounds = bounds,
+                onConfirmRaiseTo = { targetBet ->
+                    showRaiseDialog = false
+                    onTriggerAction("RAISE_TO:$targetBet")
+                },
+                onDismiss = { showRaiseDialog = false }
+            )
+        } else {
+            showRaiseDialog = false
+        }
+    }
+
+    inspectedHand?.let { inspection ->
+        ScoringHandsInspectorDialog(
+            inspection = inspection,
+            skin = skin,
+            learnerOverlay = learnerOverlay,
+            onDismiss = { inspectedHand = null }
+        )
+    }
+}
+
+@Composable
+private fun SplitTableRealTimeScreen(
+    snapshot: TableUiSnapshot,
+    seat0Snapshot: TableUiSnapshot,
+    seat1Snapshot: TableUiSnapshot,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onTriggerSeatAction: (Int, String) -> Unit,
+    onPlaySeatCard: (Int, Card) -> Unit,
+    onExit: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val hasSpeedHands = seat0Snapshot.handCards.isNotEmpty() || seat1Snapshot.handCards.isNotEmpty()
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Top Player Zone (Seat 1 — Rotated 180° for face-to-face single-device play)
+            SplitTablePlayerZone(
+                seatName = snapshot.seats[1].displayName,
+                score = snapshot.cumulativeScores[1] ?: 0,
+                seatSnapshot = seat1Snapshot,
+                hasSpeedHands = hasSpeedHands,
+                skin = skin,
+                learnerOverlay = learnerOverlay,
+                onAction = { act -> onTriggerSeatAction(1, act) },
+                onPlayCard = { card -> onPlaySeatCard(1, card) },
+                modifier = Modifier.fillMaxWidth().rotate(180f)
+            )
+
+            // Shared Center Pile
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = cardBorderStroke(emphasized = true)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = snapshot.statusBanner,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(snapshot.tableCards, key = { it.id }) { card ->
+                            ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (snapshot.dealComplete) {
+                            Button(
+                                onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) { Text(strings.nextDeal) }
+                        }
+                        OutlinedButton(
+                            onClick = onExit,
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) { Text(strings.exitSplitTable) }
+                    }
+                }
+            }
+
+            // Bottom Player Zone (Seat 0)
+            SplitTablePlayerZone(
+                seatName = snapshot.seats[0].displayName,
+                score = snapshot.cumulativeScores[0] ?: 0,
+                seatSnapshot = seat0Snapshot,
+                hasSpeedHands = hasSpeedHands,
+                skin = skin,
+                learnerOverlay = learnerOverlay,
+                onAction = { act -> onTriggerSeatAction(0, act) },
+                onPlayCard = { card -> onPlaySeatCard(0, card) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun SplitTablePlayerZone(
+    seatName: String,
+    score: Int,
+    seatSnapshot: TableUiSnapshot,
+    hasSpeedHands: Boolean,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onAction: (String) -> Unit,
+    onPlayCard: (Card) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val loc = LocalAppLocale.current.code
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = GameplayLocalization.tableUi("scoreLabelFormat", loc, seatName, score),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold
+        )
+        if (hasSpeedHands && seatSnapshot.handCards.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(seatSnapshot.handCards, key = { it.id }) { card ->
+                    val isLegal = seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds
+                    ProceduralCardView(
+                        card = card,
+                        skin = skin,
+                        learnerOverlay = learnerOverlay,
+                        highlightedLegal = isLegal,
+                        onClick = { onPlayCard(card) }
+                    )
+                }
+            }
+            if (seatSnapshot.actionButtons.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (btn in seatSnapshot.actionButtons.take(2)) {
+                        FilledTonalButton(
+                            onClick = { onAction(btn.id) },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) { Text(btn.label) }
+                    }
+                }
+            }
+        } else {
+            val primaryAction = seatSnapshot.actionButtons.firstOrNull { it.id == "FLIP" || it.id == "BATTLE_FLIP" }
+            val slapAction = seatSnapshot.actionButtons.firstOrNull { it.id == "SLAP" }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Button(
+                    onClick = { onAction(primaryAction?.id ?: "FLIP") },
+                    modifier = Modifier.defaultMinSize(minHeight = 52.dp)
+                ) { Text(primaryAction?.label ?: GameplayLocalization.action("flipCard", loc)) }
+                if (slapAction != null || primaryAction == null) {
+                    FilledTonalButton(
+                        onClick = { onAction(slapAction?.id ?: "SLAP") },
+                        modifier = Modifier.defaultMinSize(minHeight = 52.dp)
+                    ) { Text(slapAction?.label ?: GameplayLocalization.action("slap", loc)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Glanceable, unclipped human-readable Deal Summary & Scoreboard rendered on Deal completion
+ * with visual board cards, outlined local player hand, and tap-to-inspect scoring hands.
+ */
+@Composable
+private fun DealSummaryCard(
+    summary: DealSummary,
+    matchWinnerHeadline: String? = null,
+    viewingSeatIndex: Int = 0,
+    skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
+    learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
+    onInspectCards: (heading: String, cards: List<Card>, board: List<Card>) -> Unit = { _, _, _ -> }
+) {
+    val loc = LocalAppLocale.current.code
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = cardBorderStroke(emphasized = true),
+        tonalElevation = 2.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (matchWinnerHeadline != null) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    border = cardBorderStroke(emphasized = true),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.EmojiEvents,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = matchWinnerHeadline,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = GameplayLocalization.tableUi("targetScoreReached", loc),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = AppIcons.EmojiEvents,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Text(
+                    text = summary.headline,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            // Visual shared board / starter cards when present (tap to inspect)
+            if (summary.boardCards.isNotEmpty()) {
+                val boardTitle = summary.boardLabel ?: GameplayLocalization.tableUi("boardCards", loc)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                        ) {
+                            onInspectCards(boardTitle, summary.boardCards, emptyList())
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = boardTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = GameplayLocalization.tableUi("tapToInspect", loc),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(summary.boardCards, key = { "sum-board-${it.id}" }) { card ->
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                width = 52.dp,
+                                height = 74.dp,
+                                onClick = {
+                                    onInspectCards(boardTitle, summary.boardCards, emptyList())
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Visual Cribbage Crib or extra revealed bonus cards (tap to inspect with board/starter context)
+            if (summary.extraCards.isNotEmpty()) {
+                val extraTitle = summary.extraCardsLabel ?: GameplayLocalization.tableUi("cribCards", loc)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                        ) {
+                            onInspectCards(extraTitle, summary.extraCards, summary.boardCards)
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = extraTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                        Text(
+                            text = GameplayLocalization.tableUi("tapToInspect", loc),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(summary.extraCards, key = { "sum-extra-${it.id}" }) { card ->
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                width = 50.dp,
+                                height = 70.dp,
+                                onClick = {
+                                    onInspectCards(extraTitle, summary.extraCards, summary.boardCards)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = GameplayLocalization.tableUi("playerCol", loc),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1.4f)
+                )
+                Text(
+                    text = GameplayLocalization.tableUi("dealCol", loc),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(0.7f)
+                )
+                Text(
+                    text = GameplayLocalization.tableUi("totalColFormat", loc, summary.unitLabel),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(0.9f)
+                )
+            }
+            for (row in summary.rows) {
+                val isLocalPlayer = row.seatIndex == viewingSeatIndex
+                val deltaText = when {
+                    row.dealDelta > 0 -> "+${row.dealDelta}"
+                    else -> "${row.dealDelta}"
+                }
+                val inspectTitle = "${row.displayName} • ${GameplayLocalization.tableUi("handsLabel", loc)}"
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = when {
+                        row.isWinner -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                        isLocalPlayer -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f)
+                        else -> MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    border = if (isLocalPlayer) {
+                        BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+                    } else if (row.isWinner) {
+                        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                    } else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            enabled = row.revealedCards.isNotEmpty(),
+                            role = Role.Button,
+                            onClickLabel = inspectTitle
+                        ) {
+                            onInspectCards(inspectTitle, row.revealedCards, summary.boardCards)
+                        }
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = row.displayName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontFamily = if (row.isAi) FontFamily.Monospace else FontFamily.Default,
+                                        fontWeight = if (row.isWinner || isLocalPlayer) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (isLocalPlayer) {
+                                        Surface(
+                                            shape = MaterialTheme.shapes.small,
+                                            color = MaterialTheme.colorScheme.primary
+                                        ) {
+                                            Text(
+                                                text = GameplayLocalization.tableUi("youBadge", loc),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                    if (row.isWinner) {
+                                        Surface(
+                                            shape = MaterialTheme.shapes.small,
+                                            color = MaterialTheme.colorScheme.tertiary
+                                        ) {
+                                            Text(
+                                                text = GameplayLocalization.tableUi("winBadge", loc),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onTertiary,
+                                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                row.handDescription?.let { desc ->
+                                    Text(
+                                        text = desc,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (row.isWinner) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+                            }
+                            Text(
+                                text = deltaText,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = when {
+                                    row.dealDelta > 0 -> MaterialTheme.colorScheme.primary
+                                    row.dealDelta < 0 -> MaterialTheme.colorScheme.error
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.weight(0.7f)
+                            )
+                            Column(modifier = Modifier.weight(0.9f)) {
+                                Text(
+                                    text = "${row.newTotal}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                )
+                                row.netProfit?.let { net ->
+                                    if (net != row.newTotal.toLong()) {
+                                        Text(
+                                            text = GameplayLocalization.tableUi("netFormat", loc, GameplayLocalization.bidiIsolateLtr(net.toString(), loc)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (net < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (row.revealedCards.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    items(row.revealedCards, key = { "sum-${row.seatIndex}-${it.id}" }) { card ->
+                                        ProceduralCardView(
+                                            card = card,
+                                            skin = skin,
+                                            learnerOverlay = learnerOverlay,
+                                            width = 48.dp,
+                                            height = 68.dp,
+                                            onClick = {
+                                                onInspectCards(inspectTitle, row.revealedCards, summary.boardCards)
+                                            }
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = if (isLocalPlayer) {
+                                        GameplayLocalization.tableUi("yourHandTapBreakdown", loc)
+                                    } else {
+                                        GameplayLocalization.tableUi("tapCardsBreakdown", loc)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isLocalPlayer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Interactive visual breakdown of all scoring hands, melds, draws, and point cards
+ * found within any tapped set of visible cards on the table or in the Deal Summary.
+ */
+@Composable
+private fun ScoringHandsInspectorDialog(
+    inspection: ScoringHandInspection,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = inspection.heading,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = inspection.subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (inspection.inspectedCards.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(inspection.inspectedCards, key = { "insp-all-${it.id}" }) { card ->
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                width = 50.dp,
+                                height = 70.dp
+                            )
+                        }
+                    }
+                    HorizontalDivider()
+                }
+                Text(
+                    text = GameplayLocalization.tableUi("scoringHandsTitle", loc),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                for ((idx, entry) in inspection.entries.withIndex()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = if (entry.highlighted) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        border = cardBorderStroke(emphasized = entry.highlighted),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = entry.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (entry.highlighted) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                entry.pointsLabel?.let { badge ->
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = if (entry.highlighted) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        }
+                                    ) {
+                                        Text(
+                                            text = badge,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (entry.highlighted) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = entry.detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (entry.highlighted) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                            if (entry.cards.isNotEmpty()) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    items(entry.cards, key = { "insp-e-$idx-${it.id}" }) { card ->
+                                        ProceduralCardView(
+                                            card = card,
+                                            skin = skin,
+                                            learnerOverlay = learnerOverlay,
+                                            width = 42.dp,
+                                            height = 58.dp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) { Text(strings.close) }
+        }
+    )
+}
+
+/**
+ * Interactive raise-sizing dialog for No-Limit and Pot-Limit Poker hands (Issue #44):
+ * combines a continuous slider, direct numeric text box, and quick pot-fraction shortcuts.
+ */
+@Composable
+private fun RaiseAmountDialog(
+    bounds: PokerRaiseBounds,
+    onConfirmRaiseTo: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    val minTo = bounds.minRaiseTo.coerceAtLeast(1L)
+    val maxTo = bounds.maxRaiseTo.coerceAtLeast(minTo)
+    var raiseTo by remember(minTo, maxTo) { mutableStateOf(minTo) }
+    var textValue by remember(minTo, maxTo) { mutableStateOf(minTo.toString()) }
+
+    val halfPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize / 2L)).coerceIn(minTo, maxTo)
+    val fullPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize)).coerceIn(minTo, maxTo)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(GameplayLocalization.tableUi("chooseRaiseAmount", loc), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    text = GameplayLocalization.tableUi("raiseStatsFormat", loc, bounds.potSize, bounds.currentBet, bounds.stack),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(GameplayLocalization.tableUi("raiseToLabel", loc), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = GameplayLocalization.tableUi("minMaxFormat", loc, minTo, maxTo),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    OutlinedTextField(
+                        value = textValue,
+                        onValueChange = { raw ->
+                            val digits = raw.filter { it.isDigit() }.take(7)
+                            textValue = digits
+                            digits.toLongOrNull()?.let { parsed ->
+                                raiseTo = parsed.coerceIn(minTo, maxTo)
+                            }
+                        },
+                        label = { Text(GameplayLocalization.tableUi("totalBetLabel", loc)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.width(124.dp)
+                    )
+                }
+                if (maxTo > minTo) {
+                    Slider(
+                        value = raiseTo.toFloat().coerceIn(minTo.toFloat(), maxTo.toFloat()),
+                        onValueChange = { v ->
+                            val next = v.toLong().coerceIn(minTo, maxTo)
+                            raiseTo = next
+                            textValue = next.toString()
+                        },
+                        valueRange = minTo.toFloat()..maxTo.toFloat(),
+                        modifier = Modifier.semantics {
+                            contentDescription = GameplayLocalization.tableUi("raiseToBtnFormat", loc, raiseTo)
+                        }
+                    )
+                }
+                val shortcuts = listOf(
+                    GameplayLocalization.tableUi("minChipFormat", loc, minTo) to minTo,
+                    "½ ${GameplayLocalization.tableUi("potChipFormat", loc, halfPotTo)}" to halfPotTo,
+                    GameplayLocalization.tableUi("potChipFormat", loc, fullPotTo) to fullPotTo,
+                    GameplayLocalization.tableUi("allInChipFormat", loc, maxTo) to maxTo
+                ).distinctBy { it.second }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(shortcuts) { (label, target) ->
+                        FilterChip(
+                            selected = raiseTo == target,
+                            onClick = {
+                                raiseTo = target
+                                textValue = target.toString()
+                            },
+                            label = { Text(label) },
+                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirmRaiseTo(raiseTo.coerceIn(minTo, maxTo)) },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) {
+                Text(
+                    if (raiseTo >= maxTo) GameplayLocalization.tableUi("allInChipFormat", loc, maxTo)
+                    else GameplayLocalization.tableUi("raiseToBtnFormat", loc, raiseTo)
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
+        }
+    )
+}
+
+/**
+ * Scrollable turn-by-turn action log for the current deal (Issue #50).
+ */
+@Composable
+private fun RoundActionLogDialog(
+    dealNumber: Int,
+    entries: List<String>,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(GameplayLocalization.tableUi("actionLogTitleFormat", loc, dealNumber), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    text = GameplayLocalization.tableUi("recordedEventsFormat", loc, entries.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (entries.isEmpty()) {
+                    Text(GameplayLocalization.tableUi("noMovesRecorded", loc), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    entries.asReversed().forEachIndexed { idx, line ->
+                        val stepNum = entries.size - idx
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = if (idx == 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            else MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "$stepNum. $line",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (idx == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) { Text(strings.close) }
+        }
+    )
+}
+
+/**
+ * Multi-deal Match Score Ledger showing per-deal deltas and running totals for every Seat (Issue #57).
+ */
+@Composable
+private fun MatchScoreLedgerDialog(
+    seats: List<Seat>,
+    ledger: List<DealScoreEntry>,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = GameplayLocalization.tableUi("scorecardTitle", loc),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (ledger.isEmpty()) {
+                    Text(
+                        text = GameplayLocalization.tableUi("noCompletedDealsYet", loc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    // Header row
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "#",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.width(28.dp)
+                        )
+                        for (seat in seats) {
+                            Text(
+                                text = seat.displayName,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    HorizontalDivider()
+                    for (entry in ledger) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "D${entry.dealNumber}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(28.dp)
+                            )
+                            for (seat in seats) {
+                                val delta = entry.deltasBySeat[seat.seatIndex] ?: 0
+                                val total = entry.totalsBySeat[seat.seatIndex] ?: 0
+                                val sign = if (delta > 0) "+$delta" else "$delta"
+                                Text(
+                                    text = "$total ($sign)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) { Text(strings.close) }
+        }
+    )
+}
+
+/**
+ * Between-Deal Drop-In House Rule Proposal Dialog (Issue #55).
+ */
+@Composable
+private fun DropInRuleProposalDialog(
+    preset: com.cardgames.core.catalog.PresetMetadata,
+    ruleset: Ruleset,
+    onPropose: (key: String, value: String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    val specs = preset.houseRuleSpecs.filter { it.allowedValues.size >= 2 }
+    var selectedSpec by remember(preset.id) { mutableStateOf(specs.firstOrNull()) }
+    var selectedValue by remember(selectedSpec) {
+        val sp = selectedSpec
+        val cur = sp?.let { ruleset.stringRule(it.key, it.defaultValue) }
+        mutableStateOf(sp?.allowedValues?.firstOrNull { it != cur } ?: sp?.allowedValues?.firstOrNull().orEmpty())
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = GameplayLocalization.tableUi("proposeRuleTitle", loc),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = GameplayLocalization.tableUi("proposeRuleSubtitle", loc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(specs, key = { it.key }) { spec ->
+                        FilterChip(
+                            selected = selectedSpec?.key == spec.key,
+                            onClick = { selectedSpec = spec },
+                            label = { Text(HouseRuleFormatter.formatRuleTitle(spec, loc)) }
+                        )
+                    }
+                }
+                selectedSpec?.let { spec ->
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(spec.allowedValues) { option ->
+                            FilterChip(
+                                selected = selectedValue == option,
+                                onClick = { selectedValue = option },
+                                label = { Text(HouseRuleFormatter.formatOptionLabel(spec, option, loc)) }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = selectedSpec != null && selectedValue.isNotBlank(),
+                onClick = {
+                    selectedSpec?.let { onPropose(it.key, selectedValue) }
+                },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) { Text(GameplayLocalization.tableUi("submitProposal", loc)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
+        }
+    )
+}
+
+/**
+ * 4-Side Tablet Split-Table Layout (2–4 players around one flat screen, Issue #61):
+ * South (Seat 0, 0°), North (Seat 1, 180°), West (Seat 2, 90°), and East (Seat 3, 270°)
+ * with individual tap-to-peek privacy shields so hidden-hand games can be played around a shared tablet.
+ */
+@Composable
+private fun TabletFourSideSplitTableScreen(
+    snapshot: TableUiSnapshot,
+    seatSnapshots: List<TableUiSnapshot>,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onTriggerSeatAction: (Int, String) -> Unit,
+    onPlaySeatCard: (Int, Card) -> Unit,
+    onExit: () -> Unit
+) {
+    val loc = LocalAppLocale.current.code
+    var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
+
+    fun togglePeek(seatIdx: Int) {
+        peekingSeats = if (seatIdx in peekingSeats) peekingSeats - seatIdx else peekingSeats + seatIdx
+    }
+
+    @Composable
+    fun SeatSidePanel(seatIdx: Int, rotationDeg: Float, modifier: Modifier = Modifier) {
+        val seatSnap = seatSnapshots.getOrNull(seatIdx) ?: return
+        val seat = snapshot.seats.firstOrNull { it.seatIndex == seatIdx } ?: return
+        val isTurn = snapshot.activeSeatIndex == seatIdx
+        val isPeeking = seatIdx in peekingSeats
+        val score = snapshot.cumulativeScores[seatIdx] ?: 0
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = if (isTurn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            border = cardBorderStroke(emphasized = isTurn),
+            modifier = modifier.rotate(rotationDeg)
+        ) {
+            Column(
+                modifier = Modifier.padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${seat.displayName} • $score",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    OutlinedButton(
+                        onClick = { togglePeek(seatIdx) },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 32.dp)
+                    ) {
+                        Text(
+                            text = if (isPeeking) GameplayLocalization.tableUi("hideCards", loc)
+                            else GameplayLocalization.tableUi("peekCards", loc),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+                if (seatSnap.actionButtons.isNotEmpty() && isTurn) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        items(seatSnap.actionButtons.take(4), key = { "ts-$seatIdx-${it.id}" }) { btn ->
+                            FilledTonalButton(
+                                onClick = { onTriggerSeatAction(seatIdx, btn.id) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 34.dp)
+                            ) {
+                                Text(btn.label, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+                if (seatSnap.handCards.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        items(seatSnap.handCards, key = { "ts-card-$seatIdx-${it.id}" }) { card ->
+                            val isLegal = isTurn && seatSnap.canPlayCardsNow &&
+                                (seatSnap.legalCardIds.isEmpty() || card.id in seatSnap.legalCardIds)
+                            ProceduralCardView(
+                                card = card,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                highlightedLegal = isPeeking && isLegal,
+                                faceDown = !isPeeking,
+                                width = 46.dp,
+                                height = 64.dp,
+                                onClick = {
+                                    if (!isPeeking) {
+                                        togglePeek(seatIdx)
+                                    } else if (isLegal) {
+                                        onPlaySeatCard(seatIdx, card)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(8.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            // North seat (Seat 1, rotated 180°)
+            SeatSidePanel(
+                seatIdx = 1,
+                rotationDeg = 180f,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Middle row: West (Seat 2, 90°) — Center Felt — East (Seat 3, 270° if 4 seats)
+            Row(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (snapshot.seats.size >= 3) {
+                    SeatSidePanel(
+                        seatIdx = 2,
+                        rotationDeg = 90f,
+                        modifier = Modifier.width(150.dp)
+                    )
+                }
+
+                // Shared Center Table Felt
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = cardBorderStroke(emphasized = true),
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(10.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = snapshot.statusBanner,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = onExit) {
+                                Icon(AppIcons.Pause, contentDescription = "Pause and exit")
+                            }
+                        }
+
+                        if (snapshot.tableCards.isNotEmpty()) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(snapshot.tableCards, key = { "center-${it.id}" }) { card ->
+                                    ProceduralCardView(
+                                        card = card,
+                                        skin = skin,
+                                        learnerOverlay = learnerOverlay,
+                                        width = 58.dp,
+                                        height = 82.dp
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = LocalAppStrings.current.tableClear,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        if (snapshot.dealComplete) {
+                            Button(
+                                onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
+                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                            ) {
+                                Text(GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
+                            }
+                        }
+                    }
+                }
+
+                if (snapshot.seats.size >= 4) {
+                    SeatSidePanel(
+                        seatIdx = 3,
+                        rotationDeg = 270f,
+                        modifier = Modifier.width(150.dp)
+                    )
+                }
+            }
+
+            // South seat (Seat 0, upright 0°)
+            SeatSidePanel(
+                seatIdx = 0,
+                rotationDeg = 0f,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+

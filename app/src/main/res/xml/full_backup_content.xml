@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Strict allowlist for Android Auto Backup on API <= 30: only mcg_store/ is backed up.
+         Everything outside mcg_store/ (including device-bound Ed25519 private keys & TURN
+         credentials in mcg_secrets/, SharedPreferences, and databases) is excluded by default. -->
+    <include domain="file" path="mcg_store/" />
+</full-backup-content>

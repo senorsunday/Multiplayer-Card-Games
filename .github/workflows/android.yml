@@ -1,0 +1,57 @@
+name: Android & Core CI
+
+on:
+  push:
+    branches: [ main, 'feat/**' ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, 'feat/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run pure-Kotlin :core unit & two-tier P2P protocol tests
+        run: ./gradlew :core:test --stacktrace
+
+      - name: Run Android :app unit tests & assemble Debug APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: multiplayer-card-games-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Assemble Release (R8) APK & Play Store AAB (release tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Upload Release (R8) APK artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: multiplayer-card-games-release-apk
+          path: app/build/outputs/apk/release/*.apk
+
+      - name: Upload Release Play Store AAB artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: multiplayer-card-games-release-aab
+          path: app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <!-- Strict allowlist: only mcg_store/ is eligible for cloud backup and device transfer.
+         Everything outside mcg_store/ (including hardware-bound Ed25519 private keys & TURN
+         credentials in mcg_secrets/, SharedPreferences, and databases) is excluded by default. -->
+    <cloud-backup>
+        <include domain="file" path="mcg_store/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="mcg_store/" />
+    </device-transfer>
+</data-extraction-rules>

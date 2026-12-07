@@ -1,0 +1,357 @@
+package com.cardgames.app.ui
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.net.Uri
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import com.cardgames.core.engine.TableUiSnapshot
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * Zero-permission SMS / MMS / RCS / Messenger turn sharing utilities.
+ *
+ * Uses standard Android [Intent.ACTION_SENDTO] (`smsto:`) for direct SMS/RCS messaging
+ * and [Intent.ACTION_SEND] (`image/png` + `EXTRA_TEXT`) for MMS/RCS with a live table snapshot,
+ * requiring zero restricted SMS permissions.
+ */
+object MessageTurnShareHelper {
+
+    fun sendViaSmsRcs(context: Context, messageBody: String): Boolean {
+        val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).apply {
+            putExtra("sms_body", messageBody)
+        }
+        return runCatching {
+            if (smsIntent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(smsIntent)
+            } else {
+                shareViaAnyMessenger(context, "Multiplayer Card Games Turn", messageBody)
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    fun sendViaMmsRcsWithTableSnapshot(
+        context: Context,
+        snapshot: TableUiSnapshot,
+        messageBody: String
+    ): Boolean {
+        return runCatching {
+            val bmp = renderCompactTableBitmap(snapshot)
+            val dir = File(context.cacheDir, "turns").apply { mkdirs() }
+            pruneTurnSnapshotCache(dir)
+            val safeId = snapshot.matchId.replace(Regex("[^A-Za-z0-9_-]"), "_").take(24).ifEmpty { "turn" }
+            val outFile = File(dir, "table_${safeId}_d${snapshot.dealNumber}.png")
+            try {
+                FileOutputStream(outFile).use { fos ->
+                    bmp.compress(Bitmap.CompressFormat.PNG, 92, fos)
+                }
+            } finally {
+                bmp.recycle()
+            }
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+            val mmsIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, messageBody)
+                putExtra("sms_body", messageBody)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(mmsIntent, null))
+            true
+        }.getOrDefault(false)
+    }
+
+    fun shareViaAnyMessenger(context: Context, subject: String, messageBody: String): Boolean {
+        return runCatching {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, messageBody)
+            }
+            context.startActivity(Intent.createChooser(sendIntent, null))
+            true
+        }.getOrDefault(false)
+    }
+
+    internal fun pruneTurnSnapshotCache(dir: File, maxFiles: Int = 5, maxAgeMs: Long = 24L * 60L * 60L * 1000L, nowMs: Long = System.currentTimeMillis()) {
+        val files = dir.listFiles()?.filter { it.isFile }?.sortedByDescending { it.lastModified() } ?: return
+        files.forEachIndexed { idx, file ->
+            if (idx >= maxFiles || (nowMs - file.lastModified()) > maxAgeMs) {
+                runCatching { file.delete() }
+            }
+        }
+    }
+
+    private fun renderCompactTableBitmap(snapshot: TableUiSnapshot): Bitmap {
+        val width = 720
+        val height = 480
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(0xFF0E3427.toInt())
+
+        val headerBg = Paint().apply { color = 0xFF164A38.toInt() }
+        canvas.drawRect(0f, 0f, width.toFloat(), 108f, headerBg)
+
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFFFFFFF.toInt()
+            textSize = 30f
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        canvas.drawText("${snapshot.preset.displayName} • Deal #${snapshot.dealNumber}".take(38), 24f, 44f, titlePaint)
+
+        val scoreLine = snapshot.seats.joinToString("  •  ") {
+            "${it.displayName}: ${snapshot.cumulativeScores[it.seatIndex] ?: 0}"
+        }
+        val scorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFF4D58D.toInt()
+            textSize = 22f
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        canvas.drawText(scoreLine.take(54), 24f, 86f, scorePaint)
+
+        val bannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFD9EDE4.toInt()
+            textSize = 22f
+        }
+        canvas.drawText(snapshot.statusBanner.take(58), 24f, 150f, bannerPaint)
+
+        // Draw up to 6 face-up table cards
+        val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFDF8.toInt() }
+        val cardBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f
+            color = 0xFFCBD5CE.toInt()
+        }
+        val cardTextDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF1A2421.toInt()
+            textSize = 30f
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        val cardTextRed = Paint(cardTextDark).apply { color = 0xFFC92A2A.toInt() }
+
+        val cards = snapshot.tableCards.takeLast(6)
+        if (cards.isEmpty()) {
+            canvas.drawText("Tap the link in this message to play your turn!", 24f, 270f, bannerPaint)
+        } else {
+            val cardW = 96f
+            val cardH = 136f
+            val gap = 14f
+            val startX = 24f
+            val topY = 190f
+            cards.forEachIndexed { idx, c ->
+                val left = startX + idx * (cardW + gap)
+                val rect = RectF(left, topY, left + cardW, topY + cardH)
+                canvas.drawRoundRect(rect, 12f, 12f, cardFill)
+                canvas.drawRoundRect(rect, 12f, 12f, cardBorder)
+                val isRed = c.suit.equals("HEARTS", true) || c.suit.equals("DIAMONDS", true)
+                canvas.drawText(c.code.take(4), left + 12f, topY + 56f, if (isRed) cardTextRed else cardTextDark)
+            }
+        }
+
+        val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF9AC2B3.toInt()
+            textSize = 20f
+        }
+        canvas.drawText("Multiplayer Card Games — Async Turn Sync", 24f, height - 28f, footerPaint)
+        return bmp
+    }
+}
+
+@Composable
+fun SendTurnMessageDialog(
+    snapshot: TableUiSnapshot,
+    shareMessage: String,
+    turnCode: String,
+    onOpenQrTurn: () -> Unit = {},
+    onOpenNfcTurn: () -> Unit = {},
+    onOpenUhfTurn: () -> Unit = {},
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var copiedFeedback by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Send Your Turn", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Share this signed turn packet via SMS, MMS (with table picture), any messenger, QR, NFC, or audio.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    onClick = { MessageTurnShareHelper.sendViaSmsRcs(context, shareMessage) },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Send via SMS / RCS")
+                }
+                FilledTonalButton(
+                    onClick = { MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage) },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Send MMS / Image + Link")
+                }
+                OutlinedButton(
+                    onClick = {
+                        MessageTurnShareHelper.shareViaAnyMessenger(
+                            context,
+                            "${snapshot.preset.displayName} — Turn",
+                            shareMessage
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
+                ) {
+                    Text("Share via Any Messenger")
+                }
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(shareMessage))
+                        copiedFeedback = true
+                    },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
+                ) {
+                    Text(if (copiedFeedback) "Copied to Clipboard ✓" else "Copy Turn Message")
+                }
+                HorizontalDivider()
+                Text(
+                    text = "Or hand off directly in person:",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilledTonalButton(
+                        onClick = onOpenQrTurn,
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                    ) { Text("QR") }
+                    FilledTonalButton(
+                        onClick = onOpenNfcTurn,
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                    ) { Text("NFC") }
+                    FilledTonalButton(
+                        onClick = onOpenUhfTurn,
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                    ) { Text("Audio") }
+                }
+                Text(
+                    text = "Code: ${turnCode.take(28)}… (${turnCode.length} chars)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Done") }
+        }
+    )
+}
+
+@Composable
+fun ImportTurnMessageDialog(
+    onImportRaw: (String) -> String?,
+    onScanQr: () -> Unit = {},
+    onDismiss: () -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    var input by remember { mutableStateOf("") }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Import Turn / Invite", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Paste an opponent's SMS/chat turn message (`MCGT1:...`), deep link (`mcg://turn?...`), or join invite (`MCGJ2:...`).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = {
+                        input = it
+                        errorMsg = null
+                    },
+                    label = { Text("Turn code or message") },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.getText()?.text?.let {
+                                input = it
+                                errorMsg = null
+                            }
+                        },
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                    ) { Text("Paste") }
+                    FilledTonalButton(
+                        onClick = onScanQr,
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                    ) {
+                        Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Scan QR")
+                    }
+                }
+                errorMsg?.let { err ->
+                    Text(err, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val notice = onImportRaw(input.trim())
+                    if (notice != null) {
+                        onDismiss()
+                    } else {
+                        errorMsg = "Could not recognize a valid MCGT1 turn code or MCGJ2 invite."
+                    }
+                },
+                enabled = input.isNotBlank()
+            ) { Text("Import") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
