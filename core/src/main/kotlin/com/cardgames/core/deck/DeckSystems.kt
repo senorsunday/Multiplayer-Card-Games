@@ -306,12 +306,12 @@ object DeckSystems {
         }
         for ((idx, wind) in listOf("EAST", "SOUTH", "WEST", "NORTH").withIndex()) {
             repeat(4) {
-                cards += Card(nextId++, DeckSystemIds.MAHJONG_CARD_136, copyIndex, "WIND", 10 + idx, "W-${wind.first()}", "$wind Wind")
+                cards += Card(nextId++, DeckSystemIds.MAHJONG_CARD_136, copyIndex, "WIND", 10 + idx, "W-${wind.first()}", "$wind Wind", attributes = mapOf("honor" to wind.lowercase().replaceFirstChar { it.uppercase() }))
             }
         }
         for ((idx, dragon) in listOf("RED", "GREEN", "WHITE").withIndex()) {
             repeat(4) {
-                cards += Card(nextId++, DeckSystemIds.MAHJONG_CARD_136, copyIndex, "DRAGON", 20 + idx, "D-${dragon.first()}", "$dragon Dragon")
+                cards += Card(nextId++, DeckSystemIds.MAHJONG_CARD_136, copyIndex, "DRAGON", 20 + idx, "D-${dragon.first()}", "$dragon Dragon", attributes = mapOf("honor" to dragon.lowercase().replaceFirstChar { it.uppercase() }))
             }
         }
         return cards
