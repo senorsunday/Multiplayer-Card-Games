@@ -517,6 +517,12 @@ object SheddingClimbingEngine {
         if (candidate.kind == ComboKind.BOMB_FOUR_OF_A_KIND && previous.kind.weight < ComboKind.BOMB_FOUR_OF_A_KIND.weight) {
             return ruleset.boolRule("fourOfAKindIsBomb", false)
         }
+        // Straight-flush bombs (Capsa Banting, Guan Dan) beat any smaller-size, non-bomb play.
+        if (candidate.kind == ComboKind.STRAIGHT_FLUSH && previous.cards.size < 5 &&
+            previous.kind.weight < ComboKind.BOMB_FOUR_OF_A_KIND.weight
+        ) {
+            return ruleset.boolRule("straightFlushIsBomb", false)
+        }
         // In 5-card climbing (Big Two), higher 5-card hand categories beat lower 5-card categories
         val fiveCardKinds = setOf(
             ComboKind.STRAIGHT, ComboKind.FLUSH, ComboKind.FULL_HOUSE,
@@ -1146,7 +1152,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "capsa-banting", "Capsa Banting (Indonesian Big Two)", "Indonesia's energetic 4-player climbing game with Diamond-low/Spade-high or Spade-low suit rules, Dragon 13-card instant-wins, and 4-of-a-kind Bombs!",
             DeckSystemIds.FRENCH_52, 2, 4, setOf(4), "East Asia", setOf("Free-for-All"), setOf("Melding"),
-            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "SPADES_HIGH", "minStraightLength" to "5", "fourOfAKindIsBomb" to "true"),
+            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "SPADES_HIGH", "minStraightLength" to "5", "fourOfAKindIsBomb" to "true", "straightFlushIsBomb" to "true"),
             "Shed all 13 cards first by slamming down higher singles, pairs, triples, or 5-card Poker combos!", "3♦ leads Trick 1; beat prior play with same combo size or bomb a 2 with Four-of-a-Kind / Straight Flush!", "Leftover cards count 1× (or 2×/3× if holding 10+ cards or stuck with a 2!).",
             setOf("big-two", "tien-len", "chinese-poker")
         ),
