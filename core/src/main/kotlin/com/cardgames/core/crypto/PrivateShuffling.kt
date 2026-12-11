@@ -96,6 +96,7 @@ class PrivateShufflingPeer(
             "Deck contains invalid ciphertext outside prime-order subgroup QR_p"
         }
         require(slotIndices.size == deck.size) { "Need exactly one slot ID per ciphertext (${deck.size}), got ${slotIndices.size}" }
+        require(slotIndices.toSet().size == slotIndices.size) { "Slot IDs must be distinct" }
         val d = requireNotNull(activeDeckExponent) { "Call shuffleAndEncryptDeck before applyPerSlotKeys" }
         val dInv = CardCryptoGroup.invertExponent(d)
         activeDeckExponent = null
