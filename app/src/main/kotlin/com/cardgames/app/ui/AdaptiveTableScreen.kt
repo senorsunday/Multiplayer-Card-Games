@@ -563,7 +563,9 @@ fun AdaptiveTableScreen(
                         val chipStack = snapshot.seatChipStacks[seat.seatIndex]
                         val debt = snapshot.totalDebtBySeat[seat.seatIndex] ?: 0L
                         val streetBet = snapshot.seatStreetBets[seat.seatIndex] ?: 0L
-                        val score = snapshot.cumulativeScores[seat.seatIndex] ?: 0
+                        // Points already won this Deal (Go Fish books) count toward the shown score right away.
+                        val score = (snapshot.cumulativeScores[seat.seatIndex] ?: 0) + (snapshot.liveDealScores[seat.seatIndex] ?: 0)
+                        val handCount = snapshot.seatHandCounts[seat.seatIndex]
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = when {
@@ -655,6 +657,19 @@ fun AdaptiveTableScreen(
                                         else -> MaterialTheme.colorScheme.primary
                                     }
                                 )
+                                if (handCount != null && !snapshot.dealComplete && !isEliminated) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                    ) {
+                                        Text(
+                                            text = GameplayLocalization.tableUi("seatCardCountFormat", loc, handCount),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
                                 if (streetBet > 0L && !snapshot.dealComplete) {
                                     Surface(
                                         shape = MaterialTheme.shapes.small,
@@ -1219,6 +1234,7 @@ fun AdaptiveTableScreen(
                             val visibleSectionTitle = when {
                                 snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
                                 snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
+                                snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
                                 else -> GameplayLocalization.tableUi("boardCards", loc)
                             }
                             Surface(
@@ -1242,11 +1258,13 @@ fun AdaptiveTableScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
-                                        Text(
-                                            text = GameplayLocalization.tableUi("tapCardsForHands", loc),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        if (snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
+                                            Text(
+                                                text = GameplayLocalization.tableUi("tapCardsForHands", loc),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                     }
                                     for (seatVis in snapshot.visibleSeatCards) {
                                         val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true

@@ -184,7 +184,11 @@ data class TableUiSnapshot(
     val botHeldSeats: Set<Int> = emptySet(),
     val blindLevel: Int = 1,
     val currentStartingBet: Long? = null,
-    val isSpectatorView: Boolean = false
+    val isSpectatorView: Boolean = false,
+    /** Cards each seat holds right now; hand sizes are public at a real table. Empty when the game has no hands. */
+    val seatHandCounts: Map<Int, Int> = emptyMap(),
+    /** Points each seat has earned so far in this Deal, before they reach [cumulativeScores] (Go Fish books). */
+    val liveDealScores: Map<Int, Int> = emptyMap()
 )
 
 /**
@@ -2474,6 +2478,23 @@ class TableMatchController(
         }
 
         val visibleSeatCards: List<RevealedSeatCards> = when {
+            goFishState != null -> {
+                // Every player's books are on the table for all to see, with how many cards they hold.
+                val st = goFishState!!
+                seats.map { seat ->
+                    val books = st.books[seat.seatIndex].orEmpty()
+                    val bookList = if (books.isEmpty()) "" else " (${books.joinToString(", ") { GoFishSubEngine.rankLabel(it) }})"
+                    RevealedSeatCards(
+                        seatIndex = seat.seatIndex,
+                        displayName = seat.displayName,
+                        cards = emptyList(),
+                        statusNote = GameplayLocalization.tableUi(
+                            "goFishSeatSummaryFormat", loc, st.hands[seat.seatIndex]?.size ?: 0, books.size
+                        ) + bookList,
+                        isViewer = seat.seatIndex == viewer
+                    )
+                }
+            }
             blackjackState != null -> {
                 val st = blackjackState!!
                 seats.mapNotNull { seat ->
@@ -2682,7 +2703,10 @@ class TableMatchController(
             botHeldSeats = botHeldSeats.toSet(),
             blindLevel = blindLevel,
             currentStartingBet = currentStartingBet,
-            isSpectatorView = isSpectator
+            isSpectatorView = isSpectator,
+            seatHandCounts = seats.associate { it.seatIndex to rawHandForSeat(it.seatIndex).size }
+                .takeIf { counts -> counts.values.any { it > 0 } }.orEmpty(),
+            liveDealScores = if (goFishState != null && !isDealComplete()) GoFishSubEngine.scoreDeal(goFishState!!) else emptyMap()
         )
     }
 

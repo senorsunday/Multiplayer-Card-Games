@@ -377,7 +377,10 @@
     "submitProposal": "Soumettre",
     "switchGameKeepRoom": "Changer de jeu",
     "peekCards": "Voir",
-    "hideCards": "Masquer"
+    "hideCards": "Masquer",
+    "goFishSeatSummaryFormat": "%1$d cartes • %2$d familles",
+    "seatCardCountFormat": "%d cartes",
+    "goFishBooksTitle": "Familles"
   },
   "ui": {
     "adventurousTitle": "Paquets avancés et chaos",

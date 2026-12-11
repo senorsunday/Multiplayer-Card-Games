@@ -377,7 +377,10 @@
     "submitProposal": "Enviar proposta",
     "switchGameKeepRoom": "Trocar de jogo",
     "peekCards": "Espiar",
-    "hideCards": "Ocultar"
+    "hideCards": "Ocultar",
+    "goFishSeatSummaryFormat": "%1$d cartas • %2$d livros",
+    "seatCardCountFormat": "%d cartas",
+    "goFishBooksTitle": "Livros"
   },
   "ui": {
     "adventurousTitle": "Baralhos avançados e caos",

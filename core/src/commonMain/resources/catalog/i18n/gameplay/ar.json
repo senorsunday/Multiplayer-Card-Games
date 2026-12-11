@@ -378,7 +378,10 @@
     "submitProposal": "إرسال الاقتراح",
     "switchGameKeepRoom": "لعبة أخرى (نفس الغرفة)",
     "peekCards": "إظهار",
-    "hideCards": "إخفاء"
+    "hideCards": "إخفاء",
+    "goFishSeatSummaryFormat": "%1$d أوراق • %2$d كتب",
+    "seatCardCountFormat": "%d أوراق",
+    "goFishBooksTitle": "الكتب"
   },
   "ui": {
     "adventurousTitle": "الرزم المغامِرة وقواعد الفوضى",

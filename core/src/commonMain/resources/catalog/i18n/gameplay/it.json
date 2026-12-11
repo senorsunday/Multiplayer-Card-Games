@@ -377,7 +377,10 @@
     "submitProposal": "Invia proposta",
     "switchGameKeepRoom": "Cambia gioco",
     "peekCards": "Guarda",
-    "hideCards": "Nascondi"
+    "hideCards": "Nascondi",
+    "goFishSeatSummaryFormat": "%1$d carte • %2$d tris",
+    "seatCardCountFormat": "%d carte",
+    "goFishBooksTitle": "Tris"
   },
   "ui": {
     "adventurousTitle": "Mazzi avanzati e regole caos",

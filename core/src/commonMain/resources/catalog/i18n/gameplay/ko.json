@@ -378,7 +378,10 @@
     "submitProposal": "제안 보내기",
     "switchGameKeepRoom": "다른 게임 하기 (방 유지)",
     "peekCards": "보기",
-    "hideCards": "숨기기"
+    "hideCards": "숨기기",
+    "goFishSeatSummaryFormat": "카드 %1$d장 • 북 %2$d",
+    "seatCardCountFormat": "카드 %d장",
+    "goFishBooksTitle": "북"
   },
   "ui": {
     "adventurousTitle": "변형 덱 및 카오스 규칙",

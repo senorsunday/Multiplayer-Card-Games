@@ -378,7 +378,10 @@
     "submitProposal": "प्रस्ताव भेजें",
     "switchGameKeepRoom": "दूसरा खेल चुनें",
     "peekCards": "देखें",
-    "hideCards": "छिपाएँ"
+    "hideCards": "छिपाएँ",
+    "goFishSeatSummaryFormat": "%1$d पत्ते • %2$d बुक",
+    "seatCardCountFormat": "%d पत्ते",
+    "goFishBooksTitle": "बुक"
   },
   "ui": {
     "adventurousTitle": "रोमांचक गड्डी और विशेष नियम",
