@@ -99,6 +99,20 @@ class WebAppState {
 
     private fun replaceEntry() = Browser.replaceHistoryEntry(currentSeq)
 
+    /**
+     * Takes the place of the current entry, as replacing would, but also drops the browser's Forward
+     * entries when there are any, to match the cleared forward stack. Replacing can't drop them, so
+     * then it pushes a new entry instead, which becomes the base the in-app Back stops at.
+     */
+    private fun replaceEntryDroppingForward() {
+        if (maxSeq > currentSeq) {
+            pushEntry()
+            baseSeq = currentSeq
+        } else {
+            replaceEntry()
+        }
+    }
+
     /** Numbers the page's first history entry; call once at start. */
     fun startHistory() = replaceEntry()
     val canGoBack: Boolean get() = screen != WebScreen.Home
@@ -132,10 +146,10 @@ class WebAppState {
         if (screen.isTab) {
             backStack.clear()
             if (screen != WebScreen.Home) backStack += WebScreen.Home
-            replaceEntry()
+            replaceEntryDroppingForward()
         } else if (closedLeaving) {
             // Back can't return to a closed table, so it gets no history entry of its own.
-            replaceEntry()
+            replaceEntryDroppingForward()
         } else {
             backStack += this.screen
             pushEntry()
