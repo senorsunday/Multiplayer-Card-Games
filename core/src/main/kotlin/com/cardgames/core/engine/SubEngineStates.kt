@@ -87,7 +87,7 @@ object HeartsPassSubEngine {
             ruleset = state.ruleset,
             seatCount = n,
             trumpSuit = null,
-            trumpBroken = false,
+            trumpBroken = !state.ruleset.boolRule("mustBreakTrump", false),
             hands = updatedHands,
             currentTrick = emptyList(),
             activeSeatIndex = leadSeat,
