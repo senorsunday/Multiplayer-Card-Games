@@ -31,6 +31,19 @@ internal object LanFrameCrypto {
 
     fun open(sharedKey: SecretKey, encryptedFrame: ByteArray): ByteArray =
         PeerChannelCrypto.decrypt(sharedKey, encryptedFrame, AAD_LAN)
+
+    /**
+     * Seals one frame of a connection, binding it to its sender and per-direction sequence number so a
+     * frame cannot be replayed, reordered, or reflected back on the same connection.
+     */
+    fun sealFrame(sharedKey: SecretKey, senderPeerId: String, seq: Long, rawMessageBytes: ByteArray): ByteArray =
+        PeerChannelCrypto.encrypt(sharedKey, rawMessageBytes, frameAad(senderPeerId, seq))
+
+    fun openFrame(sharedKey: SecretKey, senderPeerId: String, seq: Long, encryptedFrame: ByteArray): ByteArray =
+        PeerChannelCrypto.decrypt(sharedKey, encryptedFrame, frameAad(senderPeerId, seq))
+
+    private fun frameAad(senderPeerId: String, seq: Long): ByteArray =
+        "MCG-LAN-TCP-V2|$senderPeerId|$seq".toByteArray(Charsets.UTF_8)
 }
 
 /**
@@ -50,6 +63,8 @@ class LanSocketTransport(
         private const val MAX_FRAME_BYTES = 2 * 1024 * 1024
         private const val HANDSHAKE_TIMEOUT_MS = 10_000
         private const val MAX_PEERS = 32
+        private const val MAX_QUEUED_FRAMES_PER_PEER = 256
+        private val LAN_KEY_CONFIRM = "MCG-LAN-KEY-CONFIRM-V1".toByteArray(Charsets.UTF_8)
         private val RECONNECT_BACKOFF_MS = longArrayOf(1_000L, 2_000L, 4_000L)
 
         fun resolveLocalIpv4Address(): String? = runCatching {
@@ -78,14 +93,35 @@ class LanSocketTransport(
         java.util.concurrent.SynchronousQueue(),
         ThreadPoolExecutor.AbortPolicy()
     )
-    private val sendExecutor = Executors.newSingleThreadExecutor()
     private val reconnectScheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
-    private val localKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
-    private val localPubKeyEncoded = PeerChannelCrypto.encodePublicKey(localKeyPair)
 
-    private val peerSockets = ConcurrentHashMap<String, Socket>()
-    private val peerOutputs = ConcurrentHashMap<String, DataOutputStream>()
-    private val peerKeys = ConcurrentHashMap<String, SecretKey>()
+    /**
+     * One authenticated TCP connection. Its frames are sealed and written in order by its own bounded
+     * writer, so a peer that stops reading only stalls (and eventually loses) its own connection.
+     */
+    private class LanConnection(
+        val peerId: String,
+        val socket: Socket,
+        val output: DataOutputStream,
+        val key: SecretKey
+    ) {
+        /** Next outbound frame sequence (0 is the key confirmation); only touched by [writer]. */
+        var nextSendSeq = 1L
+        val writer = ThreadPoolExecutor(
+            1,
+            1,
+            30L,
+            TimeUnit.SECONDS,
+            ArrayBlockingQueue(MAX_QUEUED_FRAMES_PER_PEER),
+            ThreadPoolExecutor.AbortPolicy()
+        ).apply { allowCoreThreadTimeOut(true) }
+    }
+
+    private val peerConnections = ConcurrentHashMap<String, LanConnection>()
+    /** Sockets still in the handshake, so [stopAll] can close them too. */
+    private val pendingSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
+    /** Bumped by [stopAll]; handshakes that started in an older lifecycle never register. */
+    private val lifecycleGeneration = AtomicInteger(0)
 
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var running = false
@@ -105,6 +141,7 @@ class LanSocketTransport(
 
     @Volatile private var registrationListener: NsdManager.RegistrationListener? = null
     @Volatile private var discoveryListener: NsdManager.DiscoveryListener? = null
+    @Volatile private var discoveryPendingResolves: MutableSet<String>? = null
 
     data class DiscoveredLanLobby(val serviceName: String, val host: InetAddress, val port: Int)
 
@@ -121,13 +158,14 @@ class LanSocketTransport(
                 var ss: ServerSocket? = null
                 try {
                     if (!running || hostStartGeneration.get() != gen) return@execute
-                    ss = ServerSocket(0)
+                    val server = ServerSocket(0)
+                    ss = server
                     if (!running || hostStartGeneration.get() != gen) {
-                        runCatching { ss.close() }
+                        runCatching { server.close() }
                         return@execute
                     }
-                    serverSocket = ss
-                    val boundPort = ss.localPort
+                    serverSocket = server
+                    val boundPort = server.localPort
                     registerNsdService(
                         port = boundPort,
                         serviceLabel = serviceLabel,
@@ -138,13 +176,15 @@ class LanSocketTransport(
                         },
                         onRegistrationError = { err ->
                             if (running && hostStartGeneration.get() == gen) {
+                                // Do not leave an unadvertised listener (and its accept loop) running.
+                                stopAll()
                                 onError(err)
                             }
                         }
                     )
-                    while (running && hostStartGeneration.get() == gen && !ss.isClosed) {
-                        val accepted = ss.accept()
-                        if (peerSockets.size >= MAX_PEERS) {
+                    while (running && hostStartGeneration.get() == gen && !server.isClosed) {
+                        val accepted = server.accept()
+                        if (peerConnections.size >= MAX_PEERS) {
                             runCatching { accepted.close() }
                             continue
                         }
@@ -166,16 +206,26 @@ class LanSocketTransport(
         onError: (String) -> Unit = {}
     ) {
         stopDiscovery()
+        // Service names with a resolve in flight; cleared on loss and when this scan stops.
+        val pendingResolves: MutableSet<String> = ConcurrentHashMap.newKeySet()
+        discoveryPendingResolves = pendingResolves
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(regType: String) = Unit
             override fun onServiceFound(serviceInfo: NsdServiceInfo) {
                 if (serviceInfo.serviceType == SERVICE_TYPE) {
+                    val serviceName = serviceInfo.serviceName
+                    pendingResolves.add(serviceName)
                     @Suppress("DEPRECATION")
                     nsdManager.resolveService(serviceInfo, object : NsdManager.ResolveListener {
-                        override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) = Unit
+                        override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) {
+                            pendingResolves.remove(serviceName)
+                        }
                         override fun onServiceResolved(info: NsdServiceInfo) {
+                            // Drop resolutions for services already reported lost, or from a stopped scan.
+                            if (!pendingResolves.remove(serviceName)) return
                             @Suppress("DEPRECATION")
                             val host = info.host ?: return
+                            // hostAddress keeps any IPv6 %scope; the locality check validates the literal itself.
                             val hostAddr = host.hostAddress ?: return
                             if (info.port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(hostAddr)) {
                                 return
@@ -186,6 +236,7 @@ class LanSocketTransport(
                 }
             }
             override fun onServiceLost(serviceInfo: NsdServiceInfo) {
+                pendingResolves.remove(serviceInfo.serviceName)
                 onLobbyLost(serviceInfo.serviceName)
             }
             override fun onDiscoveryStopped(serviceType: String) = Unit
@@ -197,6 +248,8 @@ class LanSocketTransport(
     }
 
     fun stopDiscovery() {
+        discoveryPendingResolves?.clear()
+        discoveryPendingResolves = null
         val current = discoveryListener ?: return
         discoveryListener = null
         runCatching { nsdManager.stopServiceDiscovery(current) }
@@ -256,7 +309,7 @@ class LanSocketTransport(
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            if (!isReconnect) onError("LAN worker pool saturated")
+            if (isReconnect) scheduleClientReconnect() else onError("LAN worker pool saturated")
         }
     }
 
@@ -323,28 +376,31 @@ class LanSocketTransport(
         onHandshakeSucceeded: (String) -> Unit = {},
         onHandshakeFailed: (String) -> Unit = {}
     ) {
+        val startGeneration = lifecycleGeneration.get()
+        pendingSockets.add(socket)
         try {
             ioExecutor.execute {
-                var remotePeerId: String? = null
-                var registeredOutput: DataOutputStream? = null
-                var registeredKey: SecretKey? = null
+                var registeredConnection: LanConnection? = null
                 var handshakeDone = false
                 try {
                     // Enforce handshake timeout so slowloris LAN connections cannot hold threads open indefinitely
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
                     val input = DataInputStream(socket.getInputStream())
                     val output = DataOutputStream(socket.getOutputStream())
+                    // Fresh ephemeral ECDH key per connection, so every connection derives a new frame key.
+                    val connKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
+                    val connPubEncoded = PeerChannelCrypto.encodePublicKey(connKeyPair)
                     // 1. Exchange Ed25519 peerId greeting + Ed25519-authenticated ephemeral ECDH P-256 public key
                     val lanSig = localPrivateKeyHex?.let { priv ->
                         PeerChannelCrypto.signKeyExchange(
                             roomCode = "LAN",
                             senderPeerId = localPeerId,
                             targetPeerId = "LAN",
-                            senderEphemeralPubEncoded = localPubKeyEncoded,
+                            senderEphemeralPubEncoded = connPubEncoded,
                             senderPrivateKeyHex = priv
                         )
                     }
-                    val pubWire = if (!lanSig.isNullOrBlank()) "$localPubKeyEncoded|$lanSig" else localPubKeyEncoded
+                    val pubWire = if (!lanSig.isNullOrBlank()) "$connPubEncoded|$lanSig" else connPubEncoded
                     val idBytes = localPeerId.toByteArray(Charsets.UTF_8)
                     val pubBytes = pubWire.toByteArray(Charsets.UTF_8)
                     output.writeInt(idBytes.size)
@@ -368,7 +424,7 @@ class LanSocketTransport(
                     val pipeIdx = remotePubWire.indexOf('|')
                     val remotePubEncoded = if (pipeIdx > 0) remotePubWire.substring(0, pipeIdx) else remotePubWire
                     val remoteSigHex = if (pipeIdx > 0) remotePubWire.substring(pipeIdx + 1).trim() else ""
-                    if (remotePubEncoded.isBlank() || remotePubEncoded == localPubKeyEncoded) return@execute
+                    if (remotePubEncoded.isBlank() || remotePubEncoded == connPubEncoded) return@execute
 
                     val requireAuth = !localPrivateKeyHex.isNullOrBlank() && PeerChannelCrypto.isValidEd25519Hex(peerId)
                     if (remoteSigHex.isNotBlank() || requireAuth) {
@@ -383,36 +439,53 @@ class LanSocketTransport(
                     }
 
                     val sharedKey = PeerChannelCrypto.deriveSharedAesKey(
-                        localPrivateKey = localKeyPair.private,
+                        localPrivateKey = connKeyPair.private,
                         remotePublicKeyEncoded = remotePubEncoded,
                         peerIdA = localPeerId,
                         peerIdB = peerId
                     )
 
-                    // Atomically enforce max peers ceiling and prevent hijacking an already-connected live peerId
+                    // 2. Key confirmation: a replayed greeting cannot produce this frame, because only the
+                    // holder of the advertised ephemeral private key can derive this connection's key.
+                    val confirmOut = LanFrameCrypto.sealFrame(sharedKey, localPeerId, 0L, LAN_KEY_CONFIRM)
+                    output.writeInt(confirmOut.size)
+                    output.write(confirmOut)
+                    output.flush()
+                    val confirmLen = input.readInt()
+                    if (confirmLen !in 1..1024) return@execute
+                    val confirmIn = ByteArray(confirmLen)
+                    input.readFully(confirmIn)
+                    val confirmPlain = runCatching { LanFrameCrypto.openFrame(sharedKey, peerId, 0L, confirmIn) }.getOrNull()
+                    if (confirmPlain == null || !confirmPlain.contentEquals(LAN_KEY_CONFIRM)) return@execute
+
+                    // Atomically enforce max peers ceiling, prevent hijacking an already-connected live peerId,
+                    // and refuse registration once stopAll() has ended this lifecycle.
+                    val connection = LanConnection(peerId, socket, output, sharedKey)
                     val registered = synchronized(peerRegisterLock) {
-                        val existing = peerSockets[peerId]
-                        if (existing != null && !existing.isClosed) {
+                        val existing = peerConnections[peerId]
+                        if (!running || lifecycleGeneration.get() != startGeneration) {
                             false
-                        } else if (existing == null && peerSockets.size >= MAX_PEERS) {
+                        } else if (existing != null && !existing.socket.isClosed) {
+                            false
+                        } else if (existing == null && peerConnections.size >= MAX_PEERS) {
                             false
                         } else {
-                            peerSockets[peerId] = socket
-                            peerOutputs[peerId] = output
-                            peerKeys[peerId] = sharedKey
+                            peerConnections[peerId] = connection
                             true
                         }
                     }
-                    if (!registered) return@execute
+                    if (!registered) {
+                        connection.writer.shutdownNow()
+                        return@execute
+                    }
+                    pendingSockets.remove(socket)
 
                     // Clear handshake timeout once authenticated peer loop starts
                     socket.soTimeout = 0
-                    remotePeerId = peerId
-                    registeredOutput = output
-                    registeredKey = sharedKey
+                    registeredConnection = connection
                     handshakeDone = true
 
-                    if (!isHostMode) {
+                    if (!isHostMode && running && lifecycleGeneration.get() == startGeneration) {
                         reconnectAttempt.set(0)
                         if (isReconnect) {
                             reconnectListener?.invoke()
@@ -421,76 +494,82 @@ class LanSocketTransport(
                         }
                     }
 
+                    var expectedRecvSeq = 1L
                     while (running && !socket.isClosed) {
                         val len = input.readInt()
                         if (len <= 0 || len > MAX_FRAME_BYTES) break
                         val encryptedPayload = ByteArray(len)
                         input.readFully(encryptedPayload)
-                        val plaintext = runCatching { LanFrameCrypto.open(sharedKey, encryptedPayload) }.getOrNull()
-                            ?: continue
+                        val plaintext = runCatching {
+                            LanFrameCrypto.openFrame(sharedKey, peerId, expectedRecvSeq, encryptedPayload)
+                        }.getOrNull() ?: continue
+                        expectedRecvSeq++
                         val msg = runCatching { WireCodec.decode(plaintext) }.getOrNull() ?: continue
                         msgListener?.invoke(peerId, msg)
                     }
                 } catch (_: Exception) {
                     // Socket closed or handshake failed
                 } finally {
-                    val droppedPeer = remotePeerId
-                    if (droppedPeer != null && peerSockets.remove(droppedPeer, socket)) {
-                        registeredOutput?.let { peerOutputs.remove(droppedPeer, it) }
-                        registeredKey?.let { peerKeys.remove(droppedPeer, it) }
-                        if (running) {
-                            disconnectListener?.invoke(droppedPeer)
+                    pendingSockets.remove(socket)
+                    val dropped = registeredConnection
+                    if (dropped != null) {
+                        dropped.writer.shutdownNow()
+                        if (peerConnections.remove(dropped.peerId, dropped) && running) {
+                            disconnectListener?.invoke(dropped.peerId)
                         }
                     }
                     runCatching { socket.close() }
-                    if (!handshakeDone && !isHostMode && !isReconnect && running) {
-                        onHandshakeFailed("LAN handshake failed")
-                    } else if (running && !isHostMode && handshakeDone) {
-                        scheduleClientReconnect()
+                    if (running && !isHostMode && lifecycleGeneration.get() == startGeneration) {
+                        if (handshakeDone || isReconnect) {
+                            // A reconnect that reached TCP but failed the handshake keeps retrying too.
+                            scheduleClientReconnect()
+                        } else {
+                            onHandshakeFailed("LAN handshake failed")
+                        }
                     }
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
+            pendingSockets.remove(socket)
             runCatching { socket.close() }
-            if (!isHostMode && !isReconnect) {
-                onHandshakeFailed("LAN worker pool saturated")
+            if (!isHostMode) {
+                if (isReconnect) scheduleClientReconnect() else onHandshakeFailed("LAN worker pool saturated")
             }
         }
     }
 
-    private fun enqueuePeerWrite(peerId: String, out: DataOutputStream, sealed: ByteArray) {
+    private fun enqueuePeerWrite(connection: LanConnection, rawMessage: ByteArray) {
         if (!running) return
-        runCatching {
-            sendExecutor.execute {
-                if (!running) return@execute
+        try {
+            connection.writer.execute {
+                if (!running || connection.socket.isClosed) return@execute
                 val ok = runCatching {
-                    synchronized(out) {
-                        out.writeInt(sealed.size)
-                        out.write(sealed)
-                        out.flush()
-                    }
+                    val sealed = LanFrameCrypto.sealFrame(connection.key, localPeerId, connection.nextSendSeq++, rawMessage)
+                    connection.output.writeInt(sealed.size)
+                    connection.output.write(sealed)
+                    connection.output.flush()
                 }.isSuccess
                 if (!ok) {
-                    // Treat write failure as a connection failure so peers never silently diverge.
-                    peerSockets[peerId]?.let { sock -> runCatching { sock.close() } }
+                    // Treat write failure as a failure of this connection (not a replacement for the same
+                    // peer), so peers never silently diverge.
+                    runCatching { connection.socket.close() }
                 }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // This peer cannot keep up (or its connection already ended): drop only its connection.
+            runCatching { connection.socket.close() }
         }
     }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {
-        val out = peerOutputs[targetPeerId] ?: return
-        val key = peerKeys[targetPeerId] ?: return
-        val sealed = LanFrameCrypto.seal(key, WireCodec.encode(message))
-        enqueuePeerWrite(targetPeerId, out, sealed)
+        val connection = peerConnections[targetPeerId] ?: return
+        enqueuePeerWrite(connection, WireCodec.encode(message))
     }
 
     override fun broadcast(message: TableMessage) {
         val raw = WireCodec.encode(message)
-        for ((peerId, out) in peerOutputs.entries) {
-            val key = peerKeys[peerId] ?: continue
-            val sealed = LanFrameCrypto.seal(key, raw)
-            enqueuePeerWrite(peerId, out, sealed)
+        for (connection in peerConnections.values) {
+            enqueuePeerWrite(connection, raw)
         }
     }
 
@@ -506,11 +585,18 @@ class LanSocketTransport(
         reconnectListener = onReconnected
     }
 
-    override fun connectedPeerIds(): Set<String> = peerSockets.keys.toSet()
+    override fun connectedPeerIds(): Set<String> = peerConnections.keys.toSet()
 
     fun stopAll() {
         hostStartGeneration.incrementAndGet()
-        running = false
+        // Same guard as peer registration, so no handshake can register after this point.
+        val connections = synchronized(peerRegisterLock) {
+            lifecycleGeneration.incrementAndGet()
+            running = false
+            val current = peerConnections.values.toList()
+            peerConnections.clear()
+            current
+        }
         lastHostAddress = null
         lastHostPort = -1
         lastConnectErrorCallback = null
@@ -519,11 +605,12 @@ class LanSocketTransport(
         stopDiscovery()
         runCatching { serverSocket?.close() }
         serverSocket = null
-        peerSockets.values.forEach { runCatching { it.close() } }
-        peerSockets.clear()
-        peerOutputs.clear()
-        peerKeys.clear()
+        connections.forEach { connection ->
+            connection.writer.shutdownNow()
+            runCatching { connection.socket.close() }
+        }
+        pendingSockets.toList().forEach { runCatching { it.close() } }
+        pendingSockets.clear()
         runCatching { reconnectScheduler.shutdownNow() }
-        runCatching { sendExecutor.shutdownNow() }
     }
 }

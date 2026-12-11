@@ -801,7 +801,13 @@ class TableMatchController(
             LayoutAddingEngine.FAMILY_ID -> {
                 when {
                     preset.id in CribbageSubEngine.PRESET_IDS -> {
-                        cribbageState = CribbageSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
+                        // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
+                        val countOut = !isPartnershipTable()
+                        cribbageState = CribbageSubEngine.createDeal(
+                            ruleset, n, shuffled, dealerSeat = dealerSeat,
+                            matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
+                            matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
+                        )
                     }
                     preset.id in SevensSubEngine.PRESET_IDS -> {
                         sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
@@ -1675,7 +1681,7 @@ class TableMatchController(
                 val st = rummyState!!
                 val ai = RummyAiPlayer(tier)
                 val currentHand = st.hands.getValue(seatIdx)
-                val threshold = ruleset.intRule("knockThreshold", 10)
+                val threshold = RummyMeldingEngine.knockLimit(st)
                 val seatMelds = st.tableMelds.filter { it.first == seatIdx }.map { it.second }
                 val canKnock = if (ruleset.boolRule("requirePureSequence", false)) {
                     RummyMeldingEngine.findValidIndianRummyDeclaration(currentHand, ruleset, seatMelds, maxDeadwood = threshold) != null
@@ -1702,6 +1708,15 @@ class TableMatchController(
                     // In non-Gin Rummy presets, AI lays down valid sets/runs and layoffs before discarding
                     if (RummyMeldingEngine.supportsTableMelds(ruleset)) {
                         var meldCur = rummyState!!
+                        // Opening minimums (Scala 40): try laying every meld in hand at once first.
+                        if (ruleset.intRule("openingMeldPoints", 0) > 0 && meldCur.tableMelds.none { it.first == seatIdx }) {
+                            val handNow = meldCur.hands.getValue(seatIdx)
+                            val opening = RummyMeldingEngine.extractOptimalMelds(handNow, ruleset).first.flatMap { it.cards }
+                            if (opening.size >= 3 && handNow.size > opening.size) {
+                                playSelectedCards(seatIdx, opening)
+                                meldCur = rummyState!!
+                            }
+                        }
                         while (!meldCur.isDealComplete) {
                             val meld = RummyMeldingEngine.findFirstMeldInHand(meldCur.hands.getValue(seatIdx), ruleset)
                             if (meld != null && meldCur.hands.getValue(seatIdx).size > meld.size) {
@@ -2164,7 +2179,7 @@ class TableMatchController(
                             RummyMeldingEngine.extractOptimalMelds(hand, ruleset).first,
                             ruleset
                         )
-                    if (dw <= ruleset.intRule("knockThreshold", 10) && canDeclare) {
+                    if (dw <= RummyMeldingEngine.knockLimit(st) && canDeclare) {
                         val knockLabel = if (dw == 0) GameplayLocalization.action("gin", loc)
                         else GameplayLocalization.action("knockScoreFormat", loc, dw)
                         buttons += TableActionButton("KNOCK", knockLabel, emphasized = true)
@@ -2236,12 +2251,13 @@ class TableMatchController(
                     if (st.stock.isNotEmpty()) {
                         buttons += TableActionButton("GOLF_DISCARD_STOCK", GameplayLocalization.action("drawAndDiscard", loc))
                     }
-                    val top = st.discardPile.lastOrNull()
-                    if (ruleset.boolRule("snapDiscardEnabled", false) && top != null &&
-                        hand.indices.any { it in revealed && hand[it].rank == top.rank }
-                    ) {
-                        buttons += TableActionButton("SNAP_DISCARD", GameplayLocalization.action("snapDiscard", loc), emphasized = true)
-                    }
+                }
+                // Snapping a matching revealed card is allowed out of turn, so it has its own eligibility check.
+                val top = st.discardPile.lastOrNull()
+                if (!st.isDealComplete && ruleset.boolRule("snapDiscardEnabled", false) && top != null &&
+                    hand.indices.any { it in revealed && hand[it].rank == top.rank }
+                ) {
+                    buttons += TableActionButton("SNAP_DISCARD", GameplayLocalization.action("snapDiscard", loc), emphasized = true)
                 }
             }
             sevensState != null -> {
@@ -3009,6 +3025,15 @@ class TableMatchController(
                         matchTargetWinnerHeadline = "Match Victory: ${seatName(winnerEntry.key)} (${winnerEntry.value} $unitLabel)$skunkSuffix!"
                     }
                 }
+            }
+        }
+
+        // Golf rounds are played over nine Deals ("holes"): the lowest cumulative score after the ninth wins the match.
+        if (matchTargetWinnerHeadline == null && golfState != null && preset.id in MemoryGridEngine.NINE_HOLE_PRESET_IDS &&
+            dealNumber >= ruleset.intRule("matchDeals", 9)
+        ) {
+            cumulativeScores.entries.minByOrNull { it.value }?.let { best ->
+                matchTargetWinnerHeadline = "Match Victory: ${seatName(best.key)} (${best.value} $unitLabel)!"
             }
         }
 

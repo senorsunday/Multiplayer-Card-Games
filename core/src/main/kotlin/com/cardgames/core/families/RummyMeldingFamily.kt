@@ -127,9 +127,9 @@ object RummyMeldingEngine {
         defenderSeat: Int,
         knockerDeadwood: Int,
         defenderDeadwood: Int,
-        ruleset: Ruleset
+        ruleset: Ruleset,
+        knockThreshold: Int = ruleset.intRule("knockThreshold", 10)
     ): RummyKnockResult {
-        val knockThreshold = ruleset.intRule("knockThreshold", 10)
         require(knockerDeadwood <= knockThreshold) { "Deadwood $knockerDeadwood exceeds knock threshold $knockThreshold" }
         val isGin = knockerDeadwood == 0
         val ginBonus = ruleset.intRule("ginBonus", 25)
@@ -370,16 +370,59 @@ object RummyMeldingEngine {
         }
         val firstDiscard = shuffledCards.getOrNull(cursor)
         val stock = if (firstDiscard != null) shuffledCards.drop(cursor + 1) else emptyList()
-        return RummyDealState(
+        val dealt = RummyDealState(
             ruleset = ruleset,
             seatCount = seatCount,
             hands = hands,
             stock = stock,
             discardPile = listOfNotNull(firstDiscard),
             activeSeatIndex = 0,
-            hasDrawnThisTurn = false
+            hasDrawnThisTurn = false,
+            openingUpcard = firstDiscard
         )
+        // Tonk: a dealt hand totalling 49 or 50 wins immediately (first such seat in turn order).
+        val tonkAutoWin = ruleset.intRule("tonkAutoWin", 0)
+        if (ruleset.presetId == "tonk" && tonkAutoWin > 0) {
+            val autoWinner = (0 until seatCount).firstOrNull { seat ->
+                hands.getValue(seat).sumOf { cardDeadwoodValue(it) } in tonkAutoWin..50
+            }
+            if (autoWinner != null) {
+                return dealt.copy(
+                    winnerSeat = autoWinner,
+                    dealScores = computeGoingOutScores(dealt, autoWinner, isGin = false),
+                    dealComplete = true
+                )
+            }
+        }
+        return dealt
     }
+
+    /**
+     * Deadwood a knock may carry: Oklahoma Gin's opening upcard sets it (Ace = 0 / Gin only, 2–9 face
+     * value, 10–K = 10); other presets use `knockThreshold`.
+     */
+    fun knockLimit(state: RummyDealState): Int {
+        val upcard = state.openingUpcard
+        if (upcard != null && state.ruleset.boolRule("upcardSetsKnockLimit", false)) {
+            return if (upcard.rank == 14) 0 else cardDeadwoodValue(upcard)
+        }
+        return state.ruleset.intRule("knockThreshold", 10)
+    }
+
+    /** Oklahoma Gin doubles every award when the opening upcard is a spade. */
+    private fun upcardScoreMultiplier(state: RummyDealState): Int =
+        if (state.ruleset.boolRule("spadeUpcardDoublesScore", false) && state.openingUpcard?.suit == "SPADES") 2 else 1
+
+    private fun applyUpcardMultiplier(state: RummyDealState, scores: Map<Int, Int>): Map<Int, Int> {
+        val mult = upcardScoreMultiplier(state)
+        return if (mult == 1) scores else scores.mapValues { it.value * mult }
+    }
+
+    /** Canasta-style games that draw two stock cards per turn. */
+    private val DRAW_TWO_PRESETS = setOf("canasta", "hand-and-foot", "samba-canasta", "bolivia-canasta")
+
+    fun stockDrawCount(ruleset: Ruleset): Int =
+        ruleset.intRule("stockDrawCount", if (ruleset.presetId in DRAW_TWO_PRESETS) 2 else 1).coerceAtLeast(1)
 
     fun drawFromStock(state: RummyDealState, seatIndex: Int): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex && !state.hasDrawnThisTurn)
@@ -387,10 +430,10 @@ object RummyMeldingEngine {
             val (winner, scores) = resolveStockExhaustedOutcome(state)
             return state.copy(winnerSeat = winner, dealScores = scores, dealComplete = true)
         }
-        val drawn = state.stock.first()
+        val drawn = state.stock.take(stockDrawCount(state.ruleset))
         return state.copy(
             hands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + drawn)),
-            stock = state.stock.drop(1),
+            stock = state.stock.drop(drawn.size),
             hasDrawnThisTurn = true,
             consecutiveDiscardDraws = 0
         )
@@ -399,6 +442,14 @@ object RummyMeldingEngine {
     fun drawFromDiscard(state: RummyDealState, seatIndex: Int): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex && !state.hasDrawnThisTurn && state.discardPile.isNotEmpty())
         val top = state.discardPile.last()
+        if (isCanastaFamily(state.ruleset) && state.ruleset.boolRule("frozenPileEnabled", false)) {
+            // A wild on the pile freezes it: only a natural pair matching the top card may take it.
+            require(!isWild(top, state.ruleset)) { "A wild card cannot be taken from the discard pile." }
+            if (state.discardPile.any { isWild(it, state.ruleset) }) {
+                val naturalMatches = state.hands.getValue(seatIndex).count { it.rank == top.rank && !isWild(it, state.ruleset) }
+                require(naturalMatches >= 2) { "The discard pile is frozen: you need a natural pair matching ${top.displayName}." }
+            }
+        }
         return state.copy(
             hands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + top)),
             discardPile = state.discardPile.dropLast(1),
@@ -459,16 +510,33 @@ object RummyMeldingEngine {
         // Resolve to the stored hand cards so the meld holds exactly what leaves the hand.
         @Suppress("NAME_SHADOWING")
         val cards = cards.map { c -> hand.first { it.id == c.id } }
-        val meldType = when {
+        val openingMinimum = state.ruleset.intRule("openingMeldPoints", 0)
+        val isOpening = openingMinimum > 0 && state.tableMelds.none { it.first == seatIndex }
+        val singleType = when {
             isValidSet(cards, state.ruleset) -> MeldType.SET
             isValidRun(cards, state.ruleset) -> MeldType.RUN
-            else -> throw IllegalArgumentException("Selected cards do not form a valid Set or Run.")
+            else -> null
         }
-        val pureNatural = cards.none { isWild(it, state.ruleset) }
-        val sortedCards = if (meldType == MeldType.RUN) cards.sortedBy { it.rank } else cards
-        val meld = RummyMeld(type = meldType, cards = sortedCards, isPureNatural = pureNatural)
+        val newMelds: List<RummyMeld> = if (singleType != null) {
+            val sortedCards = if (singleType == MeldType.RUN) cards.sortedBy { it.rank } else cards
+            listOf(RummyMeld(type = singleType, cards = sortedCards, isPureNatural = cards.none { isWild(it, state.ruleset) }))
+        } else {
+            // An opening may lay several melds at once, provided every selected card is used.
+            val partition = if (isOpening) extractOptimalMelds(cards, state.ruleset).first else emptyList()
+            val coveredIds = partition.flatMap { m -> m.cards.map { it.id } }
+            require(partition.isNotEmpty() && coveredIds.size == cards.size && coveredIds.toSet() == cards.map { it.id }.toSet()) {
+                "Selected cards do not form a valid Set or Run."
+            }
+            partition
+        }
+        if (isOpening) {
+            val openingPoints = newMelds.sumOf { openingMeldValue(it, state.ruleset) }
+            require(openingPoints >= openingMinimum) {
+                "Opening melds total $openingPoints points; at least $openingMinimum are required to open."
+            }
+        }
         val remaining = hand.filter { c -> cards.none { it.id == c.id } }
-        val nextTableMelds = state.tableMelds + (seatIndex to meld)
+        val nextTableMelds = state.tableMelds + newMelds.map { seatIndex to it }
         val wentOut = remaining.isEmpty()
         if (wentOut && state.ruleset.boolRule("requirePureSequence", false)) {
             val seatMelds = nextTableMelds.filter { it.first == seatIndex }.map { it.second }
@@ -489,6 +557,27 @@ object RummyMeldingEngine {
         } else {
             nextState
         }
+    }
+
+    /** Point value of a meld for opening minimums (Scala 40): Ace 11 (1 when low), courts 10, pips face value. */
+    fun openingMeldValue(meld: RummyMeld, ruleset: Ruleset): Int {
+        fun rankValue(r: Int): Int = when {
+            r == 1 -> 1
+            r == 14 -> 11
+            r >= 10 -> 10
+            else -> r
+        }
+        val naturals = meld.cards.filterNot { isWild(it, ruleset) }
+        if (naturals.isEmpty()) return 0
+        if (meld.type == MeldType.SET) return rankValue(naturals.first().rank) * meld.cards.size
+        val aceLow = naturals.any { it.rank == 14 } && naturals.any { it.rank in 2..5 }
+        val ranks = naturals.map { if (it.rank == 14 && aceLow) 1 else it.rank }.sorted()
+        var lo = ranks.first()
+        var hi = ranks.last()
+        var spare = meld.cards.size - (hi - lo + 1)
+        while (spare > 0 && hi < 14) { hi++; spare-- }
+        while (spare > 0 && lo > 1) { lo--; spare-- }
+        return (lo..hi).sumOf { rankValue(it) }
     }
 
     fun findLayOffTargets(state: RummyDealState, seatIndex: Int): List<Pair<Card, Int>> {
@@ -538,7 +627,8 @@ object RummyMeldingEngine {
         }
         val nextState = state.copy(
             hands = state.hands + (seatIndex to remaining),
-            tableMelds = updatedMelds
+            tableMelds = updatedMelds,
+            layOffContributors = if (ownerSeat != seatIndex) state.layOffContributors + (card.id to seatIndex) else state.layOffContributors
         )
         return if (wentOut) {
             nextState.copy(
@@ -557,7 +647,7 @@ object RummyMeldingEngine {
     fun knockDeal(state: RummyDealState, seatIndex: Int): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex)
         val hand = state.hands.getValue(seatIndex)
-        val threshold = state.ruleset.intRule("knockThreshold", 10)
+        val threshold = knockLimit(state)
         val knockerDw: Int
         if (state.ruleset.boolRule("requirePureSequence", false)) {
             val seatTableMelds = state.tableMelds.filter { it.first == seatIndex }.map { it.second }
@@ -587,11 +677,12 @@ object RummyMeldingEngine {
                 defenderSeat = bestOpponentEntry.key,
                 knockerDeadwood = knockerDw,
                 defenderDeadwood = bestOpponentEntry.value,
-                ruleset = state.ruleset
+                ruleset = state.ruleset,
+                knockThreshold = threshold
             )
-            val scores = (0 until state.seatCount).associateWith { s ->
+            val scores = applyUpcardMultiplier(state, (0 until state.seatCount).associateWith { s ->
                 if (s == res.winnerSeat) res.pointsAwarded else 0
-            }
+            })
             return state.copy(
                 knockerSeat = seatIndex,
                 winnerSeat = res.winnerSeat,
@@ -616,7 +707,31 @@ object RummyMeldingEngine {
         }
     }
 
+    /** Rummy 500 card values: Ace 15 (1 when used low in A-2-3), courts and Tens 10, pips face value. */
+    private fun rummy500CardValue(card: Card, inLowRun: Boolean = false): Int = when {
+        card.suit == "JOKER" -> 15
+        card.rank == 14 -> if (inLowRun) 1 else 15
+        card.rank >= 10 -> 10
+        else -> card.rank
+    }
+
+    /** Rummy 500: each seat scores the cards it melded or laid off, minus the cards left in its hand. */
+    private fun rummy500NetScores(state: RummyDealState): Map<Int, Int> {
+        val melded = (0 until state.seatCount).associateWith { 0 }.toMutableMap()
+        for ((owner, meld) in state.tableMelds) {
+            val lowRun = meld.type == MeldType.RUN && meld.cards.any { it.rank == 2 }
+            for (c in meld.cards) {
+                val seat = state.layOffContributors[c.id] ?: owner
+                melded[seat] = (melded[seat] ?: 0) + rummy500CardValue(c, lowRun)
+            }
+        }
+        return (0 until state.seatCount).associateWith { s ->
+            melded.getValue(s) - state.hands[s].orEmpty().sumOf { rummy500CardValue(it) }
+        }
+    }
+
     private fun computeGoingOutScores(state: RummyDealState, winnerSeat: Int, isGin: Boolean): Map<Int, Int> {
+        if (state.ruleset.presetId == "classic-rummy-500") return rummy500NetScores(state)
         if (state.ruleset.presetId == "indian-rummy") {
             // Indian Rummy: the declarer scores 0 and each loser takes their own unmatched points, capped at 80.
             return (0 until state.seatCount).associateWith { s ->
@@ -629,10 +744,11 @@ object RummyMeldingEngine {
             state.tableMelds.filter { it.first == winnerSeat }.sumOf { (_, m) -> m.cards.sumOf { cardDeadwoodValue(it) } }
         } else 0
         val totalPts = (oppDeadwood + ginBonus + tableMeldPts).coerceAtLeast(1)
-        return (0 until state.seatCount).associateWith { s -> if (s == winnerSeat) totalPts else 0 }
+        return applyUpcardMultiplier(state, (0 until state.seatCount).associateWith { s -> if (s == winnerSeat) totalPts else 0 })
     }
 
     private fun resolveStockExhaustedOutcome(state: RummyDealState): Pair<Int?, Map<Int, Int>> {
+        if (state.ruleset.presetId == "classic-rummy-500") return null to rummy500NetScores(state)
         val deadwoods = state.hands.mapValues { (_, h) -> estimateDeadwood(h, state.ruleset) }
         val minDw = deadwoods.values.minOrNull() ?: return null to (0 until state.seatCount).associateWith { 0 }
         val leaders = deadwoods.filterValues { it == minDw }.keys.sorted()
@@ -666,7 +782,11 @@ data class RummyDealState(
     val consecutiveDiscardDraws: Int = 0,
     val tableMelds: List<Pair<Int, RummyMeld>> = emptyList(),
     val knockerSeat: Int? = null,
-    val dealScores: Map<Int, Int> = emptyMap()
+    val dealScores: Map<Int, Int> = emptyMap(),
+    /** The deal's opening upcard (first discard), kept for Oklahoma Gin's knock limit and spade doubling. */
+    val openingUpcard: Card? = null,
+    /** Card id -> seat that laid it off onto another seat's meld (Rummy 500 credits the contributor). */
+    val layOffContributors: Map<Int, Int> = emptyMap()
 ) {
     val isDealComplete: Boolean get() = dealComplete
 }

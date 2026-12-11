@@ -97,8 +97,8 @@ fun HomeShellScreen(
     onStopScanLobbies: () -> Unit = {},
     permissionNotice: String? = null,
     onDismissPermissionNotice: () -> Unit = {},
-    onRotateIdentityKey: () -> Unit = {},
-    onEraseAllLocalData: () -> Unit = {}
+    onRotateIdentityKey: () -> Boolean = { false },
+    onEraseAllLocalData: () -> Boolean = { false }
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current

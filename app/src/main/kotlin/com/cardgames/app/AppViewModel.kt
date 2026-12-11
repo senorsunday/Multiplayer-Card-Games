@@ -154,7 +154,9 @@ data class AppUiState(
     val lastTurnMessageCode: String? = null,
     val lastTurnShareText: String? = null,
     val pendingTurnSyncPrompt: Boolean = false,
-    val permissionNotice: String? = null
+    val permissionNotice: String? = null,
+    /** A failed local save or erase that the player must know about (shown as a dialog). */
+    val storageNotice: String? = null
 ) {
     val detectedSystemLocale: AppLocaleOption
         get() = CatalogLocalizationRegistry.resolveEffectiveLocale(
@@ -704,6 +706,15 @@ class AppViewModel(
         _uiState.update { it.copy(permissionNotice = null) }
     }
 
+    fun clearStorageNotice() {
+        _uiState.update { it.copy(storageNotice = null) }
+    }
+
+    private fun reportStorageFailure(action: String, error: Throwable) {
+        val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+        _uiState.update { it.copy(storageNotice = "$action: $detail") }
+    }
+
     fun navigateHome(tab: HomeTab? = null) {
         val nextTab = tab ?: _uiState.value.activeTab
         _uiState.update {
@@ -1002,10 +1013,22 @@ class AppViewModel(
         _uiState.update { it.copy(customGameNames = updated) }
     }
 
-    fun saveCustomRuleset(custom: Ruleset) {
-        val updated = _uiState.value.savedRulesets.filterNot { it.id == custom.id } + custom
-        repository.saveRulesets(updated)
+    fun saveCustomRuleset(custom: Ruleset): Boolean {
+        val existing = _uiState.value.savedRulesets
+        if (existing.none { it.id == custom.id } && existing.size >= MAX_SAVED_RULESETS) {
+            _uiState.update {
+                it.copy(storageNotice = "Could not save ruleset: you already have $MAX_SAVED_RULESETS saved rulesets. Delete one and try again.")
+            }
+            return false
+        }
+        val updated = existing.filterNot { it.id == custom.id } + custom
+        val saved = runCatching { repository.saveRulesets(updated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save ruleset", err)
+            return false
+        }
         _uiState.update { it.copy(savedRulesets = updated) }
+        return true
     }
 
     fun updateProfileName(newName: String) {
@@ -1020,13 +1043,18 @@ class AppViewModel(
      * Rotates the local Ed25519 identity keypair while keeping the player's display name and avatar color,
      * preventing long-term cross-session peer correlation.
      */
-    fun rotateIdentityKey() {
+    fun rotateIdentityKey(): Boolean {
         val current = _uiState.value.profile
-        transportFactory?.stopActiveTransport()
         val rotated = com.cardgames.core.crypto.Ed25519.createProfile(current.displayName)
             .copy(avatarColorHex = current.avatarColorHex)
-        repository.saveProfile(rotated)
-        repository.rebindPausedMatchesPeerId(current.publicKeyHex, rotated.publicKeyHex)
+        // The repository records the old-to-new mapping before committing the new key, so the paused-match
+        // rebind is retried on a later launch if it cannot finish now.
+        val saved = runCatching { repository.rotateIdentity(current.publicKeyHex, rotated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not rotate your identity key", err)
+            return false
+        }
+        transportFactory?.stopActiveTransport()
         sessionCoordinator.updateProfile(rotated, resetSession = true)
         _uiState.update {
             it.copy(
@@ -1035,20 +1063,24 @@ class AppViewModel(
                 roomState = sessionCoordinator.roomState.value
             )
         }
+        return true
     }
 
     /**
      * Permanently erases all locally stored stats, replays, custom rulesets, preferences, and secrets,
      * generating a fresh local identity keypair and clearing all in-memory session & turn artifacts.
      */
-    fun eraseAllLocalData(context: Context? = null) {
+    fun eraseAllLocalData(context: Context? = null): Boolean {
         pendingJoinGen.incrementAndGet()
         stopLobbyDiscovery()
         transportFactory?.stopActiveTransport()
         stopLocalWebHost(context)
         NfcHcePayloadStore.clear()
         (context ?: appContext)?.let { ctx -> runCatching { java.io.File(ctx.cacheDir, "turns").deleteRecursively() } }
-        val freshProfile = repository.eraseAllLocalData()
+        val freshProfile = runCatching { repository.eraseAllLocalData() }.getOrElse { err ->
+            reportStorageFailure("Could not erase all local data", err)
+            return false
+        }
         sessionCoordinator.updateProfile(freshProfile, resetSession = true)
         val freshPrefs = UiPreferences()
         val freshNet = NetworkSettings()
@@ -1084,6 +1116,7 @@ class AppViewModel(
                 pendingTurnSyncPrompt = false
             )
         }
+        return true
     }
 
     fun updateUiPreferences(updated: UiPreferences) {
@@ -1119,9 +1152,14 @@ class AppViewModel(
         _uiState.update { it.copy(showLanguageDialog = false) }
     }
 
-    fun updateNetworkSettings(updated: NetworkSettings) {
+    fun updateNetworkSettings(updated: NetworkSettings): Boolean {
         val prev = _uiState.value.networkSettings
-        repository.saveNetworkSettings(updated)
+        // Keep the stored data and the current settings if the encrypted store cannot be read or written.
+        val saved = runCatching { repository.saveNetworkSettings(updated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save network settings", err)
+            return false
+        }
         _uiState.update { it.copy(networkSettings = updated) }
         val inLobbies = _uiState.value.screen == AppScreen.Home && _uiState.value.activeTab == HomeTab.LOBBIES
         if (prev.autoScanWifiAndBluetooth != updated.autoScanWifiAndBluetooth) {
@@ -1134,6 +1172,7 @@ class AppViewModel(
         if (prev.autoRefreshOnlineRooms != updated.autoRefreshOnlineRooms && inLobbies) {
             onLobbiesTabEntered()
         }
+        return true
     }
 
     fun setAutoScanWifiAndBluetooth(enabled: Boolean) {
@@ -1423,6 +1462,7 @@ class AppViewModel(
 
     companion object {
         const val MAX_PAUSED_MATCHES = 12
+        const val MAX_SAVED_RULESETS = 200
     }
 
     fun clearTableValidationMessage() {
@@ -1884,11 +1924,15 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val pending = _uiState.value.pendingPauseEviction
         if (pending != null && evictMatchId != null) {
-            val saved = runCatching {
-                com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(listOf(pending))
-                repository.removePausedMatch(evictMatchId)
-                repository.savePausedMatch(pending)
+            // Save the table as it is now (moves may have arrived while the dialog was open), and only if
+            // the dialog still belongs to this table.
+            val current = active.controller.exportPausedSnapshot()
+            if (current.matchId != pending.matchId) {
+                _uiState.update { it.copy(pendingPauseEviction = null) }
+                return
             }
+            // One write replaces the evicted match with this table; on failure the old archive is kept.
+            val saved = runCatching { repository.replacePausedMatch(evictMatchId, current) }
             if (saved.isFailure) {
                 val err = saved.exceptionOrNull()?.message ?: "Match history is too large to pause safely."
                 _uiState.update {
