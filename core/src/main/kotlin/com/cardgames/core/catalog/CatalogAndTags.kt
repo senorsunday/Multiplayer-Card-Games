@@ -218,8 +218,15 @@ interface GameFamilyEngine {
 class FamilyRegistry {
     private val families = linkedMapOf<String, GameFamilyEngine>()
 
+    /** Bumped on every registration so cached search indexes know to rebuild. */
+    @Volatile
+    var revision: Long = 0L
+        private set
+
+    @Synchronized
     fun register(family: GameFamilyEngine) {
         families[family.familyId] = family
+        revision++
     }
 
     fun getFamily(familyId: String): GameFamilyEngine? = families[familyId]
@@ -283,9 +290,14 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
     )
 
     private val indexByLocale = HashMap<String, List<IndexedPreset>>()
+    private var indexedRegistryRevision = -1L
 
     @Synchronized
     private fun getOrBuildIndex(effectiveLocale: String): List<IndexedPreset> {
+        if (indexedRegistryRevision != registry.revision) {
+            indexByLocale.clear()
+            indexedRegistryRevision = registry.revision
+        }
         indexByLocale[effectiveLocale]?.let { return it }
         val localizedBundle = if (effectiveLocale != "en") {
             CatalogLocalizationRegistry.loadBundle(effectiveLocale)
