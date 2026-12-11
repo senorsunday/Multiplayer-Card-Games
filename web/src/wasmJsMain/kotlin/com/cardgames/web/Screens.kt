@@ -1,6 +1,45 @@
 package com.cardgames.web
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.cardgames.app.data.AppThemeMode
+import com.cardgames.app.data.CardBackPattern
+import com.cardgames.app.data.TableFeltTheme
+import com.cardgames.app.ui.AccessibleSwitchRow
+import com.cardgames.app.ui.AppIcons
+import com.cardgames.app.ui.LocalAppLocale
+import com.cardgames.app.ui.LocalAppStrings
+import com.cardgames.app.ui.SectionHeading
+import com.cardgames.app.ui.widthForTextScale
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.model.RegionalSuitSkin
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,9 +69,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,50 +115,97 @@ fun hubConnectionsFor(tempo: com.cardgames.core.model.PlayTempo): List<Connectio
         }
     }
 
+private data class ShellTab(val label: String, val icon: ImageVector, val target: WebScreen, val isSelected: (WebScreen) -> Boolean)
+
+private val shellTabs = listOf(
+    ShellTab("Play", Icons.Filled.Home, WebScreen.Home) { it == WebScreen.Home },
+    ShellTab("Browse", Icons.Filled.Search, WebScreen.Browse) { it == WebScreen.Browse },
+    ShellTab("Join", AppIcons.Link, WebScreen.Join()) { it is WebScreen.Join },
+    ShellTab("Settings", Icons.Filled.Settings, WebScreen.About) { it == WebScreen.About }
+)
+
+/**
+ * The app's main destinations: a bottom bar on phones and a side rail on wide windows, so content
+ * keeps its full height on a laptop. [wide] follows the window as it's resized.
+ */
 @Composable
-fun WebShell(app: WebAppState, onLanguage: () -> Unit, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) { content() }
-        NavigationBar {
-            NavigationBarItem(
-                selected = app.screen == WebScreen.Home,
-                onClick = { app.open(WebScreen.Home) },
-                icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                label = { Text("Play") }
-            )
-            NavigationBarItem(
-                selected = app.screen == WebScreen.Browse,
-                onClick = { app.open(WebScreen.Browse) },
-                icon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                label = { Text("Browse") }
-            )
-            NavigationBarItem(
-                selected = false,
-                onClick = { app.open(WebScreen.Join()) },
-                icon = { Icon(Icons.Filled.Share, contentDescription = null) },
-                label = { Text("Join") }
-            )
-            NavigationBarItem(
-                selected = app.screen == WebScreen.About,
-                onClick = { app.open(WebScreen.About) },
-                icon = { Icon(Icons.Filled.Info, contentDescription = null) },
-                label = { Text("About") }
-            )
+fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
+    if (wide) {
+        Row(Modifier.fillMaxSize()) {
+            NavigationRail(
+                // Wider at large text sizes so the labels aren't cut off.
+                modifier = Modifier.fillMaxHeight().width(widthForTextScale(80.dp, maxGrowth = 1.5f)),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ) {
+                Spacer(Modifier.height(12.dp))
+                shellTabs.forEach { tab ->
+                    NavigationRailItem(
+                        selected = tab.isSelected(app.screen),
+                        onClick = { app.open(tab.target) },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label) },
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                }
+            }
+            VerticalDivider()
+            Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) { content() }
+            NavigationBar {
+                shellTabs.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab.isSelected(app.screen),
+                        onClick = { app.open(tab.target) },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label) }
+                    )
+                }
+            }
         }
     }
 }
 
+/** A readable column with a heading that screen readers can jump to, and a labelled Back button. */
 @Composable
 private fun Page(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onBack != null) TextButton(onClick = onBack) { Text("‹ Back") }
-                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f).semantics { heading() }
+                )
             }
+            content()
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** A titled group inside a [Page], announced as a heading. */
+@Composable
+private fun PageSection(title: String, content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeading(title)
             content()
         }
     }
@@ -161,7 +245,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             .takeIf { connections.values.filter { it.isLocal }.toSet().size > 1 }
     )
 
-    Page(preset.displayName, onBack = { app.open(WebScreen.Home) }) {
+    Page(preset.displayName, onBack = { app.back() }) {
         Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             value = myName,
@@ -171,9 +255,21 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             modifier = Modifier.fillMaxWidth()
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Players: $seatCount")
-            OutlinedButton(onClick = { seatCount-- }, enabled = seatCount > preset.minPlayers) { Text("−") }
-            OutlinedButton(onClick = { seatCount++ }, enabled = seatCount < preset.maxPlayers) { Text("+") }
+            Text(
+                "Players: $seatCount",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
+            )
+            OutlinedButton(
+                onClick = { seatCount-- },
+                enabled = seatCount > preset.minPlayers,
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = "Fewer players" }
+            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+            OutlinedButton(
+                onClick = { seatCount++ },
+                enabled = seatCount < preset.maxPlayers,
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = "More players" }
+            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
         }
         Text(
             "Pick how each human Player connects. Local means this device; Same-room and Remote Players join from their own device. " +
@@ -183,17 +279,17 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         seats.forEachIndexed { index, seat ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Seat ${index + 1}", fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        Text(if (seat.isAi) "AI" else "Human")
-                        Switch(checked = !seat.isAi, onCheckedChange = { human ->
+                    AccessibleSwitchRow(
+                        title = "Seat ${index + 1}",
+                        subtitle = if (seat.isAi) "AI Player. Switch on for a human Player." else "Human Player. Switch off for an AI Player.",
+                        checked = !seat.isAi,
+                        onCheckedChange = { human ->
                             seat.isAi = !human
                             seat.kind = if (human) (seat.kind ?: ConnectionKind.PASS_AND_PLAY) else null
                             if (human && BotIdentityCatalog.isBotDisplayName(seat.name)) seat.name = "Player ${index + 1}"
                             if (!human) seat.name = BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet())
-                        })
-                    }
+                        }
+                    )
                     if (!seat.isAi) {
                         OutlinedTextField(
                             value = seat.name,
@@ -210,7 +306,11 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             }
         }
         RulesSection(preset, ruleset, localeCode) { ruleset = it }
-        problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (problems.isNotEmpty()) {
+            Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+                problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        }
         Button(
             onClick = {
                 app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(myName, "Player"))
@@ -218,8 +318,8 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
             },
             enabled = problems.isEmpty(),
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("Start Match") }
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        ) { Text("Start Match", style = MaterialTheme.typography.titleMedium) }
     }
 }
 
@@ -334,7 +434,7 @@ fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, te
 // ---- Join ----------------------------------------------------------------------------------
 
 @Composable
-fun JoinScreen(app: WebAppState, screen: WebScreen.Join) {
+fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var name by remember { mutableStateOf(app.profile.displayName) }
     var room by remember { mutableStateOf(screen.roomCode.orEmpty()) }
     var offer by remember { mutableStateOf(screen.rtcOffer.orEmpty()) }
@@ -347,44 +447,58 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join) {
         WebPrefs.saveProfile(app.profile)
     }
 
-    Page("Join a table", onBack = { app.open(WebScreen.Home) }) {
-        OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    WebShell(app, wide) {
+        Page("Join a table", onBack = null) {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
-        Text("Remote: relay room code", style = MaterialTheme.typography.titleMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = room, onValueChange = { room = it.uppercase().take(8) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
-            Button(onClick = {
-                saveName()
-                status = "Connecting to the relay…"
-                joinRelay(app, room) { status = it }
-            }, enabled = room.length >= 4) { Text("Join") }
-        }
+            status?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            PageSection("Remote: relay room code") {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = room, onValueChange = { room = it.uppercase().take(8) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
+                    Button(onClick = {
+                        saveName()
+                        status = "Connecting to the relay…"
+                        joinRelay(app, room) { status = it }
+                    }, enabled = room.length >= 4, modifier = Modifier.heightIn(min = 48.dp)) { Text("Join") }
+                }
+            }
 
-        Text("Remote: browser direct invite", style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(value = offer, onValueChange = { offer = it.trim() }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
-        Button(onClick = {
-            saveName()
-            status = "Preparing your reply code…"
-            joinRtc(app, offer, onAnswer = { answerCode = it; status = if (it == null) "That invite didn't work." else "Send this reply code back to the host." }, onStatus = { status = it })
-        }, enabled = offer.length > 20) { Text("Accept invite") }
-        answerCode?.let { CodeBlock("Reply code for the host", it) }
+            PageSection("Remote: browser direct invite") {
+                OutlinedTextField(value = offer, onValueChange = { offer = it.trim() }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                Button(onClick = {
+                    saveName()
+                    status = "Preparing your reply code…"
+                    joinRtc(app, offer, onAnswer = { answerCode = it; status = if (it == null) "That invite didn't work." else "Send this reply code back to the host." }, onStatus = { status = it })
+                }, enabled = offer.length > 20, modifier = Modifier.heightIn(min = 48.dp)) { Text("Accept invite") }
+                answerCode?.let { CodeBlock("Reply code for the host", it) }
+            }
 
-        Text("Turn code (messenger, QR, NFC)", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
-            Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null) { Text("Open") }
+            PageSection("Turn code (messenger, QR, NFC)") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
+                    Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
+                    if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
+                }
+                SoundListen { saveName(); app.openTurnCode(it) }
+            }
+
+            PageSection("Same Wi-Fi") {
+                Text(
+                    "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
+                        "That page runs from the phone itself, no internet needed.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
-            if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
-        }
-        SoundListen { saveName(); app.openTurnCode(it) }
-        Text(
-            "Same Wi-Fi with an Android host: open the address the Android app shows under Wi-Fi Browser Host. " +
-                "That page runs from the phone itself, no internet needed.",
-            style = MaterialTheme.typography.bodySmall
-        )
-        status?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
     }
 }
 
@@ -511,7 +625,12 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
 
     Column(Modifier.fillMaxSize()) {
         session.banner?.let { b ->
-            Text(b, modifier = Modifier.fillMaxWidth().padding(8.dp), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                b,
+                modifier = Modifier.fillMaxWidth().padding(8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
         if (turnGuest != null && turnGuest.turnFinished) {
             CodeBlock("Your turn is done. Send this reply to ${turnGuest.packet.senderName}", remember(session.tick) { turnGuest.replyCode() })
@@ -665,50 +784,205 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
     )
 }
 
-// ---- About & licenses ----------------------------------------------------------------------
+// ---- Settings, about & licenses -------------------------------------------------------------
+
+/** A single-choice group of chips that screen readers hear as radio buttons with a group label. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> ChoiceChips(label: String, options: List<T>, selected: T, optionLabel: (T) -> String, onSelect: (T) -> Unit) {
+    Text(label, style = MaterialTheme.typography.labelLarge)
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(option) },
+                label = { Text(optionLabel(option)) },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp).semantics { role = Role.RadioButton; this.selected = isSelected }
+            )
+        }
+    }
+}
 
 @Composable
-fun AboutScreen(app: WebAppState) {
+fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
     var licenseText by remember { mutableStateOf<Pair<String, String>?>(null) }
     var relayUrl by remember { mutableStateOf(WebPrefs.relayUrl) }
+    var relaySaved by remember { mutableStateOf(false) }
     var sound by remember { mutableStateOf(WebPrefs.soundEnabled) }
+    var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
+    val locale = LocalAppLocale.current
+    val strings = LocalAppStrings.current
+    val lang = locale.code
+    val display = app.display
+    val browserWantsContrast = remember { Browser.prefersMoreContrast() }
     LaunchedEffect(licenseText?.first) {
         val (name, _) = licenseText ?: return@LaunchedEffect
         val text = Browser.fetchText("licenses/$name") ?: "Couldn't load $name."
         licenseText = name to text
     }
-    WebShell(app, onLanguage = {}) {
-        Page("About & licenses", onBack = null) {
-            Text(
-                "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
-                    "Free, no ads, no accounts. Your identity key stays in this browser.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Sound", modifier = Modifier.weight(1f))
-                Switch(checked = sound, onCheckedChange = { sound = it; WebPrefs.soundEnabled = it })
+    WebShell(app, wide) {
+        Page("Settings", onBack = null) {
+            PageSection(strings.accessibilityAndDisplay) {
+                ChoiceChips(
+                    label = strings.themeAppearance,
+                    options = AppThemeMode.entries,
+                    selected = display.themeMode,
+                    optionLabel = {
+                        when (it) {
+                            AppThemeMode.SYSTEM -> GameplayLocalization.settings("themeSystem", lang)
+                            AppThemeMode.DARK -> GameplayLocalization.settings("themeDark", lang)
+                            AppThemeMode.LIGHT -> GameplayLocalization.settings("themeLight", lang)
+                        }
+                    },
+                    onSelect = { app.updateDisplay(display.copy(themeMode = it)) }
+                )
+                AccessibleSwitchRow(
+                    title = strings.highContrastMode,
+                    subtitle = GameplayLocalization.settings("highContrastSub", lang) +
+                        if (display.highContrast == null) " Following your browser's contrast setting." else "",
+                    checked = display.highContrast ?: browserWantsContrast,
+                    onCheckedChange = { app.updateDisplay(display.copy(highContrast = it)) }
+                )
+                HorizontalDivider()
+                AccessibleSwitchRow(
+                    title = strings.reduceMotion,
+                    subtitle = GameplayLocalization.settings("reduceMotionSub", lang) +
+                        if (Browser.prefersReducedMotion()) " Your browser already asks for less motion." else "",
+                    checked = display.reduceMotion || Browser.prefersReducedMotion(),
+                    onCheckedChange = { app.updateDisplay(display.copy(reduceMotion = it)) }
+                )
+                HorizontalDivider()
+                ChoiceChips(
+                    label = "Text size",
+                    options = WebDisplayPrefs.TEXT_SCALES,
+                    selected = display.textScale,
+                    optionLabel = { "${(it * 100).roundToInt()}%" },
+                    onSelect = { app.updateDisplay(display.copy(textScale = it)) }
+                )
+                Text(
+                    "Sample: The Ace of Spades takes the trick.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                HorizontalDivider()
+                val colorblind = display.skin == RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST || display.skin == RegionalSuitSkin.FOUR_COLOR_TOURNAMENT
+                AccessibleSwitchRow(
+                    title = strings.colorblindSuits,
+                    subtitle = GameplayLocalization.settings("colorblindSub", lang),
+                    checked = colorblind,
+                    onCheckedChange = { on ->
+                        app.updateDisplay(display.copy(skin = if (on) RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST else RegionalSuitSkin.FRENCH_CLASSIC))
+                    }
+                )
+                ChoiceChips(
+                    label = GameplayLocalization.settings("regionalSuitSkin", lang),
+                    options = RegionalSuitSkin.entries,
+                    selected = display.skin,
+                    optionLabel = { skin ->
+                        val fallback = skin.name.lowercase().split("_").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+                        GameplayLocalization.skinName(skin.name, lang, fallback)
+                    },
+                    onSelect = { app.updateDisplay(display.copy(skin = it)) }
+                )
+                ChoiceChips(
+                    label = GameplayLocalization.settings("tableFeltTheme", lang),
+                    options = TableFeltTheme.entries,
+                    selected = display.felt,
+                    optionLabel = { GameplayLocalization.feltThemeName(it.name, lang, it.defaultLabel) },
+                    onSelect = { app.updateDisplay(display.copy(felt = it)) }
+                )
+                ChoiceChips(
+                    label = GameplayLocalization.settings("cardBackPattern", lang),
+                    options = CardBackPattern.entries,
+                    selected = display.cardBack,
+                    optionLabel = { GameplayLocalization.cardBackName(it.name, lang, it.defaultLabel) },
+                    onSelect = { app.updateDisplay(display.copy(cardBack = it)) }
+                )
             }
-            OutlinedTextField(value = relayUrl, onValueChange = { relayUrl = it }, label = { Text("Relay address (wss://)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedButton(onClick = { WebPrefs.relayUrl = relayUrl; relayUrl = WebPrefs.relayUrl }) { Text("Save relay address") }
-            Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
 
-            HorizontalDivider()
-            Text("Credits", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Game code: MIT License, Multiplayer Card Games Contributors.\n" +
-                    "Fraunces and Plus Jakarta Sans fonts: SIL Open Font License 1.1 (see their authors in NOTICE).\n" +
-                    "Kotlin, kotlinx.coroutines, Compose Multiplatform, Skiko and Jetpack Compose: Apache License 2.0, " +
-                    "JetBrains s.r.o., the Android Open Source Project and their contributors.\n" +
-                    "Skia (inside Skiko): BSD 3-Clause, Google LLC.\n" +
-                    "WebRTC direct invites use Google's public STUN server only to discover your public address; no game data passes through it.",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("WEB-NOTICES.txt", "LICENSE.txt", "NOTICE.txt", "THIRD_PARTY_LICENSES.md", "OFL-1.1.txt", "APACHE-2.0.txt", "BSD-3-Clause.txt").forEach { name ->
-                    AssistChip(onClick = { licenseText = name to "Loading…" }, label = { Text(name) })
+            PageSection(strings.language) {
+                OutlinedButton(onClick = onLanguage, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(AppIcons.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(locale.nativeLabel)
                 }
             }
-            Text("Privacy policy: ${Browser.siteBase()}privacy-policy.html", style = MaterialTheme.typography.bodySmall)
+
+            PageSection("Table") {
+                ChoiceChips(
+                    label = GameplayLocalization.settings("paceLabel", lang),
+                    options = listOf(750L, 380L, 120L),
+                    selected = aiPace,
+                    optionLabel = {
+                        when (it) {
+                            750L -> GameplayLocalization.settings("paceRelaxed", lang)
+                            120L -> GameplayLocalization.settings("paceFast", lang)
+                            else -> GameplayLocalization.settings("paceNormal", lang)
+                        }
+                    },
+                    onSelect = { aiPace = it; WebPrefs.aiPaceMs = it }
+                )
+                AccessibleSwitchRow(
+                    title = strings.tableSoundEffects,
+                    subtitle = GameplayLocalization.settings("soundSub", lang),
+                    checked = sound,
+                    onCheckedChange = { sound = it; WebPrefs.soundEnabled = it }
+                )
+            }
+
+            PageSection("Connection") {
+                OutlinedTextField(
+                    value = relayUrl,
+                    onValueChange = { relayUrl = it; relaySaved = false },
+                    label = { Text("Relay address (wss://)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = { WebPrefs.relayUrl = relayUrl; relayUrl = WebPrefs.relayUrl; relaySaved = true }) { Text("Save relay address") }
+                    if (relaySaved) {
+                        Text("Saved", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                }
+                Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
+            }
+
+            PageSection("About & licenses") {
+                Text(
+                    "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
+                        "Free, no ads, no accounts. Your identity key stays in this browser.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "Game code: MIT License, Multiplayer Card Games Contributors.\n" +
+                        "Fraunces and Plus Jakarta Sans fonts: SIL Open Font License 1.1 (see their authors in NOTICE).\n" +
+                        "Kotlin, kotlinx.coroutines, Compose Multiplatform, Skiko and Jetpack Compose: Apache License 2.0, " +
+                        "JetBrains s.r.o., the Android Open Source Project and their contributors.\n" +
+                        "Skia (inside Skiko): BSD 3-Clause, Google LLC.\n" +
+                        "WebRTC direct invites use Google's public STUN server only to discover your public address; no game data passes through it.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("WEB-NOTICES.txt", "LICENSE.txt", "NOTICE.txt", "THIRD_PARTY_LICENSES.md", "OFL-1.1.txt", "APACHE-2.0.txt", "BSD-3-Clause.txt").forEach { name ->
+                        AssistChip(
+                            onClick = { licenseText = name to "Loading…" },
+                            label = { Text(name) },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        )
+                    }
+                }
+                TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}privacy-policy.html") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Privacy policy")
+                    Spacer(Modifier.width(6.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = "(opens in a new tab)", modifier = Modifier.size(16.dp))
+                }
+            }
         }
     }
     licenseText?.let { (name, text) ->

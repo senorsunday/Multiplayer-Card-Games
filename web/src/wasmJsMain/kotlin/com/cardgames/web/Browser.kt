@@ -41,6 +41,24 @@ object Browser {
 
     fun log(message: String) = jsLog(message)
 
+    /** Adds a history entry so the browser's Back button returns to the current screen. */
+    fun pushHistoryEntry() = jsPushHistory()
+
+    fun replaceHistoryEntry() = jsReplaceHistory()
+
+    fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
+
+    /** Keeps `<html lang>` and `dir` in step with the chosen language, so screen readers pick the right voice. */
+    fun setDocumentLanguage(tag: String, rtl: Boolean) = jsSetLang(tag, if (rtl) "rtl" else "ltr")
+
+    fun prefersMoreContrast(): Boolean = jsMatches("(prefers-contrast: more)") || jsMatches("(forced-colors: active)")
+
+    fun prefersReducedMotion(): Boolean = jsMatches("(prefers-reduced-motion: reduce)")
+
+    fun openUrl(url: String) = jsOpen(url)
+
+    private const val SITE_NAME = "Multiplayer Card Games"
+
     fun decodeStandardBase64(text: String): ByteArray = kotlin.io.encoding.Base64.Default.decode(text)
 
     fun encodeStandardBase64(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
@@ -97,3 +115,21 @@ private external fun jsInnerWidth(): Int
 
 @JsFun("(m) => console.log('[mcg] ' + m)")
 private external fun jsLog(message: String)
+
+@JsFun("() => { history.pushState({ mcg: Date.now() }, ''); }")
+private external fun jsPushHistory()
+
+@JsFun("() => { history.replaceState({ mcg: Date.now() }, ''); }")
+private external fun jsReplaceHistory()
+
+@JsFun("(t) => { document.title = t; }")
+private external fun jsSetTitle(title: String)
+
+@JsFun("(tag, dir) => { document.documentElement.lang = tag; document.documentElement.dir = dir; }")
+private external fun jsSetLang(tag: String, dir: String)
+
+@JsFun("(q) => !!(window.matchMedia && window.matchMedia(q).matches)")
+private external fun jsMatches(query: String): Boolean
+
+@JsFun("(u) => { window.open(u, '_blank', 'noopener'); }")
+private external fun jsOpen(url: String)
