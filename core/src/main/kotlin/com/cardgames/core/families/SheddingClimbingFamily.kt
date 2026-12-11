@@ -507,6 +507,13 @@ object SheddingClimbingEngine {
     fun canBeatClimbingPlay(candidate: ClimbingCombo, previous: ClimbingCombo?, ruleset: Ruleset): Boolean {
         if (previous == null) return true
         if (candidate.kind == ComboKind.BOMB_JOKER_ROCKET) return true
+        // Daifugō: a lone 3♠ is the only card that beats a lone Joker.
+        if (candidate.kind == ComboKind.SINGLE && previous.kind == ComboKind.SINGLE &&
+            previous.cards.single().suit == "JOKER" && ruleset.boolRule("threeSpadesBeatsJoker", false)
+        ) {
+            val c = candidate.cards.single()
+            return c.suit == "SPADES" && c.rank == 3
+        }
         if (candidate.kind == ComboKind.BOMB_FOUR_OF_A_KIND && previous.kind.weight < ComboKind.BOMB_FOUR_OF_A_KIND.weight) {
             return ruleset.boolRule("fourOfAKindIsBomb", false)
         }
