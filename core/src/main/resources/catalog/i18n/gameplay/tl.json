@@ -332,7 +332,7 @@
     "unitCards": "Baraha",
     "visualReplay": "Biswal na Replay",
     "matchStepsFormat": "Laban %s • %d naitalang hakbang",
-    "fairnessAuditTitle": "Patunay ng Patas na Balasahan",
+    "fairnessAuditTitle": "Pangako ng Audit sa Pagkapatas",
     "localSummaryNoHash": "Lokal na buod ng deal (walang naka-commit na deck hash)",
     "privacyRedactedFormat": "Napanatili ang privacy: %d na-fold na kamay ang permanenteng tinakpan.",
     "stepOfFormat": "Hakbang %d sa %d",

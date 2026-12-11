@@ -331,7 +331,7 @@
     "unitCards": "Cartes",
     "visualReplay": "Replay visuel",
     "matchStepsFormat": "Partie %s • %d étapes enregistrées",
-    "fairnessAuditTitle": "Preuve d'équité du mélange",
+    "fairnessAuditTitle": "Engagement d'audit d'équité",
     "localSummaryNoHash": "Résumé local (sans empreinte de paquet)",
     "privacyRedactedFormat": "Confidentialité préservée : %d main(s) couchée(s) masquée(s).",
     "stepOfFormat": "Étape %d sur %d",

@@ -97,6 +97,17 @@ class FamilyEngineAndCatalogSeamTest {
             latinAmerica.cards.size,
             latinAmerica.countsByFacetValue[CatalogFacets.REGION]?.get("Latin America")
         )
+        // A region that is NOT selected keeps its own count, so the user can see what adding it would show
+        val eastAsiaAlone = browser.browseWithCounts(
+            CatalogFilter(requiredFacets = mapOf(CatalogFacets.REGION to setOf("East Asia")))
+        )
+        assertTrue(eastAsiaAlone.cards.isNotEmpty())
+        assertTrue(eastAsiaAlone.cards.size > latinAmerica.cards.count { "East Asia" in it.preset.effectiveTags[CatalogFacets.REGION].orEmpty() })
+        assertEquals(
+            "Non-selected region count must stay available under the Latin America filter",
+            eastAsiaAlone.cards.size,
+            latinAmerica.countsByFacetValue[CatalogFacets.REGION]?.get("East Asia")
+        )
 
         // Adding a family filter keeps sibling family counts intact while narrowing region facet counts to that family
         val latinTricks = browser.browseWithCounts(
@@ -245,6 +256,7 @@ class FamilyEngineAndCatalogSeamTest {
         assertEquals(5, familyRecs.size)
         assertTrue(familyRecs.all { it.preset.supportsSeatCount(4) && it.preset.estimatedDuration.maxMinutes <= 20 })
         val stratRecs = recommender.recommend(GameNightQuery(playerCount = 4, maxMinutes = 120, vibe = GameNightVibe.STRATEGIC), limit = 5)
+        assertTrue("Strategic vibe must recommend at least one game", stratRecs.isNotEmpty())
         assertTrue(stratRecs.all { it.preset.difficultyLevel in setOf(DifficultyLevel.HARD, DifficultyLevel.EXPERT) })
         val surprise = recommender.surpriseMe(
             filter = CatalogFilter(requiredFacets = mapOf(CatalogFacets.DIFFICULTY to setOf(DifficultyLevel.EASY.label))),
@@ -275,11 +287,13 @@ class FamilyEngineAndCatalogSeamTest {
         val deck52 = DeckSystems.get(DeckSystemIds.FRENCH_52).buildSinglePack(0, 0).shuffled(rng)
         var state = TrickTakingEngine.createDeal(spadesRules, seatCount = 4, shuffledCards = deck52, bids = mapOf(0 to 3, 1 to 3, 2 to 4, 3 to 3))
         val ais = (0..3).map { TrickTakingAiPlayer(tier = 3 + it * 2, rng = Random(it + 10)) }
-        while (!state.isDealComplete) {
+        var spadesTurns = 0
+        while (!state.isDealComplete && spadesTurns++ < 52) {
             val seat = state.activeSeatIndex
             val card = ais[seat].chooseCard(state, seat)
             state = TrickTakingEngine.playCard(state, seat, card)
         }
+        assertTrue("Spades deal stalled (last active seat ${state.activeSeatIndex})", state.isDealComplete)
         assertEquals(13, state.tricksWon.values.sum())
         assertEquals(4, TrickTakingEngine.scoreDeal(state).size)
 
@@ -288,12 +302,14 @@ class FamilyEngineAndCatalogSeamTest {
         assertEquals(120, latin40.sumOf { TrickTakingEngine.briscolaCardPoints(it) })
         val briscolaRules = TrickTakingFamily.presets.first { it.id == "briscola" }.defaultRuleset
         var briscolaState = TrickTakingEngine.createDeal(briscolaRules, seatCount = 2, shuffledCards = latin40.shuffled(rng), cardsPerSeatOverride = 19)
-        while (!briscolaState.isDealComplete) {
+        var briscolaTurns = 0
+        while (!briscolaState.isDealComplete && briscolaTurns++ < 40) {
             val seat = briscolaState.activeSeatIndex
             // Free-play means ALL cards in hand are always legal
             assertEquals(briscolaState.hands.getValue(seat).size, TrickTakingEngine.legalPlays(briscolaState, seat).size)
             briscolaState = TrickTakingEngine.playCard(briscolaState, seat, ais[seat].chooseCard(briscolaState, seat))
         }
+        assertTrue("Briscola deal stalled (last active seat ${briscolaState.activeSeatIndex})", briscolaState.isDealComplete)
         val briscolaScores = TrickTakingEngine.scoreDeal(briscolaState)
         assertTrue(briscolaScores.values.sum() in 100..120)
 
@@ -343,7 +359,9 @@ class FamilyEngineAndCatalogSeamTest {
         var hanaState = FishingEngine.createDeal(koiRules, seatCount = 2, shuffledCards = hanaCards.shuffled(Random(21)))
         val ai0 = FishingAiPlayer(tier = 8, rng = Random(1))
         val ai1 = FishingAiPlayer(tier = 4, rng = Random(2))
-        while (!hanaState.isDealComplete) {
+        // 48 card plays plus a Koi-Koi decision after any of them
+        var hanaTurns = 0
+        while (!hanaState.isDealComplete && hanaTurns++ < 96) {
             val pending = hanaState.awaitingKoiKoiDecisionForSeat
             if (pending != null) {
                 val ai = if (pending == 0) ai0 else ai1
@@ -354,6 +372,7 @@ class FamilyEngineAndCatalogSeamTest {
                 hanaState = FishingEngine.playTurn(hanaState, seat, ai.chooseCard(hanaState, seat))
             }
         }
+        assertTrue("Koi-Koi deal stalled (last active seat ${hanaState.activeSeatIndex})", hanaState.isDealComplete)
         assertEquals(2, FishingEngine.scoreDeal(hanaState).size)
 
         // Scopa (Latin 40): subset-sum capture (2 + 5 = 7) when no exact 7 exists
@@ -371,11 +390,13 @@ class FamilyEngineAndCatalogSeamTest {
         // Full 2-player AI Scopa Deal completes cleanly
         val scopaRules = FishingFamily.presets.first { it.id == "scopa" }.defaultRuleset
         var scopaState = FishingEngine.createDeal(scopaRules, seatCount = 2, shuffledCards = latin.shuffled(Random(33)))
-        while (!scopaState.isDealComplete) {
+        var scopaTurns = 0
+        while (!scopaState.isDealComplete && scopaTurns++ < 40) {
             val seat = scopaState.activeSeatIndex
             val ai = if (seat == 0) ai0 else ai1
             scopaState = FishingEngine.playTurn(scopaState, seat, ai.chooseCard(scopaState, seat))
         }
+        assertTrue("Scopa deal stalled (last active seat ${scopaState.activeSeatIndex})", scopaState.isDealComplete)
         assertEquals(40, scopaState.captured.values.sumOf { it.size })
         assertTrue(FishingEngine.scoreDeal(scopaState).values.sum() >= 3)
     }
@@ -480,9 +501,16 @@ class FamilyEngineAndCatalogSeamTest {
         assertEquals("Picas (Spades)", esSpades!!.displayName)
         assertEquals("Fácil", CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.DIFFICULTY, "Easy", "es"))
 
-        val esFallback = CatalogLocalizationRegistry.resolvePreset("skat", "es")
-        assertNotNull(esFallback)
-        assertEquals("Skat", esFallback!!.displayName)
+        // Fallback for a missing translation, using a controlled overlay (test resource catalog/i18n/eo.json):
+        // "skat" has no entry at all and "spades" has a blank summary.
+        val fixture = CatalogLocalizationRegistry.loadBundle("eo")
+        assertEquals("eo", fixture.locale)
+        assertNull("Fixture must lack a skat entry", fixture.presets["skat"])
+        val english = { id: String -> CatalogLocalizationRegistry.resolvePreset(id, "en")!! }
+        assertEquals("Missing entry falls back to English", english("skat"), CatalogLocalizationRegistry.resolvePreset("skat", "eo"))
+        val partial = CatalogLocalizationRegistry.resolvePreset("spades", "eo")!!
+        assertEquals("Pikoj", partial.displayName)
+        assertEquals("Blank field falls back to English", english("spades").summary, partial.summary)
 
         // Unknown locale cleanly falls back to English
         val unknownLocale = CatalogLocalizationRegistry.resolvePreset("spades", "zz-ZZ")

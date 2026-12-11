@@ -49,7 +49,7 @@ object Ed25519 {
         val h = sha512(privateSeed)
         return try {
             val a = clampScalar(h.copyOfRange(0, 32))
-            encodePoint(scalarMult(BASE, a))
+            encodePoint(scalarMultSecret(BASE, a))
         } finally {
             h.fill(0)
         }
@@ -63,11 +63,11 @@ object Ed25519 {
         return try {
             val a = clampScalar(h.copyOfRange(0, 32))
             prefix = h.copyOfRange(32, 64)
-            val publicKey = encodePoint(scalarMult(BASE, a))
+            val publicKey = encodePoint(scalarMultSecret(BASE, a))
 
             rHash = sha512(prefix + message)
             val r = decodeLittleEndian(rHash).mod(L)
-            val rPoint = encodePoint(scalarMult(BASE, r))
+            val rPoint = encodePoint(scalarMultSecret(BASE, r))
 
             val kHash = sha512(rPoint + publicKey + message)
             val k = decodeLittleEndian(kHash).mod(L)
@@ -125,6 +125,31 @@ object Ed25519 {
         )
     }
 
+    /**
+     * Montgomery-ladder scalar multiplication for secret scalars (private key, nonce): it runs a fixed
+     * 256 iterations with one addition and one doubling each, whatever the scalar's bits, so the
+     * sequence of point operations does not depend on the secret. All Ed25519 scalars here are < 2^256.
+     */
+    private fun scalarMultSecret(point: Point, scalar: BigInteger): Point {
+        require(scalar.signum() >= 0 && scalar.bitLength() <= 256) { "Scalar out of range" }
+        var r0 = NEUTRAL
+        var r1 = point
+        for (i in 255 downTo 0) {
+            val bit = scalar.testBit(i)
+            val sum = pointAdd(r0, r1)
+            val doubled = if (bit) pointAdd(r1, r1) else pointAdd(r0, r0)
+            if (bit) {
+                r0 = sum
+                r1 = doubled
+            } else {
+                r0 = doubled
+                r1 = sum
+            }
+        }
+        return r0
+    }
+
+    /** Variable-time multiplication; only for public scalars (signature verification). */
     private fun scalarMult(point: Point, scalar: BigInteger): Point {
         var result = NEUTRAL
         var addend = point

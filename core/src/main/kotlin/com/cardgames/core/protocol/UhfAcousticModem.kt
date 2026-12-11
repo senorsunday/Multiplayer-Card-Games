@@ -232,7 +232,13 @@ object UhfAcousticModem {
     fun demodulateBuffer(samples: ShortArray, band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC): List<DecodedFrame> {
         val demod = StreamDemodulator(band)
         val frames = mutableListOf<DecodedFrame>()
-        demod.feed(samples, onFrame = { frames.add(it) })
+        // Feed one-second slices so the streaming buffer's retention cap never drops earlier audio.
+        var offset = 0
+        while (offset < samples.size) {
+            val end = minOf(samples.size, offset + SAMPLE_RATE)
+            demod.feed(samples.copyOfRange(offset, end), onFrame = { frames.add(it) })
+            offset = end
+        }
         demod.feed(ShortArray(band.symbolSamples * 2), onFrame = { frames.add(it) })
         return frames
     }
@@ -250,6 +256,8 @@ object UhfAcousticModem {
         private val receivedChunks = LinkedHashMap<Int, ByteArray>()
         private var totalSamplesProcessed: Long = 0L
         private var pendingUpdatedAtSample: Long = 0L
+        /** A multi-chunk packet is dropped when 30 s pass between its chunks. */
+        private val PACKET_TIMEOUT_SAMPLES = SAMPLE_RATE.toLong() * 30L
 
         @Volatile
         var lastSignalLevel: Float = 0f
@@ -282,12 +290,6 @@ object UhfAcousticModem {
             val safeLen = length.coerceIn(0, chunk.size)
             if (safeLen <= 0) return
             totalSamplesProcessed += safeLen.toLong()
-            if (pendingPacketKey != -1L && totalSamplesProcessed - pendingUpdatedAtSample > SAMPLE_RATE.toLong() * 30L) {
-                pendingPacketKey = -1L
-                pendingTotalChunks = 0
-                receivedChunks.clear()
-                pendingUpdatedAtSample = 0L
-            }
             val maxBufferSamples = SAMPLE_RATE * 16
             // Pre-bound buffer + incoming slice before allocating to prevent OOM or Int overflow on huge inputs
             val incomingStart = if (safeLen > maxBufferSamples) safeLen - maxBufferSamples else 0
@@ -339,7 +341,9 @@ object UhfAcousticModem {
                             val payload = fullBody.copyOfRange(HEADER_BYTES, HEADER_BYTES + pLen)
                             val frame = DecodedFrame(pType, pId, cIdx, cTotal, payload)
                             onFrame(frame)
-                            assembleChunk(frame)?.let(onPacket)
+                            // The buffer ends at totalSamplesProcessed, so this is the frame's own end on the stream clock.
+                            val frameEndSample = totalSamplesProcessed - (buffer.size - frameEnd)
+                            assembleChunk(frame, frameEndSample)?.let(onPacket)
                             pos = frameEnd
                             continue
                         } else {
@@ -361,9 +365,16 @@ object UhfAcousticModem {
             if (buffer.size > maxBufferSamples) {
                 buffer = buffer.copyOfRange(buffer.size - maxBufferSamples / 2, buffer.size)
             }
+            // Expire a stale partial packet only after scanning, so frames that ended in time still count.
+            if (pendingPacketKey != -1L && totalSamplesProcessed - pendingUpdatedAtSample > PACKET_TIMEOUT_SAMPLES) {
+                pendingPacketKey = -1L
+                pendingTotalChunks = 0
+                receivedChunks.clear()
+                pendingUpdatedAtSample = 0L
+            }
         }
 
-        private fun assembleChunk(frame: DecodedFrame): DecodedPacket? {
+        private fun assembleChunk(frame: DecodedFrame, frameEndSample: Long): DecodedPacket? {
             if (frame.totalChunks !in 1..MAX_TOTAL_CHUNKS || frame.chunkIndex !in 0 until frame.totalChunks) {
                 return null
             }
@@ -373,13 +384,13 @@ object UhfAcousticModem {
             }
             val key = (frame.type.code.toLong() shl 16) or (frame.packetId.toLong() shl 8) or frame.totalChunks.toLong()
             if (key != pendingPacketKey ||
-                (pendingPacketKey != -1L && totalSamplesProcessed - pendingUpdatedAtSample > SAMPLE_RATE.toLong() * 30L)
+                (pendingPacketKey != -1L && frameEndSample - pendingUpdatedAtSample > PACKET_TIMEOUT_SAMPLES)
             ) {
                 pendingPacketKey = key
                 pendingTotalChunks = frame.totalChunks
                 receivedChunks.clear()
             }
-            pendingUpdatedAtSample = totalSamplesProcessed
+            pendingUpdatedAtSample = frameEndSample
             receivedChunks[frame.chunkIndex] = frame.payload
             if (receivedChunks.size == frame.totalChunks) {
                 val totalLen = (0 until frame.totalChunks).sumOf { receivedChunks[it]?.size ?: 0 }
