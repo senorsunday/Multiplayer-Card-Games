@@ -399,7 +399,11 @@ object RummyMeldingEngine {
         require(supportsTableMelds(state.ruleset)) { "Table melding is disabled by House Rules" }
         require(cards.size >= 3) { "A meld requires at least 3 cards." }
         val hand = state.hands.getValue(seatIndex)
+        require(cards.map { it.id }.toSet().size == cards.size) { "A meld cannot repeat the same card." }
         require(cards.all { c -> hand.any { it.id == c.id } }) { "All melded cards must be in your hand." }
+        // Resolve to the stored hand cards so the meld holds exactly what leaves the hand.
+        @Suppress("NAME_SHADOWING")
+        val cards = cards.map { c -> hand.first { it.id == c.id } }
         val meldType = when {
             isValidSet(cards, state.ruleset) -> MeldType.SET
             isValidRun(cards, state.ruleset) -> MeldType.RUN
