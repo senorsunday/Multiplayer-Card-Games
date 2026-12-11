@@ -65,6 +65,14 @@ class MultiplayerSessionCoordinator(
     /** A seated (non-spectator) peer said hello; the Hub of a mixed table may give them a Seat mid-match. */
     var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> }
 ) {
+    /**
+     * When set, applies a validated remote Seat move and says whether the table accepted it. The Hub
+     * forwards only accepted moves to its other connections. [onRemoteSeatMove] still fires afterwards.
+     */
+    @Volatile
+    var acceptRemoteSeatMove: ((matchId: String, seatIndex: Int, encodedAction: String) -> Boolean)? = null
+    private val seatMoveLock = Any()
+
     @Volatile
     var profile: PlayerProfile = profile
         private set
@@ -729,7 +737,17 @@ class MultiplayerSessionCoordinator(
                     }
                 }
                 tableSession?.dispatchMessage(fromPeerId, msg)
-                if (cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId) {
+                val forward = cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                val accept = acceptRemoteSeatMove
+                if (accept != null) {
+                    // Moves arrive on several connection threads. The Hub applies each one and passes it on
+                    // in one ordered step, and only passes on moves it accepted.
+                    synchronized(seatMoveLock) {
+                        if (accept(msg.matchId, msg.seatIndex, msg.encodedAction) && forward) {
+                            (transport as? CompositePeerTransport)?.forwardToOtherMembers(fromPeerId, msg)
+                        }
+                    }
+                } else if (forward) {
                     (transport as? CompositePeerTransport)?.forwardToOtherMembers(fromPeerId, msg)
                 }
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)

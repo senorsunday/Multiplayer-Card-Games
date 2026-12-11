@@ -146,4 +146,28 @@ class GoFishTest {
         assertEquals(c.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards, restored.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards)
         assertEquals(c.snapshot().activeSeatIndex, restored.snapshot().activeSeatIndex)
     }
+
+    @Test
+    fun aOneSuitDeckStillEnds() {
+        // Thirteen unique ranks: no book can ever form, so the deal must end once the stock is gone.
+        val oneSuit = (2..14).mapIndexed { i, r -> card(i, r) }.shuffled(kotlin.random.Random(5))
+        var st = GoFishSubEngine.createDeal(preset.defaultRuleset, 2, oneSuit)
+        assertEquals(2, st.bookSize)
+        var steps = 0
+        while (!st.isDealComplete && steps++ < 200) {
+            val seat = st.activeSeatIndex
+            val (rank, target) = GoFishSubEngine.chooseAiAsk(st, seat, 1, kotlin.random.Random(steps))
+                ?: run { st = GoFishSubEngine.fishWithoutAsking(st, seat, ::name); continue }
+            st = GoFishSubEngine.ask(st, seat, target, rank, ::name)
+        }
+        assertTrue("deal never ended", st.isDealComplete)
+        assertTrue(st.stock.isEmpty())
+    }
+
+    @Test
+    fun twoSuitDecksUsePairsAsBooks() {
+        val twoSuits = (2..14).flatMap { r -> listOf(card(r * 2, r), card(r * 2 + 1, r, "HEARTS")) }
+        assertEquals(2, GoFishSubEngine.createDeal(preset.defaultRuleset, 2, twoSuits).bookSize)
+        assertEquals(4, GoFishSubEngine.createDeal(preset.defaultRuleset, 2, deck()).bookSize)
+    }
 }

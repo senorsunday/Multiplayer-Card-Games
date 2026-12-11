@@ -21,6 +21,9 @@ class MixedSeatHub(
 ) {
     val switcher = ConnectionSwitchCoordinator(initial, tempo)
 
+    /** The match this Hub was created for; another match on screen doesn't use these Seat Connections. */
+    var matchId: String? = null
+
     /** Seat -> key of the device that took it (live peer id, or the signer of its turn codes). */
     private val seatOwner = linkedMapOf<Int, String>()
 
@@ -28,8 +31,7 @@ class MixedSeatHub(
      * Live Seats no device has joined yet. They are held: the table waits at their turn and the Turn
      * Timer doesn't run, unless the Hub lets an AI hold the Seat meanwhile.
      */
-    private val awaiting = initial.filterValues { it.cadence == ConnectionCadence.LIVE && it != ConnectionKind.WIFI_BROWSER_HOST }
-        .keys.toMutableSet()
+    private val awaiting = initial.filterValues { it.cadence == ConnectionCadence.LIVE }.keys.toMutableSet()
 
     fun connections(): Map<Int, ConnectionKind> = switcher.currentConnections()
 
@@ -64,11 +66,17 @@ class MixedSeatHub(
         }
         val seat = awaiting.sorted().firstOrNull { s ->
             val kind = connectionOf(s)
-            transport == null || liveTransportFor(kind) == transport
+            kind != ConnectionKind.WIFI_BROWSER_HOST && (transport == null || liveTransportFor(kind) == transport)
         } ?: return null
         awaiting -= seat
         seatOwner[seat] = peerId
         return seat
+    }
+
+    /** A browser Player registered for [seat] through the Wi-Fi Browser Host; the Seat stops waiting. */
+    fun markBrowserJoined(seat: Int): Boolean {
+        if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST) return false
+        return awaiting.remove(seat)
     }
 
     /**
@@ -99,7 +107,7 @@ class MixedSeatHub(
     /** The old device no longer speaks for a Seat that switched; a live target waits for its device. */
     private fun onApplied(ev: ConnectionEvent.SwitchApplied) {
         seatOwner.remove(ev.seatIndex)
-        if (ev.to.cadence == ConnectionCadence.LIVE && ev.to != ConnectionKind.WIFI_BROWSER_HOST) {
+        if (ev.to.cadence == ConnectionCadence.LIVE) {
             awaiting += ev.seatIndex
         } else {
             awaiting -= ev.seatIndex
@@ -142,6 +150,14 @@ class MixedSeatHub(
             ConnectionKind.WIFI_BROWSER_HOST -> TransportChannelKind.LOCAL_WEB_HOST
             else -> null
         }
+
+        /**
+         * The Hub's own Seat plays on this screen: Pass-and-Play in turn-based games, and a live
+         * on-screen Seat (Split Table kind) in Real-Time and Simultaneous games, where Pass-and-Play
+         * isn't allowed.
+         */
+        fun hubSeatKind(tempo: PlayTempo): ConnectionKind =
+            if (tempo == PlayTempo.TURN_BASED) ConnectionKind.PASS_AND_PLAY else ConnectionKind.SPLIT_TABLE
 
         /** Connections an Android Hub can offer a Seat for a game of [tempo]. */
         fun androidChoices(tempo: PlayTempo): List<ConnectionKind> =

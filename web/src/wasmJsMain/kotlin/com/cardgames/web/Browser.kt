@@ -117,7 +117,8 @@ private external fun jsStorageSet(key: String, value: String)
 @JsFun("(k) => { try { localStorage.removeItem(k); } catch (e) {} }")
 private external fun jsStorageRemove(key: String)
 
-@JsFun("() => decodeURIComponent((location.hash || '').replace(/^#/, ''))")
+// A malformed escape such as "#turn=%" would throw URIError; treat it as no fragment instead.
+@JsFun("() => { try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; } }")
 private external fun jsHash(): String
 
 @JsFun("() => { history.replaceState(null, '', location.pathname + location.search); }")

@@ -55,14 +55,17 @@ fun SoundSend(code: String) {
         BandPicker(band) { band = it }
         Button(enabled = !playing, onClick = {
             playing = true
-            val chunks = WebAudioModem.send(UhfAcousticModem.PacketType.TURN_STATE, bytes, band) {
+            var finished = false
+            val chunks = WebAudioModem.send(UhfAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
+                finished = true
                 playing = false
-                status = "Sent. If the other device didn't get it, play it again."
+                status = if (ok) "Sent. If the other device didn't get it, play it again."
+                else "This browser couldn't play the sound. Try again, or share the turn another way."
             }
             if (chunks == null) {
                 playing = false
                 status = "This turn is too large to send by sound."
-            } else status = "Playing $chunks bursts…"
+            } else if (!finished) status = "Playing $chunks bursts…"
         }) { Text(if (playing) "Playing…" else "Play turn") }
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }

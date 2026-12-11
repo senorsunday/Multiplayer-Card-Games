@@ -59,18 +59,23 @@ internal object QrTables {
         return result
     }
 
-    private val cache = HashMap<Int, Spec>()
+    /** Every version and ECC level, built once (thread-safe) so encoders and decoders only read it. */
+    private val specs: List<Spec> by lazy {
+        (MIN_VERSION..MAX_VERSION).flatMap { v -> Ecc.entries.map { buildSpec(v, it) } }
+    }
 
     fun spec(version: Int, ecc: Ecc): Spec {
         require(version in MIN_VERSION..MAX_VERSION) { "QR version out of range: $version" }
-        val key = version * 2 + ecc.ordinal
-        cache[key]?.let { return it }
+        return specs[(version - MIN_VERSION) * Ecc.entries.size + ecc.ordinal]
+    }
+
+    private fun buildSpec(version: Int, ecc: Ecc): Spec {
         val blocks = NUM_BLOCKS.getValue(ecc)[version]
         val ecLen = ECC_PER_BLOCK.getValue(ecc)[version]
         val raw = rawDataModules(version) / 8
         val shortBlocks = blocks - raw % blocks
         val shortLen = raw / blocks
-        val spec = Spec(
+        return Spec(
             version = version,
             ecc = ecc,
             size = sizeOf(version),
@@ -81,8 +86,6 @@ internal object QrTables {
             g2Data = shortLen - ecLen + 1,
             alignment = alignmentPositions(version)
         )
-        cache[key] = spec
-        return spec
     }
 
     /** Bits used by the character-count field of a byte (8-bit) segment. */

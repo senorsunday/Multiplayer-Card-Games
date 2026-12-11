@@ -86,23 +86,37 @@ fun QrCodeView(
                         }
                     }
                 }
-                extendedMatrix != null -> {
-                    Canvas(
-                        modifier = Modifier
-                            .size(extendedDp)
-                            .background(Color.White)
-                    ) {
-                        val quiet = 2
-                        val total = extendedMatrix.size + quiet * 2
-                        val modulePx = size.width / total.toFloat()
-                        for (y in 0 until extendedMatrix.size) {
-                            for (x in 0 until extendedMatrix.size) {
-                                if (extendedMatrix.isDark(x, y)) {
-                                    drawRect(
-                                        color = Color.Black,
-                                        topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
-                                        size = Size(modulePx + 0.5f, modulePx + 0.5f)
-                                    )
+                extendedMatrix != null -> BoxWithConstraints {
+                    // Below 2dp per module most cameras can't read the code: say so and offer the other ways.
+                    val available = maxWidth
+                    val fits = available >= extendedDp
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!fits) {
+                            Text(
+                                text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Black,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.widthIn(max = available)
+                            )
+                        }
+                        Canvas(
+                            modifier = Modifier
+                                .size(if (fits) extendedDp else available)
+                                .background(Color.White)
+                        ) {
+                            val quiet = 2
+                            val total = extendedMatrix.size + quiet * 2
+                            val modulePx = size.width / total.toFloat()
+                            for (y in 0 until extendedMatrix.size) {
+                                for (x in 0 until extendedMatrix.size) {
+                                    if (extendedMatrix.isDark(x, y)) {
+                                        drawRect(
+                                            color = Color.Black,
+                                            topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
+                                            size = Size(modulePx + 0.5f, modulePx + 0.5f)
+                                        )
+                                    }
                                 }
                             }
                         }

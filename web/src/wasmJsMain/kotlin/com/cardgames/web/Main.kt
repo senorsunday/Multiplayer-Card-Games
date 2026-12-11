@@ -16,21 +16,25 @@ import kotlinx.coroutines.launch
 
 /** Catalog text lives next to the page (copied from :core at build time) and is fetched on demand. */
 object CatalogLoader {
-    private val loaded = mutableSetOf<String>()
+    /** Files fetched successfully; a failed fetch stays out so choosing that language again retries it. */
+    private val loadedPaths = mutableSetOf<String>()
 
     suspend fun ensureLocale(tag: String) {
         val code = CatalogLocalizationRegistry.normalizeLocale(tag)
-        val wanted = listOf("en", code).distinct().filter { it !in loaded }
-        if (wanted.isEmpty()) return
-        val paths = wanted.flatMap { lang ->
+        val paths = listOf("en", code).distinct().flatMap { lang ->
             // English glossary and house-rule text is built into the engine; only translations are files.
             listOf("catalog/i18n/$lang.json", "catalog/i18n/gameplay/$lang.json") +
                 if (lang == "en") emptyList() else listOf("catalog/i18n/glossary/$lang.json", "catalog/i18n/houserules/$lang.json")
-        }
+        }.filter { it !in loadedPaths }
+        if (paths.isEmpty()) return
         MainScope().run {
             paths.map { path -> async { path to Browser.fetchText(path) } }.awaitAll()
-        }.forEach { (path, text) -> if (text != null) CoreResources.register(path, text) }
-        loaded += wanted
+        }.forEach { (path, text) ->
+            if (text != null) {
+                CoreResources.register(path, text)
+                loadedPaths += path
+            }
+        }
     }
 }
 

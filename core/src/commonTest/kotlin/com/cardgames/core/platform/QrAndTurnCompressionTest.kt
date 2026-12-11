@@ -73,7 +73,7 @@ class QrAndTurnCompressionTest {
             n += 1 + n / 40
         }
         check(CharArray(QrCodeEncoder.MAX_ALPHANUMERIC_CAPACITY) { alnum[it % alnum.length] }.concatToString())
-        assertTrue(40 in seenVersions)
+        assertEquals((1..40).toSet(), seenVersions)
         assertFailsWith<IllegalArgumentException> {
             QrCodeEncoder.encode(CharArray(QrCodeEncoder.MAX_BYTE_CAPACITY + 1) { 'a' }.concatToString())
         }

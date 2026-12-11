@@ -131,11 +131,13 @@
       const pc = new RTCPeerConnection({ iceServers: STUN });
       peers.set(id, { pc: pc, ch: null });
       pc.ondatachannel = (e) => wire(id, e.channel, onOpen, onMessage, onClose);
+      // A bad invite closes its connection, so retrying doesn't pile up open ones.
+      const fail = () => { try { pc.close(); } catch (e) {} peers.delete(id); onAnswer(id, ''); };
       let offer;
-      try { offer = JSON.parse(atob(offerB64)); } catch (e) { setTimeout(() => onAnswer(id, ''), 0); return id; }
+      try { offer = JSON.parse(atob(offerB64)); } catch (e) { setTimeout(fail, 0); return id; }
       pc.setRemoteDescription(offer).then(() => pc.createAnswer()).then(a => pc.setLocalDescription(a))
         .then(() => waitIce(pc)).then(() => onAnswer(id, btoa(JSON.stringify(pc.localDescription))))
-        .catch(() => onAnswer(id, ''));
+        .catch(fail);
       return id;
     },
     completeOffer(id, answerB64, cb) {
@@ -177,6 +179,8 @@
       cancel.onclick = () => finish('');
       const detector = new BarcodeDetector({ formats: ['qr_code'] });
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => {
+        // Cancelled while the permission prompt was open: turn the camera straight off.
+        if (done) { s.getTracks().forEach(t => t.stop()); return; }
         stream = s; video.srcObject = s; return video.play();
       }).then(() => {
         const tick = () => {
@@ -213,7 +217,7 @@
   // Base64 of 16-bit little-endian PCM at 44.1 kHz, the rate the modem is built for.
   window.mcgAudio = {
     RATE: 44100,
-    ctx: null, stream: null, source: null, proc: null,
+    ctx: null, stream: null, source: null, proc: null, request: 0,
     available() { return !!(window.AudioContext || window.webkitAudioContext); },
     micAvailable() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext; },
     context() {
@@ -239,15 +243,18 @@
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.connect(ctx.destination);
-        src.onended = () => done();
+        src.onended = () => done(true);
         src.start();
-      } catch (e) { done(); }
+      } catch (e) { done(false); }
     },
     listen(onChunk, onError) {
       this.stop();
+      const req = this.request;
       const ctx = this.context();
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
         .then((stream) => {
+          // Stopped (or replaced) before permission came back: release the microphone at once.
+          if (req !== this.request) { stream.getTracks().forEach((t) => t.stop()); return; }
           this.stream = stream;
           this.source = ctx.createMediaStreamSource(stream);
           this.proc = ctx.createScriptProcessor(4096, 1, 1);
@@ -274,9 +281,10 @@
           this.source.connect(this.proc);
           this.proc.connect(ctx.destination);
         })
-        .catch((e) => onError(String((e && e.message) || e)));
+        .catch((e) => { if (req === this.request) onError(String((e && e.message) || e)); });
     },
     stop() {
+      this.request++;
       if (this.proc) { this.proc.disconnect(); this.proc.onaudioprocess = null; this.proc = null; }
       if (this.source) { this.source.disconnect(); this.source = null; }
       if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }

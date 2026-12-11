@@ -472,8 +472,9 @@ fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, te
 @Composable
 fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var name by remember { mutableStateOf(app.profile.displayName) }
-    var room by remember { mutableStateOf(screen.roomCode.orEmpty()) }
-    var offer by remember { mutableStateOf(screen.rtcOffer.orEmpty()) }
+    // Keyed by the invite, so scanning a new one while this screen is open fills in its code.
+    var room by remember(screen.roomCode) { mutableStateOf(screen.roomCode.orEmpty()) }
+    var offer by remember(screen.rtcOffer) { mutableStateOf(screen.rtcOffer.orEmpty()) }
     var turn by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var answerCode by remember { mutableStateOf<String?>(null) }
@@ -573,9 +574,15 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
         }
         when (message) {
             is TableMessage.ResyncState -> {
+                // Only the latest join attempt may open a table; an abandoned one closes quietly.
+                if (app.pendingGuestLink !== link) {
+                    link.close()
+                    return
+                }
                 val preset = app.registry.getPreset(message.presetId) ?: return onStatus("The host is playing a game this version doesn't know.")
                 val s = GuestSession(app.profile, app.registry, link, peerId, message, preset)
                 session = s
+                app.pendingGuestLink = null
                 app.open(WebScreen.Table(s))
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) onStatus("The host has no free room-code Seat for you.")
@@ -589,12 +596,14 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
 private fun joinRelay(app: WebAppState, room: String, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
+    app.replacePendingGuestLink(link)
     link.join(room, onJoined = { onStatus("In room $it. Securing the connection…") }, onError = { onStatus(it) })
 }
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
-    RtcLink.acceptOffer(offer, wiring) { _, answer -> onAnswer(answer) }
+    val link = RtcLink.acceptOffer(offer, wiring) { _, answer -> onAnswer(answer) }
+    app.replacePendingGuestLink(link)
 }
 
 @Composable
