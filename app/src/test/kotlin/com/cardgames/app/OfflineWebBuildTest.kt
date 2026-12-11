@@ -1,0 +1,187 @@
+package com.cardgames.app
+
+import com.cardgames.app.network.CardWebActionResult
+import com.cardgames.app.network.CardWebHostBridge
+import com.cardgames.app.network.CardWebJoinResult
+import com.cardgames.app.network.CardWebLobbySnapshot
+import com.cardgames.app.network.LocalWebHostServer
+import com.cardgames.app.network.OfflineWebBuildManifest
+import com.cardgames.app.network.OfflineWebBuildStore
+import com.cardgames.app.network.PUBLISHED_WEB_BUILD_URL
+import com.cardgames.app.network.WebBuildSource
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.URL
+import java.nio.file.Files
+import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+class OfflineWebBuildTest {
+
+    private val source = "https://example.test/site/"
+
+    private fun sha256(bytes: ByteArray) =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** A fake published site: file contents by path, plus a manifest that lists them. */
+    private fun site(files: Map<String, ByteArray>, version: String = "v1", lie: Set<String> = emptySet()): Map<String, ByteArray> {
+        val entries = files.entries.joinToString(",") { (path, bytes) ->
+            val hash = if (path in lie) sha256("other".toByteArray()) else sha256(bytes)
+            """{"path":"$path","size":${bytes.size},"sha256":"$hash"}"""
+        }
+        val manifest = """{"version":"$version","files":[$entries]}""".toByteArray()
+        return files + (OfflineWebBuildManifest.FILE_NAME to manifest)
+    }
+
+    private fun storeFor(dir: java.io.File, siteFiles: () -> Map<String, ByteArray>) =
+        OfflineWebBuildStore(dir, sourceUrl = source) { url ->
+            val bytes = siteFiles()[url.removePrefix(source)] ?: throw IOException("404 $url")
+            ByteArrayInputStream(bytes)
+        }
+
+    @Test
+    fun manifestRejectsPathsThatEscapeTheSite() {
+        for (bad in listOf("../x", "/etc/passwd", "a/../../b", "a\\b", "a//b", "./a", "a/", "", "dir/ü.js")) {
+            assertFalse("'$bad' must be unsafe", OfflineWebBuildManifest.isSafeRelativePath(bad))
+        }
+        for (good in listOf("index.html", "join/index.html", "composeResources/app.generated.resources/font/x.ttf", "8f1c-a_b.wasm")) {
+            assertTrue("'$good' must be safe", OfflineWebBuildManifest.isSafeRelativePath(good))
+        }
+        val hash = "0".repeat(64)
+        try {
+            OfflineWebBuildManifest.parse("""{"version":"v","files":[{"path":"index.html","size":1,"sha256":"$hash"},{"path":"../evil","size":1,"sha256":"$hash"}]}""")
+            fail("a manifest with an escaping path must be rejected")
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    @Test
+    fun downloadKeepsAVerifiedCopyAndAFailedUpdateLeavesItInPlace() {
+        val dir = Files.createTempDirectory("mcg_offline_web").toFile()
+        try {
+            var files = site(mapOf("index.html" to "<html>v1</html>".toByteArray(), "app.wasm" to byteArrayOf(0, 97, 115, 109)))
+            val store = storeFor(dir) { files }
+            assertFalse(store.isKept())
+            assertNull(store.resolve("index.html"))
+
+            var lastProgress = 0L to 0L
+            store.download(onProgress = { d, t -> lastProgress = d to t })
+            assertTrue(store.isKept())
+            assertEquals("v1", store.keptManifest()?.version)
+            assertEquals(lastProgress.second, lastProgress.first)
+            assertEquals("<html>v1</html>", store.resolve("")!!.file.readText())
+            assertEquals("application/wasm", store.resolve("app.wasm")!!.contentType)
+            assertNull(store.resolve("../ui_prefs.json"))
+            assertNull(store.resolve("missing.js"))
+
+            // A newer build whose file fails its checksum must not replace the working copy.
+            files = site(mapOf("index.html" to "<html>v2</html>".toByteArray()), version = "v2", lie = setOf("index.html"))
+            try {
+                store.download()
+                fail("a checksum mismatch must fail the download")
+            } catch (_: IOException) {
+            }
+            assertEquals("v1", store.keptManifest()?.version)
+            assertEquals("<html>v1</html>", store.resolve("index.html")!!.file.readText())
+
+            store.delete()
+            assertFalse(store.isKept())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    private fun startServer(webBuildSource: WebBuildSource?): Pair<LocalWebHostServer, Int> {
+        val server = LocalWebHostServer(
+            indexHtmlProvider = { "<html>light</html>".toByteArray() },
+            bridge = object : CardWebHostBridge {
+                override fun currentStateVersion() = 1L
+                override fun currentLobbySnapshot() = CardWebLobbySnapshot("Host", "Game", "p", "", emptyList())
+                override fun currentTableSnapshotForSeat(seatIndex: Int) = null
+                override fun joinBrowserPlayer(displayName: String, existingToken: String?) = CardWebJoinResult(false)
+                override fun resolveSeatForToken(token: String): Pair<Int, String>? = null
+                override fun submitBrowserPlayCards(token: String, cardIds: List<Int>) = CardWebActionResult(false)
+                override fun submitBrowserAction(token: String, actionId: String) = CardWebActionResult(false)
+            },
+            webBuildSource = webBuildSource
+        )
+        val latch = CountDownLatch(1)
+        var port = -1
+        server.start(preferredPort = 0, bindAddress = InetAddress.getByName("127.0.0.1"), onStarted = { p, _ ->
+            port = p
+            latch.countDown()
+        })
+        assertTrue(latch.await(5, TimeUnit.SECONDS))
+        return server to port
+    }
+
+    private fun get(port: Int, path: String): HttpURLConnection =
+        (URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = 3000
+            readTimeout = 5000
+        }
+
+    @Test
+    fun hostSendsGuestsToThePublishedSiteWhenNoCopyIsKept() {
+        val dir = Files.createTempDirectory("mcg_offline_web").toFile()
+        val store = storeFor(dir) { emptyMap() }
+        val (server, port) = startServer(store)
+        try {
+            get(port, "/play/join/?c=ABC123").let {
+                assertEquals(302, it.responseCode)
+                assertEquals(PUBLISHED_WEB_BUILD_URL + "join/?c=ABC123", it.getHeaderField("Location"))
+            }
+            get(port, "/play/").let {
+                assertEquals(302, it.responseCode)
+                assertEquals(PUBLISHED_WEB_BUILD_URL, it.getHeaderField("Location"))
+            }
+            get(port, "/play").let {
+                assertEquals(301, it.responseCode)
+                assertEquals("/play/", it.getHeaderField("Location"))
+            }
+            assertEquals(404, get(port, "/play/%2e%2e/secret").responseCode)
+            // The lightweight page at "/" is unchanged.
+            assertEquals(200, get(port, "/").responseCode)
+        } finally {
+            server.stop()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun hostServesTheKeptCopyWithNoInternet() {
+        val dir = Files.createTempDirectory("mcg_offline_web").toFile()
+        val files = site(mapOf("index.html" to "<html>full</html>".toByteArray(), "cardgames.wasm" to ByteArray(200_000) { it.toByte() }))
+        val store = storeFor(dir) { files }
+        store.download()
+        val (server, port) = startServer(store)
+        try {
+            get(port, "/play/").let {
+                assertEquals(200, it.responseCode)
+                assertTrue(it.contentType.startsWith("text/html"))
+                assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
+            }
+            get(port, "/play/cardgames.wasm").let {
+                assertEquals(200, it.responseCode)
+                assertEquals("application/wasm", it.contentType)
+                assertEquals(200_000, it.inputStream.readBytes().size)
+            }
+            assertEquals(404, get(port, "/play/nope.js").responseCode)
+            assertNotNull(store.keptManifest())
+        } finally {
+            server.stop()
+            dir.deleteRecursively()
+        }
+    }
+}

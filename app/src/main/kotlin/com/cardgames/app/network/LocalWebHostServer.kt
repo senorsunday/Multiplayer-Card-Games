@@ -65,7 +65,9 @@ interface CardWebHostBridge {
 class LocalWebHostServer(
     private val indexHtmlProvider: () -> ByteArray,
     private val bridge: CardWebHostBridge,
-    val joinPin: String? = null
+    val joinPin: String? = null,
+    /** Serves the full browser version under [PLAY_PATH]: the kept copy, or a redirect to the published site. */
+    private val webBuildSource: WebBuildSource? = null
 ) {
     private val executor = ThreadPoolExecutor(
         0,
@@ -397,6 +399,9 @@ class LocalWebHostServer(
                             }
                         )
                     }
+                    (method == "GET" || method == "HEAD") && (path == PLAY_PATH.trimEnd('/') || path.startsWith(PLAY_PATH)) -> {
+                        serveWebBuild(out, method == "HEAD", path, if (qIdx >= 0) rawTarget.substring(qIdx) else "")
+                    }
                     else -> {
                         writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
                     }
@@ -407,6 +412,62 @@ class LocalWebHostServer(
         } finally {
             activeClientSockets.remove(socket)
         }
+    }
+
+    /**
+     * `/play/…` is the full browser version. With a kept copy on the device it is served from there, so
+     * guests can load it with no internet; otherwise the guest is redirected to the same path on the
+     * published site. The query (for example a join code) is kept, and browsers keep the `#fragment`.
+     */
+    private fun serveWebBuild(out: java.io.OutputStream, headOnly: Boolean, path: String, rawQuery: String) {
+        if (path == PLAY_PATH.trimEnd('/')) {
+            writeRedirect(out, 301, PLAY_PATH + rawQuery)
+            return
+        }
+        val relative = runCatching { URLDecoder.decode(path.removePrefix(PLAY_PATH), "UTF-8") }.getOrNull()
+        val lookup = relative?.let { if (it.isEmpty() || it.endsWith("/")) it + "index.html" else it }
+        if (lookup == null || !OfflineWebBuildManifest.isSafeRelativePath(lookup)) {
+            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+            return
+        }
+        val source = webBuildSource
+        if (source == null || !source.isKept()) {
+            val base = source?.publishedUrl ?: PUBLISHED_WEB_BUILD_URL
+            val safeQuery = rawQuery.takeIf { q -> q.length <= 2048 && q.none { it.isWhitespace() || it.isISOControl() } }.orEmpty()
+            writeRedirect(out, 302, base + relative + safeQuery)
+            return
+        }
+        val resource = source.resolve(lookup)
+        if (resource == null) {
+            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+            return
+        }
+        val header = buildString {
+            append("HTTP/1.1 200 OK\r\n")
+            append("Content-Type: ${resource.contentType}\r\n")
+            append("Content-Length: ${resource.length}\r\n")
+            append("Cache-Control: no-cache\r\n")
+            append("X-Content-Type-Options: nosniff\r\n")
+            append("X-Frame-Options: DENY\r\n")
+            append("Referrer-Policy: no-referrer\r\n")
+            append("Connection: close\r\n\r\n")
+        }.toByteArray(StandardCharsets.US_ASCII)
+        out.write(header)
+        if (!headOnly) resource.open().use { it.copyTo(out, 64 * 1024) }
+        out.flush()
+    }
+
+    private fun writeRedirect(out: java.io.OutputStream, status: Int, location: String) {
+        val header = buildString {
+            append("HTTP/1.1 $status ${if (status == 301) "Moved Permanently" else "Found"}\r\n")
+            append("Location: $location\r\n")
+            append("Content-Length: 0\r\n")
+            append("Cache-Control: no-store\r\n")
+            append("Referrer-Policy: no-referrer\r\n")
+            append("Connection: close\r\n\r\n")
+        }.toByteArray(StandardCharsets.US_ASCII)
+        out.write(header)
+        out.flush()
     }
 
     private fun buildStateJson(token: String): JSONObject {
@@ -690,6 +751,8 @@ class LocalWebHostServer(
     }
 
     companion object {
+        /** Where the full browser version is served, next to the lightweight page at `/`. */
+        const val PLAY_PATH = "/play/"
         private const val MAX_WORKER_THREADS = 32
         private const val MAX_CONCURRENT_LONG_POLLS = 20
         private const val MAX_HEADER_COUNT = 64

@@ -101,6 +101,8 @@ data class AppUiState(
     val webHostUrls: List<String> = emptyList(),
     val webHostPin: String = "",
     val webHostPlayers: Map<Int, String> = emptyMap(),
+    /** Whether a copy of the browser version is kept on this device for the Wi-Fi Browser Host to serve. */
+    val offlineWebBuild: OfflineWebBuildStatus = OfflineWebBuildStatus(),
     val usbDirectIp: String = "",
     val usbDirectPort: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
     val usbDirectStatus: String = "",
@@ -581,7 +583,8 @@ class AppViewModel(
     private val transportFactory: LiveTransportFactory? = null,
     private val discoveryCoordinator: LobbyDiscoveryCoordinator? = null,
     private val permissionChecker: LocalDiscoveryPermissionChecker? = null,
-    private val appContext: Context? = null
+    private val appContext: Context? = null,
+    private val offlineWebBuildStore: OfflineWebBuildStore? = appContext?.let { OfflineWebBuildStore(it.filesDir) }
 ) : ViewModel() {
 
     private val initialProfile = repository.loadOrCreateProfile()
@@ -607,7 +610,8 @@ class AppViewModel(
             dealHistory = repository.loadDealHistory(),
             stats = repository.loadStats(),
             uiPrefs = repository.loadUiPreferences(),
-            networkSettings = repository.loadNetworkSettings()
+            networkSettings = repository.loadNetworkSettings(),
+            offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())
         )
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -2681,7 +2685,8 @@ class AppViewModel(
         val server = LocalWebHostServer(
             indexHtmlProvider = htmlProvider,
             bridge = createWebHostBridge(sessionGen),
-            joinPin = pin
+            joinPin = pin,
+            webBuildSource = offlineWebBuildStore
         )
         localWebHostServer = server
         LocalWebHostService.onStopRequested = { stopLocalWebHost(effectiveCtx) }
@@ -2719,6 +2724,62 @@ class AppViewModel(
                 }
             }
         )
+    }
+
+    // --- Kept copy of the browser version (served offline by the Wi-Fi Browser Host) ---
+
+    /** One worker, so a delete and a download queued right after it always run in the order asked. */
+    private val offlineWebBuildScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val offlineWebBuildCancel = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Turns keeping a copy of the browser version on or off. On downloads it from the published site
+     * (this needs internet once); off deletes it, and the Wi-Fi Browser Host then sends guests to the
+     * published site instead. Off by default.
+     */
+    fun setKeepOfflineWebBuild(keep: Boolean) {
+        val store = offlineWebBuildStore ?: return
+        if (keep) {
+            if (_uiState.value.offlineWebBuild.downloading) return
+            offlineWebBuildCancel.set(false)
+            _uiState.update {
+                it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = true, downloadedBytes = 0L, totalBytes = 0L, error = null))
+            }
+            offlineWebBuildScope.launch {
+                var lastReported = -1L
+                val result = runCatching {
+                    store.download(
+                        onProgress = { done, total ->
+                            // Report about every 256 KB so the progress bar moves without flooding the UI.
+                            if (done == total || done - lastReported >= 256 * 1024) {
+                                lastReported = done
+                                _uiState.update {
+                                    it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloadedBytes = done, totalBytes = total))
+                                }
+                            }
+                        },
+                        isCancelled = { offlineWebBuildCancel.get() }
+                    )
+                }
+                val status = OfflineWebBuildStatus.from(store.keptManifest())
+                _uiState.update {
+                    it.copy(
+                        offlineWebBuild = status.copy(
+                            error = result.exceptionOrNull()?.takeUnless { offlineWebBuildCancel.get() }?.let { e ->
+                                "Couldn't download the web version: ${e.message ?: "check your internet connection"}"
+                            }
+                        )
+                    )
+                }
+            }
+        } else {
+            offlineWebBuildCancel.set(true)
+            _uiState.update { it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = false, error = null)) }
+            offlineWebBuildScope.launch {
+                store.delete()
+                _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(store.keptManifest())) }
+            }
+        }
     }
 
     fun stopLocalWebHost(context: Context? = null) {
@@ -3493,6 +3554,8 @@ class AppViewModel(
     override fun onCleared() {
         super.onCleared()
         roomStateMirrorScope.cancel()
+        offlineWebBuildCancel.set(true)
+        offlineWebBuildScope.cancel()
         pendingJoinGen.incrementAndGet()
         stopLocalWebHost(appContext)
         NfcHcePayloadStore.clear()

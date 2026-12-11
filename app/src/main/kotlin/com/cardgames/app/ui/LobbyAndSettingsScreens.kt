@@ -77,6 +77,8 @@ fun LobbySetupScreen(
     webHostRunning: Boolean = false,
     webHostUrl: String = "",
     webHostPlayers: Map<Int, String> = emptyMap(),
+    offlineWebBuild: com.cardgames.app.network.OfflineWebBuildStatus = com.cardgames.app.network.OfflineWebBuildStatus(),
+    onSetKeepOfflineWebBuild: (Boolean) -> Unit = {},
     usbDirectStatus: String = "",
     activeLanHostDisplay: String = "",
     onStartWebHost: () -> Unit = {},
@@ -1767,7 +1769,17 @@ fun LobbySetupScreen(
                                             modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                                         ) { Text("Stop") }
                                     }
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = webHostUrl,
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
                                 } else {
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = "",
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
                                     Button(
                                         onClick = onStartWebHost,
                                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)

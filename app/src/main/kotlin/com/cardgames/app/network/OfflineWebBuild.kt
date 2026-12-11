@@ -1,0 +1,250 @@
+package com.cardgames.app.network
+
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+/** Where the published browser version lives, and where browser players are sent when no copy is kept. */
+const val PUBLISHED_WEB_BUILD_URL = "https://senorsunday.github.io/multiplayer-card-games/"
+
+/** One file of the web build, as listed in the site's `offline-manifest.json`. */
+data class OfflineWebBuildFile(val path: String, val size: Long, val sha256: String)
+
+/** The parsed `offline-manifest.json` the `:web` build writes next to its files. */
+data class OfflineWebBuildManifest(val version: String, val files: List<OfflineWebBuildFile>) {
+    val totalBytes: Long get() = files.sumOf { it.size }
+
+    companion object {
+        const val FILE_NAME = "offline-manifest.json"
+        const val MAX_FILES = 512
+        const val MAX_FILE_BYTES = 48L * 1024 * 1024
+        const val MAX_TOTAL_BYTES = 128L * 1024 * 1024
+        private val SHA256_HEX = Regex("^[0-9a-f]{64}$")
+
+        /**
+         * Parses and checks a manifest. Every path must be a plain relative path inside the site
+         * (no `..`, no absolute paths, no backslashes), so a tampered manifest can't write outside
+         * the kept copy's folder.
+         */
+        fun parse(json: String): OfflineWebBuildManifest {
+            val root = JSONObject(json)
+            val version = root.optString("version", "").trim()
+            require(version.isNotEmpty() && version.length <= 64) { "Manifest has no version" }
+            val arr = root.optJSONArray("files") ?: throw IllegalArgumentException("Manifest has no files")
+            require(arr.length() in 1..MAX_FILES) { "Manifest lists too many files" }
+            val seen = HashSet<String>()
+            val files = (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                val path = o.getString("path")
+                require(isSafeRelativePath(path)) { "Unsafe path in manifest: $path" }
+                require(seen.add(path)) { "Duplicate path in manifest: $path" }
+                val size = o.getLong("size")
+                require(size in 0..MAX_FILE_BYTES) { "File too large in manifest: $path" }
+                val sha = o.getString("sha256").lowercase()
+                require(SHA256_HEX.matches(sha)) { "Bad checksum in manifest: $path" }
+                OfflineWebBuildFile(path, size, sha)
+            }
+            require(files.any { it.path == "index.html" }) { "Manifest has no index.html" }
+            val manifest = OfflineWebBuildManifest(version, files)
+            require(manifest.totalBytes <= MAX_TOTAL_BYTES) { "Web build is too large to keep" }
+            return manifest
+        }
+
+        fun isSafeRelativePath(path: String): Boolean {
+            if (path.isEmpty() || path.length > 200) return false
+            if (path.startsWith("/") || path.endsWith("/") || path.contains('\\') || path.contains("//")) return false
+            if (path.any { !(it.isLetterOrDigit() && it.code < 128) && it !in "-_./" }) return false
+            return path.split('/').none { it == "." || it == ".." || it.isEmpty() }
+        }
+    }
+}
+
+/** A file of the kept copy, ready to stream to a browser. */
+class OfflineWebBuildResource(val file: File, val contentType: String) {
+    val length: Long get() = file.length()
+    fun open(): InputStream = FileInputStream(file)
+}
+
+/** What the Wi-Fi Browser Host serves under `/play/`: the kept copy if there is one, otherwise a redirect. */
+interface WebBuildSource {
+    /** The kept file for [relativePath], or null when no copy is kept or the file isn't in it. */
+    fun resolve(relativePath: String): OfflineWebBuildResource?
+    /** True when a complete copy is kept on this device. */
+    fun isKept(): Boolean
+    /** The published site browser players are sent to when no copy is kept. */
+    val publishedUrl: String get() = PUBLISHED_WEB_BUILD_URL
+}
+
+/**
+ * Keeps an optional copy of the browser (Kotlin/Wasm) version on the device, so the Wi-Fi Browser Host
+ * can serve it to guests without internet. Off by default: nothing is kept until the host opts in, and
+ * guests are redirected to [PUBLISHED_WEB_BUILD_URL] instead.
+ *
+ * Downloads go to a staging folder, every file is checked against the manifest's SHA-256, and the
+ * staging folder replaces the kept copy only once it is complete, so a failed or cancelled download
+ * never leaves a half-written copy being served.
+ */
+class OfflineWebBuildStore(
+    baseDir: File,
+    private val sourceUrl: String = PUBLISHED_WEB_BUILD_URL,
+    private val fetch: (url: String) -> InputStream = ::defaultFetch
+) : WebBuildSource {
+    private val root = File(baseDir, "offline-web")
+    private val currentDir = File(root, "current")
+    private val stagingDir = File(root, "staging")
+    private val lock = Any()
+
+    override fun isKept(): Boolean = keptManifest() != null
+
+    /** The manifest of the kept copy, or null when none is kept. */
+    fun keptManifest(): OfflineWebBuildManifest? {
+        val f = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
+        if (!f.isFile || f.length() > 1024 * 1024) return null
+        return runCatching { OfflineWebBuildManifest.parse(f.readText()) }.getOrNull()
+    }
+
+    override fun resolve(relativePath: String): OfflineWebBuildResource? {
+        val path = relativePath.ifEmpty { "index.html" }.let { if (it.endsWith("/")) it + "index.html" else it }
+        if (!OfflineWebBuildManifest.isSafeRelativePath(path)) return null
+        if (keptManifest() == null) return null
+        val file = File(currentDir, path)
+        // Belt and braces on top of the path check: never serve anything outside the kept copy.
+        if (!file.canonicalPath.startsWith(currentDir.canonicalPath + File.separator)) return null
+        if (!file.isFile) return null
+        return OfflineWebBuildResource(file, contentTypeFor(path))
+    }
+
+    /**
+     * Downloads the published web build and makes it the kept copy. [onProgress] gets the bytes
+     * downloaded so far and the total. [isCancelled] is checked between chunks. Throws on any failure,
+     * leaving the previous kept copy (if any) untouched.
+     */
+    fun download(
+        onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+        isCancelled: () -> Boolean = { false }
+    ) {
+        synchronized(lock) {
+            stagingDir.deleteRecursively()
+            if (!stagingDir.mkdirs()) throw IOException("Could not create a folder for the web version")
+            try {
+                val manifestBytes = fetch(sourceUrl + OfflineWebBuildManifest.FILE_NAME).use { readCapped(it, 1024 * 1024) }
+                val manifest = OfflineWebBuildManifest.parse(String(manifestBytes, Charsets.UTF_8))
+                val total = manifest.totalBytes
+                var done = 0L
+                onProgress(0L, total)
+                for (entry in manifest.files) {
+                    if (isCancelled()) throw IOException("Download cancelled")
+                    val target = File(stagingDir, entry.path)
+                    target.parentFile?.mkdirs()
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    var written = 0L
+                    fetch(sourceUrl + entry.path).use { input ->
+                        target.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                if (isCancelled()) throw IOException("Download cancelled")
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                written += n
+                                if (written > entry.size) throw IOException("${entry.path} is larger than expected")
+                                digest.update(buf, 0, n)
+                                out.write(buf, 0, n)
+                                onProgress(done + written, total)
+                            }
+                        }
+                    }
+                    if (written != entry.size) throw IOException("${entry.path} is incomplete")
+                    val hex = digest.digest().joinToString("") { "%02x".format(it) }
+                    if (hex != entry.sha256) throw IOException("${entry.path} failed its checksum")
+                    done += entry.size
+                }
+                // The manifest goes in last, so a copy only counts as kept once every file is in place.
+                File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
+                val old = File(root, "old")
+                old.deleteRecursively()
+                if (currentDir.exists() && !currentDir.renameTo(old)) throw IOException("Could not replace the kept web version")
+                if (!stagingDir.renameTo(currentDir)) {
+                    old.renameTo(currentDir)
+                    throw IOException("Could not keep the web version")
+                }
+                old.deleteRecursively()
+            } finally {
+                stagingDir.deleteRecursively()
+            }
+        }
+    }
+
+    /** Deletes the kept copy, so guests are redirected to the published site again. */
+    fun delete() {
+        synchronized(lock) {
+            root.deleteRecursively()
+        }
+    }
+
+    companion object {
+        fun contentTypeFor(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
+            "html", "htm" -> "text/html; charset=utf-8"
+            "js", "mjs" -> "text/javascript; charset=utf-8"
+            "wasm" -> "application/wasm"
+            "json" -> "application/json; charset=utf-8"
+            "css" -> "text/css; charset=utf-8"
+            "svg" -> "image/svg+xml"
+            "png" -> "image/png"
+            "ico" -> "image/x-icon"
+            "ttf" -> "font/ttf"
+            "otf" -> "font/otf"
+            "woff" -> "font/woff"
+            "woff2" -> "font/woff2"
+            "txt", "md" -> "text/plain; charset=utf-8"
+            else -> "application/octet-stream"
+        }
+
+        private fun readCapped(input: InputStream, max: Int): ByteArray {
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (out.size() + n > max) throw IOException("Manifest is too large")
+                out.write(buf, 0, n)
+            }
+            return out.toByteArray()
+        }
+
+        private fun defaultFetch(url: String): InputStream {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            conn.instanceFollowRedirects = true
+            conn.setRequestProperty("Cache-Control", "no-cache")
+            val code = conn.responseCode
+            if (code != 200) {
+                conn.disconnect()
+                throw IOException("Download failed (HTTP $code) for ${url.substringAfterLast('/')}")
+            }
+            return conn.inputStream
+        }
+    }
+}
+
+/** What the app shows about the kept copy of the browser version. */
+data class OfflineWebBuildStatus(
+    val kept: Boolean = false,
+    val version: String = "",
+    val keptBytes: Long = 0L,
+    val downloading: Boolean = false,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = 0L,
+    val error: String? = null
+) {
+    companion object {
+        fun from(manifest: OfflineWebBuildManifest?): OfflineWebBuildStatus =
+            if (manifest == null) OfflineWebBuildStatus()
+            else OfflineWebBuildStatus(kept = true, version = manifest.version, keptBytes = manifest.totalBytes)
+    }
+}

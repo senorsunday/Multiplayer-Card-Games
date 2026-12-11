@@ -44,6 +44,8 @@ gradle :core:allTests   # JVM + WebAssembly (Node.js)
 gradle :web:wasmJsBrowserDistribution   # static site in web/build/dist/wasmJs/productionExecutable
 gradle :web:wasmJsBrowserDevelopmentRun # local dev server
 ```
+The Android app's Local Wi-Fi Browser Host also offers the full browser version at `http://<phone>:<port>/play/`. By default that address redirects guests to the GitHub Pages site. With **Keep the full web version on this phone** turned on in the Browser Host card, the app downloads the site once, checks every file against the `offline-manifest.json` that the `:web` build writes, and serves the copy itself, so guests can load it with no internet. Served this way over plain HTTP, the page is not a secure context, so browsers block camera QR scanning and Web NFC there, and the relay refuses room codes from it because its origin is the phone's address, not the Pages site. Local play and turn codes don't depend on either.
+
 The site needs a browser with WebAssembly GC (current Chrome, Edge, Firefox, or Safari 18.2+). Room codes use the relay at `wss://multiplayer-card-games-signaling.fly.dev/ws` by default; change it under **About** in the web app. The relay accepts browsers only from the origins in its `ALLOWED_ORIGINS` setting (default `https://senorsunday.github.io`).
 
 ### Go WebRTC Signaling Server

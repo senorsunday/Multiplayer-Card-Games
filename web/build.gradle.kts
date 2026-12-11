@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -102,3 +103,40 @@ kotlin {
         }
     }
 }
+
+/**
+ * Lists every file of the site with its size and SHA-256 in `offline-manifest.json`, so the Android
+ * app can download a checked copy and serve it to browser guests with no internet. Source maps are
+ * left out because the Pages workflow deletes them before publishing.
+ */
+val writeOfflineManifest by tasks.registering {
+    val distDir = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
+    doLast {
+        val root = distDir.get().asFile
+        val manifestName = "offline-manifest.json"
+        fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val entries = root.walkTopDown()
+            .filter { it.isFile && it.name != manifestName && !it.name.endsWith(".map") }
+            .map { it.relativeTo(root).invariantSeparatorsPath to it.readBytes() }
+            .sortedBy { it.first }
+            .toList()
+        // The Android app refuses any other path (OfflineWebBuildManifest.isSafeRelativePath), so fail here first.
+        val safePath = Regex("^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
+        entries.forEach { (path, _) ->
+            check(safePath.matches(path) && path.split('/').none { it == "." || it == ".." } && path.length <= 200) {
+                "$path can't be kept by the Android app; rename it to letters, digits, '.', '_', '-' and '/'"
+            }
+        }
+        val lines = entries.map { (path, bytes) ->
+            """    {"path": "$path", "size": ${bytes.size}, "sha256": "${sha256(bytes)}"}"""
+        }
+        // The version is a hash of the listing, so it changes exactly when any published file does.
+        val version = sha256(lines.joinToString("\n").toByteArray()).take(16)
+        root.resolve(manifestName).writeText(
+            "{\n  \"version\": \"$version\",\n  \"files\": [\n" + lines.joinToString(",\n") + "\n  ]\n}\n"
+        )
+    }
+}
+
+tasks.named("wasmJsBrowserDistribution") { finalizedBy(writeOfflineManifest) }
