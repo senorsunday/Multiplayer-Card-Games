@@ -193,7 +193,8 @@ internal object PeerChannelCrypto {
             ((hash[1].toInt() and 0xFF) shl 16) or
             ((hash[2].toInt() and 0xFF) shl 8) or
             (hash[3].toInt() and 0xFF)) % 1_000_000
-        val padded = "%06d".format(num)
+        // Locale-independent ASCII digits: both peers must compare byte-identical strings.
+        val padded = num.toString().padStart(6, '0')
         return "${padded.substring(0, 3)}-${padded.substring(3, 6)}"
     }
 

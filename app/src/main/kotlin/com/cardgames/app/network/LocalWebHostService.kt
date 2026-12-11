@@ -125,14 +125,21 @@ class LocalWebHostService : Service() {
         @Volatile
         var onStopRequested: (() -> Unit)? = null
 
-        fun start(context: Context, url: String) {
-            runCatching {
+        /**
+         * Requests foreground protection for the web host. Returns false when Android rejects the
+         * launch (for example when the app is already in the background), so the caller can tell the
+         * host that the browser table only stays alive while the app is in the foreground.
+         */
+        fun start(context: Context, url: String): Boolean {
+            return runCatching {
                 val intent = Intent(context, LocalWebHostService::class.java).apply {
                     action = ACTION_START
                     putExtra(EXTRA_SERVER_URL, url)
                 }
                 context.startForegroundService(intent)
-            }
+            }.onFailure { err ->
+                android.util.Log.w("LocalWebHostService", "Foreground service launch rejected", err)
+            }.isSuccess
         }
 
         fun stop(context: Context) {

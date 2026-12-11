@@ -2740,16 +2740,17 @@ class AppViewModel(
                 if (browserHostSessionGen.get() != sessionGen) return@start
                 val primary = urls.firstOrNull().orEmpty()
                 val qrUrl = if (primary.isNotBlank()) "$primary/?pin=$pin" else ""
-                if (effectiveCtx != null && primary.isNotBlank()) {
-                    // Keep the lock-screen notification URL free of the table PIN
+                // Keep the lock-screen notification URL free of the table PIN
+                val foregroundProtected = effectiveCtx == null || primary.isBlank() ||
                     LocalWebHostService.start(effectiveCtx, primary)
-                }
                 _uiState.update {
                     it.copy(
                         webHostRunning = true,
                         webHostUrl = qrUrl,
                         webHostUrls = urls,
-                        webHostPin = pin
+                        webHostPin = pin,
+                        pendingInviteNotice = if (foregroundProtected) it.pendingInviteNotice
+                        else "Web Host is running, but Android blocked background protection. Keep the app open while guests play."
                     )
                 }
                 notifyWebStateChanged()

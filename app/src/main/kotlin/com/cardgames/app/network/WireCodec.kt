@@ -220,6 +220,8 @@ object WireCodec {
                             put("ai", s.isAi)
                             put("tier", s.aiDifficultyTier)
                             s.aiRunnerPeerId?.let { put("runner", it) }
+                            s.partnershipId?.let { put("partner", it) }
+                            put("sitOut", s.sittingOut)
                             put("chips", s.playChips)
                         })
                     }
@@ -345,7 +347,7 @@ object WireCodec {
                 val seatsArr = obj.optJSONArray("seats")
                 val seats = if (seatsArr == null) emptyList() else (0 until minOf(seatsArr.length(), MAX_JSON_SEATS)).map { i ->
                     val s = seatsArr.getJSONObject(i)
-                    Seat(s.getInt("idx"), s.getString("peerId"), s.getString("name"), s.optBoolean("ai", false), s.optInt("tier", 5), s.optString("runner").takeIf { it.isNotEmpty() }, playChips = s.optLong("chips", 0L))
+                    Seat(s.getInt("idx"), s.getString("peerId"), s.getString("name"), s.optBoolean("ai", false), s.optInt("tier", 5), s.optString("runner").takeIf { it.isNotEmpty() }, partnershipId = s.optString("partner").takeIf { it.isNotEmpty() }, sittingOut = s.optBoolean("sitOut", false), playChips = s.optLong("chips", 0L))
                 }
                 val specArr = obj.optJSONArray("spectators")
                 val specs = if (specArr == null) emptyList() else (0 until minOf(specArr.length(), MAX_JSON_SEATS)).map { i ->
