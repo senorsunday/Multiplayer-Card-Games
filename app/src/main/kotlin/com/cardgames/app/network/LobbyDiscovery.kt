@@ -137,6 +137,8 @@ class AndroidLobbyDiscoveryCoordinator(
     private var nearbyScanner: NearbyConnectionsTransport? = null
     /** Generation of the latest online-room refresh; older responses are ignored. */
     private val internetRefreshGeneration = java.util.concurrent.atomic.AtomicLong(0)
+    /** Generation of the current LAN scan; callbacks from a stopped scan are ignored. */
+    private val lanScanGeneration = java.util.concurrent.atomic.AtomicLong(0)
 
     override fun startDiscovery(
         profile: PlayerProfile,
@@ -153,9 +155,11 @@ class AndroidLobbyDiscoveryCoordinator(
             runCatching {
                 val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
                 lanScanner = lan
+                val lanGeneration = lanScanGeneration.get()
                 listener.onChannelStatus(TransportChannelKind.LOCAL_LAN, "Scanning Wi-Fi...")
                 lan.startDiscovery(
                     onLobbyFound = { found ->
+                        if (lanGeneration != lanScanGeneration.get()) return@startDiscovery
                         val parsed = LobbyBeaconCodec.parse(found.serviceName)
                         val hostAddr = found.host.hostAddress ?: return@startDiscovery
                         if (found.port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(hostAddr)) {
@@ -175,7 +179,7 @@ class AndroidLobbyDiscoveryCoordinator(
                         )
                     },
                     onLobbyLost = { serviceName ->
-                        listener.onLobbyLost("lan:$serviceName")
+                        if (lanGeneration == lanScanGeneration.get()) listener.onLobbyLost("lan:$serviceName")
                     },
                     onError = { err ->
                         listener.onChannelStatus(TransportChannelKind.LOCAL_LAN, err)
@@ -266,6 +270,7 @@ class AndroidLobbyDiscoveryCoordinator(
     override fun stopDiscovery() {
         // Invalidate any in-flight online-room refresh so it cannot repopulate a stopped lobby list.
         internetRefreshGeneration.incrementAndGet()
+        lanScanGeneration.incrementAndGet()
         runCatching { lanScanner?.stopAll() }
         runCatching { nearbyScanner?.stopAll() }
         lanScanner = null
