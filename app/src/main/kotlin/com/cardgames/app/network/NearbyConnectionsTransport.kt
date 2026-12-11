@@ -9,6 +9,10 @@ import com.cardgames.core.protocol.TableMessage
 import com.google.android.gms.nearby.Nearby
 import com.google.android.gms.nearby.connection.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 /**
  * Offline Proximity P2P Transport backed by Google Nearby Connections (Bluetooth + Wi-Fi Direct).
@@ -31,12 +35,21 @@ class NearbyConnectionsTransport(
         private const val AUTH_FRAME_PREFIX = "MCG-NB-AUTH:"
         private const val MAX_PAYLOAD_BYTES = 2 * 1024 * 1024
         private const val MAX_PEERS = 32
+        /** How long a connected endpoint may take to deliver a valid identity proof (keyed mode). */
+        private const val IDENTITY_PROOF_TIMEOUT_MS = 15_000L
+
+        private val proofTimeoutScheduler: ScheduledExecutorService =
+            Executors.newSingleThreadScheduledExecutor { r ->
+                Thread(r, "nearby-proof-timeout").apply { isDaemon = true }
+            }
     }
 
     private val client: ConnectionsClient = Nearby.getConnectionsClient(context.applicationContext)
     private val pendingEndpoints = ConcurrentHashMap.newKeySet<String>()
     private val connectedEndpoints = ConcurrentHashMap.newKeySet<String>()
-    private val endpointAuthDigits = ConcurrentHashMap<String, String>()
+    /** Hex of each endpoint's raw UKEY2 authentication token (not the 4-digit display code). */
+    private val endpointAuthTokens = ConcurrentHashMap<String, String>()
+    private val proofDeadlines = ConcurrentHashMap<String, ScheduledFuture<*>>()
     private val endpointToPeerId = ConcurrentHashMap<String, String>()
     private val peerIdToEndpoint = ConcurrentHashMap<String, String>()
     private val pendingConnectCallbacks = ConcurrentHashMap<String, Pair<(String) -> Unit, (String) -> Unit>>()
@@ -49,16 +62,37 @@ class NearbyConnectionsTransport(
     // by standard discovery without Strategy mismatch rejections.
     private val strategy: Strategy = Strategy.P2P_CLUSTER
 
-    private fun buildAuthSignPayload(peerId: String, authDigits: String): ByteArray =
-        "MCG-NEARBY-AUTH:$SERVICE_ID:$peerId:$authDigits".toByteArray(Charsets.UTF_8)
+    private val requiresVerifiedIdentity: Boolean get() = !localPrivateKeyHex.isNullOrBlank()
+
+    private fun buildAuthSignPayload(peerId: String, authToken: String): ByteArray =
+        "MCG-NEARBY-AUTH-V2:$SERVICE_ID:$peerId:$authToken".toByteArray(Charsets.UTF_8)
+
+    private fun cancelProofDeadline(endpointId: String) {
+        proofDeadlines.remove(endpointId)?.cancel(false)
+    }
+
+    /** Drops a connected endpoint that never proved its identity, releasing its connection slot. */
+    private fun scheduleProofDeadline(endpointId: String) {
+        cancelProofDeadline(endpointId)
+        val future = runCatching {
+            proofTimeoutScheduler.schedule({
+                proofDeadlines.remove(endpointId)
+                if (endpointToPeerId[endpointId] != null || !connectedEndpoints.remove(endpointId)) return@schedule
+                endpointAuthTokens.remove(endpointId)
+                runCatching { client.disconnectFromEndpoint(endpointId) }
+                pendingConnectCallbacks.remove(endpointId)?.second?.invoke("Nearby peer did not verify its identity")
+            }, IDENTITY_PROOF_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        }.getOrNull() ?: return
+        proofDeadlines[endpointId] = future
+    }
 
     private fun sendIdentityProof(endpointId: String) {
         val privHex = localPrivateKeyHex?.takeIf { it.isNotBlank() } ?: return
-        val authDigits = endpointAuthDigits[endpointId] ?: return
+        val authToken = endpointAuthTokens[endpointId] ?: return
         val sigHex = runCatching {
             val seed = privHex.hexToBytes()
             try {
-                Ed25519.sign(buildAuthSignPayload(localPeerId, authDigits), seed).toHex()
+                Ed25519.sign(buildAuthSignPayload(localPeerId, authToken), seed).toHex()
             } finally {
                 seed.fill(0)
             }
@@ -70,10 +104,10 @@ class NearbyConnectionsTransport(
     private fun bindVerifiedEndpointPeerId(endpointId: String, claimedPeerId: String, signatureHex: String): Boolean {
         val clean = claimedPeerId.trim()
         if (clean.isBlank() || clean == localPeerId || !PeerChannelCrypto.isValidEd25519Hex(clean)) return false
-        val authDigits = endpointAuthDigits[endpointId] ?: return false
+        val authToken = endpointAuthTokens[endpointId] ?: return false
         val verified = runCatching {
             Ed25519.verify(
-                buildAuthSignPayload(clean, authDigits),
+                buildAuthSignPayload(clean, authToken),
                 signatureHex.trim().hexToBytes(),
                 clean.hexToBytes()
             )
@@ -108,6 +142,7 @@ class NearbyConnectionsTransport(
                         val claimedPeerId = body.substring(0, sep)
                         val sigHex = body.substring(sep + 1)
                         if (bindVerifiedEndpointPeerId(endpointId, claimedPeerId, sigHex)) {
+                            cancelProofDeadline(endpointId)
                             pendingConnectCallbacks.remove(endpointId)?.first?.invoke(claimedPeerId)
                         }
                     }
@@ -138,7 +173,9 @@ class NearbyConnectionsTransport(
                 return
             }
             pendingEndpoints.add(endpointId)
-            endpointAuthDigits[endpointId] = info.authenticationDigits
+            // Bind identity proofs to the full UKEY2 token: the 4-digit code can repeat across sessions.
+            val rawToken: ByteArray? = info.rawAuthenticationToken
+            endpointAuthTokens[endpointId] = rawToken?.takeIf { it.isNotEmpty() }?.toHex() ?: info.authenticationDigits
             client.acceptConnection(endpointId, payloadCallback)
         }
 
@@ -148,13 +185,17 @@ class NearbyConnectionsTransport(
                 connectedEndpoints.add(endpointId)
                 sendIdentityProof(endpointId)
                 // If running without Ed25519 key (legacy/test), complete callback immediately;
-                // otherwise callback completes as soon as peer's identity proof verifies.
-                if (localPrivateKeyHex.isNullOrBlank()) {
+                // otherwise callback completes as soon as peer's identity proof verifies, or fails
+                // (and the endpoint is released) if no valid proof arrives in time.
+                if (!requiresVerifiedIdentity) {
                     pendingConnectCallbacks.remove(endpointId)?.first?.invoke(endpointId)
+                } else if (endpointToPeerId[endpointId] == null) {
+                    scheduleProofDeadline(endpointId)
                 }
             } else {
+                cancelProofDeadline(endpointId)
                 connectedEndpoints.remove(endpointId)
-                endpointAuthDigits.remove(endpointId)
+                endpointAuthTokens.remove(endpointId)
                 val peerId = endpointToPeerId.remove(endpointId)
                 if (peerId != null) {
                     peerIdToEndpoint.remove(peerId, endpointId)
@@ -166,9 +207,10 @@ class NearbyConnectionsTransport(
         }
 
         override fun onDisconnected(endpointId: String) {
+            cancelProofDeadline(endpointId)
             pendingEndpoints.remove(endpointId)
             connectedEndpoints.remove(endpointId)
-            endpointAuthDigits.remove(endpointId)
+            endpointAuthTokens.remove(endpointId)
             pendingConnectCallbacks.remove(endpointId)?.second?.invoke("Nearby peer disconnected")
             val peerId = endpointToPeerId.remove(endpointId)
             if (peerId != null) {
@@ -215,6 +257,15 @@ class NearbyConnectionsTransport(
         client.stopDiscovery()
     }
 
+    /**
+     * Stops a discovery-only scanner without `stopAllEndpoints()`, which would forget the discovered
+     * endpoints a lobby join is about to request. A scanner never connects or advertises.
+     */
+    fun stopScanning() {
+        discoveryListener = null
+        client.stopDiscovery()
+    }
+
     fun requestConnection(
         endpointId: String,
         onConnected: (hostPeerId: String) -> Unit = {},
@@ -229,24 +280,33 @@ class NearbyConnectionsTransport(
     }
 
     fun stopAll() {
+        proofDeadlines.values.forEach { it.cancel(false) }
+        proofDeadlines.clear()
         client.stopAdvertising()
         client.stopDiscovery()
         client.stopAllEndpoints()
         pendingEndpoints.clear()
         connectedEndpoints.clear()
-        endpointAuthDigits.clear()
+        endpointAuthTokens.clear()
         endpointToPeerId.clear()
         peerIdToEndpoint.clear()
         pendingConnectCallbacks.clear()
     }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {
-        val endpoint = peerIdToEndpoint[targetPeerId] ?: targetPeerId.takeIf { it in connectedEndpoints } ?: return
+        // In keyed mode only verified bindings receive table data; raw endpoint IDs are unverified.
+        val endpoint = peerIdToEndpoint[targetPeerId]
+            ?: targetPeerId.takeIf { !requiresVerifiedIdentity && it in connectedEndpoints }
+            ?: return
         client.sendPayload(endpoint, Payload.fromBytes(WireCodec.encode(message)))
     }
 
     override fun broadcast(message: TableMessage) {
-        val endpoints = (connectedEndpoints + peerIdToEndpoint.values).distinct()
+        val endpoints = if (requiresVerifiedIdentity) {
+            peerIdToEndpoint.values.filter { it in connectedEndpoints }.distinct()
+        } else {
+            (connectedEndpoints + peerIdToEndpoint.values).distinct()
+        }
         if (endpoints.isEmpty()) return
         client.sendPayload(endpoints, Payload.fromBytes(WireCodec.encode(message)))
     }
