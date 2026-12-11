@@ -175,7 +175,8 @@ object TrickBiddingSubEngine {
             cursor += cardsPerSeat
         }
         val stock = shuffledCards.drop(cursor)
-        val allowNil = ruleset.boolRule("allowNil", true) || presetId in setOf("spades", "spades-with-jokers", "oh-hell", "judgement-kachuful")
+        // Nil defaults on, but an explicit allowNil=false must still disable it.
+        val allowNil = ruleset.boolRule("allowNil", true)
         val screw = ruleset.boolRule("screwTheDealer", presetId in setOf("oh-hell", "judgement-kachuful", "estimation-egypt"))
         val defaultTrump = when {
             trumpModeStr in setOf(TrumpMode.NO_TRUMP.name, "NONE") -> null
