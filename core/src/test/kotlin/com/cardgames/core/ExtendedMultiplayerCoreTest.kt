@@ -41,15 +41,16 @@ class ExtendedMultiplayerCoreTest {
             assertEquals(invite, JoinInviteCodec.decodeBytes(rawBytes))
         }
 
-        // Flip a character in the Base64 payload to verify CRC-32 tamper detection
-        val valid = JoinInviteCodec.encode(
-            JoinInviteCodec.JoinInvite(JoinInviteCodec.JoinChannel.LOCAL_LAN, hostName = "Bob", lanHost = "10.0.0.5", lanPort = 51234)
-        )
-        val body = valid.removePrefix(JoinInviteCodec.PREFIX).toCharArray()
-        body[body.lastIndex - 2] = if (body[body.lastIndex - 2] == 'A') 'B' else 'A'
-        val corrupted = JoinInviteCodec.PREFIX + String(body)
-        val failed = runCatching { JoinInviteCodec.decode(corrupted) }.isFailure
-        assertTrue("Corrupted MCGJ2 invite must fail CRC-32 check", failed)
+        // Flip one bit of the stored CRC-32 (payload intact) so the checksum is the only reason to fail
+        val validInvite = JoinInviteCodec.JoinInvite(JoinInviteCodec.JoinChannel.LOCAL_LAN, hostName = "Bob", lanHost = "10.0.0.5", lanPort = 51234)
+        val valid = JoinInviteCodec.encode(validInvite)
+        assertEquals("Untouched invite is the passing control", validInvite, JoinInviteCodec.decode(valid))
+        val framed = java.util.Base64.getUrlDecoder().decode(valid.removePrefix(JoinInviteCodec.PREFIX))
+        framed[4] = (framed[4].toInt() xor 0x01).toByte()
+        val corrupted = JoinInviteCodec.PREFIX + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(framed)
+        val error = runCatching { JoinInviteCodec.decode(corrupted) }.exceptionOrNull()
+        assertTrue("Corrupted MCGJ2 invite must fail CRC-32 check: $error", error is IllegalArgumentException)
+        assertTrue("Failure must be the checksum mismatch: ${error?.message}", error?.message?.contains("checksum mismatch") == true)
     }
 
     @Test
@@ -74,13 +75,16 @@ class ExtendedMultiplayerCoreTest {
         // Alice plays or draws a legal turn on Seat 0
         val aliceSnap0 = aliceCtrl.snapshot(defaultViewerSeat = 0)
         assertEquals(0, aliceSnap0.activeSeatIndex)
-        val playable = aliceSnap0.handCards.firstOrNull { it.id in aliceSnap0.legalCardIds }
+        // Prefer a non-8 card so the play ends Alice's turn instead of opening a suit choice
+        val legalCards = aliceSnap0.handCards.filter { it.id in aliceSnap0.legalCardIds }
+        val playable = legalCards.firstOrNull { it.rank != 8 } ?: legalCards.firstOrNull()
         if (playable != null) {
             assertTrue(aliceCtrl.playSelectedCardsWithResult(0, listOf(playable)).accepted)
         } else {
             val act = aliceSnap0.actionButtons.first().id
             assertTrue(aliceCtrl.triggerAction(0, act))
         }
+        assertEquals("Alice's move must hand the turn to Bob", 1, aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex)
 
         val resync = aliceCtrl.exportResyncState()
         val packet = MessageTurnCodec.createSignedPacket(
@@ -105,6 +109,8 @@ class ExtendedMultiplayerCoreTest {
         val bobCtrl = TableMatchController.fromResyncState(decoded.resyncState, preset, PlayMode.SMS_MMS_RCS)
         assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).tableCards, bobCtrl.snapshot(defaultViewerSeat = 1).tableCards)
         assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 1).handCards, bobCtrl.snapshot(defaultViewerSeat = 1).handCards)
+        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
+        assertEquals("Bob must be the active seat after importing Alice's turn", 1, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
 
         // Tampered packet fails signature verification
         val tampered = decoded.copy(lastActionSummary = "TAMPERED")
@@ -146,12 +152,13 @@ class ExtendedMultiplayerCoreTest {
             assertEquals(UhfAcousticModem.PacketType.JOIN_INVITE, packet!!.type)
             assertEquals(invite, JoinInviteCodec.decodeBytes(packet.payload))
 
-            // ACK round-trip on every band
-            val ackPcm = UhfAcousticModem.modulateAck(7, band)
+            // ACK round-trip on every band, acknowledging the packet ID that was actually received
+            assertEquals("Received packet ID on $band", 7, packet.packetId)
+            val ackPcm = UhfAcousticModem.modulateAck(packet.packetId, band)
             val ackFrames = UhfAcousticModem.demodulateBuffer(ackPcm, band)
             assertEquals("Expected ACK frame on $band", 1, ackFrames.size)
             assertEquals(UhfAcousticModem.PacketType.ACK, ackFrames[0].type)
-            assertEquals(7, ackFrames[0].packetId)
+            assertEquals(packet.packetId, ackFrames[0].packetId)
         }
     }
 
@@ -204,6 +211,8 @@ class ExtendedMultiplayerCoreTest {
         assertTrue(guest.applySerializedAction("ACT:0:NEXT_DEAL:$seed2"))
         assertEquals(2, host.dealNumber)
         assertEquals(2, guest.dealNumber)
+        assertEquals("Host must deal #2 from seed2", seed2, host.currentDealSeed())
+        assertEquals("Guest must deal #2 from seed2", seed2, guest.currentDealSeed())
         for (s in 0 until 4) {
             assertEquals(
                 "Seat $s Deal #2 hands must match identically",
@@ -296,14 +305,20 @@ class ExtendedMultiplayerCoreTest {
 
     @Test
     fun qrCodeDecoderRoundTripsExtendedV1ToV20Payloads() {
+        // Base64url-like bodies, as real invite/turn codes carry
+        fun body(n: Int, salt: Int) = (0 until n).joinToString("") {
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[(it * 37 + salt) % 64].toString()
+        }
         val samples = listOf(
-            "mcg://join?r=ABC123", // V1
-            "MCGJ2:" + "A".repeat(120), // V7 (version info + 3x3 alignment grid)
-            "MCGT1:" + "B".repeat(260), // V11 (16-bit byte length + multi-group RS)
-            "MCGT1:" + "C".repeat(480) // V16 (4x4 alignment grid + multi-group RS)
+            "mcg://j?r=AB1" to 1, // V1
+            "MCGJ2:" + body(110, 3) to 7, // V7 (version info + 3x3 alignment grid)
+            "MCGT1:" + body(220, 5) to 11, // V11 (16-bit byte length + multi-group RS)
+            "MCGT1:" + body(420, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
+            "MCGT1:" + body(640, 11) to 20 // V20 (largest supported version)
         )
-        for (text in samples) {
+        for ((text, expectedVersion) in samples) {
             val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)
+            assertEquals("Payload of ${text.length}B must select V$expectedVersion", expectedVersion, matrix.version)
             val decoded = com.cardgames.core.model.QrCodeDecoder.decodeMatrix(matrix)
             assertEquals("Failed direct decode for V${matrix.version} (${text.length}B)", text, decoded)
 
@@ -354,8 +369,12 @@ class ExtendedMultiplayerCoreTest {
         assertEquals(1, tr.activeSeatIndex)
         tr = com.cardgames.core.engine.TrucoTableSubEngine.playCard(tr, 1, tr.hands.getValue(1).first())
         assertEquals(0, tr.activeSeatIndex) // Seat 0's turn to play card
+        assertEquals(2, tr.trucoLevel)
         tr = com.cardgames.core.engine.TrucoTableSubEngine.callTrucoRaise(tr, 0) // Retruco
+        assertEquals("Retruco call must be pending from Seat 0", 0, tr.pendingTrucoCaller)
         tr = com.cardgames.core.engine.TrucoTableSubEngine.respondToTruco(tr, 1, accept = true)
+        assertNull(tr.pendingTrucoCaller)
+        assertEquals("Accepted Retruco raises the stake to 3", 3, tr.trucoLevel)
         assertEquals("Accepted Retruco must resume Seat 0's card turn", 0, tr.activeSeatIndex)
 
         // M096-M097: Blackjack funds check & rotating player-banker
@@ -422,10 +441,17 @@ class ExtendedMultiplayerCoreTest {
             card("CLUBS", 4, 207), card("CLUBS", 5, 208), card("CLUBS", 6, 209),
             card("SPADES", 13, 210), card("HEARTS", 13, 211), card("DIAMONDS", 13, 212), card("CLUBS", 13, 213)
         )
+        val declaration = com.cardgames.core.families.RummyMeldingEngine.findValidIndianRummyDeclaration(indianHand, indianRules)
         assertNotNull(
             "Indian Rummy must find sequence-satisfying declaration even when all-sets also has 0 deadwood",
-            com.cardgames.core.families.RummyMeldingEngine.findValidIndianRummyDeclaration(indianHand, indianRules)
+            declaration
         )
+        val (declMelds, declDeadwood) = declaration!!
+        assertEquals(0, declDeadwood)
+        val runs = declMelds.filter { it.type == com.cardgames.core.families.MeldType.RUN }
+        assertTrue("Declaration needs at least two runs: $declMelds", runs.size >= 2)
+        assertTrue("Declaration needs a pure run: $declMelds", runs.any { it.isPureNatural })
+        assertEquals("Every card must be melded", indianHand.map { it.id }.toSet(), declMelds.flatMap { m -> m.cards.map { it.id } }.toSet())
 
         // M146, M155, M160: Climbing duplicate rejection, Tien Len 3-card straight, Pusoy Dos ♦ > ♥ > ♠ > ♣
         val tienLen = registry.getPreset("tien-len")!!.defaultRuleset
