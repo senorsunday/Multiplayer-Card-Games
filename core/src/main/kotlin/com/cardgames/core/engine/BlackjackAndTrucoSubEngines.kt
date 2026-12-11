@@ -433,7 +433,10 @@ object TrucoTableSubEngine {
         // Resolve completed trick
         val maxPow = plays.maxOf { trucoRankPower(it.second) }
         val topSeats = plays.filter { trucoRankPower(it.second) == maxPow }.map { it.first }
-        val trickWinner = if (topSeats.size == 1) topSeats.first() else -1
+        // A parda only happens when the top rank is shared across opposing sides; if every
+        // top card belongs to one side, the trick goes to that side (first such card played).
+        val topSides = topSeats.map { trucoSideOf(state, it) }.toSet()
+        val trickWinner = if (topSides.size == 1) topSeats.first() else -1
         val nextWinners = state.trickWinners + trickWinner
         val overallWinner = resolveTrucoWinner(nextWinners, state.manoSeat)
         val nextLeader = if (trickWinner >= 0) trickWinner else state.manoSeat
