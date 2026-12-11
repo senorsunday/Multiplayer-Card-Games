@@ -452,7 +452,15 @@ class MultiplayerSessionCoordinator(
             peerId = localPeerId,
             displayName = profile.displayName
         )
-        transport?.broadcast(msg)
+        // Only the host answers; address it directly so transports that are still finishing the host
+        // channel (e.g. a relay key exchange) queue the request instead of dropping a broadcast.
+        val cur = _roomState.value
+        val host = cur.hostPeerId
+        if (!cur.isHost && host.isNotBlank() && host != localPeerId) {
+            transport?.sendToPeer(host, msg)
+        } else {
+            transport?.broadcast(msg)
+        }
     }
 
     /** Host sends deterministic [TableMessage.ResyncState] to a reconnecting peer (Issue #59). */
