@@ -836,13 +836,14 @@ class AppViewModel(
         discoveryCoordinator?.startDiscovery(state.profile, state.networkSettings, discoveryListener)
     }
 
-    fun refreshLobbyDiscovery() {
+    /** Starts scanning; [partialPermissionNotice] keeps a note that only some channels were allowed. */
+    fun refreshLobbyDiscovery(partialPermissionNotice: String? = null) {
         val state = _uiState.value
         if (!hasAnyLocalScanPermission()) {
             refreshInternetRoomsOnly("Wi-Fi & Bluetooth discovery permissions are required to scan for nearby tables.")
             return
         }
-        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = null) }
+        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = partialPermissionNotice) }
         discoveryCoordinator?.startDiscovery(
             profile = state.profile,
             settings = state.networkSettings,
@@ -1091,7 +1092,10 @@ class AppViewModel(
     fun updateProfileName(newName: String) {
         val clean = BotIdentityCatalog.sanitizeHumanName(newName, fallback = "Player")
         val updated = _uiState.value.profile.copy(displayName = clean)
-        repository.saveProfile(updated)
+        runCatching { repository.saveProfile(updated) }.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save your name", err)
+            if (err !is com.cardgames.app.data.ProfileMetadataWriteException) return
+        }
         sessionCoordinator.updateProfile(updated, resetSession = false)
         _uiState.update { it.copy(profile = updated, roomState = sessionCoordinator.roomState.value) }
     }
@@ -1108,8 +1112,13 @@ class AppViewModel(
         // rebind is retried on a later launch if it cannot finish now.
         val saved = runCatching { repository.rotateIdentity(current.publicKeyHex, rotated) }
         saved.exceptionOrNull()?.let { err ->
-            reportStorageFailure("Could not rotate your identity key", err)
-            return false
+            if (err is com.cardgames.app.data.ProfileMetadataWriteException) {
+                // The new key is the saved identity now: use it, and say only the profile file lagged.
+                reportStorageFailure("Your new identity key is saved, but your profile file couldn't be updated", err)
+            } else {
+                reportStorageFailure("Could not rotate your identity key", err)
+                return false
+            }
         }
         transportFactory?.stopActiveTransport()
         sessionCoordinator.updateProfile(rotated, resetSession = true)
@@ -2244,10 +2253,17 @@ class AppViewModel(
     }
 
     /** Triggers safe auto-play when the turn countdown timer reaches 0 (Issue #54). */
-    fun triggerTurnTimeoutAutoPlay(): Boolean {
+    /**
+     * Plays a timed-out turn. [expectedSeat], [expectedDeal] and [expectedActionCount] are what the
+     * timer started on: if the table has moved on since (another Seat's turn), the expiry is stale.
+     */
+    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val seatIdx = controller.snapshot().activeSeatIndex
+        if (expectedSeat != null && seatIdx != expectedSeat) return false
+        if (expectedDeal != null && controller.dealNumber != expectedDeal) return false
+        if (expectedActionCount != null && controller.currentActionHistory().size != expectedActionCount) return false
         val mixed = activeMixedHub
         // A turn-code Player plays on their own schedule, so the Turn Timer never runs for them.
         if (mixed?.isTurnCodeSeat(seatIdx) == true) return false

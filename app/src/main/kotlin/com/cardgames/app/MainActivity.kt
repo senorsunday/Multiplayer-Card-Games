@@ -101,13 +101,11 @@ class MainActivity : ComponentActivity() {
             val requestManualLobbyScan: () -> Unit = {
                 permissionGate.requestLobbyScanPermissions { wifiGranted, nearbyGranted, missing ->
                     if (wifiGranted || nearbyGranted) {
-                        if (missing.isNotEmpty()) {
-                            val desc = AppPermissions.describeMissingPermissions(missing)
-                            viewModel.showPermissionNotice("$desc permission denied — scanning available channels only.")
-                        } else {
-                            viewModel.clearPermissionNotice()
-                        }
-                        viewModel.refreshLobbyDiscovery()
+                        // Starting the scan sets the notice: the partial-denial note, or none when all was granted.
+                        val partial = if (missing.isNotEmpty()) {
+                            "${AppPermissions.describeMissingPermissions(missing)} permission denied — scanning available channels only."
+                        } else null
+                        viewModel.refreshLobbyDiscovery(partial)
                     } else {
                         val desc = AppPermissions.describeMissingPermissions(missing)
                         viewModel.refreshInternetRoomsOnly(
@@ -186,9 +184,14 @@ class MainActivity : ComponentActivity() {
                 val decodedInvite = JoinInviteCodec.extractCode(input)?.let { token ->
                     runCatching { JoinInviteCodec.decode(token) }.getOrNull()
                 }
+                val directTcp = (state.joinTransportKind == TransportChannelKind.USB_DIRECT ||
+                    state.joinTransportKind == TransportChannelKind.LOCAL_LAN) &&
+                    Regex("""^[0-9]{1,3}(?:\.[0-9]{1,3}){3}(?::[0-9]{2,5})?$""").matches(input)
                 val perms = when {
                     decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite)
-                    input.contains(":") -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
+                    MessageTurnCodec.extractCode(input) != null -> emptyList() // A turn code needs no radio
+                    directTcp -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
+                    // Anything else (a room code or classic room link) joins over the selected channel.
                     else -> AppPermissions.requiredPermissionsForChannel(state.joinTransportKind)
                 }
                 permissionGate.runWithPermissions(
@@ -638,7 +641,11 @@ class MainActivity : ComponentActivity() {
                                         remaining -= 1
                                         turnSecondsRemaining = remaining
                                     }
-                                    viewModel.triggerTurnTimeoutAutoPlay()
+                                    viewModel.triggerTurnTimeoutAutoPlay(
+                                        expectedSeat = snap.activeSeatIndex,
+                                        expectedDeal = snap.dealNumber,
+                                        expectedActionCount = timerTurnActionCount
+                                    )
                                 }
 
                                 // Poker Blind Escalation timer (Issue #54)
@@ -1074,7 +1081,18 @@ class MainActivity : ComponentActivity() {
                     // Import Async Turn / Invite Dialog
                     if (showImportTurnDialog) {
                         ImportTurnMessageDialog(
-                            onImportRaw = { raw -> viewModel.handleIncomingRawPayload(raw) },
+                            onImportRaw = { raw ->
+                                // A pasted invite that needs discovery permissions goes through the same
+                                // permission prompt as a scanned one; turn codes import without a prompt.
+                                val invite = JoinInviteCodec.extractCode(raw)?.let { runCatching { JoinInviteCodec.decode(it) }.getOrNull() }
+                                val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                                if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
+                                    handleRawPayloadWithPermission(raw, false)
+                                    "Asking for permission to join…"
+                                } else {
+                                    viewModel.handleIncomingRawPayload(raw)
+                                }
+                            },
                             onScanQr = {
                                 showImportTurnDialog = false
                                 showQrTurnScanDialog = true

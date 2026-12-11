@@ -68,6 +68,24 @@ class MultiplayerSessionCoordinator(
     var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> }
 ) {
     /**
+     * How long a dropped Player's Seat waits for them before an AI takes it over (the glossary's
+     * reconnect grace). Reconnecting inside it cancels the takeover.
+     */
+    var takeoverGraceMs: Long = DEFAULT_TAKEOVER_GRACE_MS
+
+    /** Runs a task after a delay and returns its cancel; tests swap in their own clock. */
+    var scheduleAfter: (delayMs: Long, task: () -> Unit) -> (() -> Unit) = { delayMs, task ->
+        val future = takeoverTimer.schedule(task, delayMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        ({ future.cancel(false) })
+    }
+
+    private val pendingTakeovers = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+
+    private fun cancelPendingTakeover(peerId: String) {
+        pendingTakeovers.remove(peerId)?.invoke()
+    }
+
+    /**
      * When set, applies a validated remote Seat move and says whether the table accepted it. The Hub
      * forwards only accepted moves to its other connections. [onRemoteSeatMove] still fires afterwards.
      */
@@ -534,6 +552,7 @@ class MultiplayerSessionCoordinator(
     }
 
     fun leaveRoom() {
+        pendingTakeovers.keys.toList().forEach { cancelPendingTakeover(it) }
         tableSession = null
         transport = null
         activeMatchId = null
@@ -590,17 +609,28 @@ class MultiplayerSessionCoordinator(
             }
         }
 
+        val name = cur.connectedPeers[droppedPeerId] ?: "Player"
+        if (droppedSeatIndex == null || matchId == null) {
+            _roomState.value = cur.copy(disconnectedPeerIds = nextDisc, statusMessage = "$name disconnected")
+            return
+        }
+        // The Seat waits for its Player through the reconnect grace; only then does an AI play it.
         _roomState.value = cur.copy(
             disconnectedPeerIds = nextDisc,
-            botHeldSeats = nextHeld,
-            statusMessage = "${cur.connectedPeers[droppedPeerId] ?: "Player"} disconnected — Bot holding seat"
+            statusMessage = "$name disconnected. Their Seat is held for them for now."
         )
-        if (droppedSeatIndex != null && matchId != null) {
+        cancelPendingTakeover(droppedPeerId)
+        pendingTakeovers[droppedPeerId] = scheduleAfter(takeoverGraceMs) {
+            pendingTakeovers.remove(droppedPeerId)
+            val now = _roomState.value
+            if (activeMatchId != matchId || droppedPeerId !in now.disconnectedPeerIds) return@scheduleAfter
+            _roomState.value = now.copy(
+                botHeldSeats = now.botHeldSeats + droppedSeatIndex,
+                statusMessage = "$name hasn't come back. An AI is holding their Seat."
+            )
             val takeover = TableMessage.SeatBotTakeover(matchId, droppedSeatIndex, botHolding = true)
             onBotTakeoverReceived(takeover)
-            if (cur.isHost) {
-                transport?.broadcast(takeover)
-            }
+            if (now.isHost) transport?.broadcast(takeover)
         }
     }
 
@@ -636,6 +666,7 @@ class MultiplayerSessionCoordinator(
         when (msg) {
             is TableMessage.PeerHello -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                cancelPendingTakeover(msg.peerId)
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 if (msg.isSpectator) {
@@ -787,6 +818,7 @@ class MultiplayerSessionCoordinator(
             }
             is TableMessage.ResyncRequest -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                cancelPendingTakeover(msg.peerId)
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 _roomState.update { state ->
@@ -948,6 +980,13 @@ class MultiplayerSessionCoordinator(
         (1..6).map { roomChars[rng.nextInt(roomChars.length)] }.joinToString("")
 
     companion object {
+        const val DEFAULT_TAKEOVER_GRACE_MS = 60_000L
+        /** One daemon thread for every coordinator's takeover timers. */
+        private val takeoverTimer: java.util.concurrent.ScheduledExecutorService by lazy {
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+                Thread(r, "seat-takeover-timer").apply { isDaemon = true }
+            }
+        }
         private const val MAX_PEERS_OR_SPECTATORS = 64
         private const val MAX_ACTIVE_PROPOSALS = 32
     }

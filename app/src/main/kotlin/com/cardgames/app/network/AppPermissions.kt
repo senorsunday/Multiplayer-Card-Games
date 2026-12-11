@@ -132,7 +132,13 @@ object AppPermissions {
     fun requiredPermissionsForJoinInvite(
         invite: JoinInviteCodec.JoinInvite,
         sdkInt: Int = Build.VERSION.SDK_INT
-    ): List<String> = when (invite.channel) {
+    ): List<String> = when {
+        // An invite carrying a turn imports that turn without connecting, so it needs no radio.
+        invite.turnCode.isNotBlank() -> emptyList()
+        else -> requiredPermissionsForInviteChannel(invite, sdkInt)
+    }
+
+    private fun requiredPermissionsForInviteChannel(invite: JoinInviteCodec.JoinInvite, sdkInt: Int): List<String> = when (invite.channel) {
         JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> nearbyPermissionsForSdk(sdkInt)
         JoinInviteCodec.JoinChannel.LOCAL_LAN -> {
             if (invite.lanHost.isNotBlank() && invite.lanPort in 1..65535) emptyList()
