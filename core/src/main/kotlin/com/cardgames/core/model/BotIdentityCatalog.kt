@@ -11,7 +11,7 @@ object BotIdentityCatalog {
     const val BOT_EMOJI: String = "🤖"
 
     private val RESERVED_BOT_MARKERS = listOf("🤖", "👾", "🦾", "⚙\uFE0F", "⚙️", "⚙")
-    private val RESERVED_PREFIX_REGEX = Regex("""^\s*(\[?\s*bot\s*\]?\s*[:\-–—]?\s*)""", RegexOption.IGNORE_CASE)
+    private val RESERVED_PREFIX_REGEX = Regex("""^\s*(\[\s*bot\s*\]\s*[:\-–—]?\s*|bot\b\s*[:\-–—]?\s*)""", RegexOption.IGNORE_CASE)
 
     val NAME_POOL: List<String> = listOf(
         "Nova", "Pixel", "Echo", "Gizmo", "Byte", "Flux",
