@@ -38,6 +38,9 @@ data class BrowseFilterState(
             selectedMinAge
         ).size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
 
+    /** Clears every filter and the search but keeps the chosen sort order (shared by Android and web). */
+    fun cleared(): BrowseFilterState = BrowseFilterState(sortOrder = sortOrder)
+
     val hasActiveFilters: Boolean
         get() = facetFilterCount > 0 || searchQuery.isNotBlank()
 

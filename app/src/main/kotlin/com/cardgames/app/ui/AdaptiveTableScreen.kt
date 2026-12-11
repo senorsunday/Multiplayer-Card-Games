@@ -1760,6 +1760,11 @@ fun AdaptiveTableScreen(
                                             ?: GameplayLocalization.hint("cardCannotPlay", loc)
                                         onExplainIllegalCard(hint)
                                     }
+                                },
+                                onExplainNotPlayable = {
+                                    onExplainIllegalCard(
+                                        snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                    )
                                 }
                             )
                         }

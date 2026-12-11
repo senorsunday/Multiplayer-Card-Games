@@ -16,7 +16,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
     - `docs/pages/privacy-policy.html`
     - `app/src/main/assets/licenses/PRIVACY_POLICY.txt`
 - [ ] **Publish Privacy Policy URL via GitHub Pages:**
-  - Serve `docs/pages/privacy-policy.html` over HTTPS (e.g., GitHub Pages publishing the `/docs` folder serves it at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`).
+  - The Pages workflow (`.github/workflows/pages.yml`, Pages source **GitHub Actions**) publishes the browser build with `docs/pages/privacy-policy.html` copied to the site root, so it is served at `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`.
   - Confirm the URL returns HTTP `200 OK` without login walls and renders cleanly on mobile.
 - [ ] **Check targetSdk requirement:**
   - `app/build.gradle.kts` currently targets `targetSdk = 35` (Android 15). Confirm Google Play's active API-level requirement at submission time (upgrade to `targetSdk = 36` if submitting after August 31, 2026).

@@ -2,6 +2,9 @@ package com.cardgames.core
 
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.BlackjackSeatHand
+import com.cardgames.core.engine.BlackjackTableDealState
+import com.cardgames.core.engine.BlackjackTableSubEngine
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.families.PokerVyingEngine
@@ -84,5 +87,23 @@ class PrFiveReviewFixesTest {
         val twoSuits = stud.defaultRuleset.withHouseRule("customSuits", "SPADES,HEARTS")
         val (perSeat, reserve, _) = TableMatchController.deckSizingFor(stud, twoSuits, 5)
         assertTrue("five seats need $perSeat cards each plus burns", reserve >= perSeat)
+    }
+
+    @Test
+    fun aPlayerBankerNeverPaysOutMoreThanItCanCover() {
+        val state = BlackjackTableDealState(
+            ruleset = preset("blackjack").defaultRuleset,
+            dealerCards = listOf(card("CLUBS", 10), card("HEARTS", 8)),
+            dealerHoleRevealed = true,
+            seatHands = mapOf(0 to listOf(BlackjackSeatHand(listOf(card("SPADES", 14), card("SPADES", 13)), wager = 1000L))),
+            activeSeatIndex = 0,
+            remainingDeck = emptyList(),
+            isDealComplete = true,
+            bankerSeatIndex = 1,
+            seatStacks = mapOf(0 to 1000L, 1 to 1000L)
+        )
+        val deltas = BlackjackTableSubEngine.settleNetDeltas(state)
+        assertEquals(1000L, deltas.getValue(0))
+        assertEquals(-1000L, deltas.getValue(1))
     }
 }

@@ -65,13 +65,15 @@ object GoFishSubEngine {
         }
         val stock = shuffledCards.drop(handSize * seatCount)
         val rankCounts = shuffledCards.groupingBy { it.rank }.eachCount()
+        // Jokers can never book, so they must not shrink the book size of the ordinary ranks.
+        val bookableCounts = shuffledCards.filter { it.suit != "JOKER" }.groupingBy { it.rank }.eachCount()
         var st = GoFishDealState(
             seatCount = seatCount,
             hands = hands,
             stock = stock,
             books = (0 until seatCount).associateWith { emptyList() },
             activeSeatIndex = 0,
-            bookSize = bookSizeFor(ruleset, rankCounts),
+            bookSize = bookSizeFor(ruleset, bookableCounts),
             noBluff = ruleset.boolRule(NO_BLUFF_RULE, true),
             deckRankCounts = rankCounts
         )
@@ -148,13 +150,16 @@ object GoFishSubEngine {
         )
         val booked = layDownBooks(moved, seat)
         val note = "${seatName(target)} hands ${seatName(seat)} ${given.size}× $label" +
-            bookNote(moved, booked, seat, seatName) + ". ${seatName(seat)} asks again."
+            bookNote(moved, booked, seat, seatName) + "."
         // A seat that runs dry mid-turn refills from the stock, or its turn ends.
-        return if (booked.hands.getValue(seat).isEmpty()) {
-            startTurn(booked.copy(lastNote = note), seat)
-        } else {
-            booked.copy(lastNote = note)
+        val resolved = if (booked.hands.getValue(seat).isEmpty()) startTurn(booked, seat) else booked
+        // Name whoever actually plays next, which is only the asker if it still holds cards.
+        val turnNote = when {
+            resolved.isDealComplete -> ""
+            resolved.activeSeatIndex == seat -> " ${seatName(seat)} asks again."
+            else -> " ${seatName(resolved.activeSeatIndex)} is up."
         }
+        return resolved.copy(lastNote = note + turnNote)
     }
 
     private fun fish(st: GoFishDealState, seat: Int, wantedRank: Int?, prefix: String, seatName: (Int) -> String): GoFishDealState {
@@ -165,13 +170,15 @@ object GoFishSubEngine {
         val drew = st.copy(stock = st.stock.drop(1), hands = st.hands + (seat to st.hands.getValue(seat) + drawn))
         val booked = layDownBooks(drew, seat)
         val luck = wantedRank != null && drawn.rank == wantedRank
+        val resolved = if (luck && booked.hands.getValue(seat).isNotEmpty()) booked
+        else if (luck) startTurn(booked, seat)
+        else startTurn(booked, next(booked, seat))
+        // "Goes again" only when the lucky seat really keeps the turn (not when the deal just ended).
+        val goesAgain = luck && !resolved.isDealComplete && resolved.activeSeatIndex == seat
         val note = "$prefix ${seatName(seat)} fishes" +
-            (if (luck) " the ${rankLabel(drawn.rank)} they asked for and goes again" else "") +
+            (if (luck) " the ${rankLabel(drawn.rank)} they asked for" + (if (goesAgain) " and goes again" else "") else "") +
             bookNote(drew, booked, seat, seatName) + "."
-        val withNote = booked.copy(lastNote = note)
-        return if (luck && withNote.hands.getValue(seat).isNotEmpty()) withNote
-        else if (luck) startTurn(withNote, seat)
-        else startTurn(withNote, next(withNote, seat))
+        return resolved.copy(lastNote = note)
     }
 
     private fun next(st: GoFishDealState, seat: Int): Int = (seat + 1) % st.seatCount

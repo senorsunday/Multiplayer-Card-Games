@@ -65,7 +65,7 @@ fun CatalogHomeScreen(
         preferredSkin = RegionalSuitSkin.FRENCH_CLASSIC,
         showPermanentFilterPane = false,
         onUpdateFilter = { transform -> filterState = transform(filterState) },
-        onClearFilters = { filterState = BrowseFilterState(sortOrder = filterState.sortOrder) },
+        onClearFilters = { filterState = filterState.cleared() },
         onToggleFavorite = onToggleFavorite,
         onSelectPreset = onSelectPreset
     )

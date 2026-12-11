@@ -26,7 +26,7 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
    - **Zero Ads / Zero Tracking / Defensive `AD_ID` Removal:** The app has no Ad SDKs, no Firebase, no Analytics, no Crashlytics, and explicitly strips `com.google.android.gms.permission.AD_ID` via `tools:node="remove"` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml).
 
 ### Privacy Policy URL
-- Host [docs/pages/privacy-policy.html](./pages/privacy-policy.html) via GitHub Pages and paste its URL in **App content → Privacy policy**. With Pages publishing from the `/docs` folder of the default branch (**Settings → Pages → Deploy from a branch → `/docs`**), the file is served at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`. Open that URL in a browser before submitting it.
+- The [Pages workflow](../.github/workflows/pages.yml) (**Settings → Pages → Source: GitHub Actions**) publishes the browser build, and `web/build.gradle.kts` copies [docs/pages/privacy-policy.html](./pages/privacy-policy.html) to the site root, so the policy is served at `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`. Paste that URL in **App content → Privacy policy**, and open it in a browser before submitting.
 
 ---
 

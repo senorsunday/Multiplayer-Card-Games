@@ -478,6 +478,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var turn by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var answerCode by remember { mutableStateOf<String?>(null) }
+    // Each Accept starts a new attempt; a reply from an older invite is dropped, never shown.
+    var answerAttempt by remember { mutableStateOf(0) }
 
     fun saveName() {
         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(name, "Player"))
@@ -511,7 +513,14 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 Button(onClick = {
                     saveName()
                     status = "Preparing your reply code…"
-                    joinRtc(app, offer, onAnswer = { answerCode = it; status = if (it == null) "That invite didn't work." else "Send this reply code back to the host." }, onStatus = { status = it })
+                    answerCode = null
+                    val attempt = ++answerAttempt
+                    joinRtc(app, offer, onAnswer = {
+                        if (attempt == answerAttempt) {
+                            answerCode = it
+                            status = if (it == null) "That invite didn't work." else "Send this reply code back to the host."
+                        }
+                    }, onStatus = { if (attempt == answerAttempt) status = it })
                 }, enabled = offer.length > 20, modifier = Modifier.heightIn(min = 48.dp)) { Text("Accept invite") }
                 answerCode?.let { CodeBlock("Reply code for the host", it) }
             }

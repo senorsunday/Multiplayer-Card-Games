@@ -159,9 +159,12 @@ class GoFishTest {
         var steps = 0
         while (!st.isDealComplete && steps++ < 200) {
             val seat = st.activeSeatIndex
-            val (rank, target) = GoFishSubEngine.chooseAiAsk(st, seat, 1, kotlin.random.Random(steps))
-                ?: run { st = GoFishSubEngine.fishWithoutAsking(st, seat, ::name); continue }
-            st = GoFishSubEngine.ask(st, seat, target, rank, ::name)
+            val choice = GoFishSubEngine.chooseAiAsk(st, seat, 1, kotlin.random.Random(steps))
+            st = if (choice == null) {
+                GoFishSubEngine.fishWithoutAsking(st, seat, ::name)
+            } else {
+                GoFishSubEngine.ask(st, seat, choice.second, choice.first, ::name)
+            }
         }
         assertTrue("deal never ended", st.isDealComplete)
         assertTrue(st.stock.isEmpty())

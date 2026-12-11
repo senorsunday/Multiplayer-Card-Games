@@ -1023,7 +1023,7 @@ class AppViewModel(
 
     fun clearBrowseFilters() {
         _uiState.update {
-            it.copy(browseFilter = BrowseFilterState(sortOrder = it.browseFilter.sortOrder))
+            it.copy(browseFilter = it.browseFilter.cleared())
         }
     }
 

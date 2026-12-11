@@ -400,7 +400,7 @@ fun WebApp() {
                                     preferredSkin = app.skin,
                                     showPermanentFilterPane = windowLayout.widthClass >= WidthClass.EXPANDED,
                                     onUpdateFilter = { f -> app.filter = f(app.filter) },
-                                    onClearFilters = { app.filter = BrowseFilterState() },
+                                    onClearFilters = { app.filter = app.filter.cleared() },
                                     onToggleFavorite = { app.toggleFavorite(it) },
                                     onSelectPreset = { p, r -> app.openLobby(p, r) }
                                 )

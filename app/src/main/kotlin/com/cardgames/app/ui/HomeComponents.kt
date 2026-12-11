@@ -656,11 +656,11 @@ fun GameNightPickerSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(2, 3, 4, 5, 6, 8), key = { "gn-p-$it" }) { count ->
+                        items(listOf(2, 3, 4, 5, 6, 7, 8), key = { "gn-p-$it" }) { count ->
                             FilterChip(
                                 selected = pickerPlayers == count,
                                 onClick = { pickerPlayers = count },
-                                label = { Text(if (count == 8) "7+" else "$count") },
+                                label = { Text("$count") },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                             )
                         }

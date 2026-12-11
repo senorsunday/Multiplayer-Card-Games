@@ -143,6 +143,8 @@ object AdventurousHouseRules {
             // Go Fish books need every rank in four suits with no Jokers.
             TableEngine.GO_FISH ->
                 candidates.filterNot { it == DeckSystemIds.FRENCH_54_JOKERS || it == DeckSystemIds.FIVE_SUIT_65 }
+            // Truco's card hierarchy only covers the Spanish-suited pack it is native to.
+            TableEngine.TRUCO -> emptyList()
             // Sevens-style rows open on the anchor rank, so the deck must contain it.
             TableEngine.SEVENS -> candidates.filter { id ->
                 id == nativeId || DeckSystems.get(id).buildSinglePack(0, 0).any { card ->
