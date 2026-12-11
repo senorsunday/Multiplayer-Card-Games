@@ -186,6 +186,44 @@ class OfflineWebBuildTest {
     }
 
     @Test
+    fun eraseDuringADownloadLeavesNothingKept() {
+        val dir = Files.createTempDirectory("mcg_offline_web_erase").toFile()
+        val v1 = site(mapOf("index.html" to "<html>1</html>".toByteArray()), version = "v1")
+        val v2 = site(mapOf("index.html" to "<html>2</html>".toByteArray(), "b.js" to "b".toByteArray()), version = "v2")
+        var files = v1
+        val fetching = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val store = OfflineWebBuildStore(dir, sourceUrl = source) { url ->
+            val path = url.removePrefix(source)
+            if (files === v2 && path == "b.js") {
+                fetching.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }
+            ByteArrayInputStream(files[path] ?: throw IOException("404 $url"))
+        }
+        try {
+            store.download()
+            assertNotNull(store.keptManifest())
+            files = v2
+            var failure: Throwable? = null
+            val worker = Thread { try { store.download() } catch (e: Throwable) { failure = e } }
+            worker.start()
+            assertTrue(fetching.await(5, TimeUnit.SECONDS))
+            // Erase lands while the update is mid-file: nothing kept is left, and the update can't keep its copy.
+            assertTrue(store.eraseNow())
+            assertNull(store.keptManifest())
+            release.countDown()
+            worker.join(5_000)
+            assertTrue(failure is IOException)
+            assertNull(store.keptManifest())
+            assertTrue(dir.listFiles().orEmpty().all { it.isDirectory && it.listFiles().isNullOrEmpty() })
+        } finally {
+            release.countDown()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun onOffOnWhileTheFirstDownloadRunsEndsWithOneVisibleDownload() {
         val dir = Files.createTempDirectory("mcg_offline_web_vm").toFile()
         val files = site(mapOf("index.html" to "<html>v1</html>".toByteArray()))
