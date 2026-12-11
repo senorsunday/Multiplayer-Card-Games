@@ -507,12 +507,12 @@
     "tabletSplitMode": "4方向タブレット"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "プライベートシャッフル",
-    "PRIVATE_SHUFFLING_badge": "プライベートシャッフル",
-    "PRIVATE_SHUFFLING_explanation": "全端末で共同シャッフルします。ホストであっても未配布カードや他人の手札は見られません。",
-    "HOST_DEALT_title": "ホスト配布（高速／大人数）",
+    "PRIVATE_SHUFFLING_title": "P2Pテーブル",
+    "PRIVATE_SHUFFLING_badge": "P2P",
+    "PRIVATE_SHUFFLING_explanation": "2〜10人向けの直接P2Pテーブル。共有の配札シードで各端末が同期します。",
+    "HOST_DEALT_title": "ホスト調整（高速／大人数）",
     "HOST_DEALT_badge": "ホスト配布",
-    "HOST_DEALT_explanation": "リアルタイム戦や大人数卓ではホスト経由で高速配布し、局終了時に署名付き監査で検証します。"
+    "HOST_DEALT_explanation": "リアルタイム戦や大人数卓はホストの端末で調整し、プレイを即座に反映します。"
   },
   "vibes": {
     "FAMILY_title": "ファミリー＆キッズ",

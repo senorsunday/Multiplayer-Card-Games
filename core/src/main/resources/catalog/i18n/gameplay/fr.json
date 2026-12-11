@@ -509,7 +509,7 @@
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "Table pair-à-pair",
     "PRIVATE_SHUFFLING_badge": "Pair-à-pair",
-    "PRIVATE_SHUFFLING_explanation": "Table pair-à-pair pour 2 à 10 joueurs où les appareils échangent des coups chiffrés à partir d'une graine de donne partagée.",
+    "PRIVATE_SHUFFLING_explanation": "Table pair-à-pair pour 2 à 10 joueurs où les appareils restent synchronisés grâce à une graine de donne partagée.",
     "HOST_DEALT_title": "Coordonnée par l'hôte (Rapide / Grande table)",
     "HOST_DEALT_badge": "Par l'hôte",
     "HOST_DEALT_explanation": "Les tables rapides ou nombreuses sont coordonnées par l'hôte pour que les coups s'enregistrent immédiatement."

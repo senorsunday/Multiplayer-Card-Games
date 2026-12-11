@@ -507,12 +507,12 @@
     "tabletSplitMode": "جهاز لوحي 4 جهات"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "خلط خاص",
-    "PRIVATE_SHUFFLING_badge": "خلط خاص",
-    "PRIVATE_SHUFFLING_explanation": "يخلط كل جهاز الأوراق معًا؛ حتى المضيف لا يستطيع رؤية الأوراق غير المسحوبة أو أيدي الآخرين.",
-    "HOST_DEALT_title": "توزيع المضيف (سريع / طاولة كبيرة)",
+    "PRIVATE_SHUFFLING_title": "طاولة نِدّ لنِدّ",
+    "PRIVATE_SHUFFLING_badge": "نِدّ لنِدّ",
+    "PRIVATE_SHUFFLING_explanation": "طاولة مباشرة بين الأجهزة من 2 إلى 10 لاعبين تبقى فيها الأجهزة متزامنة باستخدام بذرة توزيع مشتركة.",
+    "HOST_DEALT_title": "بتنسيق المضيف (سريع / طاولة كبيرة)",
     "HOST_DEALT_badge": "توزيع المضيف",
-    "HOST_DEALT_explanation": "توزّع الطاولات السريعة أو الكبيرة عبر جهاز المضيف لاستجابة فورية مع توقيع وتدقيق كل جولة عند انتهائها."
+    "HOST_DEALT_explanation": "تُنسَّق الطاولات السريعة والكبيرة عبر جهاز المضيف لتُسجَّل الحركات فورًا."
   },
   "vibes": {
     "FAMILY_title": "العائلة والأطفال",

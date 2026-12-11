@@ -507,12 +507,12 @@
   },
   "locale": "pt",
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Embaralhamento privado",
-    "PRIVATE_SHUFFLING_badge": "Embaralhamento privado",
-    "PRIVATE_SHUFFLING_explanation": "Todos os dispositivos embaralham juntos. Nem o anfitrião vê cartas fechadas ou mãos alheias.",
-    "HOST_DEALT_title": "Distribuído pelo anfitrião (Rápido / Grande)",
+    "PRIVATE_SHUFFLING_title": "Mesa ponto a ponto",
+    "PRIVATE_SHUFFLING_badge": "Ponto a ponto",
+    "PRIVATE_SHUFFLING_explanation": "Mesa direta ponto a ponto para 2 a 10 jogadores em que os dispositivos se mantêm sincronizados com uma semente de distribuição compartilhada.",
+    "HOST_DEALT_title": "Coordenada pelo anfitrião (Rápida / Grande)",
     "HOST_DEALT_badge": "Pelo anfitrião",
-    "HOST_DEALT_explanation": "Mesas rápidas ou grandes distribuem pelo anfitrião para jogadas instantâneas, com auditoria assinada ao final."
+    "HOST_DEALT_explanation": "Mesas rápidas ou de grupos grandes são coordenadas pelo dispositivo do anfitrião para que as jogadas sejam registradas na hora."
   },
   "vibes": {
     "FAMILY_title": "Família e crianças",

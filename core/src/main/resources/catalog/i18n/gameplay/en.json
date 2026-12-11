@@ -509,7 +509,7 @@
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "Peer-to-Peer Table",
     "PRIVATE_SHUFFLING_badge": "Peer Table",
-    "PRIVATE_SHUFFLING_explanation": "Direct peer-to-peer table for 2–10 players where devices exchange encrypted moves using a shared deal seed.",
+    "PRIVATE_SHUFFLING_explanation": "Direct peer-to-peer table for 2–10 players where devices stay in sync using a shared deal seed.",
     "HOST_DEALT_title": "Host-Coordinated (Fast / Large Table)",
     "HOST_DEALT_badge": "Host-Dealt",
     "HOST_DEALT_explanation": "Fast-action and big-group tables coordinate through the host's device so plays register immediately."

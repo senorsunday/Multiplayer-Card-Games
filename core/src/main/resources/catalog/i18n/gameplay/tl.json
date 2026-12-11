@@ -507,12 +507,12 @@
     "tabletSplitMode": "4-Side Tablet"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Pribadong Pagbalasa",
-    "PRIVATE_SHUFFLING_badge": "Pribadong Balasa",
-    "PRIVATE_SHUFFLING_explanation": "Sama-samang nagbabalasa ang lahat ng device. Kahit ang host ay hindi nakikita ang nakataob na baraha.",
-    "HOST_DEALT_title": "Host-Dealt (Mabilis / Malaking Mesa)",
+    "PRIVATE_SHUFFLING_title": "Peer-to-Peer na Mesa",
+    "PRIVATE_SHUFFLING_badge": "Peer na Mesa",
+    "PRIVATE_SHUFFLING_explanation": "Direktang peer-to-peer na mesa para sa 2–10 manlalaro kung saan nananatiling naka-sync ang mga device gamit ang iisang deal seed.",
+    "HOST_DEALT_title": "Kinokoordina ng Host (Mabilis / Malaking Mesa)",
     "HOST_DEALT_badge": "Host-Dealt",
-    "HOST_DEALT_explanation": "Sa mabibilis o malalaking laro, ang host ang nagbabahagi para mabilis ang galaw at may audit sa dulo."
+    "HOST_DEALT_explanation": "Sa mabibilis o malalaking laro, kinokoordina ng device ng host ang mesa para agad marehistro ang mga galaw."
   },
   "vibes": {
     "FAMILY_title": "Pamilya at Bata",

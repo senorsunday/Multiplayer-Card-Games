@@ -507,12 +507,12 @@
     "tabletSplitMode": "4-साइड टैबलेट"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "निजी शफलिंग",
-    "PRIVATE_SHUFFLING_badge": "निजी शफलिंग",
-    "PRIVATE_SHUFFLING_explanation": "हर डिवाइस मिलकर डेक शफल करता है। होस्ट भी अनदेखे कार्ड या किसी और के पत्ते नहीं देख सकता।",
-    "HOST_DEALT_title": "होस्ट-डेल्ट (तेज़ / बड़ी टेबल)",
+    "PRIVATE_SHUFFLING_title": "पीयर-टू-पीयर टेबल",
+    "PRIVATE_SHUFFLING_badge": "पीयर टेबल",
+    "PRIVATE_SHUFFLING_explanation": "2–10 खिलाड़ियों के लिए सीधी पीयर-टू-पीयर टेबल, जहाँ डिवाइस एक साझा डील सीड से सिंक रहते हैं।",
+    "HOST_DEALT_title": "होस्ट-समन्वित (तेज़ / बड़ी टेबल)",
     "HOST_DEALT_badge": "होस्ट-डेल्ट",
-    "HOST_DEALT_explanation": "तेज़ और बड़े समूह वाले गेम तुरंत प्रतिक्रिया के लिए होस्ट से बांटे जाते हैं और अंत में सत्यापित होते हैं।"
+    "HOST_DEALT_explanation": "तेज़ और बड़े समूह वाली टेबलें होस्ट के डिवाइस से समन्वित होती हैं ताकि चालें तुरंत दर्ज हों।"
   },
   "vibes": {
     "FAMILY_title": "परिवार और बच्चे",

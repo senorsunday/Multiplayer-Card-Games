@@ -507,12 +507,12 @@
   },
   "locale": "it",
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Mescolamento privato",
-    "PRIVATE_SHUFFLING_badge": "Mescolamento privato",
-    "PRIVATE_SHUFFLING_explanation": "Tutti i dispositivi mescolano insieme. Nemmeno l'host vede le carte coperte o le mani altrui.",
-    "HOST_DEALT_title": "Distribuito dall'host (Veloce / Grande)",
+    "PRIVATE_SHUFFLING_title": "Tavolo peer-to-peer",
+    "PRIVATE_SHUFFLING_badge": "Tavolo peer",
+    "PRIVATE_SHUFFLING_explanation": "Tavolo peer-to-peer diretto per 2–10 giocatori in cui i dispositivi restano sincronizzati con un seme di distribuzione condiviso.",
+    "HOST_DEALT_title": "Coordinato dall'host (Veloce / Grande)",
     "HOST_DEALT_badge": "Dall'host",
-    "HOST_DEALT_explanation": "I tavoli veloci o numerosi distribuiscono dall'host per giocate istantanee, con verifica firmata a fine mano."
+    "HOST_DEALT_explanation": "I tavoli veloci o numerosi sono coordinati dal dispositivo dell'host perché le giocate vengano registrate subito."
   },
   "vibes": {
     "FAMILY_title": "Famiglia e bambini",

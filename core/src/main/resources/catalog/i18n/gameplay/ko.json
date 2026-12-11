@@ -507,12 +507,12 @@
     "tabletSplitMode": "4면 태블릿"
   },
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "프라이빗 셔플",
-    "PRIVATE_SHUFFLING_badge": "프라이빗 셔플",
-    "PRIVATE_SHUFFLING_explanation": "모든 기기가 함께 덱을 섞습니다. 호스트조차 뽑지 않은 카드나 다른 사람의 패를 볼 수 없습니다.",
-    "HOST_DEALT_title": "호스트 분배 (빠름 / 대형 테이블)",
+    "PRIVATE_SHUFFLING_title": "P2P 테이블",
+    "PRIVATE_SHUFFLING_badge": "P2P",
+    "PRIVATE_SHUFFLING_explanation": "2~10명을 위한 직접 P2P 테이블로, 공유 딜 시드로 기기들이 동기화됩니다.",
+    "HOST_DEALT_title": "호스트 조정 (빠름 / 대형 테이블)",
     "HOST_DEALT_badge": "호스트 분배",
-    "HOST_DEALT_explanation": "빠른 실시간 및 대형 테이블은 즉각 반응을 위해 호스트가 분배하며, 종료 시 서명 감사로 검증합니다."
+    "HOST_DEALT_explanation": "빠른 실시간 및 대형 테이블은 호스트 기기에서 조정되어 플레이가 즉시 반영됩니다."
   },
   "vibes": {
     "FAMILY_title": "가족 & 어린이",

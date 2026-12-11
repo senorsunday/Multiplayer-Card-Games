@@ -507,12 +507,12 @@
   },
   "locale": "es",
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Barajado privado",
-    "PRIVATE_SHUFFLING_badge": "Barajado privado",
-    "PRIVATE_SHUFFLING_explanation": "Todos los dispositivos barajan juntos. Ni el anfitrión puede ver cartas sin robar ni manos ajenas.",
-    "HOST_DEALT_title": "Reparto del anfitrión (Rápido / Grande)",
+    "PRIVATE_SHUFFLING_title": "Mesa entre pares",
+    "PRIVATE_SHUFFLING_badge": "Entre pares",
+    "PRIVATE_SHUFFLING_explanation": "Mesa directa entre pares para 2 a 10 jugadores en la que los dispositivos se mantienen sincronizados con una semilla de reparto compartida.",
+    "HOST_DEALT_title": "Coordinada por el anfitrión (Rápida / Grande)",
     "HOST_DEALT_badge": "Por anfitrión",
-    "HOST_DEALT_explanation": "Las mesas rápidas o grandes reparten desde el anfitrión para respuesta instantánea, con verificación criptográfica al terminar."
+    "HOST_DEALT_explanation": "Las mesas rápidas o de grupos grandes se coordinan desde el dispositivo del anfitrión para que las jugadas se registren al instante."
   },
   "vibes": {
     "FAMILY_title": "Familia y niños",

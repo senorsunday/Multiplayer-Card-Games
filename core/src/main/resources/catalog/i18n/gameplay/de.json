@@ -507,12 +507,12 @@
   },
   "locale": "de",
   "fairPlay": {
-    "PRIVATE_SHUFFLING_title": "Privates Mischen",
-    "PRIVATE_SHUFFLING_badge": "Privates Mischen",
-    "PRIVATE_SHUFFLING_explanation": "Alle Geräte mischen gemeinsam. Nicht einmal der Host sieht verdeckte Karten oder fremde Hände.",
-    "HOST_DEALT_title": "Host-Verteilung (Schnell / Großer Tisch)",
+    "PRIVATE_SHUFFLING_title": "Peer-to-Peer-Tisch",
+    "PRIVATE_SHUFFLING_badge": "Peer-Tisch",
+    "PRIVATE_SHUFFLING_explanation": "Direkter Peer-to-Peer-Tisch für 2–10 Spieler, an dem die Geräte über einen gemeinsamen Austeil-Seed synchron bleiben.",
+    "HOST_DEALT_title": "Host-koordiniert (Schnell / Großer Tisch)",
     "HOST_DEALT_badge": "Host-Verteilung",
-    "HOST_DEALT_explanation": "Schnelle und große Tische teilen über den Host aus, damit Züge sofort greifen. Jede Runde wird am Ende signiert geprüft."
+    "HOST_DEALT_explanation": "Schnelle Tische und große Gruppen werden über das Gerät des Hosts koordiniert, damit Züge sofort greifen."
   },
   "vibes": {
     "FAMILY_title": "Familie & Kinder",
