@@ -108,7 +108,27 @@ object RealTimeReflexEngine {
         return false
     }
 
-    fun flipCard(state: RatscrewState, seatIndex: Int): RatscrewState {
+    fun flipCard(state: RatscrewState, seatIndex: Int): RatscrewState =
+        settleExhaustedTable(flipCardUnsettled(state, seatIndex), seatIndex)
+
+    /**
+     * When nobody has a card left and no slap window is open, the pile goes to whoever has won it: the open
+     * face-card challenger, or else the seat whose flip closed the last slap window.
+     */
+    private fun settleExhaustedTable(state: RatscrewState, lastFlipperSeat: Int): RatscrewState {
+        if (state.activeSeatsWithCards.isNotEmpty() || state.centerPile.isEmpty()) return state
+        if (state.pendingChallengeAwardSeat != null || isSlappable(state.centerPile, state.ruleset)) return state
+        val recipient = state.challengeOwnerSeat ?: lastFlipperSeat
+        return state.copy(
+            stacks = state.stacks + (recipient to state.stacks[recipient].orEmpty() + state.centerPile),
+            centerPile = emptyList(),
+            activeSeatIndex = recipient,
+            challengeOwnerSeat = null,
+            challengeChancesLeft = 0
+        )
+    }
+
+    private fun flipCardUnsettled(state: RatscrewState, seatIndex: Int): RatscrewState {
         require(state.winnerSeat == null) { "Match already has a winner" }
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn to flip" }
 
@@ -146,7 +166,8 @@ object RealTimeReflexEngine {
 
         if (state.challengeOwnerSeat != null) {
             val remaining = state.challengeChancesLeft - 1
-            if (remaining <= 0) {
+            // The tribute also ends when its defender has no card left to answer with.
+            if (remaining <= 0 || updatedStacks.getValue(seatIndex).isEmpty()) {
                 val owner = state.challengeOwnerSeat
                 // If the final challenge flip created a slappable pattern, keep the pile on table for a slap window
                 if (isSlappable(updatedPile, state.ruleset)) {
@@ -210,6 +231,33 @@ object RealTimeReflexEngine {
             val stack = updatedStacks.getValue(slapperSeat)
             val burned = stack.take(burnCount)
             updatedStacks[slapperSeat] = stack.drop(burned.size)
+            val owner = state.challengeOwnerSeat
+            if (owner != null && slapperSeat == state.activeSeatIndex && slapperSeat != owner &&
+                updatedStacks.getValue(slapperSeat).isEmpty()
+            ) {
+                // The challenge's responder burned their last card: they can no longer answer, so the challenger
+                // wins the pile (after a slap window if the burn left a slappable pattern).
+                val pile = burned + state.centerPile
+                if (isSlappable(pile, state.ruleset)) {
+                    return state.copy(
+                        stacks = updatedStacks,
+                        centerPile = pile,
+                        activeSeatIndex = owner,
+                        challengeOwnerSeat = null,
+                        challengeChancesLeft = 0,
+                        pendingChallengeAwardSeat = owner
+                    ) to false
+                }
+                updatedStacks[owner] = updatedStacks.getValue(owner) + pile
+                return state.copy(
+                    stacks = updatedStacks,
+                    centerPile = emptyList(),
+                    activeSeatIndex = owner,
+                    challengeOwnerSeat = null,
+                    challengeChancesLeft = 0,
+                    pendingChallengeAwardSeat = null
+                ) to false
+            }
             val nextActive = if (updatedStacks.getValue(state.activeSeatIndex).isNotEmpty()) {
                 state.activeSeatIndex
             } else {

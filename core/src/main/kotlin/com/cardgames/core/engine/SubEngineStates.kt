@@ -418,7 +418,10 @@ data class CribbageDealState(
     val showScores: Map<Int, Int> = emptyMap(),
     val activeSeatIndex: Int = (dealerSeat + 1) % seatCount,
     val passedSeatsInPegRun: Set<Int> = emptySet(),
-    val lastPegPlayerSeat: Int? = null
+    val lastPegPlayerSeat: Int? = null,
+    /** Match totals before this deal; with [matchTarget] they end the deal as soon as a seat counts out. */
+    val matchScoresBefore: Map<Int, Int> = emptyMap(),
+    val matchTarget: Int? = null
 ) {
     val isDealComplete: Boolean get() = stage == CribbageStage.COMPLETE
 }
@@ -426,7 +429,14 @@ data class CribbageDealState(
 object CribbageSubEngine {
     val PRESET_IDS = setOf("cribbage", "cribbage-three-hand")
 
-    fun createDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>, dealerSeat: Int = 0): CribbageDealState {
+    fun createDeal(
+        ruleset: Ruleset,
+        seatCount: Int,
+        shuffledCards: List<Card>,
+        dealerSeat: Int = 0,
+        matchScoresBefore: Map<Int, Int> = emptyMap(),
+        matchTarget: Int? = null
+    ): CribbageDealState {
         val dealCount = if (seatCount == 2) 6 else 5
         var cursor = 0
         val hands = linkedMapOf<Int, List<Card>>()
@@ -444,9 +454,25 @@ object CribbageSubEngine {
             crib = initialCrib,
             stock = shuffledCards.drop(cursor),
             pegScores = (0 until seatCount).associateWith { 0 },
-            activeSeatIndex = (dealerSeat + 1) % seatCount
+            activeSeatIndex = (dealerSeat + 1) % seatCount,
+            matchScoresBefore = matchScoresBefore,
+            matchTarget = matchTarget
         )
     }
+
+    /** True when [seat] has reached the match target with [dealPoints] scored so far this deal. */
+    private fun reachesTarget(state: CribbageDealState, seat: Int, dealPoints: Int): Boolean {
+        val target = state.matchTarget ?: return false
+        return (state.matchScoresBefore[seat] ?: 0) + dealPoints >= target
+    }
+
+    /** Ends the deal at once when a pegging award (including Go, last card or His Heels) reaches the match target. */
+    private fun endIfPeggedOut(state: CribbageDealState): CribbageDealState =
+        if (!state.isDealComplete && state.pegScores.any { (seat, pts) -> reachesTarget(state, seat, pts) }) {
+            state.copy(stage = CribbageStage.COMPLETE, showScores = emptyMap())
+        } else {
+            state
+        }
 
     fun legalPlays(state: CribbageDealState, seatIndex: Int): List<Card> {
         if (state.isDealComplete || seatIndex != state.activeSeatIndex) return emptyList()
@@ -477,7 +503,7 @@ object CribbageSubEngine {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex)
         val hand = state.hands.getValue(seatIndex)
         require(card in hand)
-        return when (state.stage) {
+        return endIfPeggedOut(when (state.stage) {
             CribbageStage.CRIB_DISCARD -> {
                 val nextHand = hand - card
                 val nextHands = state.hands + (seatIndex to nextHand)
@@ -532,7 +558,8 @@ object CribbageSubEngine {
                 val allEmpty = nextHands.values.all { it.isEmpty() }
                 if (allEmpty) {
                     val lastBonus = if (!resetPeg) nextPegScores + (seatIndex to (nextPegScores.getValue(seatIndex) + 1)) else nextPegScores
-                    finishShow(state.copy(hands = nextHands, pegPile = nextPile, pegTotal = nextTotal, pegScores = lastBonus))
+                    val pegged = state.copy(hands = nextHands, pegPile = nextPile, pegTotal = nextTotal, pegScores = lastBonus)
+                    if (lastBonus.any { (seat, pts) -> reachesTarget(state, seat, pts) }) pegged else finishShow(pegged)
                 } else if (resetPeg) {
                     val nextSeat = nextSeatWithCards(nextHands, seatIndex, state.seatCount)
                     state.copy(
@@ -577,7 +604,7 @@ object CribbageSubEngine {
                 }
             }
             CribbageStage.COMPLETE -> state
-        }
+        })
     }
 
     fun sayGo(state: CribbageDealState, seatIndex: Int): CribbageDealState {
@@ -589,13 +616,13 @@ object CribbageSubEngine {
             val lastPlayer = state.lastPegPlayerSeat ?: seatIndex
             val scores = state.pegScores + (lastPlayer to (state.pegScores.getValue(lastPlayer) + 1))
             val nextSeat = nextSeatWithCards(state.hands, lastPlayer, state.seatCount)
-            return state.copy(
+            return endIfPeggedOut(state.copy(
                 pegPile = emptyList(),
                 pegTotal = 0,
                 pegScores = scores,
                 passedSeatsInPegRun = emptySet(),
                 activeSeatIndex = nextSeat
-            )
+            ))
         }
         val nextSeat = (1..state.seatCount).map { (seatIndex + it) % state.seatCount }
             .firstOrNull { it in withCards && it !in passed } ?: nextSeatWithCards(state.hands, seatIndex, state.seatCount)
@@ -605,12 +632,20 @@ object CribbageSubEngine {
     private fun finishShow(state: CribbageDealState): CribbageDealState {
         val starter = state.starter ?: return state.copy(stage = CribbageStage.COMPLETE)
         val show = linkedMapOf<Int, Int>()
-        for ((s, h4) in state.originalFourCardHands) {
-            show[s] = if (h4.size == 4) LayoutAddingEngine.scoreCribbageHand(h4, starter, isCrib = false) else 0
+        // Count in show order (left of the dealer around to the dealer, then the crib) and stop at the first seat
+        // that reaches the match target: later hands are never counted once the match is decided.
+        fun award(seat: Int, pts: Int): Boolean {
+            show[seat] = (show[seat] ?: 0) + pts
+            return reachesTarget(state, seat, (state.pegScores[seat] ?: 0) + show.getValue(seat))
+        }
+        for (offset in 1..state.seatCount) {
+            val s = (state.dealerSeat + offset) % state.seatCount
+            val h4 = state.originalFourCardHands[s] ?: continue
+            val pts = if (h4.size == 4) LayoutAddingEngine.scoreCribbageHand(h4, starter, isCrib = false) else 0
+            if (award(s, pts)) return state.copy(stage = CribbageStage.COMPLETE, showScores = show)
         }
         if (state.crib.size == 4) {
-            show[state.dealerSeat] = (show[state.dealerSeat] ?: 0) +
-                LayoutAddingEngine.scoreCribbageHand(state.crib, starter, isCrib = true)
+            award(state.dealerSeat, LayoutAddingEngine.scoreCribbageHand(state.crib, starter, isCrib = true))
         }
         return state.copy(stage = CribbageStage.COMPLETE, showScores = show)
     }
@@ -1019,13 +1054,15 @@ object WarSubEngine {
                 // Spend 1 banked Court card to buy up to 5 cards from center (or opponent stack when center is empty)
                 val spent = banks.getValue(seatIndex).first()
                 banks[seatIndex] = banks.getValue(seatIndex).drop(1)
-                val boughtFromCenter = state.centerPile.take(5)
+                // Only numeral cards can be bought: spent Court cards resting in the center never enter a numeral stack.
+                val boughtFromCenter = state.centerPile.filterNot { it.rank in 11..13 }.take(5)
                 if (boughtFromCenter.isNotEmpty()) {
                     stacks[seatIndex] = boughtFromCenter
+                    val boughtSet = boughtFromCenter.toSet()
                     return state.copy(
                         stacks = stacks,
                         bankCards = banks,
-                        centerPile = listOf(spent) + state.centerPile.drop(boughtFromCenter.size),
+                        centerPile = listOf(spent) + state.centerPile.filterNot { it in boughtSet },
                         roundsPlayed = state.roundsPlayed + 1,
                         lastOutcomeNote = "Seat ${seatIndex + 1} spent ${spent.code} from Bank to buy ${boughtFromCenter.size} cards!"
                     )
@@ -1080,7 +1117,12 @@ object WarSubEngine {
             val note: String
             if (matched) {
                 nextCaptured[seatIndex] = (nextCaptured[seatIndex] ?: 0) + updatedPile.size
-                if (!matchSuitOnly) stacks[seatIndex] = stacks.getValue(seatIndex) + updatedPile
+                if (!matchSuitOnly) {
+                    // Money / Floos: swept Court cards return to the sweeper's bank, never to the numeral stack.
+                    val (sweptCourts, sweptNumerals) = if (isMoney) updatedPile.partition { it.rank in 11..13 } else emptyList<Card>() to updatedPile
+                    stacks[seatIndex] = stacks.getValue(seatIndex) + sweptNumerals
+                    if (sweptCourts.isNotEmpty()) banks[seatIndex] = banks[seatIndex].orEmpty() + sweptCourts
+                }
                 finalPile = emptyList()
                 nextSeat = if (matchSuitOnly && stacks.getValue(seatIndex).isNotEmpty()) seatIndex else (seatIndex + 1) % state.seatCount
                 note = "MATCH (${flipped.code})! Swept ${updatedPile.size} cards!"
@@ -1114,11 +1156,13 @@ object WarSubEngine {
         val stacks = state.stacks.toMutableMap()
         val flippedBySeat = linkedMapOf<Int, Card>()
         val pot = mutableListOf<Card>()
+        val contributed = linkedMapOf<Int, MutableList<Card>>()
         for (s in 0 until state.seatCount) {
             val st = stacks.getValue(s)
             if (st.isNotEmpty()) {
                 flippedBySeat[s] = st.first()
                 pot += st.first()
+                contributed.getOrPut(s) { mutableListOf() } += st.first()
                 stacks[s] = st.drop(1)
             }
         }
@@ -1133,7 +1177,8 @@ object WarSubEngine {
         var contenders = flippedBySeat.filterValues { warPower(it, flippedBySeat.values) == maxRank }.keys.toList()
         val warDown = state.ruleset.intRule("warFaceDownCount", 1).coerceIn(1, 4)
         var warCount = 0
-        while (contenders.size > 1 && warCount++ < 3) {
+        // Keep resolving the tie while the tied seats still have cards to wager; every war spends at least one card per seat.
+        while (contenders.size > 1) {
             val tieFlips = linkedMapOf<Int, Card>()
             for (s in contenders) {
                 val st = stacks.getValue(s)
@@ -1141,17 +1186,25 @@ object WarSubEngine {
                 val down = st.take(warDown.coerceAtMost((st.size - 1).coerceAtLeast(0)))
                 pot += down
                 val rest = st.drop(down.size)
+                contributed.getOrPut(s) { mutableListOf() } += down
                 if (rest.isNotEmpty()) {
                     tieFlips[s] = rest.first()
                     pot += rest.first()
+                    contributed.getOrPut(s) { mutableListOf() } += rest.first()
                     stacks[s] = rest.drop(1)
                 }
             }
             val topTie = tieFlips.values.maxOfOrNull { warPower(it, tieFlips.values) } ?: break
+            warCount++
             contenders = tieFlips.filterValues { warPower(it, tieFlips.values) == topTie }.keys.toList()
         }
-        val battleWinner = contenders.firstOrNull() ?: 0
-        stacks[battleWinner] = stacks.getValue(battleWinner) + pot
+        val battleWinner = contenders.singleOrNull()
+        if (battleWinner != null) {
+            stacks[battleWinner] = stacks.getValue(battleWinner) + pot
+        } else {
+            // Every tied seat ran out of cards before the war resolved: nobody wins the pot, so each seat takes back its own cards.
+            for ((s, cards) in contributed) stacks[s] = stacks.getValue(s) + cards
+        }
         val alive = stacks.filterValues { it.isNotEmpty() }.keys
         val matchWinner = when {
             alive.size == 1 -> alive.first()
@@ -1163,7 +1216,11 @@ object WarSubEngine {
             centerPile = pot.takeLast(state.seatCount),
             capturedCounts = stacks.mapValues { it.value.size },
             roundsPlayed = state.roundsPlayed + 1,
-            lastOutcomeNote = if (warCount > 0) "WAR! Seat ${battleWinner + 1} won ${pot.size} cards!" else "Seat ${battleWinner + 1} won battle (+${pot.size})",
+            lastOutcomeNote = when {
+                battleWinner == null -> "WAR unresolved: every tied seat ran out of cards, so each took back its own cards"
+                warCount > 0 -> "WAR! Seat ${battleWinner + 1} won ${pot.size} cards!"
+                else -> "Seat ${battleWinner + 1} won battle (+${pot.size})"
+            },
             winnerSeat = matchWinner
         )
     }

@@ -776,7 +776,13 @@ class TableMatchController(
             LayoutAddingEngine.FAMILY_ID -> {
                 when {
                     preset.id in CribbageSubEngine.PRESET_IDS -> {
-                        cribbageState = CribbageSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
+                        // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
+                        val countOut = !isPartnershipTable()
+                        cribbageState = CribbageSubEngine.createDeal(
+                            ruleset, n, shuffled, dealerSeat = dealerSeat,
+                            matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
+                            matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
+                        )
                     }
                     preset.id in SevensSubEngine.PRESET_IDS -> {
                         sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
