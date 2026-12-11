@@ -40,7 +40,7 @@
     "slapTens": "योग 10 पर स्लैप",
     "slapMarriage": "बादशाह+बेगम पर स्लैप",
     "falseSlapBurn": "गलत स्लैप पर दंड पत्ते",
-    "speedWrapAround": "स्पीड में K↔A जुड़ाव",
+    "speedWrapAround": "स्पीड में A↔2 जुड़ाव",
     "warFaceDownCount": "वॉर टाई में उल्टे पत्ते",
     "autoBurnFourOfAKind": "चार समान पत्ते स्वतः हटाएँ",
     "challengePenaltyWholePile": "पकड़े जाने पर पूरा ढेर लें",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "समान कॉलम = 0",
     "redKingsNegativeOne": "लाल बादशाह = -1",
     "snapDiscardEnabled": "त्वरित फेंक",
-    "speedWrapAround": "K↔A जुड़ाव",
+    "speedWrapAround": "A↔2 जुड़ाव",
     "autoBurnFourOfAKind": "4 समान हटाएँ",
     "challengePenaltyWholePile": "पूरा ढेर दंड",
     "dealerChoosesContract": "डीलर अनुबंध",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "चालू: स्पीड में इक्का, बादशाह और दुग्गी दोनों के साथ जुड़ सकता है।",
-      "false": "बंद: बादशाह और इक्के के बीच चक्रीय जुड़ाव नहीं होता।"
+      "false": "बंद: इक्का अब भी बादशाह से जुड़ता है, पर इक्का और दुग्गी नहीं जुड़ते।"
     },
     "warFaceDownCount": {
       "1": "1 उल्टा (क्लासिक): टाई होने पर हर खिलाड़ी 1 उल्टा और 1 खुला पत्ता रखता है।",

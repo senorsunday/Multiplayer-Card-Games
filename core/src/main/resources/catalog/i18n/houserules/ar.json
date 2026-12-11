@@ -40,7 +40,7 @@
     "slapTens": "صفع مجموع 10",
     "slapMarriage": "صفع الزواج (K+Q)",
     "falseSlapBurn": "عقوبة الصفع الخاطئ",
-    "speedWrapAround": "دوران K↔A في سبيد",
+    "speedWrapAround": "دوران A↔2 في سبيد",
     "warFaceDownCount": "أوراق التعادل المقلوبة في الحرب",
     "autoBurnFourOfAKind": "إبعاد الرباعيات تلقائياً",
     "challengePenaltyWholePile": "عقوبة الكومة الكاملة",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "الأعمدة = 0",
     "redKingsNegativeOne": "ملوك حمراء = -1",
     "snapDiscardEnabled": "تخلص فوري",
-    "speedWrapAround": "دوران K↔A",
+    "speedWrapAround": "دوران A↔2",
     "autoBurnFourOfAKind": "إبعاد الرباعيات",
     "challengePenaltyWholePile": "الكومة كاملة",
     "dealerChoosesContract": "اختيار الموزّع",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "مفعّل: يتصل الآس بالملك وبالاثنين في لعبة سبيد.",
-      "false": "معطّل: لا يوجد التفاف بين الملك والآس."
+      "false": "معطّل: يبقى الآس متصلاً بالملك، لكن لا يتصل الآس بالاثنين."
     },
     "warFaceDownCount": {
       "1": "ورقة مقلوبة: عند التعادل يضع كل لاعب ورقة مقلوبة وورقة مكشوفة.",

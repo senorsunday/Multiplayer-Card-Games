@@ -40,7 +40,7 @@
     "slapTens": "Tapik sa Kabuuang 10",
     "slapMarriage": "Tapik sa Marriage (K+Q)",
     "falseSlapBurn": "Parusa sa Maling Tapik",
-    "speedWrapAround": "Dugtong na K↔A sa Speed",
+    "speedWrapAround": "Dugtong na A↔2 sa Speed",
     "warFaceDownCount": "Nakataob na Baraha sa War",
     "autoBurnFourOfAKind": "Awtomatikong Tapon ng 4-of-a-Kind",
     "challengePenaltyWholePile": "Buong Tambak Kapag Nahuli",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Hanay = 0",
     "redKingsNegativeOne": "Pulang Hari = -1",
     "snapDiscardEnabled": "Snap Tapon",
-    "speedWrapAround": "Dugtong K↔A",
+    "speedWrapAround": "Dugtong A↔2",
     "autoBurnFourOfAKind": "Auto-Tapon 4",
     "challengePenaltyWholePile": "Buong Tambak",
     "dealerChoosesContract": "Dealer Pipili",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Naka-on: Puwedeng idugtong ang Ace sa King at sa 2 sa Speed.",
-      "false": "Naka-off: Hindi nagdurugtong ang King at Ace."
+      "false": "Naka-off: Nakadugtong pa rin ang Ace sa King, pero hindi na ang Ace at 2."
     },
     "warFaceDownCount": {
       "1": "1 Nakataob (Klasiko): Sa tabla, 1 nakataob at 1 nakaharap ang ilalapag.",

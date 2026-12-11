@@ -40,7 +40,7 @@
     "slapTens": "加埋等於10即拍",
     "slapMarriage": "K配Q婚姻牌即拍",
     "falseSlapBurn": "拍錯罰牌張數",
-    "speedWrapAround": "K與A循環相連",
+    "speedWrapAround": "A與2循環相連",
     "warFaceDownCount": "平手暗牌張數",
     "autoBurnFourOfAKind": "四條自動棄牌",
     "challengePenaltyWholePile": "捉吹牛罰全疊牌",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "同點直行=0",
     "redKingsNegativeOne": "紅K = -1",
     "snapDiscardEnabled": "搶先補棄",
-    "speedWrapAround": "K↔A 相連",
+    "speedWrapAround": "A↔2 相連",
     "autoBurnFourOfAKind": "四條自動棄",
     "challengePenaltyWholePile": "罰全疊牌",
     "dealerChoosesContract": "莊家選合約",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "開啟：Speed 入面 A 可以同時駁 K 同 2。",
-      "false": "關閉：K 同 A 唔可以循環相連。"
+      "false": "關閉：A 仍然可以駁 K，但 A 同 2 唔再相連。"
     },
     "warFaceDownCount": {
       "1": "1張暗牌 (經典)：平手時各蓋1張再翻1張決勝。",

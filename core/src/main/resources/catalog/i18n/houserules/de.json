@@ -40,7 +40,7 @@
     "slapTens": "Summe 10 klatschen",
     "slapMarriage": "Hochzeit (K+D) klatschen",
     "falseSlapBurn": "Strafe bei Fehlklatscher",
-    "speedWrapAround": "K↔A-Umbruch",
+    "speedWrapAround": "A↔2-Umbruch",
     "warFaceDownCount": "Verdeckte Karten bei Gleichstand",
     "autoBurnFourOfAKind": "Vierling automatisch ablegen",
     "challengePenaltyWholePile": "Ganzer Stapel als Strafe",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Gleiche Spalten = 0",
     "redKingsNegativeOne": "Rote Könige = -1",
     "snapDiscardEnabled": "Schnell-Abwurf",
-    "speedWrapAround": "K↔A-Umbruch",
+    "speedWrapAround": "A↔2-Umbruch",
     "autoBurnFourOfAKind": "Vierlinge ablegen",
     "challengePenaltyWholePile": "Ganzer Stapel",
     "dealerChoosesContract": "Geber wählt",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Ein: Asse verbinden in Speed sowohl mit Königen als auch mit Zweien.",
-      "false": "Aus: Kein Übergang zwischen König und Ass."
+      "false": "Aus: Ass folgt weiterhin auf König, aber Ass und 2 verbinden sich nicht."
     },
     "warFaceDownCount": {
       "1": "1 verdeckt (Klassisch): Bei Gleichstand legt jeder 1 Karte verdeckt und 1 offen.",

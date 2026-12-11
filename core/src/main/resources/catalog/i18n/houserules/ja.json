@@ -40,7 +40,7 @@
     "slapTens": "合計10スラップ",
     "slapMarriage": "マリッジ（K+Q）スラップ",
     "falseSlapBurn": "お手つきペナルティ",
-    "speedWrapAround": "スピードK↔A循環接続",
+    "speedWrapAround": "スピードA↔2循環接続",
     "warFaceDownCount": "戦争引き分け時の伏せ枚数",
     "autoBurnFourOfAKind": "4枚揃い自動捨て（ダウト）",
     "challengePenaltyWholePile": "ダウト失敗で場札全回収",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "縦揃い＝0",
     "redKingsNegativeOne": "赤K＝-1",
     "snapDiscardEnabled": "スナップ捨て",
-    "speedWrapAround": "K↔A循環",
+    "speedWrapAround": "A↔2循環",
     "autoBurnFourOfAKind": "4枚自動捨て",
     "challengePenaltyWholePile": "全回収罰則",
     "dealerChoosesContract": "親選択制",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "オン：スピードでAの上にKも2も出せる循環接続を有効にします。",
-      "false": "オフ：KとAの循環接続はありません。"
+      "false": "オフ：AとKは引き続きつながりますが、Aと2はつながりません。"
     },
     "warFaceDownCount": {
       "1": "伏せ1枚（基本）：引き分け時に1枚伏せて1枚表にします。",

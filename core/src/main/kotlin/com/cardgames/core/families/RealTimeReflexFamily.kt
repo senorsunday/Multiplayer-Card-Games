@@ -264,7 +264,7 @@ object RealTimeReflexFamily : GameFamilyEngine {
         HouseRuleSpec("slapTens", "Slap Adds-to-10", "Two consecutive number cards adding to 10 are slappable.", "false", listOf("true", "false")),
         HouseRuleSpec("slapMarriage", "Slap Marriage (K+Q)", "Consecutive King and Queen are slappable.", "false", listOf("true", "false")),
         HouseRuleSpec("falseSlapBurn", "False-Slap Burn", "Cards burned to bottom of pile on a false slap.", "1", listOf("1", "2")),
-        HouseRuleSpec("speedWrapAround", "K↔A Wrap-Around", "Allow Aces and Twos/Kings to wrap in Speed.", "true", listOf("true", "false")),
+        HouseRuleSpec("speedWrapAround", "A↔2 Wrap-Around", "Let an Ace connect to a 2 (as well as to a King) in Speed.", "true", listOf("true", "false")),
         HouseRuleSpec("warFaceDownCount", "War Tie Face-Down Cards", "Number of face-down cards laid during a War tie (1 = Classic, 3 = Standard US, 4 = Quadruple War).", "1", listOf("1", "3", "4"))
     )
 

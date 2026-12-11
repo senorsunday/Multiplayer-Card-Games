@@ -40,7 +40,7 @@
     "slapTens": "Palmotear suma 10",
     "slapMarriage": "Palmotear matrimonio (K+Q)",
     "falseSlapBurn": "Penalización por falsa palmada",
-    "speedWrapAround": "Enlace circular K↔A",
+    "speedWrapAround": "Enlace circular A↔2",
     "warFaceDownCount": "Cartas ocultas en empate de Guerra",
     "autoBurnFourOfAKind": "Descartar cuartetos automáticamente",
     "challengePenaltyWholePile": "Penalización de pila completa",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Columnas = 0",
     "redKingsNegativeOne": "Reyes rojos = -1",
     "snapDiscardEnabled": "Descarte rápido",
-    "speedWrapAround": "Enlace K↔A",
+    "speedWrapAround": "Enlace A↔2",
     "autoBurnFourOfAKind": "Descartar cuartetos",
     "challengePenaltyWholePile": "Pila completa",
     "dealerChoosesContract": "Repartidor elige",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Activado: los Ases conectan tanto con Reyes como con Doses en Speed.",
-      "false": "Desactivado: los Ases no enlazan circularmente con Reyes."
+      "false": "Desactivado: el As sigue enlazando con el Rey, pero no con el Dos."
     },
     "warFaceDownCount": {
       "1": "1 oculta (Clásica): en empate cada jugador pone 1 carta boca abajo y 1 boca arriba.",

@@ -40,7 +40,7 @@
     "slapTens": "Bater soma 10",
     "slapMarriage": "Bater casamento (R+D)",
     "falseSlapBurn": "Penalidade por batida falsa",
-    "speedWrapAround": "Ciclo Rei↔Ás",
+    "speedWrapAround": "Ciclo Ás↔2",
     "warFaceDownCount": "Cartas fechadas no empate de Guerra",
     "autoBurnFourOfAKind": "Descartar quadras automaticamente",
     "challengePenaltyWholePile": "Penalidade do monte inteiro",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Colunas = 0",
     "redKingsNegativeOne": "Reis vermelhos = -1",
     "snapDiscardEnabled": "Descarte rápido",
-    "speedWrapAround": "Ciclo R↔A",
+    "speedWrapAround": "Ciclo A↔2",
     "autoBurnFourOfAKind": "Descartar quadras",
     "challengePenaltyWholePile": "Monte inteiro",
     "dealerChoosesContract": "Carteador escolhe",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Ativado: Ás liga tanto com Rei quanto com 2 no Speed.",
-      "false": "Desativado: Ás não dá volta para o Rei."
+      "false": "Desativado: o Ás continua ligando com o Rei, mas não com o 2."
     },
     "warFaceDownCount": {
       "1": "1 fechada (Clássica): no empate, cada um baixa 1 fechada e 1 aberta.",

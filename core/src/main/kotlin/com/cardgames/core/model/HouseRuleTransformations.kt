@@ -289,7 +289,7 @@ object HouseRuleTransformationCatalog {
             triggerValue = "false",
             targetPresetId = "spit",
             targetGameName = "Strict-Adjacent Spit",
-            reason = "Disabling K↔A wrap-around plays by strict-adjacent Spit rules."
+            reason = "Disabling A↔2 wrap-around plays by strict-adjacent Spit rules."
         ),
 
         // Layout & Adding

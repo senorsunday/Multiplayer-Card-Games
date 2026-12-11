@@ -40,7 +40,7 @@
     "slapTens": "Плеск на суму 10",
     "slapMarriage": "Плеск на мар'яж (K+Q)",
     "falseSlapBurn": "Штраф за хибний плеск",
-    "speedWrapAround": "Замикання K↔A у Speed",
+    "speedWrapAround": "Замикання A↔2 у Speed",
     "warFaceDownCount": "Закриті карти у Війні",
     "autoBurnFourOfAKind": "Автоскидання каре",
     "challengePenaltyWholePile": "Штраф усією купою при блефі",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Стовпці = 0",
     "redKingsNegativeOne": "Червоні K = -1",
     "snapDiscardEnabled": "Швидке скидання",
-    "speedWrapAround": "Коло K↔A",
+    "speedWrapAround": "Коло A↔2",
     "autoBurnFourOfAKind": "Автоскид каре",
     "challengePenaltyWholePile": "Уся купа",
     "dealerChoosesContract": "Вибір дилера",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Увімкнено: у Speed Тузи з’єднуються як із Королями, так і з Двійками.",
-      "false": "Вимкнено: перехід K↔A заборонено."
+      "false": "Вимкнено: Туз і далі з’єднується з Королем, але не з Двійкою."
     },
     "warFaceDownCount": {
       "1": "1 закрита (Класика): при нічиїй кожен кладе 1 закриту й 1 відкриту карту.",

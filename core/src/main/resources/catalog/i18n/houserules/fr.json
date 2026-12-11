@@ -40,7 +40,7 @@
     "slapTens": "Taper somme = 10",
     "slapMarriage": "Taper mariage (R+D)",
     "falseSlapBurn": "Pénalité faux tap",
-    "speedWrapAround": "Boucle Roi↔As",
+    "speedWrapAround": "Boucle As↔2",
     "warFaceDownCount": "Cartes cachées en Bataille",
     "autoBurnFourOfAKind": "Défausse auto carré",
     "challengePenaltyWholePile": "Pénalité tas entier",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Colonnes = 0",
     "redKingsNegativeOne": "Rois rouges = -1",
     "snapDiscardEnabled": "Défausse rapide",
-    "speedWrapAround": "Boucle R↔A",
+    "speedWrapAround": "Boucle A↔2",
     "autoBurnFourOfAKind": "Défausse carrés",
     "challengePenaltyWholePile": "Tas entier",
     "dealerChoosesContract": "Choix donneur",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Activé : les As s’enchaînent avec les Rois comme avec les 2 dans Speed.",
-      "false": "Désactivé : pas de liaison circulaire entre Roi et As."
+      "false": "Désactivé : l'As s'enchaîne toujours avec le Roi, mais plus avec le 2."
     },
     "warFaceDownCount": {
       "1": "1 cachée (Classique) : en égalité, chacun pose 1 carte cachée puis 1 face visible.",

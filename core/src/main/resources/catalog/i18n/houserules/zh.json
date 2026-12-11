@@ -40,7 +40,7 @@
     "slapTens": "相加等于 10 即拍",
     "slapMarriage": "王后配 (K+Q) 即拍",
     "falseSlapBurn": "误拍罚牌张数",
-    "speedWrapAround": "Speed 中 K↔A 循环相连",
+    "speedWrapAround": "Speed 中 A↔2 循环相连",
     "warFaceDownCount": "战争平局盖牌张数",
     "autoBurnFourOfAKind": "四条自动弃牌",
     "challengePenaltyWholePile": "质疑失败收整堆",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "同点竖列=0",
     "redKingsNegativeOne": "红K = -1",
     "snapDiscardEnabled": "快速跟弃",
-    "speedWrapAround": "K↔A 循环",
+    "speedWrapAround": "A↔2 循环",
     "autoBurnFourOfAKind": "四条自动弃",
     "challengePenaltyWholePile": "收走整堆",
     "dealerChoosesContract": "庄家选合约",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "开启：Speed 中 A 可同时衔接 K 与 2。",
-      "false": "关闭：K 与 A 之间不可循环相连。"
+      "false": "关闭：A 仍可衔接 K，但 A 与 2 不再相连。"
     },
     "warFaceDownCount": {
       "1": "盖1张（经典）：平局时各盖 1 张再翻 1 张决胜负。",

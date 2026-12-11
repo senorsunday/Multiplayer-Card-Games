@@ -40,7 +40,7 @@
     "slapTens": "Batti su somma 10",
     "slapMarriage": "Batti su matrimonio (R+D)",
     "falseSlapBurn": "Penalità battuta falsa",
-    "speedWrapAround": "Ciclo Re↔Asso",
+    "speedWrapAround": "Ciclo Asso↔2",
     "warFaceDownCount": "Carte coperte in pareggio di Guerra",
     "autoBurnFourOfAKind": "Scarto automatico poker",
     "challengePenaltyWholePile": "Penalità intero mazzo",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "Colonne = 0",
     "redKingsNegativeOne": "Re rossi = -1",
     "snapDiscardEnabled": "Scarto rapido",
-    "speedWrapAround": "Ciclo R↔A",
+    "speedWrapAround": "Ciclo A↔2",
     "autoBurnFourOfAKind": "Scarta poker",
     "challengePenaltyWholePile": "Intero mazzo",
     "dealerChoosesContract": "Scelta mazziere",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "Attivo: gli Assi si collegano sia ai Re sia ai 2 a Speed.",
-      "false": "Disattivo: nessun ciclo fra Re e Asso."
+      "false": "Disattivo: l'Asso si collega ancora al Re, ma non al 2."
     },
     "warFaceDownCount": {
       "1": "1 coperta (Classica): in pareggio si calano 1 coperta e 1 scoperta.",

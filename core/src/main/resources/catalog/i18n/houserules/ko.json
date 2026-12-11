@@ -40,7 +40,7 @@
     "slapTens": "합계 10 슬랩",
     "slapMarriage": "매리지(K+Q) 슬랩",
     "falseSlapBurn": "오타 슬랩 벌칙",
-    "speedWrapAround": "스피드 K↔A 순환 연결",
+    "speedWrapAround": "스피드 A↔2 순환 연결",
     "warFaceDownCount": "워 무승부 뒷면 카드 수",
     "autoBurnFourOfAKind": "포카드 자동 버리기",
     "challengePenaltyWholePile": "도전 실패 시 더미 전체 회수",
@@ -150,7 +150,7 @@
     "cancelMatchingColumns": "세로줄 = 0",
     "redKingsNegativeOne": "빨간 K = -1",
     "snapDiscardEnabled": "즉시 버리기",
-    "speedWrapAround": "K↔A 순환",
+    "speedWrapAround": "A↔2 순환",
     "autoBurnFourOfAKind": "포카드 자동제거",
     "challengePenaltyWholePile": "전체 더미 회수",
     "dealerChoosesContract": "딜러 계약 선택",
@@ -407,7 +407,7 @@
     },
     "speedWrapAround": {
       "true": "켜짐: 스피드에서 A가 K와 2 양쪽 모두와 이어집니다.",
-      "false": "꺼짐: K와 A 사이의 순환 연결을 허용하지 않습니다."
+      "false": "꺼짐: A는 여전히 K와 이어지지만 A와 2는 이어지지 않습니다."
     },
     "warFaceDownCount": {
       "1": "뒷면 1장 (클래식): 무승부 시 1장 뒷면, 1장 앞면으로 대결합니다.",

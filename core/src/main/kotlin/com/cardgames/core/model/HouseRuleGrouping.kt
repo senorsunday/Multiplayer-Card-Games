@@ -59,7 +59,7 @@ object HouseRuleGrouper {
         "cancelMatchingColumns" to "Matching Cols = 0",
         "redKingsNegativeOne" to "Red Kings = -1",
         "snapDiscardEnabled" to "Snap Match",
-        "speedWrapAround" to "K↔A Wrap",
+        "speedWrapAround" to "A↔2 Wrap",
         "autoBurnFourOfAKind" to "Auto-Burn Quads",
         "challengePenaltyWholePile" to "Whole-Pile Penalty",
         "dealerChoosesContract" to "Dealer Picks Contract",
