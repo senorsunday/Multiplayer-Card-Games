@@ -29,6 +29,13 @@ data class RatscrewState(
                 if (flipsPlayed < 300 && RealTimeReflexEngine.isSlappable(centerPile, ruleset)) {
                     return null
                 }
+                // A face-card challenge is still open against the only seat with cards: let that
+                // defender respond (the challenger may yet win the pile and return to play).
+                val owner = challengeOwnerSeat
+                val defender = live.singleOrNull()
+                if (flipsPlayed < 300 && owner != null && defender != null && defender != owner) {
+                    return null
+                }
                 return live.singleOrNull() ?: pendingChallengeAwardSeat ?: challengeOwnerSeat ?: 0
             }
             return if (flipsPlayed >= 300) stacks.maxByOrNull { it.value.size }?.key else null
