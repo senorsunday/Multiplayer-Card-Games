@@ -981,7 +981,10 @@ object WarSubEngine {
         if (isMoney) {
             val pictures = shuffledCards.filter { it.rank in 11..13 }
             val numerals = shuffledCards.filterNot { it.rank in 11..13 }
-            val banks = (0 until seatCount).associateWith { s -> pictures.filterIndexed { i, _ -> i % seatCount == s } }
+            // Deal each court rank round-robin on its own so every seat banks an even share of Kings, Queens, and Jacks.
+            val banks = (0 until seatCount).associateWith { s ->
+                (13 downTo 11).flatMap { rank -> pictures.filter { it.rank == rank }.filterIndexed { i, _ -> i % seatCount == s } }
+            }
             val stacks = (0 until seatCount).associateWith { s -> numerals.filterIndexed { i, _ -> i % seatCount == s } }
             return WarDealState(
                 ruleset = ruleset,
