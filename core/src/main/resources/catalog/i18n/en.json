@@ -1652,8 +1652,8 @@
     "matatu-uganda": {
       "displayName": "Matatu (Ugandan Seven-Card Shedding)",
       "summary": "Uganda & East Africa's national 52-card shedding favorite with 7-card hands, a face-up 'Kikopo' Cutter trump card, +2 Twos, Jump Jacks, and Ace suit calls!",
-      "objective": "Empty your 7-card Hand first—or hold the lowest point count when the Stock runs dry!",
-      "turnFlow": "Match suit or rank; 2=+2 draw, J/8=Jump, A=change suit, and 7 of the Cutter suit ('Kikopo') ends the round on the spot!",
+      "objective": "Empty your 7-card Hand first—or hold the lowest point count when the 7 Cutter card ends the round!",
+      "turnFlow": "Match suit or rank; 2=+2 draw, J/8=Jump, A=change suit, and 7 of the Cutter suit ('Kikopo') ends the round on the spot! When the Stock runs dry, the discard pile is reshuffled into a new Stock.",
       "scoringSummary": "First to 0 cards wins (or lowest leftover hand points if ended via the 7 Cutter card!).",
       "history": "Matatu (named after East Africa's iconic shared minibuses!) is Uganda's national 7-card shedding card game, distinguished by its face-up 'Kikopo' Cutter trump card that can dramatically halt a round early via the 7 of the Cutter suit.",
       "funFact": "Named after Uganda's iconic minibuses ('matatus')—capturing the fast, bustling rhythm of Kampala city life!—Matatu is Uganda's beloved national card game.",
