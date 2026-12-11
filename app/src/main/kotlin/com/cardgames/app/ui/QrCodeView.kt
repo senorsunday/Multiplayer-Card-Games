@@ -89,20 +89,19 @@ fun QrCodeView(
                 extendedMatrix != null -> BoxWithConstraints {
                     // Below 2dp per module most cameras can't read the code: say so and offer the other ways.
                     val available = maxWidth
-                    val fits = available >= extendedDp
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!fits) {
-                            Text(
-                                text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.Black,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.widthIn(max = available)
-                            )
-                        }
+                    val minimumDp = ((extendedMatrix.size + 4) * 2).dp
+                    if (available < minimumDp) {
+                        Text(
+                            text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Black,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = available)
+                        )
+                    } else {
                         Canvas(
                             modifier = Modifier
-                                .size(if (fits) extendedDp else available)
+                                .size(if (available >= extendedDp) extendedDp else available)
                                 .background(Color.White)
                         ) {
                             val quiet = 2

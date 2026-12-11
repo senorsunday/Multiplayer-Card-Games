@@ -1554,6 +1554,10 @@ class AppViewModel(
         val hub = MixedSeatHub(connections, preset.playTempo)
         mixedHub = hub
         mixedJoinInfo.clear()
+        // Browser Players who registered in the lobby already hold their Seats: they aren't waiting.
+        synchronized(browserTokenToSeat) {
+            browserTokenToSeat.values.forEach { (seat, _) -> hub.markBrowserJoined(seat) }
+        }
         val composite = ensureHubComposite(preset, ruleset, seats.size, hub)
         startRequiredSeatTransports(hub, composite, preset)
 
@@ -1801,9 +1805,8 @@ class AppViewModel(
             ?: return current
         rebuilt.localeTag = current.localeTag
         if (hub != null) {
-            // Start from this screen's old Seats, so a Seat that just left the screen triggers a handoff.
-            rebuilt.screenSharingSeats = current.screenSharingSeats
-            rebuilt.screenSharingSeats = hub.localSeats()
+            // Keep the hand on show and any owed handoff, so a Seat that just left the screen triggers one.
+            rebuilt.continueScreenViewFrom(current, hub.localSeats())
         }
         sessionCoordinator.updateActiveMatchContext(rebuilt.matchId, rebuilt.seats)
         _uiState.update { st ->
@@ -1909,15 +1912,17 @@ class AppViewModel(
         }
         val fresh = r.actionHistory.drop(history.size)
         if (fresh.any { it.split(":").getOrNull(1)?.toIntOrNull() != seat }) return reject("That reply contains moves for other Seats.")
-        // Try the whole reply on a copy first, so a bad move part-way through changes nothing here.
-        val trial = runCatching {
-            TableMatchController.fromResyncState(controller.exportResyncState(), controller.preset, controller.playMode)
-        }.getOrNull() ?: return reject("Couldn't check that reply. Send the latest turn again.")
-        if (!fresh.all { trial.applySerializedAction(it) }) return reject("A move in that reply isn't legal here.")
-        for (entry in fresh) {
-            if (!controller.applySerializedAction(entry)) return reject("A move in that reply isn't legal here.")
-            sessionCoordinator.broadcastMove(controller.matchId, seat, entry)
+        // All or nothing: a bad move part-way through leaves this table as it was.
+        val result = TableMatchController.applyAllOrNothing(controller, fresh)
+        if (result.controller !== controller) {
+            _uiState.update { st ->
+                val screen = st.screen as? AppScreen.ActiveTable
+                if (screen?.controller !== controller) st
+                else st.copy(screen = screen.copy(controller = result.controller), tableTick = st.tableTick + 1)
+            }
         }
+        if (!result.applied) return reject("A move in that reply isn't legal here.")
+        for (entry in fresh) sessionCoordinator.broadcastMove(controller.matchId, seat, entry)
         recordDealReplayIfComplete(controller)
         if (known == null && hub.bindTurnCodeSigner(seat, packet.senderPeerId)) {
             val signerName = BotIdentityCatalog.sanitizeHumanName(packet.senderName.take(24), fallback = name)
@@ -3341,6 +3346,8 @@ class AppViewModel(
                 webHostPlayers = emptyMap()
             )
         }
+        // Mid-match, the Seat Connections view shows the host address; drop it now.
+        refreshSeatConnectionsView()
     }
 
     private fun notifyWebStateChanged() {
@@ -3437,6 +3444,7 @@ class AppViewModel(
                 if (!existingToken.isNullOrBlank()) {
                     // Reconnect only if the reservation still matches a seat at the current table.
                     validBrowserSeatForToken(existingToken)?.let { (seatIdx, savedName) ->
+                        if (activeMixedHub?.markBrowserJoined(seatIdx) == true) refreshSeatConnectionsView()
                         return CardWebJoinResult(ok = true, token = existingToken, seatIndex = seatIdx, displayName = savedName)
                     }
                 }

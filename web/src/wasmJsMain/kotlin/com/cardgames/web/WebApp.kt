@@ -103,7 +103,8 @@ class WebAppState {
         // Any table session that stops being shown is closed: its links don't outlive the screen.
         val closedLeaving = leaving != null && leaving !== arriving
         if (closedLeaving) leaving!!.close()
-        if (arriving != null && arriving !is GuestSession) replacePendingGuestLink(null)
+        // Leaving Join abandons its join attempt; a guest table that opened from it already took the link.
+        if (screen !is WebScreen.Join) replacePendingGuestLink(null)
         if (screen.isTab) {
             backStack.clear()
             if (screen != WebScreen.Home) backStack += WebScreen.Home
@@ -129,6 +130,7 @@ class WebAppState {
         confirmLeaveTable = false
         val previous = backStack.removeLastOrNull() ?: WebScreen.Home
         (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }?.close()
+        if (previous !is WebScreen.Join) replacePendingGuestLink(null)
         screen = previous
     }
 

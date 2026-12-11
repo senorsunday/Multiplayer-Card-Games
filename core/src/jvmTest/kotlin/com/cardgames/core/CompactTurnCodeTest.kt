@@ -97,6 +97,10 @@ class CompactTurnCodeTest {
         // Text after a QR code isn't payload, even though Base45 allows spaces.
         assertEquals(packet, MessageTurnCodec.decode("$qr A"))
         assertEquals(packet, MessageTurnCodec.decode("$qr and thanks"))
+        // Suffixes that are themselves valid Base45 (one, two or three more characters).
+        for (suffix in listOf(" 0", " 00", " 000", " 00 00", " ABC DEF")) {
+            assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
+        }
         // A code-like name before the real link doesn't hide the link.
         assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
     }

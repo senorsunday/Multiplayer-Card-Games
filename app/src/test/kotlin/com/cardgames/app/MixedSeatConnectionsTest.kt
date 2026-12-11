@@ -140,6 +140,26 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun browserPlayersFromTheLobbyDontLeaveTheirSeatsWaiting() {
+        val hub = MixedSeatHub(
+            mapOf(
+                0 to ConnectionKind.PASS_AND_PLAY,
+                1 to ConnectionKind.WIFI_BROWSER_HOST,
+                2 to ConnectionKind.WIFI_BROWSER_HOST,
+                3 to ConnectionKind.SAME_WIFI
+            ),
+            PlayTempo.TURN_BASED
+        )
+        assertEquals(setOf(1, 2, 3), hub.awaitingSeats())
+        // Seat 1 registered in the lobby; the match start marks it, as a reconnect would again.
+        assertTrue(hub.markBrowserJoined(1))
+        assertFalse("Marking twice is harmless", hub.markBrowserJoined(1))
+        assertFalse("Only Browser Host Seats take browser Players", hub.markBrowserJoined(3))
+        assertEquals(setOf(2, 3), hub.awaitingSeats())
+        assertNull("A Wi-Fi device can't take a browser Seat", hub.bindLivePeer("eve", TransportChannelKind.LOCAL_WEB_HOST))
+    }
+
+    @Test
     fun hubPlaysOneMatchOverWifiRelayAndTurnCodesAtOnce() {
         val lan = InMemoryTransportHub()
         val relay = InMemoryTransportHub()

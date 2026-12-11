@@ -86,20 +86,20 @@ object MessageTurnCodec {
     }
 
     /**
-     * Base45 can contain spaces, so pasted text after a QR code can look like more payload. Find
-     * where the frame really ends: the longest prefix (cut at a space) that decodes to a turn frame.
+     * Base45 can contain spaces, so pasted text after a QR code can look like more payload, and
+     * some of it (" 00", say) even decodes. Find where the frame really ends: the shortest prefix,
+     * cut at a space or not at all, that decodes to a whole turn whose checksum matches. A shorter
+     * cut inside the real frame fails that checksum, so the first one that passes is the frame.
      */
     private fun qrTokenAtFrameBoundary(token: String): String? {
         val payload = token.removePrefix(QR_PREFIX)
-        fun isFrame(p: String) = runCatching { Base45.decode(p) }.getOrNull()?.let { it.isNotEmpty() && it[0] == COMPACT_MAGIC } == true
-        if (isFrame(payload)) return token
-        var cut = payload.lastIndexOf(' ')
-        while (cut >= 8) {
-            val candidate = payload.substring(0, cut)
-            if (isFrame(candidate)) return QR_PREFIX + candidate
-            cut = payload.lastIndexOf(' ', cut - 1)
+        fun isWholeFrame(p: String): Boolean {
+            val bytes = runCatching { Base45.decode(p) }.getOrNull() ?: return false
+            if (bytes.isEmpty() || bytes[0] != COMPACT_MAGIC) return false
+            return runCatching { decodeCompressedBytes(bytes) }.isSuccess
         }
-        return null
+        val cuts = payload.indices.filter { it >= 8 && payload[it] == ' ' } + payload.length
+        return cuts.firstOrNull { isWholeFrame(payload.substring(0, it)) }?.let { QR_PREFIX + payload.substring(0, it) }
     }
 
     /**

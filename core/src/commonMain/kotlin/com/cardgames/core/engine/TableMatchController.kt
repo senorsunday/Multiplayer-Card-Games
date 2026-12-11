@@ -276,6 +276,18 @@ class TableMatchController(
             updatePrivacyHandoffIfNeeded()
         }
 
+    /**
+     * For a controller rebuilt from [previous]'s state (after a Seat change): carry over which hand
+     * this screen was showing and any handoff still owed, then apply [screenSeats]. Replaying the
+     * moves alone can't know which Seats shared the screen, so it may pick another viewed Seat.
+     */
+    fun continueScreenViewFrom(previous: TableMatchController, screenSeats: Set<Int>?) {
+        screenSharingSeats = previous.screenSharingSeats
+        lastHumanSeatViewed = previous.lastHumanSeatViewed
+        awaitingHandoffSeat = previous.awaitingHandoffSeat
+        screenSharingSeats = screenSeats
+    }
+
     /** True when this screen has no Local Seat at all (a Hub showing the table only). */
     private val hasNoScreenSeat: Boolean get() = screenSharingSeats?.isEmpty() == true
 
@@ -1856,7 +1868,9 @@ class TableMatchController(
         var legalIds = emptySet<Int>()
         var faceDown = emptySet<Int>()
         val dealPrefix = GameplayLocalization.banner("dealPrefixFormat", loc, dealNumber)
-        var banner = "$dealPrefix • ${GameplayLocalization.banner("turnFormat", loc, seatName(active))}"
+        // Shown instead of a game's own banner when the hand is hidden: many banners describe the hand.
+        val publicBanner = "$dealPrefix • ${GameplayLocalization.banner("turnFormat", loc, seatName(active))}"
+        var banner = publicBanner
         val buttons = mutableListOf<TableActionButton>()
         val phase = currentPhase()
 
@@ -2680,7 +2694,7 @@ class TableMatchController(
             viewingSeatIndex = viewer,
             activeSeatIndex = active,
             awaitingPrivacyHandoffForSeat = if (spectating || forceViewerSeat) null else awaitingHandoffSeat,
-            statusBanner = banner,
+            statusBanner = if (redactPrivateHand) publicBanner else banner,
             tableCards = tableCards,
             handCards = effectiveHand,
             legalCardIds = effectiveLegalIds,
@@ -3566,6 +3580,31 @@ class TableMatchController(
          * Deterministically restores an in-progress P2P match from a host [TableMessage.ResyncState]
          * payload (Issue #59), replaying the exact seed and action history and restoring bot-held seats.
          */
+        /** What [applyAllOrNothing] left: the controller to keep using, and whether the moves went in. */
+        class AtomicApplyResult(val controller: TableMatchController, val applied: Boolean)
+
+        /**
+         * Applies [entries] to [current] all or nothing, as a turn-code reply needs. The moves are
+         * tried on a rebuilt copy first; if one is refused, [current] is untouched. If the copy
+         * accepts them but [current] then refuses one part-way, the result holds a rebuild of the
+         * state from before the import (same screen view), so no half reply stays applied.
+         */
+        fun applyAllOrNothing(current: TableMatchController, entries: List<String>): AtomicApplyResult {
+            val before = current.exportResyncState()
+            val trial = runCatching { fromResyncState(before, current.preset, current.playMode) }.getOrNull()
+                ?: return AtomicApplyResult(current, applied = false)
+            if (!entries.all { trial.applySerializedAction(it) }) return AtomicApplyResult(current, applied = false)
+            val viewed = current.lastHumanSeatViewed
+            val owedHandoff = current.awaitingHandoffSeat
+            if (entries.all { current.applySerializedAction(it) }) return AtomicApplyResult(current, applied = true)
+            val restored = fromResyncState(before, current.preset, current.playMode)
+            restored.localeTag = current.localeTag
+            restored.screenSharingSeats = current.screenSharingSeats
+            restored.lastHumanSeatViewed = viewed
+            restored.awaitingHandoffSeat = owedHandoff
+            return AtomicApplyResult(restored, applied = false)
+        }
+
         fun fromResyncState(
             resync: TableMessage.ResyncState,
             preset: PresetMetadata,

@@ -50,6 +50,10 @@ class RelayLink(
     private val seenIds = HashMap<String, MutableSet<Int>>()
     private val highestId = HashMap<String, Int>()
     /** Fragments of messages still arriving, by "peer:msgId", with when they started and their size so far. */
+    /** Bumped when the socket drops, or (per peer) when a peer leaves: a key derived before then is stale. */
+    private var socketEpoch = 0
+    private val peerEpoch = HashMap<String, Int>()
+
     private class Pending(val from: String, val parts: Array<String?>, val startedMs: Double) { var bytes = 0 }
     private val chunkBuffers = HashMap<String, Pending>()
     private val safetyCodes = HashMap<String, String>()
@@ -111,8 +115,13 @@ class RelayLink(
         socketId = null
         val lost = connected.toList()
         connected.clear()
+        socketEpoch++
         peerKeys.values.forEach { forgetKey(it) }
         peerKeys.clear()
+        peerPubs.clear(); sentKx.clear()
+        // The link's own key pair belonged to that socket's session; a new one is made on reopening.
+        if (keyPairId.isNotEmpty()) forgetKey(keyPairId)
+        keyPairId = ""
         chunkBuffers.clear()
         for (p in lost) listener.onPeerDisconnected(this, p)
         if (!closed) {
@@ -142,6 +151,7 @@ class RelayLink(
             }
             "peer_left" -> {
                 val left = JsonText.string(text, "peerId").orEmpty()
+                peerEpoch[left] = (peerEpoch[left] ?: 0) + 1
                 peerKeys.remove(left)?.let { forgetKey(it) }; peerPubs.remove(left); sentKx.remove(left)
                 dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
@@ -188,9 +198,12 @@ class RelayLink(
             if (from !in sentKx) initiateKeyExchange(from)
             return
         }
+        val epoch = socketEpoch
+        val peerAt = peerEpoch[from]
         derive(keyPairId, remotePub, localPeerId, from) { keyId ->
             if (keyId.isEmpty()) return@derive
-            if (closed) {
+            // Closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
+            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
                 forgetKey(keyId)
                 return@derive
             }
@@ -219,6 +232,8 @@ class RelayLink(
             val pending = chunkBuffers[key] ?: run {
                 // Bound what a peer can leave half-sent: a few messages each, and a total for the link.
                 if (chunkBuffers.values.count { it.from == from } >= MAX_PENDING_PER_PEER) return
+                // Expiry also runs on a timer, so a message nobody finishes doesn't wait for more traffic.
+                later(FRAGMENT_TTL_MS.toInt() + 1_000) { if (!closed) expireFragments() }
                 Pending(from, arrayOfNulls(total), Browser.nowMs().toDouble()).also { chunkBuffers[key] = it }
             }
             val parts = pending.parts
@@ -357,6 +372,9 @@ class RelayLink(
         }
     }
 }
+
+@JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
+private external fun later(ms: Int, cb: () -> Unit)
 
 @JsFun("(id) => window.mcgE2E.forget(id)")
 private external fun forgetKey(id: String)

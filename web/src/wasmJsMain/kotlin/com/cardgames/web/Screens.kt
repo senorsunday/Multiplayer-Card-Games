@@ -556,14 +556,19 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
     var session: GuestSession? = null
     var hubPeer: String = ""
 
+    /** True while [link] is still the join attempt on show; an abandoned attempt stays quiet. */
+    fun isCurrent(link: PeerLink): Boolean = app.pendingGuestLink === link
+
     override fun onPeerConnected(link: PeerLink, peerId: String) {
+        if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
         onStatus("Connected. Waiting for the host to seat you…")
         link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName))
     }
 
     override fun onPeerDisconnected(link: PeerLink, peerId: String) {
-        session?.onDisconnected() ?: onStatus("The host left.")
+        val s = session
+        if (s != null) s.onDisconnected() else if (isCurrent(link)) onStatus("The host left.")
     }
 
     override fun onMessage(link: PeerLink, peerId: String, message: TableMessage) {
@@ -572,13 +577,13 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
             existing.onMessage(message)
             return
         }
+        // Only the latest join attempt may open a table; an abandoned one closes quietly.
+        if (!isCurrent(link)) {
+            link.close()
+            return
+        }
         when (message) {
             is TableMessage.ResyncState -> {
-                // Only the latest join attempt may open a table; an abandoned one closes quietly.
-                if (app.pendingGuestLink !== link) {
-                    link.close()
-                    return
-                }
                 val preset = app.registry.getPreset(message.presetId) ?: return onStatus("The host is playing a game this version doesn't know.")
                 val s = GuestSession(app.profile, app.registry, link, peerId, message, preset)
                 session = s
@@ -590,19 +595,28 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
         }
     }
 
-    override fun onStatus(link: PeerLink, status: String) = onStatus(status)
+    override fun onStatus(link: PeerLink, status: String) {
+        if (session != null || isCurrent(link)) onStatus(status)
+    }
 }
 
 private fun joinRelay(app: WebAppState, room: String, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
     app.replacePendingGuestLink(link)
-    link.join(room, onJoined = { onStatus("In room $it. Securing the connection…") }, onError = { onStatus(it) })
+    link.join(
+        room,
+        onJoined = { if (wiring.isCurrent(link)) onStatus("In room $it. Securing the connection…") },
+        onError = { if (wiring.isCurrent(link)) onStatus(it) }
+    )
 }
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
-    val link = RtcLink.acceptOffer(offer, wiring) { _, answer -> onAnswer(answer) }
+    val link = RtcLink.acceptOffer(offer, wiring) { answeredLink, answer ->
+        // An answer for an attempt the player has left behind is dropped with it.
+        if (wiring.isCurrent(answeredLink)) onAnswer(answer)
+    }
     app.replacePendingGuestLink(link)
 }
 

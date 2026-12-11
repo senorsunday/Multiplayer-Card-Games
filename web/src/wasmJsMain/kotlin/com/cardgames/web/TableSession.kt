@@ -592,13 +592,13 @@ class HubSession(
         }
         val fresh = r.actionHistory.drop(history.size)
         if (fresh.any { it.split(":").getOrNull(1)?.toIntOrNull() != seat }) return "That reply contains moves for other Seats."
-        // Check the whole reply on a copy first, so a bad move part-way through changes nothing here.
-        val trial = runCatching { TableMatchController.fromResyncState(controller.exportResyncState(), preset, controller.playMode) }.getOrNull()
-            ?: return "Couldn't check that reply. Send the latest turn again."
-        if (!fresh.all { trial.applySerializedAction(it) }) return "A move in that reply isn't legal here."
-        for (entry in fresh) {
-            if (!controller.applySerializedAction(entry)) return "A move in that reply isn't legal here."
+        // All or nothing: a bad move part-way through leaves this table as it was.
+        val result = TableMatchController.applyAllOrNothing(controller, fresh)
+        if (result.controller !== controller) {
+            controller = result.controller
+            changed()
         }
+        if (!result.applied) return "A move in that reply isn't legal here."
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
         turnSequence++
