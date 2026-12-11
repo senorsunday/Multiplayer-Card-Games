@@ -35,10 +35,14 @@ class LocalStoreAndStatsTest {
             completedAtEpochMs = 3000L
         )
         store.recordCompletedDeal(replay)
-        assertFalse(replay.isRealTimeSummaryOnly)
-        assertNull("Folded hand must never be stored in replay", replay.shownHandsByPeer["p2"])
-        assertEquals(listOf("SA", "HA"), replay.shownHandsByPeer["p1"])
-        assertTrue("p2" in replay.redactedFoldedPeers)
+        val stored = store.listDealHistory("texas-holdem").single()
+        assertEquals("deal-poker-9", stored.dealId)
+        assertFalse(stored.isRealTimeSummaryOnly)
+        assertNull("Folded hand must never be stored in replay", stored.shownHandsByPeer["p2"])
+        assertEquals(listOf("SA", "HA"), stored.shownHandsByPeer["p1"])
+        assertEquals(listOf("SK", "HK"), stored.shownHandsByPeer["p3"])
+        assertTrue("p2" in stored.redactedFoldedPeers)
+        assertEquals(listOf("p1 raises 50", "p2 folds", "p3 calls"), stored.events)
 
         // Real-Time replay stores concise summary only (max 25 events)
         val rtReplay = DealReplayRecorder.recordDeal(

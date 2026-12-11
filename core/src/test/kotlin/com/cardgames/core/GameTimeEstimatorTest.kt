@@ -84,6 +84,13 @@ class GameTimeEstimatorTest {
         val noStack = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("stackDrawPenalties", "false"))
         assertTrue(noStack.adjustedMaxMinutes < crazyBase.adjustedMaxMinutes)
 
+        val dropInNoTimer = GameTimeEstimator.estimate(
+            crazy,
+            crazy.defaultRuleset.copy(
+                matchMode = MatchMode.DROP_IN,
+                turnTimer = TurnTimerConfig(enabled = false, secondsPerTurn = 15)
+            )
+        )
         val fastDropIn = GameTimeEstimator.estimate(
             crazy,
             crazy.defaultRuleset.copy(
@@ -91,6 +98,7 @@ class GameTimeEstimatorTest {
                 turnTimer = TurnTimerConfig(enabled = true, secondsPerTurn = 15)
             )
         )
+        assertTrue("A 15-second turn timer alone must shorten Drop-In play", fastDropIn.adjustedMaxMinutes < dropInNoTimer.adjustedMaxMinutes)
         assertTrue(fastDropIn.adjustedMaxMinutes < crazyBase.adjustedMaxMinutes)
 
         // Adding more seats lengthens play

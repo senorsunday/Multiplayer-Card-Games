@@ -181,8 +181,24 @@ class LocalizationAuditRegressionTest {
         assertEquals("Expected 19 gameplay sections", 19, enSections.size)
         val specRegex = Regex("%(?:(\\d+)\\$)?([sd])")
 
+        // Argument contract of a pattern: position -> type, allowing translators to reorder with %n$
+        fun argTypes(pattern: String): Map<Int, String> {
+            val types = linkedMapOf<Int, String>()
+            var nextPos = 1
+            for (m in specRegex.findAll(pattern)) {
+                val pos = m.groupValues[1].toIntOrNull() ?: nextPos++
+                types[pos] = m.groupValues[2]
+            }
+            return types
+        }
+
         for (loc in allLocales) {
             val lang = loc.code
+            // loadedSections falls back to English when a locale file is missing; require the real resource.
+            assertNotNull(
+                "Missing catalog/i18n/gameplay/$lang.json",
+                CatalogLocalizationRegistry.loadJsonObjectResource("catalog/i18n/gameplay/$lang.json")
+            )
             val sections = GameplayLocalization.loadedSections(lang)
             assertEquals("Section mismatch in gameplay/$lang.json", enSections.keys, sections.keys)
             for ((sectionName, enMap) in enSections) {
@@ -192,18 +208,18 @@ class LocalizationAuditRegressionTest {
                     val value = requireNotNull(locMap[key])
                     assertTrue("Blank value at gameplay/$lang.json:$sectionName.$key", value.isNotBlank())
 
-                    // Verify every pattern formats cleanly with positional & typed args
-                    val matches = specRegex.findAll(value).toList()
-                    if (matches.isNotEmpty()) {
-                        val argTypes = linkedMapOf<Int, String>()
-                        var nextPos = 1
-                        for (m in matches) {
-                            val pos = m.groupValues[1].toIntOrNull() ?: nextPos++
-                            argTypes[pos] = m.groupValues[2]
-                        }
-                        val maxPos = argTypes.keys.maxOrNull() ?: 0
+                    // The translation must take exactly the English arguments (same positions & types),
+                    // and format cleanly with the arguments the English caller supplies.
+                    val enTypes = argTypes(enValue)
+                    assertEquals(
+                        "Argument contract mismatch in gameplay/$lang.json:$sectionName.$key ('$value' vs English '$enValue')",
+                        enTypes,
+                        argTypes(value)
+                    )
+                    if (enTypes.isNotEmpty()) {
+                        val maxPos = enTypes.keys.maxOrNull() ?: 0
                         val args = Array<Any>(maxPos) { idx ->
-                            if (argTypes[idx + 1] == "d") 7 else "Sample"
+                            if (enTypes[idx + 1] == "d") 7 else "Sample"
                         }
                         val formatted = GameplayLocalization.format(sectionName, key, lang, *args)
                         assertFalse(
@@ -340,6 +356,11 @@ class LocalizationAuditRegressionTest {
                         capsUnderscoreRegex.matches(action.label)
                     )
                 }
+                assertEquals(
+                    "Localization must keep the same actions for $presetId in $lang",
+                    enSnap.actionButtons.map { it.id },
+                    locSnap.actionButtons.map { it.id }
+                )
                 if (enSnap.actionButtons.isNotEmpty()) {
                     assertNotEquals(
                         "Action labels did not localize for $presetId in $lang",
