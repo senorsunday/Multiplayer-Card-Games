@@ -197,6 +197,8 @@ object SheddingClimbingEngine {
 
     fun canJumpIn(state: MatchingSheddingState, card: Card): Boolean {
         if (!state.ruleset.boolRule("jumpInEnabled", false)) return false
+        // A pending draw penalty may only be answered by stacking when stacking is enabled.
+        if (state.pendingDrawPenalty > 0 && !state.ruleset.boolRule("stackDrawPenalties", true)) return false
         val top = state.discardPile.last()
         return card.suit == top.suit && card.rank == top.rank && card.attr("action") == top.attr("action")
     }
