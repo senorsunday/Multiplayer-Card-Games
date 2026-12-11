@@ -2,9 +2,15 @@ package com.cardgames.core.tutorial
 
 import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.engine.CribbageSubEngine
+import com.cardgames.core.engine.CuckooSubEngine
+import com.cardgames.core.engine.SevensSubEngine
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TablePhase
+import com.cardgames.core.engine.ThirtyOneSubEngine
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
@@ -180,6 +186,7 @@ class TutorialSessionController(
     fun previousStep(): Boolean {
         if (currentStepIndex <= 0) return false
         currentStepIndex--
+        visited += currentStepIndex
         return true
     }
 
@@ -220,6 +227,23 @@ class TutorialSessionController(
     }
 
     companion object {
+        /** True when playing [card] captures at least one card from [pool] under the active preset's capture rule. */
+        private fun capturesFromPool(card: Card, pool: List<Card>, ruleset: Ruleset): Boolean {
+            if (pool.isEmpty()) return false
+            if (ruleset.deckSystemId == DeckSystemIds.HANAFUDA_48) return pool.any { it.rank == card.rank }
+            val presetId = ruleset.presetId
+            val targetSum = ruleset.intRule("captureTargetSum", 0)
+            return when {
+                presetId == "pisti" -> FishingEngine.evaluatePistiCapture(card, pool) > 0
+                presetId == "basra" && FishingEngine.isBasraUniversalSweeper(card) -> true
+                ruleset.boolRule("aceSweepsTable", false) && (card.rank == 1 || card.rank == 14) -> true
+                presetId == "ronda" -> pool.any { it.rank == card.rank }
+                presetId == "escoba" || targetSum == 15 -> FishingEngine.findEscobaSum15Captures(card, pool).isNotEmpty()
+                presetId == "pasur" || targetSum == 11 -> FishingEngine.findPasurCaptures(card, pool).isNotEmpty()
+                else -> FishingEngine.findScopaCaptureOptions(card, pool).isNotEmpty()
+            }
+        }
+
         /**
          * Produces a concrete, jargon-free live Coach Hint for the current [TableUiSnapshot].
          */
@@ -232,10 +256,21 @@ class TutorialSessionController(
                 return "Coach: ${activeSeat.displayName} is taking their turn—watch what cards hit the table to track remaining suits and ranks."
             }
 
-            val legalCards = if (snapshot.legalCardIds.isEmpty()) snapshot.handCards
-            else snapshot.handCards.filter { it.id in snapshot.legalCardIds }
+            // An empty legal set means no card can be played right now (draw / pass instead), never "all cards".
+            val legalCards = snapshot.handCards.filter { it.id in snapshot.legalCardIds }
             val sampleLegal = legalCards.firstOrNull()
 
+            when (snapshot.phase) {
+                TablePhase.PASSING ->
+                    return "Coach: Choose the cards to pass before play begins—hand off high cards and dangerous penalty cards you don't want to keep."
+                TablePhase.BIDDING ->
+                    return "Coach: Count your likely winners (Aces, high trumps, long suits) and bid or pass using the action buttons before play starts."
+                TablePhase.CONTRACT_SELECTION ->
+                    return "Coach: Pick this Deal's contract with the action buttons—choose one that suits the cards in your hand."
+                else -> Unit
+            }
+
+            val presetId = snapshot.preset.id
             return when (snapshot.ruleset.familyId) {
                 TrickTakingEngine.FAMILY_ID, CompendiumEngine.FAMILY_ID -> {
                     val isAvoidance = snapshot.ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
@@ -269,8 +304,8 @@ class TutorialSessionController(
                     }
                 }
                 RummyMeldingEngine.FAMILY_ID -> {
-                    val actions = snapshot.actionButtons.map { it.label }
-                    if (actions.any { it.contains("Draw", ignoreCase = true) }) {
+                    // Detect the draw stage by action ID: button labels are localized.
+                    if (snapshot.actionButtons.any { it.id == "DRAW" || it.id == "DRAW_DISCARD" }) {
                         "Coach: Start your turn by drawing from the Stock—or take the Discard pile only if that card helps complete a 3+ card Set or Run!"
                     } else {
                         val highDeadwood = snapshot.handCards.maxByOrNull { it.rank }
@@ -278,12 +313,11 @@ class TutorialSessionController(
                     }
                 }
                 FishingEngine.FAMILY_ID -> {
-                    val poolRanks = snapshot.tableCards.map { it.rank }.toSet()
-                    val directMatch = snapshot.handCards.firstOrNull { it.rank in poolRanks }
-                    if (directMatch != null) {
-                        "Coach: Great match available! Play ${directMatch.displayName} to capture from the table pool."
+                    val capturing = snapshot.handCards.firstOrNull { capturesFromPool(it, snapshot.tableCards, snapshot.ruleset) }
+                    if (capturing != null) {
+                        "Coach: Great capture available! Play ${capturing.displayName} to capture from the table pool."
                     } else {
-                        "Coach: No direct rank match on the table—trail a low card like ${sampleLegal?.displayName ?: "a safe card"} that doesn't hand opponents an easy sweep."
+                        "Coach: No capture is available this turn—trail a low card like ${sampleLegal?.displayName ?: "a safe card"} that doesn't hand opponents an easy sweep."
                     }
                 }
                 RealTimeReflexEngine.FAMILY_ID -> {
@@ -292,11 +326,22 @@ class TutorialSessionController(
                 BluffingSocialEngine.FAMILY_ID -> {
                     "Coach: Play truthful cards when you have the target rank, or mix in an occasional face-down bluff—tap Challenge if an opponent's claim looks suspicious!"
                 }
-                MemoryGridEngine.FAMILY_ID -> {
-                    "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
+                MemoryGridEngine.FAMILY_ID -> when (presetId) {
+                    in ThirtyOneSubEngine.PRESET_IDS ->
+                        "Coach: Draw from the stock or take the discard, then discard a card that doesn't help your best single-suit total—knock when you're confident it beats the table!"
+                    in CuckooSubEngine.PRESET_IDS ->
+                        "Coach: Keep a high card, or swap a low one with your neighbor so you aren't left holding the lowest card when everyone reveals."
+                    else ->
+                        "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
                 }
-                LayoutAddingEngine.FAMILY_ID -> {
-                    "Coach: Play a card that keeps the shared running total safely at or under the ceiling—save protective reversal/hold cards (4, 9, 10, K) for totals above 85!"
+                LayoutAddingEngine.FAMILY_ID -> when (presetId) {
+                    in SevensSubEngine.PRESET_IDS ->
+                        "Coach: Build each suit outward from its starting card—play cards that open new spots for you, and hold back ones that only help opponents."
+                    in CribbageSubEngine.PRESET_IDS ->
+                        "Coach: Keep cards that make fifteens, pairs and runs together; while pegging, avoid leaving the count at 5 or 21 for your opponent."
+                    // Every other layout preset runs the shared running-total (Ninety-Nine) sub-engine.
+                    else ->
+                        "Coach: Play a card that keeps the shared running total safely at or under the ceiling—save protective reversal/hold cards (4, 9, 10, K) for totals above 85!"
                 }
                 else -> "Coach: Tap any highlighted card (${sampleLegal?.displayName ?: "in your hand"}) or action button to take your turn."
             }
