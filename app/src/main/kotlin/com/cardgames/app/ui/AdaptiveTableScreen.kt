@@ -385,7 +385,7 @@ fun AdaptiveTableScreen(
                             if (available.size <= 1) {
                                 toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(skin)} (fixed for this deck)"
                             } else {
-                                val nextSkin = available[(available.indexOf(skin).coerceAtLeast(0) + 1) % available.size]
+                                val nextSkin = available[(available.indexOf(skin) + 1) % available.size]
                                 onCycleSkin()
                                 toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(nextSkin)}"
                             }

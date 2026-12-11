@@ -82,6 +82,11 @@ class LocalWebHostServer(
     private val activeClientSockets = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
     private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
     private val activeLongPolls = java.util.concurrent.atomic.AtomicInteger(0)
+    /** Successful joins keyed by "remoteIp|joinRequestId", so a retried join attempt recovers its seat. */
+    private val completedJoinAttempts = object : LinkedHashMap<String, CardWebJoinResult>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CardWebJoinResult>?): Boolean =
+            size > MAX_TRACKED_JOIN_ATTEMPTS
+    }
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var running = false
 
@@ -181,6 +186,7 @@ class LocalWebHostServer(
         // Synchronize with /api/join admission so no in-flight join can issue a token after stop() returns.
         synchronized(joinGateLock) {
             running = false
+            completedJoinAttempts.clear()
         }
         notifyStateChanged()
         runCatching { serverSocket?.close() }
@@ -222,7 +228,10 @@ class LocalWebHostServer(
                     writeJson(out, 403, JSONObject().put("ok", false).put("error", "Local network access only"))
                     return
                 }
-                val inp = BufferedInputStream(sock.getInputStream())
+                // One elapsed deadline for the request line, headers and body, so a client trickling bytes
+                // cannot hold a worker indefinitely (the long-poll budget applies only after parsing).
+                val readDeadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(REQUEST_READ_DEADLINE_MS)
+                val inp = BufferedInputStream(DeadlineInputStream(sock, sock.getInputStream(), readDeadlineNs))
 
                 val requestLine = readLineCrlf(inp) ?: return
                 val parts = requestLine.trim().split(' ')
@@ -290,10 +299,20 @@ class LocalWebHostServer(
                         val name = json.optString("name", "").trim()
                         val existingToken = json.optString("token", "").ifBlank { null }
                         val submittedPin = json.optString("pin", "").trim()
+                        val joinRequestId = json.optString("joinRequestId", "").trim()
+                            .takeIf { id -> id.length in 16..64 && id.all { it.isLetterOrDigit() || it == '-' } }
+                        val attemptKey = joinRequestId?.let { "$remoteIp|$it" }
                         val res = synchronized(joinGateLock) {
                             if (!running) {
                                 writeJson(out, 503, JSONObject().put("ok", false).put("error", "Host session stopped"))
                                 return
+                            }
+                            // A retry of an attempt that already reserved a seat (e.g. the response was lost)
+                            // gets the same reservation back instead of consuming another seat.
+                            val previous = attemptKey?.let { completedJoinAttempts[it] }
+                            val previousToken = previous?.token
+                            if (previous != null && previousToken != null && bridge.resolveSeatForToken(previousToken) != null) {
+                                return@synchronized previous
                             }
                             val isReconnectingValidToken = !existingToken.isNullOrBlank() && bridge.resolveSeatForToken(existingToken) != null
                             if (!joinPin.isNullOrBlank() && !isReconnectingValidToken) {
@@ -308,7 +327,9 @@ class LocalWebHostServer(
                                 }
                                 clearFailedPin(remoteIp)
                             }
-                            bridge.joinBrowserPlayer(name, existingToken)
+                            bridge.joinBrowserPlayer(name, existingToken).also { joined ->
+                                if (joined.ok && attemptKey != null) completedJoinAttempts[attemptKey] = joined
+                            }
                         }
                         if (res.ok) {
                             notifyStateChanged()
@@ -349,10 +370,10 @@ class LocalWebHostServer(
                         val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
                         val idsArr = json.optJSONArray("cardIds") ?: JSONArray()
                         val count = minOf(idsArr.length(), MAX_PLAY_CARD_IDS)
-                        val cardIds = (0 until count).mapNotNull { i ->
+                        val rawCardIds = (0 until count).mapNotNull { i ->
                             idsArr.optInt(i, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
                         }
-                        val res = bridge.submitBrowserPlayCards(token, cardIds)
+                        val res = bridge.submitBrowserPlayCards(token, resolveFaceDownAliases(token, rawCardIds))
                         if (res.ok) notifyStateChanged()
                         writeJson(
                             out,
@@ -381,6 +402,8 @@ class LocalWebHostServer(
                     }
                 }
             }
+        } catch (_: java.io.IOException) {
+            // Client went away or missed the request read deadline; the socket is already closed.
         } finally {
             activeClientSockets.remove(socket)
         }
@@ -426,6 +449,9 @@ class LocalWebHostServer(
             val pinRequired = !joinPin.isNullOrBlank()
             val revealMatchDetails = !pinRequired || seatInfo != null
             val isMyTurn = seatInfo != null && tableSnap.activeSeatIndex == seatInfo.first && !tableSnap.dealComplete
+            // The seat snapshot already says whether this seat may play now (e.g. Speed lets either seat
+            // play out of turn), so do not require turn ownership again.
+            val canPlayCardsNow = seatInfo != null && !tableSnap.dealComplete && tableSnap.canPlayCardsNow
             root.put(
                 "match",
                 JSONObject()
@@ -435,7 +461,7 @@ class LocalWebHostServer(
                     .put("activeSeatIndex", if (revealMatchDetails) tableSnap.activeSeatIndex else JSONObject.NULL)
                     .put("viewingSeatIndex", if (seatInfo != null) tableSnap.viewingSeatIndex else JSONObject.NULL)
                     .put("isMyTurn", isMyTurn)
-                    .put("canPlayCardsNow", isMyTurn && tableSnap.canPlayCardsNow)
+                    .put("canPlayCardsNow", canPlayCardsNow)
                     .put("playActionLabel", if (revealMatchDetails) tableSnap.playActionLabel else "")
                     .put("statusBanner", if (revealMatchDetails) tableSnap.statusBanner else "Enter table PIN to join")
                     .put("dealComplete", if (revealMatchDetails) tableSnap.dealComplete else false)
@@ -457,8 +483,11 @@ class LocalWebHostServer(
                         }
                     })
                     .put("tableCards", if (revealMatchDetails) cardsToJson(tableSnap.tableCards) else JSONArray())
-                    .put("handCards", if (seatInfo != null) cardsToJson(tableSnap.handCards) else JSONArray())
-                    .put("legalCardIds", if (seatInfo != null) JSONArray(tableSnap.legalCardIds.toList()) else JSONArray())
+                    .put("handCards", if (seatInfo != null) handCardsToJson(tableSnap) else JSONArray())
+                    .put(
+                        "legalCardIds",
+                        if (seatInfo != null) JSONArray(browserLegalCardIds(tableSnap)) else JSONArray()
+                    )
                     .put("actionButtons", JSONArray().apply {
                         if (seatInfo != null) {
                             for (btn in tableSnap.actionButtons) {
@@ -487,6 +516,80 @@ class LocalWebHostServer(
                     .put("suit", c.suit)
                     .put("label", c.displayName)
             )
+        }
+    }
+
+    /**
+     * Serializes the seat's hand. Face-down positions (e.g. a War stack's top card or unrevealed Golf
+     * slots) become card-back placeholders without identity fields, referenced by an opaque alias
+     * (`-(index + 1)`) that [resolveFaceDownAliases] maps back when the browser selects one.
+     */
+    private fun handCardsToJson(snap: TableUiSnapshot): JSONArray {
+        val faceUp = cardsToJson(snap.handCards)
+        return JSONArray().apply {
+            for (i in snap.handCards.indices) {
+                if (i in snap.faceDownHandIndices) {
+                    put(
+                        JSONObject()
+                            .put("id", faceDownAlias(i))
+                            .put("code", "")
+                            .put("rank", "?")
+                            .put("suit", "")
+                            .put("label", "Face-down card")
+                            .put("faceDown", true)
+                    )
+                } else {
+                    put(faceUp.get(i))
+                }
+            }
+        }
+    }
+
+    private fun browserLegalCardIds(snap: TableUiSnapshot): List<Int> {
+        val aliasById = snap.handCards.withIndex()
+            .filter { it.index in snap.faceDownHandIndices }
+            .associate { it.value.id to faceDownAlias(it.index) }
+        return snap.legalCardIds.map { id -> aliasById[id] ?: id }
+    }
+
+    /** Maps face-down aliases from the browser back to the seat's real card IDs. */
+    private fun resolveFaceDownAliases(token: String, cardIds: List<Int>): List<Int> {
+        if (cardIds.none { it < 0 }) return cardIds
+        val seatIndex = token.takeIf { it.isNotBlank() }?.let { bridge.resolveSeatForToken(it)?.first }
+            ?: return cardIds.filter { it >= 0 }
+        val snap = bridge.currentTableSnapshotForSeat(seatIndex) ?: return cardIds.filter { it >= 0 }
+        return cardIds.mapNotNull { id ->
+            if (id >= 0) {
+                id
+            } else {
+                val index = -id - 1
+                if (index in snap.faceDownHandIndices) snap.handCards.getOrNull(index)?.id else null
+            }
+        }
+    }
+
+    private fun faceDownAlias(handIndex: Int): Int = -(handIndex + 1)
+
+    /** Re-arms the socket timeout before each read so the whole request must arrive by [deadlineNs]. */
+    private class DeadlineInputStream(
+        private val socket: Socket,
+        private val inner: InputStream,
+        private val deadlineNs: Long
+    ) : InputStream() {
+        private fun arm() {
+            val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadlineNs - System.nanoTime())
+            if (remainingMs <= 0L) throw java.net.SocketTimeoutException("Request read deadline exceeded")
+            socket.soTimeout = remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
+
+        override fun read(): Int {
+            arm()
+            return inner.read()
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            arm()
+            return inner.read(b, off, len)
         }
     }
 
@@ -596,6 +699,8 @@ class LocalWebHostServer(
         private const val PIN_LOCKOUT_MS = 60_000L
         private const val MAX_TRACKED_PIN_IPS = 256
         private const val MAX_PLAY_CARD_IDS = 128
+        private const val MAX_TRACKED_JOIN_ATTEMPTS = 64
+        private const val REQUEST_READ_DEADLINE_MS = 15_000L
 
         internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
             val trimmed = rawHost.trim().lowercase()

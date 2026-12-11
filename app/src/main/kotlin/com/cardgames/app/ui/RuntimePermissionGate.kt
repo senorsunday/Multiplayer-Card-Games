@@ -67,8 +67,41 @@ class RuntimePermissionGate internal constructor(
     }
 }
 
+/**
+ * One system permission request runs at a time. A request that starts while another is pending is queued
+ * and launched after the pending result arrives, so every request's result reaches its own continuation.
+ */
 private class PendingPermissionCallbackHolder {
     var callback: ((Map<String, Boolean>) -> Unit)? = null
+    var launch: ((Array<String>) -> Unit)? = null
+    private val queued = ArrayDeque<Pair<Array<String>, (Map<String, Boolean>) -> Unit>>()
+
+    fun request(perms: Array<String>, continuation: (Map<String, Boolean>) -> Unit) {
+        if (callback != null) {
+            queued.addLast(perms to continuation)
+            return
+        }
+        start(perms, continuation)
+    }
+
+    fun onResult(result: Map<String, Boolean>) {
+        val pending = callback
+        callback = null
+        pending?.invoke(result)
+        if (callback == null) {
+            val next = queued.removeFirstOrNull() ?: return
+            start(next.first, next.second)
+        }
+    }
+
+    private fun start(perms: Array<String>, continuation: (Map<String, Boolean>) -> Unit) {
+        callback = continuation
+        val launched = runCatching { launch?.invoke(perms) ?: error("Permission launcher unavailable") }.isSuccess
+        if (!launched) {
+            // Could not show the system dialog: report the request as not granted and move on to the next.
+            onResult(emptyMap())
+        }
+    }
 }
 
 @Composable
@@ -78,14 +111,12 @@ fun rememberRuntimePermissionGate(): RuntimePermissionGate {
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
-        val pending = callbackHolder.callback
-        callbackHolder.callback = null
-        pending?.invoke(result)
+        callbackHolder.onResult(result)
     }
     return remember(context, launcher) {
+        callbackHolder.launch = { perms -> launcher.launch(perms) }
         RuntimePermissionGate(context = context) { perms, onResult ->
-            callbackHolder.callback = onResult
-            launcher.launch(perms)
+            callbackHolder.request(perms, onResult)
         }
     }
 }

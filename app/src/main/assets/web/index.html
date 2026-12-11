@@ -129,6 +129,12 @@
     const RED_SUITS = new Set(['HEARTS', 'DIAMONDS', 'CUPS', 'COINS', 'STARS']);
 
     let token = sessionStorage.getItem('mcg_web_token') || '';
+    let joinRequestId = '';
+    function newJoinRequestId() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
     let stateVersion = -1;
     let selectedIds = new Set();
     let latestState = null;
@@ -171,17 +177,20 @@
       $('joinError').textContent = '';
       const name = $('nameInput').value.trim() || 'Web Guest';
       const pin = $('pinInput').value.trim();
+      // Stable ID for this join attempt: a retry after a lost response gets the same seat back.
+      if (!joinRequestId) joinRequestId = newJoinRequestId();
       try {
         const res = await fetch('/api/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, token, pin })
+          body: JSON.stringify({ name, token, pin, joinRequestId })
         });
         const data = await res.json();
         if (!data.ok) {
           $('joinError').textContent = data.error || 'Could not join table';
           return;
         }
+        joinRequestId = '';
         token = data.token;
         sessionStorage.setItem('mcg_web_token', token);
         stateVersion = -1;

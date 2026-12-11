@@ -502,9 +502,15 @@ class MainActivity : ComponentActivity() {
                                     CardVisualMapper.cycleableSkinsFor(controller.ruleset.deckSystemId)
                                 }
                                 var activeSkin by remember(controller.ruleset.deckSystemId, state.uiPrefs.preferredSkin) {
+                                    // Honor any skin the deck supports (e.g. High-Contrast on French decks), even
+                                    // when the Palette cycle list is a smaller subset.
+                                    val deckSkins = DeckSystems.get(controller.ruleset.deckSystemId).supportedSkins
                                     mutableStateOf(
-                                        if (state.uiPrefs.preferredSkin in deckSupportedSkins) state.uiPrefs.preferredSkin
-                                        else deckSupportedSkins.firstOrNull() ?: DeckSystems.get(controller.ruleset.deckSystemId).defaultSkin
+                                        if (state.uiPrefs.preferredSkin in deckSupportedSkins || state.uiPrefs.preferredSkin in deckSkins) {
+                                            state.uiPrefs.preferredSkin
+                                        } else {
+                                            deckSupportedSkins.firstOrNull() ?: DeckSystems.get(controller.ruleset.deckSystemId).defaultSkin
+                                        }
                                     )
                                 }
 
@@ -645,7 +651,8 @@ class MainActivity : ComponentActivity() {
                                     onConfirmPrivacyHandoff = { viewModel.confirmPassAndPlayHandoff() },
                                     onCycleSkin = {
                                         if (deckSupportedSkins.size > 1) {
-                                            val curIdx = deckSupportedSkins.indexOf(activeSkin).coerceAtLeast(0)
+                                            // A starting skin outside the cycle list (-1) moves to the list's first skin.
+                                            val curIdx = deckSupportedSkins.indexOf(activeSkin)
                                             val nextSkin = deckSupportedSkins[(curIdx + 1) % deckSupportedSkins.size]
                                             activeSkin = nextSkin
                                             viewModel.setPreferredSkin(nextSkin)
