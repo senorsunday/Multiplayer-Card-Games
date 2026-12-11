@@ -6,6 +6,7 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.families.RummyMeldingEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RummyCandidateSearchTest {
@@ -52,6 +53,20 @@ class RummyCandidateSearchTest {
             card("SPADES", 9), card("SPADES", 10), card("SPADES", 11), card("SPADES", 12)
         )
         assertNotNull(RummyMeldingEngine.findValidIndianRummyDeclaration(hand, rules))
+    }
+
+    @Test
+    fun indianRummyRejectsADeclarationThatLeavesAJokerUnmelded() {
+        val base = registry.getPreset("indian-rummy")!!.defaultRuleset
+        val rules = base.copy(houseRules = base.houseRules + ("jokersWild" to "false"))
+        val hand = listOf(
+            card("HEARTS", 3), card("HEARTS", 4), card("HEARTS", 5),
+            card("SPADES", 3), card("SPADES", 4), card("SPADES", 5),
+            card("CLUBS", 8), card("CLUBS", 9), card("CLUBS", 10),
+            card("DIAMONDS", 8), card("DIAMONDS", 9), card("DIAMONDS", 10),
+            joker()
+        )
+        assertNull(RummyMeldingEngine.findValidIndianRummyDeclaration(hand, rules, maxDeadwood = 10))
     }
 
     @Test

@@ -284,12 +284,15 @@ object RummyMeldingEngine {
      * Searches specifically for a disjoint meld partition of [hand] (combined with [existingTableMelds])
      * whose unmatched deadwood is <= [maxDeadwood] AND satisfies Indian Rummy's sequence rules
      * (at least 1 pure natural sequence and 2 total sequences).
+     * With [requireAllCardsMelded] (the default, as Indian Rummy requires for any declaration or knock),
+     * every card ID must sit in a selected meld, so a zero-point Joker cannot be left over.
      */
     fun findValidIndianRummyDeclaration(
         hand: List<Card>,
         ruleset: Ruleset,
         existingTableMelds: List<RummyMeld> = emptyList(),
-        maxDeadwood: Int = 0
+        maxDeadwood: Int = 0,
+        requireAllCardsMelded: Boolean = true
     ): Pair<List<RummyMeld>, Int>? {
         if (hand.isEmpty()) {
             return if (validateIndianRummyDeclaration(existingTableMelds, ruleset)) emptyList<RummyMeld>() to 0 else null
@@ -308,11 +311,13 @@ object RummyMeldingEngine {
         var best: Pair<List<RummyMeld>, Int>? = null
         var nodesVisited = 0
         val maxNodes = 8_000
+        val handIdCount = hand.map { it.id }.toSet().size
 
         fun dfs(idx: Int, usedIds: MutableSet<Int>, currentSaved: Int, chosen: MutableList<RummyMeld>) {
             if (++nodesVisited > maxNodes) return
             val remainingDw = (totalHandDw - currentSaved).coerceAtLeast(0)
-            if (remainingDw <= maxDeadwood &&
+            val coverageOk = !requireAllCardsMelded || usedIds.size == handIdCount
+            if (coverageOk && remainingDw <= maxDeadwood &&
                 validateIndianRummyDeclaration(chosen + existingTableMelds, ruleset) &&
                 (best == null || remainingDw < best!!.second)
             ) {
@@ -552,7 +557,7 @@ object RummyMeldingEngine {
             val seatTableMelds = state.tableMelds.filter { it.first == seatIndex }.map { it.second }
             val decl = findValidIndianRummyDeclaration(hand, state.ruleset, seatTableMelds, maxDeadwood = threshold)
                 ?: throw IllegalArgumentException(
-                    "Declaration requires deadwood <= $threshold with at least 1 pure natural sequence and 2 total sequences"
+                    "Declaration requires every card melded, with at least 1 pure natural sequence and 2 total sequences"
                 )
             knockerDw = decl.second
         } else {
