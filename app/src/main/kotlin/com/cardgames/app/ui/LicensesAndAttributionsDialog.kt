@@ -80,7 +80,7 @@ fun LicensesAndAttributionsDialog(
 
                 LicenseSectionCard(
                     title = "Open-Source Libraries & Platform APIs",
-                    body = "• AndroidX & Jetpack (Compose, Material 3, Navigation, Core, Activity, Lifecycle)\n" +
+                    body = "• AndroidX & Jetpack (Compose, Material 3, Navigation, Core, Activity, Lifecycle, WindowManager)\n" +
                         "  Copyright (c) The Android Open Source Project — Apache License 2.0.\n\n" +
                         "• Kotlin Standard Library, Kotlinx Coroutines, Kotlinx Serialization & JetBrains Annotations\n" +
                         "  Copyright (c) 2010–present JetBrains s.r.o. and contributors — Apache License 2.0.\n\n" +

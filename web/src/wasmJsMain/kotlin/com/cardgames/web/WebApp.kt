@@ -1,7 +1,6 @@
 package com.cardgames.web
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,9 @@ import com.cardgames.app.ui.GlossaryIndexScreen
 import com.cardgames.app.ui.LanguagePickerDialog
 import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.LocalAppStrings
+import com.cardgames.app.ui.LocalWindowLayout
+import com.cardgames.app.ui.ProvideWindowLayout
+import com.cardgames.app.ui.WidthClass
 import com.cardgames.app.ui.PlayHomeScreen
 import com.cardgames.app.ui.TutorialWalkthroughScreen
 import com.cardgames.app.ui.theme.CardGamesTheme
@@ -190,6 +192,8 @@ fun WebApp() {
         onHashChange { app.handleHash() }
         onPopState { app.back() }
     }
+    var fold by remember { mutableStateOf(Browser.foldInfo()) }
+    LaunchedEffect(Unit) { Browser.onLayoutChange { fold = Browser.foldInfo() } }
     LaunchedEffect(app.screen, locale.code) {
         Browser.setDocumentTitle(app.screen.pageTitle())
         Browser.setDocumentLanguage(locale.code, locale.isRtl)
@@ -214,8 +218,9 @@ fun WebApp() {
             cardBackPattern = display.cardBack
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val wide = maxWidth >= 840.dp
+                ProvideWindowLayout(fold) {
+                    val windowLayout = LocalWindowLayout.current
+                    val wide = windowLayout.useNavigationRail
                     Box(
                         Modifier.fillMaxSize().onKeyEvent { event ->
                             // Escape goes back, as the browser's Back button does; dialogs and fields see it first.
@@ -237,7 +242,7 @@ fun WebApp() {
                                     currentLobbySeatCount = null,
                                     hasActiveNotification = false,
                                     preferredSkin = app.skin,
-                                    isExpandedWidth = wide,
+                                    isExpandedWidth = windowLayout.useTwoPanes,
                                     onResumePausedMatch = {},
                                     onDeletePausedMatch = {},
                                     onOpenHostPicker = { app.open(WebScreen.Browse) },
@@ -271,7 +276,7 @@ fun WebApp() {
                                     customGameNames = emptyMap(),
                                     currentLobbySeatCount = null,
                                     preferredSkin = app.skin,
-                                    showPermanentFilterPane = wide,
+                                    showPermanentFilterPane = windowLayout.widthClass >= WidthClass.EXPANDED,
                                     onUpdateFilter = { f -> app.filter = f(app.filter) },
                                     onClearFilters = { app.filter = BrowseFilterState() },
                                     onToggleFavorite = { app.toggleFavorite(it) },

@@ -10,6 +10,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,7 +27,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
@@ -34,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.ActiveRuleProposal
+import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.LocalReduceMotion
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
@@ -440,6 +447,10 @@ fun AdaptiveTableScreen(
             )
         }
     ) { padding ->
+        // Cards grow with the window (and fit the lower half when a foldable stands in tabletop posture).
+        val windowLayout = LocalWindowLayout.current
+        val tabletopHinge = windowLayout.tabletopHinge
+        CompositionLocalProvider(LocalCardSize provides windowLayout.tableCardSize) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1093,8 +1104,31 @@ fun AdaptiveTableScreen(
             }
 
             // Center Table Play Surface, Event Popup (Issue #28), Deal Summary (Issue #22) & Action Buttons
+            // drawn on a felt in the chosen table colour, so the play area reads as a table on any screen size.
+            val highContrastTable = LocalHighContrast.current
+            val feltBrush = if (highContrastTable) {
+                SolidColor(MaterialTheme.colorScheme.surface)
+            } else {
+                Brush.radialGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    )
+                )
+            }
             Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = 6.dp)
+                    .clip(RoundedCornerShape(if (windowLayout.widthClass == WidthClass.COMPACT) 20.dp else 36.dp))
+                    .background(feltBrush)
+                    .border(
+                        width = if (highContrastTable) 2.dp else 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = RoundedCornerShape(if (windowLayout.widthClass == WidthClass.COMPACT) 20.dp else 36.dp)
+                    )
+                    .padding(8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -1579,7 +1613,16 @@ fun AdaptiveTableScreen(
 
             // Phase-Aware Hand Fan with legal-card highlighting, swipe-up-to-play & Spectator privacy (Issues #21, #55, #57)
             if (!snapshot.isSpectatorView) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (tabletopHinge != null) {
+                    // Tabletop posture: the shared table stays on the upright half, the hand sits below the hinge.
+                    Spacer(Modifier.height(tabletopHinge.bottom - tabletopHinge.top))
+                }
+                Column(
+                    modifier = if (tabletopHinge != null) {
+                        Modifier.heightIn(min = (windowLayout.height - tabletopHinge.bottom - 24.dp).coerceAtLeast(0.dp))
+                    } else Modifier,
+                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1667,7 +1710,9 @@ fun AdaptiveTableScreen(
                         }
                     }
                     LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        // Centred when the whole hand fits, as it does on tablets and desktops.
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
                     ) {
                         itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card ->
@@ -1702,6 +1747,7 @@ fun AdaptiveTableScreen(
                     }
                 }
             }
+        }
         }
     }
 

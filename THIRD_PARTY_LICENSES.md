@@ -29,7 +29,7 @@ Both fonts below are bundled unmodified and remain governed exclusively by the *
 Full text of the Apache License, Version 2.0 is included in [`app/src/main/assets/licenses/APACHE-2.0.txt`](app/src/main/assets/licenses/APACHE-2.0.txt).
 
 ### AndroidX & Jetpack Libraries
-- **Artifacts:** `androidx.activity:*`, `androidx.annotation:*`, `androidx.arch.core:*`, `androidx.autofill:*`, `androidx.collection:*`, `androidx.compose.*` (Animation, Foundation, Material 3, Material Icons Core, Runtime, UI), `androidx.concurrent:*`, `androidx.core:*`, `androidx.customview:*`, `androidx.emoji2:*`, `androidx.fragment:*`, `androidx.graphics:*`, `androidx.interpolator:*`, `androidx.lifecycle:*`, `androidx.loader:*`, `androidx.navigation:*`, `androidx.profileinstaller:*`, `androidx.savedstate:*`, `androidx.startup:*`, `androidx.tracing:*`, `androidx.versionedparcelable:*`, `androidx.viewpager:*`
+- **Artifacts:** `androidx.activity:*`, `androidx.annotation:*`, `androidx.arch.core:*`, `androidx.autofill:*`, `androidx.collection:*`, `androidx.compose.*` (Animation, Foundation, Material 3, Material Icons Core, Runtime, UI), `androidx.concurrent:*`, `androidx.core:*`, `androidx.customview:*`, `androidx.emoji2:*`, `androidx.fragment:*`, `androidx.graphics:*`, `androidx.interpolator:*`, `androidx.lifecycle:*`, `androidx.loader:*`, `androidx.navigation:*`, `androidx.profileinstaller:*`, `androidx.savedstate:*`, `androidx.startup:*`, `androidx.tracing:*`, `androidx.versionedparcelable:*`, `androidx.viewpager:*`, `androidx.window:*`
 - **Copyright:** Copyright (c) The Android Open Source Project
 - **License:** Apache License, Version 2.0
 

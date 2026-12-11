@@ -118,8 +118,9 @@ fun HomeShellScreen(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useRail = maxWidth >= 720.dp
-        val showPermanentFilterPane = maxWidth >= 840.dp
+        val windowLayout = LocalWindowLayout.current
+        val useRail = windowLayout.useNavigationRail
+        val showPermanentFilterPane = windowLayout.widthClass >= WidthClass.EXPANDED
 
         val tabContent: @Composable (Modifier) -> Unit = { contentModifier ->
             AnimatedContent(
@@ -142,7 +143,7 @@ fun HomeShellScreen(
                         currentLobbySeatCount = currentLobbySeatCount,
                         hasActiveNotification = hasActiveNotification,
                         preferredSkin = uiPrefs.preferredSkin,
-                        isExpandedWidth = useRail,
+                        isExpandedWidth = windowLayout.useTwoPanes,
                         onResumePausedMatch = onResumePausedMatch,
                         onDeletePausedMatch = onDeletePausedMatch,
                         onOpenHostPicker = { quickStartMode = PlayMode.WEBRTC_P2P },
@@ -199,7 +200,7 @@ fun HomeShellScreen(
                         joinError = joinError,
                         customGameNames = customGameNames,
                         preferredSkin = uiPrefs.preferredSkin,
-                        isExpandedWidth = useRail,
+                        isExpandedWidth = windowLayout.useTwoPanes,
                         onSelectChannel = onSelectLobbyChannel,
                         onRefreshScan = onRefreshLobbies,
                         onJoinDiscoveredLobby = onJoinDiscoveredLobby,

@@ -16,6 +16,7 @@ val sharedAppUiFiles = listOf(
     "ui/SuitVectorIcons.kt",
     "ui/AppIcons.kt",
     "ui/AccessibleComponents.kt",
+    "ui/AdaptiveLayout.kt",
     "ui/AppLocalization.kt",
     "ui/QrCodeView.kt",
     "ui/AdaptiveTableScreen.kt",

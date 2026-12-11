@@ -2,6 +2,10 @@ package com.cardgames.app.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -152,7 +156,7 @@ fun BrowseCatalogScreen(
         if (showPermanentFilterPane) {
             Surface(
                 modifier = Modifier
-                    .width(290.dp)
+                    .width(widthForTextScale(300.dp, maxGrowth = 1.4f))
                     .fillMaxHeight(),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = cardBorderStroke()
@@ -446,13 +450,17 @@ fun BrowseCatalogScreen(
             }
 
             // Catalog list
-            LazyColumn(
+            // One column on phones; on tablets, foldables and desktops as many columns as fit, so
+            // wide screens show more games at once instead of stretching each row.
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = widthForTextScale(400.dp)),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (sortedCards.isEmpty()) {
-                    item(key = "browse-empty") {
+                    item(key = "browse-empty", span = { GridItemSpan(maxLineSpan) }) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
@@ -544,6 +552,7 @@ private fun ActiveRemovableFilterChip(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CatalogFilterPanelContent(
     registry: FamilyRegistry,
@@ -644,9 +653,9 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (currentLobbySeatCount != null) {
-                    item(key = "sheet-fit-lobby") {
+                    run {
                         FilterChip(
                             selected = filterState.fitLobbyOnly,
                             onClick = {
@@ -664,7 +673,7 @@ private fun CatalogFilterPanelContent(
                         )
                     }
                 }
-                items(visiblePlayerCounts, key = { "sheet-p-${it.name}" }) { option ->
+                visiblePlayerCounts.forEach { option ->
                     val count = playerCountCounts[option.label] ?: 0
                     FilterChip(
                         selected = filterState.selectedPlayerCount == option.label,
@@ -692,8 +701,8 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(visibleDurations, key = { "sheet-d-${it.name}" }) { duration ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                visibleDurations.forEach { duration ->
                     val count = durationCounts[duration.label] ?: 0
                     FilterChip(
                         selected = filterState.selectedDuration == duration.label,
@@ -718,8 +727,8 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(visibleDifficulties, key = { "sheet-diff-$it" }) { level ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                visibleDifficulties.forEach { level ->
                     val count = difficultyCounts[level] ?: 0
                     val localized = CatalogLocalizationRegistry.resolveFacetValue(
                         CatalogFacets.DIFFICULTY, level, activeLocale.code
@@ -746,8 +755,8 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(key = "sheet-fam-all") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                run {
                     FilterChip(
                         selected = filterState.selectedFamilyId == null,
                         onClick = { onUpdateFilter { it.copy(selectedFamilyId = null) } },
@@ -755,7 +764,7 @@ private fun CatalogFilterPanelContent(
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                     )
                 }
-                items(visibleFamilies, key = { "sheet-fam-${it.familyId}" }) { family ->
+                visibleFamilies.forEach { family ->
                     val count = browseResult.countsByFamily[family.familyId] ?: 0
                     val famName = GameplayLocalization.familyName(family.familyId, activeLocale.code, family.displayName)
                     FilterChip(
@@ -780,8 +789,8 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(visibleRegions, key = { "sheet-reg-$it" }) { region ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                visibleRegions.forEach { region ->
                     val count = regionCounts[region] ?: 0
                     val localizedRegion = CatalogLocalizationRegistry.resolveFacetValue(
                         CatalogFacets.REGION, region, activeLocale.code
@@ -808,8 +817,8 @@ private fun CatalogFilterPanelContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() }
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(visibleMinAges, key = { "sheet-age-$it" }) { age ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                visibleMinAges.forEach { age ->
                     val count = minAgeCounts[age] ?: 0
                     val localizedAge = CatalogLocalizationRegistry.resolveFacetValue(
                         CatalogFacets.MIN_AGE, age, activeLocale.code

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -82,7 +81,7 @@ class MainActivity : ComponentActivity() {
                 AppStringsCatalog.forLocale(effectiveLocale.code)
             }
             val layoutDirection = if (effectiveLocale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-            val isExpandedScreen = LocalConfiguration.current.screenWidthDp >= 720
+            val foldInfo by rememberFoldInfo()
             val permissionGate = rememberRuntimePermissionGate()
             var showGlobalJoinQrScanner by remember { mutableStateOf(false) }
             var showSwitchGamePicker by remember { mutableStateOf(false) }
@@ -233,6 +232,7 @@ class MainActivity : ComponentActivity() {
                     feltTheme = state.uiPrefs.feltTheme,
                     cardBackPattern = state.uiPrefs.cardBackPattern
                 ) {
+                  ProvideWindowLayout(foldInfo) {
                     val reduceMotion = LocalReduceMotion.current
 
                     BackHandler(
@@ -449,7 +449,7 @@ class MainActivity : ComponentActivity() {
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
                                     },
-                                    isExpandedWidth = isExpandedScreen,
+                                    isExpandedWidth = LocalWindowLayout.current.useTwoPanes,
                                     preferredSkin = state.uiPrefs.preferredSkin,
                                     initialAiTier = state.uiPrefs.defaultAiTier,
                                     onAiTierChanged = { tier -> viewModel.setDefaultAiTier(tier) },
@@ -1181,6 +1181,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+                  }
                 }
             }
         }

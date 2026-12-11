@@ -1,5 +1,10 @@
 package com.cardgames.web
 
+import androidx.compose.ui.unit.dp
+import com.cardgames.app.ui.FoldBounds
+import com.cardgames.app.ui.FoldInfo
+import com.cardgames.app.ui.FoldPosture
+
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -56,6 +61,29 @@ object Browser {
     fun prefersReducedMotion(): Boolean = jsMatches("(prefers-reduced-motion: reduce)")
 
     fun openUrl(url: String) = jsOpen(url)
+
+    /**
+     * The fold of a dual-screen or foldable device, from the Viewport Segments and Device Posture APIs
+     * where the browser has them (Chromium-based browsers on foldables). Other browsers report no fold.
+     */
+    fun foldInfo(): FoldInfo {
+        val raw = jsFoldSegments() ?: return FoldInfo.NONE
+        val n = raw.split(',').mapNotNull { it.toDoubleOrNull() }
+        if (n.size != 9) return FoldInfo.NONE
+        val (l, t, r, b) = n
+        val vertical = n[4] > 0.5
+        val folded = n[8] > 0.5
+        val bounds = FoldBounds(l.toFloat().dp, t.toFloat().dp, r.toFloat().dp, b.toFloat().dp, isVertical = vertical, separating = folded || r - l > 0.5 || b - t > 0.5)
+        val posture = when {
+            !folded -> FoldPosture.FLAT
+            vertical -> FoldPosture.BOOK
+            else -> FoldPosture.TABLETOP
+        }
+        return FoldInfo(posture, bounds)
+    }
+
+    /** Calls [onChange] when the window is resized or the device is folded or unfolded. */
+    fun onLayoutChange(onChange: () -> Unit) = jsOnLayoutChange(onChange)
 
     private const val SITE_NAME = "Multiplayer Card Games"
 
@@ -133,3 +161,23 @@ private external fun jsMatches(query: String): Boolean
 
 @JsFun("(u) => { window.open(u, '_blank', 'noopener'); }")
 private external fun jsOpen(url: String)
+
+// "left,top,right,bottom,isVertical,0,0,0,folded" of the gap between two viewport segments, in CSS px.
+@JsFun("""() => {
+    try {
+        const segs = window.viewport && window.viewport.segments;
+        if (!segs || segs.length !== 2) return null;
+        const [a, b] = segs;
+        const sideBySide = Math.abs(a.top - b.top) < 1;
+        const folded = !!(navigator.devicePosture && navigator.devicePosture.type === 'folded');
+        const r = sideBySide ? [a.right, a.top, b.left, a.bottom, 1] : [a.left, a.bottom, a.right, b.top, 0];
+        return r.concat([0, 0, 0, folded ? 1 : 0]).join(',');
+    } catch (e) { return null; }
+}""")
+private external fun jsFoldSegments(): String?
+
+@JsFun("""(cb) => {
+    window.addEventListener('resize', () => cb());
+    if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', () => cb());
+}""")
+private external fun jsOnLayoutChange(cb: () -> Unit)
