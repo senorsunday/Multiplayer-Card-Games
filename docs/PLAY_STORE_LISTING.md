@@ -42,7 +42,7 @@ MULTIPLAYER EVERYWHERE — ZERO ACCOUNTS REQUIRED
 • Internet P2P with 6-Character Room Codes: end-to-end encrypted (ECDH P-256 + AES-256-GCM) peer play through a stateless, RAM-only open-source relay — or enter your own self-hosted relay URL.
 • Direct USB-C Cable Multiplayer: plug two devices together for lag-free wired play with zero internet.
 • Offline Turn-by-Turn Sync: exchange cryptographically signed turns over QR codes, NFC phone-to-phone tap, acoustic FSK audio (silent UHF, audible, or phone-call voice band), or any messaging app — and switch sync channels mid-match!
-• Transparent Fair-Play disclosure on every table: Private Shuffling (cryptographic joint deck shuffle) or Host-Dealt with verifiable post-deal audit.
+• Transparent Fair-Play disclosure on every table: Private Shuffling (peer mesh) or Host-Dealt (host-arbitrated) mode. Live deals use a shared deal seed among tablemates; cryptographic joint shuffling and automatic post-deal auditing are planned.
 
 PRIVACY-FIRST & ACCESSIBLE
 • Zero advertisements, zero in-app purchases, zero analytics SDKs, and zero accounts.
