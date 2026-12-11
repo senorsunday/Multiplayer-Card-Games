@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Este jogo ainda não tem um motor de regras próprio, então por enquanto ele é jogado como %1$s.",
     "notEnoughCards": "Não há cartas suficientes para %1$d jogadores com este baralho e estes naipes. Adicione um baralho, escolha mais naipes ou coloque menos jogadores.",
     "cannotDeal": "Não é possível distribuir estas regras para %1$d jogadores. Mude o baralho, os naipes ou as regras da casa.",
-    "goFishFourSuits": "Os livros do Go Fish precisam de cada valor em 4 naipes (ou um número par de naipes com livros de 2 cartas) e nenhum Coringa. Escolha um baralho de 4 naipes sem Coringas.",
+    "goFishFourSuits": "Os livros do Go Fish precisam de cada valor em 4 naipes (ou pares com 2 naipes). Com Coringas ou um número ímpar de naipes, algumas cartas nunca formam livro, então a mão acaba antes e a sorte decide mais.",
     "deckSwap": "Este jogo foi equilibrado para outro baralho, então os valores das cartas e as chances mudam com este.",
     "extraDecks": "Baralhos extras colocam cartas duplicadas em jogo: contar cartas deixa de funcionar, a sorte pesa mais e as mãos duram mais.",
     "moreSuits": "Mais naipes do que o normal tornam as combinações mais raras e as mãos muito mais longas.",

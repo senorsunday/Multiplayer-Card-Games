@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Ce jeu n'a pas encore son propre moteur de règles, il se joue donc pour l'instant comme %1$s.",
     "notEnoughCards": "Il n'y a pas assez de cartes pour %1$d joueurs avec ce paquet et ces couleurs. Ajoutez un paquet, choisissez plus de couleurs ou moins de joueurs.",
     "cannotDeal": "Ces règles ne permettent pas de distribuer pour %1$d joueurs. Changez le paquet, les couleurs ou les règles maison.",
-    "goFishFourSuits": "Les familles de Go Fish exigent chaque valeur en 4 couleurs (ou un nombre pair de couleurs avec des familles de 2 cartes) et aucun Joker. Choisissez un paquet à 4 couleurs sans Joker.",
+    "goFishFourSuits": "Les familles de Go Fish exigent chaque valeur en 4 couleurs (ou des paires avec 2 couleurs). Avec des Jokers ou un nombre impair de couleurs, certaines cartes ne forment jamais de famille : la donne finit plus tôt et la chance décide davantage.",
     "deckSwap": "Ce jeu a été équilibré pour un autre paquet, les valeurs des cartes et les probabilités changent avec celui-ci.",
     "extraDecks": "Des paquets en plus mettent des cartes en double en jeu : compter les cartes ne marche plus, la chance compte davantage et les donnes durent plus longtemps.",
     "moreSuits": "Plus de couleurs que d'habitude rendent les correspondances plus rares et les donnes bien plus longues.",

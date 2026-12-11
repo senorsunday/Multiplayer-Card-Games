@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Questo gioco non ha ancora un proprio motore di regole, quindi per ora si gioca come %1$s.",
     "notEnoughCards": "Non ci sono abbastanza carte per %1$d giocatori con questo mazzo e questi semi. Aggiungi un mazzo, scegli più semi o fai sedere meno giocatori.",
     "cannotDeal": "Con queste regole non si può distribuire per %1$d giocatori. Cambia il mazzo, i semi o le regole della casa.",
-    "goFishFourSuits": "I libri di Go Fish richiedono ogni valore in 4 semi (o un numero pari di semi con libri da 2 carte) e nessun Jolly. Scegli un mazzo a 4 semi senza Jolly.",
+    "goFishFourSuits": "I libri di Go Fish richiedono ogni valore in 4 semi (o coppie con 2 semi). Con i Jolly o un numero dispari di semi alcune carte non formano mai un libro, quindi la mano finisce prima e decide di più la fortuna.",
     "deckSwap": "Questo gioco è bilanciato per un altro mazzo, quindi valori delle carte e probabilità cambiano con questo.",
     "extraDecks": "I mazzi in più mettono in gioco carte doppie: contare le carte non funziona più, la fortuna conta di più e le mani durano di più.",
     "moreSuits": "Più semi del normale rendono le corrispondenze più rare e le mani molto più lunghe.",

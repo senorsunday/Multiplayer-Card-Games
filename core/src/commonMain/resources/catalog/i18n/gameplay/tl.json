@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Wala pang sariling rules engine ang larong ito, kaya sa ngayon nilalaro ito na parang %1$s.",
     "notEnoughCards": "Kulang ang baraha para sa %1$d manlalaro gamit ang deck at mga suit na ito. Magdagdag ng deck, pumili ng mas maraming suit o bawasan ang manlalaro.",
     "cannotDeal": "Hindi maibibigay ang baraha para sa %1$d manlalaro sa mga patakarang ito. Palitan ang deck, mga suit o ang house rules.",
-    "goFishFourSuits": "Kailangan ng mga book sa Go Fish na may 4 na suit ang bawat ranggo (o pares na bilang ng suit kung 2-card book) at walang Joker. Pumili ng 4-suit na deck na walang Joker.",
+    "goFishFourSuits": "Kailangan ng mga book sa Go Fish na may 4 na suit ang bawat ranggo (o pares kung 2 suit). Kapag may Joker o gansal ang bilang ng suit, may mga barahang hindi kailanman makakabuo ng book, kaya mas maagang natatapos ang deal at mas nagpapasya ang suwerte.",
     "deckSwap": "Ibang deck ang pinagbatayan ng balanse ng larong ito, kaya nagbabago ang halaga ng baraha at ang tsansa sa deck na ito.",
     "extraDecks": "Nagdadala ng dobleng baraha ang dagdag na deck: hindi na gumagana ang pagbibilang ng baraha, mas malaki ang papel ng suwerte at mas tumatagal ang bawat deal.",
     "moreSuits": "Kapag mas marami ang suit kaysa karaniwan, mas bihira ang tugma at mas humahaba nang husto ang bawat deal.",

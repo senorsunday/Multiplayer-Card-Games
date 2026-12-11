@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Este juego aún no tiene su propio motor de reglas, así que por ahora se juega como %1$s.",
     "notEnoughCards": "No hay suficientes cartas para %1$d jugadores con esta baraja y estos palos. Añade una baraja, elige más palos o sienta a menos jugadores.",
     "cannotDeal": "Con estas reglas no se puede repartir para %1$d jugadores. Cambia la baraja, los palos o las reglas de la casa.",
-    "goFishFourSuits": "Los libros de Go Fish necesitan cada valor en 4 palos (o un número par de palos con libros de 2 cartas) y sin comodines. Elige una baraja de 4 palos sin comodines.",
+    "goFishFourSuits": "Los libros de Go Fish necesitan cada valor en 4 palos (o parejas con 2 palos). Con comodines o un número impar de palos, algunas cartas nunca forman libro, así que la mano acaba antes y la suerte decide más.",
     "deckSwap": "Este juego está equilibrado para otra baraja, así que los valores y las probabilidades cambian con esta.",
     "extraDecks": "Las barajas extra ponen cartas duplicadas en juego: contar cartas deja de funcionar, la suerte pesa más y las manos duran más.",
     "moreSuits": "Más palos de lo habitual hacen las coincidencias más raras y las manos mucho más largas.",

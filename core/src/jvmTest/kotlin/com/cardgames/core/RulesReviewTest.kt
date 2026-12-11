@@ -68,16 +68,18 @@ class RulesReviewTest {
     }
 
     @Test
-    fun goFishRejectsDecksThatCannotMakeBooks() {
+    fun goFishWarnsAboutDecksThatLeaveUnbookableCards() {
         val p = preset("go-fish")
         assertTrue(AdventurousHouseRules.compatibleDeckSwaps(p).none {
             it.deckSystemId == DeckSystemIds.FRENCH_54_JOKERS || it.deckSystemId == DeckSystemIds.FIVE_SUIT_65
         })
         val jokers = p.defaultRuleset.copy(deckSystemId = DeckSystemIds.FRENCH_54_JOKERS)
-        assertEquals("goFishFourSuits", HouseRuleAdvisor.blockingIssue(p, jokers, 4)?.id)
+        assertNull(HouseRuleAdvisor.blockingIssue(p, jokers, 4))
+        assertTrue(HouseRuleAdvisor.review(p, jokers, 4).any { it.id == "goFishFourSuits" && !it.blocking })
+        val threeSuits = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES", "HEARTS", "CLUBS"))
+        assertTrue(HouseRuleAdvisor.review(p, threeSuits, 4).any { it.id == "goFishFourSuits" })
         val twoSuits = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES", "HEARTS"))
-        assertEquals("goFishFourSuits", HouseRuleAdvisor.blockingIssue(p, twoSuits, 4)?.id)
-        assertNull(HouseRuleAdvisor.blockingIssue(p, twoSuits.withHouseRule("goFishTwoCardBooks", "true"), 4))
+        assertFalse(HouseRuleAdvisor.review(p, twoSuits, 4).any { it.id == "goFishFourSuits" })
     }
 
     @Test

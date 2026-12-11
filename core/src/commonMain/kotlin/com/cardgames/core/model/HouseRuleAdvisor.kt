@@ -169,6 +169,9 @@ object HouseRuleAdvisor {
                 activeSuits.size < nativeSuits.size -> result += warn("fewerSuits", localeTag)
             }
         }
+        if (engineKind(preset) == EngineKind.GO_FISH && !goFishDeckMakesFullBooks(ruleset)) {
+            result += warn("goFishFourSuits", localeTag)
+        }
         if (ruleset.boolRule("reverseRankOrder", false) && !defaults.boolRule("reverseRankOrder", false)) {
             result += warn("reverseRank", localeTag)
         }
@@ -186,9 +189,6 @@ object HouseRuleAdvisor {
 
     /** The first reason this table cannot be played, or null when it can. */
     fun blockingIssue(preset: PresetMetadata, ruleset: Ruleset, seatCount: Int, localeTag: String = "en"): RuleAdvice? {
-        if (engineKind(preset) == EngineKind.GO_FISH && !goFishDeckWorks(ruleset)) {
-            return RuleAdvice("goFishFourSuits", blocking = true, message = GameplayLocalization.text(SECTION, "goFishFourSuits", localeTag))
-        }
         val dealError = runCatching {
             TableMatchController(
                 matchId = "rules-check",
@@ -208,11 +208,11 @@ object HouseRuleAdvisor {
         return RuleAdvice(adviceKey, blocking = true, message = GameplayLocalization.format(SECTION, adviceKey, localeTag, seatCount))
     }
 
-    /** Go Fish books need every rank in a full set of suits and no unmatched Jokers. */
-    fun goFishDeckWorks(ruleset: Ruleset): Boolean {
+    /** Go Fish books are four of a rank (or pairs); Jokers and odd suit counts leave cards that can never book. */
+    fun goFishDeckMakesFullBooks(ruleset: Ruleset): Boolean {
         if (ruleset.deckSystemId in setOf(DeckSystemIds.FRENCH_54_JOKERS, DeckSystemIds.FIVE_SUIT_65)) return false
         val suits = AdventurousHouseRules.effectiveSuits(ruleset).size
-        return if (ruleset.boolRule("goFishTwoCardBooks", false)) suits >= 2 && suits % 2 == 0 else suits == 4
+        return suits == 4 || (suits == 2) || (ruleset.boolRule("goFishTwoCardBooks", false) && suits % 2 == 0)
     }
 
     private fun warn(key: String, localeTag: String) =

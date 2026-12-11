@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "This game doesn't have its own rules engine yet, so for now it plays like %1$s.",
     "notEnoughCards": "There aren't enough cards for %1$d players with this deck and these suits. Add a deck, pick more suits or seat fewer players.",
     "cannotDeal": "These rules can't be dealt for %1$d players. Change the deck, the suits or the house rules.",
-    "goFishFourSuits": "Go Fish books need every rank in 4 suits (or an even number of suits with 2-card books) and no Jokers. Pick a 4-suit deck without Jokers.",
+    "goFishFourSuits": "Go Fish books need every rank in 4 suits (or pairs with 2 suits). With Jokers or an odd number of suits some cards can never make a book, so the deal ends early and luck decides more.",
     "deckSwap": "This game was balanced for a different deck, so card values and the odds shift with this one.",
     "extraDecks": "Extra decks put duplicate cards in play: counting cards stops working, luck counts for more and deals run longer.",
     "moreSuits": "More suits than standard make matches rarer and deals much longer.",

@@ -566,7 +566,7 @@
     "simplifiedRulesFormat": "Dieses Spiel hat noch keine eigene Regel-Engine und wird vorerst wie %1$s gespielt.",
     "notEnoughCards": "Mit diesem Deck und diesen Farben gibt es nicht genug Karten für %1$d Spieler. Füge ein Deck hinzu, wähle mehr Farben oder weniger Spieler.",
     "cannotDeal": "Mit diesen Regeln kann für %1$d Spieler nicht ausgeteilt werden. Ändere Deck, Farben oder Hausregeln.",
-    "goFishFourSuits": "Go-Fish-Bücher brauchen jeden Rang in 4 Farben (oder eine gerade Farbanzahl bei 2-Karten-Büchern) und keine Joker. Wähle ein 4-Farben-Deck ohne Joker.",
+    "goFishFourSuits": "Go-Fish-Bücher brauchen jeden Rang in 4 Farben (oder Paare bei 2 Farben). Mit Jokern oder einer ungeraden Farbanzahl können manche Karten nie ein Buch bilden, die Runde endet früher und Glück entscheidet mehr.",
     "deckSwap": "Dieses Spiel ist auf ein anderes Deck abgestimmt, daher verschieben sich Kartenwerte und Wahrscheinlichkeiten.",
     "extraDecks": "Zusätzliche Decks bringen doppelte Karten ins Spiel: Kartenzählen funktioniert nicht mehr, Glück zählt mehr und Runden dauern länger.",
     "moreSuits": "Mehr Farben als üblich machen Treffer seltener und Runden viel länger.",
