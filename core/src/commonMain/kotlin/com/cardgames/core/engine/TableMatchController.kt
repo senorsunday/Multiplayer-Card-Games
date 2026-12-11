@@ -248,6 +248,30 @@ class TableMatchController(
     private var dealScored: Boolean = false
     private var lastHumanSeatViewed: Int = 0
     private var awaitingHandoffSeat: Int? = null
+
+    /**
+     * Seats whose human Players share this device's screen (Local Seat Connections) on a mixed
+     * table. Null means every human Seat is on this screen, as in a classic Pass-and-Play Match.
+     * Pass-and-Play handoffs only rotate between these Seats, so a Remote or Same-room Player's
+     * hand is never shown here. Update it after a Connection Switch.
+     */
+    var screenSharingSeats: Set<Int>? = null
+        set(value) {
+            field = value
+            lastHumanSeatViewed = screenSeatOr(lastHumanSeatViewed)
+            if (awaitingHandoffSeat?.let { !isScreenSeat(it) } == true) awaitingHandoffSeat = null
+            updatePrivacyHandoffIfNeeded()
+        }
+
+    private fun isScreenSeat(seatIndex: Int): Boolean =
+        seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false &&
+            (screenSharingSeats?.contains(seatIndex) ?: true)
+
+    /** [seatIndex] if it's a screen Seat, otherwise the first screen Seat (or [seatIndex] if none). */
+    private fun screenSeatOr(seatIndex: Int): Int {
+        val sharing = screenSharingSeats ?: return seatIndex
+        return if (seatIndex in sharing) seatIndex else sharing.minOrNull() ?: seatIndex
+    }
     private var lastDealSummary: DealSummary? = null
     private var latestPopup: TableEventPopup? = null
     private var popupSeq: Long = 0L
@@ -769,7 +793,7 @@ class TableMatchController(
         if (isDealComplete()) {
             finalizeDealIfComplete()
         }
-        lastHumanSeatViewed = activeSeatIndex()
+        lastHumanSeatViewed = screenSeatOr(activeSeatIndex())
         awaitingHandoffSeat = null
     }
 
@@ -805,7 +829,7 @@ class TableMatchController(
 
     fun confirmPassAndPlayHandoff() {
         awaitingHandoffSeat = null
-        lastHumanSeatViewed = activeSeatIndex()
+        lastHumanSeatViewed = screenSeatOr(activeSeatIndex())
     }
 
     fun playSelectedCards(seatIndex: Int, cards: List<Card>): Boolean =
@@ -1766,7 +1790,7 @@ class TableMatchController(
         val loc = localeTag
         val active = activeSeatIndex()
         val viewer = if (!forceViewerSeat && playMode == PlayMode.PASS_AND_PLAY) {
-            if (seats.firstOrNull { it.seatIndex == active }?.isAi == false) active else lastHumanSeatViewed
+            if (isScreenSeat(active)) active else lastHumanSeatViewed
         } else defaultViewerSeat
 
         var tableCards = emptyList<Card>()
@@ -3166,8 +3190,7 @@ class TableMatchController(
             return
         }
         val active = activeSeatIndex()
-        val activeSeat = seats.firstOrNull { it.seatIndex == active }
-        if (activeSeat != null && !activeSeat.isAi && active != lastHumanSeatViewed) {
+        if (isScreenSeat(active) && active != lastHumanSeatViewed) {
             awaitingHandoffSeat = active
         }
     }
@@ -3253,8 +3276,7 @@ class TableMatchController(
         isReplaying = !recordInHistory
         // A recorded Pass-and-Play move means that human had the device (and had confirmed any
         // handoff to them) BEFORE moving, so the handoff to the next human is re-derived correctly.
-        val isPassAndPlayHuman = playMode == PlayMode.PASS_AND_PLAY &&
-            seats.firstOrNull { it.seatIndex == seatIdx }?.isAi == false
+        val isPassAndPlayHuman = playMode == PlayMode.PASS_AND_PLAY && isScreenSeat(seatIdx)
         val prevViewed = lastHumanSeatViewed
         val prevAwaiting = awaitingHandoffSeat
         if (isPassAndPlayHuman) {

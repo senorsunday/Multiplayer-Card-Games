@@ -44,54 +44,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
-enum class HomeTab {
-    PLAY,
-    BROWSE,
-    LOBBIES,
-    PROFILE
-}
-
-enum class CatalogSortOrder {
-    POPULAR,
-    A_TO_Z,
-    SHORTEST,
-    EASIEST
-}
-
-data class BrowseFilterState(
-    val searchQuery: String = "",
-    val selectedFamilyId: String? = null,
-    val selectedPlayerCount: String? = null,
-    val selectedDuration: String? = null,
-    val selectedDifficulty: String? = null,
-    val selectedRegion: String? = null,
-    val selectedMinAge: String? = null,
-    val fitLobbyOnly: Boolean = false,
-    val favoritesOnly: Boolean = false,
-    val sortOrder: CatalogSortOrder = CatalogSortOrder.POPULAR
-) {
-    val facetFilterCount: Int
-        get() = listOfNotNull(
-            selectedFamilyId,
-            selectedPlayerCount,
-            selectedDuration,
-            selectedDifficulty,
-            selectedRegion,
-            selectedMinAge
-        ).size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
-
-    val hasActiveFilters: Boolean
-        get() = facetFilterCount > 0 || searchQuery.isNotBlank()
-
-    fun toRequiredFacets(): Map<String, Set<String>> = buildMap {
-        selectedPlayerCount?.let { put(com.cardgames.core.catalog.CatalogFacets.PLAYER_COUNT, setOf(it)) }
-        selectedDuration?.let { put(com.cardgames.core.catalog.CatalogFacets.SESSION_LENGTH, setOf(it)) }
-        selectedDifficulty?.let { put(com.cardgames.core.catalog.CatalogFacets.DIFFICULTY, setOf(it)) }
-        selectedRegion?.let { put(com.cardgames.core.catalog.CatalogFacets.REGION, setOf(it)) }
-        selectedMinAge?.let { put(com.cardgames.core.catalog.CatalogFacets.MIN_AGE, setOf(it)) }
-    }
-}
-
 sealed class AppScreen {
     object Home : AppScreen()
     object ProfileAndSettings : AppScreen()

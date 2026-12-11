@@ -43,7 +43,6 @@ import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Ruleset
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Pure-Kotlin sorting helper for Browse catalog cards (unit-testable).
@@ -99,11 +98,13 @@ object CatalogSorting {
  * scrolling 300+ preset cards does zero deck allocations on the main thread.
  */
 object DeckPreviewCache {
-    private val samplePairByDeck = ConcurrentHashMap<String, Pair<Card, Card>>()
-    private val visualCache = ConcurrentHashMap<String, Pair<CardVisualSpec, CardVisualSpec>>()
+    private val samplePairByDeck = HashMap<String, Pair<Card, Card>>()
+    private val visualCache = HashMap<String, Pair<CardVisualSpec, CardVisualSpec>>()
 
+    @Synchronized
     fun signatureCards(deckSystemId: String): Pair<Card, Card> {
-        return samplePairByDeck.computeIfAbsent(deckSystemId) { id ->
+        return samplePairByDeck.getOrPut(deckSystemId) {
+            val id = deckSystemId
             val system = DeckSystems.get(id)
             val pack = system.buildSinglePack(0, 1)
             val primary = pack.lastOrNull { it.suit == "HEARTS" || it.suit == "CUPS" || it.suit == "ROSES" || it.attr("tier") == "BRIGHT" }
@@ -116,11 +117,12 @@ object DeckPreviewCache {
         }
     }
 
+    @Synchronized
     fun visualPair(deckSystemId: String, preferredSkin: RegionalSuitSkin): Pair<CardVisualSpec, CardVisualSpec> {
         val system = DeckSystems.get(deckSystemId)
         val effectiveSkin = if (preferredSkin in system.supportedSkins) preferredSkin else system.defaultSkin
         val cacheKey = "$deckSystemId:${effectiveSkin.name}"
-        return visualCache.computeIfAbsent(cacheKey) {
+        return visualCache.getOrPut(cacheKey) {
             val (c1, c2) = signatureCards(deckSystemId)
             val overlay = LearnerOverlayConfig()
             CardVisualMapper.resolve(c1, effectiveSkin, overlay) to CardVisualMapper.resolve(c2, effectiveSkin, overlay)

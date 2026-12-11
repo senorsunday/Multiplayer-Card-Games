@@ -412,4 +412,43 @@ class EnhancedGameplayAndBotIdentityTest {
         assertTrue("Mixed Human + AI Pass-and-Play deal must complete cleanly", ctrl.isDealComplete())
         assertTrue("Expected privacy handoffs between the 2 human players", handoffsSeen > 0)
     }
+
+    @Test
+    fun mixedConnectionTableNeverShowsARemotePlayersHandOnTheHubScreen() {
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = listOf(
+            Seat(0, "h0", "Ana", isAi = false),
+            Seat(1, "h1", "Ben", isAi = false),
+            Seat(2, "r2", "Dee (remote)", isAi = false),
+            Seat(3, "b3", "🤖 Atlas", isAi = true, aiDifficultyTier = 6)
+        )
+        val hub = TableMatchController("mixed-conn", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(91))
+        hub.screenSharingSeats = setOf(0, 1)
+
+        var handoffs = 0
+        var steps = 0
+        while (!hub.isDealComplete() && steps < 400) {
+            steps++
+            val snap = hub.snapshot()
+            assertTrue("Hub screen must only ever show a Local Seat's hand", snap.viewingSeatIndex in setOf(0, 1))
+            snap.awaitingPrivacyHandoffForSeat?.let {
+                assertTrue("Handoffs only between Local Seats", it in setOf(0, 1))
+                hub.confirmPassAndPlayHandoff()
+                handoffs++
+                continue
+            }
+            val active = snap.activeSeatIndex
+            if (seats[active].isAi) {
+                assertTrue(hub.stepAiTurnIfNeeded())
+            } else {
+                // Remote Seat 2's moves arrive over the network; the Hub applies them like any other.
+                val seatSnap = hub.snapshot(defaultViewerSeat = active, forceViewerSeat = true)
+                val cards = if (seatSnap.phase == TablePhase.PASSING) seatSnap.handCards.take(3)
+                else listOf(seatSnap.handCards.first { seatSnap.legalCardIds.isEmpty() || it.id in seatSnap.legalCardIds })
+                assertTrue(hub.applySerializedAction("PLAY:$active:${cards.joinToString(",") { it.id.toString() }}"))
+            }
+        }
+        assertTrue(hub.isDealComplete())
+        assertTrue("Ana and Ben still hand the screen to each other", handoffs > 0)
+    }
 }

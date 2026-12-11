@@ -20,16 +20,6 @@ enum class TransportChannelKind(val label: String) {
     UHF_RADIO("Audio / Phone-Call Modem")
 }
 
-/** Tracks an in-flight Drop-In between-deal house-rule proposal and peer votes (Issue #55). */
-data class ActiveRuleProposal(
-    val proposalId: String,
-    val key: String,
-    val value: String,
-    val proposedByPeerId: String,
-    val proposedByName: String,
-    val votes: Map<String, Boolean> = emptyMap(),
-    val approved: Boolean? = null
-)
 
 data class MultiplayerRoomState(
     val isActive: Boolean = false,

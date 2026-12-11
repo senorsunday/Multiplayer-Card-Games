@@ -37,3 +37,4 @@ dependencyResolutionManagement {
 rootProject.name = "multiplayer-card-games"
 include(":core")
 include(":app")
+include(":web")
