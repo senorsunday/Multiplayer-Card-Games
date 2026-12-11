@@ -72,6 +72,15 @@ object DeckSystems {
         else -> rank.toString()
     }
 
+    /** Spanish 48-card pack: the 10, 11 and 12 are the Sota, Caballo and Rey court cards. */
+    private fun spanishRankLabel(rank: Int): String = when (rank) {
+        1 -> "Ace"
+        10 -> "Sota"
+        11 -> "Caballo"
+        12 -> "Rey"
+        else -> rank.toString()
+    }
+
     private fun buildFourSuitPack(
         deckId: String,
         suits: List<String>,
@@ -372,7 +381,7 @@ object DeckSystems {
             singlePackSize = 48,
             supportedSkins = setOf(RegionalSuitSkin.LATIN_ITALIAN_SPANISH, RegionalSuitSkin.FRENCH_CLASSIC),
             defaultSkin = RegionalSuitSkin.LATIN_ITALIAN_SPANISH
-        ) { copyIdx, startId -> buildFourSuitPack(DeckSystemIds.LATIN_48, LATIN_SUITS, (1..12).toList(), copyIdx, startId) },
+        ) { copyIdx, startId -> buildFourSuitPack(DeckSystemIds.LATIN_48, LATIN_SUITS, (1..12).toList(), copyIdx, startId, ::spanishRankLabel) },
 
         DeckSystem(
             id = DeckSystemIds.DOUBLED_48,
