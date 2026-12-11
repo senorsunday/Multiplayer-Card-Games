@@ -287,6 +287,43 @@ class GameplayInvariantsAndCorrectnessTest {
     }
 
     @Test
+    fun pausedSpadesMatchKeepsTheSandbagsCarriedIntoTheDeal() {
+        val spades = requireNotNull(registry.getPreset("spades"))
+        val seats = makeSeats(4, humanCount = 0, chips = 0L)
+        val rules = spades.defaultRuleset.withHouseRule("targetScore", "5000")
+        val original = TableMatchController("bags-spades", spades, rules, PlayMode.SOLO_AI, seats, Random(909))
+        var sawCarriedBags = false
+        var sawPenalty = false
+
+        for (dealNum in 1..12) {
+            if (dealNum > 1) assertTrue(original.triggerAction(0, "NEXT_DEAL"))
+            repeat(2) { assertTrue(original.stepAiTurnIfNeeded()) }
+            val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L + dealNum)
+            if (paused.spadesBagsByTeam.values.any { it > 0 }) sawCarriedBags = true
+            val restored = TableMatchController.fromPausedSnapshot(paused, spades, rules, seats)
+            assertEquals("deal $dealNum carried bags", paused.spadesBagsByTeam, restored.exportPausedSnapshot().spadesBagsByTeam)
+
+            // Finish both tables with the same actions and compare the scored deal.
+            var applied = paused.dealActionHistory.size
+            var guard = 0
+            while (!original.isDealComplete() && guard++ < 400) {
+                assertTrue(original.stepAiTurnIfNeeded())
+                val history = original.exportPausedSnapshot().dealActionHistory
+                for (entry in history.drop(applied)) assertTrue(restored.applySerializedAction(entry))
+                applied = history.size
+            }
+            assertTrue(original.isDealComplete())
+            assertTrue(restored.isDealComplete())
+            assertEquals("deal $dealNum totals after resume", original.cumulativeScores, restored.cumulativeScores)
+            assertEquals("deal $dealNum summary after resume", original.snapshot().lastDealSummary, restored.snapshot().lastDealSummary)
+            if (original.snapshot().recentLog.any { it.contains("Sandbag Penalty") }) sawPenalty = true
+            if (sawCarriedBags && sawPenalty) break
+        }
+        assertTrue("The match must carry bags into a later deal", sawCarriedBags)
+        assertTrue("The match must reach a sandbag penalty", sawPenalty)
+    }
+
+    @Test
     fun cribbagePeggingAndShowScoresMatchEngineScorer() {
         val cribbage = requireNotNull(registry.getPreset("cribbage"))
         val seats = makeSeats(2, humanCount = 1, chips = 0L)

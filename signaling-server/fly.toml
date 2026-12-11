@@ -5,8 +5,12 @@ primary_region = "sea"
   dockerfile = "Dockerfile"
 
 # Room state lives strictly in RAM with zero database persistence.
-# Keep this service scaled to a single Fly Machine (`fly scale count 1 --region sea`)
-# so host and guests joining by room code always land on the same Machine.
+# Keep this service on exactly ONE Fly Machine across ALL regions so host and guests joining by
+# room code always land on the same Machine:
+#   - First deploy: `fly deploy --ha=false` (the default creates two Machines).
+#   - Existing app: run `fly machine list` (app-wide, every region) and `fly machine destroy <id>`
+#     every Machine except the one in `sea` before opening the relay to traffic.
+#     (`fly scale count 1 --region sea` only changes `sea`; Machines in other regions keep serving.)
 [http_service]
   internal_port = 8080
   force_https = true

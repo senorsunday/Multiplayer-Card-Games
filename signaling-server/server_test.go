@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -19,6 +21,27 @@ func sendJSON(t *testing.T, c *wsConn, env SignalEnvelope) {
 	}
 	if err := c.WriteText(b); err != nil {
 		t.Fatalf("write: %v", err)
+	}
+}
+
+// expectPeerClose reads until the server closes the connection. It fails if the read deadline expires
+// first (the server kept the socket open) or, unless allowText is set, if any text frame arrives.
+func expectPeerClose(t *testing.T, c *wsConn, wait time.Duration, allowText bool) {
+	t.Helper()
+	c.SetReadTimeout(wait)
+	for {
+		raw, err := c.ReadText(MaxMessageBytes)
+		if err == nil {
+			if !allowText {
+				t.Fatalf("expected the server to close the connection, got frame %q", string(raw))
+			}
+			continue
+		}
+		var ne net.Error
+		if errors.As(err, &ne) && ne.Timeout() {
+			t.Fatalf("server did not close the connection within %v", wait)
+		}
+		return
 	}
 }
 
@@ -537,11 +560,12 @@ func TestSecurityHardeningMetricsTokenMaxRoomsAndAntiSpoofIP(t *testing.T) {
 		t.Fatalf("dial rawClient: %v", err)
 	}
 	defer rawClient.Close()
-	rawClient.isClient = false // send an unmasked frame pretending to be a non-compliant client
-	_ = rawClient.WriteText([]byte(`{"type":"create_room","peerId":"x"}`))
-	if _, err := rawClient.ReadText(MaxMessageBytes); err == nil {
-		t.Fatalf("expected server to close connection on unmasked client frame")
+	// Write one raw unmasked text frame (as a non-compliant client would) while the reader stays in client mode.
+	unmasked := []byte(`{"type":"create_room","peerId":"x"}`)
+	if _, err := rawClient.conn.Write(append([]byte{0x81, byte(len(unmasked))}, unmasked...)); err != nil {
+		t.Fatalf("write unmasked frame: %v", err)
 	}
+	expectPeerClose(t, rawClient, 2*time.Second, false)
 }
 
 func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
@@ -647,6 +671,11 @@ func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 
 	// Guest sg1 attempts direct targeted relay to guest sg2 (must be dropped)
 	sendJSON(t, g1, SignalEnvelope{Type: "relay", Target: "sg2", Payload: json.RawMessage(`{"secret":1}`)})
+	// A follow-up command on the same socket is answered only after the relay attempt was handled.
+	sendJSON(t, g1, SignalEnvelope{Type: "noop"})
+	if r := readJSON(t, g1); r.Type != "error" {
+		t.Fatalf("expected error reply to follow-up noop, got %+v", r)
+	}
 	// Then host sends a legitimate message to sg2 -> sg2 must receive ONLY host's message, not sg1's
 	sendJSON(t, starHost, SignalEnvelope{Type: "relay", Target: "sg2", Payload: json.RawMessage(`{"fromHost":true}`)})
 	got := readJSON(t, g2)
@@ -715,27 +744,34 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 		t.Fatalf("dial pingConn: %v", err)
 	}
 	defer pingConn.Close()
-	start := time.Now()
-	// Send pings every 50ms for up to 500ms; server must close around 180ms regardless of pings.
-	closed := false
-	for i := 0; i < 10; i++ {
-		if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
-			closed = true
-			break
-		}
-		time.Sleep(55 * time.Millisecond)
-		if time.Since(start) > 260*time.Millisecond {
-			pingConn.SetReadTimeout(100 * time.Millisecond)
-			if _, err := pingConn.ReadText(MaxMessageBytes); err != nil {
-				closed = true
-				break
+	// Keep sending pings every 50ms while a reader waits for the server to close the socket; the server
+	// must close around 180ms regardless of pings, well before the reader's own deadline expires.
+	readerDone := make(chan struct{})
+	go func() {
+		defer close(readerDone)
+		pingConn.SetReadTimeout(time.Second)
+		for {
+			_, err := pingConn.ReadText(MaxMessageBytes)
+			if err == nil {
+				continue
 			}
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() {
+				t.Errorf("expected Ping frames not to extend preJoinTimeout past 180ms")
+			}
+			return
 		}
-	}
-	if !closed {
-		pingConn.SetReadTimeout(100 * time.Millisecond)
-		if _, err := pingConn.ReadText(MaxMessageBytes); err == nil {
-			t.Fatalf("expected Ping frames not to extend preJoinTimeout past 180ms")
+	}()
+pingLoop:
+	for {
+		select {
+		case <-readerDone:
+			break pingLoop
+		case <-time.After(50 * time.Millisecond):
+			if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
+				<-readerDone
+				break pingLoop
+			}
 		}
 	}
 }
@@ -772,13 +808,17 @@ func TestPreJoinSpamCannotExtendTimeoutAndControlCharsRejected(t *testing.T) {
 			break
 		}
 		if _, err := c2.ReadText(MaxMessageBytes); err != nil {
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() {
+				t.Fatalf("read timed out instead of the server closing the spamming socket")
+			}
 			closed = true
 			break
 		}
 		time.Sleep(35 * time.Millisecond)
 	}
 	if !closed {
-		t.Fatalf("expected unjoined socket spamming noop frames to be closed by preJoinDeadline/error cap")
+		expectPeerClose(t, c2, 400*time.Millisecond, true)
 	}
 }
 

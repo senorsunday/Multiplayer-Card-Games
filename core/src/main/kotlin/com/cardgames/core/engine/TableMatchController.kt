@@ -280,6 +280,7 @@ class TableMatchController(
     private var compendiumState: CompendiumMatchState? = null
     private var pendingCompendiumDeck: List<Card> = emptyList()
     private val spadesBagsByTeam: MutableMap<Int, Int> = mutableMapOf(0 to 0, 1 to 0)
+    private var dealStartSpadesBags: Map<Int, Int> = spadesBagsByTeam.toMap()
     private val dealScoreLedger = mutableListOf<DealScoreEntry>()
     val botHeldSeats: MutableSet<Int> = mutableSetOf()
     var blindLevel: Int = 1
@@ -333,8 +334,25 @@ class TableMatchController(
     }
 
     /** Applies a newly approved Drop-In house-rule ruleset for upcoming deals (Issue #55). */
+    /** A Drop-In rule change approved mid-deal; it takes effect when the next deal starts. */
+    var pendingRuleset: Ruleset? = null
+        private set
+
+    /**
+     * Applies [updated] from the next deal on. A deal in progress keeps the rules it started with
+     * (target score, scoring, chips), so an update made mid-deal waits in [pendingRuleset].
+     */
     fun applyUpdatedRulesetForNextDeal(updated: Ruleset) {
-        ruleset = updated
+        if (isDealComplete()) {
+            ruleset = updated
+            pendingRuleset = null
+        } else {
+            // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
+            val base = pendingRuleset
+            pendingRuleset = base?.copy(
+                houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v }
+            ) ?: updated
+        }
         log(locLog("rulesUpdatedLogFormat", "House rules updated for next deal (${updated.houseRules.size} active rules)", updated.houseRules.size))
     }
 
@@ -481,7 +499,11 @@ class TableMatchController(
                 cumulativeScores[k] = v.toInt()
             }
         }
+        // Re-dealing the same deal must not apply a rule change that waits for the next deal.
+        val savedPendingRuleset = pendingRuleset
+        pendingRuleset = null
         startNewDeal(explicitSeed = savedSeed, explicitDealNumber = savedDealNum)
+        pendingRuleset = savedPendingRuleset
         for (entry in trimmedHistory) {
             applySerializedAction(entry, recordInHistory = false)
             dealActionHistory += entry
@@ -567,6 +589,8 @@ class TableMatchController(
     }
 
     fun startNewDeal(explicitSeed: Long? = null, explicitDealNumber: Int? = null) {
+        pendingRuleset?.let { ruleset = it }
+        pendingRuleset = null
         dealNumber = explicitDealNumber ?: (dealNumber + 1)
         dealScored = false
         lastDealSummary = null
@@ -601,6 +625,7 @@ class TableMatchController(
             matchTargetWinnerHeadline = null
             dealNumber = explicitDealNumber ?: 1
         }
+        dealStartSpadesBags = spadesBagsByTeam.toMap()
 
         when (ruleset.familyId) {
             TrickTakingEngine.FAMILY_ID -> {
@@ -1191,6 +1216,7 @@ class TableMatchController(
                 }
 
                 // Interactive Compendium Contract Selection & Doubling (Issue #11)
+                actionId.startsWith("CONTRACT_") && !ruleset.boolRule("dealerChoosesContract", true) -> return false
                 actionId.startsWith("CONTRACT_") && compendiumState != null && compendiumState!!.activeContract == null -> {
                     val contractId = actionId.removePrefix("CONTRACT_")
                     startCompendiumContract(seatIndex, contractId)
@@ -1848,7 +1874,7 @@ class TableMatchController(
                 val comp = compendiumState!!
                 val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
                 banner = "$dealPrefix • ${GameplayLocalization.banner("pickContractFormat", loc, seatName(comp.activeDealerSeat))}"
-                if (active == viewer) {
+                if (active == viewer && ruleset.boolRule("dealerChoosesContract", true)) {
                     for (c in avail) {
                         buttons += TableActionButton("CONTRACT_${c.id}", c.label, emphasized = c.isPositiveContract)
                     }
@@ -2684,7 +2710,9 @@ class TableMatchController(
         cumulativeScoresBySeat = cumulativeScores.toMap(),
         dealSeed = currentDealSeed,
         dealActionHistory = dealActionHistory.toList(),
-        recentEvents = eventLog.takeLast(20)
+        recentEvents = eventLog.takeLast(20),
+        // Bags carried INTO this deal: the restore replays the deal, which re-adds its own bags.
+        spadesBagsByTeam = dealStartSpadesBags
     )
 
     fun exportReplayRecord(nowMs: Long = System.currentTimeMillis()): DealReplayRecord {
@@ -2786,8 +2814,8 @@ class TableMatchController(
         sevens: SevensDealState?
     ): Map<Int, Int> {
         val seatIndices = seats.map { it.seatIndex }
-        if (contract.id == "domino-sevens" && sevens != null) {
-            val payouts = listOf(45, 20, 5, -5)
+        if (contract.delegateFamilyId == LayoutAddingEngine.FAMILY_ID && sevens != null) {
+            val payouts = contract.placementPayouts.ifEmpty { listOf(45, 20, 5, -5) }
             val order = seatIndices.sortedWith(
                 compareBy<Int> { if (it == sevens.winnerSeat) 0 else 1 }
                     .thenBy { sevens.hands[it]?.size ?: 0 }
@@ -2805,6 +2833,9 @@ class TableMatchController(
             }
             contract.id == "no-men" -> seatIndices.associateWith { s ->
                 contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 11 || it.rank == 13 }
+            }
+            contract.id == "no-diamonds" -> seatIndices.associateWith { s ->
+                contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.suit == "DIAMONDS" }
             }
             contract.id == "no-queens" -> seatIndices.associateWith { s ->
                 contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 12 }
@@ -3248,6 +3279,20 @@ class TableMatchController(
      * Applies a serialized action (`PLAY:<seat>:<id1,id2>` or `ACT:<seat>:<actionId>`) from
      * either a paused snapshot replay or a live P2P [TableMessage.SeatMove] (Issues #13, #15).
      */
+    /** Totals a restore loaded before replaying the current deal's actions. */
+    private var restoredTotalsBeforeReplay: Map<Int, Int> = emptyMap()
+
+    /**
+     * A snapshot taken after the current deal was scored already includes that deal's deltas, so
+     * replaying the deal scores it a second time (and can raise a false match victory). Returns the
+     * pre-deal totals to restore from in that case, or null when the replay did not score the deal.
+     */
+    private fun preDealScoresIfReplayRescored(restoredTotals: Map<Int, Int>): Map<Int, Int>? {
+        if (!dealScored) return null
+        val entry = dealScoreLedger.lastOrNull { it.dealNumber == dealNumber } ?: return null
+        return restoredTotals.mapValues { (seat, total) -> total - (entry.deltasBySeat[seat] ?: 0) }
+    }
+
     fun applySerializedAction(encoded: String, recordInHistory: Boolean = true): Boolean {
         val parts = encoded.split(":", limit = 3)
         if (parts.size < 3) return false
@@ -3259,9 +3304,10 @@ class TableMatchController(
         return try {
             val applied = when (kind) {
                 "PLAY" -> {
-                    val ids = payload.split(",").mapNotNull { it.toIntOrNull() }.toSet()
+                    // Keep the serialized order: passes and multi-card plays depend on it.
+                    val ids = payload.split(",").mapNotNull { it.toIntOrNull() }.distinct()
                     val hand = rawHandForSeat(seatIdx)
-                    val selected = hand.filter { it.id in ids }
+                    val selected = ids.mapNotNull { id -> hand.firstOrNull { it.id == id } }
                     if (selected.isNotEmpty()) playSelectedCards(seatIdx, selected) else false
                 }
                 "ACT" -> triggerAction(seatIdx, payload)
@@ -3287,6 +3333,18 @@ class TableMatchController(
             ruleset: Ruleset,
             fallbackSeats: List<Seat> = emptyList()
         ): TableMatchController {
+            val restored = buildFromPausedSnapshot(snapshot, preset, ruleset, fallbackSeats, preDealScores = null)
+            val preDeal = restored.preDealScoresIfReplayRescored(restored.restoredTotalsBeforeReplay) ?: return restored
+            return buildFromPausedSnapshot(snapshot, preset, ruleset, fallbackSeats, preDealScores = preDeal)
+        }
+
+        private fun buildFromPausedSnapshot(
+            snapshot: PausedMatchSnapshot,
+            preset: PresetMetadata,
+            ruleset: Ruleset,
+            fallbackSeats: List<Seat>,
+            preDealScores: Map<Int, Int>?
+        ): TableMatchController {
             val restoredSeats = snapshot.seats.ifEmpty { fallbackSeats }.ifEmpty {
                 val n = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
                 (0 until n).map { idx -> Seat(idx, "seat-$idx", "Player ${idx + 1}", isAi = idx > 0) }
@@ -3307,11 +3365,14 @@ class TableMatchController(
                 }
             }
             for (seat in restoredSeats) {
-                val score = snapshot.cumulativeScoresBySeat[seat.seatIndex]
+                val score = preDealScores?.get(seat.seatIndex)
+                    ?: snapshot.cumulativeScoresBySeat[seat.seatIndex]
                     ?: snapshot.seatScores[seat.peerId]
                     ?: 0
                 controller.cumulativeScores[seat.seatIndex] = score
             }
+            controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
+            for ((team, bags) in snapshot.spadesBagsByTeam) controller.spadesBagsByTeam[team] = bags
             val seed = if (snapshot.dealSeed != 0L) snapshot.dealSeed else snapshot.savedAtEpochMs
             controller.startNewDeal(explicitSeed = seed, explicitDealNumber = snapshot.dealNumber.coerceAtLeast(1))
             for (entry in snapshot.dealActionHistory) {
@@ -3333,6 +3394,17 @@ class TableMatchController(
             resync: TableMessage.ResyncState,
             preset: PresetMetadata,
             playMode: PlayMode
+        ): TableMatchController {
+            val restored = buildFromResyncState(resync, preset, playMode, preDealScores = null)
+            val preDeal = restored.preDealScoresIfReplayRescored(restored.restoredTotalsBeforeReplay) ?: return restored
+            return buildFromResyncState(resync, preset, playMode, preDealScores = preDeal)
+        }
+
+        private fun buildFromResyncState(
+            resync: TableMessage.ResyncState,
+            preset: PresetMetadata,
+            playMode: PlayMode,
+            preDealScores: Map<Int, Int>?
         ): TableMatchController {
             val ruleset = runCatching { RulesetCodec.fromShareCode(resync.rulesetCode) }
                 .getOrElse { preset.defaultRuleset }
@@ -3356,9 +3428,10 @@ class TableMatchController(
             }
             for ((k, v) in resync.cumulativeScores) {
                 if (k in restoredSeats.indices) {
-                    controller.cumulativeScores[k] = v
+                    controller.cumulativeScores[k] = preDealScores?.get(k) ?: v
                 }
             }
+            controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
             controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
             for (entry in resync.dealScoreLedger.take(256)) {
                 if (controller.dealScoreLedger.none { it.dealNumber == entry.dealNumber }) {

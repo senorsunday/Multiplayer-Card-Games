@@ -25,6 +25,11 @@ import kotlin.random.Random
  */
 class AllGamesPlaythroughAndRulesTest {
 
+    private companion object {
+        val TWO_PILE_SPEED_PRESET_IDS = setOf("speed", "spit")
+        val SLAP_PRESET_IDS = setOf("egyptian-ratscrew", "snap", "slapjack")
+    }
+
     private val registry = DefaultFamilyRegistry.create()
 
     private fun seedFor(tag: String): Long =
@@ -143,16 +148,19 @@ class AllGamesPlaythroughAndRulesTest {
             RealTimeReflexEngine.FAMILY_ID -> {
                 assertEquals("$id should start in PLAYING phase", TablePhase.PLAYING, snap.phase)
                 when {
-                    id in SpeedSubEngine.PRESET_IDS -> {
+                    id in TWO_PILE_SPEED_PRESET_IDS -> {
                         assertEquals("$id (Speed) should open with 2 center piles", 2, snap.tableCards.size)
                         assertTrue("$id (Speed) should deal hand cards", snap.handCards.isNotEmpty())
                     }
                     id in WarSubEngine.PRESET_IDS -> {
                         assertTrue("$id (War) should expose FLIP button", snap.actionButtons.any { it.id == "FLIP" })
                     }
-                    else -> {
+                    id in SLAP_PRESET_IDS -> {
                         assertTrue("$id (Ratscrew) should expose SLAP button", snap.actionButtons.any { it.id == "SLAP" })
                     }
+                    // Other reflex presets (California Speed's eight piles, Nertz's Blitz pile and
+                    // foundations, ...) have no dedicated opening layout yet, so only the shared
+                    // PLAYING-phase invariant above is asserted for them.
                 }
             }
             RummyMeldingEngine.FAMILY_ID -> {
@@ -194,9 +202,12 @@ class AllGamesPlaythroughAndRulesTest {
                     id in SevensSubEngine.PRESET_IDS -> {
                         assertTrue("$id (Sevens) should deal cards to seats", snap.handCards.isNotEmpty())
                     }
-                    else -> {
+                    id == "ninety-nine" -> {
                         assertEquals("$id (99) should deal 3 cards per seat", 3, snap.handCards.size)
                     }
+                    // Other layout presets (Kings in the Corner, Spite & Malice, ...) have no
+                    // dedicated opening layout yet, so only the shared PLAYING-phase invariant
+                    // above is asserted for them.
                 }
             }
             CompendiumEngine.FAMILY_ID -> {
@@ -246,6 +257,18 @@ class AllGamesPlaythroughAndRulesTest {
                 assertTrue("${preset.id} must offer NEXT_DEAL button", doneSnap.actionButtons.any { it.id == "NEXT_DEAL" })
 
                 val replay = ctrl.exportReplayRecord(nowMs = 1_700_000_000_000L)
+                assertTrue("${preset.id} replay must export the deal's events", replay.events.isNotEmpty())
+                if (replay.isRealTimeSummaryOnly) {
+                    if (doneSnap.recentLog.size < 60) {
+                        assertEquals("${preset.id} real-time replay keeps the opening events in order", doneSnap.recentLog.take(25), replay.events)
+                    }
+                } else {
+                    assertEquals(
+                        "${preset.id} replay must end with the deal's recorded events in order",
+                        doneSnap.recentLog,
+                        replay.events.takeLast(doneSnap.recentLog.size)
+                    )
+                }
                 assertFalse("${preset.id} replay audit hash must be non-blank", replay.auditDeckCommitmentHash.isNullOrBlank())
 
                 assertTrue("${preset.id} NEXT_DEAL must succeed", ctrl.triggerAction(0, "NEXT_DEAL"))
@@ -260,6 +283,19 @@ class AllGamesPlaythroughAndRulesTest {
             "Failures across ${failures.size}/${presets.size} presets:\n${failures.joinToString("\n")}",
             failures.isEmpty()
         )
+    }
+
+    private fun assertSameTableState(id: String, step: Int, expected: TableMatchController, actual: TableMatchController) {
+        for (seat in expected.seats.indices) {
+            val e = expected.snapshot(defaultViewerSeat = seat)
+            val a = actual.snapshot(defaultViewerSeat = seat)
+            val where = "$id step $step seat $seat"
+            assertEquals("$where phase", e.phase, a.phase)
+            assertEquals("$where activeSeat", e.activeSeatIndex, a.activeSeatIndex)
+            assertEquals("$where hand", e.handCards.map { it.id }, a.handCards.map { it.id })
+            assertEquals("$where table", e.tableCards.map { it.id }, a.tableCards.map { it.id })
+            assertEquals("$where cumulativeScores", e.cumulativeScores, a.cumulativeScores)
+        }
     }
 
     @Test
@@ -306,10 +342,29 @@ class AllGamesPlaythroughAndRulesTest {
                     snapAfter.handCards.map { it.id }
                 )
 
-                // Finish the resumed deal to ensure no corrupted state
-                if (!restored.isDealComplete()) {
-                    playDealToCompletion(restored, "Resumed[${preset.id}]")
+                // Drive the original and the restored deal through the same continuation (the original's
+                // bot actions replayed onto the restored table): a restore that changed any seat's cards,
+                // the stock order or the scores would diverge here.
+                assertSameTableState(preset.id, 0, original, restored)
+                var applied = paused.dealActionHistory.size
+                var steps = 0
+                while (!original.isDealComplete() && steps < 1500) {
+                    assertTrue("${preset.id} original stalled at step $steps", original.stepAiTurnIfNeeded())
+                    val history = original.exportPausedSnapshot(nowMs = 1_700_000_001_000L).dealActionHistory
+                    for (entry in history.drop(applied)) {
+                        assertTrue("${preset.id} restored rejected $entry at step $steps", restored.applySerializedAction(entry))
+                    }
+                    applied = history.size
+                    steps++
+                    assertSameTableState(preset.id, steps, original, restored)
                 }
+                assertTrue("${preset.id} original did not complete within 1500 steps", original.isDealComplete())
+                assertTrue("${preset.id} restored did not complete alongside the original", restored.isDealComplete())
+                assertEquals(
+                    "${preset.id} deal summary mismatch after resume",
+                    original.snapshot(defaultViewerSeat = 0).lastDealSummary,
+                    restored.snapshot(defaultViewerSeat = 0).lastDealSummary
+                )
             }.onFailure { err ->
                 failures += "${preset.id}: ${err.javaClass.simpleName}: ${err.message}"
             }
@@ -333,23 +388,24 @@ class AllGamesPlaythroughAndRulesTest {
 
             for (spec in specs) {
                 val currentVal = preset.defaultRuleset.houseRules[spec.key] ?: spec.defaultValue
-                val altValue = spec.allowedValues.firstOrNull { it != currentVal } ?: continue
-                testedCombinations++
-                runCatching {
-                    val modified = preset.defaultRuleset.withHouseRule(spec.key, altValue)
-                    val seatCount = preset.recommendedPlayers.first().coerceAtLeast(2)
-                    val ctrl = TableMatchController(
-                        matchId = "hr-${preset.id}-${spec.key}",
-                        preset = preset,
-                        ruleset = modified,
-                        playMode = PlayMode.SOLO_AI,
-                        seats = allAiSeats(seatCount),
-                        rng = Random(seedFor("${preset.id}:${spec.key}=$altValue"))
-                    )
-                    playDealToCompletion(ctrl, "HouseRule[${preset.id} ${spec.key}=$altValue]")
-                    assertNotNull(ctrl.snapshot().lastDealSummary)
-                }.onFailure { err ->
-                    failures += "${preset.id} [${spec.key}=$altValue]: ${err.javaClass.simpleName}: ${err.message}"
+                for (altValue in spec.allowedValues.filter { it != currentVal }) {
+                    testedCombinations++
+                    runCatching {
+                        val modified = preset.defaultRuleset.withHouseRule(spec.key, altValue)
+                        val seatCount = preset.recommendedPlayers.first().coerceAtLeast(2)
+                        val ctrl = TableMatchController(
+                            matchId = "hr-${preset.id}-${spec.key}-$altValue",
+                            preset = preset,
+                            ruleset = modified,
+                            playMode = PlayMode.SOLO_AI,
+                            seats = allAiSeats(seatCount),
+                            rng = Random(seedFor("${preset.id}:${spec.key}=$altValue"))
+                        )
+                        playDealToCompletion(ctrl, "HouseRule[${preset.id} ${spec.key}=$altValue]")
+                        assertNotNull(ctrl.snapshot().lastDealSummary)
+                    }.onFailure { err ->
+                        failures += "${preset.id} [${spec.key}=$altValue]: ${err.javaClass.simpleName}: ${err.message}"
+                    }
                 }
             }
         }
@@ -473,7 +529,7 @@ class AllGamesPlaythroughAndRulesTest {
             val preset = requireNotNull(registry.getPreset(id)) { "Missing representative preset $id" }
             val counts = setOf(
                 preset.minPlayers.coerceAtLeast(2),
-                minOf(preset.maxPlayers, 8).coerceAtLeast(2)
+                preset.maxPlayers.coerceAtLeast(2)
             )
             for (count in counts) {
                 runCatching {
@@ -485,7 +541,7 @@ class AllGamesPlaythroughAndRulesTest {
                         seats = allAiSeats(count),
                         rng = Random(seedFor("bound-$id-$count"))
                     )
-                    playDealToCompletion(ctrl, "Boundary[$id @ ${count}p]", maxSteps = 2000)
+                    playDealToCompletion(ctrl, "Boundary[$id @ ${count}p]", maxSteps = maxOf(2000, 250 * count))
                     assertEquals(count, ctrl.snapshot().lastDealSummary?.rows?.size)
                 }.onFailure { err ->
                     failures += "$id @ ${count}p: ${err.javaClass.simpleName}: ${err.message}"
