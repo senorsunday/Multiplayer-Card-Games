@@ -36,6 +36,7 @@ data class ParsedBeacon(
 object LobbyBeaconCodec {
     private const val PREFIX = "MCG|"
     const val MAX_DNS_SD_BYTES = 63
+    private const val MAX_PRESET_ID_BYTES = 32
 
     /** Truncates [input] strictly on Unicode code-point boundaries so its UTF-8 encoding is <= [maxBytes]. */
     fun truncateUtf8Bytes(input: String, maxBytes: Int): String {
@@ -67,7 +68,9 @@ object LobbyBeaconCodec {
         roomCode: String? = null
     ): String {
         val cleanCode = roomCode?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(8).orEmpty()
-        val cleanPreset = truncateUtf8Bytes(presetId?.replace("|", "")?.trim().orEmpty(), 20)
+        // Preset IDs must survive intact (the joiner resolves them by exact ID); the longest built-in
+        // ID is 26 bytes. With an 8-char room code this still leaves >= 14 bytes for the host name.
+        val cleanPreset = truncateUtf8Bytes(presetId?.replace("|", "")?.trim().orEmpty(), MAX_PRESET_ID_BYTES)
         val seats = maxPlayers?.takeIf { it in 2..32 }?.toString().orEmpty()
         val suffix = if (cleanCode.isNotEmpty()) "|$cleanPreset|$seats|$cleanCode" else "|$cleanPreset|$seats"
         val hostBudget = (MAX_DNS_SD_BYTES - PREFIX.toByteArray(Charsets.UTF_8).size - suffix.toByteArray(Charsets.UTF_8).size)
