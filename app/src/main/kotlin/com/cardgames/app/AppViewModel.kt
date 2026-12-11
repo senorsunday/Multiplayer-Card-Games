@@ -3278,7 +3278,7 @@ class AppViewModel(
             webBuildSource = offlineWebBuildStore
         )
         localWebHostServer = server
-        LocalWebHostService.onStopRequested = { stopLocalWebHost(effectiveCtx) }
+        LocalWebHostService.claim(this) { stopLocalWebHost(effectiveCtx) }
         server.start(
             preferredPort = preferredPort,
             bindAddress = LocalWebHostServer.resolvePreferredLanBindAddress(),
@@ -3304,7 +3304,7 @@ class AppViewModel(
             },
             onError = { err ->
                 if (browserHostSessionGen.get() != sessionGen) return@start
-                LocalWebHostService.onStopRequested = null
+                LocalWebHostService.release(this)
                 _uiState.update {
                     it.copy(
                         webHostRunning = false,
@@ -3403,12 +3403,14 @@ class AppViewModel(
 
     fun stopLocalWebHost(context: Context? = null) {
         browserHostSessionGen.incrementAndGet()
-        LocalWebHostService.onStopRequested = null
+        // Only the screen that owns the running host stops its foreground service; tearing down an
+        // older screen must not strip a newer screen's host of its protection and Stop action.
+        val owned = LocalWebHostService.release(this)
         localWebHostServer?.stop()
         localWebHostServer = null
         synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
         val effectiveCtx = context?.applicationContext ?: appContext
-        if (effectiveCtx != null) {
+        if (effectiveCtx != null && owned) {
             LocalWebHostService.stop(effectiveCtx)
         }
         _uiState.update {

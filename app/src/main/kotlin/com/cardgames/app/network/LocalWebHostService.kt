@@ -125,6 +125,29 @@ class LocalWebHostService : Service() {
         @Volatile
         var onStopRequested: (() -> Unit)? = null
 
+        /** The host (one app screen's ViewModel) that owns the running Browser Host, if any. */
+        @Volatile
+        private var owner: Any? = null
+
+        /** Makes [host] the Browser Host's owner, with [onStop] for the notification's Stop action. */
+        @Synchronized
+        fun claim(host: Any, onStop: () -> Unit) {
+            owner = host
+            onStopRequested = onStop
+        }
+
+        /**
+         * Gives up [host]'s ownership. Returns true when it was the owner, so only the owning host clears
+         * the Stop callback and stops the foreground service; another screen's newer host keeps both.
+         */
+        @Synchronized
+        fun release(host: Any): Boolean {
+            if (owner !== host) return false
+            owner = null
+            onStopRequested = null
+            return true
+        }
+
         /**
          * Requests foreground protection for the web host. Returns false when Android rejects the
          * launch (for example when the app is already in the background), so the caller can tell the

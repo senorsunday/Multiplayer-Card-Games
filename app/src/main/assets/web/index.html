@@ -212,7 +212,8 @@
         const res = await fetch('/api/play', {
           method: 'POST',
           headers,
-          body: JSON.stringify({ cardIds: Array.from(selectedIds) })
+          // The table version the selection was made on: a face-down pick from an older table is refused.
+          body: JSON.stringify({ cardIds: Array.from(selectedIds), version: stateVersion })
         });
         const data = await res.json();
         if (!data.ok) {

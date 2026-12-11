@@ -63,6 +63,9 @@ class MixedSeatHub(
                 awaiting -= seat
                 return seat
             }
+            // Already seated over another connection: one device holds one Seat. A switch releases
+            // the old binding first.
+            return null
         }
         val seat = awaiting.sorted().firstOrNull { s ->
             val kind = connectionOf(s)
@@ -146,7 +149,7 @@ class MixedSeatHub(
             ConnectionKind.SAME_WIFI -> TransportChannelKind.LOCAL_LAN
             ConnectionKind.NEARBY -> TransportChannelKind.OFFLINE_NEARBY
             ConnectionKind.USB_CABLE -> TransportChannelKind.USB_DIRECT
-            ConnectionKind.RELAY_ROOM_CODE, ConnectionKind.DIRECT_INVITE -> TransportChannelKind.INTERNET_WEBRTC
+            ConnectionKind.RELAY_ROOM_CODE -> TransportChannelKind.INTERNET_WEBRTC
             ConnectionKind.WIFI_BROWSER_HOST -> TransportChannelKind.LOCAL_WEB_HOST
             else -> null
         }
@@ -161,7 +164,9 @@ class MixedSeatHub(
 
         /** Connections an Android Hub can offer a Seat for a game of [tempo]. */
         fun androidChoices(tempo: PlayTempo): List<ConnectionKind> =
-            ConnectionKind.availableOn(ClientPlatform.ANDROID, tempo)
+            // A per-Seat Direct invite has no offer/reply flow on a mixed table yet (it would quietly
+            // open a relay room), so it isn't offered here.
+            ConnectionKind.availableOn(ClientPlatform.ANDROID, tempo).filter { it != ConnectionKind.DIRECT_INVITE }
 
         /** True when the per-seat table differs from what one table-wide play mode can express. */
         fun isMixed(connections: Map<Int, ConnectionKind>): Boolean =
