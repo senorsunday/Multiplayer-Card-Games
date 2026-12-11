@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Multiplayer Card Games — Web Table</title>
   <style>
     :root {
@@ -164,6 +164,10 @@
     }
 
     $('joinBtn').onclick = async () => {
+      const joinBtn = $('joinBtn');
+      // One join request at a time: a second request without a seat token would claim another seat.
+      if (joinBtn.disabled) return;
+      joinBtn.disabled = true;
       $('joinError').textContent = '';
       const name = $('nameInput').value.trim() || 'Web Guest';
       const pin = $('pinInput').value.trim();
@@ -184,6 +188,8 @@
         restartPolling(0);
       } catch (e) {
         $('joinError').textContent = 'Connection error: ' + e.message;
+      } finally {
+        joinBtn.disabled = false;
       }
     };
 
@@ -234,12 +240,16 @@
       const isRed = RED_SUITS.has(card.suit);
       el.className = 'card' + (isRed ? ' red' : '') + (opts.playable ? ' playable' : '') +
         (opts.selected ? ' selected' : '') + (opts.dim ? ' dim' : '');
+      const label = card.label || `${rank} ${card.suit || ''}`.trim();
       if (isInteractive) {
         el.type = 'button';
         el.dataset.cardId = String(card.id);
         el.setAttribute('aria-pressed', opts.selected ? 'true' : 'false');
-        const label = card.label || `${rank} ${card.suit || ''}`.trim();
         el.setAttribute('aria-label', `${label}${opts.selected ? ', selected' : ''}`);
+      } else {
+        // Display-only cards still need one readable name (the visible rank/suit text is aria-hidden).
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', label);
       }
       const top = document.createElement('div');
       top.setAttribute('aria-hidden', 'true');
@@ -350,15 +360,24 @@
       playBtn.textContent = `${m.playActionLabel || 'Play'} (${selectedIds.size})`;
 
       const ab = $('actionButtons');
+      const focusedActionId = (document.activeElement && ab.contains(document.activeElement))
+        ? document.activeElement.dataset.actionId : null;
       ab.innerHTML = '';
       (m.actionButtons || []).forEach((b) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = b.emphasized ? 'primary' : '';
+        btn.dataset.actionId = String(b.id);
         btn.textContent = b.label;
         btn.onclick = () => sendAction(b.id);
         ab.appendChild(btn);
       });
+      if (focusedActionId) {
+        const again = Array.from(ab.querySelectorAll('button')).find(
+          (node) => node.dataset.actionId === focusedActionId
+        );
+        if (again) again.focus();
+      }
 
       const rl = $('recentLog');
       rl.innerHTML = '';

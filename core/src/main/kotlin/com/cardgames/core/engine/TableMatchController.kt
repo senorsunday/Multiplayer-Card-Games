@@ -1210,6 +1210,7 @@ class TableMatchController(
                 }
 
                 // Interactive Compendium Contract Selection & Doubling (Issue #11)
+                actionId.startsWith("CONTRACT_") && !ruleset.boolRule("dealerChoosesContract", true) -> return false
                 actionId.startsWith("CONTRACT_") && compendiumState != null && compendiumState!!.activeContract == null -> {
                     val contractId = actionId.removePrefix("CONTRACT_")
                     startCompendiumContract(seatIndex, contractId)
@@ -1867,7 +1868,7 @@ class TableMatchController(
                 val comp = compendiumState!!
                 val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
                 banner = "$dealPrefix • ${GameplayLocalization.banner("pickContractFormat", loc, seatName(comp.activeDealerSeat))}"
-                if (active == viewer) {
+                if (active == viewer && ruleset.boolRule("dealerChoosesContract", true)) {
                     for (c in avail) {
                         buttons += TableActionButton("CONTRACT_${c.id}", c.label, emphasized = c.isPositiveContract)
                     }
@@ -2807,8 +2808,8 @@ class TableMatchController(
         sevens: SevensDealState?
     ): Map<Int, Int> {
         val seatIndices = seats.map { it.seatIndex }
-        if (contract.id == "domino-sevens" && sevens != null) {
-            val payouts = listOf(45, 20, 5, -5)
+        if (contract.delegateFamilyId == LayoutAddingEngine.FAMILY_ID && sevens != null) {
+            val payouts = contract.placementPayouts.ifEmpty { listOf(45, 20, 5, -5) }
             val order = seatIndices.sortedWith(
                 compareBy<Int> { if (it == sevens.winnerSeat) 0 else 1 }
                     .thenBy { sevens.hands[it]?.size ?: 0 }
@@ -2826,6 +2827,9 @@ class TableMatchController(
             }
             contract.id == "no-men" -> seatIndices.associateWith { s ->
                 contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 11 || it.rank == 13 }
+            }
+            contract.id == "no-diamonds" -> seatIndices.associateWith { s ->
+                contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.suit == "DIAMONDS" }
             }
             contract.id == "no-queens" -> seatIndices.associateWith { s ->
                 contract.baseMultiplier * trick.capturedCards[s].orEmpty().count { it.rank == 12 }

@@ -15,7 +15,7 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
        - *Personal info → Name (Display name)* — **Collected: Yes**, **Shared: No**, **Processed ephemerally: Yes** (RAM-only on the relay, auto-expired after ≤60 minutes of inactivity, never logged or stored in a database), **Optional: Yes** (sent *only* when the user explicitly toggles **Public Room** online), **Purpose: App functionality**.
        - *All other categories (Email, User IDs, Location, Contacts, Photos, Audio, Device/Ad IDs, Crash logs, Diagnostics)* — **No**.
      - Under **Security practices**:
-       - **Is all of the user data collected by your app encrypted in transit?** → **`Yes`** (`wss://` / HTTPS TLS enforced by Android Network Security Config; game messages additionally use Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with TOFU safety-code verification).
+       - **Is all of the user data collected by your app encrypted in transit?** → **`Yes`** (`wss://` / HTTPS TLS enforced by Android Network Security Config; game messages additionally use Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use key pinning).
        - **Do you provide a way for users to request that their data is deleted?** → **`No` (no user accounts or persistent server storage)**; users can rotate their local key or erase all local data in-app anytime.
    - **Why all other app operations are exempt under Google Play's [Data Safety Policy](https://support.google.com/googleplay/android-developer/answer/10787469):**
      1. **On-device processing** (local player profile, Keystore-encrypted Ed25519 keypair in backup-excluded `mcg_secrets/`, saved rulesets, stats, local LAN/Bluetooth/USB/QR/NFC/audio exchanges).
@@ -26,7 +26,7 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
    - **Zero Ads / Zero Tracking / Defensive `AD_ID` Removal:** The app has no Ad SDKs, no Firebase, no Analytics, no Crashlytics, and explicitly strips `com.google.android.gms.permission.AD_ID` via `tools:node="remove"` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml).
 
 ### Privacy Policy URL
-- Host [docs/pages/privacy-policy.html](./pages/privacy-policy.html) via GitHub Pages (e.g., `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`) and paste that URL in **App content → Privacy policy**.
+- Host [docs/pages/privacy-policy.html](./pages/privacy-policy.html) via GitHub Pages and paste its URL in **App content → Privacy policy**. With Pages publishing from the `/docs` folder of the default branch (**Settings → Pages → Deploy from a branch → `/docs`**), the file is served at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`. Open that URL in a browser before submitting it.
 
 ---
 
@@ -37,7 +37,7 @@ Google Play requires a formal declaration and short video demo for `android.perm
 - **Declared Service:** `com.cardgames.app.network.LocalWebHostService`
 - **Manifest Property (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`):** `Local Wi-Fi multiplayer card game HTTP server`
 - **Why no standard foreground service type fits:**
-  - `connectedDevice` requires active Bluetooth/USB/external device profiles (not an embedded local HTTP web server for LAN browsers).
+  - `connectedDevice` covers interactions with external devices over Bluetooth, NFC, IR, USB, or network connections, and its prerequisites include `CHANGE_WIFI_STATE` or `CHANGE_WIFI_MULTICAST_STATE` (both declared in the manifest), so the platform would accept it. We do not use it because browser guests are not external devices that the app pairs with or controls: they are other people's general-purpose phones and laptops that open a web page served by the host on the shared Wi-Fi, with no pairing step. Play's `connectedDevice` review also expects a video of in-app pairing with an external device, which this feature does not have. The `specialUse` declaration rests on that decision, not on a claim that `connectedDevice` is limited to Bluetooth or USB.
   - `dataSync` is subject to a 6-hour system timeout and is reserved for finite background data transfers, not interactive local multiplayer hosting.
   - `mediaProjection`, `mediaPlayback`, `location`, `camera`, `microphone`, `phoneCall`, and `remoteMessaging` do not apply.
 - **Copy-paste justification for Play Console:**
