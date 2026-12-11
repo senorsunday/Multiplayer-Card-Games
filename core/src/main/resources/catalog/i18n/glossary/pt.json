@@ -194,7 +194,7 @@
     "shedding-climbing": {
       "term": "Descarte vs Escalada",
       "definition": "Em descarte (Mau-Mau) iguala-se naipe/valor; em escalada (Big Two, Presidente) supera-se a combinação anterior.",
-      "example": "Em Big Two, 2♠ vence o Ás e um full só perde para full maior ou bomba."
+      "example": "Em Big Two, 2♠ vence o Ás e um full só perde para full maior, quadra com carta avulsa ou straight flush."
     },
     "revolution": {
       "term": "Revolução",

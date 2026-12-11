@@ -194,7 +194,7 @@
     "shedding-climbing": {
       "term": "Descarte vs Escalada",
       "definition": "En juegos de descarte (Ocho Loco) igualas palo o valor; en escalada (Big Two, Presidente, Dou Dizhu) debes superar la jugada anterior con una combinación mayor.",
-      "example": "En Big Two, el 2♠ vence al As y un full solo cae ante un full mayor o una bomba."
+      "example": "En Big Two, el 2♠ vence al As y un full solo cae ante un full mayor, un póker con carta suelta o una escalera de color."
     },
     "revolution": {
       "term": "Revolución (Inversión de rangos)",

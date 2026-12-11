@@ -340,7 +340,7 @@ object CardGameGlossary {
             term = "Shedding vs. Climbing",
             category = GlossaryCategory.CRIBBAGE_FISHING_SHEDDING,
             definition = "In Shedding games (Crazy Eights, Color Shift), you empty your hand by matching suit, color, or rank on a discard pile. In Climbing games (Big Two, President, Dou Dizhu, Tien Len), you beat the previous card or combo (pair, straight, bomb) with a higher-ranking combo until everyone else passes.",
-            example = "In Big Two, a 2♠ beats an Ace, and a 5-card full house can only be beaten by a higher full house or a bomb.",
+            example = "In Big Two, a 2♠ beats an Ace, and a 5-card full house can only be beaten by a higher full house, four of a kind plus one card, or a straight flush.",
             relatedTermIds = listOf("revolution")
         ),
         GlossaryEntry(
