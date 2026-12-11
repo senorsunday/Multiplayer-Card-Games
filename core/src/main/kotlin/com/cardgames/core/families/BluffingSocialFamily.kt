@@ -117,6 +117,7 @@ object BluffingSocialEngine {
     }
 
     fun challengeLastClaim(state: CheatDealState, challengerSeat: Int): Pair<CheatDealState, CheatChallengeOutcome> {
+        require(state.winnerSeat == null) { "The deal is already over" }
         val claim = requireNotNull(state.lastClaim) { "No active claim to challenge" }
         require(challengerSeat != claim.claimantSeat) { "Claimant cannot challenge their own claim" }
         val outcome = resolveCheatChallenge(claim, challengerSeat, state.centerPile.size, state.ruleset)
