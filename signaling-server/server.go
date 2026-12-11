@@ -843,7 +843,15 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn)
 				return joinResult{}, nil, "host reclaim requires valid hostToken"
 			}
 		}
-		if len(rm.peers) >= rm.maxPeers {
+		capacity := rm.maxPeers
+		if rm.topology == TopologyStar && peerID != rm.hostID {
+			// Keep one seat reserved for an absent Star host so an authenticated reclaim
+			// can still succeed after guests fill the remaining seats.
+			if _, hostPresent := rm.peers[rm.hostID]; !hostPresent {
+				capacity--
+			}
+		}
+		if len(rm.peers) >= capacity {
 			return joinResult{}, nil, fmt.Sprintf("room full (max %d peers)", rm.maxPeers)
 		}
 	}
