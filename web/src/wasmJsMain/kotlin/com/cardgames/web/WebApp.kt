@@ -84,11 +84,12 @@ class WebAppState {
     /**
      * Each browser history entry this app makes carries a number, rising with every new entry, so a
      * `popstate` tells Back (a lower number) from Forward (a higher one). Replacing an entry keeps its
-     * number. [baseSeq] is the page's first entry: Back from there would leave the site.
+     * number. [baseSeq] is the lowest entry the in-app Back may return through: going back from there
+     * with browser history would leave the site.
      */
     private var currentSeq = 0
     private var maxSeq = 0
-    private val baseSeq = 0
+    private var baseSeq = 0
 
     private fun pushEntry() {
         maxSeq++
@@ -147,7 +148,19 @@ class WebAppState {
      * history when this app has an entry to go back to, so Back and Forward stay in step with it.
      */
     fun goBack() {
-        if (currentSeq > baseSeq) Browser.historyBack() else back()
+        if (currentSeq > baseSeq) {
+            Browser.historyBack()
+            return
+        }
+        val before = screen
+        back()
+        if (screen != before) {
+            // No entry of this app's to go back to, so this step becomes a new entry. Pushing it drops
+            // the browser's Forward entries, matching the cleared forward stack.
+            forwardStack.clear()
+            pushEntry()
+            baseSeq = currentSeq
+        }
     }
 
     /** The browser moved to the history entry numbered [seq] (-1 for one this app didn't number). */
@@ -183,6 +196,7 @@ class WebAppState {
         }
         confirmLeaveTable = false
         val previous = backStack.removeLastOrNull() ?: WebScreen.Home
+        if (previous == screen) return
         val leavingTable = (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }
         if (leavingTable != null) {
             leavingTable.close()

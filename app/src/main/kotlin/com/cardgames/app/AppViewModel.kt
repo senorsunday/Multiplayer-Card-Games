@@ -3319,6 +3319,22 @@ class AppViewModel(
     @Volatile private var offlineWebBuildCancel = java.util.concurrent.atomic.AtomicBoolean(false)
     /** Bumped by every On, Off or erase; only the latest request may change the shown status. */
     private val offlineWebBuildRequest = AtomicLong(0L)
+    /** Held while starting a request and while a request checks it is the latest and updates the status, so the two can't interleave. */
+    private val offlineWebBuildStatusLock = Any()
+
+    private fun newOfflineWebBuildRequest(transform: (OfflineWebBuildStatus) -> OfflineWebBuildStatus): Long =
+        synchronized(offlineWebBuildStatusLock) {
+            val request = offlineWebBuildRequest.incrementAndGet()
+            _uiState.update { it.copy(offlineWebBuild = transform(it.offlineWebBuild)) }
+            request
+        }
+
+    private fun updateOfflineWebBuildIfLatest(request: Long, transform: (OfflineWebBuildStatus) -> OfflineWebBuildStatus) {
+        synchronized(offlineWebBuildStatusLock) {
+            if (offlineWebBuildRequest.get() != request) return
+            _uiState.update { it.copy(offlineWebBuild = transform(it.offlineWebBuild)) }
+        }
+    }
 
     /**
      * Turns keeping a copy of the browser version on or off. On downloads it from the published site
@@ -3332,10 +3348,8 @@ class AppViewModel(
             offlineWebBuildCancel.set(true)
             val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
             offlineWebBuildCancel = cancel
-            val request = offlineWebBuildRequest.incrementAndGet()
-            fun isLatest() = offlineWebBuildRequest.get() == request
-            _uiState.update {
-                it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = true, downloadedBytes = 0L, totalBytes = 0L, error = null))
+            val request = newOfflineWebBuildRequest {
+                it.copy(downloading = true, downloadedBytes = 0L, totalBytes = 0L, error = null)
             }
             offlineWebBuildScope.launch {
                 if (cancel.get()) return@launch
@@ -3344,37 +3358,30 @@ class AppViewModel(
                     store.download(
                         onProgress = { done, total ->
                             // Report about every 256 KB so the progress bar moves without flooding the UI.
-                            if (isLatest() && (done == total || done - lastReported >= 256 * 1024)) {
+                            if (done == total || done - lastReported >= 256 * 1024) {
                                 lastReported = done
-                                _uiState.update {
-                                    it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloadedBytes = done, totalBytes = total))
-                                }
+                                updateOfflineWebBuildIfLatest(request) { it.copy(downloadedBytes = done, totalBytes = total) }
                             }
                         },
                         isCancelled = { cancel.get() }
                     )
                 }
-                if (!isLatest()) return@launch
                 val status = OfflineWebBuildStatus.from(store.keptManifest())
-                _uiState.update {
-                    it.copy(
-                        offlineWebBuild = status.copy(
-                            error = result.exceptionOrNull()?.takeUnless { cancel.get() }?.let { e ->
-                                "Couldn't download the web version: ${e.message ?: "check your internet connection"}"
-                            }
-                        )
+                updateOfflineWebBuildIfLatest(request) {
+                    status.copy(
+                        error = result.exceptionOrNull()?.takeUnless { cancel.get() }?.let { e ->
+                            "Couldn't download the web version: ${e.message ?: "check your internet connection"}"
+                        }
                     )
                 }
             }
         } else {
             offlineWebBuildCancel.set(true)
-            val request = offlineWebBuildRequest.incrementAndGet()
-            _uiState.update { it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = false, error = null)) }
+            val request = newOfflineWebBuildRequest { it.copy(downloading = false, error = null) }
             offlineWebBuildScope.launch {
                 store.delete()
-                if (offlineWebBuildRequest.get() == request) {
-                    _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(store.keptManifest())) }
-                }
+                val status = OfflineWebBuildStatus.from(store.keptManifest())
+                updateOfflineWebBuildIfLatest(request) { status }
             }
         }
     }
@@ -3382,9 +3389,10 @@ class AppViewModel(
     /** Stops any download and removes the kept copy now. Returns false if a copy is still there. */
     private fun eraseOfflineWebBuild(): Boolean {
         offlineWebBuildCancel.set(true)
-        offlineWebBuildRequest.incrementAndGet()
+        val request = newOfflineWebBuildRequest { it.copy(downloading = false, error = null) }
         val removed = offlineWebBuildStore?.eraseNow() ?: true
-        _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())) }
+        val status = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())
+        updateOfflineWebBuildIfLatest(request) { status }
         return removed
     }
 
