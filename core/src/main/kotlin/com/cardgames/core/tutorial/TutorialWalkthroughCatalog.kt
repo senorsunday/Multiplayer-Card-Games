@@ -209,7 +209,8 @@ class TutorialSessionController(
             else Seat(idx, "coach-ai-$idx", botNames[idx - 1], isAi = true, aiDifficultyTier = 2, aiRunnerPeerId = localPeerId)
         }
         return TableMatchController(
-            matchId = "tutorial-${preset.id}",
+            // Unique per practice so a second practice of the same preset never overwrites a paused one.
+            matchId = "tutorial-${preset.id}-${java.util.UUID.randomUUID().toString().take(8)}",
             preset = preset,
             ruleset = ruleset,
             playMode = PlayMode.SOLO_AI,
