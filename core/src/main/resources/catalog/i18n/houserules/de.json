@@ -432,7 +432,7 @@
       "false": "Aus: Jede Karte zählt ihren vollen Wert."
     },
     "redKingsNegativeOne": {
-      "true": "Ein: Rote Könige (K♥, K♦) zählen -1 Punkt statt +10 (Cambio/Tamalou-Regel).",
+      "true": "Ein: Rote Könige (K♥, K♦) zählen -1 Punkt statt 0 (Cambio/Tamalou-Regel).",
       "false": "Aus: Alle Könige zählen ihren Standardwert."
     },
     "snapDiscardEnabled": {

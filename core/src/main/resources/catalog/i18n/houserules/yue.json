@@ -432,7 +432,7 @@
       "false": "關閉：每張牌就算同點都照計全部分數。"
     },
     "redKingsNegativeOne": {
-      "true": "開啟：紅K（K♥, K♦）計-1分而唔係+10分。",
+      "true": "開啟：紅K（K♥, K♦）計-1分而唔係0分。",
       "false": "關閉：所有K照標準高爾夫分數計。"
     },
     "snapDiscardEnabled": {

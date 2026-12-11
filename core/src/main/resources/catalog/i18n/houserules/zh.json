@@ -432,7 +432,7 @@
       "false": "关闭：即使竖列相同，每张牌仍按原分计算。"
     },
     "redKingsNegativeOne": {
-      "true": "开启：红 K（K♥, K♦）计 -1 分而非 +10 分。",
+      "true": "开启：红 K（K♥, K♦）计 -1 分而非 0 分。",
       "false": "关闭：所有 K 按标准高尔夫牌分计算。"
     },
     "snapDiscardEnabled": {

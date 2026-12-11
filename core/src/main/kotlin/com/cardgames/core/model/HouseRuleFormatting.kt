@@ -368,9 +368,9 @@ object HouseRuleFormatter {
                 "Off: Every card scores its full face value even when paired vertically."
             }
             "redKingsNegativeOne" -> if (selectedValue == "true") {
-                "On: Red Kings (K♥, K♦) score -1 point instead of +10, making them prized Cabo/Cambio cards to keep."
+                "On: Red Kings (K♥, K♦) score -1 point instead of the usual 0, making them prized Cabo/Cambio cards to keep."
             } else {
-                "Off: All Kings score their standard Golf value (0 or 10 depending on preset)."
+                "Off: All Kings score the standard Golf King value (0 points)."
             }
 
             else -> null

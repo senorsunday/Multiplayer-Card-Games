@@ -432,7 +432,7 @@
       "false": "Disattivo: ogni carta mantiene il proprio punteggio."
     },
     "redKingsNegativeOne": {
-      "true": "Attivo: i Re rossi (K♥, K♦) valgono -1 punto invece di +10 (Cambio/Tamalou).",
+      "true": "Attivo: i Re rossi (K♥, K♦) valgono -1 punto invece di 0 (Cambio/Tamalou).",
       "false": "Disattivo: tutti i Re seguono il valore Golf standard."
     },
     "snapDiscardEnabled": {

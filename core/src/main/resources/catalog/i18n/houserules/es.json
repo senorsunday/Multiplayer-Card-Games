@@ -432,7 +432,7 @@
       "false": "Desactivado: todas las cartas puntúan su valor íntegro aunque coincidan en columna."
     },
     "redKingsNegativeOne": {
-      "true": "Activado: los Reyes rojos (K♥, K♦) valen -1 punto en lugar de +10, estilo Cambio/Tamalou.",
+      "true": "Activado: los Reyes rojos (K♥, K♦) valen -1 punto en lugar de 0, estilo Cambio/Tamalou.",
       "false": "Desactivado: todos los Reyes puntúan su valor estándar de Golf."
     },
     "snapDiscardEnabled": {
