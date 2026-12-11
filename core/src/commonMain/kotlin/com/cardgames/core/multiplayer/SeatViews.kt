@@ -39,7 +39,15 @@ object SeatViews {
             localeTag = localeTag,
             isSpectator = spectator,
             forceViewerSeat = true
-        ).let { snap -> snap.copy(recentLog = snap.recentLog.takeLast(logLines)) }.let { snap ->
+        ).let { snap ->
+            // A snapshot leaves its viewing Seat out of the cards Seats have shown; a Spectator
+            // views from Seat 0, so add what Seat 0 has shown from another Seat's angle.
+            if (!spectator || controller.seats.size < 2) snap else {
+                val seatZero = controller.snapshot(defaultViewerSeat = 1, localeTag = localeTag, isSpectator = true, forceViewerSeat = true)
+                    .visibleSeatCards.filter { it.seatIndex == 0 }
+                snap.copy(visibleSeatCards = (seatZero + snap.visibleSeatCards.filter { it.seatIndex != 0 }).sortedBy { it.seatIndex })
+            }
+        }.let { snap -> snap.copy(recentLog = snap.recentLog.takeLast(logLines)) }.let { snap ->
             if (ownerKey == null || spectator) snap else snap.copy(seats = snap.seats.map { s ->
                 when {
                     s.seatIndex == seatIndex -> s.copy(peerId = ownerKey)
