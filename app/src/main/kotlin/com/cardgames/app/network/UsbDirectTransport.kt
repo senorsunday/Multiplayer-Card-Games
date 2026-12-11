@@ -92,7 +92,15 @@ class UsbDirectTransport(
         java.util.concurrent.SynchronousQueue(),
         java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
     )
-    private val sendExecutor = Executors.newSingleThreadExecutor()
+    // Single ordered sender whose idle worker exits after 30 s, so a retired transport (the factory
+    // calls stop() and drops the instance) does not leave a parked thread behind.
+    private val sendExecutor = java.util.concurrent.ThreadPoolExecutor(
+        1,
+        1,
+        30L,
+        java.util.concurrent.TimeUnit.SECONDS,
+        java.util.concurrent.LinkedBlockingQueue()
+    ).apply { allowCoreThreadTimeOut(true) }
     private val peerOutputs = ConcurrentHashMap<String, DataOutputStream>()
     private val peerSockets = ConcurrentHashMap<String, Socket>()
 
