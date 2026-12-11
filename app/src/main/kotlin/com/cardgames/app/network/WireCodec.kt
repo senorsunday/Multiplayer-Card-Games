@@ -360,7 +360,11 @@ object WireCodec {
                     rulesetCode = obj.getString("rulesetCode"),
                     dealNumber = obj.getInt("dealNumber"),
                     dealSeed = obj.getLong("dealSeed"),
-                    actionHistory = obj.optJSONArray("actions")?.toBoundedStringList(MAX_JSON_ACTIONS).orEmpty(),
+                    actionHistory = obj.optJSONArray("actions")?.let { arr ->
+                        // A truncated history cannot be replayed to the current state: reject rather than restore it partially.
+                        require(arr.length() <= MAX_JSON_ACTIONS) { "Resync action history exceeds $MAX_JSON_ACTIONS actions" }
+                        arr.toBoundedStringList(MAX_JSON_ACTIONS)
+                    }.orEmpty(),
                     cumulativeScores = scores,
                     seats = seats,
                     spectators = specs,
