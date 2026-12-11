@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
+import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.DiscoveredLobby
 import com.cardgames.app.network.NfcJoinManager
@@ -55,7 +56,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel = ViewModelProvider(this, AppViewModelFactory(applicationContext))[AppViewModel::class.java]
+        val created = runCatching {
+            ViewModelProvider(this, AppViewModelFactory(applicationContext))[AppViewModel::class.java]
+        }
+        val createdViewModel = created.getOrNull()
+        if (createdViewModel == null) {
+            val error = created.exceptionOrNull()
+            // Only an unreadable encrypted identity is recoverable here; any other startup failure is a bug.
+            if (!LocalPersistenceRepository(applicationContext).hasUnreadableSecrets()) {
+                throw error ?: IllegalStateException("App state could not be created")
+            }
+            showIdentityRecoveryScreen(error)
+            return
+        }
+        viewModel = createdViewModel
         syncSystemLocale(resources.configuration)
         if (savedInstanceState == null) {
             handleLaunchIntent(intent)
@@ -1101,6 +1115,20 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    val activeStorageNotice = state.storageNotice
+                    if (activeStorageNotice != null) {
+                        AlertDialog(
+                            onDismissRequest = { viewModel.clearStorageNotice() },
+                            title = { Text("Could Not Save") },
+                            text = { Text(activeStorageNotice) },
+                            confirmButton = {
+                                Button(onClick = { viewModel.clearStorageNotice() }) {
+                                    Text("OK")
+                                }
+                            }
+                        )
+                    }
+
                     val activePermissionNotice = state.permissionNotice
                     if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
                         AlertDialog(
@@ -1114,6 +1142,63 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+                }
+            }
+        }
+    }
+
+    /**
+     * Shown when the encrypted identity cannot be read at startup (for example, while the Keystore is
+     * temporarily unavailable). The secrets file is left untouched unless the player explicitly chooses
+     * to start over with a new identity key.
+     */
+    private fun showIdentityRecoveryScreen(error: Throwable?) {
+        val detail = error?.message?.takeIf { it.isNotBlank() } ?: "unknown error"
+        setContent {
+            CardGamesTheme {
+                var confirmReset by remember { mutableStateOf(false) }
+                var resetError by remember { mutableStateOf<String?>(null) }
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Text("Your identity key could not be opened", style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            "The app could not read its encrypted identity key ($detail). Nothing has been deleted. " +
+                                "This is often temporary, so try again first. If it keeps failing, you can start over " +
+                                "with a new identity key; paused matches, stats, rulesets and preferences are kept, " +
+                                "but a saved TURN credential must be entered again."
+                        )
+                        Button(onClick = { recreate() }) { Text("Try Again") }
+                        OutlinedButton(onClick = { confirmReset = true }) { Text("Start Over With a New Identity Key") }
+                        resetError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+                if (confirmReset) {
+                    AlertDialog(
+                        onDismissRequest = { confirmReset = false },
+                        title = { Text("Replace Identity Key?") },
+                        text = {
+                            Text("The unreadable identity key will be deleted and a new one created. Tablemates will see you as a new player. This cannot be undone.")
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                confirmReset = false
+                                val reset = runCatching {
+                                    LocalPersistenceRepository(applicationContext).discardUnreadableSecrets()
+                                }
+                                if (reset.isSuccess) {
+                                    recreate()
+                                } else {
+                                    resetError = "Could not delete the unreadable identity key: ${reset.exceptionOrNull()?.message}"
+                                }
+                            }) { Text("Replace Key") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { confirmReset = false }) { Text("Cancel") }
+                        }
+                    )
                 }
             }
         }

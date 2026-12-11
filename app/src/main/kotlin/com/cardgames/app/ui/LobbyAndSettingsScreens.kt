@@ -2072,8 +2072,8 @@ fun ProfileStatsAndSettingsScreen(
     onUpdateUiPrefs: (UiPreferences) -> Unit,
     onSelectLanguageTag: (String) -> Unit = { tag -> onUpdateUiPrefs(uiPrefs.copy(languageTag = tag)) },
     onUpdateNetworkSettings: (NetworkSettings) -> Unit,
-    onRotateIdentityKey: () -> Unit = {},
-    onEraseAllLocalData: () -> Unit = {},
+    onRotateIdentityKey: () -> Boolean = { false },
+    onEraseAllLocalData: () -> Boolean = { false },
     onResumePausedMatch: (PausedMatchSnapshot) -> Unit,
     onBack: () -> Unit,
     showBackButton: Boolean = true,
@@ -2878,8 +2878,10 @@ fun ProfileStatsAndSettingsScreen(
             confirmButton = {
                 Button(onClick = {
                     showRotateKeyConfirm = false
-                    onRotateIdentityKey()
-                    privacyActionNotice = "New local Ed25519 identity key generated."
+                    // Only confirm success when the key was actually rotated (failures are reported separately).
+                    if (onRotateIdentityKey()) {
+                        privacyActionNotice = "New local Ed25519 identity key generated."
+                    }
                 }) { Text("Rotate Key") }
             },
             dismissButton = {
@@ -2901,8 +2903,9 @@ fun ProfileStatsAndSettingsScreen(
                 Button(
                     onClick = {
                         showEraseDataConfirm = false
-                        onEraseAllLocalData()
-                        privacyActionNotice = "All local app data erased."
+                        if (onEraseAllLocalData()) {
+                            privacyActionNotice = "All local app data erased."
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text("Erase Everything") }
