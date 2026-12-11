@@ -370,13 +370,24 @@ object TrucoTableSubEngine {
         else -> "Vale Cuatro!"
     }
 
+    /**
+     * Truco side of a seat. With an even seat count, alternating seats are partners
+     * (seats at even positions vs odd positions). With an odd seat count there are no
+     * partnerships, so every seat is its own side.
+     */
+    fun trucoSideOf(state: TrucoTableDealState, seat: Int): Int {
+        val ordered = state.hands.keys.sorted()
+        val idx = ordered.indexOf(seat)
+        return if (ordered.size % 2 == 0) idx % 2 else idx
+    }
+
     fun canCallTrucoRaise(state: TrucoTableDealState, callerSeat: Int): Boolean {
         if (state.isDealComplete || state.trucoLevel >= 4 || state.hasPendingCall) return false
         val lastCaller = state.lastTrucoCallerSeat
         return if (lastCaller == null) {
             callerSeat == state.activeSeatIndex
         } else {
-            callerSeat != lastCaller && (callerSeat % 2 != lastCaller % 2)
+            callerSeat != lastCaller && trucoSideOf(state, callerSeat) != trucoSideOf(state, lastCaller)
         }
     }
 
