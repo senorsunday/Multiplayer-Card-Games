@@ -477,7 +477,8 @@ object FishingEngine {
                     scores[seat] = scores.getValue(seat) + 1 // Settebello
                 }
             }
-            if (state.ruleset.presetId == "escoba") {
+            if (state.ruleset.presetId == "escoba" || state.ruleset.presetId == "chkobba-tunisian") {
+                // Escoba and Chkobba (Bermila) score Most Sevens instead of Primiera.
                 val sevenCounts = state.captured.mapValues { (_, list) -> list.count { it.rank == 7 } }
                 val maxSevens = sevenCounts.values.maxOrNull() ?: 0
                 if (maxSevens > 0 && sevenCounts.values.count { it == maxSevens } == 1) {
