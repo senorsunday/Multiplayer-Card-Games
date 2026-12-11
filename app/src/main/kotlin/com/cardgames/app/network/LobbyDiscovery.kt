@@ -135,6 +135,8 @@ class AndroidLobbyDiscoveryCoordinator(
 
     private var lanScanner: LanSocketTransport? = null
     private var nearbyScanner: NearbyConnectionsTransport? = null
+    /** Generation of the latest online-room refresh; older responses are ignored. */
+    private val internetRefreshGeneration = java.util.concurrent.atomic.AtomicLong(0)
 
     override fun startDiscovery(
         profile: PlayerProfile,
@@ -242,10 +244,12 @@ class AndroidLobbyDiscoveryCoordinator(
         settings: NetworkSettings,
         listener: LobbyDiscoveryListener
     ) {
+        val generation = internetRefreshGeneration.incrementAndGet()
         listener.onChannelStatus(TransportChannelKind.INTERNET_WEBRTC, "Checking online rooms...")
         RemoteRelayTransport.fetchPublicRooms(
             settings = settings,
             onResult = { rooms ->
+                if (generation != internetRefreshGeneration.get()) return@fetchPublicRooms
                 listener.onInternetRoomsReplaced(rooms)
                 listener.onChannelStatus(
                     TransportChannelKind.INTERNET_WEBRTC,
@@ -253,6 +257,7 @@ class AndroidLobbyDiscoveryCoordinator(
                 )
             },
             onError = { err ->
+                if (generation != internetRefreshGeneration.get()) return@fetchPublicRooms
                 listener.onChannelStatus(TransportChannelKind.INTERNET_WEBRTC, err)
             }
         )
