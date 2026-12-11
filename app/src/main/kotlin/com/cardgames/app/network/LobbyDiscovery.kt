@@ -272,7 +272,8 @@ class AndroidLobbyDiscoveryCoordinator(
         internetRefreshGeneration.incrementAndGet()
         lanScanGeneration.incrementAndGet()
         runCatching { lanScanner?.stopAll() }
-        runCatching { nearbyScanner?.stopAll() }
+        // Discovery-only teardown: a full stopAll() would forget the endpoint a lobby join is about to request.
+        runCatching { nearbyScanner?.stopScanning() }
         lanScanner = null
         nearbyScanner = null
     }
