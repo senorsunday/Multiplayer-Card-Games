@@ -174,50 +174,61 @@ object RummyMeldingEngine {
                     if (isValidSet(subset, ruleset)) candidates += RummyMeld(MeldType.SET, subset, isPureNatural = true)
                 }
             }
-            if (pool.size == 2 && wilds.isNotEmpty()) {
-                for (w in wilds) {
-                    val cw = pool + w
-                    if (isValidSet(cw, ruleset)) candidates += RummyMeld(MeldType.SET, cw, isPureNatural = false)
-                }
-            }
         }
 
-        // 2. Candidate Runs (both Ace-high and Ace-low, pure and 1-wild-assisted)
-        val aceHigh = ruleset.boolRule("aceHighRuns", true)
-        val aceLow = ruleset.boolRule("aceLowRuns", true)
-        for ((_, suited) in naturals.groupBy { it.suit }) {
-            val orderings = mutableListOf<List<Pair<Int, Card>>>()
-            val hasAce = suited.any { it.rank == 14 }
-            if (aceHigh) orderings += suited.distinctBy { it.rank }.map { it.rank to it }.sortedBy { it.first }
-            if (aceLow && hasAce) {
-                orderings += suited.distinctBy { it.rank }.map { (if (it.rank == 14) 1 else it.rank) to it }.sortedBy { it.first }
-            }
-            if (!aceHigh && !(aceLow && hasAce)) {
-                // Neither Ace reading applies: Ace-free runs stay legal in natural order.
-                orderings += suited.filter { it.rank != 14 }.distinctBy { it.rank }.map { it.rank to it }.sortedBy { it.first }
-            }
-            for (ord in orderings) {
-                for (start in ord.indices) {
-                    var end = start
-                    while (end + 1 < ord.size && ord[end + 1].first == ord[end].first + 1) {
-                        end++
-                        val len = end - start + 1
-                        if (len in 3..5) {
-                            val runCards = ord.subList(start, end + 1).map { it.second }
-                            if (isValidRun(runCards, ruleset)) {
-                                candidates += RummyMeld(MeldType.RUN, runCards, isPureNatural = true)
+        // Wild-assisted sets: any natural subset of a rank plus 1+ wilds, checked by isValidSet.
+        // A few physical wild IDs are enough for the disjoint search to place wilds in separate melds.
+        val wildPool = wilds.take(4)
+        if (wildPool.isNotEmpty()) {
+            for ((_, group) in naturals.groupBy { it.rank }) {
+                val pool = (if (allowRepeatedSuits) group else group.distinctBy { it.suit }).take(6)
+                for (k in 1..minOf(pool.size, maxSetSize - 1)) {
+                    for (w in 1..minOf(wildPool.size, maxSetSize - k)) {
+                        if (k + w < 3) continue
+                        for (nat in cardSubsets(pool, k)) {
+                            for (ws in cardSubsets(wildPool, w)) {
+                                val cw = nat + ws
+                                if (isValidSet(cw, ruleset)) candidates += RummyMeld(MeldType.SET, cw, isPureNatural = false)
                             }
                         }
                     }
                 }
-                if (wilds.isNotEmpty()) {
-                    for (i in 0 until ord.size - 1) {
-                        val gap = ord[i + 1].first - ord[i].first
-                        if (gap in 1..2) {
-                            for (w in wilds) {
-                                val runCards = listOf(ord[i].second, ord[i + 1].second, w)
-                                if (isValidRun(runCards, ruleset)) {
-                                    candidates += RummyMeld(MeldType.RUN, runCards, isPureNatural = false)
+            }
+        }
+
+        // 2. Candidate Runs (Ace-high and Ace-low, pure and wild-assisted). Each physical copy layer
+        // of a rank yields its own run so duplicate-pack hands can form two identical sequences.
+        val aceHigh = ruleset.boolRule("aceHighRuns", true)
+        val aceLow = ruleset.boolRule("aceLowRuns", true)
+        for ((_, suited) in naturals.groupBy { it.suit }) {
+            val hasAce = suited.any { it.rank == 14 }
+            val readings = mutableListOf<(Card) -> Int?>()
+            if (aceHigh) readings += { c -> c.rank }
+            if (aceLow && hasAce) readings += { c -> if (c.rank == 14) 1 else c.rank }
+            if (!aceHigh && !(aceLow && hasAce)) readings += { c -> if (c.rank == 14) null else c.rank }
+            for (reading in readings) {
+                val byRank = suited.mapNotNull { c -> reading(c)?.let { it to c } }
+                    .groupBy({ it.first }, { it.second }).toSortedMap()
+                val ranks = byRank.keys.toList()
+                val layers = byRank.values.maxOf { it.size }.coerceAtMost(3)
+                for (layer in 0 until layers) {
+                    val ord = ranks.map { r -> val copies = byRank.getValue(r); r to copies[minOf(layer, copies.size - 1)] }
+                    for (i in ord.indices) {
+                        for (j in i until ord.size) {
+                            val window = ord.subList(i, j + 1)
+                            val span = window.last().first - window.first().first + 1
+                            val gaps = span - window.size
+                            if (span > 6) break
+                            if (gaps == 0 && window.size >= 3) {
+                                val runCards = window.map { it.second }
+                                if (isValidRun(runCards, ruleset)) candidates += RummyMeld(MeldType.RUN, runCards, isPureNatural = true)
+                            }
+                            // Wild-assisted: fill the internal gaps, optionally extending one rank past the window.
+                            for (w in maxOf(gaps, 1)..minOf(wildPool.size, gaps + 1)) {
+                                if (window.size + w < 3 || window.size + w > 6) continue
+                                for (ws in cardSubsets(wildPool, w)) {
+                                    val runCards = window.map { it.second } + ws
+                                    if (isValidRun(runCards, ruleset)) candidates += RummyMeld(MeldType.RUN, runCards, isPureNatural = false)
                                 }
                             }
                         }
