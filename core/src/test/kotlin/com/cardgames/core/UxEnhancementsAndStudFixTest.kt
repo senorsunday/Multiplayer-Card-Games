@@ -184,11 +184,43 @@ class UxEnhancementsAndStudFixTest {
         }
         val finalSnap = controller.snapshot(0)
         assertTrue(finalSnap.dealComplete)
-        val summary = requireNotNull(finalSnap.lastDealSummary)
-        assertTrue(
-            "Deal summary should include visual revealed cards or fold status for every seat",
-            summary.rows.all { it.revealedCards.isNotEmpty() || it.handDescription != null }
+        assertNotNull(finalSnap.lastDealSummary)
+
+        // 4. Guaranteed showdown: three humans always call or check, except seat 2 which folds at its first turn.
+        // Non-folded seats must show all 5 cards (1 hole + 4 up); the folded seat shows only its up-card.
+        val humanSeats = (0..2).map { Seat(it, "human-$it", "Player ${it + 1}", isAi = false) }
+        val showdownCtrl = TableMatchController(
+            matchId = "stud5-showdown",
+            preset = stud5,
+            ruleset = stud5.defaultRuleset,
+            playMode = PlayMode.PASS_AND_PLAY,
+            seats = humanSeats,
+            rng = Random(321)
         )
+        val foldingSeat = 2
+        var showdownSteps = 0
+        while (!showdownCtrl.isDealComplete() && showdownSteps++ < 100) {
+            val active = showdownCtrl.snapshot(0).activeSeatIndex
+            val ids = showdownCtrl.snapshot(active, forceViewerSeat = true).actionButtons.map { it.id }
+            val action = when {
+                active == foldingSeat -> "FOLD"
+                "CALL" in ids -> "CALL"
+                else -> "CHECK"
+            }
+            assertTrue("Seat $active action $action must succeed (buttons=$ids)", showdownCtrl.triggerAction(active, action))
+        }
+        assertTrue(showdownCtrl.isDealComplete())
+        val showdownRows = requireNotNull(showdownCtrl.snapshot(0).lastDealSummary).rows.associateBy { it.seatIndex }
+        assertEquals(setOf(0, 1, 2), showdownRows.keys)
+        for (seat in listOf(0, 1)) {
+            val row = showdownRows.getValue(seat)
+            assertEquals("Showdown seat $seat must reveal its whole 5-card hand", 5, row.revealedCards.size)
+            assertEquals(5, row.revealedCards.distinct().size)
+            assertFalse(row.handDescription.orEmpty().startsWith("Folded"))
+        }
+        val foldedRow = showdownRows.getValue(foldingSeat)
+        assertEquals("Folded seat shows only its door up-card, never its hole card", 1, foldedRow.revealedCards.size)
+        assertTrue(foldedRow.handDescription.orEmpty().startsWith("Folded"))
     }
 
     @Test
@@ -204,10 +236,13 @@ class UxEnhancementsAndStudFixTest {
             rng = Random(99)
         )
         // Complete Deal #1 Hearts 3-card passing phase first, then drive 4 plays = 1 complete trick
+        var passSteps = 0
         while (controller.currentPhase() == com.cardgames.core.engine.TablePhase.PASSING) {
-            controller.stepAiTurnIfNeeded()
+            assertTrue("Four seats must finish passing within four steps", passSteps++ < 4)
+            assertTrue("Passing step must succeed", controller.stepAiTurnIfNeeded())
         }
-        repeat(4) { controller.stepAiTurnIfNeeded() }
+        assertEquals(com.cardgames.core.engine.TablePhase.PLAYING, controller.currentPhase())
+        repeat(4) { assertTrue("Trick play must succeed", controller.stepAiTurnIfNeeded()) }
         val snap = controller.snapshot(0)
         assertEquals("Expected 4 cards in lastCompletedTrickCards after Trick #1", 4, snap.lastCompletedTrickCards.size)
         assertNotNull(snap.lastCompletedTrickLabel)

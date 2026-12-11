@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.engine.BlackjackTableSubEngine
 import com.cardgames.core.engine.CribbageSubEngine
 import com.cardgames.core.engine.CuckooSubEngine
 import com.cardgames.core.engine.SevensSubEngine
@@ -294,6 +295,11 @@ class TutorialSessionController(
                 }
                 PokerVyingEngine.FAMILY_ID -> {
                     val actionLabels = snapshot.actionButtons.joinToString(" / ") { it.label }
+                    if (BlackjackTableSubEngine.isBlackjackPreset(presetId)) {
+                        val (total, soft) = BlackjackTableSubEngine.evaluateTotal(snapshot.handCards)
+                        val handLabel = if (soft) "a soft $total" else "$total"
+                        return "Coach: Your hand totals $handLabel. Hit to draw another card or Stand to keep it and let the dealer play. Available actions: ${actionLabels.ifBlank { "Hit / Stand" }}."
+                    }
                     "Coach: Check your pot odds and compare your hole cards against the board. Available actions: ${actionLabels.ifBlank { "Check / Call / Fold" }}."
                 }
                 SheddingClimbingEngine.FAMILY_ID -> {
