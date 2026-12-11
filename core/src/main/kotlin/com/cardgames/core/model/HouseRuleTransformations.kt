@@ -307,18 +307,20 @@ object HouseRuleTransformationCatalog {
             sourceFamilyId = "layout-adding",
             ruleKey = "deckSystemId",
             triggerValue = DeckSystemIds.LATIN_40,
-            targetPresetId = "cinquillo-spanish",
-            targetGameName = "Cinquillo (40-Card Spanish Layout)",
-            reason = "Playing Sevens layout with a 40-card Latin deck converts it into Cinquillo."
+            // Only the deck changes; suits still open on the 7s (Cinquillo opens on the 5♦), so this is a deck variant.
+            targetPresetId = null,
+            targetGameName = "Sevens (40-Card Latin Deck)",
+            reason = "Playing the Sevens layout with a 40-card Latin deck; rows still open on the 7s."
         ),
         RuleTransformSpec(
             sourcePresetIds = setOf("sevens"),
             sourceFamilyId = "layout-adding",
             ruleKey = "deckSystemId",
             triggerValue = DeckSystemIds.STRIPPED_36,
-            targetPresetId = "devyatka-ukrainian-nine",
-            targetGameName = "Devyatka (36-Card Domino Layout)",
-            reason = "Playing Sevens layout with a 36-card stripped deck shifts it into Devyatka."
+            // Only the deck changes; rows still open on the 7s (Devyatka opens on the 9♦), so this is a deck variant.
+            targetPresetId = null,
+            targetGameName = "Sevens (36-Card Stripped Deck)",
+            reason = "Playing the Sevens layout with a 36-card stripped deck; rows still open on the 7s."
         ),
         RuleTransformSpec(
             sourcePresetIds = setOf("ninety-nine"),

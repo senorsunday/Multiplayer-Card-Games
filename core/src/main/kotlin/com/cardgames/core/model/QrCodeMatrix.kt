@@ -73,9 +73,10 @@ data class QrCodeMatrix(
 
         fun encode(text: String): QrCodeMatrix {
             val payload = text.encodeToByteArray()
-            val spec = SPECS.firstOrNull { payload.size <= it.dataBytes - 2 }
-                ?: SPECS.last()
-            val clipped = if (payload.size > spec.dataBytes - 2) payload.copyOf(spec.dataBytes - 2) else payload
+            // Reject rather than truncate: a truncated invite would scan as valid but lose fields.
+            val spec = requireNotNull(SPECS.firstOrNull { payload.size <= it.dataBytes - 2 }) {
+                "QR payload of ${payload.size} bytes exceeds the ${SPECS.last().dataBytes - 2}-byte capacity"
+            }
 
             // Build bit stream: Byte mode (0100) + 8-bit length + bytes + terminator + padding
             val bits = ArrayList<Boolean>(spec.dataBytes * 8)
@@ -83,8 +84,8 @@ data class QrCodeMatrix(
                 for (i in count - 1 downTo 0) bits += ((value ushr i) and 1) != 0
             }
             appendBits(0b0100, 4)
-            appendBits(clipped.size, 8)
-            for (b in clipped) appendBits(b.toInt() and 0xFF, 8)
+            appendBits(payload.size, 8)
+            for (b in payload) appendBits(b.toInt() and 0xFF, 8)
             val capacityBits = spec.dataBytes * 8
             appendBits(0, minOf(4, capacityBits - bits.size))
             while (bits.size % 8 != 0) bits += false

@@ -7,8 +7,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -449,7 +453,7 @@ fun CardGamesTheme(
         AppThemeMode.DARK -> true
         AppThemeMode.LIGHT -> false
     }
-    val systemReduceMotion = remember(context) {
+    val readSystemReduceMotion: () -> Boolean = {
         runCatching {
             Settings.Global.getFloat(
                 context.contentResolver,
@@ -457,6 +461,27 @@ fun CardGamesTheme(
                 1f
             ) == 0f
         }.getOrDefault(false)
+    }
+    var systemReduceMotion by remember(context) { mutableStateOf(readSystemReduceMotion()) }
+    // Follow changes to the system animation scale while this composition is active.
+    DisposableEffect(context) {
+        val resolver = context.contentResolver
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                systemReduceMotion = readSystemReduceMotion()
+            }
+        }
+        val registered = runCatching {
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+                false,
+                observer
+            )
+        }.isSuccess
+        systemReduceMotion = readSystemReduceMotion()
+        onDispose {
+            if (registered) runCatching { resolver.unregisterContentObserver(observer) }
+        }
     }
     val effectiveReduceMotion = reduceMotion || systemReduceMotion
 

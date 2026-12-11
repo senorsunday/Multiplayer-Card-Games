@@ -60,7 +60,9 @@ object MessageTurnShareHelper {
             val dir = File(context.cacheDir, "turns").apply { mkdirs() }
             pruneTurnSnapshotCache(dir)
             val safeId = snapshot.matchId.replace(Regex("[^A-Za-z0-9_-]"), "_").take(24).ifEmpty { "turn" }
-            val outFile = File(dir, "table_${safeId}_d${snapshot.dealNumber}.png")
+            // A unique file per share: a receiving app that opens an earlier URI late must not see a later turn.
+            val unique = "${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}"
+            val outFile = File(dir, "table_${safeId}_d${snapshot.dealNumber}_$unique.png")
             try {
                 FileOutputStream(outFile).use { fos ->
                     bmp.compress(Bitmap.CompressFormat.PNG, 92, fos)
@@ -190,6 +192,7 @@ fun SendTurnMessageDialog(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var copiedFeedback by remember { mutableStateOf(false) }
+    var shareError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -206,8 +209,18 @@ fun SendTurnMessageDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                shareError?.let { err ->
+                    Text(
+                        text = err,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Button(
-                    onClick = { MessageTurnShareHelper.sendViaSmsRcs(context, shareMessage) },
+                    onClick = {
+                        shareError = if (MessageTurnShareHelper.sendViaSmsRcs(context, shareMessage)) null
+                        else "Could not open a messaging app. Try Share via Any Messenger or Copy Turn Message."
+                    },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
                     Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -215,7 +228,10 @@ fun SendTurnMessageDialog(
                     Text("Send via SMS / RCS")
                 }
                 FilledTonalButton(
-                    onClick = { MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage) },
+                    onClick = {
+                        shareError = if (MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage)) null
+                        else "Could not share the table picture. Try Send via SMS / RCS or Copy Turn Message."
+                    },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -224,11 +240,12 @@ fun SendTurnMessageDialog(
                 }
                 OutlinedButton(
                     onClick = {
-                        MessageTurnShareHelper.shareViaAnyMessenger(
+                        val shared = MessageTurnShareHelper.shareViaAnyMessenger(
                             context,
                             "${snapshot.preset.displayName} — Turn",
                             shareMessage
                         )
+                        shareError = if (shared) null else "Could not open the share sheet. Try Copy Turn Message."
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
                 ) {

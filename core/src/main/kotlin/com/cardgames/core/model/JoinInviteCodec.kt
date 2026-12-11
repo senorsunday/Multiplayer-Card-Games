@@ -11,7 +11,7 @@ import java.util.zip.CRC32
  *
  * Designed to fit inside a single NFC NDEF tag / HCE tap, a QR code, an SMS/messenger link, or a
  * short UHF acoustic burst, covering EVERY join channel in Multiplayer Card Games:
- *  - Internet P2P Relay Room Code (6-char) or zero-server manual `CW2:` invite
+ *  - Internet P2P Relay Room Code (6-char); a `manualSdp` field is carried but not yet joinable
  *  - Same Wi-Fi LAN direct IP + port
  *  - Direct USB Cable IP + port
  *  - Local Wi-Fi Browser Host HTTP URL
@@ -26,6 +26,8 @@ object JoinInviteCodec {
     const val DEEP_LINK_PREFIX = "mcg://join?data="
     const val MAX_COMPRESSED_BYTES = 68 * 1024
     const val MAX_ENCODED_CHARS = 96_000
+    /** Largest protobuf payload [decode] will decompress. */
+    const val MAX_DECOMPRESSED_BYTES = 64 * 1024
     private val TOKEN_REGEX = Regex("""MCGJ2:[A-Za-z0-9_-]{6,}""")
     private const val CRC_FRAMED_MAGIC: Byte = 0x5A
 
@@ -101,7 +103,11 @@ object JoinInviteCodec {
             val field = tag ushr 3
             val wire = tag and 0x7
             when (field) {
-                1 -> channel = JoinChannel.entries.getOrElse(r.readInt32()) { JoinChannel.INTERNET_WEBRTC }
+                1 -> {
+                    val ordinal = r.readInt32()
+                    channel = JoinChannel.entries.getOrNull(ordinal)
+                        ?: throw IllegalArgumentException("Unsupported join channel $ordinal")
+                }
                 2 -> hostName = r.readString()
                 3 -> roomCode = r.readString()
                 4 -> webUrl = r.readString()
@@ -132,8 +138,15 @@ object JoinInviteCodec {
         )
     }
 
+    /**
+     * Encodes [invite] as an `MCGJ2:` token. Throws [IllegalArgumentException] when the invite exceeds the
+     * limits [decode] enforces (e.g. an oversized inline turn), so callers can fall back to a smaller invite.
+     */
     fun encode(invite: JoinInvite): String {
         val raw = encodeBytes(invite)
+        require(raw.size <= MAX_DECOMPRESSED_BYTES) {
+            "Join invite payload (${raw.size} bytes) exceeds the $MAX_DECOMPRESSED_BYTES-byte receive limit"
+        }
         val compressed = CompactCompression.compressSmallest(raw)
         val crc = computeCrc32(raw)
         val framed = ByteArray(1 + 4 + compressed.size)
@@ -143,8 +156,11 @@ object JoinInviteCodec {
         framed[3] = ((crc ushr 8) and 0xFF).toByte()
         framed[4] = (crc and 0xFF).toByte()
         compressed.copyInto(framed, 5)
+        require(framed.size <= MAX_COMPRESSED_BYTES) { "Compressed join invite exceeds $MAX_COMPRESSED_BYTES bytes" }
         val encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(framed)
-        return "$PREFIX$encoded"
+        val token = "$PREFIX$encoded"
+        require(token.length <= MAX_ENCODED_CHARS) { "Join invite exceeds $MAX_ENCODED_CHARS characters" }
+        return token
     }
 
     fun decode(rawInput: String): JoinInvite {
@@ -159,7 +175,7 @@ object JoinInviteCodec {
             ((payload[2].toInt() and 0xFF) shl 16) or
             ((payload[3].toInt() and 0xFF) shl 8) or
             (payload[4].toInt() and 0xFF)
-        val decompressed = CompactCompression.decompress(payload.copyOfRange(5, payload.size), maxOutputBytes = 64 * 1024)
+        val decompressed = CompactCompression.decompress(payload.copyOfRange(5, payload.size), maxOutputBytes = MAX_DECOMPRESSED_BYTES)
         val actualCrc = computeCrc32(decompressed)
         require(actualCrc == expectedCrc) { "Corrupted join invite (checksum mismatch)" }
         return decodeBytes(decompressed)

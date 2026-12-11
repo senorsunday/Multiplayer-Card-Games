@@ -22,6 +22,7 @@ import com.cardgames.app.network.NfcJoinManager
 import com.cardgames.app.network.UhfTransceiver
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.protocol.UhfAcousticModem
+import kotlinx.coroutines.launch
 
 private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
     is Activity -> this
@@ -52,6 +53,10 @@ fun NfcJoinDialog(
     var selectedTab by remember { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
     var statusText by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
+    // Bumped by "Send Again" to re-arm the HCE payload after it expires.
+    var sendArmGeneration by remember { mutableIntStateOf(0) }
+    var sendExpired by remember { mutableStateOf(false) }
+    var sendServed by remember { mutableStateOf(false) }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var isForeground by remember { mutableStateOf(true) }
@@ -75,14 +80,21 @@ fun NfcJoinDialog(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    DisposableEffect(selectedTab, outboundPayloadUri, activity, nfcSupported, nfcEnabled, isForeground) {
+    DisposableEffect(selectedTab, outboundPayloadUri, activity, nfcSupported, nfcEnabled, isForeground, sendArmGeneration) {
+        // Results posted by NFC after this session ends (tab change, pause, close) must be ignored.
+        var sessionActive = true
         if (isForeground && nfcSupported && nfcEnabled) {
             when (selectedTab) {
                 0 -> {
                     activity?.let { NfcJoinManager.stopReaderMode(it) }
+                    sendExpired = false
+                    sendServed = false
                     NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
-                        statusText = "Sent via NFC tap! ✓"
-                        isError = false
+                        if (sessionActive) {
+                            sendServed = true
+                            statusText = "Sent via NFC tap! ✓"
+                            isError = false
+                        }
                     }
                     statusText = "Hold the back of your phone against your opponent's phone (with Receive open)."
                     isError = false
@@ -94,13 +106,17 @@ fun NfcJoinDialog(
                             activity = activity,
                             writeUriPayload = null,
                             onPayloadRead = { raw ->
-                                statusText = "Received via NFC! ✓"
-                                isError = false
-                                onPayloadReceived(raw)
+                                if (sessionActive) {
+                                    statusText = "Received via NFC! ✓"
+                                    isError = false
+                                    onPayloadReceived(raw)
+                                }
                             },
                             onError = { err ->
-                                statusText = err
-                                isError = true
+                                if (sessionActive) {
+                                    statusText = err
+                                    isError = true
+                                }
                             }
                         )
                         statusText = if (started) "Ready — tap an NFC tag or another phone's back." else "Could not enable NFC reader mode."
@@ -115,12 +131,16 @@ fun NfcJoinDialog(
                             writeUriPayload = outboundPayloadUri,
                             onPayloadRead = {},
                             onTagWritten = {
-                                statusText = "NFC tag written successfully! ✓"
-                                isError = false
+                                if (sessionActive) {
+                                    statusText = "NFC tag written successfully! ✓"
+                                    isError = false
+                                }
                             },
                             onError = { err ->
-                                statusText = err
-                                isError = true
+                                if (sessionActive) {
+                                    statusText = err
+                                    isError = true
+                                }
                             }
                         )
                         statusText = if (started) "Tap a writable NFC sticker/tag to program it." else "Could not enable NFC writer mode."
@@ -130,8 +150,20 @@ fun NfcJoinDialog(
             }
         }
         onDispose {
+            sessionActive = false
             NfcHcePayloadStore.clear()
             activity?.let { NfcJoinManager.stopReaderMode(it) }
+        }
+    }
+
+    // The HCE store stops serving the payload after its TTL; say so and offer to re-arm it.
+    LaunchedEffect(selectedTab, outboundPayloadUri, isForeground, sendArmGeneration) {
+        if (selectedTab != 0 || !isForeground || !nfcSupported || !nfcEnabled) return@LaunchedEffect
+        kotlinx.coroutines.delay(NfcHcePayloadStore.DEFAULT_TTL_MS)
+        if (!sendServed) {
+            sendExpired = true
+            statusText = "This NFC tap expired after ${NfcHcePayloadStore.DEFAULT_TTL_MS / 60_000} minutes. Tap Send Again to re-arm it."
+            isError = true
         }
     }
 
@@ -179,6 +211,12 @@ fun NfcJoinDialog(
                             modifier = Modifier.padding(12.dp)
                         )
                     }
+                    if (selectedTab == 0 && sendExpired) {
+                        OutlinedButton(
+                            onClick = { sendArmGeneration += 1 },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Send Again") }
+                    }
                 }
             }
         },
@@ -204,6 +242,16 @@ fun UhfJoinDialog(
     var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK) }
     var infoMessage by remember { mutableStateOf("Choose an audio band, then Send Invite or Listen.") }
 
+    // Reply with the ACK first and hand the invite over only after it has played: handing it over closes
+    // this dialog, which would cancel the ACK and leave the sender without a reply.
+    val acknowledgeInvite: (UhfAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
+        transceiver.stopListening()
+        infoMessage = "Invite received — replying…"
+        transceiver.transmitAck(packet.packetId, band) {
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onInviteReceived(decoded) }
+        }
+    }
+
     val micPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -212,8 +260,7 @@ fun UhfJoinDialog(
                 if (packet.type == UhfAcousticModem.PacketType.JOIN_INVITE) {
                     val decoded = runCatching { JoinInviteCodec.decodeBytes(packet.payload) }.getOrNull()
                     if (decoded != null) {
-                        transceiver.transmitAck(packet.packetId, band)
-                        onInviteReceived(decoded)
+                        acknowledgeInvite(packet, decoded)
                     }
                 }
             }
@@ -277,8 +324,7 @@ fun UhfJoinDialog(
                                     if (packet.type == UhfAcousticModem.PacketType.JOIN_INVITE) {
                                         val decoded = runCatching { JoinInviteCodec.decodeBytes(packet.payload) }.getOrNull()
                                         if (decoded != null) {
-                                            transceiver.transmitAck(packet.packetId, band)
-                                            onInviteReceived(decoded)
+                                            acknowledgeInvite(packet, decoded)
                                         }
                                     }
                                 }
@@ -311,6 +357,15 @@ fun UhfTurnDialog(
     var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
     var infoMessage by remember { mutableStateOf("Send or listen for compressed turn bursts (even over a phone call!).") }
 
+    // Hand the turn over only after its ACK has played (handing it over closes this dialog).
+    val acknowledgeTurn: (UhfAcousticModem.DecodedPacket) -> Unit = { packet ->
+        transceiver.stopListening()
+        infoMessage = "Turn received — replying…"
+        transceiver.transmitAck(packet.packetId, band) {
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onTurnBytesReceived(packet.payload) }
+        }
+    }
+
     val micPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -321,8 +376,7 @@ fun UhfTurnDialog(
                         com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
                     }.getOrNull() != null
                     if (validTurn) {
-                        transceiver.transmitAck(packet.packetId, band)
-                        onTurnBytesReceived(packet.payload)
+                        acknowledgeTurn(packet)
                     } else {
                         infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
                     }
@@ -388,8 +442,7 @@ fun UhfTurnDialog(
                                             com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
                                         }.getOrNull() != null
                                         if (validTurn) {
-                                            transceiver.transmitAck(packet.packetId, band)
-                                            onTurnBytesReceived(packet.payload)
+                                            acknowledgeTurn(packet)
                                         } else {
                                             infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
                                         }
