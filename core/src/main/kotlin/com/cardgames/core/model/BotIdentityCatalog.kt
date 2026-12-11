@@ -31,10 +31,23 @@ object BotIdentityCatalog {
             val candidate = "$BOT_EMOJI $name".lowercase()
             candidate !in normalizedExcludes && name.lowercase() !in normalizedExcludes
         }
-        return (0 until count).map { idx ->
-            val base = shuffled.getOrElse(idx) { NAME_POOL[idx % NAME_POOL.size] + " ${idx + 1}" }
-            "$BOT_EMOJI $base"
+        val chosen = mutableListOf<String>()
+        val taken = normalizedExcludes.toMutableSet()
+        var fallbackIdx = 0
+        for (idx in 0 until count) {
+            val name = shuffled.getOrNull(idx)?.let { "$BOT_EMOJI $it" } ?: run {
+                // Numbered fallbacks must also avoid excluded and already-chosen names.
+                var candidate: String
+                do {
+                    candidate = "$BOT_EMOJI ${NAME_POOL[fallbackIdx % NAME_POOL.size]} ${fallbackIdx / NAME_POOL.size + idx + 1}"
+                    fallbackIdx++
+                } while (candidate.lowercase() in taken)
+                candidate
+            }
+            taken += name.lowercase()
+            chosen += name
         }
+        return chosen
     }
 
     /**
