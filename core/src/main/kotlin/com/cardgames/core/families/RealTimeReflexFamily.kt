@@ -121,7 +121,10 @@ object RealTimeReflexEngine {
         val updatedPile = basePile + card
 
         val nextFlips = state.flipsPlayed + 1
-        val challenge = if (state.ruleset.boolRule("slapJacksOnly", false)) 0 else faceCardChallengeCount(card)
+        // Snap (and Slapjack) have no face-card challenge: only matching slaps take the pile.
+        val challengesEnabled = !state.ruleset.boolRule("slapJacksOnly", false) &&
+            state.ruleset.boolRule("faceCardChallenges", true)
+        val challenge = if (challengesEnabled) faceCardChallengeCount(card) else 0
         if (challenge > 0) {
             return state.copy(
                 stacks = updatedStacks,
@@ -387,7 +390,7 @@ object RealTimeReflexFamily : GameFamilyEngine {
             minPlayers = 2, maxPlayers = 12, recommendedPlayers = setOf(2, 4, 6),
             playTempo = PlayTempo.REAL_TIME_REFLEX,
             supportedPlayModes = setOf(PlayMode.SOLO_AI, PlayMode.SPLIT_TABLE, PlayMode.NEARBY_P2P, PlayMode.LAN_TCP_P2P, PlayMode.WEBRTC_P2P),
-            defaultRuleset = Ruleset("preset-snap", familyId, "snap", "Snap", DeckSystemIds.FRENCH_52, houseRules = mapOf("slapDoubles" to "true", "slapSandwich" to "false", "falseSlapBurn" to "1")),
+            defaultRuleset = Ruleset("preset-snap", familyId, "snap", "Snap", DeckSystemIds.FRENCH_52, houseRules = mapOf("slapDoubles" to "true", "slapSandwich" to "false", "falseSlapBurn" to "1", "faceCardChallenges" to "false")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Global"), CatalogFacets.TEMPO to setOf("Real-Time Reflex", "Split-Table", "Host-Dealt"), CatalogFacets.MECHANICS to setOf("Slap/Grab"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Light / Party"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("Color-Independent", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("egyptian-ratscrew", "speed")),
             quickRules = QuickRules("Win the entire deck by slapping matching ranks faster than everyone else.", "Take turns flipping your top card; slap immediately on any matching rank!", "Fastest verified slap wins the pile; false slap burns a card."),
             houseRuleSpecs = familyHouseRuleSpecs
