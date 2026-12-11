@@ -134,6 +134,10 @@ object SheddingClimbingEngine {
         }
         val starterIdx = deck.indexOfFirst { it.suit != "WILD" && it.suit != "WILD_SYMBOL" }.coerceAtLeast(0)
         val starter = deck.removeAt(starterIdx)
+        // Sampen: whoever holds the starter's exact twin moves first; otherwise seat 0 flips from stock.
+        val opener = if (ruleset.boolRule("exactDuplicateMatch", false)) {
+            sampenTwinHolder(hands, starter, seatCount - 1, 1, seatCount) ?: 0
+        } else 0
         return MatchingSheddingState(
             ruleset = ruleset,
             seatCount = seatCount,
@@ -141,9 +145,15 @@ object SheddingClimbingEngine {
             discardPile = listOf(starter),
             drawPile = deck,
             activeColorOrSuit = starter.suit,
-            activeSeatIndex = 0
+            activeSeatIndex = opener
         )
     }
+
+    /** First seat after [fromSeat] (in [direction], wrapping to [fromSeat] itself last) holding the exact twin of [target]. */
+    private fun sampenTwinHolder(hands: Map<Int, List<Card>>, target: Card, fromSeat: Int, direction: Int, seatCount: Int): Int? =
+        (1..seatCount)
+            .map { Math.floorMod(fromSeat + it * direction, seatCount) }
+            .firstOrNull { s -> hands[s].orEmpty().any { it.suit == target.suit && it.rank == target.rank } }
 
     fun isWildMatchingCard(card: Card, ruleset: Ruleset): Boolean {
         if (card.suit == "WILD" || card.suit == "WILD_SYMBOL" ||
@@ -233,7 +243,9 @@ object SheddingClimbingEngine {
             val nextSeat = when {
                 winner != null -> winner
                 enteringTargetPick -> seatIndex
-                else -> Math.floorMod(seatIndex + state.direction, state.seatCount)
+                // A new target was placed: its twin holder moves next; if nobody holds it, the next seat flips from stock.
+                else -> sampenTwinHolder(hands, card, seatIndex, state.direction, state.seatCount)
+                    ?: Math.floorMod(seatIndex + state.direction, state.seatCount)
             }
             return state.copy(
                 hands = hands,
@@ -355,6 +367,9 @@ object SheddingClimbingEngine {
                 .firstOrNull { s -> state.hands[s].orEmpty().any { it.suit == top.suit && it.rank == top.rank } }
             if (holder != null && holder != seatIndex) {
                 return state.copy(activeSeatIndex = holder, pendingTargetPickSeat = null)
+            }
+            require(holder == null || state.pendingTargetPickSeat == seatIndex) {
+                "Seat $seatIndex holds the twin of ${top.code} and must match it instead of flipping"
             }
             // Sampen does not reshuffle dead matched pairs back into Stock; once Stock runs dry, fewest cards wins.
             val flipped = if (drawPile.isNotEmpty()) drawPile.removeAt(0) else null
