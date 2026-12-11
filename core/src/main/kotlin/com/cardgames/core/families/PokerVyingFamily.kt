@@ -624,6 +624,13 @@ object PokerVyingEngine {
         return a.size.compareTo(b.size)
     }
 
+    /**
+     * A full raise resets [PokerDealState.actedSeatsThisStreet]; a short all-in does not. A seat that
+     * already acted and now faces only such a short all-in may call or fold, but not re-raise.
+     */
+    fun isBettingClosedFor(state: PokerDealState, seatIndex: Int, toCall: Long): Boolean =
+        toCall > 0L && seatIndex in state.actedSeatsThisStreet
+
     fun applyAction(state: PokerDealState, seatIndex: Int, action: PokerAction): PokerDealState {
         require(!state.dealComplete) { "Deal is already complete" }
         require(seatIndex == state.activeSeatIndex) { "Not Seat $seatIndex's turn" }
@@ -656,8 +663,9 @@ object PokerVyingEngine {
                 val limit = BettingLimit.valueOf(state.ruleset.stringRule("bettingLimit", BettingLimit.NO_LIMIT.name))
                 val toCall = (currentBet - seat.committedThisStreet).coerceAtLeast(0L)
                 val cap = maxRaisesPerStreet(state.ruleset)
-                if (raisesThisStreet >= cap) {
-                    // Street raise cap reached (standard 4-bet limit in Fixed-Limit / Stud) -> resolve as Call
+                if (raisesThisStreet >= cap || isBettingClosedFor(state, seatIndex, toCall)) {
+                    // Street raise cap reached (standard 4-bet limit in Fixed-Limit / Stud), or a short
+                    // all-in left the betting closed for this seat -> resolve as Call
                     val paidCall = minOf(toCall, seat.stack)
                     updatedSeats[seatIndex] = seat.copy(
                         stack = seat.stack - paidCall,
@@ -695,7 +703,7 @@ object PokerVyingEngine {
                 val toCall = (currentBet - seat.committedThisStreet).coerceAtLeast(0L)
                 val cap = maxRaisesPerStreet(state.ruleset)
                 val maxAllowed = when {
-                    raisesThisStreet >= cap -> minOf(seat.stack, toCall)
+                    raisesThisStreet >= cap || isBettingClosedFor(state, seatIndex, toCall) -> minOf(seat.stack, toCall)
                     limit == BettingLimit.FIXED_LIMIT -> minOf(seat.stack, toCall + minRaise)
                     limit == BettingLimit.POT_LIMIT -> minOf(seat.stack, toCall + state.totalPot + toCall)
                     else -> seat.stack
