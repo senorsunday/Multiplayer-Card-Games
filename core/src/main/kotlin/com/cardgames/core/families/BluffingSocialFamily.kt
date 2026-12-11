@@ -93,6 +93,7 @@ object BluffingSocialEngine {
         }
         val maxCards = state.ruleset.intRule("maxCardsPerClaim", 4)
         require(cards.size in 1..maxCards) { "Must claim 1..$maxCards cards" }
+        require(cards.map { it.id }.toSet().size == cards.size) { "A claim cannot repeat the same card" }
         val hand = state.hands.getValue(seatIndex)
         require(cards.all { it in hand }) { "Claimed cards not in hand" }
         val remaining = burnFourOfAKind(hand - cards.toSet(), state.ruleset)
