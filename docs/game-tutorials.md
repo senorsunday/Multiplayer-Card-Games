@@ -1,6 +1,6 @@
 # Interactive Game Tutorial Walkthroughs (300 Curated Presets)
 
-This guide is auto-generated directly from [`:core`'s `GameTutorialCatalog`](../core/src/main/kotlin/com/cardgames/core/tutorial/TutorialWalkthroughCatalog.kt) so it stays 100% synchronized with the in-app **5-step interactive Tutorial Walkthrough** and **Guided Practice Mode** (friendly Tier-2 Practice Bots + live move-by-move Coach Hints + auto-enabled Learner Overlays).
+This guide is auto-generated directly from [`:core`'s `GameTutorialCatalog`](../core/src/commonMain/kotlin/com/cardgames/core/tutorial/TutorialWalkthroughCatalog.kt) so it stays 100% synchronized with the in-app **5-step interactive Tutorial Walkthrough** and **Guided Practice Mode** (friendly Tier-2 Practice Bots + live move-by-move Coach Hints + auto-enabled Learner Overlays).
 
 ## Game Families
 

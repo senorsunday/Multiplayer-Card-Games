@@ -32,7 +32,7 @@ An MIT-licensed multiplayer card game platform for Android (Kotlin + Jetpack Com
 ### Pure-Kotlin Core Engine
 ```bash
 # With Gradle:
-gradle :core:test
+gradle :core:allTests   # JVM + WebAssembly (Node.js)
 
 # Offline targeted core seam subset (6 JUnit 4 seam test classes, no Gradle required):
 ./scripts/run-core-tests-offline.sh

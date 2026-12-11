@@ -74,5 +74,5 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
 - [ ] Verify **QR Scanner** (`CAMERA`), **Audio/UHF Listen** (`RECORD_AUDIO`), and **Local Wi-Fi Browser Host** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
 - [ ] Run full verification suite:
   ```bash
-  ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug --no-daemon
+  ./gradlew :core:allTests :app:testDebugUnitTest :app:assembleDebug --no-daemon
   ```
