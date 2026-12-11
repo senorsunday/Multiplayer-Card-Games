@@ -112,6 +112,10 @@ object GameplayLocalization {
     fun time(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("timeEstimate", key, localeTag) else format("timeEstimate", key, localeTag, *args)
 
+    /** Game Balance chart: axis names, rule names and screen-reader sentences. */
+    fun balance(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("balance", key, localeTag) else format("balance", key, localeTag, *args)
+
     fun suitGroup(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("suitGroups", key, localeTag) else format("suitGroups", key, localeTag, *args)
 

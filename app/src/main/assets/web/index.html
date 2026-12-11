@@ -102,6 +102,10 @@
       <div style="height:12px;"></div>
       <div class="muted" style="margin-bottom:6px;">Table</div>
       <div id="tableCards" class="cards"></div>
+      <div id="seatCardsSection" style="display:none;">
+        <div style="height:12px;"></div>
+        <div id="seatCards"></div>
+      </div>
       <div style="height:12px;"></div>
       <div class="row" style="justify-content:space-between;">
         <div class="muted">Your Hand</div>
@@ -334,6 +338,22 @@
       } else {
         m.tableCards.forEach((c) => tc.appendChild(renderCard(c)));
       }
+
+      const seatRows = m.visibleSeatCards || [];
+      const sc = $('seatCards');
+      sc.innerHTML = '';
+      $('seatCardsSection').style.display = seatRows.length ? 'block' : 'none';
+      seatRows.forEach((row) => {
+        const label = document.createElement('div');
+        label.className = 'muted';
+        label.style.margin = '6px 0';
+        label.textContent = row.statusNote ? `${row.displayName} • ${row.statusNote}` : row.displayName;
+        const cards = document.createElement('div');
+        cards.className = 'cards';
+        row.cards.forEach((c) => cards.appendChild(renderCard(c)));
+        sc.appendChild(label);
+        sc.appendChild(cards);
+      });
 
       const legalSet = new Set(m.legalCardIds || []);
       const handIds = new Set(m.handCards.map((c) => c.id));

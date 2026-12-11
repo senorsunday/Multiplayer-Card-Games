@@ -24,6 +24,12 @@ val LocalAppLocale = compositionLocalOf { CatalogLocalizationRegistry.supportedL
 val LocalAppStrings = compositionLocalOf { AppStringsCatalog.forLocale("en") }
 
 /**
+ * Bumped each time a language's catalog text finishes loading (the web app loads it on demand; Android
+ * bundles it, so it stays 0). Text worked out ahead of time should be keyed on it.
+ */
+val LocalCatalogRevision = compositionLocalOf { 0 }
+
+/**
  * Localized UI string bundle across Home, Catalog, Lobby, Active Table, and Settings (Issue #10).
  */
 data class AppStrings(

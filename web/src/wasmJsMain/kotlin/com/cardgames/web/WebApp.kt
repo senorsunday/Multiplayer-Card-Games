@@ -333,6 +333,7 @@ fun WebApp() {
     CompositionLocalProvider(
         LocalAppLocale provides locale,
         LocalAppStrings provides strings,
+        com.cardgames.app.ui.LocalCatalogRevision provides catalogReady,
         LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         // Browsers have no app-wide font size setting, so text size is chosen in Settings (WCAG 1.4.4).
         LocalDensity provides Density(density.density, density.fontScale * display.textScale)

@@ -615,6 +615,11 @@ fun LobbySetupScreen(
                     EstimatedTimeCard(estimate = timeEstimate)
                 }
 
+                // Game Balance chart (Luck / Strategy / Speed / Bluffing), live with the table's house rules
+                item(key = "game-balance") {
+                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+                }
+
                 // Play Mode Selector
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -733,7 +738,7 @@ fun LobbySetupScreen(
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                val timerOptions = listOf(0, 15, 30, 60)
+                                val timerOptions = com.cardgames.core.catalog.BalanceHouseRules.TURN_TIMER_CHOICES
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(timerOptions) { secs ->
                                         val selected = if (secs == 0) !ruleset.turnTimer.enabled
