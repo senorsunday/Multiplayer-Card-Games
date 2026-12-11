@@ -1219,6 +1219,8 @@ fun AdaptiveTableScreen(
                             val visibleSectionTitle = when {
                                 snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
                                 snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
+                                com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset) ->
+                                    GameplayLocalization.balance("openHandsTitle", loc)
                                 else -> GameplayLocalization.tableUi("boardCards", loc)
                             }
                             Surface(

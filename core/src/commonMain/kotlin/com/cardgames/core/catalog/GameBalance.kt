@@ -1,0 +1,482 @@
+package com.cardgames.core.catalog
+
+import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.families.BluffingSocialEngine
+import com.cardgames.core.families.CompendiumEngine
+import com.cardgames.core.families.FishingEngine
+import com.cardgames.core.families.LayoutAddingEngine
+import com.cardgames.core.families.MemoryGridEngine
+import com.cardgames.core.families.PokerVyingEngine
+import com.cardgames.core.families.RealTimeReflexEngine
+import com.cardgames.core.families.RummyMeldingEngine
+import com.cardgames.core.families.SheddingClimbingEngine
+import com.cardgames.core.families.TrickTakingEngine
+import com.cardgames.core.model.AdventurousHouseRules
+import com.cardgames.core.model.HouseRuleFormatter
+import com.cardgames.core.model.PlayTempo
+import com.cardgames.core.model.Ruleset
+
+/**
+ * The four things that decide who wins a game, each rated 0–10 on a game's Balance chart.
+ *
+ * - [LUCK]: how much the shuffle, draws and flips decide the result.
+ * - [STRATEGY]: how much planning, card memory and good decisions decide it.
+ * - [SPEED]: how much quick reactions decide it (real-time play or a short turn timer).
+ * - [BLUFFING]: how much reading, fooling and pressuring other players decides it.
+ */
+enum class BalanceAxis(val key: String) {
+    LUCK("luck"),
+    STRATEGY("strategy"),
+    SPEED("speed"),
+    BLUFFING("bluffing");
+
+    fun label(localeTag: String = "en"): String = GameplayLocalization.balance("axis_$key", localeTag)
+
+    fun explanation(localeTag: String = "en"): String = GameplayLocalization.balance("axisHint_$key", localeTag)
+}
+
+/** A game's 0–10 rating on each [BalanceAxis]. */
+data class BalanceProfile(
+    val luck: Int,
+    val strategy: Int,
+    val speed: Int,
+    val bluffing: Int
+) {
+    operator fun get(axis: BalanceAxis): Int = when (axis) {
+        BalanceAxis.LUCK -> luck
+        BalanceAxis.STRATEGY -> strategy
+        BalanceAxis.SPEED -> speed
+        BalanceAxis.BLUFFING -> bluffing
+    }
+
+    operator fun plus(delta: BalanceDelta): BalanceProfile = BalanceProfile(
+        luck = luck + delta.luck,
+        strategy = strategy + delta.strategy,
+        speed = speed + delta.speed,
+        bluffing = bluffing + delta.bluffing
+    )
+
+    fun clamped(): BalanceProfile = BalanceProfile(
+        luck.coerceIn(MIN, MAX), strategy.coerceIn(MIN, MAX), speed.coerceIn(MIN, MAX), bluffing.coerceIn(MIN, MAX)
+    )
+
+    /** Screen-reader sentence such as "Luck 6 of 10, Strategy 7 of 10, Speed 0 of 10, Bluffing 9 of 10". */
+    fun describe(localeTag: String = "en"): String = BalanceAxis.entries.joinToString(
+        GameplayLocalization.balance("listSeparator", localeTag)
+    ) { axis -> GameplayLocalization.balance("axisValueFormat", localeTag, axis.label(localeTag), this[axis], MAX) }
+
+    companion object {
+        const val MIN = 0
+        const val MAX = 10
+    }
+}
+
+/** How much one house rule or table setting moves each axis. */
+data class BalanceDelta(
+    val luck: Int = 0,
+    val strategy: Int = 0,
+    val speed: Int = 0,
+    val bluffing: Int = 0
+) {
+    operator fun get(axis: BalanceAxis): Int = when (axis) {
+        BalanceAxis.LUCK -> luck
+        BalanceAxis.STRATEGY -> strategy
+        BalanceAxis.SPEED -> speed
+        BalanceAxis.BLUFFING -> bluffing
+    }
+
+    operator fun plus(o: BalanceDelta) = BalanceDelta(luck + o.luck, strategy + o.strategy, speed + o.speed, bluffing + o.bluffing)
+    operator fun minus(o: BalanceDelta) = BalanceDelta(luck - o.luck, strategy - o.strategy, speed - o.speed, bluffing - o.bluffing)
+    val isZero: Boolean get() = luck == 0 && strategy == 0 && speed == 0 && bluffing == 0
+
+    /** "Luck −2, Strategy +2" in the active language, listing only the axes that move. */
+    fun describe(localeTag: String = "en"): String = BalanceAxis.entries.filter { this[it] != 0 }.joinToString(
+        GameplayLocalization.balance("listSeparator", localeTag)
+    ) { axis ->
+        val v = this[axis]
+        val signed = if (v > 0) "+$v" else "−${-v}"
+        GameplayLocalization.balance("axisDeltaFormat", localeTag, axis.label(localeTag), GameplayLocalization.bidiIsolateLtr(signed, localeTag))
+    }
+}
+
+/** One active house rule or table setting that moved the chart away from the game's standard rules. */
+data class BalanceChange(
+    val id: String,
+    val label: String,
+    val delta: BalanceDelta
+)
+
+/** A game's standard Balance and the Balance under the table's current rules. */
+data class AdjustedBalance(
+    val base: BalanceProfile,
+    val adjusted: BalanceProfile,
+    val changes: List<BalanceChange>
+) {
+    val isAdjusted: Boolean get() = adjusted != base
+
+    /** Full screen-reader description of the chart, including what changed it. */
+    fun describe(localeTag: String = "en"): String {
+        val head = GameplayLocalization.balance("chartDescriptionFormat", localeTag, adjusted.describe(localeTag))
+        if (!isAdjusted) return head
+        return head + " " + GameplayLocalization.balance("standardRulesFormat", localeTag, base.describe(localeTag))
+    }
+}
+
+/**
+ * Standard Balance ratings for every Preset: a per-family baseline nudged by the game's difficulty,
+ * with hand-set ratings for games that differ clearly from their family (War, Blackjack, Bridge, ...).
+ */
+object GameBalanceCatalog {
+
+    private val familyBaseline: Map<String, BalanceProfile> = mapOf(
+        TrickTakingEngine.FAMILY_ID to BalanceProfile(4, 6, 0, 1),
+        PokerVyingEngine.FAMILY_ID to BalanceProfile(6, 6, 0, 8),
+        SheddingClimbingEngine.FAMILY_ID to BalanceProfile(6, 4, 0, 0),
+        RummyMeldingEngine.FAMILY_ID to BalanceProfile(5, 6, 0, 0),
+        FishingEngine.FAMILY_ID to BalanceProfile(5, 5, 0, 0),
+        RealTimeReflexEngine.FAMILY_ID to BalanceProfile(4, 2, 9, 0),
+        BluffingSocialEngine.FAMILY_ID to BalanceProfile(3, 4, 0, 8),
+        MemoryGridEngine.FAMILY_ID to BalanceProfile(5, 5, 0, 0),
+        LayoutAddingEngine.FAMILY_ID to BalanceProfile(5, 5, 0, 0),
+        CompendiumEngine.FAMILY_ID to BalanceProfile(4, 7, 0, 1)
+    )
+
+    /** Games whose balance is clearly unlike the rest of their family. Luck, Strategy, Speed, Bluffing. */
+    private val curated: Map<String, BalanceProfile> = mapOf(
+        // Trick-taking
+        "contract-bridge" to BalanceProfile(2, 9, 0, 1),
+        "skat" to BalanceProfile(3, 8, 0, 1),
+        "schafkopf" to BalanceProfile(3, 8, 0, 1),
+        "doppelkopf" to BalanceProfile(3, 8, 0, 1),
+        "sheng-ji" to BalanceProfile(3, 8, 0, 1),
+        "preferans" to BalanceProfile(3, 8, 0, 1),
+        "french-tarot" to BalanceProfile(3, 8, 0, 1),
+        "spades" to BalanceProfile(4, 7, 0, 1),
+        "hearts" to BalanceProfile(4, 6, 0, 0),
+        "euchre" to BalanceProfile(5, 6, 0, 1),
+        "oh-hell" to BalanceProfile(4, 7, 0, 1),
+        "whist" to BalanceProfile(4, 6, 0, 0),
+        "briscola" to BalanceProfile(5, 5, 0, 2),
+        "knockout-whist" to BalanceProfile(6, 4, 0, 0),
+        "toepen" to BalanceProfile(5, 4, 0, 6),
+        "booray-bourre" to BalanceProfile(5, 5, 0, 4),
+        // Poker & vying
+        "texas-holdem" to BalanceProfile(6, 7, 0, 9),
+        "omaha" to BalanceProfile(6, 7, 0, 8),
+        "chinese-poker" to BalanceProfile(5, 7, 0, 2),
+        "blackjack" to BalanceProfile(7, 4, 0, 0),
+        "baccarat-punto-banco" to BalanceProfile(10, 0, 0, 0),
+        "andar-bahar" to BalanceProfile(10, 0, 0, 0),
+        "red-dog-acey-deucey" to BalanceProfile(8, 2, 0, 1),
+        "in-between-yablon" to BalanceProfile(8, 2, 0, 1),
+        "oicho-kabu" to BalanceProfile(8, 2, 0, 1),
+        "ochko-twenty-one" to BalanceProfile(7, 3, 0, 1),
+        "teen-patti" to BalanceProfile(7, 4, 0, 8),
+        "three-card-brag" to BalanceProfile(7, 4, 0, 8),
+        "seka-three-card" to BalanceProfile(7, 4, 0, 8),
+        "guts-poker" to BalanceProfile(7, 3, 0, 8),
+        "truco" to BalanceProfile(5, 6, 0, 9),
+        "le-truc" to BalanceProfile(5, 6, 0, 9),
+        "mus" to BalanceProfile(4, 6, 0, 9),
+        "follow-the-queen" to BalanceProfile(8, 4, 0, 6),
+        "baseball-poker" to BalanceProfile(8, 4, 0, 6),
+        "island-stud" to BalanceProfile(7, 3, 0, 4),
+        "schwimmen-blitz" to BalanceProfile(6, 4, 0, 3),
+        // Shedding & climbing
+        "big-two" to BalanceProfile(4, 7, 0, 1),
+        "pusoy-dos" to BalanceProfile(4, 7, 0, 1),
+        "capsa-banting" to BalanceProfile(4, 7, 0, 1),
+        "tien-len" to BalanceProfile(4, 7, 0, 1),
+        "dou-dizhu" to BalanceProfile(4, 7, 0, 1),
+        "guan-dan" to BalanceProfile(3, 8, 0, 1),
+        "durak" to BalanceProfile(4, 6, 0, 1),
+        "perevodnoy-durak-kyiv" to BalanceProfile(4, 6, 0, 1),
+        "president" to BalanceProfile(6, 4, 0, 0),
+        "scum-warlords" to BalanceProfile(6, 4, 0, 0),
+        "crazy-eights" to BalanceProfile(6, 3, 0, 0),
+        "mao" to BalanceProfile(4, 4, 0, 4),
+        "yaniv" to BalanceProfile(5, 5, 0, 2),
+        "go-boom" to BalanceProfile(7, 2, 0, 0),
+        // Fishing & capturing
+        "casino" to BalanceProfile(3, 7, 0, 0),
+        "cassino-build" to BalanceProfile(3, 7, 0, 0),
+        "royal-casino" to BalanceProfile(3, 7, 0, 0),
+        "scopone" to BalanceProfile(3, 7, 0, 1),
+        "pisti" to BalanceProfile(6, 4, 0, 0),
+        "hanafuda-koi-koi" to BalanceProfile(5, 5, 0, 3),
+        "go-stop-hwatu" to BalanceProfile(5, 5, 0, 3),
+        // Real-time & reflex
+        "war-battle" to BalanceProfile(10, 0, 0, 0),
+        "beggar-my-neighbor" to BalanceProfile(10, 0, 0, 0),
+        "pianytsia-ukrainian" to BalanceProfile(10, 0, 0, 0),
+        "rang-milanti" to BalanceProfile(7, 1, 6, 0),
+        "money-floos" to BalanceProfile(6, 1, 7, 0),
+        "egyptian-ratscrew" to BalanceProfile(4, 2, 9, 0),
+        "nertz" to BalanceProfile(3, 5, 9, 0),
+        "racing-demon" to BalanceProfile(3, 5, 9, 0),
+        "lightning-deck-race" to BalanceProfile(3, 5, 9, 0),
+        "speed" to BalanceProfile(3, 4, 10, 0),
+        "california-speed" to BalanceProfile(3, 3, 10, 0),
+        "spit" to BalanceProfile(3, 4, 10, 0),
+        "snap" to BalanceProfile(4, 1, 10, 0),
+        "slapjack" to BalanceProfile(4, 1, 10, 0),
+        "spoons" to BalanceProfile(4, 2, 8, 1),
+        "commodity-pit" to BalanceProfile(3, 3, 8, 2),
+        "four-of-a-kind-dash" to BalanceProfile(4, 3, 8, 1),
+        "pig-race" to BalanceProfile(5, 2, 8, 0),
+        "spy-swap-quartets" to BalanceProfile(3, 4, 7, 1),
+        // Bluffing, deduction & social
+        "cheat" to BalanceProfile(3, 4, 0, 9),
+        "liars-deck" to BalanceProfile(3, 4, 0, 9),
+        "verish-ne-verish" to BalanceProfile(3, 4, 0, 9),
+        "mentiroso" to BalanceProfile(3, 4, 0, 9),
+        "liars-poker-escalation" to BalanceProfile(4, 4, 0, 9),
+        "court-intrigue" to BalanceProfile(3, 5, 0, 9),
+        "royal-courier" to BalanceProfile(4, 5, 0, 6),
+        "kemps" to BalanceProfile(3, 4, 0, 8),
+        "old-maid-babanuki" to BalanceProfile(8, 1, 0, 3),
+        "csapd-le-csacsi" to BalanceProfile(7, 2, 0, 3),
+        "bhabhi-thulla" to BalanceProfile(5, 5, 0, 1),
+        "go-fish" to BalanceProfile(5, 4, 0, 2),
+        "quartets" to BalanceProfile(4, 5, 0, 2),
+        "authors-literature" to BalanceProfile(4, 6, 0, 2),
+        "pattern-prophet" to BalanceProfile(2, 8, 0, 2),
+        "gops-goofspiel" to BalanceProfile(2, 7, 0, 4),
+        "haggle-sackson" to BalanceProfile(2, 6, 0, 6),
+        "aluette-signals" to BalanceProfile(3, 6, 0, 7),
+        // Memory & exchange
+        "concentration-pairs" to BalanceProfile(2, 7, 0, 0),
+        "screw-your-neighbor" to BalanceProfile(8, 2, 0, 3),
+        "cuckoo" to BalanceProfile(8, 2, 0, 2),
+        "thirty-one" to BalanceProfile(6, 4, 0, 1),
+        "knock-thirty-one" to BalanceProfile(6, 4, 0, 2),
+        "whisky-poker" to BalanceProfile(6, 4, 0, 2),
+        // Layout & adding
+        "cribbage" to BalanceProfile(5, 6, 0, 0),
+        "cribbage-three-hand" to BalanceProfile(5, 6, 0, 0),
+        "russian-bank-crapette" to BalanceProfile(3, 7, 0, 0),
+        "spite-and-malice" to BalanceProfile(5, 6, 0, 0),
+        "snip-snap-snorem" to BalanceProfile(7, 2, 0, 0),
+        "ninety-nine" to BalanceProfile(5, 4, 0, 1)
+    )
+
+    /** Whether [presetId] has a hand-set rating rather than the family baseline. */
+    fun isCurated(presetId: String): Boolean = presetId in curated
+
+    /** The Balance of [preset] under its standard rules. */
+    fun baseProfile(preset: PresetMetadata): BalanceProfile {
+        curated[preset.id]?.let { return it }
+        val family = familyBaseline[preset.familyId] ?: BalanceProfile(5, 5, 0, 0)
+        val tempoSpeed = when (preset.playTempo) {
+            PlayTempo.REAL_TIME_REFLEX -> maxOf(family.speed, 8)
+            PlayTempo.SIMULTANEOUS -> maxOf(family.speed, 3)
+            PlayTempo.TURN_BASED -> family.speed
+        }
+        val difficulty = when (preset.difficultyLevel) {
+            DifficultyLevel.EASY -> BalanceDelta(luck = 1, strategy = -1)
+            DifficultyLevel.MEDIUM -> BalanceDelta()
+            DifficultyLevel.HARD -> BalanceDelta(luck = -1, strategy = 1)
+            DifficultyLevel.EXPERT -> BalanceDelta(luck = -1, strategy = 2)
+        }
+        return (family.copy(speed = tempoSpeed) + difficulty).clamped()
+    }
+}
+
+/**
+ * The house rules this feature adds to tilt a game toward or away from luck. Both work in any family
+ * where every player holds a private hand of standard cards.
+ */
+object BalanceHouseRules {
+    /** Everyone plays with their hand face up: no hidden cards, so skill decides more and bluffing ends. */
+    const val OPEN_HANDS = "openHands"
+
+    /** Redeal (automatically, before anyone plays) when any hand has no Ace, picture card or Joker. */
+    const val WEAK_HAND_REDEAL = "weakHandRedeal"
+
+    /** Turn Timer choices offered in the lobby, in seconds (0 = off). */
+    val TURN_TIMER_CHOICES: List<Int> = listOf(0, 10, 15, 30, 60)
+
+    private val privateHandFamilies = setOf(
+        TrickTakingEngine.FAMILY_ID,
+        SheddingClimbingEngine.FAMILY_ID,
+        RummyMeldingEngine.FAMILY_ID,
+        FishingEngine.FAMILY_ID,
+        LayoutAddingEngine.FAMILY_ID,
+        CompendiumEngine.FAMILY_ID
+    )
+
+    /** Decks whose cards don't have Aces and picture cards in the usual sense. */
+    private val unrankedDecks = setOf(
+        DeckSystemIds.HANAFUDA_48,
+        DeckSystemIds.MAHJONG_CARD_136,
+        DeckSystemIds.MICRO_COURT_15,
+        DeckSystemIds.MICRO_COURIER_16,
+        DeckSystemIds.KABUFUDA_40,
+        DeckSystemIds.FIVE_SYMBOL_54
+    )
+
+    /** Open Hands fits games where hands are private and hiding them isn't the whole point. */
+    fun supportsOpenHands(preset: PresetMetadata): Boolean =
+        preset.familyId in privateHandFamilies && preset.playTempo == PlayTempo.TURN_BASED
+
+    /**
+     * The redeal needs ranked cards and hands dealt at the start of the deal (Compendium games deal only
+     * once the contract is chosen, so they're left out).
+     */
+    fun supportsWeakHandRedeal(preset: PresetMetadata, ruleset: Ruleset = preset.defaultRuleset): Boolean =
+        preset.familyId in privateHandFamilies && preset.familyId != CompendiumEngine.FAMILY_ID &&
+            ruleset.deckSystemId !in unrankedDecks
+
+    fun supportsTurnTimer(preset: PresetMetadata): Boolean = preset.playTempo == PlayTempo.TURN_BASED
+
+    fun openHands(preset: PresetMetadata, ruleset: Ruleset): Boolean =
+        supportsOpenHands(preset) && ruleset.boolRule(OPEN_HANDS, false)
+
+    fun weakHandRedeal(preset: PresetMetadata, ruleset: Ruleset): Boolean =
+        supportsWeakHandRedeal(preset, ruleset) && ruleset.boolRule(WEAK_HAND_REDEAL, false)
+
+    /** An Ace, picture card or Joker in any deck where rank 1 is the Ace and 11+ are pictures and Jokers. */
+    fun isHighCard(rank: Int): Boolean = rank == 1 || rank >= 11
+
+    /** True when the redeal rule would throw this hand back in. */
+    fun isWeakHand(ranks: List<Int>): Boolean = ranks.isNotEmpty() && ranks.none { isHighCard(it) }
+}
+
+/**
+ * Works out how a table's house rules, Turn Timer and deck choices move a game's Balance away from
+ * its standard rules, the same way [GameTimeEstimator] adjusts its play time.
+ */
+object GameBalanceEstimator {
+
+    fun estimate(
+        preset: PresetMetadata,
+        ruleset: Ruleset = preset.defaultRuleset,
+        localeTag: String = "en"
+    ): AdjustedBalance {
+        val base = GameBalanceCatalog.baseProfile(preset)
+        val standard = contributions(preset, preset.defaultRuleset, base, localeTag)
+        val active = contributions(preset, ruleset, base, localeTag)
+        val changes = (active.keys + standard.keys).mapNotNull { id ->
+            val a = active[id]
+            val s = standard[id]
+            val delta = (a?.delta ?: BalanceDelta()) - (s?.delta ?: BalanceDelta())
+            if (delta.isZero) null else BalanceChange(id, (a ?: s)!!.label, delta)
+        }
+        var adjusted = base
+        for (c in changes) adjusted += c.delta
+        return AdjustedBalance(base, adjusted.clamped(), changes)
+    }
+
+    private fun MutableMap<String, BalanceChange>.add(id: String, label: String, delta: BalanceDelta) {
+        if (!delta.isZero) put(id, BalanceChange(id, label, delta))
+    }
+
+    /** What each setting contributes under [ruleset]; the difference from the standard rules is what moves the chart. */
+    private fun contributions(
+        preset: PresetMetadata,
+        ruleset: Ruleset,
+        base: BalanceProfile,
+        loc: String
+    ): Map<String, BalanceChange> {
+        val out = linkedMapOf<String, BalanceChange>()
+        val specs = preset.houseRuleSpecs.associateBy { it.key }
+        fun title(key: String, fallbackKey: String): String =
+            specs[key]?.let { HouseRuleFormatter.formatRuleTitle(it, loc) }
+                ?: if (fallbackKey == "wildCards") GameplayLocalization.time("wildCards", loc)
+                else HouseRuleFormatter.formatRuleKeyTitle(key, key, loc)
+        fun has(key: String) = key in specs || key in ruleset.houseRules || key in preset.defaultRuleset.houseRules
+        fun on(key: String) = has(key) && ruleset.boolRule(key, specs[key]?.defaultValue?.toBooleanStrictOrNull() ?: false)
+
+        // Turn Timer: the shorter the clock, the more quick thinking matters and the less deep planning can.
+        if (BalanceHouseRules.supportsTurnTimer(preset) && ruleset.turnTimer.enabled) {
+            val sec = ruleset.turnTimer.secondsPerTurn
+            val delta = when {
+                sec <= 10 -> BalanceDelta(speed = 5, strategy = -2)
+                sec <= 15 -> BalanceDelta(speed = 4, strategy = -1)
+                sec <= 30 -> BalanceDelta(speed = 2)
+                sec <= 60 -> BalanceDelta(speed = 1)
+                else -> BalanceDelta()
+            }
+            out.add("turnTimer", GameplayLocalization.balance("turnTimerFormat", loc, sec), delta)
+        }
+
+        // New rules from this feature.
+        if (BalanceHouseRules.openHands(preset, ruleset)) {
+            out.add(BalanceHouseRules.OPEN_HANDS, GameplayLocalization.balance("openHandsTitle", loc),
+                BalanceDelta(luck = -2, strategy = 2, bluffing = -base.bluffing))
+        }
+        if (BalanceHouseRules.weakHandRedeal(preset, ruleset)) {
+            out.add(BalanceHouseRules.WEAK_HAND_REDEAL, GameplayLocalization.balance("weakHandRedealTitle", loc),
+                BalanceDelta(luck = -1))
+        }
+
+        // More decks: harder to count cards, more freak hands.
+        val copies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull() ?: 1
+        if (copies > 1) {
+            out.add("deckCopies", GameplayLocalization.time("multiDecksFormat", loc, copies),
+                BalanceDelta(luck = copies - 1, strategy = -(copies - 1)))
+        }
+        if (ruleset.deckSystemId == DeckSystemIds.FRENCH_54_JOKERS || ruleset.deckSystemId == DeckSystemIds.FIVE_SUIT_65) {
+            out.add("deckType", GameplayLocalization.deckSwapLabel(ruleset.deckSystemId, loc), BalanceDelta(luck = 1))
+        }
+        val customSuits = AdventurousHouseRules.parseCustomSuits(ruleset).size
+        val standardSuits = AdventurousHouseRules.defaultSuitsForDeck(ruleset.deckSystemId).size.takeIf { it > 0 } ?: 4
+        if (customSuits > standardSuits) {
+            out.add("customSuits", GameplayLocalization.time("customSuitsFormat", loc, customSuits), BalanceDelta(luck = 1))
+        }
+
+        // Wild cards turn weak hands strong at random.
+        for (key in listOf("deucesWild", "jokersWild", "oneEyedJacksWild")) {
+            if (on(key)) out.add(key, title(key, "wildCards"), BalanceDelta(luck = 1, strategy = -1))
+        }
+        // Hand swaps and rotations hand your planning to someone else.
+        for (key in listOf("sevenSwapHands", "zeroRotateHands")) {
+            if (on(key)) out.add(key, title(key, key), BalanceDelta(luck = 2, strategy = -1))
+        }
+        if (on("stackDrawPenalties")) out.add("stackDrawPenalties", title("stackDrawPenalties", "stackDrawPenalties"), BalanceDelta(luck = 1))
+        if (on("runItTwice")) out.add("runItTwice", title("runItTwice", "runItTwice"), BalanceDelta(luck = -1))
+        if (on("straddleEnabled")) out.add("straddleEnabled", title("straddleEnabled", "straddleEnabled"), BalanceDelta(bluffing = 1))
+
+        // Out-of-turn plays reward whoever is fastest.
+        for (key in listOf("jumpInEnabled", "snapDiscardEnabled")) {
+            if (on(key)) out.add(key, title(key, key), BalanceDelta(speed = 3))
+        }
+        // Each extra slap pattern is one more thing to spot in time.
+        val slaps = listOf("slapDoubles", "slapSandwich", "slapTopBottom", "slapTens", "slapMarriage").count { on(it) }
+        if (slaps > 0) out.add("slapPatterns", GameplayLocalization.balance("slapPatternsFormat", loc, slaps),
+            BalanceDelta(speed = (slaps + 1) / 2, strategy = slaps / 3))
+        if (on("falseSlapBurn")) out.add("falseSlapBurn", title("falseSlapBurn", "falseSlapBurn"), BalanceDelta(strategy = 1))
+
+        // Rules that add decisions.
+        for (key in listOf("revolutionEnabled", "durakPassingEnabled", "requirePureSequence", "mugginsEnabled", "screwTheDealer")) {
+            if (on(key)) out.add(key, title(key, key), BalanceDelta(strategy = 1))
+        }
+        if (has("mustFollowSuit") && !ruleset.boolRule("mustFollowSuit", true)) {
+            out.add("mustFollowSuit", title("mustFollowSuit", "mustFollowSuit"), BalanceDelta(luck = 1, strategy = -1))
+        }
+        if (on("doublingEnabled")) out.add("doublingEnabled", title("doublingEnabled", "doublingEnabled"), BalanceDelta(strategy = 1, bluffing = 1))
+
+        // Betting structure: bigger possible bets make bluffs bite harder.
+        if (has("bettingLimit")) {
+            val bluff = when (ruleset.stringRule("bettingLimit", specs["bettingLimit"]?.defaultValue ?: "NO_LIMIT")) {
+                "NO_LIMIT" -> 1
+                "FIXED_LIMIT" -> -1
+                else -> 0
+            }
+            out.add("bettingLimit", title("bettingLimit", "bettingLimit"), BalanceDelta(bluffing = bluff))
+        }
+        // Bluffing games: a harsher penalty for being caught raises the stakes of every claim.
+        if (on("challengePenaltyWholePile")) out.add("challengePenaltyWholePile", title("challengePenaltyWholePile", "challengePenaltyWholePile"), BalanceDelta(bluffing = 1))
+        if (has("maxCardsPerClaim")) {
+            val n = ruleset.intRule("maxCardsPerClaim", specs["maxCardsPerClaim"]?.defaultValue?.toIntOrNull() ?: 4)
+            out.add("maxCardsPerClaim", title("maxCardsPerClaim", "maxCardsPerClaim"), BalanceDelta(bluffing = if (n >= 4) 1 else 0))
+        }
+
+        // Shorter matches leave more to a single lucky deal.
+        if (has("cribbageTarget")) {
+            val target = ruleset.intRule("cribbageTarget", 121)
+            out.add("cribbageTarget", title("cribbageTarget", "cribbageTarget"), BalanceDelta(luck = if (target < 121) 1 else 0))
+        }
+        return out
+    }
+}

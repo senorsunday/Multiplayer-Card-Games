@@ -175,6 +175,10 @@ fun HouseRuleEditorScreen(
                 }
 
                 item {
+                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+                }
+
+                item {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()

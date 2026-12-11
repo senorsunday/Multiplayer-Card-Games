@@ -24,6 +24,7 @@ val sharedAppUiFiles = listOf(
     "ui/TableAudioSynthesizer.kt",
     "ui/BrowseCatalogScreen.kt",
     "ui/HomeComponents.kt",
+    "ui/GameBalanceChart.kt",
     "ui/GlossaryScreens.kt",
     "ui/TutorialWalkthroughScreen.kt",
     "ui/DealReplayViewerDialog.kt",
