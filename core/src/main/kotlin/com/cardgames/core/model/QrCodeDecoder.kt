@@ -142,21 +142,26 @@ object QrCodeDecoder {
         }
         val baseThreshold = (sum / maxOf(1, count)).toInt()
 
-        for (delta in intArrayOf(0, -18, 18)) {
-            val threshold = (baseThreshold + delta).coerceIn(30, 225)
-            val centers = findFinderCenters(luminance, width, height, threshold)
-            if (centers.size < 3) continue
-            val decoded = tryDecodeFromFinders(luminance, width, height, threshold, centers)
-            if (decoded != null) return decoded
+        // Coarse row sampling first for speed; if that misses small symbols' finder bands, retry denser.
+        val coarseSkip = maxOf(1, height / 120)
+        val denseSkip = maxOf(1, height / 360)
+        val rowSkips = if (denseSkip < coarseSkip) intArrayOf(coarseSkip, denseSkip) else intArrayOf(coarseSkip)
+        for (rowSkip in rowSkips) {
+            for (delta in intArrayOf(0, -18, 18)) {
+                val threshold = (baseThreshold + delta).coerceIn(30, 225)
+                val centers = findFinderCenters(luminance, width, height, threshold, rowSkip)
+                if (centers.size < 3) continue
+                val decoded = tryDecodeFromFinders(luminance, width, height, threshold, centers)
+                if (decoded != null) return decoded
+            }
         }
         return null
     }
 
     private data class FinderCenter(val x: Float, val y: Float, val moduleSize: Float, val hits: Int = 1)
 
-    private fun findFinderCenters(lum: ByteArray, w: Int, h: Int, threshold: Int): List<FinderCenter> {
+    private fun findFinderCenters(lum: ByteArray, w: Int, h: Int, threshold: Int, rowSkip: Int): List<FinderCenter> {
         val candidates = mutableListOf<FinderCenter>()
-        val rowSkip = maxOf(1, h / 120)
         var y = 0
         while (y < h) {
             val runs = IntArray(5)
@@ -171,7 +176,8 @@ object QrCodeDecoder {
                         if (state == 4) {
                             if (matchesFinderRatio(runs)) {
                                 val total = runs.sum().toFloat()
-                                val cx = x - runs[4] - runs[3] - runs[2] / 2f
+                                // Pixel-index center (the vertical check returns index coordinates too).
+                                val cx = x - runs[4] - runs[3] - runs[2] / 2f - 0.5f
                                 val modSize = total / 7f
                                 val cy = verifyVerticalFinder(lum, w, h, threshold, cx.toInt(), y, modSize)
                                 if (cy != null) {

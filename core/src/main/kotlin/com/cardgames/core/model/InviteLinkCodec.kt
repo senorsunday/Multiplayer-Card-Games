@@ -23,9 +23,37 @@ object InviteLinkCodec {
     const val HOST = "join"
     private val ROOM_CODE_REGEX = Regex("^[A-Z0-9]{6}$")
 
+    /** Longest preset id / ruleset code [decode] keeps; longer values could not round-trip. */
+    const val MAX_PRESET_ID_LENGTH = 64
+    const val MAX_RULESET_CODE_LENGTH = 2048
+
+    /** Rejects fields [decode] would alter (control characters, over-length values). */
+    private fun requireRoundTrippable(payload: InviteLinkPayload) {
+        payload.presetId?.trim()?.let {
+            require(it.length <= MAX_PRESET_ID_LENGTH && it.none(Char::isISOControl)) {
+                "Preset id must be at most $MAX_PRESET_ID_LENGTH printable characters"
+            }
+        }
+        payload.rulesetCode?.trim()?.let {
+            require(it.length <= MAX_RULESET_CODE_LENGTH && it.none(Char::isISOControl)) {
+                "Ruleset code must be at most $MAX_RULESET_CODE_LENGTH printable characters"
+            }
+        }
+    }
+
+    private fun requireDecodableLength(uri: String): String {
+        require(uri.length <= MAX_URI_LENGTH) { "Invite link exceeds $MAX_URI_LENGTH characters" }
+        return uri
+    }
+
+    /**
+     * Encodes a readable invite link. Throws [IllegalArgumentException] when a field or the whole link
+     * exceeds what [decode] accepts, so an invite never silently loses data.
+     */
     fun encode(payload: InviteLinkPayload): String {
         val cleanRoom = payload.roomCode.trim().uppercase()
         require(ROOM_CODE_REGEX.matches(cleanRoom)) { "Room code must be 6 alphanumeric characters" }
+        requireRoundTrippable(payload)
         val params = mutableListOf("room=$cleanRoom")
         payload.presetId?.trim()?.takeIf { it.isNotEmpty() }?.let {
             params += "preset=${percentEncode(it)}"
@@ -36,7 +64,7 @@ object InviteLinkCodec {
         payload.manualSdp?.trim()?.takeIf { it.isNotEmpty() }?.let {
             params += "sdp=${percentEncode(it)}"
         }
-        return "$SCHEME://$HOST?${params.joinToString("&")}"
+        return requireDecodableLength("$SCHEME://$HOST?${params.joinToString("&")}")
     }
 
     /**
@@ -46,6 +74,7 @@ object InviteLinkCodec {
     fun encodeCompact(payload: InviteLinkPayload): String {
         val cleanRoom = payload.roomCode.trim().uppercase()
         require(ROOM_CODE_REGEX.matches(cleanRoom)) { "Room code must be 6 alphanumeric characters" }
+        requireRoundTrippable(payload)
         val normalized = payload.copy(
             roomCode = cleanRoom,
             presetId = payload.presetId?.trim()?.takeIf { it.isNotEmpty() },
@@ -54,7 +83,7 @@ object InviteLinkCodec {
         )
         val protoBytes = InviteLinkProtobufCodec.encode(normalized)
         val b64 = Base64.getUrlEncoder().withoutPadding().encodeToString(protoBytes)
-        return "$SCHEME://$HOST?pb=$b64"
+        return requireDecodableLength("$SCHEME://$HOST?pb=$b64")
     }
 
     private const val MAX_URI_LENGTH = 16 * 1024
@@ -87,16 +116,16 @@ object InviteLinkCodec {
             if (!ROOM_CODE_REGEX.matches(cleanRoom)) return null
             return decoded.copy(
                 roomCode = cleanRoom,
-                presetId = decoded.presetId?.filter { !it.isISOControl() }?.trim()?.take(64)?.ifBlank { null },
-                rulesetCode = decoded.rulesetCode?.filter { !it.isISOControl() }?.trim()?.take(2048)?.ifBlank { null }
+                presetId = decoded.presetId?.filter { !it.isISOControl() }?.trim()?.take(MAX_PRESET_ID_LENGTH)?.ifBlank { null },
+                rulesetCode = decoded.rulesetCode?.filter { !it.isISOControl() }?.trim()?.take(MAX_RULESET_CODE_LENGTH)?.ifBlank { null }
             )
         }
         val room = params["room"]?.trim()?.uppercase() ?: return null
         if (!ROOM_CODE_REGEX.matches(room)) return null
         return InviteLinkPayload(
             roomCode = room,
-            presetId = params["preset"]?.filter { !it.isISOControl() }?.trim()?.take(64)?.ifBlank { null },
-            rulesetCode = params["rules"]?.filter { !it.isISOControl() }?.trim()?.take(2048)?.ifBlank { null },
+            presetId = params["preset"]?.filter { !it.isISOControl() }?.trim()?.take(MAX_PRESET_ID_LENGTH)?.ifBlank { null },
+            rulesetCode = params["rules"]?.filter { !it.isISOControl() }?.trim()?.take(MAX_RULESET_CODE_LENGTH)?.ifBlank { null },
             manualSdp = params["sdp"]?.takeIf { it.isNotBlank() }
         )
     }

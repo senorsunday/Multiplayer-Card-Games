@@ -256,12 +256,15 @@ class CardTableSession(
     // Between-Deal House-Rule proposals
     private data class PendingProposal(val key: String, val value: String, val votes: MutableMap<String, Boolean>)
     private val pendingProposals: MutableMap<String, PendingProposal> = HashMap()
+    /** Votes that arrived before their proposal (no cross-sender ordering), applied once it is recorded. */
+    private val earlyVotes: MutableMap<String, MutableMap<String, Boolean>> = LinkedHashMap()
     var lastRejectedReason: String? = null
         private set
 
     companion object {
         private const val MAX_DECK_CARDS = 1024
         private const val MAX_PENDING_PROPOSALS = 32
+        private const val MAX_EARLY_VOTE_PROPOSALS = 64
     }
 
     init {
@@ -299,6 +302,17 @@ class CardTableSession(
      *  - PRIVATE_SHUFFLING: joint multi-peer Mental Poker shuffle + per-slot locking (Spectators excluded from keys).
      *  - HOST_DEALT: Host commits signed deck hash, distributes private hands only to active Seats (never Spectators).
      */
+    /**
+     * Peers that take part in the private-shuffle key chain. AI seats have no transport endpoint, so
+     * only human seats shuffle and hold keys; slots dealt to an AI seat are released to the host, which runs the AI.
+     */
+    private fun shuffleParticipantPeers(seatList: List<Seat>): List<String> =
+        if (fairPlayMode == FairPlayMode.PRIVATE_SHUFFLING) {
+            orderedActiveSeatPeers(seatList.filter { !it.isAi })
+        } else {
+            orderedActiveSeatPeers(seatList)
+        }
+
     private fun orderedActiveSeatPeers(seatList: List<Seat>): List<String> {
         val active = seatList.filter { !it.sittingOut }.map { it.peerId }
         return if (hostPeerId.isNotBlank() && hostPeerId in active) {
@@ -347,14 +361,20 @@ class CardTableSession(
     ) {
         require(localPeerId == hostPeerId) { "Only the Host can initiate a Deal" }
         val activeSeatPeers = orderedActiveSeatPeers(seats)
-        activeParticipantOrder = activeSeatPeers
+        // Validate the whole allocation before touching state or publishing anything.
+        require(cardsPerSeat >= 0 && publicPoolCount >= 0) { "Card counts must not be negative" }
+        val cardsNeeded = activeSeatPeers.size.toLong() * cardsPerSeat + publicPoolCount
+        require(cardsNeeded <= totalCards) {
+            "Deal needs $cardsNeeded cards (${activeSeatPeers.size} seats × $cardsPerSeat + $publicPoolCount public) but the deck has $totalCards"
+        }
+        activeParticipantOrder = shuffleParticipantPeers(seats)
         resetDealStateForNewDeal(dealId)
 
         if (fairPlayMode == FairPlayMode.PRIVATE_SHUFFLING) {
             val peer = PrivateShufflingPeer(localPeerId, dealId, totalCards, rng)
             privatePeer = peer
             val shuffled = peer.shuffleAndEncryptDeck(peer.initialPlaintextDeck())
-            val nextPeer = activeSeatPeers.getOrNull(1)
+            val nextPeer = activeParticipantOrder.getOrNull(1)
             if (nextPeer != null) {
                 transport.sendToPeer(nextPeer, TableMessage.ShufflePass(dealId, 1, shuffled.map { it.toString(16) }))
             }
@@ -496,8 +516,13 @@ class CardTableSession(
             lastRejectedReason = "Too many house-rule proposals are pending"
             return false
         }
+        if (pendingProposals.values.any { it.key == key }) {
+            // Only one proposal per key may be pending, so concurrent values cannot complete in different orders.
+            lastRejectedReason = "A proposal for this rule is already pending"
+            return false
+        }
         val prop = TableMessage.HouseRuleProposal(proposalId, key, value, localPeerId)
-        pendingProposals[proposalId] = PendingProposal(key, value, mutableMapOf(localPeerId to true))
+        recordProposal(proposalId, PendingProposal(key, value, mutableMapOf(localPeerId to true)))
         transport.broadcast(prop)
         return true
     }
@@ -716,9 +741,16 @@ class CardTableSession(
                 }
                 val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
                 if (activeHumanPeers.isNotEmpty() && msg.proposedByPeerId !in activeHumanPeers) return
-                if (pendingProposals.containsKey(msg.proposalId) || pendingProposals.size >= MAX_PENDING_PROPOSALS) return
-                pendingProposals[msg.proposalId] =
-                    PendingProposal(msg.key, msg.value, mutableMapOf(msg.proposedByPeerId to true))
+                if (pendingProposals.containsKey(msg.proposalId)) return
+                // Concurrent proposals for one key: every peer keeps the one with the smaller proposal ID.
+                val rival = pendingProposals.entries.firstOrNull { it.value.key == msg.key }
+                if (rival != null) {
+                    if (rival.key < msg.proposalId) return
+                    pendingProposals.remove(rival.key)
+                    lastRejectedReason = "Proposal ${rival.key} superseded by concurrent proposal ${msg.proposalId}"
+                }
+                if (pendingProposals.size >= MAX_PENDING_PROPOSALS) return
+                recordProposal(msg.proposalId, PendingProposal(msg.key, msg.value, mutableMapOf(msg.proposedByPeerId to true)))
             }
 
             is TableMessage.HouseRuleVote -> {
@@ -758,7 +790,7 @@ class CardTableSession(
         fairPlayMode = sync.fairPlayMode
         seats = sync.seats
         spectators = sync.spectators
-        activeParticipantOrder = orderedActiveSeatPeers(sync.seats)
+        activeParticipantOrder = shuffleParticipantPeers(sync.seats)
     }
 
     private fun recordPrivateKey(fromPeerId: String, slotId: Int, key: BigInteger) {
@@ -817,15 +849,39 @@ class CardTableSession(
     private fun applyHouseRuleVote(vote: TableMessage.HouseRuleVote) {
         val rs = ruleset ?: return
         if (rs.ruleLockEnabled) return
-        val prop = pendingProposals[vote.proposalId] ?: return
         val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
         if (activeHumanPeers.isNotEmpty() && vote.voterPeerId !in activeHumanPeers) return
+        val prop = pendingProposals[vote.proposalId]
+        if (prop == null) {
+            // Keep it until the proposal arrives; bound the buffer so unknown IDs cannot grow it without limit.
+            val buffered = earlyVotes[vote.proposalId]
+            if (buffered != null) {
+                buffered[vote.voterPeerId] = vote.approve
+            } else if (earlyVotes.size < MAX_EARLY_VOTE_PROPOSALS) {
+                earlyVotes[vote.proposalId] = mutableMapOf(vote.voterPeerId to vote.approve)
+            }
+            return
+        }
         prop.votes[vote.voterPeerId] = vote.approve
+        completeProposalIfDecided(vote.proposalId)
+    }
+
+    private fun recordProposal(proposalId: String, proposal: PendingProposal) {
+        pendingProposals[proposalId] = proposal
+        val early = earlyVotes.remove(proposalId) ?: return
+        early.forEach { (voter, approve) -> proposal.votes.putIfAbsent(voter, approve) }
+        completeProposalIfDecided(proposalId)
+    }
+
+    private fun completeProposalIfDecided(proposalId: String) {
+        val rs = ruleset ?: return
+        val prop = pendingProposals[proposalId] ?: return
+        val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
         if (prop.votes.keys.containsAll(activeHumanPeers)) {
             if (activeHumanPeers.all { prop.votes[it] == true }) {
                 ruleset = rs.withHouseRule(prop.key, prop.value)
             }
-            pendingProposals.remove(vote.proposalId)
+            pendingProposals.remove(proposalId)
         }
     }
 }

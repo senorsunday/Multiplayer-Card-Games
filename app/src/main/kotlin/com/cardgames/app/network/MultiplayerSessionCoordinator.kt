@@ -169,9 +169,10 @@ class MultiplayerSessionCoordinator(
         val code = (explicitRoomCode ?: generateRoomCode()).uppercase()
         val fairPlay = preset.fairPlayForSeatCount(expectedSeatCount)
         val shareCode = RulesetCodec.toShareCode(ruleset)
-        val fullInvite = InviteLinkCodec.encode(
-            InviteLinkPayload(roomCode = code, presetId = preset.id, rulesetCode = shareCode)
-        )
+        // A ruleset code too long to round-trip falls back to a room-only invite.
+        val fullInvite = runCatching {
+            InviteLinkCodec.encode(InviteLinkPayload(roomCode = code, presetId = preset.id, rulesetCode = shareCode))
+        }.getOrElse { InviteLinkCodec.encode(InviteLinkPayload(roomCode = code, presetId = preset.id)) }
         val qrSafeInvite = if (fullInvite.encodeToByteArray().size <= QrCodeMatrix.MAX_BYTE_CAPACITY) {
             fullInvite
         } else {

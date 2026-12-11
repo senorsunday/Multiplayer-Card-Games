@@ -516,77 +516,7 @@ class TableMatchController(
         return true
     }
 
-    private fun computeDeckSizing(n: Int): Triple<Int, Int, Int?> {
-        val explicitCopies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull()
-        val isHana = ruleset.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48
-        val (perSeat, reserve) = when (ruleset.familyId) {
-            TrickTakingEngine.FAMILY_ID -> {
-                val cps = ruleset.houseRules["cardsPerSeat"]?.toIntOrNull() ?: 1
-                val res = if (ruleset.stringRule("trumpMode", "") == TrumpMode.TURNED_UP.name) 1 else 0
-                cps to res
-            }
-            PokerVyingEngine.FAMILY_ID -> when {
-                BlackjackTableSubEngine.isBlackjackPreset(preset.id) -> 4 to 6
-                TrucoTableSubEngine.isTrucoPreset(preset.id) -> 3 to 0
-                PokerVyingEngine.isStudRuleset(ruleset) -> {
-                    (ruleset.intRule("holeCardsPerSeat", 3) + ruleset.intRule("upCardsPerSeat", 4)) to 1
-                }
-                PokerVyingEngine.isDrawPokerRuleset(ruleset) -> {
-                    ruleset.intRule("holeCardsPerSeat", 5) to 5
-                }
-                else -> {
-                    val boardTotal = ruleset.stringRule("communitySchedule", "3,1,1")
-                        .split(",").mapNotNull { it.trim().toIntOrNull() }.filter { it > 0 }.sum()
-                    ruleset.intRule("holeCardsPerSeat", 2) to (boardTotal + 3)
-                }
-            }
-            SheddingClimbingEngine.FAMILY_ID -> {
-                val mode = ruleset.stringRule("mode", "MATCHING_SHEDDING")
-                when {
-                    mode == "ATTACK_DEFEND_DURAK" || preset.id == "durak" || preset.id.contains("durak") ->
-                        ruleset.intRule("initialHandSize", 6) to 0
-                    mode == "COMBO_CLIMBING" -> 1 to 0
-                    else -> ruleset.intRule("initialHandSize", 7) to maxOf(2, n)
-                }
-            }
-            FishingEngine.FAMILY_ID -> {
-                val hs = ruleset.intRule("initialHandSize", if (isHana) 8 else 3)
-                val ts = ruleset.intRule("initialTableSize", if (isHana) 8 else 4)
-                hs to ts
-            }
-            RealTimeReflexEngine.FAMILY_ID -> when {
-                preset.id in SpeedSubEngine.PRESET_IDS || preset.id in WarSubEngine.PRESET_IDS -> 1 to 0
-                else -> ruleset.intRule("minCardsPerSeat", 8) to 0
-            }
-            RummyMeldingEngine.FAMILY_ID -> {
-                val defaultHs = when (preset.id) {
-                    "gin-rummy" -> 10
-                    "tonk" -> 5
-                    "indian-rummy", "mahjong-card-rummy" -> 13
-                    else -> 7
-                }
-                ruleset.intRule("initialHandSize", defaultHs) to maxOf(4, n * 2)
-            }
-            BluffingSocialEngine.FAMILY_ID -> 1 to 0
-            MemoryGridEngine.FAMILY_ID -> when {
-                preset.id in ThirtyOneSubEngine.PRESET_IDS -> ruleset.intRule("handSize", 3) to maxOf(2, n)
-                preset.id in CuckooSubEngine.PRESET_IDS -> 1 to 1
-                else -> {
-                    val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
-                    val cols = ruleset.intRule("gridCols", if (preset.id == "cabo-cambio") 2 else 3).coerceAtLeast(1)
-                    (rows * cols) to maxOf(4, n)
-                }
-            }
-            LayoutAddingEngine.FAMILY_ID -> when {
-                preset.id in CribbageSubEngine.PRESET_IDS -> (if (n == 2) 6 else 5) to 2
-                preset.id in SevensSubEngine.PRESET_IDS -> 1 to 0
-                else -> 3 to 6
-            }
-            CompendiumEngine.FAMILY_ID -> 1 to 0
-            else -> 1 to 0
-        }
-        return Triple(perSeat.coerceAtLeast(1), reserve.coerceAtLeast(0), explicitCopies)
-    }
+    private fun computeDeckSizing(n: Int): Triple<Int, Int, Int?> = deckSizingFor(preset, ruleset, n)
 
     fun startNewDeal(explicitSeed: Long? = null, explicitDealNumber: Int? = null) {
         pendingRuleset?.let { ruleset = it }
@@ -3343,6 +3273,82 @@ class TableMatchController(
 
     companion object {
         /**
+         * Cards each seat needs, reserve cards, and any explicit deck-copy count for a [preset] / [ruleset]
+         * table of [n] seats (the sizing [DeckScaler] must satisfy when a deal starts).
+         */
+        fun deckSizingFor(preset: PresetMetadata, ruleset: Ruleset, n: Int): Triple<Int, Int, Int?> {
+            val explicitCopies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull()
+            val isHana = ruleset.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48
+            val (perSeat, reserve) = when (ruleset.familyId) {
+                TrickTakingEngine.FAMILY_ID -> {
+                    val cps = ruleset.houseRules["cardsPerSeat"]?.toIntOrNull() ?: 1
+                    val res = if (ruleset.stringRule("trumpMode", "") == TrumpMode.TURNED_UP.name) 1 else 0
+                    cps to res
+                }
+                PokerVyingEngine.FAMILY_ID -> when {
+                    BlackjackTableSubEngine.isBlackjackPreset(preset.id) -> 4 to 6
+                    TrucoTableSubEngine.isTrucoPreset(preset.id) -> 3 to 0
+                    PokerVyingEngine.isStudRuleset(ruleset) -> {
+                        (ruleset.intRule("holeCardsPerSeat", 3) + ruleset.intRule("upCardsPerSeat", 4)) to 1
+                    }
+                    PokerVyingEngine.isDrawPokerRuleset(ruleset) -> {
+                        ruleset.intRule("holeCardsPerSeat", 5) to 5
+                    }
+                    else -> {
+                        val boardTotal = ruleset.stringRule("communitySchedule", "3,1,1")
+                            .split(",").mapNotNull { it.trim().toIntOrNull() }.filter { it > 0 }.sum()
+                        ruleset.intRule("holeCardsPerSeat", 2) to (boardTotal + 3)
+                    }
+                }
+                SheddingClimbingEngine.FAMILY_ID -> {
+                    val mode = ruleset.stringRule("mode", "MATCHING_SHEDDING")
+                    when {
+                        mode == "ATTACK_DEFEND_DURAK" || preset.id == "durak" || preset.id.contains("durak") ->
+                            ruleset.intRule("initialHandSize", 6) to 0
+                        mode == "COMBO_CLIMBING" -> 1 to 0
+                        else -> ruleset.intRule("initialHandSize", 7) to maxOf(2, n)
+                    }
+                }
+                FishingEngine.FAMILY_ID -> {
+                    val hs = ruleset.intRule("initialHandSize", if (isHana) 8 else 3)
+                    val ts = ruleset.intRule("initialTableSize", if (isHana) 8 else 4)
+                    hs to ts
+                }
+                RealTimeReflexEngine.FAMILY_ID -> when {
+                    preset.id in SpeedSubEngine.PRESET_IDS || preset.id in WarSubEngine.PRESET_IDS -> 1 to 0
+                    else -> ruleset.intRule("minCardsPerSeat", 8) to 0
+                }
+                RummyMeldingEngine.FAMILY_ID -> {
+                    val defaultHs = when (preset.id) {
+                        "gin-rummy" -> 10
+                        "tonk" -> 5
+                        "indian-rummy", "mahjong-card-rummy" -> 13
+                        else -> 7
+                    }
+                    ruleset.intRule("initialHandSize", defaultHs) to maxOf(4, n * 2)
+                }
+                BluffingSocialEngine.FAMILY_ID -> 1 to 0
+                MemoryGridEngine.FAMILY_ID -> when {
+                    preset.id in ThirtyOneSubEngine.PRESET_IDS -> ruleset.intRule("handSize", 3) to maxOf(2, n)
+                    preset.id in CuckooSubEngine.PRESET_IDS -> 1 to 1
+                    else -> {
+                        val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
+                        val cols = ruleset.intRule("gridCols", if (preset.id == "cabo-cambio") 2 else 3).coerceAtLeast(1)
+                        (rows * cols) to maxOf(4, n)
+                    }
+                }
+                LayoutAddingEngine.FAMILY_ID -> when {
+                    preset.id in CribbageSubEngine.PRESET_IDS -> (if (n == 2) 6 else 5) to 2
+                    preset.id in SevensSubEngine.PRESET_IDS -> 1 to 0
+                    else -> 3 to 6
+                }
+                CompendiumEngine.FAMILY_ID -> 1 to 0
+                else -> 1 to 0
+            }
+            return Triple(perSeat.coerceAtLeast(1), reserve.coerceAtLeast(0), explicitCopies)
+        }
+
+        /**
          * Deterministically restores a paused Match from [PausedMatchSnapshot], preserving exact
          * dealNumber, seats, cumulativeScores, active shuffle seed, and mid-Deal action state (Issue #13).
          */
@@ -3462,7 +3468,8 @@ class TableMatchController(
                 }
             }
             controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
-            for (entry in resync.actionHistory.take(2_000)) {
+            // Replay the whole accepted history (the decoder already caps it at MAX_PROTO_ACTIONS).
+            for (entry in resync.actionHistory.take(com.cardgames.core.protocol.TableMessageProtobufCodec.MAX_PROTO_ACTIONS)) {
                 controller.applySerializedAction(entry, recordInHistory = false)
                 controller.dealActionHistory += entry
             }
