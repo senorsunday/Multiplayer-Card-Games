@@ -358,7 +358,8 @@ object SevensSubEngine {
         require(card in legal) { "Card ${card.code} is not adjacent to an open suit or anchor rank" }
         val nextHand = state.hands.getValue(seatIndex) - card
         val curRange = state.layoutBySuit[card.suit]
-        val nextRange = if (curRange == null) card.rank..card.rank else minOf(curRange.first, card.rank)..maxOf(curRange.last, card.rank)
+        val rank = LayoutAddingEngine.sevensLayoutRank(card, state.ruleset)
+        val nextRange = if (curRange == null) rank..rank else minOf(curRange.first, rank)..maxOf(curRange.last, rank)
         val winner = if (nextHand.isEmpty()) seatIndex else null
         return state.copy(
             hands = state.hands + (seatIndex to nextHand),

@@ -120,9 +120,17 @@ object LayoutAddingEngine {
      */
     fun isLegalSevensPlay(card: Card, layoutBySuit: Map<String, IntRange>, ruleset: Ruleset): Boolean {
         val anchor = ruleset.intRule("anchorRank", 7)
-        val range = layoutBySuit[card.suit] ?: return card.rank == anchor
-        return card.rank == range.first - 1 || card.rank == range.last + 1
+        val rank = sevensLayoutRank(card, ruleset)
+        val range = layoutBySuit[card.suit] ?: return rank == anchor
+        return rank == range.first - 1 || rank == range.last + 1
     }
+
+    /**
+     * Rank of [card] on a Sevens / Fan Tan row. French decks encode Ace as 14, but these rows run
+     * Ace (low) to King, so Ace is placed below the 2 unless the preset builds Ace-high (Devyatka).
+     */
+    fun sevensLayoutRank(card: Card, ruleset: Ruleset): Int =
+        if (card.rank == 14 && !ruleset.boolRule("aceHighLayout", false)) 1 else card.rank
 
     /**
      * 99 adding game: computes next running total after playing [card] (with customizable special card rules).
@@ -310,6 +318,6 @@ object LayoutAddingFamily : GameFamilyEngine {
         layoutPreset("pishe-pasha", "Pishe Pasha (Competitive Foundation Duel)", "Storied Persian-Jewish & North American 2-player competitive patience duel: race your 26-card Stock onto shared Ace-to-King foundations while offloading ±1 cards onto your rival's discard pile!", 2, 2, setOf(2), "Middle East", setOf("Free-for-All"), mapOf("anchorRank" to "1", "offloadOnOpponentPile" to "true"), "Be the first player to empty both your 26-card face-down Stock and face-up Discard pile!", "Flip cards one by one: play mandatory A→K foundation cards, optionally offload ±1 rank onto your rival's discard pile, or discard to end your turn (opponents can call 'Stop!' on missed foundation plays!).", "Winner scores +1 point for every card remaining in the defeated rival's Stock and Discard piles!", setOf("russian-bank-crapette", "spite-and-malice", "kings-in-the-corner"), extraRegions = setOf("North America")),
         layoutPreset("cinquillo-spanish", "Cinquillo (Spanish & Latin 40-Card Fives)", "Spain & Latin America's iconic 40-card Spanish-deck domino layout opening strictly with the Five of Coins (5♦) and chaining up to King and down to Ace!", 2, 8, setOf(4, 5), "Latin America", setOf("Free-for-All"), mapOf("anchorRank" to "5", "starterCard" to "5_DIAMONDS", "passChipFine" to "1"), "Be the first player to lay down every card in your Hand while trapping rivals into costly Passes!", "Holder of 5 of Coins (5♦) opens Turn 1; each turn lay another 5 or extend an open suit ±1 rank (6→King up, 4→Ace down), or Pass if blocked!", "First player to empty their Hand sweeps the Play-Chips pot (plus 1 chip per remaining opponent card!).", setOf("sevens", "satte-pe-satta", "fan-tan-parliament"), deckId = DeckSystemIds.LATIN_40, extraRegions = setOf("Mediterranean")),
         // Batch 12: Ukrainian Traditional Classics
-        layoutPreset("devyatka-ukrainian-nine", "Devyatka (Ukrainian 36-Card Nine)", "Ukraine's classic 36-card domino layout game: open the center row strictly on the Nine of Diamonds (9♦), build each suit up to Ace and down to Six, and trap rivals into paying pass chips!", 2, 6, setOf(4), "Central/Eastern Europe", setOf("Free-for-All"), mapOf("anchorRank" to "9", "starterCard" to "9_DIAMONDS", "passChipFine" to "1"), "Empty your Hand first to sweep the Play-Chips pot by timing when you unlock 8s and 10s in each suit!", "Deal all 36 cards (6–A); holder of 9♦ opens the table. On your turn play another 9 to start a new suit row or extend an open suit ±1 (10→J→Q→K→A upward, 8→7→6 downward), or pay 1 chip to Pass!", "First player to shed all cards wins the entire pot (plus optional 1 chip per leftover opponent card)!", setOf("sevens", "fan-tan-parliament", "cinquillo-spanish"), deckId = DeckSystemIds.STRIPPED_36)
+        layoutPreset("devyatka-ukrainian-nine", "Devyatka (Ukrainian 36-Card Nine)", "Ukraine's classic 36-card domino layout game: open the center row strictly on the Nine of Diamonds (9♦), build each suit up to Ace and down to Six, and trap rivals into paying pass chips!", 2, 6, setOf(4), "Central/Eastern Europe", setOf("Free-for-All"), mapOf("anchorRank" to "9", "starterCard" to "9_DIAMONDS", "passChipFine" to "1", "aceHighLayout" to "true"), "Empty your Hand first to sweep the Play-Chips pot by timing when you unlock 8s and 10s in each suit!", "Deal all 36 cards (6–A); holder of 9♦ opens the table. On your turn play another 9 to start a new suit row or extend an open suit ±1 (10→J→Q→K→A upward, 8→7→6 downward), or pay 1 chip to Pass!", "First player to shed all cards wins the entire pot (plus optional 1 chip per leftover opponent card)!", setOf("sevens", "fan-tan-parliament", "cinquillo-spanish"), deckId = DeckSystemIds.STRIPPED_36)
     )
 }
