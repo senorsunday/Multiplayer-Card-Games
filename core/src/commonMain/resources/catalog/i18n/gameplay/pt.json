@@ -587,7 +587,8 @@
     "trumpAnytime": "O trunfo pode ser puxado a qualquer momento, então uma mão cheia de trunfos pode limpar todos cedo.",
     "noFalseSlapPenalty": "Tapas errados não custam nada, então bater sem parar vence observar a pilha.",
     "noLimitBetting": "No No Limit uma única aposta all-in pode decidir a partida, o que favorece pilhas grandes e jogadores ousados.",
-    "wildCards": "Cartas curinga tornam mãos grandes e combinações fáceis comuns, então a sorte pesa mais e as mãos acabam antes."
+    "wildCards": "Cartas curinga tornam mãos grandes e combinações fáceis comuns, então a sorte pesa mais e as mãos acabam antes.",
+    "duplicateLayoutCards": "No Sevens cada naipe recebe uma só carta de cada valor, então um segundo baralho deixa cartas repetidas que nunca podem ser jogadas. Use um só baralho."
   },
   "transformations": {
     "defaultNote": "Variante de regras da casa ativa"

@@ -349,7 +349,12 @@ object PokerVyingEngine {
         val sameSuit = cards.map { it.suit }.toSet().size == 1
         val isTrips = ranks.toSet().size == 1
         val isStraight = (ranks[0] - ranks[1] == 1 && ranks[1] - ranks[2] == 1) || ranks == listOf(14, 3, 2)
-        val straightKey = if (ranks == listOf(14, 3, 2)) 14 else ranks[0] // A-2-3 is 2nd highest in Teen Patti
+        // A-2-3 ranks just below A-K-Q and above K-Q-J in Teen Patti: key 15 for A-K-Q, 14 for A-2-3, else the top card.
+        val straightKey = when {
+            ranks == listOf(14, 3, 2) -> 14
+            ranks[0] == 14 -> 15
+            else -> ranks[0]
+        }
         val counts = ranks.groupingBy { it }.eachCount()
         return when {
             isTrips -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(5, ranks[0]), "Trail")
@@ -385,12 +390,43 @@ object PokerVyingEngine {
         return EvaluatedHand(HandCategory.HIGH_CARD, listOf(bestCount) + inverted, "$bestCount-Card Badugi")
     }
 
+    /**
+     * Best low hand from [cards] (every five-card subset when more are held). Ace-to-Five ignores straights and
+     * flushes and plays the Ace low; Deuce-to-Seven counts them against the hand and plays the Ace high.
+     * The returned vector inverts the "lower wins" order so the usual higher-is-better comparison applies.
+     */
     private fun evaluateLowball(cards: List<Card>, aceLow: Boolean): EvaluatedHand {
-        val five = cards.take(5)
-        val mapped = five.map { if (aceLow && it.rank == 14) 1 else it.rank }.sortedDescending()
-        val unpaired = mapped.toSet().size == 5
-        val bonus = if (unpaired) 1 else 0
-        return EvaluatedHand(HandCategory.HIGH_CARD, listOf(bonus) + mapped.map { 15 - it }, "Lowball")
+        fun lowVector(five: List<Card>): List<Int> = if (aceLow) {
+            val ranks = five.map { if (it.rank == 14) 1 else it.rank }
+            val grouped = ranks.groupingBy { it }.eachCount().entries
+                .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
+            val category = when {
+                grouped[0].value == 4 -> 7
+                grouped[0].value == 3 && grouped.getOrNull(1)?.value == 2 -> 6
+                grouped[0].value == 3 -> 3
+                grouped[0].value == 2 && grouped.getOrNull(1)?.value == 2 -> 2
+                grouped[0].value == 2 -> 1
+                else -> 0
+            }
+            listOf(category) + grouped.flatMap { (r, c) -> List(c) { r } }
+        } else if (five.size == 5) {
+            evaluateDeuceToSevenLow(five)
+        } else {
+            listOf(0) + five.map { it.rank }.sortedDescending()
+        }
+        val candidates = if (cards.size <= 5) listOf(cards) else fiveCardSubsets(cards)
+        val best = candidates.map { lowVector(it) }.minWithOrNull { a, b -> compareListsLex(a, b) } ?: listOf(0)
+        return EvaluatedHand(HandCategory.HIGH_CARD, best.map { 15 - it }, "Lowball")
+    }
+
+    private fun fiveCardSubsets(cards: List<Card>): List<List<Card>> {
+        val out = mutableListOf<List<Card>>()
+        fun pick(start: Int, chosen: List<Card>) {
+            if (chosen.size == 5) { out += chosen; return }
+            for (i in start until cards.size) pick(i + 1, chosen + cards[i])
+        }
+        pick(0, emptyList())
+        return out
     }
 
     private fun compareListsLex(a: List<Int>, b: List<Int>): Int {
@@ -536,6 +572,14 @@ object PokerVyingEngine {
                 firstToAct = orderedSeats[(orderedSeats.indexOf(firstToAct) + 1) % orderedSeats.size]
             }
             minRaise = maxOf(bigBlind, 1L)
+        }
+
+        // A seat whose forced bet took its whole stack cannot act: open with the next seat that still can.
+        run {
+            val start = orderedSeats.indexOf(firstToAct).coerceAtLeast(0)
+            orderedSeats.indices.map { orderedSeats[(start + it) % orderedSeats.size] }
+                .firstOrNull { !seatStates.getValue(it).allIn }
+                ?.let { firstToAct = it }
         }
 
         val defaultDraws = if (ruleset.presetId == "badugi" || ruleset.presetId.contains("triple-draw")) 3 else 1
@@ -866,7 +910,11 @@ object PokerVyingEngine {
                 return state.copy(dealComplete = true, raisesThisStreet = 0)
             }
 
-            val burn = if (state.ruleset.boolRule("burnCards", true) && state.remainingDeck.size > activeUnfolded.size) 1 else 0
+            // Skip the burn whenever it would leave too few cards to finish every remaining street.
+            val cardsStillNeeded = activeUnfolded.sumOf {
+                (targetUp - it.upCards.size).coerceAtLeast(0) + (targetHole - it.holeCards.size).coerceAtLeast(0)
+            }
+            val burn = if (state.ruleset.boolRule("burnCards", true) && state.remainingDeck.size > cardsStillNeeded) 1 else 0
             var deck = state.remainingDeck.drop(burn)
             val updatedSeats = state.seats.toMutableMap()
             for (seatIdx in state.seats.keys.sorted()) {

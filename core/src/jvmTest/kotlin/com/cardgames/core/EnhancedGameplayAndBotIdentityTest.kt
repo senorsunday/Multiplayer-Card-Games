@@ -221,9 +221,8 @@ class EnhancedGameplayAndBotIdentityTest {
 
         val passedBySeat0 = initSnap.handCards.take(3)
         assertTrue("Passing 3 cards must succeed", ctrl.playSelectedCards(0, passedBySeat0))
-        while (ctrl.currentPhase() == TablePhase.PASSING) {
-            assertTrue(ctrl.stepAiTurnIfNeeded())
-        }
+        // The three AI seats pass once each; a rejected pass must fail the assertion below, not loop forever.
+        repeat(3) { if (ctrl.currentPhase() == TablePhase.PASSING) assertTrue(ctrl.stepAiTurnIfNeeded()) }
         assertEquals("After all 4 seats pass, Hearts enters PLAYING phase", TablePhase.PLAYING, ctrl.currentPhase())
 
         // Seat 1 (Left of seat 0) must now hold all 3 cards passed by seat 0
@@ -501,7 +500,7 @@ class EnhancedGameplayAndBotIdentityTest {
         var steps = 0
         while (steps++ < 300 && !hub.isDealComplete()) {
             val snap = hub.snapshot()
-            snap.awaitingPrivacyHandoffForSeat?.let { hub.confirmPassAndPlayHandoff(); continue }
+            if (snap.awaitingPrivacyHandoffForSeat != null) { hub.confirmPassAndPlayHandoff(); continue }
             if (snap.activeSeatIndex == 3 && snap.viewingSeatIndex == 1 && snap.phase != TablePhase.PASSING) break
             playFor(snap.activeSeatIndex)
         }

@@ -1385,6 +1385,7 @@ class TableMatchController(
                     log("${seatName(seatIndex)} took top discard into grid slot #${targetSlot + 1}")
                 }
                 actionId == "GOLF_DISCARD_STOCK" && golfState != null -> {
+                    if (golfState!!.stock.isEmpty()) return false
                     golfState = MemoryGridEngine.drawStockAndDiscard(golfState!!, seatIndex)
                     log("${seatName(seatIndex)} drew from stock and discarded it")
                 }
@@ -3455,7 +3456,9 @@ class TableMatchController(
                     engine == TableEngine.BLACKJACK -> 4 to 6
                     engine == TableEngine.TRUCO -> 3 to 0
                     PokerVyingEngine.isStudRuleset(ruleset) -> {
-                        (ruleset.intRule("holeCardsPerSeat", 3) + ruleset.intRule("upCardsPerSeat", 4)) to 1
+                        // Reserve one burn per street on top of every seat's full hand.
+                        val perSeat = ruleset.intRule("holeCardsPerSeat", 3) + ruleset.intRule("upCardsPerSeat", 4)
+                        perSeat to perSeat
                     }
                     PokerVyingEngine.isDrawPokerRuleset(ruleset) -> {
                         ruleset.intRule("holeCardsPerSeat", 5) to 5

@@ -64,7 +64,7 @@
     "bettingLimit": "Puntate No-Limit, Pot-Limit o Limite fisso.",
     "rankingSystem": "Alta standard, Mazzo corto 6+, Lowball, Hi-Lo, Teen Patti o Badugi.",
     "bankruptcyMode": "Eliminazione, prestito dal banco, tra giocatori o rientro gratuito.",
-    "straddleEnabled": "Consente una puntata al buio facoltativa 2× prima di vedere le carte.",
+    "straddleEnabled": "Il posto a sinistra del grande buio versa automaticamente un buio 2× (3+ giocatori).",
     "runItTwice": "Distribuisce due board in caso di All-In e divide il piatto.",
     "deucesWild": "Tutti i 2 valgono come matte.",
     "jokersWild": "Consente ai Jolly di sostituire carte in tris e scale.",

@@ -64,7 +64,7 @@
     "bettingLimit": "Apostas Sem limite, Limite do pote ou Limite fixo.",
     "rankingSystem": "Alta padrão, Baralho curto 6+, Lowball, Hi-Lo, Teen Patti ou Badugi.",
     "bankruptcyMode": "Eliminação, empréstimo do banco, entre jogadores ou recompra grátis.",
-    "straddleEnabled": "Permite aposta cega opcional 2× antes de ver as cartas.",
+    "straddleEnabled": "O assento à esquerda do big blind posta automaticamente uma cega de 2× (3+ jogadores).",
     "runItTwice": "Distribui dois bordos no All-In e divide o pote.",
     "deucesWild": "Todos os dois (2) funcionam como coringas.",
     "jokersWild": "Permite usar Coringas em trincas e sequências.",

@@ -214,8 +214,8 @@ class CompendiumAndFishingReviewFixesTest {
         val scores = FishingEngine.scoreDeal(state)
         // Team A (seats 0+2) holds Settebello and, pooled, the best Primiera (all four sevens).
         assertEquals(2, scores.getValue(0) + scores.getValue(2))
-        // Seat 1 keeps only Most Cards; its four twos no longer take Primiera.
-        assertEquals(1, scores.getValue(1) + scores.getValue(3))
+        // Pooled, both teams hold 4 cards and 1 Coin, so Team B's four twos win nothing.
+        assertEquals(0, scores.getValue(1) + scores.getValue(3))
     }
 
     @Test

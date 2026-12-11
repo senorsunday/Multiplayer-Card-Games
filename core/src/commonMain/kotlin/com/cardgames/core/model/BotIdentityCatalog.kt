@@ -11,7 +11,6 @@ object BotIdentityCatalog {
     const val BOT_EMOJI: String = "🤖"
 
     private val RESERVED_BOT_MARKERS = listOf("🤖", "👾", "🦾", "⚙\uFE0F", "⚙️", "⚙")
-    private val RESERVED_PREFIX_REGEX = Regex("""^\s*(\[\s*bot\s*\]\s*[:\-–—]?\s*|bot\b\s*[:\-–—]?\s*)""", RegexOption.IGNORE_CASE)
 
     val NAME_POOL: List<String> = listOf(
         "Nova", "Pixel", "Echo", "Gizmo", "Byte", "Flux",
@@ -71,11 +70,40 @@ object BotIdentityCatalog {
         for (marker in RESERVED_BOT_MARKERS) {
             cleaned = cleaned.replace(marker, "")
         }
-        while (true) {
-            val next = cleaned.replace(RESERVED_PREFIX_REGEX, "")
-            if (next == cleaned) break
-            cleaned = next
-        }
+        cleaned = cleaned.substring(reservedPrefixEnd(cleaned))
         return cleaned.trim().take(28).ifBlank { fallback }
+    }
+
+    private fun isRegexSpace(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
+    private fun isSeparator(c: Char) = c == ':' || c == '-' || c == '–' || c == '—'
+
+    /**
+     * End of every leading reserved prefix ("[BOT]", "bot:", "bot -", repeated, any case), found in one
+     * linear scan so a peer-supplied name full of prefixes can't make sanitizing quadratic.
+     */
+    private fun reservedPrefixEnd(text: String): Int {
+        fun skipSpaces(from: Int): Int { var i = from; while (i < text.length && isRegexSpace(text[i])) i++; return i }
+        fun afterSeparator(from: Int): Int {
+            var i = skipSpaces(from)
+            if (i < text.length && isSeparator(text[i])) i++
+            return skipSpaces(i)
+        }
+        var end = 0
+        while (true) {
+            val start = skipSpaces(end)
+            if (start < text.length && text[start] == '[') {
+                val b = skipSpaces(start + 1)
+                if (text.regionMatches(b, "bot", 0, 3, ignoreCase = true)) {
+                    val close = skipSpaces(b + 3)
+                    if (close < text.length && text[close] == ']') { end = afterSeparator(close + 1); continue }
+                }
+            }
+            if (text.regionMatches(start, "bot", 0, 3, ignoreCase = true)) {
+                val next = start + 3
+                val boundary = next >= text.length || !(text[next].isLetterOrDigit() || text[next] == '_')
+                if (boundary) { end = afterSeparator(next); continue }
+            }
+            return end
+        }
     }
 }

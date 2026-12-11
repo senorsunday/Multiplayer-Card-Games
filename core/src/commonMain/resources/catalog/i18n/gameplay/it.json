@@ -587,7 +587,8 @@
     "trumpAnytime": "Si può aprire con briscola in qualsiasi momento, quindi una mano piena di briscole può spogliare tutti presto.",
     "noFalseSlapPenalty": "I colpi sbagliati non costano nulla, quindi colpire di continuo batte osservare il mazzo.",
     "noLimitBetting": "Con No Limit un solo all-in può decidere la partita, favorendo chi ha più fiches e i giocatori audaci.",
-    "wildCards": "Le carte jolly rendono comuni le mani forti e le combinazioni facili: la fortuna conta di più e le mani finiscono prima."
+    "wildCards": "Le carte jolly rendono comuni le mani forti e le combinazioni facili: la fortuna conta di più e le mani finiscono prima.",
+    "duplicateLayoutCards": "In Sevens ogni seme ospita una sola carta per valore, quindi un secondo mazzo lascia doppioni che non si possono mai giocare. Usa un solo mazzo."
   },
   "transformations": {
     "defaultNote": "Variante regole personalizzate attiva"

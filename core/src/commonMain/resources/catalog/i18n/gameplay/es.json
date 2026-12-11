@@ -587,7 +587,8 @@
     "trumpAnytime": "Se puede salir de triunfo en cualquier momento, así que una mano con muchos triunfos puede desarmar a todos pronto.",
     "noFalseSlapPenalty": "Los golpes equivocados no cuestan nada, así que golpear sin parar vence a vigilar el montón.",
     "noLimitBetting": "Sin límite, una sola apuesta con todo puede decidir la partida, lo que favorece a las pilas grandes y a los jugadores atrevidos.",
-    "wildCards": "Los comodines hacen comunes las manos grandes y las combinaciones fáciles, así que la suerte pesa más y las manos terminan antes."
+    "wildCards": "Los comodines hacen comunes las manos grandes y las combinaciones fáciles, así que la suerte pesa más y las manos terminan antes.",
+    "duplicateLayoutCards": "En Sevens cada palo tiene una sola carta de cada valor, así que un segundo mazo deja cartas duplicadas que nunca se pueden jugar. Usa un solo mazo."
   },
   "transformations": {
     "defaultNote": "Variante de reglas caseras activa"

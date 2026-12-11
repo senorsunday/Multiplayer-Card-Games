@@ -36,7 +36,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         turnExample = "Opponent leads 4 of Cups. Even if you hold Cups, you may legally throw a high point card in another suit or trump with a low Briscola!",
         signatureRuleTitle = "Free Play & Ace-Three Point Order",
         signatureRuleDetail = "You NEVER have to follow suit in Briscola! And the Three (10 pts) ranks second-highest right below the Ace (11 pts), beating Kings (4), Knights (3), and Knaves (2).",
-        signatureExample = "You lead a worthless 2 of Swords; opponent ducks with a 5 of Swords; you win—Wait: if opponent throws the Ace of Swords (11 pts) and you aren't last, you might lose it to a tiny trump!",
+        signatureExample = "You lead a worthless 2 of Swords and your opponent takes it with the 5 of Swords—cheap for you, since neither card is worth points. Save your Ace and Three for tricks you know you can win!",
         scoringExample = "Total points in the 40-card pack = 120. First side to capture 61+ points wins the Deal.",
         strategyTip = "Lead small non-point 'liscio' cards (2, 4, 5, 6, 7) to bait opponents into risking points or spending trumps before you drop your Aces and Threes.",
         commonMistakes = listOf("Thinking a King beats a Three—in Briscola, 3 outranks K, Kn, and J!", "Throwing an Ace or Three when you aren't guaranteed to win the trick.")

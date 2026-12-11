@@ -48,7 +48,7 @@ object RulesFidelityCatalog {
             .forEach { put(it, "ninety-nine") }
         listOf("pope-joan-stops", "play-or-pay", "snip-snap-snorem").forEach { put(it, "sevens") }
         // Compendium: rummy compendiums currently deal Barbu's trick contracts.
-        listOf("telefunken", "loba-carioca", "canadian-salad").forEach { put(it, "barbu") }
+        listOf("telefunken", "loba-carioca", "canadian-salad", "coiffeur-jass", "custom-medley").forEach { put(it, "barbu") }
         // Poker & Vying: banking, comparing and wild-card games fall back to plain poker betting.
         listOf(
             "oicho-kabu", "mus", "baccarat-punto-banco", "red-dog-acey-deucey", "in-between-yablon",

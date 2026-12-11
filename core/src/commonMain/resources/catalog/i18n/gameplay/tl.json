@@ -268,7 +268,7 @@
     "defendingFormat": "Nagtatanggol si %s",
     "attackingFormat": "Umaatake si %s",
     "revolutionPrefix": "REBOLUSYON! ",
-    "toBeatFormat": "Tatalunin: %s",
+    "toBeatFormat": "%s ang dapat tumalo",
     "stockCapturedFormat": "Tumpok: %d • Nahuli: %d",
     "speedStatusFormat": "Speed! Kaliwa: %s | Kanan: %s • Stack: %d",
     "flipToBattle": "Baliktarin para sa Laban!",
@@ -587,7 +587,8 @@
     "trumpAnytime": "Puwedeng mag-lead ng trump anumang oras, kaya maaagang mauubos ng kamay na maraming trump ang lahat.",
     "noFalseSlapPenalty": "Walang kapalit ang maling hampas, kaya mas panalo ang walang tigil na paghampas kaysa pagbabantay sa tumpok.",
     "noLimitBetting": "Sa No Limit, puwedeng magpasya ng laban ang isang all-in na taya, kaya lamang ang malalaking stack at matatapang na manlalaro.",
-    "wildCards": "Pinadadalas ng wild card ang malalakas na kamay at madadaling meld, kaya mas malaki ang papel ng suwerte at mas maagang natatapos ang deal."
+    "wildCards": "Pinadadalas ng wild card ang malalakas na kamay at madadaling meld, kaya mas malaki ang papel ng suwerte at mas maagang natatapos ang deal.",
+    "duplicateLayoutCards": "Sa Sevens, isang baraha lang bawat ranggo ang nailalatag sa bawat suit, kaya ang ikalawang deck ay nag-iiwan ng dobleng baraha na hindi kailanman malalaro. Gumamit ng iisang deck."
   },
   "transformations": {
     "defaultNote": "Aktibo ang variant ng house-rule"

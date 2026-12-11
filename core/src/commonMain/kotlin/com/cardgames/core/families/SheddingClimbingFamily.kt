@@ -676,6 +676,18 @@ object SheddingClimbingEngine {
             }
             best?.let { return it.cards }
         }
+        // 1c. Straight-flush bomb against a smaller play: try each same-suit run of five ranks.
+        if (prev.cards.size != 5 && ruleset.boolRule("straightFlushIsBomb", false)) {
+            for ((_, suited) in hand.filter { it.suit != "JOKER" }.groupBy { it.suit }) {
+                val byRank = suited.associateBy { it.rank }
+                for (low in byRank.keys.sorted()) {
+                    val run = (low until low + 5).map { byRank[it] ?: break }
+                    if (run.size < 5) continue
+                    val combo = classifyCombo(run, ruleset, rev)
+                    if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return run
+                }
+            }
+        }
         // 2. Four-of-a-kind bomb
         for ((_, grp) in hand.groupBy { it.rank }) {
             if (grp.size >= 4) {

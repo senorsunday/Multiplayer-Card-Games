@@ -587,7 +587,8 @@
     "trumpAnytime": "On peut entamer atout à tout moment : une main riche en atouts peut vider tout le monde très tôt.",
     "noFalseSlapPenalty": "Une mauvaise tape ne coûte rien : taper sans arrêt bat le fait de surveiller la pile.",
     "noLimitBetting": "En No Limit, un seul tapis peut décider de la partie, ce qui favorise les gros tapis et les joueurs audacieux.",
-    "wildCards": "Les cartes libres rendent courantes les grosses mains et les combinaisons faciles : la chance compte plus et les donnes finissent plus tôt."
+    "wildCards": "Les cartes libres rendent courantes les grosses mains et les combinaisons faciles : la chance compte plus et les donnes finissent plus tôt.",
+    "duplicateLayoutCards": "Au Sept, chaque couleur ne reçoit qu'une carte de chaque rang : un second paquet laisse des doublons impossibles à jouer. Utilisez un seul paquet."
   },
   "transformations": {
     "defaultNote": "Variante de règles maison active"

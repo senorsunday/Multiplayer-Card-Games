@@ -587,7 +587,8 @@
     "trumpAnytime": "Trumps can be led at any time, so a long trump hand can strip everyone early.",
     "noFalseSlapPenalty": "Wrong slaps cost nothing, so slapping constantly beats watching the pile.",
     "noLimitBetting": "No Limit lets one all-in bet decide the match, which favours big stacks and bold players.",
-    "wildCards": "Wild cards make big hands and easy melds common, so luck counts for more and deals end sooner."
+    "wildCards": "Wild cards make big hands and easy melds common, so luck counts for more and deals end sooner.",
+    "duplicateLayoutCards": "Sevens lays out one card of each rank per suit, so a second deck leaves duplicate cards that can never be played. Use a single deck."
   },
   "transformations": {
     "defaultNote": "House-rule variant active"

@@ -365,7 +365,9 @@ object CardGameGlossary {
         val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
         if (lang == "en") return entries
         localizedCache[lang]?.let { return it }
+        // The browser may still be fetching this locale: fall back for now without caching it.
         val root = CatalogLocalizationRegistry.loadJsonObjectResource("catalog/i18n/glossary/$lang.json")
+            ?: return entries
         val rawEntries = root?.get("entries") as? Map<String, Any?> ?: emptyMap()
         val resolved = entries.map { base ->
             val m = rawEntries[base.id] as? Map<String, Any?>

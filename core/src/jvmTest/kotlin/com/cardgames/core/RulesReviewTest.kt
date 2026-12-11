@@ -44,7 +44,7 @@ class RulesReviewTest {
     fun defaultRulesNeverBlockOrWarnAtAnySupportedSeatCount() {
         val problems = mutableListOf<String>()
         for (p in registry.allPresets()) {
-            for (n in listOf(p.minPlayers.coerceAtLeast(2), p.maxPlayers.coerceAtLeast(2)).distinct()) {
+            for (n in p.minPlayers.coerceAtLeast(2)..p.maxPlayers.coerceAtLeast(2)) {
                 val advice = HouseRuleAdvisor.review(p, p.defaultRuleset, n)
                 if (advice.isNotEmpty()) problems += "${p.id}@$n: ${advice.map { it.id }}"
             }

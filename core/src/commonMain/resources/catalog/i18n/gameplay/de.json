@@ -587,7 +587,8 @@
     "trumpAnytime": "Trumpf darf jederzeit ausgespielt werden, so kann ein langes Trumpfblatt alle früh ausziehen.",
     "noFalseSlapPenalty": "Falsches Schlagen kostet nichts, ständiges Schlagen schlägt aufmerksames Beobachten.",
     "noLimitBetting": "Bei No Limit kann ein einziger All-in die Partie entscheiden; große Stacks und mutige Spieler sind im Vorteil.",
-    "wildCards": "Joker und Wildkarten machen starke Blätter und leichte Meldungen häufig, Glück zählt mehr und Runden enden früher."
+    "wildCards": "Joker und Wildkarten machen starke Blätter und leichte Meldungen häufig, Glück zählt mehr und Runden enden früher.",
+    "duplicateLayoutCards": "Bei Sevens liegt pro Farbe jeder Rang nur einmal aus, ein zweites Deck lässt also doppelte Karten zurück, die nie gespielt werden können. Nutze ein einzelnes Deck."
   },
   "transformations": {
     "defaultNote": "Hausregel-Variante aktiv"

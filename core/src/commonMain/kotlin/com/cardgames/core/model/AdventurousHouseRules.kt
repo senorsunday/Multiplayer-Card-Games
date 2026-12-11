@@ -138,10 +138,19 @@ object AdventurousHouseRules {
             )
             else -> listOf(DeckSystemIds.FRENCH_52, DeckSystemIds.FRENCH_54_JOKERS)
         }
-        // Go Fish books need every rank in four suits with no Jokers.
-        val usable = if (TableEngineRouting.engineFor(preset) == TableEngine.GO_FISH) {
-            candidates.filterNot { it == DeckSystemIds.FRENCH_54_JOKERS || it == DeckSystemIds.FIVE_SUIT_65 }
-        } else candidates
+        val engine = TableEngineRouting.engineFor(preset)
+        val usable = when (engine) {
+            // Go Fish books need every rank in four suits with no Jokers.
+            TableEngine.GO_FISH ->
+                candidates.filterNot { it == DeckSystemIds.FRENCH_54_JOKERS || it == DeckSystemIds.FIVE_SUIT_65 }
+            // Sevens-style rows open on the anchor rank, so the deck must contain it.
+            TableEngine.SEVENS -> candidates.filter { id ->
+                id == nativeId || DeckSystems.get(id).buildSinglePack(0, 0).any { card ->
+                    LayoutAddingEngine.sevensLayoutRank(card, preset.defaultRuleset) == preset.defaultRuleset.intRule("anchorRank", 7)
+                }
+            }
+            else -> candidates
+        }
         val byId = STANDARD_COMPATIBLE_SWAPS.associateBy { it.deckSystemId }
         val result = linkedMapOf<String, DeckSwapOption>()
         result[nativeId] = nativeOption
@@ -163,8 +172,8 @@ object AdventurousHouseRules {
             RealTimeReflexEngine.FAMILY_ID
         ) && preset.id !in REVERSE_RANK_UNSUPPORTED_PRESETS
 
-    /** Presets whose special trump hierarchy does not invert cleanly (Doppelkopf's ordinary trumps). */
-    private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf")
+    /** Presets whose special hierarchy does not invert cleanly (Doppelkopf's ordinary trumps, Guan Dan's tubes). */
+    private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf", "guan-dan")
 
     /**
      * Descriptor for an individual suit available in the Adventurous "Custom Suits" picker.

@@ -268,7 +268,7 @@
     "defendingFormat": "%s 防守中",
     "attackingFormat": "%s 进攻中",
     "revolutionPrefix": "革命！",
-    "toBeatFormat": "需压过：%s",
+    "toBeatFormat": "%s 需压过",
     "stockCapturedFormat": "牌堆：%d • 已收牌：%d",
     "speedStatusFormat": "速度牌！左：%s | 右：%s • 手堆：%d",
     "flipToBattle": "翻牌对决！",
@@ -587,7 +587,8 @@
     "trumpAnytime": "随时可以首出王牌，王牌多的手牌能很早就把大家的王牌吊光。",
     "noFalseSlapPenalty": "拍错没有惩罚，一直拍比盯着牌堆更有利。",
     "noLimitBetting": "无限注时一次全下就可能决定整场比赛，筹码多和胆子大的玩家更占优势。",
-    "wildCards": "百搭牌让大牌型和简单组合变得常见，运气占比更大，牌局结束得更快。"
+    "wildCards": "百搭牌让大牌型和简单组合变得常见，运气占比更大，牌局结束得更快。",
+    "duplicateLayoutCards": "排七每种花色的每个点数只能摆一张，加第二副牌会留下永远出不了的重复牌。请只用一副牌。"
   },
   "transformations": {
     "defaultNote": "已启用自定义房规变体"

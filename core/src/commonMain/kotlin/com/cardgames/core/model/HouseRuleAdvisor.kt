@@ -143,6 +143,11 @@ object HouseRuleAdvisor {
 
     /** The first reason this table cannot be played, or null when it can. */
     fun blockingIssue(preset: PresetMetadata, ruleset: Ruleset, seatCount: Int, localeTag: String = "en"): RuleAdvice? {
+        // Sevens rows hold one card per rank: a second copy of a card already on its row can never be played.
+        val copies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull() ?: 1
+        if (copies > 1 && TableEngineRouting.engineFor(preset, ruleset) == TableEngine.SEVENS) {
+            return RuleAdvice("duplicateLayoutCards", blocking = true, message = GameplayLocalization.text(SECTION, "duplicateLayoutCards", localeTag))
+        }
         val dealError = runCatching {
             TableMatchController(
                 matchId = "rules-check",

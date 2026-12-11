@@ -93,7 +93,7 @@
     },
     "hole-community": {
       "term": "Cartes privatives et tableau",
-      "definition": "Les cartes privatives sont cachées à chaque joueur ; le tableau commun (Flop, Turn, River) est partagé au centre.",
+      "definition": "Chaque joueur voit ses propres cartes privatives, cachées aux autres joueurs ; le tableau commun (Flop, Turn, River) est partagé au centre.",
       "example": "En Omaha, combinez exactement 2 de vos 4 cartes privatives avec 3 du tableau."
     },
     "side-pot": {

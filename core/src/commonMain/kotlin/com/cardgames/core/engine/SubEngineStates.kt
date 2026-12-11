@@ -557,7 +557,9 @@ object CribbageSubEngine {
                 val resetPeg = nextTotal == 31
                 val allEmpty = nextHands.values.all { it.isEmpty() }
                 if (allEmpty) {
-                    val lastBonus = if (!resetPeg) nextPegScores + (seatIndex to (nextPegScores.getValue(seatIndex) + 1)) else nextPegScores
+                    // A play that already counts out ends the game before the last-card point is added.
+                    val countedOut = nextPegScores.any { (seat, pts) -> reachesTarget(state, seat, pts) }
+                    val lastBonus = if (!resetPeg && !countedOut) nextPegScores + (seatIndex to (nextPegScores.getValue(seatIndex) + 1)) else nextPegScores
                     val pegged = state.copy(hands = nextHands, pegPile = nextPile, pegTotal = nextTotal, pegScores = lastBonus)
                     if (lastBonus.any { (seat, pts) -> reachesTarget(state, seat, pts) }) pegged else finishShow(pegged)
                 } else if (resetPeg) {
@@ -718,7 +720,11 @@ object ThirtyOneSubEngine {
 
     fun drawCard(state: ThirtyOneDealState, seatIndex: Int, fromDiscard: Boolean): ThirtyOneDealState {
         require(!state.dealComplete && seatIndex == state.activeSeatIndex && !state.hasDrawnThisTurn)
-        return if (fromDiscard && state.discardPile.isNotEmpty()) {
+        // While seats are answering a knock, an empty stock must not end the deal early: the
+        // responding seat takes the discard instead so every seat still gets its final turn.
+        val takeDiscard = state.discardPile.isNotEmpty() &&
+            (fromDiscard || (state.stock.isEmpty() && state.knockerSeat != null))
+        return if (takeDiscard) {
             val taken = state.discardPile.last()
             state.copy(
                 hands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + taken)),
@@ -978,10 +984,15 @@ object SpeedSubEngine {
                 val winner = state.hands.keys.minByOrNull { state.hands.getValue(it).size + state.drawStacks.getValue(it).size } ?: 0
                 return state.copy(winnerSeat = winner)
             }
+            // Turn a card that reopens play face up first, so an odd leftover card can never
+            // stay buried at the bottom of every recycle.
+            val hands = state.hands.values.flatten()
+            val opener = recyclable.first { top -> hands.any { c -> RealTimeReflexEngine.isSpeedPlayLegal(c, top, wrap) } }
+            val ordered = listOf(opener) + (recyclable - opener)
             state.copy(
-                leftPile = listOf(recyclable[0]),
-                rightPile = listOf(recyclable[1]),
-                sideReserve = recyclable.drop(2)
+                leftPile = listOf(ordered[0]),
+                rightPile = listOf(ordered[1]),
+                sideReserve = ordered.drop(2)
             )
         }
         val nextSeat = (1..state.seatCount)

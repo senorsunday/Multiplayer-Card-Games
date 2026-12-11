@@ -893,8 +893,8 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
         originRegion = "United States",
         history = "Bull Poker is a clever 7-card High-Low Stud game documented in Bicycle's Official Rules where every player begins with 3 face-down cards locked in permanent order—creating a dramatic reverse-Stud endgame as down cards flip one by one!",
         funFacts = listOf(
-                "Known across China as 'Niu Niu' ('Bull-Bull' or 'Fight the Bull'), this fast five-card comparing game is immensely popular across Guangdong, Hong Kong, and Southeast Asian Lunar New Year tables.",
-                "Its exuberant name celebrates landing a 'Bull-Bull' (two clean tens), traditionally regarded as a lucky omen during holiday gatherings."
+                "Each player fixes the order of their three down cards before any up card is dealt and can never change it, so choosing that order is the game's key decision.",
+                "Because the pot splits between the best High and the best Low hand, a hand that looks hopeless for High can still win half the pot for Low."
             ),
         sources = listOf(HistoricalSources.BICYCLE_CARDS, HistoricalSources.PAGAT_POKER_HISTORY)
     ),

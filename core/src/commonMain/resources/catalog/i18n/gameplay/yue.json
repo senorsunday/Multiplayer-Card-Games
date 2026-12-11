@@ -268,7 +268,7 @@
     "defendingFormat": "%s 防守緊",
     "attackingFormat": "%s 進攻緊",
     "revolutionPrefix": "革命！",
-    "toBeatFormat": "要大過：%s",
+    "toBeatFormat": "%s 要大過",
     "stockCapturedFormat": "牌堆：%d • 收咗：%d",
     "speedStatusFormat": "速度牌！左：%s | 右：%s • 手疊：%d",
     "flipToBattle": "反牌開打！",
@@ -587,7 +587,8 @@
     "trumpAnytime": "隨時都可以首出王牌，王牌多嘅手牌可以好早就吊晒大家嘅王牌。",
     "noFalseSlapPenalty": "拍錯冇罰，一直拍會比睇實牌堆更著數。",
     "noLimitBetting": "無限注之下一次全下就可能決定成場比賽，籌碼多同大膽嘅玩家更著數。",
-    "wildCards": "百搭牌令大牌型同簡單組合變得常見，運氣佔多咗，牌局完得更快。"
+    "wildCards": "百搭牌令大牌型同簡單組合變得常見，運氣佔多咗，牌局完得更快。",
+    "duplicateLayoutCards": "排七每種花色每個點數只可以擺一張，加多副牌會剩低永遠出唔到嘅重複牌。請只用一副牌。"
   },
   "transformations": {
     "defaultNote": "已啟用自訂規則變體"

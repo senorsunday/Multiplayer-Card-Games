@@ -268,7 +268,7 @@
     "defendingFormat": "%s が防御中",
     "attackingFormat": "%s が攻撃中",
     "revolutionPrefix": "革命！ ",
-    "toBeatFormat": "場札: %s",
+    "toBeatFormat": "%s が上回る番",
     "stockCapturedFormat": "山札: %d • 獲得: %d",
     "speedStatusFormat": "スピード！ 左: %s | 右: %s • 山札: %d",
     "flipToBattle": "めくって勝負！",
@@ -587,7 +587,8 @@
     "trumpAnytime": "切り札をいつでもリードできるため、切り札の多い手札が早い段階で全員の切り札を奪えます。",
     "noFalseSlapPenalty": "お手つきにペナルティがないため、山札を見るより叩き続ける方が有利になります。",
     "noLimitBetting": "ノーリミットでは1回のオールインで勝負が決まることがあり、チップの多いプレイヤーや大胆なプレイヤーが有利になります。",
-    "wildCards": "ワイルドカードで強い役や簡単なメルドが出やすくなり、運の要素が増えてディールが早く終わります。"
+    "wildCards": "ワイルドカードで強い役や簡単なメルドが出やすくなり、運の要素が増えてディールが早く終わります。",
+    "duplicateLayoutCards": "七並べは各スートに同じランクのカードを1枚しか並べられないため、2組目のデッキを使うと出せない重複カードが残ります。デッキは1組にしてください。"
   },
   "transformations": {
     "defaultNote": "ハウスルール変則が有効"

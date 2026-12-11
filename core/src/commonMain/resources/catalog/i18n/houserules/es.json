@@ -64,7 +64,7 @@
     "bettingLimit": "Apuestas Sin límite, Límite de pozo o Límite fijo.",
     "rankingSystem": "Alta estándar, Baraja corta 6+, Lowball, Hi-Lo, Teen Patti o Badugi.",
     "bankruptcyMode": "Elige eliminación, préstamos de la banca, préstamos entre jugadores o recompra gratis.",
-    "straddleEnabled": "Permite una apuesta ciega opcional de 2× antes de ver las cartas.",
+    "straddleEnabled": "El asiento a la izquierda de la ciega grande pone automáticamente una ciega de 2× (3+ jugadores).",
     "runItTwice": "Reparte dos tableros restantes en All-In y divide el pozo.",
     "deucesWild": "Todos los doses (2) actúan como comodines.",
     "jokersWild": "Incluye Jokers como comodines en tríos y escaleras.",

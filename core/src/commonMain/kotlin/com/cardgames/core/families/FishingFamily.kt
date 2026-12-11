@@ -405,8 +405,13 @@ object FishingEngine {
             } else if (presetId == "basra" && isBasraUniversalSweeper(handCard) && pool.isNotEmpty()) {
                 // Jack Basra: a Jack taking a lone Jack scores its own bonus (ordinary Jack sweeps do not).
                 val jackBasra = handCard.rank == 11 && pool.size == 1 && pool.first().rank == 11
-                if (jackBasra && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
+                // 7♦ taking a lone 7 is an ordinary Basra, exactly as any 7 matching that card would be.
+                val sevenBasra = handCard.rank == 7 && pool.size == 1 && pool.first().rank == 7
+                val lastPlay = updatedHands.values.all { it.isEmpty() } && stock.isEmpty()
+                if (jackBasra && !lastPlay) {
                     sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("jackBasraBonus", 20)
+                } else if (sevenBasra && !lastPlay) {
+                    sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("scopaSweepBonus", 1)
                 }
                 seatCaptured += handCard
                 seatCaptured.addAll(pool)
@@ -671,12 +676,22 @@ object FishingEngine {
                 for ((seat, count) in cardCounts) scores[seat] = scores.getValue(seat) + maxOf(0, count - 20)
                 return scores
             }
-            val maxCards = cardCounts.values.maxOrNull() ?: 0
-            if (cardCounts.values.count { it == maxCards } == 1) {
-                val w = cardCounts.entries.first { it.value == maxCards }.key
+            // Scopone partners pool their captures for every majority; the team's point goes to seat 0 or 1.
+            val teamPiles = if (state.ruleset.presetId == "scopone" && state.seatCount == 4) {
+                mapOf(
+                    0 to state.captured[0].orEmpty() + state.captured[2].orEmpty(),
+                    1 to state.captured[1].orEmpty() + state.captured[3].orEmpty()
+                )
+            } else {
+                state.captured
+            }
+            val pileCounts = teamPiles.mapValues { it.value.size }
+            val maxCards = pileCounts.values.maxOrNull() ?: 0
+            if (pileCounts.values.count { it == maxCards } == 1) {
+                val w = pileCounts.entries.first { it.value == maxCards }.key
                 scores[w] = scores.getValue(w) + 1
             }
-            val coinCounts = state.captured.mapValues { (_, list) -> list.count { it.suit == "COINS" } }
+            val coinCounts = teamPiles.mapValues { (_, list) -> list.count { it.suit == "COINS" } }
             val maxCoins = coinCounts.values.maxOrNull() ?: 0
             if (coinCounts.values.count { it == maxCoins } == 1) {
                 val w = coinCounts.entries.first { it.value == maxCoins }.key
@@ -698,16 +713,7 @@ object FishingEngine {
             } else {
                 // Primiera: requires >= 1 card in each of the 4 Latin suits; highest sum of best card per suit wins +1
                 val latinSuits = listOf("COINS", "CUPS", "SWORDS", "BATONS")
-                // Scopone partners pool their captures for Primiera; the team's point goes to seat 0 or 1.
-                val primieraPiles = if (state.ruleset.presetId == "scopone" && state.seatCount == 4) {
-                    mapOf(
-                        0 to state.captured[0].orEmpty() + state.captured[2].orEmpty(),
-                        1 to state.captured[1].orEmpty() + state.captured[3].orEmpty()
-                    )
-                } else {
-                    state.captured
-                }
-                val primieraScores = primieraPiles.mapValues { (_, list) ->
+                val primieraScores = teamPiles.mapValues { (_, list) ->
                     val bySuit = list.groupBy { it.suit }
                     if (latinSuits.all { bySuit[it]?.isNotEmpty() == true }) {
                         latinSuits.sumOf { s -> bySuit.getValue(s).maxOf { primieraValue(it.rank) } }
