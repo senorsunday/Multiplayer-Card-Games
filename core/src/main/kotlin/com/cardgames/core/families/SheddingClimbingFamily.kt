@@ -1204,7 +1204,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "agonia-greek", "Agonia (Greek Action Shedding)", "Greece & Cyprus's beloved 52-card shedding favorite where 7s force +2 draws, 8s grant a repeat turn, 9s skip, and Aces change the suit!",
             DeckSystemIds.FRENCH_52, 2, 6, setOf(4), "Mediterranean", setOf("Free-for-All"), setOf("Wild Cards"),
-            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "14", "sevensDrawTwo" to "true", "eightsPlayAgain" to "true", "ninesSkip" to "true"),
+            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "14", "twosDrawTwo" to "false", "sevensDrawTwo" to "true", "eightsPlayAgain" to "true", "ninesSkip" to "true"),
             "Reach 0 cards first and keep your cumulative penalty score under 50 points!", "Match rank or suit on the center discard; 7=+2 (stackable!), 8=play again, 9=skip next, Ace=wild suit call.", "Leftover hand penalties: Ace=11, face=10, 2–10=face value; lowest total wins.",
             setOf("mau-mau", "crazy-eights", "switch-last-card")
         ),
