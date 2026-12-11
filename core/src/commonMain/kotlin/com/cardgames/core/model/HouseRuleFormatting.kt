@@ -193,6 +193,17 @@ object HouseRuleFormatter {
             ?.takeIf { it.isNotBlank() }
             ?.let { return it }
         val detailed: String? = when (spec.key) {
+            // --- Go Fish ---
+            "goFishNoBluff" -> if (selectedValue == "true") {
+                "On: You may only ask for a rank you already hold, as in the standard rules."
+            } else {
+                "Off: You may ask for any rank still in play, even one you don't hold, so an ask can be a bluff."
+            }
+            "goFishTwoCardBooks" -> if (selectedValue == "true") {
+                "On: A book is a pair of the same rank, laid down the moment you hold two."
+            } else {
+                "Off: A book needs all four cards of a rank."
+            }
             // --- Trick-Taking ---
             "trumpMode" -> when (selectedValue) {
                 "FIXED" -> "Fixed Suit: One permanent suit (such as Spades) stays trump for every Deal, so you can count trump strength right away without a separate trump-calling round."

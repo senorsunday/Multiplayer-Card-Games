@@ -106,6 +106,33 @@ abstract class TableSession(val profile: PlayerProfile) {
     /** The action id being applied by [triggerAction], for sessions that forward it verbatim. */
     protected var pendingActionId: String? = null
 
+    private var timerKey: String? = null
+    private var timerStartMs = 0L
+
+    /** Whether the Turn Timer runs for [seat] on its turn. Humans only; sessions narrow it further. */
+    protected open fun timerApplies(seat: Int): Boolean =
+        controller.seats.firstOrNull { it.seatIndex == seat }?.isAi == false && seat !in controller.botHeldSeats
+
+    /**
+     * Seconds left on the Turn Timer for the Seat on turn, or null when no timer is running. The clock
+     * restarts whenever a move lands, so it measures the current turn on every device the same way.
+     */
+    fun turnCountdown(nowMs: Long): Int? {
+        val timer = controller.ruleset.turnTimer
+        if (!timer.enabled || timer.secondsPerTurn <= 0) return null
+        val snap = controller.snapshot()
+        if (snap.dealComplete || snap.awaitingPrivacyHandoffForSeat != null || !timerApplies(snap.activeSeatIndex)) {
+            timerKey = null
+            return null
+        }
+        val key = "${controller.dealNumber}:${controller.currentActionHistory().size}:${snap.activeSeatIndex}"
+        if (key != timerKey) {
+            timerKey = key
+            timerStartMs = nowMs
+        }
+        return (timer.secondsPerTurn - ((nowMs - timerStartMs) / 1000).toInt()).coerceAtLeast(0)
+    }
+
     fun confirmHandoff() {
         controller.confirmPassAndPlayHandoff()
         selectedCardIds = emptySet()
@@ -225,11 +252,34 @@ class HubSession(
             (seat.isAi || seat.seatIndex in snap.botHeldSeats)
     }
 
-    /** One-second housekeeping: hold expiry, queued switches reaching their Safe Point, banners. */
+    /**
+     * The Turn Timer covers Seats playing live (Local, Same-room, Remote Live). A turn-code Seat
+     * plays on its own schedule, and a Seat still joining or held after a drop has its own rules.
+     */
+    override fun timerApplies(seat: Int): Boolean {
+        if (!super.timerApplies(seat) || switcher.isPaused) return false
+        val kind = switcher.connectionOf(seat) ?: return false
+        return kind.cadence != com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN &&
+            seat !in awaitingFirstJoin && !switcher.isHeld(seat)
+    }
+
+    /** When the Turn Timer runs out, the Hub plays a safe move for that Seat and sends it to everyone. */
+    private fun enforceTurnTimer(now: Long) {
+        if (turnCountdown(now) != 0) return
+        val seat = controller.snapshot().activeSeatIndex
+        val before = controller.dealNumber
+        if (controller.autoPlayForTimeout(seat)) {
+            selectedCardIds = emptySet()
+            afterChange(dealChanged = controller.dealNumber != before)
+        }
+    }
+
+    /** One-second housekeeping: hold expiry, queued switches reaching their Safe Point, banners, Turn Timer. */
     fun onTick() {
         val now = Browser.nowMs()
         handle(switcher.tick(now))
         applyReachedSafePoints(now)
+        enforceTurnTimer(now)
         banner = when {
             switcher.isPaused -> "Paused: no human Player is connected. Play resumes when someone reconnects."
             else -> waitingBanner()
@@ -665,6 +715,9 @@ class TurnGuestSession(
 
     override val forceViewer: Boolean get() = true
     override fun viewerSeat(): Int = mySeat
+
+    /** A turn from a turn code is played whenever it's opened: no clock. */
+    override fun timerApplies(seat: Int): Boolean = false
 
     val turnFinished: Boolean
         get() {

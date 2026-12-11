@@ -136,8 +136,9 @@ private class LobbySeat(name: String, isAi: Boolean, kind: ConnectionKind?) {
 }
 
 @Composable
-fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby) {
+fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val preset = screen.preset
+    var ruleset by remember(screen) { mutableStateOf(screen.ruleset) }
     val tempo = preset.playTempo
     val options = remember(tempo) { hubConnectionsFor(tempo) }
     var seatCount by remember { mutableStateOf(preset.recommendedPlayers.minOrNull()?.coerceIn(preset.minPlayers, preset.maxPlayers) ?: preset.minPlayers) }
@@ -208,16 +209,69 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby) {
                 }
             }
         }
+        RulesSection(preset, ruleset, localeCode) { ruleset = it }
         problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = {
                 app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(myName, "Player"))
                 WebPrefs.saveProfile(app.profile)
-                startHub(app, screen, seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
+                startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
             },
             enabled = problems.isEmpty(),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Start Match") }
+    }
+}
+
+/** House rules and the Turn Timer, collapsed until opened so the seat list stays in view. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RulesSection(preset: com.cardgames.core.catalog.PresetMetadata, ruleset: com.cardgames.core.model.Ruleset, loc: String, onChange: (com.cardgames.core.model.Ruleset) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val specs = preset.houseRuleSpecs
+    val turnBased = preset.playTempo == com.cardgames.core.model.PlayTempo.TURN_BASED
+    if (specs.isEmpty() && !turnBased) return
+    OutlinedButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth()) {
+        Text(if (open) "Hide house rules" else "House rules" + (if (specs.isNotEmpty()) " (${specs.size})" else "") + (if (turnBased) " and Turn Timer" else ""))
+    }
+    if (!open) return
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (spec in specs) {
+                val current = ruleset.houseRules[spec.key] ?: spec.defaultValue
+                Text(com.cardgames.core.model.HouseRuleFormatter.formatRuleTitle(spec, loc), fontWeight = FontWeight.SemiBold)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (value in spec.allowedValues) {
+                        androidx.compose.material3.FilterChip(
+                            selected = value == current,
+                            onClick = { onChange(ruleset.withHouseRule(spec.key, value)) },
+                            label = { Text(com.cardgames.core.model.HouseRuleFormatter.formatOptionLabel(spec, value, loc)) }
+                        )
+                    }
+                }
+                Text(
+                    com.cardgames.core.model.HouseRuleFormatter.explainSelection(spec, current, loc),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (turnBased) {
+                Text(com.cardgames.core.catalog.GameplayLocalization.ui("turnTimerLabel", loc), fontWeight = FontWeight.SemiBold)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (secs in listOf(0, 15, 30, 60)) {
+                        val t = ruleset.turnTimer
+                        androidx.compose.material3.FilterChip(
+                            selected = if (secs == 0) !t.enabled else t.enabled && t.secondsPerTurn == secs,
+                            onClick = { onChange(ruleset.copy(turnTimer = t.copy(enabled = secs > 0, secondsPerTurn = if (secs > 0) secs else 30))) },
+                            label = { Text(if (secs == 0) com.cardgames.core.catalog.GameplayLocalization.ui("timerOff", loc) else "${secs}s") }
+                        )
+                    }
+                }
+                Text(
+                    "When a live Player's time runs out, the host plays a safe move for them. Turn-code Players aren't timed.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     }
 }
 
@@ -324,6 +378,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join) {
             if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
             if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
         }
+        SoundListen { saveName(); app.openTurnCode(it) }
         Text(
             "Same Wi-Fi with an Android host: open the address the Android app shows under Wi-Fi Browser Host. " +
                 "That page runs from the phone itself, no internet needed.",
@@ -405,6 +460,7 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
                 OutlinedButton(onClick = { if (!Browser.share(title, payload)) Browser.copyToClipboard(payload) }) { Text("Share") }
                 if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
             }
+            if (MessageTurnCodec.extractCode(code) != null) SoundSend(code)
         }
     }
 }
@@ -421,6 +477,18 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
     var showImport by remember { mutableStateOf(false) }
     var sendCode by remember { mutableStateOf<String?>(null) }
+
+    var nowMs by remember { mutableStateOf(Browser.nowMs()) }
+    val timer = snap.ruleset.turnTimer
+    if (timer.enabled) {
+        LaunchedEffect(session) {
+            while (true) {
+                delay(500)
+                nowMs = Browser.nowMs()
+            }
+        }
+    }
+    val secondsLeft = session.turnCountdown(nowMs)
 
     if (hub != null) {
         LaunchedEffect(hub) {
@@ -475,6 +543,8 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },
                 onPauseAndExit = { app.open(WebScreen.Home) },
+                turnSecondsRemaining = secondsLeft,
+                turnTimerTotalSeconds = if (timer.enabled) timer.secondsPerTurn else null,
                 onToggleAfkBot = null,
                 isNetworked = session.isNetworked,
                 onOpenSyncMethods = hub?.let { { it.showConnections = true } },
@@ -510,6 +580,10 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
                         if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
+                    }
+                    SoundListen { heard ->
+                        error = hub.importTurnCode(heard)
+                        if (error == null) showImport = false
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }

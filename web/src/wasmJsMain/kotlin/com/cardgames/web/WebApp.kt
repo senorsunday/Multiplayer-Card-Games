@@ -210,7 +210,7 @@ fun WebApp() {
                             onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
                             onOpenLobby = { p, r -> app.openLobby(p, r) }
                         )
-                        is WebScreen.Lobby -> LobbyScreen(app, screen)
+                        is WebScreen.Lobby -> LobbyScreen(app, screen, locale.code)
                         is WebScreen.Join -> JoinScreen(app, screen)
                         is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
                         WebScreen.About -> AboutScreen(app)
