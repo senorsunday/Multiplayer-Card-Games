@@ -1650,7 +1650,7 @@ class TableMatchController(
                 val st = rummyState!!
                 val ai = RummyAiPlayer(tier)
                 val currentHand = st.hands.getValue(seatIdx)
-                val threshold = ruleset.intRule("knockThreshold", 10)
+                val threshold = RummyMeldingEngine.knockLimit(st)
                 val seatMelds = st.tableMelds.filter { it.first == seatIdx }.map { it.second }
                 val canKnock = if (ruleset.boolRule("requirePureSequence", false)) {
                     RummyMeldingEngine.findValidIndianRummyDeclaration(currentHand, ruleset, seatMelds, maxDeadwood = threshold) != null
@@ -1677,6 +1677,15 @@ class TableMatchController(
                     // In non-Gin Rummy presets, AI lays down valid sets/runs and layoffs before discarding
                     if (RummyMeldingEngine.supportsTableMelds(ruleset)) {
                         var meldCur = rummyState!!
+                        // Opening minimums (Scala 40): try laying every meld in hand at once first.
+                        if (ruleset.intRule("openingMeldPoints", 0) > 0 && meldCur.tableMelds.none { it.first == seatIdx }) {
+                            val handNow = meldCur.hands.getValue(seatIdx)
+                            val opening = RummyMeldingEngine.extractOptimalMelds(handNow, ruleset).first.flatMap { it.cards }
+                            if (opening.size >= 3 && handNow.size > opening.size) {
+                                playSelectedCards(seatIdx, opening)
+                                meldCur = rummyState!!
+                            }
+                        }
                         while (!meldCur.isDealComplete) {
                             val meld = RummyMeldingEngine.findFirstMeldInHand(meldCur.hands.getValue(seatIdx), ruleset)
                             if (meld != null && meldCur.hands.getValue(seatIdx).size > meld.size) {
@@ -2139,7 +2148,7 @@ class TableMatchController(
                             RummyMeldingEngine.extractOptimalMelds(hand, ruleset).first,
                             ruleset
                         )
-                    if (dw <= ruleset.intRule("knockThreshold", 10) && canDeclare) {
+                    if (dw <= RummyMeldingEngine.knockLimit(st) && canDeclare) {
                         val knockLabel = if (dw == 0) GameplayLocalization.action("gin", loc)
                         else GameplayLocalization.action("knockScoreFormat", loc, dw)
                         buttons += TableActionButton("KNOCK", knockLabel, emphasized = true)
