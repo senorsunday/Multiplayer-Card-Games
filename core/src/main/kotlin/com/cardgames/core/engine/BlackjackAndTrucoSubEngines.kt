@@ -452,6 +452,7 @@ object TrucoTableSubEngine {
     }
 
     fun callEnvido(state: TrucoTableDealState, seatIndex: Int): TrucoTableDealState {
+        require(state.ruleset.boolRule("envidoEnabled", true)) { "Envido is disabled by House Rules" }
         require(!state.isDealComplete && !state.envidoPlayed && state.trickWinners.isEmpty() && !state.hasPendingCall) {
             "Envido only allowed on Trick 1"
         }
