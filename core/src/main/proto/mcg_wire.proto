@@ -69,6 +69,7 @@ message LobbySyncProto {
   int32 fair_play_mode_ordinal = 5;
   repeated SeatProto seats = 6;
   repeated SpectatorProto spectators = 7;
+  sint64 initial_deal_seed = 8;
 }
 
 message ShufflePassProto {
@@ -184,6 +185,7 @@ message PeerHelloProto {
   string room_code = 1;
   string peer_id = 2;
   string display_name = 3;
+  bool is_spectator = 4;
 }
 
 message SeatMoveProto {
@@ -197,7 +199,8 @@ message PeerReadyProto {
   string room_code = 1;
   string peer_id = 2;
   bool ready = 3;
-  sint32 claimed_seat_index = 4;
+  // Explicit presence: seat 0 is a real claim; an absent field means "no claim" (decoded as -1).
+  optional sint32 claimed_seat_index = 4;
 }
 
 message LobbyRulesPreviewProto {
@@ -224,6 +227,13 @@ message ResyncStateProto {
   repeated SeatProto seats = 8;
   repeated SpectatorProto spectators = 9;
   repeated int32 bot_held_seats = 10;
+  repeated DealScoreEntryProto deal_score_ledger = 11;
+}
+
+message DealScoreEntryProto {
+  int32 deal_number = 1;
+  map<int32, sint32> deltas_by_seat = 2;
+  map<int32, sint32> totals_by_seat = 3;
 }
 
 message SeatBotTakeoverProto {

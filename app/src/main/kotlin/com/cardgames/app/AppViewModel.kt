@@ -2221,7 +2221,12 @@ class AppViewModel(
         )
     }
 
-    fun buildJoinInviteCode(): String = JoinInviteCodec.encode(buildJoinInviteForCurrentLobby())
+    fun buildJoinInviteCode(): String {
+        val invite = buildJoinInviteForCurrentLobby()
+        // An inline turn too large for the receiver's limits falls back to a room-only invite.
+        return runCatching { JoinInviteCodec.encode(invite) }
+            .getOrElse { JoinInviteCodec.encode(invite.copy(turnCode = "")) }
+    }
 
     fun buildJoinInviteDeepLink(): String = JoinInviteCodec.buildDeepLink(buildJoinInviteCode())
 
@@ -2998,19 +3003,24 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val controller = active.controller
         val resync = controller.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
-        return MessageTurnCodec.createSignedPacket(
-            resyncState = resync,
-            profile = _uiState.value.profile,
-            turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
-            lastActionSummary = lastActionSummary
-        )
+        // Never offer a turn recipients would reject (unusable signing key, history over import limits).
+        return runCatching {
+            MessageTurnCodec.createSignedPacket(
+                resyncState = resync,
+                profile = _uiState.value.profile,
+                turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
+                lastActionSummary = lastActionSummary
+            )
+        }.onFailure { err ->
+            _uiState.update { it.copy(pendingInviteNotice = "Cannot share this turn: ${err.message}") }
+        }.getOrNull()
     }
 
     fun exportCurrentTurnCode(lastActionSummary: String = ""): String? =
-        exportCurrentTurnPacket(lastActionSummary)?.let { MessageTurnCodec.encode(it) }
+        exportCurrentTurnPacket(lastActionSummary)?.let { runCatching { MessageTurnCodec.encode(it) }.getOrNull() }
 
     fun exportCurrentTurnCompressedBytes(lastActionSummary: String = ""): ByteArray? =
-        exportCurrentTurnPacket(lastActionSummary)?.let { MessageTurnCodec.encodeCompressedBytes(it) }
+        exportCurrentTurnPacket(lastActionSummary)?.let { runCatching { MessageTurnCodec.encodeCompressedBytes(it) }.getOrNull() }
 
     fun exportCurrentTurnShareMessage(lastActionSummary: String = ""): String? {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
@@ -3020,7 +3030,9 @@ class AppViewModel(
             ?: active.controller.preset.displayName
         val nextSeatIdx = active.controller.snapshot(localeTag = loc).activeSeatIndex
         val nextName = active.controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
-        return MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+        return runCatching {
+            MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+        }.getOrNull()
     }
 
     private fun refreshTurnSyncPacket(
@@ -3029,13 +3041,27 @@ class AppViewModel(
         triggerPrompt: Boolean = false
     ) {
         val resync = controller.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
-        val packet = MessageTurnCodec.createSignedPacket(
-            resyncState = resync,
-            profile = _uiState.value.profile,
-            turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
-            lastActionSummary = lastActionSummary
-        )
-        val code = MessageTurnCodec.encode(packet)
+        // A turn recipients cannot verify or import is never offered; tell the sender why instead.
+        val encoded = runCatching {
+            val signed = MessageTurnCodec.createSignedPacket(
+                resyncState = resync,
+                profile = _uiState.value.profile,
+                turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
+                lastActionSummary = lastActionSummary
+            )
+            signed to MessageTurnCodec.encode(signed)
+        }
+        val (packet, code) = encoded.getOrElse { err ->
+            _uiState.update {
+                it.copy(
+                    lastTurnMessageCode = null,
+                    lastTurnShareText = null,
+                    pendingTurnSyncPrompt = false,
+                    pendingInviteNotice = "Cannot share this turn: ${err.message}"
+                )
+            }
+            return
+        }
         val loc = _uiState.value.effectiveLocale.code
         val gameName = CatalogLocalizationRegistry.resolvePreset(controller.preset.id, loc)?.displayName
             ?: controller.preset.displayName

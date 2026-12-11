@@ -1,7 +1,10 @@
 package com.cardgames.core.model
 
 import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.*
 
 /**
@@ -61,6 +64,27 @@ object AdventurousHouseRules {
     }
 
     /**
+     * [allowedDeckCopies] narrowed to the counts that can actually supply a [seatCount]-seat table under
+     * [ruleset] (its deck type and custom suits); Auto (`null`) is always kept.
+     */
+    fun allowedDeckCopies(preset: PresetMetadata, seatCount: Int, ruleset: Ruleset = preset.defaultRuleset): List<Int?> {
+        val (perSeat, reserve, _) = TableMatchController.deckSizingFor(preset, ruleset, seatCount)
+        val customSuits = parseCustomSuits(ruleset)
+        return allowedDeckCopies(preset).filter { copies ->
+            copies == null || runCatching {
+                DeckScaler.buildScaledDeck(ruleset.deckSystemId, seatCount, perSeat, reserve, copies, customSuits)
+            }.isSuccess
+        }
+    }
+
+    /** Tarot packs carry the oudlers and card points their presets score; they never swap. */
+    private val SCORING_LOCKED_DECKS = setOf(DeckSystemIds.TAROT_78, DeckSystemIds.TAROCK_54)
+
+    /** Suits a preset's scorer needs: Hearts-avoidance scoring counts Hearts and the Queen of Spades. */
+    fun requiredScoringSuits(ruleset: Ruleset): List<String> =
+        if (ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name) listOf("HEARTS", "SPADES") else emptyList()
+
+    /**
      * Returns safe, rule-compatible alternate deck types that [preset] can be played with.
      * Always includes the preset's native deck first.
      */
@@ -69,6 +93,12 @@ object AdventurousHouseRules {
         if (nativeId in NON_SWAPPABLE_DECKS) {
             return emptyList()
         }
+        val nativeOption = STANDARD_COMPATIBLE_SWAPS.firstOrNull { it.deckSystemId == nativeId }
+            ?: DeckSwapOption(nativeId, DeckSystems.get(nativeId).displayName, "Native deck")
+        if (nativeId in SCORING_LOCKED_DECKS) {
+            return listOf(nativeOption)
+        }
+        val requiredSuits = requiredScoringSuits(preset.defaultRuleset)
         val candidates = when (preset.familyId) {
             PokerVyingEngine.FAMILY_ID -> listOf(
                 DeckSystemIds.FRENCH_52,
@@ -108,8 +138,10 @@ object AdventurousHouseRules {
         }
         val byId = STANDARD_COMPATIBLE_SWAPS.associateBy { it.deckSystemId }
         val result = linkedMapOf<String, DeckSwapOption>()
-        byId[nativeId]?.let { result[nativeId] = it }
+        result[nativeId] = nativeOption
         for (id in candidates) {
+            // Skip decks that lack the suits the preset scores (e.g. Hearts on a Latin pack).
+            if (!defaultSuitsForDeck(id).containsAll(requiredSuits)) continue
             byId[id]?.let { result.putIfAbsent(id, it) }
         }
         return result.values.toList()
@@ -123,7 +155,10 @@ object AdventurousHouseRules {
             TrickTakingEngine.FAMILY_ID,
             SheddingClimbingEngine.FAMILY_ID,
             RealTimeReflexEngine.FAMILY_ID
-        )
+        ) && preset.id !in REVERSE_RANK_UNSUPPORTED_PRESETS
+
+    /** Presets whose special trump hierarchy does not invert cleanly (Doppelkopf's ordinary trumps). */
+    private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf")
 
     /**
      * Descriptor for an individual suit available in the Adventurous "Custom Suits" picker.
@@ -243,6 +278,8 @@ object AdventurousHouseRules {
      * Non-mutually-exclusive group toggle (French, Latin, Swiss, Symbols):
      * if every suit in [groupSuitIds] is already active, removes that group; otherwise adds the group
      * while preserving all other currently selected suits.
+     * Like [toggleSuit], a result that is empty or equals the deck's default suits falls back to Default,
+     * so removing the only active group (when it is the deck's own suits) leaves the deck unchanged.
      */
     fun toggleSuitGroup(ruleset: Ruleset, groupSuitIds: List<String>): Ruleset {
         val current = effectiveSuits(ruleset)
@@ -256,8 +293,10 @@ object AdventurousHouseRules {
         return normalizeCustomSuits(ruleset, next)
     }
 
-    private fun normalizeCustomSuits(ruleset: Ruleset, next: List<String>): Ruleset {
+    private fun normalizeCustomSuits(ruleset: Ruleset, requested: List<String>): Ruleset {
         val defaults = defaultSuitsForDeck(ruleset.deckSystemId)
+        // Never drop the suits the preset scores (Hearts and Spades for Hearts-avoidance games).
+        val next = if (requested.isEmpty()) requested else (requested + requiredScoringSuits(ruleset)).distinct()
         return if (next.isEmpty() || (defaults.isNotEmpty() && next.toSet() == defaults.toSet())) {
             withCustomSuits(ruleset, emptyList())
         } else {
