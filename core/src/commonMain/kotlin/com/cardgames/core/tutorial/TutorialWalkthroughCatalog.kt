@@ -6,12 +6,10 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.engine.BlackjackTableSubEngine
-import com.cardgames.core.engine.CribbageSubEngine
-import com.cardgames.core.engine.CuckooSubEngine
-import com.cardgames.core.engine.SevensSubEngine
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TablePhase
-import com.cardgames.core.engine.ThirtyOneSubEngine
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
@@ -295,7 +293,7 @@ class TutorialSessionController(
                 }
                 PokerVyingEngine.FAMILY_ID -> {
                     val actionLabels = snapshot.actionButtons.joinToString(" / ") { it.label }
-                    if (BlackjackTableSubEngine.isBlackjackPreset(presetId)) {
+                    if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.BLACKJACK) {
                         val (total, soft) = BlackjackTableSubEngine.evaluateTotal(snapshot.handCards)
                         val handLabel = if (soft) "a soft $total" else "$total"
                         return "Coach: Your hand totals $handLabel. Hit to draw another card or Stand to keep it and let the dealer play. Available actions: ${actionLabels.ifBlank { "Hit / Stand" }}."
@@ -332,18 +330,18 @@ class TutorialSessionController(
                 BluffingSocialEngine.FAMILY_ID -> {
                     "Coach: Play truthful cards when you have the target rank, or mix in an occasional face-down bluff—tap Challenge if an opponent's claim looks suspicious!"
                 }
-                MemoryGridEngine.FAMILY_ID -> when (presetId) {
-                    in ThirtyOneSubEngine.PRESET_IDS ->
+                MemoryGridEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
+                    TableEngine.THIRTY_ONE ->
                         "Coach: Draw from the stock or take the discard, then discard a card that doesn't help your best single-suit total—knock when you're confident it beats the table!"
-                    in CuckooSubEngine.PRESET_IDS ->
+                    TableEngine.CUCKOO ->
                         "Coach: Keep a high card, or swap a low one with your neighbor so you aren't left holding the lowest card when everyone reveals."
                     else ->
                         "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
                 }
-                LayoutAddingEngine.FAMILY_ID -> when (presetId) {
-                    in SevensSubEngine.PRESET_IDS ->
+                LayoutAddingEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
+                    TableEngine.SEVENS ->
                         "Coach: Build each suit outward from its starting card—play cards that open new spots for you, and hold back ones that only help opponents."
-                    in CribbageSubEngine.PRESET_IDS ->
+                    TableEngine.CRIBBAGE ->
                         "Coach: Keep cards that make fifteens, pairs and runs together; while pegging, avoid leaving the count at 5 or 21 for your opponent."
                     // Every other layout preset runs the shared running-total (Ninety-Nine) sub-engine.
                     else ->
