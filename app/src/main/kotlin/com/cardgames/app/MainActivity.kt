@@ -699,7 +699,8 @@ class MainActivity : ComponentActivity() {
                                             showImportTurnDialog = true
                                         }
                                     },
-                                    pendingTurnSyncPrompt = state.pendingTurnSyncPrompt
+                                    pendingTurnSyncPrompt = state.pendingTurnSyncPrompt,
+                                    activeSyncMode = state.activeSyncMode
                                 )
                             }
                         }
