@@ -58,7 +58,7 @@ Every `<uses-permission>` in [AndroidManifest.xml](../app/src/main/AndroidManife
 
 | Permission | API Scope | Runtime? | Trigger & Purpose |
 | :--- | :--- | :--- | :--- |
-| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | All | No (normal) | Lobbies read-only `GET /rooms` directory, optional Internet P2P relay, LAN NSD/mDNS discovery, and Local Wi-Fi Browser Host. Never used in Solo/Pass-and-Play/Split-Table. |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | All | No (normal) | Lobbies read-only `GET /rooms` directory, optional Internet P2P relay, LAN NSD/mDNS discovery, and Local Wi-Fi Browser Host. Also the optional, off-by-default **Keep the full web version on this phone** download, which fetches the published browser version's static files from GitHub Pages (`senorsunday.github.io`) and sends nothing about the user. Never used in Solo/Pass-and-Play/Split-Table. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | `maxSdkVersion="30"` | No (legacy normal) | Google Nearby Connections peer discovery on Android 8–11. |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | `maxSdkVersion="32"` | Yes (Android 12L / API 32 and below only) | Required by Android ≤ 12L OS APIs to run Bluetooth / Wi-Fi Direct discovery. **Never** used to read, store, or transmit GPS coordinates; never requested on Android 13+. |
 | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` (`neverForLocation`) | Android 12+ | Yes | Requested **only** when the user taps Scan, enables the default-off Auto-Scan setting, or starts Offline Nearby multiplayer. |

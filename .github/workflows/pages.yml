@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           site=web/build/dist/wasmJs/productionExecutable
-          for f in index.html cardgames.js mcg-net.js privacy-policy.html join/index.html turn/index.html \
+          for f in index.html offline-manifest.json cardgames.js mcg-net.js privacy-policy.html join/index.html turn/index.html \
                    catalog/i18n/en.json fonts/fraunces.ttf fonts/plus_jakarta_sans.ttf \
                    licenses/LICENSE.txt licenses/NOTICE.txt licenses/THIRD_PARTY_LICENSES.md \
                    licenses/APACHE-2.0.txt licenses/OFL-1.1.txt licenses/BSD-3-Clause.txt licenses/WEB-NOTICES.txt; do

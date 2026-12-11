@@ -459,6 +459,8 @@ class MainActivity : ComponentActivity() {
                                     webHostRunning = state.webHostRunning,
                                     webHostUrl = state.webHostUrl,
                                     webHostPlayers = state.webHostPlayers,
+                                    offlineWebBuild = state.offlineWebBuild,
+                                    onSetKeepOfflineWebBuild = { viewModel.setKeepOfflineWebBuild(it) },
                                     usbDirectStatus = state.usbDirectStatus,
                                     activeLanHostDisplay = state.activeLanHostDisplay,
                                     onStartWebHost = startWebHostWithPermission,
@@ -972,6 +974,7 @@ class MainActivity : ComponentActivity() {
                             uiState = state,
                             onStart = startWebHostWithPermission,
                             onStop = { viewModel.stopLocalWebHost(applicationContext) },
+                            onSetKeepOfflineWebBuild = { viewModel.setKeepOfflineWebBuild(it) },
                             onDismiss = { showWebHostDialog = false }
                         )
                     }

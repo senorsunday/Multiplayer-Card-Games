@@ -508,7 +508,8 @@ fun LocalWebHostDialog(
     uiState: AppUiState,
     onStart: () -> Unit,
     onStop: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onSetKeepOfflineWebBuild: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -555,11 +556,21 @@ fun LocalWebHostDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+                    OfflineWebBuildToggle(
+                        status = uiState.offlineWebBuild,
+                        webHostUrl = uiState.webHostUrl,
+                        onSetKeep = onSetKeepOfflineWebBuild
+                    )
                     OutlinedButton(
                         onClick = onStop,
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Stop Web Host") }
                 } else {
+                    OfflineWebBuildToggle(
+                        status = uiState.offlineWebBuild,
+                        webHostUrl = "",
+                        onSetKeep = onSetKeepOfflineWebBuild
+                    )
                     Button(
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
