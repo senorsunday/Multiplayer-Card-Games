@@ -673,6 +673,20 @@ object SheddingClimbingEngine {
         }
 
         val nextSeat = nextActiveClimbingSeat(updatedHands, seatIndex, state.seatCount)
+        // Daifugō Eight Stop: a play containing an 8 clears the trick immediately and the
+        // same player leads again (or the next active seat leads if they just went out).
+        if (state.ruleset.boolRule("eightStopsTrick", false) && cards.any { it.rank == 8 }) {
+            return state.copy(
+                hands = updatedHands,
+                activeSeatIndex = if (newHand.isNotEmpty()) seatIndex else nextSeat,
+                lastPlay = null,
+                lastPlaySeat = null,
+                consecutivePasses = 0,
+                revolutionActive = flippedRevolution,
+                finishOrder = updatedFinish,
+                mustIncludeStarterCard = false
+            )
+        }
         return state.copy(
             hands = updatedHands,
             activeSeatIndex = nextSeat,
