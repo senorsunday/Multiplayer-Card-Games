@@ -63,6 +63,20 @@ sealed class AppScreen {
     ) : AppScreen()
 }
 
+/** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
+data class SeatConnectionsView(
+    val connections: Map<Int, com.cardgames.core.multiplayer.ConnectionKind>,
+    val pending: Map<Int, com.cardgames.core.multiplayer.ConnectionKind> = emptyMap(),
+    val statuses: Map<Int, String> = emptyMap(),
+    val choices: List<com.cardgames.core.multiplayer.ConnectionKind> = emptyList(),
+    /** How a Player joins their Seat (room code, Wi-Fi address, browser link). */
+    val joinInfo: Map<Int, String> = emptyMap(),
+    val turnCodeSeats: Set<Int> = emptySet(),
+    val localSeats: Set<Int> = emptySet(),
+    /** Live Seats whose Player hasn't joined yet; the table waits for them unless an AI holds the Seat. */
+    val waitingSeats: Set<Int> = emptySet()
+)
+
 data class AppUiState(
     val profile: PlayerProfile,
     val favorites: Set<String> = emptySet(),
@@ -113,6 +127,8 @@ data class AppUiState(
     val lastTurnMessageCode: String? = null,
     val lastTurnShareText: String? = null,
     val pendingTurnSyncPrompt: Boolean = false,
+    /** Set while this device hosts a table where each Player has their own connection. */
+    val seatConnections: SeatConnectionsView? = null,
     val permissionNotice: String? = null,
     /** A failed local save or erase that the player must know about (shown as a dialog). */
     val storageNotice: String? = null
@@ -203,6 +219,24 @@ interface LiveTransportFactory {
     )
 
     fun stopActiveTransport()
+
+    /**
+     * Hosts one more live transport next to the ones already running, for a table where Players use
+     * different connections. Returns null where a transport can't run alongside others.
+     */
+    fun hostAdditionalTransport(
+        kind: TransportChannelKind,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        maxPeers: Int,
+        presetId: String?,
+        roomCode: String?,
+        onRoomReady: (roomCode: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? = null
+
+    /** Stops just the [kind] transport, leaving the others running. */
+    fun stopTransport(kind: TransportChannelKind) = Unit
 }
 
 /**
@@ -217,6 +251,48 @@ class AndroidLiveTransportFactory(
     private var activeLan: LanSocketTransport? = null
     private var activeNearby: NearbyConnectionsTransport? = null
     private var activeUsb: UsbDirectTransport? = null
+
+    /** True while [hostAdditionalTransport] runs, so hosting keeps the other transports alive. */
+    @Volatile private var hostingAdditional = false
+
+    override fun hostAdditionalTransport(
+        kind: TransportChannelKind,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        maxPeers: Int,
+        presetId: String?,
+        roomCode: String?,
+        onRoomReady: (roomCode: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        hostingAdditional = true
+        return try {
+            stopTransport(kind)
+            hostTransport(
+                kind = kind,
+                profile = profile,
+                settings = settings,
+                starTopology = true,
+                maxPeers = maxPeers,
+                presetId = presetId,
+                roomCode = roomCode,
+                onRoomReady = onRoomReady,
+                onError = onError
+            )
+        } finally {
+            hostingAdditional = false
+        }
+    }
+
+    override fun stopTransport(kind: TransportChannelKind) {
+        when (kind) {
+            TransportChannelKind.INTERNET_WEBRTC -> { runCatching { activeRelay?.closeAll() }; activeRelay = null }
+            TransportChannelKind.LOCAL_LAN -> { runCatching { activeLan?.stopAll() }; activeLan = null }
+            TransportChannelKind.OFFLINE_NEARBY -> { runCatching { activeNearby?.stopAll() }; activeNearby = null }
+            TransportChannelKind.USB_DIRECT -> { runCatching { activeUsb?.stop() }; activeUsb = null }
+            else -> Unit
+        }
+    }
 
     override fun activeLanBoundPort(): Int = activeLan?.localBoundPort ?: 0
 
@@ -234,7 +310,7 @@ class AndroidLiveTransportFactory(
         onRoomReady: (roomCode: String?) -> Unit,
         onError: (String) -> Unit
     ): PeerTransport? {
-        stopActiveTransport()
+        if (!hostingAdditional) stopActiveTransport()
         val beaconLabel = LobbyBeaconCodec.encode(profile.displayName, presetId, maxPeers, roomCode)
         return runCatching {
             when (kind) {
@@ -639,6 +715,7 @@ class AppViewModel(
         sessionCoordinator.onRuleProposalApproved = { key, value -> handleApprovedHouseRuleProposal(key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
         sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
+        sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
     }
 
     private val discoveryListener = object : LobbyDiscoveryListener {
@@ -1087,6 +1164,7 @@ class AppViewModel(
                 activeLanHostIp = "",
                 activeLanHostPort = 0,
                 activeSyncMode = null,
+                seatConnections = null,
                 lastTurnMessageCode = null,
                 lastTurnShareText = null,
                 pendingTurnSyncPrompt = false
@@ -1303,8 +1381,11 @@ class AppViewModel(
         pendingJoinGen.incrementAndGet()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
+        mixedHub = null
+        mixedJoinInfo.clear()
         _uiState.update {
             it.copy(
+                seatConnections = null,
                 activeLanHostDisplay = "",
                 activeLanHostIp = "",
                 activeLanHostPort = 0,
@@ -1398,6 +1479,7 @@ class AppViewModel(
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = isNetworked),
                 activeSyncMode = effectivePlayMode,
+                seatConnections = null,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
                 lastCallout = null,
@@ -1410,6 +1492,426 @@ class AppViewModel(
             refreshTurnSyncPacket(controller, lastActionSummary = "Deal #1 started")
         }
         notifyWebStateChanged()
+    }
+
+    // --- Per-Player Seat Connections (mixed tables) ---
+
+    private var mixedHub: MixedSeatHub? = null
+    private val mixedJoinInfo = ConcurrentHashMap<TransportChannelKind, String>()
+
+    /** The mixed table's Hub state while one is on screen on this device. */
+    private val activeMixedHub: MixedSeatHub?
+        get() = mixedHub.takeIf { _uiState.value.seatConnections != null }
+
+    /** Connections the lobby offers each human Seat for [preset] on Android. */
+    fun seatConnectionChoices(preset: PresetMetadata): List<com.cardgames.core.multiplayer.ConnectionKind> =
+        MixedSeatHub.androidChoices(preset.playTempo).filter { it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE }
+
+    /** Why this per-player table can't start (no human, a connection too slow for the game, ...), or null. */
+    fun validateSeatConnections(
+        preset: PresetMetadata,
+        seats: List<Seat>,
+        seatConnections: Map<Int, com.cardgames.core.multiplayer.ConnectionKind>
+    ): String? {
+        val humanSeats = seats.filter { !it.isAi }.map { it.seatIndex }.toSet()
+        val aiSeats = seats.filter { it.isAi }.map { it.seatIndex }.toSet()
+        if (0 !in humanSeats) return "Seat 1 is this device's Player and must be human."
+        val connections = seatConnections.filterKeys { it in humanSeats }.toMutableMap()
+        connections[0] = com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY
+        val problems = com.cardgames.core.multiplayer.SeatConnectionPolicy.validate(humanSeats, aiSeats, connections, preset.playTempo)
+        if (problems.isNotEmpty()) return problems.first().message
+        if (connections.values.any { it !in seatConnectionChoices(preset) && it != com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY }) {
+            return "One of those connections isn't available on Android for this game."
+        }
+        return null
+    }
+
+    /**
+     * Starts a Match where each human Player has their own Seat Connection. Seat 0 is this device's
+     * Player. Returns why the table can't start, or null once it has.
+     */
+    fun startMatchWithSeatConnections(
+        preset: PresetMetadata,
+        ruleset: Ruleset,
+        seats: List<Seat>,
+        seatConnections: Map<Int, com.cardgames.core.multiplayer.ConnectionKind>
+    ): String? {
+        validateSeatConnections(preset, seats, seatConnections)?.let { return it }
+        val humanSeats = seats.filter { !it.isAi }.map { it.seatIndex }.toSet()
+        val connections = seatConnections.filterKeys { it in humanSeats }.toMutableMap()
+        connections[0] = com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY
+        if (!MixedSeatHub.isMixed(connections)) {
+            startMatch(preset, ruleset, if (humanSeats.size >= 2) PlayMode.PASS_AND_PLAY else PlayMode.SOLO_AI, seats)
+            return null
+        }
+
+        val hub = MixedSeatHub(connections, preset.playTempo)
+        mixedHub = hub
+        mixedJoinInfo.clear()
+        val composite = ensureHubComposite(preset, ruleset, seats.size, hub)
+        startRequiredSeatTransports(hub, composite, preset)
+
+        // Players already in the room take the Seats that match the connection they came in on.
+        val me = _uiState.value.profile
+        val room = sessionCoordinator.roomState.value
+        val usedBotNames = mutableSetOf<String>()
+        var built = seats.map { seat ->
+            when {
+                seat.isAi -> {
+                    val botName = if (BotIdentityCatalog.isBotDisplayName(seat.displayName) && usedBotNames.add(seat.displayName)) {
+                        seat.displayName
+                    } else {
+                        BotIdentityCatalog.nextRandomBotName(excludeNames = usedBotNames).also { usedBotNames += it }
+                    }
+                    seat.copy(displayName = botName, aiRunnerPeerId = me.publicKeyHex)
+                }
+                seat.seatIndex == 0 -> seat.copy(
+                    peerId = me.publicKeyHex,
+                    displayName = BotIdentityCatalog.sanitizeHumanName(seat.displayName, fallback = me.displayName)
+                )
+                else -> seat.copy(
+                    peerId = hub.placeholderPeerId(seat.seatIndex),
+                    displayName = BotIdentityCatalog.sanitizeHumanName(seat.displayName, fallback = "Player ${seat.seatIndex + 1}")
+                )
+            }
+        }
+        for ((peerId, name) in room.connectedPeers) {
+            if (peerId == me.publicKeyHex) continue
+            val seatIdx = hub.bindLivePeer(peerId, composite.kindOf(peerId)) ?: continue
+            built = built.map { if (it.seatIndex == seatIdx) it.copy(peerId = peerId, displayName = name) else it }
+        }
+
+        val matchId = "mcg-${UUID.randomUUID().toString().take(8)}"
+        val initialSeed = nextNonZeroSeed()
+        val controller = TableMatchController(
+            matchId = matchId,
+            preset = preset,
+            ruleset = ruleset,
+            playMode = MixedSeatHub.controllerPlayMode(connections),
+            seats = built,
+            explicitInitialSeed = initialSeed
+        ).also { it.localeTag = _uiState.value.effectiveLocale.code }
+        controller.screenSharingSeats = hub.localSeats()
+        sessionCoordinator.updateActiveMatchContext(matchId, built)
+        sessionCoordinator.broadcastLobbyStart(
+            matchId = matchId,
+            preset = preset,
+            ruleset = ruleset,
+            seats = built,
+            initialDealSeed = initialSeed
+        )
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = true),
+                activeSyncMode = controller.playMode,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                lastCallout = null,
+                pendingTurnSyncPrompt = false,
+                lastTurnMessageCode = null,
+                lastTurnShareText = null,
+                roomState = sessionCoordinator.roomState.value,
+                seatConnections = seatConnectionsView(hub, controller)
+            )
+        }
+        afterMixedTableChange()
+        notifyWebStateChanged()
+        return null
+    }
+
+    /** Makes sure this device hosts a room whose transport can carry several connections at once. */
+    private fun ensureHubComposite(
+        preset: PresetMetadata,
+        ruleset: Ruleset,
+        seatCount: Int,
+        hub: MixedSeatHub
+    ): CompositePeerTransport {
+        val room = sessionCoordinator.roomState.value
+        val primaryKind = hub.requiredTransports().firstOrNull { it != TransportChannelKind.LOCAL_WEB_HOST }
+            ?: room.transportKind
+        if (!room.isActive || !room.isHost) {
+            sessionCoordinator.hostRoom(preset = preset, ruleset = ruleset, expectedSeatCount = seatCount, transportKind = primaryKind)
+        }
+        val existing = sessionCoordinator.activeTransport()
+        if (existing is CompositePeerTransport) return existing
+        val composite = CompositePeerTransport(_uiState.value.profile.publicKeyHex)
+        if (existing != null) {
+            // A relay room hosted from the lobby is a star only for Host-Dealt tables (see hostP2pRoom).
+            val roomKind = sessionCoordinator.roomState.value.transportKind
+            val star = roomKind != TransportChannelKind.INTERNET_WEBRTC ||
+                preset.fairPlayForSeatCount(seatCount) == FairPlayMode.HOST_DEALT
+            composite.addMember(roomKind, existing, star)
+        }
+        sessionCoordinator.attachTransport(composite, sessionCoordinator.roomState.value.transportKind)
+        return composite
+    }
+
+    /** Starts every live transport the table's Seats need that isn't running yet. */
+    private fun startRequiredSeatTransports(hub: MixedSeatHub, composite: CompositePeerTransport, preset: PresetMetadata) {
+        val state = _uiState.value
+        for (kind in hub.requiredTransports()) {
+            if (kind == TransportChannelKind.LOCAL_WEB_HOST) {
+                if (localWebHostServer?.isRunning != true) startLocalWebHost(appContext)
+                continue
+            }
+            if (composite.member(kind) != null) {
+                recordJoinInfo(kind, null)
+                continue
+            }
+            val factory = transportFactory ?: continue
+            val started = factory.hostAdditionalTransport(
+                kind = kind,
+                profile = state.profile,
+                settings = state.networkSettings,
+                maxPeers = (hub.connections().size + 1).coerceIn(2, 32),
+                presetId = preset.id,
+                roomCode = sessionCoordinator.roomState.value.roomCode,
+                onRoomReady = { code -> recordJoinInfo(kind, code) },
+                onError = { err ->
+                    mixedJoinInfo[kind] = "Couldn't start: $err"
+                    refreshSeatConnectionsView()
+                }
+            )
+            // Rooms this Hub opens for a mixed table are stars: guests reach only the Hub.
+            if (started != null) composite.addMember(kind, started, star = true)
+        }
+    }
+
+    /** What a joining Player needs to find this table on [kind]. */
+    private fun recordJoinInfo(kind: TransportChannelKind, serverRoomCode: String?) {
+        val roomCode = sessionCoordinator.roomState.value.roomCode
+        val info = when (kind) {
+            TransportChannelKind.INTERNET_WEBRTC -> "Room code ${serverRoomCode?.takeIf { it.isNotBlank() } ?: mixedJoinInfo[kind]?.removePrefix("Room code ") ?: roomCode}"
+            TransportChannelKind.LOCAL_LAN -> {
+                val ip = LanSocketTransport.resolveLocalIpv4Address().orEmpty()
+                val port = transportFactory?.activeLanBoundPort() ?: 0
+                if (ip.isNotBlank() && port > 0) "Table $roomCode at $ip:$port" else "Table $roomCode on this Wi-Fi"
+            }
+            TransportChannelKind.OFFLINE_NEARBY -> "Nearby table $roomCode"
+            TransportChannelKind.USB_DIRECT -> {
+                val ip = transportFactory?.activeUsbBoundIp() ?: UsbDirectTransport.detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
+                "USB $ip:${UsbDirectTransport.DEFAULT_USB_TCP_PORT}"
+            }
+            else -> return
+        }
+        mixedJoinInfo[kind] = info
+        refreshSeatConnectionsView()
+    }
+
+    private fun seatConnectionsView(hub: MixedSeatHub, controller: TableMatchController): SeatConnectionsView {
+        val connected = sessionCoordinator.activeTransport()?.connectedPeerIds().orEmpty()
+        val webInfo = _uiState.value.webHostUrl.takeIf { it.isNotBlank() }?.let { url ->
+            val pin = _uiState.value.webHostPin
+            if (pin.isNotBlank()) "$url (PIN $pin)" else url
+        }
+        val joinInfo = mixedJoinInfo.toMap() + (webInfo?.let { mapOf(TransportChannelKind.LOCAL_WEB_HOST to it) } ?: emptyMap())
+        return SeatConnectionsView(
+            connections = hub.connections(),
+            pending = hub.connections().keys.mapNotNull { s -> hub.switcher.pendingSwitchFor(s)?.let { s to it } }.toMap(),
+            statuses = hub.connections().keys.associateWith { s ->
+                hub.statusOf(s, botHeld = s in controller.botHeldSeats, connectedPeers = connected)
+            },
+            choices = seatConnectionChoices(controller.preset),
+            joinInfo = hub.connections().mapNotNull { (s, kind) ->
+                MixedSeatHub.liveTransportFor(kind)?.let { t -> joinInfo[t]?.let { s to it } }
+            }.toMap(),
+            turnCodeSeats = hub.turnCodeSeats(),
+            localSeats = hub.localSeats(),
+            waitingSeats = hub.awaitingSeats()
+        )
+    }
+
+    private fun refreshSeatConnectionsView() {
+        val hub = activeMixedHub ?: return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        _uiState.update { it.copy(seatConnections = seatConnectionsView(hub, active.controller)) }
+    }
+
+    /**
+     * Asks to move [seatIndex] to another connection. It happens now at a Safe Point (not this
+     * Player's turn, or between Deals), otherwise as soon as one is reached. Returns a refusal or null.
+     */
+    fun requestSeatConnectionSwitch(seatIndex: Int, to: com.cardgames.core.multiplayer.ConnectionKind): String? {
+        val hub = activeMixedHub ?: return "This table doesn't use per-player connections."
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+        if (!sessionCoordinator.roomState.value.isHost) return "Only the Hub can change connections."
+        if (to !in seatConnectionChoices(active.controller.preset)) return "That connection isn't offered for this game."
+        val snap = active.controller.snapshot()
+        val atSafePoint = com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(
+            hub.tempo, seatIndex, snap.activeSeatIndex, snap.dealComplete
+        )
+        val ev = hub.requestSwitch(seatIndex, to, atSafePoint, System.currentTimeMillis())
+        handleSeatConnectionEvents(listOf(ev))
+        refreshSeatConnectionsView()
+        return (ev as? com.cardgames.core.multiplayer.ConnectionEvent.SwitchRefused)?.reason?.message
+    }
+
+    private fun handleSeatConnectionEvents(events: List<com.cardgames.core.multiplayer.ConnectionEvent>) {
+        val hub = activeMixedHub ?: return
+        for (ev in events) {
+            if (ev !is com.cardgames.core.multiplayer.ConnectionEvent.SwitchApplied) continue
+            val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+            val seat = ev.seatIndex
+            val placeholder = hub.placeholderPeerId(seat)
+            val rebuilt = rebuildMixedSeats(active) { s -> if (s.seatIndex == seat) s.copy(peerId = placeholder) else s }
+            val nowLive = MixedSeatHub.liveTransportFor(ev.to)
+            // The Seat is held for its Player (no AI moves) until their new connection reports in.
+            rebuilt.setSeatBotTakeover(seat, false)
+            if (nowLive != null) {
+                (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.let { composite ->
+                    startRequiredSeatTransports(hub, composite, rebuilt.preset)
+                }
+            }
+            val name = rebuilt.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
+            val notice = when {
+                ev.to.isLocal -> "$name now plays on this screen. Hand the device over before they look."
+                hub.isTurnCodeSeat(seat) -> "$name now plays by turn code."
+                else -> "$name now plays over ${ev.to.label}. Their Seat waits for them to join, or you can let an AI hold it."
+            }
+            // Everyone learns the Seat's new owner; the old device stops speaking for it.
+            sessionCoordinator.broadcastResyncState(rebuilt.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators))
+            _uiState.update { it.copy(pendingInviteNotice = notice) }
+        }
+    }
+
+    /** Rebuilds the table with changed Seats (same seed and moves), keeping this screen's Seats. */
+    private fun rebuildMixedSeats(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController {
+        val hub = activeMixedHub
+        val current = active.controller
+        val base = current.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
+        val changed = base.copy(seats = base.seats.map(change))
+        val rebuilt = runCatching { TableMatchController.fromResyncState(changed, current.preset, current.playMode) }.getOrNull()
+            ?: return current
+        rebuilt.localeTag = current.localeTag
+        if (hub != null) rebuilt.screenSharingSeats = hub.localSeats()
+        sessionCoordinator.updateActiveMatchContext(rebuilt.matchId, rebuilt.seats)
+        _uiState.update { st ->
+            val screen = st.screen as? AppScreen.ActiveTable
+            if (screen?.controller !== current) st
+            else st.copy(screen = screen.copy(controller = rebuilt), tableTick = st.tableTick + 1)
+        }
+        return rebuilt
+    }
+
+    /** Lets an AI play a Seat that is still waiting for its Player's device, or hands it back. */
+    fun letAiHoldSeat(seatIndex: Int, holding: Boolean) {
+        val hub = activeMixedHub ?: return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (!sessionCoordinator.roomState.value.isHost || seatIndex !in hub.awaitingSeats()) return
+        active.controller.setSeatBotTakeover(seatIndex, holding)
+        sessionCoordinator.broadcastBotTakeover(active.controller.matchId, seatIndex, botHolding = holding)
+        _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+        refreshSeatConnectionsView()
+        notifyWebStateChanged()
+    }
+
+    /** A device said hello to the Hub of a mixed table: give it its Seat if one is waiting for it. */
+    private fun handlePeerGreetedOnMixedTable(peerId: String, displayName: String) {
+        val hub = activeMixedHub ?: return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return
+        val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport
+        val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return
+        val rebuilt = rebuildMixedSeats(active) { s ->
+            if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
+        }
+        rebuilt.setSeatBotTakeover(seat, false)
+        sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
+        sessionCoordinator.broadcastResyncState(rebuilt.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators))
+        _uiState.update { it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") }
+        refreshSeatConnectionsView()
+        notifyWebStateChanged()
+    }
+
+    /**
+     * After any move on a mixed table: apply Connection Switches that reached their Safe Point, and
+     * offer a turn code when a turn-code Player is up.
+     */
+    private fun afterMixedTableChange() {
+        val hub = activeMixedHub ?: return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val now = System.currentTimeMillis()
+        val snap = active.controller.snapshot()
+        if (snap.dealComplete) {
+            handleSeatConnectionEvents(hub.onDealBoundary(now))
+        } else {
+            for (seat in hub.connections().keys) {
+                if (hub.switcher.pendingSwitchFor(seat) == null) continue
+                if (com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(hub.tempo, seat, snap.activeSeatIndex, false)) {
+                    hub.onSafePoint(seat, now)?.let { handleSeatConnectionEvents(listOf(it)) }
+                }
+            }
+        }
+        val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return
+        val turnSeat = mixedTurnCodeSeatOnTurn()
+        if (turnSeat != null) {
+            val name = controller.seats.firstOrNull { it.seatIndex == turnSeat }?.displayName ?: "Seat ${turnSeat + 1}"
+            refreshTurnSyncPacket(controller, lastActionSummary = "Your turn: $name", triggerPrompt = true)
+        } else if (_uiState.value.pendingTurnSyncPrompt) {
+            _uiState.update { it.copy(pendingTurnSyncPrompt = false) }
+        }
+        refreshSeatConnectionsView()
+    }
+
+    /** The turn-code Seat whose turn it is on a mixed table, if any. */
+    fun mixedTurnCodeSeatOnTurn(): Int? {
+        val hub = activeMixedHub ?: return null
+        val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return null
+        val snap = controller.snapshot()
+        if (snap.dealComplete) return null
+        val seat = snap.activeSeatIndex
+        return seat.takeIf { hub.isTurnCodeSeat(it) && it !in controller.botHeldSeats }
+    }
+
+    /**
+     * A turn-code Player's reply on a mixed table: it must continue this exact Deal, hold only moves
+     * for the Seat on turn, and (after the first reply) be signed by the same key as before.
+     */
+    private fun importMixedTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
+        val hub = activeMixedHub ?: return null
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+        val controller = active.controller
+        fun reject(reason: String): String? {
+            _uiState.update { it.copy(pendingInviteNotice = reason) }
+            return null
+        }
+        if (!verified) return reject("That turn code's signature doesn't check out.")
+        val r = packet.resyncState
+        if (r.dealNumber != controller.dealNumber) return reject("That turn code is for a different Deal.")
+        val seat = mixedTurnCodeSeatOnTurn() ?: return reject("No turn-code Player is on turn right now.")
+        val name = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
+        val known = hub.ownerOf(seat)
+        if (known != null && known != packet.senderPeerId) return reject("That reply was signed by someone other than $name.")
+        val history = controller.currentActionHistory()
+        if (r.actionHistory.size <= history.size || r.actionHistory.subList(0, history.size) != history) {
+            return reject("That reply doesn't continue this table's moves. Send the latest turn again.")
+        }
+        val fresh = r.actionHistory.drop(history.size)
+        if (fresh.any { it.split(":").getOrNull(1)?.toIntOrNull() != seat }) return reject("That reply contains moves for other Seats.")
+        for (entry in fresh) {
+            if (!controller.applySerializedAction(entry)) return reject("A move in that reply isn't legal here.")
+            sessionCoordinator.broadcastMove(controller.matchId, seat, entry)
+        }
+        recordDealReplayIfComplete(controller)
+        if (known == null && hub.bindTurnCodeSigner(seat, packet.senderPeerId)) {
+            val signerName = BotIdentityCatalog.sanitizeHumanName(packet.senderName.take(24), fallback = name)
+            val rebuilt = rebuildMixedSeats(active) { s ->
+                if (s.seatIndex == seat) s.copy(peerId = packet.senderPeerId, displayName = signerName) else s
+            }
+            sessionCoordinator.broadcastResyncState(rebuilt.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators))
+        }
+        val notice = "Imported $name's turn ✓"
+        _uiState.update {
+            it.copy(
+                selectedCardIds = emptySet(),
+                tableTick = it.tableTick + 1,
+                pendingTurnSyncPrompt = false,
+                pendingInviteNotice = notice
+            )
+        }
+        afterMixedTableChange()
+        notifyWebStateChanged()
+        return notice
     }
 
     /**
@@ -1586,6 +2088,7 @@ class AppViewModel(
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            afterMixedTableChange()
             notifyWebStateChanged()
         }
         return ok
@@ -1600,7 +2103,9 @@ class AppViewModel(
                 tableTick = it.tableTick + 1
             )
         }
-        if (syncMode.isAsyncTurnExchange) {
+        if (activeMixedHub != null) {
+            afterMixedTableChange()
+        } else if (syncMode.isAsyncTurnExchange) {
             refreshTurnSyncPacket(controller, lastActionSummary = summary, triggerPrompt = promptAsync)
         }
         notifyWebStateChanged()
@@ -1677,7 +2182,12 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val seatIdx = controller.snapshot().activeSeatIndex
-        if (active.isNetworked && sessionCoordinator.roomState.value.isActive) {
+        val mixed = activeMixedHub
+        // A turn-code Player plays on their own schedule, so the Turn Timer never runs for them.
+        if (mixed?.isTurnCodeSeat(seatIdx) == true) return false
+        if (mixed != null && seatIdx in mixed.awaitingSeats() && seatIdx !in controller.botHeldSeats) return false
+        val hubRunsSeat = mixed != null && sessionCoordinator.roomState.value.isHost && seatIdx in mixed.localSeats()
+        if (!hubRunsSeat && active.isNetworked && sessionCoordinator.roomState.value.isActive) {
             val seat = controller.seats.firstOrNull { it.seatIndex == seatIdx }
             val myPeerId = _uiState.value.profile.publicKeyHex
             val isHost = sessionCoordinator.roomState.value.isHost
@@ -1707,6 +2217,7 @@ class AppViewModel(
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(selectedCardIds = emptySet(), tableTick = it.tableTick + 1) }
+            afterMixedTableChange()
             notifyWebStateChanged()
         }
         return ok
@@ -1837,6 +2348,7 @@ class AppViewModel(
                 stats = repository.loadStats(),
                 screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = playMode),
                 activeSyncMode = null,
+                seatConnections = null,
                 roomState = sessionCoordinator.roomState.value,
                 selectedCardIds = emptySet(),
                 lastCallout = null,
@@ -1948,6 +2460,7 @@ class AppViewModel(
                 stats = repository.loadStats(),
                 screen = AppScreen.Home,
                 activeSyncMode = null,
+                seatConnections = null,
                 selectedCardIds = emptySet(),
                 lastCallout = null,
                 tableValidationMessage = null,
@@ -2810,10 +3323,13 @@ class AppViewModel(
 
     /** A seat a browser guest may hold: not AI, not the host, and not owned by a live P2P peer. */
     private fun isBrowserClaimableSeat(seat: Seat): Boolean =
-        !seat.isAi &&
+        activeMixedHub?.let { hub ->
+            // On a mixed table only Seats set to Wi-Fi Browser Host take browser guests.
+            !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST
+        } ?: (!seat.isAi &&
             seat.peerId != _uiState.value.profile.publicKeyHex &&
             (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
-                seat.peerId.startsWith("web-seat-") || seat.peerId.startsWith("local-"))
+                seat.peerId.startsWith("web-seat-") || seat.peerId.startsWith("local-")))
 
     /**
      * True if a browser reservation for [seatIdx] still belongs to that seat at the current table (or lobby).
@@ -2977,6 +3493,7 @@ class AppViewModel(
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            afterMixedTableChange()
             notifyWebStateChanged()
             return CardWebActionResult(true)
         }
@@ -3001,6 +3518,7 @@ class AppViewModel(
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            afterMixedTableChange()
             notifyWebStateChanged()
             return CardWebActionResult(true)
         }
@@ -3113,6 +3631,11 @@ class AppViewModel(
         }
         val resync = packet.resyncState
         val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (activeMixedHub != null && active != null && active.controller.matchId == resync.matchId &&
+            sessionCoordinator.roomState.value.isHost
+        ) {
+            return importMixedTurnReply(packet, verified)
+        }
         if (active != null && active.controller.matchId == resync.matchId) {
             // Authorize sender against the active match's seated non-AI human participants (S15).
             val activeHumanPeers = active.controller.seats
@@ -3471,6 +3994,7 @@ class AppViewModel(
         if (active.controller.applySerializedAction(encodedAction)) {
             recordDealReplayIfComplete(active.controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            afterMixedTableChange()
             notifyWebStateChanged()
         }
     }

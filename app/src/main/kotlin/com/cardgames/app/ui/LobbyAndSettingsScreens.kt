@@ -86,7 +86,11 @@ fun LobbySetupScreen(
     onOpenNfcInvite: () -> Unit = {},
     onOpenUhfInvite: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
-    onBuildInviteDeepLink: (() -> String)? = null
+    onBuildInviteDeepLink: (() -> String)? = null,
+    /** Connections each human Seat can use when Players pick their own (empty hides the option). */
+    seatConnectionChoices: List<com.cardgames.core.multiplayer.ConnectionKind> = emptyList(),
+    /** Starts a table where each Player has their own connection; returns why it can't start. */
+    onStartMixedMatch: ((Ruleset, List<Seat>, Map<Int, com.cardgames.core.multiplayer.ConnectionKind>) -> String?)? = null
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -135,6 +139,12 @@ fun LobbySetupScreen(
         val generated = BotIdentityCatalog.generateBotNames(preset.maxPlayers.coerceAtLeast(8))
         mutableStateOf(generated.mapIndexed { i, n -> (i + 1) to n }.toMap())
     }
+    var perPlayerConnections by remember(preset.id) { mutableStateOf(false) }
+    var seatKinds by remember(preset.id) { mutableStateOf<Map<Int, com.cardgames.core.multiplayer.ConnectionKind>>(emptyMap()) }
+    var mixedStartError by remember(preset.id) { mutableStateOf<String?>(null) }
+    val canPickPerPlayer = onStartMixedMatch != null && seatConnectionChoices.isNotEmpty() &&
+        (!roomState.isActive || roomState.isHost)
+    val usePerPlayer = perPlayerConnections && canPickPerPlayer
     var importCodeInput by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
     var shareCodeMessage by remember { mutableStateOf<String?>(null) }
@@ -588,10 +598,40 @@ fun LobbySetupScreen(
                             items(allModes) { mode ->
                                 val label = GameplayLocalization.playModeLabel(mode.name, activeLocale.code, mode.name)
                                 FilterChip(
-                                    selected = selectedPlayMode == mode,
-                                    onClick = { selectedPlayMode = mode },
+                                    selected = selectedPlayMode == mode && !usePerPlayer,
+                                    onClick = {
+                                        selectedPlayMode = mode
+                                        perPlayerConnections = false
+                                    },
                                     label = { Text(label) },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                )
+                            }
+                        }
+                        if (canPickPerPlayer) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Each player picks their connection", style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        "Mix this screen, same-room and remote players at one table, and switch mid-match.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = usePerPlayer,
+                                    onCheckedChange = { on ->
+                                        perPlayerConnections = on
+                                        mixedStartError = null
+                                        if (on && selectedPlayMode == PlayMode.SPLIT_TABLE) {
+                                            selectedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
+                                        }
+                                    },
+                                    modifier = Modifier.semantics { contentDescription = "Each player picks their connection" }
                                 )
                             }
                         }
@@ -861,6 +901,18 @@ fun LobbySetupScreen(
                                                 color = MaterialTheme.colorScheme.primary
                                             )
                                         }
+                                    }
+                                    if (usePerPlayer && idx > 0 && !seatAi) {
+                                        SeatConnectionPicker(
+                                            seatLabel = "S${idx + 1}",
+                                            selected = seatKinds[idx] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY,
+                                            choices = seatConnectionChoices,
+                                            onSelect = { kind ->
+                                                seatKinds = seatKinds + (idx to kind)
+                                                mixedStartError = null
+                                            },
+                                            modifier = Modifier.fillMaxWidth().padding(start = 40.dp)
+                                        )
                                     }
                                 }
                             }
@@ -1937,6 +1989,14 @@ fun LobbySetupScreen(
 
                 item {
                     val canStartTable = !roomState.isActive || roomState.isHost
+                    mixedStartError?.let { err ->
+                        Text(
+                            text = err,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                     Button(
                         enabled = canStartTable,
                         onClick = {
@@ -1970,7 +2030,15 @@ fun LobbySetupScreen(
                                     )
                                 }
                             }
-                            onStartMatch(ruleset, selectedPlayMode, builtSeats)
+                            val mixedStart = onStartMixedMatch
+                            if (usePerPlayer && mixedStart != null) {
+                                val kinds = builtSeats.filter { !it.isAi && it.seatIndex > 0 }.associate { s ->
+                                    s.seatIndex to (seatKinds[s.seatIndex] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY)
+                                }
+                                mixedStartError = mixedStart(ruleset, builtSeats, kinds)
+                            } else {
+                                onStartMatch(ruleset, selectedPlayMode, builtSeats)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 54.dp)
                     ) {
@@ -2950,5 +3018,59 @@ fun ProfileStatsAndSettingsScreen(
             skin = uiPrefs.preferredSkin,
             onDismiss = { selectedReplay = null }
         )
+    }
+}
+
+/** A compact menu for one Seat's connection, grouped by Local / Same-room / Remote. */
+@Composable
+fun SeatConnectionPicker(
+    seatLabel: String,
+    selected: com.cardgames.core.multiplayer.ConnectionKind,
+    choices: List<com.cardgames.core.multiplayer.ConnectionKind>,
+    onSelect: (com.cardgames.core.multiplayer.ConnectionKind) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        OutlinedButton(
+            onClick = { open = true },
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
+                .semantics { contentDescription = "$seatLabel connection: ${selected.bucket.label}, ${selected.label}" }
+        ) {
+            Text(
+                text = "${selected.bucket.label} · ${selected.label}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (bucket in com.cardgames.core.multiplayer.ConnectionBucket.entries) {
+                val inBucket = choices.filter { it.bucket == bucket }
+                if (inBucket.isEmpty()) continue
+                Text(
+                    text = bucket.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+                for (kind in inBucket) {
+                    DropdownMenuItem(
+                        text = { Text(kind.label) },
+                        leadingIcon = if (kind == selected) {
+                            { Icon(Icons.Rounded.Check, contentDescription = null) }
+                        } else null,
+                        onClick = {
+                            open = false
+                            onSelect(kind)
+                        }
+                    )
+                }
+            }
+        }
     }
 }

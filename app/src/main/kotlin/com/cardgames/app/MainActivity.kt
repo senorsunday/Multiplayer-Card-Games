@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
             var showGlobalJoinQrScanner by remember { mutableStateOf(false) }
             var showSwitchGamePicker by remember { mutableStateOf(false) }
             var showSyncMethodDialog by remember { mutableStateOf(false) }
+            var showSeatConnectionsDialog by remember { mutableStateOf(false) }
             var showWebHostDialog by remember { mutableStateOf(false) }
             var showSendTurnDialog by remember { mutableStateOf(false) }
             var showImportTurnDialog by remember { mutableStateOf(false) }
@@ -449,6 +450,28 @@ class MainActivity : ComponentActivity() {
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
                                     },
+                                    seatConnectionChoices = remember(current.preset.id) { viewModel.seatConnectionChoices(current.preset) },
+                                    onStartMixedMatch = { configuredRuleset, seats, kinds ->
+                                        viewModel.validateSeatConnections(current.preset, seats, kinds) ?: run {
+                                            // Ask once for every radio the chosen connections need; a refused one reports its own error.
+                                            val perms = kinds.values.toSet().flatMap { kind ->
+                                                PlayMode.entries
+                                                    .firstOrNull { com.cardgames.core.multiplayer.ConnectionKind.fromLegacyPlayMode(it) == kind }
+                                                    ?.let { AppPermissions.requiredPermissionsForPlayMode(it) }
+                                                    .orEmpty()
+                                            }.distinct()
+                                            permissionGate.runWithPermissions(
+                                                permissions = perms,
+                                                allowProceedOnDenial = true,
+                                                onGranted = {
+                                                    viewModel.clearPermissionNotice()
+                                                    viewModel.startMatchWithSeatConnections(current.preset, configuredRuleset, seats, kinds)
+                                                        ?.let { viewModel.showPermissionNotice(it) }
+                                                }
+                                            )
+                                            null
+                                        }
+                                    },
                                     isExpandedWidth = isExpandedScreen,
                                     preferredSkin = state.uiPrefs.preferredSkin,
                                     initialAiTier = state.uiPrefs.defaultAiTier,
@@ -579,7 +602,9 @@ class MainActivity : ComponentActivity() {
                                     snap.awaitingPrivacyHandoffForSeat == null &&
                                     timerActiveSeat != null &&
                                     !timerActiveSeat.isAi &&
-                                    timerActiveSeat.seatIndex !in snap.botHeldSeats
+                                    timerActiveSeat.seatIndex !in snap.botHeldSeats &&
+                                    timerActiveSeat.seatIndex !in state.seatConnections?.turnCodeSeats.orEmpty() &&
+                                    timerActiveSeat.seatIndex !in state.seatConnections?.waitingSeats.orEmpty()
                                 val timerTurnActionCount = controller.currentActionHistory().size
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
@@ -691,7 +716,9 @@ class MainActivity : ComponentActivity() {
                                         { viewModel.requestMidGameResync() }
                                     } else null,
                                     isNetworked = current.isNetworked,
-                                    onOpenSyncMethods = if (snap.playMode != PlayMode.SPLIT_TABLE) {
+                                    onOpenSyncMethods = if (state.seatConnections != null) {
+                                        { showSeatConnectionsDialog = true }
+                                    } else if (snap.playMode != PlayMode.SPLIT_TABLE) {
                                         { showSyncMethodDialog = true }
                                     } else null,
                                     onSendTurn = {
@@ -928,6 +955,31 @@ class MainActivity : ComponentActivity() {
                                 TextButton(onClick = { viewModel.dismissJoinDialog() }) { Text(strings.cancel) }
                             }
                         )
+                    }
+
+                    // Mixed table: each Player's own connection, switchable at a fair point
+                    val seatConnectionsView = state.seatConnections
+                    val seatConnectionsTable = state.screen as? AppScreen.ActiveTable
+                    if (showSeatConnectionsDialog && seatConnectionsView != null && seatConnectionsTable != null) {
+                        SeatConnectionsDialog(
+                            view = seatConnectionsView,
+                            seats = seatConnectionsTable.controller.seats,
+                            isHub = state.roomState.isHost,
+                            onRequestSwitch = { seatIdx, kind -> viewModel.requestSeatConnectionSwitch(seatIdx, kind) },
+                            botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),
+                            onLetAiHold = { seatIdx, holding -> viewModel.letAiHoldSeat(seatIdx, holding) },
+                            onOpenSendTurn = {
+                                showSeatConnectionsDialog = false
+                                showSendTurnDialog = true
+                            },
+                            onOpenImportTurn = {
+                                showSeatConnectionsDialog = false
+                                showImportTurnDialog = true
+                            },
+                            onDismiss = { showSeatConnectionsDialog = false }
+                        )
+                    } else if (showSeatConnectionsDialog) {
+                        showSeatConnectionsDialog = false
                     }
 
                     // Mid-match Live Sync Method & Turn-Transfer Switcher
