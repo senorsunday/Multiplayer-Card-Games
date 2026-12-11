@@ -657,15 +657,17 @@ object ThirtyOneSubEngine {
         }
         val firstDiscard = shuffledCards[cursor++]
         val target = ruleset.intRule("targetSuitSum", 31).toDouble()
-        val dealtBlitzSeat = hands.entries.firstOrNull { (_, h) -> evaluateHand(h, ruleset) >= target }?.key
+        // A simultaneous dealt blitz is a shared result: the deal ends, scoreDeal ranks the hands,
+        // and no single seat is named the blitz winner.
+        val dealtBlitzSeats = hands.entries.filter { (_, h) -> evaluateHand(h, ruleset) >= target }.map { it.key }
         return ThirtyOneDealState(
             ruleset = ruleset,
             seatCount = seatCount,
             hands = hands,
             stock = shuffledCards.drop(cursor),
             discardPile = listOf(firstDiscard),
-            dealComplete = dealtBlitzSeat != null,
-            blitzWinnerSeat = dealtBlitzSeat
+            dealComplete = dealtBlitzSeats.isNotEmpty(),
+            blitzWinnerSeat = dealtBlitzSeats.singleOrNull()
         )
     }
 
