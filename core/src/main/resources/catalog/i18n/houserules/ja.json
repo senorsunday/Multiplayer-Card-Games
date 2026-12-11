@@ -80,7 +80,7 @@
     "requirePureSequence": "ワイルドなしの純粋な連番を1組以上必須にします。",
     "cribbageTarget": "61点（短縮）または121点（標準ボード）まで競います。",
     "mugginsEnabled": "相手が数え忘れた得点を宣言して横取りできます。",
-    "skunkScoringEnabled": "相手91点未満で2勝分、61点未満で4勝分になります。",
+    "skunkScoringEnabled": "121点戦：相手91点未満で2勝分、61点未満で4勝分。61点戦：31点未満で2勝分。",
     "anchorRank": "各スートの列を開く最初の数字。",
     "bustCeiling": "バーストとなる合計値の上限。",
     "viewingYakuEnabled": "こいこいで5点役の花見酒・月見酒を有効にします。",

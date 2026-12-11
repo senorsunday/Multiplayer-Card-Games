@@ -265,7 +265,7 @@ object LayoutAddingFamily : GameFamilyEngine {
     override val familyHouseRuleSpecs: List<HouseRuleSpec> = listOf(
         HouseRuleSpec("cribbageTarget", "Cribbage Target Score", "Play to 61 (short) or 121 (full board).", "121", listOf("61", "121")),
         HouseRuleSpec("mugginsEnabled", "Cribbage Muggins", "Allow opponents to claim missed hand points.", "false", listOf("true", "false")),
-        HouseRuleSpec("skunkScoringEnabled", "Cribbage Skunk / Double-Skunk", "Award 2× Match win if opponent finishes under 91 (4× under 61).", "true", listOf("true", "false")),
+        HouseRuleSpec("skunkScoringEnabled", "Cribbage Skunk / Double-Skunk", "121-point game: 2× win if the opponent finishes under 91 (4× under 61). 61-point game: 2× under 31.", "true", listOf("true", "false")),
         HouseRuleSpec("anchorRank", "Sevens Anchor Rank", "Starting rank that opens each suit row.", "7", listOf("6", "7", "8")),
         HouseRuleSpec("bustCeiling", "99 Bust Ceiling", "Maximum running total before busting.", "99", listOf("99", "100"))
     )

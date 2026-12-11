@@ -329,7 +329,7 @@ object HouseRuleFormatter {
                 "Off: All valid hand and crib points are scored automatically with no missed-point steals."
             }
             "skunkScoringEnabled" -> if (selectedValue == "true") {
-                "On: Winning a 121-point game while your opponent is below 91 awards a Skunk (2× win); below 61 awards a Double Skunk (4× win)."
+                "On: Winning a 121-point game while your opponent is below 91 awards a Skunk (2× win); below 61 awards a Double Skunk (4× win). In a 61-point game, finishing below 31 is a Skunk (2× win)."
             } else {
                 "Off: Every win counts as 1 standard match point regardless of margin."
             }

@@ -80,7 +80,7 @@
     "requirePureSequence": "Exige al menos una escalera natural sin comodines (Indian Rummy).",
     "cribbageTarget": "Partida corta a 61 puntos o tablero completo a 121.",
     "mugginsEnabled": "Permite a los rivales reclamar puntos que olvides contar.",
-    "skunkScoringEnabled": "Victoria doble (2×) si el rival queda bajo 91, o cuádruple (4×) bajo 61.",
+    "skunkScoringEnabled": "Partida a 121: victoria doble (2×) si el rival queda bajo 91, o cuádruple (4×) bajo 61. Partida a 61: 2× bajo 31.",
     "anchorRank": "Valor inicial que abre la fila de cada palo.",
     "bustCeiling": "Total acumulado máximo antes de pasarse y perder una vida.",
     "viewingYakuEnabled": "Activa los Yaku de 5 pts Hanami-zake y Tsukimi-zake en Koi-Koi.",

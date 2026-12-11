@@ -80,7 +80,7 @@
     "requirePureSequence": "Mindestens eine reine Straße ohne Joker erforderlich (Indisches Rommé).",
     "cribbageTarget": "Kurzes Spiel bis 61 oder volles Brett bis 121 Punkte.",
     "mugginsEnabled": "Gegner dürfen übersehene Handpunkte beanspruchen.",
-    "skunkScoringEnabled": "2× Sieg bei Gegner unter 91 Punkten, 4× unter 61.",
+    "skunkScoringEnabled": "121-Punkte-Spiel: 2× Sieg bei Gegner unter 91, 4× unter 61. 61-Punkte-Spiel: 2× unter 31.",
     "anchorRank": "Startwert, mit dem jede Farbreihe eröffnet wird.",
     "bustCeiling": "Maximaler Gesamtwert vor dem Überkaufen.",
     "viewingYakuEnabled": "Aktiviert die 5-Pkt.-Yaku Mond- und Kirschblütenschau im Koi-Koi.",

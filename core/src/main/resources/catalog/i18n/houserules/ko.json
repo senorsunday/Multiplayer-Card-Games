@@ -80,7 +80,7 @@
     "requirePureSequence": "와일드 없는 순수 런 1조 이상이 필수입니다(인디언 러미).",
     "cribbageTarget": "61점 단축전 또는 121점 정규 보드.",
     "mugginsEnabled": "상대가 놓친 손패 점수를 외쳐 가로챌 수 있습니다.",
-    "skunkScoringEnabled": "상대 91점 미만 2승, 61점 미만 4승으로 인정합니다.",
+    "skunkScoringEnabled": "121점 게임: 상대 91점 미만 2승, 61점 미만 4승. 61점 게임: 31점 미만 2승.",
     "anchorRank": "각 무늬 줄을 여는 시작 숫자입니다.",
     "bustCeiling": "버스트 판정이 나는 누적 합계 상한입니다.",
     "viewingYakuEnabled": "코이코이에서 5점짜리 달맞이·꽃놀이 야쿠를 켭니다.",

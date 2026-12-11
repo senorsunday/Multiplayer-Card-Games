@@ -80,7 +80,7 @@
     "requirePureSequence": "Exige au moins une suite naturelle sans joker (Rami indien).",
     "cribbageTarget": "Partie courte en 61 pts ou plateau complet en 121 pts.",
     "mugginsEnabled": "Autorise l'adversaire à prendre vos points oubliés.",
-    "skunkScoringEnabled": "Victoire double (2×) sous 91 pts adverses, quadruple (4×) sous 61.",
+    "skunkScoringEnabled": "Partie en 121 : victoire double (2×) sous 91 pts adverses, quadruple (4×) sous 61. Partie en 61 : 2× sous 31.",
     "anchorRank": "Rang de départ ouvrant la ligne de chaque couleur.",
     "bustCeiling": "Total cumulé maximal avant de dépasser et perdre une vie.",
     "viewingYakuEnabled": "Active les Yaku 5 pts Hanami-zake et Tsukimi-zake au Koi-Koi.",

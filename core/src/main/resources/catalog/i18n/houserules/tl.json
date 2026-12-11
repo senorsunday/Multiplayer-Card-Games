@@ -80,7 +80,7 @@
     "requirePureSequence": "Kailangan ng kahit isang purong escalera na walang wild (Indian Rummy).",
     "cribbageTarget": "Maikling laro hanggang 61 o buong board hanggang 121.",
     "mugginsEnabled": "Puwedeng kunin ng kalaban ang mga puntos na nakaligtaan mong bilangin.",
-    "skunkScoringEnabled": "2× panalo kapag wala pang 91 ang kalaban (4× kapag wala pang 61).",
+    "skunkScoringEnabled": "Larong 121: 2× panalo kapag wala pang 91 ang kalaban (4× kapag wala pang 61). Larong 61: 2× kapag wala pang 31.",
     "anchorRank": "Panimulang numero na nagbubukas sa bawat hanay ng suit.",
     "bustCeiling": "Pinakamataas na kabuuang bilang bago matalo sa round.",
     "viewingYakuEnabled": "I-on ang 5-pt Hanami-zake at Tsukimi-zake sa Koi-Koi.",

@@ -80,7 +80,7 @@
     "requirePureSequence": "Exige ao menos uma sequência natural sem coringas (Indian Rummy).",
     "cribbageTarget": "Partida curta até 61 ou tabuleiro completo até 121.",
     "mugginsEnabled": "Permite que o rival reclame pontos que você esqueceu de somar.",
-    "skunkScoringEnabled": "Vitória 2× com rival abaixo de 91, ou 4× abaixo de 61.",
+    "skunkScoringEnabled": "Partida de 121: vitória 2× com rival abaixo de 91, ou 4× abaixo de 61. Partida de 61: 2× abaixo de 31.",
     "anchorRank": "Valor inicial que abre a fileira de cada naipe.",
     "bustCeiling": "Soma máxima antes de estourar e perder uma vida.",
     "viewingYakuEnabled": "Ativa os Yaku de 5 pts da Lua e Cerejeira no Koi-Koi.",

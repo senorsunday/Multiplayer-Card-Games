@@ -80,7 +80,7 @@
     "requirePureSequence": "胡牌宣言至少需要一组不含百搭的自然顺子。",
     "cribbageTarget": "61 分短局或 121 分标准全盘。",
     "mugginsEnabled": "允许对手指出并拿走你漏算的手牌分数。",
-    "skunkScoringEnabled": "对手未满 91 分算 2 胜，未满 61 分算 4 胜。",
+    "skunkScoringEnabled": "121 分局：对手未满 91 分算 2 胜，未满 61 分算 4 胜。61 分局：未满 31 分算 2 胜。",
     "anchorRank": "每个花色接龙起始的锚点点数。",
     "bustCeiling": "累计总和超过该上限即爆分扣命。",
     "viewingYakuEnabled": "在花札来来中启用 5 分花见酒与月见酒役牌。",

@@ -80,7 +80,7 @@
     "requirePureSequence": "宣告食糊最少要有一組唔用百搭嘅純順子。",
     "cribbageTarget": "61分短局或者121分標準全盤。",
     "mugginsEnabled": "容許對手搶走你數漏咗嘅手牌分數。",
-    "skunkScoringEnabled": "對手未夠91分計2勝，未夠61分計4勝。",
+    "skunkScoringEnabled": "121分局：對手未夠91分計2勝，未夠61分計4勝。61分局：未夠31分計2勝。",
     "anchorRank": "每門花色接龍開頭嘅起手點數。",
     "bustCeiling": "累積總數超過上限就爆分扣命。",
     "viewingYakuEnabled": "開啟花札5分賞月同賞花兩張役牌。",

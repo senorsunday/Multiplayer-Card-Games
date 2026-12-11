@@ -80,7 +80,7 @@
     "requirePureSequence": "Richiede almeno una scala naturale senza Jolly (Ramino Indiano).",
     "cribbageTarget": "Partita breve a 61 pt o tabellone completo a 121 pt.",
     "mugginsEnabled": "Permette agli avversari di reclamare i punti dimenticati.",
-    "skunkScoringEnabled": "Vittoria 2× sotto 91 punti avversari, 4× sotto 61.",
+    "skunkScoringEnabled": "Partita a 121: vittoria 2× sotto 91 punti avversari, 4× sotto 61. Partita a 61: 2× sotto 31.",
     "anchorRank": "Valore iniziale che apre la fila di ogni seme.",
     "bustCeiling": "Totale massimo prima di sballare e perdere una vita.",
     "viewingYakuEnabled": "Attiva gli Yaku da 5 pt Luna e Ciliegi a Koi-Koi.",
