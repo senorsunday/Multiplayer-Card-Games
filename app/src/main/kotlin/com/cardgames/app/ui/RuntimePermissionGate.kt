@@ -27,7 +27,7 @@ class RuntimePermissionGate internal constructor(
             onGranted()
             return
         }
-        launchRequest(missing.toTypedArray()) { results ->
+        launchRequest(AppPermissions.runtimeRequestFor(missing)) { results ->
             val stillMissing = missing.filter { perm ->
                 results[perm] != true && !AppPermissions.hasPermission(context, perm)
             }
@@ -55,7 +55,7 @@ class RuntimePermissionGate internal constructor(
             onComplete(true, true, emptyList())
             return
         }
-        launchRequest(missing.toTypedArray()) { results ->
+        launchRequest(AppPermissions.runtimeRequestFor(missing)) { results ->
             fun isGranted(perm: String): Boolean =
                 results[perm] == true || AppPermissions.hasPermission(context, perm)
 

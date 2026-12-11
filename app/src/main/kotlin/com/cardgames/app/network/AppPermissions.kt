@@ -150,6 +150,18 @@ object AppPermissions {
     fun missingPermissions(context: Context, permissions: Collection<String>): List<String> =
         permissions.distinct().filterNot { hasPermission(context, it) }
 
+    /**
+     * The permission array to hand to the runtime request for [missing]. Some Android 12 / 12L
+     * releases ignore a request for ACCESS_FINE_LOCATION alone, so an approximate-only user could
+     * never upgrade to precise location: whenever fine location is requested, coarse is included
+     * in the same request even if it is already granted.
+     */
+    fun runtimeRequestFor(missing: List<String>): Array<String> {
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        return if (fine in missing && coarse !in missing) (missing + coarse).toTypedArray() else missing.toTypedArray()
+    }
+
     fun hasNearbyPermissions(context: Context): Boolean =
         hasAllPermissions(context, nearbyPermissionsForSdk())
 
