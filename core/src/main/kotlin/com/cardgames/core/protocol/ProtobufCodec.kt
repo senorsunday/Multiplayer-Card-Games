@@ -381,6 +381,9 @@ object TableMessageProtobufCodec {
                 if (message.botHeldSeats.isNotEmpty()) {
                     writePackedInt32(10, message.botHeldSeats.sorted())
                 }
+                require(message.dealScoreLedger.size <= MAX_PROTO_LEDGER_ENTRIES) {
+                    "ResyncState score ledger exceeds maximum of $MAX_PROTO_LEDGER_ENTRIES deals"
+                }
                 for (entry in message.dealScoreLedger) {
                     writeMessage(11) {
                         writeInt32(1, entry.dealNumber, writeDefault = true)
@@ -509,6 +512,7 @@ object TableMessageProtobufCodec {
     private const val MAX_PROTO_SEATS = 64
     private const val MAX_PROTO_DECK_ITEMS = 1024
     const val MAX_PROTO_ACTIONS = 16_384
+    const val MAX_PROTO_LEDGER_ENTRIES = 256
 
     private fun readLobbySync(r: ProtoReader): TableMessage.LobbySync {
         var matchId = ""
@@ -1076,9 +1080,10 @@ object TableMessageProtobufCodec {
                             else -> sub.skipField(st and 0x07)
                         }
                     }
-                    if (ledger.size < 256) {
-                        ledger += DealScoreEntry(dealNumber = dNum, deltasBySeat = deltas, totalsBySeat = totals)
+                    require(ledger.size < MAX_PROTO_LEDGER_ENTRIES) {
+                        "ResyncState score ledger exceeds maximum of $MAX_PROTO_LEDGER_ENTRIES deals"
                     }
+                    ledger += DealScoreEntry(dealNumber = dNum, deltasBySeat = deltas, totalsBySeat = totals)
                 }
                 else -> r.skipField(wire)
             }
