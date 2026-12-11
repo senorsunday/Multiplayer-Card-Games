@@ -58,6 +58,8 @@ class MultiplayerSessionCoordinator(
     var onRulesPreviewReceived: (TableMessage.LobbyRulesPreview) -> Unit = {},
     var onResyncRequested: (fromPeerId: String, msg: TableMessage.ResyncRequest) -> Unit = { _, _ -> },
     var onResyncStateReceived: (TableMessage.ResyncState) -> Unit = {},
+    /** The Hub's view of this device's Seat (or of the table, for a Spectator): the Guest's table. */
+    var onSeatViewReceived: (TableMessage.SeatView) -> Unit = {},
     var onBotTakeoverReceived: (TableMessage.SeatBotTakeover) -> Unit = {},
     var onRuleProposalApproved: (key: String, value: String) -> Unit = { _, _ -> },
     var onAutoResyncNeeded: (matchId: String) -> Unit = {},
@@ -411,17 +413,32 @@ class MultiplayerSessionCoordinator(
         }
     }
 
+    /**
+     * Sends a move made on this device to the Hub. The Hub itself sends nothing: its Guests learn
+     * every move from their next Seat View, since a raw move (such as cards passed) can name cards
+     * that aren't theirs to see.
+     */
     fun broadcastMove(matchId: String, seatIndex: Int, encodedAction: String) {
+        val cur = _roomState.value
+        if (cur.isHost) return
         moveSeqCounter++
-        transport?.broadcast(
-            TableMessage.SeatMove(
-                matchId = matchId,
-                sequenceNumber = moveSeqCounter,
-                seatIndex = seatIndex,
-                encodedAction = encodedAction
-            )
+        val move = TableMessage.SeatMove(
+            matchId = matchId,
+            sequenceNumber = moveSeqCounter,
+            seatIndex = seatIndex,
+            encodedAction = encodedAction
         )
+        val host = cur.hostPeerId
+        if (host.isNotBlank() && host != localPeerId) transport?.sendToPeer(host, move) else transport?.broadcast(move)
     }
+
+    /** The Hub sends [view] to the Guest [targetPeerId]. */
+    fun sendSeatView(targetPeerId: String, view: TableMessage.SeatView) {
+        transport?.sendToPeer(targetPeerId, view)
+    }
+
+    /** Peers connected right now, as the live transport sees them. */
+    fun connectedPeerIds(): Set<String> = transport?.connectedPeerIds().orEmpty()
 
     /** Proposes a between-deal Drop-In house-rule change and broadcasts it to all peers (Issue #55). */
     fun proposeHouseRule(key: String, value: String): String {
@@ -532,6 +549,14 @@ class MultiplayerSessionCoordinator(
         val matchId = activeMatchId
 
         val wasHost = cur.hostPeerId.isNotBlank() && droppedPeerId == cur.hostPeerId
+        if (wasHost && activeMatchId != null) {
+            // Only the Hub holds the deal (Guests see Seat Views), so no Guest can take over a Match.
+            _roomState.value = cur.copy(
+                disconnectedPeerIds = nextDisc,
+                statusMessage = "The Hub disconnected. The Match continues when they're back."
+            )
+            return
+        }
         if (wasHost) {
             val electedHost = electBackupHost(activeSeats, nextDisc, oldHostPeerId = droppedPeerId)
             if (electedHost == localPeerId) {
@@ -737,18 +762,13 @@ class MultiplayerSessionCoordinator(
                     }
                 }
                 tableSession?.dispatchMessage(fromPeerId, msg)
-                val forward = cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                // Only the Hub applies moves; Guests see them in their next Seat View. The Hub doesn't pass
+                // moves on, since a move can name cards other Players mustn't see.
+                if (!cur.isHost) return
                 val accept = acceptRemoteSeatMove
                 if (accept != null) {
-                    // Moves arrive on several connection threads. The Hub applies each one and passes it on
-                    // in one ordered step, and only passes on moves it accepted.
-                    synchronized(seatMoveLock) {
-                        if (accept(msg.matchId, msg.seatIndex, msg.encodedAction) && forward) {
-                            (transport as? CompositePeerTransport)?.forwardToOtherMembers(fromPeerId, msg)
-                        }
-                    }
-                } else if (forward) {
-                    (transport as? CompositePeerTransport)?.forwardToOtherMembers(fromPeerId, msg)
+                    // Moves arrive on several connection threads; the Hub applies them one at a time.
+                    synchronized(seatMoveLock) { accept(msg.matchId, msg.seatIndex, msg.encodedAction) }
                 }
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
@@ -792,6 +812,14 @@ class MultiplayerSessionCoordinator(
                     )
                 }
                 onResyncStateReceived(msg)
+            }
+            is TableMessage.SeatView -> {
+                // Only the Hub's views count, and never on the Hub itself.
+                if (cur.isHost) return
+                if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return
+                activeMatchId = msg.matchId
+                _roomState.update { state -> state.copy(disconnectedPeerIds = state.disconnectedPeerIds - localPeerId) }
+                onSeatViewReceived(msg)
             }
             is TableMessage.SeatBotTakeover -> {
                 if (cur.hostPeerId.isNotBlank() && fromPeerId.isNotBlank() && fromPeerId != cur.hostPeerId) return

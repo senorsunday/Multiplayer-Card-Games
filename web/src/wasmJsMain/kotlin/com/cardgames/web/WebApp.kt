@@ -263,12 +263,15 @@ class WebAppState {
             notice = "That turn link is damaged or its signature doesn't check out."
             return
         }
-        val preset = registry.getPreset(packet.resyncState.presetId)
-        if (preset == null) {
+        if (packet.isReply) {
+            notice = "That's a reply code. Open it on the table that sent the turn."
+            return
+        }
+        if (registry.getPreset(packet.presetId) == null) {
             notice = "That turn is for a game this version doesn't know."
             return
         }
-        val session = runCatching { TurnGuestSession(profile, packet, preset) }.getOrNull()
+        val session = runCatching { TurnGuestSession(profile, packet) }.getOrNull()
         if (session == null) {
             notice = "Couldn't rebuild that table from the turn code."
             return

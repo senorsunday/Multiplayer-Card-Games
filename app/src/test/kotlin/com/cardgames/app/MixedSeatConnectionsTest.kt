@@ -73,6 +73,18 @@ class MixedSeatConnectionsTest {
         vm.sessionCoordinator.joinRoom(roomCode, hostPeerId = hostId, transportKind = kind)
     }
 
+    /** A Guest plays its first legal card (or its first action) from its Seat View, as a Player would. */
+    private fun guestMove(vm: AppViewModel): Boolean {
+        val snap = vm.table().snapshot()
+        val card = snap.handCards.firstOrNull { it.id in snap.legalCardIds }
+        if (card != null) {
+            vm.toggleCardSelection(card)
+            return vm.playSelectedCards()
+        }
+        val action = snap.actionButtons.firstOrNull() ?: return false
+        return vm.triggerTableAction(action.id)
+    }
+
     @Test
     fun compositeRoutesPerMemberAndForwardsAcrossMembers() {
         val lan = InMemoryTransportHub(starHostPeerId = "hub")
@@ -238,17 +250,17 @@ class MixedSeatConnectionsTest {
                 val before = c.currentActionHistory().size
                 when (c.snapshot().activeSeatIndex) {
                     0 -> assertTrue(host.triggerTurnTimeoutAutoPlay())
-                    1 -> assertTrue(bob.triggerTurnTimeoutAutoPlay())
-                    2 -> assertTrue(dan.triggerTurnTimeoutAutoPlay())
+                    1 -> assertTrue(guestMove(bob))
+                    2 -> assertTrue(guestMove(dan))
                     3 -> {
                         assertTrue("The Hub offers Carol's turn", host.uiState.value.pendingTurnSyncPrompt)
                         val code = host.exportCurrentTurnCode()!!
                         assertNotNull(carol.importTurnCode(code))
-                        var guard = 0
-                        while (carol.table().snapshot().activeSeatIndex == 3 && !carol.table().isDealComplete() && guard++ < 6) {
-                            assertTrue(carol.triggerTurnTimeoutAutoPlay())
-                        }
-                        if (carol.table().currentActionHistory().size == before) {
+                        // Carol sees only her own hand and makes one move; a turn with a follow-up
+                        // choice comes back to her in the Hub's next code.
+                        assertTrue(carol.table().isSeatViewMirror)
+                        assertEquals(c.snapshot(defaultViewerSeat = 3, forceViewerSeat = true).handCards, carol.table().snapshot().handCards)
+                        if (!guestMove(carol)) {
                             // A blocked hand (empty stock, nothing playable) has no move to send.
                             stuck = true
                             return@repeat
@@ -260,8 +272,11 @@ class MixedSeatConnectionsTest {
                     }
                 }
                 if (c.currentActionHistory().size == before) stuck = true
-                assertEquals("Bob stays in step", c.currentActionHistory(), bob.table().currentActionHistory())
-                assertEquals("Dan stays in step (moves cross from Wi-Fi to relay)", c.currentActionHistory(), dan.table().currentActionHistory())
+                // Guests follow the Hub's Seat Views: same position, and only their own hand.
+                assertEquals("Bob stays in step", c.currentActionHistory().size, bob.table().currentActionHistory().size)
+                assertEquals("Dan stays in step", c.currentActionHistory().size, dan.table().currentActionHistory().size)
+                assertEquals(c.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, bob.table().snapshot().handCards)
+                assertEquals(c.snapshot(defaultViewerSeat = 2, forceViewerSeat = true).handCards, dan.table().snapshot().handCards)
             }
             assertFalse("Every turn moved the game on", stuck)
             assertTrue("Carol played by turn code", turnCodeRounds >= 3)
@@ -299,7 +314,7 @@ class MixedSeatConnectionsTest {
 
             var bobGuard = 0
             while (host.table().snapshot().activeSeatIndex == 1 && bobGuard++ < 6) {
-                assertTrue(bob.triggerTurnTimeoutAutoPlay())
+                assertTrue(guestMove(bob))
             }
             val after = host.uiState.value.seatConnections!!
             assertEquals("Applied once Bob's turn ended", ConnectionKind.PASS_AND_PLAY, after.connections[1])

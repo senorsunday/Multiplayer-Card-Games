@@ -583,9 +583,9 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
             return
         }
         when (message) {
-            is TableMessage.ResyncState -> {
-                val preset = app.registry.getPreset(message.presetId) ?: return onStatus("The host is playing a game this version doesn't know.")
-                val s = GuestSession(app.profile, app.registry, link, peerId, message, preset)
+            is TableMessage.SeatView -> {
+                val s = runCatching { GuestSession(app.profile, link, peerId, message) }.getOrNull()
+                    ?: return onStatus("The host is playing a game this version doesn't know.")
                 session = s
                 app.pendingGuestLink = null
                 app.open(WebScreen.Table(s))

@@ -7,6 +7,7 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.QrCodeDecoder
 import com.cardgames.core.model.QrCodeEncoder
 import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.protocol.MessageTurnCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -36,7 +37,23 @@ class CompactTurnCodeTest {
             if (c.isDealComplete()) return@repeat
             if (!c.stepAiTurnIfNeeded()) c.autoPlayForTimeout(c.snapshot().activeSeatIndex)
         }
-        return MessageTurnCodec.createSignedPacket(c.exportResyncState(), host, 3, "Your turn")
+        return MessageTurnCodec.createViewPacket(
+            SeatViews.forSeat(c, 1, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false), presetId, host, 3, "Your turn"
+        )
+    }
+
+    @Test
+    fun repliesCarryOnlyTheMovesAndStillVerify() {
+        val reply = MessageTurnCodec.createReplyPacket("mcg-1a2b3c4d", "hearts", 1, 12, 1, listOf("PLAY:1:3,17,40"), guest, 4, "Guest played")
+        val code = MessageTurnCodec.encode(reply)
+        val back = MessageTurnCodec.decode(code)
+        assertEquals(reply, back)
+        assertTrue(back.verifySignature())
+        assertTrue(back.isReply)
+        println("REPLY-SIZE code=${code.length}")
+        assertTrue("reply is ${code.length} chars", code.length < 260)
+        // Moving the reply to another position breaks its signature.
+        assertTrue(!back.copy(position = 11).verifySignature())
     }
 
     @Test
@@ -60,12 +77,15 @@ class CompactTurnCodeTest {
         for ((id, seats) in listOf("hearts" to 4, "gin-rummy" to 2)) {
             val packet = packetFor(id, seats)
             // The size check must cover a code with moves in it, not just a fresh deal.
-            assertTrue("$id recorded no moves", packet.resyncState.actionHistory.isNotEmpty())
+            assertTrue("$id recorded no moves", packet.position > 0)
             val code = MessageTurnCodec.encode(packet)
             val qrText = MessageTurnCodec.qrPayload(code)
             val matrix = QrCodeEncoder.encode(qrText)
             println("TURN-SIZE $id code=${code.length} qr=${qrText.length} version=${matrix.version}")
-            assertTrue("$id turn code is ${code.length} chars", code.length < 700)
+            // A Seat View (the Guest's hand and the face-up cards) instead of the whole deal: a bit
+            // larger than a seed and moves, still a QR code a phone camera reads at a glance.
+            assertTrue("$id turn code is ${code.length} chars", code.length < 800)
+            assertTrue("$id needs QR version ${matrix.version}", matrix.version <= 18)
             assertEquals(qrText, QrCodeDecoder.decodeMatrix(matrix))
         }
     }

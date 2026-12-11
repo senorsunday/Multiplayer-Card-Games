@@ -412,6 +412,13 @@ object TableMessageProtobufCodec {
                 writeString(2, message.newHostPeerId)
                 writeInt32(3, message.term, writeDefault = true)
             }
+            is TableMessage.SeatView -> writeMessage(26) {
+                writeString(1, message.matchId)
+                writeSInt32(2, message.seatIndex, writeDefault = true)
+                writeInt32(3, message.dealNumber, writeDefault = true)
+                writeInt32(4, message.position, writeDefault = true)
+                writeBytes(5, message.view, writeDefault = true)
+            }
         }
     }.toByteArray()
 
@@ -453,6 +460,7 @@ object TableMessageProtobufCodec {
                 23 -> readResyncState(sub)
                 24 -> readSeatBotTakeover(sub)
                 25 -> readHostMigration(sub)
+                26 -> readSeatView(sub)
                 else -> result
             }
         }
@@ -902,6 +910,26 @@ object TableMessageProtobufCodec {
             }
         }
         return TableMessage.PeerHello(room, peerId, name, isSpectator)
+    }
+
+    private fun readSeatView(r: ProtoReader): TableMessage.SeatView {
+        var matchId = ""
+        var seat = 0
+        var deal = 0
+        var position = 0
+        var view = ByteArray(0)
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> matchId = r.readString()
+                2 -> seat = r.readSInt32()
+                3 -> deal = r.readInt32()
+                4 -> position = r.readInt32()
+                5 -> view = r.readBytes()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return TableMessage.SeatView(matchId, seat, deal, position, view)
     }
 
     private fun readSeatMove(r: ProtoReader): TableMessage.SeatMove {

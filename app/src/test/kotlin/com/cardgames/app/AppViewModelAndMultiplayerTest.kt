@@ -110,8 +110,13 @@ class AppViewModelAndMultiplayerTest {
 
         var bobSyncedLobby: TableMessage.LobbySync? = null
         var bobReceivedMove: String? = null
+        var aliceReceivedMove: String? = null
 
-        val hostCoord = MultiplayerSessionCoordinator(profile = alice, transport = aliceTransport)
+        val hostCoord = MultiplayerSessionCoordinator(
+            profile = alice,
+            transport = aliceTransport,
+            onRemoteSeatMove = { _, _, encoded -> aliceReceivedMove = encoded }
+        )
         val guestCoord = MultiplayerSessionCoordinator(
             profile = bob,
             transport = bobTransport,
@@ -137,8 +142,12 @@ class AppViewModelAndMultiplayerTest {
         assertEquals(2, syncedLobby.seats.size)
         assertEquals("match-p2p-1", guestCoord.tableSession?.matchId)
 
+        // The Hub's moves reach Guests only inside Seat Views; a Guest's move goes to the Hub.
         hostCoord.broadcastMove("match-p2p-1", seatIndex = 0, encodedAction = "ACT:0:BID_4")
-        assertEquals("ACT:0:BID_4", bobReceivedMove)
+        assertEquals(null, bobReceivedMove)
+        guestCoord.broadcastMove("match-p2p-1", seatIndex = 1, encodedAction = "ACT:1:BID_4")
+        assertEquals("ACT:1:BID_4", aliceReceivedMove)
+        assertEquals(null, bobReceivedMove)
     }
 
     @Test
