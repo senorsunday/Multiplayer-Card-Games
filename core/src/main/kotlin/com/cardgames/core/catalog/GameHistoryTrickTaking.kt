@@ -669,7 +669,7 @@ internal fun trickTakingHistories(): Map<String, GameHistoryAndLore> = mapOf(
         history = "Tute Cabrero ('Furious' or 'Cutthroat' Tute) is Argentina, Uruguay, and Spain's most fiendish 3–5 player Tute variation—famous for its 'High-or-Low' survival scoring where ONLY the single highest and single lowest scores escape penalty!",
         funFacts = listOf(
                 "The word 'Tute' comes from Italian 'tutti' ('all'), originally referring to holding all four Kings or Knights in 19th-century Spain—before spreading across Spain and Latin America.",
-                "Tute Cabrero ('Grumpy' or 'Vexing' Tute) earned its playful Spanish nickname because players who win either the MOST or the FEWEST points are punished, keeping table rivalries lively."
+                "Tute Cabrero ('Grumpy' or 'Vexing' Tute) earned its playful Spanish nickname because players who win neither the MOST nor the FEWEST points are punished, keeping table rivalries lively."
             ),
         sources = listOf(HistoricalSources.PAGAT_MAIN, HistoricalSources.PARLETT_PENGUIN)
     ),
