@@ -265,6 +265,7 @@ object RulesetCodec {
     private const val MAX_SHARE_CODE_CHARS = (MAX_CANONICAL_CHARS * 4 + 2) / 3 + 64
     private const val MAX_CANONICAL_LINES = 256
     private const val MAX_HOUSE_RULES = 128
+    private const val MAX_HOUSE_RULE_VALUE_CHARS = 256
     private const val MAX_CUSTOM_TAGS = 32
 
     fun decodeCanonical(raw: String): Ruleset {
@@ -283,7 +284,8 @@ object RulesetCodec {
             when {
                 key.startsWith("hr.") -> {
                     require(houseRules.size < MAX_HOUSE_RULES) { "Too many house rules in share code" }
-                    houseRules[unescape(key.removePrefix("hr.")).take(64)] = value.take(128)
+                    // 256 keeps long list-valued rules (e.g. all 17 customSuits IDs, 136 chars) intact.
+                    houseRules[unescape(key.removePrefix("hr.")).take(64)] = value.take(MAX_HOUSE_RULE_VALUE_CHARS)
                 }
                 key == "tag" -> if (value.isNotEmpty() && tags.size < MAX_CUSTOM_TAGS) {
                     tags += value.filter { !it.isISOControl() }.take(48)
