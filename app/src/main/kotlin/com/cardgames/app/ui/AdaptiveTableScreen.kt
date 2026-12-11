@@ -2892,7 +2892,7 @@ private fun DropInRuleProposalDialog(
 ) {
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
-    val specs = preset.houseRuleSpecs.filter { it.allowedValues.size >= 2 }
+    val specs = com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset).filter { it.allowedValues.size >= 2 }
     var selectedSpec by remember(preset.id) { mutableStateOf(specs.firstOrNull()) }
     var selectedValue by remember(selectedSpec) {
         val sp = selectedSpec

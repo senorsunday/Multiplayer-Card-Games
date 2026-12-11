@@ -245,8 +245,26 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             .takeIf { connections.values.filter { it.isLocal }.toSet().size > 1 }
     )
 
+    // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
+    val ruleAdvice = remember(preset, ruleset, seatCount, localeCode) {
+        com.cardgames.core.model.HouseRuleAdvisor.review(preset, ruleset, seatCount, localeCode)
+    }
+    val simplifiedNotice = remember(preset.id, localeCode) {
+        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, localeCode) { targetId ->
+            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(targetId, localeCode)?.displayName ?: targetId
+        }
+    }
+
     Page(preset.displayName, onBack = { app.back() }) {
         Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
+        if (simplifiedNotice != null) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode), fontWeight = FontWeight.SemiBold)
+                    Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         OutlinedTextField(
             value = myName,
             onValueChange = { myName = it.take(24); seats.firstOrNull()?.name = myName },
@@ -306,6 +324,23 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             }
         }
         RulesSection(preset, ruleset, localeCode) { ruleset = it }
+        val blockedRules = ruleAdvice.filter { it.blocking }
+        val ruleWarnings = ruleAdvice.filterNot { it.blocking }
+        if (blockedRules.isNotEmpty() || ruleWarnings.isNotEmpty()) {
+            Column(
+                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (blockedRules.isNotEmpty()) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                    blockedRules.forEach { Text("• ${it.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+                if (ruleWarnings.isNotEmpty()) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
+                    ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        }
         if (problems.isNotEmpty()) {
             Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
                 problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -317,7 +352,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 WebPrefs.saveProfile(app.profile)
                 startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
             },
-            enabled = problems.isEmpty(),
+            enabled = problems.isEmpty() && ruleAdvice.none { it.blocking },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) { Text("Start Match", style = MaterialTheme.typography.titleMedium) }
     }
@@ -328,7 +363,8 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
 @Composable
 private fun RulesSection(preset: com.cardgames.core.catalog.PresetMetadata, ruleset: com.cardgames.core.model.Ruleset, loc: String, onChange: (com.cardgames.core.model.Ruleset) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val specs = preset.houseRuleSpecs
+    // Only house rules that change play for this preset.
+    val specs = remember(preset.id) { com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset) }
     val turnBased = preset.playTempo == com.cardgames.core.model.PlayTempo.TURN_BASED
     if (specs.isEmpty() && !turnBased) return
     OutlinedButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth()) {

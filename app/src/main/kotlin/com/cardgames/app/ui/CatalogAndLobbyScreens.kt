@@ -253,7 +253,7 @@ fun HouseRuleEditorScreen(
                     }
                 }
 
-                items(preset.houseRuleSpecs) { spec ->
+                items(com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset)) { spec ->
                     val current = ruleset.stringRule(spec.key, spec.defaultValue)
                     val localizedTitle = HouseRuleFormatter.formatRuleTitle(spec, activeLocale.code)
                     val localizedDesc = HouseRuleFormatter.formatRuleDescription(spec, activeLocale.code)

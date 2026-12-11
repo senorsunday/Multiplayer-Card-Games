@@ -81,8 +81,9 @@ class GameTimeEstimatorTest {
         val swapHands = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("sevenSwapHands", "true"))
         assertTrue(swapHands.adjustedMaxMinutes > crazyBase.adjustedMaxMinutes)
 
-        val noStack = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("stackDrawPenalties", "false"))
-        assertTrue(noStack.adjustedMaxMinutes < crazyBase.adjustedMaxMinutes)
+        // Classic Crazy Eights does not stack draw penalties; turning stacking on lengthens play.
+        val stacked = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("stackDrawPenalties", "true"))
+        assertTrue(stacked.adjustedMaxMinutes > crazyBase.adjustedMaxMinutes)
 
         val dropInNoTimer = GameTimeEstimator.estimate(
             crazy,

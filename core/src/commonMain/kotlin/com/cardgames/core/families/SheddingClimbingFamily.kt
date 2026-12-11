@@ -1107,7 +1107,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "crazy-eights", "Crazy Eights / Mau-Mau", "Classic 52-card matching shedding where 8s are wild and House Rules turn face cards into action cards.",
             DeckSystemIds.FRENCH_52, 2, 16, setOf(3, 4, 6), "Global", setOf("Free-for-All"), setOf("Wild Cards"),
-            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "8", "twosDrawTwo" to "true", "stackDrawPenalties" to "true"),
+            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "8", "twosDrawTwo" to "false", "stackDrawPenalties" to "false"),
             "Be the first player to empty your Hand.", "Match the top card's suit or rank, or play an 8 to change suit.", "Winner scores points for cards left in opponents' Hands.",
             setOf("color-shift", "durak")
         ),

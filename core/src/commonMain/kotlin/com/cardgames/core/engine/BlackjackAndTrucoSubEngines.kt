@@ -33,7 +33,7 @@ data class BlackjackTableDealState(
 object BlackjackTableSubEngine {
 
     fun isBlackjackPreset(presetId: String): Boolean =
-        presetId in setOf("blackjack", "pontoon", "spanish-21", "ochko")
+        presetId in setOf("blackjack", "pontoon", "spanish-21", "ochko", "ochko-twenty-one")
 
     fun evaluateTotal(cards: List<Card>): Pair<Int, Boolean> {
         var total = 0
