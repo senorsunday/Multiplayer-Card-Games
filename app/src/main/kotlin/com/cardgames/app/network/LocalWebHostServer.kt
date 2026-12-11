@@ -600,11 +600,16 @@ class LocalWebHostServer(
         internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
             val trimmed = rawHost.trim().lowercase()
             if (trimmed.isEmpty()) return false
-            val hostOnly = if (trimmed.startsWith("[")) {
-                if (!trimmed.contains("]")) return false
-                trimmed.substringAfter("[").substringBefore("]")
-            } else {
-                trimmed.substringBefore(":")
+            val hostOnly = when {
+                // Bracketed HTTP authority (`[fd00::1]:8080`); drop any IPv6 zone (`%25wlan0`).
+                trimmed.startsWith("[") -> {
+                    if (!trimmed.contains("]")) return false
+                    trimmed.substringAfter("[").substringBefore("]").substringBefore('%')
+                }
+                // Bare IPv6 literal (e.g. a resolved NSD address `fd00::12` or `fe80::1%wlan0`).
+                trimmed.count { it == ':' } > 1 -> trimmed.substringBefore('%')
+                // IPv4 or hostname, optionally followed by `:port`.
+                else -> trimmed.substringBefore(":")
             }
             if (hostOnly == "localhost" || hostOnly == "::1") return true
             if (isValidLocalIpv4(hostOnly)) return true
