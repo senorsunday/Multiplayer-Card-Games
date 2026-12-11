@@ -1,5 +1,6 @@
 package com.cardgames.web
 
+import com.cardgames.core.multiplayer.RemoteMoveGate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -149,8 +150,8 @@ abstract class TableSession(val profile: PlayerProfile) {
     }
 
     companion object {
-        const val DEAL_STRIDE = 1_000_000
-        fun sequenceOf(deal: Int, index: Int) = deal * DEAL_STRIDE + index
+        const val DEAL_STRIDE = RemoteMoveGate.DEAL_STRIDE
+        fun sequenceOf(deal: Int, index: Int) = RemoteMoveGate.sequenceOf(deal, index)
     }
 }
 
@@ -478,16 +479,15 @@ class HubSession(
         if (move.matchId != controller.matchId || switcher.isPaused) return
         val outcome = relay.acceptFromLink(key, move.seatIndex, move.encodedAction)
         if (outcome is HubRelay.Outcome.Rejected) return
-        val entrySeat = move.encodedAction.split(":").getOrNull(1)?.toIntOrNull()
-        if (entrySeat != move.seatIndex) return
-        val isNextDeal = move.encodedAction.startsWith("ACT:${move.seatIndex}:NEXT_DEAL")
         // A guest may start the next Deal only once this one is over, and only from the position it
         // saw end, so a stale request can't skip a later Deal.
-        if (isNextDeal && !controller.isDealComplete()) return
-        val expected = TableSession.sequenceOf(controller.dealNumber, controller.currentActionHistory().size)
-        if (move.sequenceNumber != expected) {
-            relay.seatFor(key)?.let { sendResync(link, peerId, it) }
-            return
+        when (RemoteMoveGate.check(controller, move.seatIndex, move.encodedAction, move.sequenceNumber)) {
+            RemoteMoveGate.Verdict.IGNORE -> return
+            RemoteMoveGate.Verdict.RESYNC -> {
+                relay.seatFor(key)?.let { sendResync(link, peerId, it) }
+                return
+            }
+            RemoteMoveGate.Verdict.APPLY -> Unit
         }
         val before = controller.dealNumber
         val ok = controller.applySerializedAction(move.encodedAction)

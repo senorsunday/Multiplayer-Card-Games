@@ -184,4 +184,40 @@ class OfflineWebBuildTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun onOffOnWhileTheFirstDownloadRunsEndsWithOneVisibleDownload() {
+        val dir = Files.createTempDirectory("mcg_offline_web_vm").toFile()
+        val files = site(mapOf("index.html" to "<html>v1</html>".toByteArray()))
+        val firstEntered = CountDownLatch(1)
+        val releaseFirst = CountDownLatch(1)
+        var indexFetches = 0
+        val store = OfflineWebBuildStore(dir, sourceUrl = source) { url ->
+            val path = url.removePrefix(source)
+            if (path == "index.html" && synchronized(this) { ++indexFetches } == 1) {
+                firstEntered.countDown()
+                releaseFirst.await(5, TimeUnit.SECONDS)
+            }
+            ByteArrayInputStream(files[path] ?: throw IOException("404 $url"))
+        }
+        val repo = com.cardgames.app.data.LocalPersistenceRepository(Files.createTempDirectory("mcg_vm").toFile())
+        val vm = AppViewModel(repository = repo, offlineWebBuildStore = store)
+        try {
+            vm.setKeepOfflineWebBuild(true)
+            assertTrue(firstEntered.await(5, TimeUnit.SECONDS))
+            vm.setKeepOfflineWebBuild(false)
+            vm.setKeepOfflineWebBuild(true)
+            assertTrue("The second On shows its download", vm.uiState.value.offlineWebBuild.downloading)
+            releaseFirst.countDown()
+            val deadline = System.currentTimeMillis() + 10_000
+            while (vm.uiState.value.offlineWebBuild.downloading && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            assertFalse(vm.uiState.value.offlineWebBuild.downloading)
+            assertTrue("The last switch position (On) wins", store.isKept())
+            assertTrue(vm.uiState.value.offlineWebBuild.kept)
+            assertEquals("Only one more download ran", 2, indexFetches)
+        } finally {
+            releaseFirst.countDown()
+            dir.deleteRecursively()
+        }
+    }
 }

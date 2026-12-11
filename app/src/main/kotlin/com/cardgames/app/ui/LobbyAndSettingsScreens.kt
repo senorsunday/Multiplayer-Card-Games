@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -317,6 +318,7 @@ fun LobbySetupScreen(
             }
             val defaultLabel = GameplayLocalization.ui("defaultSuffix", activeLocale.code)
             AlertDialog(
+                modifier = Modifier.keyboardFocusRing(),
                 onDismissRequest = { showRenameDialog = false },
                 title = { Text(GameplayLocalization.ui("chooseGameName", activeLocale.code)) },
                 text = {
@@ -2987,6 +2989,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showRotateKeyConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showRotateKeyConfirm = false },
             title = { Text("Rotate Local Identity Key?", fontWeight = FontWeight.Bold) },
             text = {
@@ -3011,6 +3014,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showEraseDataConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showEraseDataConfirm = false },
             title = { Text("Erase All Local Data?", fontWeight = FontWeight.Bold) },
             text = {

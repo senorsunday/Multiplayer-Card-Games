@@ -1,5 +1,6 @@
 package com.cardgames.app.ui.theme
 
+import androidx.compose.ui.composed
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -79,14 +80,20 @@ fun CardGamesTheme(
  */
 @Composable
 private fun KeyboardFocusRingHost(content: @Composable () -> Unit) {
+    Box(Modifier.keyboardFocusRing()) { content() }
+}
+
+/**
+ * Draws the keyboard focus ring ([drawFocusRing]) around whichever control inside this element has
+ * focus. The theme puts one on the whole page; a dialog's content carries its own, as on Android.
+ */
+fun Modifier.keyboardFocusRing(): Modifier = composed {
     val mode = remember { KeyboardInputMode() }
     val outer = MaterialTheme.colorScheme.tertiary
     val inner = MaterialTheme.colorScheme.background
-    Box(
-        Modifier
-            .trackKeyboardInputMode(mode)
-            .then(FocusRingElement(mode, outer, inner))
-    ) { content() }
+    this
+        .trackKeyboardInputMode(mode)
+        .then(FocusRingElement(mode, outer, inner))
 }
 
 private data class FocusRingElement(val mode: KeyboardInputMode, val outer: Color, val inner: Color) :

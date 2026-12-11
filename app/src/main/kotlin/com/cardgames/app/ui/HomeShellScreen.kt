@@ -1,5 +1,9 @@
 package com.cardgames.app.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -275,28 +279,34 @@ fun HomeShellScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.statusBarsPadding().navigationBarsPadding()
                     ) {
-                        Spacer(Modifier.height(12.dp))
-                        for (item in navItems) {
-                            val selected = activeTab == item.tab
-                            NavigationRailItem(
-                                selected = selected,
-                                onClick = { onSelectTab(item.tab) },
-                                icon = { renderTabIcon(item) },
-                                label = {
-                                    Text(
-                                        text = item.label,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                        // A short window can't fit every destination: the rail scrolls rather than cutting one off.
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Spacer(Modifier.height(12.dp))
+                            for (item in navItems) {
+                                val selected = activeTab == item.tab
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = { onSelectTab(item.tab) },
+                                    icon = { renderTabIcon(item) },
+                                    label = {
+                                        Text(
+                                            text = item.label,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                },
-                                colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primary,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            )
+                            }
                         }
                     }
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))

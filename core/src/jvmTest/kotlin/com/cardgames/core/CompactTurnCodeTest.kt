@@ -104,4 +104,15 @@ class CompactTurnCodeTest {
         // A code-like name before the real link doesn't hide the link.
         assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
     }
+
+    @Test
+    fun aDictionaryMismatchIsReportedAsAVersionMismatch() {
+        val packet = packetFor("hearts", 4)
+        val frame = MessageTurnCodec.encodeCompressedBytes(packet)
+        val presetLen = frame[2].toInt() and 0xFF
+        // Pretend the sender had another dictionary.
+        frame[3 + presetLen] = (frame[3 + presetLen].toInt() xor 0x5A).toByte()
+        val error = assertThrows(IllegalArgumentException::class.java) { MessageTurnCodec.decodeCompressedBytes(frame) }
+        assertTrue(error.message!!.contains("different version"))
+    }
 }

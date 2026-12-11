@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -1804,6 +1805,7 @@ fun AdaptiveTableScreen(
         val displayScoring = localizedPreset?.scoringSummary?.takeIf { it.isNotBlank() }
             ?: snapshot.preset.quickRules.scoringSummary
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showQuickRules = false },
             title = { Text("$localizedPresetName • ${strings.quickRules}") },
             text = {
@@ -2478,6 +2480,7 @@ private fun ScoringHandsInspectorDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2632,6 +2635,7 @@ private fun RaiseAmountDialog(
     val fullPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize)).coerceIn(minTo, maxTo)
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2742,6 +2746,7 @@ private fun RoundActionLogDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2802,6 +2807,7 @@ private fun MatchScoreLedgerDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -2901,6 +2907,7 @@ private fun DropInRuleProposalDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Text(

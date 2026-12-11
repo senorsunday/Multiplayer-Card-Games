@@ -74,7 +74,9 @@ data class SeatConnectionsView(
     val turnCodeSeats: Set<Int> = emptySet(),
     val localSeats: Set<Int> = emptySet(),
     /** Live Seats whose Player hasn't joined yet; the table waits for them unless an AI holds the Seat. */
-    val waitingSeats: Set<Int> = emptySet()
+    val waitingSeats: Set<Int> = emptySet(),
+    /** Seats whose connection couldn't start on the Hub (say, a permission was missing); the Hub can retry. */
+    val failedSeats: Set<Int> = emptySet()
 )
 
 data class AppUiState(
@@ -1130,6 +1132,10 @@ class AppViewModel(
         stopLocalWebHost(context)
         NfcHcePayloadStore.clear()
         (context ?: appContext)?.let { ctx -> runCatching { java.io.File(ctx.cacheDir, "turns").deleteRecursively() } }
+        if (!eraseOfflineWebBuild()) {
+            reportStorageFailure("Could not erase all local data", java.io.IOException("the kept web version couldn't be deleted"))
+            return false
+        }
         val freshProfile = runCatching { repository.eraseAllLocalData() }.getOrElse { err ->
             reportStorageFailure("Could not erase all local data", err)
             return false
@@ -1383,6 +1389,7 @@ class AppViewModel(
         sessionCoordinator.leaveRoom()
         mixedHub = null
         mixedJoinInfo.clear()
+        failedSeatTransports.clear()
         _uiState.update {
             it.copy(
                 seatConnections = null,
@@ -1498,6 +1505,8 @@ class AppViewModel(
 
     private var mixedHub: MixedSeatHub? = null
     private val mixedJoinInfo = ConcurrentHashMap<TransportChannelKind, String>()
+    /** Transports a mixed table needs that failed to start; kept apart from the members that did. */
+    private val failedSeatTransports: MutableSet<TransportChannelKind> = ConcurrentHashMap.newKeySet()
 
     /** The mixed table's Hub state while one is on screen on this device. */
     private val activeMixedHub: MixedSeatHub?
@@ -1554,6 +1563,7 @@ class AppViewModel(
         val hub = MixedSeatHub(connections, preset.playTempo)
         mixedHub = hub
         mixedJoinInfo.clear()
+        failedSeatTransports.clear()
         // Browser Players who registered in the lobby already hold their Seats: they aren't waiting.
         synchronized(browserTokenToSeat) {
             browserTokenToSeat.values.forEach { (seat, _) -> hub.markBrowserJoined(seat) }
@@ -1659,33 +1669,62 @@ class AppViewModel(
 
     /** Starts every live transport the table's Seats need that isn't running yet. */
     private fun startRequiredSeatTransports(hub: MixedSeatHub, composite: CompositePeerTransport, preset: PresetMetadata) {
+        for (kind in hub.requiredTransports()) startSeatTransport(kind, hub, composite, preset)
+    }
+
+    /**
+     * Starts the Hub's side of [kind] for a mixed table, unless it is already running. A start that
+     * failed earlier is retried: its member is replaced, and the other connections keep running.
+     */
+    private fun startSeatTransport(kind: TransportChannelKind, hub: MixedSeatHub, composite: CompositePeerTransport, preset: PresetMetadata) {
         val state = _uiState.value
-        for (kind in hub.requiredTransports()) {
-            if (kind == TransportChannelKind.LOCAL_WEB_HOST) {
-                if (localWebHostServer?.isRunning != true) startLocalWebHost(appContext)
-                continue
-            }
-            if (composite.member(kind) != null) {
-                recordJoinInfo(kind, null)
-                continue
-            }
-            val factory = transportFactory ?: continue
-            val started = factory.hostAdditionalTransport(
-                kind = kind,
-                profile = state.profile,
-                settings = state.networkSettings,
-                maxPeers = (hub.connections().size + 1).coerceIn(2, 32),
-                presetId = preset.id,
-                roomCode = sessionCoordinator.roomState.value.roomCode,
-                onRoomReady = { code -> recordJoinInfo(kind, code) },
-                onError = { err ->
-                    mixedJoinInfo[kind] = "Couldn't start: $err"
-                    refreshSeatConnectionsView()
-                }
-            )
-            // Rooms this Hub opens for a mixed table are stars: guests reach only the Hub.
-            if (started != null) composite.addMember(kind, started, star = true)
+        if (kind == TransportChannelKind.LOCAL_WEB_HOST) {
+            if (localWebHostServer?.isRunning != true) startLocalWebHost(appContext)
+            return
         }
+        val retrying = failedSeatTransports.remove(kind)
+        if (composite.member(kind) != null && !retrying) {
+            recordJoinInfo(kind, null)
+            return
+        }
+        if (retrying) composite.removeMember(kind)
+        mixedJoinInfo.remove(kind)
+        val factory = transportFactory ?: return
+        var failedDuringStart = false
+        val started = factory.hostAdditionalTransport(
+            kind = kind,
+            profile = state.profile,
+            settings = state.networkSettings,
+            maxPeers = (hub.connections().size + 1).coerceIn(2, 32),
+            presetId = preset.id,
+            roomCode = sessionCoordinator.roomState.value.roomCode,
+            onRoomReady = { code -> recordJoinInfo(kind, code) },
+            onError = { err ->
+                failedDuringStart = true
+                // Also reached later if advertising fails after the start: that member can't take guests.
+                failedSeatTransports += kind
+                mixedJoinInfo[kind] = "Couldn't start: $err"
+                refreshSeatConnectionsView()
+            }
+        )
+        // Rooms this Hub opens for a mixed table are stars: guests reach only the Hub.
+        if (started != null && !failedDuringStart) composite.addMember(kind, started, star = true)
+        if (started == null) failedSeatTransports += kind
+        refreshSeatConnectionsView()
+    }
+
+    /** Tries again every connection of this mixed table that failed to start (after granting a permission, say). */
+    fun retryFailedSeatConnections() {
+        val hub = activeMixedHub ?: return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (!sessionCoordinator.roomState.value.isHost) return
+        val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport ?: return
+        val required = hub.requiredTransports()
+        for (kind in failedSeatTransports.toList()) {
+            if (kind in required) startSeatTransport(kind, hub, composite, active.controller.preset)
+            else failedSeatTransports.remove(kind)
+        }
+        refreshSeatConnectionsView()
     }
 
     /** What a joining Player needs to find this table on [kind]. */
@@ -1728,7 +1767,8 @@ class AppViewModel(
             }.toMap(),
             turnCodeSeats = hub.turnCodeSeats(),
             localSeats = hub.localSeats(),
-            waitingSeats = hub.awaitingSeats()
+            waitingSeats = hub.awaitingSeats(),
+            failedSeats = hub.connections().filterValues { kind -> MixedSeatHub.liveTransportFor(kind)?.let { it in failedSeatTransports } == true }.keys
         )
     }
 
@@ -3275,7 +3315,10 @@ class AppViewModel(
 
     /** One worker, so a delete and a download queued right after it always run in the order asked. */
     private val offlineWebBuildScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
-    private val offlineWebBuildCancel = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** The cancel switch of the latest download; each download has its own. */
+    @Volatile private var offlineWebBuildCancel = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** Bumped by every On, Off or erase; only the latest request may change the shown status. */
+    private val offlineWebBuildRequest = AtomicLong(0L)
 
     /**
      * Turns keeping a copy of the browser version on or off. On downloads it from the published site
@@ -3286,31 +3329,37 @@ class AppViewModel(
         val store = offlineWebBuildStore ?: return
         if (keep) {
             if (_uiState.value.offlineWebBuild.downloading) return
-            offlineWebBuildCancel.set(false)
+            offlineWebBuildCancel.set(true)
+            val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
+            offlineWebBuildCancel = cancel
+            val request = offlineWebBuildRequest.incrementAndGet()
+            fun isLatest() = offlineWebBuildRequest.get() == request
             _uiState.update {
                 it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = true, downloadedBytes = 0L, totalBytes = 0L, error = null))
             }
             offlineWebBuildScope.launch {
+                if (cancel.get()) return@launch
                 var lastReported = -1L
                 val result = runCatching {
                     store.download(
                         onProgress = { done, total ->
                             // Report about every 256 KB so the progress bar moves without flooding the UI.
-                            if (done == total || done - lastReported >= 256 * 1024) {
+                            if (isLatest() && (done == total || done - lastReported >= 256 * 1024)) {
                                 lastReported = done
                                 _uiState.update {
                                     it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloadedBytes = done, totalBytes = total))
                                 }
                             }
                         },
-                        isCancelled = { offlineWebBuildCancel.get() }
+                        isCancelled = { cancel.get() }
                     )
                 }
+                if (!isLatest()) return@launch
                 val status = OfflineWebBuildStatus.from(store.keptManifest())
                 _uiState.update {
                     it.copy(
                         offlineWebBuild = status.copy(
-                            error = result.exceptionOrNull()?.takeUnless { offlineWebBuildCancel.get() }?.let { e ->
+                            error = result.exceptionOrNull()?.takeUnless { cancel.get() }?.let { e ->
                                 "Couldn't download the web version: ${e.message ?: "check your internet connection"}"
                             }
                         )
@@ -3319,12 +3368,24 @@ class AppViewModel(
             }
         } else {
             offlineWebBuildCancel.set(true)
+            val request = offlineWebBuildRequest.incrementAndGet()
             _uiState.update { it.copy(offlineWebBuild = it.offlineWebBuild.copy(downloading = false, error = null)) }
             offlineWebBuildScope.launch {
                 store.delete()
-                _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(store.keptManifest())) }
+                if (offlineWebBuildRequest.get() == request) {
+                    _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(store.keptManifest())) }
+                }
             }
         }
+    }
+
+    /** Stops any download and removes the kept copy now. Returns false if a copy is still there. */
+    private fun eraseOfflineWebBuild(): Boolean {
+        offlineWebBuildCancel.set(true)
+        offlineWebBuildRequest.incrementAndGet()
+        val removed = offlineWebBuildStore?.eraseNow() ?: true
+        _uiState.update { it.copy(offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())) }
+        return removed
     }
 
     fun stopLocalWebHost(context: Context? = null) {

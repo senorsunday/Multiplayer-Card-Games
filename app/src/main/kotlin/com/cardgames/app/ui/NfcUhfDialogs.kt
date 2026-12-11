@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -173,6 +174,7 @@ fun NfcJoinDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {
@@ -291,6 +293,7 @@ fun UhfJoinDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Audio / UHF Join", fontWeight = FontWeight.Bold) },
         text = {
@@ -409,6 +412,7 @@ fun UhfTurnDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Audio / Phone-Call Turn Sync", fontWeight = FontWeight.Bold) },
         text = {

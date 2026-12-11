@@ -46,10 +46,14 @@ object Browser {
 
     fun log(message: String) = jsLog(message)
 
-    /** Adds a history entry so the browser's Back button returns to the current screen. */
-    fun pushHistoryEntry() = jsPushHistory()
+    /** Adds a history entry, numbered [seq], so the browser's Back button returns to the current screen. */
+    fun pushHistoryEntry(seq: Int) = jsPushHistory(seq)
 
-    fun replaceHistoryEntry() = jsReplaceHistory()
+    /** Renumbers the current history entry as [seq] without adding one. */
+    fun replaceHistoryEntry(seq: Int) = jsReplaceHistory(seq)
+
+    /** The browser's own Back, so in-app Back keeps the browser's history in step. */
+    fun historyBack() = jsHistoryBack()
 
     fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
 
@@ -121,7 +125,7 @@ private external fun jsStorageRemove(key: String)
 @JsFun("() => { try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; } }")
 private external fun jsHash(): String
 
-@JsFun("() => { history.replaceState(null, '', location.pathname + location.search); }")
+@JsFun("() => { history.replaceState(history.state, '', location.pathname + location.search); }")
 private external fun jsClearHash()
 
 @JsFun("() => location.origin + location.pathname.replace(/[^/]*$/, '')")
@@ -145,11 +149,14 @@ private external fun jsInnerWidth(): Int
 @JsFun("(m) => console.log('[mcg] ' + m)")
 private external fun jsLog(message: String)
 
-@JsFun("() => { history.pushState({ mcg: Date.now() }, ''); }")
-private external fun jsPushHistory()
+@JsFun("(seq) => { history.pushState({ mcg: seq }, ''); }")
+private external fun jsPushHistory(seq: Int)
 
-@JsFun("() => { history.replaceState({ mcg: Date.now() }, ''); }")
-private external fun jsReplaceHistory()
+@JsFun("(seq) => { history.replaceState({ mcg: seq }, ''); }")
+private external fun jsReplaceHistory(seq: Int)
+
+@JsFun("() => { history.back(); }")
+private external fun jsHistoryBack()
 
 @JsFun("(t) => { document.title = t; }")
 private external fun jsSetTitle(title: String)

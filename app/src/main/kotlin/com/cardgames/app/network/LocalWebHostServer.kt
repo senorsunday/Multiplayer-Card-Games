@@ -81,6 +81,12 @@ class LocalWebHostServer(
     private val pinFailureLock = Any()
     private val joinGateLock = Any()
     private val failedPinAttempts = mutableMapOf<String, Pair<Int, Long>>()
+    /** At most this many `/play/` file responses at once, out of the worker pool. */
+    private val staticDownloads = java.util.concurrent.Semaphore(MAX_STATIC_DOWNLOADS)
+    /** Closes a static response's socket when it runs past its write deadline. */
+    private val writeWatchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "mcg-web-write-deadline").apply { isDaemon = true }
+    }
     private val activeClientSockets = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
     private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
     private val activeLongPolls = java.util.concurrent.atomic.AtomicInteger(0)
@@ -400,7 +406,7 @@ class LocalWebHostServer(
                         )
                     }
                     (method == "GET" || method == "HEAD") && (path == PLAY_PATH.trimEnd('/') || path.startsWith(PLAY_PATH)) -> {
-                        serveWebBuild(out, method == "HEAD", path, if (qIdx >= 0) rawTarget.substring(qIdx) else "")
+                        serveWebBuild(sock, out, method == "HEAD", path, if (qIdx >= 0) rawTarget.substring(qIdx) else "")
                     }
                     else -> {
                         writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
@@ -419,7 +425,7 @@ class LocalWebHostServer(
      * guests can load it with no internet; otherwise the guest is redirected to the same path on the
      * published site. The query (for example a join code) is kept, and browsers keep the `#fragment`.
      */
-    private fun serveWebBuild(out: java.io.OutputStream, headOnly: Boolean, path: String, rawQuery: String) {
+    private fun serveWebBuild(socket: Socket, out: java.io.OutputStream, headOnly: Boolean, path: String, rawQuery: String) {
         if (path == PLAY_PATH.trimEnd('/')) {
             writeRedirect(out, 301, PLAY_PATH + rawQuery)
             return
@@ -452,9 +458,26 @@ class LocalWebHostServer(
             append("Referrer-Policy: no-referrer\r\n")
             append("Connection: close\r\n\r\n")
         }.toByteArray(StandardCharsets.US_ASCII)
-        out.write(header)
-        if (!headOnly) resource.open().use { it.copyTo(out, 64 * 1024) }
-        out.flush()
+        if (headOnly) {
+            out.write(header)
+            out.flush()
+            return
+        }
+        // Anyone on the Wi-Fi can ask for these files, so bound them: only a few at once (joins and
+        // moves keep their workers), and a client that stops reading is cut off at a deadline.
+        if (!staticDownloads.tryAcquire()) {
+            writeJson(out, 503, JSONObject().put("ok", false).put("error", "Busy, try again"))
+            return
+        }
+        val watchdog = writeWatchdog.schedule({ runCatching { socket.close() } }, STATIC_WRITE_DEADLINE_MS, TimeUnit.MILLISECONDS)
+        try {
+            out.write(header)
+            resource.open().use { it.copyTo(out, 64 * 1024) }
+            out.flush()
+        } finally {
+            watchdog.cancel(false)
+            staticDownloads.release()
+        }
     }
 
     private fun writeRedirect(out: java.io.OutputStream, status: Int, location: String) {
@@ -764,6 +787,9 @@ class LocalWebHostServer(
         private const val MAX_PLAY_CARD_IDS = 128
         private const val MAX_TRACKED_JOIN_ATTEMPTS = 64
         private const val REQUEST_READ_DEADLINE_MS = 15_000L
+        /** Long enough for the ~16 MB browser version over slow Wi-Fi, short enough to free a stuck worker. */
+        private const val STATIC_WRITE_DEADLINE_MS = 120_000L
+        private const val MAX_STATIC_DOWNLOADS = 8
 
         internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
             val trimmed = rawHost.trim().lowercase()

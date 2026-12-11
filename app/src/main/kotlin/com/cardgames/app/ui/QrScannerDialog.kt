@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -84,7 +85,7 @@ fun QrScannerDialog(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().keyboardFocusRing()
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),

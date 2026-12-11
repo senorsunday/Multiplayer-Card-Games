@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -195,6 +196,7 @@ fun SendTurnMessageDialog(
     var shareError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Send Your Turn", fontWeight = FontWeight.Bold) },
         text = {
@@ -307,6 +309,7 @@ fun ImportTurnMessageDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Import Turn / Invite", fontWeight = FontWeight.Bold) },
         text = {

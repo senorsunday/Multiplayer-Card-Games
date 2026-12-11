@@ -33,6 +33,8 @@ class MixedSeatConnectionsTest {
     /** Hosts each kind on its own in-memory network, like separate radios. */
     private class FakeHubFactory(private val hubs: Map<TransportChannelKind, InMemoryTransportHub>) : LiveTransportFactory {
         val started = mutableListOf<TransportChannelKind>()
+        /** Starts of a kind that fail first, as when a permission is still missing. */
+        val failuresLeft = mutableMapOf<TransportChannelKind, Int>()
 
         override fun hostTransport(
             kind: TransportChannelKind, profile: PlayerProfile, settings: NetworkSettings, starTopology: Boolean,
@@ -50,6 +52,11 @@ class MixedSeatConnectionsTest {
             presetId: String?, roomCode: String?, onRoomReady: (roomCode: String?) -> Unit, onError: (String) -> Unit
         ): PeerTransport? {
             val hub = hubs[kind] ?: return null
+            if (failuresLeft[kind]?.let { it > 0 } == true) {
+                failuresLeft[kind] = failuresLeft.getValue(kind) - 1
+                onError("Wi-Fi permission denied")
+                return null
+            }
             started += kind
             onRoomReady(if (kind == TransportChannelKind.INTERNET_WEBRTC) "RLY234" else null)
             return hub.createTransport(profile.publicKeyHex)
@@ -157,6 +164,33 @@ class MixedSeatConnectionsTest {
         assertFalse("Only Browser Host Seats take browser Players", hub.markBrowserJoined(3))
         assertEquals(setOf(2, 3), hub.awaitingSeats())
         assertNull("A Wi-Fi device can't take a browser Seat", hub.bindLivePeer("eve", TransportChannelKind.LOCAL_WEB_HOST))
+    }
+
+    @Test
+    fun aSeatConnectionThatFailedToStartCanBeRetriedAlone() {
+        val lan = InMemoryTransportHub()
+        val relay = InMemoryTransportHub()
+        val factory = FakeHubFactory(mapOf(TransportChannelKind.LOCAL_LAN to lan, TransportChannelKind.INTERNET_WEBRTC to relay))
+        factory.failuresLeft[TransportChannelKind.LOCAL_LAN] = 1
+        val host = newViewModel("Alice", factory)
+        val bob = newViewModel("Bob")
+        try {
+            val preset = host.registry.getPreset("whist")!!
+            val seats = listOf(Seat(0, host.id(), "Alice"), Seat(1, "", "Bob"), Seat(2, "", "Dan"), Seat(3, "", "Cy", isAi = true))
+            val kinds = mapOf(1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.RELAY_ROOM_CODE)
+            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, kinds))
+            assertEquals("Only the relay started", listOf(TransportChannelKind.INTERNET_WEBRTC), factory.started)
+            assertEquals(setOf(1), host.uiState.value.seatConnections!!.failedSeats)
+
+            // The permission is granted now: retrying starts Wi-Fi only, and the relay keeps running.
+            host.retryFailedSeatConnections()
+            assertEquals(listOf(TransportChannelKind.INTERNET_WEBRTC, TransportChannelKind.LOCAL_LAN), factory.started)
+            assertTrue(host.uiState.value.seatConnections!!.failedSeats.isEmpty())
+            joinAsGuest(bob, lan, TransportChannelKind.LOCAL_LAN, host.id(), host.sessionCoordinator.roomState.value.roomCode)
+            assertEquals(bob.id(), host.table().seats[1].peerId)
+        } finally {
+            dirs.forEach { it.deleteRecursively() }
+        }
     }
 
     @Test

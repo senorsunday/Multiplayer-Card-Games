@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,6 +114,7 @@ fun MatchSyncMethodDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Sync & Join Methods", fontWeight = FontWeight.Bold) },
         text = {
@@ -514,6 +516,7 @@ fun LocalWebHostDialog(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Local Wi-Fi Browser Host", fontWeight = FontWeight.Bold) },
         text = {

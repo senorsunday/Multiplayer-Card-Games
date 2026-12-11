@@ -1,5 +1,6 @@
 package com.cardgames.app
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -511,7 +512,7 @@ class MainActivity : ComponentActivity() {
                                         onDismissRequest = { tableTutorialOpen = false },
                                         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
                                     ) {
-                                        Surface(modifier = Modifier.fillMaxSize()) {
+                                        Surface(modifier = Modifier.fillMaxSize().keyboardFocusRing()) {
                                             TutorialWalkthroughScreen(
                                                 preset = controller.preset,
                                                 ruleset = controller.ruleset,
@@ -756,6 +757,7 @@ class MainActivity : ComponentActivity() {
                             }.take(20)
                         }
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { showSwitchGamePicker = false },
                             title = { Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc)) },
                             text = {
@@ -799,6 +801,7 @@ class MainActivity : ComponentActivity() {
                         val oldest = state.pausedMatches.minByOrNull { it.savedAtEpochMs }
                         val loc = effectiveLocale.code
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.cancelPauseEviction() },
                             title = { Text(GameplayLocalization.ui("savedLimitTitleFormat", loc, AppViewModel.MAX_PAUSED_MATCHES)) },
                             text = {
@@ -877,6 +880,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.dismissJoinDialog() },
                             title = { Text(strings.joinP2pLobby) },
                             text = {
@@ -968,6 +972,7 @@ class MainActivity : ComponentActivity() {
                             onRequestSwitch = { seatIdx, kind -> viewModel.requestSeatConnectionSwitch(seatIdx, kind) },
                             botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),
                             onLetAiHold = { seatIdx, holding -> viewModel.letAiHoldSeat(seatIdx, holding) },
+                            onRetryFailed = { viewModel.retryFailedSeatConnections() },
                             onOpenSendTurn = {
                                 showSeatConnectionsDialog = false
                                 showSendTurnDialog = true
@@ -1183,6 +1188,7 @@ class MainActivity : ComponentActivity() {
 
                     if (pendingUsbHostConfirm.value) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { pendingUsbHostConfirm.value = false },
                             title = { Text("USB Direct Link Detected") },
                             text = {
@@ -1209,6 +1215,7 @@ class MainActivity : ComponentActivity() {
                     val activeStorageNotice = state.storageNotice
                     if (activeStorageNotice != null) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearStorageNotice() },
                             title = { Text("Could Not Save") },
                             text = { Text(activeStorageNotice) },
@@ -1223,6 +1230,7 @@ class MainActivity : ComponentActivity() {
                     val activePermissionNotice = state.permissionNotice
                     if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPermissionNotice() },
                             title = { Text("Permission Required") },
                             text = { Text(activePermissionNotice) },
@@ -1269,6 +1277,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (confirmReset) {
                     AlertDialog(
+                        modifier = Modifier.keyboardFocusRing(),
                         onDismissRequest = { confirmReset = false },
                         title = { Text("Replace Identity Key?") },
                         text = {

@@ -5,6 +5,7 @@ import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.RemoteMoveGate
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.random.Random
@@ -543,5 +544,35 @@ class EnhancedGameplayAndBotIdentityTest {
         assertTrue(accepted.applied)
         assertSame(hub, accepted.controller)
         assertEquals(before.actionHistory + good, hub.exportResyncState().actionHistory)
+    }
+
+    @Test
+    fun aGuestCanStartTheNextDealOnlyFromWhereTheLastOneEnded() {
+        val gate = RemoteMoveGate
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = (0 until 4).map { Seat(it, "p$it", "P$it", isAi = it != 1) }
+        val hub = TableMatchController("next-deal", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(3))
+        fun position() = gate.sequenceOf(hub.dealNumber, hub.currentActionHistory().size)
+
+        // While the Deal is in progress, a guest's NEXT_DEAL is ignored, at any position.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", position()))
+
+        var steps = 0
+        while (!hub.isDealComplete() && steps++ < 600) {
+            if (!hub.stepAiTurnIfNeeded()) hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
+        }
+        assertTrue(hub.isDealComplete())
+        val endedAt = position()
+
+        // A request from an older position is stale: the guest gets the table again instead.
+        assertEquals(RemoteMoveGate.Verdict.RESYNC, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt - 1))
+        // Another Seat's request, or one dressed up as another Seat's, is ignored.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:2:NEXT_DEAL:42", endedAt))
+        // From where the Deal ended, it goes through.
+        assertEquals(RemoteMoveGate.Verdict.APPLY, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt))
+        assertTrue(hub.applySerializedAction("ACT:1:NEXT_DEAL:42"))
+        assertEquals(2, hub.dealNumber)
+        // Replaying that same request now targets an old position.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt))
     }
 }

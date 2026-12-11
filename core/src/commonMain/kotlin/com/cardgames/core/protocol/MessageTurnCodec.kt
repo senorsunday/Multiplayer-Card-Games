@@ -268,6 +268,13 @@ object MessageTurnCodec {
     private val registry by lazy { DefaultFamilyRegistry.create() }
     private val dictionaryCache = HashMap<String, ByteArray>()
 
+    /**
+     * Frames carry a short fingerprint of their preset dictionary. The dictionaries come from each
+     * game's default ruleset, so two different builds can disagree; the receiver then reports a
+     * version mismatch instead of garbled moves.
+     */
+    private fun dictionaryFingerprint(dict: ByteArray): Int = computeCrc32(dict) and 0xFFFF
+
     /** Preset dictionary for [presetId]: the move vocabulary plus that game's default ruleset text. */
     private fun dictionaryFor(presetId: String): ByteArray? {
         dictionaryCache[presetId]?.let { return it }
@@ -336,12 +343,19 @@ object MessageTurnCodec {
         val flags = (if (useDeflate) FLAG_DEFLATE else 0) or (if (useDeflate && dict != null) FLAG_DICTIONARY else 0)
         val payload = if (useDeflate) deflated else body
         val crc = computeCrc32(body)
-        val header = 3 + presetBytes.size
+        // A dictionary-compressed frame names its dictionary, so a receiver whose game catalog differs
+        // says so plainly instead of failing the checksum.
+        val fingerprint = if (flags and FLAG_DICTIONARY != 0) dictionaryFingerprint(dict!!) else null
+        val header = 3 + presetBytes.size + (if (fingerprint != null) 2 else 0)
         val out = ByteArray(header + 4 + payload.size)
         out[0] = COMPACT_MAGIC
         out[1] = flags.toByte()
         out[2] = presetBytes.size.toByte()
         presetBytes.copyInto(out, 3)
+        if (fingerprint != null) {
+            out[3 + presetBytes.size] = (fingerprint ushr 8).toByte()
+            out[4 + presetBytes.size] = fingerprint.toByte()
+        }
         out[header] = (crc ushr 24).toByte()
         out[header + 1] = (crc ushr 16).toByte()
         out[header + 2] = (crc ushr 8).toByte()
@@ -362,7 +376,12 @@ object MessageTurnCodec {
         val presetLen = framed[2].toInt() and 0xFF
         require(presetLen >= 1 && framed.size >= 3 + presetLen + 4) { "Malformed compact turn packet frame" }
         val presetId = framed.copyOfRange(3, 3 + presetLen).decodeToString()
-        val o = 3 + presetLen
+        val usesDictionary = flags and FLAG_DEFLATE != 0 && flags and FLAG_DICTIONARY != 0
+        require(!usesDictionary || framed.size >= 3 + presetLen + 2 + 4) { "Malformed compact turn packet frame" }
+        val sentFingerprint = if (usesDictionary) {
+            ((framed[3 + presetLen].toInt() and 0xFF) shl 8) or (framed[4 + presetLen].toInt() and 0xFF)
+        } else null
+        val o = 3 + presetLen + (if (usesDictionary) 2 else 0)
         val expectedCrc = ((framed[o].toInt() and 0xFF) shl 24) or ((framed[o + 1].toInt() and 0xFF) shl 16) or
             ((framed[o + 2].toInt() and 0xFF) shl 8) or (framed[o + 3].toInt() and 0xFF)
         val payload = framed.copyOfRange(o + 4, framed.size)
@@ -370,9 +389,12 @@ object MessageTurnCodec {
             flags and FLAG_DEFLATE == 0 -> payload.also {
                 require(it.size <= MAX_DECOMPRESSED_BYTES) { "Turn packet exceeds the receive limit" }
             }
-            flags and FLAG_DICTIONARY != 0 -> {
+            usesDictionary -> {
                 val dict = dictionaryFor(presetId)
                     ?: throw IllegalArgumentException("This turn is for a game this version doesn't know ($presetId)")
+                require(dictionaryFingerprint(dict) == sentFingerprint) {
+                    "This turn was made with a different version of the app. Update the app on both devices."
+                }
                 PureDeflate.inflate(payload, MAX_DECOMPRESSED_BYTES, dict)
             }
             else -> PureDeflate.inflate(payload, MAX_DECOMPRESSED_BYTES)

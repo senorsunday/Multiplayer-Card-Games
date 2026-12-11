@@ -98,6 +98,8 @@ class OfflineWebBuildStore(
     private val currentDir = File(root, "current")
     private val stagingDir = File(root, "staging")
     private val lock = Any()
+    /** Bumped by [eraseNow]; a download that started before it must not keep its copy. */
+    private val epoch = java.util.concurrent.atomic.AtomicLong(0L)
 
     override fun isKept(): Boolean = keptManifest() != null
 
@@ -128,6 +130,8 @@ class OfflineWebBuildStore(
         onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
         isCancelled: () -> Boolean = { false }
     ) {
+        val startedAt = epoch.get()
+        val cancelled = { isCancelled() || epoch.get() != startedAt }
         synchronized(lock) {
             stagingDir.deleteRecursively()
             if (!stagingDir.mkdirs()) throw IOException("Could not create a folder for the web version")
@@ -138,7 +142,7 @@ class OfflineWebBuildStore(
                 var done = 0L
                 onProgress(0L, total)
                 for (entry in manifest.files) {
-                    if (isCancelled()) throw IOException("Download cancelled")
+                    if (cancelled()) throw IOException("Download cancelled")
                     val target = File(stagingDir, entry.path)
                     target.parentFile?.mkdirs()
                     val digest = MessageDigest.getInstance("SHA-256")
@@ -147,7 +151,7 @@ class OfflineWebBuildStore(
                         target.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
-                                if (isCancelled()) throw IOException("Download cancelled")
+                                if (cancelled()) throw IOException("Download cancelled")
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 written += n
@@ -163,6 +167,8 @@ class OfflineWebBuildStore(
                     if (hex != entry.sha256) throw IOException("${entry.path} failed its checksum")
                     done += entry.size
                 }
+                // Cancelled or erased while the last file came in: don't keep it.
+                if (cancelled()) throw IOException("Download cancelled")
                 // The manifest goes in last, so a copy only counts as kept once every file is in place.
                 File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
                 val old = File(root, "old")
@@ -177,6 +183,16 @@ class OfflineWebBuildStore(
                 stagingDir.deleteRecursively()
             }
         }
+    }
+
+    /**
+     * Deletes the kept copy right away, without waiting for a download in progress: that download
+     * is told to stop and can't keep what it fetched. Returns true when no copy is left.
+     */
+    fun eraseNow(): Boolean {
+        epoch.incrementAndGet()
+        root.deleteRecursively()
+        return keptManifest() == null
     }
 
     /** Deletes the kept copy, so guests are redirected to the published site again. */

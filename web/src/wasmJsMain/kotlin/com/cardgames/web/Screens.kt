@@ -255,7 +255,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         }
     }
 
-    Page(preset.displayName, onBack = { app.back() }) {
+    Page(preset.displayName, onBack = { app.goBack() }) {
         Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
         if (simplifiedNotice != null) {
             Card(Modifier.fillMaxWidth()) {

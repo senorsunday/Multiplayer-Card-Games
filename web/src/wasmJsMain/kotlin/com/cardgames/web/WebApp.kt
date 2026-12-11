@@ -78,6 +78,28 @@ class WebAppState {
 
     /** Screens to return to with the browser's Back button or Escape; the tabs start a fresh stack. */
     private val backStack = mutableListOf<WebScreen>()
+    /** Screens the browser's Forward button returns to, after Back. */
+    private val forwardStack = mutableListOf<WebScreen>()
+
+    /**
+     * Each browser history entry this app makes carries a number, rising with every new entry, so a
+     * `popstate` tells Back (a lower number) from Forward (a higher one). Replacing an entry keeps its
+     * number. [baseSeq] is the page's first entry: Back from there would leave the site.
+     */
+    private var currentSeq = 0
+    private var maxSeq = 0
+    private val baseSeq = 0
+
+    private fun pushEntry() {
+        maxSeq++
+        currentSeq = maxSeq
+        Browser.pushHistoryEntry(currentSeq)
+    }
+
+    private fun replaceEntry() = Browser.replaceHistoryEntry(currentSeq)
+
+    /** Numbers the page's first history entry; call once at start. */
+    fun startHistory() = replaceEntry()
     val canGoBack: Boolean get() = screen != WebScreen.Home
 
     fun updateDisplay(next: WebDisplayPrefs) {
@@ -105,33 +127,80 @@ class WebAppState {
         if (closedLeaving) leaving!!.close()
         // Leaving Join abandons its join attempt; a guest table that opened from it already took the link.
         if (screen !is WebScreen.Join) replacePendingGuestLink(null)
+        forwardStack.clear()
         if (screen.isTab) {
             backStack.clear()
             if (screen != WebScreen.Home) backStack += WebScreen.Home
-            Browser.replaceHistoryEntry()
+            replaceEntry()
         } else if (closedLeaving) {
             // Back can't return to a closed table, so it gets no history entry of its own.
-            Browser.replaceHistoryEntry()
+            replaceEntry()
         } else {
             backStack += this.screen
-            Browser.pushHistoryEntry()
+            pushEntry()
         }
         this.screen = screen
     }
 
-    /** One step back, as the browser's Back button or Escape asks. */
-    fun back() {
+    /**
+     * Back from inside the app (a Back button, Escape, "Leave table"). It goes through the browser's
+     * history when this app has an entry to go back to, so Back and Forward stay in step with it.
+     */
+    fun goBack() {
+        if (currentSeq > baseSeq) Browser.historyBack() else back()
+    }
+
+    /** The browser moved to the history entry numbered [seq] (-1 for one this app didn't number). */
+    fun onHistoryMoved(seq: Int) {
+        if (seq < 0) {
+            // A new entry the browser made itself (a #join or #turn link opened in this tab): number it;
+            // the hashchange handler opens its screen.
+            maxSeq++
+            currentSeq = maxSeq
+            replaceEntry()
+            return
+        }
+        val target = seq
+        when {
+            target < currentSeq -> {
+                currentSeq = target
+                back()
+            }
+            target > currentSeq -> {
+                currentSeq = target
+                forward()
+            }
+        }
+    }
+
+    /** One step back, as the browser's Back button asks. */
+    private fun back() {
         if (screen is WebScreen.Table && !confirmLeaveTable) {
             confirmLeaveTable = true
             // Stay on this page in the browser's history until the player decides.
-            Browser.pushHistoryEntry()
+            pushEntry()
             return
         }
         confirmLeaveTable = false
         val previous = backStack.removeLastOrNull() ?: WebScreen.Home
-        (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }?.close()
+        val leavingTable = (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }
+        if (leavingTable != null) {
+            leavingTable.close()
+            // A closed table can't come back with Forward.
+            forwardStack.clear()
+        } else {
+            forwardStack += screen
+        }
         if (previous !is WebScreen.Join) replacePendingGuestLink(null)
         screen = previous
+    }
+
+    /** One step forward again, as the browser's Forward button asks. */
+    private fun forward() {
+        val next = forwardStack.removeLastOrNull() ?: return
+        backStack += screen
+        if (next !is WebScreen.Join) replacePendingGuestLink(null)
+        screen = next
     }
 
     fun toggleFavorite(id: String) {
@@ -209,9 +278,10 @@ fun WebApp() {
         catalogReady++
     }
     LaunchedEffect(Unit) {
+        app.startHistory()
         app.handleHash()
         onHashChange { app.handleHash() }
-        onPopState { app.back() }
+        onPopState { seq -> app.onHistoryMoved(seq) }
     }
     var fold by remember { mutableStateOf(Browser.foldInfo()) }
     LaunchedEffect(Unit) { Browser.onLayoutChange { fold = Browser.foldInfo() } }
@@ -246,7 +316,7 @@ fun WebApp() {
                         Modifier.fillMaxSize().onKeyEvent { event ->
                             // Escape goes back, as the browser's Back button does; dialogs and fields see it first.
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && app.canGoBack) {
-                                app.back()
+                                app.goBack()
                                 true
                             } else false
                         }
@@ -315,12 +385,12 @@ fun WebApp() {
                                 preferredSkin = app.skin,
                                 onSelectPreset = { p, r -> app.openLobby(p, r) },
                                 onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
-                                onBack = { app.back() }
+                                onBack = { app.goBack() }
                             )
                             is WebScreen.Tutorial -> TutorialWalkthroughScreen(
                                 preset = screen.preset,
                                 ruleset = screen.ruleset,
-                                onBack = { app.back() },
+                                onBack = { app.goBack() },
                                 onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
                                 onOpenLobby = { p, r -> app.openLobby(p, r) }
                             )
@@ -341,7 +411,7 @@ fun WebApp() {
                                 onDismissRequest = { app.confirmLeaveTable = false },
                                 title = { Text("Leave this table?") },
                                 text = { Text("The game ends for this browser, and anyone connected through it is disconnected.") },
-                                confirmButton = { TextButton(onClick = { app.back() }) { Text("Leave table") } },
+                                confirmButton = { TextButton(onClick = { app.goBack() }) { Text("Leave table") } },
                                 dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
                             )
                         }
@@ -365,5 +435,5 @@ fun WebApp() {
 @JsFun("(cb) => window.addEventListener('hashchange', () => cb())")
 private external fun onHashChange(cb: () -> Unit)
 
-@JsFun("(cb) => window.addEventListener('popstate', () => cb())")
-private external fun onPopState(cb: () -> Unit)
+@JsFun("(cb) => window.addEventListener('popstate', (e) => cb(e.state && typeof e.state.mcg === 'number' ? e.state.mcg : -1))")
+private external fun onPopState(cb: (Int) -> Unit)

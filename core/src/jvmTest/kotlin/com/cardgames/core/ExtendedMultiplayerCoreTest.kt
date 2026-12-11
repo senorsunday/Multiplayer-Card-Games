@@ -480,4 +480,46 @@ class ExtendedMultiplayerCoreTest {
                 com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("CLUBS", 2), pusoy)
         )
     }
+
+    @Test
+    fun aDenseCandidateThatWontDecodeFailsQuickly() {
+        fun render(matrix: QrCodeEncoder.QrMatrix, findersOnly: Boolean): ByteArray {
+            val dim = 640
+            val scale = 3
+            val offset = (dim - matrix.size * scale) / 2
+            val lum = ByteArray(dim * dim) { 240.toByte() }
+            val n = matrix.size
+            fun inFinder(x: Int, y: Int) = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8)
+            for (y in 0 until n) for (x in 0 until n) {
+                if (!matrix.isDark(x, y) || (findersOnly && !inFinder(x, y))) continue
+                for (dy in 0 until scale) for (dx in 0 until scale) {
+                    lum[(offset + y * scale + dy) * dim + offset + x * scale + dx] = 15.toByte()
+                }
+            }
+            return lum
+        }
+        fun textOfVersion(v: Int): String {
+            var lo = 1
+            var hi = 2953
+            while (lo < hi) {
+                val mid = (lo + hi + 1) / 2
+                val ok = runCatching { com.cardgames.core.model.QrCodeEncoder.encode("q".repeat(mid)).version <= v }.getOrDefault(false)
+                if (ok) lo = mid else hi = mid - 1
+            }
+            return "q".repeat(lo)
+        }
+        // Three real finders 90 and 170 modules apart (V20 and V40 at 3 px per module), nothing else.
+        for (v in listOf(20, 40)) {
+            val matrix = com.cardgames.core.model.QrCodeEncoder.encode(textOfVersion(v))
+            assertEquals(v, matrix.version)
+            val start = System.nanoTime()
+            assertNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(render(matrix, findersOnly = true), 640, 640))
+            val failMs = (System.nanoTime() - start) / 1_000_000
+            val cleanStart = System.nanoTime()
+            assertNotNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(render(matrix, findersOnly = false), 640, 640))
+            val cleanMs = (System.nanoTime() - cleanStart) / 1_000_000
+            println("V$v: failing scan ${failMs} ms, clean decode ${cleanMs} ms")
+            assertTrue("A failing V$v scan took ${failMs} ms", failMs < 4_000)
+        }
+    }
 }
