@@ -1274,7 +1274,7 @@ class AppViewModel(
         playMode: PlayMode,
         expectedSeats: Int,
         isPublic: Boolean = false
-    ) {
+    ): Boolean {
         pendingJoinGen.incrementAndGet()
         activeLobbySeatCount = expectedSeats
         val kind = transportKindFor(playMode)
@@ -1340,6 +1340,7 @@ class AppViewModel(
         }
         syncRoomState()
         notifyWebStateChanged()
+        return liveTransport != null || transportFactory == null
     }
 
     fun leaveP2pRoom() {
@@ -2337,7 +2338,7 @@ class AppViewModel(
 
     // --- Direct USB Cable & Direct LAN Host / Join ---
 
-    fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT) {
+    fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT): Boolean {
         pendingJoinGen.incrementAndGet()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
@@ -2386,6 +2387,7 @@ class AppViewModel(
                 roomState = sessionCoordinator.roomState.value
             )
         }
+        return result != null || transportFactory == null
     }
 
     fun joinUsbDirectHost(
@@ -2521,7 +2523,7 @@ class AppViewModel(
         return true
     }
 
-    fun startLanDirectHost() {
+    fun startLanDirectHost(): Boolean {
         pendingJoinGen.incrementAndGet()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
@@ -2581,6 +2583,7 @@ class AppViewModel(
             }
         }
         syncRoomState()
+        return liveTransport != null || transportFactory == null
     }
 
     fun joinLanDirectHost(
@@ -3149,6 +3152,26 @@ class AppViewModel(
     }
 
     // --- Mid-Match Live Sync Method Switching ---
+
+    /** Points the session at the active match before a live join, without changing the shown sync mode. */
+    fun prepareLiveSyncSwitch() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        sessionCoordinator.updateActiveMatchContext(active.controller.matchId, active.controller.seats)
+    }
+
+    /**
+     * Prepares a turn transfer (QR, message, audio). A table with an active live connection keeps its live
+     * sync and only refreshes the exportable turn; other tables switch to the turn-by-turn [targetMode].
+     */
+    fun prepareTurnTransfer(targetMode: PlayMode, context: Context? = null) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val liveSyncActive = active.isNetworked && sessionCoordinator.roomState.value.isActive
+        if (liveSyncActive) {
+            refreshTurnSyncPacket(active.controller, lastActionSummary = "Shared current turn", triggerPrompt = false)
+        } else {
+            switchActiveMatchSyncMode(targetMode, context)
+        }
+    }
 
     fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
