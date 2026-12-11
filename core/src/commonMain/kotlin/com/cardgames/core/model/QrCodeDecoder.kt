@@ -7,6 +7,8 @@ package com.cardgames.core.model
  * camera scanning (Issue #53).
  *
  * Supports both direct matrix decoding ([decodeMatrix]) and camera luminance frame decoding ([decodeGrayscale]).
+ * Camera frames are sampled through a perspective transform fitted to the three finder patterns and
+ * the bottom-right alignment pattern, with the affine grid as a fallback.
  */
 object QrCodeDecoder {
 
@@ -278,6 +280,13 @@ object QrCodeDecoder {
                     val (tr, bl) = if (cross > 0) a to b else b to a
                     val avgMod = (tl.moduleSize + tr.moduleSize + bl.moduleSize) / 3f
                     if (avgMod <= 0.5f) continue
+                    // Only spend time hunting the alignment pattern for triplets shaped like a QR code.
+                    val armA = hypot(tl, tr)
+                    val armB = hypot(tl, bl)
+                    val cosAngle = ((tr.x - tl.x) * (bl.x - tl.x) + (tr.y - tl.y) * (bl.y - tl.y)) / (armA * armB)
+                    val mods = listOf(tl.moduleSize, tr.moduleSize, bl.moduleSize)
+                    val plausibleSquare = armA / armB in 0.6f..1.67f && kotlin.math.abs(cosAngle) < 0.5f &&
+                        mods.max() / mods.min() < 1.8f
                     val estSpan = ((hypot(tl, tr) + hypot(tl, bl)) / 2f) / avgMod + 7f
                     val spanTol = maxOf(4.5f, estSpan * 0.12f)
                     val candidateSpecs = SPECS
@@ -292,10 +301,35 @@ object QrCodeDecoder {
                         val originX = tl.x - 3f * ux - 3f * vx
                         val originY = tl.y - 3f * uy - 3f * vy
 
+                        fun dark(x: Double, y: Double): Boolean {
+                            val px = kotlin.math.round(x).toInt().coerceIn(0, w - 1)
+                            val py = kotlin.math.round(y).toInt().coerceIn(0, h - 1)
+                            return (lum[py * w + px].toInt() and 0xFF) < threshold
+                        }
+                        // Perspective first: a phone camera rarely looks at the code square-on, and on a
+                        // dense code the affine grid drifts by more than a module towards the far corner.
+                        val alignment = if (bestSpec.ver >= 2 && plausibleSquare) {
+                            findBottomRightAlignment(bestSpec.size, originX, originY, ux, uy, vx, vy, avgMod, ::dark)
+                        } else null
+                        if (alignment != null) {
+                            val n = bestSpec.size
+                            val warp = Homography.fromPoints(
+                                doubleArrayOf(3.0, 3.0, n - 4.0, 3.0, 3.0, n - 4.0, n - 7.0, n - 7.0),
+                                doubleArrayOf(
+                                    tl.x.toDouble(), tl.y.toDouble(), tr.x.toDouble(), tr.y.toDouble(),
+                                    bl.x.toDouble(), bl.y.toDouble(), alignment.first, alignment.second
+                                )
+                            )
+                            if (warp != null) {
+                                val decoded = decodeModules(n) { row, col ->
+                                    val (x, y) = warp.map(col.toDouble(), row.toDouble())
+                                    dark(x, y)
+                                }
+                                if (decoded != null) return decoded
+                            }
+                        }
                         val decoded = decodeModules(bestSpec.size) { row, col ->
-                            val px = kotlin.math.round(originX + col * ux + row * vx).toInt().coerceIn(0, w - 1)
-                            val py = kotlin.math.round(originY + col * uy + row * vy).toInt().coerceIn(0, h - 1)
-                            (lum[py * w + px].toInt() and 0xFF) < threshold
+                            dark((originX + col * ux + row * vx).toDouble(), (originY + col * uy + row * vy).toDouble())
                         }
                         if (decoded != null) return decoded
                     }
@@ -303,6 +337,112 @@ object QrCodeDecoder {
             }
         }
         return null
+    }
+
+    /**
+     * Finds the bottom-right alignment pattern (module centre (size-7, size-7)) near where the
+     * affine grid predicts it. A match is a dark centre, a light 3x3 ring and a dark 5x5 ring,
+     * sampled along the module axes. Under perspective the far corner's modules look smaller (or
+     * larger), so the rings are tried at a few scales. Returns its pixel centre, or null.
+     */
+    private fun findBottomRightAlignment(
+        size: Int, originX: Float, originY: Float, ux: Float, uy: Float, vx: Float, vy: Float,
+        moduleSize: Float, dark: (Double, Double) -> Boolean
+    ): Pair<Double, Double>? {
+        val m = (size - 7).toDouble()
+        val px = originX + m * ux + m * vx
+        val py = originY + m * uy + m * vy
+        val radius = maxOf(4.0 * moduleSize, size * 0.2 * moduleSize).coerceAtMost(600.0)
+        fun score(cx: Double, cy: Double, k: Double): Int {
+            var s = 0
+            if (dark(cx, cy)) s++
+            for (dr in -2..2) for (dc in -2..2) {
+                val ring = maxOf(kotlin.math.abs(dr), kotlin.math.abs(dc))
+                if (ring == 0) continue
+                val x = cx + k * (dc * ux + dr * vx)
+                val y = cy + k * (dc * uy + dr * vy)
+                if (dark(x, y) == (ring == 2)) s++
+            }
+            return s
+        }
+        // Coarse pass half a module apart, then a fine pass around the best coarse hit.
+        val coarse = maxOf(1.0, moduleSize / 2.0)
+        var best = -1
+        var bestX = px
+        var bestY = py
+        var bestK = 1.0
+        for (k in doubleArrayOf(1.0, 0.9, 1.1, 0.8, 1.25, 0.7, 0.6)) {
+            var dy = -radius
+            while (dy <= radius) {
+                var dx = -radius
+                while (dx <= radius) {
+                    val sc = score(px + dx, py + dy, k)
+                    if (sc > best) {
+                        best = sc; bestX = px + dx; bestY = py + dy; bestK = k
+                    }
+                    dx += coarse
+                }
+                dy += coarse
+            }
+            if (best == 25) break
+        }
+        if (best < 19) return null
+        var fineBest = -1
+        var sumX = 0.0
+        var sumY = 0.0
+        var hits = 0
+        var dy = -coarse
+        while (dy <= coarse) {
+            var dx = -coarse
+            while (dx <= coarse) {
+                val sc = score(bestX + dx, bestY + dy, bestK)
+                if (sc > fineBest) {
+                    fineBest = sc; sumX = bestX + dx; sumY = bestY + dy; hits = 1
+                } else if (sc == fineBest) {
+                    sumX += bestX + dx; sumY += bestY + dy; hits++
+                }
+                dx += 1.0
+            }
+            dy += 1.0
+        }
+        // 25 samples in all; allow a few misreads from blur, noise and the skew of the far corner.
+        if (fineBest < 21) return null
+        return (sumX / hits) to (sumY / hits)
+    }
+
+    /** Projective map from module coordinates to pixels, solved from four point pairs. */
+    private class Homography(private val h: DoubleArray) {
+        fun map(x: Double, y: Double): Pair<Double, Double> {
+            val d = h[6] * x + h[7] * y + 1.0
+            return ((h[0] * x + h[1] * y + h[2]) / d) to ((h[3] * x + h[4] * y + h[5]) / d)
+        }
+
+        companion object {
+            fun fromPoints(src: DoubleArray, dst: DoubleArray): Homography? {
+                val a = Array(8) { DoubleArray(9) }
+                for (i in 0 until 4) {
+                    val x = src[2 * i]
+                    val y = src[2 * i + 1]
+                    val u = dst[2 * i]
+                    val v = dst[2 * i + 1]
+                    a[2 * i] = doubleArrayOf(x, y, 1.0, 0.0, 0.0, 0.0, -u * x, -u * y, u)
+                    a[2 * i + 1] = doubleArrayOf(0.0, 0.0, 0.0, x, y, 1.0, -v * x, -v * y, v)
+                }
+                for (col in 0 until 8) {
+                    var pivot = col
+                    for (r in col + 1 until 8) if (kotlin.math.abs(a[r][col]) > kotlin.math.abs(a[pivot][col])) pivot = r
+                    if (kotlin.math.abs(a[pivot][col]) < 1e-12) return null
+                    val tmp = a[col]; a[col] = a[pivot]; a[pivot] = tmp
+                    for (r in 0 until 8) {
+                        if (r == col) continue
+                        val f = a[r][col] / a[col][col]
+                        if (f == 0.0) continue
+                        for (c in col until 9) a[r][c] -= f * a[col][c]
+                    }
+                }
+                return Homography(DoubleArray(8) { a[it][8] / a[it][it] })
+            }
+        }
     }
 
     private fun hypot(a: FinderCenter, b: FinderCenter): Float =
