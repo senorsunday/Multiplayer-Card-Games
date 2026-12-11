@@ -876,10 +876,10 @@ internal fun trickTakingHistories(): Map<String, GameHistoryAndLore> = mapOf(
     "mate-capellen" to GameHistoryAndLore(
         originPeriod = "1915 (invented by German musicologist & game theorist Georg Capellen; preserved in Sid Sackson's A Gamut of Games)",
         originRegion = "Germany & United States",
-        history = "Mate ('Schach-Kartenspiel') was invented in 1915 by Georg Capellen and rescued for modern players in Sid Sackson's classic 1969 book A Gamut of Games—a razor-sharp 2-player 32-card trick-taking duel explicitly modeled on Chess checkmate!",
+        history = "Mate ('Schach-Kartenspiel') was invented in 1915 by Georg Capellen and rescued for modern players in Sid Sackson's classic 1969 book A Gamut of Games—a razor-sharp 2-player 20-card trick-taking duel explicitly modeled on Chess checkmate!",
         funFacts = listOf(
             "Instead of just trying to win tricks, you are hunting your opponent's exposed cards: whenever you force your rival to play a card they CANNOT legally follow or beat under checkmate rules, you declare 'Mate!' and win on the spot!",
-            "Both players hold 10 cards from a 32-card Skat pack (leaving 12 cards unseen), combining the pure tactical calculation of Chess with classic trick-taking deduction!"
+            "Both players hold 10 cards from a 20-card pack (A, 10, K, Q and 7 of each suit), so every card is in play—combining the perfect-information calculation of Chess with classic trick-taking!"
         ),
         sources = listOf(HistoricalSources.SACKSON_GAMUT_OF_GAMES, HistoricalSources.PARLETT_PENGUIN)
     ),
