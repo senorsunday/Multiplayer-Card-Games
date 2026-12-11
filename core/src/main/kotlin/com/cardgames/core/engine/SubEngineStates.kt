@@ -710,7 +710,11 @@ object ThirtyOneSubEngine {
         val score = evaluateHand(nextHand, state.ruleset)
         val hitBlitz = score >= state.targetTotal
         val remAfterKnock = if (state.knockerSeat != null) state.turnsRemainingAfterKnock - 1 else 0
-        val finished = hitBlitz || (state.knockerSeat != null && remAfterKnock <= 0) || state.stock.isEmpty()
+        // After a knock, every other seat gets its final turn even if the stock has run out
+        // (they can still take the discard). Without a knock, an empty stock ends the deal.
+        val finished = hitBlitz ||
+            (state.knockerSeat != null && remAfterKnock <= 0) ||
+            (state.knockerSeat == null && state.stock.isEmpty())
         return state.copy(
             hands = state.hands + (seatIndex to nextHand),
             discardPile = state.discardPile + card,
