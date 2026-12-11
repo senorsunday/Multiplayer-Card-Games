@@ -910,8 +910,10 @@ object SheddingClimbingEngine {
     private fun checkDurakEnd(state: DurakDealState): DurakDealState {
         if (state.stock.isNotEmpty() || state.hasOpenBout) return state
         val remainingSeats = state.hands.filterValues { it.isNotEmpty() }.keys.sorted()
+        // Exactly one seat still holding cards is the Durak. When every hand is empty
+        // the deal is still over (see isDealComplete) but it is a draw with no loser.
         return if (remainingSeats.size <= 1) {
-            state.copy(loserSeat = remainingSeats.firstOrNull() ?: state.defenderSeat)
+            state.copy(loserSeat = remainingSeats.singleOrNull())
         } else {
             state
         }
