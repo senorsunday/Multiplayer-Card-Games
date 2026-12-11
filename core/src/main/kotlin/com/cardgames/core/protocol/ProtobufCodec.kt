@@ -1207,6 +1207,12 @@ object PausedMatchProtobufCodec {
                 writeSInt64(12, m.dealSeed)
                 for (act in m.dealActionHistory) writeString(13, act, writeDefault = true)
                 for (ev in m.recentEvents) writeString(14, ev, writeDefault = true)
+                for ((team, bags) in m.spadesBagsByTeam) {
+                    writeMessage(15) {
+                        writeInt32(1, team, writeDefault = true)
+                        writeInt32(2, bags, writeDefault = true)
+                    }
+                }
             }
         }
     }.toByteArray()
@@ -1245,6 +1251,7 @@ object PausedMatchProtobufCodec {
         var dealSeed = 0L
         val actionHistory = mutableListOf<String>()
         val recentEvents = mutableListOf<String>()
+        val spadesBags = linkedMapOf<Int, Int>()
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1301,6 +1308,20 @@ object PausedMatchProtobufCodec {
                     val ev = r.readString()
                     if (recentEvents.size < MAX_PAUSED_EVENTS) recentEvents += ev
                 }
+                15 -> {
+                    val entry = r.readSubReader()
+                    var k = 0
+                    var v = 0
+                    while (entry.hasMore()) {
+                        val et = entry.readTag()
+                        when (et ushr 3) {
+                            1 -> k = entry.readInt32()
+                            2 -> v = entry.readInt32()
+                            else -> entry.skipField(et and 0x07)
+                        }
+                    }
+                    if (k in 0..1) spadesBags[k] = v.coerceIn(0, 9)
+                }
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -1318,7 +1339,8 @@ object PausedMatchProtobufCodec {
             cumulativeScoresBySeat = cumScores,
             dealSeed = dealSeed,
             dealActionHistory = actionHistory,
-            recentEvents = recentEvents
+            recentEvents = recentEvents,
+            spadesBagsByTeam = spadesBags
         )
     }
 }

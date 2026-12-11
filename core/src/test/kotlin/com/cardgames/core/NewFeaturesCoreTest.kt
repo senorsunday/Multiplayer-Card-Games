@@ -3,6 +3,7 @@ package com.cardgames.core
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TablePhase
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
 import com.cardgames.core.protocol.TableMessage
@@ -84,10 +85,19 @@ class NewFeaturesCoreTest {
         // Advance AI until human seat 0 is active, then verify autoPlayForTimeout acts safely
         controller.stepAllPendingAiTurns()
         val snapBefore = controller.snapshot()
-        if (!snapBefore.dealComplete && snapBefore.activeSeatIndex == 0) {
-            assertTrue(controller.autoPlayForTimeout(0))
-            assertFalse("Seat 0 must remain human after single timeout auto-play", controller.seats[0].isAi)
-        }
+        assertFalse("Setup must reach a live deal", snapBefore.dealComplete)
+        assertEquals("Setup must reach human seat 0's turn", 0, snapBefore.activeSeatIndex)
+        val historyBefore = controller.exportPausedSnapshot(nowMs = 1L).dealActionHistory
+        assertTrue(controller.autoPlayForTimeout(0))
+        val historyAfter = controller.exportPausedSnapshot(nowMs = 1L).dealActionHistory
+        assertEquals("Timeout auto-play must record exactly one action", historyBefore.size + 1, historyAfter.size)
+        assertTrue("The recorded action must be seat 0's: ${historyAfter.last()}", historyAfter.last().split(":")[1] == "0")
+        val snapAfter = controller.snapshot()
+        assertTrue(
+            "Timeout auto-play must advance the turn or finish the deal",
+            snapAfter.dealComplete || snapAfter.activeSeatIndex != 0
+        )
+        assertFalse("Seat 0 must remain human after single timeout auto-play", controller.seats[0].isAi)
 
         // Verify temporary bot-hold drives seat 0 in stepAiTurnIfNeeded()
         controller.startNewDeal(explicitSeed = 99L)
@@ -116,22 +126,108 @@ class NewFeaturesCoreTest {
             seats,
             Random(7)
         )
+        // Bidding: human seat 0 holds BID_* controls that a spectator must not receive.
+        controller.stepAllPendingAiTurns()
+        assertEquals(TablePhase.BIDDING, controller.currentPhase())
+        val biddingSnap = controller.snapshot(defaultViewerSeat = 0, isSpectator = false)
+        assertEquals("Setup must reach seat 0's bid", 0, biddingSnap.activeSeatIndex)
+        assertTrue(biddingSnap.handCards.isNotEmpty())
+        assertTrue("Seat 0 must hold bid buttons", biddingSnap.actionButtons.any { it.id.startsWith("BID_") })
+        assertFalse(biddingSnap.isSpectatorView)
+        val biddingSpectator = controller.snapshot(defaultViewerSeat = 0, isSpectator = true)
+        assertTrue("Spectator must not receive private hand cards", biddingSpectator.handCards.isEmpty())
+        assertTrue("Spectator must not receive action buttons", biddingSpectator.actionButtons.isEmpty())
+        assertTrue(biddingSpectator.isSpectatorView)
+
+        // Playing: seat 0 holds legal card IDs that a spectator must not receive.
+        assertTrue(controller.triggerAction(0, biddingSnap.actionButtons.first { it.id.startsWith("BID_") }.id))
+        controller.stepAllPendingAiTurns()
+        assertEquals(TablePhase.PLAYING, controller.currentPhase())
         val playerSnap = controller.snapshot(defaultViewerSeat = 0, isSpectator = false)
+        assertEquals("Setup must reach seat 0's card play", 0, playerSnap.activeSeatIndex)
+        assertTrue(playerSnap.legalCardIds.isNotEmpty())
+        assertTrue(playerSnap.canPlayCardsNow)
         val spectatorSnap = controller.snapshot(defaultViewerSeat = 0, isSpectator = true)
-
-        assertTrue(playerSnap.handCards.isNotEmpty())
-        assertFalse(playerSnap.isSpectatorView)
-
         assertTrue("Spectator must not receive private hand cards", spectatorSnap.handCards.isEmpty())
         assertTrue("Spectator must not receive legal card IDs", spectatorSnap.legalCardIds.isEmpty())
         assertTrue("Spectator must not receive action buttons", spectatorSnap.actionButtons.isEmpty())
         assertFalse(spectatorSnap.canPlayCardsNow)
         assertTrue(spectatorSnap.isSpectatorView)
 
-        // Drop-In rule update applies cleanly
+        // Drop-In rule update made mid-deal waits for the next deal
         val updated = controller.ruleset.withHouseRule("targetScore", "300")
         controller.applyUpdatedRulesetForNextDeal(updated)
+        assertEquals("500", controller.ruleset.stringRule("targetScore", "500"))
+        assertEquals("300", controller.pendingRuleset?.stringRule("targetScore", "500"))
+        controller.startNewDeal()
         assertEquals("300", controller.ruleset.stringRule("targetScore", "500"))
+        assertNull(controller.pendingRuleset)
+    }
+
+    @Test
+    fun dropInTargetChangeMadeMidDealDoesNotSettleTheDealInProgress() {
+        val hearts = registry.getPreset("hearts")!!
+        val seats = (0 until 4).map { idx -> Seat(idx, "p-$idx", "Player $idx", isAi = true) }
+        val controller = TableMatchController(
+            "m-dropin-target",
+            hearts,
+            hearts.defaultRuleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false),
+            PlayMode.WEBRTC_P2P,
+            seats,
+            Random(11)
+        )
+        repeat(3) { assertTrue(controller.stepAiTurnIfNeeded()) }
+        assertFalse(controller.isDealComplete())
+        // Any Hearts deal hands out 26 points, so a target of 1 would end the match on this deal.
+        controller.applyUpdatedRulesetForNextDeal(controller.ruleset.withHouseRule("targetScore", "1"))
+        var guard = 0
+        while (!controller.isDealComplete() && guard++ < 400) assertTrue(controller.stepAiTurnIfNeeded())
+        assertTrue(controller.isDealComplete())
+        assertTrue(controller.cumulativeScores.values.all { it < 100 })
+        assertNull("The deal in progress must settle under the original target", controller.matchTargetWinnerHeadline)
+        assertTrue(controller.triggerAction(0, "NEXT_DEAL"))
+        assertEquals("1", controller.ruleset.stringRule("targetScore", "100"))
+    }
+
+    @Test
+    fun restoringAScoredDealAppliesItsScoreOnceAndKeepsTheHostsVictoryState() {
+        val hearts = registry.getPreset("hearts")!!
+        val seats = (0 until 4).map { idx -> Seat(idx, "p-$idx", "Player $idx", isAi = true) }
+        fun newHost() = TableMatchController("m-scored", hearts, hearts.defaultRuleset, PlayMode.WEBRTC_P2P, seats, Random(321))
+        fun playOut(c: TableMatchController) {
+            var guard = 0
+            while (!c.isDealComplete() && guard++ < 400) assertTrue(c.stepAiTurnIfNeeded())
+            assertTrue(c.isDealComplete())
+        }
+
+        // Learn the deal's points, then start the host so that the deal leaves the top seat at 99:
+        // applied once there is no victory, applied twice the target of 100 would be crossed.
+        val probe = newHost()
+        playOut(probe)
+        val deltas = probe.cumulativeScores.toMap()
+        val (topSeat, topDelta) = deltas.maxBy { it.value }
+        assertTrue(topDelta > 0)
+        val host = newHost()
+        host.cumulativeScores[topSeat] = 99 - topDelta
+        playOut(host)
+        assertEquals(99, host.cumulativeScores[topSeat])
+        assertNull("Host must not reach the target", host.matchTargetWinnerHeadline)
+
+        val resync = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(host.exportResyncState())) as TableMessage.ResyncState
+        val resynced = TableMatchController.fromResyncState(resync, hearts, PlayMode.WEBRTC_P2P)
+        val paused = TableMatchController.fromPausedSnapshot(host.exportPausedSnapshot(nowMs = 1L), hearts, hearts.defaultRuleset, seats)
+        for ((label, restored) in listOf("resync" to resynced, "paused" to paused)) {
+            assertTrue("$label deal must be complete", restored.isDealComplete())
+            assertEquals("$label totals", host.cumulativeScores, restored.cumulativeScores)
+            assertNull("$label must not show a false match victory", restored.matchTargetWinnerHeadline)
+            assertEquals("$label deal summary", host.snapshot().lastDealSummary, restored.snapshot().lastDealSummary)
+            assertEquals("$label ledger", host.snapshot().dealScoreLedger, restored.snapshot().dealScoreLedger)
+            assertEquals(
+                "$label NEXT_DEAL must continue the match like the host's",
+                host.snapshot().actionButtons.first { it.id == "NEXT_DEAL" }.label,
+                restored.snapshot().actionButtons.first { it.id == "NEXT_DEAL" }.label
+            )
+        }
     }
 
     @Test
@@ -258,6 +354,11 @@ class NewFeaturesCoreTest {
                 assertTrue("Missing section $sec in ${locale.code}", sections.containsKey(sec))
                 assertTrue("Empty section $sec in ${locale.code}", sections.getValue(sec).isNotEmpty())
             }
+            // loadBundle falls back to English when a locale file is missing; require the real resource.
+            assertNotNull(
+                "Missing catalog/i18n/${locale.code}.json",
+                CatalogLocalizationRegistry::class.java.classLoader.getResource("catalog/i18n/${locale.code}.json")
+            )
             val bundle = CatalogLocalizationRegistry.loadBundle(locale.code)
             assertEquals("Locale ${locale.code} should cover all 310 presets", 310, bundle.presets.size)
             for (preset in allPresets) {
@@ -278,14 +379,19 @@ class NewFeaturesCoreTest {
         for (lang in listOf("es", "ja", "ar")) {
             val ctrl = TableMatchController("m-loc-$lang", holdem, ruleset, PlayMode.SOLO_AI, seats, Random(7))
             ctrl.localeTag = lang
+            val logBeforeBlinds = ctrl.snapshot(localeTag = lang).recentLog
+            assertTrue(logBeforeBlinds.size < 50)
             ctrl.escalateBlinds()
             val snap = ctrl.snapshot(localeTag = lang)
             val popup = requireNotNull(snap.latestPopup)
             assertFalse("Popup title leaked English in $lang: ${popup.title}", popup.title.contains("Blinds Up"))
-            assertFalse("Log leaked English in $lang: ${snap.recentLog}", snap.recentLog.any { it.contains("Blinds escalated") })
+            val blindEvents = snap.recentLog.drop(logBeforeBlinds.size)
+            assertTrue("Blind escalation must log an event in $lang", blindEvents.isNotEmpty())
+            assertFalse("Log leaked English in $lang: $blindEvents", blindEvents.any { it.contains("Blinds escalated") })
             ctrl.setSeatBotTakeover(0, true)
-            val logAfterBot = ctrl.snapshot(localeTag = lang).recentLog
-            assertFalse("Bot hold log leaked English in $lang", logAfterBot.any { it.contains("is now held by a Bot") })
+            val botEvents = ctrl.snapshot(localeTag = lang).recentLog.drop(snap.recentLog.size)
+            assertTrue("Bot hold must log an event in $lang", botEvents.isNotEmpty())
+            assertFalse("Bot hold log leaked English in $lang: $botEvents", botEvents.any { it.contains("is now held by a Bot") })
         }
     }
 
