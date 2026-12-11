@@ -476,6 +476,11 @@ class CardTableSession(
             lastRejectedReason = "Rule Lock is enabled for this Structured Match"
             return false
         }
+        if (pendingProposals.containsKey(proposalId)) {
+            // Peers ignore a repeated ID, so replacing it locally would let the two sides apply different values.
+            lastRejectedReason = "A proposal with this ID is already pending"
+            return false
+        }
         val prop = TableMessage.HouseRuleProposal(proposalId, key, value, localPeerId)
         pendingProposals[proposalId] = PendingProposal(key, value, mutableMapOf(localPeerId to true))
         transport.broadcast(prop)
