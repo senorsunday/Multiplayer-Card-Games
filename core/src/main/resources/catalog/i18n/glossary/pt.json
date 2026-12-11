@@ -79,7 +79,7 @@
     "ace-ten": {
       "term": "Ordem Ás-Dez",
       "definition": "Sistema europeu clássico onde Ás (11 pts) e Dez/Três (10 pts) superam Rei (4), Dama (3) e Valete (2).",
-      "example": "Na Sueca, Briscola e Skat, o 10 (ou 7 na Sueca) vale 10 pontos acima do Rei."
+      "example": "No Skat, o 10 vale 10 pontos, acima do Rei; na Sueca é o 7 e na Briscola é o 3 que valem 10 pontos."
     },
     "misere": {
       "term": "Misère (Nulo)",
