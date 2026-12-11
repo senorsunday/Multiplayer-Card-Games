@@ -313,7 +313,10 @@ object SheddingClimbingEngine {
                 if (state.seatCount == 2) step = 2 else dir = -dir
             }
             if (card.rank == 13 && state.ruleset.boolRule("kingPlaysAgain", false)) step = 0
-            if (card.rank == 14 && state.ruleset.boolRule("acesSkip", false)) step = 2
+            // Latin decks (Hez2) encode the Ace as rank 1; French decks use 14.
+            val isAce = card.rank == 14 ||
+                (card.rank == 1 && card.deckSystemId in setOf(DeckSystemIds.LATIN_40, DeckSystemIds.LATIN_48))
+            if (isAce && state.ruleset.boolRule("acesSkip", false)) step = 2
             if (card.rank == 14 && state.ruleset.boolRule("acesReverse", false)) {
                 if (state.seatCount == 2) step = 2 else dir = -dir
             }
