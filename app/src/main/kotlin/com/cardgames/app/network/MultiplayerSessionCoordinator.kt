@@ -61,7 +61,9 @@ class MultiplayerSessionCoordinator(
     var onBotTakeoverReceived: (TableMessage.SeatBotTakeover) -> Unit = {},
     var onRuleProposalApproved: (key: String, value: String) -> Unit = { _, _ -> },
     var onAutoResyncNeeded: (matchId: String) -> Unit = {},
-    var onHostMigrated: (newHostPeerId: String, term: Int) -> Unit = { _, _ -> }
+    var onHostMigrated: (newHostPeerId: String, term: Int) -> Unit = { _, _ -> },
+    /** A seated (non-spectator) peer said hello; the Hub of a mixed table may give them a Seat mid-match. */
+    var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> }
 ) {
     @Volatile
     var profile: PlayerProfile = profile
@@ -100,6 +102,9 @@ class MultiplayerSessionCoordinator(
             }
         }
     }
+
+    /** The transport messages currently go out on (a [CompositePeerTransport] on a mixed table's Hub). */
+    fun activeTransport(): PeerTransport? = transport
 
     fun attachTransport(newTransport: PeerTransport, kind: TransportChannelKind) {
         transport = newTransport
@@ -642,6 +647,8 @@ class MultiplayerSessionCoordinator(
                         )
                     )
                 }
+                // After the preview, so a Seat given mid-match lands on the table rather than the lobby.
+                if (!msg.isSpectator) onPeerGreeted(msg.peerId, cleanName)
             }
             is TableMessage.PeerReady -> {
                 // Prevent a remote peer from forging another player's ready status or stealing their seat claim
@@ -708,16 +715,23 @@ class MultiplayerSessionCoordinator(
                 val targetSeat = activeSeats.firstOrNull { it.seatIndex == msg.seatIndex }
                 if (targetSeat != null && fromPeerId.isNotBlank()) {
                     val isSeatOwner = !targetSeat.isAi && targetSeat.peerId == fromPeerId
-                    val isHostActingForManagedSeat = cur.hostPeerId.isNotBlank() &&
-                        fromPeerId == cur.hostPeerId &&
+                    val fromHost = cur.hostPeerId.isNotBlank() && fromPeerId == cur.hostPeerId
+                    val isHostActingForManagedSeat = fromHost &&
                         (targetSeat.isAi || msg.seatIndex in cur.botHeldSeats ||
                             targetSeat.peerId.isBlank() || targetSeat.peerId.startsWith("web-seat-"))
-                    if (!isSeatOwner && !isHostActingForManagedSeat) {
+                    // On a mixed table the Hub passes on moves for Seats this device can't hear directly
+                    // (its own screen Seats, turn-code Seats, and Players on another connection). It never
+                    // speaks for this device's own Seat.
+                    val isHubRelayingOtherSeat = fromHost && !cur.isHost && targetSeat.peerId != localPeerId
+                    if (!isSeatOwner && !isHostActingForManagedSeat && !isHubRelayingOtherSeat) {
                         // Reject unauthorized move spoofing another player's seat
                         return
                     }
                 }
                 tableSession?.dispatchMessage(fromPeerId, msg)
+                if (cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId) {
+                    (transport as? CompositePeerTransport)?.forwardToOtherMembers(fromPeerId, msg)
+                }
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {

@@ -1,0 +1,169 @@
+package com.cardgames.app.network
+
+import com.cardgames.core.model.PlayMode
+import com.cardgames.core.model.PlayTempo
+import com.cardgames.core.multiplayer.ClientPlatform
+import com.cardgames.core.multiplayer.ConnectionCadence
+import com.cardgames.core.multiplayer.ConnectionEvent
+import com.cardgames.core.multiplayer.ConnectionKind
+import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
+
+/**
+ * The Android Hub's view of a table where each human Player has their own Seat Connection
+ * (see GLOSSARY.md, "Seat Connection"). It wraps the shared [ConnectionSwitchCoordinator] for
+ * Connection Switches and Safe Points, and tracks which device speaks for each remote Seat.
+ *
+ * Seat 0 is the Hub's own Player and always plays on this screen.
+ */
+class MixedSeatHub(
+    initial: Map<Int, ConnectionKind>,
+    val tempo: PlayTempo
+) {
+    val switcher = ConnectionSwitchCoordinator(initial, tempo)
+
+    /** Seat -> key of the device that took it (live peer id, or the signer of its turn codes). */
+    private val seatOwner = linkedMapOf<Int, String>()
+
+    /**
+     * Live Seats no device has joined yet. They are held: the table waits at their turn and the Turn
+     * Timer doesn't run, unless the Hub lets an AI hold the Seat meanwhile.
+     */
+    private val awaiting = initial.filterValues { it.cadence == ConnectionCadence.LIVE && it != ConnectionKind.WIFI_BROWSER_HOST }
+        .keys.toMutableSet()
+
+    fun connections(): Map<Int, ConnectionKind> = switcher.currentConnections()
+
+    fun connectionOf(seat: Int): ConnectionKind? = switcher.connectionOf(seat)
+
+    fun localSeats(): Set<Int> = connections().filterValues { it.isLocal }.keys
+
+    fun isTurnCodeSeat(seat: Int): Boolean = connectionOf(seat)?.cadence == ConnectionCadence.TURN_BY_TURN
+
+    fun turnCodeSeats(): Set<Int> = connections().filterValues { it.cadence == ConnectionCadence.TURN_BY_TURN }.keys
+
+    fun awaitingSeats(): Set<Int> = awaiting.toSet()
+
+    fun ownerOf(seat: Int): String? = seatOwner[seat]
+
+    fun seatOwnedBy(peerId: String): Int? = seatOwner.entries.firstOrNull { it.value == peerId }?.key
+
+    /** Every live transport this table needs running on the Hub. */
+    fun requiredTransports(): Set<TransportChannelKind> =
+        connections().values.mapNotNullTo(linkedSetOf()) { liveTransportFor(it) }
+
+    /**
+     * Seats a device that joined on [transport] as [peerId]: its old Seat if it had one, else the
+     * first Seat still waiting on that transport. Returns null if no Seat fits.
+     */
+    fun bindLivePeer(peerId: String, transport: TransportChannelKind?): Int? {
+        seatOwnedBy(peerId)?.let { seat ->
+            if (transport == null || liveTransportFor(connectionOf(seat)) == transport) {
+                awaiting -= seat
+                return seat
+            }
+        }
+        val seat = awaiting.sorted().firstOrNull { s ->
+            val kind = connectionOf(s)
+            transport == null || liveTransportFor(kind) == transport
+        } ?: return null
+        awaiting -= seat
+        seatOwner[seat] = peerId
+        return seat
+    }
+
+    /**
+     * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
+     * must come from the same key. Returns false if another key already owns the Seat.
+     */
+    fun bindTurnCodeSigner(seat: Int, signerPeerId: String): Boolean {
+        val known = seatOwner[seat]
+        if (known != null && known != signerPeerId) return false
+        seatOwner[seat] = signerPeerId
+        return true
+    }
+
+    fun requestSwitch(seat: Int, to: ConnectionKind, atSafePoint: Boolean, nowMs: Long): ConnectionEvent {
+        if (seat == HUB_SEAT) return ConnectionEvent.SwitchRefused(seat, com.cardgames.core.multiplayer.ConnectionRefusal.UNKNOWN_SEAT)
+        if (ClientPlatform.ANDROID !in to.platforms) {
+            return ConnectionEvent.SwitchRefused(seat, com.cardgames.core.multiplayer.ConnectionRefusal.NOT_ALLOWED_FOR_TEMPO)
+        }
+        return switcher.requestSwitch(seat, to, atSafePoint, nowMs).also { if (it is ConnectionEvent.SwitchApplied) onApplied(it) }
+    }
+
+    fun onSafePoint(seat: Int, nowMs: Long): ConnectionEvent? =
+        switcher.onSafePoint(seat, nowMs)?.also { if (it is ConnectionEvent.SwitchApplied) onApplied(it) }
+
+    fun onDealBoundary(nowMs: Long): List<ConnectionEvent> =
+        switcher.onDealBoundary(nowMs).onEach { if (it is ConnectionEvent.SwitchApplied) onApplied(it) }
+
+    /** The old device no longer speaks for a Seat that switched; a live target waits for its device. */
+    private fun onApplied(ev: ConnectionEvent.SwitchApplied) {
+        seatOwner.remove(ev.seatIndex)
+        if (ev.to.cadence == ConnectionCadence.LIVE && ev.to != ConnectionKind.WIFI_BROWSER_HOST) {
+            awaiting += ev.seatIndex
+        } else {
+            awaiting -= ev.seatIndex
+        }
+    }
+
+    /** A short status line for the Seat Connections list. */
+    fun statusOf(seat: Int, botHeld: Boolean, connectedPeers: Set<String>): String {
+        val kind = connectionOf(seat) ?: return "AI"
+        val owner = seatOwner[seat]
+        return when {
+            seat == HUB_SEAT -> "This device"
+            kind.isLocal -> "On this screen"
+            seat in awaiting -> if (botHeld) "Not joined yet (AI holds the Seat)" else "Not joined yet"
+            kind.cadence == ConnectionCadence.TURN_BY_TURN -> if (owner != null) "Plays by turn code" else "Waiting for first turn code"
+            kind == ConnectionKind.WIFI_BROWSER_HOST -> if (botHeld) "AI holds the Seat" else "Browser guest"
+            botHeld -> "Dropped (AI holds the Seat)"
+            owner != null && owner !in connectedPeers -> "Reconnecting…"
+            else -> "Connected"
+        }
+    }
+
+    /** Placeholder peer id a Seat carries until a device takes it. */
+    fun placeholderPeerId(seat: Int): String = when {
+        connectionOf(seat)?.isLocal == true -> "local-human-$seat"
+        connectionOf(seat) == ConnectionKind.WIFI_BROWSER_HOST -> "web-seat-$seat"
+        isTurnCodeSeat(seat) -> "turn-seat-$seat"
+        else -> "awaiting-seat-$seat"
+    }
+
+    companion object {
+        const val HUB_SEAT = 0
+
+        /** The Hub-side transport a Live Seat Connection needs, or null for Local and turn-code Seats. */
+        fun liveTransportFor(kind: ConnectionKind?): TransportChannelKind? = when (kind) {
+            ConnectionKind.SAME_WIFI -> TransportChannelKind.LOCAL_LAN
+            ConnectionKind.NEARBY -> TransportChannelKind.OFFLINE_NEARBY
+            ConnectionKind.USB_CABLE -> TransportChannelKind.USB_DIRECT
+            ConnectionKind.RELAY_ROOM_CODE, ConnectionKind.DIRECT_INVITE -> TransportChannelKind.INTERNET_WEBRTC
+            ConnectionKind.WIFI_BROWSER_HOST -> TransportChannelKind.LOCAL_WEB_HOST
+            else -> null
+        }
+
+        /** Connections an Android Hub can offer a Seat for a game of [tempo]. */
+        fun androidChoices(tempo: PlayTempo): List<ConnectionKind> =
+            ConnectionKind.availableOn(ClientPlatform.ANDROID, tempo)
+
+        /** True when the per-seat table differs from what one table-wide play mode can express. */
+        fun isMixed(connections: Map<Int, ConnectionKind>): Boolean =
+            connections.filterKeys { it != HUB_SEAT }.values.toSet().let { kinds ->
+                kinds.size > 1 || kinds.any { !it.isLocal }
+            }
+
+        /**
+         * The engine play mode for a mixed table: Pass-and-Play keeps handoffs between the Seats on
+         * this screen (the controller's screen Seats), and a single Local kind keeps its own mode.
+         */
+        fun controllerPlayMode(connections: Map<Int, ConnectionKind>): PlayMode {
+            val local = connections.values.filter { it.isLocal }
+            return when {
+                local.isNotEmpty() && local.all { it == ConnectionKind.SPLIT_TABLE } && connections.values.all { it.isLocal } -> PlayMode.SPLIT_TABLE
+                connections.size >= 2 -> PlayMode.PASS_AND_PLAY
+                else -> PlayMode.SOLO_AI
+            }
+        }
+    }
+}
