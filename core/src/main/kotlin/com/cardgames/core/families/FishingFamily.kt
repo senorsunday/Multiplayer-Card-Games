@@ -472,6 +472,11 @@ object FishingEngine {
             // Authentic Latin Scopa / Escoba scoring: Sweeps + Most Cards (1) + Most Coins (1) + Settebello 7 Coins (1) + Primiera/Most Sevens (1)
             val scores = (0 until state.seatCount).associateWith { state.sweeps.getValue(it) }.toMutableMap()
             val cardCounts = state.captured.mapValues { it.value.size }
+            if (state.ruleset.presetId == "ronda") {
+                // Ronda scores Missa sweeps plus 1 point for every captured card above 20, not Scopa categories.
+                for ((seat, count) in cardCounts) scores[seat] = scores.getValue(seat) + maxOf(0, count - 20)
+                return scores
+            }
             val maxCards = cardCounts.values.maxOrNull() ?: 0
             if (cardCounts.values.count { it == maxCards } == 1) {
                 val w = cardCounts.entries.first { it.value == maxCards }.key
