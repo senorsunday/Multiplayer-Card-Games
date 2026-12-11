@@ -329,7 +329,7 @@ object RulesetCodec {
     }
 
     private fun escape(s: String): String =
-        s.replace("\\", "\\\\").replace("\n", "\\n").replace("=", "\\e")
+        s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("=", "\\e")
 
     private fun unescape(s: String): String {
         val out = StringBuilder(s.length)
@@ -338,6 +338,7 @@ object RulesetCodec {
             if (s[i] == '\\' && i + 1 < s.length) {
                 when (s[i + 1]) {
                     'n' -> out.append('\n')
+                    'r' -> out.append('\r')
                     'e' -> out.append('=')
                     '\\' -> out.append('\\')
                     else -> out.append(s[i + 1])
