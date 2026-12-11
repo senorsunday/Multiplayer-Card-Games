@@ -155,12 +155,15 @@ class RelayLink(
                 peerKeys.remove(left)?.let { forgetKey(it) }; peerPubs.remove(left); sentKx.remove(left)
                 dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
+                recvQueues.remove(left); recvBusy -= left
                 if (connected.remove(left)) listener.onPeerDisconnected(this, left)
             }
             "relay", "ice" -> {
                 val from = JsonText.string(text, "peerId").orEmpty()
                 if (from.isBlank() || from == localPeerId) return
-                if (topology == "star" && hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
+                // A guest takes the table only from the host, whatever the room's topology: the relay lets
+                // mesh-room members reach each other, but no other member speaks for the table.
+                if (hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
                 val payload = JsonText.objectAt(text, "payload") ?: return
                 if (!JsonText.bool(payload, "mcg_relay")) return
                 when (JsonText.string(payload, "k")) {
@@ -168,7 +171,12 @@ class RelayLink(
                     "d" -> onData(from, payload)
                 }
             }
-            "error" -> onError(JsonText.string(text, "error") ?: "Relay error")
+            "error" -> {
+                val message = JsonText.string(text, "error") ?: "Relay error"
+                // Before a room is open, an error ends the attempt: don't leave the socket and keys alive.
+                if (roomCode.isEmpty()) close()
+                onError(message)
+            }
         }
     }
 
@@ -246,7 +254,8 @@ class RelayLink(
             pending.bytes += b.length
             if (parts.any { it == null }) return
             chunkBuffers.remove(key)
-            val bytes = parts.fold(ByteArray(0)) { acc, part -> acc + Base64Url.decode(part!!) }
+            // A part that isn't valid Base64 drops the whole message instead of throwing from the callback.
+            val bytes = runCatching { parts.fold(ByteArray(0)) { acc, part -> acc + Base64Url.decode(part!!) } }.getOrNull() ?: return
             Base64Url.encode(bytes)
         }
         recvQueues.getOrPut(from) { ArrayDeque() }.addLast(msgId to full)
@@ -264,7 +273,12 @@ class RelayLink(
             return
         }
         recvBusy += from
+        val epoch = socketEpoch
+        val peerAt = peerEpoch[from]
         decrypt(keyId, packetStd, "MCG-WS-RELAY-V1:$from:$localPeerId:$msgId") { plainStd ->
+            // The link closed, the socket dropped, or the peer left while decrypting: drop the result,
+            // so it can't refill the replay window or reach the table after the peer is gone.
+            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) return@decrypt
             recvBusy -= from
             if (plainStd.isNotEmpty() && recordId(from, msgId)) {
                 val bytes = kotlin.io.encoding.Base64.Default.decode(plainStd)

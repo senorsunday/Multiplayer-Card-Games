@@ -1,5 +1,6 @@
 package com.cardgames.app
 
+import com.cardgames.core.multiplayer.RemoteMoveGate
 import com.cardgames.core.multiplayer.SeatViews
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -1954,7 +1955,7 @@ class AppViewModel(
             }
         }
         result.error?.let { return reject(it) }
-        for (entry in fresh) sessionCoordinator.broadcastMove(controller.matchId, seat, entry)
+        for (entry in fresh) sendSeatMove(controller, seat, entry)
         recordDealReplayIfComplete(controller)
         if (known == null && hub.bindTurnCodeSigner(seat, packet.senderPeerId)) {
             val signerName = BotIdentityCatalog.sanitizeHumanName(packet.senderName.take(24), fallback = name)
@@ -2063,7 +2064,7 @@ class AppViewModel(
                 .actionButtons.any { it.id.startsWith("WILD_SUIT:") }
             if (active.isNetworked && !awaitingWildChoice) {
                 val encoded = "PLAY:${snap.viewingSeatIndex}:${chosen.joinToString(",") { it.id.toString() }}"
-                sessionCoordinator.broadcastMove(controller.matchId, snap.viewingSeatIndex, encoded)
+                sendSeatMove(controller, snap.viewingSeatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
             val summary = "${_uiState.value.profile.displayName} played ${chosen.joinToString(" ") { it.displayName }}"
@@ -2097,7 +2098,7 @@ class AppViewModel(
         if (ok) {
             if (active.isNetworked) {
                 val encoded = "ACT:$seatIndex:$effectiveActionId"
-                sessionCoordinator.broadcastMove(controller.matchId, seatIndex, encoded)
+                sendSeatMove(controller, seatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
             val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName}: $actionId"
@@ -2114,7 +2115,7 @@ class AppViewModel(
         val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
         if (result.accepted) {
             if (active.isNetworked) {
-                sessionCoordinator.broadcastMove(controller.matchId, seatIndex, "PLAY:$seatIndex:${card.id}")
+                sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${card.id}")
             }
             recordDealReplayIfComplete(controller)
             onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = true)
@@ -2144,7 +2145,7 @@ class AppViewModel(
                 for (i in beforeCount until history.size) {
                     val entry = history[i]
                     val seatIdx = entry.split(":").getOrNull(1)?.toIntOrNull() ?: 0
-                    sessionCoordinator.broadcastMove(controller.matchId, seatIdx, entry)
+                    sendSeatMove(controller, seatIdx, entry)
                 }
             }
             recordDealReplayIfComplete(controller)
@@ -2265,7 +2266,7 @@ class AppViewModel(
                 for (i in beforeCount until history.size) {
                     val entry = history[i]
                     val entrySeat = entry.split(":").getOrNull(1)?.toIntOrNull() ?: seatIdx
-                    sessionCoordinator.broadcastMove(controller.matchId, entrySeat, entry)
+                    sendSeatMove(controller, entrySeat, entry)
                 }
             }
             recordDealReplayIfComplete(controller)
@@ -3612,7 +3613,7 @@ class AppViewModel(
             val res = controller.playSelectedCardsWithResult(seatIdx, chosen)
             if (!res.accepted) return CardWebActionResult(false, res.reason ?: "Illegal play")
             if (active.isNetworked) {
-                sessionCoordinator.broadcastMove(controller.matchId, seatIdx, "PLAY:$seatIdx:${chosen.joinToString(",") { it.id.toString() }}")
+                sendSeatMove(controller, seatIdx, "PLAY:$seatIdx:${chosen.joinToString(",") { it.id.toString() }}")
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
@@ -3637,7 +3638,7 @@ class AppViewModel(
             val ok = controller.triggerAction(seatIdx, effectiveAction)
             if (!ok) return CardWebActionResult(false, "Action not available right now")
             if (active.isNetworked) {
-                sessionCoordinator.broadcastMove(controller.matchId, seatIdx, "ACT:$seatIdx:$effectiveAction")
+                sendSeatMove(controller, seatIdx, "ACT:$seatIdx:$effectiveAction")
             }
             recordDealReplayIfComplete(controller)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
@@ -4188,6 +4189,17 @@ class AppViewModel(
         active.controller.applyUpdatedRulesetForNextDeal(updated)
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
         notifyWebStateChanged()
+    }
+
+    /**
+     * Sends a move this Guest made to the Hub, tagged with the position it was made from (this Deal
+     * and the move's index), so a browser Hub applies it instead of asking for a resync.
+     */
+    private fun sendSeatMove(controller: TableMatchController, seatIndex: Int, entry: String) {
+        val history = controller.currentActionHistory()
+        // Every caller has already applied the move here, so it is in the history (last, if not found by text).
+        val index = history.lastIndexOf(entry).takeIf { it >= 0 } ?: (history.size - 1).coerceAtLeast(0)
+        sessionCoordinator.broadcastMove(controller.matchId, seatIndex, entry, RemoteMoveGate.sequenceOf(controller.dealNumber, index))
     }
 
     private fun handleRemoteSeatMove(matchId: String, authorizedSeatIndex: Int, encodedAction: String): Boolean {

@@ -34,6 +34,9 @@
 
   window.mcgE2E = {
     newKeyPair(cb) {
+      // Relay play needs WebCrypto, which browsers only offer in a secure context (HTTPS or localhost).
+      // Report the failure through the callback instead of throwing before the handler is set.
+      if (!window.isSecureContext || !(window.crypto && crypto.subtle)) { cb('', ''); return; }
       crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
         .then(kp => crypto.subtle.exportKey('spki', kp.publicKey).then(spki => {
           const id = 'kp' + (nextId++);
@@ -123,7 +126,7 @@
       wire(id, pc.createDataChannel('mcg', { ordered: true }), onOpen, onMessage, onClose);
       pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => waitIce(pc))
         .then(() => onOffer(id, btoa(JSON.stringify(pc.localDescription))))
-        .catch(() => onOffer(id, ''));
+        .catch(() => { try { pc.close(); } catch (e) {} peers.delete(id); onOffer(id, ''); });
       return id;
     },
     acceptOffer(offerB64, onAnswer, onOpen, onMessage, onClose) {
@@ -199,18 +202,28 @@
       try { new NDEFReader().write({ records: [{ recordType: 'url', data: text }] }).then(() => cb(true)).catch(() => cb(false)); }
       catch (e) { cb(false); }
     },
+    current: null,
+    // One read at a time: a new read replaces the last, and cancel() (called when the screen closes)
+    // stops it. A cancelled read never calls back.
     read(cb) {
+      this.cancel();
       try {
         const reader = new NDEFReader();
         const ctl = new AbortController();
+        this.current = ctl;
+        const live = () => this.current === ctl && !ctl.signal.aborted;
         reader.onreading = (ev) => {
+          if (!live()) return;
           const dec = new TextDecoder();
           for (const r of ev.message.records) {
-            if (r.recordType === 'url' || r.recordType === 'text') { ctl.abort(); cb(dec.decode(r.data)); return; }
+            if (r.recordType === 'url' || r.recordType === 'text') { this.cancel(); cb(dec.decode(r.data)); return; }
           }
         };
-        reader.scan({ signal: ctl.signal }).catch(() => cb(''));
-      } catch (e) { cb(''); }
+        reader.scan({ signal: ctl.signal }).catch(() => { if (live()) { this.current = null; cb(''); } });
+      } catch (e) { this.current = null; cb(''); }
+    },
+    cancel() {
+      if (this.current) { this.current.abort(); this.current = null; }
     }
   };
   // Audio modem I/O for the shared 4-FSK modem in :core. Samples cross the Wasm boundary as
@@ -256,6 +269,7 @@
           // Stopped (or replaced) before permission came back: release the microphone at once.
           if (req !== this.request) { stream.getTracks().forEach((t) => t.stop()); return; }
           this.stream = stream;
+          try {
           this.source = ctx.createMediaStreamSource(stream);
           this.proc = ctx.createScriptProcessor(4096, 1, 1);
           const ratio = ctx.sampleRate / this.RATE;
@@ -280,6 +294,11 @@
           };
           this.source.connect(this.proc);
           this.proc.connect(ctx.destination);
+          } catch (e) {
+            // Release the microphone and any half-built nodes before reporting the failure.
+            this.stop();
+            onError(String((e && e.message) || e));
+          }
         })
         .catch((e) => { if (req === this.request) onError(String((e && e.message) || e)); });
     },

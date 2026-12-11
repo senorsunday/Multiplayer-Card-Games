@@ -78,7 +78,9 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
     var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
     var listening by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
-    DisposableEffect(Unit) { onDispose { WebAudioModem.stopListening() } }
+    // Bumped when the screen closes or listening stops, so a late ACK callback can't open a turn.
+    var attempt by remember { mutableStateOf(0) }
+    DisposableEffect(Unit) { onDispose { attempt++; WebAudioModem.stopListening() } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BandPicker(band) {
             band = it
@@ -87,19 +89,22 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
         Button(onClick = {
             if (listening) {
                 WebAudioModem.stopListening()
+                attempt++
                 listening = false
                 status = null
                 return@Button
             }
+            val mine = ++attempt
             listening = true
             status = "Listening… play the turn on the other device."
             WebAudioModem.listen(band, onProgress = { got, of ->
                 if (of > 0) status = "Heard $got of $of bursts…"
             }, onPacket = { packet ->
                 if (packet.type != UhfAcousticModem.PacketType.TURN_STATE) return@listen
-                val ok = runCatching { MessageTurnCodec.decodeCompressedBytes(packet.payload) }.isSuccess
+                // Check the signature too before acknowledging: a turn that won't open keeps us listening.
+                val ok = runCatching { MessageTurnCodec.decodeCompressedBytes(packet.payload).verifySignature() }.getOrDefault(false)
                 if (!ok) {
-                    status = "That burst was damaged. Ask them to play it again."
+                    status = "That turn was damaged. Ask them to play it again."
                     return@listen
                 }
                 WebAudioModem.stopListening()
@@ -107,6 +112,7 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
                 status = "Turn received."
                 // Answer with an ACK so an Android sender stops repeating, then open the turn.
                 WebAudioModem.ack(packet.packetId, band) {
+                    if (attempt != mine) return@ack
                     onTurnCode(MessageTurnCodec.PREFIX + Base64Url.encode(packet.payload))
                 }
             }, onError = {

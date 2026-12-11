@@ -72,7 +72,11 @@ class WebAppState {
     var skin: RegionalSuitSkin
         get() = display.skin
         set(value) = updateDisplay(display.copy(skin = value))
-    var notice by mutableStateOf<String?>(null)
+    var notice by mutableStateOf<String?>(
+        if (WebPrefs.profileStored) null
+        else "This browser isn't saving your player identity (private browsing or storage turned off). " +
+            "You can play, but after a reload you can't rejoin a Seat you joined online."
+    )
     /** Set while the browser's Back button or Escape asks to leave a table, so a game isn't lost to one stray press. */
     var confirmLeaveTable by mutableStateOf(false)
 
@@ -140,8 +144,9 @@ class WebAppState {
         // Any table session that stops being shown is closed: its links don't outlive the screen.
         val closedLeaving = leaving != null && leaving !== arriving
         if (closedLeaving) leaving!!.close()
-        // Leaving Join abandons its join attempt; a guest table that opened from it already took the link.
-        if (screen !is WebScreen.Join) replacePendingGuestLink(null)
+        // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
+        // opened from it already took the link.
+        if (screen !is WebScreen.Join || this.screen is WebScreen.Join) replacePendingGuestLink(null)
         forwardStack.clear()
         if (screen.isTab) {
             backStack.clear()
@@ -388,7 +393,8 @@ fun WebApp() {
                                     onToggleFavorite = { app.toggleFavorite(it) }
                                 )
                             }
-                            WebScreen.Browse -> WebShell(app, wide) {
+                            // Browse caches its results by locale: rebuild it when that locale's catalog arrives.
+                            WebScreen.Browse -> WebShell(app, wide) { androidx.compose.runtime.key(catalogReady) {
                                 BrowseCatalogScreen(
                                     registry = app.registry,
                                     filterState = app.filter,
@@ -404,7 +410,7 @@ fun WebApp() {
                                     onToggleFavorite = { app.toggleFavorite(it) },
                                     onSelectPreset = { p, r -> app.openLobby(p, r) }
                                 )
-                            }
+                            } }
                             WebScreen.Glossary -> GlossaryIndexScreen(
                                 registry = app.registry,
                                 onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },

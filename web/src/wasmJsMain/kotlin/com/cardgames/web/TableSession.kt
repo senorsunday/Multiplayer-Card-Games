@@ -220,6 +220,20 @@ class HubSession(
     /** With no Local Seat the Hub screen is a table view only: show the table without any hand. */
     val isTableOnly: Boolean get() = localSeats().isEmpty()
 
+    /**
+     * Starts the next Deal from the Hub itself, for a table where no Seat plays on this screen (all
+     * turn-code or remote Players), which has no Seat to press Next Deal for.
+     */
+    fun startNextDealAsHub(): String? {
+        if (!controller.isDealComplete()) return "The Deal isn't over yet."
+        val seat = controller.seats.firstOrNull { !it.isAi }?.seatIndex ?: 0
+        val before = controller.dealNumber
+        if (!controller.triggerAction(seat, "NEXT_DEAL:${nonZeroSeed()}")) return "The next Deal can't start yet."
+        afterChange(dealChanged = controller.dealNumber != before)
+        changed()
+        return null
+    }
+
     fun turnCodeSeatOnTurn(): Int? {
         val snap = controller.snapshot()
         if (snap.dealComplete) return null
@@ -354,6 +368,10 @@ class HubSession(
                 } else {
                     awaitingFirstJoin -= ev.seatIndex
                 }
+                // Switching this screen's Seats between Pass-and-Play and Split Table changes how the
+                // table is laid out and handed over, which the controller fixes when it's built.
+                val mode = playModeFor(switcher.currentConnections())
+                if (mode != controller.playMode) rebuildController(controller.exportResyncState(), mode)
                 applyScreenSeats()
                 if (ev.needsPrivacyHandoff) controller.screenSharingSeats = localSeats()
             }
@@ -373,10 +391,16 @@ class HubSession(
         if (seatName(seat) == name) return
         val base = controller.exportResyncState()
         val renamed = base.copy(seats = base.seats.map { if (it.seatIndex == seat) it.copy(displayName = name) else it })
-        val rebuilt = runCatching { TableMatchController.fromResyncState(renamed, preset, controller.playMode) }.getOrNull() ?: return
+        rebuildController(renamed, controller.playMode)
+    }
+
+    /** Replaces the table with one rebuilt from [state] (same seed and moves) in [mode]. */
+    private fun rebuildController(state: TableMessage.ResyncState, mode: PlayMode) {
+        val rebuilt = runCatching { TableMatchController.fromResyncState(state, preset, mode) }.getOrNull() ?: return
         rebuilt.localeTag = controller.localeTag
+        // Replaying the moves can't know a handoff was already confirmed on this screen; carry it over.
+        rebuilt.continueScreenViewFrom(controller, localSeats())
         controller = rebuilt
-        applyScreenSeats()
     }
 
     private fun seatName(seat: Int) = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
@@ -412,7 +436,13 @@ class HubSession(
         relayError = null
         val link = RelayLink(WebPrefs.relayUrl, profile, listener)
         relayLink = link
-        link.host(maxPeers = relayRoomCapacity(), onRoom = { relayRoomCode = it; changed() }, onError = { relayError = it; relayRoomCode = null; relayLink = null; changed() })
+        link.host(maxPeers = relayRoomCapacity(), onRoom = { relayRoomCode = it; changed() }, onError = {
+            relayError = it
+            relayRoomCode = null
+            // A link that failed to open a room is closed, not just dropped.
+            if (relayLink === link) { link.close(); relayLink = null }
+            changed()
+        })
     }
 
     /**
@@ -430,6 +460,8 @@ class HubSession(
         rtcLinks.remove(seat)?.close()
         rtcOffers.remove(seat)
         val link = RtcLink.createOffer(listener) { l, offer ->
+            // A replaced invite's late offer must not be shown: its reply wouldn't match the current one.
+            if (rtcLinks[seat] !== l) return@createOffer
             if (offer != null) rtcOffers[seat] = offer
             else relayError = "This browser couldn't create a WebRTC invite"
             changed()

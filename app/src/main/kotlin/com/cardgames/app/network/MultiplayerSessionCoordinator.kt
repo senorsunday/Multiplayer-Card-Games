@@ -417,14 +417,17 @@ class MultiplayerSessionCoordinator(
      * Sends a move made on this device to the Hub. The Hub itself sends nothing: its Guests learn
      * every move from their next Seat View, since a raw move (such as cards passed) can name cards
      * that aren't theirs to see.
+     *
+     * [sequenceNumber] is the table position the move was made from,
+     * [com.cardgames.core.multiplayer.RemoteMoveGate.sequenceOf] (Deal and move index), which a browser
+     * Hub checks before applying it.
      */
-    fun broadcastMove(matchId: String, seatIndex: Int, encodedAction: String) {
+    fun broadcastMove(matchId: String, seatIndex: Int, encodedAction: String, sequenceNumber: Int = ++moveSeqCounter) {
         val cur = _roomState.value
         if (cur.isHost) return
-        moveSeqCounter++
         val move = TableMessage.SeatMove(
             matchId = matchId,
-            sequenceNumber = moveSeqCounter,
+            sequenceNumber = sequenceNumber,
             seatIndex = seatIndex,
             encodedAction = encodedAction
         )

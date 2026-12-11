@@ -71,6 +71,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -530,6 +531,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
                     Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
                 }
+                // A tag read after leaving Join must not open anything.
+                DisposableEffect(Unit) { onDispose { nfcCancel() } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
                     if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
@@ -636,12 +639,24 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
             Text(title, fontWeight = FontWeight.Bold)
             val payload = link ?: code
             if (payload.length <= 4000) QrCodeView(payload = payload, caption = "Scan with the other device")
-            SelectionContainer { Text(if (payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall) }
+            var showFull by remember(payload) { mutableStateOf(false) }
+            var copyNote by remember(payload) { mutableStateOf<String?>(null) }
+            SelectionContainer {
+                Text(if (!showFull && payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall)
+            }
+            if (payload.length > 160) {
+                TextButton(onClick = { showFull = !showFull }) { Text(if (showFull) "Show less" else "Show the full code to select") }
+            }
+            val copied: (Boolean) -> Unit = { ok ->
+                copyNote = if (ok) "Copied" else "Couldn't copy. Show the full code and select it instead."
+                if (!ok) showFull = true
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { Browser.copyToClipboard(payload) }) { Text("Copy") }
-                OutlinedButton(onClick = { if (!Browser.share(title, payload)) Browser.copyToClipboard(payload) }) { Text("Share") }
+                Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text("Copy") }
+                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { ok -> if (!ok) copied(false) } }) { Text("Share") }
                 if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
             }
+            copyNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             if (MessageTurnCodec.extractCode(code) != null) SoundSend(code)
         }
     }
@@ -699,6 +714,12 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+        if (hub != null && hub.isTableOnly && snap.dealComplete && snap.matchWinnerHeadline == null) {
+            // No Seat plays on this screen, so the Hub starts the next Deal itself.
+            Button(onClick = { session.validationMessage = hub.startNextDealAsHub() }, modifier = Modifier.padding(8.dp)) {
+                Text("Start the next Deal")
+            }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
             CodeBlock("Your turn is done. Send this reply to ${turnGuest.packet.senderName}", remember(session.tick) { turnGuest.replyCode() })
@@ -764,6 +785,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Reply code") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
+                    DisposableEffect(Unit) { onDispose { nfcCancel() } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
                         if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
@@ -881,6 +903,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
     var licenseText by remember { mutableStateOf<Pair<String, String>?>(null) }
     var relayUrl by remember { mutableStateOf(WebPrefs.relayUrl) }
     var relaySaved by remember { mutableStateOf(false) }
+    var relaySaveFailed by remember { mutableStateOf(false) }
     var sound by remember { mutableStateOf(WebPrefs.soundEnabled) }
     var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
     val locale = LocalAppLocale.current
@@ -1006,13 +1029,25 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
             PageSection("Connection") {
                 OutlinedTextField(
                     value = relayUrl,
-                    onValueChange = { relayUrl = it; relaySaved = false },
+                    onValueChange = { relayUrl = it; relaySaved = false; relaySaveFailed = false },
                     label = { Text("Relay address (wss://)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = { WebPrefs.relayUrl = relayUrl; relayUrl = WebPrefs.relayUrl; relaySaved = true }) { Text("Save relay address") }
+                    OutlinedButton(onClick = {
+                        // Keep what the player typed if the browser won't store it.
+                        relaySaveFailed = !WebPrefs.saveRelayUrl(relayUrl)
+                        relaySaved = !relaySaveFailed
+                        if (relaySaved) relayUrl = WebPrefs.relayUrl
+                    }) { Text("Save relay address") }
+                    if (relaySaveFailed) {
+                        Text(
+                            "This browser didn't save the address (private browsing or storage turned off).",
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                     if (relaySaved) {
                         Text("Saved", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
@@ -1079,3 +1114,6 @@ external fun nfcWrite(text: String, cb: (Boolean) -> Unit)
 
 @JsFun("(cb) => window.mcgNfc.read((t) => cb(t))")
 external fun nfcRead(cb: (String) -> Unit)
+
+@JsFun("() => { if (window.mcgNfc) window.mcgNfc.cancel(); }")
+external fun nfcCancel()
