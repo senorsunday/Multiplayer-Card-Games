@@ -191,43 +191,87 @@ class LocalPersistenceRepository(
 
     override fun discardUnreadableSecrets() {
         if (loadSecretsResult() !is SecretsLoadResult.Failed) return
+        // Delete the unusable Keystore alias BEFORE removing the ciphertext file: if Keystore
+        // deletion fails transiently, keeping secretsFile preserves the startup recovery screen
+        // so the user can retry resetting instead of getting stuck with an unusable alias.
+        SecretStorageCipher.deleteKeystoreKey()
         if (secretsFile.exists() && !secretsFile.delete()) {
             throw java.io.IOException("Could not delete the unreadable secrets file")
         }
-        // The old Keystore key can no longer decrypt anything useful; let the next save mint a fresh one.
-        SecretStorageCipher.deleteKeystoreKey()
     }
 
     /**
-     * Records an old-to-new identity mapping BEFORE the new identity is committed, so the paused-match
-     * rebind can be retried on a later launch if it fails or the process stops in between.
+     * Records one or more old-to-new identity mappings BEFORE the new identity is committed, so the
+     * paused-match rebind can be retried on a later launch if it fails or the process stops in between.
      */
-    private fun beginPendingRebind(oldPeerId: String, newPeerId: String) {
+    private fun beginPendingRebind(oldPeerIds: Collection<String>, newPeerId: String) {
+        val cleanedOlds = oldPeerIds.map { it.trim() }.filter { it.isNotBlank() && it != newPeerId }.distinct()
+        if (cleanedOlds.isEmpty()) return
         writeAtomically(pendingRebindFile, JSONObject().apply {
-            put("old", oldPeerId)
+            put("old", cleanedOlds.first())
+            put("olds", JSONArray(cleanedOlds))
             put("new", newPeerId)
         }.toString())
+    }
+
+    private fun readPendingRebindOlds(obj: JSONObject): List<String> {
+        val result = linkedSetOf<String>()
+        val single = obj.optString("old", "").trim()
+        if (single.isNotBlank()) result += single
+        val arr = obj.optJSONArray("olds")
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                val entry = arr.optString(i, "").trim()
+                if (entry.isNotBlank()) result += entry
+            }
+        }
+        return result.toList()
     }
 
     /** Retries a recorded rebind for [currentPeerId]; clears the record only once the rebind has succeeded. */
     private fun completePendingRebind(currentPeerId: String) {
         if (!pendingRebindFile.exists()) return
-        val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
-            ?.let { runCatching { JSONObject(it) }.getOrNull() }
-        val oldPeer = obj?.optString("old", "").orEmpty()
-        val newPeer = obj?.optString("new", "").orEmpty()
-        if (obj != null && oldPeer.isNotBlank() && newPeer == currentPeerId) {
-            val rebound = runCatching { rebindPausedMatchesPeerId(oldPeer, newPeer) }.isSuccess
+        // Preserve the marker if it cannot currently be read or parsed so a transient I/O error
+        // never discards an unfinished identity rebind.
+        val raw = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES) ?: return
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val oldPeers = readPendingRebindOlds(obj)
+        val newPeer = obj.optString("new", "").trim()
+        if (oldPeers.isEmpty() || newPeer.isBlank()) return
+        if (newPeer == currentPeerId) {
+            val rebound = runCatching {
+                for (oldPeer in oldPeers) {
+                    rebindPausedMatchesPeerId(oldPeer, newPeer)
+                }
+            }.isSuccess
             if (!rebound) return
         }
-        // Either the rebind succeeded, or the recorded identity was never committed (nothing to rebind).
+        // Either the rebind succeeded, or a readable valid marker proved that recorded rotation never committed.
         runCatching { pendingRebindFile.delete() }
     }
 
     override fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
         val newPub = deriveAuthoritativePublicKeyHex(replacement.privateKeyHex, replacement.publicKeyHex)
+        // First try finishing any earlier pending rebind (e.g. A -> B) before rotating B -> C.
+        if (oldPublicKeyHex.isNotBlank()) {
+            completePendingRebind(oldPublicKeyHex)
+        }
+        val carriedOlds = linkedSetOf<String>()
+        if (pendingRebindFile.exists()) {
+            val raw = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
+                ?: throw java.io.IOException("A previous identity rebind is pending and could not be read")
+            val prevObj = runCatching { JSONObject(raw) }.getOrNull()
+                ?: throw java.io.IOException("A previous identity rebind marker is malformed")
+            val prevNew = prevObj.optString("new", "").trim()
+            if (prevNew == oldPublicKeyHex) {
+                carriedOlds.addAll(readPendingRebindOlds(prevObj))
+            }
+        }
         if (oldPublicKeyHex.isNotBlank() && oldPublicKeyHex != newPub) {
-            beginPendingRebind(oldPublicKeyHex, newPub)
+            carriedOlds += oldPublicKeyHex
+        }
+        if (carriedOlds.isNotEmpty()) {
+            beginPendingRebind(carriedOlds, newPub)
         }
         saveProfile(replacement)
         completePendingRebind(newPub)
@@ -433,6 +477,74 @@ class LocalPersistenceRepository(
         writeAtomically(customNamesFile, obj.toString())
     }
 
+    private fun decodeLegacyPausedMatchesJson(legacyRaw: String): List<PausedMatchSnapshot> {
+        val arr = JSONArray(legacyRaw)
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val scoreObj = o.getJSONObject("seatScores")
+            val scores = scoreObj.keys().asSequence().associateWith { scoreObj.getInt(it) }
+            val cumObj = o.optJSONObject("cumulativeScoresBySeat")
+            val cumScores = if (cumObj == null) emptyMap() else cumObj.keys().asSequence()
+                .mapNotNull { k -> k.toIntOrNull()?.let { it to cumObj.getInt(k) } }.toMap()
+            val seatsArr = o.optJSONArray("seats")
+            val seats = if (seatsArr == null) emptyList() else (0 until seatsArr.length()).map { idx ->
+                val s = seatsArr.getJSONObject(idx)
+                Seat(
+                    seatIndex = s.getInt("seatIndex"),
+                    peerId = s.getString("peerId"),
+                    displayName = s.getString("displayName"),
+                    isAi = s.optBoolean("isAi", false),
+                    aiDifficultyTier = s.optInt("aiDifficultyTier", 5),
+                    aiRunnerPeerId = s.optString("aiRunnerPeerId", "").takeIf { it.isNotBlank() }
+                )
+            }
+            val histArr = o.optJSONArray("dealActionHistory")
+            val actionHistory = if (histArr == null) emptyList() else (0 until histArr.length()).map { histArr.getString(it) }
+            val evArr = o.optJSONArray("recentEvents")
+            val recentEvents = if (evArr == null) emptyList() else (0 until evArr.length()).map { evArr.getString(it) }
+            PausedMatchSnapshot(
+                matchId = o.getString("matchId"),
+                rulesetCode = o.getString("rulesetCode"),
+                familyId = o.getString("familyId"),
+                presetId = o.getString("presetId"),
+                fairPlayMode = FairPlayMode.valueOf(o.getString("fairPlayMode")),
+                dealNumber = o.getInt("dealNumber"),
+                seatScores = scores,
+                savedAtEpochMs = o.getLong("savedAtEpochMs"),
+                playMode = runCatching { PlayMode.valueOf(o.optString("playMode", PlayMode.SOLO_AI.name)) }.getOrDefault(PlayMode.SOLO_AI),
+                seats = seats,
+                cumulativeScoresBySeat = cumScores,
+                dealSeed = o.optLong("dealSeed", 0L),
+                dealActionHistory = actionHistory,
+                recentEvents = recentEvents
+            )
+        }.sortedByDescending { it.savedAtEpochMs }
+    }
+
+    /**
+     * Strict archive reader used before any mutation (save, replace, delete, rebind). Returns an empty
+     * list ONLY when no archive file exists on disk; throws [java.io.IOException] if an existing archive
+     * cannot be read or decoded so mutations never overwrite unreadable saves with an empty archive.
+     */
+    private fun loadPausedMatchesStrict(): List<PausedMatchSnapshot> {
+        if (pausedMatchesPbFile.exists()) {
+            val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
+                ?: throw java.io.IOException("Paused matches archive could not be read or exceeds size limit")
+            return runCatching {
+                com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(pbBytes)
+            }.getOrElse { e ->
+                throw java.io.IOException("Paused matches archive could not be decoded", e)
+            }
+        }
+        if (pausedMatchesFile.exists()) {
+            val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES)
+                ?: throw java.io.IOException("Legacy paused matches archive could not be read")
+            return runCatching { decodeLegacyPausedMatchesJson(legacyRaw) }
+                .getOrElse { e -> throw java.io.IOException("Legacy paused matches archive could not be decoded", e) }
+        }
+        return emptyList()
+    }
+
     override fun loadPausedMatches(): List<PausedMatchSnapshot> {
         val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
         if (pbBytes != null) {
@@ -442,49 +554,7 @@ class LocalPersistenceRepository(
             if (decoded != null) return decoded
         }
         val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES) ?: return emptyList()
-        return runCatching {
-            val arr = JSONArray(legacyRaw)
-            (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
-                val scoreObj = o.getJSONObject("seatScores")
-                val scores = scoreObj.keys().asSequence().associateWith { scoreObj.getInt(it) }
-                val cumObj = o.optJSONObject("cumulativeScoresBySeat")
-                val cumScores = if (cumObj == null) emptyMap() else cumObj.keys().asSequence()
-                    .mapNotNull { k -> k.toIntOrNull()?.let { it to cumObj.getInt(k) } }.toMap()
-                val seatsArr = o.optJSONArray("seats")
-                val seats = if (seatsArr == null) emptyList() else (0 until seatsArr.length()).map { idx ->
-                    val s = seatsArr.getJSONObject(idx)
-                    Seat(
-                        seatIndex = s.getInt("seatIndex"),
-                        peerId = s.getString("peerId"),
-                        displayName = s.getString("displayName"),
-                        isAi = s.optBoolean("isAi", false),
-                        aiDifficultyTier = s.optInt("aiDifficultyTier", 5),
-                        aiRunnerPeerId = s.optString("aiRunnerPeerId", "").takeIf { it.isNotBlank() }
-                    )
-                }
-                val histArr = o.optJSONArray("dealActionHistory")
-                val actionHistory = if (histArr == null) emptyList() else (0 until histArr.length()).map { histArr.getString(it) }
-                val evArr = o.optJSONArray("recentEvents")
-                val recentEvents = if (evArr == null) emptyList() else (0 until evArr.length()).map { evArr.getString(it) }
-                PausedMatchSnapshot(
-                    matchId = o.getString("matchId"),
-                    rulesetCode = o.getString("rulesetCode"),
-                    familyId = o.getString("familyId"),
-                    presetId = o.getString("presetId"),
-                    fairPlayMode = FairPlayMode.valueOf(o.getString("fairPlayMode")),
-                    dealNumber = o.getInt("dealNumber"),
-                    seatScores = scores,
-                    savedAtEpochMs = o.getLong("savedAtEpochMs"),
-                    playMode = runCatching { PlayMode.valueOf(o.optString("playMode", PlayMode.SOLO_AI.name)) }.getOrDefault(PlayMode.SOLO_AI),
-                    seats = seats,
-                    cumulativeScoresBySeat = cumScores,
-                    dealSeed = o.optLong("dealSeed", 0L),
-                    dealActionHistory = actionHistory,
-                    recentEvents = recentEvents
-                )
-            }.sortedByDescending { it.savedAtEpochMs }
-        }.getOrDefault(emptyList())
+        return runCatching { decodeLegacyPausedMatchesJson(legacyRaw) }.getOrDefault(emptyList())
     }
 
     /** Encodes and commits the whole archive in one write, refusing archives the reader would reject. */
@@ -498,26 +568,26 @@ class LocalPersistenceRepository(
     }
 
     override fun savePausedMatch(snapshot: PausedMatchSnapshot) {
-        val updated = (loadPausedMatches().filterNot { it.matchId == snapshot.matchId } + snapshot)
+        val updated = (loadPausedMatchesStrict().filterNot { it.matchId == snapshot.matchId } + snapshot)
             .sortedByDescending { it.savedAtEpochMs }
             .take(MAX_PAUSED_MATCHES_STORED)
         writePausedMatches(updated)
     }
 
     override fun replacePausedMatch(evictMatchId: String, snapshot: PausedMatchSnapshot) {
-        val updated = (loadPausedMatches().filterNot { it.matchId == evictMatchId || it.matchId == snapshot.matchId } + snapshot)
+        val updated = (loadPausedMatchesStrict().filterNot { it.matchId == evictMatchId || it.matchId == snapshot.matchId } + snapshot)
             .sortedByDescending { it.savedAtEpochMs }
             .take(MAX_PAUSED_MATCHES_STORED)
         writePausedMatches(updated)
     }
 
     override fun removePausedMatch(matchId: String) {
-        writePausedMatches(loadPausedMatches().filterNot { it.matchId == matchId })
+        writePausedMatches(loadPausedMatchesStrict().filterNot { it.matchId == matchId })
     }
 
     override fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {
         if (oldPeerId.isBlank() || newPeerId.isBlank() || oldPeerId == newPeerId) return
-        val matches = loadPausedMatches()
+        val matches = loadPausedMatchesStrict()
         if (matches.isEmpty()) return
         var changed = false
         val rebound = matches.map { snap ->
@@ -552,39 +622,49 @@ class LocalPersistenceRepository(
         }
     }
 
+    private fun decodeDealHistoryJson(raw: String): List<DealReplayRecord> {
+        val arr = JSONArray(raw)
+        val count = minOf(arr.length(), MAX_REPLAY_RECORDS)
+        return (0 until count).map { i ->
+            val o = arr.getJSONObject(i)
+            val evArr = o.getJSONArray("events")
+            val events = (0 until minOf(evArr.length(), MAX_REPLAY_EVENTS)).map { evArr.getString(it) }
+            val redArr = o.optJSONArray("redactedFoldedPeers")
+            val redacted = if (redArr == null) emptySet() else (0 until minOf(redArr.length(), 64)).map { redArr.getString(it) }.toSet()
+            val deltaObj = o.getJSONObject("scoreDeltas")
+            val deltas = deltaObj.keys().asSequence().take(64).associateWith { deltaObj.getInt(it) }
+            val shownObj = o.optJSONObject("shownHandsByPeer")
+            val shownHands = if (shownObj == null) emptyMap() else shownObj.keys().asSequence().take(64).associateWith { k ->
+                val a = shownObj.getJSONArray(k)
+                (0 until minOf(a.length(), 256)).map { a.getString(it) }
+            }
+            DealReplayRecord(
+                dealId = o.getString("dealId"),
+                matchId = o.getString("matchId"),
+                familyId = o.getString("familyId"),
+                presetId = o.getString("presetId"),
+                isRealTimeSummaryOnly = o.optBoolean("isRealTimeSummaryOnly", false),
+                events = events,
+                shownHandsByPeer = shownHands,
+                redactedFoldedPeers = redacted,
+                scoreDeltasByPeer = deltas,
+                completedAtEpochMs = o.getLong("completedAtEpochMs"),
+                auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() }
+            )
+        }
+    }
+
+    private fun loadDealHistoryStrict(): List<DealReplayRecord> {
+        if (!replayHistoryFile.exists()) return emptyList()
+        val raw = readBoundedText(replayHistoryFile, MAX_LARGE_FILE_BYTES)
+            ?: throw java.io.IOException("Deal replay archive could not be read or exceeds size limit")
+        return runCatching { decodeDealHistoryJson(raw) }
+            .getOrElse { e -> throw java.io.IOException("Deal replay archive could not be decoded", e) }
+    }
+
     override fun loadDealHistory(): List<DealReplayRecord> {
         val raw = readBoundedText(replayHistoryFile, MAX_LARGE_FILE_BYTES) ?: return emptyList()
-        return runCatching {
-            val arr = JSONArray(raw)
-            val count = minOf(arr.length(), MAX_REPLAY_RECORDS)
-            (0 until count).map { i ->
-                val o = arr.getJSONObject(i)
-                val evArr = o.getJSONArray("events")
-                val events = (0 until minOf(evArr.length(), MAX_REPLAY_EVENTS)).map { evArr.getString(it) }
-                val redArr = o.optJSONArray("redactedFoldedPeers")
-                val redacted = if (redArr == null) emptySet() else (0 until minOf(redArr.length(), 64)).map { redArr.getString(it) }.toSet()
-                val deltaObj = o.getJSONObject("scoreDeltas")
-                val deltas = deltaObj.keys().asSequence().take(64).associateWith { deltaObj.getInt(it) }
-                val shownObj = o.optJSONObject("shownHandsByPeer")
-                val shownHands = if (shownObj == null) emptyMap() else shownObj.keys().asSequence().take(64).associateWith { k ->
-                    val a = shownObj.getJSONArray(k)
-                    (0 until minOf(a.length(), 256)).map { a.getString(it) }
-                }
-                DealReplayRecord(
-                    dealId = o.getString("dealId"),
-                    matchId = o.getString("matchId"),
-                    familyId = o.getString("familyId"),
-                    presetId = o.getString("presetId"),
-                    isRealTimeSummaryOnly = o.optBoolean("isRealTimeSummaryOnly", false),
-                    events = events,
-                    shownHandsByPeer = shownHands,
-                    redactedFoldedPeers = redacted,
-                    scoreDeltasByPeer = deltas,
-                    completedAtEpochMs = o.getLong("completedAtEpochMs"),
-                    auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() }
-                )
-            }
-        }.getOrDefault(emptyList())
+        return runCatching { decodeDealHistoryJson(raw) }.getOrDefault(emptyList())
     }
 
     /**
@@ -598,7 +678,7 @@ class LocalPersistenceRepository(
     }
 
     override fun appendDealReplay(record: DealReplayRecord) {
-        val updated = (listOf(record) + loadDealHistory()).take(MAX_REPLAY_RECORDS).toMutableList()
+        val updated = (listOf(record) + loadDealHistoryStrict()).take(MAX_REPLAY_RECORDS).toMutableList()
         // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
         // archive the reader would reject (that would silently discard the whole history).
         var encoded = encodeDealHistory(updated)

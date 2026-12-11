@@ -214,6 +214,7 @@ object RummyMeldingEngine {
             for (reading in readings) {
                 val byRank = suited.mapNotNull { c -> reading(c)?.let { it to c } }
                     .groupBy({ it.first }, { it.second }).toSortedLinkedMap()
+                if (byRank.isEmpty()) continue
                 val ranks = byRank.keys.toList()
                 val layers = byRank.values.maxOf { it.size }.coerceAtMost(3)
                 for (layer in 0 until layers) {

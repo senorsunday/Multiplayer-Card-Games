@@ -206,26 +206,51 @@ object QrCodeDecoder {
     ): Float? {
         if (cx !in 0 until w) return null
         fun darkAt(py: Int) = (lum[py * w + cx].toInt() and 0xFF) < threshold
+        // Bound every vertical scan segment to a small multiple of estMod so striped non-QR frames
+        // cannot degrade into O(h) work per horizontal candidate.
+        val maxCenter = (estMod * 7f).toInt().coerceAtLeast(16)
+        val maxBand = (estMod * 3f).toInt().coerceAtLeast(8)
+
         var y = startY
-        while (y >= 0 && darkAt(y)) y--
+        val minCenterY = (startY - maxCenter).coerceAtLeast(0)
+        while (y >= minCenterY && darkAt(y)) y--
+        if (y >= 0 && darkAt(y)) return null
         val topCenter = y + 1
+
         var yUp = y
-        while (yUp >= 0 && !darkAt(yUp)) yUp--
+        val minWhiteUpY = (y - maxBand).coerceAtLeast(0)
+        while (yUp >= minWhiteUpY && !darkAt(yUp)) yUp--
+        if (yUp >= 0 && !darkAt(yUp)) return null
         val whiteUp = y - yUp
+        if (whiteUp <= 0) return null
+
         var yTopDark = yUp
-        while (yTopDark >= 0 && darkAt(yTopDark)) yTopDark--
+        val minDarkUpY = (yUp - maxBand).coerceAtLeast(0)
+        while (yTopDark >= minDarkUpY && darkAt(yTopDark)) yTopDark--
+        if (yTopDark >= 0 && darkAt(yTopDark)) return null
         val darkUp = yUp - yTopDark
+        if (darkUp <= 0) return null
 
         y = startY
-        while (y < h && darkAt(y)) y++
+        val maxCenterY = (topCenter + maxCenter).coerceAtMost(h - 1)
+        while (y <= maxCenterY && darkAt(y)) y++
+        if (y < h && darkAt(y)) return null
         val bottomCenter = y - 1
         val centerDark = bottomCenter - topCenter + 1
+
         var yDn = y
-        while (yDn < h && !darkAt(yDn)) yDn++
+        val maxWhiteDnY = (y + maxBand).coerceAtMost(h - 1)
+        while (yDn <= maxWhiteDnY && !darkAt(yDn)) yDn++
+        if (yDn < h && !darkAt(yDn)) return null
         val whiteDn = yDn - y
+        if (whiteDn <= 0) return null
+
         var yBotDark = yDn
-        while (yBotDark < h && darkAt(yBotDark)) yBotDark++
+        val maxDarkDnY = (yDn + maxBand).coerceAtMost(h - 1)
+        while (yBotDark <= maxDarkDnY && darkAt(yBotDark)) yBotDark++
+        if (yBotDark < h && darkAt(yBotDark)) return null
         val darkDn = yBotDark - yDn
+        if (darkDn <= 0) return null
 
         val runs = intArrayOf(darkUp, whiteUp, centerDark, whiteDn, darkDn)
         if (!matchesFinderRatio(runs)) return null

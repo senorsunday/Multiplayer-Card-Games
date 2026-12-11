@@ -269,14 +269,24 @@ object WireCodec {
         require(bytes.isNotEmpty() && bytes.size <= MAX_WIRE_MESSAGE_BYTES) {
             "Wire message size out of bounds (${bytes.size} bytes)"
         }
+        // Standard legacy JSON payloads start with '{'. Try protobuf first otherwise so a protobuf
+        // LobbySync whose tag byte 0x0A ('\n') is followed by 123-byte length 0x7B ('{') is never
+        // misclassified as whitespace-prefixed JSON.
+        if ((bytes[0].toInt() and 0xFF) == '{'.code) {
+            return decodeLegacyJson(bytes)
+        }
+        val protoAttempt = runCatching { TableMessageProtobufCodec.decode(bytes) }
+        if (protoAttempt.isSuccess) {
+            return protoAttempt.getOrThrow()
+        }
         val firstNonWs = bytes.firstOrNull { b ->
             val c = b.toInt() and 0xFF
             c != ' '.code && c != '\n'.code && c != '\r'.code && c != '\t'.code
         }
-        if (firstNonWs == null || firstNonWs.toInt() != '{'.code) {
-            return TableMessageProtobufCodec.decode(bytes)
+        if (firstNonWs != null && (firstNonWs.toInt() and 0xFF) == '{'.code) {
+            return decodeLegacyJson(bytes)
         }
-        return decodeLegacyJson(bytes)
+        throw protoAttempt.exceptionOrNull()!!
     }
 
     fun decodeLegacyJson(bytes: ByteArray): TableMessage {

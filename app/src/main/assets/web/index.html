@@ -444,7 +444,11 @@
         }
       }
       if (myGen === sessionGen) {
-        pollTimer = setTimeout(() => pollOnce(15000, myGen), 120);
+        // Seated clients long-poll for live state updates; unseated visitors at the PIN prompt
+        // receive immediate non-blocking responses, so back off polling to avoid an 8x/s spin loop.
+        const nextDelayMs = token ? 120 : 1500;
+        const nextWaitMs = token ? 15000 : 0;
+        pollTimer = setTimeout(() => pollOnce(nextWaitMs, myGen), nextDelayMs);
       }
     }
 

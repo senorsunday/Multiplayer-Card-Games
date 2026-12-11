@@ -780,8 +780,10 @@ internal class DirectPeerLink(
     private fun closeSession(session: PendingDirectSession, notify: Boolean) {
         // Under the session lock so a TCP candidate cannot publish readiness after shutdown starts.
         if (!synchronized(session) { session.closed.compareAndSet(false, true) }) return
+        sessionsByPlaceholder.remove(session.placeholderId, session)
         val peerId = session.remotePeerId
         if (peerId != null) {
+            sessionsByPlaceholder.remove(peerId, session)
             activeSessionsByPeer.remove(peerId, session)
         }
         val socketsToClose = session.openTcpSockets.toList()

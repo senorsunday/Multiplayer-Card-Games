@@ -4228,8 +4228,21 @@ class AppViewModel(
 
     private fun recordDealReplayIfComplete(controller: TableMatchController) {
         if (controller.isDealComplete() && !controller.isSeatViewMirror) {
-            repository.appendDealReplay(controller.exportReplayRecord())
-            _uiState.update { it.copy(dealHistory = repository.loadDealHistory()) }
+            // Replay storage is best-effort: never abort move completion, table refresh, or
+            // browser notifications if the replay archive cannot be read or written.
+            val saved = runCatching {
+                repository.appendDealReplay(controller.exportReplayRecord())
+                repository.loadDealHistory()
+            }
+            saved.onSuccess { history ->
+                _uiState.update { it.copy(dealHistory = history) }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        pendingInviteNotice = "Deal replay could not be saved: ${err.message ?: "storage error"}"
+                    )
+                }
+            }
         }
     }
 

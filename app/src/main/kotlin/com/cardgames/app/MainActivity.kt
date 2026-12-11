@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var viewModel: AppViewModel
     private val pendingExternalPayload = mutableStateOf<String?>(null)
+    private val pendingExternalTurnConfirm = mutableStateOf<String?>(null)
     private val pendingUsbHostConfirm = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1186,6 +1187,49 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    val pendingTurnPayload = pendingExternalTurnConfirm.value
+                    if (pendingTurnPayload != null) {
+                        val previewPacket = remember(pendingTurnPayload) {
+                            runCatching { MessageTurnCodec.decode(pendingTurnPayload) }.getOrNull()
+                        }
+                        val signatureNote = when {
+                            previewPacket == null -> "Unrecognized turn payload."
+                            previewPacket.verifySignature() -> "Signed by ${previewPacket.senderName.ifBlank { "peer" }} (Ed25519 verified)."
+                            else -> "Unsigned turn packet from ${previewPacket.senderName.ifBlank { "unknown sender" }} — only import if you trust the sender."
+                        }
+                        AlertDialog(
+                            onDismissRequest = { pendingExternalTurnConfirm.value = null },
+                            title = { Text("Import External Turn?") },
+                            text = {
+                                Text(
+                                    buildString {
+                                        append("An external link wants to load a turn into Multiplayer Card Games.\n\n")
+                                        if (previewPacket != null) {
+                                            append("Match: ${previewPacket.matchId} (Deal #${previewPacket.dealNumber})\n")
+                                        }
+                                        append(signatureNote)
+                                    }
+                                )
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        val payloadToImport = pendingTurnPayload
+                                        pendingExternalTurnConfirm.value = null
+                                        handleRawPayloadWithPermission(payloadToImport, false)
+                                    }
+                                ) {
+                                    Text("Import Turn")
+                                }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { pendingExternalTurnConfirm.value = null }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+
                     if (pendingUsbHostConfirm.value) {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
@@ -1364,10 +1408,18 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        // 4. Deep link (`mcg://join?...` or `mcg://turn?...`)
+        // 4. Deep link (`mcg://join?...` or `mcg://turn?...`).
+        //    External `mcg://turn` links can open or replace a match state, so require explicit
+        //    user confirmation before importing (same safeguard as USB_ACCESSORY_ATTACHED).
         intent.data?.toString()?.takeIf { it.isNotBlank() }?.let { uri ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            pendingExternalPayload.value = uri
+            val isTurnDeepLink = intent.data?.host.equals("turn", ignoreCase = true) ||
+                MessageTurnCodec.extractCode(uri) != null
+            if (isTurnDeepLink) {
+                pendingExternalTurnConfirm.value = uri
+            } else {
+                pendingExternalPayload.value = uri
+            }
         }
     }
 
