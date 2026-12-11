@@ -56,7 +56,9 @@ data class ClimbingDealState(
     val consecutivePasses: Int = 0,
     val revolutionActive: Boolean = false,
     val finishOrder: List<Int> = emptyList(),
-    val mustIncludeStarterCard: Boolean = false
+    val mustIncludeStarterCard: Boolean = false,
+    /** Suit of the 3 that must open the deal when [mustIncludeStarterCard] is set (3♦ in Big Two, 3♣ in Pusoy Dos). */
+    val starterSuit: String = "DIAMONDS"
 ) {
     val isDealComplete: Boolean get() = finishOrder.size >= seatCount - 1
 }
@@ -647,9 +649,9 @@ object SheddingClimbingEngine {
         val hand = state.hands.getValue(seatIndex)
         require(cards.all { it in hand }) { "Cards not in hand" }
         if (state.mustIncludeStarterCard && state.lastPlay == null) {
-            val threeDiamonds = hand.firstOrNull { it.suit == "DIAMONDS" && it.rank == 3 }
-            if (threeDiamonds != null) {
-                require(cards.any { it.id == threeDiamonds.id }) { "Opening play in Big Two must include 3♦" }
+            val starter = hand.firstOrNull { it.suit == state.starterSuit && it.rank == 3 }
+            if (starter != null) {
+                require(cards.any { it.id == starter.id }) { "Opening play must include the 3 of ${state.starterSuit}" }
             }
         }
         val combo = requireNotNull(classifyCombo(cards, state.ruleset, state.revolutionActive)) { "Invalid combo" }
@@ -979,8 +981,8 @@ class SheddingClimbingAiPlayer(private val tier: Int, private val rng: Random = 
         val prev = state.lastPlay
         if (prev == null) {
             if (state.mustIncludeStarterCard) {
-                val threeDiamonds = hand.firstOrNull { it.suit == "DIAMONDS" && it.rank == 3 }
-                if (threeDiamonds != null) return listOf(threeDiamonds)
+                val starter = hand.firstOrNull { it.suit == state.starterSuit && it.rank == 3 }
+                if (starter != null) return listOf(starter)
             }
             return listOf(hand.first())
         }
@@ -1175,7 +1177,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "pusoy-dos", "Pusoy Dos (Filipino Big Two)", "The Philippines' national 4-player 52-card climbing classic where 3♣ leads first and the 2 of Diamonds (2♦) reigns as the supreme card!",
             DeckSystemIds.FRENCH_52, 2, 4, setOf(4), "East Asia", setOf("Free-for-All"), setOf("Melding"),
-            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "DIAMONDS_HIGH", "minStraightLength" to "5"),
+            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "DIAMONDS_HIGH", "minStraightLength" to "5", "starterSuit" to "CLUBS"),
             "Empty all 13 cards first using singles, pairs, triples, and 5-card Poker hands ranked ♣ < ♠ < ♥ < ♦!", "Holder of 3♣ leads Turn 1; beat the active combo in rank or Filipino suit order (♦ highest!), or Pass.", "First player out wins the Deal; rivals count remaining cards (2s & high hands double penalties).",
             setOf("big-two", "capsa-banting", "tien-len")
         ),

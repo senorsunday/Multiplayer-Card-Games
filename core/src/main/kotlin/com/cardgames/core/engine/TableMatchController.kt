@@ -713,16 +713,18 @@ class TableMatchController(
                     mode == "COMBO_CLIMBING" -> {
                         val perSeat = (shuffled.size / n).coerceAtLeast(1)
                         val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
-                        val isBigTwo = preset.id == "big-two"
-                        val opener = if (isBigTwo) {
-                            hands.entries.firstOrNull { (_, h) -> h.any { it.suit == "DIAMONDS" && it.rank == 3 } }?.key ?: 0
+                        val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
+                        val starterSuit = ruleset.stringRule("starterSuit", "DIAMONDS")
+                        val opener = if (needsStarter) {
+                            hands.entries.firstOrNull { (_, h) -> h.any { it.suit == starterSuit && it.rank == 3 } }?.key ?: 0
                         } else 0
                         climbingState = ClimbingDealState(
                             ruleset = ruleset,
                             seatCount = n,
                             hands = hands,
                             activeSeatIndex = opener,
-                            mustIncludeStarterCard = isBigTwo
+                            mustIncludeStarterCard = needsStarter,
+                            starterSuit = starterSuit
                         )
                     }
                     else -> {
@@ -2047,7 +2049,7 @@ class TableMatchController(
                 hand = st.hands[viewer].orEmpty()
                 legalIds = if (active == viewer && !st.isDealComplete) {
                     if (st.mustIncludeStarterCard && st.lastPlay == null) {
-                        hand.filter { it.suit == "DIAMONDS" && it.rank == 3 }
+                        hand.filter { it.suit == st.starterSuit && it.rank == 3 }
                             .map { it.id }.toSet()
                             .ifEmpty { hand.map { it.id }.toSet() }
                     } else {
