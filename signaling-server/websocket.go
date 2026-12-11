@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -77,8 +78,9 @@ func upgradeWebSocket(w http.ResponseWriter, r *http.Request) (*wsConn, error) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return nil, errors.New("websocket upgrade requires GET")
 	}
-	// Native mobile/JVM clients omit Origin; reject browser cross-site WebSocket connections (CSWSH).
-	if strings.TrimSpace(r.Header.Get("Origin")) != "" {
+	// Native mobile/JVM clients omit Origin. Browsers always send one: only the game's own web
+	// build may connect, which blocks cross-site WebSocket hijacking (CSWSH) from any other page.
+	if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" && !isAllowedOrigin(origin) {
 		http.Error(w, "forbidden origin", http.StatusForbidden)
 		return nil, errors.New("cross-site websocket origin forbidden")
 	}
@@ -456,4 +458,28 @@ func (c *wsConn) Close() error {
 		c.closeOnce.Do(func() { close(c.closed) })
 	}
 	return c.conn.Close()
+}
+
+// defaultAllowedOrigins is the published web build. ALLOWED_ORIGINS (comma-separated, exact
+// scheme://host[:port] values) replaces it, e.g. to add a staging site or a local dev server.
+const defaultAllowedOrigins = "https://senorsunday.github.io"
+
+var allowedOrigins = parseAllowedOrigins(os.Getenv("ALLOWED_ORIGINS"))
+
+func parseAllowedOrigins(raw string) map[string]bool {
+	if strings.TrimSpace(raw) == "" {
+		raw = defaultAllowedOrigins
+	}
+	out := map[string]bool{}
+	for _, o := range strings.Split(raw, ",") {
+		o = strings.TrimRight(strings.ToLower(strings.TrimSpace(o)), "/")
+		if o != "" && o != "*" && o != "null" {
+			out[o] = true
+		}
+	}
+	return out
+}
+
+func isAllowedOrigin(origin string) bool {
+	return allowedOrigins[strings.TrimRight(strings.ToLower(origin), "/")]
 }

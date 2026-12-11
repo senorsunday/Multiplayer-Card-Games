@@ -638,6 +638,22 @@ func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 		t.Fatalf("expected 403 Forbidden for browser Origin on /ws, got %d", cswshResp.StatusCode)
 	}
 
+	// 4b. The published web build's Origin may connect (101 Switching Protocols).
+	webReq, _ := http.NewRequest(http.MethodGet, ts.URL+"/ws", nil)
+	webReq.Header.Set("Upgrade", "websocket")
+	webReq.Header.Set("Connection", "Upgrade")
+	webReq.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
+	webReq.Header.Set("Sec-WebSocket-Version", "13")
+	webReq.Header.Set("Origin", "https://senorsunday.github.io")
+	webResp, err := http.DefaultClient.Do(webReq)
+	if err != nil {
+		t.Fatalf("web origin request: %v", err)
+	}
+	_ = webResp.Body.Close()
+	if webResp.StatusCode != http.StatusSwitchingProtocols {
+		t.Fatalf("expected 101 for the web build's Origin, got %d", webResp.StatusCode)
+	}
+
 	// 5. Non-GET method on read-only endpoints returns 405 Method Not Allowed
 	postRooms, err := http.Post(ts.URL+"/rooms", "application/json", strings.NewReader("{}"))
 	if err != nil {
@@ -967,3 +983,13 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	}
 }
 
+func TestAllowedOriginsParsing(t *testing.T) {
+	got := parseAllowedOrigins("")
+	if !got["https://senorsunday.github.io"] || len(got) != 1 {
+		t.Fatalf("default allowlist should hold only the Pages origin, got %v", got)
+	}
+	got = parseAllowedOrigins(" https://a.example/ , http://localhost:8080,*,null ")
+	if !got["https://a.example"] || !got["http://localhost:8080"] || got["*"] || got["null"] || len(got) != 2 {
+		t.Fatalf("unexpected allowlist %v", got)
+	}
+}
