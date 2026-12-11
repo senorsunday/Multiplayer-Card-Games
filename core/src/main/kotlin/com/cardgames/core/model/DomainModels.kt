@@ -259,13 +259,16 @@ object RulesetCodec {
         return sb.toString()
     }
 
-    private const val MAX_SHARE_CODE_CHARS = 16 * 1024
+    /** Limit on the decoded canonical payload. */
+    private const val MAX_CANONICAL_CHARS = 16 * 1024
+    /** Limit on the Base64 share code: room for the canonical limit after 4/3 Base64 expansion plus the prefix. */
+    private const val MAX_SHARE_CODE_CHARS = (MAX_CANONICAL_CHARS * 4 + 2) / 3 + 64
     private const val MAX_CANONICAL_LINES = 256
     private const val MAX_HOUSE_RULES = 128
     private const val MAX_CUSTOM_TAGS = 32
 
     fun decodeCanonical(raw: String): Ruleset {
-        require(raw.length <= MAX_SHARE_CODE_CHARS) { "Ruleset payload exceeds max allowed size" }
+        require(raw.length <= MAX_CANONICAL_CHARS) { "Ruleset payload exceeds max allowed size" }
         val fields = mutableMapOf<String, String>()
         val houseRules = linkedMapOf<String, String>()
         val tags = linkedSetOf<String>()
