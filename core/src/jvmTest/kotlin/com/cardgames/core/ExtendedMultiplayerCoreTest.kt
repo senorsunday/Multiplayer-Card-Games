@@ -24,7 +24,7 @@ class ExtendedMultiplayerCoreTest {
                 lanPort = 41929,
                 presetId = "spades",
                 rulesetCode = "MCG1:test",
-                turnCode = if (channel == JoinInviteCodec.JoinChannel.SMS_MMS_RCS) "MCGT1:sampletoken" else "",
+                turnCode = if (channel == JoinInviteCodec.JoinChannel.SMS_MMS_RCS) "MCGT2:sampletoken" else "",
                 uhfBandOrdinal = 2,
                 matchId = "mcg-12345678",
                 manualSdp = "CW2:manual"
@@ -164,7 +164,7 @@ class ExtendedMultiplayerCoreTest {
 
     @Test
     fun qrCodeEncoderSupportsHighCapacityTurnPayloads() {
-        val largePayload = "mcg://turn?data=MCGT1:" + "AbCdEf0123456789-_".repeat(22)
+        val largePayload = "mcg://turn?data=MCGT2:" + "AbCdEf0123456789-_".repeat(22)
         assertTrue(largePayload.length > 350)
         val qr = QrCodeEncoder.encode(largePayload)
         assertTrue("Expected version >= 10 for large payload", qr.version >= 10)
@@ -312,13 +312,14 @@ class ExtendedMultiplayerCoreTest {
         val samples = listOf(
             "mcg://j?r=AB1" to 1, // V1
             "MCGJ2:" + body(110, 3) to 7, // V7 (version info + 3x3 alignment grid)
-            "MCGT1:" + body(220, 5) to 11, // V11 (16-bit byte length + multi-group RS)
-            "MCGT1:" + body(420, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
-            "MCGT1:" + body(640, 11) to 20 // V20 (largest supported version)
+            "MCGT2:" + body(220, 5) to 11, // V11 (16-bit byte length + multi-group RS)
+            "MCGT2:" + body(420, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
+            "MCGT2:" + body(640, 11) to 20 // V20
         )
         for ((text, expectedVersion) in samples) {
             val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)
-            assertEquals("Payload of ${text.length}B must select V$expectedVersion", expectedVersion, matrix.version)
+            // Level L is allowed when it saves a version, so M's version is an upper bound.
+            assertTrue("Payload of ${text.length}B must fit in V$expectedVersion or smaller", matrix.version <= expectedVersion)
             val decoded = com.cardgames.core.model.QrCodeDecoder.decodeMatrix(matrix)
             assertEquals("Failed direct decode for V${matrix.version} (${text.length}B)", text, decoded)
 

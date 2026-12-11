@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets
 
 /**
  * In-memory handoff store shared between the foreground UI and [CardGamesNfcHceService].
- * Holding the active `MCGJ2:` join invite or `MCGT1:` turn packet here lets two modern Android
+ * Holding the active `MCGJ2:` join invite or `MCGT2:` turn packet here lets two modern Android
  * devices tap back-to-back via Host Card Emulation (HCE) + ReaderMode without deprecated Android Beam.
  */
 object NfcHcePayloadStore {

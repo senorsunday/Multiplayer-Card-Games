@@ -49,7 +49,7 @@ class CrossPlatformCryptoTest {
 
     @Test
     fun compactCompressionRoundTrips() {
-        val text = "MCGT1 turn sync payload ".repeat(30).encodeToByteArray()
+        val text = "MCGT2 turn sync payload ".repeat(30).encodeToByteArray()
         assertContentEquals(text, CompactCompression.decompress(CompactCompression.compressSmallest(text)))
     }
 }

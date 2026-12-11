@@ -4,9 +4,12 @@ import com.cardgames.core.platform.platformArrayCopy
 
 
 /**
- * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code encoder (Byte mode, ECC Level M, Versions 1–20).
- * Supports UTF-8 payloads up to 666 bytes — encoding LAN/Web URLs, universal join invites
- * (`MCGJ2:`), and compressed turn-sync packets (`MCGT1:`).
+ * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code encoder, versions 1–40.
+ *
+ * Text made only of QR's 45-character alphanumeric set (such as Base45 turn codes, `MCGT2Q:`) is
+ * stored in alphanumeric mode; anything else as UTF-8 bytes. The encoder picks the smallest
+ * version that fits, using error-correction level M and dropping to L only when that gives a
+ * smaller symbol. Capacity tops out at 2,953 bytes or 4,296 alphanumeric characters (version 40-L).
  */
 object QrCodeEncoder {
 
@@ -34,47 +37,11 @@ object QrCodeEncoder {
         }
     }
 
-    private data class VersionSpec(
-        val version: Int,
-        val size: Int,
-        val ecCodewordsPerBlock: Int,
-        val group1Blocks: Int,
-        val group1DataPerBlock: Int,
-        val group2Blocks: Int,
-        val group2DataPerBlock: Int,
-        val alignmentCenters: IntArray
-    ) {
-        val totalDataCodewords: Int
-            get() = group1Blocks * group1DataPerBlock + group2Blocks * group2DataPerBlock
+    /** Largest UTF-8 payload any version holds (version 40, level L, byte mode). */
+    const val MAX_BYTE_CAPACITY: Int = 2953
 
-        val maxBytePayload: Int
-            get() = totalDataCodewords - if (version <= 9) 2 else 3
-    }
-
-    const val MAX_BYTE_CAPACITY: Int = 666
-
-    private val VERSION_SPECS = arrayOf(
-        VersionSpec(1, 21, 10, 1, 16, 0, 0, intArrayOf()),
-        VersionSpec(2, 25, 16, 1, 28, 0, 0, intArrayOf(6, 18)),
-        VersionSpec(3, 29, 26, 1, 44, 0, 0, intArrayOf(6, 22)),
-        VersionSpec(4, 33, 18, 2, 32, 0, 0, intArrayOf(6, 26)),
-        VersionSpec(5, 37, 24, 2, 43, 0, 0, intArrayOf(6, 30)),
-        VersionSpec(6, 41, 16, 4, 27, 0, 0, intArrayOf(6, 34)),
-        VersionSpec(7, 45, 18, 4, 31, 0, 0, intArrayOf(6, 22, 38)),
-        VersionSpec(8, 49, 22, 2, 38, 2, 39, intArrayOf(6, 24, 42)),
-        VersionSpec(9, 53, 22, 3, 36, 2, 37, intArrayOf(6, 26, 46)),
-        VersionSpec(10, 57, 26, 4, 43, 1, 44, intArrayOf(6, 28, 50)),
-        VersionSpec(11, 61, 30, 1, 50, 4, 51, intArrayOf(6, 30, 54)),
-        VersionSpec(12, 65, 22, 6, 36, 2, 37, intArrayOf(6, 32, 58)),
-        VersionSpec(13, 69, 22, 8, 37, 1, 38, intArrayOf(6, 34, 62)),
-        VersionSpec(14, 73, 24, 4, 40, 5, 41, intArrayOf(6, 26, 46, 66)),
-        VersionSpec(15, 77, 24, 5, 41, 5, 42, intArrayOf(6, 26, 48, 70)),
-        VersionSpec(16, 81, 28, 7, 45, 3, 46, intArrayOf(6, 26, 50, 74)),
-        VersionSpec(17, 85, 28, 10, 46, 1, 47, intArrayOf(6, 30, 54, 78)),
-        VersionSpec(18, 89, 26, 9, 43, 4, 44, intArrayOf(6, 30, 56, 82)),
-        VersionSpec(19, 93, 26, 3, 44, 11, 45, intArrayOf(6, 30, 58, 86)),
-        VersionSpec(20, 97, 26, 3, 41, 13, 42, intArrayOf(6, 34, 62, 90))
-    )
+    /** Largest alphanumeric payload any version holds (version 40, level L). */
+    const val MAX_ALPHANUMERIC_CAPACITY: Int = 4296
 
     private val GF_EXP = IntArray(512)
     private val GF_LOG = IntArray(256)
@@ -121,11 +88,18 @@ object QrCodeEncoder {
     }
 
     fun encode(text: String): QrMatrix {
-        val bytes = text.encodeToByteArray()
-        val spec = VERSION_SPECS.firstOrNull { bytes.size <= it.maxBytePayload }
-            ?: throw IllegalArgumentException("Payload too long for QR versions 1-20: ${bytes.size} bytes")
+        val alphanumeric = text.isNotEmpty() && QrTables.isAlphanumeric(text)
+        var spec: QrTables.Spec? = null
+        for (v in QrTables.MIN_VERSION..QrTables.MAX_VERSION) {
+            val bits = QrTables.segmentBits(text, alphanumeric, v) ?: continue
+            spec = listOf(QrTables.Ecc.M, QrTables.Ecc.L)
+                .map { QrTables.spec(v, it) }
+                .firstOrNull { bits <= it.dataCodewords * 8 }
+            if (spec != null) break
+        }
+        requireNotNull(spec) { "Payload too long for a single QR code: ${text.encodeToByteArray().size} bytes" }
 
-        val codewords = buildFinalCodewords(bytes, spec)
+        val codewords = buildFinalCodewords(text, alphanumeric, spec)
         val size = spec.size
         val isFunction = BooleanArray(size * size)
         val baseModules = BooleanArray(size * size)
@@ -140,7 +114,7 @@ object QrCodeEncoder {
         for (mask in 0..7) {
             val candidate = baseModules.copyOf()
             applyMask(size, mask, candidate, isFunction)
-            drawFormatBits(size, mask, candidate)
+            drawFormatBits(size, spec.ecc, mask, candidate)
             val penalty = computePenaltyScore(size, candidate)
             if (penalty < bestPenalty) {
                 bestPenalty = penalty
@@ -151,8 +125,8 @@ object QrCodeEncoder {
         return QrMatrix(spec.version, size, bestMask, bestModules)
     }
 
-    private fun buildFinalCodewords(bytes: ByteArray, spec: VersionSpec): IntArray {
-        val totalDataBits = spec.totalDataCodewords * 8
+    private fun buildFinalCodewords(text: String, alphanumeric: Boolean, spec: QrTables.Spec): IntArray {
+        val totalDataBits = spec.dataCodewords * 8
         val bits = ArrayList<Int>(totalDataBits)
 
         fun appendBits(value: Int, bitCount: Int) {
@@ -161,15 +135,27 @@ object QrCodeEncoder {
             }
         }
 
-        appendBits(0b0100, 4)
-        appendBits(bytes.size, if (spec.version <= 9) 8 else 16)
-        for (b in bytes) {
-            appendBits(b.toInt() and 0xFF, 8)
+        if (alphanumeric) {
+            appendBits(0b0010, 4)
+            appendBits(text.length, QrTables.alphanumericCountBits(spec.version))
+            var i = 0
+            while (i + 1 < text.length) {
+                appendBits(QrTables.ALPHANUMERIC.indexOf(text[i]) * 45 + QrTables.ALPHANUMERIC.indexOf(text[i + 1]), 11)
+                i += 2
+            }
+            if (i < text.length) appendBits(QrTables.ALPHANUMERIC.indexOf(text[i]), 6)
+        } else {
+            val bytes = text.encodeToByteArray()
+            appendBits(0b0100, 4)
+            appendBits(bytes.size, QrTables.byteCountBits(spec.version))
+            for (b in bytes) {
+                appendBits(b.toInt() and 0xFF, 8)
+            }
         }
         repeat(minOf(4, totalDataBits - bits.size)) { bits.add(0) }
         while (bits.size % 8 != 0) bits.add(0)
 
-        val dataBytes = IntArray(spec.totalDataCodewords)
+        val dataBytes = IntArray(spec.dataCodewords)
         val filledBytes = bits.size / 8
         for (i in 0 until filledBytes) {
             var v = 0
@@ -177,26 +163,26 @@ object QrCodeEncoder {
             dataBytes[i] = v
         }
         var padIdx = 0
-        for (i in filledBytes until spec.totalDataCodewords) {
+        for (i in filledBytes until spec.dataCodewords) {
             dataBytes[i] = if (padIdx % 2 == 0) 0xEC else 0x11
             padIdx++
         }
 
-        val totalBlocks = spec.group1Blocks + spec.group2Blocks
+        val totalBlocks = spec.g1Blocks + spec.g2Blocks
         val dataBlocks = ArrayList<IntArray>(totalBlocks)
         var offset = 0
-        repeat(spec.group1Blocks) {
-            dataBlocks.add(dataBytes.copyOfRange(offset, offset + spec.group1DataPerBlock))
-            offset += spec.group1DataPerBlock
+        repeat(spec.g1Blocks) {
+            dataBlocks.add(dataBytes.copyOfRange(offset, offset + spec.g1Data))
+            offset += spec.g1Data
         }
-        repeat(spec.group2Blocks) {
-            dataBlocks.add(dataBytes.copyOfRange(offset, offset + spec.group2DataPerBlock))
-            offset += spec.group2DataPerBlock
+        repeat(spec.g2Blocks) {
+            dataBlocks.add(dataBytes.copyOfRange(offset, offset + spec.g2Data))
+            offset += spec.g2Data
         }
-        val ecBlocks = dataBlocks.map { blk -> reedSolomonRemainder(blk, spec.ecCodewordsPerBlock) }
+        val ecBlocks = dataBlocks.map { blk -> reedSolomonRemainder(blk, spec.ecPerBlock) }
 
-        val maxDataLen = maxOf(spec.group1DataPerBlock, spec.group2DataPerBlock)
-        val totalCodewords = spec.totalDataCodewords + totalBlocks * spec.ecCodewordsPerBlock
+        val maxDataLen = maxOf(spec.g1Data, spec.g2Data)
+        val totalCodewords = spec.dataCodewords + totalBlocks * spec.ecPerBlock
         val result = IntArray(totalCodewords)
         var outIdx = 0
         for (i in 0 until maxDataLen) {
@@ -204,7 +190,7 @@ object QrCodeEncoder {
                 if (i < blk.size) result[outIdx++] = blk[i]
             }
         }
-        for (i in 0 until spec.ecCodewordsPerBlock) {
+        for (i in 0 until spec.ecPerBlock) {
             for (ec in ecBlocks) {
                 result[outIdx++] = ec[i]
             }
@@ -212,7 +198,7 @@ object QrCodeEncoder {
         return result
     }
 
-    private fun drawFunctionPatterns(spec: VersionSpec, modules: BooleanArray, isFunction: BooleanArray) {
+    private fun drawFunctionPatterns(spec: QrTables.Spec, modules: BooleanArray, isFunction: BooleanArray) {
         val size = spec.size
         fun setFn(x: Int, y: Int, dark: Boolean) {
             if (x in 0 until size && y in 0 until size) {
@@ -239,7 +225,7 @@ object QrCodeEncoder {
         drawFinder(size - 4, 3)
         drawFinder(3, size - 4)
 
-        val centers = spec.alignmentCenters
+        val centers = spec.alignment
         for (cy in centers) {
             for (cx in centers) {
                 if ((cx == 6 && cy == 6) || (cx == 6 && cy == size - 7) || (cx == size - 7 && cy == 6)) continue
@@ -282,7 +268,7 @@ object QrCodeEncoder {
         }
     }
 
-    private fun placeCodewords(spec: VersionSpec, codewords: IntArray, modules: BooleanArray, isFunction: BooleanArray) {
+    private fun placeCodewords(spec: QrTables.Spec, codewords: IntArray, modules: BooleanArray, isFunction: BooleanArray) {
         val size = spec.size
         var bitIdx = 0
         val totalBits = codewords.size * 8
@@ -332,8 +318,8 @@ object QrCodeEncoder {
         }
     }
 
-    private fun drawFormatBits(size: Int, mask: Int, modules: BooleanArray) {
-        val data5 = (0b00 shl 3) or (mask and 0x7)
+    private fun drawFormatBits(size: Int, ecc: QrTables.Ecc, mask: Int, modules: BooleanArray) {
+        val data5 = (ecc.formatBits shl 3) or (mask and 0x7)
         var rem = data5 shl 10
         for (i in 14 downTo 10) {
             if (((rem ushr i) and 1) != 0) {

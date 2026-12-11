@@ -1722,9 +1722,9 @@ class ExtendedMultiplayerAppTest {
             if (snapBefore.legalCardIds.isNotEmpty()) {
                 val card = snapBefore.handCards.first { it.id in snapBefore.legalCardIds }
                 activeCtrl.playSelectedCardsWithResult(activeSeat, listOf(card))
-            } else {
-                activeCtrl.triggerAction(activeSeat, "DRAW")
             }
+            // If the play recorded no move (it can wait on a follow-up choice), draw instead so the table advances.
+            if (activeCtrl.currentActionHistory().isEmpty()) activeCtrl.triggerAction(activeSeat, "DRAW")
             val advancedCount = activeCtrl.currentActionHistory().size
             assertTrue("Local match must have advanced", advancedCount > 0)
 

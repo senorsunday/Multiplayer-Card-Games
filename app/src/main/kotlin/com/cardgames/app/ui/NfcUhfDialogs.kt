@@ -32,7 +32,7 @@ private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
 
 /**
  * Interactive NFC dialog for BOTH Join Invites (`mcg://join?data=MCGJ2:...`) and
- * Turn Transfers (`mcg://turn?data=MCGT1:...`), supporting:
+ * Turn Transfers (`mcg://turn?data=MCGT2:...`), supporting:
  * - Tab 0: Send via phone-to-phone HCE tap
  * - Tab 1: Receive via phone-to-phone HCE tap OR NDEF NFC tag
  * - Tab 2: Write payload to a physical NFC sticker/tag

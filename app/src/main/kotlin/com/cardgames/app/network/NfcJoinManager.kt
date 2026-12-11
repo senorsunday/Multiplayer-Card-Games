@@ -115,7 +115,7 @@ object NfcJoinManager {
     private const val MAX_HCE_APDU_ROUNDS = 256
 
     private fun isGamePayload(text: String): Boolean =
-        text.contains("MCGJ2:") || text.contains("MCGT1:") ||
+        text.contains("MCGJ2:") || text.contains("MCGT2:") || text.contains("MCGT2Q:") ||
             text.contains("MCG1:") || text.startsWith("mcg://", ignoreCase = true)
 
     /**

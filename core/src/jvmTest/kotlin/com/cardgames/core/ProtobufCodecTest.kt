@@ -194,7 +194,7 @@ class ProtobufCodecTest {
             // Expected
         }
 
-        // 2. Oversized MCGT1 / MCGJ2 inputs are rejected before Base64 decoding
+        // 2. Oversized MCGT2 / MCGJ2 inputs are rejected before Base64 decoding
         val hugeTurn = MessageTurnCodec.PREFIX + "A".repeat(MessageTurnCodec.MAX_ENCODED_CHARS + 10)
         assertNull(MessageTurnCodec.extractCode(hugeTurn))
         try {

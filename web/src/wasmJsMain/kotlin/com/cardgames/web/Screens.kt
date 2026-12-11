@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.AdaptiveTableScreen
 import com.cardgames.app.ui.QrCodeView
+import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.BotIdentityCatalog
 import com.cardgames.core.model.PlayMode
@@ -317,7 +318,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join) {
         Text("Turn code (messenger, QR, NFC)", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
-            Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = turn.contains("MCGT1:")) { Text("Open") }
+            Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null) { Text("Open") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
@@ -335,7 +336,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join) {
 /** A scanned QR or NFC payload can be any of our links or a bare code. */
 fun WebAppState.handleScanned(text: String) {
     when {
-        text.contains("MCGT1:") -> openTurnCode(text)
+        MessageTurnCodec.extractCode(text) != null -> openTurnCode(text)
         text.contains("#join=") -> open(WebScreen.Join(roomCode = text.substringAfter("#join=").take(8).uppercase()))
         text.contains("#rtc=") -> open(WebScreen.Join(rtcOffer = text.substringAfter("#rtc=")))
         text.startsWith(RtcLink.OFFER_PREFIX) -> open(WebScreen.Join(rtcOffer = text))
@@ -397,7 +398,7 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, fontWeight = FontWeight.Bold)
             val payload = link ?: code
-            if (payload.length <= 1200) QrCodeView(payload = payload, caption = "Scan with the other device")
+            if (payload.length <= 4000) QrCodeView(payload = payload, caption = "Scan with the other device")
             SelectionContainer { Text(if (payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { Browser.copyToClipboard(payload) }) { Text("Copy") }

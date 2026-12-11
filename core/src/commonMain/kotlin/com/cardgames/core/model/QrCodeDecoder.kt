@@ -1,10 +1,9 @@
 package com.cardgames.core.model
 
 /**
- * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code decoder supporting:
- * - [QrCodeMatrix] (Versions 1..6, EC Level L, Byte mode)
- * - [QrCodeEncoder.QrMatrix] (Versions 1..20, EC Level M, Byte mode)
- * for offline in-app Room Invite (`mcg://join?...` / `MCGJ2:`), Turn Sync (`MCGT1:`), and House-Rule (`MCG1:`)
+ * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code decoder for versions 1..40 at EC levels L
+ * and M, in byte or alphanumeric mode ([QrCodeMatrix], [QrCodeEncoder.QrMatrix] and camera frames),
+ * for offline in-app Room Invite (`mcg://join?...` / `MCGJ2:`), Turn Sync (`MCGT2:`), and House-Rule (`MCG1:`)
  * camera scanning (Issue #53).
  *
  * Supports both direct matrix decoding ([decodeMatrix]) and camera luminance frame decoding ([decodeGrayscale]).
@@ -28,38 +27,16 @@ object QrCodeDecoder {
         val ecBytes: Int get() = (g1Blocks + g2Blocks) * ecPerBlock
     }
 
-    private val SPECS_L = listOf(
-        VerSpec(1, 21, EcLevel.L, 7, 1, 19, 0, 0, intArrayOf()),
-        VerSpec(2, 25, EcLevel.L, 10, 1, 34, 0, 0, intArrayOf(6, 18)),
-        VerSpec(3, 29, EcLevel.L, 15, 1, 55, 0, 0, intArrayOf(6, 22)),
-        VerSpec(4, 33, EcLevel.L, 20, 1, 80, 0, 0, intArrayOf(6, 26)),
-        VerSpec(5, 37, EcLevel.L, 26, 1, 108, 0, 0, intArrayOf(6, 30)),
-        VerSpec(6, 41, EcLevel.L, 18, 2, 68, 0, 0, intArrayOf(6, 34))
-    )
+    private fun specsFor(level: EcLevel, ecc: QrTables.Ecc): List<VerSpec> =
+        (QrTables.MIN_VERSION..QrTables.MAX_VERSION).map { v ->
+            val t = QrTables.spec(v, ecc)
+            VerSpec(v, t.size, level, t.ecPerBlock, t.g1Blocks, t.g1Data, t.g2Blocks, t.g2Data, t.alignment)
+        }
 
-    private val SPECS_M = listOf(
-        VerSpec(1, 21, EcLevel.M, 10, 1, 16, 0, 0, intArrayOf()),
-        VerSpec(2, 25, EcLevel.M, 16, 1, 28, 0, 0, intArrayOf(6, 18)),
-        VerSpec(3, 29, EcLevel.M, 26, 1, 44, 0, 0, intArrayOf(6, 22)),
-        VerSpec(4, 33, EcLevel.M, 18, 2, 32, 0, 0, intArrayOf(6, 26)),
-        VerSpec(5, 37, EcLevel.M, 24, 2, 43, 0, 0, intArrayOf(6, 30)),
-        VerSpec(6, 41, EcLevel.M, 16, 4, 27, 0, 0, intArrayOf(6, 34)),
-        VerSpec(7, 45, EcLevel.M, 18, 4, 31, 0, 0, intArrayOf(6, 22, 38)),
-        VerSpec(8, 49, EcLevel.M, 22, 2, 38, 2, 39, intArrayOf(6, 24, 42)),
-        VerSpec(9, 53, EcLevel.M, 22, 3, 36, 2, 37, intArrayOf(6, 26, 46)),
-        VerSpec(10, 57, EcLevel.M, 26, 4, 43, 1, 44, intArrayOf(6, 28, 50)),
-        VerSpec(11, 61, EcLevel.M, 30, 1, 50, 4, 51, intArrayOf(6, 30, 54)),
-        VerSpec(12, 65, EcLevel.M, 22, 6, 36, 2, 37, intArrayOf(6, 32, 58)),
-        VerSpec(13, 69, EcLevel.M, 22, 8, 37, 1, 38, intArrayOf(6, 34, 62)),
-        VerSpec(14, 73, EcLevel.M, 24, 4, 40, 5, 41, intArrayOf(6, 26, 46, 66)),
-        VerSpec(15, 77, EcLevel.M, 24, 5, 41, 5, 42, intArrayOf(6, 26, 48, 70)),
-        VerSpec(16, 81, EcLevel.M, 28, 7, 45, 3, 46, intArrayOf(6, 26, 50, 74)),
-        VerSpec(17, 85, EcLevel.M, 28, 10, 46, 1, 47, intArrayOf(6, 30, 54, 78)),
-        VerSpec(18, 89, EcLevel.M, 26, 9, 43, 4, 44, intArrayOf(6, 30, 56, 82)),
-        VerSpec(19, 93, EcLevel.M, 26, 3, 44, 11, 45, intArrayOf(6, 30, 58, 86)),
-        VerSpec(20, 97, EcLevel.M, 26, 3, 41, 13, 42, intArrayOf(6, 34, 62, 90))
-    )
+    private val SPECS_L = specsFor(EcLevel.L, QrTables.Ecc.L)
+    private val SPECS_M = specsFor(EcLevel.M, QrTables.Ecc.M)
 
+    /** One candidate per symbol size, for estimating the grid from a camera frame. */
     private val SPECS = SPECS_M
     private val SPECS_BY_SIZE = (SPECS_L + SPECS_M).groupBy { it.size }
 
@@ -89,7 +66,7 @@ object QrCodeDecoder {
         decodeModules(matrix.size) { r, c -> matrix.isDark(r, c) }
 
     /**
-     * Decodes a high-capacity [QrCodeEncoder.QrMatrix] (Versions 1..20, EC Level M) into its UTF-8 payload.
+     * Decodes a high-capacity [QrCodeEncoder.QrMatrix] (Versions 1..40, EC Level L or M) into its payload.
      */
     fun decodeMatrix(matrix: QrCodeEncoder.QrMatrix): String? =
         decodeModules(matrix.size) { r, c -> matrix.isDark(c, r) }
@@ -111,7 +88,7 @@ object QrCodeDecoder {
             for (mask in triedMasks) {
                 val codewords = extractCodewords(spec, reserved, mask, isDark)
                 val dataBytes = recoverDataBytes(spec, codewords) ?: continue
-                val decoded = parseByteModePayload(dataBytes, spec.ver)
+                val decoded = parsePayload(dataBytes, spec.ver)
                 if (decoded != null) return decoded
             }
         }
@@ -577,6 +554,40 @@ object QrCodeDecoder {
             if (eval != 0) return false
         }
         return true
+    }
+
+    private fun parsePayload(data: ByteArray, ver: Int): String? {
+        if (data.isEmpty()) return null
+        val mode = (data[0].toInt() and 0xF0) ushr 4
+        return if (mode == 0b0010) parseAlphanumericPayload(data, ver) else parseByteModePayload(data, ver)
+    }
+
+    private fun parseAlphanumericPayload(data: ByteArray, ver: Int): String? {
+        var bitPos = 4
+        fun read(n: Int): Int? {
+            if (bitPos + n > data.size * 8) return null
+            var v = 0
+            repeat(n) {
+                val bit = (data[bitPos ushr 3].toInt() ushr (7 - (bitPos and 7))) and 1
+                v = (v shl 1) or bit
+                bitPos++
+            }
+            return v
+        }
+        val length = read(QrTables.alphanumericCountBits(ver)) ?: return null
+        if (length <= 0) return null
+        val sb = StringBuilder(length)
+        while (sb.length + 1 < length) {
+            val pair = read(11) ?: return null
+            if (pair >= 45 * 45) return null
+            sb.append(QrTables.ALPHANUMERIC[pair / 45]).append(QrTables.ALPHANUMERIC[pair % 45])
+        }
+        if (sb.length < length) {
+            val single = read(6) ?: return null
+            if (single >= 45) return null
+            sb.append(QrTables.ALPHANUMERIC[single])
+        }
+        return sb.toString()
     }
 
     private fun parseByteModePayload(data: ByteArray, ver: Int): String? {

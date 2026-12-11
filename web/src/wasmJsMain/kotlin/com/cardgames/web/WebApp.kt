@@ -76,7 +76,7 @@ class WebAppState {
         open(WebScreen.Lobby(preset, ruleset))
     }
 
-    /** Deep links: `#join=ROOM`, `#rtc=OFFER`, `#turn=MCGT1:…`. */
+    /** Deep links: `#join=ROOM`, `#rtc=OFFER`, `#turn=MCGT2:…`. */
     fun handleHash() {
         val hash = Browser.hash().removePrefix("#")
         if (hash.isBlank()) return

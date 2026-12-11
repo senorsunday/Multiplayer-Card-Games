@@ -2068,7 +2068,7 @@ class AppViewModel(
         val text = raw.trim()
         if (text.isEmpty()) return null
 
-        // 1. Async Turn Sync packet (`MCGT1:...` or `mcg://turn?data=MCGT1:...`)
+        // 1. Async Turn Sync packet (`MCGT2:...` or `mcg://turn?data=MCGT2:...`)
         if (MessageTurnCodec.extractCode(text) != null) {
             val targetMode = if (viaUhf) PlayMode.UHF_RADIO else PlayMode.SMS_MMS_RCS
             return importTurnCode(text, targetMode = targetMode)
