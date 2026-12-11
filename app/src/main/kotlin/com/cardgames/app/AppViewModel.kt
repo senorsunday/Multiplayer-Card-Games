@@ -337,7 +337,8 @@ class AndroidLiveTransportFactory(
                         roomCode = roomCode?.takeIf { it.isNotBlank() } ?: "USBDIR"
                     )
                     activeUsb = usb
-                    val bound = usb.startHost(UsbDirectTransport.DEFAULT_USB_TCP_PORT, onError = onError)
+                    // Lobby guests dial the default port, so never fall back to an unadvertised one here.
+                    val bound = usb.startHost(UsbDirectTransport.DEFAULT_USB_TCP_PORT, onError = onError, allowPortFallback = false)
                     if (bound <= 0) {
                         activeUsb = null
                         return null
