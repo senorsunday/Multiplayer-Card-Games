@@ -230,7 +230,8 @@ class TwoTierProtocolSeamTest {
         val pSpec = Ed25519.createProfile("Spectator", random = rng)
 
         val hub = InMemoryTransportHub()
-        val host = CardTableSession(pHost, hub.createTransport(pHost.publicKeyHex), rng = rng)
+        val hostTransport = hub.createTransport(pHost.publicKeyHex)
+        val host = CardTableSession(pHost, hostTransport, rng = rng)
         val guest = CardTableSession(pGuest, hub.createTransport(pGuest.publicKeyHex), rng = rng)
         val eveTransport = hub.createTransport(pEve.publicKeyHex)
         val specTransport = hub.createTransport(pSpec.publicKeyHex)
@@ -272,12 +273,37 @@ class TwoTierProtocolSeamTest {
         assertFalse(HostDealtAudit.verifyRaceVerdict(RaceVerdict("d", "r", "w", 1L, "zz", "odd")))
         assertFalse(CommitReveal.verifyCommitSignature(SignedCommit("d", "p", "not-hex!", "h", "bad")))
         eveTransport.sendToPeer(pGuest.publicKeyHex, TableMessage.PrivateSlotKeyShare("deal-1", 0, "NOT_VALID_HEX!"))
-        eveTransport.broadcast(TableMessage.ShufflePass("deal-1", 0, listOf("ZZZZ")))
+        val passesSeenByEve = mutableListOf<TableMessage.ShufflePass>()
+        eveTransport.setMessageListener { _, msg -> if (msg is TableMessage.ShufflePass) passesSeenByEve += msg }
+        // The malformed pass comes from the right sender (Host) with the step Guest expects, so it
+        // gets past the routing checks and reaches the hex parser, which must reject it without throwing.
+        hostTransport.sendToPeer(pGuest.publicKeyHex, TableMessage.ShufflePass("deal-2", 1, listOf("ZZZZ")))
+        assertEquals("Malformed shuffle pass must leave Guest's deal untouched", originalHand, guest.myPrivateHandSlotToCard)
+        assertTrue("Malformed shuffle pass must not be forwarded", passesSeenByEve.isEmpty())
+        // Control: the same pass with a well-formed deck is accepted and forwarded to the next participant.
+        val validDeck = (0 until 4).map { CardCryptoGroup.mapCardIdToGroupElement("deal-2", it).toString(16) }
+        hostTransport.sendToPeer(pGuest.publicKeyHex, TableMessage.ShufflePass("deal-2", 1, validDeck))
+        assertTrue("A well-formed pass starts Guest's part of the new deal", guest.myPrivateHandSlotToCard.isEmpty())
+        assertEquals(listOf("deal-2" to 2), passesSeenByEve.map { it.dealId to it.stepIndex })
+        assertEquals(4, passesSeenByEve.single().deckHex.size)
 
-        // 3. Spectator cannot inject a house-rule vote
+        // 3. Spectator cannot inject a house-rule vote: with Host's and Guest's approvals and a spectator
+        // approval there are as many approvals as seats, but Eve has not voted, so the rule must not apply.
         assertTrue(host.proposeBetweenDealHouseRule("prop-spec", "slapTens", "true"))
+        guest.voteOnHouseRule("prop-spec", true)
         specTransport.broadcast(TableMessage.HouseRuleVote("prop-spec", pSpec.publicKeyHex, approve = true))
         assertNull("Spectator vote must not approve house rule", host.ruleset?.houseRules?.get("slapTens"))
+        assertNull("Spectator vote must not approve house rule", guest.ruleset?.houseRules?.get("slapTens"))
+        // Control: the last seated player's approval completes the vote.
+        eveTransport.broadcast(TableMessage.HouseRuleVote("prop-spec", pEve.publicKeyHex, approve = true))
+        assertEquals("true", host.ruleset?.houseRules?.get("slapTens"))
+        assertEquals("true", guest.ruleset?.houseRules?.get("slapTens"))
+        // A spectator rejection cannot veto a proposal every seated player approves.
+        assertTrue(host.proposeBetweenDealHouseRule("prop-spec-2", "slapSandwich", "true"))
+        specTransport.broadcast(TableMessage.HouseRuleVote("prop-spec-2", pSpec.publicKeyHex, approve = false))
+        guest.voteOnHouseRule("prop-spec-2", true)
+        eveTransport.broadcast(TableMessage.HouseRuleVote("prop-spec-2", pEve.publicKeyHex, approve = true))
+        assertEquals("true", host.ruleset?.houseRules?.get("slapSandwich"))
     }
 
     @Test
@@ -348,6 +374,8 @@ class TwoTierProtocolSeamTest {
         val host = CardTableSession(pHost, hub.createTransport(pHost.publicKeyHex), rng = rng)
         val guest = CardTableSession(pGuest, hub.createTransport(pGuest.publicKeyHex), rng = rng)
         val eveTransport = hub.createTransport(pEve.publicKeyHex)
+        // Eve is a real seated session, so a private-shuffling deal can run through all three seats.
+        val eve = CardTableSession(pEve, eveTransport, rng = rng)
         val specTransport = hub.createTransport(pSpec.publicKeyHex)
         val seats = listOf(Seat(0, pHost.publicKeyHex, "Host"), Seat(1, pGuest.publicKeyHex, "Guest"), Seat(2, pEve.publicKeyHex, "Eve"))
         val ruleset = Ruleset(
@@ -367,10 +395,19 @@ class TwoTierProtocolSeamTest {
         assertEquals("Live host must not be hijacked at guest", pHost.publicKeyHex, guest.hostPeerId)
 
         // 2. Spectator CANNOT inject a HouseRuleProposal
+        // Every seated player approves, so the rule would change if the spectator's proposal were accepted.
         specTransport.broadcast(TableMessage.HouseRuleProposal("spec-prop", "jokers", "true", pSpec.publicKeyHex))
         host.voteOnHouseRule("spec-prop", true)
         guest.voteOnHouseRule("spec-prop", true)
-        assertNull("Spectator house-rule proposal must be ignored", host.ruleset?.houseRules?.get("jokers"))
+        eve.voteOnHouseRule("spec-prop", true)
+        listOf(host, guest, eve).forEach {
+            assertNull("Spectator house-rule proposal must be ignored", it.ruleset?.houseRules?.get("jokers"))
+        }
+        // Control: the same proposal from a seated player, with the same approvals, does change the rule.
+        assertTrue(guest.proposeBetweenDealHouseRule("guest-prop", "jokers", "true"))
+        host.voteOnHouseRule("guest-prop", true)
+        eve.voteOnHouseRule("guest-prop", true)
+        listOf(host, guest, eve).forEach { assertEquals("true", it.ruleset?.houseRules?.get("jokers")) }
 
         // 3. HostDealtAudit rejects a deck commitment containing duplicate card IDs
         val (dupCommit, dupReveal) = HostDealtAudit.createCommitment(pHost, "deal-dup", listOf(0, 1, 1, 3), rng)
@@ -379,14 +416,41 @@ class TwoTierProtocolSeamTest {
             HostDealtAudit.verifyPostDealAudit(dupCommit, dupReveal, mapOf(0 to 0))
         )
 
-        // 4. Spectator / non-final peer CANNOT poison lockedSlotCiphertexts with a forged LockSlotsPass
-        val elem0 = CardCryptoGroup.mapCardIdToGroupElement("deal-fake", 0).toString(16)
-        val elem1 = CardCryptoGroup.mapCardIdToGroupElement("deal-fake", 1).toString(16)
-        specTransport.broadcast(TableMessage.LockSlotsPass("deal-fake", stepIndex = 3, lockedHex = listOf(elem0, elem1)))
-        // And duplicate ciphertexts in LockSlotsPass are rejected even if sent by final participant
-        eveTransport.broadcast(TableMessage.LockSlotsPass("deal-fake", stepIndex = 3, lockedHex = listOf(elem0, elem0)))
-        // Verify guest's publicRevealedSlotToCard cannot be poisoned by spectator key shares
-        specTransport.broadcast(TableMessage.PublicSlotKeyReveal("deal-fake", 0, CardCryptoGroup.randomExponent(rng).toString(16)))
-        assertTrue(guest.publicRevealedSlotToCard.isEmpty())
+        // 4. During a live private-shuffling deal, forged final LockSlotsPass messages must not replace the locked deck.
+        assertEquals(FairPlayMode.PRIVATE_SHUFFLING, guest.fairPlayMode)
+        val dealId = "deal-r16"
+        val totalCards = 8
+        host.hostStartDeal(dealId, totalCards = totalCards, cardsPerSeat = 2)
+        val finalStep = 3 // Host, Guest, Eve each lock once; Eve publishes the final deck with step 3.
+        val plainDeck = (0 until totalCards).map { CardCryptoGroup.mapCardIdToGroupElement(dealId, it).toString(16) }
+
+        fun revealAndCheck(slot: Int, label: String) {
+            listOf(host, guest, eve).forEach { it.revealSlotPublicly(slot) }
+            val card = host.publicRevealedSlotToCard[slot]
+            assertNotNull("$label: host must decrypt public slot $slot", card)
+            assertTrue(card!! in 0 until totalCards)
+            assertEquals("$label: guest must decrypt the same card as host", card, guest.publicRevealedSlotToCard[slot])
+            assertEquals("$label: eve must decrypt the same card as host", card, eve.publicRevealedSlotToCard[slot])
+        }
+        revealAndCheck(0, "honest deal")
+
+        // 4a. A spectator cannot publish a final locked deck, even a well-formed one for the active deal.
+        specTransport.broadcast(TableMessage.LockSlotsPass(dealId, stepIndex = finalStep, lockedHex = plainDeck))
+        revealAndCheck(1, "after spectator LockSlotsPass")
+
+        // 4b. Duplicate ciphertexts are rejected even from the final participant.
+        val duplicateDeck = plainDeck.take(totalCards - 1) + plainDeck.first()
+        eveTransport.broadcast(TableMessage.LockSlotsPass(dealId, stepIndex = finalStep, lockedHex = duplicateDeck))
+        revealAndCheck(2, "after duplicate-ciphertext LockSlotsPass")
+
+        // Spectator key shares cannot poison public reveals either.
+        specTransport.broadcast(TableMessage.PublicSlotKeyReveal(dealId, 4, CardCryptoGroup.randomExponent(rng).toString(16)))
+        assertNull(guest.publicRevealedSlotToCard[4])
+
+        // Control: the same well-formed deck from the final participant IS taken as the locked deck,
+        // so later reveals no longer decrypt to a card. This shows 4a was rejected for its sender.
+        eveTransport.broadcast(TableMessage.LockSlotsPass(dealId, stepIndex = finalStep, lockedHex = plainDeck))
+        listOf(host, guest, eve).forEach { it.revealSlotPublicly(3) }
+        assertNull("Replaced locked deck must not decrypt with the deal's keys", guest.publicRevealedSlotToCard[3])
     }
 }
