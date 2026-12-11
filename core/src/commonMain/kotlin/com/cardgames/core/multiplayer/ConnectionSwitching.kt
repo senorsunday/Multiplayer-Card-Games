@@ -16,8 +16,17 @@ sealed class ConnectionEvent {
     /** The switch waits for the Seat's next Safe Point. */
     data class SwitchQueued(val seatIndex: Int, val to: ConnectionKind) : ConnectionEvent()
 
-    /** The switch took effect; the Seat is held until its new connection reports in. */
-    data class SwitchApplied(val seatIndex: Int, val from: ConnectionKind, val to: ConnectionKind, val needsPrivacyHandoff: Boolean) : ConnectionEvent()
+    /**
+     * The switch took effect. A Live Connection is held until its new link reports in; a Local or
+     * turn-code Seat plays at once. [matchResumed] is true when this switch ended a pause.
+     */
+    data class SwitchApplied(
+        val seatIndex: Int,
+        val from: ConnectionKind,
+        val to: ConnectionKind,
+        val needsPrivacyHandoff: Boolean,
+        val matchResumed: Boolean = false
+    ) : ConnectionEvent()
 
     data class SwitchRefused(val seatIndex: Int, val reason: ConnectionRefusal) : ConnectionEvent()
 
@@ -84,9 +93,8 @@ class ConnectionSwitchCoordinator(
         val from = connections[seatIndex] ?: return refuse(seatIndex, ConnectionRefusal.UNKNOWN_SEAT)
         if (from == to) return refuse(seatIndex, ConnectionRefusal.SAME_CONNECTION)
         if (!to.isAllowedFor(tempo)) return refuse(seatIndex, ConnectionRefusal.NOT_ALLOWED_FOR_TEMPO)
-        if (to == ConnectionKind.SPLIT_TABLE &&
-            connections.count { it.value == ConnectionKind.SPLIT_TABLE } >= SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS
-        ) {
+        // Count queued Split switches too, so two requests can't both take the last place.
+        if (to == ConnectionKind.SPLIT_TABLE && splitSeatsCounting(pendingToo = true, except = seatIndex) >= SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS) {
             return refuse(seatIndex, ConnectionRefusal.SPLIT_TABLE_FULL)
         }
         pending[seatIndex] = to
@@ -107,13 +115,33 @@ class ConnectionSwitchCoordinator(
     private fun applyPending(seatIndex: Int, nowMs: Long): ConnectionEvent? {
         val to = pending.remove(seatIndex) ?: return null
         val from = connections.getValue(seatIndex)
+        // Re-check Split capacity: another switch may have taken the last place since this one queued.
+        if (to == ConnectionKind.SPLIT_TABLE && splitSeatsCounting(pendingToo = false, except = seatIndex) >= SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS) {
+            _log += ConnectionLogEntry(nowMs, seatIndex, from, to, "Switch dropped; the Split Table is full")
+            return refuse(seatIndex, ConnectionRefusal.SPLIT_TABLE_FULL)
+        }
         connections[seatIndex] = to
         val handoff = to.isLocal
         _log += ConnectionLogEntry(nowMs, seatIndex, from, to, if (handoff) "Switched; privacy handoff before play" else "Switched")
-        // Local seats are on the Hub already; anything else is held until its new link reports in.
-        if (!to.isLocal) hold(seatIndex, nowMs) else release(seatIndex)
-        return ConnectionEvent.SwitchApplied(seatIndex, from, to, needsPrivacyHandoff = handoff)
+        if (to.isLocal || to.cadence == ConnectionCadence.TURN_BY_TURN) {
+            // Local Seats are on the Hub already, and a turn-code Seat has no live link to wait for.
+            release(seatIndex)
+        } else {
+            // A new Live Connection gets a fresh hold, even if the old link's hold had already expired.
+            release(seatIndex)
+            hold(seatIndex, nowMs)
+        }
+        val resumed = isPaused && anyHumanConnected()
+        if (resumed) {
+            isPaused = false
+            _log += ConnectionLogEntry(nowMs, seatIndex, null, null, "Match resumed")
+        }
+        return ConnectionEvent.SwitchApplied(seatIndex, from, to, needsPrivacyHandoff = handoff, matchResumed = resumed)
     }
+
+    private fun splitSeatsCounting(pendingToo: Boolean, except: Int): Int =
+        connections.count { it.key != except && it.value == ConnectionKind.SPLIT_TABLE } +
+            (if (pendingToo) pending.count { it.key != except && it.value == ConnectionKind.SPLIT_TABLE && connections[it.key] != ConnectionKind.SPLIT_TABLE } else 0)
 
     /** A Same-room or Remote Seat's link reported in (first connect, reconnect, or after a switch). */
     fun onConnected(seatIndex: Int, nowMs: Long): List<ConnectionEvent> {
@@ -134,7 +162,7 @@ class ConnectionSwitchCoordinator(
     /** A Same-room or Remote Seat's link dropped. */
     fun onDisconnected(seatIndex: Int, nowMs: Long): List<ConnectionEvent> {
         val kind = connections[seatIndex] ?: return emptyList()
-        if (kind.isLocal) return emptyList()
+        if (kind.isLocal || kind.cadence == ConnectionCadence.TURN_BY_TURN) return emptyList()
         val events = mutableListOf<ConnectionEvent>()
         if (hold(seatIndex, nowMs)) {
             _log += ConnectionLogEntry(nowMs, seatIndex, kind, null, "Disconnected; Seat held")

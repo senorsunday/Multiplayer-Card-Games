@@ -261,11 +261,23 @@ class TableMatchController(
      */
     var screenSharingSeats: Set<Int>? = null
         set(value) {
+            val old = field
+            val viewedBefore = lastHumanSeatViewed
             field = value
-            lastHumanSeatViewed = screenSeatOr(lastHumanSeatViewed)
+            lastHumanSeatViewed = screenSeatOr(viewedBefore)
             if (awaitingHandoffSeat?.let { !isScreenSeat(it) } == true) awaitingHandoffSeat = null
+            // The Seat on show left this screen and another Local Seat takes its place: that Player
+            // confirms the handoff before their hand appears, even while a remote Seat is on turn.
+            if (old != null && viewedBefore in old && lastHumanSeatViewed != viewedBefore &&
+                isScreenSeat(lastHumanSeatViewed) && playMode == PlayMode.PASS_AND_PLAY && !isDealComplete()
+            ) {
+                awaitingHandoffSeat = lastHumanSeatViewed
+            }
             updatePrivacyHandoffIfNeeded()
         }
+
+    /** True when this screen has no Local Seat at all (a Hub showing the table only). */
+    private val hasNoScreenSeat: Boolean get() = screenSharingSeats?.isEmpty() == true
 
     private fun isScreenSeat(seatIndex: Int): Boolean =
         seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false &&
@@ -2645,8 +2657,10 @@ class TableMatchController(
             PokerVyingEngine.effectiveStartingBet(ruleset)
         } else null
 
-        val pendingHandoff = !isSpectator && !forceViewerSeat && awaitingHandoffSeat != null
-        val redactPrivateHand = isSpectator || pendingHandoff
+        // With no Local Seat the screen is a table view only, like a spectator's.
+        val spectating = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
+        val pendingHandoff = !spectating && !forceViewerSeat && awaitingHandoffSeat != null
+        val redactPrivateHand = spectating || pendingHandoff
         val effectiveHand = if (redactPrivateHand) emptyList() else hand
         val effectiveLegalIds = if (redactPrivateHand) emptySet() else legalIds
         val effectiveFaceDown = if (redactPrivateHand) emptySet() else faceDown
@@ -2665,7 +2679,7 @@ class TableMatchController(
             seats = seats,
             viewingSeatIndex = viewer,
             activeSeatIndex = active,
-            awaitingPrivacyHandoffForSeat = if (isSpectator || forceViewerSeat) null else awaitingHandoffSeat,
+            awaitingPrivacyHandoffForSeat = if (spectating || forceViewerSeat) null else awaitingHandoffSeat,
             statusBanner = banner,
             tableCards = tableCards,
             handCards = effectiveHand,
@@ -2692,7 +2706,7 @@ class TableMatchController(
             dealerSeatIndex = dealerSeat,
             seatStreetBets = streetBets,
             currentPotChips = potChips,
-            canUndo = if (isSpectator) false else canUndoLastHumanMove(),
+            canUndo = if (spectating) false else canUndoLastHumanMove(),
             partnershipScores = partnershipScoreList,
             matchTargetScore = targetScore,
             matchWinnerHeadline = matchTargetWinnerHeadline,
@@ -2703,7 +2717,7 @@ class TableMatchController(
             botHeldSeats = botHeldSeats.toSet(),
             blindLevel = blindLevel,
             currentStartingBet = currentStartingBet,
-            isSpectatorView = isSpectator,
+            isSpectatorView = spectating,
             seatHandCounts = seats.associate { it.seatIndex to rawHandForSeat(it.seatIndex).size }
                 .takeIf { counts -> counts.values.any { it > 0 } }.orEmpty(),
             liveDealScores = if (goFishState != null && !isDealComplete()) GoFishSubEngine.scoreDeal(goFishState!!) else emptyMap()

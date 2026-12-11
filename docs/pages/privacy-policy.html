@@ -116,7 +116,7 @@
         <li><strong>Room codes:</strong> use the same end-to-end encrypted relay described above. On the web, the host's Connections screen shows a 6-digit safety code for each room-code Player, so the two of you can compare it out loud.</li>
         <li><strong>Browser direct invites (WebRTC):</strong> invite and reply codes are passed by you (copy, share, QR or NFC). The browser asks Google's public STUN server (<code>stun:stun.l.google.com:19302</code>) for your public address, which transiently observes your IP address; game data then flows directly between the two browsers, encrypted by WebRTC (DTLS).</li>
         <li><strong>Turn codes, QR and NFC:</strong> stay on your devices. Turn links keep the code after <code>#</code>, which browsers never send to the web server. The camera (QR scanning) and NFC are used only while you have the scanner open, and nothing is recorded or uploaded.</li>
-        <li><strong>Same Wi-Fi with an Android host:</strong> the page you open is served by the Android phone itself, as described under Local Wi-Fi Browser Host.</li>
+        <li><strong>Same Wi-Fi with an Android host:</strong> the lightweight table page is served by the Android phone itself, as described under Local Wi-Fi Browser Host. The full browser version at <code>/play/</code> also comes from the phone if its owner chose to keep a copy; otherwise it opens the published site on GitHub Pages, which needs internet and lets GitHub see your IP address like any website visit.</li>
       </ul>
 
       <h2>3. Device Permissions</h2>

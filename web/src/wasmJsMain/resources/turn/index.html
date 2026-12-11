@@ -7,7 +7,9 @@
   <script>
     // /turn/#CODE (or /turn/?c=CODE) opens the game with the code. The part after "#" never leaves the browser.
     (function () {
-      var code = location.hash.replace(/^#/, '') || new URLSearchParams(location.search).get('c') || '';
+      // The fragment is still percent-encoded; the query value comes back decoded, so encode it
+      // again (Base45 codes may hold a literal "%").
+      var code = location.hash.replace(/^#/, '') || encodeURIComponent(new URLSearchParams(location.search).get('c') || '');
       location.replace('../#turn=' + code);
     })();
   </script>

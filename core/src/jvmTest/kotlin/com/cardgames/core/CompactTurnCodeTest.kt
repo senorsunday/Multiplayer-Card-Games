@@ -31,7 +31,11 @@ class CompactTurnCodeTest {
             }
         }
         val c = TableMatchController("mcg-1a2b3c4d", p, p.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = 1234567L)
-        repeat(moves) { c.stepAiTurnIfNeeded() }
+        // AI Seats move themselves; a human Seat on turn plays the Turn Timer's safe move.
+        repeat(moves) {
+            if (c.isDealComplete()) return@repeat
+            if (!c.stepAiTurnIfNeeded()) c.autoPlayForTimeout(c.snapshot().activeSeatIndex)
+        }
         return MessageTurnCodec.createSignedPacket(c.exportResyncState(), host, 3, "Your turn")
     }
 
@@ -54,7 +58,10 @@ class CompactTurnCodeTest {
     @Test
     fun turnCodesFitInAScannableQrCode() {
         for ((id, seats) in listOf("hearts" to 4, "gin-rummy" to 2)) {
-            val code = MessageTurnCodec.encode(packetFor(id, seats))
+            val packet = packetFor(id, seats)
+            // The size check must cover a code with moves in it, not just a fresh deal.
+            assertTrue("$id recorded no moves", packet.resyncState.actionHistory.isNotEmpty())
+            val code = MessageTurnCodec.encode(packet)
             val qrText = MessageTurnCodec.qrPayload(code)
             val matrix = QrCodeEncoder.encode(qrText)
             println("TURN-SIZE $id code=${code.length} qr=${qrText.length} version=${matrix.version}")
@@ -80,5 +87,17 @@ class CompactTurnCodeTest {
         val forged = MessageTurnCodec.decode(MessageTurnCodec.encode(packet.copy(senderName = "Mallory")))
         assertEquals("Mallory", forged.senderName)
         assertTrue(!forged.verifySignature())
+    }
+
+    @Test
+    fun pastedCodesStopAtTheirRealEnd() {
+        val packet = packetFor("hearts", 4)
+        val code = MessageTurnCodec.encode(packet)
+        val qr = MessageTurnCodec.qrPayload(code)
+        // Text after a QR code isn't payload, even though Base45 allows spaces.
+        assertEquals(packet, MessageTurnCodec.decode("$qr A"))
+        assertEquals(packet, MessageTurnCodec.decode("$qr and thanks"))
+        // A code-like name before the real link doesn't hide the link.
+        assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
     }
 }

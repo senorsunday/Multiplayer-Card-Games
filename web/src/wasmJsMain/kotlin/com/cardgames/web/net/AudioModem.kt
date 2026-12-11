@@ -10,8 +10,9 @@ external fun audioOutAvailable(): Boolean
 @JsFun("() => !!(window.mcgAudio && window.mcgAudio.micAvailable())")
 external fun audioInAvailable(): Boolean
 
-@JsFun("(b64, done) => window.mcgAudio.play(b64, () => done())")
-private external fun jsPlay(b64: String, done: () -> Unit)
+// done(true) when playback ends normally, done(false) when it couldn't play.
+@JsFun("(b64, done) => window.mcgAudio.play(b64, (ok) => done(!!ok))")
+private external fun jsPlay(b64: String, done: (Boolean) -> Unit)
 
 @JsFun("(onChunk, onError) => window.mcgAudio.listen((s) => onChunk(s), (e) => onError(e))")
 private external fun jsListen(onChunk: (String) -> Unit, onError: (String) -> Unit)
@@ -43,10 +44,11 @@ object WebAudioModem {
         return Base64.Default.encode(bytes)
     }
 
-    private fun play(samples: ShortArray, onDone: () -> Unit) = jsPlay(toBase64(samples), onDone)
+    private fun play(samples: ShortArray, onDone: (Boolean) -> Unit) = jsPlay(toBase64(samples), onDone)
 
     /** Plays [payload] as one burst train. Returns the number of chunks, or null when it's too large. */
-    fun send(type: UhfAcousticModem.PacketType, payload: ByteArray, band: UhfAcousticModem.UhfBand, onDone: () -> Unit): Int? {
+    /** [onDone] gets true once playback finished, false if the browser couldn't play it. */
+    fun send(type: UhfAcousticModem.PacketType, payload: ByteArray, band: UhfAcousticModem.UhfBand, onDone: (Boolean) -> Unit): Int? {
         val id = ((packetCounter++ - 1) and 0x7F) + 1
         val bursts = runCatching { UhfAcousticModem.modulatePacket(type, payload, band, packetId = id) }.getOrNull() ?: return null
         val gap = gapSamples(band)
@@ -61,7 +63,7 @@ object WebAudioModem {
         return bursts.size
     }
 
-    fun ack(packetId: Int, band: UhfAcousticModem.UhfBand, onDone: () -> Unit = {}) =
+    fun ack(packetId: Int, band: UhfAcousticModem.UhfBand, onDone: (Boolean) -> Unit = {}) =
         play(UhfAcousticModem.modulateAck(packetId, band), onDone)
 
     /**
@@ -85,7 +87,9 @@ object WebAudioModem {
             val (got, of) = d.chunkProgress
             onProgress(got, of)
         }, { err ->
-            if (demod === d) demod = null
+            // A request the player already stopped (or replaced) reports nothing.
+            if (demod !== d) return@jsListen
+            demod = null
             onError(err)
         })
     }

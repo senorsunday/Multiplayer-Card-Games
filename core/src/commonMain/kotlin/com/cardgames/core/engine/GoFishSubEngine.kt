@@ -25,8 +25,12 @@ data class GoFishDealState(
     val lastNote: String = ""
 ) {
     val isDealComplete: Boolean
-        // With the stock gone, a lone seat holding cards has no one left to ask.
-        get() = stock.isEmpty() && hands.values.count { it.isNotEmpty() } <= 1
+        // With the stock gone, a lone seat holding cards has no one left to ask, and once no rank
+        // left in hand has enough cards for a book (a short deck) no ask can change the score.
+        get() = stock.isEmpty() && (hands.values.count { it.isNotEmpty() } <= 1 || !anyBookStillPossible())
+
+    private fun anyBookStillPossible(): Boolean =
+        hands.values.flatten().groupingBy { it.rank }.eachCount().values.any { it >= bookSize }
 
     fun bookCount(seat: Int): Int = books[seat]?.size ?: 0
 }
@@ -60,18 +64,29 @@ object GoFishSubEngine {
             (0 until handSize).map { shuffledCards[it * seatCount + s] }
         }
         val stock = shuffledCards.drop(handSize * seatCount)
+        val rankCounts = shuffledCards.groupingBy { it.rank }.eachCount()
         var st = GoFishDealState(
             seatCount = seatCount,
             hands = hands,
             stock = stock,
             books = (0 until seatCount).associateWith { emptyList() },
             activeSeatIndex = 0,
-            bookSize = if (ruleset.boolRule(TWO_CARD_BOOKS_RULE, false)) 2 else 4,
+            bookSize = bookSizeFor(ruleset, rankCounts),
             noBluff = ruleset.boolRule(NO_BLUFF_RULE, true),
-            deckRankCounts = shuffledCards.groupingBy { it.rank }.eachCount()
+            deckRankCounts = rankCounts
         )
         for (s in 0 until seatCount) st = layDownBooks(st, s)
         return startTurn(st, 0)
+    }
+
+    /**
+     * Four of a kind, or a pair with the two-card house rule. A deck with fewer suits than that
+     * (say two suits) plays with books as big as each rank's count, but never smaller than a pair.
+     */
+    fun bookSizeFor(ruleset: Ruleset, rankCounts: Map<Int, Int>): Int {
+        val wanted = if (ruleset.boolRule(TWO_CARD_BOOKS_RULE, false)) 2 else 4
+        val fewest = rankCounts.values.minOrNull() ?: wanted
+        return wanted.coerceAtMost(maxOf(2, fewest))
     }
 
     /** Ranks [seat] may ask for right now. */

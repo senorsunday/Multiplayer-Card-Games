@@ -94,6 +94,12 @@ class PortablePrimitivesTest {
     }
 
     @Test
+    fun miniFormatCopiesAMalformedIndexThroughAndKeepsGoing() {
+        assertEquals("%2147483648\$q Ana", MiniFormat.format("%2147483648\$q %s", arrayOf<Any?>("Ana")))
+        assertEquals("%9999999999\$s Ana", MiniFormat.format("%9999999999\$s %s", arrayOf<Any?>("Ana")))
+    }
+
+    @Test
     fun sortedAndShuffledHelpersMatchJdk() {
         val map = mapOf("b" to 2, "a" to 1, "c" to 3)
         assertEquals(map.toSortedMap().toList(), map.toSortedLinkedMap().toList())

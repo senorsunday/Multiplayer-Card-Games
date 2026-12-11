@@ -309,17 +309,26 @@ class ExtendedMultiplayerCoreTest {
         fun body(n: Int, salt: Int) = (0 until n).joinToString("") {
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[(it * 37 + salt) % 64].toString()
         }
+        // The shortest body that needs exactly version [v] (versions only grow with length).
+        fun textForVersion(prefix: String, v: Int, salt: Int): String {
+            var lo = 1
+            var hi = 3000
+            while (lo < hi) {
+                val mid = (lo + hi) / 2
+                if (com.cardgames.core.model.QrCodeEncoder.encode(prefix + body(mid, salt)).version >= v) hi = mid else lo = mid + 1
+            }
+            return prefix + body(lo, salt)
+        }
         val samples = listOf(
             "mcg://j?r=AB1" to 1, // V1
-            "MCGJ2:" + body(110, 3) to 7, // V7 (version info + 3x3 alignment grid)
-            "MCGT2:" + body(220, 5) to 11, // V11 (16-bit byte length + multi-group RS)
-            "MCGT2:" + body(420, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
-            "MCGT2:" + body(640, 11) to 20 // V20
+            textForVersion("MCGJ2:", 7, 3) to 7, // V7 (version info + 3x3 alignment grid)
+            textForVersion("MCGT2:", 11, 5) to 11, // V11 (16-bit byte length + multi-group RS)
+            textForVersion("MCGT2:", 16, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
+            textForVersion("MCGT2:", 20, 11) to 20 // V20
         )
         for ((text, expectedVersion) in samples) {
             val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)
-            // Level L is allowed when it saves a version, so M's version is an upper bound.
-            assertTrue("Payload of ${text.length}B must fit in V$expectedVersion or smaller", matrix.version <= expectedVersion)
+            assertEquals("Payload of ${text.length}B must need exactly V$expectedVersion", expectedVersion, matrix.version)
             val decoded = com.cardgames.core.model.QrCodeDecoder.decodeMatrix(matrix)
             assertEquals("Failed direct decode for V${matrix.version} (${text.length}B)", text, decoded)
 

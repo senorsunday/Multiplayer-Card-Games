@@ -43,6 +43,7 @@ object MessageTurnCodec {
     const val MAX_DECOMPRESSED_BYTES = 256 * 1024
     private val TOKEN_REGEX = Regex("""MCGT2:[A-Za-z0-9_-]{8,}""")
     private val QR_TOKEN_REGEX = Regex("""MCGT2Q:[0-9A-Z $%*+\-./:]{8,}""")
+    private val LINK_TOKEN_REGEX = Regex("""mcg://turn\?data=(MCGT2:[A-Za-z0-9_-]{8,})""")
     private const val COMPACT_MAGIC: Byte = 0x5C
     private const val FLAG_DEFLATE = 1
     private const val FLAG_DICTIONARY = 2
@@ -77,8 +78,28 @@ object MessageTurnCodec {
     /** Finds a turn code (`MCGT2:` or the QR form `MCGT2Q:`) in pasted text, a link or a scan. */
     fun extractCode(raw: String): String? {
         if (raw.length > MAX_ENCODED_CHARS) return null
-        QR_TOKEN_REGEX.find(raw)?.let { return it.value }
-        return TOKEN_REGEX.find(raw)?.value
+        // A share message's explicit link wins over code-like text elsewhere (a player's name, say).
+        LINK_TOKEN_REGEX.find(raw)?.let { return it.groupValues[1] }
+        QR_TOKEN_REGEX.find(raw)?.let { m -> qrTokenAtFrameBoundary(m.value)?.let { return it } }
+        TOKEN_REGEX.find(raw)?.let { return it.value }
+        return QR_TOKEN_REGEX.find(raw)?.value
+    }
+
+    /**
+     * Base45 can contain spaces, so pasted text after a QR code can look like more payload. Find
+     * where the frame really ends: the longest prefix (cut at a space) that decodes to a turn frame.
+     */
+    private fun qrTokenAtFrameBoundary(token: String): String? {
+        val payload = token.removePrefix(QR_PREFIX)
+        fun isFrame(p: String) = runCatching { Base45.decode(p) }.getOrNull()?.let { it.isNotEmpty() && it[0] == COMPACT_MAGIC } == true
+        if (isFrame(payload)) return token
+        var cut = payload.lastIndexOf(' ')
+        while (cut >= 8) {
+            val candidate = payload.substring(0, cut)
+            if (isFrame(candidate)) return QR_PREFIX + candidate
+            cut = payload.lastIndexOf(' ', cut - 1)
+        }
+        return null
     }
 
     /**

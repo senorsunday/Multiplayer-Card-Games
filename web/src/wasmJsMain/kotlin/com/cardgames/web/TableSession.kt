@@ -342,12 +342,15 @@ class HubSession(
                 rtcLinks.remove(ev.seatIndex)?.close()
                 rtcOffers.remove(ev.seatIndex)
                 seatOwner.remove(ev.seatIndex)
+                // An AI that held the Seat on its old connection stops: the Seat waits for its Player.
+                controller.setSeatBotTakeover(ev.seatIndex, false)
                 if (ev.to.isLocal) {
-                    controller.setSeatBotTakeover(ev.seatIndex, false)
                     awaitingFirstJoin -= ev.seatIndex
                     handoffNotice = "${seatName(ev.seatIndex)} now plays on this screen. Hand the device over before they look."
                 } else if (ev.to.cadence != com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN) {
                     awaitingFirstJoin += ev.seatIndex
+                } else {
+                    awaitingFirstJoin -= ev.seatIndex
                 }
                 applyScreenSeats()
                 if (ev.needsPrivacyHandoff) controller.screenSharingSeats = localSeats()
@@ -407,9 +410,14 @@ class HubSession(
         relayError = null
         val link = RelayLink(WebPrefs.relayUrl, profile, listener)
         relayLink = link
-        val seats = switcher.currentConnections().count { it.value == ConnectionKind.RELAY_ROOM_CODE }
-        link.host(maxPeers = seats + 1, onRoom = { relayRoomCode = it; changed() }, onError = { relayError = it; relayRoomCode = null; relayLink = null; changed() })
+        link.host(maxPeers = relayRoomCapacity(), onRoom = { relayRoomCode = it; changed() }, onError = { relayError = it; relayRoomCode = null; relayLink = null; changed() })
     }
+
+    /**
+     * Room size: the Hub plus every human Seat, since any of them may switch to the room code
+     * mid-match. Sizing for all of them up front means a switch never finds the room full.
+     */
+    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 1).coerceIn(2, 32)
 
     fun relaySafetyCode(seat: Int): String? {
         val owner = seatOwner[seat] ?: return null
@@ -473,8 +481,11 @@ class HubSession(
         val entrySeat = move.encodedAction.split(":").getOrNull(1)?.toIntOrNull()
         if (entrySeat != move.seatIndex) return
         val isNextDeal = move.encodedAction.startsWith("ACT:${move.seatIndex}:NEXT_DEAL")
+        // A guest may start the next Deal only once this one is over, and only from the position it
+        // saw end, so a stale request can't skip a later Deal.
+        if (isNextDeal && !controller.isDealComplete()) return
         val expected = TableSession.sequenceOf(controller.dealNumber, controller.currentActionHistory().size)
-        if (!isNextDeal && move.sequenceNumber != expected) {
+        if (move.sequenceNumber != expected) {
             relay.seatFor(key)?.let { sendResync(link, peerId, it) }
             return
         }
@@ -581,6 +592,10 @@ class HubSession(
         }
         val fresh = r.actionHistory.drop(history.size)
         if (fresh.any { it.split(":").getOrNull(1)?.toIntOrNull() != seat }) return "That reply contains moves for other Seats."
+        // Check the whole reply on a copy first, so a bad move part-way through changes nothing here.
+        val trial = runCatching { TableMatchController.fromResyncState(controller.exportResyncState(), preset, controller.playMode) }.getOrNull()
+            ?: return "Couldn't check that reply. Send the latest turn again."
+        if (!fresh.all { trial.applySerializedAction(it) }) return "A move in that reply isn't legal here."
         for (entry in fresh) {
             if (!controller.applySerializedAction(entry)) return "A move in that reply isn't legal here."
         }
@@ -650,9 +665,10 @@ class GuestSession(
         val reason = apply()
         if (reason != null) return reason
         if (controller.dealNumber != deal) {
-            // NEXT_DEAL isn't part of the new Deal's history; send it as-is and let the Hub resync us.
+            // NEXT_DEAL isn't part of the new Deal's history. It carries the finished Deal's position,
+            // so the Hub only starts the Deal after the one this Player saw end.
             val action = pendingActionId ?: return null
-            link.send(hubPeerId, TableMessage.SeatMove(controller.matchId, -1, mySeat, "ACT:$mySeat:$action"))
+            link.send(hubPeerId, TableMessage.SeatMove(controller.matchId, sequenceOf(deal, before), mySeat, "ACT:$mySeat:$action"))
             return null
         }
         val history = controller.currentActionHistory()

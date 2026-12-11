@@ -85,12 +85,31 @@ class WebAppState {
         WebPrefs.display = next
     }
 
+    /**
+     * A guest's join attempt (relay or browser invite) until it becomes a table. Starting another
+     * attempt, or another table, closes it, so a late answer can't open an old table over a new one.
+     */
+    var pendingGuestLink: com.cardgames.web.net.PeerLink? = null
+
+    fun replacePendingGuestLink(link: com.cardgames.web.net.PeerLink?) {
+        pendingGuestLink?.takeIf { it !== link }?.close()
+        pendingGuestLink = link
+    }
+
     fun open(screen: WebScreen) {
         if (screen == this.screen) return
-        (this.screen as? WebScreen.Table)?.session?.takeIf { screen !is WebScreen.Table }?.close()
+        val leaving = (this.screen as? WebScreen.Table)?.session
+        val arriving = (screen as? WebScreen.Table)?.session
+        // Any table session that stops being shown is closed: its links don't outlive the screen.
+        val closedLeaving = leaving != null && leaving !== arriving
+        if (closedLeaving) leaving!!.close()
+        if (arriving != null && arriving !is GuestSession) replacePendingGuestLink(null)
         if (screen.isTab) {
             backStack.clear()
             if (screen != WebScreen.Home) backStack += WebScreen.Home
+            Browser.replaceHistoryEntry()
+        } else if (closedLeaving) {
+            // Back can't return to a closed table, so it gets no history entry of its own.
             Browser.replaceHistoryEntry()
         } else {
             backStack += this.screen

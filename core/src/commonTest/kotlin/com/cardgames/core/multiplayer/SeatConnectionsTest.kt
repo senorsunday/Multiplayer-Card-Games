@@ -73,9 +73,9 @@ class SeatConnectionsTest {
             PlayTempo.TURN_BASED,
             holdGraceMs = 1_000
         )
-        // Seat 0 asks during its own turn: queued.
+        // Seat 0 asks during its own turn: queued. A live target is held until its link reports in.
         assertIs<ConnectionEvent.SwitchQueued>(
-            c.requestSwitch(0, ConnectionKind.MESSENGER_TURN_CODES, atSafePoint = ConnectionSwitchCoordinator.isSafePoint(PlayTempo.TURN_BASED, 0, 0, false), nowMs = 0)
+            c.requestSwitch(0, ConnectionKind.BROWSER_DIRECT_INVITE, atSafePoint = ConnectionSwitchCoordinator.isSafePoint(PlayTempo.TURN_BASED, 0, 0, false), nowMs = 0)
         )
         assertEquals(ConnectionKind.PASS_AND_PLAY, c.connectionOf(0))
         val applied = c.onSafePoint(0, nowMs = 10)
@@ -113,7 +113,7 @@ class SeatConnectionsTest {
 
     @Test
     fun holdExpiresToAiAndMatchPausesWithoutHumans() {
-        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.RELAY_ROOM_CODE, 1 to ConnectionKind.MESSENGER_TURN_CODES), PlayTempo.TURN_BASED, holdGraceMs = 100)
+        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.RELAY_ROOM_CODE, 1 to ConnectionKind.BROWSER_DIRECT_INVITE), PlayTempo.TURN_BASED, holdGraceMs = 100)
         assertEquals(listOf<ConnectionEvent>(ConnectionEvent.SeatHeld(0)), c.onDisconnected(0, 0))
         val events = c.onDisconnected(1, 0)
         assertTrue(ConnectionEvent.MatchPaused in events)
@@ -123,6 +123,54 @@ class SeatConnectionsTest {
         val back = c.onConnected(1, 200)
         assertTrue(ConnectionEvent.MatchResumed in back)
         assertFalse(c.isPaused)
+    }
+
+    @Test
+    fun turnCodeSeatsAreNeverOnALiveHold() {
+        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.RELAY_ROOM_CODE), PlayTempo.TURN_BASED, holdGraceMs = 100)
+        assertIs<ConnectionEvent.SwitchApplied>(c.requestSwitch(1, ConnectionKind.MESSENGER_TURN_CODES, atSafePoint = true, nowMs = 0))
+        assertFalse(c.isHeld(1))
+        assertTrue(c.tick(1_000).none { it is ConnectionEvent.HoldExpired })
+        assertTrue(c.onDisconnected(1, 1_000).isEmpty())
+    }
+
+    @Test
+    fun aNewLiveConnectionGetsAFreshHoldAfterAnExpiredOne() {
+        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.RELAY_ROOM_CODE), PlayTempo.TURN_BASED, holdGraceMs = 100)
+        c.onDisconnected(1, 0)
+        assertTrue(ConnectionEvent.HoldExpired(1) in c.tick(150))
+        assertFalse(c.blocksAiTakeover(1))
+        c.requestSwitch(1, ConnectionKind.BROWSER_DIRECT_INVITE, atSafePoint = true, nowMs = 200)
+        assertTrue(c.blocksAiTakeover(1))
+        assertTrue(ConnectionEvent.HoldExpired(1) in c.tick(350))
+    }
+
+    @Test
+    fun switchingASeatOntoThisScreenEndsAPause() {
+        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.RELAY_ROOM_CODE, 1 to ConnectionKind.BROWSER_DIRECT_INVITE), PlayTempo.TURN_BASED)
+        c.onDisconnected(0, 0)
+        c.onDisconnected(1, 0)
+        assertTrue(c.isPaused)
+        val ev = assertIs<ConnectionEvent.SwitchApplied>(c.requestSwitch(0, ConnectionKind.PASS_AND_PLAY, atSafePoint = true, nowMs = 10))
+        assertTrue(ev.matchResumed)
+        assertFalse(c.isPaused)
+    }
+
+    @Test
+    fun queuedSplitSwitchesCantOverfillTheScreen() {
+        val seats = mapOf(
+            0 to ConnectionKind.SPLIT_TABLE, 1 to ConnectionKind.SPLIT_TABLE, 2 to ConnectionKind.SPLIT_TABLE,
+            3 to ConnectionKind.RELAY_ROOM_CODE, 4 to ConnectionKind.RELAY_ROOM_CODE
+        )
+        val c = ConnectionSwitchCoordinator(seats, PlayTempo.REAL_TIME_REFLEX)
+        assertIs<ConnectionEvent.SwitchQueued>(c.requestSwitch(3, ConnectionKind.SPLIT_TABLE, atSafePoint = false, nowMs = 0))
+        // The queued switch holds the fourth place, so another request is refused straight away.
+        assertEquals(
+            ConnectionEvent.SwitchRefused(4, ConnectionRefusal.SPLIT_TABLE_FULL),
+            c.requestSwitch(4, ConnectionKind.SPLIT_TABLE, atSafePoint = true, nowMs = 0)
+        )
+        assertIs<ConnectionEvent.SwitchApplied>(c.onDealBoundary(5).single())
+        assertEquals(4, c.currentConnections().count { it.value == ConnectionKind.SPLIT_TABLE })
     }
 
     @Test
