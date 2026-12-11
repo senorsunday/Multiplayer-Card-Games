@@ -19,7 +19,9 @@ data class PausedMatchSnapshot(
     val cumulativeScoresBySeat: Map<Int, Int> = emptyMap(),
     val dealSeed: Long = 0L,
     val dealActionHistory: List<String> = emptyList(),
-    val recentEvents: List<String> = emptyList()
+    val recentEvents: List<String> = emptyList(),
+    /** Spades sandbags each team carried into the paused deal (team index -> bags). */
+    val spadesBagsByTeam: Map<Int, Int> = emptyMap()
 )
 
 /**

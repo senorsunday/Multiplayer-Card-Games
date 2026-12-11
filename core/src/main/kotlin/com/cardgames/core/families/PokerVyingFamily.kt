@@ -157,7 +157,7 @@ object PokerVyingEngine {
             ruleset.stringRule("rankingSystem", PokerRankingSystem.STANDARD_HIGH.name)
         )
         return when (ranking) {
-            PokerRankingSystem.THREE_CARD_TEEN_PATTI -> evaluateThreeCard(holeCards)
+            PokerRankingSystem.THREE_CARD_TEEN_PATTI -> evaluateBestThreeCard(holeCards + communityCards)
             PokerRankingSystem.BADUGI -> evaluateBadugi(holeCards)
             PokerRankingSystem.LOWBALL_A_TO_5 -> evaluateLowball(holeCards + communityCards, aceLow = true)
             PokerRankingSystem.LOWBALL_2_TO_7 -> evaluateLowball(holeCards + communityCards, aceLow = false)
@@ -320,6 +320,26 @@ object PokerVyingEngine {
             }
         }
         return null
+    }
+
+    // Teen Patti ranking applied as a house rule to a game that deals more (or fewer) than 3 cards:
+    // the best 3-card combination counts; with fewer than 3 cards only Pair / High Card are possible.
+    private fun evaluateBestThreeCard(cards: List<Card>): EvaluatedHand {
+        if (cards.size == 3) return evaluateThreeCard(cards)
+        if (cards.size < 3) {
+            val ranks = cards.map { it.rank }.sortedDescending()
+            return if (ranks.size == 2 && ranks[0] == ranks[1]) {
+                EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, ranks[0]), "Pair")
+            } else {
+                EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, "High Card")
+            }
+        }
+        var best: EvaluatedHand? = null
+        for (i in 0 until cards.size - 2) for (j in i + 1 until cards.size - 1) for (k in j + 1 until cards.size) {
+            val eval = evaluateThreeCard(listOf(cards[i], cards[j], cards[k]))
+            if (best == null || eval > best) best = eval
+        }
+        return best!!
     }
 
     // Teen Patti / 3-Card Brag: Trail (Trips) > Pure Sequence (SF) > Sequence (Straight) > Color (Flush) > Pair > High

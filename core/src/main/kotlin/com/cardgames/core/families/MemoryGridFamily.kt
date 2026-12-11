@@ -14,6 +14,9 @@ import com.cardgames.core.model.*
 object MemoryGridEngine {
     const val FAMILY_ID = "memory-grid"
 
+    /** Golf presets whose match is nine Deals ("holes"), won by the lowest cumulative score. */
+    val NINE_HOLE_PRESET_IDS = setOf("golf-grid", "six-card-golf", "nine-card-golf")
+
     fun golfCardPoints(card: Card, ruleset: Ruleset): Int = when {
         card.suit == "JOKER" -> ruleset.intRule("jokerPoints", -2)
         card.rank == 13 && card.suit in setOf("HEARTS", "DIAMONDS") && ruleset.boolRule("redKingsNegativeOne", false) -> -1
@@ -104,7 +107,10 @@ object MemoryGridEngine {
         val incoming: Card
         val nextStock: List<Card>
         val baseDiscard: List<Card>
-        if (takeDiscard && state.discardPile.isNotEmpty()) {
+        // Once the stock runs out during the final round, the remaining seats draw from the discard pile.
+        val useDiscard = state.discardPile.isNotEmpty() &&
+            (takeDiscard || (state.stock.isEmpty() && state.finalRoundTriggerSeat != null))
+        if (useDiscard) {
             incoming = state.discardPile.last()
             nextStock = state.stock
             baseDiscard = state.discardPile.dropLast(1)
@@ -158,15 +164,17 @@ object MemoryGridEngine {
         allRevealedNow: Boolean,
         stockEmpty: Boolean
     ): Triple<Int?, Int, Boolean> {
-        if (stockEmpty) return Triple(state.finalRoundTriggerSeat, 0, true)
         if (state.finalRoundTriggerSeat != null) {
             val rem = (state.finalTurnsLeft - 1).coerceAtLeast(0)
             return Triple(state.finalRoundTriggerSeat, rem, rem == 0)
         }
+        // Revealing the last slot starts the final round even when it used the last stock card:
+        // the other seats still get their final turns from the discard pile.
         if (allRevealedNow) {
             val others = (state.seatCount - 1).coerceAtLeast(0)
             return Triple(seatIndex, others, others == 0)
         }
+        if (stockEmpty) return Triple(null, 0, true)
         return Triple(null, 0, false)
     }
 
@@ -182,26 +190,40 @@ object MemoryGridEngine {
         val target = grid[slotIndex]
         require(target.rank == topDiscard.rank) { "Snap card ${target.code} does not match discard rank ${topDiscard.rank}" }
         val nextGrid = grid.filterIndexed { idx, _ -> idx != slotIndex }
+        val nextPositions = state.gridPositions(seatIndex).filterIndexed { idx, _ -> idx != slotIndex }
         val nextRevealed = state.revealedSlots.getValue(seatIndex)
             .filter { it != slotIndex }
             .map { if (it > slotIndex) it - 1 else it }
             .toSet()
+        // A snap that leaves every remaining card face up starts the final round, just like revealing the last slot.
+        // The snap is not a turn: play continues from the current seat until every other seat has had a final turn.
+        val startsFinalRound = nextGrid.isNotEmpty() && nextRevealed.size >= nextGrid.size && state.finalRoundTriggerSeat == null
+        val finalTurns = if ((seatIndex + 1) % state.seatCount == state.activeSeatIndex) state.seatCount - 1 else state.seatCount
         return state.copy(
             grids = state.grids + (seatIndex to nextGrid),
+            slotPositions = state.slotPositions + (seatIndex to nextPositions),
             revealedSlots = state.revealedSlots + (seatIndex to nextRevealed),
             discardPile = state.discardPile + target,
-            dealComplete = nextGrid.isEmpty()
+            finalRoundTriggerSeat = if (startsFinalRound) seatIndex else state.finalRoundTriggerSeat,
+            finalTurnsLeft = if (startsFinalRound) finalTurns else state.finalTurnsLeft,
+            dealComplete = nextGrid.isEmpty() || (startsFinalRound && finalTurns == 0)
         )
     }
 
     fun scoreGolfDeal(state: GolfDealState): Map<Int, Int> =
-        state.grids.mapValues { (_, flat) ->
-            if (flat.isEmpty()) 0
-            else if (flat.size >= state.rows * state.cols) {
-                val matrix = (0 until state.rows).map { r -> flat.subList(r * state.cols, (r + 1) * state.cols) }
-                scoreGolfGrid(matrix, state.ruleset)
-            } else {
-                flat.sumOf { golfCardPoints(it, state.ruleset) }
+        state.grids.mapValues { (seat, flat) ->
+            if (flat.isEmpty()) return@mapValues 0
+            // Lay the surviving cards back onto their original grid positions so snapped-out slots leave
+            // the other columns intact; only complete columns can cancel.
+            val cells = arrayOfNulls<Card>(state.rows * state.cols)
+            state.gridPositions(seat).forEachIndexed { idx, pos -> if (pos in cells.indices && idx in flat.indices) cells[pos] = flat[idx] }
+            val cancelCols = state.ruleset.boolRule("cancelMatchingColumns", true)
+            (0 until state.cols).sumOf { c ->
+                val column = (0 until state.rows).map { r -> cells[r * state.cols + c] }
+                val present = column.filterNotNull()
+                val complete = present.size == column.size
+                if (cancelCols && complete && present.size >= 2 && present.map { it.rank }.toSet().size == 1) 0
+                else present.sumOf { golfCardPoints(it, state.ruleset) }
             }
         }
 }
@@ -218,9 +240,14 @@ data class GolfDealState(
     val activeSeatIndex: Int,
     val dealComplete: Boolean = false,
     val finalRoundTriggerSeat: Int? = null,
-    val finalTurnsLeft: Int = 0
+    val finalTurnsLeft: Int = 0,
+    /** Original grid position of each remaining card per seat, once a snap has removed a card (absent = unchanged grid). */
+    val slotPositions: Map<Int, List<Int>> = emptyMap()
 ) {
     val isDealComplete: Boolean get() = dealComplete
+
+    /** Original grid positions of [seat]'s remaining cards, in list order. */
+    fun gridPositions(seat: Int): List<Int> = slotPositions[seat] ?: grids[seat].orEmpty().indices.toList()
 }
 
 class MemoryGridAiPlayer(private val tier: Int) {

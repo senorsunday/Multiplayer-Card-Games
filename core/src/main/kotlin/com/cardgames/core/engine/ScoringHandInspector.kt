@@ -57,7 +57,7 @@ object ScoringHandInspector {
             PokerVyingEngine.FAMILY_ID -> inspectPoker(visible, context, preset, ruleset)
             LayoutAddingEngine.FAMILY_ID -> inspectLayoutAndCribbage(visible, context, preset)
             RummyMeldingEngine.FAMILY_ID -> inspectRummy(visible, ruleset)
-            TrickTakingEngine.FAMILY_ID -> inspectTrickTaking(visible, preset)
+            TrickTakingEngine.FAMILY_ID -> inspectTrickTaking(visible, preset, ruleset)
             FishingEngine.FAMILY_ID -> inspectFishing(visible, ruleset)
             MemoryGridEngine.FAMILY_ID -> inspectMemoryGrid(visible, preset, ruleset)
             else -> inspectGeneralCombinations(visible, prefix = null)
@@ -250,7 +250,8 @@ object ScoringHandInspector {
             return inspectGeneralCombinations(visible, prefix = null)
         }
         val out = mutableListOf<ScoringHandEntry>()
-        val all = (visible + context).take(8)
+        // Only the starter (the first table card) joins the hand: pegged cards on the table are not part of the show.
+        val all = (visible + context.take(1)).take(8)
         var totalPts = 0
 
         // 1. All Fifteens (2 pts each)
@@ -357,12 +358,18 @@ object ScoringHandInspector {
         }
 
         if (out.isNotEmpty()) {
+            // Before the crib discard the hand still holds 5–6 cards, so the sum is only a preview of what it could score.
+            val preDiscard = visible.size > 4
             out.add(
                 0,
                 ScoringHandEntry(
-                    title = "Total Cribbage Score: $totalPts pts",
-                    detail = "Combined points from ${out.size} scoring combination${if (out.size == 1) "" else "s"}.",
-                    pointsLabel = "$totalPts pts",
+                    title = if (preDiscard) "Pre-Discard Preview: $totalPts pts" else "Total Cribbage Score: $totalPts pts",
+                    detail = if (preDiscard) {
+                        "Counts all ${visible.size} cards; the show scores only the 4 you keep plus the starter."
+                    } else {
+                        "Combined points from ${out.size} scoring combination${if (out.size == 1) "" else "s"}."
+                    },
+                    pointsLabel = if (preDiscard) "Preview $totalPts" else "$totalPts pts",
                     highlighted = true
                 )
             )
@@ -408,7 +415,7 @@ object ScoringHandInspector {
         return out
     }
 
-    private fun inspectTrickTaking(visible: List<Card>, preset: PresetMetadata): List<ScoringHandEntry> {
+    private fun inspectTrickTaking(visible: List<Card>, preset: PresetMetadata, ruleset: Ruleset): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
         val deckId = visible.first().deckSystemId
 
@@ -431,7 +438,8 @@ object ScoringHandInspector {
                     )
                 }
             }
-            deckId == DeckSystemIds.LATIN_40 -> {
+            deckId == DeckSystemIds.LATIN_40 &&
+                ruleset.stringRule("scoringMode", "") == ScoringMode.CARD_POINTS_BRISCOLA.name -> {
                 val pointCards = visible.filter { TrickTakingEngine.briscolaCardPoints(it) > 0 }
                 val total = pointCards.sumOf { TrickTakingEngine.briscolaCardPoints(it) }
                 if (total > 0) {
@@ -456,8 +464,8 @@ object ScoringHandInspector {
             }
         }
 
-        // Marriages (K + Q of same suit — Belote, Pinochle, Bezique, Sixty-Six, Schnapsen)
-        for ((suit, group) in visible.groupBy { it.suit }) {
+        // Marriages (K + Q of same suit — Belote, Pinochle, Bezique, Sixty-Six, Schnapsen), only in games that score them
+        for ((suit, group) in if (scoresMarriages(preset)) visible.groupBy { it.suit } else emptyMap()) {
             val king = group.firstOrNull { it.rank == 13 }
             val queen = group.firstOrNull { it.rank == 12 }
             if (king != null && queen != null) {
@@ -483,6 +491,15 @@ object ScoringHandInspector {
             }
         }
         return out
+    }
+
+    private val marriageGameMarkers = listOf("marriage", "cantes", "belote", "bezique", "pinochle")
+
+    /** True when the preset's published rules award points for King + Queen marriages. */
+    private fun scoresMarriages(preset: PresetMetadata): Boolean {
+        val text = listOf(preset.id, preset.summary, preset.quickRules.objective, preset.quickRules.turnFlow, preset.quickRules.scoringSummary)
+            .joinToString(" ").lowercase()
+        return marriageGameMarkers.any { it in text }
     }
 
     private fun inspectFishing(visible: List<Card>, ruleset: Ruleset): List<ScoringHandEntry> {
@@ -528,8 +545,8 @@ object ScoringHandInspector {
 
     private fun inspectMemoryGrid(visible: List<Card>, preset: PresetMetadata, ruleset: Ruleset): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
-        if (preset.id.contains("thirty-one") || preset.id == "blitz" || preset.id == "scat") {
-            val score = MemoryGridEngine.scoreThirtyOneHand(visible)
+        if (preset.id in ThirtyOneSubEngine.PRESET_IDS || preset.id.contains("thirty-one") || preset.id == "blitz" || preset.id == "scat") {
+            val score = ThirtyOneSubEngine.evaluateHand(visible, ruleset)
             out += ScoringHandEntry(
                 title = "Thirty-One Hand Score: $score",
                 detail = "Best single-suit total (Ace=11, Face=10; three of a kind = 30.5).",
@@ -538,13 +555,26 @@ object ScoringHandInspector {
                 highlighted = score >= 28.0
             )
         } else {
-            val gridPts = MemoryGridEngine.scoreGolfGrid(listOf(visible), ruleset)
-            out += ScoringHandEntry(
-                title = "Visible Cards Total: $gridPts pts",
-                detail = "Lower score wins in Golf card games.",
-                pointsLabel = "$gridPts pts",
-                cards = visible
-            )
+            val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
+            val cols = ruleset.intRule("gridCols", if (preset.id == "cabo-cambio") 2 else 3).coerceAtLeast(1)
+            if (visible.size == rows * cols) {
+                // A complete grid in slot order: score it row by row so matching columns cancel as at settlement.
+                val gridPts = MemoryGridEngine.scoreGolfGrid(visible.chunked(cols), ruleset)
+                out += ScoringHandEntry(
+                    title = "Grid Score: $gridPts pts",
+                    detail = "Lower score wins in Golf card games; matching columns cancel when enabled.",
+                    pointsLabel = "$gridPts pts",
+                    cards = visible
+                )
+            } else {
+                val subtotal = MemoryGridEngine.scoreGolfGrid(listOf(visible), ruleset)
+                out += ScoringHandEntry(
+                    title = "Visible Cards Subtotal: $subtotal pts",
+                    detail = "Partial grid: column cancellations apply only once the whole grid is known. Lower score wins in Golf card games.",
+                    pointsLabel = "$subtotal pts",
+                    cards = visible
+                )
+            }
         }
         out += detectRankGroups(visible)
         return out
@@ -670,7 +700,30 @@ object ScoringHandInspector {
             cards.groupBy { it.rank }.values.filter { it.size >= 2 }.sortedByDescending { it.first().rank }.take(2).flatten()
         HandCategory.FLUSH ->
             cards.groupBy { it.suit }.values.maxByOrNull { it.size }.orEmpty().sortedByDescending { it.rank }.take(5)
+        HandCategory.STRAIGHT ->
+            bestStraightCards(cards) ?: cards.sortedByDescending { it.rank }.take(5)
+        HandCategory.STRAIGHT_FLUSH ->
+            cards.groupBy { it.suit }.values.mapNotNull { bestStraightCards(it) }
+                .maxByOrNull { run -> run.maxOf { it.rank } }
+                ?: cards.sortedByDescending { it.rank }.take(5)
+        HandCategory.FULL_HOUSE -> {
+            val groups = cards.groupBy { it.rank }.values.sortedByDescending { it.size * 100 + it.first().rank }
+            val trips = groups.firstOrNull { it.size >= 3 }.orEmpty().take(3)
+            val pair = groups.filter { it !== groups.firstOrNull { g -> g.size >= 3 } && it.size >= 2 }
+                .maxByOrNull { it.first().rank }.orEmpty().take(2)
+            (trips + pair).ifEmpty { cards.sortedByDescending { it.rank }.take(5) }
+        }
         else -> cards.sortedByDescending { it.rank }.take(5)
+    }
+
+    /** One card per rank of the highest five-rank run in [cards] (Ace plays high or low), or null when none exists. */
+    private fun bestStraightCards(cards: List<Card>): List<Card>? {
+        val byRank = cards.groupBy { it.rank }
+        for (high in 14 downTo 5) {
+            val ranks = (high - 4..high).map { if (it == 1) 14 else it }
+            if (ranks.all { it in byRank }) return ranks.reversed().map { byRank.getValue(it).first() }
+        }
+        return null
     }
 
     private fun evaluateBlackjackTotal(cards: List<Card>): Pair<Int, Boolean> {

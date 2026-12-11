@@ -81,6 +81,18 @@ interface AppPersistenceGateway {
     fun loadCustomGameNames(): Map<String, String> = emptyMap()
     fun saveCustomGameNames(names: Map<String, String>) {}
     fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {}
+    /** Replaces the local identity and rebinds paused-match seats from [oldPublicKeyHex] to the new key. */
+    fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
+        saveProfile(replacement)
+        rebindPausedMatchesPeerId(oldPublicKeyHex, replacement.publicKeyHex)
+    }
+    /** Replaces the paused match [evictMatchId] with [snapshot]; implementations should commit both in one write. */
+    fun replacePausedMatch(evictMatchId: String, snapshot: PausedMatchSnapshot) {
+        removePausedMatch(evictMatchId)
+        savePausedMatch(snapshot)
+    }
+    /** Deletes an encrypted secrets file that can no longer be decrypted (explicit user recovery only). */
+    fun discardUnreadableSecrets() {}
     fun eraseAllLocalData(): PlayerProfile = loadOrCreateProfile()
 }
 
@@ -116,7 +128,17 @@ class LocalPersistenceRepository(
         private const val MAX_FAVORITES = 500
         private const val MAX_CUSTOM_NAMES = 500
         private const val MAX_STAT_ENTRIES = 500
+        private const val MAX_PAUSED_MATCHES_STORED = 20
+        /** Events kept per stored deal replay; the reader accepts exactly what the writer keeps. */
+        private const val MAX_REPLAY_EVENTS = 2000
+        private const val MAX_REPLAY_RECORDS = 100
     }
+
+    /**
+     * True while the TURN credential could not be read from the encrypted store, so the blank credential
+     * held in memory means "unknown", not "cleared by the user".
+     */
+    @Volatile private var turnCredentialUnknown = false
 
     private sealed class SecretsLoadResult {
         data object Missing : SecretsLoadResult()
@@ -161,6 +183,7 @@ class LocalPersistenceRepository(
     private val replayHistoryFile = File(baseDir, "deal_history.json")
     private val statsFile = File(baseDir, "stats.json")
     private val prefsFile = File(baseDir, "ui_prefs.json")
+    private val pendingRebindFile = File(baseDir, "pending_identity_rebind.json")
 
     private fun loadSecretsResult(): SecretsLoadResult {
         if (!secretsFile.exists()) return SecretsLoadResult.Missing
@@ -173,9 +196,61 @@ class LocalPersistenceRepository(
     }
 
     private fun saveSecretsJson(obj: JSONObject) {
+        val encoded = SecretStorageCipher.encrypt(obj.toString()).toByteArray(Charsets.UTF_8)
+        // Never replace the secrets file with one the reader would reject (that would lock out the identity).
+        require(encoded.size <= MAX_SMALL_FILE_BYTES) {
+            "Encrypted secrets would exceed the ${MAX_SMALL_FILE_BYTES / 1024} KiB storage limit; the previous secrets were kept"
+        }
         secretsDir.mkdirs()
         restrictToOwner(secretsDir, isDir = true)
-        writeAtomically(secretsFile, SecretStorageCipher.encrypt(obj.toString()), ownerOnly = true)
+        writeAtomicallyBytes(secretsFile, encoded, ownerOnly = true)
+    }
+
+    /** True when an encrypted secrets file exists but cannot currently be read or decrypted. */
+    fun hasUnreadableSecrets(): Boolean = loadSecretsResult() is SecretsLoadResult.Failed
+
+    override fun discardUnreadableSecrets() {
+        if (loadSecretsResult() !is SecretsLoadResult.Failed) return
+        if (secretsFile.exists() && !secretsFile.delete()) {
+            throw java.io.IOException("Could not delete the unreadable secrets file")
+        }
+        // The old Keystore key can no longer decrypt anything useful; let the next save mint a fresh one.
+        SecretStorageCipher.deleteKeystoreKey()
+    }
+
+    /**
+     * Records an old-to-new identity mapping BEFORE the new identity is committed, so the paused-match
+     * rebind can be retried on a later launch if it fails or the process stops in between.
+     */
+    private fun beginPendingRebind(oldPeerId: String, newPeerId: String) {
+        writeAtomically(pendingRebindFile, JSONObject().apply {
+            put("old", oldPeerId)
+            put("new", newPeerId)
+        }.toString())
+    }
+
+    /** Retries a recorded rebind for [currentPeerId]; clears the record only once the rebind has succeeded. */
+    private fun completePendingRebind(currentPeerId: String) {
+        if (!pendingRebindFile.exists()) return
+        val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val oldPeer = obj?.optString("old", "").orEmpty()
+        val newPeer = obj?.optString("new", "").orEmpty()
+        if (obj != null && oldPeer.isNotBlank() && newPeer == currentPeerId) {
+            val rebound = runCatching { rebindPausedMatchesPeerId(oldPeer, newPeer) }.isSuccess
+            if (!rebound) return
+        }
+        // Either the rebind succeeded, or the recorded identity was never committed (nothing to rebind).
+        runCatching { pendingRebindFile.delete() }
+    }
+
+    override fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
+        val newPub = deriveAuthoritativePublicKeyHex(replacement.privateKeyHex, replacement.publicKeyHex)
+        if (oldPublicKeyHex.isNotBlank() && oldPublicKeyHex != newPub) {
+            beginPendingRebind(oldPublicKeyHex, newPub)
+        }
+        saveProfile(replacement)
+        completePendingRebind(newPub)
     }
 
     private fun deriveAuthoritativePublicKeyHex(privateKeyHex: String, fallbackPublicKeyHex: String): String {
@@ -247,6 +322,7 @@ class LocalPersistenceRepository(
                             saveSecretsJson(secretsObj)
                         }
                     }
+                    completePendingRebind(authoritativePub)
                     return profile
                 }
 
@@ -268,10 +344,7 @@ class LocalPersistenceRepository(
                 // mint a fresh device-bound keypair while preserving displayName & avatar,
                 // and rebind restored paused-match seats from the backed-up publicKeyHex.
                 val regenerated = Ed25519.createProfile(displayName).copy(avatarColorHex = avatarColorHex)
-                saveProfile(regenerated)
-                if (filePublicKey.isNotBlank() && filePublicKey != regenerated.publicKeyHex) {
-                    runCatching { rebindPausedMatchesPeerId(filePublicKey, regenerated.publicKeyHex) }
-                }
+                rotateIdentity(filePublicKey, regenerated)
                 return regenerated
             }
         }
@@ -285,6 +358,7 @@ class LocalPersistenceRepository(
                 privateKeyHex = secretPrivateKey
             )
             runCatching { writeProfileJsonOnly(recovered) }
+            completePendingRebind(authoritativePub)
             return recovered
         }
 
@@ -312,6 +386,10 @@ class LocalPersistenceRepository(
     override fun eraseAllLocalData(): PlayerProfile {
         baseDir.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
         secretsDir.listFiles()?.forEach { runCatching { it.deleteRecursively() } }
+        val leftovers = (baseDir.listFiles()?.toList().orEmpty() + secretsDir.listFiles()?.toList().orEmpty()).map { it.name }
+        if (leftovers.isNotEmpty()) {
+            throw java.io.IOException("Could not erase all local data (still present: ${leftovers.sorted().joinToString()}); try again")
+        }
         SecretStorageCipher.deleteKeystoreKey()
         baseDir.mkdirs()
         secretsDir.mkdirs()
@@ -429,24 +507,32 @@ class LocalPersistenceRepository(
         }.getOrDefault(emptyList())
     }
 
-    override fun savePausedMatch(snapshot: PausedMatchSnapshot) {
-        val updated = (loadPausedMatches().filterNot { it.matchId == snapshot.matchId } + snapshot)
-            .sortedByDescending { it.savedAtEpochMs }
-            .take(20)
-        writeAtomicallyBytes(
-            pausedMatchesPbFile,
-            com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(updated)
-        )
+    /** Encodes and commits the whole archive in one write, refusing archives the reader would reject. */
+    private fun writePausedMatches(matches: List<PausedMatchSnapshot>) {
+        val encoded = com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(matches)
+        require(encoded.size <= MAX_LARGE_FILE_BYTES) {
+            "Paused matches would exceed the ${MAX_LARGE_FILE_BYTES / (1024 * 1024)} MiB storage limit; delete a paused match and try again"
+        }
+        writeAtomicallyBytes(pausedMatchesPbFile, encoded)
         if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
     }
 
+    override fun savePausedMatch(snapshot: PausedMatchSnapshot) {
+        val updated = (loadPausedMatches().filterNot { it.matchId == snapshot.matchId } + snapshot)
+            .sortedByDescending { it.savedAtEpochMs }
+            .take(MAX_PAUSED_MATCHES_STORED)
+        writePausedMatches(updated)
+    }
+
+    override fun replacePausedMatch(evictMatchId: String, snapshot: PausedMatchSnapshot) {
+        val updated = (loadPausedMatches().filterNot { it.matchId == evictMatchId || it.matchId == snapshot.matchId } + snapshot)
+            .sortedByDescending { it.savedAtEpochMs }
+            .take(MAX_PAUSED_MATCHES_STORED)
+        writePausedMatches(updated)
+    }
+
     override fun removePausedMatch(matchId: String) {
-        val remaining = loadPausedMatches().filterNot { it.matchId == matchId }
-        writeAtomicallyBytes(
-            pausedMatchesPbFile,
-            com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(remaining)
-        )
-        if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
+        writePausedMatches(loadPausedMatches().filterNot { it.matchId == matchId })
     }
 
     override fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {
@@ -465,14 +551,24 @@ class LocalPersistenceRepository(
                     seat
                 }
             }
-            if (updatedSeats != snap.seats) snap.copy(seats = updatedSeats) else snap
+            // Legacy snapshots without seat-indexed scores keep scores keyed by peer ID; move them with the seat.
+            val updatedScores = if (oldPeerId in snap.seatScores) {
+                changed = true
+                val moved = LinkedHashMap(snap.seatScores)
+                val score = moved.remove(oldPeerId)
+                if (score != null && !moved.containsKey(newPeerId)) moved[newPeerId] = score
+                moved
+            } else {
+                snap.seatScores
+            }
+            if (updatedSeats != snap.seats || updatedScores != snap.seatScores) {
+                snap.copy(seats = updatedSeats, seatScores = updatedScores)
+            } else {
+                snap
+            }
         }
         if (changed) {
-            writeAtomicallyBytes(
-                pausedMatchesPbFile,
-                com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(rebound)
-            )
-            if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
+            writePausedMatches(rebound)
         }
     }
 
@@ -480,11 +576,11 @@ class LocalPersistenceRepository(
         val raw = readBoundedText(replayHistoryFile, MAX_LARGE_FILE_BYTES) ?: return emptyList()
         return runCatching {
             val arr = JSONArray(raw)
-            val count = minOf(arr.length(), 100)
+            val count = minOf(arr.length(), MAX_REPLAY_RECORDS)
             (0 until count).map { i ->
                 val o = arr.getJSONObject(i)
                 val evArr = o.getJSONArray("events")
-                val events = (0 until minOf(evArr.length(), 1000)).map { evArr.getString(it) }
+                val events = (0 until minOf(evArr.length(), MAX_REPLAY_EVENTS)).map { evArr.getString(it) }
                 val redArr = o.optJSONArray("redactedFoldedPeers")
                 val redacted = if (redArr == null) emptySet() else (0 until minOf(redArr.length(), 64)).map { redArr.getString(it) }.toSet()
                 val deltaObj = o.getJSONObject("scoreDeltas")
@@ -511,17 +607,41 @@ class LocalPersistenceRepository(
         }.getOrDefault(emptyList())
     }
 
+    /**
+     * Keeps at most [MAX_REPLAY_EVENTS] events per replay: the most recent ones (which hold the deal's
+     * result), preceded by an explicit line saying how many earlier events were left out.
+     */
+    private fun boundedReplayEvents(events: List<String>): List<String> {
+        if (events.size <= MAX_REPLAY_EVENTS) return events
+        val kept = events.takeLast(MAX_REPLAY_EVENTS - 1)
+        return listOf("… ${events.size - kept.size} earlier events not stored …") + kept
+    }
+
     override fun appendDealReplay(record: DealReplayRecord) {
-        val updated = (listOf(record) + loadDealHistory()).take(100)
+        val updated = (listOf(record) + loadDealHistory()).take(MAX_REPLAY_RECORDS).toMutableList()
+        // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
+        // archive the reader would reject (that would silently discard the whole history).
+        var encoded = encodeDealHistory(updated)
+        while (encoded.size > MAX_LARGE_FILE_BYTES && updated.size > 1) {
+            updated.removeAt(updated.lastIndex)
+            encoded = encodeDealHistory(updated)
+        }
+        require(encoded.size <= MAX_LARGE_FILE_BYTES) {
+            "Deal replay is too large to store"
+        }
+        writeAtomicallyBytes(replayHistoryFile, encoded)
+    }
+
+    private fun encodeDealHistory(records: List<DealReplayRecord>): ByteArray {
         val arr = JSONArray()
-        for (r in updated) {
+        for (r in records) {
             arr.put(JSONObject().apply {
                 put("dealId", r.dealId)
                 put("matchId", r.matchId)
                 put("familyId", r.familyId)
                 put("presetId", r.presetId)
                 put("isRealTimeSummaryOnly", r.isRealTimeSummaryOnly)
-                put("events", JSONArray(r.events))
+                put("events", JSONArray(boundedReplayEvents(r.events)))
                 put("shownHandsByPeer", JSONObject().apply {
                     for ((k, v) in r.shownHandsByPeer) put(k, JSONArray(v))
                 })
@@ -531,7 +651,7 @@ class LocalPersistenceRepository(
                 put("auditDeckCommitmentHash", r.auditDeckCommitmentHash ?: "")
             })
         }
-        writeAtomically(replayHistoryFile, arr.toString())
+        return arr.toString().toByteArray(Charsets.UTF_8)
     }
 
     override fun loadStats(): LocalStatsSnapshot {
@@ -659,14 +779,18 @@ class LocalPersistenceRepository(
             } ?: NetworkSettings().stunUrls
             val legacyTurnCred = obj.optString("turnCredential", "")
             val secretsRes = loadSecretsResult()
-            val secretTurnCred = (secretsRes as? SecretsLoadResult.Loaded)
-                ?.json?.optString("turnCredential", "") ?: ""
+            turnCredentialUnknown = secretsRes is SecretsLoadResult.Failed
+            val secretsJson = (secretsRes as? SecretsLoadResult.Loaded)?.json
+            val secretTurnCred = secretsJson?.optString("turnCredential", "") ?: ""
             val resolvedTurnCred = secretTurnCred.ifBlank { legacyTurnCred }
+            // The encrypted store keeps the TURN URL and username together with their credential as one
+            // record, so an interrupted save can never pair one server's credential with another's endpoint.
+            val bindsTurnConfig = secretsJson != null && secretsJson.has("turnUrl")
             val loaded = NetworkSettings(
                 signalingServerUrl = obj.optString("signalingServerUrl", NetworkSettings().signalingServerUrl),
                 stunUrls = stuns,
-                turnUrl = obj.optString("turnUrl", ""),
-                turnUsername = obj.optString("turnUsername", ""),
+                turnUrl = if (bindsTurnConfig) secretsJson.optString("turnUrl", "") else obj.optString("turnUrl", ""),
+                turnUsername = if (bindsTurnConfig) secretsJson.optString("turnUsername", "") else obj.optString("turnUsername", ""),
                 turnCredential = resolvedTurnCred,
                 autoScanWifiAndBluetooth = obj.optBoolean("autoScanWifiAndBluetooth", false),
                 autoRefreshOnlineRooms = obj.optBoolean("autoRefreshOnlineRooms", false)
@@ -686,13 +810,25 @@ class LocalPersistenceRepository(
             throw IllegalStateException("Refusing to overwrite unreadable encrypted secrets: ${secretsRes.reason}", secretsRes.cause)
         }
         val secrets = (secretsRes as? SecretsLoadResult.Loaded)?.json ?: JSONObject()
-        if (settings.turnCredential.isNotBlank()) {
-            secrets.put("turnCredential", settings.turnCredential)
-        } else {
-            secrets.remove("turnCredential")
+        val storedCredential = secrets.optString("turnCredential", "")
+        val sameTurnConfig = !secrets.has("turnUrl") || (
+            secrets.optString("turnUrl", "") == settings.turnUrl &&
+                secrets.optString("turnUsername", "") == settings.turnUsername
+            )
+        // A blank credential that only reflects an earlier failed read must not erase the stored one.
+        val keepStoredCredential = settings.turnCredential.isBlank() && turnCredentialUnknown &&
+            storedCredential.isNotBlank() && sameTurnConfig
+        when {
+            settings.turnCredential.isNotBlank() -> secrets.put("turnCredential", settings.turnCredential)
+            keepStoredCredential -> Unit
+            else -> secrets.remove("turnCredential")
         }
-        // Commit encrypted secrets BEFORE stripping any legacy turnCredential from network.json.
+        secrets.put("turnUrl", settings.turnUrl)
+        secrets.put("turnUsername", settings.turnUsername)
+        // Commit encrypted secrets (credential + its TURN URL/username in one record) BEFORE stripping any
+        // legacy turnCredential from network.json.
         saveSecretsJson(secrets)
+        if (settings.turnCredential.isNotBlank()) turnCredentialUnknown = false
         val obj = JSONObject().apply {
             put("signalingServerUrl", settings.signalingServerUrl)
             put("stunUrls", JSONArray(settings.stunUrls.take(16)))
@@ -736,26 +872,41 @@ class LocalPersistenceRepository(
         writeAtomicallyBytes(target, content.toByteArray(Charsets.UTF_8), ownerOnly = ownerOnly)
     }
 
+    /**
+     * Writes [bytes] to a synced temporary file and atomically renames it over [target]. If any step fails
+     * the previous [target] is left untouched and an [java.io.IOException] is thrown; the target is never
+     * truncated or written in place.
+     */
     private fun writeAtomicallyBytes(target: File, bytes: ByteArray, ownerOnly: Boolean = false) {
         val tmp = File(target.parentFile, "${target.name}.tmp")
-        if (ownerOnly) {
-            runCatching {
-                if (tmp.exists()) tmp.delete()
-                tmp.createNewFile()
-            }
-            restrictToOwner(tmp, isDir = false)
-        }
-        tmp.writeBytes(bytes)
-        if (ownerOnly) {
-            restrictToOwner(tmp, isDir = false)
-        }
-        if (!tmp.renameTo(target)) {
+        try {
             if (ownerOnly) {
-                runCatching { if (!target.exists()) target.createNewFile() }
-                restrictToOwner(target, isDir = false)
+                runCatching {
+                    if (tmp.exists()) tmp.delete()
+                    tmp.createNewFile()
+                }
+                restrictToOwner(tmp, isDir = false)
             }
-            target.writeBytes(bytes)
-            tmp.delete()
+            java.io.FileOutputStream(tmp).use { out ->
+                out.write(bytes)
+                out.fd.sync()
+            }
+            if (ownerOnly) {
+                restrictToOwner(tmp, isDir = false)
+            }
+            try {
+                java.nio.file.Files.move(
+                    tmp.toPath(),
+                    target.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE
+                )
+            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        } catch (e: Exception) {
+            runCatching { tmp.delete() }
+            throw java.io.IOException("Could not save ${target.name}; the previous copy was kept", e)
         }
         if (ownerOnly) {
             restrictToOwner(target, isDir = false)

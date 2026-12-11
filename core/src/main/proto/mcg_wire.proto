@@ -260,6 +260,7 @@ message PausedMatchSnapshotProto {
   sint64 deal_seed = 12;
   repeated string deal_action_history = 13;
   repeated string recent_events = 14;
+  map<int32, int32> spades_bags_by_team = 15; // bags carried into the paused deal
 }
 
 message PausedMatchStoreProto {
