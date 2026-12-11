@@ -49,7 +49,7 @@
     "break-trump": {
       "term": "Rompere la briscola / i Cuori",
       "definition": "Prima volta che si scarta briscola o Cuori su un altro seme; spesso non si può uscire prima.",
-      "example": "A Picche non puoi uscire di Picche finché qualcuno non ha tagliato."
+      "example": "A Picche non puoi uscire di Picche finché qualcuno non ha tagliato, a meno che in mano ti restino solo Picche."
     },
     "nil": {
       "term": "Zero (Nil)",

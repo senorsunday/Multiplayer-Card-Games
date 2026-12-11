@@ -48,7 +48,7 @@
     },
     "break-trump": {
       "term": "Pagbasag ng Trump / Hearts",
-      "definition": "Ang unang pagkakataon na may naglapag ng trump (sa Spades) o Heart (sa Hearts) sa ibang suit. Bawal itong i-lead hangga't hindi pa 'nababasag'.",
+      "definition": "Ang unang pagkakataon na may naglapag ng trump (sa Spades) o Heart (sa Hearts) sa ibang suit. Bawal itong i-lead hangga't hindi pa 'nababasag', maliban kung iyon na lang ang suit na hawak mo.",
       "example": "Sa Spades, hindi ka maaaring mag-lead ng Spade hangga't wala pang nag-ruff nito o puro Spades na lang ang hawak mo."
     },
     "nil": {

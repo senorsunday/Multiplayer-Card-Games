@@ -49,7 +49,7 @@
     "break-trump": {
       "term": "Quebrar trunfo / Copas",
       "definition": "Primeira vez que trunfo ou Copas entra em outra vaza; muitos jogos proíbem sair com esse naipe antes disso.",
-      "example": "Em Espadas, não saia de Espadas antes de alguém cortar com Espadas."
+      "example": "Em Espadas, não saia de Espadas antes de alguém cortar com Espadas, a menos que só restem Espadas na sua mão."
     },
     "nil": {
       "term": "Zero (Nil)",
