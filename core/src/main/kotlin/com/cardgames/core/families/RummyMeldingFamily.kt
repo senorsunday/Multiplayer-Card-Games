@@ -128,27 +128,37 @@ object RummyMeldingEngine {
         return sets >= requiredSets && runs >= requiredRuns
     }
 
+    private fun cardSubsets(items: List<Card>, k: Int): List<List<Card>> {
+        val out = mutableListOf<List<Card>>()
+        fun walk(start: Int, acc: List<Card>) {
+            if (acc.size == k) { out += acc; return }
+            for (i in start until items.size) walk(i + 1, acc + items[i])
+        }
+        walk(0, emptyList())
+        return out
+    }
+
     private fun buildCandidateMelds(hand: List<Card>, ruleset: Ruleset): List<RummyMeld> {
         val wilds = hand.filter { isWild(it, ruleset) }
         val naturals = hand.filterNot { isWild(it, ruleset) }
         val candidates = mutableListOf<RummyMeld>()
 
-        // 1. Candidate Sets (enumerate every 3-card subset of a 4-of-a-kind so a 4th card stays free for runs)
+        // 1. Candidate Sets (enumerate every 3-card subset of a 4-of-a-kind so a 4th card stays free for runs).
+        // Canasta-family rules (or distinctSuitSets=false) allow repeated suits, so physical copies
+        // from different packs stay eligible; otherwise one card per suit is considered.
+        val canastaSets = isCanastaFamily(ruleset)
+        val allowRepeatedSuits = canastaSets || !ruleset.boolRule("distinctSuitSets", true)
+        val maxSetSize = if (canastaSets) 7 else 4
         for ((_, group) in naturals.groupBy { it.rank }) {
-            val distinctSuit = group.distinctBy { it.suit }
-            if (distinctSuit.size == 3) {
-                if (isValidSet(distinctSuit, ruleset)) candidates += RummyMeld(MeldType.SET, distinctSuit, isPureNatural = true)
-            } else if (distinctSuit.size >= 4) {
-                val base4 = distinctSuit.take(4)
-                for (drop in 0 until 4) {
-                    val c3 = base4.filterIndexed { i, _ -> i != drop }
-                    if (isValidSet(c3, ruleset)) candidates += RummyMeld(MeldType.SET, c3, isPureNatural = true)
+            val pool = (if (allowRepeatedSuits) group else group.distinctBy { it.suit }).take(8)
+            for (size in minOf(maxSetSize, pool.size) downTo 3) {
+                for (subset in cardSubsets(pool, size)) {
+                    if (isValidSet(subset, ruleset)) candidates += RummyMeld(MeldType.SET, subset, isPureNatural = true)
                 }
-                if (isValidSet(base4, ruleset)) candidates += RummyMeld(MeldType.SET, base4, isPureNatural = true)
             }
-            if (distinctSuit.size == 2 && wilds.isNotEmpty()) {
+            if (pool.size == 2 && wilds.isNotEmpty()) {
                 for (w in wilds) {
-                    val cw = distinctSuit + w
+                    val cw = pool + w
                     if (isValidSet(cw, ruleset)) candidates += RummyMeld(MeldType.SET, cw, isPureNatural = false)
                 }
             }
