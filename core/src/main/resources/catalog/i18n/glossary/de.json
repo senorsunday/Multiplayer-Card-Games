@@ -52,8 +52,8 @@
       "example": "Bei Spades darfst du Pik erst anspielen, nachdem jemand mit Pik gestochen hat."
     },
     "nil": {
-      "term": "Null (Nil) & Blind-Null",
-      "definition": "Ansage von null Stichen bei Spades oder Oh Hell (+100 bzw. +200 Bonus, bei einem Stich gleicher Abzug).",
+      "term": "Null (Nil)",
+      "definition": "Ansage von null Stichen. Bei Spades bringt kein Stich +100, schon ein Stich kostet 100. Bei Oh Hell bringt eine erfüllte Null-Ansage wie jede exakte Ansage 10 Punkte, eine verfehlte 0.",
       "example": "Dein Partner sagt 6 an und deckt deine riskanten Mittelkarten ab."
     },
     "bags": {

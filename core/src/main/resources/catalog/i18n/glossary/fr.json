@@ -52,8 +52,8 @@
       "example": "Au Pique (Spades), impossible d'entamer Pique avant une coupe ou une main uniquement de Piques."
     },
     "nil": {
-      "term": "Zéro (Nil) et Zéro aveugle",
-      "definition": "Annonce de zéro pli au Pique (Spades) ou à Oh Hell. Réussir rapporte +100 (+200 à l'aveugle) ; un seul pli pris inflige la pénalité inverse.",
+      "term": "Zéro (Nil)",
+      "definition": "Annonce de zéro pli. Au Pique (Spades), ne faire aucun pli rapporte +100 et en prendre un seul coûte 100. À Oh Hell, réussir l'annonce zéro rapporte 10 points comme toute annonce exacte ; la manquer rapporte 0.",
       "example": "Votre partenaire annonce 6 pour couvrir vos cartes moyennes pendant votre Nil."
     },
     "bags": {

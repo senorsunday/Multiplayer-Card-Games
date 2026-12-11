@@ -52,8 +52,8 @@
       "example": "En Picas, no puedes salir con Picas hasta que alguien falle con una o solo te queden Picas."
     },
     "nil": {
-      "term": "Cero (Nil) y Cero Ciego",
-      "definition": "Puja de cero bazas en Picas u Oh Hell. No ganar ninguna baza otorga una gran bonificación (+100 o +200 a ciegas), pero ganar una sola conlleva la misma penalización.",
+      "term": "Cero (Nil)",
+      "definition": "Puja de cero bazas. En Picas, no ganar ninguna baza da +100 y ganar una sola cuesta 100. En Oh Hell, cumplir la puja de cero vale 10 puntos como cualquier puja exacta, y fallarla vale 0.",
       "example": "Tu compañero puja 6 y tú pujas Cero; él intenta cubrir tus cartas medianas riesgosas."
     },
     "bags": {

@@ -107,9 +107,9 @@ object CardGameGlossary {
         ),
         GlossaryEntry(
             id = "nil",
-            term = "Nil & Blind Nil",
+            term = "Nil (Zero Bid)",
             category = GlossaryCategory.TRICK_TAKING,
-            definition = "A bid of zero tricks in Spades or Oh Hell. Taking zero tricks earns a large bonus (+100 for Nil, +200 for Blind Nil bid before looking at your hand), while taking even one trick incurs an equal penalty.",
+            definition = "A bid of zero tricks. In Spades, taking no tricks earns +100 and taking even one costs 100. In Oh Hell, making a zero bid scores 10 points like any exact bid, and missing it scores 0.",
             example = "Your partner bids 6 and you bid Nil—your partner tries to win tricks to cover your risky middle cards.",
             relatedTermIds = listOf("bags", "misere", "trick")
         ),

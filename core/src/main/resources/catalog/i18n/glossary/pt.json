@@ -52,8 +52,8 @@
       "example": "Em Espadas, não saia de Espadas antes de alguém cortar com Espadas."
     },
     "nil": {
-      "term": "Zero (Nil) e Zero Cego",
-      "definition": "Aposta de zero vazas em Espadas ou Oh Hell (+100 ou +200 pontos; ganhar 1 vaza aplica a mesma penalidade).",
+      "term": "Zero (Nil)",
+      "definition": "Aposta de zero vazas. Em Espadas, não ganhar vaza dá +100 e ganhar uma só custa 100. Em Oh Hell, cumprir a aposta zero vale 10 pontos como qualquer aposta exata, e errar vale 0.",
       "example": "Seu parceiro aposta 6 e cobre suas cartas arriscadas durante o Nil."
     },
     "bags": {

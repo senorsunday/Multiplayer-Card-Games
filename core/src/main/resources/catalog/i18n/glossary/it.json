@@ -52,8 +52,8 @@
       "example": "A Picche non puoi uscire di Picche finché qualcuno non ha tagliato."
     },
     "nil": {
-      "term": "Zero (Nil) e Zero cieco",
-      "definition": "Dichiarazione di zero prese (+100 o +200 punti; prendere anche una sola presa penalizza altrettanto).",
+      "term": "Zero (Nil)",
+      "definition": "Dichiarazione di zero prese. A Spades, non fare prese vale +100 e farne anche una costa 100. A Oh Hell, centrare lo zero vale 10 punti come ogni dichiarazione esatta; mancarlo vale 0.",
       "example": "Il compagno dichiara 6 per coprire le tue carte medie durante il Nil."
     },
     "bags": {

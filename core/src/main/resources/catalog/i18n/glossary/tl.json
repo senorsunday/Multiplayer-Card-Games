@@ -52,8 +52,8 @@
       "example": "Sa Spades, hindi ka maaaring mag-lead ng Spade hangga't wala pang nag-ruff nito o puro Spades na lang ang hawak mo."
     },
     "nil": {
-      "term": "Nil at Blind Nil (Zero na Taya)",
-      "definition": "Pustang zero tricks sa Spades o Oh Hell. Malaking bonus (+100 sa Nil, +200 sa Blind Nil bago silipin ang baraha) kapag walang nakuhang trick, ngunit kaparehong parusa kapag nakakuha kahit isa.",
+      "term": "Nil (Zero na Taya)",
+      "definition": "Pustang zero tricks. Sa Spades, +100 kapag walang nakuhang trick at -100 kapag nakakuha kahit isa. Sa Oh Hell, 10 puntos ang tamang zero na taya gaya ng ibang eksaktong taya, at 0 kapag mintis.",
       "example": "Tumaya ng 6 ang kakampi mo at Nil ka naman—tutulungan ka niyang kunin ang mga trick para hindi ka masabit."
     },
     "bags": {
