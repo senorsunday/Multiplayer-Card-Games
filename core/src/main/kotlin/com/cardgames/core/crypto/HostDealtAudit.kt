@@ -54,8 +54,10 @@ object HostDealtAudit {
         deckOrder: List<Int>,
         rng: SecureRandom = SecureRandom()
     ): Pair<HostDealCommitment, HostDealAuditReveal> {
+        // Snapshot the order so later mutation of the caller's list cannot desync the reveal from the hash.
+        val deckSnapshot = deckOrder.toList()
         val nonce = ByteArray(16).also { rng.nextBytes(it) }.toHex()
-        val deckHash = computeDeckHash(dealId, deckOrder, nonce)
+        val deckHash = computeDeckHash(dealId, deckSnapshot, nonce)
         val commitPayload = "HOST-COMMIT:$dealId:${hostProfile.publicKeyHex}:$deckHash".toByteArray(Charsets.UTF_8)
         val commitSig = signWithSeedZeroed(commitPayload, hostProfile.privateKeyHex)
 
@@ -63,7 +65,7 @@ object HostDealtAudit {
         val revealSig = signWithSeedZeroed(revealPayload, hostProfile.privateKeyHex)
 
         return HostDealCommitment(dealId, hostProfile.publicKeyHex, deckHash, commitSig) to
-            HostDealAuditReveal(dealId, deckOrder, nonce, revealSig)
+            HostDealAuditReveal(dealId, deckSnapshot, nonce, revealSig)
     }
 
     fun verifyCommitment(commitment: HostDealCommitment): Boolean = runCatching {
