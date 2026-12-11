@@ -522,6 +522,11 @@ object FishingEngine {
                     val w = clubCounts.entries.first { it.value == maxClubs }.key
                     scores[w] = scores.getValue(w) + 7
                 }
+            } else if (!isPisti && state.ruleset.boolRule("spadePointEach", false)) {
+                // Spade Cassino: every captured spade scores a point.
+                for ((seat, list) in state.captured) {
+                    scores[seat] = scores.getValue(seat) + list.count { it.suit == "SPADES" }
+                }
             } else if (!isPisti) {
                 val spadeCounts = state.captured.mapValues { (_, list) -> list.count { it.suit == "SPADES" } }
                 val maxSpades = spadeCounts.values.maxOrNull() ?: 0
