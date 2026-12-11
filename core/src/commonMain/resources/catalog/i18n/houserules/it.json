@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Re rossi = -1",
     "snapDiscardEnabled": "Scarto rapido fuori turno",
     "dealerChoosesContract": "Il mazziere sceglie il contratto",
-    "doublingEnabled": "Raddoppio e contro-raddoppio"
+    "doublingEnabled": "Raddoppio e contro-raddoppio",
+    "goFishNoBluff": "Niente bluff",
+    "goFishTwoCardBooks": "Libri da 2 carte"
   },
   "descriptions": {
     "trumpMode": "Come viene stabilito il seme di briscola in ogni mano.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "I Re rossi (K♥, K♦) valgono -1 punto (stile Cambio/Tamalou).",
     "snapDiscardEnabled": "Permette di scartare una carta identica fuori turno.",
     "dealerChoosesContract": "Il mazziere sceglie fra i contratti rimasti anziché seguire un turno fisso.",
-    "doublingEnabled": "Consente raddoppi e contro-raddoppi sugli scarti di punteggio."
+    "doublingEnabled": "Consente raddoppi e contro-raddoppi sugli scarti di punteggio.",
+    "goFishNoBluff": "Puoi chiedere solo un valore che hai già in mano.",
+    "goFishTwoCardBooks": "Un libro è una coppia dello stesso valore invece di tutte e quattro."
   },
   "groupTitles": {
     "betting": "Puntate e regole di mano",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Attivo: i giocatori possono raddoppiare e contro-raddoppiare le differenze.",
       "false": "Disattivo: nessun raddoppio attivo."
+    },
+    "goFishNoBluff": {
+      "true": "Attivo: chiedi solo valori che hai.",
+      "false": "Disattivo: puoi chiedere qualsiasi valore ancora in gioco, anche bluffando."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Attivo: ogni coppia viene calata subito come libro.",
+      "false": "Disattivo: un libro richiede tutte e quattro le carte di un valore."
     }
   },
   "locale": "it"

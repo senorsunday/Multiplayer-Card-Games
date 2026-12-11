@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "红 K = -1 分",
     "snapDiscardEnabled": "回合外快速跟弃",
     "dealerChoosesContract": "庄家自选合约",
-    "doublingEnabled": "加倍与再加倍"
+    "doublingEnabled": "加倍与再加倍",
+    "goFishNoBluff": "不准虚张",
+    "goFishTwoCardBooks": "两张成套"
   },
   "descriptions": {
     "trumpMode": "决定每局主花色的方式。",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "红心 K 与方块 K 计为 -1 分（Cambio/Tamalou 风格）。",
     "snapDiscardEnabled": "允许在非自己回合抢先弃掉与弃牌堆顶同点的牌。",
     "dealerChoosesContract": "由庄家从剩余合约中自选而非固定轮换。",
-    "doublingEnabled": "允许玩家之间对分差加倍与再加倍。"
+    "doublingEnabled": "允许玩家之间对分差加倍与再加倍。",
+    "goFishNoBluff": "只能要你手里已有的点数。",
+    "goFishTwoCardBooks": "一套是同点数的一对，而不是四张。"
   },
   "groupTitles": {
     "betting": "下注与牌型规则",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "开启：玩家可对单局分差宣布加倍与再加倍。",
       "false": "关闭：不启用加倍机制。"
+    },
+    "goFishNoBluff": {
+      "true": "开: 只能要手里有的点数。",
+      "false": "关: 可以要任何仍在局中的点数，也可以虚张声势。"
+    },
+    "goFishTwoCardBooks": {
+      "true": "开: 凑成一对就立即作为一套放下。",
+      "false": "关: 一套需要同点数的全部四张。"
     }
   },
   "locale": "zh"

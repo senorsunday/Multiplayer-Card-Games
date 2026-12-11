@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Reis vermelhos = -1",
     "snapDiscardEnabled": "Descarte rápido fora da vez",
     "dealerChoosesContract": "Carteador escolhe contrato",
-    "doublingEnabled": "Dobrar e redobrar"
+    "doublingEnabled": "Dobrar e redobrar",
+    "goFishNoBluff": "Sem blefe",
+    "goFishTwoCardBooks": "Livros de 2 cartas"
   },
   "descriptions": {
     "trumpMode": "Como o naipe de trunfo é definido em cada mão.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "Reis vermelhos (K♥, K♦) valem -1 ponto (estilo Cambio/Tamalou).",
     "snapDiscardEnabled": "Permite descartar uma carta igual fora da vez.",
     "dealerChoosesContract": "O carteador escolhe o contrato entre os restantes.",
-    "doublingEnabled": "Permite dobrar e redobrar diferenças de pontos."
+    "doublingEnabled": "Permite dobrar e redobrar diferenças de pontos.",
+    "goFishNoBluff": "Você só pode pedir um valor que já tem na mão.",
+    "goFishTwoCardBooks": "Um livro é um par do mesmo valor em vez das quatro cartas."
   },
   "groupTitles": {
     "betting": "Apostas e regras de mão",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Ativado: jogadores podem dobrar e redobrar diferenças de pontos.",
       "false": "Desativado: pontuação sem dobras."
+    },
+    "goFishNoBluff": {
+      "true": "Ligado: você só pede valores que tem.",
+      "false": "Desligado: você pode pedir qualquer valor ainda em jogo, até blefando."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Ligado: cada par é baixado na hora como livro.",
+      "false": "Desligado: um livro precisa das quatro cartas de um valor."
     }
   },
   "locale": "pt"

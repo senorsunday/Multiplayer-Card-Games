@@ -219,7 +219,12 @@
     "verbToCrib": "У кріб",
     "verbPeg": "Забити",
     "verbRace": "Кинути",
-    "verbClimb": "Перебити"
+    "verbClimb": "Перебити",
+    "askForRankFormat": "Попросити %1$s",
+    "askSeatFormat": "Попросити в %1$s (%2$d)",
+    "chooseAnotherRank": "Інший ранг",
+    "goFish": "Іди рибалити",
+    "verbAskFor": "Попросити"
   },
   "hints": {
     "dealComplete": "Роздачу завершено",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "Немає дозволеного ходу картою — скористайтеся кнопками вище",
     "cardsCannotPlay": "У цій фазі карти грати не можна.",
     "moveNotLegal": "Цей хід зараз неможливий.",
-    "cardCannotPlay": "Цією картою зараз ходити не можна."
+    "cardCannotPlay": "Цією картою зараз ходити не можна.",
+    "chooseAskTarget": "Виберіть угорі, кого попросити"
   },
   "banners": {
     "dealPrefixFormat": "Роздача #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "Кріббедж: %d/31 • Стартер: %s • Очки: %d",
     "cribbageComplete": "Підрахунок у Кріббеджі завершено!",
     "ninetyNineStatusFormat": "Сума: %d/%d • Життя: %d",
-    "dealCompleteUpdatedFormat": "Роздачу #%d завершено! Очки оновлено."
+    "dealCompleteUpdatedFormat": "Роздачу #%d завершено! Очки оновлено.",
+    "goFishStatusFormat": "Книжки: %1$d • Колода: %2$d",
+    "goFishAskWhomFormat": "Кого попросити про %1$s?"
   },
   "tableUi": {
     "privacyPromptFormat": "Карти приховано. Передайте екран гравцю %s.",

@@ -219,7 +219,12 @@
     "verbToCrib": "क्रि‍ब में डालें",
     "verbPeg": "पेग करें",
     "verbRace": "तेज़ी से चलें",
-    "verbClimb": "ऊपर चलें"
+    "verbClimb": "ऊपर चलें",
+    "askForRankFormat": "%1$s माँगें",
+    "askSeatFormat": "%1$s से माँगें (%2$d)",
+    "chooseAnotherRank": "दूसरा रैंक",
+    "goFish": "मछली पकड़ो",
+    "verbAskFor": "माँगें"
   },
   "hints": {
     "dealComplete": "डील पूरा हुआ",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "कोई वैध पत्ता चाल नहीं — ऊपर दिए गए बटन इस्तेमाल करें",
     "cardsCannotPlay": "इस चरण में पत्ते नहीं चले जा सकते।",
     "moveNotLegal": "यह चाल अभी मान्य नहीं है।",
-    "cardCannotPlay": "यह पत्ता अभी नहीं चला जा सकता।"
+    "cardCannotPlay": "यह पत्ता अभी नहीं चला जा सकता।",
+    "chooseAskTarget": "ऊपर चुनें कि किससे माँगना है"
   },
   "banners": {
     "dealPrefixFormat": "डील #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "क्रिबेज पेगिंग: %d/31 • स्टार्टर: %s • पेग अंक: %d",
     "cribbageComplete": "क्रिबेज शो पूरा हुआ!",
     "ninetyNineStatusFormat": "चलता योग: %d/%d • जीवन: %d",
-    "dealCompleteUpdatedFormat": "डील #%d पूरा हुआ! स्कोर अपडेट किए गए।"
+    "dealCompleteUpdatedFormat": "डील #%d पूरा हुआ! स्कोर अपडेट किए गए।",
+    "goFishStatusFormat": "बुक: %1$d • गड्डी: %2$d",
+    "goFishAskWhomFormat": "%1$s किससे माँगें?"
   },
   "tableUi": {
     "privacyPromptFormat": "गोपनीयता के लिए पत्ते छिपाए गए हैं। स्क्रीन %s को दें।",

@@ -219,7 +219,12 @@
     "verbToCrib": "크립으로",
     "verbPeg": "페깅",
     "verbRace": "내기",
-    "verbClimb": "올려치기"
+    "verbClimb": "올려치기",
+    "askForRankFormat": "%1$s 요청",
+    "askSeatFormat": "%1$s에게 요청 (%2$d)",
+    "chooseAnotherRank": "다른 숫자",
+    "goFish": "고 피시",
+    "verbAskFor": "요청"
   },
   "hints": {
     "dealComplete": "딜 완료",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "낼 수 있는 카드가 없습니다 — 위의 행동 버튼을 사용하세요",
     "cardsCannotPlay": "이 단계에서는 카드를 낼 수 없습니다.",
     "moveNotLegal": "지금은 허용되지 않는 수입니다.",
-    "cardCannotPlay": "지금은 그 카드를 낼 수 없습니다."
+    "cardCannotPlay": "지금은 그 카드를 낼 수 없습니다.",
+    "chooseAskTarget": "위에서 물어볼 상대를 고르세요"
   },
   "banners": {
     "dealPrefixFormat": "딜 #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "크리비지 페깅: %d/31 • 스타터: %s • 페그 점수: %d",
     "cribbageComplete": "크리비지 정산 완료!",
     "ninetyNineStatusFormat": "누적 합계: %d/%d • 목숨: %d",
-    "dealCompleteUpdatedFormat": "딜 #%d 완료! 점수가 업데이트되었습니다."
+    "dealCompleteUpdatedFormat": "딜 #%d 완료! 점수가 업데이트되었습니다.",
+    "goFishStatusFormat": "북: %1$d • 더미: %2$d",
+    "goFishAskWhomFormat": "%1$s 누구에게 물어볼까요?"
   },
   "tableUi": {
     "privacyPromptFormat": "프라이버시 보호를 위해 패를 숨겼습니다. %s님에게 화면을 건네세요.",

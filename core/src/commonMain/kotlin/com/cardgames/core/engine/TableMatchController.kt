@@ -296,6 +296,7 @@ class TableMatchController(
     private var warState: WarDealState? = null
     private var rummyState: RummyDealState? = null
     private var cheatState: CheatDealState? = null
+    private var goFishState: GoFishDealState? = null
     private var golfState: GolfDealState? = null
     private var thirtyOneState: ThirtyOneDealState? = null
     private var cuckooState: CuckooDealState? = null
@@ -736,7 +737,11 @@ class TableMatchController(
                 log("Deal #$dealNumber started (${preset.displayName})")
             }
             BluffingSocialEngine.FAMILY_ID -> {
-                cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
+                if (preset.id in GoFishSubEngine.PRESET_IDS) {
+                    goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
+                } else {
+                    cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
+                }
                 log("Deal #$dealNumber started (${preset.displayName})")
             }
             MemoryGridEngine.FAMILY_ID -> {
@@ -873,6 +878,9 @@ class TableMatchController(
         }
         if (cheatState?.pendingWinnerSeat != null) {
             return PlayResult(false, GameplayLocalization.hint("challengeOrAccept", loc))
+        }
+        if (goFishState?.pendingRank != null) {
+            return PlayResult(false, GameplayLocalization.hint("chooseAskTarget", loc))
         }
         if (fishingState?.awaitingKoiKoiDecisionForSeat != null) {
             return PlayResult(false, GameplayLocalization.hint("chooseKoiKoi", loc))
@@ -1062,6 +1070,12 @@ class TableMatchController(
                         rummyState = RummyMeldingEngine.discardCard(st, seatIndex, cards.first())
                         log("${seatName(seatIndex)} discarded ${cards.first().displayName}")
                     }
+                }
+                goFishState != null -> {
+                    val ranks = cards.map { it.rank }.distinct()
+                    if (ranks.size != 1) return PlayResult(false, "Pick cards of one rank to ask for.")
+                    goFishState = GoFishSubEngine.chooseRank(goFishState!!, seatIndex, ranks.single(), ::seatName)
+                    goFishState!!.lastNote.takeIf { goFishState!!.pendingRank == null }?.let(::log)
                 }
                 cheatState != null -> {
                     val expected = cheatState!!.expectedRank
@@ -1459,6 +1473,25 @@ class TableMatchController(
                         detail = msg
                     )
                 }
+                actionId.startsWith("GF_RANK:") && goFishState != null -> {
+                    val rank = actionId.removePrefix("GF_RANK:").toIntOrNull() ?: return false
+                    goFishState = GoFishSubEngine.chooseRank(goFishState!!, seatIndex, rank, ::seatName)
+                    goFishState!!.lastNote.takeIf { goFishState!!.pendingRank == null }?.let(::log)
+                }
+                actionId.startsWith("GF_ASK:") && goFishState != null -> {
+                    val parts = actionId.removePrefix("GF_ASK:").split(':')
+                    val target = parts.getOrNull(0)?.toIntOrNull() ?: return false
+                    val rank = parts.getOrNull(1)?.toIntOrNull() ?: return false
+                    goFishState = GoFishSubEngine.ask(goFishState!!, seatIndex, target, rank, ::seatName)
+                    log(goFishState!!.lastNote)
+                }
+                actionId == "GF_CANCEL" && goFishState != null -> {
+                    goFishState = GoFishSubEngine.cancelRank(goFishState!!, seatIndex)
+                }
+                actionId == "GF_FISH" && goFishState != null -> {
+                    goFishState = GoFishSubEngine.fishWithoutAsking(goFishState!!, seatIndex, ::seatName)
+                    log(goFishState!!.lastNote)
+                }
                 actionId == "ACCEPT_WIN" -> cheatState?.let {
                     val next = BluffingSocialEngine.acceptPendingWin(it, seatIndex)
                     cheatState = next
@@ -1693,6 +1726,15 @@ class TableMatchController(
                         val discard = ai.chooseDiscard(candidates, ruleset, cur.discardPile)
                         playSelectedCards(seatIdx, listOf(discard))
                     }
+                }
+            }
+            goFishState != null -> {
+                val st = goFishState!!
+                if (GoFishSubEngine.askableSeats(st, seatIdx).isEmpty()) {
+                    triggerAction(seatIdx, "GF_FISH")
+                } else {
+                    val (rank, target) = GoFishSubEngine.chooseAiAsk(st, seatIdx, tier, dealRng) ?: return false
+                    triggerAction(seatIdx, "GF_ASK:$target:$rank")
                 }
             }
             cheatState != null -> {
@@ -2141,6 +2183,33 @@ class TableMatchController(
                     }
                 }
             }
+            goFishState != null -> {
+                val st = goFishState!!
+                hand = st.hands[viewer].orEmpty()
+                val note = st.lastNote.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
+                banner = "$dealPrefix • ${GameplayLocalization.banner("goFishStatusFormat", loc, st.bookCount(viewer), st.stock.size)}$note"
+                val myTurn = active == viewer && !st.isDealComplete
+                val pending = st.pendingRank
+                if (myTurn && pending != null) {
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("goFishAskWhomFormat", loc, GoFishSubEngine.rankLabel(pending))}"
+                    for (t in GoFishSubEngine.askableSeats(st, viewer)) {
+                        buttons += TableActionButton(
+                            "GF_ASK:$t:$pending",
+                            GameplayLocalization.action("askSeatFormat", loc, seatName(t), st.hands[t]?.size ?: 0),
+                            emphasized = false
+                        )
+                    }
+                    buttons += TableActionButton("GF_CANCEL", GameplayLocalization.action("chooseAnotherRank", loc))
+                } else if (myTurn && GoFishSubEngine.askableSeats(st, viewer).isEmpty()) {
+                    buttons += TableActionButton("GF_FISH", GameplayLocalization.action("goFish", loc), emphasized = true)
+                } else if (myTurn) {
+                    val askable = GoFishSubEngine.askableRanks(st, viewer)
+                    legalIds = hand.filter { it.rank in askable }.map { it.id }.toSet()
+                    for (r in askable) {
+                        buttons += TableActionButton("GF_RANK:$r", GameplayLocalization.action("askForRankFormat", loc, GoFishSubEngine.rankLabel(r)))
+                    }
+                }
+            }
             cheatState != null -> {
                 val st = cheatState!!
                 tableCards = st.centerPile.takeLast(3)
@@ -2297,6 +2366,11 @@ class TableMatchController(
                 playActionLabel = verbPlay
                 cardPlayDisabledHint = GameplayLocalization.hint("challengeOrAccept", loc)
             }
+            goFishState?.pendingRank != null -> {
+                canPlayCardsNow = false
+                playActionLabel = GameplayLocalization.action("verbAskFor", loc)
+                cardPlayDisabledHint = GameplayLocalization.hint("chooseAskTarget", loc)
+            }
             pokerState != null && !pokerState!!.inDrawPhase -> {
                 canPlayCardsNow = false
                 playActionLabel = verbPlay
@@ -2340,6 +2414,7 @@ class TableMatchController(
                     rummyState != null && RummyMeldingEngine.supportsTableMelds(ruleset) -> GameplayLocalization.action("verbMeldDiscard", loc)
                     rummyState != null || thirtyOneState != null -> GameplayLocalization.action("verbDiscard", loc)
                     cheatState != null -> GameplayLocalization.action("verbClaim", loc)
+                    goFishState != null -> GameplayLocalization.action("verbAskFor", loc)
                     golfState != null -> GameplayLocalization.action("verbSwap", loc)
                     durakState != null -> if (durakState!!.defendingPhase) GameplayLocalization.action("verbDefend", loc) else GameplayLocalization.action("verbAttack", loc)
                     cribbageState?.stage == CribbageStage.CRIB_DISCARD -> GameplayLocalization.action("verbToCrib", loc)
@@ -2736,6 +2811,7 @@ class TableMatchController(
         ratscrewState != null -> ratscrewState!!.winnerSeat != null
         rummyState != null -> rummyState!!.isDealComplete
         cheatState != null -> cheatState!!.winnerSeat != null
+        goFishState != null -> goFishState!!.isDealComplete
         thirtyOneState != null -> thirtyOneState!!.dealComplete
         cuckooState != null -> cuckooState!!.dealComplete
         golfState != null -> golfState!!.isDealComplete
@@ -2764,6 +2840,7 @@ class TableMatchController(
         ratscrewState != null -> ratscrewState!!.activeSeatIndex
         rummyState != null -> rummyState!!.activeSeatIndex
         cheatState != null -> cheatState!!.activeSeatIndex
+        goFishState != null -> goFishState!!.activeSeatIndex
         thirtyOneState != null -> thirtyOneState!!.activeSeatIndex
         cuckooState != null -> cuckooState!!.activeSeatIndex
         golfState != null -> golfState!!.activeSeatIndex
@@ -2911,6 +2988,7 @@ class TableMatchController(
             ratscrewState != null -> mapOf((ratscrewState!!.winnerSeat ?: 0) to 1)
             rummyState != null -> RummyMeldingEngine.scoreDeal(rummyState!!)
             cheatState != null -> mapOf((cheatState!!.winnerSeat ?: 0) to 1)
+            goFishState != null -> GoFishSubEngine.scoreDeal(goFishState!!)
             thirtyOneState != null -> ThirtyOneSubEngine.scoreDeal(thirtyOneState!!)
             cuckooState != null -> CuckooSubEngine.scoreDeal(cuckooState!!)
             golfState != null -> MemoryGridEngine.scoreGolfDeal(golfState!!)
@@ -3200,7 +3278,7 @@ class TableMatchController(
         blackjackState = null; trucoState = null; matchingState = null; pendingWildCard = null
         pendingSevenSwap = null; durakState = null; climbingState = null; fishingState = null
         ratscrewState = null; speedState = null; warState = null; rummyState = null
-        cheatState = null; golfState = null; thirtyOneState = null; cuckooState = null
+        cheatState = null; goFishState = null; golfState = null; thirtyOneState = null; cuckooState = null
         ninetyNineState = null; sevensState = null; cribbageState = null
         pendingCompendiumDeck = emptyList()
     }
@@ -3239,6 +3317,7 @@ class TableMatchController(
         speedState != null -> speedState!!.hands[seatIdx].orEmpty()
         rummyState != null -> rummyState!!.hands[seatIdx].orEmpty()
         cheatState != null -> cheatState!!.hands[seatIdx].orEmpty()
+        goFishState != null -> goFishState!!.hands[seatIdx].orEmpty()
         thirtyOneState != null -> thirtyOneState!!.hands[seatIdx].orEmpty()
         cuckooState != null -> listOfNotNull(cuckooState!!.cards[seatIdx])
         golfState != null -> golfState!!.grids[seatIdx].orEmpty()

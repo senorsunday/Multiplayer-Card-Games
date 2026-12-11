@@ -219,7 +219,12 @@
     "verbToCrib": "Sa Crib",
     "verbPeg": "I-peg",
     "verbRace": "Ihagis",
-    "verbClimb": "Talunin"
+    "verbClimb": "Talunin",
+    "askForRankFormat": "Humingi ng %1$s",
+    "askSeatFormat": "Hingan si %1$s (%2$d)",
+    "chooseAnotherRank": "Ibang ranggo",
+    "goFish": "Mangisda ka",
+    "verbAskFor": "Humingi"
   },
   "hints": {
     "dealComplete": "Tapos na ang Deal",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "Walang legal na baraha — gamitin ang mga button sa itaas",
     "cardsCannotPlay": "Hindi maaaring magtira ng baraha sa yugtong ito.",
     "moveNotLegal": "Hindi legal ang tirang iyan ngayon.",
-    "cardCannotPlay": "Hindi maaaring itira ang barahang iyan ngayon."
+    "cardCannotPlay": "Hindi maaaring itira ang barahang iyan ngayon.",
+    "chooseAskTarget": "Piliin sa itaas kung sino ang hihingan"
   },
   "banners": {
     "dealPrefixFormat": "Deal #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "Cribbage Pegging: %d/31 • Starter: %s • Peg Pts: %d",
     "cribbageComplete": "Tapos na ang Bilangan ng Cribbage!",
     "ninetyNineStatusFormat": "Kasalukuyang Suma: %d/%d • Buhay: %d",
-    "dealCompleteUpdatedFormat": "Tapos na ang Deal #%d! Na-update ang puntos."
+    "dealCompleteUpdatedFormat": "Tapos na ang Deal #%d! Na-update ang puntos.",
+    "goFishStatusFormat": "Libro: %1$d • Bunton: %2$d",
+    "goFishAskWhomFormat": "Kanino hihingi ng %1$s?"
   },
   "tableUi": {
     "privacyPromptFormat": "Nakatago ang baraha para sa privacy. Iabot ang screen kay %s.",

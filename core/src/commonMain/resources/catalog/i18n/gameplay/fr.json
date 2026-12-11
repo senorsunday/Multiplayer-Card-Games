@@ -218,7 +218,12 @@
     "verbToCrib": "Au Crib",
     "verbPeg": "Poser",
     "verbRace": "Poser",
-    "verbClimb": "Monter"
+    "verbClimb": "Monter",
+    "askForRankFormat": "Demander des %1$s",
+    "askSeatFormat": "Demander à %1$s (%2$d)",
+    "chooseAnotherRank": "Autre valeur",
+    "goFish": "Va pêcher",
+    "verbAskFor": "Demander"
   },
   "hints": {
     "dealComplete": "Donne terminée",
@@ -238,7 +243,8 @@
     "noLegalCardPlay": "Aucune carte jouable — utilisez les boutons ci-dessus",
     "cardsCannotPlay": "Impossible de jouer une carte dans cette phase.",
     "moveNotLegal": "Ce coup n'est pas autorisé maintenant.",
-    "cardCannotPlay": "Cette carte ne peut pas être jouée maintenant."
+    "cardCannotPlay": "Cette carte ne peut pas être jouée maintenant.",
+    "chooseAskTarget": "Choisis ci-dessus à qui demander"
   },
   "banners": {
     "dealPrefixFormat": "Donne #%d",
@@ -281,7 +287,9 @@
     "cribbagePeggingFormat": "Cribbage : %d/31 • Retourne : %s • Pts : %d",
     "cribbageComplete": "Décompte du Cribbage terminé !",
     "ninetyNineStatusFormat": "Total : %d/%d • Vies : %d",
-    "dealCompleteUpdatedFormat": "Donne #%d terminée ! Scores mis à jour."
+    "dealCompleteUpdatedFormat": "Donne #%d terminée ! Scores mis à jour.",
+    "goFishStatusFormat": "Familles : %1$d • Pioche : %2$d",
+    "goFishAskWhomFormat": "À qui demander des %1$s ?"
   },
   "tableUi": {
     "privacyPromptFormat": "Main masquée par confidentialité. Passez l'écran à %s.",

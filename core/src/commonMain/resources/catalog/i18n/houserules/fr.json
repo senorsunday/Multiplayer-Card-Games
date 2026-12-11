@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Rois rouges = -1",
     "snapDiscardEnabled": "Défausse rapide hors tour",
     "dealerChoosesContract": "Le donneur choisit",
-    "doublingEnabled": "Doubler et redoubler"
+    "doublingEnabled": "Doubler et redoubler",
+    "goFishNoBluff": "Pas de bluff",
+    "goFishTwoCardBooks": "Familles de 2 cartes"
   },
   "descriptions": {
     "trumpMode": "Comment la couleur d'atout est choisie à chaque donne.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "Les Rois rouges (K♥, K♦) valent -1 point (façon Cambio/Tamalou).",
     "snapDiscardEnabled": "Autorise à défausser une carte identique hors tour.",
     "dealerChoosesContract": "Le donneur choisit le contrat parmi ceux restants plutôt que rotation fixe.",
-    "doublingEnabled": "Autorise à doubler et redoubler les écarts de score."
+    "doublingEnabled": "Autorise à doubler et redoubler les écarts de score.",
+    "goFishNoBluff": "Tu ne peux demander qu'une valeur que tu as déjà en main.",
+    "goFishTwoCardBooks": "Une famille est une paire de même valeur au lieu des quatre cartes."
   },
   "groupTitles": {
     "betting": "Mises et règles de main",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Activé : les joueurs peuvent doubler et redoubler les écarts de points.",
       "false": "Désactivé : pas de doublement de mise."
+    },
+    "goFishNoBluff": {
+      "true": "Activé : tu demandes seulement des valeurs que tu as.",
+      "false": "Désactivé : tu peux demander toute valeur encore en jeu, même pour bluffer."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Activé : chaque paire est posée aussitôt comme famille.",
+      "false": "Désactivé : une famille demande les quatre cartes d'une valeur."
     }
   },
   "locale": "fr"

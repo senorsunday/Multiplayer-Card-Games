@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "빨간 K = -1점",
     "snapDiscardEnabled": "턴 외 즉시 버리기",
     "dealerChoosesContract": "딜러가 계약 선택",
-    "doublingEnabled": "더블 및 리더블"
+    "doublingEnabled": "더블 및 리더블",
+    "goFishNoBluff": "블러핑 금지",
+    "goFishTwoCardBooks": "2장 북"
   },
   "descriptions": {
     "trumpMode": "매 딜마다 으뜸패 무늬를 정하는 방식입니다.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "빨간 K(K♥, K♦)를 -1점으로 계산합니다(카보 방식).",
     "snapDiscardEnabled": "버림 더미와 같은 숫자를 차례가 아니어도 즉시 버립니다.",
     "dealerChoosesContract": "고정 순서 대신 딜러가 남은 계약 중 선택합니다.",
-    "doublingEnabled": "점수 차이를 더블·리더블할 수 있습니다."
+    "doublingEnabled": "점수 차이를 더블·리더블할 수 있습니다.",
+    "goFishNoBluff": "손에 든 숫자만 요청할 수 있습니다.",
+    "goFishTwoCardBooks": "북이 같은 숫자 4장이 아니라 2장 한 쌍입니다."
   },
   "groupTitles": {
     "betting": "베팅 및 족보 규칙",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "켜짐: 플레이어 간 점수 차이를 더블·리더블할 수 있습니다.",
       "false": "꺼짐: 더블 없이 일반 채점합니다."
+    },
+    "goFishNoBluff": {
+      "true": "켜짐: 손에 있는 숫자만 요청합니다.",
+      "false": "꺼짐: 아직 남아 있는 아무 숫자나 요청할 수 있어 블러핑도 됩니다."
+    },
+    "goFishTwoCardBooks": {
+      "true": "켜짐: 쌍이 생기면 바로 북으로 내려놓습니다.",
+      "false": "꺼짐: 북을 만들려면 같은 숫자 4장이 모두 필요합니다."
     }
   },
   "locale": "ko"

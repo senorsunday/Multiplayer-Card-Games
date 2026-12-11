@@ -218,7 +218,12 @@
     "verbToCrib": "A la Cuna",
     "verbPeg": "Jugar",
     "verbRace": "Lanzar",
-    "verbClimb": "Superar"
+    "verbClimb": "Superar",
+    "askForRankFormat": "Pedir %1$s",
+    "askSeatFormat": "Pedir a %1$s (%2$d)",
+    "chooseAnotherRank": "Otro valor",
+    "goFish": "Ve a pescar",
+    "verbAskFor": "Pedir"
   },
   "hints": {
     "dealComplete": "Mano completada",
@@ -238,7 +243,8 @@
     "noLegalCardPlay": "Sin carta jugable — usa los botones arriba",
     "cardsCannotPlay": "No se pueden jugar cartas en esta fase.",
     "moveNotLegal": "Esa jugada no es válida ahora.",
-    "cardCannotPlay": "Esa carta no se puede jugar ahora."
+    "cardCannotPlay": "Esa carta no se puede jugar ahora.",
+    "chooseAskTarget": "Elige arriba a quién pedir"
   },
   "banners": {
     "dealPrefixFormat": "Mano #%d",
@@ -281,7 +287,9 @@
     "cribbagePeggingFormat": "Cribbage: %d/31 • Corte: %s • Pts: %d",
     "cribbageComplete": "¡Recuento de Cribbage completado!",
     "ninetyNineStatusFormat": "Total: %d/%d • Vidas: %d",
-    "dealCompleteUpdatedFormat": "¡Mano #%d completa! Marcador actualizado."
+    "dealCompleteUpdatedFormat": "¡Mano #%d completa! Marcador actualizado.",
+    "goFishStatusFormat": "Libros: %1$d • Mazo: %2$d",
+    "goFishAskWhomFormat": "¿A quién pides %1$s?"
   },
   "tableUi": {
     "privacyPromptFormat": "Mano oculta por privacidad. Pasa la pantalla a %s.",

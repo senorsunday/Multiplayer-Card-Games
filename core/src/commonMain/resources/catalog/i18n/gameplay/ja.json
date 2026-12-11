@@ -219,7 +219,12 @@
     "verbToCrib": "クリブへ",
     "verbPeg": "ペグする",
     "verbRace": "出す",
-    "verbClimb": "上回る"
+    "verbClimb": "上回る",
+    "askForRankFormat": "%1$s を聞く",
+    "askSeatFormat": "%1$s に聞く (%2$d)",
+    "chooseAnotherRank": "別のランク",
+    "goFish": "ゴーフィッシュ",
+    "verbAskFor": "聞く"
   },
   "hints": {
     "dealComplete": "ディール終了",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "出せるカードがありません — 上のアクションボタンを使用してください",
     "cardsCannotPlay": "このフェーズではカードを出せません。",
     "moveNotLegal": "その手は現在ルール上できません。",
-    "cardCannotPlay": "そのカードは今出せません。"
+    "cardCannotPlay": "そのカードは今出せません。",
+    "chooseAskTarget": "上で聞く相手を選んでください"
   },
   "banners": {
     "dealPrefixFormat": "ディール #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "ペギング: %d/31 • スターター: %s • 獲得点: %d",
     "cribbageComplete": "クリベッジの得点計算完了！",
     "ninetyNineStatusFormat": "合計: %d/%d • ライフ: %d",
-    "dealCompleteUpdatedFormat": "ディール #%d 終了！スコアを更新しました。"
+    "dealCompleteUpdatedFormat": "ディール #%d 終了！スコアを更新しました。",
+    "goFishStatusFormat": "ブック: %1$d • 山札: %2$d",
+    "goFishAskWhomFormat": "%1$s を誰に聞く？"
   },
   "tableUi": {
     "privacyPromptFormat": "プライバシー保護のため手札を隠しています。%s に端末を渡してください。",

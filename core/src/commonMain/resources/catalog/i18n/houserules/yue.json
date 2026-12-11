@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "紅K計-1分",
     "snapDiscardEnabled": "搶先補棄同點牌",
     "dealerChoosesContract": "莊家自選合約",
-    "doublingEnabled": "加倍與再加倍"
+    "doublingEnabled": "加倍與再加倍",
+    "goFishNoBluff": "唔准吹牛",
+    "goFishTwoCardBooks": "兩張成套"
   },
   "descriptions": {
     "trumpMode": "決定每一局點樣揀王牌花色。",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "紅K（K♥, K♦）計-1分（Cambio/Tamalou 玩法）。",
     "snapDiscardEnabled": "唔係自己回合都可以搶先棄走同點數牌。",
     "dealerChoosesContract": "由莊家自選剩低嘅合約而唔係固定輪流。",
-    "doublingEnabled": "容許玩家之間將分數差距加倍同再加倍。"
+    "doublingEnabled": "容許玩家之間將分數差距加倍同再加倍。",
+    "goFishNoBluff": "只可以要你手上已經有嘅點數。",
+    "goFishTwoCardBooks": "一套係同點數嘅一對，唔使四張。"
   },
   "groupTitles": {
     "betting": "下注與牌型規則",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "開啟：玩家之間可以對分數差距加倍同再加倍。",
       "false": "關閉：唔設加倍。"
+    },
+    "goFishNoBluff": {
+      "true": "開: 只可以要手上有嘅點數。",
+      "false": "關: 可以要任何仲喺局入面嘅點數，吹牛都得。"
+    },
+    "goFishTwoCardBooks": {
+      "true": "開: 一湊夠一對就即刻當一套放低。",
+      "false": "關: 一套要同點數嘅全部四張。"
     }
   },
   "locale": "yue"

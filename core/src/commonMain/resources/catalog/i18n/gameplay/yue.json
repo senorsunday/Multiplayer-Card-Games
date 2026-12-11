@@ -219,7 +219,12 @@
     "verbToCrib": "放入底牌箱",
     "verbPeg": "打點",
     "verbRace": "搶出",
-    "verbClimb": "大佢"
+    "verbClimb": "大佢",
+    "askForRankFormat": "要 %1$s",
+    "askSeatFormat": "問 %1$s 要 (%2$d)",
+    "chooseAnotherRank": "揀第個點數",
+    "goFish": "去釣魚",
+    "verbAskFor": "要牌"
   },
   "hints": {
     "dealComplete": "呢局打完",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "冇合法手牌可以出 — 請用上面嘅操作掣",
     "cardsCannotPlay": "呢個階段唔出得牌。",
     "moveNotLegal": "而家唔可以行呢步。",
-    "cardCannotPlay": "張牌而家唔出得。"
+    "cardCannotPlay": "張牌而家唔出得。",
+    "chooseAskTarget": "喺上面揀問邊個要牌"
   },
   "banners": {
     "dealPrefixFormat": "第 %d 局",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "克里比奇打點：%d/31 • 開牌：%s • 得分：%d",
     "cribbageComplete": "克里比奇攤牌計完分！",
     "ninetyNineStatusFormat": "累積點數：%d/%d • 條命：%d",
-    "dealCompleteUpdatedFormat": "第 %d 局打完！分數已更新。"
+    "dealCompleteUpdatedFormat": "第 %d 局打完！分數已更新。",
+    "goFishStatusFormat": "成套: %1$d • 牌堆: %2$d",
+    "goFishAskWhomFormat": "問邊個要 %1$s？"
   },
   "tableUi": {
     "privacyPromptFormat": "為免睇到牌已收埋手牌。請將螢幕交畀 %s。",

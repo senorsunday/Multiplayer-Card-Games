@@ -219,7 +219,12 @@
     "verbToCrib": "إلى الكريب",
     "verbPeg": "سجّل",
     "verbRace": "سابق",
-    "verbClimb": "تغلّب"
+    "verbClimb": "تغلّب",
+    "askForRankFormat": "اطلب %1$s",
+    "askSeatFormat": "اطلب من %1$s (%2$d)",
+    "chooseAnotherRank": "رتبة أخرى",
+    "goFish": "اذهب للصيد",
+    "verbAskFor": "اطلب"
   },
   "hints": {
     "dealComplete": "انتهت الجولة",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "لا ورقة قانونية للعب — استخدم أزرار الإجراءات أعلاه",
     "cardsCannotPlay": "لا يمكن لعب الأوراق في هذه المرحلة.",
     "moveNotLegal": "هذه النقلة غير قانونية الآن.",
-    "cardCannotPlay": "لا يمكن لعب هذه الورقة الآن."
+    "cardCannotPlay": "لا يمكن لعب هذه الورقة الآن.",
+    "chooseAskTarget": "اختر في الأعلى من تطلب منه"
   },
   "banners": {
     "dealPrefixFormat": "الجولة #%d",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "تسجيل كريبج: %d/31 • البادئة: %s • النقاط: %d",
     "cribbageComplete": "اكتمل عرض الكريبج!",
     "ninetyNineStatusFormat": "المجموع الجاري: %d/%d • الأرواح: %d",
-    "dealCompleteUpdatedFormat": "اكتملت الجولة #%d! تم تحديث النقاط."
+    "dealCompleteUpdatedFormat": "اكتملت الجولة #%d! تم تحديث النقاط.",
+    "goFishStatusFormat": "الكتب: %1$d • الرزمة: %2$d",
+    "goFishAskWhomFormat": "ممن تطلب %1$s؟"
   },
   "tableUi": {
     "privacyPromptFormat": "الأوراق مخفية للخصوصية. مرّر الشاشة إلى %s.",

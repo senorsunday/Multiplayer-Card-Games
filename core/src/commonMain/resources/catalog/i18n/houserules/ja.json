@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "赤のK＝-1点",
     "snapDiscardEnabled": "ターン外スナップ捨て札",
     "dealerChoosesContract": "親がコントラクト選択",
-    "doublingEnabled": "ダブル・リダブル"
+    "doublingEnabled": "ダブル・リダブル",
+    "goFishNoBluff": "ブラフなし",
+    "goFishTwoCardBooks": "2枚ブック"
   },
   "descriptions": {
     "trumpMode": "各ディールの切り札スートをどう決めるか設定します。",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "赤のK（K♥, K♦）を-1点にします（カボ方式）。",
     "snapDiscardEnabled": "場と同じ数字を自分の手番外でも即座に捨てられます。",
     "dealerChoosesContract": "固定順ではなく親が残りコントラクトから選びます。",
-    "doublingEnabled": "得点差のダブル・リダブルを許可します。"
+    "doublingEnabled": "得点差のダブル・リダブルを許可します。",
+    "goFishNoBluff": "手札にあるランクしか聞けません。",
+    "goFishTwoCardBooks": "ブックは同じランク4枚ではなく2枚のペアです。"
   },
   "groupTitles": {
     "betting": "ベット＆ハンド設定",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "オン：プレイヤー間で得点差をダブル・リダブルできます。",
       "false": "オフ：ダブルなしで通常採点します。"
+    },
+    "goFishNoBluff": {
+      "true": "オン: 手札にあるランクだけを聞きます。",
+      "false": "オフ: まだ場に残っているランクなら何でも聞けます。ブラフも可能です。"
+    },
+    "goFishTwoCardBooks": {
+      "true": "オン: ペアがそろうとすぐにブックとして出します。",
+      "false": "オフ: ブックには同じランクが4枚必要です。"
     }
   },
   "locale": "ja"

@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Pulang Hari = -1",
     "snapDiscardEnabled": "Mabilisang Tapon sa Labas ng Turno",
     "dealerChoosesContract": "Dealer ang Pipili ng Kontrata",
-    "doublingEnabled": "Pagdoble at Redouble"
+    "doublingEnabled": "Pagdoble at Redouble",
+    "goFishNoBluff": "Walang Pambobola",
+    "goFishTwoCardBooks": "Libro ng 2 Baraha"
   },
   "descriptions": {
     "trumpMode": "Paano itinatakda ang trump suit sa bawat round.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "May -1 puntos ang mga Pulang Hari (K♥, K♦) tulad ng Cambio/Tamalou.",
     "snapDiscardEnabled": "Puwedeng itapon agad ang kaparehong baraha kahit wala sa turno.",
     "dealerChoosesContract": "Ang dealer ang pumipili ng kontrata imbes na nakapirming ikot.",
-    "doublingEnabled": "Pinapayagan ang pagdoble at redouble ng diperensya ng iskor."
+    "doublingEnabled": "Pinapayagan ang pagdoble at redouble ng diperensya ng iskor.",
+    "goFishNoBluff": "Maaari ka lang humingi ng ranggong hawak mo na.",
+    "goFishTwoCardBooks": "Ang isang libro ay pares ng parehong ranggo sa halip na apat."
   },
   "groupTitles": {
     "betting": "Tayaan at Patakaran ng Kamay",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Naka-on: Pinapayagan ang pagdoble at redouble ng mga puntos.",
       "false": "Naka-off: Walang pagdodoble ng iskor."
+    },
+    "goFishNoBluff": {
+      "true": "Bukas: humihingi ka lang ng ranggong nasa kamay mo.",
+      "false": "Sarado: puwede kang humingi ng anumang ranggong nasa laro pa, kahit pambobola."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Bukas: bawat pares ay ibinababa agad bilang libro.",
+      "false": "Sarado: kailangan ng libro ang lahat ng apat na baraha ng isang ranggo."
     }
   },
   "locale": "tl"

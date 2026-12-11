@@ -218,7 +218,12 @@
     "verbToCrib": "In den Crib",
     "verbPeg": "Legen",
     "verbRace": "Legen",
-    "verbClimb": "Überbieten"
+    "verbClimb": "Überbieten",
+    "askForRankFormat": "Nach %1$s fragen",
+    "askSeatFormat": "%1$s fragen (%2$d)",
+    "chooseAnotherRank": "Anderer Rang",
+    "goFish": "Zieh eine Karte",
+    "verbAskFor": "Fragen"
   },
   "hints": {
     "dealComplete": "Runde beendet",
@@ -238,7 +243,8 @@
     "noLegalCardPlay": "Keine spielbare Karte — nutze die Buttons oben",
     "cardsCannotPlay": "In dieser Phase können keine Karten gespielt werden.",
     "moveNotLegal": "Dieser Zug ist aktuell nicht erlaubt.",
-    "cardCannotPlay": "Diese Karte kann gerade nicht gespielt werden."
+    "cardCannotPlay": "Diese Karte kann gerade nicht gespielt werden.",
+    "chooseAskTarget": "Wähle oben, wen du fragst"
   },
   "banners": {
     "dealPrefixFormat": "Runde #%d",
@@ -281,7 +287,9 @@
     "cribbagePeggingFormat": "Cribbage: %d/31 • Starter: %s • Pkt.: %d",
     "cribbageComplete": "Cribbage-Wertung abgeschlossen!",
     "ninetyNineStatusFormat": "Summe: %d/%d • Leben: %d",
-    "dealCompleteUpdatedFormat": "Runde #%d beendet! Punkte aktualisiert."
+    "dealCompleteUpdatedFormat": "Runde #%d beendet! Punkte aktualisiert.",
+    "goFishStatusFormat": "Quartette: %1$d • Stapel: %2$d",
+    "goFishAskWhomFormat": "Wen nach %1$s fragen?"
   },
   "tableUi": {
     "privacyPromptFormat": "Hand verborgen. Gib das Gerät weiter an %s.",

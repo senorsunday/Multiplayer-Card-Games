@@ -219,7 +219,12 @@
     "verbToCrib": "放入底牌箱",
     "verbPeg": "打点",
     "verbRace": "抢出",
-    "verbClimb": "压牌"
+    "verbClimb": "压牌",
+    "askForRankFormat": "要 %1$s",
+    "askSeatFormat": "向 %1$s 要 (%2$d)",
+    "chooseAnotherRank": "换个点数",
+    "goFish": "去钓鱼",
+    "verbAskFor": "要牌"
   },
   "hints": {
     "dealComplete": "本局已结束",
@@ -239,7 +244,8 @@
     "noLegalCardPlay": "当前无合法手牌可出 — 请使用上方操作按钮",
     "cardsCannotPlay": "当前阶段不可出牌。",
     "moveNotLegal": "该操作当前不符合规则。",
-    "cardCannotPlay": "这张牌目前不能打出。"
+    "cardCannotPlay": "这张牌目前不能打出。",
+    "chooseAskTarget": "在上方选择向谁要牌"
   },
   "banners": {
     "dealPrefixFormat": "第 %d 局",
@@ -282,7 +288,9 @@
     "cribbagePeggingFormat": "克里比奇打点：%d/31 • 翻开牌：%s • 得分：%d",
     "cribbageComplete": "克里比奇摊牌计分完成！",
     "ninetyNineStatusFormat": "累计点数：%d/%d • 生命：%d",
-    "dealCompleteUpdatedFormat": "第 %d 局结束！分数已更新。"
+    "dealCompleteUpdatedFormat": "第 %d 局结束！分数已更新。",
+    "goFishStatusFormat": "成套: %1$d • 牌堆: %2$d",
+    "goFishAskWhomFormat": "向谁要 %1$s？"
   },
   "tableUi": {
     "privacyPromptFormat": "为保护隐私已隐藏手牌。请将屏幕交给 %s。",

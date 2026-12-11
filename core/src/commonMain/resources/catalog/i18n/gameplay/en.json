@@ -218,7 +218,12 @@
     "verbToCrib": "To Crib",
     "verbPeg": "Peg",
     "verbRace": "Race",
-    "verbClimb": "Climb"
+    "verbClimb": "Climb",
+    "askForRankFormat": "Ask for %1$s",
+    "askSeatFormat": "Ask %1$s (%2$d)",
+    "chooseAnotherRank": "Other rank",
+    "goFish": "Go Fish",
+    "verbAskFor": "Ask"
   },
   "hints": {
     "dealComplete": "Deal complete",
@@ -238,7 +243,8 @@
     "noLegalCardPlay": "No legal card play — use action buttons above",
     "cardsCannotPlay": "Cards cannot be played in this phase.",
     "moveNotLegal": "That move is not legal right now.",
-    "cardCannotPlay": "That card cannot be played right now."
+    "cardCannotPlay": "That card cannot be played right now.",
+    "chooseAskTarget": "Choose whom to ask above"
   },
   "banners": {
     "dealPrefixFormat": "Deal #%d",
@@ -281,7 +287,9 @@
     "cribbagePeggingFormat": "Cribbage Pegging: %d/31 • Starter: %s • Peg Pts: %d",
     "cribbageComplete": "Cribbage Show Complete!",
     "ninetyNineStatusFormat": "Running Total: %d/%d • Lives: %d",
-    "dealCompleteUpdatedFormat": "Deal #%d complete! Scores updated."
+    "dealCompleteUpdatedFormat": "Deal #%d complete! Scores updated.",
+    "goFishStatusFormat": "Books: %1$d • Stock: %2$d",
+    "goFishAskWhomFormat": "Ask whom for %1$s?"
   },
   "tableUi": {
     "privacyPromptFormat": "Hand hidden for privacy. Hand the screen to %s.",

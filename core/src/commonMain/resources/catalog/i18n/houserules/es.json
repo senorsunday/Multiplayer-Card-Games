@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Reyes rojos = -1",
     "snapDiscardEnabled": "Descarte rápido fuera de turno",
     "dealerChoosesContract": "El repartidor elige contrato",
-    "doublingEnabled": "Doblar y redoblar"
+    "doublingEnabled": "Doblar y redoblar",
+    "goFishNoBluff": "Sin faroles",
+    "goFishTwoCardBooks": "Libros de 2 cartas"
   },
   "descriptions": {
     "trumpMode": "Cómo se determina el palo de triunfo en cada mano.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "Los Reyes rojos (K♥, K♦) valen -1 punto (estilo Cambio/Tamalou).",
     "snapDiscardEnabled": "Permite descartar una carta coincidente fuera de turno.",
     "dealerChoosesContract": "El repartidor elige entre los contratos restantes en lugar de rotación fija.",
-    "doublingEnabled": "Permite doblar diferencias de puntuación entre parejas."
+    "doublingEnabled": "Permite doblar diferencias de puntuación entre parejas.",
+    "goFishNoBluff": "Solo puedes pedir un valor que ya tengas en la mano.",
+    "goFishTwoCardBooks": "Un libro es una pareja del mismo valor en lugar de las cuatro."
   },
   "groupTitles": {
     "betting": "Apuestas y reglas de mano",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Activado: los jugadores pueden doblar y redoblar las apuestas de puntuación contra el repartidor.",
       "false": "Desactivado: las manos se puntúan sin doblajes."
+    },
+    "goFishNoBluff": {
+      "true": "Activado: solo pides valores que tienes.",
+      "false": "Desactivado: puedes pedir cualquier valor aún en juego, incluso de farol."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Activado: cada pareja se baja al instante como libro.",
+      "false": "Desactivado: un libro necesita las cuatro cartas de un valor."
     }
   },
   "locale": "es"

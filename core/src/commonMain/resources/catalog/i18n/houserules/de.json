@@ -49,7 +49,9 @@
     "redKingsNegativeOne": "Rote Könige = -1",
     "snapDiscardEnabled": "Schnelles Abwerfen außer der Reihe",
     "dealerChoosesContract": "Geber wählt Spiel",
-    "doublingEnabled": "Verdoppeln & Kontra"
+    "doublingEnabled": "Verdoppeln & Kontra",
+    "goFishNoBluff": "Kein Bluffen",
+    "goFishTwoCardBooks": "2-Karten-Quartette"
   },
   "descriptions": {
     "trumpMode": "Wie die Trumpffarbe in jeder Runde bestimmt wird.",
@@ -101,7 +103,9 @@
     "redKingsNegativeOne": "Rote Könige (K♥, K♦) zählen -1 Punkt (Cambio/Tamalou-Stil).",
     "snapDiscardEnabled": "Passende Karte außer der Reihe auf den Ablagestapel werfen.",
     "dealerChoosesContract": "Geber wählt aus verbleibenden Kontrakten statt fester Reihenfolge.",
-    "doublingEnabled": "Erlaubt paarweises Verdoppeln und Kontra der Punktedifferenz."
+    "doublingEnabled": "Erlaubt paarweises Verdoppeln und Kontra der Punktedifferenz.",
+    "goFishNoBluff": "Du darfst nur nach einem Rang fragen, den du schon hältst.",
+    "goFishTwoCardBooks": "Ein Quartett ist ein Paar gleichen Rangs statt aller vier Karten."
   },
   "groupTitles": {
     "betting": "Einsätze & Handregeln",
@@ -446,6 +450,14 @@
     "doublingEnabled": {
       "true": "Ein: Spieler können Punktedifferenzen gegeneinander verdoppeln und kontern.",
       "false": "Aus: Keine Verdopplung aktiv."
+    },
+    "goFishNoBluff": {
+      "true": "Ein: Fragen nur nach Rängen auf deiner Hand.",
+      "false": "Aus: Du darfst nach jedem Rang fragen, der noch im Spiel ist, auch als Bluff."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Ein: Jedes Paar wird sofort als Quartett abgelegt.",
+      "false": "Aus: Ein Quartett braucht alle vier Karten eines Rangs."
     }
   },
   "locale": "de"
