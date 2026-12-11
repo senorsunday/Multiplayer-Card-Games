@@ -27,6 +27,12 @@ object NfcJoinManager {
             NfcAdapter.FLAG_READER_NFC_F or
             NfcAdapter.FLAG_READER_NFC_V
 
+    /**
+     * Incremented on every reader start/stop so results posted by a reader session that has
+     * since been stopped (or replaced) are dropped on the UI thread instead of being delivered.
+     */
+    private val readerGeneration = java.util.concurrent.atomic.AtomicLong(0L)
+
     fun isNfcSupported(context: Context): Boolean = NfcAdapter.getDefaultAdapter(context) != null
 
     fun isNfcEnabled(context: Context): Boolean = NfcAdapter.getDefaultAdapter(context)?.isEnabled == true
@@ -41,15 +47,19 @@ object NfcJoinManager {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return false
         if (!adapter.isEnabled) return false
 
+        val generation = readerGeneration.incrementAndGet()
         val callback = NfcAdapter.ReaderCallback { tag ->
+            if (readerGeneration.get() != generation) return@ReaderCallback
             if (writeUriPayload != null) {
                 val writeResult = writeUriToTag(tag, writeUriPayload)
                 activity.runOnUiThread {
+                    if (readerGeneration.get() != generation) return@runOnUiThread
                     if (writeResult == null) onTagWritten() else onError(writeResult)
                 }
             } else {
                 val read = readFromNdefTag(tag) ?: readFromPeerHce(tag)
                 activity.runOnUiThread {
+                    if (readerGeneration.get() != generation) return@runOnUiThread
                     if (!read.isNullOrBlank()) {
                         onPayloadRead(read)
                     } else {
@@ -65,6 +75,8 @@ object NfcJoinManager {
     }
 
     fun stopReaderMode(activity: Activity) {
+        // Invalidate in-flight callbacks before disabling, so a read already posted to the UI thread is dropped.
+        readerGeneration.incrementAndGet()
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
         runCatching { adapter.disableReaderMode(activity) }
     }
@@ -102,31 +114,49 @@ object NfcJoinManager {
     private const val MAX_HCE_CHUNK_BYTES = 220
     private const val MAX_HCE_APDU_ROUNDS = 256
 
+    private fun isGamePayload(text: String): Boolean =
+        text.contains("MCGJ2:") || text.contains("MCGT1:") ||
+            text.contains("MCG1:") || text.startsWith("mcg://", ignoreCase = true)
+
+    /**
+     * Returns the first record carrying a Multiplayer Card Games payload. Unrelated records (for
+     * example a website URI ahead of a turn URI) are skipped; if no record matches, the first
+     * readable URI/Text record is returned so other supported formats still reach the router.
+     */
     private fun extractFromNdefMessage(message: NdefMessage): String? {
         val records = message.records
         val limit = minOf(records.size, MAX_NDEF_RECORDS)
+        var fallback: String? = null
         for (i in 0 until limit) {
             val record = records[i]
             val payload = record.payload
             if (payload.size > MAX_NFC_PAYLOAD_BYTES) continue
-            record.toUri()?.toString()?.takeIf { it.isNotBlank() && it.length <= MAX_NFC_PAYLOAD_BYTES }?.let { return it }
+            val uri = record.toUri()?.toString()?.takeIf { it.isNotBlank() && it.length <= MAX_NFC_PAYLOAD_BYTES }
+            if (uri != null) {
+                if (isGamePayload(uri.trim())) return uri
+                if (fallback == null) fallback = uri
+                continue
+            }
             if (record.tnf == NdefRecord.TNF_WELL_KNOWN && record.type.contentEquals(NdefRecord.RTD_TEXT)) {
                 if (payload.isNotEmpty()) {
-                    val langLen = payload[0].toInt() and 0x3F
+                    // NFC Forum Text RTD status byte: bit 7 selects UTF-16, bits 0-5 hold the language code length.
+                    val status = payload[0].toInt()
+                    val langLen = status and 0x3F
+                    val charset = if ((status and 0x80) != 0) StandardCharsets.UTF_16 else StandardCharsets.UTF_8
                     if (payload.size > 1 + langLen) {
-                        val text = String(payload, 1 + langLen, payload.size - 1 - langLen, StandardCharsets.UTF_8)
-                        if (text.isNotBlank()) return text
+                        val text = String(payload, 1 + langLen, payload.size - 1 - langLen, charset)
+                        if (text.isNotBlank()) {
+                            if (isGamePayload(text.trim())) return text
+                            if (fallback == null) fallback = text
+                            continue
+                        }
                     }
                 }
             }
             val rawText = String(payload, StandardCharsets.UTF_8).trim()
-            if (rawText.contains("MCGJ2:") || rawText.contains("MCGT1:") ||
-                rawText.contains("MCG1:") || rawText.startsWith("mcg://", ignoreCase = true)
-            ) {
-                return rawText
-            }
+            if (isGamePayload(rawText)) return rawText
         }
-        return null
+        return fallback
     }
 
     private fun readFromPeerHce(tag: Tag): String? {

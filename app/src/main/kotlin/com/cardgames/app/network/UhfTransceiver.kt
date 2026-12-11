@@ -10,6 +10,7 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.cardgames.core.protocol.UhfAcousticModem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,12 +52,30 @@ class UhfTransceiver(
     private val listenGeneration = AtomicInteger(0)
     @Volatile private var lastAckedPacketId: Int = -1
     @Volatile private var activeRecorder: AudioRecord? = null
+    /** Playbacks (packet or ACK) currently using the speaker; [UhfTransceiverStatus.isTransmitting] while > 0. */
+    private val activePlaybacks = AtomicInteger(0)
     private var listenJob: Job? = null
     private var transmitJob: Job? = null
     private var ackJob: Job? = null
 
+    private companion object {
+        /** Peer decode + reply latency allowed on top of the ACK burst itself. */
+        const val ACK_TURNAROUND_MS = 1_500L
+    }
+
     fun hasRecordAudioPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun beginPlayback() {
+        activePlaybacks.incrementAndGet()
+        _status.update { it.copy(isTransmitting = true) }
+    }
+
+    private fun endPlayback() {
+        val remaining = activePlaybacks.decrementAndGet().coerceAtLeast(0)
+        // Another playback (packet or ACK) may still own the speaker: keep the flag until all finish.
+        _status.update { it.copy(isTransmitting = remaining > 0 || activePlaybacks.get() > 0) }
+    }
 
     fun startListening(
         band: UhfAcousticModem.UhfBand,
@@ -63,20 +83,24 @@ class UhfTransceiver(
     ) {
         stopListening()
         if (!hasRecordAudioPermission()) {
-            _status.value = _status.value.copy(isListening = false, lastError = "Microphone permission required")
+            _status.update { it.copy(isListening = false, lastError = "Microphone permission required") }
             return
         }
         val gen = listenGeneration.incrementAndGet()
         val demod = UhfAcousticModem.StreamDemodulator(band)
-        _status.value = _status.value.copy(
-            isListening = true,
-            signalLevel = 0f,
-            chunksReceived = 0,
-            chunksExpected = 0,
-            lastError = null
-        )
+        _status.update {
+            it.copy(
+                isListening = true,
+                signalLevel = 0f,
+                chunksReceived = 0,
+                chunksExpected = 0,
+                lastError = null
+            )
+        }
 
         listenJob = scope.launch(Dispatchers.Default) {
+            // Packet deliveries are children of this listen job, so stopListening() cancels queued ones.
+            val listenScope: CoroutineScope = this
             val minBuf = AudioRecord.getMinBufferSize(
                 UhfAcousticModem.SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -86,7 +110,7 @@ class UhfTransceiver(
             val recorder = createBestAudioRecord(minBuf * 2)
             if (recorder == null) {
                 if (listenGeneration.get() == gen) {
-                    _status.value = _status.value.copy(isListening = false, lastError = "Audio recorder unavailable")
+                    _status.update { it.copy(isListening = false, lastError = "Audio recorder unavailable") }
                 }
                 return@launch
             }
@@ -95,6 +119,12 @@ class UhfTransceiver(
                 return@launch
             }
             activeRecorder = recorder
+            // stopListening() may have run between the check above and publishing the recorder.
+            if (listenGeneration.get() != gen) {
+                if (activeRecorder === recorder) activeRecorder = null
+                runCatching { recorder.release() }
+                return@launch
+            }
             val readBuf = ShortArray(2048)
 
             try {
@@ -111,8 +141,8 @@ class UhfTransceiver(
                                 if (packet.type == UhfAcousticModem.PacketType.ACK) {
                                     lastAckedPacketId = packet.packetId
                                 }
-                                scope.launch(Dispatchers.Main) {
-                                    if (listenGeneration.get() == gen) {
+                                listenScope.launch(Dispatchers.Main) {
+                                    if (isActive && listenGeneration.get() == gen) {
                                         onPacketReceived(packet)
                                     }
                                 }
@@ -120,24 +150,31 @@ class UhfTransceiver(
                         )
                         val (rxDone, rxTotal) = demod.chunkProgress
                         if (listenGeneration.get() == gen) {
-                            _status.value = _status.value.copy(
-                                signalLevel = demod.lastSignalLevel,
-                                chunksReceived = rxDone,
-                                chunksExpected = rxTotal,
-                                crcErrors = demod.crcErrorsDetected
-                            )
+                            _status.update {
+                                it.copy(
+                                    signalLevel = demod.lastSignalLevel,
+                                    chunksReceived = rxDone,
+                                    chunksExpected = rxTotal,
+                                    crcErrors = demod.crcErrorsDetected
+                                )
+                            }
                         }
+                    } else if (n == AudioRecord.ERROR_DEAD_OBJECT || n == AudioRecord.ERROR_INVALID_OPERATION) {
+                        // This recorder can never deliver audio again: end the session and surface why.
+                        throw IllegalStateException("Microphone capture stopped (AudioRecord error $n)")
                     } else if (n < 0) {
                         delay(25L)
                     }
                 }
             } catch (_: SecurityException) {
                 if (listenGeneration.get() == gen) {
-                    _status.value = _status.value.copy(isListening = false, lastError = "Microphone permission required")
+                    _status.update { it.copy(isListening = false, lastError = "Microphone permission required") }
                 }
+            } catch (c: CancellationException) {
+                throw c
             } catch (t: Throwable) {
                 if (listenGeneration.get() == gen) {
-                    _status.value = _status.value.copy(isListening = false, lastError = t.message ?: "Audio record error")
+                    _status.update { it.copy(isListening = false, lastError = t.message ?: "Audio record error") }
                 }
             } finally {
                 if (activeRecorder === recorder) activeRecorder = null
@@ -146,12 +183,14 @@ class UhfTransceiver(
                 readBuf.fill(0)
                 demod.reset()
                 if (listenGeneration.get() == gen) {
-                    _status.value = _status.value.copy(
-                        isListening = false,
-                        signalLevel = 0f,
-                        chunksReceived = 0,
-                        chunksExpected = 0
-                    )
+                    _status.update {
+                        it.copy(
+                            isListening = false,
+                            signalLevel = 0f,
+                            chunksReceived = 0,
+                            chunksExpected = 0
+                        )
+                    }
                 }
             }
         }
@@ -162,14 +201,20 @@ class UhfTransceiver(
         runCatching { activeRecorder?.stop() }
         listenJob?.cancel()
         listenJob = null
-        _status.value = _status.value.copy(
-            isListening = false,
-            signalLevel = 0f,
-            chunksReceived = 0,
-            chunksExpected = 0
-        )
+        _status.update {
+            it.copy(
+                isListening = false,
+                signalLevel = 0f,
+                chunksReceived = 0,
+                chunksExpected = 0
+            )
+        }
     }
 
+    /**
+     * Transmits [payload]. Retries (narrowband default: 2 attempts) are ACK-based, so they only apply
+     * while this transceiver is listening; with capture off the send is explicitly unacknowledged.
+     */
     fun transmitPacket(
         type: UhfAcousticModem.PacketType,
         payload: ByteArray,
@@ -180,60 +225,86 @@ class UhfTransceiver(
         transmitJob?.cancel()
         val id = ((packetCounter.getAndIncrement() - 1) and 0x7F) + 1
         lastAckedPacketId = -1
+        // Without a receive job nothing can observe the peer's ACK, so never retry blindly.
+        val canObserveAck = _status.value.isListening
         transmitJob = scope.launch(Dispatchers.Default) {
             val bursts = runCatching {
                 UhfAcousticModem.modulatePacket(type, payload, band, packetId = id)
             }.getOrNull()
             if (bursts == null) {
-                _status.value = _status.value.copy(isTransmitting = false, lastError = "Payload too large for acoustic transfer")
+                _status.update { it.copy(lastError = "Payload too large for acoustic transfer") }
                 withContext(Dispatchers.Main) { onComplete(false) }
                 return@launch
             }
             var ok = true
-            val attempts = maxAttempts.coerceIn(1, 3)
+            val attempts = if (canObserveAck) maxAttempts.coerceIn(1, 3) else 1
             try {
                 for (attempt in 1..attempts) {
                     if (!isActive || lastAckedPacketId == id) break
-                    _status.value = _status.value.copy(
-                        isTransmitting = true,
-                        transmitChunkIndex = 0,
-                        transmitChunkTotal = bursts.size,
-                        retryAttempt = attempt,
-                        lastError = null
-                    )
-                    for ((idx, burst) in bursts.withIndex()) {
-                        if (!isActive) {
-                            ok = false
-                            break
+                    _status.update {
+                        it.copy(
+                            transmitChunkIndex = 0,
+                            transmitChunkTotal = bursts.size,
+                            retryAttempt = attempt,
+                            lastError = null
+                        )
+                    }
+                    beginPlayback()
+                    try {
+                        for ((idx, burst) in bursts.withIndex()) {
+                            if (!isActive) {
+                                ok = false
+                                break
+                            }
+                            _status.update { it.copy(transmitChunkIndex = idx + 1) }
+                            playPcmBurst(burst)
+                            if (idx < bursts.lastIndex) {
+                                delay(if (band == UhfAcousticModem.UhfBand.NARROWBAND_VOICE) 180L else 120L)
+                            }
                         }
-                        _status.value = _status.value.copy(transmitChunkIndex = idx + 1)
-                        playPcmBurst(burst)
-                        if (idx < bursts.lastIndex) {
-                            delay(if (band == UhfAcousticModem.UhfBand.NARROWBAND_VOICE) 180L else 120L)
-                        }
+                    } finally {
+                        endPlayback()
                     }
                     if (!ok || attempt >= attempts) break
-                    _status.value = _status.value.copy(isTransmitting = false)
-                    delay(900L)
+                    awaitAck(id, ackWindowMs(id, band))
                 }
+            } catch (c: CancellationException) {
+                ok = false
+                throw c
             } catch (t: Throwable) {
                 ok = false
-                _status.value = _status.value.copy(lastError = t.message ?: "Audio transmit error")
+                _status.update { it.copy(lastError = t.message ?: "Audio transmit error") }
             } finally {
-                _status.value = _status.value.copy(
-                    isTransmitting = false,
-                    transmitChunkIndex = 0,
-                    transmitChunkTotal = 0,
-                    retryAttempt = 0
-                )
+                _status.update {
+                    it.copy(
+                        transmitChunkIndex = 0,
+                        transmitChunkTotal = 0,
+                        retryAttempt = 0
+                    )
+                }
                 withContext(Dispatchers.Main) { onComplete(ok) }
             }
+        }
+    }
+
+    /** Receive window after playback: the peer's full ACK burst plus turnaround time. */
+    private fun ackWindowMs(packetId: Int, band: UhfAcousticModem.UhfBand): Long {
+        val ackSamples = runCatching { UhfAcousticModem.modulateAck(packetId, band).size }.getOrDefault(0)
+        val ackDurationMs = ackSamples.toLong() * 1000L / UhfAcousticModem.SAMPLE_RATE
+        return ackDurationMs + ACK_TURNAROUND_MS
+    }
+
+    private suspend fun awaitAck(packetId: Int, windowMs: Long) {
+        val deadline = System.currentTimeMillis() + windowMs
+        while (lastAckedPacketId != packetId && System.currentTimeMillis() < deadline) {
+            delay(50L)
         }
     }
 
     /**
      * Plays the ACK for [packetId]. [onComplete] runs once playback has finished (or was skipped or
      * stopped), so callers can wait for the ACK before closing the UI that owns this transceiver.
+     * Playback failures are reported as ACK errors and never escape the job.
      */
     fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: () -> Unit = {}) {
         ackJob?.cancel()
@@ -241,12 +312,16 @@ class UhfTransceiver(
             try {
                 if (_status.value.isTransmitting) return@launch
                 val burst = UhfAcousticModem.modulateAck(packetId, band)
-                _status.value = _status.value.copy(isTransmitting = true)
+                beginPlayback()
                 try {
                     playPcmBurst(burst)
                 } finally {
-                    _status.value = _status.value.copy(isTransmitting = false)
+                    endPlayback()
                 }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (t: Throwable) {
+                _status.update { it.copy(lastError = "ACK playback failed: ${t.message ?: "audio error"}") }
             } finally {
                 onComplete()
             }

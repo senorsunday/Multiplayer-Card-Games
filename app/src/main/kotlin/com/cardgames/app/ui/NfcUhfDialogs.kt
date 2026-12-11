@@ -89,15 +89,20 @@ fun NfcJoinDialog(
                     activity?.let { NfcJoinManager.stopReaderMode(it) }
                     sendExpired = false
                     sendServed = false
-                    NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
+                    val published = NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
                         if (sessionActive) {
                             sendServed = true
                             statusText = "Sent via NFC tap! ✓"
                             isError = false
                         }
                     }
-                    statusText = "Hold the back of your phone against your opponent's phone (with Receive open)."
-                    isError = false
+                    if (published) {
+                        statusText = "Hold the back of your phone against your opponent's phone (with Receive open)."
+                        isError = false
+                    } else {
+                        statusText = "This payload is too large for an NFC tap. Use a QR code, sound, or another connection method instead."
+                        isError = true
+                    }
                 }
                 1 -> {
                     NfcHcePayloadStore.clear()

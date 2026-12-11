@@ -135,7 +135,7 @@ object AppPermissions {
     ): List<String> = when (invite.channel) {
         JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> nearbyPermissionsForSdk(sdkInt)
         JoinInviteCodec.JoinChannel.LOCAL_LAN -> {
-            if (invite.lanHost.isNotBlank() && invite.lanPort > 0) emptyList()
+            if (invite.lanHost.isNotBlank() && invite.lanPort in 1..65535) emptyList()
             else wifiDiscoveryPermissionsForSdk(sdkInt)
         }
         else -> emptyList()
