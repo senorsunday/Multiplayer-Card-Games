@@ -209,4 +209,77 @@
       } catch (e) { cb(''); }
     }
   };
+  // Audio modem I/O for the shared 4-FSK modem in :core. Samples cross the Wasm boundary as
+  // Base64 of 16-bit little-endian PCM at 44.1 kHz, the rate the modem is built for.
+  window.mcgAudio = {
+    RATE: 44100,
+    ctx: null, stream: null, source: null, proc: null,
+    available() { return !!(window.AudioContext || window.webkitAudioContext); },
+    micAvailable() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext; },
+    context() {
+      if (!this.ctx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        try { this.ctx = new C({ sampleRate: this.RATE }); } catch (e) { this.ctx = new C(); }
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    play(b64, done) {
+      try {
+        const ctx = this.context();
+        const bin = atob(b64);
+        const n = bin.length >> 1;
+        const buf = ctx.createBuffer(1, n, this.RATE);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+          if (v >= 32768) v -= 65536;
+          ch[i] = v / 32768;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.onended = () => done();
+        src.start();
+      } catch (e) { done(); }
+    },
+    listen(onChunk, onError) {
+      this.stop();
+      const ctx = this.context();
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+        .then((stream) => {
+          this.stream = stream;
+          this.source = ctx.createMediaStreamSource(stream);
+          this.proc = ctx.createScriptProcessor(4096, 1, 1);
+          const ratio = ctx.sampleRate / this.RATE;
+          let t = 0;      // read position in the current input block; -1 is the previous block's last sample
+          let prev = 0;
+          this.proc.onaudioprocess = (e) => {
+            const d = e.inputBuffer.getChannelData(0);
+            const at = (k) => (k < 0 ? prev : d[k]);
+            let s = '';
+            // Linear resample to 44.1 kHz when the device runs at another rate.
+            while (t <= d.length - 1) {
+              const i = Math.floor(t), f = t - i;
+              const x = f === 0 ? at(i) : at(i) * (1 - f) + at(i + 1) * f;
+              let v = Math.round(Math.max(-1, Math.min(1, x)) * 32767);
+              if (v < 0) v += 65536;
+              s += String.fromCharCode(v & 255, v >> 8);
+              t += ratio;
+            }
+            t -= d.length;
+            prev = d[d.length - 1];
+            onChunk(btoa(s));
+          };
+          this.source.connect(this.proc);
+          this.proc.connect(ctx.destination);
+        })
+        .catch((e) => onError(String((e && e.message) || e)));
+    },
+    stop() {
+      if (this.proc) { this.proc.disconnect(); this.proc.onaudioprocess = null; this.proc = null; }
+      if (this.source) { this.source.disconnect(); this.source = null; }
+      if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }
+    }
+  };
 })();
