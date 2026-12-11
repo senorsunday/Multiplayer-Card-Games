@@ -508,7 +508,7 @@ object SheddingClimbingEngine {
         if (previous == null) return true
         if (candidate.kind == ComboKind.BOMB_JOKER_ROCKET) return true
         if (candidate.kind == ComboKind.BOMB_FOUR_OF_A_KIND && previous.kind.weight < ComboKind.BOMB_FOUR_OF_A_KIND.weight) {
-            return ruleset.boolRule("fourOfAKindIsBomb", true)
+            return ruleset.boolRule("fourOfAKindIsBomb", false)
         }
         // In 5-card climbing (Big Two), higher 5-card hand categories beat lower 5-card categories
         val fiveCardKinds = setOf(
@@ -1010,7 +1010,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "tien-len", "Tiến Lên", "Fast Vietnamese climbing game with 3+ card straights, Hearts-high suit order, and consecutive-pair bombs.",
             DeckSystemIds.FRENCH_52, 2, 4, setOf(4), "East Asia", setOf("Free-for-All"), setOf("Melding"),
-            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "HEARTS_HIGH", "minStraightLength" to "3"),
+            mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "HEARTS_HIGH", "minStraightLength" to "3", "fourOfAKindIsBomb" to "true"),
             "Be first to empty your Hand using singles, pairs, triples, and 3+ straights.", "Beat the prior play by rank or Hearts-high suit tiebreaker.", "2 of Hearts is highest single; 4-of-a-kind bombs chop 2s.",
             setOf("big-two", "dou-dizhu")
         ),
