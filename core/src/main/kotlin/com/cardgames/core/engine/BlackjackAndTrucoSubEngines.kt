@@ -113,7 +113,9 @@ object BlackjackTableSubEngine {
         } else {
             null
         }
-        val playerSeats = if (bankerSeat != null) ordered.filter { it != bankerSeat } else ordered
+        // A seat with a known empty stack cannot cover even a one-chip wager, so it sits this deal out.
+        val playerSeats = (if (bankerSeat != null) ordered.filter { it != bankerSeat } else ordered)
+            .filter { s -> seatStacks[s]?.let { it > 0L } ?: true }
         var cursor = 0
         val hands = linkedMapOf<Int, List<BlackjackSeatHand>>()
         for (s in playerSeats) {
