@@ -438,7 +438,7 @@ object TrucoTableSubEngine {
         val topSides = topSeats.map { trucoSideOf(state, it) }.toSet()
         val trickWinner = if (topSides.size == 1) topSeats.first() else -1
         val nextWinners = state.trickWinners + trickWinner
-        val overallWinner = resolveTrucoWinner(nextWinners, state.manoSeat)
+        val overallWinner = resolveTrucoWinner(nextWinners, state.manoSeat) { trucoSideOf(state, it) }
         val nextLeader = if (trickWinner >= 0) trickWinner else state.manoSeat
 
         return state.copy(
@@ -543,13 +543,21 @@ object TrucoTableSubEngine {
 
     fun totalDealScores(state: TrucoTableDealState): Map<Int, Int> =
         state.hands.keys.associateWith { seat ->
-            val trickPts = if (seat == state.winnerSeat) state.trucoLevel else 0
+            val winner = state.winnerSeat
+            val onWinningSide = winner != null && trucoSideOf(state, seat) == trucoSideOf(state, winner)
+            val trickPts = if (onWinningSide) state.trucoLevel else 0
             trickPts + (state.bonusPointsBySeat[seat] ?: 0)
         }
 
-    private fun resolveTrucoWinner(winners: List<Int>, manoSeat: Int): Int? {
-        val counts = winners.filter { it >= 0 }.groupingBy { it }.eachCount()
-        counts.entries.firstOrNull { it.value >= 2 }?.let { return it.key }
+    /**
+     * Returns a seat of the side that won the deal (the first seat of that side to win a
+     * trick), counting trick wins by side so partners' tricks add up.
+     */
+    private fun resolveTrucoWinner(winners: List<Int>, manoSeat: Int, sideOf: (Int) -> Int): Int? {
+        val counts = winners.filter { it >= 0 }.groupingBy(sideOf).eachCount()
+        counts.entries.firstOrNull { it.value >= 2 }?.let { (side, _) ->
+            return winners.first { it >= 0 && sideOf(it) == side }
+        }
         if (winners.size >= 2) {
             if (winners[0] == -1 && winners[1] >= 0) return winners[1]
             if (winners[0] >= 0 && winners[1] == -1) return winners[0]
