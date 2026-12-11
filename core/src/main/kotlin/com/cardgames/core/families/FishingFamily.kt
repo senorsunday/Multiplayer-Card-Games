@@ -510,7 +510,8 @@ object FishingEngine {
                 val maxCards = cardCounts.values.maxOrNull() ?: 0
                 if (cardCounts.values.count { it == maxCards } == 1) {
                     val w = cardCounts.entries.first { it.value == maxCards }.key
-                    scores[w] = scores.getValue(w) + 3
+                    // Basra awards 30 for the card majority; Casino and Pişti award 3.
+                    scores[w] = scores.getValue(w) + if (state.ruleset.presetId == "basra") 30 else 3
                 }
             }
             if (isPasur) {
