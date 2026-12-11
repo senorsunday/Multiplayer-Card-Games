@@ -796,7 +796,8 @@ object SheddingClimbingEngine {
             val beaters = hand.filter { canDurakBeat(target, it, state.trumpSuit) }
             val nextDef = nextActiveClimbingSeat(state.hands, state.defenderSeat, state.seatCount)
             val undefendedAfterPass = state.tableBouts.count { it.defense == null } + 1
-            val canPass = nextDef != state.defenderSeat && state.hands[nextDef].orEmpty().size >= undefendedAfterPass
+            val canPass = nextDef != state.defenderSeat && state.tableBouts.size < 6 &&
+                state.hands[nextDef].orEmpty().size >= undefendedAfterPass
             val passers = if (canPass) hand.filter { canDurakPassAttack(state, it) } else emptyList()
             return (beaters + passers).distinctBy { it.id }
         }
@@ -832,6 +833,7 @@ object SheddingClimbingEngine {
             val nextDef = nextActiveClimbingSeat(updatedHands, state.defenderSeat, state.seatCount)
             val undefendedAfterPass = state.tableBouts.count { it.defense == null } + 1
             val canPassNow = nextDef != state.defenderSeat &&
+                state.tableBouts.size < 6 &&
                 canDurakPassAttack(state, card) &&
                 updatedHands[nextDef].orEmpty().size >= undefendedAfterPass
             if (canPassNow && !canBeat) {
