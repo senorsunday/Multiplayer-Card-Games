@@ -284,6 +284,11 @@ object FishingEngine {
                     pool += handCard
                 }
             } else if (presetId == "basra" && isBasraUniversalSweeper(handCard) && pool.isNotEmpty()) {
+                // Jack Basra: a Jack taking a lone Jack scores its own bonus (ordinary Jack sweeps do not).
+                val jackBasra = handCard.rank == 11 && pool.size == 1 && pool.first().rank == 11
+                if (jackBasra && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
+                    sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("jackBasraBonus", 20)
+                }
                 seatCaptured += handCard
                 seatCaptured.addAll(pool)
                 pool.clear()
