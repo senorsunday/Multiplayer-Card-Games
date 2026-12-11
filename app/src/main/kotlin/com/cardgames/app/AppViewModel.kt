@@ -27,6 +27,11 @@ import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
 import com.cardgames.core.tutorial.TutorialSessionController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -655,7 +660,18 @@ class AppViewModel(
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
+    /**
+     * Mirrors the coordinator's room state (membership, readiness, votes) into [uiState] for the ViewModel's
+     * lifetime. Unconfined so it needs no Main dispatcher; [MutableStateFlow.update] is thread-safe.
+     */
+    private val roomStateMirrorScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+
     init {
+        roomStateMirrorScope.launch {
+            sessionCoordinator.roomState.collect { room ->
+                _uiState.update { if (it.roomState == room) it else it.copy(roomState = room) }
+            }
+        }
         sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
         sessionCoordinator.onRemoteSeatMove = { matchId, seatIndex, encoded ->
             handleRemoteSeatMove(matchId, seatIndex, encoded)
@@ -857,8 +873,11 @@ class AppViewModel(
         val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
         val gen = pendingJoinGen.incrementAndGet()
 
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
         fun commitDiscoveredJoin(hostPeerId: String?) {
-            if (pendingJoinGen.get() != gen) return
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,
@@ -1255,7 +1274,7 @@ class AppViewModel(
         playMode: PlayMode,
         expectedSeats: Int,
         isPublic: Boolean = false
-    ) {
+    ): Boolean {
         pendingJoinGen.incrementAndGet()
         activeLobbySeatCount = expectedSeats
         val kind = transportKindFor(playMode)
@@ -1321,6 +1340,7 @@ class AppViewModel(
         }
         syncRoomState()
         notifyWebStateChanged()
+        return liveTransport != null || transportFactory == null
     }
 
     fun leaveP2pRoom() {
@@ -1840,6 +1860,8 @@ class AppViewModel(
     /** Post-match 'Switch Game (Keep Room)' flow: returns host & peers to Lobby with new preset while keeping P2P room open (Issue #58). */
     fun switchGameKeepingRoom(preset: PresetMetadata, ruleset: Ruleset = preset.defaultRuleset) {
         val room = sessionCoordinator.roomState.value
+        // A guest leaving through Keep Room would abandon the shared table while everyone else stays in it.
+        if (room.isActive && !room.isHost) return
         val active = _uiState.value.screen as? AppScreen.ActiveTable
         if (active != null) {
             recordLocalMatchOutcomeIfEligible(active.controller)
@@ -2260,7 +2282,10 @@ class AppViewModel(
                 }
                 val hostIp = invite.lanHost.ifBlank { UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1" }
                 val port = invite.lanPort.takeIf { it in 1..65535 } ?: UsbDirectTransport.DEFAULT_USB_TCP_PORT
-                val ok = joinUsbDirectHost(hostIp, port, preset = preset, ruleset = ruleset, asSpectator = asSpectator)
+                val ok = joinUsbDirectHost(
+                    hostIp, port, preset = preset, ruleset = ruleset, asSpectator = asSpectator,
+                    inviteRoomCode = invite.roomCode
+                )
                 if (ok) "Connecting over USB to $hostIp:$port" else null
             }
             JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> {
@@ -2313,7 +2338,7 @@ class AppViewModel(
 
     // --- Direct USB Cable & Direct LAN Host / Join ---
 
-    fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT) {
+    fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT): Boolean {
         pendingJoinGen.incrementAndGet()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
@@ -2362,6 +2387,7 @@ class AppViewModel(
                 roomState = sessionCoordinator.roomState.value
             )
         }
+        return result != null || transportFactory == null
     }
 
     fun joinUsbDirectHost(
@@ -2369,7 +2395,8 @@ class AppViewModel(
         port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
         preset: PresetMetadata? = null,
         ruleset: Ruleset? = null,
-        asSpectator: Boolean = false
+        asSpectator: Boolean = false,
+        inviteRoomCode: String? = null
     ): Boolean {
         val cleanHost = hostIp.trim()
         if (!LocalWebHostServer.isAllowedLocalHostHeader(cleanHost) || port !in 1..65535) {
@@ -2378,11 +2405,15 @@ class AppViewModel(
         }
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
-        val roomCode = st.roomState.roomCode.ifBlank { "USBDIR" }
+        val roomCode = inviteRoomCode?.trim()?.takeIf { it.isNotBlank() }
+            ?: st.roomState.roomCode.ifBlank { "USBDIR" }
         val gen = pendingJoinGen.incrementAndGet()
 
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
         fun commitUsbJoin(hostPeerId: String?) {
-            if (pendingJoinGen.get() != gen) return
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -2390,18 +2421,24 @@ class AppViewModel(
                 asSpectator = asSpectator,
                 sendHello = true
             )
-            if (activeTable != null) {
-                sessionCoordinator.requestResync(activeTable.controller.matchId)
+            // A resync may have replaced the table's controller while the link was dialing: hand off the
+            // table currently on screen if it is still the same match, never the pre-dial snapshot.
+            val currentTable = (_uiState.value.screen as? AppScreen.ActiveTable)
+                ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+            if (currentTable != null) {
+                sessionCoordinator.requestResync(currentTable.controller.matchId)
             }
             _uiState.update { cur ->
+                val onScreenTable = (cur.screen as? AppScreen.ActiveTable)
+                    ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
                 val nextScreen = if (activeTable != null) {
-                    activeTable.copy(isNetworked = true)
+                    onScreenTable?.copy(isNetworked = true) ?: cur.screen
                 } else if (preset != null) {
                     AppScreen.Lobby(preset = preset, ruleset = ruleset ?: preset.defaultRuleset, initialPlayMode = PlayMode.USB_DIRECT_P2P)
                 } else cur.screen
                 cur.copy(
                     screen = nextScreen,
-                    activeSyncMode = if (activeTable != null) PlayMode.USB_DIRECT_P2P else cur.activeSyncMode,
+                    activeSyncMode = if (onScreenTable != null) PlayMode.USB_DIRECT_P2P else cur.activeSyncMode,
                     usbDirectIp = cleanHost,
                     usbDirectPort = port,
                     usbDirectStatus = "Connected over USB ($cleanHost:$port)",
@@ -2486,7 +2523,7 @@ class AppViewModel(
         return true
     }
 
-    fun startLanDirectHost() {
+    fun startLanDirectHost(): Boolean {
         pendingJoinGen.incrementAndGet()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
@@ -2546,6 +2583,7 @@ class AppViewModel(
             }
         }
         syncRoomState()
+        return liveTransport != null || transportFactory == null
     }
 
     fun joinLanDirectHost(
@@ -2565,8 +2603,11 @@ class AppViewModel(
         val roomCode = st.roomState.roomCode.ifBlank { "LAN001" }
         val gen = pendingJoinGen.incrementAndGet()
 
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
         fun commitLanJoin(hostPeerId: String?) {
-            if (pendingJoinGen.get() != gen) return
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -2574,18 +2615,24 @@ class AppViewModel(
                 asSpectator = asSpectator,
                 sendHello = true
             )
-            if (activeTable != null) {
-                sessionCoordinator.requestResync(activeTable.controller.matchId)
+            // A resync may have replaced the table's controller while the link was dialing: hand off the
+            // table currently on screen if it is still the same match, never the pre-dial snapshot.
+            val currentTable = (_uiState.value.screen as? AppScreen.ActiveTable)
+                ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+            if (currentTable != null) {
+                sessionCoordinator.requestResync(currentTable.controller.matchId)
             }
             _uiState.update { cur ->
+                val onScreenTable = (cur.screen as? AppScreen.ActiveTable)
+                    ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
                 val nextScreen = if (activeTable != null) {
-                    activeTable.copy(isNetworked = true)
+                    onScreenTable?.copy(isNetworked = true) ?: cur.screen
                 } else if (preset != null) {
                     AppScreen.Lobby(preset = preset, ruleset = ruleset ?: preset.defaultRuleset, initialPlayMode = PlayMode.LAN_TCP_P2P)
                 } else cur.screen
                 cur.copy(
                     screen = nextScreen,
-                    activeSyncMode = if (activeTable != null) PlayMode.LAN_TCP_P2P else cur.activeSyncMode,
+                    activeSyncMode = if (onScreenTable != null) PlayMode.LAN_TCP_P2P else cur.activeSyncMode,
                     roomState = sessionCoordinator.roomState.value
                 )
             }
@@ -2742,6 +2789,44 @@ class AppViewModel(
         localWebHostServer?.notifyStateChanged()
     }
 
+    /** A seat a browser guest may hold: not AI, not the host, and not owned by a live P2P peer. */
+    private fun isBrowserClaimableSeat(seat: Seat): Boolean =
+        !seat.isAi &&
+            seat.peerId != _uiState.value.profile.publicKeyHex &&
+            (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
+                seat.peerId.startsWith("web-seat-") || seat.peerId.startsWith("local-"))
+
+    /**
+     * True if a browser reservation for [seatIdx] still belongs to that seat at the current table (or lobby).
+     * Reservations can go stale when the host switches games or a match assigns the seat to someone else.
+     */
+    private fun browserReservationValid(seatIdx: Int): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null) {
+            val seat = active.controller.seats.getOrNull(seatIdx) ?: return false
+            return isBrowserClaimableSeat(seat)
+        }
+        return seatIdx in 1 until activeLobbySeatCount.coerceAtLeast(2)
+    }
+
+    private fun dropBrowserReservation(token: String) {
+        synchronized(browserTokenToSeat) {
+            val removed = browserTokenToSeat.remove(token) ?: return
+            if (browserTokenToSeat.values.none { it.first == removed.first }) {
+                _uiState.update { it.copy(webHostPlayers = it.webHostPlayers - removed.first) }
+            }
+        }
+        notifyWebStateChanged()
+    }
+
+    /** Resolves [token] to its seat only while that reservation is valid for the current table. */
+    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? {
+        val entry = browserTokenToSeat[token] ?: return null
+        if (browserReservationValid(entry.first)) return entry
+        dropBrowserReservation(token)
+        return null
+    }
+
     private fun createWebHostBridge(sessionGen: Long): CardWebHostBridge = object : CardWebHostBridge {
         override fun currentStateVersion(): Long = webStateVersion.get()
 
@@ -2788,7 +2873,8 @@ class AppViewModel(
                     return CardWebJoinResult(ok = false, error = "Browser host session has ended")
                 }
                 if (!existingToken.isNullOrBlank()) {
-                    browserTokenToSeat[existingToken]?.let { (seatIdx, savedName) ->
+                    // Reconnect only if the reservation still matches a seat at the current table.
+                    validBrowserSeatForToken(existingToken)?.let { (seatIdx, savedName) ->
                         return CardWebJoinResult(ok = true, token = existingToken, seatIndex = seatIdx, displayName = savedName)
                     }
                 }
@@ -2821,10 +2907,7 @@ class AppViewModel(
                         val s = active.controller.seats.getOrNull(idx) ?: return@firstOrNull false
                         // Mid-match browser joins may only claim open non-AI human/web seats;
                         // never hand out an active AI seat whose controller keeps playing it (#12).
-                        !s.isAi &&
-                            s.peerId != _uiState.value.profile.publicKeyHex &&
-                            (s.peerId.isBlank() || s.peerId.startsWith("open-") ||
-                                s.peerId.startsWith("web-seat-") || s.peerId.startsWith("local-"))
+                        isBrowserClaimableSeat(s)
                     } else true
                 } ?: return CardWebJoinResult(
                     ok = false,
@@ -2846,14 +2929,14 @@ class AppViewModel(
 
         override fun resolveSeatForToken(token: String): Pair<Int, String>? {
             if (browserHostSessionGen.get() != sessionGen) return null
-            return browserTokenToSeat[token]
+            return validBrowserSeatForToken(token)
         }
 
         override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult {
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
-            val (seatIdx, _) = browserTokenToSeat[token]
+            val (seatIdx, _) = validBrowserSeatForToken(token)
                 ?: return CardWebActionResult(false, "Please join a seat first")
             if (cardIds.isEmpty() || cardIds.size > 64) {
                 return CardWebActionResult(false, "Select between 1 and 64 cards")
@@ -2883,7 +2966,7 @@ class AppViewModel(
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
-            val (seatIdx, _) = browserTokenToSeat[token]
+            val (seatIdx, _) = validBrowserSeatForToken(token)
                 ?: return CardWebActionResult(false, "Please join a seat first")
             if (actionId.isBlank() || actionId.length > 64 || actionId.startsWith("NEXT_DEAL:")) {
                 return CardWebActionResult(false, "Invalid action")
@@ -3021,6 +3104,26 @@ class AppViewModel(
                 }
                 return null
             }
+        } else {
+            // The match is not on screen (e.g. reopened from Home): check freshness against what this device
+            // already knows about the match, so an older share cannot reopen an earlier table. The first
+            // import of an unknown match stays valid.
+            val prevImportedSeq = highestImportedTurnSequenceByMatch[resync.matchId] ?: 0
+            val seqRegressed = prevImportedSeq > 0 && packet.turnSequence > 0 && packet.turnSequence < prevImportedSeq
+            val saved = _uiState.value.pausedMatches.firstOrNull { it.matchId == resync.matchId }
+            val savedIsNewer = saved != null && (
+                saved.dealNumber > resync.dealNumber ||
+                    (saved.dealNumber == resync.dealNumber && saved.dealActionHistory.size > resync.actionHistory.size)
+                )
+            if (seqRegressed || savedIsNewer) {
+                val knownDeal = saved?.dealNumber ?: resync.dealNumber
+                _uiState.update {
+                    it.copy(
+                        pendingInviteNotice = "Ignored older turn packet (this match is already further along, Deal #$knownDeal). Resume it from Home instead."
+                    )
+                }
+                return null
+            }
         }
         val preset = registry.getPreset(resync.presetId) ?: registry.allPresets().first()
         val controller = TableMatchController.fromResyncState(resync, preset, targetMode)
@@ -3049,6 +3152,26 @@ class AppViewModel(
     }
 
     // --- Mid-Match Live Sync Method Switching ---
+
+    /** Points the session at the active match before a live join, without changing the shown sync mode. */
+    fun prepareLiveSyncSwitch() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        sessionCoordinator.updateActiveMatchContext(active.controller.matchId, active.controller.seats)
+    }
+
+    /**
+     * Prepares a turn transfer (QR, message, audio). A table with an active live connection keeps its live
+     * sync and only refreshes the exportable turn; other tables switch to the turn-by-turn [targetMode].
+     */
+    fun prepareTurnTransfer(targetMode: PlayMode, context: Context? = null) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val liveSyncActive = active.isNetworked && sessionCoordinator.roomState.value.isActive
+        if (liveSyncActive) {
+            refreshTurnSyncPacket(active.controller, lastActionSummary = "Shared current turn", triggerPrompt = false)
+        } else {
+            switchActiveMatchSyncMode(targetMode, context)
+        }
+    }
 
     fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
@@ -3099,8 +3222,11 @@ class AppViewModel(
         val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
         val gen = pendingJoinGen.incrementAndGet()
 
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
         fun commitPayloadJoin(hostPeerId: String?) {
-            if (pendingJoinGen.get() != gen) return
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             sessionCoordinator.joinRoom(
                 roomCode = payload.roomCode,
                 hostPeerId = hostPeerId,
@@ -3387,6 +3513,7 @@ class AppViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        roomStateMirrorScope.cancel()
         pendingJoinGen.incrementAndGet()
         stopLocalWebHost(appContext)
         NfcHcePayloadStore.clear()

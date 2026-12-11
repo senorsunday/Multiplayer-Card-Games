@@ -59,18 +59,20 @@ class EnhancedGameplayAndBotIdentityTest {
         )
         val ctrl = TableMatchController("draw-test", drawPreset, drawPreset.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(15))
 
-        var sawDrawPhase = false
+        var discardDone = false
+        var standPatDone = false
         var steps = 0
         while (!ctrl.isDealComplete() && steps < 120) {
+            steps++
             val snap = ctrl.snapshot()
             if (snap.awaitingPrivacyHandoffForSeat != null) {
                 ctrl.confirmPassAndPlayHandoff()
+                assertNull("Confirming must clear the pending handoff", ctrl.snapshot().awaitingPrivacyHandoffForSeat)
                 continue
             }
             val active = snap.activeSeatIndex
             val activeSnap = ctrl.snapshot(defaultViewerSeat = active)
             if (activeSnap.canPlayCardsNow && activeSnap.actionButtons.any { it.id == "STAND_PAT" }) {
-                sawDrawPhase = true
                 if (active == 0) {
                     val beforeHand = activeSnap.handCards
                     assertEquals(5, beforeHand.size)
@@ -82,17 +84,25 @@ class EnhancedGameplayAndBotIdentityTest {
                         "Discarded cards must be replaced with fresh cards",
                         toDiscard.none { old -> afterHand.any { it.id == old.id } }
                     )
+                    discardDone = true
                 } else {
+                    val handBefore = activeSnap.handCards.map { it.id }
                     assertTrue("Seat 1 should be able to Stand Pat", ctrl.triggerAction(1, "STAND_PAT"))
+                    assertEquals(
+                        "Standing pat keeps the same 5 cards",
+                        handBefore,
+                        ctrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards.map { it.id }
+                    )
+                    standPatDone = true
                 }
             } else {
                 val act = activeSnap.actionButtons.firstOrNull { it.id == "CHECK" || it.id == "CALL" }
                     ?: activeSnap.actionButtons.first()
                 assertTrue(ctrl.triggerAction(active, act.id))
             }
-            steps++
         }
-        assertTrue("Five-Card Draw should reach interactive draw phase when neither player folds pre-draw", sawDrawPhase)
+        assertTrue("Seat 0 must discard and draw replacements in the draw phase", discardDone)
+        assertTrue("Seat 1 must stand pat in the draw phase", standPatDone)
         assertTrue("Draw Poker deal should complete cleanly", ctrl.isDealComplete())
     }
 
@@ -122,8 +132,16 @@ class EnhancedGameplayAndBotIdentityTest {
 
         // Double down on first split hand (8+3=11, draws 10♣ => 21!)
         st = BlackjackTableSubEngine.doubleDown(st, 0)
-        // Stand on second split hand (8+2=10 -> hit -> stand)
+        val doubledHand = st.seatHands.getValue(0)[0]
+        assertEquals("Doubling the first split hand doubles its wager", 40L, doubledHand.wager)
+        assertTrue(doubledHand.doubled)
+        assertEquals("Doubled hand draws exactly 10♣", listOf(1, 5, 7), doubledHand.cards.map { it.id })
+        assertEquals(21, BlackjackTableSubEngine.evaluateTotal(doubledHand.cards).first)
+        assertFalse(st.isDealComplete)
+        // Second split hand (8+2=10 -> hit 10♥ -> stand)
         st = BlackjackTableSubEngine.hit(st, 0)
+        assertEquals("Second split hand must receive 10♥", listOf(2, 6, 8), st.seatHands.getValue(0)[1].cards.map { it.id })
+        assertEquals(20L, st.seatHands.getValue(0)[1].wager)
         if (!st.isDealComplete) st = BlackjackTableSubEngine.stand(st, 0)
 
         assertTrue("Blackjack deal should resolve dealer turn after all player hands finish", st.isDealComplete)
@@ -170,11 +188,17 @@ class EnhancedGameplayAndBotIdentityTest {
 
         st = TrucoTableSubEngine.callTrucoRaise(st, otherSeat)
         assertEquals(otherSeat, st.pendingTrucoCaller)
+        val envidoBySeat = st.bonusPointsBySeat.toMap()
         st = TrucoTableSubEngine.respondToTruco(st, firstActor, accept = false)
         assertTrue("Declining Retruco ends deal immediately", st.isDealComplete)
         assertEquals(otherSeat, st.winnerSeat)
         val scores = TrucoTableSubEngine.totalDealScores(st)
-        assertTrue("Caller of declined Retruco earns accepted Truco points (2)", (scores[otherSeat] ?: 0) >= 2)
+        assertEquals(
+            "Caller of declined Retruco earns exactly the accepted Truco points (2) on top of Envido",
+            (envidoBySeat[otherSeat] ?: 0) + 2,
+            scores[otherSeat] ?: 0
+        )
+        assertEquals("The decliner earns only its Envido points", envidoBySeat[firstActor] ?: 0, scores[firstActor] ?: 0)
     }
 
     @Test
@@ -362,11 +386,13 @@ class EnhancedGameplayAndBotIdentityTest {
         var handoffsSeen = 0
         var steps = 0
         while (!ctrl.isDealComplete() && steps < 400) {
+            steps++
             val snap = ctrl.snapshot()
             val handoffSeat = snap.awaitingPrivacyHandoffForSeat
             if (handoffSeat != null) {
                 assertFalse("Privacy handoff must NEVER prompt for a Bot seat", mixedSeats[handoffSeat].isAi)
                 ctrl.confirmPassAndPlayHandoff()
+                assertNull("Confirming must clear the pending handoff", ctrl.snapshot().awaitingPrivacyHandoffForSeat)
                 handoffsSeen++
                 continue
             }
@@ -382,7 +408,6 @@ class EnhancedGameplayAndBotIdentityTest {
                     assertTrue(ctrl.playSelectedCards(active, listOf(legal)))
                 }
             }
-            steps++
         }
         assertTrue("Mixed Human + AI Pass-and-Play deal must complete cleanly", ctrl.isDealComplete())
         assertTrue("Expected privacy handoffs between the 2 human players", handoffsSeen > 0)
