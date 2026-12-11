@@ -189,6 +189,20 @@ class AllHouseRulesBehaviorTest {
         assertEquals(5, ritDeal.communityCards.size)
         assertEquals("runItTwice=true must deal a 5-card second runout board", 5, ritDeal.secondRunoutCommunityCards.size)
         assertEquals(ritDeal.totalPot, PokerVyingEngine.settlePots(ritDeal).values.sum())
+        // Each board pays its own half: Seat 0 (A-A) wins board 1, Seat 1 (7-7 -> quads) wins board 2.
+        val splitBoards = PokerDealState(
+            ruleset = holdem.withHouseRule("runItTwice", "true"),
+            seats = mapOf(
+                0 to PokerSeatState(0, listOf(card("SPADES", 14), card("HEARTS", 14)), stack = 0L, totalCommitted = 100L, allIn = true),
+                1 to PokerSeatState(1, listOf(card("SPADES", 7), card("HEARTS", 7)), stack = 0L, totalCommitted = 100L, allIn = true)
+            ),
+            communityCards = listOf(card("CLUBS", 2), card("DIAMONDS", 5), card("CLUBS", 9), card("DIAMONDS", 11), card("CLUBS", 13)),
+            secondRunoutCommunityCards = listOf(card("CLUBS", 7), card("DIAMONDS", 7), card("CLUBS", 3), card("DIAMONDS", 4), card("SPADES", 12)),
+            remainingDeck = emptyList(),
+            streetIndex = 3,
+            dealComplete = true
+        )
+        assertEquals("Each Run It Twice board pays half the pot to its own winner", mapOf(0 to 100L, 1 to 100L), PokerVyingEngine.settlePots(splitBoards))
 
         var singleRun = PokerVyingEngine.createPokerDeal(holdem.withHouseRule("runItTwice", "false"), mapOf(0 to 100L, 1 to 100L), deck52)
         singleRun = PokerVyingEngine.applyAction(singleRun, singleRun.activeSeatIndex, PokerAction.AllIn)
@@ -340,17 +354,30 @@ class AllHouseRulesBehaviorTest {
         assertTrue(SheddingClimbingEngine.playClimbingCombo(climbBase, 0, quads).revolutionActive)
         assertFalse(SheddingClimbingEngine.playClimbingCombo(climbBase.copy(ruleset = pres.withHouseRule("revolutionEnabled", "false")), 0, quads).revolutionActive)
 
-        // 6. durakPassingEnabled: true vs false
+        // 6. durakPassingEnabled: true vs false, exercised through a legal defender turn
         val durak = registry.getPreset("durak")!!.defaultRuleset
+        val passCard = card("CLUBS", 8)
         val dState = DurakDealState(
             ruleset = durak.withHouseRule("durakPassingEnabled", "true"),
             seatCount = 3, trumpSuit = "HEARTS",
-            hands = mapOf(0 to emptyList(), 1 to listOf(card("CLUBS", 8)), 2 to emptyList()),
+            hands = mapOf(
+                0 to listOf(card("DIAMONDS", 12)),
+                1 to listOf(passCard, card("DIAMONDS", 3)),
+                2 to listOf(card("CLUBS", 10), card("DIAMONDS", 13))
+            ),
             stock = emptyList(), attackerSeat = 0, defenderSeat = 1,
-            tableBouts = listOf(DurakBoutPair(card("SPADES", 8), defense = null))
+            tableBouts = listOf(DurakBoutPair(card("SPADES", 8), defense = null)),
+            defendingPhase = true
         )
-        assertTrue(SheddingClimbingEngine.canDurakPassAttack(dState, card("CLUBS", 8)))
-        assertFalse(SheddingClimbingEngine.canDurakPassAttack(dState.copy(ruleset = durak.withHouseRule("durakPassingEnabled", "false")), card("CLUBS", 8)))
+        assertTrue(SheddingClimbingEngine.canDurakPassAttack(dState, passCard))
+        assertTrue("Transfer must be a legal defender move", passCard in SheddingClimbingEngine.legalDurakPlays(dState, 1))
+        val transferred = SheddingClimbingEngine.playDurakCard(dState, 1, passCard)
+        assertEquals("Transfer must hand the defence to Seat 2", 2, transferred.defenderSeat)
+        assertEquals(1, transferred.attackerSeat)
+        assertEquals(2, transferred.tableBouts.count { it.defense == null })
+        val noPassing = dState.copy(ruleset = durak.withHouseRule("durakPassingEnabled", "false"))
+        assertFalse(SheddingClimbingEngine.canDurakPassAttack(noPassing, passCard))
+        assertFalse("Transfer must not be offered when disabled", passCard in SheddingClimbingEngine.legalDurakPlays(noPassing, 1))
 
         // 7. reverseRankOrder on climbing: flips 2 vs 3 ordering!
         val two = card("SPADES", 2)
@@ -397,10 +424,18 @@ class AllHouseRulesBehaviorTest {
         assertTrue(RummyMeldingEngine.isValidRun(deuceRun, gin.withHouseRule("deucesWild", "true")))
         assertFalse(RummyMeldingEngine.isValidRun(deuceRun, gin.withHouseRule("deucesWild", "false")))
 
-        // 6. requirePureSequence: true vs false
+        // 6. requirePureSequence: true vs false (two runs, so only the purity rule decides)
+        val pureOn = gin.withHouseRule("requirePureSequence", "true")
+        val pureOff = gin.withHouseRule("requirePureSequence", "false")
         val wildRun = RummyMeld(MeldType.RUN, listOf(card("SPADES", 4), card("JOKER", 0, DeckSystemIds.FRENCH_54_JOKERS), card("SPADES", 6)), isPureNatural = false)
-        assertFalse(RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun), gin.withHouseRule("requirePureSequence", "true")))
-        assertTrue(RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun), gin.withHouseRule("requirePureSequence", "false")))
+        val wildRun2 = RummyMeld(MeldType.RUN, listOf(card("HEARTS", 9), card("JOKER", 0, DeckSystemIds.FRENCH_54_JOKERS), card("HEARTS", 11)), isPureNatural = false)
+        val pureRun = RummyMeld(MeldType.RUN, listOf(card("HEARTS", 9), card("HEARTS", 10), card("HEARTS", 11)), isPureNatural = true)
+        assertFalse("Two impure runs lack the pure sequence", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun, wildRun2), pureOn))
+        assertTrue("One pure + one impure run is a valid declaration", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun, pureRun), pureOn))
+        assertTrue(RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun, wildRun2), pureOff))
+        assertTrue(RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun), pureOff))
+        // Minimum run count is separate from purity: a single pure run is not enough.
+        assertFalse("A single run cannot declare", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(pureRun), pureOn))
     }
 
     // =========================================================================
