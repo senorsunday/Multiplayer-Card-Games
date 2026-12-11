@@ -376,12 +376,15 @@ object HouseRuleFormatter {
             else -> null
         }
 
+        // Fallbacks still use the requested locale's description and option label.
+        val description = formatRuleDescription(spec, localeTag)
+        val isEnglish = localeTag.substringBefore('-').equals("en", ignoreCase = true)
         return detailed ?: if (selectedValue == "true") {
-            "Enabled — ${spec.description}"
+            "${if (isEnglish) "Enabled" else formatOptionLabel(spec, "true", localeTag)} — $description"
         } else if (selectedValue == "false") {
-            "Disabled — ${spec.description}"
+            "${if (isEnglish) "Disabled" else formatOptionLabel(spec, "false", localeTag)} — $description"
         } else {
-            "${formatOptionLabel(spec, selectedValue)} — ${spec.description}"
+            "${formatOptionLabel(spec, selectedValue, localeTag)} — $description"
         }
     }
 }
