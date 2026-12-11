@@ -901,7 +901,14 @@ func (s *SignalingServer) relaySignal(code string, env SignalEnvelope) {
 		s.mu.Unlock()
 		return
 	}
-	rm.lastActive = s.nowFunc()
+	// An idle room past its TTL is expired even if the cleanup sweep has not run yet;
+	// a relay must not revive it by refreshing its activity.
+	now := s.nowFunc()
+	if now.Sub(rm.lastActive) > s.roomTTL {
+		s.mu.Unlock()
+		return
+	}
+	rm.lastActive = now
 	var targets []*wsConn
 	if rm.topology == TopologyStar && env.PeerID != rm.hostID {
 		// In star topology, non-host peers may ONLY communicate with the host.
