@@ -364,6 +364,9 @@ object SheddingClimbingEngine {
         // Sampen (exactDuplicateMatch): if another seat holds the exact twin, pass turn to them;
         // otherwise flip a fresh card from Stock onto the discard pile as the new target!
         if (state.ruleset.boolRule("exactDuplicateMatch", false)) {
+            require(state.pendingTargetPickSeat != seatIndex) {
+                "Seat $seatIndex must pick the next target card before drawing"
+            }
             val top = discard.last()
             val holder = (1..state.seatCount)
                 .map { Math.floorMod(seatIndex + it * state.direction, state.seatCount) }
@@ -371,7 +374,7 @@ object SheddingClimbingEngine {
             if (holder != null && holder != seatIndex) {
                 return state.copy(activeSeatIndex = holder, pendingTargetPickSeat = null)
             }
-            require(holder == null || state.pendingTargetPickSeat == seatIndex) {
+            require(holder == null) {
                 "Seat $seatIndex holds the twin of ${top.code} and must match it instead of flipping"
             }
             // Sampen does not reshuffle dead matched pairs back into Stock; once Stock runs dry, fewest cards wins.
