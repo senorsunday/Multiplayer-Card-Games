@@ -90,10 +90,15 @@ object NfcJoinManager {
             intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
         }
         if (rawMsgs != null) {
+            // A game record in any message wins over another message's website fallback.
+            var fallback: String? = null
             for (raw in rawMsgs) {
                 val msg = raw as? NdefMessage ?: continue
-                extractFromNdefMessage(msg)?.let { return it }
+                val found = extractFromNdefMessage(msg) ?: continue
+                if (isGamePayload(found.trim())) return found
+                if (fallback == null) fallback = found
             }
+            return fallback
         }
         return null
     }

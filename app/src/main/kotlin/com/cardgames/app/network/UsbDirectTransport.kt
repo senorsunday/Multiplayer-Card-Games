@@ -228,14 +228,15 @@ class UsbDirectTransport(
             ServerSocket(port, 8, bindAddr)
         } catch (e: Exception) {
             if (!allowPortFallback) {
-                running = false
+                // A failed start releases what it opened (an accessory may already be open).
+                stop()
                 onError("USB Direct port $port is unavailable: ${e.message ?: "bind failed"}")
                 return -1
             }
             try {
                 ServerSocket(0, 8, bindAddr)
             } catch (e: Exception) {
-                running = false
+                stop()
                 onError(e.message ?: "USB Direct host socket failed")
                 return -1
             }
@@ -257,8 +258,7 @@ class UsbDirectTransport(
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            runCatching { srv.close() }
-            running = false
+            stop()
             onError("USB worker pool saturated")
             return -1
         }
@@ -350,8 +350,15 @@ class UsbDirectTransport(
         peerLinks[remoteKey] = link
         onStatusUpdate("USB Accessory connected")
 
-        runCatching {
+        val greeted = runCatching {
             writeCrcFrame(output, WireCodec.encode(TableMessage.PeerHello(roomCode, localPeerId, displayName)))
+        }.isSuccess
+        if (!greeted) {
+            // Without a greeting the other side never learns who we are: fail, so TCP can be tried.
+            peerLinks.remove(remoteKey, link)
+            link.close()
+            accessoryFd = null
+            return false
         }
 
         try {

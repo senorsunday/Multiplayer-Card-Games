@@ -819,9 +819,13 @@ class MultiplayerSessionCoordinator(
                 cancelPendingTakeover(msg.peerId)
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
+                // Only a returning Player rejoins the Player roster; a Spectator's resync leaves it alone.
+                val ownsSeat = activeSeats.any { !it.isAi && it.peerId == msg.peerId }
                 _roomState.update { state ->
                     state.copy(
-                        connectedPeers = state.connectedPeers + (msg.peerId to cleanName),
+                        connectedPeers = if (ownsSeat || msg.peerId in state.connectedPeers) {
+                            state.connectedPeers + (msg.peerId to cleanName)
+                        } else state.connectedPeers,
                         disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
                         statusMessage = "$cleanName reconnected — syncing table"
                     )
@@ -921,7 +925,7 @@ class MultiplayerSessionCoordinator(
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
         _roomState.update { cur ->
             if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
-                cur.activeRuleProposals.size >= MAX_ACTIVE_PROPOSALS ||
+                cur.activeRuleProposals.count { it.approved == null } >= MAX_ACTIVE_PROPOSALS ||
                 cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
             ) {
                 return@update cur
@@ -935,7 +939,14 @@ class MultiplayerSessionCoordinator(
                 proposedByPeerId = msg.proposedByPeerId,
                 proposedByName = proposerName
             )
-            cur.copy(activeRuleProposals = cur.activeRuleProposals + item)
+            // Resolved proposals stay for duplicate detection, but only the most recent of them.
+            val kept = (cur.activeRuleProposals + item).let { all ->
+                val resolved = all.filter { it.approved != null }
+                val dropCount = (resolved.size - MAX_ACTIVE_PROPOSALS).coerceAtLeast(0)
+                val dropped = resolved.take(dropCount).toSet()
+                all.filterNot { it in dropped }
+            }
+            cur.copy(activeRuleProposals = kept)
         }
     }
 

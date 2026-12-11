@@ -201,6 +201,11 @@ object WireCodec {
                 obj.put("name", message.displayName)
             }
             is TableMessage.ResyncState -> {
+                // The JSON form has no score ledger, bags or loans: refuse a state it would lose them from
+                // (the Protobuf form carries them all).
+                require(message.dealScoreLedger.isEmpty() && message.spadesBagsByTeam.values.all { it == 0 } && message.loans.isEmpty) {
+                    "This table state needs the binary wire format"
+                }
                 obj.put("t", "resync_state")
                 obj.put("matchId", message.matchId)
                 obj.put("presetId", message.presetId)

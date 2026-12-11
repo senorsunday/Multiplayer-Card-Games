@@ -102,8 +102,9 @@ class NearbyConnectionsTransport(
     }
 
     private fun bindVerifiedEndpointPeerId(endpointId: String, claimedPeerId: String, signatureHex: String): Boolean {
-        val clean = claimedPeerId.trim()
-        if (clean.isBlank() || clean == localPeerId || !PeerChannelCrypto.isValidEd25519Hex(clean)) return false
+        // Only the canonical form binds, so the ID this returns is exactly the one stored.
+        val clean = claimedPeerId
+        if (clean != clean.trim() || clean.isBlank() || clean == localPeerId || !PeerChannelCrypto.isValidEd25519Hex(clean)) return false
         val authToken = endpointAuthTokens[endpointId] ?: return false
         val verified = runCatching {
             Ed25519.verify(
