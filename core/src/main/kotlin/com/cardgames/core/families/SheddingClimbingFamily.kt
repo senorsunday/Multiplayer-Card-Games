@@ -528,6 +528,21 @@ object SheddingClimbingEngine {
         return ruleset.boolRule("useSuitTiebreaker", true) && candidate.tiebreakerSuitOrder > previous.tiebreakerSuitOrder
     }
 
+    /**
+     * All [size]-card subsets of a same-rank group, cheapest first. The group is
+     * already sorted by suit strength, so the lowest-suit subset is tried first,
+     * but higher-suit subsets are still considered when it cannot beat the table.
+     */
+    private fun sameRankSubsets(group: List<Card>, size: Int): List<List<Card>> {
+        val result = mutableListOf<List<Card>>()
+        fun walk(start: Int, acc: List<Card>) {
+            if (acc.size == size) { result += acc; return }
+            for (i in start until group.size) walk(i + 1, acc + group[i])
+        }
+        walk(0, emptyList())
+        return result
+    }
+
     fun findFirstLegalClimbingResponse(state: ClimbingDealState, seatIndex: Int): List<Card>? {
         val prev = state.lastPlay ?: return state.hands[seatIndex].orEmpty().firstOrNull()?.let { listOf(it) }
         val hand = state.hands[seatIndex].orEmpty().sortedWith(
@@ -544,13 +559,13 @@ object SheddingClimbingEngine {
             }?.let { return listOf(it) }
             ComboKind.PAIR -> hand.groupBy { it.rank }.values
                 .filter { it.size >= 2 }
-                .map { it.take(2) }
+                .flatMap { sameRankSubsets(it, 2) }
                 .firstOrNull { pair ->
                     classifyCombo(pair, ruleset, rev)?.let { canBeatClimbingPlay(it, prev, ruleset) } == true
                 }?.let { return it }
             ComboKind.TRIPLE -> hand.groupBy { it.rank }.values
                 .filter { it.size >= 3 }
-                .map { it.take(3) }
+                .flatMap { sameRankSubsets(it, 3) }
                 .firstOrNull { tri ->
                     classifyCombo(tri, ruleset, rev)?.let { canBeatClimbingPlay(it, prev, ruleset) } == true
                 }?.let { return it }
