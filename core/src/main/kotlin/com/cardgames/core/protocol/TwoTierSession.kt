@@ -316,6 +316,13 @@ class CardTableSession(
         publicRevealedKeys.clear()
         lockedSlotCiphertexts = emptyMap()
         lastAuditPassed = null
+        clearPhaseResults()
+    }
+
+    /** Commit/reveal results are per deal: drop the previous deal's so they cannot show under a reused phase ID. */
+    private fun clearPhaseResults() {
+        verifiedCommits.clear()
+        verifiedReveals.clear()
     }
 
     private fun retryPendingSlotDecryptions() {
@@ -646,6 +653,7 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 if (hostPeerId.isNotEmpty() && msg.commitment.hostPublicKeyHex != hostPeerId) return
                 if (HostDealtAudit.verifyCommitment(msg.commitment)) {
+                    if (activeDealId != msg.commitment.dealId) clearPhaseResults()
                     activeDealId = msg.commitment.dealId
                     hostCommitment = msg.commitment
                     myPrivateHandSlotToCard.clear()
