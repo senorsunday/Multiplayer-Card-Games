@@ -584,6 +584,29 @@ object SheddingClimbingEngine {
             }
             else -> Unit
         }
+        // 1b. Any five-card combination (straight, flush, full house, four-plus-one,
+        // straight flush) that the validator accepts against a five-card play.
+        if (prev.cards.size == 5 && hand.size >= 5) {
+            var best: ClimbingCombo? = null
+            val n = hand.size
+            val idx = IntArray(5) { it }
+            while (true) {
+                val pick = idx.map { hand[it] }
+                val combo = classifyCombo(pick, ruleset, rev)
+                if (combo != null && combo.cards.size == 5 && canBeatClimbingPlay(combo, prev, ruleset)) {
+                    val current = best
+                    if (current == null ||
+                        compareValuesBy(combo, current, { it.kind.weight }, { it.primaryRankOrder }, { it.tiebreakerSuitOrder }) < 0
+                    ) best = combo
+                }
+                var k = 4
+                while (k >= 0 && idx[k] == n - 5 + k) k--
+                if (k < 0) break
+                idx[k]++
+                for (j in k + 1 until 5) idx[j] = idx[j - 1] + 1
+            }
+            best?.let { return it.cards }
+        }
         // 2. Four-of-a-kind bomb
         for ((_, grp) in hand.groupBy { it.rank }) {
             if (grp.size >= 4) {
