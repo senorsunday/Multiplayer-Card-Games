@@ -80,33 +80,48 @@ class SeatViewTest {
         val spectator = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view)
         assertTrue(where, spectator.handCards.isEmpty())
         assertTrue(where, spectator.isSpectatorView)
+        // A Spectator sees every card any Seat has shown, Seat 0's included.
+        for (seat in hub.seats.indices) {
+            val shownBySeat = hub.snapshot(defaultViewerSeat = (seat + 1) % hub.seats.size, isSpectator = true, forceViewerSeat = true)
+                .visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards }
+            assertEquals("$where: Seat $seat's shown cards for a Spectator", shownBySeat,
+                spectator.visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards })
+        }
         val guestText = guest.allText()
         // With two packs a hidden card's twin may have been played and named; then names prove nothing.
         val twinPacks = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
             .any { it.copyIndex > 0 }
-        val spectatorText = spectator.allText()
+        // What's public comes from the Hub's own Spectator snapshot, not from the views under test.
+        val reference = hub.snapshot(defaultViewerSeat = 0, isSpectator = true, forceViewerSeat = true)
+        val referenceText = reference.allText()
         for (other in hub.seats.indices) {
             val otherView = hub.snapshot(defaultViewerSeat = other, forceViewerSeat = true)
+            // A snapshot leaves its own viewing Seat out of the shown cards, so ask from another Seat.
+            val reference = hub.snapshot(defaultViewerSeat = (other + 1) % hub.seats.size, isSpectator = true, forceViewerSeat = true)
             // Cards a Seat has shown (face up in its hand) or put on the table are public.
             // So are hands the rules show when a Deal ends (a showdown; folded hands stay hidden).
-            val shown = (guest.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards } +
-                (guest.lastDealSummary?.takeIf { guest.dealComplete }?.rows?.filter { it.seatIndex == other }
+            val shown = (reference.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards } +
+                (reference.lastDealSummary?.takeIf { reference.dealComplete }?.rows?.filter { it.seatIndex == other }
                     ?.flatMap { it.revealedCards }.orEmpty())).toSet()
-            val public = guest.tableCards.toSet() + guest.allCards() + guest.visibleSeatCards.flatMap { it.cards }
+            val public = reference.allCards().toSet() + reference.visibleSeatCards.flatMap { it.cards }
             val hidden = otherView.handCards.toSet() - shown - otherView.tableCards.toSet()
             for (viewer in listOf(1, SeatViews.SPECTATOR)) {
                 if (viewer == other) continue
                 val view = if (viewer == 1) guest else spectator
-                val cards = view.allCards() + view.visibleSeatCards.filter { it.seatIndex != other }.flatMap { it.cards }
+                // Every card the view shows, the other Seat's shown cards included.
+                val cards = view.allCards() + view.visibleSeatCards.flatMap { it.cards }
                 val leaked = cards.filter { it in hidden && it !in guest.handCards.takeIf { viewer == 1 }.orEmpty() }
                 assertTrue("$where: Seat $other's ${leaked.map { it.code }} shown to viewer $viewer", leaked.isEmpty())
                 // A hidden card's name in the text, unless a public card or the viewer's own has that name too.
                 val publicNames = (public + (if (viewer == 1) guest.handCards else emptyList())).map { it.displayName }.toSet() + everPublic
-                val text = if (viewer == 1) guestText else spectatorText
+                // The Guest's text: a hidden card it names must be named in what a Spectator reads too
+                // (a card played earlier, say). The Spectator's own text is that public reference.
+                if (viewer != 1) continue
+                fun names(text: String, name: String) = Regex("(?<!\\w)${Regex.escape(name)}(?!\\w)").containsMatchIn(text)
                 // Decks with twin cards (Pinochle, two packs) can name a played twin; only unique names count.
                 val named = if (twinPacks) emptyList() else hidden.filter {
                     it.copyIndex == 0 && it.displayName in uniqueNames(it.deckSystemId) &&
-                        it.displayName !in publicNames && Regex("(?<!\\w)${Regex.escape(it.displayName)}(?!\\w)").containsMatchIn(text)
+                        it.displayName !in publicNames && names(guestText, it.displayName) && !names(referenceText, it.displayName)
                 }
                 assertTrue("$where: text names Seat $other's ${named.map { it.displayName }} to viewer $viewer", named.isEmpty())
             }
