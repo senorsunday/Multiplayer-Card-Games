@@ -86,6 +86,8 @@ class RemoteRelayTransport(
     companion object {
         private const val RELAY_CHUNK_RAW_BYTES = 24 * 1024
         private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
+        /** Fragment cap shared by sender and receiver, derived from the ciphertext cap so they always agree. */
+        private const val MAX_RELAY_FRAGMENTS = (MAX_RELAY_CIPHERTEXT_BYTES + RELAY_CHUNK_RAW_BYTES - 1) / RELAY_CHUNK_RAW_BYTES
         private const val MAX_SEEN_MSG_IDS_PER_PEER = 256
         private const val MAX_PUBLIC_ROOMS_BODY_BYTES = 512 * 1024
         private const val MAX_PUBLIC_ROOMS_PARSED = 200
@@ -700,7 +702,7 @@ class RemoteRelayTransport(
                 val idx = payload.optInt("i", 0)
                 val total = payload.optInt("n", 1)
                 val dataB64 = payload.optString("b")
-                if (msgId < 0 || total <= 0 || total > 64 || idx < 0 || idx >= total ||
+                if (msgId < 0 || total <= 0 || total > MAX_RELAY_FRAGMENTS || idx < 0 || idx >= total ||
                     dataB64.isBlank() || dataB64.length > 48 * 1024
                 ) return
                 if (isRelayMsgIdSeen(fromPeerId, msgId)) return
@@ -747,6 +749,10 @@ class RemoteRelayTransport(
         val msgId = nextMsgId.getAndIncrement()
         val aad = relayDataAad(fromPeerId = localPeerId, toPeerId = targetPeerId, msgId = msgId)
         val ciphertext = PeerChannelCrypto.encrypt(key, rawWireBytes, aad)
+        if (ciphertext.size > MAX_RELAY_CIPHERTEXT_BYTES) {
+            // The receiver would drop it; refuse before emitting any fragment.
+            return
+        }
         val totalChunks = ((ciphertext.size + RELAY_CHUNK_RAW_BYTES - 1) / RELAY_CHUNK_RAW_BYTES).coerceAtLeast(1)
 
         for (i in 0 until totalChunks) {
