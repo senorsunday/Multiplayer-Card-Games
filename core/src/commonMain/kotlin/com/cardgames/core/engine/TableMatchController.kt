@@ -800,22 +800,24 @@ class TableMatchController(
                 }
             }
         }
+        val logSizeBeforeDeal = eventLog.size
         dealHands(shuffled)
         // "Redeal hopeless hands": throw the deal in and reshuffle (from the same seeded generator, so every
         // device and replay lands on the same cards) while any Player holds no Ace, picture card or Joker.
+        // Each rejected deal's log lines are dropped, so the log describes the deal actually played.
         if (BalanceHouseRules.weakHandRedeal(preset, ruleset)) {
             var redeals = 0
             while (redeals < MAX_WEAK_HAND_REDEALS &&
-                seats.any { BalanceHouseRules.isWeakHand(rawHandForSeat(it.seatIndex).map { c -> c.rank }) }
+                seats.any { BalanceHouseRules.isWeakHand(rawHandForSeat(it.seatIndex)) }
             ) {
                 redeals++
-                val logSize = eventLog.size
+                while (eventLog.size > logSizeBeforeDeal) eventLog.removeAt(eventLog.size - 1)
                 clearStates()
                 shuffled = scaled.cards.shuffled(dealRng)
                 dealHands(shuffled)
-                while (eventLog.size > logSize) eventLog.removeAt(eventLog.size - 1)
             }
-            if (redeals > 0) log(GameplayLocalization.balance("redealLogFormat", localeTag, redeals))
+            // Stored as a marker and worded when shown, because the first deal runs before the table's language is set.
+            if (redeals > 0) log("$REDEAL_LOG_MARKER$redeals")
         }
         currentDeckAuditHash = sha256Hex(
             "$matchId|$auditDealNumber|$currentDealSeed|${shuffled.joinToString(",") { it.code }}"
@@ -2708,7 +2710,7 @@ class TableMatchController(
             actionButtons = effectiveButtons,
             cumulativeScores = cumulativeScores.toMap(),
             dealComplete = isDealComplete(),
-            recentLog = eventLog.takeLast(60),
+            recentLog = eventLog.takeLast(60).map { renderLogEntry(it, loc) },
             phase = phase,
             canPlayCardsNow = effectiveCanPlay,
             playActionLabel = playActionLabel,
@@ -2808,7 +2810,7 @@ class TableMatchController(
         cumulativeScoresBySeat = cumulativeScores.toMap(),
         dealSeed = currentDealSeed,
         dealActionHistory = dealActionHistory.toList(),
-        recentEvents = eventLog.takeLast(20),
+        recentEvents = eventLog.takeLast(20).map { renderLogEntry(it, localeTag) },
         // Bags carried INTO this deal: the restore replays the deal, which re-adds its own bags.
         spadesBagsByTeam = dealStartSpadesBags
     )
@@ -2843,7 +2845,7 @@ class TableMatchController(
             familyId = ruleset.familyId,
             presetId = ruleset.presetId,
             playTempo = preset.playTempo,
-            rawEvents = eventLog.toList(),
+            rawEvents = eventLog.map { renderLogEntry(it, localeTag) },
             candidateHandsByPeer = shownHands,
             foldedPeers = foldedPeers,
             scoreDeltasByPeer = seats.associate { it.peerId to (cumulativeScores[it.seatIndex] ?: 0) },
@@ -3348,6 +3350,12 @@ class TableMatchController(
         eventLog += entry
     }
 
+    /** Words log entries that were stored as language-neutral markers. */
+    private fun renderLogEntry(entry: String, loc: String): String =
+        if (entry.startsWith(REDEAL_LOG_MARKER)) {
+            GameplayLocalization.balance("redealLogFormat", loc, entry.removePrefix(REDEAL_LOG_MARKER).toIntOrNull() ?: 1)
+        } else entry
+
     private fun emitPopup(title: String, detail: String) {
         if (isReplaying) return
         popupSeq += 1L
@@ -3445,6 +3453,7 @@ class TableMatchController(
     companion object {
         /** Cap on automatic "Redeal hopeless hands" reshuffles per deal, so a sparse deck can never loop for long. */
         const val MAX_WEAK_HAND_REDEALS = 20
+        private const val REDEAL_LOG_MARKER = "\u0000redeal:"
 
         /**
          * Cards each seat needs, reserve cards, and any explicit deck-copy count for a [preset] / [ruleset]

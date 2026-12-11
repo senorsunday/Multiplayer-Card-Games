@@ -1,5 +1,6 @@
 package com.cardgames.core.catalog
 
+import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.families.BluffingSocialEngine
 import com.cardgames.core.families.CompendiumEngine
@@ -305,15 +306,23 @@ object BalanceHouseRules {
         CompendiumEngine.FAMILY_ID
     )
 
-    /** Decks whose cards don't have Aces and picture cards in the usual sense. */
-    private val unrankedDecks = setOf(
-        DeckSystemIds.HANAFUDA_48,
-        DeckSystemIds.MAHJONG_CARD_136,
-        DeckSystemIds.MICRO_COURT_15,
-        DeckSystemIds.MICRO_COURIER_16,
-        DeckSystemIds.KABUFUDA_40,
-        DeckSystemIds.FIVE_SYMBOL_54
+    /**
+     * Decks where "Ace or picture card" has a clear meaning, with the lowest picture-card rank in each
+     * (Aces are rank 14 in French-style packs and rank 1 in Latin packs; Jokers rank above the Ace).
+     * Packs made mostly of high cards (24-card, Pinochle) and decks without Aces (Hanafuda, the
+     * 108-card action deck, ...) are left out.
+     */
+    private val pictureRankByDeck: Map<String, Int> = mapOf(
+        DeckSystemIds.FRENCH_52 to 11,
+        DeckSystemIds.FRENCH_54_JOKERS to 11,
+        DeckSystemIds.STRIPPED_32 to 11,
+        DeckSystemIds.STRIPPED_36 to 11,
+        DeckSystemIds.SWISS_36 to 11,
+        DeckSystemIds.FIVE_SUIT_65 to 11,
+        DeckSystemIds.LATIN_40 to 8,
+        DeckSystemIds.LATIN_48 to 10
     )
+    private val latinDecks = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.LATIN_48)
 
     /** Open Hands fits games where hands are private and hiding them isn't the whole point. */
     fun supportsOpenHands(preset: PresetMetadata): Boolean =
@@ -325,7 +334,7 @@ object BalanceHouseRules {
      */
     fun supportsWeakHandRedeal(preset: PresetMetadata, ruleset: Ruleset = preset.defaultRuleset): Boolean =
         preset.familyId in privateHandFamilies && preset.familyId != CompendiumEngine.FAMILY_ID &&
-            ruleset.deckSystemId !in unrankedDecks
+            ruleset.deckSystemId in pictureRankByDeck
 
     fun supportsTurnTimer(preset: PresetMetadata): Boolean = preset.playTempo == PlayTempo.TURN_BASED
 
@@ -335,11 +344,14 @@ object BalanceHouseRules {
     fun weakHandRedeal(preset: PresetMetadata, ruleset: Ruleset): Boolean =
         supportsWeakHandRedeal(preset, ruleset) && ruleset.boolRule(WEAK_HAND_REDEAL, false)
 
-    /** An Ace, picture card or Joker in any deck where rank 1 is the Ace and 11+ are pictures and Jokers. */
-    fun isHighCard(rank: Int): Boolean = rank == 1 || rank >= 11
+    /** An Ace, picture card or Joker, judged by the card's own deck. False for decks without that idea. */
+    fun isHighCard(card: Card): Boolean {
+        val pictureFrom = pictureRankByDeck[card.deckSystemId] ?: return false
+        return card.rank >= pictureFrom || (card.rank == 1 && card.deckSystemId in latinDecks)
+    }
 
     /** True when the redeal rule would throw this hand back in. */
-    fun isWeakHand(ranks: List<Int>): Boolean = ranks.isNotEmpty() && ranks.none { isHighCard(it) }
+    fun isWeakHand(hand: List<Card>): Boolean = hand.isNotEmpty() && hand.none { isHighCard(it) }
 }
 
 /**
@@ -364,6 +376,8 @@ object GameBalanceEstimator {
         }
         var adjusted = base
         for (c in changes) adjusted += c.delta
+        // With every hand face up there is nothing left to bluff about, whatever else the rules add.
+        if (BalanceHouseRules.openHands(preset, ruleset)) adjusted = adjusted.copy(bluffing = 0)
         return AdjustedBalance(base, adjusted.clamped(), changes)
     }
 

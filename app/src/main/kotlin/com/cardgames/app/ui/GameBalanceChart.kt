@@ -68,7 +68,10 @@ fun GameBalanceCard(
     onRulesetChange: ((Ruleset) -> Unit)? = null
 ) {
     val loc = LocalAppLocale.current.code
-    val balance = remember(preset, ruleset, loc) { GameBalanceEstimator.estimate(preset, ruleset, loc) }
+    // The web app swaps in a new strings bundle once a language's catalog finishes loading; keying on it
+    // re-words the rule names that were estimated before the catalog arrived.
+    val catalogStrings = LocalAppStrings.current
+    val balance = remember(preset, ruleset, loc, catalogStrings) { GameBalanceEstimator.estimate(preset, ruleset, loc) }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,

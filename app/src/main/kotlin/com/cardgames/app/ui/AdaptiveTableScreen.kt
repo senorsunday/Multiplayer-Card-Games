@@ -1232,11 +1232,11 @@ fun AdaptiveTableScreen(
                         // Publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
                         if (snapshot.visibleSeatCards.isNotEmpty()) {
                             val visibleSectionTitle = when {
+                                com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset) ->
+                                    GameplayLocalization.balance("openHandsTitle", loc)
                                 snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
                                 snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
                                 snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
-                                com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset) ->
-                                    GameplayLocalization.balance("openHandsTitle", loc)
                                 else -> GameplayLocalization.tableUi("boardCards", loc)
                             }
                             Surface(

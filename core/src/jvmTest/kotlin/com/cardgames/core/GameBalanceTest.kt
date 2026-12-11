@@ -103,6 +103,12 @@ class GameBalanceTest {
         assertEquals(0, open.adjusted.bluffing)
         assertTrue(open.adjusted.luck < open.base.luck)
         assertTrue(open.adjusted.strategy > open.base.strategy)
+        // Bluffing stays at 0 even when another rule would add some.
+        val king = preset("king")
+        val kingOpen = GameBalanceEstimator.estimate(
+            king, king.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true").withHouseRule("doublingEnabled", "true")
+        )
+        assertEquals(0, kingOpen.adjusted.bluffing)
         // Unsupported games ignore the rule.
         val holdem = preset("texas-holdem")
         assertFalse(GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).isAdjusted)
@@ -136,18 +142,57 @@ class GameBalanceTest {
         var weakWithoutRule = 0
         for (seed in 1L..60L) {
             val plain = TableMatchController("w$seed", crazy8, crazy8.defaultRuleset, PlayMode.SOLO_AI, seats, Random(seed), explicitInitialSeed = seed)
-            if (hands(plain).any { h -> BalanceHouseRules.isWeakHand(h.map { it.rank }) }) weakWithoutRule++
+            if (hands(plain).any { h -> BalanceHouseRules.isWeakHand(h) }) weakWithoutRule++
             val ruled = crazy8.defaultRuleset.withHouseRule(BalanceHouseRules.WEAK_HAND_REDEAL, "true")
             val a = TableMatchController("r$seed", crazy8, ruled, PlayMode.SOLO_AI, seats, Random(seed), explicitInitialSeed = seed)
             val b = TableMatchController("r$seed", crazy8, ruled, PlayMode.SOLO_AI, seats, Random(seed), explicitInitialSeed = seed)
             val ha = hands(a)
-            assertTrue("seed $seed", ha.none { h -> BalanceHouseRules.isWeakHand(h.map { it.rank }) })
+            assertTrue("seed $seed", ha.none { h -> BalanceHouseRules.isWeakHand(h) })
             // Same seed, same redeal: every device and replay agrees on the cards.
             assertEquals(ha.map { h -> h.map { it.id } }, hands(b).map { h -> h.map { it.id } })
         }
         assertTrue("the test deals should include some hopeless hands", weakWithoutRule > 0)
         assertFalse(BalanceHouseRules.supportsWeakHandRedeal(preset("barbu")))
+        assertFalse(BalanceHouseRules.supportsWeakHandRedeal(preset("color-shift")))
         assertFalse(BalanceHouseRules.supportsWeakHandRedeal(preset("hanafuda-koi-koi")))
+    }
+
+    @Test
+    fun hopelessHandsAreJudgedByTheCardsOwnDeck() {
+        fun card(deck: String, rank: Int) = com.cardgames.core.deck.Card(rank, deck, 0, "COINS", rank, "c$rank", "c$rank")
+        val latin40 = com.cardgames.core.deck.DeckSystemIds.LATIN_40
+        val french = com.cardgames.core.deck.DeckSystemIds.FRENCH_52
+        // Latin 40: 1 is the Ace and 8-10 are the Knave, Knight and King.
+        assertTrue(BalanceHouseRules.isHighCard(card(latin40, 10)))
+        assertTrue(BalanceHouseRules.isHighCard(card(latin40, 1)))
+        assertFalse(BalanceHouseRules.isHighCard(card(latin40, 7)))
+        assertFalse(BalanceHouseRules.isWeakHand(listOf(card(latin40, 2), card(latin40, 10))))
+        // French: Aces are 14; there is no rank 1.
+        assertTrue(BalanceHouseRules.isHighCard(card(french, 14)))
+        assertFalse(BalanceHouseRules.isHighCard(card(french, 10)))
+        assertTrue(BalanceHouseRules.isWeakHand(listOf(card(french, 2), card(french, 10))))
+    }
+
+    @Test
+    fun redealKeepsTheLogOfTheDealActuallyPlayedInTheTablesLanguage() {
+        val whist = preset("whist")
+        val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
+        val ruled = whist.defaultRuleset.withHouseRule(BalanceHouseRules.WEAK_HAND_REDEAL, "true")
+        // Find a seed whose first shuffle is rejected.
+        val seed = (1L..400L).first { s ->
+            val plain = TableMatchController("p$s", whist, whist.defaultRuleset, PlayMode.SOLO_AI, seats, Random(s), explicitInitialSeed = s)
+            seats.any { BalanceHouseRules.isWeakHand(plain.snapshot(defaultViewerSeat = it.seatIndex, forceViewerSeat = true).handCards) }
+        }
+        val ctrl = TableMatchController("r$seed", whist, ruled, PlayMode.SOLO_AI, seats, Random(seed), explicitInitialSeed = seed)
+        ctrl.localeTag = "fr"
+        val log = ctrl.snapshot(defaultViewerSeat = 0).recentLog
+        val starts = log.filter { it.startsWith("Deal #1 started") }
+        assertEquals(1, starts.size)
+        val trump = ctrl.snapshot(defaultViewerSeat = 0).activeTrumpSuit ?: "None"
+        assertTrue("${starts.single()} should name trump $trump", starts.single().contains("trump=$trump"))
+        val redealLine = log.last { it.contains("×") }
+        assertTrue(redealLine, redealLine.startsWith("Main sans espoir"))
+        assertFalse(log.any { it.contains('\u0000') })
     }
 
     @Test

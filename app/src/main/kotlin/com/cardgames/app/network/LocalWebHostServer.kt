@@ -544,6 +544,22 @@ class LocalWebHostServer(
                         }
                     })
                     .put("tableCards", if (revealMatchDetails) cardsToJson(tableSnap.tableCards) else JSONArray())
+                    // Face-up cards in front of each seat (Stud up-cards, melds, Open Hands). The snapshot is already
+                    // built for this seat, so it holds only what this Player may see.
+                    .put("visibleSeatCards", JSONArray().apply {
+                        if (seatInfo != null) {
+                            for (vis in tableSnap.visibleSeatCards) {
+                                if (vis.cards.isEmpty()) continue
+                                put(
+                                    JSONObject()
+                                        .put("seatIndex", vis.seatIndex)
+                                        .put("displayName", vis.displayName)
+                                        .put("statusNote", vis.statusNote ?: "")
+                                        .put("cards", cardsToJson(vis.cards))
+                                )
+                            }
+                        }
+                    })
                     .put("handCards", if (seatInfo != null) handCardsToJson(tableSnap) else JSONArray())
                     .put(
                         "legalCardIds",
