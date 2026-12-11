@@ -626,39 +626,42 @@ class ExtendedMultiplayerAppTest {
             localPeerId = alice.publicKeyHex,
             localPrivateKeyHex = alice.privateKeyHex
         )
-        val bobEphemeral = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
-        val bobPubEncoded = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(bobEphemeral)
+        try {
+            val bobEphemeral = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
+            val bobPubEncoded = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(bobEphemeral)
 
-        // 1. Tampered/unsigned MITM key exchange claiming to be Bob is rejected
-        val forgedSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
-            roomCode = "",
-            senderPeerId = bob.publicKeyHex,
-            targetPeerId = alice.publicKeyHex,
-            senderEphemeralPubEncoded = bobPubEncoded,
-            senderPrivateKeyHex = mallory.privateKeyHex
-        )!!
-        aliceTransport.handleRelayPayload(
-            fromPeerId = bob.publicKeyHex,
-            payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", forgedSig)
-        )
-        assertNull("Forged MITM key exchange must be rejected", aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+            // 1. Tampered/unsigned MITM key exchange claiming to be Bob is rejected
+            val forgedSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = bobPubEncoded,
+                senderPrivateKeyHex = mallory.privateKeyHex
+            )!!
+            aliceTransport.handleRelayPayload(
+                fromPeerId = bob.publicKeyHex,
+                payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", forgedSig)
+            )
+            assertNull("Forged MITM key exchange must be rejected", aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
 
-        // 2. Authentic Ed25519-signed key exchange from Bob succeeds and computes a 6-digit safety code
-        val validSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
-            roomCode = "",
-            senderPeerId = bob.publicKeyHex,
-            targetPeerId = alice.publicKeyHex,
-            senderEphemeralPubEncoded = bobPubEncoded,
-            senderPrivateKeyHex = bob.privateKeyHex
-        )!!
-        aliceTransport.handleRelayPayload(
-            fromPeerId = bob.publicKeyHex,
-            payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", validSig)
-        )
-        val safetyCode = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
-        assertNotNull("Authentic signed KX must succeed", safetyCode)
-        assertTrue(safetyCode!!.matches(Regex("\\d{3}-\\d{3}")))
-        aliceTransport.closeAll()
+            // 2. Authentic Ed25519-signed key exchange from Bob succeeds and computes a 6-digit safety code
+            val validSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = bobPubEncoded,
+                senderPrivateKeyHex = bob.privateKeyHex
+            )!!
+            aliceTransport.handleRelayPayload(
+                fromPeerId = bob.publicKeyHex,
+                payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", validSig)
+            )
+            val safetyCode = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
+            assertNotNull("Authentic signed KX must succeed", safetyCode)
+            assertTrue(safetyCode!!.matches(Regex("\\d{3}-\\d{3}")))
+        } finally {
+            aliceTransport.closeAll()
+        }
     }
 
     @Test
@@ -1003,15 +1006,21 @@ class ExtendedMultiplayerAppTest {
                 val respLine = sock.getInputStream().bufferedReader().readLine()
                 assertTrue("Expected 403 on DNS rebinding Host, got: $respLine", respLine.contains("403"))
             }
-            // Send raw HTTP request with cross-site Origin -> 403
-            java.net.Socket("127.0.0.1", boundPort).use { sock ->
+            // A valid join (right PIN) fails only because of its cross-site Origin -> 403,
+            // and the same request from the table's own origin succeeds.
+            fun postJoin(origin: String): String = java.net.Socket("127.0.0.1", boundPort).use { sock ->
                 sock.soTimeout = 3000
+                val body = """{"name":"Eve","pin":"1234"}"""
                 sock.getOutputStream().write(
-                    "POST /api/join HTTP/1.1\r\nHost: 127.0.0.1:$boundPort\r\nOrigin: https://attacker.example\r\nContent-Length: 2\r\n\r\n{}".toByteArray()
+                    ("POST /api/join HTTP/1.1\r\nHost: 127.0.0.1:$boundPort\r\nOrigin: $origin\r\n" +
+                        "Content-Length: ${body.toByteArray().size}\r\n\r\n$body").toByteArray()
                 )
-                val respLine = sock.getInputStream().bufferedReader().readLine()
-                assertTrue("Expected 403 on cross-origin POST, got: $respLine", respLine.contains("403"))
+                sock.getInputStream().bufferedReader().readLine()
             }
+            val crossOrigin = postJoin("https://attacker.example")
+            assertTrue("Expected 403 on cross-origin POST, got: $crossOrigin", crossOrigin.contains("403"))
+            val sameOrigin = postJoin("http://127.0.0.1:$boundPort")
+            assertTrue("Expected 200 on same-origin POST with the PIN, got: $sameOrigin", sameOrigin.contains("200"))
             // Send raw HTTP request with oversized Content-Length -> 413, negative Content-Length -> 400
             java.net.Socket("127.0.0.1", boundPort).use { sock ->
                 sock.soTimeout = 3000
@@ -1653,9 +1662,13 @@ class ExtendedMultiplayerAppTest {
         val storeDir = java.nio.file.Files.createTempDirectory("mcg-r18-store").toFile()
         try {
             val repo = com.cardgames.app.data.LocalPersistenceRepository(storeDir)
-            java.io.File(storeDir, "ui_prefs.json").writeBytes(ByteArray(300 * 1024) { 'a'.code.toByte() })
-            val prefs = repo.loadUiPreferences()
-            assertEquals(com.cardgames.app.data.UiPreferences(), prefs)
+            val prefsFile = java.io.File(storeDir, "ui_prefs.json")
+            // A small valid object loads its non-default value...
+            prefsFile.writeText("""{"themeMode":"DARK"}""")
+            assertEquals(com.cardgames.app.data.AppThemeMode.DARK, repo.loadUiPreferences().themeMode)
+            // ...and the same valid object padded past the limit is refused, not parsed.
+            prefsFile.writeText("""{"themeMode":"DARK","pad":"${"a".repeat(300 * 1024)}"}""")
+            assertEquals(com.cardgames.app.data.UiPreferences(), repo.loadUiPreferences())
         } finally {
             storeDir.deleteRecursively()
         }
@@ -1742,7 +1755,9 @@ class ExtendedMultiplayerAppTest {
             // Alice moves first if she's on turn: a turn code goes to the Player on turn.
             val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
             var aliceGuard = 0
-            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 6) aliceCtrl.autoPlayForTimeout(0)
+            // A turn of drawing can take several moves, so allow enough for any deal.
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 60) aliceCtrl.autoPlayForTimeout(0)
+            assertEquals("Bob is on turn before the first code", 1, aliceCtrl.snapshot().activeSeatIndex)
             val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
 

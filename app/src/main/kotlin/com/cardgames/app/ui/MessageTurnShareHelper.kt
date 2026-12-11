@@ -41,14 +41,15 @@ object MessageTurnShareHelper {
         val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).apply {
             putExtra("sms_body", messageBody)
         }
-        return runCatching {
-            if (smsIntent.resolveActivity(context.packageManager) != null) {
-                context.startActivity(smsIntent)
-            } else {
-                shareViaAnyMessenger(context, "Multiplayer Card Games Turn", messageBody)
-            }
+        // Launch directly: resolveActivity() can miss handlers hidden by package visibility.
+        return try {
+            context.startActivity(smsIntent)
             true
-        }.getOrDefault(false)
+        } catch (_: android.content.ActivityNotFoundException) {
+            shareViaAnyMessenger(context, "Multiplayer Card Games Turn", messageBody)
+        } catch (_: RuntimeException) {
+            false
+        }
     }
 
     fun sendViaMmsRcsWithTableSnapshot(
@@ -64,12 +65,17 @@ object MessageTurnShareHelper {
             // A unique file per share: a receiving app that opens an earlier URI late must not see a later turn.
             val unique = "${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}"
             val outFile = File(dir, "table_${safeId}_d${snapshot.dealNumber}_$unique.png")
-            try {
+            val encoded = try {
                 FileOutputStream(outFile).use { fos ->
                     bmp.compress(Bitmap.CompressFormat.PNG, 92, fos)
                 }
             } finally {
                 bmp.recycle()
+            }
+            // A failed encode leaves a broken attachment; refuse so the dialog offers text sharing.
+            if (!encoded) {
+                outFile.delete()
+                return false
             }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
             val mmsIntent = Intent(Intent.ACTION_SEND).apply {
@@ -300,7 +306,7 @@ fun SendTurnMessageDialog(
 
 @Composable
 fun ImportTurnMessageDialog(
-    onImportRaw: (String) -> String?,
+    onImportRaw: (String) -> com.cardgames.app.AppViewModel.RawImportResult,
     onScanQr: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
@@ -360,11 +366,11 @@ fun ImportTurnMessageDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val notice = onImportRaw(input.trim())
-                    if (notice != null) {
-                        onDismiss()
-                    } else {
-                        errorMsg = "Could not recognize a valid MCGT2 turn code or MCGJ2 invite."
+                    when (val result = onImportRaw(input.trim())) {
+                        is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
+                        is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
+                        com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
+                            errorMsg = "Could not recognize a valid MCGT2 turn code or MCGJ2 invite."
                     }
                 },
                 enabled = input.isNotBlank()

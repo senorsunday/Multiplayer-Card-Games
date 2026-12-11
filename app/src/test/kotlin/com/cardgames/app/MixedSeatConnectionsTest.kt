@@ -211,7 +211,10 @@ class MixedSeatConnectionsTest {
                 Seat(3, "", "Carol")
             )
             val kinds = mapOf(1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.RELAY_ROOM_CODE, 3 to ConnectionKind.MESSENGER_TURN_CODES)
-            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, kinds))
+            val timedRules = preset.defaultRuleset.copy(
+                turnTimer = preset.defaultRuleset.turnTimer.copy(enabled = true, secondsPerTurn = 30)
+            )
+            assertNull(host.startMatchWithSeatConnections(preset, timedRules, seats, kinds))
             assertEquals(listOf(TransportChannelKind.LOCAL_LAN, TransportChannelKind.INTERNET_WEBRTC), factory.started)
             val view = host.uiState.value.seatConnections!!
             assertEquals(ConnectionKind.SAME_WIFI, view.connections[1])
@@ -238,9 +241,19 @@ class MixedSeatConnectionsTest {
                 val before = c.currentActionHistory().size
                 when (c.snapshot().activeSeatIndex) {
                     0 -> assertTrue(host.triggerTurnTimeoutAutoPlay())
-                    1 -> assertTrue(guestMove(bob))
+                    1 -> {
+                        assertTrue(
+                            "A connected live Seat runs the Turn Timer",
+                            com.cardgames.app.isTurnTimerEligible(c.snapshot(), host.uiState.value.seatConnections)
+                        )
+                        assertTrue(guestMove(bob))
+                    }
                     2 -> assertTrue(guestMove(dan))
                     3 -> {
+                        assertFalse(
+                            "The Hub never times Carol's turn-code turn",
+                            com.cardgames.app.isTurnTimerEligible(c.snapshot(), host.uiState.value.seatConnections)
+                        )
                         assertTrue("The Hub offers Carol's turn", host.uiState.value.pendingTurnSyncPrompt)
                         val code = host.exportCurrentTurnCode()!!
                         assertNotNull(carol.importTurnCode(code))

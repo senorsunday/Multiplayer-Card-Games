@@ -52,7 +52,9 @@ data class DealReplayRecord(
     val redactedFoldedPeers: Set<String>,
     val scoreDeltasByPeer: Map<String, Int>,
     val completedAtEpochMs: Long,
-    val auditDeckCommitmentHash: String? = null
+    val auditDeckCommitmentHash: String? = null,
+    /** Deck the card codes belong to. Null when unknown; viewers then show raw text. */
+    val deckSystemId: String? = null
 )
 
 data class StatBucket(

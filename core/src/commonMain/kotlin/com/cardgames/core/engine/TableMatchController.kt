@@ -2949,7 +2949,7 @@ class TableMatchController(
             foldedPeers = foldedPeers,
             scoreDeltasByPeer = seats.associate { it.peerId to (cumulativeScores[it.seatIndex] ?: 0) },
             completedAtEpochMs = nowMs
-        ).copy(auditDeckCommitmentHash = currentDeckAuditHash)
+        ).copy(auditDeckCommitmentHash = currentDeckAuditHash, deckSystemId = ruleset.deckSystemId)
     }
 
     fun isDealComplete(): Boolean = when {

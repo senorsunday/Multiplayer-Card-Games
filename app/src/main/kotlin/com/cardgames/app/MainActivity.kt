@@ -600,15 +600,7 @@ class MainActivity : ComponentActivity() {
                                 // The displayed countdown and the expiry effect share one turn identity and one
                                 // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
-                                val timerActiveSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
-                                val timerTurnEligible = timerConfig.enabled &&
-                                    !snap.dealComplete &&
-                                    snap.awaitingPrivacyHandoffForSeat == null &&
-                                    timerActiveSeat != null &&
-                                    !timerActiveSeat.isAi &&
-                                    timerActiveSeat.seatIndex !in snap.botHeldSeats &&
-                                    timerActiveSeat.seatIndex !in state.seatConnections?.turnCodeSeats.orEmpty() &&
-                                    timerActiveSeat.seatIndex !in state.seatConnections?.waitingSeats.orEmpty()
+                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections)
                                 val timerTurnActionCount = controller.currentActionHistory().size
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
@@ -1088,9 +1080,9 @@ class MainActivity : ComponentActivity() {
                                 val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
                                 if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
                                     handleRawPayloadWithPermission(raw, false)
-                                    "Asking for permission to join…"
+                                    AppViewModel.RawImportResult.Imported("Asking for permission to join…")
                                 } else {
-                                    viewModel.handleIncomingRawPayload(raw)
+                                    viewModel.importRawPayload(raw)
                                 }
                             },
                             onScanQr = {

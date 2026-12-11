@@ -202,8 +202,8 @@ fun PrivacyPolicyDialog(
         runCatching {
             context.assets.open("licenses/PRIVACY_POLICY.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrElse {
-            "Multiplayer Card Games stores all data locally on your device, contains zero ads, zero tracking, " +
-                "and zero user accounts. Full policy: https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
+            "The offline copy of the privacy policy could not be loaded. Read the full policy at " +
+                "https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
         }
     }
 

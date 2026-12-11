@@ -612,7 +612,8 @@ class LocalPersistenceRepository(
                     redactedFoldedPeers = redacted,
                     scoreDeltasByPeer = deltas,
                     completedAtEpochMs = o.getLong("completedAtEpochMs"),
-                    auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() }
+                    auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() },
+                    deckSystemId = o.optString("deckSystemId", "").takeIf { it.isNotBlank() }
                 )
             }
         }.getOrDefault(emptyList())
@@ -660,6 +661,7 @@ class LocalPersistenceRepository(
                 put("scoreDeltas", JSONObject(r.scoreDeltasByPeer))
                 put("completedAtEpochMs", r.completedAtEpochMs)
                 put("auditDeckCommitmentHash", r.auditDeckCommitmentHash ?: "")
+                put("deckSystemId", r.deckSystemId ?: "")
             })
         }
         return arr.toString().toByteArray(Charsets.UTF_8)

@@ -547,6 +547,11 @@ class MultiplayerSessionCoordinator(
         _roomState.value = _roomState.value.copy(lastError = message, statusMessage = message)
     }
 
+    /** Clears a previous attempt's error when a new connection attempt begins. */
+    fun clearError() {
+        _roomState.value = _roomState.value.copy(lastError = null)
+    }
+
     fun leaveRoom() {
         pendingTakeovers.keys.toList().forEach { cancelPendingTakeover(it) }
         tableSession = null
