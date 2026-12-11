@@ -80,8 +80,12 @@ object RummyMeldingEngine {
         return !requireDistinctSuits || naturals.map { it.suit }.toSet().size == naturals.size
     }
 
+    /** Classic Canasta and Hand & Foot meld by rank only, unless a house rule adds sequences. */
+    private val SETS_ONLY_PRESETS = setOf("canasta", "hand-and-foot")
+
     fun isValidRun(cards: List<Card>, ruleset: Ruleset, cutWildRank: Int? = null): Boolean {
         if (cards.size < 3) return false
+        if (ruleset.presetId in SETS_ONLY_PRESETS && !ruleset.boolRule("sequencesAllowed", false)) return false
         val wildCount = cards.count { isWild(it, ruleset, cutWildRank) }
         val naturals = cards.filterNot { isWild(it, ruleset, cutWildRank) }
         if (naturals.isEmpty()) return false
@@ -441,7 +445,9 @@ object RummyMeldingEngine {
     }
 
     fun supportsTableMelds(ruleset: Ruleset): Boolean =
-        ruleset.presetId != "gin-rummy" && ruleset.boolRule("tableMeldingAllowed", true)
+        ruleset.presetId != "gin-rummy" && ruleset.boolRule("tableMeldingAllowed", true) &&
+            // Close-all-at-once games (Remigio, Konkan) never expose partial melds; the hand closes on the final discard.
+            !ruleset.boolRule("closeHandAllAtOnce", false)
 
     fun meldCards(state: RummyDealState, seatIndex: Int, cards: List<Card>): RummyDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex && state.hasDrawnThisTurn)

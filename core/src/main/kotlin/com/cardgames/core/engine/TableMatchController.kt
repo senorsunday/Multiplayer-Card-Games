@@ -1680,6 +1680,7 @@ class TableMatchController(
                             val meld = RummyMeldingEngine.findFirstMeldInHand(meldCur.hands.getValue(seatIdx), ruleset)
                             if (meld != null && meldCur.hands.getValue(seatIdx).size > meld.size) {
                                 playSelectedCards(seatIdx, meld)
+                                if (rummyState === meldCur) break // meld refused: stop instead of retrying forever
                                 meldCur = rummyState!!
                             } else break
                         }
