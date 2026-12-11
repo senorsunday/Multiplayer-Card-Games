@@ -96,6 +96,9 @@ object HostDealtAudit {
         if (expectedCardIds != null) {
             val expectedSet = expectedCardIds.toSet()
             if (auditReveal.deckOrder.size != expectedCardIds.size || revealedSet != expectedSet) return false
+        } else if (revealedSet != (0 until auditReveal.deckOrder.size).toSet()) {
+            // Documented default card set: 0 until deckOrder.size.
+            return false
         }
         if (!verifyCommitment(commitment)) return false
         val expectedHash = computeDeckHash(auditReveal.dealId, auditReveal.deckOrder, auditReveal.dealNonceHex)
