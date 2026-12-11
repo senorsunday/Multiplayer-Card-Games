@@ -43,6 +43,8 @@ class UsbDirectTransport(
         private const val MAX_FRAME_BYTES = 2 * 1024 * 1024
         private const val MAX_PEERS = 32
         private const val HANDSHAKE_TIMEOUT_MS = 10_000
+        private const val MAX_QUEUED_FRAMES_PER_PEER = 256
+        private const val ACCESSORY_KEY = "usb-accessory"
         private const val ACTION_USB_PERMISSION = "com.cardgames.app.USB_ACCESSORY_PERMISSION"
 
         fun detectUsbInterfaceIp(): String? = runCatching {
@@ -91,17 +93,34 @@ class UsbDirectTransport(
         java.util.concurrent.SynchronousQueue(),
         java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
     )
-    // Single ordered sender whose idle worker exits after 30 s, so a retired transport (the factory
-    // calls stop() and drops the instance) does not leave a parked thread behind.
-    private val sendExecutor = java.util.concurrent.ThreadPoolExecutor(
-        1,
-        1,
-        30L,
-        java.util.concurrent.TimeUnit.SECONDS,
-        java.util.concurrent.LinkedBlockingQueue()
-    ).apply { allowCoreThreadTimeOut(true) }
-    private val peerOutputs = ConcurrentHashMap<String, DataOutputStream>()
-    private val peerSockets = ConcurrentHashMap<String, Socket>()
+
+    /**
+     * One USB connection (TCP socket or accessory stream) with its own bounded, ordered writer, so a
+     * peer that stops reading only stalls (and eventually loses) its own connection. The idle writer
+     * thread exits after 30 s, so a retired transport does not leave a parked thread behind.
+     */
+    private class UsbLink(
+        val output: DataOutputStream,
+        val socket: Socket?,
+        private val closeStream: () -> Unit
+    ) {
+        val writer = java.util.concurrent.ThreadPoolExecutor(
+            1,
+            1,
+            30L,
+            java.util.concurrent.TimeUnit.SECONDS,
+            java.util.concurrent.ArrayBlockingQueue(MAX_QUEUED_FRAMES_PER_PEER),
+            java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
+        ).apply { allowCoreThreadTimeOut(true) }
+
+        fun close() {
+            writer.shutdownNow()
+            runCatching { closeStream() }
+        }
+    }
+
+    private val peerLinks = ConcurrentHashMap<String, UsbLink>()
+    private val peerRegisterLock = Any()
 
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var accessoryFd: ParcelFileDescriptor? = null
@@ -183,7 +202,15 @@ class UsbDirectTransport(
         usbPermissionReceiver = null
     }
 
-    fun startHost(port: Int = DEFAULT_USB_TCP_PORT, onError: (String) -> Unit = {}): Int {
+    /**
+     * Starts the USB host listener and returns the bound port (or -1). When [allowPortFallback] is false,
+     * an occupied [port] is reported as an error instead of silently moving to an unadvertised port.
+     */
+    fun startHost(
+        port: Int = DEFAULT_USB_TCP_PORT,
+        onError: (String) -> Unit = {},
+        allowPortFallback: Boolean = true
+    ): Int {
         stop()
         running = true
 
@@ -199,7 +226,12 @@ class UsbDirectTransport(
         val bindAddr = runCatching { java.net.InetAddress.getByName(bindIp) }.getOrNull()
         val srv = try {
             ServerSocket(port, 8, bindAddr)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            if (!allowPortFallback) {
+                running = false
+                onError("USB Direct port $port is unavailable: ${e.message ?: "bind failed"}")
+                return -1
+            }
             try {
                 ServerSocket(0, 8, bindAddr)
             } catch (e: Exception) {
@@ -313,8 +345,9 @@ class UsbDirectTransport(
         accessoryFd = fd
         val input = DataInputStream(FileInputStream(fd.fileDescriptor))
         val output = DataOutputStream(FileOutputStream(fd.fileDescriptor))
-        val remoteKey = "usb-accessory"
-        peerOutputs[remoteKey] = output
+        val remoteKey = ACCESSORY_KEY
+        val link = UsbLink(output, socket = null) { fd.close() }
+        peerLinks[remoteKey] = link
         onStatusUpdate("USB Accessory connected")
 
         runCatching {
@@ -332,21 +365,22 @@ class UsbDirectTransport(
                             val candidateId = msg.peerId.trim()
                             if (candidateId.isBlank() || candidateId.length > 128 || candidateId == localPeerId) continue
                             knownPeerId = candidateId
-                            peerOutputs.remove(remoteKey, output)
-                            peerOutputs[knownPeerId] = output
+                            peerLinks.remove(remoteKey, link)
+                            peerLinks[knownPeerId] = link
                         }
                         messageListener?.invoke(knownPeerId, msg)
                     }
                 } catch (_: Exception) {
                 } finally {
-                    peerOutputs.remove(knownPeerId, output)
-                    peerOutputs.remove(remoteKey, output)
+                    peerLinks.remove(knownPeerId, link)
+                    peerLinks.remove(remoteKey, link)
+                    link.writer.shutdownNow()
                     disconnectListener?.invoke(knownPeerId)
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            peerOutputs.remove(remoteKey, output)
-            runCatching { fd.close() }
+            peerLinks.remove(remoteKey, link)
+            link.close()
             accessoryFd = null
             return false
         }
@@ -358,7 +392,7 @@ class UsbDirectTransport(
         onHandshakeSucceeded: (String) -> Unit = {},
         onHandshakeFailed: (String) -> Unit = {}
     ) {
-        if (peerSockets.size >= MAX_PEERS) {
+        if (peerLinks.size >= MAX_PEERS) {
             runCatching { socket.close() }
             onHandshakeFailed("USB room full")
             return
@@ -366,7 +400,7 @@ class UsbDirectTransport(
         try {
             ioExecutor.execute {
                 var remotePeerId: String? = null
-                var registeredOutput: DataOutputStream? = null
+                var registeredLink: UsbLink? = null
                 try {
                     socket.tcpNoDelay = true
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -380,14 +414,26 @@ class UsbDirectTransport(
                         if (msg is TableMessage.PeerHello && remotePeerId == null) {
                             val candidateId = msg.peerId.trim()
                             if (candidateId.isEmpty() || candidateId.length > 128 || candidateId == localPeerId) break
-                            val existing = peerSockets[candidateId]
-                            if (existing != null && !existing.isClosed) break
-                            if (existing == null && peerSockets.size >= MAX_PEERS) break
+                            val link = UsbLink(output, socket) { socket.close() }
+                            val registered = synchronized(peerRegisterLock) {
+                                val existing = peerLinks[candidateId]
+                                when {
+                                    !running -> false
+                                    existing != null && existing.socket?.isClosed != true -> false
+                                    existing == null && peerLinks.size >= MAX_PEERS -> false
+                                    else -> {
+                                        peerLinks[candidateId] = link
+                                        true
+                                    }
+                                }
+                            }
+                            if (!registered) {
+                                link.writer.shutdownNow()
+                                break
+                            }
                             socket.soTimeout = 0
                             remotePeerId = candidateId
-                            registeredOutput = output
-                            peerOutputs[candidateId] = output
-                            peerSockets[candidateId] = socket
+                            registeredLink = link
                             val safeName = com.cardgames.core.model.BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "USB Peer")
                             onStatusUpdate("USB peer connected: $safeName")
                             onHandshakeSucceeded(candidateId)
@@ -401,9 +447,12 @@ class UsbDirectTransport(
                     if (id == null && running) {
                         onHandshakeFailed("USB peer handshake failed")
                     }
-                    if (id != null && peerSockets.remove(id, socket)) {
-                        registeredOutput?.let { peerOutputs.remove(id, it) }
-                        disconnectListener?.invoke(id)
+                    val link = registeredLink
+                    if (link != null) {
+                        link.writer.shutdownNow()
+                        if (id != null && peerLinks.remove(id, link)) {
+                            disconnectListener?.invoke(id)
+                        }
                     }
                     runCatching { socket.close() }
                 }
@@ -437,37 +486,30 @@ class UsbDirectTransport(
         return buf
     }
 
-    override fun sendToPeer(targetPeerId: String, message: TableMessage) {
-        // Never misroute targeted messages (e.g., private hands or slot keys) to another peer.
-        // Only fall back to the direct 1-to-1 physical USB accessory stream when it is the sole pre-hello link.
-        val out = peerOutputs[targetPeerId]
-            ?: (if (peerOutputs.size == 1) peerOutputs["usb-accessory"] else null)
-            ?: return
-        val bytes = WireCodec.encode(message)
-        runCatching {
-            sendExecutor.execute {
+    /** Queues a frame on [link]'s own writer; a failed or overflowing write closes only that link. */
+    private fun enqueueWrite(link: UsbLink, bytes: ByteArray) {
+        if (!running) return
+        try {
+            link.writer.execute {
                 if (!running) return@execute
-                runCatching { writeCrcFrame(out, bytes) }.onFailure {
-                    peerSockets[targetPeerId]?.let { sock -> runCatching { sock.close() } }
-                }
+                runCatching { writeCrcFrame(link.output, bytes) }.onFailure { link.close() }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            link.close()
         }
+    }
+
+    override fun sendToPeer(targetPeerId: String, message: TableMessage) {
+        // Never misroute targeted messages (e.g., private hands or slot keys) to another peer, including an
+        // accessory that has not identified itself yet: pre-greeting setup traffic goes through broadcast.
+        val link = peerLinks[targetPeerId] ?: return
+        enqueueWrite(link, WireCodec.encode(message))
     }
 
     override fun broadcast(message: TableMessage) {
         val bytes = WireCodec.encode(message)
-        val entries = peerOutputs.entries.map { it.key to it.value }
-        runCatching {
-            sendExecutor.execute {
-                if (!running) return@execute
-                val seen = HashSet<DataOutputStream>()
-                for ((peerId, out) in entries) {
-                    if (!seen.add(out)) continue
-                    runCatching { writeCrcFrame(out, bytes) }.onFailure {
-                        peerSockets[peerId]?.let { sock -> runCatching { sock.close() } }
-                    }
-                }
-            }
+        for (link in peerLinks.values.toSet()) {
+            enqueueWrite(link, bytes)
         }
     }
 
@@ -483,17 +525,20 @@ class UsbDirectTransport(
         reconnectListener = onReconnected
     }
 
-    override fun connectedPeerIds(): Set<String> = peerOutputs.keys.toSet()
+    override fun connectedPeerIds(): Set<String> = peerLinks.keys.toSet()
 
     fun stop() {
-        running = false
+        synchronized(peerRegisterLock) { running = false }
         unregisterUsbPermissionReceiver()
         runCatching { serverSocket?.close() }
         serverSocket = null
         runCatching { accessoryFd?.close() }
         accessoryFd = null
-        peerSockets.values.forEach { runCatching { it.close() } }
-        peerSockets.clear()
-        peerOutputs.clear()
+        val links = synchronized(peerRegisterLock) {
+            val current = peerLinks.values.toSet()
+            peerLinks.clear()
+            current
+        }
+        links.forEach { it.close() }
     }
 }

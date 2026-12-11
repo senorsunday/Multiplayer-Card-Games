@@ -88,7 +88,8 @@ class RemoteRelayTransport(
         private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
         /** Fragment cap shared by sender and receiver, derived from the ciphertext cap so they always agree. */
         private const val MAX_RELAY_FRAGMENTS = (MAX_RELAY_CIPHERTEXT_BYTES + RELAY_CHUNK_RAW_BYTES - 1) / RELAY_CHUNK_RAW_BYTES
-        private const val MAX_SEEN_MSG_IDS_PER_PEER = 256
+        /** IDs this far below a peer's highest authenticated relay message ID are rejected as replays. */
+        private const val RELAY_REPLAY_WINDOW = 4096
         private const val MAX_PUBLIC_ROOMS_BODY_BYTES = 512 * 1024
         private const val MAX_PUBLIC_ROOMS_PARSED = 200
 
@@ -219,7 +220,16 @@ class RemoteRelayTransport(
     private val relayPeerKeys = ConcurrentHashMap<String, SecretKey>()
     private val relayPeerPubKeys = ConcurrentHashMap<String, String>()
     private val authenticatedRelayPeers = ConcurrentHashMap.newKeySet<String>()
-    private val seenRelayMsgIds = ConcurrentHashMap<String, java.util.LinkedHashSet<Int>>()
+    /** Per-key replay window: a high-water mark plus the IDs seen inside the window below it. */
+    private class RelayReplayWindow {
+        var highest = Int.MIN_VALUE
+        val seen = HashSet<Int>()
+
+        fun isReplay(msgId: Int): Boolean =
+            (highest != Int.MIN_VALUE && msgId.toLong() <= highest.toLong() - RELAY_REPLAY_WINDOW) || msgId in seen
+    }
+
+    private val seenRelayMsgIds = ConcurrentHashMap<String, RelayReplayWindow>()
     private val peerSafetyCodes = ConcurrentHashMap<String, String>()
     private val relayConnectedPeers = ConcurrentHashMap.newKeySet<String>()
     private val sentKxToPeers = ConcurrentHashMap.newKeySet<String>()
@@ -231,6 +241,14 @@ class RemoteRelayTransport(
     private val reconnectBackoffMs = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
 
     @Volatile private var relaySocket: WebSocket? = null
+    /** Generation of [relaySocket]; callbacks and sends from any other generation are stale. */
+    @Volatile private var relaySocketGen: Int = 0
+    private val relayGeneration = AtomicInteger(0)
+    private val relayLock = Any()
+    /** Peers dropped by a local relay outage; departures are only reported once membership is confirmed. */
+    private val peersLostInOutage = ConcurrentHashMap.newKeySet<String>()
+    /** While a reconnect notification is pending, the peer whose key exchange must finish first (the host). */
+    @Volatile private var reconnectNotifyPeerId: String? = null
     @Volatile private var serverSupportsRelayType: Boolean = false
     @Volatile private var activeTopology: String = "mesh"
     @Volatile private var activeHostId: String = ""
@@ -292,6 +310,7 @@ class RemoteRelayTransport(
         onError: (String) -> Unit
     ) {
         lastWasHost = true
+        peersLostInOutage.clear()
         lastStarTopology = starTopology
         lastMaxPeers = maxPeers.coerceIn(2, 32)
         lastIsPublic = isPublic
@@ -330,6 +349,7 @@ class RemoteRelayTransport(
     ) {
         val cleanCode = roomCode.trim().uppercase()
         lastWasHost = false
+        peersLostInOutage.clear()
         hostReconnectToken = ""
         lastRoomCode = cleanCode
         lastErrorCallback = onError
@@ -383,15 +403,25 @@ class RemoteRelayTransport(
                             }.toString())
                         },
                         onRoomReady = { _, hostId, topology, peers ->
+                            // Report only confirmed departures: peers lost in the outage that are no
+                            // longer members of the room after rejoining.
+                            val members = peers.toSet() + hostId
+                            val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
+                            peersLostInOutage.clear()
+                            for (peer in departed) {
+                                peerDisconnectListener?.invoke(peer)
+                            }
                             val targets = (if (topology == "star") listOf(hostId) else peers)
                                 .filter { it.isNotBlank() && it != localPeerId }
                             if (targets.isEmpty()) {
                                 pendingReconnectNotify = false
                                 reconnectedListener?.invoke()
                             } else {
-                                // Wait until the E2E key exchange completes with at least one peer
-                                // (or the Star host) before firing reconnectedListener so ResyncRequest
-                                // is transmitted over an established encrypted channel.
+                                // Wait until the E2E key exchange with the host completes (or with any
+                                // peer when the host is not among the targets) before firing
+                                // reconnectedListener, so ResyncRequest reaches the host over an
+                                // established encrypted channel in both star and mesh rooms.
+                                reconnectNotifyPeerId = hostId.takeIf { it in targets }
                                 pendingReconnectNotify = true
                                 for (remotePeer in targets) {
                                     initiateKeyExchange(remotePeer)
@@ -445,12 +475,13 @@ class RemoteRelayTransport(
             relayKeyState = newEphemeralKeyState()
         }
 
-        relaySocket?.close(1000, "reconnecting")
+        val previousSocket = relaySocket
         serverSupportsRelayType = false
+        val gen = relayGeneration.incrementAndGet()
 
-        relaySocket = httpClient.newWebSocket(request, object : WebSocketListener() {
+        val listener = object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                if (closed.get()) {
+                if (closed.get() || relayGeneration.get() != gen) {
                     webSocket.close(1000, "closed")
                     return
                 }
@@ -458,7 +489,7 @@ class RemoteRelayTransport(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                if (closed.get()) return
+                if (closed.get() || relayGeneration.get() != gen) return
                 val json = runCatching { JSONObject(text) }.getOrNull() ?: return
                 when (json.optString("type")) {
                     "room_created", "room_joined" -> {
@@ -536,18 +567,15 @@ class RemoteRelayTransport(
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                if (relaySocket == webSocket) {
-                    disconnectAllRelayPeers()
-                    if (!closed.get() && code != 1000) {
-                        scheduleRelayReconnect()
-                    }
+                // Callbacks from a superseded socket must not tear down or reconnect its replacement.
+                if (!retireRelayGeneration(gen)) return
+                if (!closed.get() && code != 1000) {
+                    scheduleRelayReconnect()
                 }
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (relaySocket == webSocket) {
-                    disconnectAllRelayPeers()
-                }
+                if (!retireRelayGeneration(gen)) return
                 if (!closed.get()) {
                     if (!isReconnect) {
                         onError(t.message ?: "Relay connection failed (use zero-server invite fallback)")
@@ -555,7 +583,22 @@ class RemoteRelayTransport(
                     scheduleRelayReconnect()
                 }
             }
-        })
+        }
+        synchronized(relayLock) {
+            relaySocket = httpClient.newWebSocket(request, listener)
+            relaySocketGen = gen
+        }
+        previousSocket?.close(1000, "reconnecting")
+    }
+
+    /**
+     * Retires relay connection [gen] exactly once (later callbacks or failed sends from it become
+     * no-ops) and drops its peer channels as a local outage. Returns false if [gen] is not current.
+     */
+    private fun retireRelayGeneration(gen: Int): Boolean {
+        if (!relayGeneration.compareAndSet(gen, gen + 1)) return false
+        disconnectAllRelayPeers()
+        return true
     }
 
     private fun initiateKeyExchange(remotePeerId: String) {
@@ -583,24 +626,25 @@ class RemoteRelayTransport(
     }
 
     private fun isRelayMsgIdSeen(fromPeerId: String, msgId: Int): Boolean {
-        val seen = seenRelayMsgIds[fromPeerId] ?: return false
-        return synchronized(seen) { msgId in seen }
+        val window = seenRelayMsgIds[fromPeerId] ?: return false
+        return synchronized(window) { window.isReplay(msgId) }
     }
 
+    /**
+     * Records an authenticated relay message ID. Rejects IDs already seen and IDs older than the replay
+     * window below the peer's high-water mark, so forgotten IDs can never be accepted again.
+     */
     private fun recordRelayMsgIdIfNew(fromPeerId: String, msgId: Int): Boolean {
-        val seen = seenRelayMsgIds.computeIfAbsent(fromPeerId) { java.util.LinkedHashSet() }
-        return synchronized(seen) {
-            if (!seen.add(msgId)) {
+        val window = seenRelayMsgIds.computeIfAbsent(fromPeerId) { RelayReplayWindow() }
+        return synchronized(window) {
+            if (window.isReplay(msgId)) {
                 false
             } else {
-                while (seen.size > MAX_SEEN_MSG_IDS_PER_PEER) {
-                    val it = seen.iterator()
-                    if (it.hasNext()) {
-                        it.next()
-                        it.remove()
-                    } else {
-                        break
-                    }
+                window.seen.add(msgId)
+                if (msgId > window.highest) {
+                    window.highest = msgId
+                    val floor = msgId.toLong() - RELAY_REPLAY_WINDOW
+                    window.seen.removeIf { it.toLong() <= floor }
                 }
                 true
             }
@@ -690,8 +734,10 @@ class RemoteRelayTransport(
                 for (raw in queuedToFlush) {
                     sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
                 }
-                if (pendingReconnectNotify && (activeTopology != "star" || fromPeerId == activeHostId || localPeerId == activeHostId)) {
+                val notifyAfter = reconnectNotifyPeerId
+                if (pendingReconnectNotify && (notifyAfter == null || fromPeerId == notifyAfter)) {
                     pendingReconnectNotify = false
+                    reconnectNotifyPeerId = null
                     reconnectedListener?.invoke()
                 }
             }
@@ -767,22 +813,39 @@ class RemoteRelayTransport(
                 put("n", totalChunks)
                 put("b", Base64.getUrlEncoder().withoutPadding().encodeToString(slice))
             }
-            sendEnvelope(targetPeerId = targetPeerId, payload = payload)
+            // Stop after the first rejected fragment: the link is being torn down and reconnected.
+            if (!sendEnvelope(targetPeerId = targetPeerId, payload = payload)) return
         }
     }
 
-    private fun sendEnvelope(targetPeerId: String, payload: JSONObject) {
-        val ws = relaySocket ?: return
+    private fun sendEnvelope(targetPeerId: String, payload: JSONObject): Boolean {
+        val (ws, gen) = synchronized(relayLock) { relaySocket to relaySocketGen }
+        if (ws == null) return false
         val envelopeType = if (serverSupportsRelayType) "relay" else "ice"
-        ws.send(JSONObject().apply {
+        val sent = ws.send(JSONObject().apply {
             put("type", envelopeType)
             put("target", targetPeerId)
             put("payload", payload)
         }.toString())
+        if (!sent) {
+            // OkHttp rejects a send when its outgoing buffer is full (and starts a graceful close) or the
+            // socket is closing: treat it as a failed link and go through reconnect + resync.
+            if (retireRelayGeneration(gen)) {
+                runCatching { ws.cancel() }
+                if (!closed.get()) scheduleRelayReconnect()
+            }
+        }
+        return sent
     }
 
+    /**
+     * Drops every relay peer channel after a LOCAL link loss. This is not a membership change, so
+     * peers are not reported as departed (a dropped host must not trigger host election); the server's
+     * `peer_left` events, or the member list after rejoining, report real departures.
+     */
     private fun disconnectAllRelayPeers() {
         val peers = relayConnectedPeers.toList()
+        peersLostInOutage.addAll(peers)
         relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()
@@ -793,9 +856,9 @@ class RemoteRelayTransport(
         pendingOutbound.clear()
         inboundChunkBuffers.clear()
         pendingReconnectNotify = false
+        reconnectNotifyPeerId = null
         for (peer in peers) {
             connListener?.invoke(peer, false)
-            peerDisconnectListener?.invoke(peer)
         }
     }
 

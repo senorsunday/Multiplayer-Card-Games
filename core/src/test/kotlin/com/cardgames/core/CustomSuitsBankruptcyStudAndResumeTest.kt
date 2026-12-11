@@ -50,7 +50,9 @@ class CustomSuitsBankruptcyStudAndResumeTest {
                 val decoded = RulesetCodec.fromShareCode(RulesetCodec.toShareCode(rules))
                 assertEquals(suits, AdventurousHouseRules.parseCustomSuits(decoded))
 
-                val seats = (0 until 3).map { idx -> Seat(idx, "bot-$idx", "Bot ${idx + 1}", isAi = true, aiDifficultyTier = 6) }
+                val seatCount = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+                assertTrue("$id seat count $seatCount must be supported", seatCount in preset.minPlayers..preset.maxPlayers)
+                val seats = (0 until seatCount).map { idx -> Seat(idx, "bot-$idx", "Bot ${idx + 1}", isAi = true, aiDifficultyTier = 6) }
                 val ctrl = TableMatchController("cs-$id-${suits.size}", preset, decoded, PlayMode.SOLO_AI, seats, Random(42))
                 var guard = 0
                 while (!ctrl.isDealComplete() && guard++ < 600) {
@@ -131,6 +133,16 @@ class CustomSuitsBankruptcyStudAndResumeTest {
         assertEquals("Street must advance once raises are capped and matched", streetBefore + 1, deal.streetIndex)
         assertEquals("raisesThisStreet must reset on new street", 0, deal.raisesThisStreet)
         assertTrue(deal.seats.values.all { it.upCards.size == 2 })
+        // Check/call through the remaining streets: both seats must receive all four up-cards before settlement.
+        var streetGuard = 0
+        while (!deal.dealComplete && streetGuard++ < 40) {
+            val actor = deal.activeSeatIndex
+            val owes = deal.currentBet > deal.seats.getValue(actor).committedThisStreet
+            deal = PokerVyingEngine.applyAction(deal, actor, if (owes) PokerAction.Call else PokerAction.Check)
+        }
+        assertTrue("Checked-down 5-Card Stud must reach settlement", deal.dealComplete)
+        assertTrue("Both seats must hold all four up-cards", deal.seats.values.all { it.upCards.size == 4 })
+        assertTrue(deal.seats.values.none { it.folded })
     }
 
     @Test
@@ -152,6 +164,35 @@ class CustomSuitsBankruptcyStudAndResumeTest {
         // 2. ELIMINATE mode: bankrupt seat is excluded and last survivor becomes matchChampionSeat
         val elimRules = holdem.defaultRuleset.copy(startingPlayChips = 200L)
             .withHouseRule("bankruptcyMode", "ELIMINATE")
+        // Settle real deals where Seats 1 & 2 are all-in from the blinds until Seat 0 busts them both.
+        var championFound = false
+        for (seed in 1L..60L) {
+            val c = TableMatchController("elim-champ-$seed", holdem, elimRules, PlayMode.SOLO_AI, seats, Random(seed))
+            c.seatChipStacks[0] = 600L
+            c.seatChipStacks[1] = 5L
+            c.seatChipStacks[2] = 5L
+            c.startNewDeal(explicitSeed = seed)
+            var g = 0
+            while (!c.isDealComplete() && g++ < 40) {
+                if (c.snapshot().activeSeatIndex == 0) {
+                    val ids = c.snapshot(defaultViewerSeat = 0).actionButtons.map { it.id }
+                    assertTrue(c.triggerAction(0, if ("CALL" in ids) "CALL" else "CHECK"))
+                } else {
+                    assertTrue(c.stepAiTurnIfNeeded())
+                }
+            }
+            assertTrue(c.isDealComplete())
+            if ((c.seatChipStacks[1] ?: 0L) == 0L && (c.seatChipStacks[2] ?: 0L) == 0L) {
+                assertEquals("The last funded seat must be crowned when the deal settles", 0, c.matchChampionSeat)
+                assertEquals(0, c.snapshot().matchChampionSeat)
+                championFound = true
+                break
+            } else {
+                assertNull("No champion while another seat still has chips", c.matchChampionSeat)
+            }
+        }
+        assertTrue("Fixture must reach a deal where Seat 0 busts both opponents", championFound)
+
         val elimCtrl = TableMatchController("elim-1", holdem, elimRules, PlayMode.SOLO_AI, seats, Random(11))
         assertEquals(200L, elimCtrl.seatChipStacks[0])
         // Simulate Seat 1 & Seat 2 busting while Seat 0 survives
@@ -214,13 +255,19 @@ class CustomSuitsBankruptcyStudAndResumeTest {
             Seat(2, "ai-2", "AI 3", isAi = true, aiDifficultyTier = 6, playChips = 500L)
         )
         val original = TableMatchController("solo-stud-1", stud5, rules, PlayMode.SOLO_AI, seats, Random(99))
-        // Step AI turns until human acts once
+        // Step AI turns until the human's turn, then let the human act once
         var guard = 0
         while (!original.isDealComplete() && original.snapshot().activeSeatIndex != 0 && guard++ < 20) {
             original.stepAiTurnIfNeeded()
         }
+        assertFalse(original.isDealComplete())
+        assertEquals(0, original.snapshot().activeSeatIndex)
+        val humanButtons = original.snapshot(defaultViewerSeat = 0).actionButtons.map { it.id }
+        val humanAction = if ("CALL" in humanButtons) "CALL" else "CHECK"
+        assertTrue(original.triggerAction(0, humanAction))
         val beforeSnap = original.snapshot(defaultViewerSeat = 0)
         val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        assertTrue("The human action must be in the exported history", paused.dealActionHistory.contains("ACT:0:$humanAction"))
 
         val restored = TableMatchController.fromPausedSnapshot(paused, stud5, rules)
         val afterSnap = restored.snapshot(defaultViewerSeat = 0)
@@ -229,6 +276,9 @@ class CustomSuitsBankruptcyStudAndResumeTest {
         assertEquals(beforeSnap.activeSeatIndex, afterSnap.activeSeatIndex)
         assertEquals(beforeSnap.handCards.map { it.id }, afterSnap.handCards.map { it.id })
         assertEquals(beforeSnap.seatChipStacks, afterSnap.seatChipStacks)
+        assertEquals(beforeSnap.seatStreetBets, afterSnap.seatStreetBets)
+        assertEquals(beforeSnap.currentPotChips, afterSnap.currentPotChips)
+        assertEquals(beforeSnap.visibleSeatCards.map { v -> v.cards.map { it.id } }, afterSnap.visibleSeatCards.map { v -> v.cards.map { it.id } })
         assertEquals(1, restored.seats.count { !it.isAi })
     }
 

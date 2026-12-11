@@ -54,6 +54,13 @@ fun MatchSyncMethodDialog(
     var lanHostInput by remember { mutableStateOf(uiState.activeLanHostDisplay) }
     var roomCodeInput by remember { mutableStateOf("") }
     var permissionMessage by remember { mutableStateOf<String?>(null) }
+    var joinErrorMessage by remember { mutableStateOf<String?>(null) }
+    fun latestConnectError(fallback: String): String {
+        val st = viewModel.uiState.value
+        return st.roomState.lastError?.takeIf { it.isNotBlank() }
+            ?: st.pendingInviteNotice?.takeIf { it.isNotBlank() }
+            ?: fallback
+    }
     var showHandoffQr by remember { mutableStateOf(false) }
     var showScanHandoffQr by remember { mutableStateOf(false) }
 
@@ -84,7 +91,22 @@ fun MatchSyncMethodDialog(
             localeTag = loc,
             onCodeScanned = { code ->
                 showScanHandoffQr = false
-                viewModel.handleIncomingRawPayload(code)
+                // A join invite may need transport permissions (e.g. Nearby) before it can be applied;
+                // turn imports need none.
+                val decodedInvite = JoinInviteCodec.extractCode(code)?.let { token ->
+                    runCatching { JoinInviteCodec.decode(token) }.getOrNull()
+                }
+                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                permissionGate.runWithPermissions(
+                    permissions = perms,
+                    onDenied = { missing ->
+                        permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                    },
+                    onGranted = {
+                        permissionMessage = null
+                        viewModel.handleIncomingRawPayload(code)
+                    }
+                )
             },
             onDismiss = { showScanHandoffQr = false }
         )
@@ -115,7 +137,7 @@ fun MatchSyncMethodDialog(
                     )
                 }
 
-                permissionMessage?.let { msg ->
+                (permissionMessage ?: joinErrorMessage)?.let { msg ->
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = RoundedCornerShape(10.dp),
@@ -151,7 +173,10 @@ fun MatchSyncMethodDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(AnnotatedString(viewModel.buildJoinInviteDeepLink()))
+                            // The link can carry the PIN-bearing Browser Host URL: copy it as sensitive.
+                            copySensitiveText(context, "Table Join Link", viewModel.buildJoinInviteDeepLink()) { text ->
+                                clipboard.setText(AnnotatedString(text))
+                            }
                         },
                         modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                     ) {
@@ -172,8 +197,13 @@ fun MatchSyncMethodDialog(
                 SyncOptionCard(title = "Direct USB Cable") {
                     FilledTonalButton(
                         onClick = {
-                            viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
-                            viewModel.startUsbDirectHost()
+                            joinErrorMessage = null
+                            // Show USB as the active sync only once its transport is attached.
+                            if (viewModel.startUsbDirectHost()) {
+                                viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
+                            } else {
+                                joinErrorMessage = viewModel.uiState.value.usbDirectStatus.ifBlank { "Unable to start USB Direct host" }
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
                     ) { Text("Host over USB") }
@@ -183,15 +213,23 @@ fun MatchSyncMethodDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = usbHostIp,
-                            onValueChange = { usbHostIp = it.trim() },
+                            onValueChange = {
+                                usbHostIp = it.trim()
+                                joinErrorMessage = null
+                            },
                             label = { Text("Host USB IP") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         Button(
                             onClick = {
-                                viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
-                                viewModel.joinUsbDirectHost(usbHostIp)
+                                joinErrorMessage = null
+                                viewModel.prepareLiveSyncSwitch()
+                                if (viewModel.joinUsbDirectHost(usbHostIp)) {
+                                    viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
+                                } else {
+                                    joinErrorMessage = latestConnectError("Unable to connect over USB to $usbHostIp")
+                                }
                             },
                             enabled = usbHostIp.isNotBlank()
                         ) { Text("Connect") }
@@ -209,8 +247,12 @@ fun MatchSyncMethodDialog(
                                 },
                                 onGranted = {
                                     permissionMessage = null
-                                    viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
-                                    viewModel.startLanDirectHost()
+                                    joinErrorMessage = null
+                                    if (viewModel.startLanDirectHost()) {
+                                        viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
+                                    } else {
+                                        joinErrorMessage = latestConnectError("Unable to host on local Wi-Fi")
+                                    }
                                 }
                             )
                         },
@@ -227,7 +269,10 @@ fun MatchSyncMethodDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = lanHostInput,
-                            onValueChange = { lanHostInput = it.trim() },
+                            onValueChange = {
+                                lanHostInput = it.trim()
+                                joinErrorMessage = null
+                            },
                             label = { Text("IP:Port") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -237,9 +282,16 @@ fun MatchSyncMethodDialog(
                                 val parts = lanHostInput.split(":")
                                 val ip = parts.getOrNull(0).orEmpty()
                                 val port = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                                if (ip.isNotBlank() && port > 0) {
-                                    viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
-                                    viewModel.joinLanDirectHost(ip, port)
+                                joinErrorMessage = null
+                                if (ip.isBlank() || port <= 0) {
+                                    joinErrorMessage = "Enter the host as IP:port, for example 192.168.1.20:47321"
+                                } else {
+                                    viewModel.prepareLiveSyncSwitch()
+                                    if (viewModel.joinLanDirectHost(ip, port)) {
+                                        viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
+                                    } else {
+                                        joinErrorMessage = latestConnectError("Unable to connect to $lanHostInput")
+                                    }
                                 }
                             },
                             enabled = lanHostInput.contains(":")
@@ -292,8 +344,13 @@ fun MatchSyncMethodDialog(
                                         },
                                         onGranted = {
                                             permissionMessage = null
-                                            viewModel.switchActiveMatchSyncMode(PlayMode.NEARBY_P2P, context)
-                                            viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.NEARBY_P2P, ctrl.seats.size)
+                                            joinErrorMessage = null
+                                            viewModel.prepareLiveSyncSwitch()
+                                            if (viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.NEARBY_P2P, ctrl.seats.size)) {
+                                                viewModel.switchActiveMatchSyncMode(PlayMode.NEARBY_P2P, context)
+                                            } else {
+                                                joinErrorMessage = latestConnectError("Unable to host Nearby Offline")
+                                            }
                                         }
                                     )
                                 }
@@ -304,8 +361,13 @@ fun MatchSyncMethodDialog(
                             onClick = {
                                 val ctrl = activeTable?.controller
                                 if (ctrl != null) {
-                                    viewModel.switchActiveMatchSyncMode(PlayMode.WEBRTC_P2P, context)
-                                    viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.WEBRTC_P2P, ctrl.seats.size)
+                                    joinErrorMessage = null
+                                    viewModel.prepareLiveSyncSwitch()
+                                    if (viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.WEBRTC_P2P, ctrl.seats.size)) {
+                                        viewModel.switchActiveMatchSyncMode(PlayMode.WEBRTC_P2P, context)
+                                    } else {
+                                        joinErrorMessage = latestConnectError("Unable to host an Internet room")
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
@@ -322,22 +384,55 @@ fun MatchSyncMethodDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = roomCodeInput,
-                            onValueChange = { roomCodeInput = it.uppercase().take(6) },
+                            onValueChange = {
+                                roomCodeInput = it.uppercase().take(6)
+                                joinErrorMessage = null
+                            },
                             label = { Text("6-char Room Code") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         Button(
                             onClick = {
+                                joinErrorMessage = null
                                 viewModel.selectJoinTransport(TransportChannelKind.INTERNET_WEBRTC)
+                                // This button joins as a player; a spectator choice left over from the Join dialog must not apply.
+                                viewModel.setJoinAsSpectator(false)
                                 viewModel.updateJoinInput(roomCodeInput)
                                 if (viewModel.submitJoinDialog()) {
                                     onDismiss()
+                                } else {
+                                    joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $roomCodeInput"
                                 }
                             },
                             enabled = roomCodeInput.length == 6
                         ) { Text("Join") }
                     }
+                    OutlinedButton(
+                        onClick = {
+                            joinErrorMessage = null
+                            val code = roomCodeInput
+                            permissionGate.runWithPermissions(
+                                permissions = AppPermissions.nearbyPermissionsForSdk(),
+                                onDenied = { missing ->
+                                    permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for Nearby Offline."
+                                },
+                                onGranted = {
+                                    permissionMessage = null
+                                    viewModel.selectJoinTransport(TransportChannelKind.OFFLINE_NEARBY)
+                                    viewModel.setJoinAsSpectator(false)
+                                    viewModel.updateJoinInput(code)
+                                    if (viewModel.submitJoinDialog()) {
+                                        onDismiss()
+                                    } else {
+                                        joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join Nearby room $code"
+                                    }
+                                }
+                            )
+                        },
+                        enabled = roomCodeInput.length == 6,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Join Nearby Room") }
                 }
 
                 HorizontalDivider()
@@ -354,7 +449,8 @@ fun MatchSyncMethodDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
-                                viewModel.switchActiveMatchSyncMode(PlayMode.SMS_MMS_RCS, context)
+                                // Live tables keep their live sync; only offline tables switch to turn exchange.
+                                viewModel.prepareTurnTransfer(PlayMode.SMS_MMS_RCS, context)
                                 onOpenSmsSend()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
@@ -371,7 +467,7 @@ fun MatchSyncMethodDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(
                             onClick = {
-                                viewModel.switchActiveMatchSyncMode(PlayMode.SMS_MMS_RCS, context)
+                                viewModel.prepareTurnTransfer(PlayMode.SMS_MMS_RCS, context)
                                 onOpenQrTurnSend()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
@@ -392,7 +488,7 @@ fun MatchSyncMethodDialog(
                         ) { Text("NFC Tap") }
                         FilledTonalButton(
                             onClick = {
-                                viewModel.switchActiveMatchSyncMode(PlayMode.UHF_RADIO, context)
+                                viewModel.prepareTurnTransfer(PlayMode.UHF_RADIO, context)
                                 onOpenUhfTurn()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
@@ -446,17 +542,8 @@ fun LocalWebHostDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            val sysClipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                            if (sysClipboard != null) {
-                                val clip = android.content.ClipData.newPlainText("Web Table Join URL", uiState.webHostUrl)
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                    clip.description.extras = android.os.PersistableBundle().apply {
-                                        putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
-                                    }
-                                }
-                                sysClipboard.setPrimaryClip(clip)
-                            } else {
-                                clipboard.setText(AnnotatedString(uiState.webHostUrl))
+                            copySensitiveText(context, "Web Table Join URL", uiState.webHostUrl) { text ->
+                                clipboard.setText(AnnotatedString(text))
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -484,6 +571,30 @@ fun LocalWebHostDialog(
             TextButton(onClick = onDismiss) { Text("Done") }
         }
     )
+}
+
+/**
+ * Copies [text] marked as sensitive (Android 13+ hides it from clipboard previews), falling back to
+ * [fallbackCopy] when the system clipboard service is unavailable.
+ */
+private fun copySensitiveText(
+    context: android.content.Context,
+    label: String,
+    text: String,
+    fallbackCopy: (String) -> Unit
+) {
+    val sysClipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+    if (sysClipboard == null) {
+        fallbackCopy(text)
+        return
+    }
+    val clip = android.content.ClipData.newPlainText(label, text)
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        clip.description.extras = android.os.PersistableBundle().apply {
+            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+    }
+    sysClipboard.setPrimaryClip(clip)
 }
 
 @Composable

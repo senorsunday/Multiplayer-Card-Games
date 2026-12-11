@@ -231,16 +231,24 @@ class UhfTransceiver(
         }
     }
 
-    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand) {
+    /**
+     * Plays the ACK for [packetId]. [onComplete] runs once playback has finished (or was skipped or
+     * stopped), so callers can wait for the ACK before closing the UI that owns this transceiver.
+     */
+    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: () -> Unit = {}) {
         ackJob?.cancel()
         ackJob = scope.launch(Dispatchers.Default) {
-            if (_status.value.isTransmitting) return@launch
-            val burst = UhfAcousticModem.modulateAck(packetId, band)
-            _status.value = _status.value.copy(isTransmitting = true)
             try {
-                playPcmBurst(burst)
+                if (_status.value.isTransmitting) return@launch
+                val burst = UhfAcousticModem.modulateAck(packetId, band)
+                _status.value = _status.value.copy(isTransmitting = true)
+                try {
+                    playPcmBurst(burst)
+                } finally {
+                    _status.value = _status.value.copy(isTransmitting = false)
+                }
             } finally {
-                _status.value = _status.value.copy(isTransmitting = false)
+                onComplete()
             }
         }
     }

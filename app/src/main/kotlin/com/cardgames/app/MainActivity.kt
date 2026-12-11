@@ -478,6 +478,26 @@ class MainActivity : ComponentActivity() {
                                     viewModel.pauseAndExitTable()
                                 }
                                 val controller = current.controller
+                                // The tutorial opens over the table so the match (and any live sync) keeps
+                                // running and closing the tutorial returns to it.
+                                var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
+                                if (tableTutorialOpen) {
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = { tableTutorialOpen = false },
+                                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                                    ) {
+                                        Surface(modifier = Modifier.fillMaxSize()) {
+                                            TutorialWalkthroughScreen(
+                                                preset = controller.preset,
+                                                ruleset = controller.ruleset,
+                                                onBack = { tableTutorialOpen = false },
+                                                // Practice and lobby would replace the running match: return to it instead.
+                                                onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
+                                                onOpenLobby = { _, _ -> tableTutorialOpen = false }
+                                            )
+                                        }
+                                    }
+                                }
                                 val deckSupportedSkins = remember(controller.ruleset.deckSystemId) {
                                     CardVisualMapper.cycleableSkinsFor(controller.ruleset.deckSystemId)
                                 }
@@ -541,34 +561,39 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Live Turn Timer countdown & auto-play on expiry (Issue #54)
+                                // Live Turn Timer countdown & auto-play on expiry (Issue #54).
+                                // The displayed countdown and the expiry effect share one turn identity and one
+                                // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
+                                val timerActiveSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
+                                val timerTurnEligible = timerConfig.enabled &&
+                                    !snap.dealComplete &&
+                                    snap.awaitingPrivacyHandoffForSeat == null &&
+                                    timerActiveSeat != null &&
+                                    !timerActiveSeat.isAi &&
+                                    timerActiveSeat.seatIndex !in snap.botHeldSeats
+                                val timerTurnActionCount = controller.currentActionHistory().size
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
                                     snap.dealNumber,
                                     snap.activeSeatIndex,
-                                    state.tableTick,
-                                    timerConfig.enabled,
+                                    timerTurnActionCount,
+                                    timerTurnEligible,
                                     timerConfig.secondsPerTurn
                                 ) {
                                     mutableStateOf(
-                                        if (timerConfig.enabled && !snap.dealComplete && snap.awaitingPrivacyHandoffForSeat == null) {
-                                            timerConfig.secondsPerTurn
-                                        } else null
+                                        if (timerTurnEligible) timerConfig.secondsPerTurn.coerceAtLeast(5) else null
                                     )
                                 }
                                 LaunchedEffect(
                                     controller.matchId,
                                     snap.dealNumber,
                                     snap.activeSeatIndex,
-                                    snap.dealComplete,
-                                    snap.awaitingPrivacyHandoffForSeat,
-                                    timerConfig.enabled,
+                                    timerTurnActionCount,
+                                    timerTurnEligible,
                                     timerConfig.secondsPerTurn
                                 ) {
-                                    val activeSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
-                                    val isHumanTurn = activeSeat != null && !activeSeat.isAi && activeSeat.seatIndex !in snap.botHeldSeats
-                                    if (!timerConfig.enabled || snap.dealComplete || snap.awaitingPrivacyHandoffForSeat != null || !isHumanTurn) {
+                                    if (!timerTurnEligible) {
                                         turnSecondsRemaining = null
                                         return@LaunchedEffect
                                     }
@@ -611,7 +636,7 @@ class MainActivity : ComponentActivity() {
                                     coachHintBanner = liveCoachHint,
                                     validationMessage = state.tableValidationMessage,
                                     seatSnapshots = seatSnapshots,
-                                    onOpenTutorial = { viewModel.openTutorial(controller.preset, controller.ruleset) },
+                                    onOpenTutorial = { tableTutorialOpen = true },
                                     onToggleCardSelection = { card: Card -> viewModel.toggleCardSelection(card) },
                                     onPlaySelected = { viewModel.playSelectedCards() },
                                     onTriggerAction = { actionId -> viewModel.triggerTableAction(actionId) },
@@ -645,7 +670,8 @@ class MainActivity : ComponentActivity() {
                                         { viewModel.requestSoloCoachHint() }
                                     } else null,
                                     onDismissSoloHint = { viewModel.dismissSoloCoachHint() },
-                                    onOpenSwitchGame = if (!isSpectator) {
+                                    // In a live room only the host can move the shared table to another game.
+                                    onOpenSwitchGame = if (!isSpectator && (!state.roomState.isActive || state.roomState.isHost)) {
                                         { showSwitchGamePicker = true }
                                     } else null,
                                     activeRuleProposals = state.roomState.activeRuleProposals,
@@ -673,7 +699,8 @@ class MainActivity : ComponentActivity() {
                                             showImportTurnDialog = true
                                         }
                                     },
-                                    pendingTurnSyncPrompt = state.pendingTurnSyncPrompt
+                                    pendingTurnSyncPrompt = state.pendingTurnSyncPrompt,
+                                    activeSyncMode = state.activeSyncMode
                                 )
                             }
                         }
@@ -1021,6 +1048,8 @@ class MainActivity : ComponentActivity() {
                             outboundInvite = outboundInvite,
                             onInviteReceived = { invite ->
                                 showUhfJoinDialog = false
+                                // Keep the Join dialog's Spectate choice, as the QR and NFC paths do.
+                                val asSpectator = state.joinAsSpectator
                                 val perms = AppPermissions.requiredPermissionsForJoinInvite(invite)
                                 permissionGate.runWithPermissions(
                                     permissions = perms,
@@ -1030,7 +1059,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onGranted = {
                                         viewModel.clearPermissionNotice()
-                                        viewModel.applyJoinInvite(invite)
+                                        viewModel.applyJoinInvite(invite, asSpectator = asSpectator)
                                     }
                                 )
                             },

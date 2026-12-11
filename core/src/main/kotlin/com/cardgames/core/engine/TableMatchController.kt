@@ -3250,6 +3250,16 @@ class TableMatchController(
         val payload = parts[2]
         val prevReplaying = isReplaying
         isReplaying = !recordInHistory
+        // A recorded Pass-and-Play move means that human had the device (and had confirmed any
+        // handoff to them) BEFORE moving, so the handoff to the next human is re-derived correctly.
+        val isPassAndPlayHuman = playMode == PlayMode.PASS_AND_PLAY &&
+            seats.firstOrNull { it.seatIndex == seatIdx }?.isAi == false
+        val prevViewed = lastHumanSeatViewed
+        val prevAwaiting = awaitingHandoffSeat
+        if (isPassAndPlayHuman) {
+            lastHumanSeatViewed = seatIdx
+            if (awaitingHandoffSeat == seatIdx) awaitingHandoffSeat = null
+        }
         return try {
             val applied = when (kind) {
                 "PLAY" -> {
@@ -3262,8 +3272,9 @@ class TableMatchController(
                 "ACT" -> triggerAction(seatIdx, payload)
                 else -> false
             }
-            if (applied && playMode == PlayMode.PASS_AND_PLAY && seats.firstOrNull { it.seatIndex == seatIdx }?.isAi == false) {
-                lastHumanSeatViewed = seatIdx
+            if (!applied && isPassAndPlayHuman) {
+                lastHumanSeatViewed = prevViewed
+                awaitingHandoffSeat = prevAwaiting
             }
             applied
         } finally {

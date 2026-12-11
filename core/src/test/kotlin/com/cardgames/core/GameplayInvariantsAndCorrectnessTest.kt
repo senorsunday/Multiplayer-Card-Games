@@ -171,6 +171,8 @@ class GameplayInvariantsAndCorrectnessTest {
             val seats = makeSeats(4, humanCount = 1, chips = 500L)
             val initialTotal = 4 * 500L
             val ctrl = TableMatchController("poker-inv-$presetId", preset, rules, PlayMode.SOLO_AI, seats, Random(202))
+            val isStud = PokerVyingEngine.isStudRuleset(rules)
+            var studFoldsChecked = 0
 
             repeat(3) { dealIdx ->
                 if (dealIdx > 0) {
@@ -178,12 +180,24 @@ class GameplayInvariantsAndCorrectnessTest {
                     assertTrue(ctrl.triggerAction(0, "NEXT_DEAL"))
                 }
                 var maxUpCardsSeen = 0
+                val publicUpCardIds = mutableMapOf<Int, Set<Int>>()
                 var guard = 0
                 while (!ctrl.isDealComplete() && guard < 250) {
                     val snap = ctrl.snapshot()
-                    if (PokerVyingEngine.isStudRuleset(rules)) {
+                    if (isStud) {
                         val upCount = snap.visibleSeatCards.maxOfOrNull { it.cards.size } ?: 0
                         if (upCount > maxUpCardsSeen) maxUpCardsSeen = upCount
+                        for (seatCards in snap.visibleSeatCards) {
+                            publicUpCardIds[seatCards.seatIndex] = seatCards.cards.map { it.id }.toSet()
+                        }
+                        // Fold the human seat once it shows two public up-cards, so a folded Stud row is checked.
+                        val myUpCards = publicUpCardIds[0].orEmpty()
+                        val activeSnap = ctrl.snapshot(defaultViewerSeat = 0)
+                        if (snap.activeSeatIndex == 0 && myUpCards.size >= 2 && activeSnap.actionButtons.any { it.id == "FOLD" }) {
+                            assertTrue(ctrl.triggerAction(0, "FOLD"))
+                            guard++
+                            continue
+                        }
                     }
                     assertTrue("$presetId deal ${dealIdx + 1} stalled", driveOneTurn(ctrl))
                     guard++
@@ -199,17 +213,23 @@ class GameplayInvariantsAndCorrectnessTest {
                 val summary = requireNotNull(endSnap.lastDealSummary)
                 for (row in summary.rows) {
                     if (row.handDescription?.contains("Folded", ignoreCase = true) == true) {
-                        // Folded player's hole cards are never exposed (only publicly visible up-cards in Stud)
-                        val maxAllowedRevealed = if (PokerVyingEngine.isStudRuleset(rules)) 4 else 0
-                        assertTrue(
-                            "$presetId: folded seat ${row.seatIndex} leaked hidden hole cards (${row.revealedCards.size})",
-                            row.revealedCards.size <= maxAllowedRevealed
+                        // Folded player's hole cards are never exposed: exactly the public up-cards in Stud, none otherwise
+                        val expectedIds = if (isStud) publicUpCardIds[row.seatIndex].orEmpty() else emptySet()
+                        assertEquals(
+                            "$presetId: folded seat ${row.seatIndex} must reveal exactly its public up-cards",
+                            expectedIds,
+                            row.revealedCards.map { it.id }.toSet()
                         )
+                        assertEquals(expectedIds.size, row.revealedCards.size)
+                        if (isStud && row.seatIndex == 0) studFoldsChecked++
                     }
                 }
-                if (PokerVyingEngine.isStudRuleset(rules)) {
+                if (isStud) {
                     assertTrue("$presetId should display face-up Stud cards during play", maxUpCardsSeen >= 1)
                 }
+            }
+            if (isStud) {
+                assertTrue("$presetId must check a folded Stud seat's revealed cards", studFoldsChecked > 0)
             }
         }
     }
@@ -236,8 +256,11 @@ class GameplayInvariantsAndCorrectnessTest {
                     guard++
                 }
                 assertTrue("$presetId deal $dealNum must complete", ctrl.isDealComplete())
-                val summary = requireNotNull(ctrl.snapshot().lastDealSummary)
+                val doneSnap = ctrl.snapshot()
+                val summary = requireNotNull(doneSnap.lastDealSummary)
                 assertEquals(dealNum, summary.dealNumber)
+                assertEquals("$presetId deal $dealNum: one summary row per seat", seats.map { it.seatIndex }.toSet(), summary.rows.map { it.seatIndex }.toSet())
+                assertEquals(seats.size, summary.rows.size)
                 for (row in summary.rows) {
                     expectedTotals[row.seatIndex] = expectedTotals.getValue(row.seatIndex) + row.dealDelta
                     assertEquals(
@@ -246,6 +269,7 @@ class GameplayInvariantsAndCorrectnessTest {
                         row.newTotal
                     )
                 }
+                assertEquals("$presetId deal $dealNum: snapshot totals", expectedTotals.toMap(), doneSnap.cumulativeScores)
             }
         }
     }
@@ -257,9 +281,21 @@ class GameplayInvariantsAndCorrectnessTest {
         val original = TableMatchController("pnp-spades", spades, spades.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(404))
 
         var sawHandoff = false
+        var checkedPausedHandoff = false
         var steps = 0
         while (!original.isDealComplete() && steps < 40) {
             val snap = original.snapshot()
+            if (snap.awaitingPrivacyHandoffForSeat == 1 && !checkedPausedHandoff) {
+                // Pausing while seat 1 has not yet confirmed the handoff must keep it pending after restore.
+                checkedPausedHandoff = true
+                val pausedAtHandoff = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+                val restoredAtHandoff = TableMatchController.fromPausedSnapshot(pausedAtHandoff, spades, spades.defaultRuleset)
+                val seat1View = restoredAtHandoff.snapshot(defaultViewerSeat = 1)
+                assertEquals(1, seat1View.awaitingPrivacyHandoffForSeat)
+                assertTrue("Restored handoff must hide seat 1's hand", seat1View.handCards.isEmpty())
+                assertTrue("Restored handoff must hide seat 1's legal cards", seat1View.legalCardIds.isEmpty())
+                assertTrue("Restored handoff must hide seat 1's controls", seat1View.actionButtons.isEmpty())
+            }
             if (snap.awaitingPrivacyHandoffForSeat != null) {
                 sawHandoff = true
                 assertTrue(
@@ -272,6 +308,7 @@ class GameplayInvariantsAndCorrectnessTest {
             steps++
         }
         assertTrue("Pass-and-Play with 2 humans must trigger privacy handoff between human turns", sawHandoff)
+        assertTrue("Must pause and restore while seat 1's handoff is pending", checkedPausedHandoff)
 
         // Export paused snapshot mid-deal and verify deterministic reconstruction matches exactly
         val beforeSnap = original.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
@@ -340,14 +377,15 @@ class GameplayInvariantsAndCorrectnessTest {
         val summary = requireNotNull(ctrl.snapshot().lastDealSummary)
         val starter = summary.boardCards.firstOrNull()
         assertNotNull("Cribbage summary should display the cut starter card", starter)
+        assertEquals("Cribbage summary must list both seats", setOf(0, 1), summary.rows.map { it.seatIndex }.toSet())
         for (row in summary.rows) {
-            if (row.revealedCards.size == 4 && starter != null) {
-                val expectedShow = LayoutAddingEngine.scoreCribbageHand(row.revealedCards, starter, isCrib = false)
-                assertTrue(
-                    "Cribbage summary show score for seat ${row.seatIndex} should report $expectedShow pts, got ${row.handDescription}",
-                    row.handDescription?.contains("$expectedShow pts") == true
-                )
-            }
+            assertEquals("Seat ${row.seatIndex} must reveal its four-card show hand", 4, row.revealedCards.size)
+            val expectedShow = LayoutAddingEngine.scoreCribbageHand(row.revealedCards, starter!!, isCrib = false)
+            assertEquals(
+                "Cribbage summary show score for seat ${row.seatIndex}",
+                "Show: $expectedShow pts",
+                row.handDescription
+            )
         }
     }
 
@@ -384,13 +422,15 @@ class GameplayInvariantsAndCorrectnessTest {
         assertTrue(ctrl.borrowFromBank(seatIndex = 0))
         val loanAmt = ctrl.loanAmount()
         assertEquals(loanAmt * 2L, ctrl.totalDebtForSeat(0))
-        // Simulate player winning chips and repaying loans
-        ctrl.seatChipStacks[0] = loanAmt * 2L + 200L
+        // Simulate player winning just enough to repay ONE loan while keeping the starting-bet reserve:
+        // the peer lender must be repaid first and the bank debt left untouched.
+        val reserve = PokerVyingEngine.effectiveStartingBet(rules)
+        ctrl.seatChipStacks[0] = loanAmt + reserve
         val lenderBefore = ctrl.seatChipStacks[1] ?: 0L
         assertTrue(ctrl.repayLoans(0))
-        assertEquals(0L, ctrl.totalDebtForSeat(0))
-        assertEquals(lenderBefore + loanAmt, ctrl.seatChipStacks[1])
-        assertEquals(200L, ctrl.seatChipStacks[0])
+        assertEquals("Only the bank loan may remain", loanAmt, ctrl.totalDebtForSeat(0))
+        assertEquals("Peer lender must be repaid first", lenderBefore + loanAmt, ctrl.seatChipStacks[1])
+        assertEquals("Borrower must keep exactly the starting-bet reserve", reserve, ctrl.seatChipStacks[0])
 
         // 4. Quick summary badge for live Hands chip (#47)
         val deck = com.cardgames.core.deck.DeckSystems.get(com.cardgames.core.deck.DeckSystemIds.FRENCH_52).buildSinglePack(0, 0)

@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.CatalogFilter
 import com.cardgames.core.catalog.PresetAliasCatalog
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.WarSubEngine
 import com.cardgames.core.families.DefaultFamilyRegistry
@@ -163,6 +164,15 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
                 .withHouseRule("slapSandwich", "false")
         )
         assertEquals("beggar-my-neighbor", beggar?.targetPresetId)
+        // Either slap rule left on keeps it Ratscrew.
+        for (stillOn in listOf("slapDoubles", "slapSandwich")) {
+            val oneOff = if (stillOn == "slapDoubles") "slapSandwich" else "slapDoubles"
+            val partial = HouseRuleTransformationCatalog.activeTransformation(
+                ers,
+                ers.defaultRuleset.withHouseRule(oneOff, "false").withHouseRule(stillOn, "true")
+            )
+            assertNotEquals("Only $oneOff off must not become Beggar-My-Neighbor", "beggar-my-neighbor", partial?.targetPresetId)
+        }
 
         val pinochle = registry.getPreset("pinochle")!!
         val doublePinochle = HouseRuleTransformationCatalog.activeTransformation(
@@ -215,22 +225,29 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
                 SheddingClimbingEngine.climbingRankOrder(testCard(3, "HEARTS", 3, "3H"), revPres, revolution = false)
         )
 
-        // War reverseRankOrder: 2 beats Ace
+        // War reverseRankOrder: 2 beats Ace (and under normal ranks the same cards give Seat 1 the battle)
         val warPreset = registry.getPreset("war-battle")!!
-        val revWar = warPreset.defaultRuleset.withHouseRule("reverseRankOrder", "true")
-        val warState = WarSubEngine.createDeal(
-            ruleset = revWar,
-            seatCount = 2,
-            shuffledCards = listOf(
-                twoOfHearts, aceOfHearts,
-                testCard(4, "CLUBS", 3, "3C"),
-                testCard(5, "DIAMONDS", 4, "4D")
-            )
+        fun warFlip(ruleset: com.cardgames.core.model.Ruleset) = WarSubEngine.flipNext(
+            WarSubEngine.createDeal(
+                ruleset = ruleset,
+                seatCount = 2,
+                shuffledCards = listOf(
+                    twoOfHearts, aceOfHearts,
+                    testCard(4, "CLUBS", 3, "3C"),
+                    testCard(5, "DIAMONDS", 4, "4D")
+                )
+            ),
+            0
         )
-        val afterFlip = WarSubEngine.flipNext(warState, 0)
+        val afterFlip = warFlip(warPreset.defaultRuleset.withHouseRule("reverseRankOrder", "true"))
         assertTrue(
             "Seat 0 with 2♥ should beat Seat 1 with A♥ under Reverse Rank Order",
             afterFlip.stacks.getValue(0).size > afterFlip.stacks.getValue(1).size
+        )
+        val normalFlip = warFlip(warPreset.defaultRuleset.withHouseRule("reverseRankOrder", "false"))
+        assertTrue(
+            "Seat 1 with A♥ should beat Seat 0 with 2♥ under normal ranks",
+            normalFlip.stacks.getValue(1).size > normalFlip.stacks.getValue(0).size
         )
     }
 
@@ -263,6 +280,14 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
                 seats = seats,
                 rng = Random(42 + copies)
             )
+            val packSize = DeckSystems.get(deckId).singlePackSize
+            assertTrue("$presetId must deal from at least $copies $deckId packs", controller.lastDealDeckCopies >= copies)
+            assertEquals(
+                "$presetId must deal from ${controller.lastDealDeckCopies} whole $deckId packs",
+                packSize * controller.lastDealDeckCopies,
+                controller.lastDealDeckSize
+            )
+            if (presetId == "spades") assertEquals("Two 65-card five-suit packs", 130, controller.lastDealDeckSize)
             var guard = 0
             while (!controller.snapshot().dealComplete && guard++ < 500) {
                 assertTrue(

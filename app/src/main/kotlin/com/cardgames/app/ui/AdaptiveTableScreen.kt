@@ -105,7 +105,9 @@ fun AdaptiveTableScreen(
     onOpenSyncMethods: (() -> Unit)? = null,
     onSendTurn: (() -> Unit)? = null,
     onImportTurn: (() -> Unit)? = null,
-    pendingTurnSyncPrompt: Boolean = false
+    pendingTurnSyncPrompt: Boolean = false,
+    /** The sync mode the table currently uses (may differ from [TableUiSnapshot.playMode] after a switch). */
+    activeSyncMode: PlayMode? = null
 ) {
     val haptics = LocalHapticFeedback.current
     val reduceMotion = LocalReduceMotion.current
@@ -448,7 +450,8 @@ fun AdaptiveTableScreen(
         ) {
             // Adaptive Seat Header (compact strip with Partnership Scores, Dealer D, AI tier, monospace bot names, stacks, bets & Cribbage track)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if ((snapshot.playMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
+                val effectiveSyncMode = activeSyncMode ?: snapshot.playMode
+                if ((effectiveSyncMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
@@ -2556,6 +2559,10 @@ private fun RaiseAmountDialog(
     val maxTo = bounds.maxRaiseTo.coerceAtLeast(minTo)
     var raiseTo by remember(minTo, maxTo) { mutableStateOf(minTo) }
     var textValue by remember(minTo, maxTo) { mutableStateOf(minTo.toString()) }
+    // The typed amount is what gets submitted: an empty or out-of-range entry blocks confirmation
+    // instead of silently submitting a different (clamped or previous) amount.
+    val typedAmount = textValue.toLongOrNull()
+    val typedAmountValid = typedAmount != null && typedAmount in minTo..maxTo
 
     val halfPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize / 2L)).coerceIn(minTo, maxTo)
     val fullPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize)).coerceIn(minTo, maxTo)
@@ -2592,11 +2599,15 @@ private fun RaiseAmountDialog(
                         onValueChange = { raw ->
                             val digits = raw.filter { it.isDigit() }.take(7)
                             textValue = digits
-                            digits.toLongOrNull()?.let { parsed ->
-                                raiseTo = parsed.coerceIn(minTo, maxTo)
+                            digits.toLongOrNull()?.takeIf { it in minTo..maxTo }?.let { parsed ->
+                                raiseTo = parsed
                             }
                         },
                         label = { Text(GameplayLocalization.tableUi("totalBetLabel", loc)) },
+                        isError = !typedAmountValid,
+                        supportingText = if (!typedAmountValid) {
+                            { Text(GameplayLocalization.tableUi("minMaxFormat", loc, minTo, maxTo)) }
+                        } else null,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.width(124.dp)
@@ -2639,7 +2650,8 @@ private fun RaiseAmountDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirmRaiseTo(raiseTo.coerceIn(minTo, maxTo)) },
+                onClick = { typedAmount?.takeIf { typedAmountValid }?.let(onConfirmRaiseTo) },
+                enabled = typedAmountValid,
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) {
                 Text(
@@ -2958,7 +2970,7 @@ private fun TabletFourSideSplitTableScreen(
                 }
                 if (seatSnap.handCards.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(seatSnap.handCards, key = { "ts-card-$seatIdx-${it.id}" }) { card ->
+                        itemsIndexed(seatSnap.handCards, key = { _, card -> "ts-card-$seatIdx-${card.id}" }) { idx, card ->
                             val isLegal = isTurn && seatSnap.canPlayCardsNow &&
                                 (seatSnap.legalCardIds.isEmpty() || card.id in seatSnap.legalCardIds)
                             ProceduralCardView(
@@ -2966,7 +2978,8 @@ private fun TabletFourSideSplitTableScreen(
                                 skin = skin,
                                 learnerOverlay = learnerOverlay,
                                 highlightedLegal = isPeeking && isLegal,
-                                faceDown = !isPeeking,
+                                // Rule-hidden cards (e.g. War, Egyptian Ratscrew) stay face-down even while peeking.
+                                faceDown = !isPeeking || idx in seatSnap.faceDownHandIndices,
                                 width = 46.dp,
                                 height = 64.dp,
                                 onClick = {
