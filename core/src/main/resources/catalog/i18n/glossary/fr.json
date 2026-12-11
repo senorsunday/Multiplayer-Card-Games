@@ -188,7 +188,7 @@
     },
     "yaku-koikoi": {
       "term": "Yaku et Koi-Koi",
-      "definition": "Au Hanafuda Koi-Koi, un 'Yaku' est une combinaison de cartes florales. Une fois formé, encaissez ou criez 'Koi-Koi !' pour doubler la mise.",
+      "definition": "Au Hanafuda Koi-Koi, un 'Yaku' est une combinaison de cartes florales. Une fois formé, arrêtez pour encaisser ou criez 'Koi-Koi !' pour continuer : si un adversaire marque ensuite avant vous, vous ne marquez rien et son score est doublé.",
       "example": "La Coupe de Saké (sept) et les Cerisiers (mars) forment un Yaku de 5 pts."
     },
     "shedding-climbing": {
