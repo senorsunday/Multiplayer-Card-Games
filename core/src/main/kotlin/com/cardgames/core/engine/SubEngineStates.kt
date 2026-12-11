@@ -1079,7 +1079,9 @@ object WarSubEngine {
             val anyBankCanBuy = isMoney && (0 until state.seatCount).any { s ->
                 banks[s].orEmpty().isNotEmpty() && (finalPile.isNotEmpty() || stacks.any { (k, v) -> k != s && v.isNotEmpty() })
             }
-            val allEmpty = (stacks.values.all { it.isEmpty() } && !anyBankCanBuy) || state.roundsPlayed >= 60
+            // Money / Floos ends as soon as the player who just flipped has neither numerals nor bank cards left.
+            val flipperExhausted = isMoney && stacks.getValue(seatIndex).isEmpty() && banks[seatIndex].orEmpty().isEmpty()
+            val allEmpty = (stacks.values.all { it.isEmpty() } && !anyBankCanBuy) || flipperExhausted || state.roundsPlayed >= 60
             val winner = if (allEmpty) {
                 (0 until state.seatCount).maxByOrNull { (nextCaptured[it] ?: 0) + (stacks[it]?.size ?: 0) } ?: 0
             } else null
