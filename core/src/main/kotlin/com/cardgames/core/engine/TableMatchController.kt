@@ -2242,12 +2242,13 @@ class TableMatchController(
                     if (st.stock.isNotEmpty()) {
                         buttons += TableActionButton("GOLF_DISCARD_STOCK", GameplayLocalization.action("drawAndDiscard", loc))
                     }
-                    val top = st.discardPile.lastOrNull()
-                    if (ruleset.boolRule("snapDiscardEnabled", false) && top != null &&
-                        hand.indices.any { it in revealed && hand[it].rank == top.rank }
-                    ) {
-                        buttons += TableActionButton("SNAP_DISCARD", GameplayLocalization.action("snapDiscard", loc), emphasized = true)
-                    }
+                }
+                // Snapping a matching revealed card is allowed out of turn, so it has its own eligibility check.
+                val top = st.discardPile.lastOrNull()
+                if (!st.isDealComplete && ruleset.boolRule("snapDiscardEnabled", false) && top != null &&
+                    hand.indices.any { it in revealed && hand[it].rank == top.rank }
+                ) {
+                    buttons += TableActionButton("SNAP_DISCARD", GameplayLocalization.action("snapDiscard", loc), emphasized = true)
                 }
             }
             sevensState != null -> {
@@ -3015,6 +3016,15 @@ class TableMatchController(
                         matchTargetWinnerHeadline = "Match Victory: ${seatName(winnerEntry.key)} (${winnerEntry.value} $unitLabel)$skunkSuffix!"
                     }
                 }
+            }
+        }
+
+        // Golf rounds are played over nine Deals ("holes"): the lowest cumulative score after the ninth wins the match.
+        if (matchTargetWinnerHeadline == null && golfState != null && preset.id in MemoryGridEngine.NINE_HOLE_PRESET_IDS &&
+            dealNumber >= ruleset.intRule("matchDeals", 9)
+        ) {
+            cumulativeScores.entries.minByOrNull { it.value }?.let { best ->
+                matchTargetWinnerHeadline = "Match Victory: ${seatName(best.key)} (${best.value} $unitLabel)!"
             }
         }
 
