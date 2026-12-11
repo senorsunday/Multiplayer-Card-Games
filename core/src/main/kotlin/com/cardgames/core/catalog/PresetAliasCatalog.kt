@@ -49,7 +49,7 @@ object PresetAliasCatalog {
         "tarneeb" to listOf("Tarnib", "Syrian Whist", "Lebanese Whist"),
         "ulti" to listOf("Ultimó", "Hungarian Ulti"),
         "sergeant-major-358" to listOf("3 5 8", "Three Five Eight", "8 5 3", "Sergeant Major"),
-        "kalabrias-ukrainian" to listOf("Kalabrias", "Kalabriasz", "Clobyosh", "Klaberjass", "Ukrainian Belote"),
+        "kalabrias" to listOf("Kalabrias", "Kalabriasz", "Clobyosh", "Klaberjass", "Ukrainian Belote"),
 
         // --- Poker & Vying ---
         "texas-holdem" to listOf("Holdem", "Hold'em", "Texas Hold Em", "NLHE", "No Limit Holdem"),
