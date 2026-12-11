@@ -86,9 +86,10 @@ class ExtendedMultiplayerCoreTest {
         }
         assertEquals("Alice's move must hand the turn to Bob", 1, aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex)
 
-        val resync = aliceCtrl.exportResyncState()
-        val packet = MessageTurnCodec.createSignedPacket(
-            resyncState = resync,
+        // Alice (the Hub) sends Bob a view of his Seat: his hand and the face-up cards, no seed.
+        val packet = MessageTurnCodec.createViewPacket(
+            view = com.cardgames.core.multiplayer.SeatViews.forSeat(aliceCtrl, 1, ownerKey = bob.publicKeyHex),
+            presetId = preset.id,
             profile = alice,
             turnSequence = 1,
             lastActionSummary = "Alice moved"
@@ -103,14 +104,31 @@ class ExtendedMultiplayerCoreTest {
         val decoded = MessageTurnCodec.decode(shareMsg)
         assertTrue("Decoded turn packet signature must verify", decoded.verifySignature())
         assertEquals(alice.publicKeyHex, decoded.senderPeerId)
-        assertEquals(resync.dealSeed, decoded.resyncState.dealSeed)
-        assertEquals(resync.actionHistory, decoded.resyncState.actionHistory)
+        assertFalse("A Guest's turn code never carries the deal seed", decoded.toString().contains(aliceCtrl.currentDealSeed().toString()))
 
-        val bobCtrl = TableMatchController.fromResyncState(decoded.resyncState, preset, PlayMode.SMS_MMS_RCS)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).tableCards, bobCtrl.snapshot(defaultViewerSeat = 1).tableCards)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 1).handCards, bobCtrl.snapshot(defaultViewerSeat = 1).handCards)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
-        assertEquals("Bob must be the active seat after importing Alice's turn", 1, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
+        val bobCtrl = com.cardgames.core.multiplayer.SeatViews.guestTable(null, decoded.seatView()!!, PlayMode.SMS_MMS_RCS)
+        assertTrue(bobCtrl.isSeatViewMirror)
+        val bobSnap = bobCtrl.snapshot(defaultViewerSeat = 1)
+        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).tableCards, bobSnap.tableCards)
+        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, bobSnap.handCards)
+        assertEquals("Bob must be the active seat after importing Alice's turn", 1, bobSnap.activeSeatIndex)
+
+        // Bob moves on his view and replies with only that move; Alice plays it.
+        val bobCard = bobSnap.handCards.firstOrNull { it.id in bobSnap.legalCardIds && it.rank != 8 }
+        if (bobCard != null) assertTrue(bobCtrl.playSelectedCardsWithResult(1, listOf(bobCard)).accepted)
+        else assertTrue(bobCtrl.triggerAction(1, bobSnap.actionButtons.first().id))
+        val moves = com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl)
+        assertEquals(1, moves.size)
+        val reply = MessageTurnCodec.decode(MessageTurnCodec.encode(MessageTurnCodec.createReplyPacket(
+            aliceCtrl.matchId, preset.id, decoded.dealNumber, decoded.position, 1, moves, bob, 2, "Bob moved"
+        )))
+        assertTrue(reply.verifySignature())
+        val before = aliceCtrl.currentActionHistory().size
+        val applied = com.cardgames.core.multiplayer.SeatViews.applyReply(aliceCtrl, reply, 1)
+        assertNull(applied.error)
+        assertEquals(before + 1, applied.controller.currentActionHistory().size)
+        // The same reply again no longer matches the table.
+        assertNotNull(com.cardgames.core.multiplayer.SeatViews.applyReply(applied.controller, reply, 1).error)
 
         // Tampered packet fails signature verification
         val tampered = decoded.copy(lastActionSummary = "TAMPERED")

@@ -41,7 +41,36 @@ message TableMessageEnvelope {
     ResyncStateProto resync_state = 23;
     SeatBotTakeoverProto seat_bot_takeover = 24;
     HostMigrationProto host_migration = 25;
+    SeatViewProto seat_view = 26;
   }
+}
+
+// The table as one Seat may see it (seat_index -1: a Spectator), sent by the Hub to that Guest
+// instead of the deal: its own hand and the face-up cards, never the deal seed or other hands.
+message SeatViewProto {
+  string match_id = 1;
+  sint32 seat_index = 2;
+  int32 deal_number = 3;
+  int32 position = 4;   // moves made this Deal when the view was taken
+  bytes view = 5;       // SeatViewCodec bytes (a card table, then every TableUiSnapshot field)
+}
+
+// The body of an MCGT2 turn code, after its frame header (preset id, dictionary fingerprint,
+// CRC-32). From the Hub it carries the Guest's Seat View; a Guest's reply carries only its moves.
+message TurnPacketProto {
+  string match_id = 1;
+  int32 deal_number = 2;
+  int32 position = 3;
+  sint32 seat_index = 4;
+  bytes view = 5;                // Hub -> Guest
+  repeated string actions = 6;   // Guest -> Hub
+  string sender_peer_id = 10;    // when the sender's id isn't a 32-byte key
+  string sender_name = 11;
+  int32 turn_sequence = 12;
+  string last_action_summary = 13;
+  bytes sender_key = 14;         // 32-byte Ed25519 key
+  bytes signature = 16;          // 64-byte Ed25519 signature over the fields above and the preset id
+  string signature_text = 17;    // when the signature isn't 64 bytes
 }
 
 message SeatProto {

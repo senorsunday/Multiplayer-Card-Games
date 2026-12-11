@@ -83,26 +83,17 @@ class SessionAndTurnCodecReviewFixesTest {
     }
 
     @Test
-    fun turnPacketsRefuseUnusableKeysAndOverlongHistories() {
+    fun turnPacketsRefuseUnusableKeysAndOverlongReplies() {
         val rng = seededRandom(10L)
         val alice = Ed25519.createProfile("Alice", random = rng)
-        val resync = TableMessage.ResyncState(
-            matchId = "m-turn",
-            presetId = "egyptian-ratscrew",
-            rulesetCode = RulesetCodec.toShareCode(dropIn),
-            dealNumber = 1,
-            dealSeed = 1L,
-            actionHistory = listOf("ACT:0:DRAW"),
-            cumulativeScores = emptyMap(),
-            seats = listOf(Seat(0, alice.publicKeyHex, "Alice")),
-            spectators = emptyList()
-        )
-        assertTrue(MessageTurnCodec.createSignedPacket(resync, alice, 1).verifySignature())
+        fun reply(profile: com.cardgames.core.model.PlayerProfile, moves: List<String>) =
+            MessageTurnCodec.createReplyPacket("m-turn", "egyptian-ratscrew", 1, 0, 0, moves, profile, 1)
+        assertTrue(reply(alice, listOf("ACT:0:DRAW")).verifySignature())
 
         val broken = alice.copy(privateKeyHex = "00")
-        assertThrows(IllegalStateException::class.java) { MessageTurnCodec.createSignedPacket(resync, broken, 1) }
+        assertThrows(IllegalStateException::class.java) { reply(broken, listOf("ACT:0:DRAW")) }
 
-        val tooLong = resync.copy(actionHistory = List(TableMessageProtobufCodec.MAX_PROTO_ACTIONS + 1) { "ACT:0:DRAW" })
-        assertThrows(IllegalArgumentException::class.java) { MessageTurnCodec.createSignedPacket(tooLong, alice, 1) }
+        val tooLong = List(TableMessageProtobufCodec.MAX_PROTO_ACTIONS + 1) { "ACT:0:DRAW" }
+        assertThrows(IllegalArgumentException::class.java) { reply(alice, tooLong) }
     }
 }

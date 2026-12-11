@@ -1,6 +1,10 @@
 package com.cardgames.core.protocol
 
+import com.cardgames.core.crypto.hexToBytes
+import com.cardgames.core.crypto.toHex
 import com.cardgames.core.deck.Card
+import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.engine.DealSeatSummary
 import com.cardgames.core.engine.DealSummary
@@ -35,29 +39,81 @@ object SeatViewCodec {
         fun ref(card: Card): Int = cards.getOrPut(card) { cards.size }
         // Collect every card first so the table can be written before anything refers to it.
         val body = ProtoWriter().apply { writeBody(view, ::ref) }.toByteArray()
+        val deck = cards.keys.groupingBy { it.deckSystemId }.eachCount().maxByOrNull { it.value }?.key.orEmpty()
+        // A card from the standard pack of the usual deck is three numbers: pack position + 1, id
+        // and copy. A 0 stands for the next card written out in full.
+        val table = ArrayList<Int>()
+        val full = ArrayList<Card>()
+        for (card in cards.keys) {
+            val at = if (card.deckSystemId == deck) templateIndex(card) else -1
+            if (at >= 0) {
+                table += at + 1
+                table += card.id
+                table += card.copyIndex
+            } else {
+                table += 0
+                full += card
+            }
+        }
         return ProtoWriter().apply {
-            for (card in cards.keys) writeMessage(1) { writeCard(card) }
+            writeString(3, deck)
+            writePackedInt32(4, table)
+            for (card in full) writeMessage(1) { writeCard(card) }
             writeBytes(2, body, writeDefault = true)
         }.toByteArray()
     }
 
     fun decode(bytes: ByteArray): TableUiSnapshot {
         val r = ProtoReader(bytes)
-        val cards = mutableListOf<Card>()
+        val full = mutableListOf<Card>()
+        val table = mutableListOf<Int>()
+        var deck = ""
         var body: ByteArray? = null
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> {
-                    require(cards.size < MAX_CARDS) { "Too many cards in a Seat View" }
-                    cards += readCard(r.readSubReader())
+                    require(full.size < MAX_CARDS) { "Too many cards in a Seat View" }
+                    full += readCard(r.readSubReader())
                 }
                 2 -> body = r.readBytes()
+                3 -> deck = r.readString()
+                4 -> r.readPackedInt32(table, MAX_CARDS * 3)
                 else -> r.skipField(tag and 0x07)
             }
         }
-        val card = { i: Int -> cards.getOrNull(i) ?: throw IllegalArgumentException("Unknown card $i in a Seat View") }
+        val pack = if (table.any { it > 0 }) packOf(deck) else emptyList()
+        val cards = ArrayList<Card>()
+        var i = 0
+        var nextFull = 0
+        while (i < table.size) {
+            val at = table[i++]
+            cards += if (at == 0) {
+                full.getOrNull(nextFull++) ?: throw IllegalArgumentException("Missing card in a Seat View")
+            } else {
+                require(i + 1 < table.size) { "Truncated card table in a Seat View" }
+                val template = pack.getOrNull(at - 1) ?: throw IllegalArgumentException("Unknown card in a Seat View")
+                template.copy(id = table[i++], copyIndex = table[i++])
+            }
+        }
+        val card = { n: Int -> cards.getOrNull(n) ?: throw IllegalArgumentException("Unknown card $n in a Seat View") }
         return readBody(ProtoReader(body ?: throw IllegalArgumentException("Seat View has no table")), card)
+    }
+
+    private val packCache = HashMap<String, List<Card>>()
+
+    /** One standard pack of [deck], which both sides can build. */
+    private fun packOf(deck: String): List<Card> = packCache[deck]
+        ?: runCatching { DeckSystems.get(deck).buildSinglePack(0, 0) }.getOrDefault(emptyList()).also { packCache[deck] = it }
+
+    /** Where [card] sits in its standard pack, if it's that card under another id or copy; else -1. */
+    private fun templateIndex(card: Card): Int {
+        val pack = packOf(card.deckSystemId)
+        val at = pack.indexOfFirst { it.suit == card.suit && it.rank == card.rank }
+        if (at < 0) return -1
+        val t = pack[at]
+        val unique = pack.count { it.suit == card.suit && it.rank == card.rank } == 1
+        return if (unique && t.code == card.code && t.displayName == card.displayName && t.attributes == card.attributes) at else -1
     }
 
     private fun ProtoWriter.writeCard(card: Card) {
@@ -111,6 +167,31 @@ object SeatViewCodec {
         return k to v
     }
 
+    private fun isKeyHex(s: String) = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
+
+    /** A Seat, with a Player's 32-byte key as raw bytes rather than hex; Bot runners aren't shared. */
+    private fun ProtoWriter.writeViewSeat(seat: Seat) {
+        val key = seat.peerId.takeIf(::isKeyHex)
+        val plain = seat.copy(peerId = if (key != null) "" else seat.peerId, aiRunnerPeerId = null)
+        writeBytes(1, ProtoWriter().apply { with(TableMessageProtobufCodec) { writeSeat(plain) } }.toByteArray(), writeDefault = true)
+        if (key != null) writeBytes(2, key.hexToBytes(), writeDefault = true)
+    }
+
+    private fun readViewSeat(r: ProtoReader): Seat {
+        var seat: Seat? = null
+        var key: String? = null
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> seat = TableMessageProtobufCodec.readSeat(ProtoReader(r.readBytes()))
+                2 -> key = r.readBytes().also { require(it.size == 32) { "Bad key in a Seat View" } }.toHex()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        val s = seat ?: throw IllegalArgumentException("Empty Seat in a Seat View")
+        return if (key != null) s.copy(peerId = key) else s
+    }
+
     private fun ProtoWriter.writeIntMap(field: Int, map: Map<Int, Int>) {
         for ((k, v) in map) writeMessage(field) { writeSInt32(1, k, writeDefault = true); writeSInt32(2, v, writeDefault = true) }
     }
@@ -154,10 +235,11 @@ object SeatViewCodec {
         writeString(1, v.matchId)
         writeInt32(2, v.dealNumber)
         writeString(3, v.preset.id)
-        writeString(4, RulesetCodec.toShareCode(v.ruleset))
+        // The ruleset's plain text compresses well against a turn code's dictionary.
+        writeString(4, RulesetCodec.encodeCanonical(v.ruleset))
         writeInt32(5, v.playMode.ordinal, writeDefault = true)
         writeInt32(6, v.fairPlayMode.ordinal, writeDefault = true)
-        with(TableMessageProtobufCodec) { for (seat in v.seats) writeMessage(7) { writeSeat(seat) } }
+        for (seat in v.seats) writeMessage(7) { writeViewSeat(seat) }
         writeSInt32(8, v.viewingSeatIndex, writeDefault = true)
         writeSInt32(9, v.activeSeatIndex, writeDefault = true)
         v.awaitingPrivacyHandoffForSeat?.let { writeSInt32(10, it, writeDefault = true) }
@@ -358,7 +440,7 @@ object SeatViewCodec {
                 4 -> rulesetCode = r.readString()
                 5 -> playMode = r.readInt32()
                 6 -> fairPlay = r.readInt32()
-                7 -> if (seats.size < 32) seats += TableMessageProtobufCodec.readSeat(r.readSubReader()) else r.skipField(2)
+                7 -> if (seats.size < 32) seats += readViewSeat(r.readSubReader()) else r.skipField(2)
                 8 -> viewing = r.readSInt32()
                 9 -> active = r.readSInt32()
                 10 -> handoff = r.readSInt32()
@@ -508,7 +590,8 @@ object SeatViewCodec {
             }
         }
         val preset = registry.getPreset(presetId) ?: throw IllegalArgumentException("Unknown game '$presetId' in a Seat View")
-        val ruleset = runCatching { RulesetCodec.fromShareCode(rulesetCode) }.getOrElse { preset.defaultRuleset }
+        val ruleset = runCatching { RulesetCodec.fromShareCode("MCG1:" + Base64Url.encode(rulesetCode.encodeToByteArray())) }
+            .getOrElse { preset.defaultRuleset }
         return TableUiSnapshot(
             matchId = matchId,
             dealNumber = deal,

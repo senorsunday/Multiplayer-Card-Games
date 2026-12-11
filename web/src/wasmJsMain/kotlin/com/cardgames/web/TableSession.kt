@@ -1,5 +1,6 @@
 package com.cardgames.web
 
+import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.multiplayer.RemoteMoveGate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,7 +96,8 @@ abstract class TableSession(val profile: PlayerProfile) {
     }
 
     fun triggerAction(seat: Int, actionId: String) {
-        val effective = if (actionId == "NEXT_DEAL" && isNetworked) "NEXT_DEAL:${nonZeroSeed()}" else actionId
+        // A Guest asks for the next Deal; only the Hub shuffles it.
+        val effective = if (actionId == "NEXT_DEAL" && isNetworked && !controller.isSeatViewMirror) "NEXT_DEAL:${nonZeroSeed()}" else actionId
         pendingActionId = effective
         val reason = submitLocal(seat) { if (controller.triggerAction(seat, effective)) null else GameplayLocalization.hint("moveNotLegal", localeTag) }
         pendingActionId = null
@@ -191,7 +193,6 @@ class HubSession(
     private val seatNames = linkedMapOf<Int, String>()
     private val awaitingFirstJoin = initialConnections.filterValues { !it.isLocal && it.cadence != com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN }.keys.toMutableSet()
     private var lastDeal = controller.dealNumber
-    private var flushed = controller.currentActionHistory().size
     private var turnSequence = 1
     var handoffNotice by mutableStateOf<String?>(null)
     var showConnections by mutableStateOf(false)
@@ -331,7 +332,7 @@ class HubSession(
     fun letAiHold(seat: Int, holding: Boolean) {
         controller.setSeatBotTakeover(seat, holding)
         if (holding) awaitingFirstJoin -= seat
-        broadcastResync()
+        broadcastViews()
         changed()
     }
 
@@ -358,7 +359,7 @@ class HubSession(
             }
             is ConnectionEvent.HoldExpired -> {
                 controller.setSeatBotTakeover(ev.seatIndex, true)
-                broadcastResync()
+                broadcastViews()
             }
             is ConnectionEvent.SeatResumed -> controller.setSeatBotTakeover(ev.seatIndex, false)
             else -> Unit
@@ -455,11 +456,11 @@ class HubSession(
                 renameSeat(seat, message.displayName)
                 awaitingFirstJoin -= seat
                 handle(switcher.onConnected(seat, Browser.nowMs()))
-                sendResync(link, peerId, seat)
+                sendView(link, peerId, seat, force = true)
                 changed()
             }
             is TableMessage.SeatMove -> acceptRemoteMove(key, link, peerId, message)
-            is TableMessage.ResyncRequest -> relay.seatFor(key)?.let { sendResync(link, peerId, it) }
+            is TableMessage.ResyncRequest -> relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
             else -> Unit
         }
     }
@@ -484,15 +485,20 @@ class HubSession(
         when (RemoteMoveGate.check(controller, move.seatIndex, move.encodedAction, move.sequenceNumber)) {
             RemoteMoveGate.Verdict.IGNORE -> return
             RemoteMoveGate.Verdict.RESYNC -> {
-                relay.seatFor(key)?.let { sendResync(link, peerId, it) }
+                relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
                 return
             }
             RemoteMoveGate.Verdict.APPLY -> Unit
         }
         val before = controller.dealNumber
-        val ok = controller.applySerializedAction(move.encodedAction)
+        // The Hub shuffles the next Deal itself: a Guest that chose the shuffle would know every hand.
+        val action = if (move.encodedAction.startsWith("ACT:${move.seatIndex}:NEXT_DEAL")) {
+            "ACT:${move.seatIndex}:NEXT_DEAL:${nonZeroSeed()}"
+        } else move.encodedAction
+        val ok = controller.applySerializedAction(action)
         if (!ok) {
-            relay.seatFor(key)?.let { sendResync(link, peerId, it) }
+            // The Guest waits for an answer before it can move again.
+            relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
             return
         }
         afterChange(dealChanged = controller.dealNumber != before)
@@ -502,24 +508,11 @@ class HubSession(
     private fun afterChange(dealChanged: Boolean) {
         if (dealChanged || controller.dealNumber != lastDeal) {
             lastDeal = controller.dealNumber
-            flushed = controller.currentActionHistory().size
             handle(switcher.onDealBoundary(Browser.nowMs()))
-            broadcastResync()
+            broadcastViews()
             return
         }
-        val history = controller.currentActionHistory()
-        if (history.size < flushed) {
-            flushed = history.size
-            broadcastResync()
-            return
-        }
-        for (i in flushed until history.size) {
-            val entry = history[i]
-            val seat = entry.split(":").getOrNull(1)?.toIntOrNull() ?: continue
-            val msg = TableMessage.SeatMove(controller.matchId, TableSession.sequenceOf(controller.dealNumber, i), seat, entry)
-            forEachLinkedPeer { link, peer, _ -> link.send(peer, msg) }
-        }
-        flushed = history.size
+        broadcastViews()
         applyReachedSafePoints(Browser.nowMs())
     }
 
@@ -536,33 +529,41 @@ class HubSession(
         }
     }
 
-    private fun broadcastResync() = forEachLinkedPeer { link, peer, seat -> sendResync(link, peer, seat) }
+    /** Every linked Guest gets a fresh Seat View of its own Seat, if it changed. */
+    private fun broadcastViews() = forEachLinkedPeer { link, peer, seat -> sendView(link, peer, seat) }
 
-    /** A Guest learns which Seat is theirs because only that Seat carries their key. */
-    private fun resyncFor(seat: Int, ownerKey: String): TableMessage.ResyncState {
-        val base = controller.exportResyncState()
-        return base.copy(seats = base.seats.map { s ->
-            when {
-                s.seatIndex == seat -> s.copy(peerId = ownerKey, displayName = seatNames[seat] ?: s.displayName)
-                s.peerId == ownerKey -> s.copy(peerId = "seat-${s.seatIndex}")
-                else -> s
-            }
-        })
-    }
+    /** Hash of the last Seat View sent on each link, so an unchanged view isn't sent again. */
+    private val lastViews = mutableMapOf<String, Int>()
 
-    private fun sendResync(link: PeerLink, peer: String, seat: Int) {
+    /**
+     * A Guest's table is a Seat View of its own Seat: its hand and what's face up, never the deal
+     * seed or the moves, so it can't work out the other hands. The Guest learns which Seat is theirs
+     * because only that Seat carries their key.
+     */
+    private fun viewFor(seat: Int, ownerKey: String): TableMessage.SeatView =
+        SeatViews.forSeat(controller, seat, localeTag, ownerKey)
+
+    private fun sendView(link: PeerLink, peer: String, seat: Int, force: Boolean = false) {
         val owner = seatOwner[seat] ?: (if (link is RtcLink) link.remotePeerId else peer)
-        link.send(peer, resyncFor(seat, owner))
+        val view = viewFor(seat, owner)
+        val key = (view.view.contentHashCode() * 31 + view.position) * 31 + view.dealNumber
+        val linkKey = "${link.linkId}:$peer"
+        if (!force && lastViews[linkKey] == key) return
+        lastViews[linkKey] = key
+        link.send(peer, view)
     }
 
     // ---- Turn codes (Messenger, QR scan, NFC tap) -------------------------------------------
 
-    /** A signed turn code for the turn-code Seat that's on turn, or null if none is. */
+    /**
+     * A signed turn code for the turn-code Seat that's on turn, or null if none is. It carries that
+     * Seat's view only: the Guest sees their hand and what's face up, never the other hands.
+     */
     fun buildTurnCode(): String? {
         val seat = turnCodeSeatOnTurn() ?: return null
-        val owner = seatOwner[seat] ?: "turn-seat-$seat"
-        val packet = MessageTurnCodec.createSignedPacket(
-            resyncState = resyncFor(seat, owner),
+        val packet = MessageTurnCodec.createViewPacket(
+            view = SeatViews.forSeat(controller, seat, localeTag, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false),
+            presetId = controller.preset.id,
             profile = profile,
             turnSequence = turnSequence,
             lastActionSummary = "Your turn: ${seatName(seat)}"
@@ -580,25 +581,16 @@ class HubSession(
         val code = MessageTurnCodec.extractCode(raw) ?: return "That doesn't look like a turn code."
         val packet = runCatching { MessageTurnCodec.decode(code) }.getOrNull() ?: return "That turn code is damaged."
         if (!packet.verifySignature()) return "That turn code's signature doesn't check out."
-        val r = packet.resyncState
-        if (r.matchId != controller.matchId) return "That turn code is for a different Match."
-        if (r.dealNumber != controller.dealNumber) return "That turn code is for a different Deal."
         val seat = turnCodeSeatOnTurn() ?: return "No turn-code Player is on turn right now."
         val known = seatOwner[seat]
         if (known != null && known != packet.senderPeerId) return "That reply was signed by someone other than ${seatName(seat)}."
-        val history = controller.currentActionHistory()
-        if (r.actionHistory.size <= history.size || r.actionHistory.subList(0, history.size) != history) {
-            return "That reply doesn't continue this table's moves. Send the latest turn again."
-        }
-        val fresh = r.actionHistory.drop(history.size)
-        if (fresh.any { it.split(":").getOrNull(1)?.toIntOrNull() != seat }) return "That reply contains moves for other Seats."
         // All or nothing: a bad move part-way through leaves this table as it was.
-        val result = TableMatchController.applyAllOrNothing(controller, fresh)
+        val result = SeatViews.applyReply(controller, packet, seat)
         if (result.controller !== controller) {
             controller = result.controller
             changed()
         }
-        if (!result.applied) return "A move in that reply isn't legal here."
+        result.error?.let { return it }
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
         turnSequence++
@@ -637,17 +629,19 @@ class HubSession(
     }
 }
 
-/** A Seat played from this browser over a Live Connection to someone else's Hub. */
+/**
+ * A Seat played from this browser over a Live Connection to someone else's Hub. The table follows
+ * the Hub's Seat Views: this browser sees its own hand and what's face up, and sends its moves to
+ * the Hub, which plays them and answers with a new view.
+ */
 class GuestSession(
     profile: PlayerProfile,
-    private val registry: FamilyRegistry,
     private val link: PeerLink,
     private val hubPeerId: String,
-    first: TableMessage.ResyncState,
-    preset: PresetMetadata
+    first: TableMessage.SeatView
 ) : TableSession(profile) {
-    override var controller: TableMatchController = TableMatchController.fromResyncState(first, preset, PlayMode.WEBRTC_P2P)
-    private var mySeat = seatFrom(first)
+    override var controller: TableMatchController = SeatViews.guestTable(null, first, PlayMode.WEBRTC_P2P)
+    private var mySeat = first.seatIndex
     var connected by mutableStateOf(true)
         private set
 
@@ -655,8 +649,7 @@ class GuestSession(
     override val forceViewer: Boolean get() = true
     override fun viewerSeat(): Int = mySeat
 
-    private fun seatFrom(r: TableMessage.ResyncState) = r.seats.firstOrNull { it.peerId == profile.publicKeyHex }?.seatIndex ?: 0
-
+    /** The Hub plays timed-out turns; this browser only shows the clock. */
     override fun submitLocal(seat: Int, apply: () -> String?): String? {
         if (seat != mySeat) return "You can only move for your own Seat."
         if (!connected) return "Reconnecting to the host…"
@@ -664,13 +657,6 @@ class GuestSession(
         val before = controller.currentActionHistory().size
         val reason = apply()
         if (reason != null) return reason
-        if (controller.dealNumber != deal) {
-            // NEXT_DEAL isn't part of the new Deal's history. It carries the finished Deal's position,
-            // so the Hub only starts the Deal after the one this Player saw end.
-            val action = pendingActionId ?: return null
-            link.send(hubPeerId, TableMessage.SeatMove(controller.matchId, sequenceOf(deal, before), mySeat, "ACT:$mySeat:$action"))
-            return null
-        }
         val history = controller.currentActionHistory()
         for (i in before until history.size) {
             link.send(hubPeerId, TableMessage.SeatMove(controller.matchId, sequenceOf(deal, i), mySeat, history[i]))
@@ -680,24 +666,12 @@ class GuestSession(
 
     fun onMessage(message: TableMessage) {
         when (message) {
-            is TableMessage.ResyncState -> {
-                val preset = registry.getPreset(message.presetId) ?: return
-                controller = TableMatchController.fromResyncState(message, preset, PlayMode.WEBRTC_P2P)
-                mySeat = seatFrom(message)
-                selectedCardIds = emptySet()
-                changed()
-            }
-            is TableMessage.SeatMove -> {
-                if (message.matchId != controller.matchId) return
-                val deal = message.sequenceNumber / DEAL_STRIDE
-                val index = message.sequenceNumber % DEAL_STRIDE
-                val history = controller.currentActionHistory()
-                when {
-                    deal != controller.dealNumber -> requestResync()
-                    index < history.size -> if (history[index] != message.encodedAction) requestResync()
-                    index == history.size -> if (!controller.applySerializedAction(message.encodedAction)) requestResync()
-                    else -> requestResync()
-                }
+            is TableMessage.SeatView -> {
+                val current = controller
+                val next = runCatching { SeatViews.guestTable(current, message, PlayMode.WEBRTC_P2P) }.getOrNull() ?: return
+                if (next !== current) selectedCardIds = emptySet()
+                controller = next
+                mySeat = message.seatIndex
                 changed()
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
@@ -708,8 +682,6 @@ class GuestSession(
         }
     }
 
-    private fun requestResync() = link.send(hubPeerId, TableMessage.ResyncRequest(controller.matchId, profile.publicKeyHex, profile.displayName))
-
     fun onDisconnected() {
         connected = false
         banner = "Lost the connection to the host. Your Seat is held for a minute; rejoin with the same invite."
@@ -719,15 +691,18 @@ class GuestSession(
     override fun close() = link.close()
 }
 
-/** One turn played from a turn code; the reply code goes back to the Hub. */
+/**
+ * One turn played from a turn code: the table is the Hub's view of this Guest's Seat, and the reply
+ * code carries the move made on it back to the Hub. A turn that needs more than one move (say, a
+ * choice after a play) takes another exchange: the Hub's next code asks for it.
+ */
 class TurnGuestSession(
     profile: PlayerProfile,
-    val packet: MessageTurnCodec.TurnPacket,
-    preset: PresetMetadata
+    val packet: MessageTurnCodec.TurnPacket
 ) : TableSession(profile) {
-    override var controller: TableMatchController = TableMatchController.fromResyncState(packet.resyncState, preset, PlayMode.SMS_MMS_RCS)
-    val mySeat: Int = controller.snapshot().activeSeatIndex
-    private val startSize = controller.currentActionHistory().size
+    override var controller: TableMatchController =
+        SeatViews.guestTable(null, requireNotNull(packet.seatView()) { "That's a reply, not a turn" }, PlayMode.SMS_MMS_RCS)
+    val mySeat: Int = packet.seatIndex
 
     override val forceViewer: Boolean get() = true
     override fun viewerSeat(): Int = mySeat
@@ -735,24 +710,22 @@ class TurnGuestSession(
     /** A turn from a turn code is played whenever it's opened: no clock. */
     override fun timerApplies(seat: Int): Boolean = false
 
-    val turnFinished: Boolean
-        get() {
-            val snap = controller.snapshot()
-            return controller.currentActionHistory().size > startSize && (snap.dealComplete || snap.activeSeatIndex != mySeat)
-        }
+    val turnFinished: Boolean get() = SeatViews.pendingMoves(controller).isNotEmpty()
 
     override fun submitLocal(seat: Int, apply: () -> String?): String? {
         if (seat != mySeat) return "You can only move for your own Seat."
         if (turnFinished) return "Your turn is done. Send the reply code back."
-        val before = controller.dealNumber
-        val reason = apply()
-        if (reason == null && controller.dealNumber != before) return "The host starts the next Deal."
-        return reason
+        return apply()
     }
 
     fun replyCode(): String {
-        val reply = MessageTurnCodec.createSignedPacket(
-            resyncState = controller.exportResyncState(),
+        val reply = MessageTurnCodec.createReplyPacket(
+            matchId = packet.matchId,
+            presetId = packet.presetId,
+            dealNumber = packet.dealNumber,
+            position = packet.position,
+            seatIndex = mySeat,
+            actions = SeatViews.pendingMoves(controller),
             profile = profile,
             turnSequence = packet.turnSequence + 1,
             lastActionSummary = "${profile.displayName} played"

@@ -195,7 +195,7 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
-    fun hostMigrationAutoReconnectResyncAndLanE2eCryptoWorkEndToEnd() {
+    fun reconnectResyncNoMidMatchHostMigrationAndLanE2eCryptoWorkEndToEnd() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
         val guestAProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-a", "ga-priv")
@@ -221,34 +221,29 @@ class NewFeaturesAndUiAccessibilityTest {
         assertEquals("host-key", guestACoord.roomState.value.hostPeerId)
         assertEquals("host-key", guestBCoord.roomState.value.hostPeerId)
 
-        // 1. Simulate Host dropping mid-match -> lowest connected human seat (Seat 1 = guest-a) auto-promotes!
-        var migratedAtB: Pair<String, Int>? = null
-        guestBCoord.onHostMigrated = { newHost, term -> migratedAtB = newHost to term }
-        hub.simulateDisconnect("host-key")
-
-        assertTrue("Seat 1 (guest-a) must automatically assume Host role", guestACoord.roomState.value.isHost)
-        assertEquals("guest-a", guestACoord.roomState.value.hostPeerId)
-        assertEquals(1, guestACoord.roomState.value.hostTerm)
-        assertTrue("Dropped host Seat 0 must be held by Bot", 0 in guestACoord.roomState.value.botHeldSeats)
-
-        assertEquals("guest-a" to 1, migratedAtB)
-        assertFalse("Seat 2 (guest-b) should remain guest under migrated host", guestBCoord.roomState.value.isHost)
-        assertEquals("guest-a", guestBCoord.roomState.value.hostPeerId)
-
-        // 2. Simulate GuestB dropping and automatically reconnecting -> auto-ResyncRequest & ResyncState from new Host!
+        // 1. GuestB drops and reconnects -> asks the Host to catch it up automatically.
         val controller = TableMatchController("match-mig", spades, rules, PlayMode.LAN_TCP_P2P, seats)
-        guestACoord.onResyncRequested = { fromPeer, _ ->
-            guestACoord.sendResyncState(fromPeer, controller.exportResyncState())
+        hostCoord.onResyncRequested = { fromPeer, _ ->
+            hostCoord.sendResyncState(fromPeer, controller.exportResyncState())
         }
         var autoResyncedState: TableMessage.ResyncState? = null
         guestBCoord.onResyncStateReceived = { autoResyncedState = it }
 
         hub.simulateDisconnect("guest-b")
-        assertTrue("guest-b" in guestACoord.roomState.value.disconnectedPeerIds)
+        assertTrue("guest-b" in hostCoord.roomState.value.disconnectedPeerIds)
         hub.simulateReconnect("guest-b")
 
-        assertNotNull("Auto-reconnected guest must receive ResyncState from migrated Host", autoResyncedState)
+        assertNotNull("Auto-reconnected guest must be caught up by the Host", autoResyncedState)
         assertEquals("match-mig", autoResyncedState!!.matchId)
+
+        // 2. The Host dropping mid-match elects nobody: only the Hub holds the deal, so Guests wait.
+        var migratedAtB: Pair<String, Int>? = null
+        guestBCoord.onHostMigrated = { newHost, term -> migratedAtB = newHost to term }
+        hub.simulateDisconnect("host-key")
+        assertFalse("No Guest takes over a Match it can't see", guestACoord.roomState.value.isHost)
+        assertEquals("host-key", guestACoord.roomState.value.hostPeerId)
+        assertNull(migratedAtB)
+        assertTrue(guestBCoord.roomState.value.statusMessage.contains("Hub disconnected"))
 
         // 3. Verify LAN Transport ECDH P-256 + AES-256-GCM framing (opaque ciphertext + tamper rejection)
         val kpA = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()

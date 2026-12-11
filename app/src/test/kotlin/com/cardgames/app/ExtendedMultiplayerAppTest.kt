@@ -30,7 +30,7 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
-    fun twoDeviceLiveSyncSharesExactSeedLocalSeatAndMoves() {
+    fun twoDeviceLiveSyncGivesTheGuestOnlyItsOwnHand() {
         val (hostVm, hostDir) = newViewModel("Alice")
         val (guestVm, guestDir) = newViewModel("Bob")
         try {
@@ -53,28 +53,27 @@ class ExtendedMultiplayerAppTest {
             val hostTable = hostVm.uiState.value.screen as? AppScreen.ActiveTable
             val guestTable = guestVm.uiState.value.screen as? AppScreen.ActiveTable
             assertNotNull("Host should be at active table", hostTable)
-            assertNotNull("Guest should have synced to active table via LobbySync", guestTable)
+            assertNotNull("Guest should have its table from the Hub's first Seat View", guestTable)
+            val host = hostTable!!.controller
+            val guest = guestTable!!.controller
 
-            // Exact same deal seed and exact same hands on both devices
-            assertEquals(hostTable!!.controller.currentDealSeed(), guestTable!!.controller.currentDealSeed())
-            assertEquals(0, hostVm.localSeatIndexFor(hostTable.controller))
-            assertEquals("Guest must resolve local seat 1, not seat 0!", 1, guestVm.localSeatIndexFor(guestTable.controller))
-            assertEquals(
-                hostTable.controller.snapshot(defaultViewerSeat = 0).handCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 0).handCards
-            )
-            assertEquals(
-                hostTable.controller.snapshot(defaultViewerSeat = 1).handCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 1).handCards
-            )
+            // The Guest follows Seat Views: no deal seed, only its own hand.
+            assertTrue(guest.isSeatViewMirror)
+            assertEquals(0L, guest.currentDealSeed())
+            assertEquals(0, hostVm.localSeatIndexFor(host))
+            assertEquals("Guest must resolve local seat 1, not seat 0!", 1, guestVm.localSeatIndexFor(guest))
+            assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, guest.snapshot().handCards)
+            val aliceHand = host.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards.toSet()
+            val guestSees = guest.snapshot().let { it.handCards + it.tableCards + it.visibleSeatCards.flatMap { s -> s.cards } }
+            assertTrue("Alice's hand must not reach Bob's device", guestSees.none { it in aliceHand })
 
-            // Host takes Seat 0's turn -> must sync deterministically to Guest
-            val hostSnap = hostTable.controller.snapshot(defaultViewerSeat = 0)
+            // Host takes Seat 0's turn -> the Guest's next view shows it
+            val hostSnap = host.snapshot(defaultViewerSeat = 0)
             val legalCard = hostSnap.handCards.firstOrNull { it.id in hostSnap.legalCardIds }
             if (legalCard != null) {
                 hostVm.toggleCardSelection(legalCard)
                 assertTrue(hostVm.playSelectedCards())
-                val wildBtn = hostTable.controller.snapshot(defaultViewerSeat = 0).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+                val wildBtn = host.snapshot(defaultViewerSeat = 0).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
                 if (wildBtn != null) {
                     assertTrue(hostVm.triggerTableAction(wildBtn.id))
                 }
@@ -82,17 +81,27 @@ class ExtendedMultiplayerAppTest {
                 val act = hostSnap.actionButtons.first().id
                 assertTrue(hostVm.triggerTableAction(act))
             }
+            assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
+            assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).tableCards, guest.snapshot().tableCards)
 
-            assertEquals(
-                "Guest action history must match Host after Seat 0 move",
-                hostTable.controller.currentActionHistory(),
-                guestTable.controller.currentActionHistory()
-            )
-            assertEquals(
-                "Guest table cards must match Host after Seat 0 move",
-                hostTable.controller.snapshot(defaultViewerSeat = 1).tableCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 1).tableCards
-            )
+            // Bob's move goes to the Hub, which applies it and answers with a new view.
+            val guestSnap = guest.snapshot()
+            if (guestSnap.activeSeatIndex == 1 && !guestSnap.dealComplete) {
+                val before = host.currentActionHistory().size
+                val card = guestSnap.handCards.firstOrNull { it.id in guestSnap.legalCardIds }
+                if (card != null) {
+                    guestVm.toggleCardSelection(card)
+                    assertTrue(guestVm.playSelectedCards())
+                } else {
+                    assertTrue(guestVm.triggerTableAction(guestSnap.actionButtons.first().id))
+                }
+                // A wild card asks its Player for a suit, as on the Hub's own screen.
+                guest.snapshot().actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+                    ?.let { assertTrue(guestVm.triggerTableAction(it.id)) }
+                assertTrue("the Hub applied Bob's move", host.currentActionHistory().size > before)
+                assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
+                assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, guest.snapshot().handCards)
+            }
         } finally {
             hostDir.deleteRecursively()
             guestDir.deleteRecursively()
@@ -1392,10 +1401,17 @@ class ExtendedMultiplayerAppTest {
             var specReceivedResync = false
             var outsiderReceivedResync = false
             var bobReceivedResync = false
-            specTransport.setMessageListener { _, msg -> if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) specReceivedResync = true }
+            var specView: com.cardgames.core.protocol.TableMessage.SeatView? = null
+            var bobView: com.cardgames.core.protocol.TableMessage.SeatView? = null
+            specTransport.setMessageListener { _, msg ->
+                if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) specReceivedResync = true
+                if (msg is com.cardgames.core.protocol.TableMessage.SeatView) specView = msg
+            }
             outsiderTransport.setMessageListener { _, msg -> if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) outsiderReceivedResync = true }
             bobVm.sessionCoordinator.attachTransport(bobTransport, TransportChannelKind.INTERNET_WEBRTC)
             bobVm.sessionCoordinator.onResyncStateReceived = { bobReceivedResync = true }
+            val bobOnView = bobVm.sessionCoordinator.onSeatViewReceived
+            bobVm.sessionCoordinator.onSeatViewReceived = { bobView = it; bobOnView(it) }
 
             hostVm.sessionCoordinator.attachTransport(hostTransport, TransportChannelKind.INTERNET_WEBRTC)
             val preset = hostVm.registry.getPreset("spades")!!
@@ -1419,9 +1435,20 @@ class ExtendedMultiplayerAppTest {
             assertFalse("Spectator must NEVER receive ResyncState with dealSeed", specReceivedResync)
             assertFalse("Unseated outsider must NEVER receive ResyncState with dealSeed", outsiderReceivedResync)
 
-            // 2. Seated human player Bob DOES receive ResyncState when requesting matching matchId
+            // A Spectator gets the table as a Spectator sees it: no hand at all.
+            val spec = com.cardgames.core.protocol.SeatViewCodec.decode(requireNotNull(specView).view)
+            assertTrue(spec.isSpectatorView)
+            assertTrue(spec.handCards.isEmpty())
+
+            // 2. Seated human player Bob gets a Seat View of his own Seat on reconnect, never the deal itself
+            bobView = null
             bobVm.sessionCoordinator.requestResync(matchId)
-            assertTrue("Seated human player must receive ResyncState on reconnect", bobReceivedResync)
+            assertFalse("Nobody receives ResyncState any more", bobReceivedResync)
+            val view = requireNotNull(bobView) { "Seated human player must receive a Seat View on reconnect" }
+            assertEquals(1, view.seatIndex)
+            val bobTable = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(bobTable.isSeatViewMirror)
+            assertEquals(0L, bobTable.currentDealSeed())
 
             // 3. DirectPeerLink rejects self-loopback or short-nonce MCG2 tokens
             val kp = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
@@ -1712,6 +1739,10 @@ class ExtendedMultiplayerAppTest {
                 Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
             )
             aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            // Alice moves first if she's on turn: a turn code goes to the Player on turn.
+            val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            var aliceGuard = 0
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 6) aliceCtrl.autoPlayForTimeout(0)
             val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
 
@@ -1734,11 +1765,12 @@ class ExtendedMultiplayerAppTest {
             assertEquals(advancedCount, afterStaleCtrl.currentActionHistory().size)
 
             // Outsider Mallory signing a newer packet for the same matchId must be rejected (S15)
-            val forgedResync = activeCtrl.exportResyncState().let { st ->
-                st.copy(actionHistory = st.actionHistory + "ACT:0:DRAW")
-            }
-            val forgedPacket = com.cardgames.core.protocol.MessageTurnCodec.createSignedPacket(
-                resyncState = forgedResync,
+            val first = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
+            val forgedPacket = com.cardgames.core.protocol.MessageTurnCodec.createViewPacket(
+                view = com.cardgames.core.protocol.TableMessage.SeatView(
+                    first.matchId, first.seatIndex, first.dealNumber, first.position + 5, first.view!!
+                ),
+                presetId = first.presetId,
                 profile = malloryVm.uiState.value.profile,
                 turnSequence = 999_999
             )

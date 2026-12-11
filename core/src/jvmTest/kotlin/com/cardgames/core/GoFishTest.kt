@@ -141,9 +141,12 @@ class GoFishTest {
         assertEquals(2, askButtons.size)
         assertTrue(c.triggerAction(0, askButtons.first().id))
 
-        val packet = MessageTurnCodec.createSignedPacket(c.exportResyncState(), host, 1)
-        val restored = TableMatchController.fromResyncState(MessageTurnCodec.decode(MessageTurnCodec.encode(packet)).resyncState, preset, PlayMode.PASS_AND_PLAY)
-        assertEquals(c.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards, restored.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards)
+        // Bob's turn code shows Bob's own hand and whose turn it is.
+        val packet = MessageTurnCodec.createViewPacket(com.cardgames.core.multiplayer.SeatViews.forSeat(c, 1), preset.id, host, 1)
+        val restored = com.cardgames.core.multiplayer.SeatViews.guestTable(
+            null, MessageTurnCodec.decode(MessageTurnCodec.encode(packet)).seatView()!!, PlayMode.SMS_MMS_RCS
+        )
+        assertEquals(c.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, restored.snapshot().handCards)
         assertEquals(c.snapshot().activeSeatIndex, restored.snapshot().activeSeatIndex)
     }
 

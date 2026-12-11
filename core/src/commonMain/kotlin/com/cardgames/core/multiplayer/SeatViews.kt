@@ -2,6 +2,7 @@ package com.cardgames.core.multiplayer
 
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.PlayMode
+import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.SeatViewCodec
 import com.cardgames.core.protocol.TableMessage
 
@@ -14,8 +15,23 @@ object SeatViews {
     /** Seat index of a Spectator's view. */
     const val SPECTATOR = -1
 
-    /** The Seat View the Hub sends the Guest at [seatIndex] ([SPECTATOR] for a Spectator). */
-    fun forSeat(controller: TableMatchController, seatIndex: Int, localeTag: String = controller.localeTag): TableMessage.SeatView {
+    /** Log lines a turn code's Seat View keeps, so the code still fits a QR code. */
+    const val TURN_CODE_LOG_LINES = 4
+
+    /**
+     * The Seat View the Hub sends the Guest at [seatIndex] ([SPECTATOR] for a Spectator). With
+     * [ownerKey], that Seat shows the Guest's key (and no other Seat does), so the Guest finds its
+     * Seat by its own key, as on a Hub that keeps Guests' keys in its Seats. Without [shareKeys]
+     * no Seat shows a key (for turn codes, where every byte counts).
+     */
+    fun forSeat(
+        controller: TableMatchController,
+        seatIndex: Int,
+        localeTag: String = controller.localeTag,
+        ownerKey: String? = null,
+        logLines: Int = 60,
+        shareKeys: Boolean = true
+    ): TableMessage.SeatView {
         check(!controller.isSeatViewMirror) { "Only the Hub's table has views to share" }
         val spectator = seatIndex !in controller.seats.indices
         val snapshot = controller.snapshot(
@@ -23,7 +39,20 @@ object SeatViews {
             localeTag = localeTag,
             isSpectator = spectator,
             forceViewerSeat = true
-        )
+        ).let { snap -> snap.copy(recentLog = snap.recentLog.takeLast(logLines)) }.let { snap ->
+            if (ownerKey == null || spectator) snap else snap.copy(seats = snap.seats.map { s ->
+                when {
+                    s.seatIndex == seatIndex -> s.copy(peerId = ownerKey)
+                    s.peerId == ownerKey -> s.copy(peerId = "seat-${s.seatIndex}")
+                    else -> s
+                }
+            })
+        }.let { snap ->
+            // A turn code leaves Players' keys out to stay small: the Guest knows its Seat by number.
+            if (shareKeys) snap else snap.copy(seats = snap.seats.map { s ->
+                if (s.peerId.length == 64) s.copy(peerId = "seat-${s.seatIndex}") else s
+            })
+        }
         return TableMessage.SeatView(
             matchId = controller.matchId,
             seatIndex = if (spectator) SPECTATOR else seatIndex,
@@ -44,5 +73,31 @@ object SeatViews {
         return TableMatchController.mirrorOf(view, message.position, playMode).also { table ->
             current?.let { table.localeTag = it.localeTag }
         }
+    }
+
+    /** The moves made on a Guest's [table] that the Hub hasn't answered yet. */
+    fun pendingMoves(table: TableMatchController): List<String> = table.currentActionHistory().filter { it.isNotEmpty() }
+
+    /** What the Hub made of a Guest's turn-code reply. */
+    class ReplyResult(val controller: TableMatchController, val error: String?)
+
+    /**
+     * Plays a Guest's turn-code [reply] for [seatIndex] on the Hub's [controller], all or nothing.
+     * The reply must answer this exact Deal and position and hold only that Seat's moves.
+     */
+    fun applyReply(controller: TableMatchController, reply: MessageTurnCodec.TurnPacket, seatIndex: Int): ReplyResult {
+        fun fail(why: String) = ReplyResult(controller, why)
+        if (reply.view != null) return fail("That's a turn code for a Guest, not a reply.")
+        if (reply.matchId != controller.matchId) return fail("That turn code is for a different Match.")
+        if (reply.dealNumber != controller.dealNumber) return fail("That turn code is for a different Deal.")
+        if (reply.position != controller.currentActionHistory().size) {
+            return fail("That reply doesn't continue this table's moves. Send the latest turn again.")
+        }
+        if (reply.seatIndex != seatIndex) return fail("That reply is for another Seat.")
+        if (reply.actions.any { it.startsWith("NEXT_DEAL") || it.split(":").getOrNull(1)?.toIntOrNull() != seatIndex }) {
+            return fail("That reply contains moves for other Seats.")
+        }
+        val result = TableMatchController.applyAllOrNothing(controller, reply.actions)
+        return ReplyResult(result.controller, if (result.applied) null else "A move in that reply isn't legal here.")
     }
 }
