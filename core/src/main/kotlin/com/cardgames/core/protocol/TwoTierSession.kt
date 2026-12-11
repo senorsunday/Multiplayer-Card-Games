@@ -481,6 +481,11 @@ class CardTableSession(
             lastRejectedReason = "A proposal with this ID is already pending"
             return false
         }
+        if (pendingProposals.size >= MAX_PENDING_PROPOSALS) {
+            // Peers drop proposals past this cap, so they could never vote on it.
+            lastRejectedReason = "Too many house-rule proposals are pending"
+            return false
+        }
         val prop = TableMessage.HouseRuleProposal(proposalId, key, value, localPeerId)
         pendingProposals[proposalId] = PendingProposal(key, value, mutableMapOf(localPeerId to true))
         transport.broadcast(prop)
