@@ -3,6 +3,7 @@ package com.cardgames.core
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.RulesFidelityCatalog
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.HouseRuleAdvisor
@@ -28,6 +29,8 @@ class RulesReviewTest {
             val target = RulesFidelityCatalog.forPreset(id).playsLikePresetId!!
             assertNotNull("unknown plays-like target $target", registry.getPreset(target))
             assertFalse("$id points at another simplified preset $target", RulesFidelityCatalog.isSimplified(target))
+            // The game it "plays like" must be the one whose engine actually runs it.
+            assertEquals("$id engine", TableEngineRouting.engineFor(registry.getPreset(id)!!), TableEngineRouting.engineFor(registry.getPreset(target)!!))
         }
     }
 
@@ -47,6 +50,12 @@ class RulesReviewTest {
             }
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun everyListedPresetStaysInTheCatalogAndRoutesToAnEngine() {
+        assertEquals(310, registry.allPresets().size)
+        for (p in registry.allPresets()) assertNotNull(TableEngineRouting.engineFor(p))
     }
 
     @Test

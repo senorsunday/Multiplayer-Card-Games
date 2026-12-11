@@ -4,7 +4,8 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
-import com.cardgames.core.engine.GoFishSubEngine
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.*
 
@@ -138,7 +139,7 @@ object AdventurousHouseRules {
             else -> listOf(DeckSystemIds.FRENCH_52, DeckSystemIds.FRENCH_54_JOKERS)
         }
         // Go Fish books need every rank in four suits with no Jokers.
-        val usable = if (preset.id in GoFishSubEngine.PRESET_IDS) {
+        val usable = if (TableEngineRouting.engineFor(preset) == TableEngine.GO_FISH) {
             candidates.filterNot { it == DeckSystemIds.FRENCH_54_JOKERS || it == DeckSystemIds.FIVE_SUIT_65 }
         } else candidates
         val byId = STANDARD_COMPATIBLE_SWAPS.associateBy { it.deckSystemId }

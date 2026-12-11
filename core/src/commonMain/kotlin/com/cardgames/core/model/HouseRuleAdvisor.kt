@@ -26,52 +26,6 @@ object HouseRuleAdvisor {
 
     private const val SECTION = "ruleAdvice"
 
-    /** Engine a preset runs, mirroring TableMatchController's dispatch. */
-    internal enum class EngineKind {
-        TRICK, POKER, BLACKJACK, TRUCO, MATCHING, CLIMBING, DURAK, FISHING, RATSCREW, SPEED, WAR,
-        RUMMY, CHEAT, GO_FISH, GOLF, THIRTY_ONE, CUCKOO, CRIBBAGE, SEVENS, NINETY_NINE, COMPENDIUM
-    }
-
-    internal fun engineKind(preset: PresetMetadata): EngineKind {
-        val id = preset.id
-        val rules = preset.defaultRuleset
-        return when (preset.familyId) {
-            PokerVyingEngine.FAMILY_ID -> when {
-                BlackjackTableSubEngine.isBlackjackPreset(id) -> EngineKind.BLACKJACK
-                TrucoTableSubEngine.isTrucoPreset(id) -> EngineKind.TRUCO
-                else -> EngineKind.POKER
-            }
-            SheddingClimbingEngine.FAMILY_ID -> {
-                val mode = rules.stringRule("mode", "MATCHING_SHEDDING")
-                when {
-                    mode == "ATTACK_DEFEND_DURAK" || id.contains("durak") -> EngineKind.DURAK
-                    mode == "COMBO_CLIMBING" -> EngineKind.CLIMBING
-                    else -> EngineKind.MATCHING
-                }
-            }
-            FishingEngine.FAMILY_ID -> EngineKind.FISHING
-            RealTimeReflexEngine.FAMILY_ID -> when (id) {
-                in SpeedSubEngine.PRESET_IDS -> EngineKind.SPEED
-                in WarSubEngine.PRESET_IDS -> EngineKind.WAR
-                else -> EngineKind.RATSCREW
-            }
-            RummyMeldingEngine.FAMILY_ID -> EngineKind.RUMMY
-            BluffingSocialEngine.FAMILY_ID -> if (id in GoFishSubEngine.PRESET_IDS) EngineKind.GO_FISH else EngineKind.CHEAT
-            MemoryGridEngine.FAMILY_ID -> when (id) {
-                in ThirtyOneSubEngine.PRESET_IDS -> EngineKind.THIRTY_ONE
-                in CuckooSubEngine.PRESET_IDS -> EngineKind.CUCKOO
-                else -> EngineKind.GOLF
-            }
-            LayoutAddingEngine.FAMILY_ID -> when (id) {
-                in CribbageSubEngine.PRESET_IDS -> EngineKind.CRIBBAGE
-                in SevensSubEngine.PRESET_IDS -> EngineKind.SEVENS
-                else -> EngineKind.NINETY_NINE
-            }
-            CompendiumEngine.FAMILY_ID -> EngineKind.COMPENDIUM
-            else -> EngineKind.TRICK
-        }
-    }
-
     /** House rules that no engine applies yet; showing them would promise a change that never happens. */
     private val NON_FUNCTIONAL_KEYS = setOf("mugginsEnabled")
 
@@ -83,30 +37,30 @@ object HouseRuleAdvisor {
     /** Whether [key] changes anything for [preset]; keys a family shares with presets on other engines are dropped. */
     fun isRelevant(preset: PresetMetadata, key: String): Boolean {
         if (key in NON_FUNCTIONAL_KEYS) return false
-        val kind = engineKind(preset)
+        val kind = TableEngineRouting.engineFor(preset)
         val rules = preset.defaultRuleset
         return when (key) {
-            in SLAP_KEYS -> kind == EngineKind.RATSCREW
-            "speedWrapAround" -> kind == EngineKind.SPEED
-            "warFaceDownCount" -> kind == EngineKind.WAR && !rules.boolRule("pictureCardBank", false)
-            in MATCHING_KEYS -> kind == EngineKind.MATCHING && when (key) {
+            in SLAP_KEYS -> kind == TableEngine.RATSCREW
+            "speedWrapAround" -> kind == TableEngine.SPEED
+            "warFaceDownCount" -> kind == TableEngine.WAR && !rules.boolRule("pictureCardBank", false)
+            in MATCHING_KEYS -> kind == TableEngine.MATCHING && when (key) {
                 // 0s only exist in the 4-color action pack.
                 "zeroRotateHands" -> rules.deckSystemId == DeckSystemIds.FOUR_COLOR_ACTION_108
                 else -> true
             }
-            "revolutionEnabled" -> kind == EngineKind.CLIMBING
-            "durakPassingEnabled" -> kind == EngineKind.DURAK
-            "cribbageTarget", "skunkScoringEnabled" -> kind == EngineKind.CRIBBAGE
-            "anchorRank" -> kind == EngineKind.SEVENS
-            "bustCeiling" -> kind == EngineKind.NINETY_NINE
-            "cancelMatchingColumns", "redKingsNegativeOne", "snapDiscardEnabled" -> kind == EngineKind.GOLF
+            "revolutionEnabled" -> kind == TableEngine.CLIMBING
+            "durakPassingEnabled" -> kind == TableEngine.DURAK
+            "cribbageTarget", "skunkScoringEnabled" -> kind == TableEngine.CRIBBAGE
+            "anchorRank" -> kind == TableEngine.SEVENS
+            "bustCeiling" -> kind == TableEngine.NINETY_NINE
+            "cancelMatchingColumns", "redKingsNegativeOne", "snapDiscardEnabled" -> kind == TableEngine.GOLF
             in HANAFUDA_KEYS -> rules.deckSystemId == DeckSystemIds.HANAFUDA_48
-            "scopaSweepBonus" -> kind == EngineKind.FISHING && rules.deckSystemId != DeckSystemIds.HANAFUDA_48
-            "blackjackPayout" -> kind == EngineKind.BLACKJACK
-            in POKER_ONLY_KEYS -> if (preset.familyId == PokerVyingEngine.FAMILY_ID) kind == EngineKind.POKER else true
+            "scopaSweepBonus" -> kind == TableEngine.FISHING && rules.deckSystemId != DeckSystemIds.HANAFUDA_48
+            "blackjackPayout" -> kind == TableEngine.BLACKJACK
+            in POKER_ONLY_KEYS -> if (preset.familyId == PokerVyingEngine.FAMILY_ID) kind == TableEngine.POKER else true
             "shootTheMoonMode" -> rules.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
             "screwTheDealer" -> rules.stringRule("scoringMode", "") == ScoringMode.EXACT_BID_OH_HELL.name
-            "autoBurnFourOfAKind", "challengePenaltyWholePile", "maxCardsPerClaim" -> kind == EngineKind.CHEAT
+            "autoBurnFourOfAKind", "challengePenaltyWholePile", "maxCardsPerClaim" -> kind == TableEngine.CHEAT
             else -> true
         }
     }
@@ -169,7 +123,7 @@ object HouseRuleAdvisor {
                 activeSuits.size < nativeSuits.size -> result += warn("fewerSuits", localeTag)
             }
         }
-        if (engineKind(preset) == EngineKind.GO_FISH && !goFishDeckMakesFullBooks(ruleset)) {
+        if (TableEngineRouting.engineFor(preset) == TableEngine.GO_FISH && !goFishDeckMakesFullBooks(ruleset)) {
             result += warn("goFishFourSuits", localeTag)
         }
         if (ruleset.boolRule("reverseRankOrder", false) && !defaults.boolRule("reverseRankOrder", false)) {

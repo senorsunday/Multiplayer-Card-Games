@@ -610,6 +610,7 @@ class TableMatchController(
             dealNumber = explicitDealNumber ?: 1
         }
         dealStartSpadesBags = spadesBagsByTeam.toMap()
+        val engine = TableEngineRouting.engineFor(preset, ruleset)
 
         when (ruleset.familyId) {
             TrickTakingEngine.FAMILY_ID -> {
@@ -686,7 +687,7 @@ class TableMatchController(
                 dealStartChipStacks = seatChipStacks.toMap()
                 val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
                 when {
-                    BlackjackTableSubEngine.isBlackjackPreset(preset.id) -> {
+                    engine == TableEngine.BLACKJACK -> {
                         val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
                         blackjackState = BlackjackTableSubEngine.createDeal(
                             ruleset = ruleset,
@@ -698,7 +699,7 @@ class TableMatchController(
                         )
                         log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
                     }
-                    TrucoTableSubEngine.isTrucoPreset(preset.id) -> {
+                    engine == TableEngine.TRUCO -> {
                         trucoState = TrucoTableSubEngine.createDeal(
                             ruleset = ruleset,
                             seatIndices = stacks.keys.sorted(),
@@ -714,12 +715,11 @@ class TableMatchController(
                 }
             }
             SheddingClimbingEngine.FAMILY_ID -> {
-                val mode = ruleset.stringRule("mode", "MATCHING_SHEDDING")
                 when {
-                    mode == "ATTACK_DEFEND_DURAK" || preset.id == "durak" || preset.id.contains("durak") -> {
+                    engine == TableEngine.DURAK -> {
                         durakState = SheddingClimbingEngine.createDurakDeal(ruleset, n, shuffled)
                     }
-                    mode == "COMBO_CLIMBING" -> {
+                    engine == TableEngine.CLIMBING -> {
                         val perSeat = (shuffled.size / n).coerceAtLeast(1)
                         val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
                         val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
@@ -748,10 +748,10 @@ class TableMatchController(
             }
             RealTimeReflexEngine.FAMILY_ID -> {
                 when {
-                    preset.id in SpeedSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.SPEED -> {
                         speedState = SpeedSubEngine.createDeal(ruleset, n, shuffled)
                     }
-                    preset.id in WarSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.WAR -> {
                         warState = WarSubEngine.createDeal(ruleset, n, shuffled)
                     }
                     else -> {
@@ -765,7 +765,7 @@ class TableMatchController(
                 log("Deal #$dealNumber started (${preset.displayName})")
             }
             BluffingSocialEngine.FAMILY_ID -> {
-                if (preset.id in GoFishSubEngine.PRESET_IDS) {
+                if (engine == TableEngine.GO_FISH) {
                     goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
                 } else {
                     cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
@@ -774,10 +774,10 @@ class TableMatchController(
             }
             MemoryGridEngine.FAMILY_ID -> {
                 when {
-                    preset.id in ThirtyOneSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.THIRTY_ONE -> {
                         thirtyOneState = ThirtyOneSubEngine.createDeal(ruleset, n, shuffled)
                     }
-                    preset.id in CuckooSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.CUCKOO -> {
                         cuckooState = CuckooSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
                     }
                     else -> {
@@ -788,7 +788,7 @@ class TableMatchController(
             }
             LayoutAddingEngine.FAMILY_ID -> {
                 when {
-                    preset.id in CribbageSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.CRIBBAGE -> {
                         // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
                         val countOut = !isPartnershipTable()
                         cribbageState = CribbageSubEngine.createDeal(
@@ -797,7 +797,7 @@ class TableMatchController(
                             matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
                         )
                     }
-                    preset.id in SevensSubEngine.PRESET_IDS -> {
+                    engine == TableEngine.SEVENS -> {
                         sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
                     }
                     else -> {
@@ -3443,6 +3443,7 @@ class TableMatchController(
          */
         fun deckSizingFor(preset: PresetMetadata, ruleset: Ruleset, n: Int): Triple<Int, Int, Int?> {
             val explicitCopies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull()
+            val engine = TableEngineRouting.engineFor(preset, ruleset)
             val isHana = ruleset.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48
             val (perSeat, reserve) = when (ruleset.familyId) {
                 TrickTakingEngine.FAMILY_ID -> {
@@ -3451,8 +3452,8 @@ class TableMatchController(
                     cps to res
                 }
                 PokerVyingEngine.FAMILY_ID -> when {
-                    BlackjackTableSubEngine.isBlackjackPreset(preset.id) -> 4 to 6
-                    TrucoTableSubEngine.isTrucoPreset(preset.id) -> 3 to 0
+                    engine == TableEngine.BLACKJACK -> 4 to 6
+                    engine == TableEngine.TRUCO -> 3 to 0
                     PokerVyingEngine.isStudRuleset(ruleset) -> {
                         (ruleset.intRule("holeCardsPerSeat", 3) + ruleset.intRule("upCardsPerSeat", 4)) to 1
                     }
@@ -3466,11 +3467,10 @@ class TableMatchController(
                     }
                 }
                 SheddingClimbingEngine.FAMILY_ID -> {
-                    val mode = ruleset.stringRule("mode", "MATCHING_SHEDDING")
                     when {
-                        mode == "ATTACK_DEFEND_DURAK" || preset.id == "durak" || preset.id.contains("durak") ->
+                        engine == TableEngine.DURAK ->
                             ruleset.intRule("initialHandSize", 6) to 0
-                        mode == "COMBO_CLIMBING" -> 1 to 0
+                        engine == TableEngine.CLIMBING -> 1 to 0
                         else -> ruleset.intRule("initialHandSize", 7) to maxOf(2, n)
                     }
                 }
@@ -3480,7 +3480,7 @@ class TableMatchController(
                     hs to ts
                 }
                 RealTimeReflexEngine.FAMILY_ID -> when {
-                    preset.id in SpeedSubEngine.PRESET_IDS || preset.id in WarSubEngine.PRESET_IDS -> 1 to 0
+                    engine == TableEngine.SPEED || engine == TableEngine.WAR -> 1 to 0
                     else -> ruleset.intRule("minCardsPerSeat", 8) to 0
                 }
                 RummyMeldingEngine.FAMILY_ID -> {
@@ -3494,8 +3494,8 @@ class TableMatchController(
                 }
                 BluffingSocialEngine.FAMILY_ID -> 1 to 0
                 MemoryGridEngine.FAMILY_ID -> when {
-                    preset.id in ThirtyOneSubEngine.PRESET_IDS -> ruleset.intRule("handSize", 3) to maxOf(2, n)
-                    preset.id in CuckooSubEngine.PRESET_IDS -> 1 to 1
+                    engine == TableEngine.THIRTY_ONE -> ruleset.intRule("handSize", 3) to maxOf(2, n)
+                    engine == TableEngine.CUCKOO -> 1 to 1
                     else -> {
                         val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
                         val cols = ruleset.intRule("gridCols", if (preset.id == "cabo-cambio") 2 else 3).coerceAtLeast(1)
@@ -3503,8 +3503,8 @@ class TableMatchController(
                     }
                 }
                 LayoutAddingEngine.FAMILY_ID -> when {
-                    preset.id in CribbageSubEngine.PRESET_IDS -> (if (n == 2) 6 else 5) to 2
-                    preset.id in SevensSubEngine.PRESET_IDS -> 1 to 0
+                    engine == TableEngine.CRIBBAGE -> (if (n == 2) 6 else 5) to 2
+                    engine == TableEngine.SEVENS -> 1 to 0
                     else -> 3 to 6
                 }
                 CompendiumEngine.FAMILY_ID -> 1 to 0
