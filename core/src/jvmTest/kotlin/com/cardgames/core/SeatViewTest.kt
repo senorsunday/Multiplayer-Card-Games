@@ -26,9 +26,7 @@ class SeatViewTest {
         val n = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers).coerceAtLeast(2).coerceAtMost(preset.maxPlayers)
         if (guestSeat >= n) return null
         val seats = (0 until n).map { Seat(it, "p$it", "P$it", isAi = it != 0 && it != guestSeat) }
-        return runCatching {
-            TableMatchController("m-$presetId", preset, preset.defaultRuleset, PlayMode.LAN_TCP_P2P, seats, Random(seed))
-        }.getOrNull()
+        return TableMatchController("m-$presetId", preset, preset.defaultRuleset, PlayMode.LAN_TCP_P2P, seats, Random(seed))
     }
 
     private fun TableUiSnapshot.allCards(): List<Card> =
@@ -53,32 +51,96 @@ class SeatViewTest {
         assertTrue("checked $checked games", checked > 50)
     }
 
+    private val uniqueNamesCache = HashMap<String, Set<String>>()
+
+    /** Card names that only one card of a single [deck] pack has. */
+    private fun uniqueNames(deck: String): Set<String> = uniqueNamesCache.getOrPut(deck) {
+        com.cardgames.core.deck.DeckSystems.get(deck).buildSinglePack(0, 0)
+            .groupBy { it.displayName }.filterValues { it.size == 1 }.keys.filter { it.length > 3 }.toSet()
+    }
+
+    /** Every text a view shows: status, hints, buttons, log, popups, summaries. */
+    private fun TableUiSnapshot.allText(): String = buildList {
+        add(statusBanner); add(playActionLabel); cardPlayDisabledHint?.let(::add)
+        actionButtons.forEach { add(it.label) }
+        addAll(recentLog)
+        latestPopup?.let { add(it.title); add(it.detail) }
+        lastCompletedTrickLabel?.let(::add)
+        matchWinnerHeadline?.let(::add)
+        visibleSeatCards.forEach { v -> v.statusNote?.let(::add) }
+        lastDealSummary?.let { s -> add(s.headline); s.rows.forEach { r -> r.handDescription?.let(::add) } }
+    }.joinToString("\n")
+
+    /**
+     * Checks the views of Seat 1 and of a Spectator at [hub]'s current position, as they come off
+     * the wire: no card another Seat holds hidden may appear in them, as a card or in their text.
+     */
+    private fun assertPrivate(hub: TableMatchController, where: String, everPublic: Set<String> = emptySet()) {
+        val guest = SeatViewCodec.decode(SeatViews.forSeat(hub, 1).view)
+        val spectator = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view)
+        assertTrue(where, spectator.handCards.isEmpty())
+        assertTrue(where, spectator.isSpectatorView)
+        val guestText = guest.allText()
+        // With two packs a hidden card's twin may have been played and named; then names prove nothing.
+        val twinPacks = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
+            .any { it.copyIndex > 0 }
+        val spectatorText = spectator.allText()
+        for (other in hub.seats.indices) {
+            val otherView = hub.snapshot(defaultViewerSeat = other, forceViewerSeat = true)
+            // Cards a Seat has shown (face up in its hand) or put on the table are public.
+            // So are hands the rules show when a Deal ends (a showdown; folded hands stay hidden).
+            val shown = (guest.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards } +
+                (guest.lastDealSummary?.takeIf { guest.dealComplete }?.rows?.filter { it.seatIndex == other }
+                    ?.flatMap { it.revealedCards }.orEmpty())).toSet()
+            val public = guest.tableCards.toSet() + guest.allCards() + guest.visibleSeatCards.flatMap { it.cards }
+            val hidden = otherView.handCards.toSet() - shown - otherView.tableCards.toSet()
+            for (viewer in listOf(1, SeatViews.SPECTATOR)) {
+                if (viewer == other) continue
+                val view = if (viewer == 1) guest else spectator
+                val cards = view.allCards() + view.visibleSeatCards.filter { it.seatIndex != other }.flatMap { it.cards }
+                val leaked = cards.filter { it in hidden && it !in guest.handCards.takeIf { viewer == 1 }.orEmpty() }
+                assertTrue("$where: Seat $other's ${leaked.map { it.code }} shown to viewer $viewer", leaked.isEmpty())
+                // A hidden card's name in the text, unless a public card or the viewer's own has that name too.
+                val publicNames = (public + (if (viewer == 1) guest.handCards else emptyList())).map { it.displayName }.toSet() + everPublic
+                val text = if (viewer == 1) guestText else spectatorText
+                // Decks with twin cards (Pinochle, two packs) can name a played twin; only unique names count.
+                val named = if (twinPacks) emptyList() else hidden.filter {
+                    it.copyIndex == 0 && it.displayName in uniqueNames(it.deckSystemId) &&
+                        it.displayName !in publicNames && Regex("(?<!\\w)${Regex.escape(it.displayName)}(?!\\w)").containsMatchIn(text)
+                }
+                assertTrue("$where: text names Seat $other's ${named.map { it.displayName }} to viewer $viewer", named.isEmpty())
+            }
+        }
+    }
+
     @Test
-    fun aGuestsViewHoldsNoOtherSeatsHiddenCards() {
+    fun aGuestsViewHoldsNoOtherSeatsHiddenCardsThroughoutADeal() {
         var checked = 0
         for (preset in registry.allPresets()) {
             for (seed in 1..3) {
-                val hub = hubFor(preset.id, seed) ?: continue
-                val guest = SeatViewCodec.decode(SeatViews.forSeat(hub, 1).view)
-                val spectator = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view)
-                assertTrue(preset.id, spectator.handCards.isEmpty())
-                assertTrue(preset.id, spectator.isSpectatorView)
-                for (other in hub.seats.indices) {
-                    if (other == 1) continue
-                    val otherView = hub.snapshot(defaultViewerSeat = other, forceViewerSeat = true)
-                    // Cards another Seat has shown (face up in its hand) are public.
-                    val shown = guest.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards }.toSet()
-                    val hidden = otherView.handCards.toSet() - shown - guest.tableCards.toSet()
-                    val leaked = (guest.allCards() + guest.visibleSeatCards.filter { it.seatIndex != other }.flatMap { it.cards })
-                        .filter { it in hidden && it !in guest.handCards }
-                    assertTrue("${preset.id} seed $seed: Seat ${other}'s ${leaked.map { it.code }} visible to Seat 1", leaked.isEmpty())
-                    val spectatorLeaked = spectator.allCards().filter { it in hidden }
-                    assertTrue("${preset.id}: spectator sees ${spectatorLeaked.map { it.code }}", spectatorLeaked.isEmpty())
+                val hub = requireNotNull(hubFor(preset.id, seed)) { preset.id }
+                assertPrivate(hub, "${preset.id} seed $seed start")
+                // Cards that were ever face up (a Durak pick-up, say) may be named later on.
+                val everPublic = HashSet<String>()
+                fun remember() = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view).let { v ->
+                    everPublic += (v.allCards() + v.visibleSeatCards.flatMap { it.cards }).map { it.displayName }
                 }
+                remember()
+                // Play the Deal on: Bots move themselves, the human Seats play the Turn Timer's move.
+                var moves = 0
+                while (!hub.isDealComplete() && moves < 80) {
+                    val before = hub.currentActionHistory().size
+                    if (!hub.stepAiTurnIfNeeded()) hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
+                    if (hub.currentActionHistory().size == before) break
+                    moves++
+                    if (moves % 5 == 0) assertPrivate(hub, "${preset.id} seed $seed move $moves", everPublic)
+                    remember()
+                }
+                assertPrivate(hub, "${preset.id} seed $seed after $moves moves", everPublic)
                 checked++
             }
         }
-        assertTrue(checked > 50)
+        assertEquals("every game, three deals each", registry.allPresets().size * 3, checked)
     }
 
     @Test
