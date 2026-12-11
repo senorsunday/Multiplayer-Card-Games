@@ -252,7 +252,7 @@ private fun Camera2QrPreview(
                         holder.start(
                             context = context,
                             surfaceTexture = st,
-                            onDecoded = { payload -> tv.post { currentOnDecoded(payload) } },
+                            onDecoded = { payload, gen -> tv.post { if (holder.isCurrent(gen)) currentOnDecoded(payload) } },
                             onError = { msg -> tv.post { currentOnError(msg) } }
                         )
                     }
@@ -277,7 +277,7 @@ private fun Camera2QrPreview(
                         holder.start(
                             context = context,
                             surfaceTexture = surface,
-                            onDecoded = { payload -> post { currentOnDecoded(payload) } },
+                            onDecoded = { payload, gen -> post { if (holder.isCurrent(gen)) currentOnDecoded(payload) } },
                             onError = { msg -> post { currentOnError(msg) } }
                         )
                     }
@@ -308,11 +308,14 @@ private class Camera2Holder {
 
     fun isActive(): Boolean = active
 
+    /** True while the scan session [gen] is still the live one (not paused, closed or restarted). */
+    fun isCurrent(gen: Int): Boolean = active && sessionGen.get() == gen
+
     @SuppressLint("MissingPermission")
     fun start(
         context: Context,
         surfaceTexture: SurfaceTexture,
-        onDecoded: (String) -> Unit,
+        onDecoded: (payload: String, gen: Int) -> Unit,
         onError: (String) -> Unit
     ) {
         close()
@@ -337,7 +340,8 @@ private class Camera2Holder {
             val bgHandler = Handler(bgThread.looper)
             val reader = ImageReader.newInstance(640, 480, ImageFormat.YUV_420_888, 2)
             reader.setOnImageAvailableListener({ r ->
-                val image = r.acquireLatestImage() ?: return@setOnImageAvailableListener
+                // The reader can be closed on the main thread while a frame is in flight: drop that frame.
+                val image = runCatching { r.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
                 try {
                     if (sessionGen.get() != myGen) return@setOnImageAvailableListener
                     val now = System.currentTimeMillis()
@@ -361,11 +365,14 @@ private class Camera2Holder {
                         }
                     }
                     val decoded = QrCodeDecoder.decodeGrayscale(luma, w, h)
-                    if (!decoded.isNullOrBlank()) {
-                        onDecoded(decoded)
+                    // Re-check after decoding: the scanner may have paused or closed meanwhile.
+                    if (!decoded.isNullOrBlank() && sessionGen.get() == myGen) {
+                        onDecoded(decoded, myGen)
                     }
+                } catch (_: IllegalStateException) {
+                    // The reader closed while this frame was being read. Drop the frame.
                 } finally {
-                    image.close()
+                    runCatching { image.close() }
                 }
             }, bgHandler)
 
@@ -428,6 +435,20 @@ private class Camera2Holder {
                                     }
                                     runCatching {
                                         session.setRepeatingRequest(reqBuilder.build(), null, bgHandler)
+                                    }.onFailure { err ->
+                                        // Without a repeating request the preview never delivers frames: report it
+                                        // so the dialog shows its camera-error fallback (manual entry stays available).
+                                        val report = synchronized(lock) {
+                                            if (sessionGen.get() == myGen) {
+                                                active = false
+                                                true
+                                            } else {
+                                                false
+                                            }
+                                        }
+                                        if (report) {
+                                            onError(err.message?.let { "Unable to start the camera: $it" } ?: "Unable to start the camera.")
+                                        }
                                     }
                                 }
 
