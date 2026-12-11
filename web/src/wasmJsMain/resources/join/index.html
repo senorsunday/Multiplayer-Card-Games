@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Multiplayer Card Games</title>
+  <script>
+    // /join/#CODE (or /join/?c=CODE) opens the game with the code. The part after "#" never leaves the browser.
+    (function () {
+      var code = location.hash.replace(/^#/, '') || new URLSearchParams(location.search).get('c') || '';
+      location.replace('../#join=' + code);
+    })();
+  </script>
+</head>
+<body><p><a href="../">Open Multiplayer Card Games</a></p></body>
+</html>

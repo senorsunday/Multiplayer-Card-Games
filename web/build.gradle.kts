@@ -39,6 +39,35 @@ val syncSharedAppUi by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("generated/sharedAppUi/kotlin/com/cardgames/app"))
 }
 
+/**
+ * Files the page fetches at run time, copied from where the Android build keeps them so both
+ * builds ship the very same catalog text, fonts and license texts.
+ */
+val syncWebStaticAssets by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("generated/webStatic"))
+    from(rootProject.file("core/src/commonMain/resources/catalog")) { into("catalog") }
+    from(rootProject.file("app/src/main/res/font")) {
+        include("*.ttf")
+        into("fonts")
+    }
+    from(rootProject.file("app/src/main/assets/licenses")) {
+        include("APACHE-2.0.txt", "OFL-1.1.txt")
+        into("licenses")
+    }
+    from(file("licenses")) { into("licenses") }
+    from(rootProject.file("LICENSE")) {
+        rename { "LICENSE.txt" }
+        into("licenses")
+    }
+    from(rootProject.file("NOTICE")) {
+        rename { "NOTICE.txt" }
+        into("licenses")
+    }
+    from(rootProject.file("THIRD_PARTY_LICENSES.md")) { into("licenses") }
+    // The privacy policy keeps its address at the site root.
+    from(rootProject.file("docs/pages/privacy-policy.html"))
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -59,6 +88,7 @@ kotlin {
     sourceSets {
         wasmJsMain {
             kotlin.srcDir(syncSharedAppUi.map { layout.buildDirectory.dir("generated/sharedAppUi/kotlin").get() })
+            resources.srcDir(syncWebStaticAssets)
             dependencies {
                 implementation(project(":core"))
                 implementation(libs.compose.mp.runtime)

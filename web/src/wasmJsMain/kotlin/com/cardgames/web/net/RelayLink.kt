@@ -1,0 +1,332 @@
+package com.cardgames.web.net
+
+import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.crypto.hexToBytes
+import com.cardgames.core.crypto.toHex
+import com.cardgames.core.model.PlayerProfile
+import com.cardgames.core.multiplayer.ConnectionKind
+import com.cardgames.core.platform.Base64Url
+import com.cardgames.core.platform.Digests
+import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.protocol.TableMessageProtobufCodec
+
+/**
+ * Room-code play through the Ephemeral Relay (the Go signaling server), speaking the same
+ * protocol as the Android `RemoteRelayTransport`: Ed25519-signed ephemeral ECDH P-256 key
+ * exchange, AES-256-GCM frames bound to sender, recipient and message id, 24 KiB fragments.
+ * The browser Hub always opens a "star" room, so guests talk only to the Hub (docs/adr/0001).
+ */
+class RelayLink(
+    private val url: String,
+    private val profile: PlayerProfile,
+    private val listener: LinkListener
+) : PeerLink {
+    override val kind = ConnectionKind.RELAY_ROOM_CODE
+    override val linkId = "relay"
+
+    private val localPeerId = profile.publicKeyHex
+    private var socketId: String? = null
+    private var keyPairId = ""
+    private var localPub = ""
+    private var supportsRelayType = false
+    private var closed = false
+
+    var roomCode: String = ""
+        private set
+    var hostPeerId: String = ""
+        private set
+    private var topology = "star"
+
+    private val peerKeys = HashMap<String, String>()
+    private val peerPubs = HashMap<String, String>()
+    private val sentKx = HashSet<String>()
+    private val connected = LinkedHashSet<String>()
+    private val pendingOutbound = HashMap<String, MutableList<ByteArray>>()
+    private val sendQueues = HashMap<String, ArrayDeque<ByteArray>>()
+    private val sendBusy = HashSet<String>()
+    private val recvQueues = HashMap<String, ArrayDeque<Pair<Int, String>>>()
+    private val recvBusy = HashSet<String>()
+    private val seenIds = HashMap<String, MutableSet<Int>>()
+    private val highestId = HashMap<String, Int>()
+    private val chunkBuffers = HashMap<String, Array<String?>>()
+    private val safetyCodes = HashMap<String, String>()
+    private var nextMsgId = 1
+
+    val isOpen: Boolean get() = socketId != null && !closed
+
+    fun safetyCodeFor(peerId: String): String? = safetyCodes[peerId]
+
+    override fun connectedPeers(): Set<String> = connected.toSet()
+
+    /** Opens a new star room; [onRoom] gets the 6-character code. */
+    fun host(maxPeers: Int, onRoom: (String) -> Unit, onError: (String) -> Unit) {
+        open(onError) {
+            send(JsonText.obj("type" to "create_room", "peerId" to localPeerId, "topology" to "star", "maxPeers" to maxPeers.coerceIn(2, 32)))
+        }
+        roomReady = { code -> onRoom(code) }
+    }
+
+    fun join(code: String, onJoined: (String) -> Unit, onError: (String) -> Unit) {
+        roomCode = code.trim().uppercase()
+        open(onError) {
+            send(JsonText.obj("type" to "join_room", "room" to roomCode, "peerId" to localPeerId))
+        }
+        roomReady = { c -> onJoined(c) }
+    }
+
+    private var roomReady: (String) -> Unit = {}
+
+    private fun open(onError: (String) -> Unit, onOpen: () -> Unit) {
+        if (!url.startsWith("wss://") && !url.startsWith("ws://localhost") && !url.startsWith("ws://127.0.0.1")) {
+            onError("The relay address must start with wss://")
+            return
+        }
+        newKeyPair { id, pub ->
+            if (id.isEmpty()) {
+                onError("This browser can't create encryption keys (WebCrypto unavailable)")
+                return@newKeyPair
+            }
+            keyPairId = id
+            localPub = pub
+            socketId = socketOpen(
+                url,
+                { onOpen() },
+                { text -> onText(text, onError) },
+                { code -> onSocketClosed(code, onError) }
+            )
+        }
+    }
+
+    private fun send(json: String): Boolean = socketId?.let { socketSend(it, json) } ?: false
+
+    private fun onSocketClosed(code: Int, onError: (String) -> Unit) {
+        socketId = null
+        val lost = connected.toList()
+        connected.clear()
+        peerKeys.clear()
+        for (p in lost) listener.onPeerDisconnected(this, p)
+        if (!closed) {
+            onError(if (code == 0) "Couldn't reach the relay" else "Relay connection closed ($code)")
+            listener.onStatus(this, "Relay disconnected")
+        }
+    }
+
+    private fun onText(text: String, onError: (String) -> Unit) {
+        when (JsonText.string(text, "type")) {
+            "room_created", "room_joined" -> {
+                supportsRelayType = "relay" in JsonText.strings(text, "capabilities")
+                roomCode = JsonText.string(text, "room").orEmpty()
+                hostPeerId = JsonText.string(text, "hostId") ?: localPeerId
+                topology = JsonText.string(text, "topology") ?: "mesh"
+                val peers = JsonText.strings(text, "peers")
+                roomReady(roomCode)
+                listener.onStatus(this, "Room $roomCode open")
+                val targets = if (topology == "star") listOf(hostPeerId) else peers
+                for (p in targets) if (p.isNotBlank() && p != localPeerId) initiateKeyExchange(p)
+            }
+            "peer_joined" -> {
+                val joined = JsonText.string(text, "peerId").orEmpty()
+                if (joined.isNotBlank() && joined != localPeerId &&
+                    (topology != "star" || localPeerId == hostPeerId || joined == hostPeerId)
+                ) initiateKeyExchange(joined)
+            }
+            "peer_left" -> {
+                val left = JsonText.string(text, "peerId").orEmpty()
+                peerKeys.remove(left); peerPubs.remove(left); sentKx.remove(left)
+                seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
+                if (connected.remove(left)) listener.onPeerDisconnected(this, left)
+            }
+            "relay", "ice" -> {
+                val from = JsonText.string(text, "peerId").orEmpty()
+                if (from.isBlank() || from == localPeerId) return
+                if (topology == "star" && hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
+                val payload = JsonText.objectAt(text, "payload") ?: return
+                if (!JsonText.bool(payload, "mcg_relay")) return
+                when (JsonText.string(payload, "k")) {
+                    "kx" -> onKeyExchange(from, payload)
+                    "d" -> onData(from, payload)
+                }
+            }
+            "error" -> onError(JsonText.string(text, "error") ?: "Relay error")
+        }
+    }
+
+    private fun transcript(sender: String, target: String, pub: String): ByteArray =
+        "MCG-KX-V1|$roomCode|$sender|$target|$pub".encodeToByteArray()
+
+    private fun initiateKeyExchange(remote: String) {
+        sentKx += remote
+        val sig = runCatching { Ed25519.sign(transcript(localPeerId, remote, localPub), profile.privateKeyHex.hexToBytes()).toHex() }.getOrNull()
+        val payload = JsonText.obj("mcg_relay" to true, "k" to "kx", "pub" to localPub, "sig" to sig)
+        sendEnvelope(remote, payload)
+    }
+
+    private fun sendEnvelope(target: String, payloadJson: String): Boolean =
+        send(JsonText.obj("type" to if (supportsRelayType) "relay" else "ice", "target" to target, "payload" to JsonText.raw(payloadJson)))
+
+    private fun onKeyExchange(from: String, payload: String) {
+        val remotePub = JsonText.string(payload, "pub")?.trim().orEmpty()
+        if (remotePub.isBlank() || remotePub.length > 512 || remotePub == localPub) return
+        val sig = JsonText.string(payload, "sig")?.trim().orEmpty()
+        // Peer ids are Ed25519 public keys, so every key exchange must be signed by its sender.
+        val verified = from.length == 64 && sig.length == 128 && runCatching {
+            Ed25519.verify(transcript(from, localPeerId, remotePub), sig.hexToBytes(), from.hexToBytes())
+        }.getOrDefault(false)
+        if (!verified) return
+        if (peerPubs[from] == remotePub && peerKeys[from] != null) {
+            if (from !in sentKx) initiateKeyExchange(from)
+            return
+        }
+        derive(keyPairId, remotePub, localPeerId, from) { keyId ->
+            if (keyId.isEmpty()) return@derive
+            peerKeys[from] = keyId
+            peerPubs[from] = remotePub
+            seenIds.remove(from); highestId.remove(from)
+            safetyCodes[from] = safetyCode(localPeerId, localPub, from, remotePub)
+            if (from !in sentKx) initiateKeyExchange(from)
+            if (connected.add(from)) listener.onPeerConnected(this, from)
+            pendingOutbound.remove(from)?.forEach { enqueueSend(from, it) }
+        }
+    }
+
+    private fun onData(from: String, payload: String) {
+        if (peerKeys[from] == null) return
+        val msgId = JsonText.int(payload, "id") ?: return
+        val idx = JsonText.int(payload, "i") ?: 0
+        val total = JsonText.int(payload, "n") ?: 1
+        val b = JsonText.string(payload, "b") ?: return
+        if (msgId < 0 || total !in 1..MAX_FRAGMENTS || idx !in 0 until total || b.length > 48 * 1024) return
+        if (isReplay(from, msgId)) return
+        val full = if (total == 1) b else {
+            val key = "$from:$msgId"
+            val parts = chunkBuffers.getOrPut(key) { arrayOfNulls(total) }
+            if (parts.size != total) return
+            parts[idx] = b
+            if (parts.any { it == null }) return
+            chunkBuffers.remove(key)
+            val bytes = parts.fold(ByteArray(0)) { acc, part -> acc + Base64Url.decode(part!!) }
+            Base64Url.encode(bytes)
+        }
+        recvQueues.getOrPut(from) { ArrayDeque() }.addLast(msgId to full)
+        pumpReceive(from)
+    }
+
+    private fun pumpReceive(from: String) {
+        if (from in recvBusy) return
+        val next = recvQueues[from]?.removeFirstOrNull() ?: return
+        val keyId = peerKeys[from] ?: return
+        recvBusy += from
+        val (msgId, b64url) = next
+        val packetStd = toStd(Base64Url.decode(b64url))
+        decrypt(keyId, packetStd, "MCG-WS-RELAY-V1:$from:$localPeerId:$msgId") { plainStd ->
+            recvBusy -= from
+            if (plainStd.isNotEmpty() && recordId(from, msgId)) {
+                val bytes = kotlin.io.encoding.Base64.Default.decode(plainStd)
+                runCatching { TableMessageProtobufCodec.decode(bytes) }.getOrNull()?.let { listener.onMessage(this, from, it) }
+            }
+            pumpReceive(from)
+        }
+    }
+
+    override fun send(peerId: String, message: TableMessage) {
+        val raw = TableMessageProtobufCodec.encode(message)
+        if (peerKeys[peerId] == null) {
+            val q = pendingOutbound.getOrPut(peerId) { mutableListOf() }
+            if (q.size < 64) q += raw
+            return
+        }
+        enqueueSend(peerId, raw)
+    }
+
+    private fun enqueueSend(peerId: String, raw: ByteArray) {
+        sendQueues.getOrPut(peerId) { ArrayDeque() }.addLast(raw)
+        pumpSend(peerId)
+    }
+
+    /** Encrypts strictly in order per peer, so the Hub's sequence numbers arrive in order. */
+    private fun pumpSend(peerId: String) {
+        if (peerId in sendBusy) return
+        val raw = sendQueues[peerId]?.removeFirstOrNull() ?: return
+        val keyId = peerKeys[peerId] ?: return
+        sendBusy += peerId
+        val msgId = nextMsgId++
+        encrypt(keyId, kotlin.io.encoding.Base64.Default.encode(raw), "MCG-WS-RELAY-V1:$localPeerId:$peerId:$msgId") { cipherStd ->
+            sendBusy -= peerId
+            if (cipherStd.isNotEmpty()) {
+                val cipher = kotlin.io.encoding.Base64.Default.decode(cipherStd)
+                val total = ((cipher.size + CHUNK - 1) / CHUNK).coerceAtLeast(1)
+                for (i in 0 until total) {
+                    val slice = cipher.copyOfRange(i * CHUNK, minOf(cipher.size, (i + 1) * CHUNK))
+                    val payload = JsonText.obj("mcg_relay" to true, "k" to "d", "id" to msgId, "i" to i, "n" to total, "b" to Base64Url.encode(slice))
+                    if (!sendEnvelope(peerId, payload)) break
+                }
+            }
+            pumpSend(peerId)
+        }
+    }
+
+    private fun isReplay(from: String, msgId: Int): Boolean {
+        val high = highestId[from] ?: return false
+        return msgId <= high - REPLAY_WINDOW || seenIds[from]?.contains(msgId) == true
+    }
+
+    private fun recordId(from: String, msgId: Int): Boolean {
+        if (isReplay(from, msgId)) return false
+        val seen = seenIds.getOrPut(from) { HashSet() }
+        seen += msgId
+        if (msgId > (highestId[from] ?: Int.MIN_VALUE)) {
+            highestId[from] = msgId
+            seen.removeAll { it <= msgId - REPLAY_WINDOW }
+        }
+        return true
+    }
+
+    override fun close() {
+        closed = true
+        socketId?.let { socketClose(it) }
+        socketId = null
+        connected.clear()
+    }
+
+    private fun toStd(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
+
+    companion object {
+        const val DEFAULT_URL = "wss://multiplayer-card-games-signaling.fly.dev/ws"
+        private const val CHUNK = 24 * 1024
+        private const val MAX_FRAGMENTS = (2 * 1024 * 1024 + 4096 + CHUNK - 1) / CHUNK
+        private const val REPLAY_WINDOW = 4096
+
+        /** Same 6-digit Short Authentication String as the Android app, for comparing out loud. */
+        fun safetyCode(idA: String, pubA: String, idB: String, pubB: String): String {
+            val (fId, fPub, sId, sPub) = if (idA <= idB) listOf(idA, pubA, idB, pubB) else listOf(idB, pubB, idA, pubA)
+            val material = "MCG-SAS-V1:".encodeToByteArray() + fId.encodeToByteArray() + byteArrayOf(0) +
+                fPub.encodeToByteArray() + byteArrayOf(0) + sId.encodeToByteArray() + byteArrayOf(0) + sPub.encodeToByteArray()
+            val h = Digests.sha256(material)
+            val num = (((h[0].toInt() and 0x7F) shl 24) or ((h[1].toInt() and 0xFF) shl 16) or
+                ((h[2].toInt() and 0xFF) shl 8) or (h[3].toInt() and 0xFF)) % 1_000_000
+            val padded = num.toString().padStart(6, '0')
+            return "${padded.substring(0, 3)}-${padded.substring(3, 6)}"
+        }
+    }
+}
+
+@JsFun("(cb) => window.mcgE2E.newKeyPair((id, pub) => cb(id, pub))")
+private external fun newKeyPair(cb: (String, String) -> Unit)
+
+@JsFun("(kp, pub, a, b, cb) => window.mcgE2E.derive(kp, pub, a, b, (id) => cb(id))")
+private external fun derive(keyPairId: String, remotePub: String, peerA: String, peerB: String, cb: (String) -> Unit)
+
+@JsFun("(k, p, aad, cb) => window.mcgE2E.encrypt(k, p, aad, (c) => cb(c))")
+private external fun encrypt(keyId: String, plainB64: String, aad: String, cb: (String) -> Unit)
+
+@JsFun("(k, c, aad, cb) => window.mcgE2E.decrypt(k, c, aad, (p) => cb(p))")
+private external fun decrypt(keyId: String, packetB64: String, aad: String, cb: (String) -> Unit)
+
+@JsFun("(url, onOpen, onMessage, onClose) => window.mcgSocket.open(url, () => onOpen(), (t) => onMessage(t), (c) => onClose(c))")
+internal external fun socketOpen(url: String, onOpen: () -> Unit, onMessage: (String) -> Unit, onClose: (Int) -> Unit): String
+
+@JsFun("(id, text) => window.mcgSocket.send(id, text)")
+internal external fun socketSend(id: String, text: String): Boolean
+
+@JsFun("(id) => window.mcgSocket.close(id)")
+internal external fun socketClose(id: String)

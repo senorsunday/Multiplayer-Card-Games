@@ -1,0 +1,24 @@
+Multiplayer Card Games: web build notices
+=========================================
+
+The web build (this site) is made from the same MIT-licensed source as the Android app
+and bundles the following third-party software and fonts:
+
+- Kotlin standard library for WebAssembly, kotlinx.coroutines, kotlinx-datetime
+  Copyright JetBrains s.r.o. and Kotlin Programming Language contributors. Apache License 2.0.
+- Compose Multiplatform (runtime, foundation, ui, material3, material icons, resources)
+  Copyright JetBrains s.r.o. and the Android Open Source Project. Apache License 2.0.
+- Skiko (skiko.mjs, skiko.wasm). Copyright JetBrains s.r.o. Apache License 2.0.
+  Skiko compiles in Skia, BSD 3-Clause (see BSD-3-Clause.txt).
+- js-joda, BSD 3-Clause (see BSD-3-Clause.txt).
+- Fraunces, Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1.
+- Plus Jakarta Sans, Copyright 2020 The Plus Jakarta Sans Project Authors. SIL Open Font License 1.1.
+
+Full texts: APACHE-2.0.txt, OFL-1.1.txt, BSD-3-Clause.txt, LICENSE.txt (MIT).
+
+Network services: room codes go through the project's own relay server (end-to-end
+encrypted, it can't read game data). Browser direct invites use a public STUN server
+(stun.l.google.com) only to discover this device's public address; no game data passes
+through it.
+
+QR Code is a registered trademark of DENSO WAVE INCORPORATED in Japan and in other countries.
