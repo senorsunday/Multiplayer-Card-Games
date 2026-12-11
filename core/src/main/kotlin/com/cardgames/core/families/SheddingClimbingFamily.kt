@@ -481,7 +481,8 @@ object SheddingClimbingEngine {
         return when (cards.size) {
             1 -> ClimbingCombo(ComboKind.SINGLE, sorted, topRank, topSuit)
             2 -> {
-                if (cards.all { it.suit == "JOKER" }) {
+                // The two-Joker Rocket is a Dou Dizhu bomb; Guan Dan has no two-Joker bomb.
+                if (cards.all { it.suit == "JOKER" } && ruleset.presetId != "guan-dan") {
                     ClimbingCombo(ComboKind.BOMB_JOKER_ROCKET, sorted, 999, 9)
                 } else if (cards[0].rank == cards[1].rank) {
                     ClimbingCombo(ComboKind.PAIR, sorted, topRank, topSuit)
