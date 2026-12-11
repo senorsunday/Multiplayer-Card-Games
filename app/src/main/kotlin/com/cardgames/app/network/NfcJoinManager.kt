@@ -60,8 +60,11 @@ object NfcJoinManager {
                 val read = readFromNdefTag(tag) ?: readFromPeerHce(tag)
                 activity.runOnUiThread {
                     if (readerGeneration.get() != generation) return@runOnUiThread
-                    if (!read.isNullOrBlank()) {
+                    if (!read.isNullOrBlank() && isSupportedReceivePayload(read)) {
                         onPayloadRead(read)
+                    } else if (!read.isNullOrBlank()) {
+                        // An ordinary tag (a website, say): keep listening for the right one.
+                        onError("That tag doesn't hold a game invite or turn. Try another.")
                     } else {
                         onError("NFC tag or peer did not return a Multiplayer Card Games payload")
                     }
@@ -118,6 +121,18 @@ object NfcJoinManager {
     private const val MAX_NFC_PAYLOAD_BYTES = 32_768
     private const val MAX_HCE_CHUNK_BYTES = 220
     private const val MAX_HCE_APDU_ROUNDS = 256
+
+    /**
+     * What the receive dialog can use: a game invite or turn, a bare room code, or a Browser Host
+     * link on the local network.
+     */
+    private fun isSupportedReceivePayload(text: String): Boolean {
+        val t = text.trim()
+        if (isGamePayload(t)) return true
+        if (Regex("^[A-Za-z0-9]{4,16}$").matches(t)) return true
+        val host = runCatching { java.net.URI(t) }.getOrNull()?.takeIf { it.scheme == "http" }?.host ?: return false
+        return Regex("^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|127\\.)\\d").containsMatchIn(host)
+    }
 
     private fun isGamePayload(text: String): Boolean =
         text.contains("MCGJ2:") || text.contains("MCGT2:") || text.contains("MCGT2Q:") ||

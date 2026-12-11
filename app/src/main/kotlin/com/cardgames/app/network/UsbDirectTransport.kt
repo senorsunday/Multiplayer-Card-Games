@@ -222,7 +222,14 @@ class UsbDirectTransport(
         }
 
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
-        val bindIp = detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
+        val usbIp = detectUsbOnlyInterfaceIp()
+        if (usbIp == null && connectedUsbAccessory() == null) {
+            // Loopback alone can't be reached from another phone: don't report a room nobody can join.
+            stop()
+            onError("No USB connection found. Turn on USB tethering, or connect the other phone by cable, then try again.")
+            return -1
+        }
+        val bindIp = usbIp ?: "127.0.0.1"
         val bindAddr = runCatching { java.net.InetAddress.getByName(bindIp) }.getOrNull()
         val srv = try {
             ServerSocket(port, 8, bindAddr)
@@ -381,7 +388,9 @@ class UsbDirectTransport(
                 } finally {
                     peerLinks.remove(knownPeerId, link)
                     peerLinks.remove(remoteKey, link)
-                    link.writer.shutdownNow()
+                    // Close the descriptor now, not at the next stop(), and forget it if it is still ours.
+                    link.close()
+                    if (accessoryFd === fd) accessoryFd = null
                     disconnectListener?.invoke(knownPeerId)
                 }
             }

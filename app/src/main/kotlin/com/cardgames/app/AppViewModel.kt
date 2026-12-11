@@ -705,7 +705,14 @@ class AppViewModel(
     init {
         roomStateMirrorScope.launch {
             sessionCoordinator.roomState.collect { room ->
-                _uiState.update { if (it.roomState == room) it else it.copy(roomState = room) }
+                _uiState.update {
+                    if (it.roomState == room) it
+                    else it.copy(
+                        roomState = room,
+                        // "Fits Lobby" means nothing without a room: drop it so the filter count stays true.
+                        browseFilter = if (!room.isActive && it.browseFilter.fitLobbyOnly) it.browseFilter.copy(fitLobbyOnly = false) else it.browseFilter
+                    )
+                }
             }
         }
         sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
@@ -3384,9 +3391,11 @@ class AppViewModel(
             offlineWebBuildCancel.set(true)
             val request = newOfflineWebBuildRequest { it.copy(downloading = false, error = null) }
             offlineWebBuildScope.launch {
-                store.delete()
+                val removed = store.delete()
                 val status = OfflineWebBuildStatus.from(store.keptManifest())
-                updateOfflineWebBuildIfLatest(request) { status }
+                updateOfflineWebBuildIfLatest(request) {
+                    status.copy(error = if (removed) null else "Couldn't remove all of the kept web version. Try again.")
+                }
             }
         }
     }

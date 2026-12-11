@@ -254,8 +254,15 @@ fun UhfJoinDialog(
     val acknowledgeInvite: (UhfAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
         transceiver.stopListening()
         infoMessage = "Invite received — replying…"
-        transceiver.transmitAck(packet.packetId, band) {
-            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onInviteReceived(decoded) }
+        transceiver.transmitAck(packet.packetId, band) { played ->
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                // The invite arrived either way; without the reply the sender keeps repeating it.
+                if (!played) {
+                    infoMessage = "Invite received, but the reply couldn't play. Ask them to stop sending."
+                    kotlinx.coroutines.delay(2_500L)
+                }
+                onInviteReceived(decoded)
+            }
         }
     }
 
@@ -369,8 +376,15 @@ fun UhfTurnDialog(
     val acknowledgeTurn: (UhfAcousticModem.DecodedPacket) -> Unit = { packet ->
         transceiver.stopListening()
         infoMessage = "Turn received — replying…"
-        transceiver.transmitAck(packet.packetId, band) {
-            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onTurnBytesReceived(packet.payload) }
+        transceiver.transmitAck(packet.packetId, band) { played ->
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                // The turn arrived either way; without the reply the sender keeps repeating it.
+                if (!played) {
+                    infoMessage = "Turn received, but the reply couldn't play. Ask them to stop sending."
+                    kotlinx.coroutines.delay(2_500L)
+                }
+                onTurnBytesReceived(packet.payload)
+            }
         }
     }
 

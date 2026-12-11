@@ -67,6 +67,8 @@ class NearbyConnectionsTransport(
     private fun buildAuthSignPayload(peerId: String, authToken: String): ByteArray =
         "MCG-NEARBY-AUTH-V2:$SERVICE_ID:$peerId:$authToken".toByteArray(Charsets.UTF_8)
 
+    private val proofLock = Any()
+
     private fun cancelProofDeadline(endpointId: String) {
         proofDeadlines.remove(endpointId)?.cancel(false)
     }
@@ -77,7 +79,11 @@ class NearbyConnectionsTransport(
         val future = runCatching {
             proofTimeoutScheduler.schedule({
                 proofDeadlines.remove(endpointId)
-                if (endpointToPeerId[endpointId] != null || !connectedEndpoints.remove(endpointId)) return@schedule
+                // Timeout and a successful proof compete under one lock: whichever comes first wins.
+                val timedOut = synchronized(proofLock) {
+                    endpointToPeerId[endpointId] == null && connectedEndpoints.remove(endpointId)
+                }
+                if (!timedOut) return@schedule
                 endpointAuthTokens.remove(endpointId)
                 runCatching { client.disconnectFromEndpoint(endpointId) }
                 pendingConnectCallbacks.remove(endpointId)?.second?.invoke("Nearby peer did not verify its identity")
@@ -114,6 +120,12 @@ class NearbyConnectionsTransport(
             )
         }.getOrDefault(false)
         if (!verified) return false
+        return synchronized(proofLock) { bindLocked(endpointId, clean) }
+    }
+
+    /** Binds a verified ID, unless the proof deadline already dropped this connection. */
+    private fun bindLocked(endpointId: String, clean: String): Boolean {
+        if (endpointId !in connectedEndpoints) return false
         val alreadyBound = endpointToPeerId[endpointId]
         if (alreadyBound != null) return alreadyBound == clean
         val existingOwner = peerIdToEndpoint.putIfAbsent(clean, endpointId)

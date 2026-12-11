@@ -156,7 +156,11 @@ class RemoteRelayTransport(
                                 total += n
                             }
                             out.toByteArray()
-                        }.getOrDefault(ByteArray(0))
+                        }.getOrElse {
+                            // A failed read isn't an empty directory: keep the rooms already shown.
+                            onError("Couldn't read the room list: ${it.message ?: "connection dropped"}")
+                            return
+                        }
                         val rooms = parsePublicRoomsJson(String(bodyBytes, Charsets.UTF_8))
                         onResult(rooms)
                     }
@@ -567,7 +571,7 @@ class RemoteRelayTransport(
                         ) return
                         val payload = json.optJSONObject("payload") ?: return
                         if (!payload.optBoolean("mcg_relay", false)) return
-                        handleRelayPayload(from, payload)
+                        handleRelayPayload(from, payload, gen)
                     }
 
                     "error" -> {
@@ -661,7 +665,8 @@ class RemoteRelayTransport(
         }
     }
 
-    internal fun handleRelayPayload(fromPeerId: String, payload: JSONObject) {
+    /** [gen] is the relay connection that received [payload]; a key is only kept while it is current. */
+    internal fun handleRelayPayload(fromPeerId: String, payload: JSONObject, gen: Int = relayGeneration.get()) {
         when (payload.optString("k")) {
             "kx" -> {
                 if (!relayPeerKeys.containsKey(fromPeerId) && relayPeerKeys.size >= 32) return
@@ -715,6 +720,9 @@ class RemoteRelayTransport(
                 var queuedToFlush: List<ByteArray> = emptyList()
                 val becameConnected: Boolean
                 synchronized(peerLock(fromPeerId)) {
+                    // The receiving connection was retired while the key was derived: its peers were
+                    // already dropped, so don't bring this one back on the next connection.
+                    if (closed.get() || relayGeneration.get() != gen) return
                     relayPeerKeys[fromPeerId] = sharedKey
                     relayPeerPubKeys.put(fromPeerId, remotePub)?.let { old ->
                         if (old != remotePub) {
