@@ -929,7 +929,13 @@ object SpeedSubEngine {
             )
         } else {
             val recyclable = (state.sideReserve + state.leftPile + state.rightPile).reversed()
-            if (recyclable.size < 2) {
+            // Hands only change through plays, so if no hand card fits any center card,
+            // recycling just reshuffles the same cards forever: settle the stalemate now.
+            val wrap = state.ruleset.boolRule("speedWrapAround", true)
+            val canReopen = state.hands.values.flatten().any { c ->
+                recyclable.any { top -> RealTimeReflexEngine.isSpeedPlayLegal(c, top, wrap) }
+            }
+            if (recyclable.size < 2 || !canReopen) {
                 val winner = state.hands.keys.minByOrNull { state.hands.getValue(it).size + state.drawStacks.getValue(it).size } ?: 0
                 return state.copy(winnerSeat = winner)
             }
