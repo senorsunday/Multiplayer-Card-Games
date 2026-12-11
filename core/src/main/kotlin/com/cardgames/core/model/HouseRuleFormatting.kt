@@ -345,7 +345,7 @@ object HouseRuleFormatter {
             "doubleAtSevenPoints" -> if (selectedValue == "true") {
                 "On: Any Koi-Koi hand reaching 7+ base Yaku points automatically doubles—raising the stakes when pushing big combinations."
             } else {
-                "Off: Yaku points score at face value without the 7+ point doubler."
+                "Off: Yaku points score at face value without the 7+ point doubler (the doubling after an opponent's Koi-Koi call still applies)."
             }
             "scopaSweepBonus" -> "Awards +$selectedValue bonus point${if (selectedValue == "1") "" else "s"} every time a capture clears all remaining cards from the center table."
 

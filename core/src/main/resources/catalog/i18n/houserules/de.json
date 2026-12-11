@@ -375,7 +375,7 @@
     },
     "doubleAtSevenPoints": {
       "true": "Ein: Erreicht eine Koi-Koi-Hand 7+ Basis-Yaku-Punkte, verdoppelt sich der Gewinn automatisch.",
-      "false": "Aus: Yaku-Punkte zählen einfach ohne Verdoppler."
+      "false": "Aus: Keine Verdopplung ab 7 Yaku-Punkten (die Verdopplung nach einem gegnerischen Koi-Koi gilt weiterhin)."
     },
     "scopaSweepBonus": {
       "1": "Gewährt +1 Bonuspunkt (Standard) für jedes komplette Abräumen der Tischmitte.",

@@ -375,7 +375,7 @@
     },
     "doubleAtSevenPoints": {
       "true": "Ativado: mãos de Koi-Koi com 7+ pontos base dobram a pontuação automaticamente.",
-      "false": "Desativado: os pontos de Yaku valem sem dobrar."
+      "false": "Desativado: sem dobra ao atingir 7 pontos de Yaku (a dobra após Koi-Koi do rival continua valendo)."
     },
     "scopaSweepBonus": {
       "1": "Concede +1 pt extra (padrão) cada vez que uma captura limpa a mesa inteira.",

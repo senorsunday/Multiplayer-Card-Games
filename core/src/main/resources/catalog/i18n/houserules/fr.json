@@ -375,7 +375,7 @@
     },
     "doubleAtSevenPoints": {
       "true": "Activé : toute main Koi-Koi atteignant 7+ points de Yaku de base double son score.",
-      "false": "Désactivé : les points de Yaku comptent sans doublement."
+      "false": "Désactivé : pas de doublement à 7 points de Yaku (le doublement après un Koi-Koi adverse s'applique toujours)."
     },
     "scopaSweepBonus": {
       "1": "Accorde +1 pt bonus (standard) chaque fois qu’une prise vide entièrement le tapis.",

@@ -375,7 +375,7 @@
     },
     "doubleAtSevenPoints": {
       "true": "Activado: cualquier mano de Koi-Koi con 7 o más puntos base de Yaku duplica automáticamente su valor.",
-      "false": "Desactivado: los puntos Yaku se suman a su valor base sin duplicador."
+      "false": "Desactivado: sin duplicador al llegar a 7 puntos Yaku (sigue duplicándose si un rival cantó Koi-Koi)."
     },
     "scopaSweepBonus": {
       "1": "Otorga +1 punto extra (estándar) cada vez que una captura limpia todas las cartas de la mesa.",
