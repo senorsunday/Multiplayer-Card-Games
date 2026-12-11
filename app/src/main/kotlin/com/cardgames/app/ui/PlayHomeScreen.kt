@@ -899,7 +899,7 @@ private fun GameFamiliesSection(
                 val familyTitle = GameplayLocalization.familyName(family.familyId, activeLocale.code, family.displayName)
                 Surface(
                     modifier = Modifier
-                        .width(138.dp)
+                        .width(widthForTextScale(138.dp))
                         .clickable(
                             role = Role.Button,
                             onClickLabel = "$familyTitle (${family.presets.size})",
@@ -941,7 +941,8 @@ private fun GameFamiliesSection(
                                 text = familyTitle,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
+                                minLines = 2,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(

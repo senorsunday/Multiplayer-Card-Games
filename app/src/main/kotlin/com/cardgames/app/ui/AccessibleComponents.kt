@@ -6,13 +6,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.time.TimeSource
 
 /**
  * Accessible section heading marked with `heading()` semantics for TalkBack / Switch Access
@@ -80,4 +99,80 @@ fun AccessibleSwitchRow(
             onCheckedChange = null
         )
     }
+}
+
+/**
+ * Widens a fixed-width card in step with the user's text size, so titles stay readable at large font
+ * scales instead of being cut to a few letters (WCAG 1.4.4 Resize Text). Capped so a carousel still
+ * shows more than one card.
+ */
+@Composable
+fun widthForTextScale(base: Dp, maxGrowth: Float = 1.6f): Dp =
+    base * LocalDensity.current.fontScale.coerceIn(1f, maxGrowth)
+
+/**
+ * Whether the user is driving the app from a keyboard, D-pad or switch right now. A key press turns it
+ * on; a press with a mouse, finger or stylus turns it off, so tapping a button doesn't leave a ring.
+ */
+class KeyboardInputMode {
+    var active by mutableStateOf(false)
+    private var lastPointerPress: TimeSource.Monotonic.ValueTimeMark? = null
+
+    fun onKey() {
+        active = true
+    }
+
+    fun onPointerPress() {
+        active = false
+        lastPointerPress = TimeSource.Monotonic.markNow()
+    }
+
+    /** Focus that arrives without a recent press came from the keyboard (the first Tab reaches no key handler). */
+    fun onFocusMoved() {
+        val press = lastPointerPress
+        if (press == null || press.elapsedNow().inWholeMilliseconds > 400) active = true
+    }
+}
+
+/** Feeds key and pointer presses anywhere below this modifier into [mode]. */
+fun Modifier.trackKeyboardInputMode(mode: KeyboardInputMode): Modifier = this
+    .pointerInput(mode) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press) mode.onPointerPress()
+            }
+        }
+    }
+    .onPreviewKeyEvent {
+        if (it.type == KeyEventType.KeyDown) mode.onKey()
+        false
+    }
+
+/**
+ * Draws a clear two-tone ring around [bounds], the control with keyboard focus, for keyboard, D-pad and
+ * switch users (WCAG 2.4.7 Focus Visible and 2.4.13 Focus Appearance). Material's own focus state is a
+ * faint tint that is easy to lose on the felt colours, so each platform's theme draws this one ring for
+ * every focusable control instead of each screen styling its own. A thin halo in [inner] keeps the
+ * [outer] ring at 3:1 or more against whatever fill sits under it.
+ */
+fun DrawScope.drawFocusRing(bounds: Rect, outer: Color, inner: Color) {
+    if (bounds.width <= 0f || bounds.height <= 0f) return
+    val gap = 2.dp.toPx()
+    val ring = 3.dp.toPx()
+    val radius = CornerRadius(12.dp.toPx())
+    drawRoundRect(
+        color = inner,
+        topLeft = Offset(bounds.left - gap / 2, bounds.top - gap / 2),
+        size = Size(bounds.width + gap, bounds.height + gap),
+        cornerRadius = radius,
+        style = Stroke(width = gap)
+    )
+    drawRoundRect(
+        color = outer,
+        topLeft = Offset(bounds.left - gap - ring / 2, bounds.top - gap - ring / 2),
+        size = Size(bounds.width + 2 * gap + ring, bounds.height + 2 * gap + ring),
+        cornerRadius = radius,
+        style = Stroke(width = ring)
+    )
 }

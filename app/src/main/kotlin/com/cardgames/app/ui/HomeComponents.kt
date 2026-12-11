@@ -501,7 +501,7 @@ fun CompactGameCard(
 
     Surface(
         modifier = modifier
-            .width(204.dp)
+            .width(widthForTextScale(204.dp))
             .clickable(
                 role = Role.Button,
                 onClickLabel = "Open $cardTitle",
@@ -538,7 +538,7 @@ fun CompactGameCard(
                             fontWeight = FontWeight.Bold
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )

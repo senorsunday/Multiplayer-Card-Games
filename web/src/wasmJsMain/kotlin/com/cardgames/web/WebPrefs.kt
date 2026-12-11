@@ -1,6 +1,10 @@
 package com.cardgames.web
 
+import com.cardgames.app.data.AppThemeMode
+import com.cardgames.app.data.CardBackPattern
+import com.cardgames.app.data.TableFeltTheme
 import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.PlayerProfile
 import com.cardgames.web.net.RelayLink
 
@@ -12,6 +16,7 @@ object WebPrefs {
     private const val RELAY_URL = "mcg.relayUrl.v1"
     private const val AI_PACE = "mcg.aiPace.v1"
     private const val SOUND = "mcg.sound.v1"
+    private const val DISPLAY = "mcg.display.v1"
 
     fun loadOrCreateProfile(): PlayerProfile {
         Browser.storageGet(PROFILE)?.split('|')?.takeIf { it.size == 4 }?.let { (name, color, pub, priv) ->
@@ -45,4 +50,53 @@ object WebPrefs {
     var soundEnabled: Boolean
         get() = Browser.storageGet(SOUND) != "0"
         set(v) = Browser.storageSet(SOUND, if (v) "1" else "0")
+
+    var display: WebDisplayPrefs
+        get() = WebDisplayPrefs.decode(Browser.storageGet(DISPLAY))
+        set(v) = Browser.storageSet(DISPLAY, v.encode())
+}
+
+/**
+ * Display and accessibility choices for this browser, matching the Android Settings screen.
+ * [highContrast] is null until the user picks, so the browser's `prefers-contrast: more` decides.
+ */
+data class WebDisplayPrefs(
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val highContrast: Boolean? = null,
+    val reduceMotion: Boolean = false,
+    val textScale: Float = 1f,
+    val skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
+    val felt: TableFeltTheme = TableFeltTheme.EMERALD_FELT,
+    val cardBack: CardBackPattern = CardBackPattern.CLASSIC_LATTICE
+) {
+    fun encode(): String = listOf(
+        "theme=${themeMode.name}",
+        "contrast=${highContrast?.toString() ?: ""}",
+        "motion=$reduceMotion",
+        "text=$textScale",
+        "skin=${skin.name}",
+        "felt=${felt.name}",
+        "back=${cardBack.name}"
+    ).joinToString(";")
+
+    companion object {
+        val TEXT_SCALES = listOf(1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f)
+
+        fun decode(raw: String?): WebDisplayPrefs {
+            if (raw.isNullOrBlank()) return WebDisplayPrefs()
+            val map = raw.split(';').mapNotNull { part ->
+                part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
+            }.toMap()
+            val d = WebDisplayPrefs()
+            return WebDisplayPrefs(
+                themeMode = AppThemeMode.entries.firstOrNull { it.name == map["theme"] } ?: d.themeMode,
+                highContrast = map["contrast"]?.toBooleanStrictOrNull(),
+                reduceMotion = map["motion"]?.toBooleanStrictOrNull() ?: d.reduceMotion,
+                textScale = map["text"]?.toFloatOrNull()?.takeIf { it in TEXT_SCALES } ?: d.textScale,
+                skin = RegionalSuitSkin.entries.firstOrNull { it.name == map["skin"] } ?: d.skin,
+                felt = TableFeltTheme.entries.firstOrNull { it.name == map["felt"] } ?: d.felt,
+                cardBack = CardBackPattern.entries.firstOrNull { it.name == map["back"] } ?: d.cardBack
+            )
+        }
+    }
 }

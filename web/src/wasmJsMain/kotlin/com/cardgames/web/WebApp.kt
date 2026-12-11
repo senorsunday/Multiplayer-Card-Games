@@ -1,6 +1,7 @@
 package com.cardgames.web
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +16,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.ui.AppStringsCatalog
@@ -57,12 +66,49 @@ class WebAppState {
     var favorites by mutableStateOf(WebPrefs.favorites())
     var recents by mutableStateOf(WebPrefs.recents())
     var filter by mutableStateOf(BrowseFilterState())
-    var skin by mutableStateOf(RegionalSuitSkin.FRENCH_CLASSIC)
+    var display by mutableStateOf(WebPrefs.display)
+    var skin: RegionalSuitSkin
+        get() = display.skin
+        set(value) = updateDisplay(display.copy(skin = value))
     var notice by mutableStateOf<String?>(null)
+    /** Set while the browser's Back button or Escape asks to leave a table, so a game isn't lost to one stray press. */
+    var confirmLeaveTable by mutableStateOf(false)
+
+    /** Screens to return to with the browser's Back button or Escape; the tabs start a fresh stack. */
+    private val backStack = mutableListOf<WebScreen>()
+    val canGoBack: Boolean get() = screen != WebScreen.Home
+
+    fun updateDisplay(next: WebDisplayPrefs) {
+        display = next
+        WebPrefs.display = next
+    }
 
     fun open(screen: WebScreen) {
+        if (screen == this.screen) return
         (this.screen as? WebScreen.Table)?.session?.takeIf { screen !is WebScreen.Table }?.close()
+        if (screen.isTab) {
+            backStack.clear()
+            if (screen != WebScreen.Home) backStack += WebScreen.Home
+            Browser.replaceHistoryEntry()
+        } else {
+            backStack += this.screen
+            Browser.pushHistoryEntry()
+        }
         this.screen = screen
+    }
+
+    /** One step back, as the browser's Back button or Escape asks. */
+    fun back() {
+        if (screen is WebScreen.Table && !confirmLeaveTable) {
+            confirmLeaveTable = true
+            // Stay on this page in the browser's history until the player decides.
+            Browser.pushHistoryEntry()
+            return
+        }
+        confirmLeaveTable = false
+        val previous = backStack.removeLastOrNull() ?: WebScreen.Home
+        (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }?.close()
+        screen = previous
     }
 
     fun toggleFavorite(id: String) {
@@ -111,6 +157,23 @@ class WebAppState {
     }
 }
 
+/** The bottom-bar (or side-rail) destinations; opening one starts a fresh Back history. */
+val WebScreen.isTab: Boolean
+    get() = this == WebScreen.Home || this == WebScreen.Browse || this == WebScreen.About || (this is WebScreen.Join && roomCode == null && rtcOffer == null)
+
+/** Text for the browser tab, so the window list and screen readers say where the player is. */
+fun WebScreen.pageTitle(): String? = when (this) {
+    WebScreen.Home -> null
+    WebScreen.Browse -> "Browse games"
+    WebScreen.Glossary -> "Glossary"
+    is WebScreen.GlossaryEntry -> "Glossary"
+    is WebScreen.Tutorial -> "${preset.displayName} tutorial"
+    is WebScreen.Lobby -> "${preset.displayName} lobby"
+    is WebScreen.Join -> "Join a table"
+    is WebScreen.Table -> "At the table"
+    WebScreen.About -> "Settings"
+}
+
 @androidx.compose.runtime.Composable
 fun WebApp() {
     val app = remember { WebAppState() }
@@ -125,112 +188,147 @@ fun WebApp() {
     LaunchedEffect(Unit) {
         app.handleHash()
         onHashChange { app.handleHash() }
+        onPopState { app.back() }
+    }
+    LaunchedEffect(app.screen, locale.code) {
+        Browser.setDocumentTitle(app.screen.pageTitle())
+        Browser.setDocumentLanguage(locale.code, locale.isRtl)
     }
     val strings = remember(locale.code, catalogReady) { AppStringsCatalog.forLocale(locale.code) }
     var showLanguagePicker by remember { mutableStateOf(false) }
 
+    val density = LocalDensity.current
+    val display = app.display
     CompositionLocalProvider(
         LocalAppLocale provides locale,
         LocalAppStrings provides strings,
-        LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+        LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        // Browsers have no app-wide font size setting, so text size is chosen in Settings (WCAG 1.4.4).
+        LocalDensity provides Density(density.density, density.fontScale * display.textScale)
     ) {
-        CardGamesTheme {
+        CardGamesTheme(
+            themeMode = display.themeMode,
+            highContrast = display.highContrast ?: Browser.prefersMoreContrast(),
+            reduceMotion = display.reduceMotion,
+            feltTheme = display.felt,
+            cardBackPattern = display.cardBack
+        ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Box(Modifier.fillMaxSize()) {
-                    when (val screen = app.screen) {
-                        WebScreen.Home -> WebShell(app, onLanguage = { showLanguagePicker = true }) {
-                            PlayHomeScreen(
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val wide = maxWidth >= 840.dp
+                    Box(
+                        Modifier.fillMaxSize().onKeyEvent { event ->
+                            // Escape goes back, as the browser's Back button does; dialogs and fields see it first.
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && app.canGoBack) {
+                                app.back()
+                                true
+                            } else false
+                        }
+                    ) {
+                        when (val screen = app.screen) {
+                            WebScreen.Home -> WebShell(app, wide) {
+                                PlayHomeScreen(
+                                    registry = app.registry,
+                                    profile = app.profile,
+                                    favoritePresetIds = app.favorites,
+                                    pausedMatches = emptyList(),
+                                    recentPresetIds = app.recents,
+                                    customGameNames = emptyMap(),
+                                    currentLobbySeatCount = null,
+                                    hasActiveNotification = false,
+                                    preferredSkin = app.skin,
+                                    isExpandedWidth = wide,
+                                    onResumePausedMatch = {},
+                                    onDeletePausedMatch = {},
+                                    onOpenHostPicker = { app.open(WebScreen.Browse) },
+                                    onOpenJoinLobby = { app.open(WebScreen.Join()) },
+                                    onOpenAiPicker = { app.open(WebScreen.Browse) },
+                                    onOpenGameNightPicker = { app.open(WebScreen.Browse) },
+                                    onSurpriseMe = {
+                                        val p = app.registry.allPresets().random()
+                                        app.openLobby(p, p.defaultRuleset)
+                                    },
+                                    onOpenBrowseFamily = { family ->
+                                        app.filter = BrowseFilterState(selectedFamilyId = family)
+                                        app.open(WebScreen.Browse)
+                                    },
+                                    onOpenBrowseForLobby = { app.open(WebScreen.Browse) },
+                                    onOpenProfileTab = { app.open(WebScreen.About) },
+                                    onOpenLanguagePicker = { showLanguagePicker = true },
+                                    onSelectPreset = { p, r -> app.openLobby(p, r) },
+                                    onOpenTutorial = { p, r -> app.open(WebScreen.Tutorial(p, r)) },
+                                    onOpenGlossary = { app.open(WebScreen.Glossary) },
+                                    onToggleFavorite = { app.toggleFavorite(it) }
+                                )
+                            }
+                            WebScreen.Browse -> WebShell(app, wide) {
+                                BrowseCatalogScreen(
+                                    registry = app.registry,
+                                    filterState = app.filter,
+                                    favoritePresetIds = app.favorites,
+                                    savedRulesets = emptyList(),
+                                    recentPresetIds = app.recents,
+                                    customGameNames = emptyMap(),
+                                    currentLobbySeatCount = null,
+                                    preferredSkin = app.skin,
+                                    showPermanentFilterPane = wide,
+                                    onUpdateFilter = { f -> app.filter = f(app.filter) },
+                                    onClearFilters = { app.filter = BrowseFilterState() },
+                                    onToggleFavorite = { app.toggleFavorite(it) },
+                                    onSelectPreset = { p, r -> app.openLobby(p, r) }
+                                )
+                            }
+                            WebScreen.Glossary -> GlossaryIndexScreen(
                                 registry = app.registry,
-                                profile = app.profile,
-                                favoritePresetIds = app.favorites,
-                                pausedMatches = emptyList(),
-                                recentPresetIds = app.recents,
-                                customGameNames = emptyMap(),
-                                currentLobbySeatCount = null,
-                                hasActiveNotification = false,
+                                onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
+                                onBack = { app.open(WebScreen.Home) }
+                            )
+                            is WebScreen.GlossaryEntry -> GlossaryDetailScreen(
+                                entryId = screen.id,
+                                registry = app.registry,
                                 preferredSkin = app.skin,
-                                isExpandedWidth = Browser.isWideScreen(),
-                                onResumePausedMatch = {},
-                                onDeletePausedMatch = {},
-                                onOpenHostPicker = { app.open(WebScreen.Browse) },
-                                onOpenJoinLobby = { app.open(WebScreen.Join()) },
-                                onOpenAiPicker = { app.open(WebScreen.Browse) },
-                                onOpenGameNightPicker = { app.open(WebScreen.Browse) },
-                                onSurpriseMe = {
-                                    val p = app.registry.allPresets().random()
-                                    app.openLobby(p, p.defaultRuleset)
-                                },
-                                onOpenBrowseFamily = { family ->
-                                    app.filter = BrowseFilterState(selectedFamilyId = family)
-                                    app.open(WebScreen.Browse)
-                                },
-                                onOpenBrowseForLobby = { app.open(WebScreen.Browse) },
-                                onOpenProfileTab = { app.open(WebScreen.About) },
-                                onOpenLanguagePicker = { showLanguagePicker = true },
                                 onSelectPreset = { p, r -> app.openLobby(p, r) },
-                                onOpenTutorial = { p, r -> app.open(WebScreen.Tutorial(p, r)) },
-                                onOpenGlossary = { app.open(WebScreen.Glossary) },
-                                onToggleFavorite = { app.toggleFavorite(it) }
+                                onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
+                                onBack = { app.back() }
+                            )
+                            is WebScreen.Tutorial -> TutorialWalkthroughScreen(
+                                preset = screen.preset,
+                                ruleset = screen.ruleset,
+                                onBack = { app.back() },
+                                onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
+                                onOpenLobby = { p, r -> app.openLobby(p, r) }
+                            )
+                            is WebScreen.Lobby -> LobbyScreen(app, screen)
+                            is WebScreen.Join -> JoinScreen(app, screen, wide)
+                            is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
+                            WebScreen.About -> SettingsScreen(app, wide, onLanguage = { showLanguagePicker = true })
+                        }
+                        app.notice?.let { msg ->
+                            AlertDialog(
+                                onDismissRequest = { app.notice = null },
+                                confirmButton = { TextButton(onClick = { app.notice = null }) { Text("OK") } },
+                                text = { Text(msg) }
                             )
                         }
-                        WebScreen.Browse -> WebShell(app, onLanguage = { showLanguagePicker = true }) {
-                            BrowseCatalogScreen(
-                                registry = app.registry,
-                                filterState = app.filter,
-                                favoritePresetIds = app.favorites,
-                                savedRulesets = emptyList(),
-                                recentPresetIds = app.recents,
-                                customGameNames = emptyMap(),
-                                currentLobbySeatCount = null,
-                                preferredSkin = app.skin,
-                                showPermanentFilterPane = Browser.isWideScreen(),
-                                onUpdateFilter = { f -> app.filter = f(app.filter) },
-                                onClearFilters = { app.filter = BrowseFilterState() },
-                                onToggleFavorite = { app.toggleFavorite(it) },
-                                onSelectPreset = { p, r -> app.openLobby(p, r) }
+                        if (app.confirmLeaveTable) {
+                            AlertDialog(
+                                onDismissRequest = { app.confirmLeaveTable = false },
+                                title = { Text("Leave this table?") },
+                                text = { Text("The game ends for this browser, and anyone connected through it is disconnected.") },
+                                confirmButton = { TextButton(onClick = { app.back() }) { Text("Leave table") } },
+                                dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
                             )
                         }
-                        WebScreen.Glossary -> GlossaryIndexScreen(
-                            registry = app.registry,
-                            onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
-                            onBack = { app.open(WebScreen.Home) }
-                        )
-                        is WebScreen.GlossaryEntry -> GlossaryDetailScreen(
-                            entryId = screen.id,
-                            registry = app.registry,
-                            preferredSkin = app.skin,
-                            onSelectPreset = { p, r -> app.openLobby(p, r) },
-                            onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
-                            onBack = { app.open(WebScreen.Glossary) }
-                        )
-                        is WebScreen.Tutorial -> TutorialWalkthroughScreen(
-                            preset = screen.preset,
-                            ruleset = screen.ruleset,
-                            onBack = { app.open(WebScreen.Home) },
-                            onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
-                            onOpenLobby = { p, r -> app.openLobby(p, r) }
-                        )
-                        is WebScreen.Lobby -> LobbyScreen(app, screen)
-                        is WebScreen.Join -> JoinScreen(app, screen)
-                        is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
-                        WebScreen.About -> AboutScreen(app)
-                    }
-                    app.notice?.let { msg ->
-                        AlertDialog(
-                            onDismissRequest = { app.notice = null },
-                            confirmButton = { TextButton(onClick = { app.notice = null }) { Text("OK") } },
-                            text = { Text(msg) }
-                        )
-                    }
-                    if (showLanguagePicker) {
-                        LanguagePickerDialog(
-                            selectedPreferenceTag = app.languageTag,
-                            detectedSystemLocale = CatalogLocalizationRegistry.resolveEffectiveLocale(
-                                CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG, Browser.language()
-                            ),
-                            onSelectLanguageTag = { app.languageTag = it; showLanguagePicker = false },
-                            onDismiss = { showLanguagePicker = false }
-                        )
+                        if (showLanguagePicker) {
+                            LanguagePickerDialog(
+                                selectedPreferenceTag = app.languageTag,
+                                detectedSystemLocale = CatalogLocalizationRegistry.resolveEffectiveLocale(
+                                    CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG, Browser.language()
+                                ),
+                                onSelectLanguageTag = { app.languageTag = it; showLanguagePicker = false },
+                                onDismiss = { showLanguagePicker = false }
+                            )
+                        }
                     }
                 }
             }
@@ -240,3 +338,6 @@ fun WebApp() {
 
 @JsFun("(cb) => window.addEventListener('hashchange', () => cb())")
 private external fun onHashChange(cb: () -> Unit)
+
+@JsFun("(cb) => window.addEventListener('popstate', () => cb())")
+private external fun onPopState(cb: () -> Unit)
