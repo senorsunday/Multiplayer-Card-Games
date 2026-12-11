@@ -378,7 +378,10 @@
     "submitProposal": "Isumite",
     "switchGameKeepRoom": "Magpalit ng Laro",
     "peekCards": "Silipin",
-    "hideCards": "Itago"
+    "hideCards": "Itago",
+    "goFishSeatSummaryFormat": "%1$d baraha • %2$d libro",
+    "seatCardCountFormat": "%d baraha",
+    "goFishBooksTitle": "Mga libro"
   },
   "ui": {
     "adventurousTitle": "Kakaibang Deck at Chaos Rules",

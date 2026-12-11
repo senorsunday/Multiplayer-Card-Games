@@ -377,7 +377,10 @@
     "submitProposal": "Vorschlag senden",
     "switchGameKeepRoom": "Anderes Spiel wählen",
     "peekCards": "Ansehen",
-    "hideCards": "Verdecken"
+    "hideCards": "Verdecken",
+    "goFishSeatSummaryFormat": "%1$d Karten • %2$d Quartette",
+    "seatCardCountFormat": "%d Karten",
+    "goFishBooksTitle": "Quartette"
   },
   "ui": {
     "adventurousTitle": "Experimentelle Decks & Chaos-Regeln",

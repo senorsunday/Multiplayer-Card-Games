@@ -378,7 +378,10 @@
     "submitProposal": "投票を開始",
     "switchGameKeepRoom": "別のゲームへ（部屋維持）",
     "peekCards": "見る",
-    "hideCards": "隠す"
+    "hideCards": "隠す",
+    "goFishSeatSummaryFormat": "%1$d 枚 • ブック %2$d",
+    "seatCardCountFormat": "%d 枚",
+    "goFishBooksTitle": "ブック"
   },
   "ui": {
     "adventurousTitle": "実験デック・カオスルール",

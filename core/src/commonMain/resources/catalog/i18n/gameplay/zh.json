@@ -378,7 +378,10 @@
     "submitProposal": "发起投票",
     "switchGameKeepRoom": "换个游戏（保留房间）",
     "peekCards": "看牌",
-    "hideCards": "盖牌"
+    "hideCards": "盖牌",
+    "goFishSeatSummaryFormat": "%1$d 张牌 • %2$d 套",
+    "seatCardCountFormat": "%d 张牌",
+    "goFishBooksTitle": "成套"
   },
   "ui": {
     "adventurousTitle": "进阶牌副与趣味混乱规则",

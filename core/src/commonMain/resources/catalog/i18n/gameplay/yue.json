@@ -378,7 +378,10 @@
     "submitProposal": "發起投票",
     "switchGameKeepRoom": "轉玩其他遊戲（保留房間）",
     "peekCards": "睇牌",
-    "hideCards": "蓋牌"
+    "hideCards": "蓋牌",
+    "goFishSeatSummaryFormat": "%1$d 張牌 • %2$d 套",
+    "seatCardCountFormat": "%d 張牌",
+    "goFishBooksTitle": "成套"
   },
   "ui": {
     "adventurousTitle": "特別牌副同混亂玩法",

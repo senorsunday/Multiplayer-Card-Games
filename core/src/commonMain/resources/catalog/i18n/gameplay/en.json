@@ -377,7 +377,10 @@
     "submitProposal": "Submit Vote",
     "switchGameKeepRoom": "Play Another Game",
     "peekCards": "Peek",
-    "hideCards": "Hide"
+    "hideCards": "Hide",
+    "goFishSeatSummaryFormat": "%1$d cards • Books: %2$d",
+    "seatCardCountFormat": "%d cards",
+    "goFishBooksTitle": "Books"
   },
   "ui": {
     "adventurousTitle": "Adventurous Deck & Chaos Rules",

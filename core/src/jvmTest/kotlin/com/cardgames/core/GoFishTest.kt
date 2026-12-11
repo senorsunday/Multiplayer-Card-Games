@@ -103,6 +103,32 @@ class GoFishTest {
     }
 
     @Test
+    fun scoreShowsBooksAsTheyAreMadeAndEveryoneSeesCardCounts() {
+        val seats = (0 until 4).map { Seat(it, "ai-$it", "Bot $it", isAi = true) }
+        val c = TableMatchController("m-gf-score", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 77L)
+        var steps = 0
+        var sawLiveBook = false
+        while (!c.snapshot().dealComplete && steps < 2000) {
+            val snap = c.snapshot()
+            val st = c.snapshot(defaultViewerSeat = 0)
+            // Each seat's hand size is public, and the shown score is exactly its books so far.
+            for (seat in 0 until 4) {
+                assertEquals(c.snapshot(defaultViewerSeat = seat, forceViewerSeat = true).handCards.size, snap.seatHandCounts[seat])
+                val books = st.visibleSeatCards.first { it.seatIndex == seat }
+                val live = snap.liveDealScores[seat] ?: 0
+                assertTrue("seat $seat note '${books.statusNote}' shows $live books", books.statusNote!!.contains("Books: $live"))
+                if (live > 0) sawLiveBook = true
+            }
+            assertTrue(c.stepAiTurnIfNeeded())
+            steps++
+        }
+        assertTrue("books count before the deal ends", sawLiveBook)
+        val end = c.snapshot()
+        assertTrue("no double counting once the deal is scored", end.liveDealScores.isEmpty())
+        assertEquals(13, end.cumulativeScores.values.sum())
+    }
+
+    @Test
     fun humanFlowUsesRankThenSeatButtonsAndReplaysFromTurnCode() {
         val host = Ed25519.createProfile("Host")
         val seats = listOf(Seat(0, host.publicKeyHex, "Host"), Seat(1, "b", "Bob"), Seat(2, "c", "Cy"))

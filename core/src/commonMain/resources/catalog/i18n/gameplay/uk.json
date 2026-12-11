@@ -378,7 +378,10 @@
     "submitProposal": "Винести на голосування",
     "switchGameKeepRoom": "Інша гра (зберегти кімнату)",
     "peekCards": "Глянути",
-    "hideCards": "Сховати"
+    "hideCards": "Сховати",
+    "goFishSeatSummaryFormat": "%1$d карт • %2$d книжок",
+    "seatCardCountFormat": "%d карт",
+    "goFishBooksTitle": "Книжки"
   },
   "ui": {
     "adventurousTitle": "Експериментальні колоди та хаос-правила",
