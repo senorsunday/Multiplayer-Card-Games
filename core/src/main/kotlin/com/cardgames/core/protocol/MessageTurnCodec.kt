@@ -26,6 +26,8 @@ object MessageTurnCodec {
     const val DEEP_LINK_PREFIX = "mcg://turn?data="
     const val MAX_COMPRESSED_BYTES = 260 * 1024
     const val MAX_ENCODED_CHARS = 360_000
+    /** Largest protobuf turn packet [decodeCompressedBytes] will decompress. */
+    const val MAX_DECOMPRESSED_BYTES = 256 * 1024
     private val TOKEN_REGEX = Regex("""MCGT1:[A-Za-z0-9_-]{8,}""")
     private const val CRC_FRAMED_MAGIC: Byte = 0x5B
 
@@ -59,12 +61,22 @@ object MessageTurnCodec {
         return TOKEN_REGEX.find(raw)?.value
     }
 
+    /**
+     * Builds a turn packet signed with [profile]'s Ed25519 seed.
+     *
+     * Throws [IllegalArgumentException] when the history exceeds what a receiver can import, and
+     * [IllegalStateException] when the profile has an Ed25519 public key but its seed cannot produce a
+     * signature that verifies (recipients would reject such a packet), so callers never offer it.
+     */
     fun createSignedPacket(
         resyncState: TableMessage.ResyncState,
         profile: PlayerProfile,
         turnSequence: Int,
         lastActionSummary: String = ""
     ): TurnPacket {
+        require(resyncState.actionHistory.size <= TableMessageProtobufCodec.MAX_PROTO_ACTIONS) {
+            "Turn history (${resyncState.actionHistory.size} actions) exceeds the ${TableMessageProtobufCodec.MAX_PROTO_ACTIONS}-action import limit"
+        }
         val canonical = canonicalUnsignedBytes(
             resyncState = resyncState,
             senderPeerId = profile.publicKeyHex,
@@ -80,7 +92,7 @@ object MessageTurnCodec {
                 seed.fill(0)
             }
         }.getOrDefault("")
-        return TurnPacket(
+        val packet = TurnPacket(
             resyncState = resyncState,
             senderPeerId = profile.publicKeyHex,
             senderName = profile.displayName,
@@ -88,6 +100,12 @@ object MessageTurnCodec {
             lastActionSummary = lastActionSummary,
             signatureHex = sig
         )
+        // A 32-byte public key makes receivers demand a valid signature; refuse to build one they would reject.
+        val hasEd25519Key = profile.publicKeyHex.length == 64 && profile.publicKeyHex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+        check(!hasEd25519Key || packet.verifySignature()) {
+            "Cannot sign turn: the stored identity key is unusable"
+        }
+        return packet
     }
 
     fun encodeProtoBytes(packet: TurnPacket): ByteArray {
@@ -139,6 +157,9 @@ object MessageTurnCodec {
     /** Encodes [packet] into compact CRC-32 + compressed binary bytes (ideal for UHF acoustic & NFC). */
     fun encodeCompressedBytes(packet: TurnPacket): ByteArray {
         val raw = encodeProtoBytes(packet)
+        require(raw.size <= MAX_DECOMPRESSED_BYTES) {
+            "Turn packet (${raw.size} bytes) exceeds the $MAX_DECOMPRESSED_BYTES-byte receive limit"
+        }
         val compressed = CompactCompression.compressSmallest(raw)
         val crc = computeCrc32(raw)
         val framed = ByteArray(1 + 4 + compressed.size)
@@ -148,6 +169,7 @@ object MessageTurnCodec {
         framed[3] = ((crc ushr 8) and 0xFF).toByte()
         framed[4] = (crc and 0xFF).toByte()
         compressed.copyInto(framed, 5)
+        require(framed.size <= MAX_COMPRESSED_BYTES) { "Compressed turn packet exceeds $MAX_COMPRESSED_BYTES bytes" }
         return framed
     }
 
@@ -160,16 +182,19 @@ object MessageTurnCodec {
             ((framed[2].toInt() and 0xFF) shl 16) or
             ((framed[3].toInt() and 0xFF) shl 8) or
             (framed[4].toInt() and 0xFF)
-        val decompressed = CompactCompression.decompress(framed.copyOfRange(5, framed.size), maxOutputBytes = 256 * 1024)
+        val decompressed = CompactCompression.decompress(framed.copyOfRange(5, framed.size), maxOutputBytes = MAX_DECOMPRESSED_BYTES)
         val actualCrc = computeCrc32(decompressed)
         require(actualCrc == expectedCrc) { "Corrupted turn packet (checksum mismatch)" }
         return decodeProtoBytes(decompressed)
     }
 
+    /** Throws [IllegalArgumentException] when the code would exceed the limits [decode] enforces. */
     fun encode(packet: TurnPacket): String {
         val framed = encodeCompressedBytes(packet)
         val b64 = Base64.getUrlEncoder().withoutPadding().encodeToString(framed)
-        return "$PREFIX$b64"
+        val code = "$PREFIX$b64"
+        require(code.length <= MAX_ENCODED_CHARS) { "Turn code exceeds $MAX_ENCODED_CHARS characters" }
+        return code
     }
 
     fun decode(rawInput: String): TurnPacket {

@@ -195,7 +195,11 @@ fun LobbySetupScreen(
     val timeEstimate = remember(preset, ruleset, seatCount, activeLocale.code) {
         com.cardgames.core.catalog.GameTimeEstimator.estimate(preset, ruleset, seatCount, activeLocale.code)
     }
-    val allowedCopies = remember(preset) { AdventurousHouseRules.allowedDeckCopies(preset) }
+    val allowedCopies = remember(preset, seatCount, ruleset) { AdventurousHouseRules.allowedDeckCopies(preset, seatCount, ruleset) }
+    // Drop an explicit deck-copy count that can no longer supply the table (e.g. after adding seats).
+    LaunchedEffect(allowedCopies) {
+        if (ruleset.deckCopiesOverride !in allowedCopies) ruleset = ruleset.copy(deckCopiesOverride = null)
+    }
     val compatibleDecks = remember(preset) { AdventurousHouseRules.compatibleDeckSwaps(preset) }
     val supportsReverseRank = remember(preset) { AdventurousHouseRules.supportsReverseRankOrder(preset) }
     val supportsCustomSuits = remember(preset) { AdventurousHouseRules.supportsCustomSuits(preset) }
@@ -1647,13 +1651,17 @@ fun LobbySetupScreen(
                                         FilledTonalButton(
                                             onClick = {
                                                 val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
-                                                    ?: InviteLinkCodec.encode(
-                                                        InviteLinkPayload(
-                                                            roomCode = roomState.roomCode,
-                                                            presetId = preset.id,
-                                                            rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                    ?: runCatching {
+                                                        InviteLinkCodec.encode(
+                                                            InviteLinkPayload(
+                                                                roomCode = roomState.roomCode,
+                                                                presetId = preset.id,
+                                                                rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                            )
                                                         )
-                                                    )
+                                                    }.getOrElse {
+                                                        InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
+                                                    }
                                                 onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$sharePayload")
                                             },
                                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
