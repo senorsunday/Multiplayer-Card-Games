@@ -1,0 +1,197 @@
+package com.cardgames.core.multiplayer
+
+import com.cardgames.core.model.PlayTempo
+
+/** One line of the Match log that every Player sees when a Seat's connection changes. */
+data class ConnectionLogEntry(
+    val atMs: Long,
+    val seatIndex: Int,
+    val from: ConnectionKind?,
+    val to: ConnectionKind?,
+    val note: String
+)
+
+/** What the table must do after a connection event. */
+sealed class ConnectionEvent {
+    /** The switch waits for the Seat's next Safe Point. */
+    data class SwitchQueued(val seatIndex: Int, val to: ConnectionKind) : ConnectionEvent()
+
+    /** The switch took effect; the Seat is held until its new connection reports in. */
+    data class SwitchApplied(val seatIndex: Int, val from: ConnectionKind, val to: ConnectionKind, val needsPrivacyHandoff: Boolean) : ConnectionEvent()
+
+    data class SwitchRefused(val seatIndex: Int, val reason: ConnectionRefusal) : ConnectionEvent()
+
+    data class SeatHeld(val seatIndex: Int) : ConnectionEvent()
+
+    data class SeatResumed(val seatIndex: Int) : ConnectionEvent()
+
+    /** The grace period ran out; the existing AI takeover now plays for the Seat. */
+    data class HoldExpired(val seatIndex: Int) : ConnectionEvent()
+
+    /** No human Player is connected, so the whole Match pauses (it never continues AI-only). */
+    data object MatchPaused : ConnectionEvent()
+
+    data object MatchResumed : ConnectionEvent()
+}
+
+/**
+ * Applies the fairness rules for mixed, per-seat connections (docs/adr/0001):
+ *
+ * - A Connection Switch takes effect only at the Seat's next Safe Point: when it is not that
+ *   Seat's turn (turn-based), or between Deals (Real-Time and Simultaneous).
+ * - While switching or reconnecting, the Seat is held: the Turn Timer is paused and no AI Player
+ *   moves for it until [holdGraceMs] passes, after which the existing AI takeover applies.
+ * - Switching into a Local connection always goes through the privacy handoff screen.
+ * - Connections that can't keep up with the game's tempo are refused.
+ * - If no human Player is connected the Match pauses instead of continuing with AI Players alone.
+ * - Every change is written to [log].
+ */
+class ConnectionSwitchCoordinator(
+    initial: Map<Int, ConnectionKind>,
+    private val tempo: PlayTempo,
+    private val holdGraceMs: Long = DEFAULT_HOLD_GRACE_MS
+) {
+    private val connections = initial.toMutableMap()
+    private val pending = linkedMapOf<Int, ConnectionKind>()
+    private val heldSince = linkedMapOf<Int, Long>()
+    private val expired = mutableSetOf<Int>()
+    private val _log = mutableListOf<ConnectionLogEntry>()
+
+    var isPaused: Boolean = false
+        private set
+
+    val log: List<ConnectionLogEntry> get() = _log.toList()
+
+    fun connectionOf(seatIndex: Int): ConnectionKind? = connections[seatIndex]
+
+    fun currentConnections(): Map<Int, ConnectionKind> = connections.toMap()
+
+    fun pendingSwitchFor(seatIndex: Int): ConnectionKind? = pending[seatIndex]
+
+    fun isHeld(seatIndex: Int): Boolean = seatIndex in heldSince && seatIndex !in expired
+
+    /** True while the Turn Timer must stand still for this Seat (held and still inside its grace period). */
+    fun isTimerPaused(seatIndex: Int): Boolean = isPaused || isHeld(seatIndex)
+
+    /** True when no AI Player may act for this Seat yet. */
+    fun blocksAiTakeover(seatIndex: Int): Boolean = isHeld(seatIndex)
+
+    /**
+     * A Player asks to move their Seat to [to]. [atSafePoint] is the caller's view of whether this
+     * Seat is at a Safe Point right now (see [isSafePoint]).
+     */
+    fun requestSwitch(seatIndex: Int, to: ConnectionKind, atSafePoint: Boolean, nowMs: Long): ConnectionEvent {
+        val from = connections[seatIndex] ?: return refuse(seatIndex, ConnectionRefusal.UNKNOWN_SEAT)
+        if (from == to) return refuse(seatIndex, ConnectionRefusal.SAME_CONNECTION)
+        if (!to.isAllowedFor(tempo)) return refuse(seatIndex, ConnectionRefusal.NOT_ALLOWED_FOR_TEMPO)
+        if (to == ConnectionKind.SPLIT_TABLE &&
+            connections.count { it.value == ConnectionKind.SPLIT_TABLE } >= SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS
+        ) {
+            return refuse(seatIndex, ConnectionRefusal.SPLIT_TABLE_FULL)
+        }
+        pending[seatIndex] = to
+        return if (atSafePoint) {
+            applyPending(seatIndex, nowMs)!!
+        } else {
+            _log += ConnectionLogEntry(nowMs, seatIndex, from, to, "Switch requested; applies at this Seat's next Safe Point")
+            ConnectionEvent.SwitchQueued(seatIndex, to)
+        }
+    }
+
+    /** Call when [seatIndex] reaches a Safe Point; applies its queued switch, if any. */
+    fun onSafePoint(seatIndex: Int, nowMs: Long): ConnectionEvent? = applyPending(seatIndex, nowMs)
+
+    /** Call between Deals; every queued switch is at its Safe Point. */
+    fun onDealBoundary(nowMs: Long): List<ConnectionEvent> = pending.keys.toList().mapNotNull { applyPending(it, nowMs) }
+
+    private fun applyPending(seatIndex: Int, nowMs: Long): ConnectionEvent? {
+        val to = pending.remove(seatIndex) ?: return null
+        val from = connections.getValue(seatIndex)
+        connections[seatIndex] = to
+        val handoff = to.isLocal
+        _log += ConnectionLogEntry(nowMs, seatIndex, from, to, if (handoff) "Switched; privacy handoff before play" else "Switched")
+        // Local seats are on the Hub already; anything else is held until its new link reports in.
+        if (!to.isLocal) hold(seatIndex, nowMs) else release(seatIndex)
+        return ConnectionEvent.SwitchApplied(seatIndex, from, to, needsPrivacyHandoff = handoff)
+    }
+
+    /** A Same-room or Remote Seat's link reported in (first connect, reconnect, or after a switch). */
+    fun onConnected(seatIndex: Int, nowMs: Long): List<ConnectionEvent> {
+        if (seatIndex !in connections) return emptyList()
+        val events = mutableListOf<ConnectionEvent>()
+        if (release(seatIndex)) {
+            _log += ConnectionLogEntry(nowMs, seatIndex, null, connections[seatIndex], "Connected")
+            events += ConnectionEvent.SeatResumed(seatIndex)
+        }
+        if (isPaused && anyHumanConnected()) {
+            isPaused = false
+            _log += ConnectionLogEntry(nowMs, seatIndex, null, null, "Match resumed")
+            events += ConnectionEvent.MatchResumed
+        }
+        return events
+    }
+
+    /** A Same-room or Remote Seat's link dropped. */
+    fun onDisconnected(seatIndex: Int, nowMs: Long): List<ConnectionEvent> {
+        val kind = connections[seatIndex] ?: return emptyList()
+        if (kind.isLocal) return emptyList()
+        val events = mutableListOf<ConnectionEvent>()
+        if (hold(seatIndex, nowMs)) {
+            _log += ConnectionLogEntry(nowMs, seatIndex, kind, null, "Disconnected; Seat held")
+            events += ConnectionEvent.SeatHeld(seatIndex)
+        }
+        events += checkPause(nowMs)
+        return events
+    }
+
+    /** Advance time: Seats held past their grace period hand over to the AI takeover. */
+    fun tick(nowMs: Long): List<ConnectionEvent> {
+        val events = mutableListOf<ConnectionEvent>()
+        for ((seat, since) in heldSince) {
+            if (seat !in expired && nowMs - since >= holdGraceMs) {
+                expired += seat
+                _log += ConnectionLogEntry(nowMs, seat, connections[seat], null, "Grace period over; AI holds the Seat")
+                events += ConnectionEvent.HoldExpired(seat)
+            }
+        }
+        events += checkPause(nowMs)
+        return events
+    }
+
+    private fun hold(seatIndex: Int, nowMs: Long): Boolean {
+        if (seatIndex in heldSince) return false
+        heldSince[seatIndex] = nowMs
+        expired -= seatIndex
+        return true
+    }
+
+    private fun release(seatIndex: Int): Boolean {
+        expired -= seatIndex
+        return heldSince.remove(seatIndex) != null
+    }
+
+    private fun anyHumanConnected(): Boolean = connections.keys.any { it !in heldSince }
+
+    private fun checkPause(nowMs: Long): List<ConnectionEvent> {
+        if (!isPaused && !anyHumanConnected()) {
+            isPaused = true
+            _log += ConnectionLogEntry(nowMs, -1, null, null, "No human Player connected; Match paused")
+            return listOf(ConnectionEvent.MatchPaused)
+        }
+        return emptyList()
+    }
+
+    private fun refuse(seatIndex: Int, reason: ConnectionRefusal): ConnectionEvent =
+        ConnectionEvent.SwitchRefused(seatIndex, reason)
+
+    companion object {
+        const val DEFAULT_HOLD_GRACE_MS = 60_000L
+
+        /**
+         * Safe Point rule: turn-based games allow a switch whenever it isn't that Seat's turn;
+         * Real-Time and Simultaneous games only between Deals.
+         */
+        fun isSafePoint(tempo: PlayTempo, seatIndex: Int, activeSeatIndex: Int, dealComplete: Boolean): Boolean =
+            dealComplete || (tempo == PlayTempo.TURN_BASED && seatIndex != activeSeatIndex)
+    }
+}
