@@ -170,6 +170,7 @@ object SheddingClimbingEngine {
                 card.rank == 7 && ruleset.boolRule("sevensDrawTwo", false) -> 2
                 card.rank == 3 && ruleset.boolRule("threesDrawThree", false) -> 3
                 card.rank == 13 && card.suit == "SPADES" && ruleset.boolRule("kingOfSpadesDrawFour", false) -> 4
+                card.suit == "JOKER" && ruleset.boolRule("jokersDrawFive", false) -> 5
                 else -> 0
             }
         } else 0
@@ -1158,7 +1159,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "kenyan-kadi", "Kadi (East African Shedding)", "Kenya's wildly popular strategic 54-card shedding game with stacked 2/3/Joker penalties, Question 8s/Qs, Jump Jacks, and Kickback Kings!",
             DeckSystemIds.FRENCH_54_JOKERS, 2, 10, setOf(4, 6), "Africa", setOf("Free-for-All"), setOf("Wild Cards"),
-            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "14", "twosDrawTwo" to "true", "threesDrawThree" to "true", "stackDrawPenalties" to "true"),
+            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "14", "twosDrawTwo" to "true", "threesDrawThree" to "true", "stackDrawPenalties" to "true", "jokersDrawFive" to "true"),
             "Declare 'Niko Kadi!' one turn early and finish cleanly on a non-power answer card!", "2=+2, 3=+3, Joker=+5 (deflect with Ace!); J=Jump, K=Reverse, Q/8=Question (must pair with Answer), A=Suit Lock.", "First player to legally clear their Hand wins the Deal.",
             setOf("west-african-shapes", "switch-last-card", "crazy-eights")
         ),
