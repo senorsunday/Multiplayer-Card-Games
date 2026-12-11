@@ -246,8 +246,8 @@
       "false": "Desativado (Jogo livre): estilo Briscola, jogue qualquer carta em qualquer vaza."
     },
     "mustBreakTrump": {
-      "true": "Ativado: não é permitido puxar trunfo ou Copas antes de alguém descartá-lo em outra vaza.",
-      "false": "Desativado: pode puxar trunfo ou Copas desde a primeira vaza."
+      "true": "Ativado: não é permitido puxar trunfo ou Copas antes de alguém descartá-lo em outra vaza, a menos que você só tenha esse naipe.",
+      "false": "Desativado: é permitido puxar trunfo ou Copas desde a sua primeira saída (em Copas, o 2♣ continua abrindo a primeira vaza)."
     },
     "aceTenPointOrder": {
       "true": "Ativado: sistema europeu Ás-Dez onde Ás (11) e Dez/Três (10) superam Rei (4), Dama (3) e Valete (2).",

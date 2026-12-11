@@ -246,8 +246,8 @@
       "false": "Desactivado (Juego libre): estilo Briscola, puedes jugar cualquier carta en cualquier baza."
     },
     "mustBreakTrump": {
-      "true": "Activado: no puedes salir de triunfo/Corazones hasta que alguien haya jugado uno fuera de palo.",
-      "false": "Desactivado: puedes salir de triunfo o Corazones desde la primera baza."
+      "true": "Activado: no puedes salir de triunfo/Corazones hasta que alguien haya jugado uno fuera de palo, salvo que no te queden otros palos.",
+      "false": "Desactivado: puedes salir de triunfo o Corazones desde tu primera salida (en Corazones, el 2♣ sigue abriendo la primera baza)."
     },
     "aceTenPointOrder": {
       "true": "Activado: orden europeo As-Diez donde Ases (11 pts) y Dieces/Treses (10 pts) vencen a Reyes (4), Reinas (3) y Jotas (2).",

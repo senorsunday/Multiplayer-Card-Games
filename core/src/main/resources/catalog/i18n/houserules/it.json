@@ -246,8 +246,8 @@
       "false": "Disattivo (Gioco libero): come a Briscola, puoi giocare qualsiasi carta in ogni presa."
     },
     "mustBreakTrump": {
-      "true": "Attivo: non puoi uscire di briscola o Cuori finché qualcuno non li ha scartati prima.",
-      "false": "Disattivo: puoi uscire di briscola o Cuori fin dalla prima presa."
+      "true": "Attivo: non puoi uscire di briscola o Cuori finché qualcuno non li ha scartati prima, a meno che tu non abbia solo quel seme.",
+      "false": "Disattivo: puoi uscire di briscola o Cuori fin dalla tua prima uscita (a Hearts il 2♣ apre comunque la prima presa)."
     },
     "aceTenPointOrder": {
       "true": "Attivo: punteggio europeo Asso (11) e Dieci/Tre (10) sopra Re (4), Donna (3) e Fante (2).",

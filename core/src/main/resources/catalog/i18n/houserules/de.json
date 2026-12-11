@@ -246,8 +246,8 @@
       "false": "Aus (Freies Spiel): Wie bei Briscola darf jede beliebige Karte gespielt werden."
     },
     "mustBreakTrump": {
-      "true": "Ein: Trumpf/Herz darf erst angespielt werden, nachdem jemand ihn in einem anderen Stich abgeworfen hat.",
-      "false": "Aus: Trumpf oder Herz darf direkt ab Stich 1 angespielt werden."
+      "true": "Ein: Trumpf/Herz darf erst angespielt werden, nachdem jemand ihn in einem anderen Stich abgeworfen hat – außer du hast nichts anderes mehr auf der Hand.",
+      "false": "Aus: Trumpf oder Herz darf ab dem ersten eigenen Ausspiel angespielt werden (bei Hearts eröffnet weiterhin die 2♣ den ersten Stich)."
     },
     "aceTenPointOrder": {
       "true": "Ein: Europäische Ass-Zehn-Wertung mit Ass (11) und Zehn/Drei (10) vor König (4), Dame (3) und Bube (2).",

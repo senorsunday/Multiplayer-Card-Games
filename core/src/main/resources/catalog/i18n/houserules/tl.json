@@ -246,8 +246,8 @@
       "false": "Naka-off (Malayang Laro): Tulad ng Briscola, maaari kang maglapag ng anumang baraha sa kahit anong trick."
     },
     "mustBreakTrump": {
-      "true": "Naka-on: Hindi maaaring mag-lead ng trump/Hearts hangga't hindi pa ito napipilitang itapon sa naunang trick.",
-      "false": "Naka-off: Puwedeng mag-lead ng trump o Hearts mula pa sa unang trick."
+      "true": "Naka-on: Hindi maaaring mag-lead ng trump/Hearts hangga't hindi pa ito naitatapon sa naunang trick, maliban kung iyon na lang ang hawak mo.",
+      "false": "Naka-off: Puwedeng mag-lead ng trump o Hearts mula sa una mong lead (sa Hearts, ang 2♣ pa rin ang magbubukas ng unang trick)."
     },
     "aceTenPointOrder": {
       "true": "Naka-on: Sistemang Europeo kung saan mas mataas ang Ace (11) at 10/3 (10) kaysa King (4), Queen (3), at Jack (2).",

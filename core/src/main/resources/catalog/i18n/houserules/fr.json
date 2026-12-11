@@ -246,8 +246,8 @@
       "false": "Désactivé (Jeu libre) : façon Briscola, jouez n'importe quelle carte librement."
     },
     "mustBreakTrump": {
-      "true": "Activé : impossible d'entamer atout ou Cœur avant que quelqu'un n'en ait défaussé un hors couleur.",
-      "false": "Désactivé : vous pouvez entamer atout ou Cœur dès le premier pli."
+      "true": "Activé : impossible d'entamer atout ou Cœur avant que quelqu'un n'en ait défaussé un hors couleur, sauf s'il ne vous reste rien d'autre.",
+      "false": "Désactivé : vous pouvez entamer atout ou Cœur dès votre première entame (au Hearts, le 2♣ ouvre toujours le premier pli)."
     },
     "aceTenPointOrder": {
       "true": "Activé : barème européen As-Dix où As (11 pts) et Dix/Trois (10 pts) battent Roi (4), Dame (3) et Valet (2).",

@@ -212,7 +212,7 @@ object HouseRuleFormatter {
             "mustBreakTrump" -> if (selectedValue == "true") {
                 "On: You cannot lead trump (or Hearts) until someone has already played one off-suit on an earlier trick, or until you have no other suits left."
             } else {
-                "Off: Players may lead trump or Hearts right from Trick 1, making early aggressive control plays possible."
+                "Off: Players may lead trump or Hearts from their first lead, making early aggressive control plays possible (in Hearts, the 2♣ still opens Trick 1)."
             }
             "aceTenPointOrder" -> if (selectedValue == "true") {
                 "On: Uses traditional European Ace-Ten ranking where Aces (11 pts) and Tens/Threes (10 pts) outrank Kings (4), Queens (3), and Jacks (2)."
