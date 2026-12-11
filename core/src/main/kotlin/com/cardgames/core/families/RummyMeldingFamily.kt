@@ -611,6 +611,12 @@ object RummyMeldingEngine {
     }
 
     private fun computeGoingOutScores(state: RummyDealState, winnerSeat: Int, isGin: Boolean): Map<Int, Int> {
+        if (state.ruleset.presetId == "indian-rummy") {
+            // Indian Rummy: the declarer scores 0 and each loser takes their own unmatched points, capped at 80.
+            return (0 until state.seatCount).associateWith { s ->
+                if (s == winnerSeat) 0 else -minOf(80, estimateDeadwood(state.hands[s].orEmpty(), state.ruleset))
+            }
+        }
         val oppDeadwood = state.hands.filterKeys { it != winnerSeat }.values.sumOf { estimateDeadwood(it, state.ruleset) }
         val ginBonus = if (isGin) state.ruleset.intRule("ginBonus", 25) else 0
         val tableMeldPts = if (supportsTableMelds(state.ruleset)) {
