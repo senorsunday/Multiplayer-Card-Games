@@ -193,6 +193,9 @@ class NearbyConnectionsTransport(
         onError: (String) -> Unit = {}
     ) {
         discoveryListener = onEndpointFound
+        // Capture the lambda under a distinct name: inside the callback object an unqualified
+        // `onEndpointLost(...)` resolves to the override itself and would recurse.
+        val endpointLostListener = onEndpointLost
         val options = DiscoveryOptions.Builder().setStrategy(strategy).build()
         client.startDiscovery(
             SERVICE_ID,
@@ -201,7 +204,7 @@ class NearbyConnectionsTransport(
                     discoveryListener?.invoke(endpointId, info.endpointName)
                 }
                 override fun onEndpointLost(endpointId: String) {
-                    onEndpointLost(endpointId)
+                    endpointLostListener(endpointId)
                 }
             },
             options
