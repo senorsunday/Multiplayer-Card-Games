@@ -333,11 +333,11 @@ object FishingEngine {
                     else -> findScopaCaptureOptions(handCard, pool)
                 }
                 if (options.isNotEmpty()) {
-                    val chosen = if (chosenTableCapture.isNotEmpty() && options.any { it.toSet() == chosenTableCapture.toSet() }) {
-                        chosenTableCapture
-                    } else {
-                        options.maxBy { it.size }
-                    }
+                    // Move the cards of the validated option itself, so a selection that repeats a
+                    // card ID cannot duplicate it into the captured pile.
+                    val chosen = options.firstOrNull {
+                        chosenTableCapture.isNotEmpty() && it.size == chosenTableCapture.size && it.toSet() == chosenTableCapture.toSet()
+                    } ?: options.maxBy { it.size }
                     pool.removeAll(chosen.toSet())
                     seatCaptured += handCard
                     seatCaptured.addAll(chosen)
