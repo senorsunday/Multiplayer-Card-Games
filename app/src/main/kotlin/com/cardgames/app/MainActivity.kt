@@ -645,7 +645,8 @@ class MainActivity : ComponentActivity() {
                                         { viewModel.requestSoloCoachHint() }
                                     } else null,
                                     onDismissSoloHint = { viewModel.dismissSoloCoachHint() },
-                                    onOpenSwitchGame = if (!isSpectator) {
+                                    // In a live room only the host can move the shared table to another game.
+                                    onOpenSwitchGame = if (!isSpectator && (!state.roomState.isActive || state.roomState.isHost)) {
                                         { showSwitchGamePicker = true }
                                     } else null,
                                     activeRuleProposals = state.roomState.activeRuleProposals,
