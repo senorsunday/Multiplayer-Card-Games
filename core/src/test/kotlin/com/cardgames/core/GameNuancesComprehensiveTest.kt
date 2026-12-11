@@ -421,7 +421,16 @@ class GameNuancesComprehensiveTest {
             listOf(c("SPADES", 9), c("JOKER", 0, DeckSystemIds.FRENCH_54_JOKERS), c("SPADES", 11)),
             isPureNatural = false
         )
-        assertFalse("Indian Rummy must reject declarations without a pure sequence", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun), indianRules))
+        val wildRun2 = RummyMeld(
+            MeldType.RUN,
+            listOf(c("CLUBS", 5), c("JOKER", 0, DeckSystemIds.FRENCH_54_JOKERS), c("CLUBS", 7)),
+            isPureNatural = false
+        )
+        val kingSet = RummyMeld(MeldType.SET, listOf(c("SPADES", 13), c("HEARTS", 13), c("CLUBS", 13)), isPureNatural = true)
+        // Two runs but neither pure: only the pure-sequence rule can reject this
+        assertFalse("Indian Rummy must reject declarations without a pure sequence", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(wildRun, wildRun2), indianRules))
+        // A pure run plus a set has only one run: only the two-run rule can reject this
+        assertFalse("Indian Rummy needs two sequences, not one pure run and a set", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(pureRun, kingSet), indianRules))
         assertTrue("Indian Rummy accepts declaration containing a pure sequence", RummyMeldingEngine.validateIndianRummyDeclaration(listOf(pureRun, wildRun), indianRules))
 
         // Deuces wild enables 2-card natural + 2 as a valid Set & Run
@@ -498,7 +507,12 @@ class GameNuancesComprehensiveTest {
             .withHouseRule("slapMarriage", "true")
 
         assertTrue(RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 7), c("HEARTS", 7)), ers)) // Doubles
-        assertTrue(RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 8), c("CLUBS", 3), c("HEARTS", 8)), ers)) // Sandwich
+        // Sandwich only (bottom 2 differs from top 8, so top-bottom cannot match)
+        assertTrue(RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 2), c("CLUBS", 8), c("DIAMONDS", 3), c("HEARTS", 8)), ers)) // Sandwich
+        assertFalse(
+            "The same pile is not slappable without the sandwich rule",
+            RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 2), c("CLUBS", 8), c("DIAMONDS", 3), c("HEARTS", 8)), ers.withHouseRule("slapSandwich", "false"))
+        )
         assertTrue(RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 4), c("HEARTS", 6)), ers)) // Tens (4+6=10)
         assertTrue(RealTimeReflexEngine.isSlappable(listOf(c("SPADES", 12), c("HEARTS", 13)), ers)) // Marriage (Q+K)
 
@@ -639,7 +653,11 @@ class GameNuancesComprehensiveTest {
         // Seat 0 picks "no-king-hearts", Seat 1 doubles Seat 0, Seat 0 redoubles (4x swing!)
         match = CompendiumEngine.selectContract(match, dealerSeat = 0, contractId = "no-king-hearts")
         assertEquals(6, match.availableContractsPerDealer.getValue(0).size)
+        match = CompendiumEngine.applyDouble(match, doublerSeat = 1, targetSeat = 0)
+        assertEquals("Seat 1's double is 2x", mapOf((1 to 0) to 2), match.doubles)
+        // Seat 0 answers with a redouble, upgrading the same pair to 4x
         match = CompendiumEngine.applyDouble(match, doublerSeat = 1, targetSeat = 0, isRedouble = true)
+        assertEquals("The redouble replaces the 2x double", mapOf((1 to 0) to 4), match.doubles)
 
         // Raw deal scores: Seat 0 caught King of Hearts (-20), everyone else 0.
         // Pairwise swing for (1 vs 0) at 4x: diff = 0 - (-20) = +20; swing = 20 * (4 - 1) = +60!
