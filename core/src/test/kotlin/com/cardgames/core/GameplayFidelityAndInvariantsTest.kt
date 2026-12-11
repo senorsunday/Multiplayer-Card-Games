@@ -89,10 +89,17 @@ class GameplayFidelityAndInvariantsTest {
             val expectedPackSize = DeckSystems.get(preset.defaultRuleset.deckSystemId).singlePackSize
             assertEquals("$presetId deck size must match single pack", expectedPackSize, ctrl.lastDealDeckSize)
 
+            // Contract games (Barbu) deal hands only after the dealer picks a contract.
+            if (ctrl.currentPhase() == TablePhase.CONTRACT_SELECTION) {
+                val dealer = ctrl.snapshot().activeSeatIndex
+                assertTrue("$presetId dealer selects Trumps", ctrl.triggerAction(dealer, "CONTRACT_trumps"))
+            }
+
             // Verify zero duplicate (suit, rank) across all dealt seat hands
             val seen = mutableSetOf<Pair<String, Int>>()
             for (s in 0 until seatCount) {
                 val snap = ctrl.snapshot(defaultViewerSeat = s)
+                assertTrue("$presetId seat $s must hold dealt cards", snap.handCards.isNotEmpty())
                 for (c in snap.handCards) {
                     assertTrue(
                         "$presetId dealt duplicate card ${c.suit}:${c.rank}",
@@ -150,19 +157,25 @@ class GameplayFidelityAndInvariantsTest {
         val cClub9 = card("CLUBS", 9, id = 11, deckId = DeckSystemIds.TAROT_78)
         val cClub2 = card("CLUBS", 2, id = 12, deckId = DeckSystemIds.TAROT_78)
         val cClub3 = card("CLUBS", 3, id = 13, deckId = DeckSystemIds.TAROT_78)
+        // Two tricks, so the Excuse is played on an ordinary (non-final) trick.
         val tarotState = TrickTakingDealState(
             ruleset = tarotRules,
             seatCount = 4,
             trumpSuit = "TRUMP",
             trumpBroken = true,
-            hands = mapOf(0 to listOf(cClub5), 1 to listOf(cClub9, excuse), 2 to listOf(cClub2), 3 to listOf(cClub3)),
+            hands = mapOf(
+                0 to listOf(cClub5, card("HEARTS", 4, id = 14, deckId = DeckSystemIds.TAROT_78)),
+                1 to listOf(cClub9, excuse),
+                2 to listOf(cClub2, card("HEARTS", 6, id = 15, deckId = DeckSystemIds.TAROT_78)),
+                3 to listOf(cClub3, card("HEARTS", 7, id = 16, deckId = DeckSystemIds.TAROT_78))
+            ),
             currentTrick = emptyList(),
             activeSeatIndex = 0,
             tricksWon = (0..3).associateWith { 0 },
             capturedCards = (0..3).associateWith { emptyList() },
             bids = emptyMap(),
             completedTricks = 0,
-            totalTricks = 1
+            totalTricks = 2
         )
         var t = TrickTakingEngine.playCard(tarotState, 0, cClub5)
         assertTrue("Tarot Excuse must be playable even when holding led suit", excuse in TrickTakingEngine.legalPlays(t, 1))
@@ -172,6 +185,7 @@ class GameplayFidelityAndInvariantsTest {
         assertEquals("Seat 0 (5♣) should win trick, NOT Excuse", 1, t.tricksWon[0])
         assertTrue("Excuse must return to its owner Seat 1's captured pile", excuse in t.capturedCards.getValue(1))
         assertFalse("Trick winner Seat 0 should NOT capture Seat 1's Excuse", excuse in t.capturedCards.getValue(0))
+        assertFalse("The first of two tricks must not end the deal", t.isDealComplete)
     }
 
     // ------------------------------------------------------------------------
@@ -280,6 +294,25 @@ class GameplayFidelityAndInvariantsTest {
         )
         val pots = PokerVyingEngine.computeSidePots(seatMap)
         assertEquals("Total chips across side pots MUST equal total committed (900) — no dead chips dropped!", 900L, pots.sumOf { it.amount })
+        assertTrue("Folded Seat 2 must not be eligible for any pot", pots.none { 2 in it.eligibleSeats })
+        assertTrue("Every pot must have a live winner", pots.all { it.eligibleSeats.isNotEmpty() })
+        // Seat 0 (A-A) wins the 300 main pot; Seat 1 (K-K) wins its 400 side pot plus Seat 2's 200 dead chips.
+        val sidePotHoldem = registry.getPreset("texas-holdem")!!.defaultRuleset
+        val settled = PokerVyingEngine.settlePots(
+            PokerDealState(
+                ruleset = sidePotHoldem,
+                seats = mapOf(
+                    0 to seatMap.getValue(0).copy(holeCards = listOf(card("SPADES", 14, 60), card("HEARTS", 14, 61))),
+                    1 to seatMap.getValue(1).copy(holeCards = listOf(card("SPADES", 13, 62), card("HEARTS", 13, 63))),
+                    2 to seatMap.getValue(2).copy(holeCards = listOf(card("SPADES", 12, 64), card("HEARTS", 12, 65)))
+                ),
+                communityCards = listOf(card("CLUBS", 2, 66), card("DIAMONDS", 5, 67), card("CLUBS", 7, 68), card("DIAMONDS", 9, 69), card("CLUBS", 11, 70)),
+                remainingDeck = emptyList(),
+                streetIndex = 3,
+                dealComplete = true
+            )
+        )
+        assertEquals("All 900 chips must be paid to the live seats", mapOf(0 to 300L, 1 to 600L, 2 to 0L), settled)
 
         // Omaha Hi-Lo preset enforces exact 2 hole cards + 8-or-better split pot
         val omahaHiLo = registry.getPreset("omaha-hi-lo")!!.defaultRuleset
@@ -299,7 +332,8 @@ class GameplayFidelityAndInvariantsTest {
         assertTrue("7-Card Stud Hi-Lo must enable Hi-Lo split", PokerVyingEngine.isHiLoRuleset(studHiLo))
 
         // 5-Card Draw muck reshuffle: 6 players each discarding 4 cards must STILL all have 5 cards!
-        val drawRules = registry.getPreset("five-card-draw")!!.defaultRuleset
+        // 52 - 30 dealt = 22 stock cards; 6 x 4 = 24 replacements, so the last drawer needs the muck.
+        val drawRules = registry.getPreset("five-card-draw")!!.defaultRuleset.withHouseRule("maxDiscards", "4")
         val drawDeck = DeckSystems.get(DeckSystemIds.FRENCH_52).buildSinglePack(0, 0)
         var drawState = PokerVyingEngine.createPokerDeal(drawRules, (0..5).associateWith { 500L }, drawDeck, dealerSeatIndex = 0)
         // Complete pre-draw betting quickly by checking/calling around
@@ -311,11 +345,21 @@ class GameplayFidelityAndInvariantsTest {
             drawState = PokerVyingEngine.applyAction(drawState, s, act)
         }
         assertTrue("5-Card Draw should reach draw phase", drawState.inDrawPhase)
-        while (drawState.inDrawPhase && !drawState.dealComplete) {
+        assertEquals(22, drawState.remainingDeck.size)
+        var drawActions = 0
+        while (drawState.inDrawPhase && !drawState.dealComplete && drawActions < 6) {
             val s = drawState.activeSeatIndex
-            val discardIds = drawState.seats.getValue(s).holeCards.take(4).map { it.id }.toSet()
+            val before = drawState.seats.getValue(s).holeCards
+            val discardIds = before.take(4).map { it.id }.toSet()
+            val stockBefore = drawState.remainingDeck.size
             drawState = PokerVyingEngine.applyDrawDiscard(drawState, s, discardIds)
+            drawActions++
+            val after = drawState.seats.getValue(s).holeCards
+            assertEquals("Seat $s must receive 4 replacements (stock had $stockBefore)", 4, after.count { c -> before.none { it.id == c.id } })
+            if (drawActions == 6) assertEquals("The last drawer faces a 2-card stock", 2, stockBefore)
         }
+        assertEquals(6, drawActions)
+        assertFalse("Draw phase must end after all 6 seats drew", drawState.inDrawPhase)
         for (s in 0..5) {
             assertEquals("Every Draw seat must hold 5 cards after muck reshuffle", 5, drawState.seats.getValue(s).holeCards.size)
         }
@@ -334,14 +378,32 @@ class GameplayFidelityAndInvariantsTest {
         assertEquals("Flop should begin with seat immediately clockwise from dealer (2 -> 3)", 3, hd.activeSeatIndex)
 
         // Short All-In below minRaise must NOT reopen betting for players who already acted
-        var shortSt = PokerVyingEngine.createPokerDeal(holdem, mapOf(0 to 500L, 1 to 500L, 2 to 25L), hdDeck, dealerSeatIndex = 0)
-        // Preflop: seat 0 calls 20, seat 1 calls 20 (BB=20), seat 2 goes all-in for 25 (+5 raise, < minRaise=20)
-        val firstAct = shortSt.activeSeatIndex
-        shortSt = PokerVyingEngine.applyAction(shortSt, firstAct, PokerAction.Call)
-        val secondAct = shortSt.activeSeatIndex
-        shortSt = PokerVyingEngine.applyAction(shortSt, secondAct, PokerAction.AllIn)
-        // Current bet moved from 20 to 25, which is < 20 + 20: prior actors who already matched 20 only need to call 5, not reset minRaise
+        val shortRules = holdem.withHouseRule("startingBet", "20")
+        var shortSt = PokerVyingEngine.createPokerDeal(shortRules, mapOf(0 to 500L, 1 to 500L, 2 to 25L), hdDeck, dealerSeatIndex = 0)
+        // Preflop (dealer 0, SB 1, BB 2 = 20): seat 0 calls 20, seat 1 calls 20, BB seat 2 goes all-in for 25 (+5, < minRaise 20)
+        assertEquals(20L, shortSt.currentBet)
+        assertEquals(0, shortSt.activeSeatIndex)
+        shortSt = PokerVyingEngine.applyAction(shortSt, 0, PokerAction.Call)
+        assertEquals(1, shortSt.activeSeatIndex)
+        shortSt = PokerVyingEngine.applyAction(shortSt, 1, PokerAction.Call)
+        assertEquals("Big blind seat 2 acts last", 2, shortSt.activeSeatIndex)
+        val minRaiseBefore = shortSt.minRaise
+        shortSt = PokerVyingEngine.applyAction(shortSt, 2, PokerAction.AllIn)
+        assertEquals("Seat 2's short all-in raises the bet from 20 to 25", 25L, shortSt.currentBet)
+        assertTrue("The all-in is less than a full raise", 25L - 20L < minRaiseBefore)
+        assertEquals("minRaise must not change after a short all-in", minRaiseBefore, shortSt.minRaise)
         assertTrue("minRaise should remain >= 20 after a short all-in", shortSt.minRaise >= 20L)
+        // The earlier callers owe 5 more, but the betting is not reopened for them: a raise resolves as a call.
+        assertEquals(0, shortSt.activeSeatIndex)
+        assertTrue(PokerVyingEngine.isBettingClosedFor(shortSt, 0, 5L))
+        val reRaise = PokerVyingEngine.applyAction(shortSt, 0, PokerAction.BetOrRaise(200L))
+        assertEquals("Seat 0 may only call the extra 5", 25L, reRaise.seats.getValue(0).committedThisStreet)
+        assertEquals(25L, reRaise.currentBet)
+        val shoveBack = PokerVyingEngine.applyAction(shortSt, 0, PokerAction.AllIn)
+        assertEquals("Seat 0 may not shove over a short all-in either", 25L, shoveBack.seats.getValue(0).committedThisStreet)
+        val called = PokerVyingEngine.applyAction(shortSt, 0, PokerAction.Call)
+        assertEquals(25L, called.seats.getValue(0).committedThisStreet)
+        assertEquals(1, called.activeSeatIndex)
     }
 
     // ------------------------------------------------------------------------
@@ -437,16 +499,18 @@ class GameplayFidelityAndInvariantsTest {
         assertEquals("Tied deadwood on knock must be an Undercut won by defender Seat 1", 1, afterKnock.winnerSeat)
         assertEquals("Undercut must award undercutBonus (25)", 25, RummyMeldingEngine.scoreDeal(afterKnock)[1])
 
-        // Indian Rummy requirePureSequence rejects declaration with only wild-assisted melds
+        // Indian Rummy requirePureSequence rejects declaration with only wild-assisted melds:
+        // two disjoint joker-assisted runs satisfy the two-sequence rule but not the pure-sequence rule.
         val indianRules = registry.getPreset("indian-rummy")!!.defaultRuleset
             .withHouseRule("requirePureSequence", "true")
             .withHouseRule("jokersWild", "true")
         val joker = card("JOKER", 15, 40)
-        val impureOnlyState = RummyDealState(
+        val joker2 = card("JOKER", 15, 48)
+        fun indianState(seat0: List<Card>) = RummyDealState(
             ruleset = indianRules,
             seatCount = 2,
             hands = mapOf(
-                0 to listOf(card("HEARTS", 4, 41), card("HEARTS", 5, 42), joker),
+                0 to seat0,
                 1 to listOf(card("SPADES", 10, 43), card("CLUBS", 10, 44), card("DIAMONDS", 10, 45))
             ),
             stock = listOf(card("CLUBS", 2, 46)),
@@ -454,9 +518,17 @@ class GameplayFidelityAndInvariantsTest {
             activeSeatIndex = 0,
             hasDrawnThisTurn = false
         )
+        val impureOnlyState = indianState(
+            listOf(card("HEARTS", 4, 41), card("HEARTS", 5, 42), joker, card("SPADES", 7, 49), card("SPADES", 8, 50), joker2)
+        )
         assertThrows(IllegalArgumentException::class.java) {
             RummyMeldingEngine.knockDeal(impureOnlyState, 0)
         }
+        // Control: the same hand with one joker replaced by its natural card (H6) has a pure run and may declare.
+        val withPureRun = indianState(
+            listOf(card("HEARTS", 4, 41), card("HEARTS", 5, 42), card("HEARTS", 6, 51), card("SPADES", 7, 49), card("SPADES", 8, 50), joker2)
+        )
+        assertTrue(RummyMeldingEngine.knockDeal(withPureRun, 0).isDealComplete)
 
         // Stock exhaustion must award win to Seat 1 (lowest deadwood), NEVER defaulting to Seat 0!
         val emptyStockState = RummyDealState(
@@ -537,6 +609,15 @@ class GameplayFidelityAndInvariantsTest {
             listOf(card("SPADES", 4, 51), card("SPADES", 5, 52), card("SPADES", 6, 53), card("SPADES", 7, 54), card("SPADES", 8, 55)),
             bigTwo, false
         )!!
+        val fullHouse = SheddingClimbingEngine.classifyCombo(
+            listOf(card("DIAMONDS", 10, 61), card("CLUBS", 10, 62), card("HEARTS", 10, 63), card("SPADES", 4, 64), card("DIAMONDS", 4, 65)),
+            bigTwo, false
+        )!!
+        assertEquals(ComboKind.FULL_HOUSE, fullHouse.kind)
+        assertTrue("Full house must beat a flush", SheddingClimbingEngine.canBeatClimbingPlay(fullHouse, flush, bigTwo))
+        assertFalse("Flush must not beat a full house", SheddingClimbingEngine.canBeatClimbingPlay(flush, fullHouse, bigTwo))
+        assertTrue("Four-plus-one must beat a full house", SheddingClimbingEngine.canBeatClimbingPlay(fourPlusOne, fullHouse, bigTwo))
+        assertFalse("Full house must not beat four-plus-one", SheddingClimbingEngine.canBeatClimbingPlay(fullHouse, fourPlusOne, bigTwo))
         assertEquals(ComboKind.FLUSH, flush.kind)
         assertEquals(ComboKind.FOUR_PLUS_ONE, fourPlusOne.kind)
         assertEquals(ComboKind.STRAIGHT_FLUSH, straightFlush.kind)
@@ -789,25 +870,37 @@ class GameplayFidelityAndInvariantsTest {
 
         // Barbu Compendium: per-contract scoring (trumps = +5/trick) + pairwise doubling synced to TableMatchController
         val barbuPreset = registry.getPreset("barbu")!!
-        val barbuCtrl = TableMatchController("barbu-e2e", barbuPreset, barbuPreset.defaultRuleset, PlayMode.SOLO_AI, seats(4, 1, 0L), Random(55))
-        assertTrue("Dealer Seat 0 selects Trumps contract", barbuCtrl.triggerAction(0, "CONTRACT_trumps"))
-        assertTrue("Trumps contract must announce SPADES trump", barbuCtrl.snapshot().statusBanner.contains("Trump: SPADES"))
-        // Seat 1 doubles Dealer Seat 0 before Trick 1 completes
-        assertTrue("Seat 1 doubles Dealer Seat 0", barbuCtrl.triggerAction(1, "DOUBLE_DEALER"))
-        // Finish deal with Seat 0 playing legal card & AI stepping
-        var gBarbu = 0
-        while (!barbuCtrl.isDealComplete() && gBarbu++ < 100) {
-            val s = barbuCtrl.snapshot()
-            if (s.activeSeatIndex == 0) {
-                val c = s.handCards.first { it.id in s.legalCardIds }
-                assertTrue(barbuCtrl.playSelectedCards(0, listOf(c)))
-            } else {
-                assertTrue(barbuCtrl.stepAiTurnIfNeeded())
+        fun playBarbuTrumps(doubled: Boolean): Map<Int, Int> {
+            val barbuCtrl = TableMatchController("barbu-e2e", barbuPreset, barbuPreset.defaultRuleset, PlayMode.SOLO_AI, seats(4, 1, 0L), Random(55))
+            assertTrue("Dealer Seat 0 selects Trumps contract", barbuCtrl.triggerAction(0, "CONTRACT_trumps"))
+            assertTrue("Trumps contract must announce SPADES trump", barbuCtrl.snapshot().statusBanner.contains("Trump: SPADES"))
+            // Seat 1 doubles Dealer Seat 0 before Trick 1 completes
+            if (doubled) assertTrue("Seat 1 doubles Dealer Seat 0", barbuCtrl.triggerAction(1, "DOUBLE_DEALER"))
+            // Finish deal with Seat 0 playing legal card & AI stepping
+            var gBarbu = 0
+            while (!barbuCtrl.isDealComplete() && gBarbu++ < 100) {
+                val s = barbuCtrl.snapshot()
+                if (s.activeSeatIndex == 0) {
+                    val c = s.handCards.first { it.id in s.legalCardIds }
+                    assertTrue(barbuCtrl.playSelectedCards(0, listOf(c)))
+                } else {
+                    assertTrue(barbuCtrl.stepAiTurnIfNeeded())
+                }
             }
+            assertTrue("Barbu Trumps deal must complete", barbuCtrl.isDealComplete())
+            return barbuCtrl.snapshot().cumulativeScores
         }
-        assertTrue("Barbu Trumps deal must complete", barbuCtrl.isDealComplete())
-        val endScores = barbuCtrl.snapshot().cumulativeScores
-        // Base Trumps sum across 13 tricks = 13 * 5 = 65; pairwise double between Seat 1 & Seat 0 is zero-sum, so total sum is STILL 65!
+        val baseScores = playBarbuTrumps(doubled = false)
+        val endScores = playBarbuTrumps(doubled = true)
+        val b0 = baseScores.getValue(0)
+        val b1 = baseScores.getValue(1)
+        assertNotEquals("Fixture needs unequal base scores for Seats 0 and 1", b0, b1)
+        // The double transfers the Seat 1 - Seat 0 difference once more between exactly those two seats.
+        assertEquals("Doubler Seat 1 gains the difference", b1 + (b1 - b0), endScores[1])
+        assertEquals("Doubled Seat 0 pays the difference", b0 - (b1 - b0), endScores[0])
+        assertEquals("Seats 2 and 3 are unaffected by the double", baseScores[2], endScores[2])
+        assertEquals("Seats 2 and 3 are unaffected by the double", baseScores[3], endScores[3])
+        // Base Trumps sum across 13 tricks = 13 * 5 = 65; the pairwise double is zero-sum, so the total is STILL 65!
         assertEquals("Barbu Trumps total points across 4 seats must equal 65 (13 tricks × 5 pts)", 65, endScores.values.sum())
     }
 }
