@@ -34,12 +34,15 @@ import com.cardgames.core.model.Ruleset
 fun GlossaryIndexScreen(
     registry: FamilyRegistry,
     onOpenEntry: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    // Hoisted by the caller so filters survive opening an entry and coming back.
+    query: String = "",
+    onQueryChange: (String) -> Unit = {},
+    selectedCategory: GlossaryCategory? = null,
+    onCategoryChange: (GlossaryCategory?) -> Unit = {}
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
-    var query by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<GlossaryCategory?>(null) }
 
     val matchingEntries = remember(query, selectedCategory, activeLocale.code) {
         CardGameGlossary.search(query = query, category = selectedCategory, localeTag = activeLocale.code)
@@ -89,14 +92,14 @@ fun GlossaryIndexScreen(
                 item(key = "glossary-search") {
                     OutlinedTextField(
                         value = query,
-                        onValueChange = { query = it },
+                        onValueChange = onQueryChange,
                         label = { Text(strings.glossarySearchHint) },
                         singleLine = true,
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         trailingIcon = if (query.isNotEmpty()) {
                             {
                                 IconButton(
-                                    onClick = { query = "" },
+                                    onClick = { onQueryChange("") },
                                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 ) {
                                     Icon(Icons.Rounded.Close, contentDescription = strings.clearFilters)
@@ -112,7 +115,7 @@ fun GlossaryIndexScreen(
                         item(key = "cat-all") {
                             FilterChip(
                                 selected = selectedCategory == null,
-                                onClick = { selectedCategory = null },
+                                onClick = { onCategoryChange(null) },
                                 label = { Text("${strings.allLabel} (${CardGameGlossary.entries.size})") },
                                 modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                             )
@@ -121,7 +124,7 @@ fun GlossaryIndexScreen(
                             FilterChip(
                                 selected = selectedCategory == category,
                                 onClick = {
-                                    selectedCategory = if (selectedCategory == category) null else category
+                                    onCategoryChange(if (selectedCategory == category) null else category)
                                 },
                                 label = { Text(category.localizedLabel(strings)) },
                                 modifier = Modifier.defaultMinSize(minHeight = 44.dp)

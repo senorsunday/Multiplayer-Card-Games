@@ -55,7 +55,9 @@ sealed class AppScreen {
     data class Lobby(
         val preset: PresetMetadata,
         val ruleset: Ruleset,
-        val initialPlayMode: PlayMode? = null
+        val initialPlayMode: PlayMode? = null,
+        /** Seats to start with (e.g. the Game Night player count); null uses the preset's default. */
+        val initialSeatCount: Int? = null
     ) : AppScreen()
     data class ActiveTable(
         val controller: TableMatchController,
@@ -1066,8 +1068,8 @@ class AppViewModel(
         _uiState.update { it.copy(screen = AppScreen.Tutorial(preset, ruleset)) }
     }
 
-    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null) {
-        _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode)) }
+    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null, initialSeatCount: Int? = null) {
+        _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode, initialSeatCount)) }
     }
 
     fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {

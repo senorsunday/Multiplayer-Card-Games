@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -239,6 +240,16 @@ class MainActivity : ComponentActivity() {
                 ) {
                   ProvideWindowLayout(foldInfo) {
                     val reduceMotion = LocalReduceMotion.current
+                    // Glossary filters live for the whole glossary flow, so Back from an entry keeps them.
+                    var glossaryQuery by rememberSaveable { mutableStateOf("") }
+                    var glossaryCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+                    val inGlossary = state.screen is AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
+                    LaunchedEffect(inGlossary) {
+                        if (!inGlossary) {
+                            glossaryQuery = ""
+                            glossaryCategoryName = null
+                        }
+                    }
 
                     BackHandler(
                         enabled = state.screen != AppScreen.Home || state.activeTab != HomeTab.PLAY
@@ -323,6 +334,7 @@ class MainActivity : ComponentActivity() {
                                     onDeletePausedMatch = { viewModel.deletePausedMatch(it) },
                                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                                     onSelectPreset = { preset, rs, mode -> viewModel.openLobby(preset, rs, mode) },
+                                    onSelectPresetWithSeats = { preset, rs, seats -> viewModel.openLobby(preset, rs, initialSeatCount = seats) },
                                     onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
                                     onOpenGlossary = { viewModel.openGlossary() },
                                     onOpenJoinLobby = { viewModel.openJoinDialog() },
@@ -356,7 +368,13 @@ class MainActivity : ComponentActivity() {
                                 GlossaryIndexScreen(
                                     registry = viewModel.registry,
                                     onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId, current.returnToLobby) },
-                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) }
+                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) },
+                                    query = glossaryQuery,
+                                    onQueryChange = { glossaryQuery = it },
+                                    selectedCategory = glossaryCategoryName?.let { name ->
+                                        com.cardgames.core.catalog.GlossaryCategory.entries.firstOrNull { it.name == name }
+                                    },
+                                    onCategoryChange = { glossaryCategoryName = it?.name }
                                 )
                             }
 
@@ -416,6 +434,7 @@ class MainActivity : ComponentActivity() {
                                     initialRuleset = current.ruleset,
                                     localProfile = state.profile,
                                     initialPlayMode = current.initialPlayMode,
+                                    initialSeatCount = current.initialSeatCount,
                                     isFavorite = current.preset.id in state.favorites,
                                     customName = state.customGameNames[current.preset.id],
                                     pausedMatchesForPreset = pausedForPreset,
