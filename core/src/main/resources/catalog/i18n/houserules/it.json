@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Rientro gratuito: modalità amichevole con ricarica automatica alla mano successiva."
     },
     "straddleEnabled": {
-      "true": "Attivo: il giocatore a sinistra del Big Blind può puntare 2× al buio prima di guardare le carte.",
+      "true": "Attivo: con 3 o più giocatori, il giocatore a sinistra del Big Blind punta automaticamente 2× al buio prima di guardare le carte.",
       "false": "Disattivo: solo Small Blind e Big Blind standard."
     },
     "runItTwice": {

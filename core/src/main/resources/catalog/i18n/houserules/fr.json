@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Recave gratuite : partie conviviale où tout joueur ruiné retrouve son tapis de départ."
     },
     "straddleEnabled": {
-      "true": "Activé : le joueur à gauche de la Grosse Blinde peut miser 2× à l’aveugle avant de voir ses cartes.",
+      "true": "Activé : à partir de 3 joueurs, le joueur à gauche de la Grosse Blinde mise automatiquement 2× à l’aveugle avant de voir ses cartes.",
       "false": "Désactivé : uniquement Petite et Grosse Blinde standard."
     },
     "runItTwice": {

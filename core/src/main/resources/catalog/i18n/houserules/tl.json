@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Libreng Rebuy: Awtomatikong pinupuno muli ang chips sa susunod na round."
     },
     "straddleEnabled": {
-      "true": "Naka-on: Ang nasa kaliwa ng Big Blind ay puwedeng maglagay ng 2× blind bago tingnan ang baraha.",
+      "true": "Naka-on: Kapag 3 o higit pa ang manlalaro, awtomatikong naglalagay ng 2× blind ang nasa kaliwa ng Big Blind bago tingnan ang baraha.",
       "false": "Naka-off: Karaniwang Small Blind at Big Blind lamang."
     },
     "runItTwice": {

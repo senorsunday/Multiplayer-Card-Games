@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Recompra gratis: modo amistoso donde quien se queda sin fichas repone su pila automáticamente."
     },
     "straddleEnabled": {
-      "true": "Activado: el asiento a la izquierda de la Ciega Grande puede poner una ciega voluntaria de 2× antes de ver cartas.",
+      "true": "Activado: con 3 o más jugadores, el asiento a la izquierda de la Ciega Grande pone automáticamente una ciega de 2× antes de ver cartas.",
       "false": "Desactivado: solo se usan Ciega Pequeña y Ciega Grande estándar."
     },
     "runItTwice": {

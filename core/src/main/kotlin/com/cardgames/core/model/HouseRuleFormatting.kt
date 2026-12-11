@@ -248,7 +248,7 @@ object HouseRuleFormatter {
                 else -> null
             }
             "straddleEnabled" -> if (selectedValue == "true") {
-                "On: The seat left of the Big Blind may post a voluntary 2× blind before seeing cards, boosting pot sizes and acting last preflop."
+                "On: With 3+ players, the seat left of the Big Blind automatically posts a 2× blind straddle before seeing cards, boosting pot sizes and acting last preflop."
             } else {
                 "Off: Standard Small Blind and Big Blind structure only."
             }

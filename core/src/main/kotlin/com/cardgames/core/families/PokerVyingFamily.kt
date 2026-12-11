@@ -1320,7 +1320,7 @@ object PokerVyingFamily : GameFamilyEngine {
         HouseRuleSpec("bettingLimit", "Betting Structure", "No-Limit, Pot-Limit, or Fixed-Limit wagering.", "NO_LIMIT", listOf("NO_LIMIT", "POT_LIMIT", "FIXED_LIMIT")),
         HouseRuleSpec("rankingSystem", "Hand Ranking", "Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi.", "STANDARD_HIGH", PokerRankingSystem.entries.map { it.name }),
         HouseRuleSpec("bankruptcyMode", "Bankruptcy & Borrowing", "Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys.", "UNLIMITED_REBUY", listOf("ELIMINATE", "BANK_LOAN", "PEER_OR_BANK_LOAN", "UNLIMITED_REBUY")),
-        HouseRuleSpec("straddleEnabled", "Under-the-Gun Straddle", "Allow optional 2x blind straddle.", "false", listOf("true", "false")),
+        HouseRuleSpec("straddleEnabled", "Under-the-Gun Straddle", "Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players).", "false", listOf("true", "false")),
         HouseRuleSpec("runItTwice", "Run It Twice", "Deal two remaining boards when all-in and split the pot.", "false", listOf("true", "false")),
         HouseRuleSpec("deucesWild", "Deuces Wild", "All Twos act as wild cards.", "false", listOf("true", "false")),
         HouseRuleSpec("jokersWild", "Jokers Wild", "Include wild Jokers.", "false", listOf("true", "false")),

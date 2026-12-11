@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Recompra grátis: jogo casual onde quem zera repõe as fichas na próxima mão."
     },
     "straddleEnabled": {
-      "true": "Ativado: o jogador à esquerda do Big Blind pode apostar 2× no escuro antes de ver as cartas.",
+      "true": "Ativado: com 3 ou mais jogadores, o jogador à esquerda do Big Blind aposta automaticamente 2× no escuro antes de ver as cartas.",
       "false": "Desativado: apenas Small Blind e Big Blind padrão."
     },
     "runItTwice": {

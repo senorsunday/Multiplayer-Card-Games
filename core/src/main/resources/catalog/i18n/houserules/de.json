@@ -282,7 +282,7 @@
       "UNLIMITED_REBUY": "Gratis-Rebuy: Lockere Heimrunde — wer pleite ist, startet nächste Runde mit vollem Stack."
     },
     "straddleEnabled": {
-      "true": "Ein: Der Spieler links vom Big Blind darf blind den doppelten Einsatz bringen und zuletzt handeln.",
+      "true": "Ein: Ab 3 Spielern bringt der Spieler links vom Big Blind automatisch blind den doppelten Einsatz und handelt zuletzt.",
       "false": "Aus: Nur normale Small- und Big-Blind-Struktur."
     },
     "runItTwice": {
