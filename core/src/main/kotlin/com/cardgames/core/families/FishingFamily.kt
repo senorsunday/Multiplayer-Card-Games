@@ -458,6 +458,12 @@ object FishingEngine {
             if (state.ruleset.boolRule("doubleAtSevenPoints", true) && pts >= 7) {
                 pts *= 2
             }
+            // Go-Stop: the winner's own Go calls add +1 each for the first two, then double per Go from the third.
+            if (state.ruleset.presetId == "go-stop-hwatu") {
+                val winnerGos = state.koiKoiCalls[winner] ?: 0
+                pts += minOf(winnerGos, 2)
+                if (winnerGos >= 3) pts *= 1 shl (winnerGos - 2).coerceAtMost(10)
+            }
             // Opponent called Koi-Koi and got caught -> 2× multiplier!
             val opponentCalledKoiKoi = state.koiKoiCalls.any { (seat, count) -> seat != winner && count > 0 }
             if (opponentCalledKoiKoi) pts *= 2
