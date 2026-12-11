@@ -170,7 +170,11 @@ class AllTenFamiliesSeamTest {
         assertEquals(setOf(5, 2), sum11.first().map { it.rank }.toSet())
         val jackSweep = FishingEngine.findPasurCaptures(c("HEARTS", 11), pasurPool)
         assertEquals(1, jackSweep.size)
-        assertEquals(3, jackSweep.first().size) // sweeps 5, 2, 8; leaves King!
+        assertEquals(
+            "Jack sweeps exactly the 5, 2 and 8, leaving the King",
+            setOf(pasurPool[0].id, pasurPool[1].id, pasurPool[3].id),
+            jackSweep.first().map { it.id }.toSet()
+        )
     }
 
     private fun idxSeed(id: String): Long = id.hashCode().toLong() and 0x7FFFFFFFL
@@ -204,6 +208,9 @@ class AllTenFamiliesSeamTest {
         val frontHigh = listOf(c("DIAMONDS", 13), c("HEARTS", 7), c("CLUBS", 6))
         assertTrue(PokerVyingEngine.isValidChinesePokerSplit(frontHigh, midPair, backFlush, holdem))
         assertFalse(PokerVyingEngine.isValidChinesePokerSplit(frontHigh, backFlush, midPair, holdem))
+        // Foul decided by the front alone: back and middle are in order, but trip Queens beat the middle pair.
+        val frontTrips = listOf(c("HEARTS", 12), c("CLUBS", 12), c("DIAMONDS", 12))
+        assertFalse(PokerVyingEngine.isValidChinesePokerSplit(frontTrips, midPair, backFlush, holdem))
 
         // Palace / Castle: 2 resets, 10 burns, 7 forces <=7
         assertTrue(SheddingClimbingEngine.isPalaceCardLegal(c("SPADES", 2), c("HEARTS", 14)))
@@ -258,6 +265,10 @@ class AllTenFamiliesSeamTest {
         val omahaHole1Heart = listOf(card("HEARTS", 13), card("SPADES", 13), card("DIAMONDS", 7), card("CLUBS", 5))
         val omahaEval = PokerVyingEngine.evaluateHand(omahaHole1Heart, board4Hearts, omaha)
         assertNotEquals(HandCategory.FLUSH, omahaEval.category)
+        // Three hearts in the hole + two on the board: a flush would need 3 hole cards, so it is only High Card.
+        val board2Hearts = listOf(card("HEARTS", 14), card("HEARTS", 4), card("CLUBS", 9), card("DIAMONDS", 6), card("SPADES", 3))
+        val omahaHole3Hearts = listOf(card("HEARTS", 13), card("HEARTS", 11), card("HEARTS", 7), card("SPADES", 2))
+        assertEquals(HandCategory.HIGH_CARD, PokerVyingEngine.evaluateHand(omahaHole3Hearts, board2Hearts, omaha).category)
 
         // Deuces Wild makes Five-of-a-Kind!
         val deucesWild = holdem.withHouseRule("deucesWild", "true")
@@ -315,14 +326,23 @@ class AllTenFamiliesSeamTest {
         assertEquals(12, st12.hands.size)
         val ai = SheddingClimbingAiPlayer(tier = 7, rng = Random(45))
         var cur = st12
-        repeat(20) {
+        var steps = 0
+        repeat(20) { step ->
             if (cur.winnerSeat == null) {
                 val seat = cur.activeSeatIndex
                 val (card, color) = ai.chooseMatchingPlay(cur, seat)
-                cur = if (card != null) SheddingClimbingEngine.playMatchingCard(cur, seat, card, color)
+                val next = if (card != null) SheddingClimbingEngine.playMatchingCard(cur, seat, card, color)
                 else SheddingClimbingEngine.drawOrAcceptPenalty(cur, seat)
+                assertNotEquals("12-seat Color Shift step $step (seat $seat) must change the deal", cur, next)
+                assertTrue(
+                    "12-seat Color Shift step $step (seat $seat) must move a card or pass the turn",
+                    next.hands != cur.hands || next.activeSeatIndex != seat
+                )
+                cur = next
+                steps++
             }
         }
+        assertTrue("12-seat Color Shift must play several turns", steps >= 12)
         assertTrue(cur.discardPile.isNotEmpty())
 
         // President / Daifugo Revolution flips rank strength order!

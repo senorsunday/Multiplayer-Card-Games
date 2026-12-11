@@ -97,9 +97,10 @@ class GameNightRecommender(private val registry: FamilyRegistry) {
     fun surpriseMe(
         filter: CatalogFilter = CatalogFilter(),
         excludeRecentIds: Set<String> = emptySet(),
-        rng: Random = Random.Default
+        rng: Random = Random.Default,
+        favoritePresetIds: Set<String> = emptySet()
     ): PresetMetadata? {
-        val matches = CatalogBrowser(registry).browse(filter).map { it.preset }
+        val matches = CatalogBrowser(registry).browse(filter, favoritePresetIds = favoritePresetIds).map { it.preset }
         if (matches.isEmpty()) return null
         val fresh = matches.filterNot { it.id in excludeRecentIds }
         val pool = fresh.ifEmpty { matches }

@@ -712,8 +712,12 @@ object DeckScaler {
             } else {
                 emptyList()
             }
+            // A retained native suit keeps its own inventory (e.g. Tarock red suits 1–4 vs black 7–10);
+            // only suits the pack does not have borrow the first suit's ranks.
+            fun templateFor(suit: String): List<Card> =
+                standardCards.filter { it.suit == suit }.ifEmpty { rankTemplate }
             if (rankTemplate.isNotEmpty()) {
-                val perCopySize = (customSuits.size * rankTemplate.size + specialCards.size).coerceAtLeast(1)
+                val perCopySize = (customSuits.sumOf { templateFor(it).size } + specialCards.size).coerceAtLeast(1)
                 val copies = if (explicitCopies != null) {
                     require(explicitCopies >= 1 && explicitCopies * perCopySize >= requiredCards) {
                         "Explicit deckCopies=$explicitCopies supplies ${explicitCopies * perCopySize} cards, fewer than required $requiredCards"
@@ -727,7 +731,7 @@ object DeckScaler {
                 for (copyIdx in 0 until copies) {
                     for (suit in customSuits) {
                         val suitTitle = suit.lowercase().replaceFirstChar { it.uppercase() }
-                        for (tmpl in rankTemplate) {
+                        for (tmpl in templateFor(suit)) {
                             val rankSuffix = tmpl.code.drop(1).ifBlank { tmpl.rank.toString() }
                             cards += Card(
                                 id = nextId++,

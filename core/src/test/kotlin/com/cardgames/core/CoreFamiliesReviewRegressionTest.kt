@@ -5,6 +5,11 @@ import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
+import com.cardgames.core.catalog.CatalogFilter
+import com.cardgames.core.catalog.GameNightRecommender
+import com.cardgames.core.catalog.GameTimeEstimator
+import com.cardgames.core.deck.DeckScaler
+import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.protocol.PausedMatchProtobufCodec
 import com.cardgames.core.tutorial.TutorialSessionController
 import org.junit.Assert.*
@@ -316,5 +321,80 @@ class CoreFamiliesReviewRegressionTest {
     fun tutorialCoachDoesNotDescribeNinetyNineForCribbage() {
         val hint = coachHintFor("cribbage", 2)
         assertFalse(hint, hint.contains("running total"))
+    }
+
+    // ---- Shedding / Bluffing / Deck / Catalog ----
+
+    @Test
+    fun guanDanRecognizesConsecutivePairs() {
+        val ruleset = rules("guan-dan")
+        val tube = listOf(5, 5, 6, 6, 7, 7).mapIndexed { i, r -> card(if (i % 2 == 0) "HEARTS" else "CLUBS", r) }
+        val combo = SheddingClimbingEngine.classifyCombo(tube, ruleset, revolution = false)
+        assertEquals(ComboKind.CONSECUTIVE_PAIRS, combo?.kind)
+        val higher = listOf(6, 6, 7, 7, 8, 8).mapIndexed { i, r -> card(if (i % 2 == 0) "SPADES" else "DIAMONDS", r) }
+        val higherCombo = SheddingClimbingEngine.classifyCombo(higher, ruleset, revolution = false)!!
+        assertTrue(SheddingClimbingEngine.canBeatClimbingPlay(higherCombo, combo, ruleset))
+        assertFalse(SheddingClimbingEngine.canBeatClimbingPlay(combo!!, higherCombo, ruleset))
+    }
+
+    @Test
+    fun cheatDealBurnsADealtQuartetAndThatSeatWinsOutright() {
+        val quartet = listOf("SPADES", "HEARTS", "DIAMONDS", "CLUBS").map { card(it, 9) }
+        val others = listOf(card("SPADES", 2), card("HEARTS", 3), card("DIAMONDS", 4), card("CLUBS", 5))
+        // Two seats, interleaved deal: seat 0 gets the four 9s.
+        val shuffled = quartet.zip(others).flatMap { (a, b) -> listOf(a, b) }
+        val deal = BluffingSocialEngine.createCheatDeal(rules("cheat"), 2, shuffled)
+        assertTrue(deal.hands.getValue(0).isEmpty())
+        assertEquals(0, deal.winnerSeat)
+    }
+
+    @Test
+    fun customSuitSubsetKeepsEachNativeSuitInventory() {
+        val deck = DeckScaler.buildScaledDeck(
+            deckSystemId = DeckSystemIds.TAROCK_54,
+            seatCount = 4,
+            cardsPerSeat = 1,
+            customSuits = listOf("SPADES", "HEARTS", "DIAMONDS")
+        ).cards
+        val native = DeckSystems.get(DeckSystemIds.TAROCK_54).buildSinglePack(0, 0)
+        for (suit in listOf("SPADES", "HEARTS", "DIAMONDS")) {
+            assertEquals(
+                native.filter { it.suit == suit }.map { it.rank }.sorted(),
+                deck.filter { it.suit == suit && it.copyIndex == 0 }.map { it.rank }.sorted()
+            )
+        }
+    }
+
+    @Test
+    fun timeEstimateKeepsAJumpInAdjustmentWithoutAnExplanation() {
+        val base = registry.getPreset("color-shift")!!
+        val preset = base.copy(defaultRuleset = base.defaultRuleset.withHouseRule("jumpInEnabled", "true"))
+        val est = GameTimeEstimator.estimate(preset, preset.defaultRuleset.withHouseRule("jumpInEnabled", "false"))
+        assertTrue(est.isAdjusted)
+    }
+
+    @Test
+    fun timeEstimateReadsDeckCopiesFromHouseRules() {
+        val preset = registry.getPreset("baccarat-punto-banco")!!
+        assertEquals("6", preset.defaultRuleset.houseRules["deckCopies"])
+        val est = GameTimeEstimator.estimate(preset, preset.defaultRuleset.copy(deckCopiesOverride = 2))
+        assertTrue("Fewer decks must not lengthen the estimate", est.adjustedMaxMinutes <= preset.estimatedDuration.maxMinutes)
+    }
+
+    @Test
+    fun timeEstimateDoesNotCallAShallowerStackDeep() {
+        val preset = registry.getPreset("seven-card-stud")!!
+        val shallower = preset.defaultRuleset.copy(startingPlayChips = preset.defaultRuleset.startingPlayChips - 100)
+        val est = GameTimeEstimator.estimate(preset, shallower)
+        assertTrue(est.adjustedMaxMinutes <= preset.estimatedDuration.maxMinutes)
+    }
+
+    @Test
+    fun surpriseMeHonorsFavoritesOnly() {
+        val pick = GameNightRecommender(registry).surpriseMe(
+            filter = CatalogFilter(favoritesOnly = true),
+            favoritePresetIds = setOf("hearts")
+        )
+        assertEquals("hearts", pick?.id)
     }
 }

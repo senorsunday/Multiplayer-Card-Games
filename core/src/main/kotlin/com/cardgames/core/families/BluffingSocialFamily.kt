@@ -68,10 +68,9 @@ object BluffingSocialEngine {
     fun createCheatDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): CheatDealState {
         val hands = (0 until seatCount).associateWith { mutableListOf<Card>() }
         shuffledCards.forEachIndexed { idx, card -> hands.getValue(idx % seatCount) += card }
-        val cleaned = hands.mapValues { (_, h) ->
-            val burned = burnFourOfAKind(h, ruleset)
-            if (burned.isEmpty()) h.toList() else burned
-        }
+        // Dealt quartets burn like any other; a seat whose whole deal burns away starts with an empty hand and wins outright.
+        val cleaned = hands.mapValues { (_, h) -> burnFourOfAKind(h, ruleset) }
+        val openingWinner = (0 until seatCount).firstOrNull { hands.getValue(it).isNotEmpty() && cleaned.getValue(it).isEmpty() }
         val validRanks = shuffledCards.map { it.rank }.distinct().sorted().ifEmpty { (2..14).toList() }
         return CheatDealState(
             ruleset = ruleset,
@@ -81,6 +80,7 @@ object BluffingSocialEngine {
             activeSeatIndex = 0,
             expectedRank = validRanks.first(),
             lastClaim = null,
+            winnerSeat = openingWinner,
             validRanks = validRanks
         )
     }

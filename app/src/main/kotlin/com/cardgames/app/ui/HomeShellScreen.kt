@@ -156,7 +156,8 @@ fun HomeShellScreen(
                                     localeTag = activeLocale.code,
                                     customNamesByPreset = customGameNames
                                 ),
-                                excludeRecentIds = recentPresetIds.toSet()
+                                excludeRecentIds = recentPresetIds.toSet(),
+                                favoritePresetIds = favoritePresetIds
                             )
                             if (pick != null) onSelectPreset(pick, pick.defaultRuleset, null)
                         },
