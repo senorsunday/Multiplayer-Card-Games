@@ -3,6 +3,7 @@ name: Signaling Server CI & Deploy
 on:
   push:
     branches: [ main, 'feat/**' ]
+    tags: [ 'v*' ]
     paths:
       - 'signaling-server/**'
       - '.github/workflows/signaling-server.yml'
