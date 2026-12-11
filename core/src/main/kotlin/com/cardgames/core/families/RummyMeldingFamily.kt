@@ -77,6 +77,8 @@ object RummyMeldingEngine {
         if (naturals.isEmpty()) return false
         val suit = naturals.first().suit
         if (naturals.any { it.suit != suit }) return false
+        // A run cannot span more than the 13 distinct ranks, however many wilds fill it.
+        if (naturals.size + wildCount > 13) return false
 
         val aceHigh = ruleset.boolRule("aceHighRuns", true)
         val aceLow = ruleset.boolRule("aceLowRuns", true)
