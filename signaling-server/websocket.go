@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -47,7 +48,29 @@ type wsConn struct {
 	writeMu     sync.Mutex
 	isClient    bool
 	readTimeout time.Duration
+
+	// Server-side outbound queue (nil for client connections). Every server-originated text frame goes
+	// through it so one stalled socket never delays deliveries to other sockets, and frames reach the
+	// peer in the order they were queued.
+	outQ        chan outFrame
+	outBytes    atomic.Int64
+	stopWriter  chan struct{}
+	writerDone  chan struct{}
+	closed      chan struct{}
+	closeOnce   sync.Once
+	stopOnce    sync.Once
+	currentRoom atomic.Value // string: room this socket is registered in ("" when none)
 }
+
+type outFrame struct {
+	room string // non-empty: drop the frame if the socket has left this room before it is written
+	data []byte
+}
+
+const (
+	maxOutboundFrames = 256
+	maxOutboundBytes  = 2 * 1024 * 1024
+)
 
 func upgradeWebSocket(w http.ResponseWriter, r *http.Request) (*wsConn, error) {
 	if r.Method != http.MethodGet {
@@ -99,7 +122,9 @@ func upgradeWebSocket(w http.ResponseWriter, r *http.Request) (*wsConn, error) {
 		_ = netConn.Close()
 		return nil, err
 	}
-	return &wsConn{conn: netConn, br: rw.Reader, bw: rw.Writer, isClient: false}, nil
+	c := &wsConn{conn: netConn, br: rw.Reader, bw: rw.Writer, isClient: false}
+	c.startWriter()
+	return c, nil
 }
 
 func dialWebSocket(addr, path string) (*wsConn, error) {
@@ -134,7 +159,7 @@ func dialWebSocket(addr, path string) (*wsConn, error) {
 			break
 		}
 	}
-	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true}, nil
+	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true, closed: make(chan struct{})}, nil
 }
 
 func computeAcceptKey(key string) string {
@@ -268,10 +293,6 @@ func (c *wsConn) WriteText(payload []byte) error {
 	return c.writeFrame(opTextFrame, payload)
 }
 
-func (c *wsConn) WriteTextLocked(payload []byte) error {
-	return c.writeFrameLocked(opTextFrame, payload)
-}
-
 func (c *wsConn) writeFrame(opcode byte, payload []byte) error {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
@@ -337,6 +358,102 @@ func (c *wsConn) writeFrameLocked(opcode byte, payload []byte) error {
 	return c.bw.Flush()
 }
 
+func (c *wsConn) startWriter() {
+	c.outQ = make(chan outFrame, maxOutboundFrames)
+	c.stopWriter = make(chan struct{})
+	c.writerDone = make(chan struct{})
+	c.closed = make(chan struct{})
+	c.currentRoom.Store("")
+	go c.writeLoop()
+}
+
+func (c *wsConn) setRoom(code string) {
+	c.currentRoom.Store(code)
+}
+
+func (c *wsConn) roomCode() string {
+	code, _ := c.currentRoom.Load().(string)
+	return code
+}
+
+// Enqueue queues a text frame without blocking. A peer that stops reading until its queue fills is
+// disconnected instead of being allowed to delay or silently lose later traffic. Connections without an
+// outbound queue (test clients) write synchronously.
+func (c *wsConn) Enqueue(room string, payload []byte) error {
+	if c.outQ == nil {
+		return c.WriteText(payload)
+	}
+	select {
+	case <-c.closed:
+		return ErrClosed
+	default:
+	}
+	if c.outBytes.Add(int64(len(payload))) > maxOutboundBytes {
+		c.outBytes.Add(-int64(len(payload)))
+		_ = c.Close()
+		return ErrClosed
+	}
+	select {
+	case c.outQ <- outFrame{room: room, data: payload}:
+		return nil
+	default:
+		c.outBytes.Add(-int64(len(payload)))
+		_ = c.Close()
+		return ErrClosed
+	}
+}
+
+func (c *wsConn) writeLoop() {
+	defer close(c.writerDone)
+	write := func(f outFrame) bool {
+		c.outBytes.Add(-int64(len(f.data)))
+		if f.room != "" && f.room != c.roomCode() {
+			return true
+		}
+		if err := c.WriteText(f.data); err != nil {
+			_ = c.Close()
+			return false
+		}
+		return true
+	}
+	for {
+		select {
+		case <-c.closed:
+			return
+		case f := <-c.outQ:
+			if !write(f) {
+				return
+			}
+		case <-c.stopWriter:
+			// Flush what is already queued (each write is bounded by its deadline), then stop.
+			for {
+				select {
+				case <-c.closed:
+					return
+				case f := <-c.outQ:
+					if !write(f) {
+						return
+					}
+				default:
+					return
+				}
+			}
+		}
+	}
+}
+
+// FlushAndClose delivers frames already queued for the peer, then closes the socket.
+func (c *wsConn) FlushAndClose() error {
+	if c.outQ != nil {
+		c.stopOnce.Do(func() { close(c.stopWriter) })
+		<-c.writerDone
+	}
+	return c.Close()
+}
+
 func (c *wsConn) Close() error {
+	if c.closed != nil {
+		c.closeOnce.Do(func() { close(c.closed) })
+	}
 	return c.conn.Close()
 }
