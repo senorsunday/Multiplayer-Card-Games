@@ -58,7 +58,7 @@
     "aceTenPointOrder": "As (11 pts) y Diez/Tres (10 pts) superan a las figuras.",
     "bowersEnabled": "La Jota de triunfo y la Jota del mismo color son los triunfos más altos.",
     "screwTheDealer": "Impide que la suma total de pujas iguale el número de bazas.",
-    "shootTheMoonMode": "Sumar +26 a los rivales o restar -26 a quien completa la jugada.",
+    "shootTheMoonMode": "Sumar +26 a los rivales o restar 26 a quien completa la jugada.",
     "bettingLimit": "Apuestas Sin límite, Límite de pozo o Límite fijo.",
     "rankingSystem": "Alta estándar, Baraja corta 6+, Lowball, Hi-Lo, Teen Patti o Badugi.",
     "bankruptcyMode": "Elige eliminación, préstamos de la banca, préstamos entre jugadores o recompra gratis.",
@@ -161,7 +161,7 @@
     "TURNED_UP": "Carta volteada",
     "NO_TRUMP": "Sin triunfo",
     "ADD_OTHERS": "Sumar +26 a rivales",
-    "SUBTRACT_SELF": "Restar -26 a ti mismo",
+    "SUBTRACT_SELF": "Restar 26 a ti mismo",
     "NO_LIMIT": "Sin límite",
     "POT_LIMIT": "Límite de pozo",
     "FIXED_LIMIT": "Límite fijo",
@@ -239,7 +239,7 @@
     },
     "shootTheMoonMode": {
       "ADD_OTHERS": "Sumar +26 a rivales: capturar todos los Corazones y la Q♠ añade 26 puntos a cada oponente mientras tú sumas 0.",
-      "SUBTRACT_SELF": "Restar -26 a ti mismo: capturar todas las penalizaciones resta 26 puntos directamente a tu marcador."
+      "SUBTRACT_SELF": "Restar 26 a ti mismo: capturar todas las penalizaciones resta 26 puntos directamente a tu marcador."
     },
     "mustFollowSuit": {
       "true": "Activado: debes jugar del palo de salida si tienes; solo al quedarte sin él puedes fallar o descartar.",

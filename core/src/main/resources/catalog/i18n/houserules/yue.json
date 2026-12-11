@@ -161,7 +161,7 @@
     "TURNED_UP": "翻牌定王牌",
     "NO_TRUMP": "無王牌",
     "ADD_OTHERS": "對手各加 +26 分",
-    "SUBTRACT_SELF": "自己減 -26 分",
+    "SUBTRACT_SELF": "自己減 26 分",
     "NO_LIMIT": "無限注",
     "POT_LIMIT": "底池限注",
     "FIXED_LIMIT": "固定限注",
@@ -239,7 +239,7 @@
     },
     "shootTheMoonMode": {
       "ADD_OTHERS": "對手各加 +26 分：食晒全部紅心同葵扇Q時，每個對手各加26罰分而你計0分。",
-      "SUBTRACT_SELF": "自己減 -26 分：食晒全部罰分牌時，直接幫自己總分扣減26分。"
+      "SUBTRACT_SELF": "自己減 26 分：食晒全部罰分牌時，直接幫自己總分扣減26分。"
     },
     "mustFollowSuit": {
       "true": "開啟：只要手上有領出花色就必須跟花；斷花先可以用王牌殺或者墊牌。",

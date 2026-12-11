@@ -58,7 +58,7 @@
     "aceTenPointOrder": "Ás (11 pts) e Dez/Três (10 pts) vencem figuras.",
     "bowersEnabled": "Valete de trunfo e Valete da mesma cor viram os maiores trunfos.",
     "screwTheDealer": "Impede que a soma das apostas iguale o total de vazas.",
-    "shootTheMoonMode": "Somar +26 aos rivais ou subtrair -26 de você.",
+    "shootTheMoonMode": "Somar +26 aos rivais ou subtrair 26 de você.",
     "bettingLimit": "Apostas Sem limite, Limite do pote ou Limite fixo.",
     "rankingSystem": "Alta padrão, Baralho curto 6+, Lowball, Hi-Lo, Teen Patti ou Badugi.",
     "bankruptcyMode": "Eliminação, empréstimo do banco, entre jogadores ou recompra grátis.",
@@ -161,7 +161,7 @@
     "TURNED_UP": "Carta virada",
     "NO_TRUMP": "Sem trunfo",
     "ADD_OTHERS": "Somar +26 aos rivais",
-    "SUBTRACT_SELF": "Subtrair -26 de você",
+    "SUBTRACT_SELF": "Subtrair 26 de você",
     "NO_LIMIT": "Sem limite",
     "POT_LIMIT": "Limite do pote",
     "FIXED_LIMIT": "Limite fixo",
@@ -239,7 +239,7 @@
     },
     "shootTheMoonMode": {
       "ADD_OTHERS": "Somar +26 aos rivais: capturar todas as Copas e a Q♠ adiciona 26 pontos a cada oponente.",
-      "SUBTRACT_SELF": "Subtrair -26 de você: desconta 26 pontos diretamente do seu placar."
+      "SUBTRACT_SELF": "Subtrair 26 de você: desconta 26 pontos diretamente do seu placar."
     },
     "mustFollowSuit": {
       "true": "Ativado: você deve jogar do naipe puxado se tiver; só sem ele pode cortar ou descartar.",

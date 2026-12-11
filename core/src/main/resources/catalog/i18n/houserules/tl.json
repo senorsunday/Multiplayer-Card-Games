@@ -58,7 +58,7 @@
     "aceTenPointOrder": "Mas mataas ang Ace (11 pts) at Ten/Tres (10 pts) sa mga face card.",
     "bowersEnabled": "Ang Jack ng trump at kaparehong kulay na Jack ang pinakamataas.",
     "screwTheDealer": "Pinipigilang magkapantay ang kabuuang bid at bilang ng tricks.",
-    "shootTheMoonMode": "Dagdag +26 sa mga kalaban o bawas -26 sa sarili.",
+    "shootTheMoonMode": "Dagdag +26 sa mga kalaban o bawas 26 sa sarili.",
     "bettingLimit": "Walang Limit, Limit ng Pot, o Nakatakdang Limit.",
     "rankingSystem": "Karaniwang Mataas, Maikling Deck 6+, Lowball, Hi-Lo, Teen Patti, o Badugi.",
     "bankruptcyMode": "Tanggal kapag ubos, utang sa bangko, utang sa manlalaro, o libreng rebuy.",
@@ -161,7 +161,7 @@
     "TURNED_UP": "Binuksang Baraha",
     "NO_TRUMP": "Walang Trump",
     "ADD_OTHERS": "Dagdag +26 sa mga Kalaban",
-    "SUBTRACT_SELF": "Bawas -26 sa Sarili",
+    "SUBTRACT_SELF": "Bawas 26 sa Sarili",
     "NO_LIMIT": "Walang Limit",
     "POT_LIMIT": "Limit ng Pot",
     "FIXED_LIMIT": "Nakatakdang Limit",
@@ -239,7 +239,7 @@
     },
     "shootTheMoonMode": {
       "ADD_OTHERS": "Dagdag +26 sa mga Kalaban: Kapag nakuha mo lahat ng Hearts at Q♠, +26 parusa sa bawat kalaban habang 0 ka.",
-      "SUBTRACT_SELF": "Bawas -26 sa Sarili: Ibawas ang 26 puntos mula sa sarili mong iskor kapag nakuha lahat ng parusang baraha."
+      "SUBTRACT_SELF": "Bawas 26 sa Sarili: Ibawas ang 26 puntos mula sa sarili mong iskor kapag nakuha lahat ng parusang baraha."
     },
     "mustFollowSuit": {
       "true": "Naka-on: Kailangang sundan ang unang suit kung mayroon ka; kapag ubos lang puwedeng mag-trump o magtapon.",
