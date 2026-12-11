@@ -191,11 +191,16 @@ class LocalPersistenceRepository(
 
     override fun discardUnreadableSecrets() {
         if (loadSecretsResult() !is SecretsLoadResult.Failed) return
+        // Delete the key first: if that fails, the unreadable file stays, and so does the recovery
+        // screen, so the player can try again. The next save mints a fresh key.
+        try {
+            SecretStorageCipher.deleteKeystoreKey()
+        } catch (e: Exception) {
+            throw java.io.IOException("Could not delete the old secrets key", e)
+        }
         if (secretsFile.exists() && !secretsFile.delete()) {
             throw java.io.IOException("Could not delete the unreadable secrets file")
         }
-        // The old Keystore key can no longer decrypt anything useful; let the next save mint a fresh one.
-        SecretStorageCipher.deleteKeystoreKey()
     }
 
     /**

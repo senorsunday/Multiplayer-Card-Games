@@ -86,7 +86,7 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
-    fun compositeRoutesPerMemberAndForwardsAcrossMembers() {
+    fun compositeRoutesPerMember() {
         val lan = InMemoryTransportHub(starHostPeerId = "hub")
         val relay = InMemoryTransportHub()
         val composite = CompositePeerTransport("hub")
@@ -107,28 +107,16 @@ class MixedSeatConnectionsTest {
         assertEquals(TransportChannelKind.LOCAL_LAN, composite.kindOf("bob"))
         assertEquals(setOf("bob", "dan"), composite.connectedPeerIds())
 
-        composite.forwardToOtherMembers("bob", move)
-        assertEquals("Bob's move reaches the relay Player", listOf<TableMessage>(move), danGot)
-        assertTrue("Bob doesn't get his own move back", bobGot.isEmpty())
-
         composite.sendToPeer("dan", TableMessage.ResyncRequest("m", "hub", "Hub"))
-        assertEquals(2, danGot.size)
+        assertEquals(1, danGot.size)
         assertTrue(bobGot.isEmpty())
 
         composite.broadcast(move)
         assertEquals(1, bobGot.size)
-        assertEquals(3, danGot.size)
-
-        // On a star member, a second guest only hears the first through the Hub.
-        val eve = lan.createTransport("eve")
-        val eveGot = mutableListOf<TableMessage>()
-        eve.setMessageListener { _, m -> eveGot += m }
-        composite.forwardToOtherMembers("bob", move)
-        assertEquals(listOf<TableMessage>(move), eveGot)
-        assertEquals("Bob still never hears himself", 1, bobGot.size)
+        assertEquals(2, danGot.size)
 
         composite.removeMember(TransportChannelKind.INTERNET_WEBRTC)
-        assertEquals(setOf("bob", "eve"), composite.connectedPeerIds())
+        assertEquals(setOf("bob"), composite.connectedPeerIds())
     }
 
     @Test

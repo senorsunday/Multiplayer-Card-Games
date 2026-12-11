@@ -11,17 +11,20 @@ import java.util.concurrent.ConcurrentHashMap
  * - A message to one peer goes out on the member that peer was last heard on (or that lists it as
  *   connected).
  * - A broadcast goes out on every member.
- * - [forwardToOtherMembers] lets the Hub pass a peer's move on to every other Player: a peer on
+ * - The Hub doesn't pass moves on: each Guest learns them from its next Seat View. (A peer on
  *   Nearby can't reach a peer on the relay, and on a star member (Wi-Fi, USB, Nearby, a star relay
- *   room) guests only reach the Hub.
+ *   room) guests only reach the Hub.)
  *
  * Members can be added or removed mid-Match when a Player switches connection.
  */
 class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
     private val members = ConcurrentHashMap<TransportChannelKind, PeerTransport>()
     private val heardOn = ConcurrentHashMap<String, TransportChannelKind>()
-    /** Members whose guests only reach the Hub, so the Hub passes moves between them too. */
+    /** Members whose guests only reach the Hub. */
     private val starMembers = ConcurrentHashMap.newKeySet<TransportChannelKind>()
+
+    /** Guards route changes and disconnect decisions together. */
+    private val routeLock = Any()
 
     @Volatile private var messageListener: (String, TableMessage) -> Unit = { _, _ -> }
     @Volatile private var onPeerDisconnected: (String) -> Unit = {}
@@ -41,17 +44,28 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         val previous = members.put(kind, member)
         member.setMessageListener { from, msg ->
             if (members[kind] !== member) return@setMessageListener
-            if (from.isNotBlank()) heardOn[from] = kind
+            if (from.isNotBlank()) synchronized(routeLock) { heardOn[from] = kind }
             messageListener(from, msg)
         }
         member.setConnectionLifecycleListener(
             onPeerDisconnected = { peer ->
                 if (members[kind] !== member) return@setConnectionLifecycleListener
-                // A peer that moved to another member already speaks there; ignore the old link closing.
-                val lastKind = heardOn[peer]
-                if (lastKind != null && lastKind != kind) return@setConnectionLifecycleListener
-                heardOn.remove(peer)
-                onPeerDisconnected(peer)
+                // Route changes and this decision happen under one lock, so a message that just moved the
+                // peer to another member can't be undone by the old link closing.
+                val gone = synchronized(routeLock) {
+                    val lastKind = heardOn[peer]
+                    // A peer that moved to another member already speaks there; ignore the old link closing.
+                    if (lastKind != null && lastKind != kind) return@synchronized false
+                    val stillReached = members.entries.firstOrNull { (k, m) -> k != kind && peer in m.connectedPeerIds() }?.key
+                    if (stillReached != null) {
+                        heardOn[peer] = stillReached
+                        false
+                    } else {
+                        heardOn.remove(peer)
+                        true
+                    }
+                }
+                if (gone) onPeerDisconnected(peer)
             },
             onReconnected = {
                 if (members[kind] !== member) return@setConnectionLifecycleListener
@@ -87,23 +101,6 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
 
     override fun broadcast(message: TableMessage) {
         for (member in members.values) member.broadcast(message)
-    }
-
-    /**
-     * Passes [message] from [fromPeerId] on to every other peer that didn't get it directly: all of
-     * the other members, plus the sender's own member when that member is a star. On a mesh member
-     * the other guests already have it.
-     */
-    fun forwardToOtherMembers(fromPeerId: String, message: TableMessage) {
-        val source = kindOf(fromPeerId)
-        for ((kind, member) in members) {
-            when {
-                kind != source -> member.broadcast(message)
-                kind in starMembers -> member.connectedPeerIds()
-                    .filter { it != fromPeerId && it != localPeerId }
-                    .forEach { member.sendToPeer(it, message) }
-            }
-        }
     }
 
     override fun setMessageListener(listener: (fromPeerId: String, message: TableMessage) -> Unit) {
