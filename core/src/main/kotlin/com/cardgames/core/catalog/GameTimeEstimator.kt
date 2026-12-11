@@ -102,8 +102,10 @@ object GameTimeEstimator {
         }
 
         // 4. Deck copies override (multi-deck chaos)
-        val defaultCopies = defaultRuleset.deckCopiesOverride ?: 1
-        val activeCopies = ruleset.deckCopiesOverride ?: defaultCopies
+        // Same precedence as the controller: explicit override, then the preset's deckCopies house rule, then one pack.
+        fun copiesOf(r: Ruleset): Int? = r.deckCopiesOverride ?: r.houseRules["deckCopies"]?.toIntOrNull()
+        val defaultCopies = copiesOf(defaultRuleset) ?: 1
+        val activeCopies = copiesOf(ruleset) ?: defaultCopies
         if (activeCopies != defaultCopies) {
             val copyFactor = (1.0 + (activeCopies - defaultCopies) * 0.35).coerceIn(0.65, 2.40)
             multiplier *= copyFactor
@@ -146,12 +148,15 @@ object GameTimeEstimator {
             if (activeChips != defaultChips && activeChips > 0L) {
                 val startingBet = PokerVyingEngine.effectiveStartingBet(ruleset).coerceAtLeast(1L)
                 val stackMultiple = activeChips.toDouble() / startingBet.toDouble()
+                val defaultBet = PokerVyingEngine.effectiveStartingBet(defaultRuleset).coerceAtLeast(1L)
+                val defaultMultiple = defaultChips.toDouble() / defaultBet.toDouble()
+                // Only a stack deeper (or shallower) than the preset's own default changes the estimate.
                 when {
-                    stackMultiple >= 100.0 -> {
+                    stackMultiple >= 100.0 && stackMultiple > defaultMultiple -> {
                         multiplier *= 1.25
                         factors += GameplayLocalization.time("deepStacks", localeTag)
                     }
-                    stackMultiple <= 20.0 -> {
+                    stackMultiple <= 20.0 && stackMultiple < defaultMultiple -> {
                         multiplier *= 0.78
                         factors += GameplayLocalization.time("shortStacks", localeTag)
                     }
@@ -355,7 +360,8 @@ object GameTimeEstimator {
         }
 
         val clampedMultiplier = multiplier.coerceIn(0.40, 3.0)
-        val hasChange = factors.isNotEmpty() && kotlin.math.abs(clampedMultiplier - 1.0) >= 0.03
+        // Every multiplier change counts, even from a rule branch that adds no explanation factor.
+        val hasChange = kotlin.math.abs(clampedMultiplier - 1.0) >= 0.03
 
         val adjMin: Int
         val adjMax: Int

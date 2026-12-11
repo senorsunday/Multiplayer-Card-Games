@@ -16,6 +16,7 @@ enum class ComboKind(val weight: Int) {
     PAIR(2),
     TRIPLE(3),
     STRAIGHT(4),
+    CONSECUTIVE_PAIRS(4),
     FLUSH(5),
     FULL_HOUSE(6),
     FOUR_PLUS_ONE(7),
@@ -523,12 +524,29 @@ object SheddingClimbingEngine {
                     }
                     cards.size == 5 && sameSuit ->
                         ClimbingCombo(ComboKind.FLUSH, sorted, topRank, topSuit)
+                    ruleset.presetId == "guan-dan" && guanDanTubeTopRank(cards) != null ->
+                        ClimbingCombo(ComboKind.CONSECUTIVE_PAIRS, sorted, guanDanTubeTopRank(cards)!!, topSuit)
                     isConsecutive ->
                         ClimbingCombo(ComboKind.STRAIGHT, sorted, topRank, topSuit)
                     else -> null
                 }
             }
         }
+    }
+
+    /**
+     * Guan Dan "tube": three pairs of consecutive ranks (e.g. 5-5-6-6-7-7; Ace may also play low as A-A-2-2-3-3).
+     * Returns the top rank of the run (3 for an Ace-low tube), or null when [cards] is not a tube.
+     */
+    private fun guanDanTubeTopRank(cards: List<Card>): Int? {
+        if (cards.size != 6 || cards.any { it.suit == "JOKER" }) return null
+        val counts = cards.groupingBy { it.rank }.eachCount()
+        if (counts.size != 3 || counts.values.any { it != 2 }) return null
+        fun consecutive(ranks: List<Int>) = ranks.zipWithNext().all { (a, b) -> b == a + 1 }
+        val high = counts.keys.sorted()
+        if (consecutive(high)) return high.last()
+        val aceLow = counts.keys.map { if (it == 14) 1 else it }.sorted()
+        return if (consecutive(aceLow)) aceLow.last() else null
     }
 
     fun canBeatClimbingPlay(candidate: ClimbingCombo, previous: ClimbingCombo?, ruleset: Ruleset): Boolean {
@@ -617,6 +635,17 @@ object SheddingClimbingEngine {
                     val slice = ranks.subList(i, i + len)
                     if (slice.last() - slice.first() == len - 1) {
                         val pick = slice.map { r -> byRank.getValue(r).maxBy { climbingSuitOrder(it, ruleset) } }
+                        val combo = classifyCombo(pick, ruleset, rev)
+                        if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return pick
+                    }
+                }
+            }
+            ComboKind.CONSECUTIVE_PAIRS -> {
+                val pairsByRank = hand.filter { it.suit != "JOKER" }.groupBy { it.rank }.filterValues { it.size >= 2 }
+                for (low in 1..12) {
+                    val ranks = (low..low + 2).map { if (it == 1) 14 else it }
+                    if (ranks.all { it in pairsByRank }) {
+                        val pick = ranks.flatMap { pairsByRank.getValue(it).take(2) }
                         val combo = classifyCombo(pick, ruleset, rev)
                         if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return pick
                     }
@@ -1261,7 +1290,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "matatu-uganda", "Matatu (Ugandan Seven-Card Shedding)", "Uganda & East Africa's national 52-card shedding favorite with 7-card hands, a face-up 'Kikopo' Cutter trump card, +2 Twos, Jump Jacks, and Ace suit calls!",
             DeckSystemIds.FRENCH_52, 2, 6, setOf(2, 4), "Africa", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "14", "twosDrawTwo" to "true", "jacksSkip" to "true", "cutterTrumpEnabled" to "true"),
-            "Empty your 7-card Hand first—or hold the lowest point count when the Stock runs dry!", "Match suit or rank; 2=+2 draw, J/8=Jump, A=change suit, and 7 of the Cutter suit ('Kikopo') ends the round on the spot!", "First to 0 cards wins (or lowest leftover hand points if ended via the 7 Cutter card!).",
+            "Empty your 7-card Hand first—or hold the lowest point count when the 7 Cutter card ends the round!", "Match suit or rank; 2=+2 draw, J/8=Jump, A=change suit, and 7 of the Cutter suit ('Kikopo') ends the round on the spot! When the Stock runs dry, the discard pile is reshuffled into a new Stock.", "First to 0 cards wins (or lowest leftover hand points if ended via the 7 Cutter card!).",
             setOf("kenyan-kadi", "west-african-shapes", "crazy-eights")
         ),
         sheddingPreset(
