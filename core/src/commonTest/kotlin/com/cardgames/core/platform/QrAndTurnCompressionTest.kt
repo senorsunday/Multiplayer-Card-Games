@@ -85,4 +85,48 @@ class QrAndTurnCompressionTest {
         val asBytes = alnum.lowercase()
         assertTrue(QrCodeEncoder.encode(alnum).version < QrCodeEncoder.encode(asBytes).version)
     }
+
+    @Test
+    fun cameraDecoderCorrectsPerspectiveOnDenseCodes() {
+        val text = "MCGT2Q:" + Base45.encode(ByteArray(300) { (it * 37 + 11).toByte() })
+        val m = QrCodeEncoder.encode(text)
+        assertTrue(m.version >= 10)
+        // A phone held below and to one side: the far edge of the code is about a fifth narrower.
+        val w = 640
+        val corners = doubleArrayOf(49.0, 37.0, 591.0, 49.0, 537.0, 579.0, 116.0, 591.0)
+        val inv = solveHomography(corners, doubleArrayOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0))
+        val quiet = 4
+        val total = m.size + 2 * quiet
+        val lum = ByteArray(w * w)
+        for (y in 0 until w) for (x in 0 until w) {
+            val d = inv[6] * x + inv[7] * y + 1
+            val u = (inv[0] * x + inv[1] * y + inv[2]) / d
+            val v = (inv[3] * x + inv[4] * y + inv[5]) / d
+            val mc = kotlin.math.floor(u * total).toInt() - quiet
+            val mr = kotlin.math.floor(v * total).toInt() - quiet
+            val dark = u in 0.0..1.0 && v in 0.0..1.0 && mr in 0 until m.size && mc in 0 until m.size && m.isDark(mc, mr)
+            lum[y * w + x] = if (dark) 20 else 235.toByte()
+        }
+        assertEquals(text, QrCodeDecoder.decodeGrayscale(lum, w, w))
+    }
+
+    private fun solveHomography(src: DoubleArray, dst: DoubleArray): DoubleArray {
+        val a = Array(8) { DoubleArray(9) }
+        for (i in 0 until 4) {
+            val x = src[2 * i]; val y = src[2 * i + 1]; val u = dst[2 * i]; val v = dst[2 * i + 1]
+            a[2 * i] = doubleArrayOf(x, y, 1.0, 0.0, 0.0, 0.0, -u * x, -u * y, u)
+            a[2 * i + 1] = doubleArrayOf(0.0, 0.0, 0.0, x, y, 1.0, -v * x, -v * y, v)
+        }
+        for (c in 0 until 8) {
+            var p = c
+            for (r in c + 1 until 8) if (kotlin.math.abs(a[r][c]) > kotlin.math.abs(a[p][c])) p = r
+            val t = a[c]; a[c] = a[p]; a[p] = t
+            for (r in 0 until 8) {
+                if (r == c) continue
+                val f = a[r][c] / a[c][c]
+                for (k in c until 9) a[r][k] -= f * a[c][k]
+            }
+        }
+        return DoubleArray(8) { a[it][8] / a[it][it] }
+    }
 }
