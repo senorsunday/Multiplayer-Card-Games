@@ -1231,14 +1231,16 @@ fun AdaptiveTableScreen(
                         }
                         // Publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
                         if (snapshot.visibleSeatCards.isNotEmpty()) {
-                            val visibleSectionTitle = when {
-                                com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset) ->
-                                    GameplayLocalization.balance("openHandsTitle", loc)
+                            val ruleRowsTitle = when {
                                 snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
                                 snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
                                 snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
                                 else -> GameplayLocalization.tableUi("boardCards", loc)
                             }
+                            // Open Hands rows are live hands, so they get their own label apart from melds or up-cards.
+                            val openHandsTitle = GameplayLocalization.balance("openHandsTitle", loc)
+                            fun rowTitle(row: com.cardgames.core.engine.RevealedSeatCards) = if (row.isOpenHand) openHandsTitle else ruleRowsTitle
+                            val visibleSectionTitle = snapshot.visibleSeatCards.map { rowTitle(it) }.distinct().joinToString(" • ")
                             Surface(
                                 shape = MaterialTheme.shapes.large,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1272,9 +1274,9 @@ fun AdaptiveTableScreen(
                                         val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true
                                         val youTag = GameplayLocalization.tableUi("youBadge", loc)
                                         val rowHeading = if (seatVis.isViewer) {
-                                            "${seatVis.displayName} ($youTag) • $visibleSectionTitle"
+                                            "${seatVis.displayName} ($youTag) • ${rowTitle(seatVis)}"
                                         } else {
-                                            "${seatVis.displayName} • $visibleSectionTitle"
+                                            "${seatVis.displayName} • ${rowTitle(seatVis)}"
                                         }
                                         val viewerCombined = if (seatVis.isViewer) {
                                             val faceUpOwnHand = snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }

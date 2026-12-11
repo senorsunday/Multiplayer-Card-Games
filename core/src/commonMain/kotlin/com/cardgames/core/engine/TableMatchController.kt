@@ -38,7 +38,9 @@ data class RevealedSeatCards(
     val displayName: String,
     val cards: List<Card>,
     val statusNote: String? = null,
-    val isViewer: Boolean = false
+    val isViewer: Boolean = false,
+    /** True for a row added by the Open Hands house rule (a Player's live hand, not a public meld or up-card). */
+    val isOpenHand: Boolean = false
 )
 
 /**
@@ -2600,7 +2602,8 @@ class TableMatchController(
                     displayName = seat.displayName,
                     cards = cards,
                     statusNote = GameplayLocalization.balance("openHandNote", loc),
-                    isViewer = false
+                    isViewer = false,
+                    isOpenHand = true
                 )
             }
         } else ruleRevealedSeatCards

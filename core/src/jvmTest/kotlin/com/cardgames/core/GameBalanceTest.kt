@@ -125,6 +125,7 @@ class GameBalanceTest {
         val snap = ctrl.snapshot(defaultViewerSeat = 0)
         val shown = snap.visibleSeatCards.map { it.seatIndex }.toSet()
         assertEquals(setOf(1, 2, 3), shown)
+        assertTrue(snap.visibleSeatCards.all { it.isOpenHand })
         for (vis in snap.visibleSeatCards) {
             assertEquals(ctrl.snapshot(defaultViewerSeat = vis.seatIndex, forceViewerSeat = true).handCards, vis.cards)
         }
