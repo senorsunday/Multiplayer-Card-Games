@@ -160,6 +160,20 @@ type room struct {
 	hostName   string
 	peers      map[string]*wsConn
 	lastActive time.Time
+	// emptySince is set when the last socket leaves. The room stays (unlisted) for
+	// EmptyRoomReconnectGrace so a host or guest that briefly lost connectivity can rejoin.
+	emptySince time.Time
+}
+
+// EmptyRoomReconnectGrace is how long a room with no sockets is kept for reconnects.
+const EmptyRoomReconnectGrace = 2 * time.Minute
+
+// roomExpired reports whether a room should be removed: idle past the TTL, or empty past the reconnect grace.
+func (s *SignalingServer) roomExpired(rm *room, now time.Time) bool {
+	if now.Sub(rm.lastActive) > s.roomTTL {
+		return true
+	}
+	return len(rm.peers) == 0 && !rm.emptySince.IsZero() && now.Sub(rm.emptySince) > EmptyRoomReconnectGrace
 }
 
 const (
@@ -462,7 +476,7 @@ func (s *SignalingServer) CleanupExpiredRooms() int {
 	now := s.nowFunc()
 	removed := 0
 	for code, rm := range s.rooms {
-		if now.Sub(rm.lastActive) > s.roomTTL {
+		if s.roomExpired(rm, now) {
 			for _, conn := range rm.peers {
 				_ = conn.Close()
 			}
@@ -774,7 +788,7 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 	if s.maxRooms > 0 && len(s.rooms) >= s.maxRooms {
 		// Evict expired rooms first before rejecting new room creation.
 		for code, rm := range s.rooms {
-			if now.Sub(rm.lastActive) > s.roomTTL {
+			if s.roomExpired(rm, now) {
 				for _, c := range rm.peers {
 					_ = c.Close()
 				}
@@ -822,7 +836,7 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn)
 	if !exists {
 		return joinResult{}, nil, "room not found"
 	}
-	if s.nowFunc().Sub(rm.lastActive) > s.roomTTL {
+	if s.roomExpired(rm, s.nowFunc()) {
 		for _, c := range rm.peers {
 			_ = c.Close()
 		}
@@ -877,6 +891,7 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn)
 	}
 	rm.peers[peerID] = conn
 	rm.lastActive = s.nowFunc()
+	rm.emptySince = time.Time{}
 
 	peerIDs := make([]string, 0, len(rm.peers))
 	for id := range rm.peers {
@@ -956,7 +971,10 @@ func (s *SignalingServer) removePeer(code, peerID string, conn *wsConn) {
 		remaining = append(remaining, c)
 	}
 	if len(rm.peers) == 0 {
-		delete(s.rooms, code)
+		// Keep the room (unlisted) for a short reconnect window instead of deleting it and
+		// its host token; cleanup and capacity eviction remove it once the grace passes.
+		rm.isPublic = false
+		rm.emptySince = s.nowFunc()
 	}
 	s.mu.Unlock()
 
