@@ -352,7 +352,70 @@ class TableMatchController(
 
     fun currentDealSeed(): Long = currentDealSeed
 
-    fun currentActionHistory(): List<String> = dealActionHistory.toList()
+    /**
+     * Moves made this Deal. On a [isSeatViewMirror] table the Hub's moves aren't known here, only
+     * how many there were: they show as empty entries, followed by this device's own moves the Hub
+     * hasn't answered yet.
+     */
+    fun currentActionHistory(): List<String> {
+        val m = mirror ?: return dealActionHistory.toList()
+        return List(m.position) { "" } + m.pending
+    }
+
+    /** A Guest's table: what the Hub's latest Seat View shows, with moves sent back as intents. */
+    private class SeatViewMirror(var view: TableUiSnapshot, var position: Int) {
+        val pending = mutableListOf<String>()
+    }
+
+    private var mirror: SeatViewMirror? = null
+
+    /**
+     * True on a Guest's table that follows the Hub's Seat Views ([applySeatView]) instead of running
+     * the deal: it never sees the deal seed or other Players' hidden cards. Moves made here are
+     * recorded in [currentActionHistory] for the Guest to send; the Hub applies them and answers
+     * with a new Seat View.
+     */
+    val isSeatViewMirror: Boolean get() = mirror != null
+
+    /**
+     * Shows the Hub's latest [view] of this table, [position] moves into Deal [TableUiSnapshot.dealNumber].
+     * Returns false when the view needs a new table (a different Match, game or Seats).
+     */
+    fun applySeatView(view: TableUiSnapshot, position: Int): Boolean {
+        val m = mirror ?: return false
+        if (view.matchId != matchId || view.preset.id != preset.id || view.seats != seats) return false
+        m.view = view
+        m.position = position
+        m.pending.clear()
+        syncFromSeatView(view)
+        return true
+    }
+
+    private fun syncFromSeatView(view: TableUiSnapshot) {
+        ruleset = view.ruleset
+        dealNumber = view.dealNumber
+        cumulativeScores.clear()
+        cumulativeScores.putAll(view.cumulativeScores)
+        botHeldSeats.clear()
+        botHeldSeats.addAll(view.botHeldSeats)
+        seatChipStacks.clear()
+        seatChipStacks.putAll(view.seatChipStacks)
+        eliminatedSeats.clear()
+        eliminatedSeats.addAll(view.eliminatedSeats)
+        dealScoreLedger.clear()
+        dealScoreLedger.addAll(view.dealScoreLedger)
+        matchChampionSeat = view.matchChampionSeat
+    }
+
+    /** Records a move made on a [isSeatViewMirror] table, for the Hub to apply. */
+    private fun mirrorIntent(m: SeatViewMirror, seatIndex: Int, entry: String): PlayResult {
+        if (seatIndex != m.view.viewingSeatIndex || m.view.isSpectatorView) {
+            return PlayResult(false, "You can only move for your own Seat.")
+        }
+        if (m.pending.isNotEmpty()) return PlayResult(false, "Waiting for the host…")
+        m.pending += entry
+        return PlayResult(true)
+    }
 
     private fun locLog(key: String, englishFallback: String, vararg args: Any?): String =
         if (localeTag == "en") englishFallback else GameplayLocalization.log(key, localeTag, *args)
@@ -526,7 +589,7 @@ class TableMatchController(
      * unfinished deal that can be deterministically rolled back (Issue #48).
      */
     fun canUndoLastHumanMove(): Boolean {
-        if (playMode != PlayMode.SOLO_AI || isDealComplete()) return false
+        if (mirror != null || playMode != PlayMode.SOLO_AI || isDealComplete()) return false
         return dealActionHistory.any { entry ->
             val parts = entry.split(":", limit = 3)
             parts.size >= 3 && parts[1].toIntOrNull() == 0
@@ -573,6 +636,8 @@ class TableMatchController(
     private fun computeDeckSizing(n: Int): Triple<Int, Int, Int?> = deckSizingFor(preset, ruleset, n)
 
     fun startNewDeal(explicitSeed: Long? = null, explicitDealNumber: Int? = null) {
+        // A Guest's next Deal comes from the Hub.
+        if (mirror != null) return
         pendingRuleset?.let { ruleset = it }
         pendingRuleset = null
         dealNumber = explicitDealNumber ?: (dealNumber + 1)
@@ -873,6 +938,10 @@ class TableMatchController(
      * actionable human-readable rejection reason whenever a move is not legal (Issue #21).
      */
     fun playSelectedCardsWithResult(seatIndex: Int, cards: List<Card>): PlayResult {
+        mirror?.let { m ->
+            if (cards.isEmpty()) return PlayResult(false, GameplayLocalization.hint("cardCannotPlay", localeTag))
+            return mirrorIntent(m, seatIndex, "PLAY:$seatIndex:${cards.joinToString(",") { it.id.toString() }}")
+        }
         val loc = this.localeTag
         if (isDealComplete()) {
             return PlayResult(false, GameplayLocalization.hint("dealComplete", loc))
@@ -1164,6 +1233,7 @@ class TableMatchController(
     }
 
     fun triggerAction(seatIndex: Int, actionId: String): Boolean {
+        mirror?.let { m -> return mirrorIntent(m, seatIndex, "ACT:$seatIndex:$actionId").accepted }
         val isNextDealAction = actionId == "NEXT_DEAL" || actionId.startsWith("NEXT_DEAL:")
         val isPostDealBankrollAction = actionId == "BORROW_BANK" ||
             actionId.startsWith("BORROW_PEER_") ||
@@ -1541,7 +1611,8 @@ class TableMatchController(
      * Returns true if an automated action was executed.
      */
     fun stepAiTurnIfNeeded(): Boolean {
-        if (isDealComplete()) return false
+        // A Guest's table never plays: the Hub runs every Bot.
+        if (mirror != null || isDealComplete()) return false
         val seatIdx = activeSeatIndex()
         val seat = seats.firstOrNull { it.seatIndex == seatIdx } ?: return false
         if (!seat.isAi && seatIdx !in botHeldSeats) return false
@@ -1553,7 +1624,7 @@ class TableMatchController(
      * Prefers safe passive actions (Check/Fold in Poker, Stand in Blackjack) without converting the seat to AI.
      */
     fun autoPlayForTimeout(seatIndex: Int): Boolean {
-        if (isDealComplete()) return false
+        if (mirror != null || isDealComplete()) return false
         if (activeSeatIndex() != seatIndex) return false
         val seat = seats.firstOrNull { it.seatIndex == seatIndex } ?: return false
         log(locLog("timeoutAutoPlayFormat", "${seat.displayName} turn timer expired — auto-playing", seat.displayName))
@@ -1838,6 +1909,7 @@ class TableMatchController(
     }
 
     fun currentPhase(): TablePhase = when {
+        mirror != null -> mirror!!.view.phase
         isDealComplete() -> TablePhase.DEAL_COMPLETE
         trickBiddingState != null -> TablePhase.BIDDING
         heartsPassState != null -> TablePhase.PASSING
@@ -1857,6 +1929,15 @@ class TableMatchController(
         isSpectator: Boolean = false,
         forceViewerSeat: Boolean = false
     ): TableUiSnapshot {
+        mirror?.let { m ->
+            // Until the Hub answers a move made here, nothing else can be played.
+            return if (m.pending.isEmpty()) m.view else m.view.copy(
+                legalCardIds = emptySet(),
+                actionButtons = emptyList(),
+                canPlayCardsNow = false,
+                canUndo = false
+            )
+        }
         val loc = localeTag
         val active = activeSeatIndex()
         val viewer = if (!forceViewerSeat && playMode == PlayMode.PASS_AND_PLAY) {
@@ -2764,7 +2845,12 @@ class TableMatchController(
     }
 
     /** Exports deterministic mid-deal state for a reconnecting P2P peer (Issue #59). */
-    fun exportResyncState(spectators: List<Spectator> = emptyList()): TableMessage.ResyncState = TableMessage.ResyncState(
+    fun exportResyncState(spectators: List<Spectator> = emptyList()): TableMessage.ResyncState {
+        check(mirror == null) { "A Guest's table has no deal to export" }
+        return exportResyncStateUnchecked(spectators)
+    }
+
+    private fun exportResyncStateUnchecked(spectators: List<Spectator>): TableMessage.ResyncState = TableMessage.ResyncState(
         matchId = matchId,
         presetId = preset.id,
         rulesetCode = RulesetCodec.toShareCode(ruleset),
@@ -2846,6 +2932,7 @@ class TableMatchController(
     }
 
     fun isDealComplete(): Boolean = when {
+        mirror != null -> mirror!!.view.dealComplete
         trickBiddingState != null -> false
         heartsPassState != null -> false
         trickState != null -> trickState!!.isDealComplete
@@ -3398,6 +3485,8 @@ class TableMatchController(
     }
 
     fun applySerializedAction(encoded: String, recordInHistory: Boolean = true): Boolean {
+        // A Guest's table doesn't run moves; the Hub's next Seat View shows them.
+        if (mirror != null) return false
         val parts = encoded.split(":", limit = 3)
         if (parts.size < 3) return false
         val kind = parts[0]
@@ -3603,6 +3692,24 @@ class TableMatchController(
             restored.lastHumanSeatViewed = viewed
             restored.awaitingHandoffSeat = owedHandoff
             return AtomicApplyResult(restored, applied = false)
+        }
+
+        /**
+         * A Guest's table that shows [view] ([position] moves into its Deal) and follows the Hub's
+         * later Seat Views. See [isSeatViewMirror].
+         */
+        fun mirrorOf(view: TableUiSnapshot, position: Int, playMode: PlayMode): TableMatchController {
+            val controller = TableMatchController(
+                matchId = view.matchId,
+                preset = view.preset,
+                ruleset = view.ruleset,
+                playMode = playMode,
+                seats = view.seats,
+                autoStartFirstDeal = false
+            )
+            controller.mirror = SeatViewMirror(view, position)
+            controller.syncFromSeatView(view)
+            return controller
         }
 
         fun fromResyncState(

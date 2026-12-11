@@ -130,6 +130,26 @@ sealed class TableMessage {
         val botHolding: Boolean
     ) : TableMessage()
 
+    /**
+     * The table as one Seat may see it, sent by the Hub to that Seat's Guest after every change
+     * ([seatIndex] -1 for a Spectator). It replaces the deal seed and move history, so a Guest can't
+     * rebuild other Players' hands. [position] is how many moves this Deal has had, for [SeatMove]'s
+     * sequence number. [view] is [SeatViewCodec]'s encoding.
+     */
+    class SeatView(
+        val matchId: String,
+        val seatIndex: Int,
+        val dealNumber: Int,
+        val position: Int,
+        val view: ByteArray
+    ) : TableMessage() {
+        override fun equals(other: Any?): Boolean = other is SeatView && matchId == other.matchId &&
+            seatIndex == other.seatIndex && dealNumber == other.dealNumber && position == other.position &&
+            view.contentEquals(other.view)
+        override fun hashCode(): Int = ((matchId.hashCode() * 31 + seatIndex) * 31 + dealNumber) * 31 + position
+        override fun toString(): String = "SeatView(matchId=$matchId, seat=$seatIndex, deal=$dealNumber, position=$position, ${view.size} bytes)"
+    }
+
     /** Broadcast when a backup peer assumes Host authority after the previous Host drops mid-match. */
     data class HostMigration(
         val matchId: String,
@@ -779,6 +799,7 @@ class CardTableSession(
             is TableMessage.LobbyRulesPreview,
             is TableMessage.ResyncRequest,
             is TableMessage.ResyncState,
+            is TableMessage.SeatView,
             is TableMessage.SeatBotTakeover -> Unit
         }
     }
