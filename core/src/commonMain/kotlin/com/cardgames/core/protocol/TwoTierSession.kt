@@ -120,7 +120,11 @@ sealed class TableMessage {
         val seats: List<Seat>,
         val spectators: List<Spectator>,
         val botHeldSeats: Set<Int> = emptySet(),
-        val dealScoreLedger: List<DealScoreEntry> = emptyList()
+        val dealScoreLedger: List<DealScoreEntry> = emptyList(),
+        /** Spades sandbags each team carried into this deal; the replay re-adds the deal's own. */
+        val spadesBagsByTeam: Map<Int, Int> = emptyMap(),
+        /** Play-Chip loans owed at the start of this deal; the replay re-adds the deal's own. */
+        val loans: com.cardgames.core.storage.LoanBalances = com.cardgames.core.storage.LoanBalances()
     ) : TableMessage()
 
     /** Broadcast when an AFK / disconnected seat is temporarily held or reclaimed from AI (Issues #54, #59). */
@@ -398,6 +402,10 @@ class CardTableSession(
             val nextPeer = activeParticipantOrder.getOrNull(1)
             if (nextPeer != null) {
                 transport.sendToPeer(nextPeer, TableMessage.ShufflePass(dealId, 1, shuffled.map { it.toString(16) }))
+            } else {
+                // The Host is the only human participant (AI Seats take no part in the chain): it runs
+                // the lock stage itself and publishes the locked deck, as the last peer would.
+                onMessage(localPeerId, TableMessage.LockSlotsPass(dealId, 0, shuffled.map { it.toString(16) }))
             }
         } else {
             val deckOrder = (0 until totalCards).shuffledWith(rng)
@@ -805,9 +813,11 @@ class CardTableSession(
     }
 
     private fun applyLobbySync(sync: TableMessage.LobbySync) {
+        // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
+        val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
         matchId = sync.matchId
         hostPeerId = sync.hostPeerId
-        ruleset = RulesetCodec.fromShareCode(sync.rulesetCode)
+        ruleset = syncedRuleset
         playTempo = sync.playTempo
         fairPlayMode = sync.fairPlayMode
         seats = sync.seats

@@ -10,6 +10,7 @@ import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.storage.LoanBalances
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.DealReplayRecorder
 import com.cardgames.core.storage.PausedMatchSnapshot
@@ -335,6 +336,20 @@ class TableMatchController(
     private var pendingCompendiumDeck: List<Card> = emptyList()
     private val spadesBagsByTeam: MutableMap<Int, Int> = mutableMapOf(0 to 0, 1 to 0)
     private var dealStartSpadesBags: Map<Int, Int> = spadesBagsByTeam.toMap()
+    /** Loans owed when this deal started (after any bust loans), for snapshots that replay the deal. */
+    private var dealStartLoans: LoanBalances = LoanBalances()
+
+    private fun currentLoans() = LoanBalances(
+        bankBySeat = bankDebtBySeat.filterValues { it > 0L },
+        peerByBorrowerLender = peerDebtLedger.filterValues { it > 0L }
+    )
+
+    private fun restoreLoans(loans: LoanBalances, seatIndices: IntRange) {
+        for ((seat, owed) in loans.bankBySeat) if (seat in seatIndices && owed > 0L) bankDebtBySeat[seat] = owed
+        for ((key, owed) in loans.peerByBorrowerLender) {
+            if (key.first in seatIndices && key.second in seatIndices && key.first != key.second && owed > 0L) peerDebtLedger[key] = owed
+        }
+    }
     private val dealScoreLedger = mutableListOf<DealScoreEntry>()
     val botHeldSeats: MutableSet<Int> = mutableSetOf()
     var blindLevel: Int = 1
@@ -750,6 +765,7 @@ class TableMatchController(
                     seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
                 }
                 dealStartChipStacks = seatChipStacks.toMap()
+                dealStartLoans = currentLoans()
                 val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
                 when {
                     engine == TableEngine.BLACKJACK -> {
@@ -2866,7 +2882,10 @@ class TableMatchController(
         },
         spectators = spectators,
         botHeldSeats = botHeldSeats.toSet(),
-        dealScoreLedger = dealScoreLedger.toList()
+        dealScoreLedger = dealScoreLedger.toList(),
+        // Bags and loans carried INTO this deal: the replay re-adds the deal's own.
+        spadesBagsByTeam = dealStartSpadesBags,
+        loans = if (usesPersistentChips()) dealStartLoans else LoanBalances()
     )
 
     fun exportPausedSnapshot(nowMs: Long = currentTimeMillis()): PausedMatchSnapshot = PausedMatchSnapshot(
@@ -2891,7 +2910,8 @@ class TableMatchController(
         dealActionHistory = dealActionHistory.toList(),
         recentEvents = eventLog.takeLast(20),
         // Bags carried INTO this deal: the restore replays the deal, which re-adds its own bags.
-        spadesBagsByTeam = dealStartSpadesBags
+        spadesBagsByTeam = dealStartSpadesBags,
+        loans = if (usesPersistentChips()) dealStartLoans else LoanBalances()
     )
 
     fun exportReplayRecord(nowMs: Long = currentTimeMillis()): DealReplayRecord {
@@ -3655,6 +3675,7 @@ class TableMatchController(
             }
             controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
             for ((team, bags) in snapshot.spadesBagsByTeam) controller.spadesBagsByTeam[team] = bags
+            controller.restoreLoans(snapshot.loans, restoredSeats.indices)
             val seed = if (snapshot.dealSeed != 0L) snapshot.dealSeed else snapshot.savedAtEpochMs
             controller.startNewDeal(explicitSeed = seed, explicitDealNumber = snapshot.dealNumber.coerceAtLeast(1))
             for (entry in snapshot.dealActionHistory) {
@@ -3758,7 +3779,7 @@ class TableMatchController(
             }
             controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
             controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
-            for (entry in resync.dealScoreLedger.take(256)) {
+            for (entry in resync.dealScoreLedger) {
                 if (controller.dealScoreLedger.none { it.dealNumber == entry.dealNumber }) {
                     controller.dealScoreLedger += DealScoreEntry(
                         dealNumber = entry.dealNumber,
@@ -3767,6 +3788,8 @@ class TableMatchController(
                     )
                 }
             }
+            for ((team, bags) in resync.spadesBagsByTeam) if (team in 0..1) controller.spadesBagsByTeam[team] = bags.coerceIn(0, 9)
+            controller.restoreLoans(resync.loans, restoredSeats.indices)
             controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
             // Replay the whole accepted history (the decoder already caps it at MAX_PROTO_ACTIONS).
             for (entry in resync.actionHistory.take(com.cardgames.core.protocol.TableMessageProtobufCodec.MAX_PROTO_ACTIONS)) {

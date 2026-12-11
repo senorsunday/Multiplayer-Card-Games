@@ -134,14 +134,38 @@ object MessageTurnCodec {
      */
     private fun qrTokenAtFrameBoundary(token: String): String? {
         val payload = token.removePrefix(QR_PREFIX)
-        fun isWholeFrame(p: String): Boolean {
-            val bytes = runCatching { Base45.decode(p) }.getOrNull() ?: return false
-            if (bytes.isEmpty() || bytes[0] != COMPACT_MAGIC) return false
-            return runCatching { decodeCompressedBytes(bytes) }.isSuccess
+        // Base45 decodes in independent 3-character groups, so decode the payload once and take each
+        // candidate's bytes as a prefix of that. Every candidate shares the first byte, so a payload
+        // without the frame's magic byte is rejected at once, and the full decodes are capped: a
+        // real code has a few dozen spaces at most, and text built to have thousands can't stall us.
+        val groups = ArrayList<Byte>(payload.length / 3 * 2 + 1)
+        var whole = 0
+        while (whole + 3 <= payload.length) {
+            val pair = runCatching { Base45.decode(payload.substring(whole, whole + 3)) }.getOrNull() ?: break
+            pair.forEach { groups += it }
+            whole += 3
         }
+        fun bytesFor(cut: Int): ByteArray? {
+            if (cut % 3 == 1 || cut > whole + 2) return null
+            val full = (cut / 3) * 2
+            if (cut % 3 == 0) return if (cut <= whole) ByteArray(full) { groups[it] } else null
+            if (cut - 2 > whole) return null
+            val last = runCatching { Base45.decode(payload.substring(cut - 2, cut)) }.getOrNull() ?: return null
+            return ByteArray(full + 1) { if (it < full) groups[it] else last[0] }
+        }
+        if (groups.isEmpty() || groups[0] != COMPACT_MAGIC) return null
         val cuts = payload.indices.filter { it >= 8 && payload[it] == ' ' } + payload.length
-        return cuts.firstOrNull { isWholeFrame(payload.substring(0, it)) }?.let { QR_PREFIX + payload.substring(0, it) }
+        var attempts = 0
+        for (cut in cuts) {
+            val bytes = bytesFor(cut) ?: continue
+            if (++attempts > MAX_FRAME_BOUNDARY_ATTEMPTS) return null
+            if (runCatching { decodeCompressedBytes(bytes) }.isSuccess) return QR_PREFIX + payload.substring(0, cut)
+        }
+        return null
     }
+
+    /** Most full decodes [qrTokenAtFrameBoundary] tries before giving up on pasted text. */
+    private const val MAX_FRAME_BOUNDARY_ATTEMPTS = 64
 
     /**
      * What to put in a QR code for [text]: an `MCGT2` code (bare or inside a link or message)

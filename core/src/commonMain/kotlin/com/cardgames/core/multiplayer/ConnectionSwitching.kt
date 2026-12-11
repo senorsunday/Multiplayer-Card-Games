@@ -25,7 +25,9 @@ sealed class ConnectionEvent {
         val from: ConnectionKind,
         val to: ConnectionKind,
         val needsPrivacyHandoff: Boolean,
-        val matchResumed: Boolean = false
+        val matchResumed: Boolean = false,
+        /** The switch left no human Player connected (the last one moved to a link that hasn't joined yet). */
+        val matchPaused: Boolean = false
     ) : ConnectionEvent()
 
     data class SwitchRefused(val seatIndex: Int, val reason: ConnectionRefusal) : ConnectionEvent()
@@ -136,7 +138,9 @@ class ConnectionSwitchCoordinator(
             isPaused = false
             _log += ConnectionLogEntry(nowMs, seatIndex, null, null, "Match resumed")
         }
-        return ConnectionEvent.SwitchApplied(seatIndex, from, to, needsPrivacyHandoff = handoff, matchResumed = resumed)
+        // Pause now, not at the next tick, so no AI move slips in while every human is away.
+        val paused = checkPause(nowMs).isNotEmpty()
+        return ConnectionEvent.SwitchApplied(seatIndex, from, to, needsPrivacyHandoff = handoff, matchResumed = resumed, matchPaused = paused)
     }
 
     private fun splitSeatsCounting(pendingToo: Boolean, except: Int): Int =
