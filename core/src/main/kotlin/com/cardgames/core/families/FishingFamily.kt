@@ -23,7 +23,11 @@ data class FishingDealState(
     val lastYakuPoints: Map<Int, Int>,
     val awaitingKoiKoiDecisionForSeat: Int? = null,
     val dealEndedBySeat: Int? = null,
-    val lastCapturerSeat: Int? = null
+    val lastCapturerSeat: Int? = null,
+    /** Hand cards played so far this deal (all seats). */
+    val turnsTaken: Int = 0,
+    /** The card the previous turn trailed onto the table, if that turn did not capture. */
+    val lastTrailedCard: Card? = null
 ) {
     val isDealComplete: Boolean
         get() = dealEndedBySeat != null ||
@@ -37,10 +41,22 @@ data class FishingDealState(
 object FishingEngine {
     const val FAMILY_ID = "fishing-capturing"
 
+    /**
+     * Sakura's hand/table layout per player count, chosen so the stock runs out exactly as the
+     * last hand card is played (2p: 10+8, 3p: 7+6, 4p: 5+8 from 48 cards).
+     */
+    private fun sakuraLayout(seatCount: Int): Pair<Int, Int>? = when (seatCount) {
+        2 -> 10 to 8
+        3 -> 7 to 6
+        4 -> 5 to 8
+        else -> null
+    }
+
     fun createDeal(ruleset: Ruleset, seatCount: Int, shuffledCards: List<Card>): FishingDealState {
         val isHanafuda = ruleset.deckSystemId == DeckSystemIds.HANAFUDA_48
-        val rawHandSize = ruleset.intRule("initialHandSize", if (isHanafuda) 8 else 3)
-        val rawTableSize = ruleset.intRule("initialTableSize", if (isHanafuda) 8 else 4)
+        val sakura = if (ruleset.presetId == "sakura-hanafuda" && isHanafuda) sakuraLayout(seatCount) else null
+        val rawHandSize = sakura?.first ?: ruleset.intRule("initialHandSize", if (isHanafuda) 8 else 3)
+        val rawTableSize = sakura?.second ?: ruleset.intRule("initialTableSize", if (isHanafuda) 8 else 4)
         val tableSize = rawTableSize.coerceIn(0, (shuffledCards.size - seatCount).coerceAtLeast(0))
         val handSize = rawHandSize.coerceIn(1, ((shuffledCards.size - tableSize) / seatCount).coerceAtLeast(1))
 
@@ -61,7 +77,7 @@ object FishingEngine {
             tablePool = tablePool,
             stock = stock,
             captured = (0 until seatCount).associateWith { emptyList() },
-            sweeps = (0 until seatCount).associateWith { 0 },
+            sweeps = (0 until seatCount).associateWith { seat -> handDeclarationPoints(ruleset, hands.getValue(seat)) },
             activeSeatIndex = 0,
             koiKoiCalls = (0 until seatCount).associateWith { 0 },
             lastYakuPoints = (0 until seatCount).associateWith { 0 }
@@ -111,6 +127,101 @@ object FishingEngine {
         if (chaff.size >= 10) yaku += YakuMatch("Chaff (Kasu)", 1 + (chaff.size - 10))
 
         return yaku
+    }
+
+    /**
+     * Ronda declarations scored from a freshly dealt hand: Tringa (three of a rank) = 5, Ronda (a pair) = 1.
+     * Other presets declare nothing.
+     */
+    fun handDeclarationPoints(ruleset: Ruleset, hand: List<Card>): Int {
+        if (ruleset.presetId != "ronda") return 0
+        val maxSameRank = hand.groupingBy { it.rank }.eachCount().values.maxOrNull() ?: 0
+        return when {
+            maxSameRank >= 3 -> 5
+            maxSameRank == 2 -> 1
+            else -> 0
+        }
+    }
+
+    /** Go-Stop needs 7 points with two players and 3 with three before Go or Stop is offered. */
+    fun goStopMinimumPoints(seatCount: Int): Int = if (seatCount <= 2) 7 else 3
+
+    /**
+     * Korean Go-Stop (Hwatu) scoring combinations: Gwang (brights), Godori (three birds), the three
+     * 3-ribbon sets (Hongdan, Cheongdan, Chodan), and Yeol/Tti/Pi counts.
+     */
+    fun evaluateGoStopYaku(capturedCards: List<Card>): List<YakuMatch> {
+        val yaku = mutableListOf<YakuMatch>()
+        val brights = capturedCards.filter { it.attr("tier") == "BRIGHT" }
+        val animals = capturedCards.filter { it.attr("tier") == "ANIMAL" }
+        val ribbons = capturedCards.filter { it.attr("tier") == "RIBBON" }
+        val chaff = capturedCards.filter { it.attr("tier") == "CHAFF" }
+        val subtypes = capturedCards.mapNotNull { it.attr("subtype") }.toSet()
+
+        val hasRainBright = brights.any { it.attr("subtype") == "RAIN_MAN" }
+        when {
+            brights.size >= 5 -> yaku += YakuMatch("Five Brights (Ogwang)", 15)
+            brights.size == 4 -> yaku += YakuMatch("Four Brights (Sagwang)", 4)
+            brights.size == 3 && hasRainBright -> yaku += YakuMatch("Rainy Three Brights (Bigwang)", 2)
+            brights.size == 3 -> yaku += YakuMatch("Three Brights (Samgwang)", 3)
+        }
+        if (setOf("WARBLER", "CUCKOO", "GEESE").all { it in subtypes }) {
+            yaku += YakuMatch("Godori (Five Birds)", 5)
+        }
+        if (ribbons.count { it.attr("subtype") == "POETRY" } >= 3) yaku += YakuMatch("Hongdan (Red Poetry Ribbons)", 3)
+        if (ribbons.count { it.attr("subtype") == "BLUE" } >= 3) yaku += YakuMatch("Cheongdan (Blue Ribbons)", 3)
+        if (ribbons.count { it.rank in setOf(4, 5, 7) } >= 3) yaku += YakuMatch("Chodan (Grass Ribbons)", 3)
+
+        if (animals.size >= 5) yaku += YakuMatch("Yeol (Animals)", 1 + (animals.size - 5))
+        if (ribbons.size >= 5) yaku += YakuMatch("Tti (Ribbons)", 1 + (ribbons.size - 5))
+        // The Willow lightning card is a double junk (Ssangpi).
+        val junk = chaff.size + chaff.count { it.attr("subtype") == "LIGHTNING" }
+        if (junk >= 10) yaku += YakuMatch("Pi (Junk)", 1 + (junk - 10))
+        return yaku
+    }
+
+    /** Tablanette numeric values: J=12, Q=13, K=14, and an Ace counts as 1 or 11. */
+    fun tablanetteCaptureValues(card: Card): List<Int> = when (card.rank) {
+        14, 1 -> listOf(1, 11)
+        11 -> listOf(12)
+        12 -> listOf(13)
+        13 -> listOf(14)
+        else -> listOf(card.rank)
+    }
+
+    /** Royal Casino numeric values: J=11, Q=12, K=13, and an Ace counts as 1 or 14. */
+    fun royalCasinoCaptureValues(card: Card): List<Int> = when (card.rank) {
+        14, 1 -> listOf(1, 14)
+        else -> listOf(card.rank)
+    }
+
+    /**
+     * Finds every table subset (a single card or a sum) equal to one of [playedCard]'s values, where each
+     * card may count as any of the values [valuesOf] gives it.
+     */
+    fun findValuedCaptureOptions(playedCard: Card, tablePool: List<Card>, valuesOf: (Card) -> List<Int>): List<List<Card>> {
+        val found = LinkedHashMap<Set<Int>, List<Card>>()
+        for (target in valuesOf(playedCard).distinct()) {
+            fun backtrack(startIdx: Int, remaining: Int, acc: MutableList<Card>) {
+                if (remaining == 0 && acc.isNotEmpty()) {
+                    found.getOrPut(acc.map { it.id }.toSet()) { acc.toList() }
+                    return
+                }
+                if (remaining <= 0) return
+                for (i in startIdx until tablePool.size) {
+                    val c = tablePool[i]
+                    for (v in valuesOf(c).distinct()) {
+                        if (v <= remaining) {
+                            acc += c
+                            backtrack(i + 1, remaining - v, acc)
+                            acc.removeAt(acc.size - 1)
+                        }
+                    }
+                }
+            }
+            backtrack(0, target, mutableListOf())
+        }
+        return found.values.toList()
     }
 
     /**
@@ -247,13 +358,20 @@ object FishingEngine {
             }
             captured[seatIndex] = seatCaptured
             val isSakura = state.ruleset.presetId == "sakura-hanafuda"
-            val yakuPts = evaluateHanafudaYaku(seatCaptured, state.ruleset).sumOf { it.points }
+            val isGoStop = state.ruleset.presetId == "go-stop-hwatu"
+            val yakuPts = if (isGoStop) {
+                evaluateGoStopYaku(seatCaptured).sumOf { it.points }
+            } else {
+                evaluateHanafudaYaku(seatCaptured, state.ruleset).sumOf { it.points }
+            }
             val prevPts = state.lastYakuPoints.getValue(seatIndex)
             val updatedYakuPts = state.lastYakuPoints + (seatIndex to yakuPts)
+            // Go-Stop only offers Go/Stop (or a win) once the seat reaches the table's minimum score.
+            val reachedMinimum = !isGoStop || yakuPts >= goStopMinimumPoints(state.seatCount)
 
             // Sakura plays all cards without early Koi-Koi stop; Koi-Koi / Go-Stop offer push-your-luck stop
-            val canKoiKoi = !isSakura && yakuPts > prevPts && updatedHands.getValue(seatIndex).isNotEmpty()
-            val autoWin = !isSakura && yakuPts > prevPts && !canKoiKoi
+            val canKoiKoi = !isSakura && reachedMinimum && yakuPts > prevPts && updatedHands.getValue(seatIndex).isNotEmpty()
+            val autoWin = !isSakura && reachedMinimum && yakuPts > prevPts && !canKoiKoi
             return state.copy(
                 hands = updatedHands,
                 tablePool = pool,
@@ -263,6 +381,7 @@ object FishingEngine {
                 lastCapturerSeat = lastCapturer,
                 awaitingKoiKoiDecisionForSeat = if (canKoiKoi) seatIndex else null,
                 dealEndedBySeat = if (autoWin) seatIndex else null,
+                turnsTaken = state.turnsTaken + 1,
                 activeSeatIndex = if (canKoiKoi || autoWin) seatIndex else (seatIndex + 1) % state.seatCount
             )
         } else {
@@ -326,10 +445,59 @@ object FishingEngine {
                 } else {
                     pool += handCard
                 }
+            } else if (presetId == "casita-robada") {
+                // Stealing Bundles: match a center card, or the top card of a rival's bundle to take that whole bundle.
+                val wantsCenter = chosenTableCapture.isNotEmpty() &&
+                    chosenTableCapture.all { it in pool && it.rank == handCard.rank }
+                val rivalSeat = if (state.ruleset.boolRule("stealOpponentBundle", true)) {
+                    (1 until state.seatCount).map { (seatIndex + it) % state.seatCount }
+                        .firstOrNull { captured.getValue(it).lastOrNull()?.rank == handCard.rank }
+                } else {
+                    null
+                }
+                val centerMatch = pool.firstOrNull { it.rank == handCard.rank }
+                when {
+                    rivalSeat != null && !wantsCenter -> {
+                        seatCaptured.addAll(captured.getValue(rivalSeat))
+                        captured[rivalSeat] = emptyList()
+                        seatCaptured += handCard
+                        lastCapturer = seatIndex
+                    }
+                    centerMatch != null -> {
+                        val taken = if (wantsCenter) chosenTableCapture.distinct() else listOf(centerMatch)
+                        pool.removeAll(taken.toSet())
+                        seatCaptured.addAll(taken)
+                        seatCaptured += handCard
+                        lastCapturer = seatIndex
+                    }
+                    else -> pool += handCard
+                }
+            } else if (handCard.suit == "JOKER" && pool.isNotEmpty() &&
+                ((presetId == "elewenjewe" && state.ruleset.boolRule("ipalemoJokerSweep", true)) ||
+                    (presetId == "zwickern" && state.ruleset.boolRule("jokersWildCapture", true)))
+            ) {
+                // Eléwénjewé "Ipalemo": a Joker sweeps the whole table. Zwickern: a wild Joker takes any one table card.
+                val taken = if (presetId == "elewenjewe") {
+                    pool.toList()
+                } else {
+                    listOf(chosenTableCapture.singleOrNull()?.takeIf { it in pool } ?: pool.maxBy { it.rank })
+                }
+                pool.removeAll(taken.toSet())
+                seatCaptured += handCard
+                seatCaptured.addAll(taken)
+                lastCapturer = seatIndex
+                if (pool.isEmpty() && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
+                    sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("scopaSweepBonus", 1)
+                }
             } else {
                 val options = when {
                     presetId == "escoba" || targetSum == 15 -> findEscobaSum15Captures(handCard, pool)
                     presetId == "pasur" || targetSum == 11 -> findPasurCaptures(handCard, pool)
+                    presetId == "tablanette" -> findValuedCaptureOptions(handCard, pool, ::tablanetteCaptureValues)
+                    presetId == "royal-casino" -> findValuedCaptureOptions(handCard, pool, ::royalCasinoCaptureValues)
+                    // Totit's opening round: only an identical (rank and suit) card may be captured.
+                    presetId == "totit" && state.turnsTaken < state.seatCount ->
+                        pool.filter { it.rank == handCard.rank && it.suit == handCard.suit }.map { listOf(it) }
                     else -> findScopaCaptureOptions(handCard, pool)
                 }
                 if (options.isNotEmpty()) {
@@ -342,6 +510,11 @@ object FishingEngine {
                     seatCaptured += handCard
                     seatCaptured.addAll(chosen)
                     lastCapturer = seatIndex
+                    // Cuarenta Caída: capturing the card the previous player just trailed.
+                    val trailed = state.lastTrailedCard
+                    if (presetId == "cuarenta-ecuador" && trailed != null && trailed in chosen) {
+                        sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("caidaBonus", 2)
+                    }
                     if (pool.isEmpty() && !(updatedHands.values.all { it.isEmpty() } && stock.isEmpty())) {
                         sweeps[seatIndex] = sweeps.getValue(seatIndex) + state.ruleset.intRule("scopaSweepBonus", 1)
                     }
@@ -350,6 +523,7 @@ object FishingEngine {
                 }
             }
             captured[seatIndex] = seatCaptured
+            val trailedCard = handCard.takeIf { it in pool }
 
             // Deal next wave evenly across all seats when all hands empty and stock remains
             if (updatedHands.values.all { it.isEmpty() } && stock.isNotEmpty()) {
@@ -361,6 +535,8 @@ object FishingEngine {
                         val end = cursor + evenPerSeat
                         updatedHands[s] = stock.subList(cursor, end).toMutableList()
                         cursor = end
+                        val declared = handDeclarationPoints(state.ruleset, updatedHands.getValue(s))
+                        if (declared > 0) sweeps[s] = sweeps.getValue(s) + declared
                     }
                     stock = stock.drop(cursor)
                 } else {
@@ -392,7 +568,9 @@ object FishingEngine {
                 captured = captured,
                 sweeps = sweeps,
                 lastCapturerSeat = lastCapturer,
-                activeSeatIndex = nextSeat
+                activeSeatIndex = nextSeat,
+                turnsTaken = state.turnsTaken + 1,
+                lastTrailedCard = trailedCard
             )
         }
     }
@@ -454,12 +632,18 @@ object FishingEngine {
                 }
             }
             val winner = state.dealEndedBySeat ?: return (0 until state.seatCount).associateWith { 0 }
-            var pts = evaluateHanafudaYaku(state.captured.getValue(winner), state.ruleset).sumOf { it.points }
-            if (state.ruleset.boolRule("doubleAtSevenPoints", true) && pts >= 7) {
+            val isGoStop = state.ruleset.presetId == "go-stop-hwatu"
+            var pts = if (isGoStop) {
+                evaluateGoStopYaku(state.captured.getValue(winner)).sumOf { it.points }
+            } else {
+                evaluateHanafudaYaku(state.captured.getValue(winner), state.ruleset).sumOf { it.points }
+            }
+            // Koi-Koi's 7+ doubling; Go-Stop uses its own Go multipliers instead.
+            if (!isGoStop && state.ruleset.boolRule("doubleAtSevenPoints", true) && pts >= 7) {
                 pts *= 2
             }
             // Go-Stop: the winner's own Go calls add +1 each for the first two, then double per Go from the third.
-            if (state.ruleset.presetId == "go-stop-hwatu") {
+            if (isGoStop) {
                 val winnerGos = state.koiKoiCalls[winner] ?: 0
                 pts += minOf(winnerGos, 2)
                 if (winnerGos >= 3) pts *= 1 shl (winnerGos - 2).coerceAtMost(10)
@@ -468,7 +652,17 @@ object FishingEngine {
             val opponentCalledKoiKoi = state.koiKoiCalls.any { (seat, count) -> seat != winner && count > 0 }
             if (opponentCalledKoiKoi) pts *= 2
             return (0 until state.seatCount).associateWith { seat -> if (seat == winner) pts else 0 }
-        } else if (state.ruleset.deckSystemId == DeckSystemIds.LATIN_40 || state.ruleset.deckSystemId == DeckSystemIds.LATIN_48) {
+        }
+        when (state.ruleset.presetId) {
+            // Eléwénjewé scores 1 per captured card; Stealing Bundles is won by the largest bundle.
+            "elewenjewe", "casita-robada" ->
+                return (0 until state.seatCount).associateWith { state.captured[it].orEmpty().size }
+            // Totit: 1 point per identical (rank and suit) pair in the captured pile.
+            "totit" -> return (0 until state.seatCount).associateWith { seat ->
+                state.captured[seat].orEmpty().groupingBy { it.rank to it.suit }.eachCount().values.sumOf { it / 2 }
+            }
+        }
+        if (state.ruleset.deckSystemId == DeckSystemIds.LATIN_40 || state.ruleset.deckSystemId == DeckSystemIds.LATIN_48) {
             // Authentic Latin Scopa / Escoba scoring: Sweeps + Most Cards (1) + Most Coins (1) + Settebello 7 Coins (1) + Primiera/Most Sevens (1)
             val scores = (0 until state.seatCount).associateWith { state.sweeps.getValue(it) }.toMutableMap()
             val cardCounts = state.captured.mapValues { it.value.size }
@@ -504,7 +698,16 @@ object FishingEngine {
             } else {
                 // Primiera: requires >= 1 card in each of the 4 Latin suits; highest sum of best card per suit wins +1
                 val latinSuits = listOf("COINS", "CUPS", "SWORDS", "BATONS")
-                val primieraScores = state.captured.mapValues { (_, list) ->
+                // Scopone partners pool their captures for Primiera; the team's point goes to seat 0 or 1.
+                val primieraPiles = if (state.ruleset.presetId == "scopone" && state.seatCount == 4) {
+                    mapOf(
+                        0 to state.captured[0].orEmpty() + state.captured[2].orEmpty(),
+                        1 to state.captured[1].orEmpty() + state.captured[3].orEmpty()
+                    )
+                } else {
+                    state.captured
+                }
+                val primieraScores = primieraPiles.mapValues { (_, list) ->
                     val bySuit = list.groupBy { it.suit }
                     if (latinSuits.all { bySuit[it]?.isNotEmpty() == true }) {
                         latinSuits.sumOf { s -> bySuit.getValue(s).maxOf { primieraValue(it.rank) } }
@@ -522,6 +725,7 @@ object FishingEngine {
             val scores = (0 until state.seatCount).associateWith { state.sweeps.getValue(it) }.toMutableMap()
             val isPisti = state.ruleset.presetId == "pisti"
             val isPasur = state.ruleset.presetId == "pasur"
+            val isTablanette = state.ruleset.presetId == "tablanette"
             if (!isPasur) {
                 val cardCounts = state.captured.mapValues { it.value.size }
                 val maxCards = cardCounts.values.maxOrNull() ?: 0
@@ -538,6 +742,8 @@ object FishingEngine {
                     val w = clubCounts.entries.first { it.value == maxClubs }.key
                     scores[w] = scores.getValue(w) + 7
                 }
+            } else if (isTablanette) {
+                // Tablanette has no spade award.
             } else if (!isPisti && state.ruleset.boolRule("spadePointEach", false)) {
                 // Spade Cassino: every captured spade scores a point.
                 for ((seat, list) in state.captured) {
@@ -555,6 +761,12 @@ object FishingEngine {
                 var cardPts = 0
                 for (c in list) {
                     cardPts += when {
+                        isTablanette -> when {
+                            c.suit == "DIAMONDS" && c.rank == 10 -> 2
+                            c.suit == "CLUBS" && c.rank == 2 -> 1
+                            c.rank == 1 || c.rank in 10..14 -> 1
+                            else -> 0
+                        }
                         c.suit == "DIAMONDS" && c.rank == 10 -> if (isPisti || isPasur) 3 else 2 // Big Casino / 10♦
                         c.suit == "CLUBS" && c.rank == 2 && (isPisti || isPasur) -> 2
                         c.suit == "SPADES" && c.rank == 2 && !isPisti && !isPasur -> 1 // Little Casino

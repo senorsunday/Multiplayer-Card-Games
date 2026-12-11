@@ -11,7 +11,9 @@ data class CompendiumContract(
     val label: String,
     val delegateFamilyId: String,
     val baseMultiplier: Int = 1,
-    val isPositiveContract: Boolean = false
+    val isPositiveContract: Boolean = false,
+    /** Finishing-order payouts for layout (domino) contracts, best finisher first. */
+    val placementPayouts: List<Int> = emptyList()
 )
 
 data class CompendiumMatchState(
@@ -42,7 +44,7 @@ object CompendiumEngine {
         CompendiumContract("no-king-hearts", "No King of Hearts (-20)", TrickTakingEngine.FAMILY_ID, -20, false),
         CompendiumContract("no-last-two", "No Last Two Tricks (-10/-20)", TrickTakingEngine.FAMILY_ID, -10, false),
         CompendiumContract("trumps", "Trumps (+5/trick)", TrickTakingEngine.FAMILY_ID, +5, true),
-        CompendiumContract("domino-sevens", "Domino / Sevens (+45/+20/+5/-5)", LayoutAddingEngine.FAMILY_ID, +1, true)
+        CompendiumContract("domino-sevens", "Domino / Sevens (+45/+20/+5/-5)", LayoutAddingEngine.FAMILY_ID, +1, true, listOf(45, 20, 5, -5))
     )
 
     val KING_CONTRACTS: List<CompendiumContract> = listOf(
@@ -58,20 +60,64 @@ object CompendiumEngine {
         CompendiumContract("trumps-4", "Trumps Round 4 (+25/trick)", TrickTakingEngine.FAMILY_ID, +25, true)
     )
 
+    /** Trix: four avoidance contracts plus the Trix layout, five per dealer (20 deals at four seats). */
+    val TRIX_CONTRACTS: List<CompendiumContract> = listOf(
+        CompendiumContract("no-king-hearts", "King of Hearts (-75)", TrickTakingEngine.FAMILY_ID, -75, false),
+        CompendiumContract("no-diamonds", "Diamonds (-10/Diamond)", TrickTakingEngine.FAMILY_ID, -10, false),
+        CompendiumContract("no-queens", "Queens (-25/Queen)", TrickTakingEngine.FAMILY_ID, -25, false),
+        CompendiumContract("no-tricks", "Collections (-15/trick)", TrickTakingEngine.FAMILY_ID, -15, false),
+        CompendiumContract("trix", "Trix (+200/+150/+100/+50)", LayoutAddingEngine.FAMILY_ID, +1, true, listOf(200, 150, 100, 50))
+    )
+
+    /** Rıfkı's six penalty contracts; each is played twice over the 20-deal match. */
+    val RIFKI_PENALTY_CONTRACTS: List<CompendiumContract> = listOf(
+        CompendiumContract("no-tricks", "No Tricks (-50/trick)", TrickTakingEngine.FAMILY_ID, -50, false),
+        CompendiumContract("no-hearts", "No Hearts (-30/Heart)", TrickTakingEngine.FAMILY_ID, -30, false),
+        CompendiumContract("no-men", "No Kings & Jacks (-60 each)", TrickTakingEngine.FAMILY_ID, -60, false),
+        CompendiumContract("no-queens", "No Queens (-100/Queen)", TrickTakingEngine.FAMILY_ID, -100, false),
+        CompendiumContract("no-last-two", "No Last Two Tricks (-180 each)", TrickTakingEngine.FAMILY_ID, -180, false),
+        CompendiumContract("no-king-hearts", "Rıfkı / King of Hearts (-320)", TrickTakingEngine.FAMILY_ID, -320, false)
+    )
+
+    val RIFKI_TRUMP_CONTRACTS: List<CompendiumContract> = listOf(
+        CompendiumContract("trumps-1", "Trumps Round 1 (+50/trick)", TrickTakingEngine.FAMILY_ID, +50, true),
+        CompendiumContract("trumps-2", "Trumps Round 2 (+50/trick)", TrickTakingEngine.FAMILY_ID, +50, true)
+    )
+
+    /**
+     * Rıfkı dealer schedule: every dealer plays two trump rounds and three penalty contracts, with the
+     * penalties spread over the dealers so each one is played twice in a four-seat, 20-deal match.
+     */
+    fun rifkiContractsForDealer(dealerSeat: Int): List<CompendiumContract> {
+        val penalties = RIFKI_PENALTY_CONTRACTS.size
+        val perDealer = penalties / 2
+        val start = (dealerSeat * perDealer) % penalties
+        return (0 until perDealer).map { RIFKI_PENALTY_CONTRACTS[(start + it) % penalties] } + RIFKI_TRUMP_CONTRACTS
+    }
+
     fun defaultContractsForPreset(presetId: String): List<CompendiumContract> = when (presetId) {
-        "king", "king-rifki-turkish" -> KING_CONTRACTS
+        "king" -> KING_CONTRACTS
+        "king-rifki-turkish" -> RIFKI_PENALTY_CONTRACTS + RIFKI_TRUMP_CONTRACTS
+        "trix" -> TRIX_CONTRACTS
         else -> BARBU_CONTRACTS
+    }
+
+    /** Per-dealer contract pools for [presetId]'s default match. */
+    fun defaultScheduleForPreset(presetId: String, seatCount: Int): Map<Int, List<CompendiumContract>> = when (presetId) {
+        "king-rifki-turkish" -> (0 until seatCount).associateWith { rifkiContractsForDealer(it) }
+        else -> defaultContractsForPreset(presetId).let { contracts -> (0 until seatCount).associateWith { contracts } }
     }
 
     fun createMatch(
         ruleset: Ruleset,
         seatCount: Int = 4,
-        contracts: List<CompendiumContract> = defaultContractsForPreset(ruleset.presetId)
+        contracts: List<CompendiumContract>? = null
     ): CompendiumMatchState =
         CompendiumMatchState(
             ruleset = ruleset,
             seatCount = seatCount,
-            availableContractsPerDealer = (0 until seatCount).associateWith { contracts },
+            availableContractsPerDealer = contracts?.let { list -> (0 until seatCount).associateWith { list } }
+                ?: defaultScheduleForPreset(ruleset.presetId, seatCount),
             cumulativeScores = (0 until seatCount).associateWith { 0 }
         )
 
@@ -89,6 +135,10 @@ object CompendiumEngine {
 
     fun applyDouble(state: CompendiumMatchState, doublerSeat: Int, targetSeat: Int, isRedouble: Boolean = false): CompendiumMatchState {
         require(state.ruleset.boolRule("doublingEnabled", true)) { "Doubling disabled by House Rules" }
+        require(doublerSeat in 0 until state.seatCount && targetSeat in 0 until state.seatCount) {
+            "Double names a seat outside the match: $doublerSeat -> $targetSeat"
+        }
+        require(doublerSeat != targetSeat) { "A seat cannot double itself" }
         val mult = if (isRedouble) 4 else 2
         return state.copy(doubles = state.doubles + ((doublerSeat to targetSeat) to mult))
     }
