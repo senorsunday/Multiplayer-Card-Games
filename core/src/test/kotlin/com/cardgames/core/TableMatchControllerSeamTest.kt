@@ -41,15 +41,19 @@ class TableMatchControllerSeamTest {
                 seats = allAiSeats,
                 rng = Random(presetId.hashCode())
             )
-            // Drive up to 150 AI turns to prove zero crashes, legal state transitions, and valid snapshots
+            // Drive up to 1500 AI turns to prove zero crashes, legal state transitions, valid snapshots and a finished deal
             var steps = 0
-            while (!controller.isDealComplete() && steps++ < 150) {
+            while (!controller.isDealComplete() && steps++ < 1500) {
                 assertTrue("AI failed to step for $presetId", controller.stepAiTurnIfNeeded())
                 val snap = controller.snapshot()
                 assertEquals(seatCount, snap.seats.size)
                 assertTrue(snap.statusBanner.isNotBlank())
             }
             assertTrue("Expected at least 1 step executed for $presetId", steps >= 1)
+            assertTrue(
+                "$presetId deal did not finish within 1500 AI steps (phase=${controller.currentPhase()}, active=${controller.snapshot().activeSeatIndex})",
+                controller.isDealComplete()
+            )
             val paused = controller.exportPausedSnapshot()
             assertEquals(presetId, paused.presetId)
             val replay = controller.exportReplayRecord()
@@ -202,6 +206,28 @@ class TableMatchControllerSeamTest {
         assertEquals(snapBeforePause.tableCards.map { it.code }, snapAfterResume.tableCards.map { it.code })
         assertEquals(snapBeforePause.cumulativeScores, snapAfterResume.cumulativeScores)
         assertEquals(snapBeforePause.statusBanner, snapAfterResume.statusBanner)
+
+        // The restored table must accept the same next move and land in the same state
+        val mover = snapBeforePause.activeSeatIndex
+        val moverSnap = original.snapshot(mover)
+        val nextCard = moverSnap.handCards.firstOrNull { it.id in moverSnap.legalCardIds }
+        if (nextCard != null) {
+            assertTrue(original.playSelectedCards(mover, listOf(nextCard)))
+            assertTrue("Restored controller must accept the same next move", restored.playSelectedCards(mover, listOf(nextCard)))
+        } else {
+            val action = moverSnap.actionButtons.first().id
+            assertTrue(original.triggerAction(mover, action))
+            assertTrue("Restored controller must accept the same next action", restored.triggerAction(mover, action))
+        }
+        for (s in 0..1) {
+            val o = original.snapshot(s)
+            val r = restored.snapshot(s)
+            assertEquals(o.activeSeatIndex, r.activeSeatIndex)
+            assertEquals(o.handCards.map { it.code }, r.handCards.map { it.code })
+            assertEquals(o.tableCards.map { it.code }, r.tableCards.map { it.code })
+            assertEquals(o.cumulativeScores, r.cumulativeScores)
+            assertEquals(o.statusBanner, r.statusBanner)
+        }
     }
 
     @Test

@@ -75,11 +75,15 @@ class ProtobufCodecTest {
     }
 
     @Test
-    fun inviteLinkCompactProtobufRoundTripsAndIsShorterThanQueryFormat() {
+    fun inviteLinkCompactProtobufRoundTripsAndIsShorterThanQueryFormatForSymbolHeavyPayloads() {
+        // Base64URL costs 4/3 per byte, while the query format percent-encodes every reserved symbol at 3x,
+        // so the compact link wins for symbol-heavy payloads such as a manual SDP fingerprint.
         val payload = InviteLinkPayload(
             roomCode = "A7K9P2",
             presetId = "double-deck-pinochle",
-            rulesetCode = "MCG1:double-deck-pinochle:reverseRankOrder=true;deckCopiesOverride=2"
+            rulesetCode = "MCG1:double-deck-pinochle:reverseRankOrder=true;deckCopiesOverride=2",
+            manualSdp = "a=fingerprint:sha-256 " + (0 until 32).joinToString(":") { "%02X".format(it * 7 % 256) } +
+                " a=ice-ufrag:Ab+/ a=ice-pwd:Cd+/Ef+/Gh+/Ij+/Kl+/Mn+/"
         )
         val queryUrl = InviteLinkCodec.encode(payload)
         val compactUrl = InviteLinkCodec.encodeCompact(payload)
@@ -91,6 +95,10 @@ class ProtobufCodecTest {
         assertTrue(
             "Expected raw Protobuf invite (${rawProtoBytes.size}B) to be smaller than query invite (${queryUrl.length}B)",
             rawProtoBytes.size < queryUrl.length
+        )
+        assertTrue(
+            "Expected compact invite URL (${compactUrl.length} chars) to be shorter than query URL (${queryUrl.length} chars)",
+            compactUrl.length < queryUrl.length
         )
     }
 
@@ -114,7 +122,8 @@ class ProtobufCodecTest {
                 cumulativeScoresBySeat = mapOf(0 to 140, 1 to -100),
                 dealSeed = -987654321012345L,
                 dealActionHistory = listOf("BID:0:4", "BID:1:0", "PLAY:0:12"),
-                recentEvents = listOf("Alice won trick 1", "Bob set Nil (-100)")
+                recentEvents = listOf("Alice won trick 1", "Bob set Nil (-100)"),
+                spadesBagsByTeam = mapOf(0 to 7, 1 to 0)
             )
         )
         val bytes = PausedMatchProtobufCodec.encodeList(snapshots)
@@ -145,10 +154,10 @@ class ProtobufCodecTest {
         val skipReader = ProtoReader(overflowPayload)
         val skipTag = skipReader.readTag()
         try {
-            skipReader.skipField(skipTag)
+            skipReader.skipField(skipTag and 0x07)
             fail("Expected IllegalArgumentException when skipping Int.MAX_VALUE field")
-        } catch (_: IllegalArgumentException) {
-            // Expected
+        } catch (e: IllegalArgumentException) {
+            assertTrue("Must fail on the oversized length, not the wire type: ${e.message}", e.message.orEmpty().contains("length-delimited"))
         }
 
         // 2. Deeply nested submessages (>32 levels) must throw IllegalArgumentException instead of StackOverflowError
@@ -156,17 +165,20 @@ class ProtobufCodecTest {
         repeat(40) {
             nested = ProtoWriter().apply { writeBytes(1, nested) }.toByteArray()
         }
+        // Open valid wrappers up to the supported depth (32), never descending into the leaf
+        var cur = ProtoReader(nested)
+        repeat(32) { level ->
+            val t = cur.readTag()
+            assertEquals("Wrapper ${level + 1} must be field 1, length-delimited", (1 shl 3) or ProtoWire.WIRE_LENGTH_DELIMITED, t)
+            cur = cur.readSubReader()
+        }
+        // The 33rd wrapper is still a valid nested field, so only the depth guard can reject it
+        assertEquals((1 shl 3) or ProtoWire.WIRE_LENGTH_DELIMITED, cur.readTag())
         try {
-            var cur = ProtoReader(nested)
-            while (true) {
-                val t = cur.readTag()
-                assertNotEquals(0, t)
-                cur = cur.readSubReader()
-            }
-            @Suppress("UNREACHABLE_CODE")
+            cur.readSubReader()
             fail("Expected IllegalArgumentException for recursion depth > 32")
-        } catch (_: IllegalArgumentException) {
-            // Expected
+        } catch (e: IllegalArgumentException) {
+            assertTrue("Must be the depth-limit error: ${e.message}", e.message.orEmpty().contains("nesting depth"))
         }
     }
 

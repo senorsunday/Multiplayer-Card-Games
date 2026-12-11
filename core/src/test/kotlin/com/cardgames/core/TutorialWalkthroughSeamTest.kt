@@ -83,7 +83,9 @@ class TutorialWalkthroughSeamTest {
             assertEquals(1, session.completedStepsCount)
             assertFalse(session.previousStep())
 
-            while (session.nextStep()) {
+            for (expectedIndex in 1..4) {
+                assertTrue("${preset.id}: advance to step $expectedIndex", session.nextStep())
+                assertEquals(expectedIndex, session.currentStepIndex)
                 assertTrue(session.progressFraction in 0.2f..1.0f)
             }
             assertTrue(session.isLastStep)
@@ -110,5 +112,25 @@ class TutorialWalkthroughSeamTest {
             assertTrue("${preset.id}: live coach hint should start with Coach:", hint.startsWith("Coach:"))
             assertTrue("${preset.id}: live coach hint should be informative", hint.length > 25)
         }
+    }
+
+    @Test
+    fun `blackjack coach hint advises a legal blackjack action on the learner turn`() {
+        val blackjack = requireNotNull(DefaultFamilyRegistry.create().getPreset("blackjack"))
+        val session = TutorialSessionController(blackjack)
+        var checked = false
+        for (seed in 1..20) {
+            val practice = session.createGuidedPracticeController(localDisplayName = "Learner", rng = Random(seed))
+            practice.stepAllPendingAiTurns()
+            val snap = practice.snapshot(defaultViewerSeat = 0)
+            if (snap.dealComplete || snap.activeSeatIndex != 0) continue // natural or dealer resolution; try another deal
+            assertTrue(snap.actionButtons.any { it.id == "BJ_HIT" || it.id == "BJ_STAND" })
+            val hint = TutorialSessionController.generateLiveCoachHint(snap)
+            assertTrue("Blackjack hint must name Hit or Stand: $hint", hint.contains("Hit") && hint.contains("Stand"))
+            assertFalse("Blackjack hint must not give poker advice: $hint", hint.contains("pot odds") || hint.contains("board"))
+            checked = true
+            break
+        }
+        assertTrue("Fixture must reach the learner's Blackjack turn", checked)
     }
 }
