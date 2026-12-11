@@ -50,9 +50,19 @@ object RummyMeldingEngine {
     private fun isCanastaFamily(ruleset: Ruleset): Boolean =
         ruleset.presetId in CANASTA_PRESETS || ruleset.boolRule("allowSevenCardSets", false)
 
+    /** Samba allows at most two wilds in a Canasta and only natural (wild-free) sequences. */
+    private fun isSamba(ruleset: Ruleset): Boolean = ruleset.presetId == "samba-canasta"
+
+    /** Largest legal set: 7 for Canasta-family melds, 5 for Zetema's five-suit pack, otherwise 4. */
+    private fun maxSetSize(ruleset: Ruleset): Int = when {
+        isCanastaFamily(ruleset) -> 7
+        ruleset.boolRule("fiveCardZetemaScoring", false) -> 5
+        else -> 4
+    }
+
     fun isValidSet(cards: List<Card>, ruleset: Ruleset, cutWildRank: Int? = null): Boolean {
         val canasta = isCanastaFamily(ruleset)
-        val maxSize = if (canasta) 7 else 4
+        val maxSize = maxSetSize(ruleset)
         if (cards.size !in 3..maxSize) return false
         val wilds = cards.filter { isWild(it, ruleset, cutWildRank) }
         val naturals = cards.filterNot { isWild(it, ruleset, cutWildRank) }
@@ -63,7 +73,7 @@ object RummyMeldingEngine {
         if (naturals.any { it.rank != rank }) return false
         if (canasta) {
             if (naturals.size < 2 && wilds.isNotEmpty()) return false
-            if (wilds.size > 3) return false
+            if (wilds.size > (if (isSamba(ruleset)) 2 else 3)) return false
             return true
         }
         val requireDistinctSuits = ruleset.boolRule("distinctSuitSets", true)
@@ -75,6 +85,7 @@ object RummyMeldingEngine {
         val wildCount = cards.count { isWild(it, ruleset, cutWildRank) }
         val naturals = cards.filterNot { isWild(it, ruleset, cutWildRank) }
         if (naturals.isEmpty()) return false
+        if (wildCount > 0 && isSamba(ruleset)) return false
         val suit = naturals.first().suit
         if (naturals.any { it.suit != suit }) return false
         // A run cannot span more than the 13 distinct ranks, however many wilds fill it.
@@ -83,8 +94,13 @@ object RummyMeldingEngine {
         val aceHigh = ruleset.boolRule("aceHighRuns", true)
         val aceLow = ruleset.boolRule("aceLowRuns", true)
         val candidateRankSets = mutableListOf<List<Int>>()
-        if (aceHigh) candidateRankSets += naturals.map { it.rank }.sorted()
-        if (aceLow) candidateRankSets += naturals.map { if (it.rank == 14) 1 else it.rank }.sorted()
+        // The Ace flags only choose how an Ace may be read; Ace-free runs are always ordered naturally.
+        if (naturals.none { it.rank == 14 }) {
+            candidateRankSets += naturals.map { it.rank }.sorted()
+        } else {
+            if (aceHigh) candidateRankSets += naturals.map { it.rank }.sorted()
+            if (aceLow) candidateRankSets += naturals.map { if (it.rank == 14) 1 else it.rank }.sorted()
+        }
 
         for (ranks in candidateRankSets) {
             if (ranks.toSet().size != ranks.size) continue
@@ -150,7 +166,7 @@ object RummyMeldingEngine {
         // from different packs stay eligible; otherwise one card per suit is considered.
         val canastaSets = isCanastaFamily(ruleset)
         val allowRepeatedSuits = canastaSets || !ruleset.boolRule("distinctSuitSets", true)
-        val maxSetSize = if (canastaSets) 7 else 4
+        val maxSetSize = maxSetSize(ruleset)
         for ((_, group) in naturals.groupBy { it.rank }) {
             val pool = (if (allowRepeatedSuits) group else group.distinctBy { it.suit }).take(8)
             for (size in minOf(maxSetSize, pool.size) downTo 3) {
@@ -171,9 +187,14 @@ object RummyMeldingEngine {
         val aceLow = ruleset.boolRule("aceLowRuns", true)
         for ((_, suited) in naturals.groupBy { it.suit }) {
             val orderings = mutableListOf<List<Pair<Int, Card>>>()
+            val hasAce = suited.any { it.rank == 14 }
             if (aceHigh) orderings += suited.distinctBy { it.rank }.map { it.rank to it }.sortedBy { it.first }
-            if (aceLow && suited.any { it.rank == 14 }) {
+            if (aceLow && hasAce) {
                 orderings += suited.distinctBy { it.rank }.map { (if (it.rank == 14) 1 else it.rank) to it }.sortedBy { it.first }
+            }
+            if (!aceHigh && !(aceLow && hasAce)) {
+                // Neither Ace reading applies: Ace-free runs stay legal in natural order.
+                orderings += suited.filter { it.rank != 14 }.distinctBy { it.rank }.map { it.rank to it }.sortedBy { it.first }
             }
             for (ord in orderings) {
                 for (start in ord.indices) {
