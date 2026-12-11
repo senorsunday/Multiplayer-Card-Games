@@ -135,7 +135,8 @@ class MultiplayerSessionCoordinator(
     /**
      * Deterministically elects the backup Host when the active Host drops mid-match:
      * chooses the lowest [Seat.seatIndex] non-AI human seat with a valid P2P peer ID that is still connected.
-     * Falls back to lexicographically lowest connected peer ID if seat roster is not yet finalized.
+     * Falls back to lexicographically lowest connected peer ID only if the seat roster is not yet finalized;
+     * a finalized roster with no eligible seat yields no successor.
      */
     fun electBackupHost(
         seats: List<Seat>,
@@ -154,6 +155,8 @@ class MultiplayerSessionCoordinator(
             .minByOrNull { it.seatIndex }
             ?.peerId
         if (candidateFromSeats != null) return candidateFromSeats
+        // Receivers only accept a migration from an eligible seat, so never elect someone else here.
+        if (seats.isNotEmpty()) return null
         return _roomState.value.connectedPeers.keys
             .filter { it.isNotBlank() && !it.startsWith("web-seat-") && it != oldHostPeerId && it !in disconnectedPeerIds }
             .minOrNull()
@@ -610,8 +613,12 @@ class MultiplayerSessionCoordinator(
                         } else {
                             val updatedSpecs = (state.spectators.filterNot { it.peerId == msg.peerId } +
                                 Spectator(msg.peerId, cleanName))
+                            // A role change (e.g. a default player greeting followed by the spectator one)
+                            // moves the peer out of the seated-player roster in the same state change.
                             state.copy(
                                 spectators = updatedSpecs,
+                                connectedPeers = state.connectedPeers - msg.peerId,
+                                readyPeers = state.readyPeers - msg.peerId,
                                 statusMessage = "$cleanName is spectating Room ${state.roomCode}"
                             )
                         }
@@ -624,6 +631,7 @@ class MultiplayerSessionCoordinator(
                             val updated = state.connectedPeers + (msg.peerId to cleanName)
                             state.copy(
                                 connectedPeers = updated,
+                                spectators = state.spectators.filterNot { it.peerId == msg.peerId },
                                 disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
                                 statusMessage = "$cleanName joined Room ${state.roomCode} (${updated.size} peers)"
                             )
@@ -827,50 +835,59 @@ class MultiplayerSessionCoordinator(
     }
 
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
-        val cur = _roomState.value
-        if (!isEligibleVoter(msg.proposedByPeerId, cur)) return
-        if (cur.activeRuleProposals.size >= MAX_ACTIVE_PROPOSALS) return
-        if (cur.activeRuleProposals.any { it.proposalId == msg.proposalId }) return
-        val proposerName = cur.connectedPeers[msg.proposedByPeerId]
-            ?: if (msg.proposedByPeerId == localPeerId) profile.displayName else "Player"
-        val item = ActiveRuleProposal(
-            proposalId = msg.proposalId,
-            key = msg.key,
-            value = msg.value,
-            proposedByPeerId = msg.proposedByPeerId,
-            proposedByName = proposerName
-        )
-        _roomState.value = cur.copy(activeRuleProposals = cur.activeRuleProposals + item)
+        _roomState.update { cur ->
+            if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
+                cur.activeRuleProposals.size >= MAX_ACTIVE_PROPOSALS ||
+                cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
+            ) {
+                return@update cur
+            }
+            val proposerName = cur.connectedPeers[msg.proposedByPeerId]
+                ?: if (msg.proposedByPeerId == localPeerId) profile.displayName else "Player"
+            val item = ActiveRuleProposal(
+                proposalId = msg.proposalId,
+                key = msg.key,
+                value = msg.value,
+                proposedByPeerId = msg.proposedByPeerId,
+                proposedByName = proposerName
+            )
+            cur.copy(activeRuleProposals = cur.activeRuleProposals + item)
+        }
     }
 
     private fun applyProposalVote(msg: TableMessage.HouseRuleVote) {
-        val cur = _roomState.value
-        if (!isEligibleVoter(msg.voterPeerId, cur)) return
-        val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId } ?: return
-        if (existing.approved != null) return
-        val updatedVotes = existing.votes + (msg.voterPeerId to msg.approve)
-        val eligibleVoters = if (activeSeats.isNotEmpty()) {
-            activeSeats.count { !it.isAi && !it.sittingOut }.coerceAtLeast(1)
-        } else {
-            cur.connectedPeers.keys.size.coerceAtLeast(1)
-        }
-        val majority = (eligibleVoters / 2) + 1
-        val yesCount = updatedVotes.values.count { it }
-        val noCount = updatedVotes.values.count { !it }
-        val resolved: Boolean? = when {
-            yesCount >= majority -> true
-            noCount >= majority -> false
-            else -> null
-        }
-        val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
-        _roomState.value = cur.copy(
-            activeRuleProposals = cur.activeRuleProposals.map {
-                if (it.proposalId == msg.proposalId) nextProposal else it
+        // Vote insertion and resolution are one atomic state transition (retried on conflict), so
+        // concurrent votes are never lost; approval fires only for the transition that resolved it.
+        var approvedNow: ActiveRuleProposal? = null
+        _roomState.update { cur ->
+            approvedNow = null
+            if (!isEligibleVoter(msg.voterPeerId, cur)) return@update cur
+            val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
+                ?: return@update cur
+            if (existing.approved != null) return@update cur
+            val updatedVotes = existing.votes + (msg.voterPeerId to msg.approve)
+            val eligibleVoters = if (activeSeats.isNotEmpty()) {
+                activeSeats.count { !it.isAi && !it.sittingOut }.coerceAtLeast(1)
+            } else {
+                cur.connectedPeers.keys.size.coerceAtLeast(1)
             }
-        )
-        if (resolved == true) {
-            onRuleProposalApproved(existing.key, existing.value)
+            val majority = (eligibleVoters / 2) + 1
+            val yesCount = updatedVotes.values.count { it }
+            val noCount = updatedVotes.values.count { !it }
+            val resolved: Boolean? = when {
+                yesCount >= majority -> true
+                noCount >= majority -> false
+                else -> null
+            }
+            if (resolved == true) approvedNow = existing
+            val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
+            cur.copy(
+                activeRuleProposals = cur.activeRuleProposals.map {
+                    if (it.proposalId == msg.proposalId) nextProposal else it
+                }
+            )
         }
+        approvedNow?.let { onRuleProposalApproved(it.key, it.value) }
     }
 
     private fun generateRoomCode(): String =
