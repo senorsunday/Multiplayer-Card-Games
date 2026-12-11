@@ -323,6 +323,9 @@ class CardTableSession(
     private fun clearPhaseResults() {
         verifiedCommits.clear()
         verifiedReveals.clear()
+        // Race verdicts and pending claims are also per deal.
+        verifiedRaceVerdicts.clear()
+        hostRaceClaims.clear()
     }
 
     private fun retryPendingSlotDecryptions() {
