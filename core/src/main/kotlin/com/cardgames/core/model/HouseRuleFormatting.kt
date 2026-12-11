@@ -347,7 +347,7 @@ object HouseRuleFormatter {
             } else {
                 "Off: Yaku points score at face value without the 7+ point doubler (the doubling after an opponent's Koi-Koi call still applies)."
             }
-            "scopaSweepBonus" -> "Awards +$selectedValue bonus point${if (selectedValue == "1") "" else "s"} every time a capture clears all remaining cards from the center table."
+            "scopaSweepBonus" -> "Awards +$selectedValue bonus point${if (selectedValue == "1") "" else "s"} every time a capture clears all remaining cards from the center table (the final capture of the deal does not count as a sweep)."
 
             // --- Real-Time / War ---
             "falseSlapBurn" -> "A false slap burns $selectedValue card${if (selectedValue == "1") "" else "s"} from the top of your deck to the bottom of the center pile."

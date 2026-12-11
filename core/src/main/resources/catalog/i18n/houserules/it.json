@@ -378,7 +378,7 @@
       "false": "Disattivo: nessun raddoppio a 7 punti Yaku (resta il raddoppio dopo un Koi-Koi avversario)."
     },
     "scopaSweepBonus": {
-      "1": "Assegna +1 pt bonus (standard) ogni volta che una presa pulisce tutto il tavolo.",
+      "1": "Assegna +1 pt bonus (standard) ogni volta che una presa pulisce tutto il tavolo, tranne l'ultima presa della mano.",
       "2": "Assegna +2 pt bonus per ogni Scopa per partite più rapide."
     },
     "slapDoubles": {

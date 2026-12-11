@@ -378,7 +378,7 @@
       "false": "Naka-off: Walang awtomatikong pagdodoble sa 7+ puntos."
     },
     "scopaSweepBonus": {
-      "1": "Nagbibigay ng +1 bonus puntos (karaniwan) sa bawat paglimas ng buong mesa.",
+      "1": "Nagbibigay ng +1 bonus puntos (karaniwan) sa bawat paglimas ng buong mesa, maliban sa huling kuha ng deal.",
       "2": "Nagbibigay ng +2 bonus puntos sa bawat Scopa sweep."
     },
     "slapDoubles": {

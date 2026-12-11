@@ -378,7 +378,7 @@
       "false": "Desativado: sem dobra ao atingir 7 pontos de Yaku (a dobra após Koi-Koi do rival continua valendo)."
     },
     "scopaSweepBonus": {
-      "1": "Concede +1 pt extra (padrão) cada vez que uma captura limpa a mesa inteira.",
+      "1": "Concede +1 pt extra (padrão) cada vez que uma captura limpa a mesa inteira, exceto a última captura da mão.",
       "2": "Concede +2 pts extras por Scopa para partidas mais rápidas."
     },
     "slapDoubles": {
