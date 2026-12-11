@@ -25,6 +25,7 @@ An MIT-licensed multiplayer card game platform for Android (Kotlin + Jetpack Com
   - Pure-Kotlin RFC 8032 Ed25519 identity, Private Shuffling (joint shuffle, draw, public reveal, private card passing, folded-hand secrecy, signed Commit-Reveal), Host-Dealt Star-Arbiter commitment/race arbitration/post-Deal audit, `CardTableSession` Two-Tier protocol coordinator, universal multi-channel `JoinInviteCodec` (`MCGJ2:`), Ed25519-signed async `MessageTurnCodec` (`MCGT1:`), high-capacity `QrCodeEncoder` (Versions 1–20), and 4-FSK `UhfAcousticModem` (Silent UHF, Audible, and Narrowband Phone-Call Voice bands)
   - **All 10 Seeded Game Families (300 Curated Presets) + 1–10 Tier AI Players**: Trick-Taking, Poker & Vying, Shedding & Climbing, Rummy & Melding, Fishing & Capturing, Real-Time & Reflex, Bluffing/Deduction & Social, Memory/Grid & Exchange, Layout/Connecting & Adding, and Compendium / Multi-Contract
 - **`:app`** — Android 8.0+ (API 26+) Jetpack Compose + Material 3 app featuring Procedural MIT Card Canvas Renderer (`RegionalSuitSkin` + `LearnerOverlay`), Main Menu Family Hubs + 14-Facet Browser (Region, Estimated Game Time, Difficulty, Minimum Age & live counts) + Jargon-Free Fair-Play badges, Interactive 5-Step Tutorial Walkthroughs with live Guided Practice AI Coach, House-Rule Editor, Adaptive Table UI (7+ Seat strip, Smart Hand Fan, Quick Rules sheet, callouts), full multi-channel multiplayer & turn sync (Google Nearby Connections, LAN NSD+TCP with direct IP:port, Encrypted Internet P2P Relay + STUN/TCP/UDP, Direct USB Cable Accessory/Tethered TCP, zero-install Local Wi-Fi Browser Host with embedded HTTP/long-poll server, NFC HCE phone-to-phone tap & NDEF tags, UHF/Audible/Phone-Call Acoustic Modem, SMS/MMS/RCS + QR turn-by-turn exchange, and live mid-match sync-method switching), and atomic local persistence.
+- **`:web`** — The same game in the browser (Kotlin/Wasm + Compose Multiplatform), published to GitHub Pages at <https://senorsunday.github.io/multiplayer-card-games/>. It compiles `:core` and the platform-free Compose screens from `:app` (home, browse, glossary, tutorials, the table) and adds a browser lobby where every human Seat picks its own connection, grouped into **Local** (Pass-and-Play, Split Table), **Same-room** (QR scan, Web NFC tap) and **Remote** (relay room code, browser-to-browser WebRTC invite, messenger turn codes). See [GLOSSARY.md](./GLOSSARY.md) and [docs/adr/0001](./docs/adr/0001-per-seat-connections-through-a-hub.md).
 - **`signaling-server/`** — Zero-dependency stateless Go WebSocket relay supporting 6-character Room Codes up to **32 peers** in both **Mesh** and **Star** signaling topologies, with distroless `Dockerfile`, `fly.toml`, and GitHub Actions CI.
 
 ## Running Tests
@@ -37,6 +38,13 @@ gradle :core:allTests   # JVM + WebAssembly (Node.js)
 # Offline targeted core seam subset (6 JUnit 4 seam test classes, no Gradle required):
 ./scripts/run-core-tests-offline.sh
 ```
+
+### Web Build
+```bash
+gradle :web:wasmJsBrowserDistribution   # static site in web/build/dist/wasmJs/productionExecutable
+gradle :web:wasmJsBrowserDevelopmentRun # local dev server
+```
+The site needs a browser with WebAssembly GC (current Chrome, Edge, Firefox, or Safari 18.2+). Room codes use the relay at `wss://multiplayer-card-games-signaling.fly.dev/ws` by default; change it under **About** in the web app. The relay accepts browsers only from the origins in its `ALLOWED_ORIGINS` setting (default `https://senorsunday.github.io`).
 
 ### Go WebRTC Signaling Server
 ```bash
@@ -56,6 +64,7 @@ gradle :app:testDebugUnitTest :app:assembleDebug
   - **Fraunces** & **Plus Jakarta Sans** fonts under the **SIL Open Font License 1.1 (OFL-1.1)**
   - **AndroidX / Jetpack**, **Kotlin / Kotlinx**, **OkHttp / Okio**, and **Guava ListenableFuture** under the **Apache License 2.0**
   - **Google Play Services Nearby** under the **Google APIs Terms of Service**
+  - Web build only: **Compose Multiplatform**, **Skiko** and **kotlinx-datetime** under the **Apache License 2.0**; **Skia** and **js-joda** under the **BSD 3-Clause License**. The web app lists them under **About** and ships every license text in `/licenses/`.
   - All notices and verbatim OFL-1.1 / Apache-2.0 texts are also viewable in-app under **Profile & Settings → About & Legal**.
 - **Trademarks & Non-Affiliation:** Multiplayer Card Games is an independent open-source project and is not affiliated with or endorsed by any commercial game publisher, playing-card manufacturer, or platform vendor. QR Code® is a registered trademark of DENSO WAVE INCORPORATED. Bluetooth® is a registered trademark of Bluetooth SIG, Inc. Wi-Fi® and Wi-Fi Direct® are registered trademarks of Wi-Fi Alliance®. Android™ and Google Play™ are trademarks of Google LLC.
 

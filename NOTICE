@@ -18,7 +18,13 @@ This distribution includes third-party open-source software and open fonts:
 6. Guava ListenableFuture — Copyright (c) The Guava Authors / Google LLC (Apache-2.0)
 7. Google Play Services Nearby — Copyright (c) Google LLC (Google APIs Terms of Service)
 
-See THIRD_PARTY_LICENSES.md and app/src/main/assets/licenses/ for full license texts and trademark notices.
+The web build (web/, published on GitHub Pages) additionally includes:
+8. Compose Multiplatform & Skiko — Copyright (c) JetBrains s.r.o. and the Android Open Source Project (Apache-2.0)
+9. Skia — Copyright (c) 2011 Google Inc. (BSD-3-Clause), compiled into skiko.wasm
+10. kotlinx-datetime & kotlinx-browser — Copyright (c) JetBrains s.r.o. (Apache-2.0)
+11. js-joda — Copyright (c) 2016 Philipp Thürwächter & Pattrick Hüper; (c) 2007-present Stephen Colebourne & Michael Nascimento Santos (BSD-3-Clause)
+
+See THIRD_PARTY_LICENSES.md, app/src/main/assets/licenses/ and web/licenses/ for full license texts and trademark notices.
 QR Code is a registered trademark of DENSO WAVE INCORPORATED in Japan and in other countries.
 Bluetooth is a registered trademark of Bluetooth SIG, Inc. Wi-Fi and Wi-Fi Direct are registered trademarks of Wi-Fi Alliance.
 Android and Google Play are trademarks of Google LLC.

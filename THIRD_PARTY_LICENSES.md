@@ -53,6 +53,35 @@ Full text of the Apache License, Version 2.0 is included in [`app/src/main/asset
 - **Copyright:** Copyright (c) Google LLC
 - **License:** Google APIs Terms of Service (https://developers.google.com/terms) and Android Software Development Kit License Agreement
 
+## 2a. Web Build Runtime Dependencies (GitHub Pages site, `:web`)
+
+The web build bundles the shared `:core` engine and Compose screens with the libraries below. The site serves every license text under `/licenses/` (`APACHE-2.0.txt`, `BSD-3-Clause.txt`, `OFL-1.1.txt`, `LICENSE.txt`, `NOTICE.txt`, `WEB-NOTICES.txt`) and lists them on its **About** screen; the source copies live in [`web/licenses/`](web/licenses/).
+
+### Compose Multiplatform
+- **Artifacts:** `org.jetbrains.compose.runtime:*`, `org.jetbrains.compose.foundation:*`, `org.jetbrains.compose.ui:*`, `org.jetbrains.compose.material3:*`, `org.jetbrains.compose.material:material-icons-core`, `org.jetbrains.compose.components:components-resources` (1.13.0 / 1.7.3), with their `org.jetbrains.androidx.*` dependencies
+- **Copyright:** Copyright (c) JetBrains s.r.o. and the Android Open Source Project
+- **License:** Apache License, Version 2.0
+
+### Skiko (Skia for Kotlin)
+- **Artifacts:** `org.jetbrains.skiko:skiko*` (`skiko.mjs`, `skiko.wasm`)
+- **Copyright:** Copyright (c) JetBrains s.r.o.
+- **License:** Apache License, Version 2.0
+- **Includes:** **Skia**, Copyright (c) 2011 Google Inc., BSD 3-Clause License (full text in [`web/licenses/BSD-3-Clause.txt`](web/licenses/BSD-3-Clause.txt)), and the permissively licensed libraries Skia is built with (for example FreeType, HarfBuzz, ICU, libpng, zlib, expat and libwebp); their notices ship with Skia's and Skiko's sources.
+
+### Kotlin for WebAssembly, kotlinx.coroutines, kotlinx-datetime, kotlinx-browser
+- **Artifacts:** `org.jetbrains.kotlin:kotlin-stdlib-wasm-js`, `org.jetbrains.kotlinx:kotlinx-coroutines-core-wasm-js`, `org.jetbrains.kotlinx:kotlinx-datetime-wasm-js`, `org.jetbrains.kotlinx:kotlinx-browser-wasm-js`
+- **Copyright:** Copyright (c) 2010–present JetBrains s.r.o. and Kotlin Programming Language contributors
+- **License:** Apache License, Version 2.0
+
+### js-joda
+- **Package:** `@js-joda/core` (bundled into `cardgames.js` through kotlinx-datetime)
+- **Copyright:** Copyright (c) 2016 Philipp Thürwächter & Pattrick Hüper; Copyright (c) 2007–present Stephen Colebourne & Michael Nascimento Santos
+- **License:** BSD 3-Clause License
+
+### Network services used by the web build (not bundled)
+- **Google public STUN server** (`stun:stun.l.google.com:19302`): used by browser direct invites only to discover a public address, under Google's Terms of Service and Privacy Policy. No game data passes through it.
+- **GitHub Pages:** hosts the static site under GitHub's Terms of Service.
+
 ---
 
 ## 3. Build, Test & Server Tooling (Not Shipped in Android APK)

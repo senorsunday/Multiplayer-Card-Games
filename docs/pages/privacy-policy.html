@@ -109,6 +109,16 @@
         <li><strong>External Historical Links:</strong> Optional bibliographic citations in Game History open in your system browser only when tapped.</li>
       </ul>
 
+      <h2>2a. Web Version (GitHub Pages)</h2>
+      <p>The web version is a static site served by <strong>GitHub Pages</strong>; GitHub processes your IP address to deliver the page under GitHub's Privacy Statement. The game itself sends nothing to us:</p>
+      <ul>
+        <li><strong>Stored in your browser only:</strong> your display name, your Ed25519 identity key, favourites, recent games, sound and AI-pace settings, and an optional custom relay address, all in this site's <code>localStorage</code>. Clear them with your browser's "clear site data" control.</li>
+        <li><strong>Room codes:</strong> use the same end-to-end encrypted relay described above. On the web, the host's Connections screen shows a 6-digit safety code for each room-code Player, so the two of you can compare it out loud.</li>
+        <li><strong>Browser direct invites (WebRTC):</strong> invite and reply codes are passed by you (copy, share, QR or NFC). The browser asks Google's public STUN server (<code>stun:stun.l.google.com:19302</code>) for your public address, which transiently observes your IP address; game data then flows directly between the two browsers, encrypted by WebRTC (DTLS).</li>
+        <li><strong>Turn codes, QR and NFC:</strong> stay on your devices. Turn links keep the code after <code>#</code>, which browsers never send to the web server. The camera (QR scanning) and NFC are used only while you have the scanner open, and nothing is recorded or uploaded.</li>
+        <li><strong>Same Wi-Fi with an Android host:</strong> the page you open is served by the Android phone itself, as described under Local Wi-Fi Browser Host.</li>
+      </ul>
+
       <h2>3. Device Permissions</h2>
       <p>Every sensitive permission is optional and requested only when you use the corresponding feature:</p>
       <table>
