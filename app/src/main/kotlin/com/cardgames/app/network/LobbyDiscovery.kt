@@ -264,6 +264,8 @@ class AndroidLobbyDiscoveryCoordinator(
     }
 
     override fun stopDiscovery() {
+        // Invalidate any in-flight online-room refresh so it cannot repopulate a stopped lobby list.
+        internetRefreshGeneration.incrementAndGet()
         runCatching { lanScanner?.stopAll() }
         runCatching { nearbyScanner?.stopAll() }
         lanScanner = null
