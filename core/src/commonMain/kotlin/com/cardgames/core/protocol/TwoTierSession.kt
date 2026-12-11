@@ -398,6 +398,13 @@ class CardTableSession(
             val nextPeer = activeParticipantOrder.getOrNull(1)
             if (nextPeer != null) {
                 transport.sendToPeer(nextPeer, TableMessage.ShufflePass(dealId, 1, shuffled.map { it.toString(16) }))
+            } else {
+                // Single-human lobby (host + AI seats): complete the per-slot locking pass locally
+                // so slot ciphertexts and keys are available for dealing.
+                val locked = peer.applyPerSlotKeys(shuffled)
+                lockedSlotCiphertexts = locked.indices.associateWith { locked[it] }
+                retryPendingSlotDecryptions()
+                transport.broadcast(TableMessage.LockSlotsPass(dealId, 1, locked.map { it.toString(16) }))
             }
         } else {
             val deckOrder = (0 until totalCards).shuffledWith(rng)
@@ -702,6 +709,9 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 if (hostPeerId.isNotEmpty() && msg.commitment.hostPublicKeyHex != hostPeerId) return
                 if (HostDealtAudit.verifyCommitment(msg.commitment)) {
+                    // Keep the first verified commitment and its recorded observations for this deal
+                    // so a duplicate or retransmitted HostCommitBroadcast cannot erase prior evidence.
+                    if (hostCommitment != null && activeDealId == msg.commitment.dealId) return
                     if (activeDealId != msg.commitment.dealId) clearPhaseResults()
                     activeDealId = msg.commitment.dealId
                     hostCommitment = msg.commitment
@@ -729,7 +739,13 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 val commit = hostCommitment ?: return
                 val expectedCards = (0 until msg.auditReveal.deckOrder.size).toSet()
-                lastAuditPassed = HostDealtAudit.verifyPostDealAudit(
+                // Detect equivocation where the host revealed different cards privately vs publicly
+                // at the same slot; a naive map merge (`+`) would hide the discrepancy.
+                val hasConflictingObservation = myPrivateHandSlotToCard.any { (slot, privCard) ->
+                    val pubCard = publicRevealedSlotToCard[slot]
+                    pubCard != null && pubCard != privCard
+                }
+                lastAuditPassed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
                     commit,
                     msg.auditReveal,
                     publicRevealedSlotToCard + myPrivateHandSlotToCard,

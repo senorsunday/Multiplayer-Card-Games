@@ -91,6 +91,7 @@ class MultiplayerSessionCoordinator(
 
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
+    private val resolvedProposalIds = LinkedHashSet<String>()
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
@@ -651,6 +652,7 @@ class MultiplayerSessionCoordinator(
                                 spectators = updatedSpecs,
                                 connectedPeers = state.connectedPeers - msg.peerId,
                                 readyPeers = state.readyPeers - msg.peerId,
+                                claimedSeats = state.claimedSeats.filterValues { it != msg.peerId },
                                 statusMessage = "$cleanName is spectating Room ${state.roomCode}"
                             )
                         }
@@ -776,14 +778,30 @@ class MultiplayerSessionCoordinator(
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {
-                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId) return
+                val isStarHostRelay = cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    cur.hostPeerId.isNotBlank() &&
+                    fromPeerId == cur.hostPeerId
+                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !isStarHostRelay) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
-                registerProposal(msg)
+                if (registerProposal(msg) &&
+                    cur.isHost && cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                ) {
+                    relayStarToOtherPeers(fromPeerId, msg)
+                }
             }
             is TableMessage.HouseRuleVote -> {
-                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId) return
+                val isStarHostRelay = cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    cur.hostPeerId.isNotBlank() &&
+                    fromPeerId == cur.hostPeerId
+                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !isStarHostRelay) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
-                applyProposalVote(msg)
+                if (applyProposalVote(msg) &&
+                    cur.isHost && cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                ) {
+                    relayStarToOtherPeers(fromPeerId, msg)
+                }
             }
             is TableMessage.ResyncRequest -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
@@ -888,10 +906,31 @@ class MultiplayerSessionCoordinator(
         return peerId == localPeerId || peerId in cur.connectedPeers
     }
 
-    private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
+    private fun relayStarToOtherPeers(excludePeerId: String, msg: TableMessage) {
+        val t = transport ?: return
+        val state = _roomState.value
+        val recipients = linkedSetOf<String>()
+        recipients.addAll(state.connectedPeers.keys)
+        recipients.addAll(state.spectators.map { it.peerId })
+        recipients.addAll(t.connectedPeerIds())
+        recipients.remove(localPeerId)
+        recipients.remove(excludePeerId)
+        for (peerId in recipients) {
+            if (peerId.isNotBlank()) {
+                t.sendToPeer(peerId, msg)
+            }
+        }
+    }
+
+    private fun registerProposal(msg: TableMessage.HouseRuleProposal): Boolean {
+        var added = false
         _roomState.update { cur ->
+            added = false
+            val pendingCount = cur.activeRuleProposals.count { it.approved == null }
+            val alreadyResolved = synchronized(resolvedProposalIds) { msg.proposalId in resolvedProposalIds }
             if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
-                cur.activeRuleProposals.size >= MAX_ACTIVE_PROPOSALS ||
+                pendingCount >= MAX_ACTIVE_PROPOSALS ||
+                alreadyResolved ||
                 cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
             ) {
                 return@update cur
@@ -905,16 +944,30 @@ class MultiplayerSessionCoordinator(
                 proposedByPeerId = msg.proposedByPeerId,
                 proposedByName = proposerName
             )
-            cur.copy(activeRuleProposals = cur.activeRuleProposals + item)
+            added = true
+            // Keep all pending proposals plus a bounded tail of recently resolved ones so long
+            // matches never hit the active cap or grow the UI list without bound.
+            val nextList = cur.activeRuleProposals + item
+            val trimmed = if (nextList.size <= MAX_ACTIVE_PROPOSALS * 2) {
+                nextList
+            } else {
+                val pending = nextList.filter { it.approved == null }
+                val recentResolved = nextList.filter { it.approved != null }.takeLast(MAX_ACTIVE_PROPOSALS)
+                recentResolved + pending
+            }
+            cur.copy(activeRuleProposals = trimmed)
         }
+        return added
     }
 
-    private fun applyProposalVote(msg: TableMessage.HouseRuleVote) {
+    private fun applyProposalVote(msg: TableMessage.HouseRuleVote): Boolean {
         // Vote insertion and resolution are one atomic state transition (retried on conflict), so
         // concurrent votes are never lost; approval fires only for the transition that resolved it.
         var approvedNow: ActiveRuleProposal? = null
+        var applied = false
         _roomState.update { cur ->
             approvedNow = null
+            applied = false
             if (!isEligibleVoter(msg.voterPeerId, cur)) return@update cur
             val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
                 ?: return@update cur
@@ -933,7 +986,17 @@ class MultiplayerSessionCoordinator(
                 noCount >= majority -> false
                 else -> null
             }
+            if (resolved != null) {
+                synchronized(resolvedProposalIds) {
+                    resolvedProposalIds += existing.proposalId
+                    while (resolvedProposalIds.size > MAX_RESOLVED_PROPOSAL_IDS) {
+                        val it = resolvedProposalIds.iterator()
+                        if (it.hasNext()) { it.next(); it.remove() } else break
+                    }
+                }
+            }
             if (resolved == true) approvedNow = existing
+            applied = true
             val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
             cur.copy(
                 activeRuleProposals = cur.activeRuleProposals.map {
@@ -942,6 +1005,7 @@ class MultiplayerSessionCoordinator(
             )
         }
         approvedNow?.let { onRuleProposalApproved(it.key, it.value) }
+        return applied
     }
 
     private fun generateRoomCode(): String =
@@ -950,5 +1014,6 @@ class MultiplayerSessionCoordinator(
     companion object {
         private const val MAX_PEERS_OR_SPECTATORS = 64
         private const val MAX_ACTIVE_PROPOSALS = 32
+        private const val MAX_RESOLVED_PROPOSAL_IDS = 256
     }
 }

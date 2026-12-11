@@ -404,8 +404,10 @@ class RemoteRelayTransport(
                         },
                         onRoomReady = { _, hostId, topology, peers ->
                             // Report only confirmed departures: peers lost in the outage that are no
-                            // longer members of the room after rejoining.
-                            val members = peers.toSet() + hostId
+                            // longer in the room's active member list after rejoining (do not add
+                            // hostId unconditionally, since room_joined keeps hostId even after the
+                            // host has left a mesh room).
+                            val members = peers.toSet()
                             val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
                             peersLostInOutage.clear()
                             for (peer in departed) {

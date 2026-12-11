@@ -53,6 +53,7 @@ class UhfTransceiver(
     @Volatile private var lastAckedPacketId: Int = -1
     @Volatile private var activeRecorder: AudioRecord? = null
     /** Playbacks (packet or ACK) currently using the speaker; [UhfTransceiverStatus.isTransmitting] while > 0. */
+    private val playbackLock = Any()
     private val activePlaybacks = AtomicInteger(0)
     private var listenJob: Job? = null
     private var transmitJob: Job? = null
@@ -67,14 +68,20 @@ class UhfTransceiver(
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun beginPlayback() {
-        activePlaybacks.incrementAndGet()
-        _status.update { it.copy(isTransmitting = true) }
+        synchronized(playbackLock) {
+            activePlaybacks.incrementAndGet()
+            _status.update { it.copy(isTransmitting = true) }
+        }
     }
 
     private fun endPlayback() {
-        val remaining = activePlaybacks.decrementAndGet().coerceAtLeast(0)
-        // Another playback (packet or ACK) may still own the speaker: keep the flag until all finish.
-        _status.update { it.copy(isTransmitting = remaining > 0 || activePlaybacks.get() > 0) }
+        synchronized(playbackLock) {
+            val remaining = activePlaybacks.decrementAndGet().coerceAtLeast(0)
+            if (remaining == 0) activePlaybacks.set(0)
+            // Counter update and status publication are serialized so overlapping packet/ACK
+            // cleanups can never restore a stale isTransmitting = true flag.
+            _status.update { it.copy(isTransmitting = remaining > 0) }
+        }
     }
 
     fun startListening(
@@ -309,6 +316,7 @@ class UhfTransceiver(
     fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: () -> Unit = {}) {
         ackJob?.cancel()
         ackJob = scope.launch(Dispatchers.Default) {
+            var cancelled = false
             try {
                 if (_status.value.isTransmitting) return@launch
                 val burst = UhfAcousticModem.modulateAck(packetId, band)
@@ -319,11 +327,14 @@ class UhfTransceiver(
                     endPlayback()
                 }
             } catch (c: CancellationException) {
+                cancelled = true
                 throw c
             } catch (t: Throwable) {
                 _status.update { it.copy(lastError = "ACK playback failed: ${t.message ?: "audio error"}") }
             } finally {
-                onComplete()
+                if (!cancelled) {
+                    onComplete()
+                }
             }
         }
     }

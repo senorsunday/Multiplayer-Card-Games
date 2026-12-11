@@ -1038,7 +1038,14 @@ class AppViewModel(
     }
 
     fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null) {
+        activeLobbySeatCount = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
+            .coerceIn(2, preset.maxPlayers.coerceAtLeast(2))
         _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode)) }
+    }
+
+    /** Keeps the configured lobby seat count synced with Browser Host seat admission. */
+    fun setActiveLobbySeatCount(seatCount: Int) {
+        activeLobbySeatCount = seatCount.coerceAtLeast(2)
     }
 
     fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
@@ -1329,6 +1336,7 @@ class AppViewModel(
             expectedSeatCount = expectedSeats,
             transportKind = kind
         )
+        val hostErr = AtomicReference<String?>(null)
         val liveTransport = transportFactory?.hostTransport(
             kind = kind,
             profile = state.profile,
@@ -1373,16 +1381,34 @@ class AppViewModel(
                 }
             },
             onError = { err ->
+                hostErr.compareAndSet(null, err)
                 sessionCoordinator.reportError("Room $code local fallback: $err")
                 syncRoomState()
             }
         )
+        val requiresLiveTransport = kind in setOf(
+            TransportChannelKind.INTERNET_WEBRTC,
+            TransportChannelKind.LOCAL_LAN,
+            TransportChannelKind.OFFLINE_NEARBY,
+            TransportChannelKind.USB_DIRECT
+        )
         if (liveTransport != null) {
             sessionCoordinator.attachTransport(liveTransport, kind)
+        } else if (transportFactory != null && requiresLiveTransport) {
+            // Do not advertise a live room code when transport startup failed (e.g. USB port busy).
+            sessionCoordinator.leaveRoom()
+            val errMsg = hostErr.get() ?: "Unable to start ${kind.label} host"
+            sessionCoordinator.reportError(errMsg)
+            _uiState.update {
+                it.copy(
+                    pendingInviteNotice = errMsg,
+                    usbDirectStatus = if (kind == TransportChannelKind.USB_DIRECT) errMsg else it.usbDirectStatus
+                )
+            }
         }
         syncRoomState()
         notifyWebStateChanged()
-        return liveTransport != null || transportFactory == null
+        return liveTransport != null || transportFactory == null || !requiresLiveTransport
     }
 
     fun leaveP2pRoom() {

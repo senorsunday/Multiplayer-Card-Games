@@ -214,14 +214,9 @@ class UsbDirectTransport(
         stop()
         running = true
 
-        connectedUsbAccessory()?.let { acc ->
-            requestUsbAccessoryPermission(
-                accessory = acc,
-                onGranted = { openAccessoryStream(acc) }
-            )
-        }
-
-        // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
+        // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi).
+        // Bind the TCP socket BEFORE opening any USB accessory descriptor so a bind failure never
+        // leaks an open descriptor or permission receiver.
         val bindIp = detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
         val bindAddr = runCatching { java.net.InetAddress.getByName(bindIp) }.getOrNull()
         val srv = try {
@@ -257,10 +252,15 @@ class UsbDirectTransport(
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            runCatching { srv.close() }
-            running = false
+            stop()
             onError("USB worker pool saturated")
             return -1
+        }
+        connectedUsbAccessory()?.let { acc ->
+            requestUsbAccessoryPermission(
+                accessory = acc,
+                onGranted = { openAccessoryStream(acc) }
+            )
         }
         return actualPort
     }

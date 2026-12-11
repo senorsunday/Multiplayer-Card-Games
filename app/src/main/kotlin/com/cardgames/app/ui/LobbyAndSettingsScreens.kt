@@ -75,6 +75,7 @@ fun LobbySetupScreen(
     onToggleReady: () -> Unit = {},
     onClaimSeat: (Int) -> Unit = {},
     onBroadcastPreview: (String, Ruleset, Int) -> Unit = { _, _, _ -> },
+    onSeatCountChanged: (Int) -> Unit = {},
     webHostRunning: Boolean = false,
     webHostUrl: String = "",
     webHostPlayers: Map<Int, String> = emptyMap(),
@@ -121,6 +122,9 @@ fun LobbySetupScreen(
     var seatCount by remember(preset) { mutableStateOf(preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers) }
     LaunchedEffect(maxSeatsForMode) {
         if (seatCount > maxSeatsForMode) seatCount = maxSeatsForMode
+    }
+    LaunchedEffect(seatCount) {
+        onSeatCountChanged(seatCount)
     }
     LaunchedEffect(roomState.isActive, roomState.isHost, preset.id, ruleset, seatCount) {
         if (roomState.isActive && roomState.isHost) {
