@@ -231,6 +231,14 @@ class LocalPersistenceRepository(
 
     override fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
         val newPub = deriveAuthoritativePublicKeyHex(replacement.privateKeyHex, replacement.publicKeyHex)
+        // One old-to-new record at a time: an earlier rotation's paused-match rebind must finish first,
+        // or a second rotation would overwrite the only record that can still repair those snapshots.
+        if (pendingRebindFile.exists()) {
+            completePendingRebind(oldPublicKeyHex)
+            if (pendingRebindFile.exists()) {
+                throw java.io.IOException("Your last key change is still being applied to paused matches")
+            }
+        }
         if (oldPublicKeyHex.isNotBlank() && oldPublicKeyHex != newPub) {
             beginPendingRebind(oldPublicKeyHex, newPub)
         }
