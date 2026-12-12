@@ -2,7 +2,9 @@
 <data-extraction-rules>
     <!-- Strict allowlist: only mcg_store/ is eligible for cloud backup and device transfer.
          Everything outside mcg_store/ (including hardware-bound Ed25519 private keys & TURN
-         credentials in mcg_secrets/, SharedPreferences, and databases) is excluded by default. -->
+         credentials in mcg_secrets/, SharedPreferences, and databases) is excluded by default.
+         After a restore the app makes a new key; the other Player approves it on their device
+         (they check the restored device ID) before signed turns from it are accepted. -->
     <cloud-backup>
         <include domain="file" path="mcg_store/" />
     </cloud-backup>

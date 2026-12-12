@@ -1,0 +1,464 @@
+{
+  "titles": {
+    "trumpMode": "Choix de l'atout",
+    "mustFollowSuit": "Fournir à la couleur",
+    "mustBreakTrump": "Casser l'atout",
+    "aceTenPointOrder": "Ordre As-Dix",
+    "bowersEnabled": "Bowers (Valets atout)",
+    "screwTheDealer": "Piège du donneur",
+    "shootTheMoonMode": "Grand Chelem",
+    "bettingLimit": "Structure des mises",
+    "rankingSystem": "Classement des mains",
+    "bankruptcyMode": "Faillite et prêts",
+    "straddleEnabled": "Straddle (sur-blinde)",
+    "runItTwice": "Tirer deux tableaux",
+    "deucesWild": "Les 2 sont jokers",
+    "jokersWild": "Jokers actifs",
+    "oneEyedJacksWild": "Valets borgnes jokers",
+    "blackjackPayout": "Gain Blackjack naturel",
+    "stackDrawPenalties": "Cumul des +2 / +4",
+    "jumpInEnabled": "Interception hors tour",
+    "sevenSwapHands": "7 échange les mains",
+    "zeroRotateHands": "0 tourne toutes les mains",
+    "revolutionEnabled": "Révolution (Carré)",
+    "durakPassingEnabled": "Transfert d'attaque (Durak)",
+    "knockThreshold": "Seuil pour frapper",
+    "ginBonus": "Bonus Gin",
+    "undercutBonus": "Bonus Undercut",
+    "requirePureSequence": "Suite pure obligatoire",
+    "cribbageTarget": "Score cible Cribbage",
+    "mugginsEnabled": "Cribbage Muggins",
+    "skunkScoringEnabled": "Skunk / Double Skunk",
+    "anchorRank": "Rang de départ (Septs)",
+    "bustCeiling": "Plafond de 99",
+    "viewingYakuEnabled": "Yaku Lune & Cerisiers",
+    "doubleAtSevenPoints": "Doublé dès 7+ pts",
+    "scopaSweepBonus": "Bonus Scopa",
+    "slapDoubles": "Taper les paires",
+    "slapSandwich": "Taper les sandwichs",
+    "slapTopBottom": "Taper haut-bas",
+    "slapTens": "Taper somme = 10",
+    "slapMarriage": "Taper mariage (R+D)",
+    "falseSlapBurn": "Pénalité faux tap",
+    "speedWrapAround": "Boucle As↔2",
+    "warFaceDownCount": "Cartes cachées en Bataille",
+    "autoBurnFourOfAKind": "Défausse auto carré",
+    "challengePenaltyWholePile": "Pénalité tas entier",
+    "maxCardsPerClaim": "Max cartes par annonce",
+    "cancelMatchingColumns": "Colonnes identiques = 0",
+    "redKingsNegativeOne": "Rois rouges = -1",
+    "snapDiscardEnabled": "Défausse rapide hors tour",
+    "dealerChoosesContract": "Le donneur choisit",
+    "doublingEnabled": "Doubler et redoubler",
+    "goFishNoBluff": "Pas de bluff",
+    "goFishTwoCardBooks": "Familles de 2 cartes"
+  },
+  "descriptions": {
+    "trumpMode": "Comment la couleur d'atout est choisie à chaque donne.",
+    "mustFollowSuit": "Désactivez pour un jeu libre façon Briscola.",
+    "mustBreakTrump": "Interdit d'entamer atout/Cœur avant qu'il n'ait été cassé.",
+    "aceTenPointOrder": "As (11 pts) et Dix/Trois (10 pts) dominent les figures.",
+    "bowersEnabled": "Le Valet d'atout et le Valet de même couleur deviennent les plus forts atouts.",
+    "screwTheDealer": "Empêche la somme des annonces d'égaler le nombre de plis.",
+    "shootTheMoonMode": "Ajouter +26 aux adversaires ou retirer 26 au preneur.",
+    "bettingLimit": "Mises en No-Limit, Pot-Limit ou Limite fixe.",
+    "rankingSystem": "Haute classique, Paquet court 6+, Lowball, Hi-Lo, Teen Patti ou Badugi.",
+    "bankruptcyMode": "Élimination, prêt bancaire, prêt entre joueurs ou recave gratuite.",
+    "straddleEnabled": "Le joueur à gauche de la grosse blinde pose automatiquement une sur-blinde 2× (3 joueurs ou plus).",
+    "runItTwice": "Distribue deux tableaux après un tapis et partage le pot.",
+    "deucesWild": "Tous les 2 servent de cartes jokers.",
+    "jokersWild": "Autorise les Jokers comme substituts dans les mains et combinaisons.",
+    "oneEyedJacksWild": "Le Valet de Pique (J♠) et le Valet de Cœur (J♥) sont jokers.",
+    "blackjackPayout": "Rapport de gain pour un 21 naturel (3:2 contre 6:5).",
+    "stackDrawPenalties": "Autorise à cumuler +2 sur +2 et +4 sur +4.",
+    "jumpInEnabled": "Jouez une carte identique hors de votre tour.",
+    "sevenSwapHands": "Poser un 7 échange toute votre main avec un adversaire choisi.",
+    "zeroRotateHands": "Poser un 0 fait tourner toutes les mains dans le sens du jeu.",
+    "revolutionEnabled": "Poser 4 cartes identiques inverse toute la hiérarchie.",
+    "durakPassingEnabled": "Permet au défenseur de transférer l'attaque avec un même rang.",
+    "knockThreshold": "Maximum de points isolés autorisés pour frapper (Knock).",
+    "ginBonus": "Points bonus pour finir avec 0 point isolé.",
+    "undercutBonus": "Bonus au défenseur qui égale ou bat les points du frappeur.",
+    "requirePureSequence": "Exige au moins une suite naturelle sans joker (Rami indien).",
+    "cribbageTarget": "Partie courte en 61 pts ou plateau complet en 121 pts.",
+    "mugginsEnabled": "Autorise l'adversaire à prendre vos points oubliés.",
+    "skunkScoringEnabled": "Partie en 121 : victoire double (2×) sous 91 pts adverses, quadruple (4×) sous 61. Partie en 61 : 2× sous 31.",
+    "anchorRank": "Rang de départ ouvrant la ligne de chaque couleur.",
+    "bustCeiling": "Total cumulé maximal avant de dépasser et perdre une vie.",
+    "viewingYakuEnabled": "Active les Yaku 5 pts Hanami-zake et Tsukimi-zake au Koi-Koi.",
+    "doubleAtSevenPoints": "Double le score Koi-Koi dès 7 points de Yaku de base.",
+    "scopaSweepBonus": "Points gagnés en vidant tout le tapis à la Scopa.",
+    "slapDoubles": "Deux cartes consécutives de même rang peuvent être tapées.",
+    "slapSandwich": "Deux rangs identiques séparés par une carte peuvent être tapés.",
+    "slapTopBottom": "La carte du dessus égale à celle du dessous peut être tapée.",
+    "slapTens": "Deux cartes consécutives totalisant 10 peuvent être tapées.",
+    "slapMarriage": "Un Roi et une Dame consécutifs peuvent être tapés.",
+    "falseSlapBurn": "Cartes brûlées sous le tas après une fausse tape.",
+    "speedWrapAround": "Autorise la boucle entre l'As, le Roi et le 2 dans Speed.",
+    "warFaceDownCount": "Cartes face cachée en cas de Bataille (1 Classique, 3 Standard, 4 Quadruple).",
+    "autoBurnFourOfAKind": "Défausse automatiquement tout carré réuni au Menteur.",
+    "challengePenaltyWholePile": "Le perdant du défi ramasse tout le tas central ou juste la dernière pose.",
+    "maxCardsPerClaim": "Nombre maximal de cartes face cachée par annonce au Menteur.",
+    "cancelMatchingColumns": "Les colonnes de même rang s'annulent à 0 point.",
+    "redKingsNegativeOne": "Les Rois rouges (K♥, K♦) valent -1 point (façon Cambio/Tamalou).",
+    "snapDiscardEnabled": "Autorise à défausser une carte identique hors tour.",
+    "dealerChoosesContract": "Le donneur choisit le contrat parmi ceux restants plutôt que rotation fixe.",
+    "doublingEnabled": "Autorise à doubler et redoubler les écarts de score.",
+    "goFishNoBluff": "Tu ne peux demander qu'une valeur que tu as déjà en main.",
+    "goFishTwoCardBooks": "Une famille est une paire de même valeur au lieu des quatre cartes."
+  },
+  "groupTitles": {
+    "betting": "Mises et règles de main",
+    "wild-cards": "Cartes jokers",
+    "slap-patterns": "Figures à taper",
+    "action-rules": "Règles d'action spéciales",
+    "trump-trick": "Atouts et jeu de plis",
+    "scoring": "Scores et bonus",
+    "table-rules": "Règles de table"
+  },
+  "groupSubtitles": {
+    "betting": "Configurez limites de mise, classements et options de table.",
+    "wild-cards": "Touchez les cartes qui servent de jokers.",
+    "slap-patterns": "Choisissez les combinaisons que vous pouvez taper.",
+    "action-rules": "Activez variantes festives, cumuls et inversions de rang.",
+    "trump-trick": "Contrôlez l'atout, la fourniture et l'ordre des cartes.",
+    "scoring": "Personnalisez seuils, pénalités et multiplicateurs.",
+    "table-rules": "Règles maison supplémentaires pour ce jeu."
+  },
+  "shortLabels": {
+    "deucesWild": "Les 2 jokers",
+    "jokersWild": "Jokers",
+    "oneEyedJacksWild": "Valets borgnes (J♠ J♥)",
+    "slapDoubles": "Paires",
+    "slapSandwich": "Sandwich",
+    "slapTopBottom": "Haut-Bas",
+    "slapTens": "Somme 10",
+    "slapMarriage": "Mariage (R+D)",
+    "stackDrawPenalties": "Cumul +2 / +4",
+    "jumpInEnabled": "Interception",
+    "sevenSwapHands": "7 Échange",
+    "zeroRotateHands": "0 Rotation",
+    "revolutionEnabled": "Révolution (Carré)",
+    "durakPassingEnabled": "Transfert Durak",
+    "mustFollowSuit": "Fournir couleur",
+    "mustBreakTrump": "Casser atout",
+    "bowersEnabled": "Bowers",
+    "aceTenPointOrder": "Ordre As-Dix",
+    "straddleEnabled": "Straddle",
+    "runItTwice": "2 tableaux",
+    "requirePureSequence": "Suite pure",
+    "viewingYakuEnabled": "Yaku vues",
+    "doubleAtSevenPoints": "Doublé 7+",
+    "mugginsEnabled": "Muggins",
+    "skunkScoringEnabled": "Skunk 2×/4×",
+    "cancelMatchingColumns": "Colonnes = 0",
+    "redKingsNegativeOne": "Rois rouges = -1",
+    "snapDiscardEnabled": "Défausse rapide",
+    "speedWrapAround": "Boucle A↔2",
+    "autoBurnFourOfAKind": "Défausse carrés",
+    "challengePenaltyWholePile": "Tas entier",
+    "dealerChoosesContract": "Choix donneur",
+    "doublingEnabled": "Doubler/Redoubler"
+  },
+  "optionLabels": {
+    "FIXED": "Couleur fixe",
+    "TURNED_UP": "Carte retournée",
+    "NO_TRUMP": "Sans atout",
+    "ADD_OTHERS": "+26 aux adversaires",
+    "SUBTRACT_SELF": "-26 pour vous",
+    "NO_LIMIT": "No-Limit",
+    "POT_LIMIT": "Pot-Limit",
+    "FIXED_LIMIT": "Limite fixe",
+    "STANDARD_HIGH": "Haute classique",
+    "SHORT_DECK_6_PLUS": "Paquet court (6+)",
+    "LOWBALL_A_TO_5": "Lowball As à 5",
+    "LOWBALL_2_TO_7": "Lowball 2 à 7",
+    "HI_LO_8_OR_BETTER": "Hi-Lo (8 ou moins)",
+    "THREE_CARD_TEEN_PATTI": "Teen Patti (3 cartes)",
+    "BADUGI": "Badugi (4 couleurs basses)",
+    "ELIMINATE": "Élimination si ruiné",
+    "BANK_LOAN": "Prêt de la banque",
+    "PEER_OR_BANK_LOAN": "Prêt joueurs / banque",
+    "UNLIMITED_REBUY": "Recave gratuite",
+    "true": "Activé",
+    "false": "Désactivé"
+  },
+  "keyOptionLabels": {
+    "cribbageTarget": {
+      "61": "61 pts (Court)",
+      "121": "121 pts (Complet)"
+    },
+    "knockThreshold": {
+      "0": "0 (Gin seul)",
+      "5": "≤ 5 pts",
+      "10": "≤ 10 pts"
+    },
+    "ginBonus": {
+      "20": "+20 pts",
+      "25": "+25 pts",
+      "31": "+31 pts"
+    },
+    "undercutBonus": {
+      "10": "+10 pts",
+      "20": "+20 pts",
+      "25": "+25 pts"
+    },
+    "scopaSweepBonus": {
+      "1": "+1 pt",
+      "2": "+2 pts"
+    },
+    "falseSlapBurn": {
+      "1": "1 carte",
+      "2": "2 cartes"
+    },
+    "warFaceDownCount": {
+      "1": "1 cachée (Classique)",
+      "3": "3 cachées (Standard)",
+      "4": "4 cachées (Quadruple)"
+    },
+    "maxCardsPerClaim": {
+      "2": "Jusqu'à 2 cartes",
+      "3": "Jusqu'à 3 cartes",
+      "4": "Jusqu'à 4 cartes"
+    },
+    "anchorRank": {
+      "6": "Départ sur 6",
+      "7": "Départ sur 7",
+      "8": "Départ sur 8"
+    },
+    "bustCeiling": {
+      "99": "Plafond 99",
+      "100": "Plafond 100"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (Classique)",
+      "6:5": "6:5 (Banque)"
+    }
+  },
+  "explanations": {
+    "trumpMode": {
+      "FIXED": "Couleur fixe : une seule couleur permanente (ex. Pique) reste atout à chaque donne.",
+      "TURNED_UP": "Carte retournée : la carte du dessus du talon est retournée pour fixer l'atout de la donne.",
+      "NO_TRUMP": "Sans atout : toutes les couleurs se valent ; seule la plus forte carte demandée gagne."
+    },
+    "shootTheMoonMode": {
+      "ADD_OTHERS": "+26 aux adversaires : rafler tous les Cœurs et la Q♠ ajoute 26 points à chaque adversaire.",
+      "SUBTRACT_SELF": "-26 pour vous : réussir le Grand Chelem retire 26 points directement à votre score."
+    },
+    "mustFollowSuit": {
+      "true": "Activé : vous devez fournir la couleur demandée si vous en avez une.",
+      "false": "Désactivé (Jeu libre) : façon Briscola, jouez n'importe quelle carte librement."
+    },
+    "mustBreakTrump": {
+      "true": "Activé : impossible d'entamer atout ou Cœur avant que quelqu'un n'en ait défaussé un hors couleur, sauf s'il ne vous reste rien d'autre.",
+      "false": "Désactivé : vous pouvez entamer atout ou Cœur dès votre première entame (au Hearts, le 2♣ ouvre toujours le premier pli)."
+    },
+    "aceTenPointOrder": {
+      "true": "Activé : barème européen As-Dix où As (11 pts) et Dix/Trois (10 pts) battent Roi (4), Dame (3) et Valet (2).",
+      "false": "Désactivé : hiérarchie classique (As > Roi > Dame > Valet > 10 > ... > 2)."
+    },
+    "bowersEnabled": {
+      "true": "Activé : le Valet d'atout est le Right Bower (#1) et le Valet de même couleur est le Left Bower (#2).",
+      "false": "Désactivé : les Valets gardent leur couleur et leur rang normal sous la Dame."
+    },
+    "screwTheDealer": {
+      "true": "Activé : le donneur ne peut pas annoncer un total faisant égaler la somme des annonces au nombre de plis.",
+      "false": "Désactivé : le donneur peut annoncer librement."
+    },
+    "bettingLimit": {
+      "NO_LIMIT": "No-Limit : vous pouvez miser tout votre tapis (All-In) à tout moment.",
+      "POT_LIMIT": "Pot-Limit : relance maximale limitée à la taille actuelle du pot.",
+      "FIXED_LIMIT": "Limite fixe : mises et relances verrouillées par paliers fixes."
+    },
+    "rankingSystem": {
+      "STANDARD_HIGH": "Haute classique : hiérarchie poker standard de la carte haute à la quinte flush royale.",
+      "SHORT_DECK_6_PLUS": "Paquet court (6+) : cartes 2–5 retirées ; la Couleur bat le Full et A-6-7-8-9 est la plus petite quinte.",
+      "LOWBALL_A_TO_5": "Lowball As à 5 : la main la plus basse gagne ; A-2-3-4-5 est imbattable.",
+      "LOWBALL_2_TO_7": "Lowball 2 à 7 : As haut et suites/couleurs pénalisantes ; 7-5-4-3-2 dépareillé est ultime.",
+      "HI_LO_8_OR_BETTER": "Hi-Lo (8 ou moins) : moitié du pot à la meilleure haute, moitié à la meilleure basse ≤ 8.",
+      "THREE_CARD_TEEN_PATTI": "Teen Patti : classement indien à 3 cartes (Brelan > Suite couleur > Suite > Couleur).",
+      "BADUGI": "Badugi : 4 cartes basses de 4 couleurs différentes (A-2-3-4 optimal)."
+    },
+    "bankruptcyMode": {
+      "ELIMINATE": "Élimination si ruiné : un joueur tombant à 0 jeton est éliminé jusqu’au vainqueur final.",
+      "BANK_LOAN": "Prêt de la banque : un joueur ruiné peut emprunter à la banque avec suivi de dette.",
+      "PEER_OR_BANK_LOAN": "Prêt joueurs / banque : empruntez à un autre joueur solvable ou à la banque.",
+      "UNLIMITED_REBUY": "Recave gratuite : partie conviviale où tout joueur ruiné retrouve son tapis de départ."
+    },
+    "straddleEnabled": {
+      "true": "Activé : à partir de 3 joueurs, le joueur à gauche de la Grosse Blinde mise automatiquement 2× à l’aveugle avant de voir ses cartes.",
+      "false": "Désactivé : uniquement Petite et Grosse Blinde standard."
+    },
+    "runItTwice": {
+      "true": "Activé : lorsque tout le monde est à tapis avant la rivière, deux tableaux partagent le pot 50/50.",
+      "false": "Désactivé : un seul tableau décide 100% du pot."
+    },
+    "deucesWild": {
+      "true": "Activé : tous les 2 remplacent n’importe quelle carte dans les combinaisons.",
+      "false": "Désactivé : les 2 conservent leur valeur ordinaire."
+    },
+    "jokersWild": {
+      "true": "Activé : les Jokers servent de cartes libres pour compléter brelans et suites.",
+      "false": "Désactivé : aucun Joker libre en jeu."
+    },
+    "oneEyedJacksWild": {
+      "true": "Activé : le Valet de Pique (J♠) et le Valet de Cœur (J♥) agissent comme jokers.",
+      "false": "Désactivé : tous les Valets gardent leur valeur normale."
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (Classique) : un 21 naturel paie 1,5× votre mise — standard avantageux pour le joueur.",
+      "6:5": "6:5 (Banque) : un 21 naturel paie 1,2× votre mise, augmentant l’avantage de la banque."
+    },
+    "stackDrawPenalties": {
+      "true": "Activé : répondez à un +2 ou +4 par une carte de pioche pour cumuler et transmettre la pénalité.",
+      "false": "Désactivé : vous devez piocher immédiatement sans cumul."
+    },
+    "jumpInEnabled": {
+      "true": "Activé : posséder la carte exacte (même couleur et rang) permet d’intercepter hors tour.",
+      "false": "Désactivé : les joueurs jouent strictement à leur tour."
+    },
+    "sevenSwapHands": {
+      "true": "Activé : jouer un 7 permet d’échanger toute votre main avec un adversaire.",
+      "false": "Désactivé : les 7 sont des cartes ordinaires."
+    },
+    "zeroRotateHands": {
+      "true": "Activé : jouer un 0 fait tourner chaque main d’un siège dans le sens du jeu.",
+      "false": "Désactivé : les 0 sont des cartes ordinaires."
+    },
+    "revolutionEnabled": {
+      "true": "Activé : poser un carré inverse l’ordre des valeurs (les 3 battent les 2) jusqu’au carré suivant.",
+      "false": "Désactivé : l’ordre des cartes reste inchangé toute la donne."
+    },
+    "durakPassingEnabled": {
+      "true": "Activé (Durak transférable) : le défenseur peut ajouter un même rang pour transférer l’attaque au voisin.",
+      "false": "Désactivé (Durak classique) : le défenseur doit battre chaque carte ou tout ramasser."
+    },
+    "knockThreshold": {
+      "0": "0 (Gin seul) : impossible de frapper avec des points morts ; toute la main doit être combinée.",
+      "5": "≤ 5 pts : seuil serré prolongeant les donnes et récompensant les grandes combinaisons.",
+      "10": "≤ 10 pts : limite classique du Gin Rami équilibrant frappes rapides et Gin."
+    },
+    "ginBonus": {
+      "20": "Accorde +20 pts bonus (en plus des points morts adverses) lorsque vous faites Gin.",
+      "25": "Accorde +25 pts bonus (standard classique) lorsque vous fermez avec 0 point mort.",
+      "31": "Accorde +31 pts bonus (variante tournoi) lorsque vous faites Gin."
+    },
+    "undercutBonus": {
+      "10": "Accorde +10 pts bonus au défenseur lorsqu’il égale ou bat le frappeur.",
+      "20": "Accorde +20 pts bonus au défenseur en cas d’Undercut.",
+      "25": "Accorde +25 pts bonus (standard classique) au défenseur en cas d’Undercut."
+    },
+    "requirePureSequence": {
+      "true": "Activé (Rami indien) : toute fermeture exige au moins une suite naturelle sans joker.",
+      "false": "Désactivé : toute combinaison valide avec ou sans jokers permet de fermer."
+    },
+    "cribbageTarget": {
+      "61": "61 pts (Court) : un tour rapide du plateau traditionnel de 60 trous.",
+      "121": "121 pts (Complet) : partie officielle en deux tours avec Skunk (<91) et Double Skunk (<61)."
+    },
+    "mugginsEnabled": {
+      "true": "Activé : l’adversaire peut crier « Muggins ! » pour récupérer les points que vous oubliez de compter.",
+      "false": "Désactivé : tous les points valides sont comptés automatiquement."
+    },
+    "skunkScoringEnabled": {
+      "true": "Activé : gagner à 121 contre moins de 91 vaut un Skunk (2×) ; moins de 61 vaut Double Skunk (4×).",
+      "false": "Désactivé : chaque victoire vaut 1 point de match quel que soit l’écart."
+    },
+    "anchorRank": {
+      "6": "Chaque ligne de couleur commence par le 6, vers le Roi en haut et vers l’As en bas.",
+      "7": "Chaque ligne de couleur commence par le 7 (standard classique).",
+      "8": "Chaque ligne de couleur commence par le 8, modifiant les cartes bloquantes."
+    },
+    "bustCeiling": {
+      "99": "Dépasser un total de 99 coûte une vie et réinitialise le tour.",
+      "100": "Dépasser un total de 100 coûte une vie et réinitialise le tour."
+    },
+    "viewingYakuEnabled": {
+      "true": "Activé : ajoute les Yaku à 2 cartes (5 pts) Lune (Tsukimi-zake) et Cerisiers (Hanami-zake).",
+      "false": "Désactivé : seuls les Yaku classiques plus longs comptent."
+    },
+    "doubleAtSevenPoints": {
+      "true": "Activé : toute main Koi-Koi atteignant 7+ points de Yaku de base double son score.",
+      "false": "Désactivé : pas de doublement à 7 points de Yaku (le doublement après un Koi-Koi adverse s'applique toujours)."
+    },
+    "scopaSweepBonus": {
+      "1": "Accorde +1 pt bonus (standard) chaque fois qu’une prise vide entièrement le tapis, sauf la dernière prise de la donne.",
+      "2": "Accorde +2 pts bonus par Scopa pour des parties plus explosives."
+    },
+    "slapDoubles": {
+      "true": "Activé : deux cartes consécutives de même rang peuvent être tapées.",
+      "false": "Désactivé : les paires ne déclenchent pas de tape."
+    },
+    "slapSandwich": {
+      "true": "Activé : deux rangs identiques séparés par une carte peuvent être tapés.",
+      "false": "Désactivé : le motif sandwich ne déclenche pas de tape."
+    },
+    "slapTopBottom": {
+      "true": "Activé : si la carte du dessus égale celle du fond du tas, on peut taper.",
+      "false": "Désactivé : la correspondance haut-bas est désactivée."
+    },
+    "slapTens": {
+      "true": "Activé : deux cartes numériques consécutives dont la somme vaut 10 peuvent être tapées.",
+      "false": "Désactivé : la somme de 10 ne déclenche pas de tape."
+    },
+    "slapMarriage": {
+      "true": "Activé : un Roi et une Dame consécutifs peuvent être tapés.",
+      "false": "Désactivé : le mariage Roi+Dame ne déclenche pas de tape."
+    },
+    "falseSlapBurn": {
+      "1": "Une fausse tape brûle 1 carte de votre paquet sous le tas central.",
+      "2": "Une fausse tape brûle 2 cartes de votre paquet sous le tas central."
+    },
+    "speedWrapAround": {
+      "true": "Activé : les As s’enchaînent avec les Rois comme avec les 2 dans Speed.",
+      "false": "Désactivé : l'As s'enchaîne toujours avec le Roi, mais plus avec le 2."
+    },
+    "warFaceDownCount": {
+      "1": "1 cachée (Classique) : en égalité, chacun pose 1 carte cachée puis 1 face visible.",
+      "3": "3 cachées (Standard) : 3 cartes face cachée puis la 4e visible pour de gros enjeux.",
+      "4": "4 cachées (Quadruple) : batailles massives de 10 cartes pour des fins rapides."
+    },
+    "autoBurnFourOfAKind": {
+      "true": "Activé : tout carré rassemblé au Menteur est immédiatement écarté de votre main.",
+      "false": "Désactivé : les carrés restent en main et se jouent normalement."
+    },
+    "challengePenaltyWholePile": {
+      "true": "Activé : le perdant d’une accusation ramasse tout le tas central.",
+      "false": "Désactivé : le perdant ne ramasse que la dernière annonce."
+    },
+    "maxCardsPerClaim": {
+      "2": "Les joueurs peuvent poser de 1 à 2 cartes face cachée par annonce au Menteur.",
+      "3": "Les joueurs peuvent poser de 1 à 3 cartes face cachée par annonce au Menteur.",
+      "4": "Les joueurs peuvent poser de 1 à 4 cartes face cachée par annonce au Menteur."
+    },
+    "cancelMatchingColumns": {
+      "true": "Activé : toute colonne verticale de même rang s’annule à 0 point.",
+      "false": "Désactivé : chaque carte compte sa pleine valeur même alignée."
+    },
+    "redKingsNegativeOne": {
+      "true": "Activé : les Rois rouges (K♥, K♦) valent -1 point au lieu de 0 (style Cambio/Tamalou).",
+      "false": "Désactivé : tous les Rois gardent leur valeur Golf standard."
+    },
+    "snapDiscardEnabled": {
+      "true": "Activé : défaussez instantanément une carte de votre grille identique à la défausse hors tour.",
+      "false": "Désactivé : vous ne défaussez qu’à votre tour."
+    },
+    "dealerChoosesContract": {
+      "true": "Activé : le donneur choisit quel contrat restant jouer à chaque donne.",
+      "false": "Désactivé : les contrats tournent dans un ordre fixe."
+    },
+    "doublingEnabled": {
+      "true": "Activé : les joueurs peuvent doubler et redoubler les écarts de points.",
+      "false": "Désactivé : pas de doublement de mise."
+    },
+    "goFishNoBluff": {
+      "true": "Activé : tu demandes seulement des valeurs que tu as.",
+      "false": "Désactivé : tu peux demander toute valeur encore en jeu, même pour bluffer."
+    },
+    "goFishTwoCardBooks": {
+      "true": "Activé : chaque paire est posée aussitôt comme famille.",
+      "false": "Désactivé : une famille demande les quatre cartes d'une valeur."
+    }
+  },
+  "locale": "fr"
+}

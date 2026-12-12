@@ -81,6 +81,113 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
+    fun aTakeoverTimerThatFiresDuringASeatReassignmentSeesTheNewOwner() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        var timer: (() -> Unit)? = null
+        hostCoord.scheduleAfter = { _, task -> timer = task; {} }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        val fire = requireNotNull(timer) { "Bob's drop starts the reconnect grace" }
+
+        // The Hub moves Seat 2 to another connection while Bob's grace runs out on another thread.
+        val reassigning = java.util.concurrent.CountDownLatch(1)
+        val timerThread = Thread {
+            reassigning.await()
+            fire()
+        }
+        timerThread.start()
+        hostCoord.withTakeoverLock {
+            reassigning.countDown()
+            Thread.sleep(150) // the timer is now waiting for the lock, not deciding
+            hostCoord.updateActiveMatchContext("match-1", seats.map { if (it.seatIndex == 2) it.copy(peerId = "seat-2-waiting") else it })
+        }
+        timerThread.join(5_000)
+        assertEquals("the timer must see the Seat's new owner", 0, takeovers)
+        assertFalse(2 in hostCoord.roomState.value.botHeldSeats)
+    }
+
+    @Test
+    fun anEarlierDropsTimerCannotEndALaterDropsGrace() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        val timers = mutableListOf<() -> Unit>()
+        // Each timer's cancel handle does nothing, as when the task already started and waits for the lock.
+        hostCoord.scheduleAfter = { _, task -> timers += task; {} }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        hub.simulateReconnect("guest-key")
+        guestCoord.requestResync("match-1")
+        hub.simulateDisconnect("guest-key")
+        assertTrue("each drop starts its own grace", timers.size >= 2)
+        timers.first()()
+        assertEquals("the first drop's timer is stale", 0, takeovers)
+        timers.last()()
+        assertEquals("the latest drop's grace runs out", 1, takeovers)
+    }
+
+    @Test
+    fun aPlayerWhoComesBackAsASpectatorStillLeavesTheirSeatToTheAi() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        val timers = mutableListOf<() -> Unit>()
+        var cancelled = 0
+        hostCoord.scheduleAfter = { _, task -> timers += task; { cancelled++ } }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        // Bob comes back on a fresh connection only to watch: that doesn't end his drop's grace.
+        val watcher = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        hub.simulateReconnect("guest-key")
+        watcher.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = true)
+        assertTrue("he is watching", hostCoord.roomState.value.spectators.any { it.peerId == "guest-key" })
+        assertEquals("a Spectator greeting cancels nothing", 0, cancelled)
+        watcher.requestResync("match-1")
+        assertEquals("nor does a Spectator's resync", 0, cancelled)
+        assertTrue("his drop still stands", "guest-key" in hostCoord.roomState.value.disconnectedPeerIds)
+        timers.last()()
+        assertEquals("the AI takes the Seat he left", 1, takeovers)
+    }
+
+    @Test
     fun endToEndP2pSpectatorReadyChecksDropInVotingResyncAndSwitchGame() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
@@ -195,7 +302,7 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
-    fun hostMigrationAutoReconnectResyncAndLanE2eCryptoWorkEndToEnd() {
+    fun reconnectResyncNoMidMatchHostMigrationAndLanE2eCryptoWorkEndToEnd() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
         val guestAProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-a", "ga-priv")
@@ -221,34 +328,29 @@ class NewFeaturesAndUiAccessibilityTest {
         assertEquals("host-key", guestACoord.roomState.value.hostPeerId)
         assertEquals("host-key", guestBCoord.roomState.value.hostPeerId)
 
-        // 1. Simulate Host dropping mid-match -> lowest connected human seat (Seat 1 = guest-a) auto-promotes!
-        var migratedAtB: Pair<String, Int>? = null
-        guestBCoord.onHostMigrated = { newHost, term -> migratedAtB = newHost to term }
-        hub.simulateDisconnect("host-key")
-
-        assertTrue("Seat 1 (guest-a) must automatically assume Host role", guestACoord.roomState.value.isHost)
-        assertEquals("guest-a", guestACoord.roomState.value.hostPeerId)
-        assertEquals(1, guestACoord.roomState.value.hostTerm)
-        assertTrue("Dropped host Seat 0 must be held by Bot", 0 in guestACoord.roomState.value.botHeldSeats)
-
-        assertEquals("guest-a" to 1, migratedAtB)
-        assertFalse("Seat 2 (guest-b) should remain guest under migrated host", guestBCoord.roomState.value.isHost)
-        assertEquals("guest-a", guestBCoord.roomState.value.hostPeerId)
-
-        // 2. Simulate GuestB dropping and automatically reconnecting -> auto-ResyncRequest & ResyncState from new Host!
+        // 1. GuestB drops and reconnects -> asks the Host to catch it up automatically.
         val controller = TableMatchController("match-mig", spades, rules, PlayMode.LAN_TCP_P2P, seats)
-        guestACoord.onResyncRequested = { fromPeer, _ ->
-            guestACoord.sendResyncState(fromPeer, controller.exportResyncState())
+        hostCoord.onResyncRequested = { fromPeer, _ ->
+            hostCoord.sendResyncState(fromPeer, controller.exportResyncState())
         }
         var autoResyncedState: TableMessage.ResyncState? = null
         guestBCoord.onResyncStateReceived = { autoResyncedState = it }
 
         hub.simulateDisconnect("guest-b")
-        assertTrue("guest-b" in guestACoord.roomState.value.disconnectedPeerIds)
+        assertTrue("guest-b" in hostCoord.roomState.value.disconnectedPeerIds)
         hub.simulateReconnect("guest-b")
 
-        assertNotNull("Auto-reconnected guest must receive ResyncState from migrated Host", autoResyncedState)
+        assertNotNull("Auto-reconnected guest must be caught up by the Host", autoResyncedState)
         assertEquals("match-mig", autoResyncedState!!.matchId)
+
+        // 2. The Host dropping mid-match elects nobody: only the Hub holds the deal, so Guests wait.
+        var migratedAtB: Pair<String, Int>? = null
+        guestBCoord.onHostMigrated = { newHost, term -> migratedAtB = newHost to term }
+        hub.simulateDisconnect("host-key")
+        assertFalse("No Guest takes over a Match it can't see", guestACoord.roomState.value.isHost)
+        assertEquals("host-key", guestACoord.roomState.value.hostPeerId)
+        assertNull(migratedAtB)
+        assertTrue(guestBCoord.roomState.value.statusMessage.contains("Hub disconnected"))
 
         // 3. Verify LAN Transport ECDH P-256 + AES-256-GCM framing (opaque ciphertext + tamper rejection)
         val kpA = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()

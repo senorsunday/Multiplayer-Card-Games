@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ fun LicensesAndAttributionsDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Licenses, Copyrights & Trademarks", fontWeight = FontWeight.Bold) },
         text = {
@@ -80,7 +82,7 @@ fun LicensesAndAttributionsDialog(
 
                 LicenseSectionCard(
                     title = "Open-Source Libraries & Platform APIs",
-                    body = "• AndroidX & Jetpack (Compose, Material 3, Navigation, Core, Activity, Lifecycle)\n" +
+                    body = "• AndroidX & Jetpack (Compose, Material 3, Navigation, Core, Activity, Lifecycle, WindowManager)\n" +
                         "  Copyright (c) The Android Open Source Project — Apache License 2.0.\n\n" +
                         "• Kotlin Standard Library, Kotlinx Coroutines, Kotlinx Serialization & JetBrains Annotations\n" +
                         "  Copyright (c) 2010–present JetBrains s.r.o. and contributors — Apache License 2.0.\n\n" +
@@ -200,12 +202,13 @@ fun PrivacyPolicyDialog(
         runCatching {
             context.assets.open("licenses/PRIVACY_POLICY.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrElse {
-            "Multiplayer Card Games stores all data locally on your device, contains zero ads, zero tracking, " +
-                "and zero user accounts. Full policy: https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
+            "The offline copy of the privacy policy could not be loaded. Read the full policy at " +
+                "https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
         }
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Privacy Policy", fontWeight = FontWeight.Bold) },
         text = {

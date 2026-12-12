@@ -1,0 +1,464 @@
+{
+  "titles": {
+    "trumpMode": "王牌決定方式",
+    "mustFollowSuit": "必須跟花",
+    "mustBreakTrump": "先破王牌先可領出",
+    "aceTenPointOrder": "煙十點數排序",
+    "bowersEnabled": "啟用左右大積 (Bowers)",
+    "screwTheDealer": "莊家唔准叫平",
+    "shootTheMoonMode": "豬羊變色 (射月) 計法",
+    "bettingLimit": "下注上限模式",
+    "rankingSystem": "牌型大細規則",
+    "bankruptcyMode": "輸清籌碼處理",
+    "straddleEnabled": "槍口抓頭 (Straddle)",
+    "runItTwice": "發兩次公牌",
+    "deucesWild": "2仔做百搭",
+    "jokersWild": "小丑做百搭",
+    "oneEyedJacksWild": "單眼J做百搭",
+    "blackjackPayout": "天生21點賠率",
+    "stackDrawPenalties": "疊加罰抽牌 (+2/+4)",
+    "jumpInEnabled": "同牌插隊搶出",
+    "sevenSwapHands": "出7換全副手牌",
+    "zeroRotateHands": "出0全枱輪換手牌",
+    "revolutionEnabled": "革命 (四條反轉大細)",
+    "durakPassingEnabled": "杜拉克轉嫁攻擊",
+    "knockThreshold": "敲枱散牌上限",
+    "ginBonus": "金糊 (Gin) 獎分",
+    "undercutBonus": "反殺截糊獎分",
+    "requirePureSequence": "必須有純順子",
+    "cribbageTarget": "克里比奇目標分",
+    "mugginsEnabled": "漏計搶分 (Muggins)",
+    "skunkScoringEnabled": "大炒及雙倍大炒",
+    "anchorRank": "排七起手牌點",
+    "bustCeiling": "九十九爆分上限",
+    "viewingYakuEnabled": "賞月與賞花役牌",
+    "doubleAtSevenPoints": "7分以上自動翻倍",
+    "scopaSweepBonus": "清枱 (Scopa) 獎分",
+    "slapDoubles": "一對即拍",
+    "slapSandwich": "三文治即拍",
+    "slapTopBottom": "頂底同點即拍",
+    "slapTens": "加埋等於10即拍",
+    "slapMarriage": "K配Q婚姻牌即拍",
+    "falseSlapBurn": "拍錯罰牌張數",
+    "speedWrapAround": "A與2循環相連",
+    "warFaceDownCount": "平手暗牌張數",
+    "autoBurnFourOfAKind": "四條自動棄牌",
+    "challengePenaltyWholePile": "捉吹牛罰全疊牌",
+    "maxCardsPerClaim": "每次最多吹牛張數",
+    "cancelMatchingColumns": "同點直行變0分",
+    "redKingsNegativeOne": "紅K計-1分",
+    "snapDiscardEnabled": "搶先補棄同點牌",
+    "dealerChoosesContract": "莊家自選合約",
+    "doublingEnabled": "加倍與再加倍",
+    "goFishNoBluff": "唔准吹牛",
+    "goFishTwoCardBooks": "兩張成套"
+  },
+  "descriptions": {
+    "trumpMode": "決定每一局點樣揀王牌花色。",
+    "mustFollowSuit": "關閉就會似 Briscola 咁隨時自由出牌。",
+    "mustBreakTrump": "規定未有人墊過王牌/紅心之前唔准率先領出。",
+    "aceTenPointOrder": "A（11分）同10/3（10分）大過公仔牌。",
+    "bowersEnabled": "王牌J同同色另一張J升格為最強兩張王牌。",
+    "screwTheDealer": "禁止莊家令全枱總叫墩數啱啱好等於總墩數。",
+    "shootTheMoonMode": "全食罰分牌時揀對手各加26定自己減26。",
+    "bettingLimit": "無限注、底池限注或者固定限注。",
+    "rankingSystem": "標準大牌、短牌6+、比細、高低分池、印度三張或四花比細。",
+    "bankruptcyMode": "籌碼清零時揀淘汰、向銀行借、向玩家借定免費補碼。",
+    "straddleEnabled": "大盲左邊嘅玩家會自動落 2 倍盲注（3 人或以上）。",
+    "runItTwice": "全枱晒冷時派兩輪剩餘公牌，各計一半底池。",
+    "deucesWild": "所有2仔都可以當百搭牌用。",
+    "jokersWild": "容許小丑牌頂替刻子同順子入面嘅牌。",
+    "oneEyedJacksWild": "葵扇J（J♠）同紅心J（J♥）當百搭牌。",
+    "blackjackPayout": "天生兩張21點嘅賠率（3:2 對 6:5）。",
+    "stackDrawPenalties": "容許+2疊+2、+4疊+4累加罰抽。",
+    "jumpInEnabled": "手上有完全一樣嘅牌就可以唔使等輪到即搶出。",
+    "sevenSwapHands": "出7可以揀一個對手交換全副手牌。",
+    "zeroRotateHands": "出0會令全枱手牌順住出牌方向過俾下家。",
+    "revolutionEnabled": "出四張同點數牌會即時反轉全副牌大細。",
+    "durakPassingEnabled": "防守方可以加同點數牌將攻擊轉嫁俾下一位。",
+    "knockThreshold": "敲枱（Knock）結束一局嘅最高散牌分上限。",
+    "ginBonus": "0散牌清晒牌組嘅額外獎分。",
+    "undercutBonus": "防守方散牌分平過或低過敲枱方嘅反殺獎分。",
+    "requirePureSequence": "宣告食糊最少要有一組唔用百搭嘅純順子。",
+    "cribbageTarget": "61分短局或者121分標準全盤。",
+    "mugginsEnabled": "容許對手搶走你數漏咗嘅手牌分數。",
+    "skunkScoringEnabled": "121分局：對手未夠91分計2勝，未夠61分計4勝。61分局：未夠31分計2勝。",
+    "anchorRank": "每門花色接龍開頭嘅起手點數。",
+    "bustCeiling": "累積總數超過上限就爆分扣命。",
+    "viewingYakuEnabled": "開啟花札5分賞月同賞花兩張役牌。",
+    "doubleAtSevenPoints": "花札基本役滿7分以上自動將得分翻倍。",
+    "scopaSweepBonus": "一手清晒枱面全部牌嘅額外清枱獎分。",
+    "slapDoubles": "連續兩張同點數可以即刻拍枱。",
+    "slapSandwich": "隔一張牌嘅兩張同點數可以即刻拍枱。",
+    "slapTopBottom": "牌疊最頂同最底同點數可以即刻拍枱。",
+    "slapTens": "連續兩張數字牌加埋等於10可以拍枱。",
+    "slapMarriage": "K同Q連續出現可以拍枱。",
+    "falseSlapBurn": "拍錯嗰陣由自己牌疊罰落底嘅張數。",
+    "speedWrapAround": "容許A喺Speed入面同時駁K同2。",
+    "warFaceDownCount": "平手嗰陣要蓋低嘅暗牌張數（1、3或4張）。",
+    "autoBurnFourOfAKind": "吹牛牌儲齊四條自動棄走。",
+    "challengePenaltyWholePile": "捉錯吹牛要拎晒全疊牌定淨係拎上一手。",
+    "maxCardsPerClaim": "每次吹牛最多可以暗出幾多張牌。",
+    "cancelMatchingColumns": "同點數嘅直行自動抵銷變0分。",
+    "redKingsNegativeOne": "紅K（K♥, K♦）計-1分（Cambio/Tamalou 玩法）。",
+    "snapDiscardEnabled": "唔係自己回合都可以搶先棄走同點數牌。",
+    "dealerChoosesContract": "由莊家自選剩低嘅合約而唔係固定輪流。",
+    "doublingEnabled": "容許玩家之間將分數差距加倍同再加倍。",
+    "goFishNoBluff": "只可以要你手上已經有嘅點數。",
+    "goFishTwoCardBooks": "一套係同點數嘅一對，唔使四張。"
+  },
+  "groupTitles": {
+    "betting": "下注與牌型規則",
+    "wild-cards": "百搭牌",
+    "slap-patterns": "拍枱組合",
+    "action-rules": "特別行動規則",
+    "trump-trick": "王牌與食墩",
+    "scoring": "計分與獎分",
+    "table-rules": "牌枱規則"
+  },
+  "groupSubtitles": {
+    "betting": "設定注碼上限、牌型大細同牌枱選項。",
+    "wild-cards": "撳牌名切換邊啲牌做百搭。",
+    "slap-patterns": "揀選可以拍枱搶牌嘅牌型組合。",
+    "action-rules": "開啟疊加罰抽、換牌同革命等刺激玩法。",
+    "trump-trick": "調整王牌決定、跟花同牌力大小。",
+    "scoring": "自訂目標分、罰分同加倍規則。",
+    "table-rules": "呢隻遊戲嘅額外自訂枱規。"
+  },
+  "shortLabels": {
+    "deucesWild": "2仔百搭",
+    "jokersWild": "小丑百搭",
+    "oneEyedJacksWild": "單眼J (J♠ J♥)",
+    "slapDoubles": "一對",
+    "slapSandwich": "三文治",
+    "slapTopBottom": "頂底同點",
+    "slapTens": "加埋等於10",
+    "slapMarriage": "K配Q",
+    "stackDrawPenalties": "疊加 +2/+4",
+    "jumpInEnabled": "插隊搶出",
+    "sevenSwapHands": "7 換手牌",
+    "zeroRotateHands": "0 輪換手牌",
+    "revolutionEnabled": "四條革命",
+    "durakPassingEnabled": "轉嫁攻擊",
+    "mustFollowSuit": "必須跟花",
+    "mustBreakTrump": "先破王牌",
+    "bowersEnabled": "左右大積",
+    "aceTenPointOrder": "煙十排序",
+    "straddleEnabled": "槍口抓頭",
+    "runItTwice": "發兩次公牌",
+    "requirePureSequence": "必須純順子",
+    "viewingYakuEnabled": "賞月/賞花役",
+    "doubleAtSevenPoints": "7分+翻倍",
+    "mugginsEnabled": "漏計搶分",
+    "skunkScoringEnabled": "大炒 2×/4×",
+    "cancelMatchingColumns": "同點直行=0",
+    "redKingsNegativeOne": "紅K = -1",
+    "snapDiscardEnabled": "搶先補棄",
+    "speedWrapAround": "A↔2 相連",
+    "autoBurnFourOfAKind": "四條自動棄",
+    "challengePenaltyWholePile": "罰全疊牌",
+    "dealerChoosesContract": "莊家選合約",
+    "doublingEnabled": "加倍/再加倍"
+  },
+  "optionLabels": {
+    "FIXED": "固定花色",
+    "TURNED_UP": "翻牌定王牌",
+    "NO_TRUMP": "無王牌",
+    "ADD_OTHERS": "對手各加 +26 分",
+    "SUBTRACT_SELF": "自己減 26 分",
+    "NO_LIMIT": "無限注",
+    "POT_LIMIT": "底池限注",
+    "FIXED_LIMIT": "固定限注",
+    "STANDARD_HIGH": "標準大牌制",
+    "SHORT_DECK_6_PLUS": "短牌 (6+)",
+    "LOWBALL_A_TO_5": "A至5 比細",
+    "LOWBALL_2_TO_7": "2至7 比細",
+    "HI_LO_8_OR_BETTER": "高低分池 (8或以下)",
+    "THREE_CARD_TEEN_PATTI": "印度三張 (Teen Patti)",
+    "BADUGI": "四花比細 (Badugi)",
+    "ELIMINATE": "輸清淘汰",
+    "BANK_LOAN": "向銀行借碼",
+    "PEER_OR_BANK_LOAN": "向玩家 / 銀行借碼",
+    "UNLIMITED_REBUY": "免費補碼",
+    "true": "開啟",
+    "false": "關閉"
+  },
+  "keyOptionLabels": {
+    "cribbageTarget": {
+      "61": "61分 (短局)",
+      "121": "121分 (標準全盤)"
+    },
+    "knockThreshold": {
+      "0": "0 (只准 Gin)",
+      "5": "≤ 5 散牌分",
+      "10": "≤ 10 散牌分"
+    },
+    "ginBonus": {
+      "20": "+20 分",
+      "25": "+25 分",
+      "31": "+31 分"
+    },
+    "undercutBonus": {
+      "10": "+10 分",
+      "20": "+20 分",
+      "25": "+25 分"
+    },
+    "scopaSweepBonus": {
+      "1": "+1 分",
+      "2": "+2 分"
+    },
+    "falseSlapBurn": {
+      "1": "罰1張",
+      "2": "罰2張"
+    },
+    "warFaceDownCount": {
+      "1": "1張暗牌 (經典)",
+      "3": "3張暗牌 (標準)",
+      "4": "4張暗牌 (四倍刺激)"
+    },
+    "maxCardsPerClaim": {
+      "2": "最多2張",
+      "3": "最多3張",
+      "4": "最多4張"
+    },
+    "anchorRank": {
+      "6": "由 6 開始",
+      "7": "由 7 開始",
+      "8": "由 8 開始"
+    },
+    "bustCeiling": {
+      "99": "超過 99 爆分",
+      "100": "超過 100 爆分"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (經典)",
+      "6:5": "6:5 (莊家優勢)"
+    }
+  },
+  "explanations": {
+    "trumpMode": {
+      "FIXED": "固定花色：每一局都用同一個固定花色（例如葵扇）做王牌，唔使額外叫花。",
+      "TURNED_UP": "翻牌定王牌：派完牌後翻開牌疊最頂一張，決定嗰一局嘅王牌花色。",
+      "NO_TRUMP": "無王牌：四門花色完全平等，只可以靠領出花色最大嘅牌贏墩。"
+    },
+    "shootTheMoonMode": {
+      "ADD_OTHERS": "對手各加 +26 分：食晒全部紅心同葵扇Q時，每個對手各加26罰分而你計0分。",
+      "SUBTRACT_SELF": "自己減 26 分：食晒全部罰分牌時，直接幫自己總分扣減26分。"
+    },
+    "mustFollowSuit": {
+      "true": "開啟：只要手上有領出花色就必須跟花；斷花先可以用王牌殺或者墊牌。",
+      "false": "關閉（自由出牌）：似意大利 Briscola，幾時都可以隨意出任何一張牌。"
+    },
+    "mustBreakTrump": {
+      "true": "開啟：未有人喺其他花色墊過王牌或紅心之前，唔准率先領出（除非手上只剩呢個花色）。",
+      "false": "關閉：由你第一次領出開始就可以出王牌或紅心（紅心大戰第一墩仍然由 2♣ 開）。"
+    },
+    "aceTenPointOrder": {
+      "true": "開啟：歐洲煙十計分制，A（11分）同10/3（10分）大過K（4）、Q（3）、J（2）。",
+      "false": "關閉：標準大細排序（A > K > Q > J > 10 > ... > 2）。"
+    },
+    "bowersEnabled": {
+      "true": "開啟：王牌J成為全副最大嘅右大積（#1），同色另一花色J成為第二大嘅左大積（#2）。",
+      "false": "關閉：所有J維持原本花色同普通大細，細過Q同K。"
+    },
+    "screwTheDealer": {
+      "true": "開啟：莊家唔可以叫一個令總叫數啱啱好等於總墩數嘅數字。",
+      "false": "關閉：莊家可以自由叫任何墩數。"
+    },
+    "bettingLimit": {
+      "NO_LIMIT": "無限注：任何回合都可以一鋪晒冷（All-In）推晒全部籌碼。",
+      "POT_LIMIT": "底池限注：最高加注額唔可以超過當前底池總額。",
+      "FIXED_LIMIT": "固定限注：所有下注同加注都按固定級距進行。"
+    },
+    "rankingSystem": {
+      "STANDARD_HIGH": "標準大牌制：經典五張撲克牌型，由高牌一路大到皇家同花順。",
+      "SHORT_DECK_6_PLUS": "短牌 (6+)：抽走2至5（36張牌），同花大過夫佬，A-6-7-8-9 計順子。",
+      "LOWBALL_A_TO_5": "A至5 比細：最細牌型勝出，A-2-3-4-5 係最強無敵手。",
+      "LOWBALL_2_TO_7": "2至7 比細：A計大牌兼怕順子同花，雜花 7-5-4-3-2 最強。",
+      "HI_LO_8_OR_BETTER": "高低分池 (8或以下)：最強大牌同合資格細牌（≤8）各分一半底池。",
+      "THREE_CARD_TEEN_PATTI": "印度三張：傳統三張撲克大細（三條 > 同花順 > 順子 > 同花）。",
+      "BADUGI": "四花比細：四張不同花色嘅細牌最勁，雜花 A-2-3-4 係最強牌。"
+    },
+    "bankruptcyMode": {
+      "ELIMINATE": "輸清淘汰：籌碼跌到0就出局，直到剩低最後一位冠軍。",
+      "BANK_LOAN": "向銀行借碼：輸清可以向銀行借籌碼繼續玩，記分板會記錄欠債。",
+      "PEER_OR_BANK_LOAN": "向玩家 / 銀行借碼：可以向多籌碼嘅玩家或者銀行借碼續戰。",
+      "UNLIMITED_REBUY": "免費補碼：輕鬆朋友局，輸清後下一鋪自動補滿起始籌碼。"
+    },
+    "straddleEnabled": {
+      "true": "開啟：3人或以上時，大盲注左邊玩家會喺未睇牌前自動落雙倍大盲注。",
+      "false": "關閉：只採用標準大小盲注。"
+    },
+    "runItTwice": {
+      "true": "開啟：河牌前全枱晒冷時，剩低公牌派兩輪，每輪各分一半底池。",
+      "false": "關閉：單一公牌決定100%底池。"
+    },
+    "deucesWild": {
+      "true": "開啟：所有2仔可以頂替任何一張牌。",
+      "false": "關閉：2仔當普通點數牌用。"
+    },
+    "jokersWild": {
+      "true": "開啟：小丑牌可以喺順子同刻子做百搭。",
+      "false": "關閉：唔使用百搭小丑。"
+    },
+    "oneEyedJacksWild": {
+      "true": "開啟：葵扇J（J♠）同紅心J（J♥）當百搭牌。",
+      "false": "關閉：所有J當普通牌用。"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (經典)：天生兩張21點賠1.5倍注碼，最啱玩家嘅經典標準。",
+      "6:5": "6:5 (莊家優勢)：天生21點只賠1.2倍注碼，提高莊家優勢。"
+    },
+    "stackDrawPenalties": {
+      "true": "開啟：中咗+2或+4嗰陣可以疊多張罰抽牌，將總數推俾下家。",
+      "false": "關閉：罰抽牌必須即刻抽，唔可以疊加。"
+    },
+    "jumpInEnabled": {
+      "true": "開啟：手上有一模一樣嘅牌就可以唔等輪到即刻插隊搶出。",
+      "false": "關閉：必須嚴格跟返次序出牌。"
+    },
+    "sevenSwapHands": {
+      "true": "開啟：出任何一張7都可以揀一位對手互換全副手牌。",
+      "false": "關閉：7只係普通數字牌。"
+    },
+    "zeroRotateHands": {
+      "true": "開啟：出任何一張0，全枱手牌順住出牌方向過俾隔離位。",
+      "false": "關閉：0只係普通數字牌。"
+    },
+    "revolutionEnabled": {
+      "true": "開啟：一口氣出四張同點數會觸發革命，3變大過2直到下次四條。",
+      "false": "關閉：成局大細順序唔會改變。"
+    },
+    "durakPassingEnabled": {
+      "true": "開啟（轉嫁杜拉克）：未擋牌前可補同點數牌將成次攻擊推俾下家。",
+      "false": "關閉（經典杜拉克）：必須逐張擋住或者全疊收返手。"
+    },
+    "knockThreshold": {
+      "0": "0 (只准 Gin)：唔准帶散牌敲枱，必須0散牌全組食糊。",
+      "5": "≤ 5 散牌分：更嚴格嘅敲枱門檻，鼓勵砌大牌組。",
+      "10": "≤ 10 散牌分：經典金拉米標準敲枱上限。"
+    },
+    "ginBonus": {
+      "20": "0散牌清晒牌組額外加 +20 分獎分。",
+      "25": "0散牌清晒牌組額外加 +25 分（經典標準）。",
+      "31": "達成 Gin 額外加 +31 分（賽事玩法）。"
+    },
+    "undercutBonus": {
+      "10": "防守方成功反殺截糊額外加 +10 分。",
+      "20": "防守方成功反殺截糊額外加 +20 分。",
+      "25": "防守方成功反殺截糊額外加 +25 分（經典標準）。"
+    },
+    "requirePureSequence": {
+      "true": "開啟（印度拉米）：食糊必須有最少一組唔用百搭嘅純順子。",
+      "false": "關閉：任何合法刻子順子（有冇百搭都得）都可以完局。"
+    },
+    "cribbageTarget": {
+      "61": "61分 (短局)：圍繞傳統60洞計分板行一圈，約10分鐘完局。",
+      "121": "121分 (標準全盤)：官方兩圈賽制，啟用大炒 (<91) 同雙倍大炒 (<61)。"
+    },
+    "mugginsEnabled": {
+      "true": "開啟：如果你數漏手牌分數，對手可以嗌「Muggins!」搶走漏計分。",
+      "false": "關閉：所有有效分數自動計算，唔會漏計。"
+    },
+    "skunkScoringEnabled": {
+      "true": "開啟：121分贏波時對手未夠91計2勝，未夠61計4勝。",
+      "false": "關閉：無論相差幾多分，每場勝出計1勝。"
+    },
+    "anchorRank": {
+      "6": "每門花色由6起手，向上駁到K、向下駁到A。",
+      "7": "每門花色照經典規則由7起手。",
+      "8": "每門花色由8起手，改變頂死對手嘅牌點。"
+    },
+    "bustCeiling": {
+      "99": "總數超過99會扣一條命並重設呢一輪。",
+      "100": "總數超過100會扣一條命並重設呢一輪。"
+    },
+    "viewingYakuEnabled": {
+      "true": "開啟：啟用5分兩張役牌「賞月酒」同「賞花酒」，局勢更快更刺激。",
+      "false": "關閉：淨係計傳統光牌、動物同短冊役牌。"
+    },
+    "doubleAtSevenPoints": {
+      "true": "開啟：花札基本役滿7分以上時，總得分自動翻倍。",
+      "false": "關閉：役牌夠7分都唔會自動翻倍（對手叫過 Koi-Koi 嘅翻倍照計）。"
+    },
+    "scopaSweepBonus": {
+      "1": "每次清晒枱面剩餘嘅牌加 +1 分（標準）獎分，但每局最後一手清枱唔計。",
+      "2": "每次清枱加 +2 分獎分，拉高節奏。"
+    },
+    "slapDoubles": {
+      "true": "開啟：連續兩張同點數牌可以即拍搶牌。",
+      "false": "關閉：一對唔可以拍。"
+    },
+    "slapSandwich": {
+      "true": "開啟：兩張同點數中間夾住一張牌就可以即拍。",
+      "false": "關閉：三文治唔可以拍。"
+    },
+    "slapTopBottom": {
+      "true": "開啟：牌疊頂牌同底牌同點數就可以即拍。",
+      "false": "關閉：頂底同點唔可以拍。"
+    },
+    "slapTens": {
+      "true": "開啟：連續兩張數字牌加埋等於10就可以即拍。",
+      "false": "關閉：加埋10唔可以拍。"
+    },
+    "slapMarriage": {
+      "true": "開啟：K同Q連續出現就可以即拍。",
+      "false": "關閉：婚姻牌（K+Q）唔可以拍。"
+    },
+    "falseSlapBurn": {
+      "1": "拍錯會將自己牌疊最頂1張牌罰落中間牌疊底。",
+      "2": "拍錯會將自己牌疊最頂2張牌罰落中間牌疊底。"
+    },
+    "speedWrapAround": {
+      "true": "開啟：Speed 入面 A 可以同時駁 K 同 2。",
+      "false": "關閉：A 仍然可以駁 K，但 A 同 2 唔再相連。"
+    },
+    "warFaceDownCount": {
+      "1": "1張暗牌 (經典)：平手時各蓋1張再翻1張決勝。",
+      "3": "3張暗牌 (標準)：各蓋3張再翻第4張，大上大落。",
+      "4": "4張暗牌 (四倍刺激)：每次平手爭奪10張牌，極速分勝負。"
+    },
+    "autoBurnFourOfAKind": {
+      "true": "開啟：吹牛牌儲齊四條時自動棄走唔使再出。",
+      "false": "關閉：四條留喺手上照常玩。"
+    },
+    "challengePenaltyWholePile": {
+      "true": "開啟：捉吹牛輸咗要拎晒中間成疊牌。",
+      "false": "關閉：輸咗只係拎上一手出嘅牌。"
+    },
+    "maxCardsPerClaim": {
+      "2": "吹牛牌每次可以暗放1至2張牌。",
+      "3": "吹牛牌每次可以暗放1至3張牌。",
+      "4": "吹牛牌每次可以暗放1至4張牌。"
+    },
+    "cancelMatchingColumns": {
+      "true": "開啟：同點數直行自動抵銷計0分。",
+      "false": "關閉：每張牌就算同點都照計全部分數。"
+    },
+    "redKingsNegativeOne": {
+      "true": "開啟：紅K（K♥, K♦）計-1分而唔係0分。",
+      "false": "關閉：所有K照標準高爾夫分數計。"
+    },
+    "snapDiscardEnabled": {
+      "true": "開啟：唔輪到你都可以搶先補棄同棄牌頂一樣點數嘅牌。",
+      "false": "關閉：只可以輪到自己嗰陣棄牌。"
+    },
+    "dealerChoosesContract": {
+      "true": "開啟：莊家由剩低合約中自由揀一局嚟打。",
+      "false": "關閉：合約按固定次序輪換。"
+    },
+    "doublingEnabled": {
+      "true": "開啟：玩家之間可以對分數差距加倍同再加倍。",
+      "false": "關閉：唔設加倍。"
+    },
+    "goFishNoBluff": {
+      "true": "開: 只可以要手上有嘅點數。",
+      "false": "關: 可以要任何仲喺局入面嘅點數，吹牛都得。"
+    },
+    "goFishTwoCardBooks": {
+      "true": "開: 一湊夠一對就即刻當一套放低。",
+      "false": "關: 一套要同點數嘅全部四張。"
+    }
+  },
+  "locale": "yue"
+}

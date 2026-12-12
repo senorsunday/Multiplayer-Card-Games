@@ -1,0 +1,181 @@
+package com.cardgames.core.catalog
+
+import com.cardgames.core.platform.Synchronized
+import com.cardgames.core.platform.formatLocalized
+
+/**
+ * Pure-Kotlin localization registry for live gameplay table UI, domain enums (families, suits,
+ * deck swaps, play modes), dynamic time estimates, lobby setup, settings, discovery statuses,
+ * and deal replay viewer across all 14 supported locales.
+ *
+ * Reads `catalog/i18n/gameplay/<lang>.json` lazily from classpath resources with deterministic
+ * English (`en.json`) fallback and locale-aware `String.format(...)`.
+ */
+object GameplayLocalization {
+
+    private data class Bundle(
+        val locale: String,
+        val sections: Map<String, Map<String, String>>
+    )
+
+    private val cache = HashMap<String, Bundle>()
+
+    @Suppress("UNCHECKED_CAST")
+    @Synchronized
+    private fun loadBundle(localeTag: String): Bundle {
+        val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
+        cache[lang]?.let { return it }
+        // A missing resource may still be loading in the browser: answer with the fallback but never cache it.
+        val root = CatalogLocalizationRegistry.loadJsonObjectResource("catalog/i18n/gameplay/$lang.json")
+            ?: return if (lang != "en") loadBundle("en") else Bundle(locale = "en", sections = emptyMap())
+        val sections = linkedMapOf<String, Map<String, String>>()
+        for ((k, v) in root) {
+            if (k == "locale") continue
+            val map = v as? Map<String, Any?> ?: continue
+            sections[k] = map.mapValues { it.value?.toString().orEmpty() }
+        }
+        val parsed = Bundle(locale = lang, sections = sections)
+        cache[lang] = parsed
+        return parsed
+    }
+
+    /** Resolves a key in [section] for [localeTag] with automatic English fallback. */
+    fun text(section: String, key: String, localeTag: String = "en", fallback: String = key): String {
+        val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
+        if (lang != "en") {
+            loadBundle(lang).sections[section]?.get(key)?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        return loadBundle("en").sections[section]?.get(key)?.takeIf { it.isNotBlank() } ?: fallback
+    }
+
+    /** Formats a localized pattern in [section] using the active locale safely. */
+    fun format(section: String, key: String, localeTag: String = "en", vararg args: Any?): String {
+        val pattern = text(section, key, localeTag, fallback = key)
+        val option = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag)
+        return runCatching { formatLocalized(option.bcp47Tag, pattern, args) }.getOrElse { pattern }
+    }
+
+    /** Formats any localized pattern string using the effective app locale rather than device default. */
+    fun formatPattern(pattern: String, localeTag: String = "en", vararg args: Any?): String {
+        val option = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag)
+        return runCatching { formatLocalized(option.bcp47Tag, pattern, args) }.getOrElse { pattern }
+    }
+
+    /**
+     * Wraps embedded LTR tokens (e.g., card codes like `Q♠`, numeric scores like `-26`, URLs)
+     * in Unicode Left-to-Right Isolate characters when rendering inside an RTL locale so signs
+     * and glyphs never visually invert.
+     */
+    fun bidiIsolateLtr(token: String, localeTag: String = "en"): String =
+        if (CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).isRtl) {
+            "\u2066$token\u2069"
+        } else {
+            token
+        }
+
+    fun familyName(familyId: String, localeTag: String = "en", fallback: String = familyId): String =
+        text("families", familyId, localeTag, fallback)
+
+    fun suitName(suitId: String, localeTag: String = "en"): String {
+        val key = suitId.trim().uppercase()
+        val fallback = suitId.lowercase().replaceFirstChar { it.uppercase() }
+        return text("suits", key, localeTag, fallback)
+    }
+
+    fun deckSwapLabel(deckSystemId: String, localeTag: String = "en", fallback: String = deckSystemId): String =
+        text("deckSwaps", deckSystemId, localeTag, fallback)
+
+    fun playModeLabel(modeName: String, localeTag: String = "en", fallback: String = modeName): String =
+        text("playModes", modeName, localeTag, fallback)
+
+    fun action(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("actions", key, localeTag) else format("actions", key, localeTag, *args)
+
+    fun hint(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("hints", key, localeTag) else format("hints", key, localeTag, *args)
+
+    fun banner(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("banners", key, localeTag) else format("banners", key, localeTag, *args)
+
+    fun log(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("logs", key, localeTag) else format("logs", key, localeTag, *args)
+
+    fun tableUi(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("tableUi", key, localeTag) else format("tableUi", key, localeTag, *args)
+
+    fun ui(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("ui", key, localeTag) else format("ui", key, localeTag, *args)
+
+    fun settings(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("settings", key, localeTag) else format("settings", key, localeTag, *args)
+
+    fun time(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("timeEstimate", key, localeTag) else format("timeEstimate", key, localeTag, *args)
+
+    fun suitGroup(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("suitGroups", key, localeTag) else format("suitGroups", key, localeTag, *args)
+
+    fun shortDuration(duration: EstimatedDuration, localeTag: String = "en"): String = when (duration) {
+        EstimatedDuration.QUICK -> time("underTenMin", localeTag)
+        EstimatedDuration.SHORT -> time("rangeMinFormat", localeTag, duration.minMinutes, duration.maxMinutes)
+        EstimatedDuration.MEDIUM -> time("rangeMinFormat", localeTag, duration.minMinutes, duration.maxMinutes)
+        EstimatedDuration.LONG -> time("rangeMinFormat", localeTag, duration.minMinutes, duration.maxMinutes)
+        EstimatedDuration.EXTENDED -> time("plusMinFormat", localeTag, duration.minMinutes)
+    }
+
+    /** Translates known raw discovery status messages produced by network transports. */
+    fun discoveryStatus(rawStatus: String?, isScanning: Boolean, scanningFallback: String, localeTag: String = "en"): String {
+        if (rawStatus.isNullOrBlank()) {
+            return if (isScanning) scanningFallback else ui("statusReady", localeTag)
+        }
+        return when {
+            rawStatus == "Scanning Wi-Fi..." -> ui("statusScanningWifi", localeTag)
+            rawStatus == "Scanning Nearby..." -> ui("statusScanningNearby", localeTag)
+            rawStatus == "Connected • No public rooms" -> ui("statusNoPublicRooms", localeTag)
+            rawStatus == "Ready" -> ui("statusReady", localeTag)
+            rawStatus.endsWith(" open") -> {
+                val count = rawStatus.removeSuffix(" open").trim().toIntOrNull()
+                if (count != null) ui("statusOpenRoomsFormat", localeTag, count) else rawStatus
+            }
+            else -> rawStatus
+        }
+    }
+
+    fun fairPlayTitle(modeName: String, localeTag: String = "en", fallback: String = modeName): String =
+        text("fairPlay", "${modeName}_title", localeTag, fallback)
+
+    fun fairPlayBadge(modeName: String, localeTag: String = "en", fallback: String = modeName): String =
+        text("fairPlay", "${modeName}_badge", localeTag, fallback)
+
+    fun fairPlayExplanation(modeName: String, localeTag: String = "en", fallback: String = modeName): String =
+        text("fairPlay", "${modeName}_explanation", localeTag, fallback)
+
+    fun vibeTitle(vibeName: String, localeTag: String = "en", fallback: String = vibeName): String =
+        text("vibes", "${vibeName}_title", localeTag, fallback)
+
+    fun vibeSubtitle(vibeName: String, localeTag: String = "en", fallback: String = vibeName): String =
+        text("vibes", "${vibeName}_subtitle", localeTag, fallback)
+
+    fun skinName(skinName: String, localeTag: String = "en", fallback: String = skinName): String =
+        text("skins", skinName, localeTag, fallback)
+
+    fun feltThemeName(themeName: String, localeTag: String = "en", fallback: String = themeName): String =
+        text("feltThemes", themeName, localeTag, fallback)
+
+    fun cardBackName(patternName: String, localeTag: String = "en", fallback: String = patternName): String =
+        text("cardBacks", patternName, localeTag, fallback)
+
+    fun transformationReason(ruleKey: String, localeTag: String = "en", fallback: String = ""): String =
+        text("transformations", ruleKey, localeTag, fallback)
+
+    /** Formats a comma-separated list of custom suit IDs into localized glyph+name labels. */
+    fun formatCustomSuitsValue(rawCsv: String, localeTag: String = "en"): String {
+        val ids = rawCsv.split(",").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        if (ids.isEmpty()) return rawCsv
+        return ids.joinToString(", ") { suitName(it, localeTag) }
+    }
+
+    /** Exposes section keys for verification tests. */
+    fun loadedSections(localeTag: String = "en"): Map<String, Map<String, String>> =
+        loadBundle(localeTag).sections
+}

@@ -82,11 +82,12 @@
     <div id="joinPanel" class="panel">
       <h3>Join Local Table</h3>
       <div class="row">
-        <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" />
-        <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="display:none;max-width:130px;" />
+        <label for="nameInput">Your name <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" /></label>
+        <label id="pinLabel" for="pinInput" style="display:none;">Table PIN <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="max-width:130px;" /></label>
         <button id="joinBtn" class="primary">Join Seat</button>
       </div>
       <div id="joinError" class="error"></div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0;">Want to browse and play every game on your own device? <a href="/play/" style="color:var(--accent);">Open the full web version</a>.</p>
     </div>
 
     <div id="lobbyPanel" class="panel" style="display:none;">
@@ -137,6 +138,8 @@
     }
     let stateVersion = -1;
     let selectedIds = new Set();
+    // The table version the face-down picks in selectedIds were made on.
+    let selectionVersion = -1;
     let latestState = null;
     let sessionGen = 0;
     let pollTimer = null;
@@ -211,7 +214,8 @@
         const res = await fetch('/api/play', {
           method: 'POST',
           headers,
-          body: JSON.stringify({ cardIds: Array.from(selectedIds) })
+          // The table version the selection was made on: a face-down pick from an older table is refused.
+          body: JSON.stringify({ cardIds: Array.from(selectedIds), version: selectionVersion })
         });
         const data = await res.json();
         if (!data.ok) {
@@ -288,12 +292,14 @@
       $('subtitle').textContent = `Host: ${st.lobby.hostDisplayName} • ${st.lobby.fairPlayLabel}`;
 
       const joined = st.seatIndex !== null && st.seatIndex !== undefined;
-      if (!joined && token && opts.requestHadToken) {
+      // A parked token belongs to a Seat that's playing over another connection for now: keep it,
+      // so this page takes the Seat back if it returns to the browser.
+      if (!joined && token && opts.requestHadToken && !st.parked) {
         token = '';
         try { sessionStorage.removeItem('mcg_web_token'); } catch (_) {}
       }
-      $('joinPanel').style.display = joined ? 'none' : 'block';
-      $('pinInput').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
+      $('joinPanel').style.display = (joined || st.parked) ? 'none' : 'block';
+      $('pinLabel').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
       $('meBadge').style.display = joined ? 'inline-block' : 'none';
       if (joined) $('meBadge').textContent = `Seat ${st.seatIndex + 1} • ${st.playerName}`;
 
@@ -337,8 +343,10 @@
       const legalSet = new Set(m.legalCardIds || []);
       const handIds = new Set(m.handCards.map((c) => c.id));
       for (const id of Array.from(selectedIds)) {
-        if (!handIds.has(id)) selectedIds.delete(id);
+        // A face-down pick names a slot, which a newer table may fill with another card: drop it.
+        if (!handIds.has(id) || (id < 0 && selectionVersion !== stateVersion)) selectedIds.delete(id);
       }
+      if (!Array.from(selectedIds).some((id) => id < 0)) selectionVersion = stateVersion;
 
       const hc = $('handCards');
       hc.innerHTML = '';
@@ -351,7 +359,10 @@
           dim: m.canPlayCardsNow && legalSet.size > 0 && !legalSet.has(c.id),
           onClick: playable ? () => {
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
-            else selectedIds.add(c.id);
+            else {
+              if (!Array.from(selectedIds).some((id) => id < 0)) selectionVersion = stateVersion;
+              selectedIds.add(c.id);
+            }
             renderState(latestState, { restoreCardId: String(c.id), requestHadToken: Boolean(token) });
           } : null
         }));
@@ -423,7 +434,9 @@
         }
       }
       if (myGen === sessionGen) {
-        pollTimer = setTimeout(() => pollOnce(15000, myGen), 120);
+        // The host answers an unjoined browser at once (no long poll), so wait longer between its polls.
+        // A successful join restarts polling right away.
+        pollTimer = setTimeout(() => pollOnce(15000, myGen), token ? 120 : 1500);
       }
     }
 

@@ -26,8 +26,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run pure-Kotlin :core unit & two-tier P2P protocol tests
-        run: ./gradlew :core:test --stacktrace
+      - name: Run pure-Kotlin :core tests on the JVM and WebAssembly (Node.js)
+        run: ./gradlew :core:allTests --stacktrace
 
       - name: Run Android :app unit tests & assemble Debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace

@@ -1,5 +1,6 @@
 package com.cardgames.app
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -18,8 +19,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -82,11 +83,12 @@ class MainActivity : ComponentActivity() {
                 AppStringsCatalog.forLocale(effectiveLocale.code)
             }
             val layoutDirection = if (effectiveLocale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-            val isExpandedScreen = LocalConfiguration.current.screenWidthDp >= 720
+            val foldInfo by rememberFoldInfo()
             val permissionGate = rememberRuntimePermissionGate()
             var showGlobalJoinQrScanner by remember { mutableStateOf(false) }
             var showSwitchGamePicker by remember { mutableStateOf(false) }
             var showSyncMethodDialog by remember { mutableStateOf(false) }
+            var showSeatConnectionsDialog by remember { mutableStateOf(false) }
             var showWebHostDialog by remember { mutableStateOf(false) }
             var showSendTurnDialog by remember { mutableStateOf(false) }
             var showImportTurnDialog by remember { mutableStateOf(false) }
@@ -100,13 +102,11 @@ class MainActivity : ComponentActivity() {
             val requestManualLobbyScan: () -> Unit = {
                 permissionGate.requestLobbyScanPermissions { wifiGranted, nearbyGranted, missing ->
                     if (wifiGranted || nearbyGranted) {
-                        if (missing.isNotEmpty()) {
-                            val desc = AppPermissions.describeMissingPermissions(missing)
-                            viewModel.showPermissionNotice("$desc permission denied — scanning available channels only.")
-                        } else {
-                            viewModel.clearPermissionNotice()
-                        }
-                        viewModel.refreshLobbyDiscovery()
+                        // Starting the scan sets the notice: the partial-denial note, or none when all was granted.
+                        val partial = if (missing.isNotEmpty()) {
+                            "${AppPermissions.describeMissingPermissions(missing)} permission denied — scanning available channels only."
+                        } else null
+                        viewModel.refreshLobbyDiscovery(partial)
                     } else {
                         val desc = AppPermissions.describeMissingPermissions(missing)
                         viewModel.refreshInternetRoomsOnly(
@@ -185,9 +185,14 @@ class MainActivity : ComponentActivity() {
                 val decodedInvite = JoinInviteCodec.extractCode(input)?.let { token ->
                     runCatching { JoinInviteCodec.decode(token) }.getOrNull()
                 }
+                val directTcp = (state.joinTransportKind == TransportChannelKind.USB_DIRECT ||
+                    state.joinTransportKind == TransportChannelKind.LOCAL_LAN) &&
+                    Regex("""^[0-9]{1,3}(?:\.[0-9]{1,3}){3}(?::[0-9]{2,5})?$""").matches(input)
                 val perms = when {
                     decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite)
-                    input.contains(":") -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
+                    MessageTurnCodec.extractCode(input) != null -> emptyList() // A turn code needs no radio
+                    directTcp -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
+                    // Anything else (a room code or classic room link) joins over the selected channel.
                     else -> AppPermissions.requiredPermissionsForChannel(state.joinTransportKind)
                 }
                 permissionGate.runWithPermissions(
@@ -233,7 +238,18 @@ class MainActivity : ComponentActivity() {
                     feltTheme = state.uiPrefs.feltTheme,
                     cardBackPattern = state.uiPrefs.cardBackPattern
                 ) {
+                  ProvideWindowLayout(foldInfo) {
                     val reduceMotion = LocalReduceMotion.current
+                    // Glossary filters live for the whole glossary flow, so Back from an entry keeps them.
+                    var glossaryQuery by rememberSaveable { mutableStateOf("") }
+                    var glossaryCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+                    val inGlossary = state.screen is AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
+                    LaunchedEffect(inGlossary) {
+                        if (!inGlossary) {
+                            glossaryQuery = ""
+                            glossaryCategoryName = null
+                        }
+                    }
 
                     BackHandler(
                         enabled = state.screen != AppScreen.Home || state.activeTab != HomeTab.PLAY
@@ -318,6 +334,7 @@ class MainActivity : ComponentActivity() {
                                     onDeletePausedMatch = { viewModel.deletePausedMatch(it) },
                                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                                     onSelectPreset = { preset, rs, mode -> viewModel.openLobby(preset, rs, mode) },
+                                    onSelectPresetWithSeats = { preset, rs, seats -> viewModel.openLobby(preset, rs, initialSeatCount = seats) },
                                     onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
                                     onOpenGlossary = { viewModel.openGlossary() },
                                     onOpenJoinLobby = { viewModel.openJoinDialog() },
@@ -351,7 +368,13 @@ class MainActivity : ComponentActivity() {
                                 GlossaryIndexScreen(
                                     registry = viewModel.registry,
                                     onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId, current.returnToLobby) },
-                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) }
+                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) },
+                                    query = glossaryQuery,
+                                    onQueryChange = { glossaryQuery = it },
+                                    selectedCategory = glossaryCategoryName?.let { name ->
+                                        com.cardgames.core.catalog.GlossaryCategory.entries.firstOrNull { it.name == name }
+                                    },
+                                    onCategoryChange = { glossaryCategoryName = it?.name }
                                 )
                             }
 
@@ -411,6 +434,7 @@ class MainActivity : ComponentActivity() {
                                     initialRuleset = current.ruleset,
                                     localProfile = state.profile,
                                     initialPlayMode = current.initialPlayMode,
+                                    initialSeatCount = current.initialSeatCount,
                                     isFavorite = current.preset.id in state.favorites,
                                     customName = state.customGameNames[current.preset.id],
                                     pausedMatchesForPreset = pausedForPreset,
@@ -449,7 +473,29 @@ class MainActivity : ComponentActivity() {
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
                                     },
-                                    isExpandedWidth = isExpandedScreen,
+                                    seatConnectionChoices = remember(current.preset.id) { viewModel.seatConnectionChoices(current.preset) },
+                                    onStartMixedMatch = { configuredRuleset, seats, kinds ->
+                                        viewModel.validateSeatConnections(current.preset, seats, kinds) ?: run {
+                                            // Ask once for every radio the chosen connections need; a refused one reports its own error.
+                                            val perms = kinds.values.toSet().flatMap { kind ->
+                                                PlayMode.entries
+                                                    .firstOrNull { com.cardgames.core.multiplayer.ConnectionKind.fromLegacyPlayMode(it) == kind }
+                                                    ?.let { AppPermissions.requiredPermissionsForPlayMode(it) }
+                                                    .orEmpty()
+                                            }.distinct()
+                                            permissionGate.runWithPermissions(
+                                                permissions = perms,
+                                                allowProceedOnDenial = true,
+                                                onGranted = {
+                                                    viewModel.clearPermissionNotice()
+                                                    viewModel.startMatchWithSeatConnections(current.preset, configuredRuleset, seats, kinds)
+                                                        ?.let { viewModel.showPermissionNotice(it) }
+                                                }
+                                            )
+                                            null
+                                        }
+                                    },
+                                    isExpandedWidth = LocalWindowLayout.current.useTwoPanes,
                                     preferredSkin = state.uiPrefs.preferredSkin,
                                     initialAiTier = state.uiPrefs.defaultAiTier,
                                     onAiTierChanged = { tier -> viewModel.setDefaultAiTier(tier) },
@@ -459,6 +505,8 @@ class MainActivity : ComponentActivity() {
                                     webHostRunning = state.webHostRunning,
                                     webHostUrl = state.webHostUrl,
                                     webHostPlayers = state.webHostPlayers,
+                                    offlineWebBuild = state.offlineWebBuild,
+                                    onSetKeepOfflineWebBuild = { viewModel.setKeepOfflineWebBuild(it) },
                                     usbDirectStatus = state.usbDirectStatus,
                                     activeLanHostDisplay = state.activeLanHostDisplay,
                                     onStartWebHost = startWebHostWithPermission,
@@ -486,7 +534,7 @@ class MainActivity : ComponentActivity() {
                                         onDismissRequest = { tableTutorialOpen = false },
                                         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
                                     ) {
-                                        Surface(modifier = Modifier.fillMaxSize()) {
+                                        Surface(modifier = Modifier.fillMaxSize().keyboardFocusRing()) {
                                             TutorialWalkthroughScreen(
                                                 preset = controller.preset,
                                                 ruleset = controller.ruleset,
@@ -571,14 +619,8 @@ class MainActivity : ComponentActivity() {
                                 // The displayed countdown and the expiry effect share one turn identity and one
                                 // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
-                                val timerActiveSeat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex }
-                                val timerTurnEligible = timerConfig.enabled &&
-                                    !snap.dealComplete &&
-                                    snap.awaitingPrivacyHandoffForSeat == null &&
-                                    timerActiveSeat != null &&
-                                    !timerActiveSeat.isAi &&
-                                    timerActiveSeat.seatIndex !in snap.botHeldSeats
-                                val timerTurnActionCount = controller.currentActionHistory().size
+                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections, state.roomState.disconnectedPeerIds)
+                                val timerTurnActionCount = controller.currentActionCount()
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
                                     snap.dealNumber,
@@ -610,7 +652,11 @@ class MainActivity : ComponentActivity() {
                                         remaining -= 1
                                         turnSecondsRemaining = remaining
                                     }
-                                    viewModel.triggerTurnTimeoutAutoPlay()
+                                    viewModel.triggerTurnTimeoutAutoPlay(
+                                        expectedSeat = snap.activeSeatIndex,
+                                        expectedDeal = snap.dealNumber,
+                                        expectedActionCount = timerTurnActionCount
+                                    )
                                 }
 
                                 // Poker Blind Escalation timer (Issue #54)
@@ -689,7 +735,9 @@ class MainActivity : ComponentActivity() {
                                         { viewModel.requestMidGameResync() }
                                     } else null,
                                     isNetworked = current.isNetworked,
-                                    onOpenSyncMethods = if (snap.playMode != PlayMode.SPLIT_TABLE) {
+                                    onOpenSyncMethods = if (state.seatConnections != null) {
+                                        { showSeatConnectionsDialog = true }
+                                    } else if (snap.playMode != PlayMode.SPLIT_TABLE) {
                                         { showSyncMethodDialog = true }
                                     } else null,
                                     onSendTurn = {
@@ -727,6 +775,7 @@ class MainActivity : ComponentActivity() {
                             }.take(20)
                         }
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { showSwitchGamePicker = false },
                             title = { Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc)) },
                             text = {
@@ -770,6 +819,7 @@ class MainActivity : ComponentActivity() {
                         val oldest = state.pausedMatches.minByOrNull { it.savedAtEpochMs }
                         val loc = effectiveLocale.code
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.cancelPauseEviction() },
                             title = { Text(GameplayLocalization.ui("savedLimitTitleFormat", loc, AppViewModel.MAX_PAUSED_MATCHES)) },
                             text = {
@@ -848,6 +898,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.dismissJoinDialog() },
                             title = { Text(strings.joinP2pLobby) },
                             text = {
@@ -885,7 +936,7 @@ class MainActivity : ComponentActivity() {
                                         label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
                                         isError = state.joinError != null,
                                         supportingText = {
-                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT1 turn")
+                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT2 turn")
                                         },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
@@ -926,6 +977,33 @@ class MainActivity : ComponentActivity() {
                                 TextButton(onClick = { viewModel.dismissJoinDialog() }) { Text(strings.cancel) }
                             }
                         )
+                    }
+
+                    // Mixed table: each Player's own connection, switchable at a fair point
+                    val seatConnectionsView = state.seatConnections
+                    val seatConnectionsTable = state.screen as? AppScreen.ActiveTable
+                    if (showSeatConnectionsDialog && seatConnectionsView != null && seatConnectionsTable != null) {
+                        SeatConnectionsDialog(
+                            view = seatConnectionsView,
+                            seats = seatConnectionsTable.controller.seats,
+                            isHub = state.roomState.isHost,
+                            onRequestSwitch = { seatIdx, kind -> viewModel.requestSeatConnectionSwitch(seatIdx, kind) },
+                            botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),
+                            onLetAiHold = { seatIdx, holding -> viewModel.letAiHoldSeat(seatIdx, holding) },
+                            onRetryFailed = { viewModel.retryFailedSeatConnections() },
+                            onReleaseSeat = { seatIdx -> viewModel.releaseMixedSeat(seatIdx) },
+                            onOpenSendTurn = {
+                                showSeatConnectionsDialog = false
+                                showSendTurnDialog = true
+                            },
+                            onOpenImportTurn = {
+                                showSeatConnectionsDialog = false
+                                showImportTurnDialog = true
+                            },
+                            onDismiss = { showSeatConnectionsDialog = false }
+                        )
+                    } else if (showSeatConnectionsDialog) {
+                        showSeatConnectionsDialog = false
                     }
 
                     // Mid-match Live Sync Method & Turn-Transfer Switcher
@@ -972,6 +1050,7 @@ class MainActivity : ComponentActivity() {
                             uiState = state,
                             onStart = startWebHostWithPermission,
                             onStop = { viewModel.stopLocalWebHost(applicationContext) },
+                            onSetKeepOfflineWebBuild = { viewModel.setKeepOfflineWebBuild(it) },
                             onDismiss = { showWebHostDialog = false }
                         )
                     }
@@ -1014,7 +1093,29 @@ class MainActivity : ComponentActivity() {
                     // Import Async Turn / Invite Dialog
                     if (showImportTurnDialog) {
                         ImportTurnMessageDialog(
-                            onImportRaw = { raw -> viewModel.handleIncomingRawPayload(raw) },
+                            onImportRaw = { raw, report ->
+                                // A pasted invite that needs discovery permissions goes through the same
+                                // permission prompt as a scanned one; turn codes import without a prompt.
+                                // The form stays open (text kept) until the prompt and the import finish.
+                                val invite = JoinInviteCodec.extractCode(raw)?.let { runCatching { JoinInviteCodec.decode(it) }.getOrNull() }
+                                val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                                if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
+                                    permissionGate.runWithPermissions(
+                                        permissions = perms,
+                                        onDenied = { missing ->
+                                            report(AppViewModel.RawImportResult.Rejected(
+                                                "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                                            ))
+                                        },
+                                        onGranted = {
+                                            viewModel.clearPermissionNotice()
+                                            report(viewModel.importRawPayload(raw))
+                                        }
+                                    )
+                                } else {
+                                    report(viewModel.importRawPayload(raw))
+                                }
+                            },
                             onScanQr = {
                                 showImportTurnDialog = false
                                 showQrTurnScanDialog = true
@@ -1116,7 +1217,7 @@ class MainActivity : ComponentActivity() {
                     if (showQrTurnScanDialog) {
                         QrScannerDialog(
                             title = "Scan Turn or Invite QR",
-                            subtitle = "Scan a turn code (`MCGT1:`) or join invite (`MCGJ2:` / `mcg://join`).",
+                            subtitle = "Scan a turn code (`MCGT2:`) or join invite (`MCGJ2:` / `mcg://join`).",
                             localeTag = effectiveLocale.code,
                             onCodeScanned = { code ->
                                 showQrTurnScanDialog = false
@@ -1128,6 +1229,7 @@ class MainActivity : ComponentActivity() {
 
                     if (pendingUsbHostConfirm.value) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { pendingUsbHostConfirm.value = false },
                             title = { Text("USB Direct Link Detected") },
                             text = {
@@ -1151,9 +1253,33 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    // A Player's turn code is signed by a new key (restored or reinstalled app): ask first.
+                    state.pendingKeyChange?.let { change ->
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { viewModel.declinePendingKeyChange() },
+                            title = { Text("${change.displayName} has a new key") },
+                            text = {
+                                Text(
+                                    "This turn code is signed by a key this table doesn't know for ${change.displayName}. " +
+                                        "That happens when their app was restored from a backup or reinstalled. " +
+                                        "Ask ${change.displayName} (by call or in person) to open Profile and read their device ID. " +
+                                        "Accept only if it starts with:\n\n${change.newKeyCode}"
+                                )
+                            },
+                            confirmButton = {
+                                Button(onClick = { viewModel.acceptPendingKeyChange() }) { Text("It matches, accept") }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
+                            }
+                        )
+                    }
+
                     val activeStorageNotice = state.storageNotice
                     if (activeStorageNotice != null) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearStorageNotice() },
                             title = { Text("Could Not Save") },
                             text = { Text(activeStorageNotice) },
@@ -1168,6 +1294,7 @@ class MainActivity : ComponentActivity() {
                     val activePermissionNotice = state.permissionNotice
                     if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
                         AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPermissionNotice() },
                             title = { Text("Permission Required") },
                             text = { Text(activePermissionNotice) },
@@ -1178,6 +1305,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+                  }
                 }
             }
         }
@@ -1213,6 +1341,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (confirmReset) {
                     AlertDialog(
+                        modifier = Modifier.keyboardFocusRing(),
                         onDismissRequest = { confirmReset = false },
                         title = { Text("Replace Identity Key?") },
                         text = {

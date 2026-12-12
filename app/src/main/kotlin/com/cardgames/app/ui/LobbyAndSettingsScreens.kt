@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -51,6 +52,7 @@ fun LobbySetupScreen(
     initialRuleset: Ruleset,
     localProfile: PlayerProfile,
     initialPlayMode: PlayMode? = null,
+    initialSeatCount: Int? = null,
     isFavorite: Boolean = false,
     customName: String? = null,
     pausedMatchesForPreset: List<PausedMatchSnapshot> = emptyList(),
@@ -77,6 +79,8 @@ fun LobbySetupScreen(
     webHostRunning: Boolean = false,
     webHostUrl: String = "",
     webHostPlayers: Map<Int, String> = emptyMap(),
+    offlineWebBuild: com.cardgames.app.network.OfflineWebBuildStatus = com.cardgames.app.network.OfflineWebBuildStatus(),
+    onSetKeepOfflineWebBuild: (Boolean) -> Unit = {},
     usbDirectStatus: String = "",
     activeLanHostDisplay: String = "",
     onStartWebHost: () -> Unit = {},
@@ -84,7 +88,11 @@ fun LobbySetupScreen(
     onOpenNfcInvite: () -> Unit = {},
     onOpenUhfInvite: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
-    onBuildInviteDeepLink: (() -> String)? = null
+    onBuildInviteDeepLink: (() -> String)? = null,
+    /** Connections each human Seat can use when Players pick their own (empty hides the option). */
+    seatConnectionChoices: List<com.cardgames.core.multiplayer.ConnectionKind> = emptyList(),
+    /** Starts a table where each Player has their own connection; returns why it can't start. */
+    onStartMixedMatch: ((Ruleset, List<Seat>, Map<Int, com.cardgames.core.multiplayer.ConnectionKind>) -> String?)? = null
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -111,7 +119,12 @@ fun LobbySetupScreen(
             preset.maxPlayers
         }
     }
-    var seatCount by remember(preset) { mutableStateOf(preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers) }
+    var seatCount by remember(preset, initialSeatCount) {
+        mutableStateOf(
+            initialSeatCount?.coerceIn(preset.minPlayers, maxSeatsForMode)
+                ?: preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+        )
+    }
     LaunchedEffect(maxSeatsForMode) {
         if (seatCount > maxSeatsForMode) seatCount = maxSeatsForMode
     }
@@ -133,6 +146,12 @@ fun LobbySetupScreen(
         val generated = BotIdentityCatalog.generateBotNames(preset.maxPlayers.coerceAtLeast(8))
         mutableStateOf(generated.mapIndexed { i, n -> (i + 1) to n }.toMap())
     }
+    var perPlayerConnections by remember(preset.id) { mutableStateOf(false) }
+    var seatKinds by remember(preset.id) { mutableStateOf<Map<Int, com.cardgames.core.multiplayer.ConnectionKind>>(emptyMap()) }
+    var mixedStartError by remember(preset.id) { mutableStateOf<String?>(null) }
+    val canPickPerPlayer = onStartMixedMatch != null && seatConnectionChoices.isNotEmpty() &&
+        (!roomState.isActive || roomState.isHost)
+    val usePerPlayer = perPlayerConnections && canPickPerPlayer
     var importCodeInput by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
     var shareCodeMessage by remember { mutableStateOf<String?>(null) }
@@ -203,11 +222,23 @@ fun LobbySetupScreen(
     val compatibleDecks = remember(preset) { AdventurousHouseRules.compatibleDeckSwaps(preset) }
     val supportsReverseRank = remember(preset) { AdventurousHouseRules.supportsReverseRankOrder(preset) }
     val supportsCustomSuits = remember(preset) { AdventurousHouseRules.supportsCustomSuits(preset) }
+    // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
+    val ruleAdvice = remember(preset, ruleset, seatCount, activeLocale.code) {
+        HouseRuleAdvisor.review(preset, ruleset, seatCount, activeLocale.code)
+    }
+    val rulesBlocked = ruleAdvice.any { it.blocking }
+    val simplifiedNotice = remember(preset.id, activeLocale.code) {
+        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, activeLocale.code) { targetId ->
+            CatalogLocalizationRegistry.resolvePreset(targetId, activeLocale.code)?.displayName ?: targetId
+        }
+    }
     val groupedRules = remember(preset.id) {
+        // Only house rules that change play for this preset (family-wide rules for other engines are hidden).
+        val visible = HouseRuleAdvisor.visibleSpecs(preset)
         val specs = if (preset.familyId == com.cardgames.core.families.PokerVyingEngine.FAMILY_ID) {
-            preset.houseRuleSpecs.filterNot { it.key == "bankruptcyMode" }
+            visible.filterNot { it.key == "bankruptcyMode" }
         } else {
-            preset.houseRuleSpecs
+            visible
         }
         HouseRuleGrouper.group(specs)
     }
@@ -293,6 +324,7 @@ fun LobbySetupScreen(
             }
             val defaultLabel = GameplayLocalization.ui("defaultSuffix", activeLocale.code)
             AlertDialog(
+                modifier = Modifier.keyboardFocusRing(),
                 onDismissRequest = { showRenameDialog = false },
                 title = { Text(GameplayLocalization.ui("chooseGameName", activeLocale.code)) },
                 text = {
@@ -427,6 +459,17 @@ fun LobbySetupScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                // Rules review notices: simplified-rules notice, blocking problems and balance warnings.
+                if (simplifiedNotice != null || ruleAdvice.isNotEmpty()) {
+                    item(key = "rule-advice-banner") {
+                        RuleAdviceBanner(
+                            simplifiedNotice = simplifiedNotice,
+                            advice = ruleAdvice,
+                            localeCode = activeLocale.code
+                        )
                     }
                 }
 
@@ -586,10 +629,40 @@ fun LobbySetupScreen(
                             items(allModes) { mode ->
                                 val label = GameplayLocalization.playModeLabel(mode.name, activeLocale.code, mode.name)
                                 FilterChip(
-                                    selected = selectedPlayMode == mode,
-                                    onClick = { selectedPlayMode = mode },
+                                    selected = selectedPlayMode == mode && !usePerPlayer,
+                                    onClick = {
+                                        selectedPlayMode = mode
+                                        perPlayerConnections = false
+                                    },
                                     label = { Text(label) },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                )
+                            }
+                        }
+                        if (canPickPerPlayer) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Each player picks their connection", style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        "Mix this screen, same-room and remote players at one table, and switch mid-match.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = usePerPlayer,
+                                    onCheckedChange = { on ->
+                                        perPlayerConnections = on
+                                        mixedStartError = null
+                                        if (on && selectedPlayMode == PlayMode.SPLIT_TABLE) {
+                                            selectedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
+                                        }
+                                    },
+                                    modifier = Modifier.semantics { contentDescription = "Each player picks their connection" }
                                 )
                             }
                         }
@@ -859,6 +932,18 @@ fun LobbySetupScreen(
                                                 color = MaterialTheme.colorScheme.primary
                                             )
                                         }
+                                    }
+                                    if (usePerPlayer && idx > 0 && !seatAi) {
+                                        SeatConnectionPicker(
+                                            seatLabel = "S${idx + 1}",
+                                            selected = seatKinds[idx] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY,
+                                            choices = seatConnectionChoices,
+                                            onSelect = { kind ->
+                                                seatKinds = seatKinds + (idx to kind)
+                                                mixedStartError = null
+                                            },
+                                            modifier = Modifier.fillMaxWidth().padding(start = 40.dp)
+                                        )
                                     }
                                 }
                             }
@@ -1767,7 +1852,17 @@ fun LobbySetupScreen(
                                             modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                                         ) { Text("Stop") }
                                     }
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = webHostUrl,
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
                                 } else {
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = "",
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
                                     Button(
                                         onClick = onStartWebHost,
                                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
@@ -1924,7 +2019,23 @@ fun LobbySetupScreen(
                 }
 
                 item {
-                    val canStartTable = !roomState.isActive || roomState.isHost
+                    val canStartTable = (!roomState.isActive || roomState.isHost) && !rulesBlocked
+                    ruleAdvice.firstOrNull { it.blocking }?.let { block ->
+                        Text(
+                            text = block.message,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
+                    mixedStartError?.let { err ->
+                        Text(
+                            text = err,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                     Button(
                         enabled = canStartTable,
                         onClick = {
@@ -1958,7 +2069,15 @@ fun LobbySetupScreen(
                                     )
                                 }
                             }
-                            onStartMatch(ruleset, selectedPlayMode, builtSeats)
+                            val mixedStart = onStartMixedMatch
+                            if (usePerPlayer && mixedStart != null) {
+                                val kinds = builtSeats.filter { !it.isAi && it.seatIndex > 0 }.associate { s ->
+                                    s.seatIndex to (seatKinds[s.seatIndex] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY)
+                                }
+                                mixedStartError = mixedStart(ruleset, builtSeats, kinds)
+                            } else {
+                                onStartMatch(ruleset, selectedPlayMode, builtSeats)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 54.dp)
                     ) {
@@ -2876,6 +2995,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showRotateKeyConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showRotateKeyConfirm = false },
             title = { Text("Rotate Local Identity Key?", fontWeight = FontWeight.Bold) },
             text = {
@@ -2900,6 +3020,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showEraseDataConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showEraseDataConfirm = false },
             title = { Text("Erase All Local Data?", fontWeight = FontWeight.Bold) },
             text = {
@@ -2938,5 +3059,111 @@ fun ProfileStatsAndSettingsScreen(
             skin = uiPrefs.preferredSkin,
             onDismiss = { selectedReplay = null }
         )
+    }
+}
+
+/** A compact menu for one Seat's connection, grouped by Local / Same-room / Remote. */
+@Composable
+fun SeatConnectionPicker(
+    seatLabel: String,
+    selected: com.cardgames.core.multiplayer.ConnectionKind,
+    choices: List<com.cardgames.core.multiplayer.ConnectionKind>,
+    onSelect: (com.cardgames.core.multiplayer.ConnectionKind) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        OutlinedButton(
+            onClick = { open = true },
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
+                .semantics { contentDescription = "$seatLabel connection: ${selected.bucket.label}, ${selected.label}" }
+        ) {
+            Text(
+                text = "${selected.bucket.label} · ${selected.label}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (bucket in com.cardgames.core.multiplayer.ConnectionBucket.entries) {
+                val inBucket = choices.filter { it.bucket == bucket }
+                if (inBucket.isEmpty()) continue
+                Text(
+                    text = bucket.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+                for (kind in inBucket) {
+                    DropdownMenuItem(
+                        text = { Text(kind.label) },
+                        leadingIcon = if (kind == selected) {
+                            { Icon(Icons.Rounded.Check, contentDescription = null) }
+                        } else null,
+                        onClick = {
+                            open = false
+                            onSelect(kind)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+/** Lobby card for the rules review: a simplified-rules notice, then blocking problems, then balance warnings. */
+@Composable
+private fun RuleAdviceBanner(
+    simplifiedNotice: String?,
+    advice: List<RuleAdvice>,
+    localeCode: String
+) {
+    val blocked = advice.filter { it.blocking }
+    val warnings = advice.filterNot { it.blocking }
+    val container = if (blocked.isNotEmpty()) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val onContainer = if (blocked.isNotEmpty()) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        shape = MaterialTheme.shapes.large,
+        color = container,
+        border = cardBorderStroke(emphasized = blocked.isNotEmpty())
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (simplifiedNotice != null) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall, color = onContainer)
+            }
+            if (blocked.isNotEmpty()) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                blocked.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall, color = onContainer) }
+            }
+            if (warnings.isNotEmpty()) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                warnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall, color = onContainer) }
+            }
+        }
     }
 }

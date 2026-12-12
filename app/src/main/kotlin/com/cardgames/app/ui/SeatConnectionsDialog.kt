@@ -1,0 +1,119 @@
+package com.cardgames.app.ui
+
+import com.cardgames.app.ui.theme.keyboardFocusRing
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.cardgames.app.SeatConnectionsView
+import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.ConnectionKind
+
+/**
+ * The Hub's list of who plays over what at a mixed table. Each Player's connection can change
+ * mid-match; the switch waits for a Safe Point (not their turn, or between Deals) so nobody gains
+ * a look at cards or an extra move.
+ */
+@Composable
+fun SeatConnectionsDialog(
+    view: SeatConnectionsView,
+    seats: List<Seat>,
+    isHub: Boolean,
+    onRequestSwitch: (seatIndex: Int, to: ConnectionKind) -> String?,
+    botHeldSeats: Set<Int> = emptySet(),
+    onLetAiHold: (seatIndex: Int, holding: Boolean) -> Unit = { _, _ -> },
+    onOpenSendTurn: () -> Unit,
+    onOpenImportTurn: () -> Unit,
+    onDismiss: () -> Unit,
+    onRetryFailed: () -> Unit = {},
+    onReleaseSeat: (seatIndex: Int) -> Unit = {}
+) {
+    var lastResult by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
+        onDismissRequest = onDismiss,
+        title = { Text("Player connections") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "A change waits until it's fair: right away if it isn't that player's turn, otherwise once their turn ends.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                for ((seatIdx, kind) in view.connections.entries.sortedBy { it.key }) {
+                    val name = seats.firstOrNull { it.seatIndex == seatIdx }?.displayName ?: "Seat ${seatIdx + 1}"
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("S${seatIdx + 1} · $name", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = view.statuses[seatIdx].orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        view.joinInfo[seatIdx]?.let { info ->
+                            Text("Join: $info", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (isHub && seatIdx in view.failedSeats) {
+                            TextButton(onClick = onRetryFailed) { Text("Try this connection again") }
+                        }
+                        if (isHub && seatIdx in view.waitingSeats) {
+                            val held = seatIdx in botHeldSeats
+                            TextButton(onClick = { onLetAiHold(seatIdx, !held) }) {
+                                Text(if (held) "Wait for them instead" else "Let an AI hold the Seat")
+                            }
+                        }
+                        if (isHub && seatIdx in view.ownedWaitingSeats) {
+                            TextButton(onClick = { onReleaseSeat(seatIdx) }) { Text("Let someone else take this Seat") }
+                        }
+                        view.pending[seatIdx]?.let { next ->
+                            Text(
+                                "Switching to ${next.label} at the next fair point",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (seatIdx == 0 || !isHub) {
+                            Text("${kind.bucket.label} · ${kind.label}", style = MaterialTheme.typography.bodyMedium)
+                        } else {
+                            SeatConnectionPicker(
+                                seatLabel = "S${seatIdx + 1}",
+                                selected = view.pending[seatIdx] ?: kind,
+                                choices = view.choices,
+                                onSelect = { next ->
+                                    if (next != kind || view.pending[seatIdx] != null) {
+                                        lastResult = onRequestSwitch(seatIdx, next)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+                if (view.turnCodeSeats.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onOpenSendTurn) { Text("Send turn") }
+                        OutlinedButton(onClick = onOpenImportTurn) { Text("Import reply") }
+                    }
+                }
+                lastResult?.let {
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}

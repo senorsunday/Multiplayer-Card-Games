@@ -1,0 +1,484 @@
+package com.cardgames.web
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import com.cardgames.app.BrowseFilterState
+import com.cardgames.app.ui.AppStringsCatalog
+import com.cardgames.app.ui.BrowseCatalogScreen
+import com.cardgames.app.ui.GlossaryDetailScreen
+import com.cardgames.app.ui.GlossaryIndexScreen
+import com.cardgames.app.ui.LanguagePickerDialog
+import com.cardgames.app.ui.LocalAppLocale
+import com.cardgames.app.ui.LocalAppStrings
+import com.cardgames.app.ui.LocalWindowLayout
+import com.cardgames.app.ui.ProvideWindowLayout
+import com.cardgames.app.ui.WidthClass
+import com.cardgames.app.ui.PlayHomeScreen
+import com.cardgames.app.ui.TutorialWalkthroughScreen
+import com.cardgames.app.ui.theme.CardGamesTheme
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.model.LearnerOverlayConfig
+import com.cardgames.core.model.RegionalSuitSkin
+import com.cardgames.core.model.Ruleset
+import com.cardgames.core.protocol.MessageTurnCodec
+
+sealed class WebScreen {
+    data object Home : WebScreen()
+    data object Browse : WebScreen()
+    data object Glossary : WebScreen()
+    data class GlossaryEntry(val id: String) : WebScreen()
+    data class Tutorial(val preset: PresetMetadata, val ruleset: Ruleset) : WebScreen()
+    data class Lobby(val preset: PresetMetadata, val ruleset: Ruleset, val overlay: LearnerOverlayConfig = LearnerOverlayConfig()) : WebScreen()
+    data class Join(val roomCode: String? = null, val rtcOffer: String? = null) : WebScreen()
+    data class Table(val session: TableSession) : WebScreen()
+    data object About : WebScreen()
+}
+
+/** App-wide state for this tab. Nothing here outlives the tab except what [WebPrefs] stores. */
+class WebAppState {
+    val registry = DefaultFamilyRegistry.create()
+    var profile by mutableStateOf(WebPrefs.loadOrCreateProfile())
+    var screen by mutableStateOf<WebScreen>(WebScreen.Home)
+    var languageTag by mutableStateOf(CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG)
+    var favorites by mutableStateOf(WebPrefs.favorites())
+    var recents by mutableStateOf(WebPrefs.recents())
+    var filter by mutableStateOf(BrowseFilterState())
+    var display by mutableStateOf(WebPrefs.display)
+    var skin: RegionalSuitSkin
+        get() = display.skin
+        set(value) = updateDisplay(display.copy(skin = value))
+    var notice by mutableStateOf<String?>(
+        if (WebPrefs.profileStored) null
+        else "This browser isn't saving your player identity (private browsing or storage turned off). " +
+            "You can play, but after a reload you can't rejoin a Seat you joined online."
+    )
+    /** Set while the browser's Back button or Escape asks to leave a table, so a game isn't lost to one stray press. */
+    var confirmLeaveTable by mutableStateOf(false)
+
+    /** Screens to return to with the browser's Back button or Escape; the tabs start a fresh stack. */
+    private val backStack = mutableListOf<WebScreen>()
+    /** Screens the browser's Forward button returns to, after Back. */
+    private val forwardStack = mutableListOf<WebScreen>()
+
+    /**
+     * Each browser history entry this app makes carries a number, rising with every new entry, so a
+     * `popstate` tells Back (a lower number) from Forward (a higher one). Replacing an entry keeps its
+     * number. [baseSeq] is the lowest entry the in-app Back may return through: going back from there
+     * with browser history would leave the site.
+     */
+    private var currentSeq = 0
+    private var maxSeq = 0
+    private var baseSeq = 0
+
+    private fun pushEntry() {
+        maxSeq++
+        currentSeq = maxSeq
+        Browser.pushHistoryEntry(currentSeq)
+    }
+
+    private fun replaceEntry() = Browser.replaceHistoryEntry(currentSeq)
+
+    /**
+     * Takes the place of the current entry, as replacing would, but also drops the browser's Forward
+     * entries when there are any, to match the cleared forward stack. Replacing can't drop them, so
+     * then it pushes a new entry instead, which becomes the base the in-app Back stops at.
+     */
+    private fun replaceEntryDroppingForward() {
+        if (maxSeq > currentSeq) {
+            pushEntry()
+            baseSeq = currentSeq
+        } else {
+            replaceEntry()
+        }
+    }
+
+    /** Numbers the page's first history entry; call once at start. */
+    fun startHistory() = replaceEntry()
+    val canGoBack: Boolean get() = screen != WebScreen.Home
+
+    fun updateDisplay(next: WebDisplayPrefs) {
+        display = next
+        WebPrefs.display = next
+    }
+
+    /**
+     * A guest's join attempt (relay or browser invite) until it becomes a table. Starting another
+     * attempt, or another table, closes it, so a late answer can't open an old table over a new one.
+     */
+    var pendingGuestLink: com.cardgames.web.net.PeerLink? = null
+
+    fun replacePendingGuestLink(link: com.cardgames.web.net.PeerLink?) {
+        pendingGuestLink?.takeIf { it !== link }?.close()
+        pendingGuestLink = link
+    }
+
+    fun open(screen: WebScreen) {
+        if (screen == this.screen) return
+        val leaving = (this.screen as? WebScreen.Table)?.session
+        val arriving = (screen as? WebScreen.Table)?.session
+        // Any table session that stops being shown is closed: its links don't outlive the screen.
+        val closedLeaving = leaving != null && leaving !== arriving
+        if (closedLeaving) leaving!!.close()
+        // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
+        // opened from it already took the link.
+        if (screen !is WebScreen.Join || this.screen is WebScreen.Join) replacePendingGuestLink(null)
+        forwardStack.clear()
+        if (screen.isTab) {
+            backStack.clear()
+            if (screen != WebScreen.Home) backStack += WebScreen.Home
+            replaceEntryDroppingForward()
+        } else if (closedLeaving) {
+            // Back can't return to a closed table, so it gets no history entry of its own.
+            replaceEntryDroppingForward()
+        } else {
+            backStack += this.screen
+            pushEntry()
+        }
+        this.screen = screen
+    }
+
+    /**
+     * Back from inside the app (a Back button, Escape, "Leave table"). It goes through the browser's
+     * history when this app has an entry to go back to, so Back and Forward stay in step with it.
+     */
+    fun goBack() {
+        if (currentSeq > baseSeq) {
+            Browser.historyBack()
+            return
+        }
+        val before = screen
+        back()
+        if (screen != before) {
+            // No entry of this app's to go back to, so this step becomes a new entry. Pushing it drops
+            // the browser's Forward entries, matching the cleared forward stack.
+            forwardStack.clear()
+            pushEntry()
+            baseSeq = currentSeq
+        }
+    }
+
+    /** The browser moved to the history entry numbered [seq] (-1 for one this app didn't number). */
+    fun onHistoryMoved(seq: Int) {
+        if (seq < 0) {
+            // A new entry the browser made itself (a #join or #turn link opened in this tab): number it;
+            // the hashchange handler opens its screen.
+            maxSeq++
+            currentSeq = maxSeq
+            replaceEntry()
+            return
+        }
+        val target = seq
+        // The browser's history menu can jump several entries at once: take that many steps, so the
+        // screen shown is the one that entry was for. A live table still asks before it's left, and
+        // that question ends the walk there.
+        when {
+            target < currentSeq -> {
+                val steps = currentSeq - target
+                currentSeq = target
+                for (i in 0 until steps) {
+                    back()
+                    if (confirmLeaveTable) break
+                }
+            }
+            target > currentSeq -> {
+                val steps = target - currentSeq
+                currentSeq = target
+                repeat(steps) { forward() }
+            }
+        }
+    }
+
+    /** One step back, as the browser's Back button asks. */
+    private fun back() {
+        if (screen is WebScreen.Table && !confirmLeaveTable) {
+            confirmLeaveTable = true
+            // Stay on this page in the browser's history until the player decides.
+            pushEntry()
+            return
+        }
+        confirmLeaveTable = false
+        val previous = backStack.removeLastOrNull() ?: WebScreen.Home
+        if (previous == screen) return
+        val leavingTable = (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }
+        if (leavingTable != null) {
+            leavingTable.close()
+            // A closed table can't come back with Forward.
+            forwardStack.clear()
+        } else {
+            forwardStack += screen
+        }
+        if (previous !is WebScreen.Join) replacePendingGuestLink(null)
+        screen = previous
+    }
+
+    /** One step forward again, as the browser's Forward button asks. */
+    private fun forward() {
+        val next = forwardStack.removeLastOrNull() ?: return
+        backStack += screen
+        if (next !is WebScreen.Join) replacePendingGuestLink(null)
+        screen = next
+    }
+
+    fun toggleFavorite(id: String) {
+        favorites = if (id in favorites) favorites - id else favorites + id
+        WebPrefs.saveFavorites(favorites)
+    }
+
+    fun openLobby(preset: PresetMetadata, ruleset: Ruleset) {
+        WebPrefs.pushRecent(preset.id)
+        recents = WebPrefs.recents()
+        open(WebScreen.Lobby(preset, ruleset))
+    }
+
+    /** Deep links: `#join=ROOM`, `#rtc=OFFER`, `#turn=MCGT2:…`. */
+    fun handleHash() {
+        val hash = Browser.hash().removePrefix("#")
+        if (hash.isBlank()) return
+        val key = hash.substringBefore('=')
+        val value = hash.substringAfter('=', "")
+        when (key) {
+            "join" -> open(WebScreen.Join(roomCode = value.uppercase()))
+            "rtc" -> open(WebScreen.Join(rtcOffer = value))
+            "turn" -> openTurnCode(value)
+        }
+        Browser.clearHash()
+    }
+
+    fun openTurnCode(raw: String) {
+        val code = MessageTurnCodec.extractCode(raw)
+        val packet = code?.let { runCatching { MessageTurnCodec.decode(it) }.getOrNull() }
+        if (packet == null || !packet.verifySignature()) {
+            notice = "That turn link is damaged or its signature doesn't check out."
+            return
+        }
+        if (packet.isReply) {
+            notice = "That's a reply code. Open it on the table that sent the turn."
+            return
+        }
+        if (registry.getPreset(packet.presetId) == null) {
+            notice = "That turn is for a game this version doesn't know."
+            return
+        }
+        val session = runCatching { TurnGuestSession(profile, packet) }.getOrNull()
+        if (session == null) {
+            notice = "Couldn't rebuild that table from the turn code."
+            return
+        }
+        open(WebScreen.Table(session))
+    }
+}
+
+/** The bottom-bar (or side-rail) destinations; opening one starts a fresh Back history. */
+val WebScreen.isTab: Boolean
+    get() = this == WebScreen.Home || this == WebScreen.Browse || this == WebScreen.About || (this is WebScreen.Join && roomCode == null && rtcOffer == null)
+
+/** Text for the browser tab, so the window list and screen readers say where the player is. */
+fun WebScreen.pageTitle(): String? = when (this) {
+    WebScreen.Home -> null
+    WebScreen.Browse -> "Browse games"
+    WebScreen.Glossary -> "Glossary"
+    is WebScreen.GlossaryEntry -> "Glossary"
+    is WebScreen.Tutorial -> "${preset.displayName} tutorial"
+    is WebScreen.Lobby -> "${preset.displayName} lobby"
+    is WebScreen.Join -> "Join a table"
+    is WebScreen.Table -> "At the table"
+    WebScreen.About -> "Settings"
+}
+
+@androidx.compose.runtime.Composable
+fun WebApp() {
+    val app = remember { WebAppState() }
+    val locale = remember(app.languageTag) {
+        CatalogLocalizationRegistry.resolveEffectiveLocale(app.languageTag, Browser.language())
+    }
+    var catalogReady by remember { mutableStateOf(0) }
+    LaunchedEffect(locale.code) {
+        CatalogLoader.ensureLocale(locale.code)
+        catalogReady++
+    }
+    LaunchedEffect(Unit) {
+        app.startHistory()
+        app.handleHash()
+        onHashChange { app.handleHash() }
+        onPopState { seq -> app.onHistoryMoved(seq) }
+    }
+    var fold by remember { mutableStateOf(Browser.foldInfo()) }
+    LaunchedEffect(Unit) { Browser.onLayoutChange { fold = Browser.foldInfo() } }
+    LaunchedEffect(app.screen, locale.code) {
+        Browser.setDocumentTitle(app.screen.pageTitle())
+        Browser.setDocumentLanguage(locale.code, locale.isRtl)
+    }
+    val strings = remember(locale.code, catalogReady) { AppStringsCatalog.forLocale(locale.code) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+
+    val density = LocalDensity.current
+    val display = app.display
+    CompositionLocalProvider(
+        LocalAppLocale provides locale,
+        LocalAppStrings provides strings,
+        LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        // Browsers have no app-wide font size setting, so text size is chosen in Settings (WCAG 1.4.4).
+        LocalDensity provides Density(density.density, density.fontScale * display.textScale)
+    ) {
+        CardGamesTheme(
+            themeMode = display.themeMode,
+            highContrast = display.highContrast ?: Browser.prefersMoreContrast(),
+            reduceMotion = display.reduceMotion,
+            feltTheme = display.felt,
+            cardBackPattern = display.cardBack
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                ProvideWindowLayout(fold) {
+                    val windowLayout = LocalWindowLayout.current
+                    val wide = windowLayout.useNavigationRail
+                    Box(
+                        Modifier.fillMaxSize().onKeyEvent { event ->
+                            // Escape goes back, as the browser's Back button does; dialogs and fields see it first.
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && app.canGoBack) {
+                                app.goBack()
+                                true
+                            } else false
+                        }
+                    ) {
+                        when (val screen = app.screen) {
+                            WebScreen.Home -> WebShell(app, wide) {
+                                PlayHomeScreen(
+                                    registry = app.registry,
+                                    profile = app.profile,
+                                    favoritePresetIds = app.favorites,
+                                    pausedMatches = emptyList(),
+                                    recentPresetIds = app.recents,
+                                    customGameNames = emptyMap(),
+                                    currentLobbySeatCount = null,
+                                    hasActiveNotification = false,
+                                    preferredSkin = app.skin,
+                                    isExpandedWidth = windowLayout.useTwoPanes,
+                                    onResumePausedMatch = {},
+                                    onDeletePausedMatch = {},
+                                    onOpenHostPicker = { app.open(WebScreen.Browse) },
+                                    onOpenJoinLobby = { app.open(WebScreen.Join()) },
+                                    onOpenAiPicker = { app.open(WebScreen.Browse) },
+                                    onOpenGameNightPicker = { app.open(WebScreen.Browse) },
+                                    onSurpriseMe = {
+                                        val p = app.registry.allPresets().random()
+                                        app.openLobby(p, p.defaultRuleset)
+                                    },
+                                    onOpenBrowseFamily = { family ->
+                                        app.filter = BrowseFilterState(selectedFamilyId = family)
+                                        app.open(WebScreen.Browse)
+                                    },
+                                    onOpenBrowseForLobby = { app.open(WebScreen.Browse) },
+                                    onOpenProfileTab = { app.open(WebScreen.About) },
+                                    onOpenLanguagePicker = { showLanguagePicker = true },
+                                    onSelectPreset = { p, r -> app.openLobby(p, r) },
+                                    onOpenTutorial = { p, r -> app.open(WebScreen.Tutorial(p, r)) },
+                                    onOpenGlossary = { app.open(WebScreen.Glossary) },
+                                    onToggleFavorite = { app.toggleFavorite(it) }
+                                )
+                            }
+                            // Browse caches its results by locale: rebuild it when that locale's catalog arrives.
+                            WebScreen.Browse -> WebShell(app, wide) { androidx.compose.runtime.key(catalogReady) {
+                                BrowseCatalogScreen(
+                                    registry = app.registry,
+                                    filterState = app.filter,
+                                    favoritePresetIds = app.favorites,
+                                    savedRulesets = emptyList(),
+                                    recentPresetIds = app.recents,
+                                    customGameNames = emptyMap(),
+                                    currentLobbySeatCount = null,
+                                    preferredSkin = app.skin,
+                                    showPermanentFilterPane = windowLayout.widthClass >= WidthClass.EXPANDED,
+                                    onUpdateFilter = { f -> app.filter = f(app.filter) },
+                                    onClearFilters = { app.filter = app.filter.cleared() },
+                                    onToggleFavorite = { app.toggleFavorite(it) },
+                                    onSelectPreset = { p, r -> app.openLobby(p, r) }
+                                )
+                            } }
+                            WebScreen.Glossary -> GlossaryIndexScreen(
+                                registry = app.registry,
+                                onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
+                                onBack = { app.open(WebScreen.Home) }
+                            )
+                            is WebScreen.GlossaryEntry -> GlossaryDetailScreen(
+                                entryId = screen.id,
+                                registry = app.registry,
+                                preferredSkin = app.skin,
+                                onSelectPreset = { p, r -> app.openLobby(p, r) },
+                                onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
+                                onBack = { app.goBack() }
+                            )
+                            is WebScreen.Tutorial -> TutorialWalkthroughScreen(
+                                preset = screen.preset,
+                                ruleset = screen.ruleset,
+                                onBack = { app.goBack() },
+                                onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
+                                onOpenLobby = { p, r -> app.openLobby(p, r) }
+                            )
+                            is WebScreen.Lobby -> LobbyScreen(app, screen, locale.code)
+                            is WebScreen.Join -> JoinScreen(app, screen, wide)
+                            is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
+                            WebScreen.About -> SettingsScreen(app, wide, onLanguage = { showLanguagePicker = true })
+                        }
+                        app.notice?.let { msg ->
+                            AlertDialog(
+                                onDismissRequest = { app.notice = null },
+                                confirmButton = { TextButton(onClick = { app.notice = null }) { Text("OK") } },
+                                text = { Text(msg) }
+                            )
+                        }
+                        if (app.confirmLeaveTable) {
+                            AlertDialog(
+                                onDismissRequest = { app.confirmLeaveTable = false },
+                                title = { Text("Leave this table?") },
+                                text = { Text("The game ends for this browser, and anyone connected through it is disconnected.") },
+                                confirmButton = { TextButton(onClick = { app.goBack() }) { Text("Leave table") } },
+                                dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
+                            )
+                        }
+                        if (showLanguagePicker) {
+                            LanguagePickerDialog(
+                                selectedPreferenceTag = app.languageTag,
+                                detectedSystemLocale = CatalogLocalizationRegistry.resolveEffectiveLocale(
+                                    CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG, Browser.language()
+                                ),
+                                onSelectLanguageTag = { app.languageTag = it; showLanguagePicker = false },
+                                onDismiss = { showLanguagePicker = false }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@JsFun("(cb) => window.addEventListener('hashchange', () => cb())")
+private external fun onHashChange(cb: () -> Unit)
+
+@JsFun("(cb) => window.addEventListener('popstate', (e) => cb(e.state && typeof e.state.mcg === 'number' ? e.state.mcg : -1))")
+private external fun onPopState(cb: (Int) -> Unit)

@@ -1,20 +1,42 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    // Browser build served from GitHub Pages by :web (see docs/adr/0002).
+    @OptIn(ExperimentalWasmDsl::class)
+    // The klib serves :web in the browser; Node.js runs commonTest against the wasm build.
+    wasmJs {
+        nodejs()
+    }
+
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+        optIn.add("kotlin.uuid.ExperimentalUuidApi")
+        optIn.add("kotlin.io.encoding.ExperimentalEncodingApi")
+        optIn.add("kotlin.time.ExperimentalTime")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        jvmTest.dependencies {
+            implementation(libs.junit)
+        }
     }
 }
 
-dependencies {
-    testImplementation(libs.junit)
+tasks.withType<JavaCompile>().configureEach {
+    sourceCompatibility = JavaVersion.VERSION_17.toString()
+    targetCompatibility = JavaVersion.VERSION_17.toString()
 }

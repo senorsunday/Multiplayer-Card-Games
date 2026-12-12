@@ -1,0 +1,255 @@
+package com.cardgames.web
+
+import androidx.compose.ui.unit.dp
+import com.cardgames.app.ui.FoldBounds
+import com.cardgames.app.ui.FoldInfo
+import com.cardgames.app.ui.FoldPosture
+
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
+
+/** Thin, typed wrappers over the few browser APIs the web build needs. */
+object Browser {
+    suspend fun fetchText(url: String): String? = suspendCancellableCoroutine { cont ->
+        jsFetchText(url, { text -> cont.resume(text) }, { cont.resume(null) })
+    }
+
+    suspend fun fetchBytes(url: String): ByteArray? = suspendCancellableCoroutine { cont ->
+        jsFetchBase64(url, { b64 -> cont.resume(decodeStandardBase64(b64)) }, { cont.resume(null) })
+    }
+
+    fun storageGet(key: String): String? = jsStorageGet(key)
+
+    fun storageSet(key: String, value: String) {
+        jsStorageSet(key, value)
+    }
+
+    /** Stores [value]; false when the browser refuses (private mode, storage full or blocked). */
+    fun storageTrySet(key: String, value: String): Boolean = jsStorageSet(key, value)
+
+    fun storageRemove(key: String) {
+        jsStorageRemove(key)
+    }
+
+    /** Removes [key]; false when the browser refuses. */
+    fun storageTryRemove(key: String): Boolean = jsStorageRemove(key)
+
+    /** The part of the address after `#`, without the `#`. */
+    fun hash(): String = jsHash()
+
+    fun clearHash() = jsClearHash()
+
+    /** Base URL of the site (origin + path to index.html's folder), used to build share links. */
+    fun siteBase(): String = jsSiteBase()
+
+    fun language(): String = jsLanguage()
+
+    /**
+     * Copies [text], then reports whether it worked. Uses the Clipboard API where the page is a
+     * secure context, and the older copy command otherwise (a Wi-Fi host serves plain HTTP).
+     */
+    fun copyToClipboard(text: String, done: (Boolean) -> Unit = {}) = jsCopy(text) { ok -> done(ok) }
+
+    /** How [shareOrCopy] ended. */
+    enum class ShareResult { SHARED, COPIED, CANCELLED, FAILED }
+
+    /**
+     * Opens the share sheet, or copies [text] where there is none. [done] reports how it ended, once
+     * the share sheet closes: cancelling Share is [ShareResult.CANCELLED] (nothing is copied), and a
+     * share that fails falls back to copying.
+     */
+    fun shareOrCopy(title: String, text: String, done: (ShareResult) -> Unit) {
+        jsShare(title, text) { outcome ->
+            when (outcome) {
+                SHARE_DONE -> done(ShareResult.SHARED)
+                SHARE_CANCELLED -> done(ShareResult.CANCELLED)
+                else -> copyToClipboard(text) { ok -> done(if (ok) ShareResult.COPIED else ShareResult.FAILED) }
+            }
+        }
+    }
+
+    private const val SHARE_DONE = 1
+    private const val SHARE_CANCELLED = 2
+
+    fun nowMs(): Long = jsNow().toLong()
+
+    fun isWideScreen(): Boolean = jsInnerWidth() >= 840
+
+    fun log(message: String) = jsLog(message)
+
+    /** Adds a history entry, numbered [seq], so the browser's Back button returns to the current screen. */
+    fun pushHistoryEntry(seq: Int) = jsPushHistory(seq)
+
+    /** Renumbers the current history entry as [seq] without adding one. */
+    fun replaceHistoryEntry(seq: Int) = jsReplaceHistory(seq)
+
+    /** The browser's own Back, so in-app Back keeps the browser's history in step. */
+    fun historyBack() = jsHistoryBack()
+
+    fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
+
+    /** Keeps `<html lang>` and `dir` in step with the chosen language, so screen readers pick the right voice. */
+    fun setDocumentLanguage(tag: String, rtl: Boolean) = jsSetLang(tag, if (rtl) "rtl" else "ltr")
+
+    fun prefersMoreContrast(): Boolean = jsMatches("(prefers-contrast: more)") || jsMatches("(forced-colors: active)")
+
+    fun prefersReducedMotion(): Boolean = jsMatches("(prefers-reduced-motion: reduce)")
+
+    fun openUrl(url: String) = jsOpen(url)
+
+    /**
+     * The fold of a dual-screen or foldable device, from the Viewport Segments and Device Posture APIs
+     * where the browser has them (Chromium-based browsers on foldables). Other browsers report no fold.
+     */
+    fun foldInfo(): FoldInfo {
+        val raw = jsFoldSegments() ?: return FoldInfo.NONE
+        val n = raw.split(',').mapNotNull { it.toDoubleOrNull() }
+        if (n.size != 9) return FoldInfo.NONE
+        val (l, t, r, b) = n
+        val vertical = n[4] > 0.5
+        val folded = n[8] > 0.5
+        // The gap's thickness is across the hinge: its width for a vertical hinge, its height for a
+        // horizontal one. Touching flat segments have none, so they don't separate.
+        val thickness = if (vertical) r - l else b - t
+        val bounds = FoldBounds(l.toFloat().dp, t.toFloat().dp, r.toFloat().dp, b.toFloat().dp, isVertical = vertical, separating = folded || thickness > 0.5)
+        val posture = when {
+            !folded -> FoldPosture.FLAT
+            vertical -> FoldPosture.BOOK
+            else -> FoldPosture.TABLETOP
+        }
+        return FoldInfo(posture, bounds)
+    }
+
+    /** Calls [onChange] when the window is resized or the device is folded or unfolded. */
+    fun onLayoutChange(onChange: () -> Unit) = jsOnLayoutChange(onChange)
+
+    private const val SITE_NAME = "Multiplayer Card Games"
+
+    fun decodeStandardBase64(text: String): ByteArray = kotlin.io.encoding.Base64.Default.decode(text)
+
+    fun encodeStandardBase64(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
+}
+
+// Startup waits on these fetches, so each has a deadline that also aborts a stalled body: on a
+// timeout the app opens with its built-in fallbacks instead of staying on the loading screen.
+@JsFun(
+    """(url, ok, fail) => { fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => ok(t)).catch(() => fail()); }"""
+)
+private external fun jsFetchText(url: String, ok: (String) -> Unit, fail: () -> Unit)
+
+@JsFun(
+    """(url, ok, fail) => {
+        fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
+            const bytes = new Uint8Array(buf); let s = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            ok(btoa(s));
+        }).catch(() => fail());
+    }"""
+)
+private external fun jsFetchBase64(url: String, ok: (String) -> Unit, fail: () -> Unit)
+
+@JsFun("(k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }")
+private external fun jsStorageGet(key: String): String?
+
+@JsFun("(k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }")
+private external fun jsStorageSet(key: String, value: String): Boolean
+
+@JsFun("(k) => { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }")
+private external fun jsStorageRemove(key: String): Boolean
+
+// A malformed escape such as "#turn=%" would throw URIError; treat it as no fragment instead.
+@JsFun("() => { try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; } }")
+private external fun jsHash(): String
+
+@JsFun("() => { history.replaceState(history.state, '', location.pathname + location.search); }")
+private external fun jsClearHash()
+
+@JsFun("() => location.origin + location.pathname.replace(/[^/]*$/, '')")
+private external fun jsSiteBase(): String
+
+@JsFun("() => (navigator.language || 'en')")
+private external fun jsLanguage(): String
+
+@JsFun(
+    """(t, done) => {
+        const fallback = () => {
+            try {
+                const area = document.createElement('textarea');
+                area.value = t; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+                document.body.appendChild(area); area.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(area);
+                done(!!ok);
+            } catch (e) { done(false); }
+        };
+        try {
+            if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(t).then(() => done(true), fallback);
+            } else fallback();
+        } catch (e) { fallback(); }
+    }"""
+)
+private external fun jsCopy(text: String, done: (Boolean) -> Unit)
+
+// 1 shared, 2 cancelled by the user, 0 no share sheet or it failed.
+@JsFun("""(title, text, done) => {
+    if (!navigator.share) { done(0); return; }
+    try {
+        navigator.share({ title: title, text: text }).then(
+            () => done(1),
+            (e) => done(e && e.name === 'AbortError' ? 2 : 0)
+        );
+    } catch (e) { done(0); }
+}""")
+private external fun jsShare(title: String, text: String, done: (Int) -> Unit)
+
+@JsFun("() => Date.now()")
+private external fun jsNow(): Double
+
+@JsFun("() => window.innerWidth")
+private external fun jsInnerWidth(): Int
+
+@JsFun("(m) => console.log('[mcg] ' + m)")
+private external fun jsLog(message: String)
+
+@JsFun("(seq) => { history.pushState({ mcg: seq }, ''); }")
+private external fun jsPushHistory(seq: Int)
+
+@JsFun("(seq) => { history.replaceState({ mcg: seq }, ''); }")
+private external fun jsReplaceHistory(seq: Int)
+
+@JsFun("() => { history.back(); }")
+private external fun jsHistoryBack()
+
+@JsFun("(t) => { document.title = t; }")
+private external fun jsSetTitle(title: String)
+
+@JsFun("(tag, dir) => { document.documentElement.lang = tag; document.documentElement.dir = dir; }")
+private external fun jsSetLang(tag: String, dir: String)
+
+@JsFun("(q) => !!(window.matchMedia && window.matchMedia(q).matches)")
+private external fun jsMatches(query: String): Boolean
+
+@JsFun("(u) => { window.open(u, '_blank', 'noopener'); }")
+private external fun jsOpen(url: String)
+
+// "left,top,right,bottom,isVertical,0,0,0,folded" of the gap between two viewport segments, in CSS px.
+@JsFun("""() => {
+    try {
+        const segs = window.viewport && window.viewport.segments;
+        if (!segs || segs.length !== 2) return null;
+        const [a, b] = segs;
+        const sideBySide = Math.abs(a.top - b.top) < 1;
+        const folded = !!(navigator.devicePosture && navigator.devicePosture.type === 'folded');
+        const r = sideBySide ? [a.right, a.top, b.left, a.bottom, 1] : [a.left, a.bottom, a.right, b.top, 0];
+        return r.concat([0, 0, 0, folded ? 1 : 0]).join(',');
+    } catch (e) { return null; }
+}""")
+private external fun jsFoldSegments(): String?
+
+@JsFun("""(cb) => {
+    window.addEventListener('resize', () => cb());
+    if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', () => cb());
+}""")
+private external fun jsOnLayoutChange(cb: () -> Unit)

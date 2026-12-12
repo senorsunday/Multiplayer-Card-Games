@@ -1,6 +1,6 @@
 # Multiplayer Card Games
 
-An MIT-licensed multiplayer card game platform supporting classic 52-card and global non-52-card decks across local, offline P2P, and internet P2P play with customizable family-based rulesets.
+An MIT-licensed multiplayer card game platform supporting classic 52-card and global non-52-card decks across Local, Same-room, and Remote play with customizable family-based rulesets.
 
 ## Language
 
@@ -107,6 +107,56 @@ _Avoid_: Rule freeze, lock mode
 **Fair-Play Mode**:
 The plain-language shuffling and network trust tier displayed during game selection and Lobby setup: either Private Shuffling (mesh table for 2–10 Peers) or Host-Dealt (star-relayed host arbiter for real-time reflex play or tables exceeding 10 players). Live tables in both modes currently deal from a host-generated shared seed that is broadcast to every Peer, so players must trust their tablemates not to inspect it; the trustless Mental Poker shuffle and signed post-deal audit primitives exist in `:core` (`PrivateShuffling`, `CardTableSession`, `HostDealtAudit`) but are not yet wired into live deals.
 _Avoid_: Consensus mode, P2P topology, Mental Poker mode
+
+### Multiplayer Connections
+
+**Connection Bucket**:
+The plain-language grouping of every way a human Player can reach a table, named by where that Player physically is relative to the Hub: Local, Same-room, or Remote.
+_Avoid_: Category, transport type, network mode
+
+**Local**:
+The Connection Bucket for human Players sharing the Hub's own screen, either by Pass-and-Play (taking turns behind a privacy handoff screen) or Split Table (each Player owning a region of one screen).
+_Avoid_: Local network, LAN, offline, this device
+
+**Same-room**:
+The Connection Bucket for human Players on their own device within sight of the Hub, reached over the same Wi-Fi, a Wi-Fi Browser Host page, Nearby, a USB cable, an NFC tap, a QR scan, or the audio modem.
+_Avoid_: Local, local network, LAN play, offline P2P
+
+**Remote**:
+The Connection Bucket for human Players anywhere else, reached through an Ephemeral Relay room code, a zero-server direct invite, or turn codes sent through a messenger.
+_Avoid_: Online, internet play, cloud
+
+**Hub**:
+The device holding the authoritative table for a Match (normally the Host's device), which every Same-room and Remote Seat Connection reaches and which relays each accepted move to every other Seat.
+_Avoid_: Server, master, owner
+
+**Seat Connection**:
+The single way one human Player's Seat currently reaches the Hub, chosen per Player so one Match can mix Local, Same-room, and Remote Players.
+_Avoid_: Play mode, room transport, sync method (as a table-wide setting)
+
+**Live Connection**:
+A Seat Connection that carries moves as they happen and so can serve Real-Time and Simultaneous games.
+_Avoid_: Online mode, realtime transport
+
+**Turn-by-Turn Connection**:
+A Seat Connection that carries one turn at a time as a code (messenger turn codes, QR or NFC turn transfer, audio modem) and is refused for Real-Time and Simultaneous games, as is Pass-and-Play.
+_Avoid_: Async mode, offline sync, handoff transport
+
+**Connection Switch**:
+A Player's request to replace their Seat Connection during a Match, applied only at that Seat's next Safe Point and recorded in the Match log for every Player.
+_Avoid_: Reconnect, transport swap, migration
+
+**Safe Point**:
+The moment a Connection Switch may take effect: between that Seat's turns in turn-based games, or between Deals in Real-Time and Simultaneous games.
+_Avoid_: Checkpoint, pause point
+
+**Held Seat**:
+A Seat whose Connection Switch or dropped connection is in progress, during which the Turn Timer is paused and no AI Player moves for it until its grace period ends.
+_Avoid_: Frozen seat, AFK, bot takeover
+
+**Paused Match**:
+A Match stopped because no human Player remains connected; it never continues with AI Players alone.
+_Avoid_: Abandoned match, bot match
 
 ### Privacy & Connectivity
 

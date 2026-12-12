@@ -60,8 +60,11 @@ object NfcJoinManager {
                 val read = readFromNdefTag(tag) ?: readFromPeerHce(tag)
                 activity.runOnUiThread {
                     if (readerGeneration.get() != generation) return@runOnUiThread
-                    if (!read.isNullOrBlank()) {
+                    if (!read.isNullOrBlank() && isSupportedReceivePayload(read)) {
                         onPayloadRead(read)
+                    } else if (!read.isNullOrBlank()) {
+                        // An ordinary tag (a website, say): keep listening for the right one.
+                        onError("That tag doesn't hold a game invite or turn. Try another.")
                     } else {
                         onError("NFC tag or peer did not return a Multiplayer Card Games payload")
                     }
@@ -90,10 +93,15 @@ object NfcJoinManager {
             intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
         }
         if (rawMsgs != null) {
+            // A game record in any message wins over another message's website fallback.
+            var fallback: String? = null
             for (raw in rawMsgs) {
                 val msg = raw as? NdefMessage ?: continue
-                extractFromNdefMessage(msg)?.let { return it }
+                val found = extractFromNdefMessage(msg) ?: continue
+                if (isGamePayload(found.trim())) return found
+                if (fallback == null) fallback = found
             }
+            return fallback
         }
         return null
     }
@@ -114,8 +122,21 @@ object NfcJoinManager {
     private const val MAX_HCE_CHUNK_BYTES = 220
     private const val MAX_HCE_APDU_ROUNDS = 256
 
+    /**
+     * What the receive dialog can use: a game invite or turn, a bare room code, or a Browser Host
+     * link on the local network.
+     */
+    private fun isSupportedReceivePayload(text: String): Boolean {
+        val t = text.trim()
+        if (isGamePayload(t)) return true
+        if (Regex("^[A-Za-z0-9]{4,16}$").matches(t)) return true
+        val host = runCatching { java.net.URI(t) }.getOrNull()?.takeIf { it.scheme == "http" }?.host ?: return false
+        // The same strict check the Browser Host uses for the addresses it publishes (link-local too).
+        return LocalWebHostServer.isStrictLocalIpOrLoopback(host)
+    }
+
     private fun isGamePayload(text: String): Boolean =
-        text.contains("MCGJ2:") || text.contains("MCGT1:") ||
+        text.contains("MCGJ2:") || text.contains("MCGT2:") || text.contains("MCGT2Q:") ||
             text.contains("MCG1:") || text.startsWith("mcg://", ignoreCase = true)
 
     /**

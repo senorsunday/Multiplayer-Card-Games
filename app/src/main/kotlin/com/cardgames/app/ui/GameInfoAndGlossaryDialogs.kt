@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,6 +74,7 @@ fun GameHistoryAndFactsDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("$localizedName • ${strings.historyAndFacts}") },
         text = {
@@ -241,6 +243,7 @@ fun CardGlossaryDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         icon = { Icon(AppIcons.MenuBook, contentDescription = null) },
         title = { Text(strings.cardGameGlossary) },

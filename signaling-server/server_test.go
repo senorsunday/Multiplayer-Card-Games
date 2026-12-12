@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -56,6 +57,20 @@ func readJSON(t *testing.T, c *wsConn) SignalEnvelope {
 		t.Fatalf("unmarshal %q: %v", string(raw), err)
 	}
 	return env
+}
+
+// Tests assert the server's defaults, so settings from the developer's environment don't apply.
+func TestMain(m *testing.M) {
+	for _, key := range []string{
+		"ALLOWED_ORIGINS", "MAX_ROOMS", "MAX_CONNS", "MAX_CONNS_PER_IP", "TURN_CREDENTIAL_TTL_SECONDS",
+		"METRICS_TOKEN", "TRUST_X_FORWARDED_FOR", "FLY_APP_NAME", "TRUST_FLY_CLIENT_IP", "TURN_URL",
+		"TURN_SHARED_SECRET", "STUN_URLS", "ALLOW_PUBLIC_STATIC_TURN", "TURN_USERNAME", "TURN_CREDENTIAL",
+	} {
+		_ = os.Unsetenv(key)
+	}
+	// The Origin allowlist is read when the package loads; use the published default.
+	allowedOrigins = parseAllowedOrigins("")
+	os.Exit(m.Run())
 }
 
 func TestHealthzAndRoomCap32(t *testing.T) {
@@ -638,6 +653,22 @@ func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 		t.Fatalf("expected 403 Forbidden for browser Origin on /ws, got %d", cswshResp.StatusCode)
 	}
 
+	// 4b. The published web build's Origin may connect (101 Switching Protocols).
+	webReq, _ := http.NewRequest(http.MethodGet, ts.URL+"/ws", nil)
+	webReq.Header.Set("Upgrade", "websocket")
+	webReq.Header.Set("Connection", "Upgrade")
+	webReq.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
+	webReq.Header.Set("Sec-WebSocket-Version", "13")
+	webReq.Header.Set("Origin", "https://senorsunday.github.io")
+	webResp, err := http.DefaultClient.Do(webReq)
+	if err != nil {
+		t.Fatalf("web origin request: %v", err)
+	}
+	_ = webResp.Body.Close()
+	if webResp.StatusCode != http.StatusSwitchingProtocols {
+		t.Fatalf("expected 101 for the web build's Origin, got %d", webResp.StatusCode)
+	}
+
 	// 5. Non-GET method on read-only endpoints returns 405 Method Not Allowed
 	postRooms, err := http.Post(ts.URL+"/rooms", "application/json", strings.NewReader("{}"))
 	if err != nil {
@@ -716,7 +747,7 @@ func TestPerIPConnectionCapAndPreJoinIdleTimeout(t *testing.T) {
 	}
 }
 
-func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) {
+func TestWebSocketRejectsRsvBitsAndAnswersPreJoinPing(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 180 * time.Millisecond
 	ts := httptest.NewServer(srv.Handler())
@@ -738,41 +769,42 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 		t.Fatalf("expected server to close connection on non-zero RSV1 bit")
 	}
 
-	// 2. Repeated Ping frames must NOT reset preJoinTimeout
-	pingConn, err := dialWebSocket(addr, "/ws")
+	// 2. A valid Ping before joining gets its Pong. Whether Pings move the read deadline is
+	// checked without timing in TestPingFramesLeaveTheReadDeadlineUnchanged; this server's
+	// longer pre-join timeout keeps the Pong check free of scheduling races.
+	pingSrv := NewSignalingServer(time.Minute)
+	pingSrv.preJoinTimeout = 10 * time.Second
+	pingTs := httptest.NewServer(pingSrv.Handler())
+	defer pingTs.Close()
+	pingConn, err := dialWebSocket(strings.TrimPrefix(pingTs.URL, "http://"), "/ws")
 	if err != nil {
 		t.Fatalf("dial pingConn: %v", err)
 	}
 	defer pingConn.Close()
-	// Keep sending pings every 50ms while a reader waits for the server to close the socket; the server
-	// must close around 180ms regardless of pings, well before the reader's own deadline expires.
-	readerDone := make(chan struct{})
+	ponged := make(chan struct{}, 1)
+	pingConn.onPong = func(payload []byte) {
+		if string(payload) == "hi" {
+			select {
+			case ponged <- struct{}{}:
+			default:
+			}
+		}
+	}
 	go func() {
-		defer close(readerDone)
-		pingConn.SetReadTimeout(time.Second)
+		pingConn.SetReadTimeout(5 * time.Second)
 		for {
-			_, err := pingConn.ReadText(MaxMessageBytes)
-			if err == nil {
-				continue
+			if _, err := pingConn.ReadText(MaxMessageBytes); err != nil {
+				return
 			}
-			var ne net.Error
-			if errors.As(err, &ne) && ne.Timeout() {
-				t.Errorf("expected Ping frames not to extend preJoinTimeout past 180ms")
-			}
-			return
 		}
 	}()
-pingLoop:
-	for {
-		select {
-		case <-readerDone:
-			break pingLoop
-		case <-time.After(50 * time.Millisecond):
-			if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
-				<-readerDone
-				break pingLoop
-			}
-		}
+	if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
+		t.Fatalf("write ping: %v", err)
+	}
+	select {
+	case <-ponged:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("expected a Pong for a valid Ping before joining")
 	}
 }
 
@@ -887,23 +919,40 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	_ = readJSON(t, guest)
 	_ = readJSON(t, host) // peer_joined
 
+	listedCodes := func() []string {
+		t.Helper()
+		resp, err := http.Get(ts.URL + "/rooms")
+		if err != nil {
+			t.Fatalf("GET /rooms: %v", err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET /rooms: status %d", resp.StatusCode)
+		}
+		var listed struct {
+			Rooms []PublicRoomInfo `json:"rooms"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&listed); err != nil {
+			t.Fatalf("decode /rooms: %v", err)
+		}
+		codes := make([]string, 0, len(listed.Rooms))
+		for _, r := range listed.Rooms {
+			codes = append(codes, r.Room)
+		}
+		return codes
+	}
+	if codes := listedCodes(); len(codes) != 1 || codes[0] != created.Room {
+		t.Fatalf("expected the public Star room %s to be listed while its host is there, got %v", created.Room, codes)
+	}
+
 	// Host disconnects -> room must immediately vanish from GET /rooms
 	_ = host.Close()
 	left := readJSON(t, guest)
 	if left.Type != "peer_left" || !left.HostLeft {
 		t.Fatalf("expected peer_left with hostLeft=true, got %+v", left)
 	}
-	resp, err := http.Get(ts.URL + "/rooms")
-	if err != nil {
-		t.Fatalf("GET /rooms: %v", err)
-	}
-	var listed struct {
-		Rooms []PublicRoomInfo `json:"rooms"`
-	}
-	_ = json.NewDecoder(resp.Body).Decode(&listed)
-	_ = resp.Body.Close()
-	if len(listed.Rooms) != 0 {
-		t.Fatalf("expected hostless Star room to be delisted, got %+v", listed.Rooms)
+	if codes := listedCodes(); len(codes) != 0 {
+		t.Fatalf("expected hostless Star room to be delisted, got %v", codes)
 	}
 
 	// Unauthenticated attacker trying to reclaim departed hostID must be rejected
@@ -932,6 +981,10 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	guestNotif := readJSON(t, guest)
 	if guestNotif.Type != "peer_joined" || guestNotif.PeerID != "star-host" {
 		t.Fatalf("expected waiting Star guest to receive peer_joined on host rejoin, got %+v", guestNotif)
+	}
+	// A public room is listed again once its host is back.
+	if codes := listedCodes(); len(codes) != 1 || codes[0] != created.Room {
+		t.Fatalf("expected the reclaimed public room %s to be listed again, got %v", created.Room, codes)
 	}
 
 	// 2. Fragmented RFC 6455 text message (FIN=0 text + FIN=1 continuation) is accepted
@@ -967,3 +1020,92 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	}
 }
 
+func TestAllowedOriginsParsing(t *testing.T) {
+	got := parseAllowedOrigins("")
+	if !got["https://senorsunday.github.io"] || len(got) != 1 {
+		t.Fatalf("default allowlist should hold only the Pages origin, got %v", got)
+	}
+	got = parseAllowedOrigins(" https://a.example/ , http://localhost:8080,*,null ")
+	if !got["https://a.example"] || !got["http://localhost:8080"] || got["*"] || got["null"] || len(got) != 2 {
+		t.Fatalf("unexpected allowlist %v", got)
+	}
+}
+
+// A socket that tries to move to a room that refuses it keeps its current room, and nobody is told it left.
+func TestFailedRoomChangeKeepsTheCurrentRoom(t *testing.T) {
+	srv := NewSignalingServer(time.Minute)
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	addr := strings.TrimPrefix(ts.URL, "http://")
+
+	host, err := dialWebSocket(addr, "/ws")
+	if err != nil {
+		t.Fatalf("dial host: %v", err)
+	}
+	defer host.Close()
+	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host"})
+	code := readJSON(t, host).Room
+	guest, err := dialWebSocket(addr, "/ws")
+	if err != nil {
+		t.Fatalf("dial guest: %v", err)
+	}
+	defer guest.Close()
+	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: code, PeerID: "guest"})
+	_ = readJSON(t, guest)
+	_ = readJSON(t, host) // peer_joined
+
+	sendJSON(t, host, SignalEnvelope{Type: "join_room", Room: "NOPE22", PeerID: "host"})
+	if e := readJSON(t, host); e.Type != "error" || !strings.Contains(e.Error, "not found") {
+		t.Fatalf("expected room not found, got %+v", e)
+	}
+	// The host is still in its room: a relay from it reaches the guest, with no peer_left first.
+	sendJSON(t, host, SignalEnvelope{Type: "relay", Payload: json.RawMessage(`"still here"`)})
+	if got := readJSON(t, guest); got.Type != "relay" {
+		t.Fatalf("expected the host's relay after its failed move, got %+v", got)
+	}
+}
+
+// An empty room keeps its whole reconnect grace even if it was nearly idle when its last peer left.
+func TestEmptyRoomGetsItsFullReconnectGrace(t *testing.T) {
+	clock := newFakeClock(time.Now())
+	sig := NewSignalingServer(time.Minute)
+	sig.nowFunc = clock.Now
+	ts := httptest.NewServer(sig.Handler())
+	defer ts.Close()
+	addr := strings.TrimPrefix(ts.URL, "http://")
+
+	host, err := dialWebSocket(addr, "/ws")
+	if err != nil {
+		t.Fatalf("dial host: %v", err)
+	}
+	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host"})
+	created := readJSON(t, host)
+	clock.Advance(50 * time.Second) // 10s before the idle TTL
+	_ = host.Close()
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		sig.mu.Lock()
+		empty := len(sig.rooms[created.Room].peers) == 0
+		sig.mu.Unlock()
+		if empty {
+			break
+		}
+		// Advancing the clock before the server has detached the host would test the occupied-room
+		// TTL, not the reconnect grace: fail here, saying why.
+		if time.Now().After(deadline) {
+			t.Fatalf("the server didn't detach the closed host within 2s")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	clock.Advance(30 * time.Second) // past the idle TTL, well inside the two-minute grace
+
+	back, err := dialWebSocket(addr, "/ws")
+	if err != nil {
+		t.Fatalf("dial back: %v", err)
+	}
+	defer back.Close()
+	sendJSON(t, back, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "host", HostToken: created.HostToken})
+	if got := readJSON(t, back); got.Type != "room_joined" {
+		t.Fatalf("expected the host to reclaim its empty room within the grace, got %+v", got)
+	}
+}

@@ -30,7 +30,7 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
-    fun twoDeviceLiveSyncSharesExactSeedLocalSeatAndMoves() {
+    fun twoDeviceLiveSyncGivesTheGuestOnlyItsOwnHand() {
         val (hostVm, hostDir) = newViewModel("Alice")
         val (guestVm, guestDir) = newViewModel("Bob")
         try {
@@ -53,28 +53,27 @@ class ExtendedMultiplayerAppTest {
             val hostTable = hostVm.uiState.value.screen as? AppScreen.ActiveTable
             val guestTable = guestVm.uiState.value.screen as? AppScreen.ActiveTable
             assertNotNull("Host should be at active table", hostTable)
-            assertNotNull("Guest should have synced to active table via LobbySync", guestTable)
+            assertNotNull("Guest should have its table from the Hub's first Seat View", guestTable)
+            val host = hostTable!!.controller
+            val guest = guestTable!!.controller
 
-            // Exact same deal seed and exact same hands on both devices
-            assertEquals(hostTable!!.controller.currentDealSeed(), guestTable!!.controller.currentDealSeed())
-            assertEquals(0, hostVm.localSeatIndexFor(hostTable.controller))
-            assertEquals("Guest must resolve local seat 1, not seat 0!", 1, guestVm.localSeatIndexFor(guestTable.controller))
-            assertEquals(
-                hostTable.controller.snapshot(defaultViewerSeat = 0).handCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 0).handCards
-            )
-            assertEquals(
-                hostTable.controller.snapshot(defaultViewerSeat = 1).handCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 1).handCards
-            )
+            // The Guest follows Seat Views: no deal seed, only its own hand.
+            assertTrue(guest.isSeatViewMirror)
+            assertEquals(0L, guest.currentDealSeed())
+            assertEquals(0, hostVm.localSeatIndexFor(host))
+            assertEquals("Guest must resolve local seat 1, not seat 0!", 1, guestVm.localSeatIndexFor(guest))
+            assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, guest.snapshot().handCards)
+            val aliceHand = host.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards.toSet()
+            val guestSees = guest.snapshot().let { it.handCards + it.tableCards + it.visibleSeatCards.flatMap { s -> s.cards } }
+            assertTrue("Alice's hand must not reach Bob's device", guestSees.none { it in aliceHand })
 
-            // Host takes Seat 0's turn -> must sync deterministically to Guest
-            val hostSnap = hostTable.controller.snapshot(defaultViewerSeat = 0)
+            // Host takes Seat 0's turn -> the Guest's next view shows it
+            val hostSnap = host.snapshot(defaultViewerSeat = 0)
             val legalCard = hostSnap.handCards.firstOrNull { it.id in hostSnap.legalCardIds }
             if (legalCard != null) {
                 hostVm.toggleCardSelection(legalCard)
                 assertTrue(hostVm.playSelectedCards())
-                val wildBtn = hostTable.controller.snapshot(defaultViewerSeat = 0).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+                val wildBtn = host.snapshot(defaultViewerSeat = 0).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
                 if (wildBtn != null) {
                     assertTrue(hostVm.triggerTableAction(wildBtn.id))
                 }
@@ -82,20 +81,174 @@ class ExtendedMultiplayerAppTest {
                 val act = hostSnap.actionButtons.first().id
                 assertTrue(hostVm.triggerTableAction(act))
             }
+            assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
+            assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).tableCards, guest.snapshot().tableCards)
 
-            assertEquals(
-                "Guest action history must match Host after Seat 0 move",
-                hostTable.controller.currentActionHistory(),
-                guestTable.controller.currentActionHistory()
-            )
-            assertEquals(
-                "Guest table cards must match Host after Seat 0 move",
-                hostTable.controller.snapshot(defaultViewerSeat = 1).tableCards,
-                guestTable.controller.snapshot(defaultViewerSeat = 1).tableCards
-            )
+            // Bob's move goes to the Hub, which applies it and answers with a new view.
+            val guestSnap = guest.snapshot()
+            if (guestSnap.activeSeatIndex == 1 && !guestSnap.dealComplete) {
+                val before = host.currentActionHistory().size
+                val card = guestSnap.handCards.firstOrNull { it.id in guestSnap.legalCardIds }
+                if (card != null) {
+                    guestVm.toggleCardSelection(card)
+                    assertTrue(guestVm.playSelectedCards())
+                } else {
+                    assertTrue(guestVm.triggerTableAction(guestSnap.actionButtons.first().id))
+                }
+                // A wild card asks its Player for a suit, as on the Hub's own screen.
+                guest.snapshot().actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+                    ?.let { assertTrue(guestVm.triggerTableAction(it.id)) }
+                assertTrue("the Hub applied Bob's move", host.currentActionHistory().size > before)
+                assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
+                assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, guest.snapshot().handCards)
+            }
         } finally {
             hostDir.deleteRecursively()
             guestDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun anOlderHostAttemptsReadySignalCannotCommitOverANewerOne() {
+        val (vm, dir) = newViewModel("Alice")
+        try {
+            val preset = vm.registry.getPreset("spades")!!
+            val seats = listOf(
+                Seat(0, vm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, "ai-1", "Bot 1", isAi = true),
+                Seat(2, "ai-2", "Bot 2", isAi = true),
+                Seat(3, "ai-3", "Bot 3", isAi = true)
+            )
+            vm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            // Two host attempts overlap: LAN first, then Nearby. The LAN host's ready signal arrives late.
+            val lanReady = vm.syncModeCommitterFor(PlayMode.LAN_TCP_P2P)
+            val nearbyReady = vm.syncModeCommitterFor(PlayMode.NEARBY_P2P)
+            lanReady()
+            assertEquals("the older attempt must not commit", PlayMode.SMS_MMS_RCS, vm.uiState.value.activeSyncMode)
+            nearbyReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+            lanReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aWildCardsSuitPickerSentByTurnCodeReachesTheGuest() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        try {
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
+            )
+            // Deal until Bob is on turn holding an 8 (always playable, and it asks for a suit).
+            var eight: com.cardgames.core.deck.Card? = null
+            var hub: com.cardgames.core.engine.TableMatchController? = null
+            for (attempt in 0 until 40) {
+                aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+                val ctrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+                var guard = 0
+                while (ctrl.snapshot().activeSeatIndex == 0 && guard++ < 60) ctrl.stepSeatZero()
+                if (ctrl.snapshot().activeSeatIndex != 1) continue
+                val bobSnap = ctrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+                eight = bobSnap.handCards.firstOrNull { it.rank == 8 && it.id in bobSnap.legalCardIds && bobSnap.handCards.size > 1 }
+                if (eight != null) { hub = ctrl; break }
+            }
+            val hubCtrl = requireNotNull(hub) { "no deal gave Bob an 8 on turn" }
+            assertNotNull(bobVm.importTurnCode(aliceVm.exportCurrentTurnCode("Bob's turn")!!))
+            val position = hubCtrl.currentActionCount()
+
+            // Bob's 8 reaches the Hub, which asks him for a suit without advancing its moves.
+            assertTrue(hubCtrl.applySerializedAction("PLAY:1:${eight!!.id}"))
+            assertEquals(position, hubCtrl.currentActionCount())
+            val pickerCode = aliceVm.exportCurrentTurnCode("Pick a suit")!!
+            assertNotNull("the same-position turn with the suit picker is new to Bob", bobVm.importTurnCode(pickerCode))
+            val bobCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(bobCtrl.snapshot().actionButtons.any { it.id.startsWith("WILD_SUIT:") })
+            assertNull("the same turn twice is old news", bobVm.importTurnCode(pickerCode))
+        } finally {
+            aliceDir.deleteRecursively()
+            bobDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun hostingOverAPendingJoinEndsThatJoinsWait() {
+        val dir = Files.createTempDirectory("mcg_ext_mp_test").toFile()
+        // A LAN join whose host never answers: it stays pending until something supersedes it.
+        val factory = object : LiveTransportFactory {
+            override fun hostTransport(
+                kind: TransportChannelKind, profile: PlayerProfile, settings: com.cardgames.app.network.NetworkSettings, starTopology: Boolean,
+                maxPeers: Int, isPublic: Boolean, presetId: String?, roomCode: String?,
+                onRoomReady: (roomCode: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? = null
+            override fun joinTransport(
+                kind: TransportChannelKind, roomCode: String, profile: PlayerProfile, settings: com.cardgames.app.network.NetworkSettings,
+                onJoined: (hostPeerId: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? = null
+            override fun connectDirectLan(
+                hostIp: String, port: Int, profile: PlayerProfile,
+                onJoined: (hostPeerId: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? =
+                InMemoryTransportHub(starHostPeerId = "silent-host").createTransport(profile.publicKeyHex)
+            override fun stopActiveTransport() = Unit
+        }
+        val repo = LocalPersistenceRepository(dir)
+        val vm = AppViewModel(repository = repo, transportFactory = factory)
+        try {
+            assertTrue(vm.joinLanDirectHost("192.168.1.20", 4000))
+            val attempt = vm.latestJoinAttempt()
+            assertNull(vm.uiState.value.joinOutcome?.takeIf { it.attempt == attempt })
+            vm.startLanDirectHost()
+            assertEquals(JoinOutcome(attempt, null, cancelled = true), vm.uiState.value.joinOutcome)
+        } finally {
+            vm.leaveP2pRoom()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun theHubsUnchangedTurnReleasesAMoveItDidNotTake() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        try {
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
+            )
+            var hub: com.cardgames.core.engine.TableMatchController? = null
+            for (attempt in 0 until 40) {
+                aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+                val ctrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+                var guard = 0
+                while (ctrl.snapshot().activeSeatIndex == 0 && guard++ < 60) ctrl.stepSeatZero()
+                if (ctrl.snapshot().activeSeatIndex == 1) { hub = ctrl; break }
+            }
+            requireNotNull(hub) { "no deal put Bob on turn" }
+            val turnCode = aliceVm.exportCurrentTurnCode("Bob's turn")!!
+            assertNotNull(bobVm.importTurnCode(turnCode))
+            val bobCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val bobSnap = bobCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+            val move = bobSnap.handCards.firstOrNull { it.id in bobSnap.legalCardIds }
+            if (move != null) {
+                assertTrue(bobCtrl.playSelectedCards(1, listOf(move)))
+            } else {
+                assertTrue(bobVm.triggerTableAction(bobSnap.actionButtons.first().id))
+            }
+            assertEquals(1, com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).size)
+
+            // The Hub never took that move and sends its unchanged turn again.
+            assertNotNull("the unchanged turn releases Bob's waiting move", bobVm.importTurnCode(turnCode))
+            val after = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(after).isEmpty())
+            assertNull("with nothing waiting, the same turn is old news", bobVm.importTurnCode(turnCode))
+        } finally {
+            aliceDir.deleteRecursively()
+            bobDir.deleteRecursively()
         }
     }
 
@@ -617,39 +770,142 @@ class ExtendedMultiplayerAppTest {
             localPeerId = alice.publicKeyHex,
             localPrivateKeyHex = alice.privateKeyHex
         )
-        val bobEphemeral = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
-        val bobPubEncoded = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(bobEphemeral)
+        try {
+            val bobEphemeral = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
+            val bobPubEncoded = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(bobEphemeral)
 
-        // 1. Tampered/unsigned MITM key exchange claiming to be Bob is rejected
-        val forgedSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
-            roomCode = "",
-            senderPeerId = bob.publicKeyHex,
-            targetPeerId = alice.publicKeyHex,
-            senderEphemeralPubEncoded = bobPubEncoded,
-            senderPrivateKeyHex = mallory.privateKeyHex
-        )!!
-        aliceTransport.handleRelayPayload(
-            fromPeerId = bob.publicKeyHex,
-            payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", forgedSig)
-        )
-        assertNull("Forged MITM key exchange must be rejected", aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+            // 1. Tampered/unsigned MITM key exchange claiming to be Bob is rejected
+            val forgedSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = bobPubEncoded,
+                senderPrivateKeyHex = mallory.privateKeyHex
+            )!!
+            aliceTransport.handleRelayPayload(
+                fromPeerId = bob.publicKeyHex,
+                payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", forgedSig)
+            )
+            assertNull("Forged MITM key exchange must be rejected", aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
 
-        // 2. Authentic Ed25519-signed key exchange from Bob succeeds and computes a 6-digit safety code
-        val validSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
-            roomCode = "",
-            senderPeerId = bob.publicKeyHex,
-            targetPeerId = alice.publicKeyHex,
-            senderEphemeralPubEncoded = bobPubEncoded,
-            senderPrivateKeyHex = bob.privateKeyHex
-        )!!
-        aliceTransport.handleRelayPayload(
-            fromPeerId = bob.publicKeyHex,
-            payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", validSig)
+            // 2. Authentic Ed25519-signed key exchange from Bob succeeds and computes a 6-digit safety code
+            val validSig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = bobPubEncoded,
+                senderPrivateKeyHex = bob.privateKeyHex
+            )!!
+            aliceTransport.handleRelayPayload(
+                fromPeerId = bob.publicKeyHex,
+                payload = JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPubEncoded).put("sig", validSig)
+            )
+            val safetyCode = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
+            assertNotNull("Authentic signed KX must succeed", safetyCode)
+            assertTrue(safetyCode!!.matches(Regex("\\d{3}-\\d{3}")))
+        } finally {
+            aliceTransport.closeAll()
+        }
+    }
+
+    @Test
+    fun aRestoredPlayersNewKeyIsAcceptedOnlyAfterTheHubApprovesIt() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        // Bob's phone restored from backup: same Player, new signing key.
+        val (restoredBobVm, restoredDir) = newViewModel("Bob")
+        try {
+            val oldKey = bobVm.uiState.value.profile.publicKeyHex
+            val newKey = restoredBobVm.uiState.value.profile.publicKeyHex
+            assertNotEquals(oldKey, newKey)
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, oldKey, "Bob")
+            )
+            aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            var guard = 0
+            val results = mutableListOf<Boolean>()
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) results += aliceCtrl.stepSeatZero()
+            assertEquals("Alice's turn should pass to Bob: complete=${aliceCtrl.isDealComplete()} results=${results.take(5)} log=${aliceCtrl.snapshot().recentLog.takeLast(6)}", 1, aliceCtrl.snapshot().activeSeatIndex)
+            val code = aliceVm.exportCurrentTurnCode("Your turn")!!
+            assertNotNull(restoredBobVm.importTurnCode(code))
+
+            // The restored phone makes Bob's move and replies, signed by its new key.
+            val bobCtrl = (restoredBobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val snap = bobCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+            // Not an 8: the Hub takes an 8 without advancing its moves (it asks for a suit next), and
+            // this test checks the move lands.
+            val legal = snap.handCards.firstOrNull { it.id in snap.legalCardIds && it.rank != 8 }
+            if (legal != null) bobCtrl.playSelectedCardsWithResult(1, listOf(legal))
+            if (com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).isEmpty()) bobCtrl.triggerAction(1, "DRAW")
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).isNotEmpty())
+            val reply = restoredBobVm.exportCurrentTurnCode()!!
+            val before = aliceCtrl.currentActionHistory().size
+
+            // Alice is asked first, with the new key's device ID to check.
+            assertNull(aliceVm.importTurnCode(reply))
+            val pending = aliceVm.uiState.value.pendingKeyChange!!
+            assertEquals(oldKey, pending.oldKey)
+            assertEquals(newKey, pending.newKey)
+            assertEquals(1, pending.seatIndex)
+            assertEquals(newKey.take(16), pending.newKeyCode)
+            aliceVm.declinePendingKeyChange()
+            assertEquals(before, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
+            assertEquals(oldKey, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.seats[1].peerId)
+
+            // Accepting rebinds Bob's Seat to the new key and imports the move.
+            assertNull(aliceVm.importTurnCode(reply))
+            assertNotNull(aliceVm.acceptPendingKeyChange())
+            assertEquals(newKey, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.seats[1].peerId)
+            assertTrue((aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size > before)
+            // The old key is now the stranger.
+            assertNull(aliceVm.uiState.value.pendingKeyChange)
+        } finally {
+            aliceDir.deleteRecursively(); bobDir.deleteRecursively(); restoredDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun relayKeyReplacementFailsClosedAtTheRetiredKeyLimit() {
+        val alice = com.cardgames.core.crypto.Ed25519.createProfile("Alice")
+        val bob = com.cardgames.core.crypto.Ed25519.createProfile("Bob")
+        val aliceTransport = com.cardgames.app.network.RemoteRelayTransport(
+            localPeerId = alice.publicKeyHex,
+            localPrivateKeyHex = alice.privateKeyHex
         )
-        val safetyCode = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
-        assertNotNull("Authentic signed KX must succeed", safetyCode)
-        assertTrue(safetyCode!!.matches(Regex("\\d{3}-\\d{3}")))
-        aliceTransport.closeAll()
+        fun signedKx(): Pair<String, JSONObject> {
+            val pub = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(
+                com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
+            )
+            val sig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = pub,
+                senderPrivateKeyHex = bob.privateKeyHex
+            )!!
+            return pub to JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", pub).put("sig", sig)
+        }
+        try {
+            val exchanges = (0..64).map { signedKx() }
+            fun installed() = aliceTransport.installedRelayKeyForPeer(bob.publicKeyHex)
+            // 65 keys: the first 64 were each replaced and retired, filling the list.
+            for ((i, exchange) in exchanges.withIndex()) {
+                aliceTransport.handleRelayPayload(bob.publicKeyHex, exchange.second)
+                assertEquals("replacement $i below the limit is accepted", exchange.first, installed())
+            }
+            val atLimit = installed()
+            // A replayed retired key is refused...
+            aliceTransport.handleRelayPayload(bob.publicKeyHex, exchanges[3].second)
+            assertEquals(atLimit, installed())
+            // ...and so is any new key once the list is full: replays can't be ruled out any more.
+            aliceTransport.handleRelayPayload(bob.publicKeyHex, signedKx().second)
+            assertEquals("fails closed at the limit", atLimit, installed())
+        } finally {
+            aliceTransport.closeAll()
+        }
     }
 
     @Test
@@ -994,15 +1250,21 @@ class ExtendedMultiplayerAppTest {
                 val respLine = sock.getInputStream().bufferedReader().readLine()
                 assertTrue("Expected 403 on DNS rebinding Host, got: $respLine", respLine.contains("403"))
             }
-            // Send raw HTTP request with cross-site Origin -> 403
-            java.net.Socket("127.0.0.1", boundPort).use { sock ->
+            // A valid join (right PIN) fails only because of its cross-site Origin -> 403,
+            // and the same request from the table's own origin succeeds.
+            fun postJoin(origin: String): String = java.net.Socket("127.0.0.1", boundPort).use { sock ->
                 sock.soTimeout = 3000
+                val body = """{"name":"Eve","pin":"1234"}"""
                 sock.getOutputStream().write(
-                    "POST /api/join HTTP/1.1\r\nHost: 127.0.0.1:$boundPort\r\nOrigin: https://attacker.example\r\nContent-Length: 2\r\n\r\n{}".toByteArray()
+                    ("POST /api/join HTTP/1.1\r\nHost: 127.0.0.1:$boundPort\r\nOrigin: $origin\r\n" +
+                        "Content-Length: ${body.toByteArray().size}\r\n\r\n$body").toByteArray()
                 )
-                val respLine = sock.getInputStream().bufferedReader().readLine()
-                assertTrue("Expected 403 on cross-origin POST, got: $respLine", respLine.contains("403"))
+                sock.getInputStream().bufferedReader().readLine()
             }
+            val crossOrigin = postJoin("https://attacker.example")
+            assertTrue("Expected 403 on cross-origin POST, got: $crossOrigin", crossOrigin.contains("403"))
+            val sameOrigin = postJoin("http://127.0.0.1:$boundPort")
+            assertTrue("Expected 200 on same-origin POST with the PIN, got: $sameOrigin", sameOrigin.contains("200"))
             // Send raw HTTP request with oversized Content-Length -> 413, negative Content-Length -> 400
             java.net.Socket("127.0.0.1", boundPort).use { sock ->
                 sock.soTimeout = 3000
@@ -1344,6 +1606,24 @@ class ExtendedMultiplayerAppTest {
                 hostVm.sessionCoordinator.roomState.value.activeRuleProposals.none { it.proposalId == "spec-p1" }
             )
 
+            // Votes follow the current Seat assignment: when Bob's Seat goes to Carol, his earlier vote
+            // stops counting, so one Seat never casts two votes on the same proposal.
+            val pid = hostVm.sessionCoordinator.proposeHouseRule("nilPoints", "150")
+            guest1Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest1Id, approve = false))
+            val carolId = "carol-peer-16"
+            val carolTransport = hub.createTransport(carolId)
+            hostVm.sessionCoordinator.updateActiveMatchContext(
+                matchId, listOf(Seat(0, hostId, "Alice"), Seat(1, carolId, "Carol"), Seat(2, guest2Id, "Eve"))
+            )
+            carolTransport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, carolId, approve = false))
+            assertNull(
+                "Bob's vote no longer counts once his Seat is Carol's",
+                hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved
+            )
+            guest2Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest2Id, approve = false))
+            assertEquals(false, hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved)
+            hostVm.sessionCoordinator.updateActiveMatchContext(matchId, seats)
+
             // 3. NetworkSettings.isInsecureRemoteRelayUrl blocks prefix/userinfo bypasses & RemoteRelayTransport enforces it
             assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://10.evil.com/ws"))
             assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://192.168.attacker.example/ws"))
@@ -1392,10 +1672,17 @@ class ExtendedMultiplayerAppTest {
             var specReceivedResync = false
             var outsiderReceivedResync = false
             var bobReceivedResync = false
-            specTransport.setMessageListener { _, msg -> if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) specReceivedResync = true }
+            var specView: com.cardgames.core.protocol.TableMessage.SeatView? = null
+            var bobView: com.cardgames.core.protocol.TableMessage.SeatView? = null
+            specTransport.setMessageListener { _, msg ->
+                if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) specReceivedResync = true
+                if (msg is com.cardgames.core.protocol.TableMessage.SeatView) specView = msg
+            }
             outsiderTransport.setMessageListener { _, msg -> if (msg is com.cardgames.core.protocol.TableMessage.ResyncState) outsiderReceivedResync = true }
             bobVm.sessionCoordinator.attachTransport(bobTransport, TransportChannelKind.INTERNET_WEBRTC)
             bobVm.sessionCoordinator.onResyncStateReceived = { bobReceivedResync = true }
+            val bobOnView = bobVm.sessionCoordinator.onSeatViewReceived
+            bobVm.sessionCoordinator.onSeatViewReceived = { bobView = it; bobOnView(it) }
 
             hostVm.sessionCoordinator.attachTransport(hostTransport, TransportChannelKind.INTERNET_WEBRTC)
             val preset = hostVm.registry.getPreset("spades")!!
@@ -1413,15 +1700,29 @@ class ExtendedMultiplayerAppTest {
             val matchId = (hostVm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId
 
             // 1. Spectator & unseated outsider MUST NOT receive ResyncState (which contains dealSeed!)
+            // The match start already sent the Spectator a view; the resync must send a fresh one.
+            specView = null
             specTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest(matchId, specId, "Watcher"))
+            val resyncedSpecView = requireNotNull(specView) { "the Spectator's resync must answer with a Seat View" }
             specTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest("", specId, "Watcher"))
             outsiderTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest(matchId, outsiderId, "Eve"))
             assertFalse("Spectator must NEVER receive ResyncState with dealSeed", specReceivedResync)
             assertFalse("Unseated outsider must NEVER receive ResyncState with dealSeed", outsiderReceivedResync)
 
-            // 2. Seated human player Bob DOES receive ResyncState when requesting matching matchId
+            // A Spectator gets the table as a Spectator sees it: no hand at all.
+            val spec = com.cardgames.core.protocol.SeatViewCodec.decode(resyncedSpecView.view)
+            assertTrue(spec.isSpectatorView)
+            assertTrue(spec.handCards.isEmpty())
+
+            // 2. Seated human player Bob gets a Seat View of his own Seat on reconnect, never the deal itself
+            bobView = null
             bobVm.sessionCoordinator.requestResync(matchId)
-            assertTrue("Seated human player must receive ResyncState on reconnect", bobReceivedResync)
+            assertFalse("Nobody receives ResyncState any more", bobReceivedResync)
+            val view = requireNotNull(bobView) { "Seated human player must receive a Seat View on reconnect" }
+            assertEquals(1, view.seatIndex)
+            val bobTable = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(bobTable.isSeatViewMirror)
+            assertEquals(0L, bobTable.currentDealSeed())
 
             // 3. DirectPeerLink rejects self-loopback or short-nonce MCG2 tokens
             val kp = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
@@ -1626,9 +1927,13 @@ class ExtendedMultiplayerAppTest {
         val storeDir = java.nio.file.Files.createTempDirectory("mcg-r18-store").toFile()
         try {
             val repo = com.cardgames.app.data.LocalPersistenceRepository(storeDir)
-            java.io.File(storeDir, "ui_prefs.json").writeBytes(ByteArray(300 * 1024) { 'a'.code.toByte() })
-            val prefs = repo.loadUiPreferences()
-            assertEquals(com.cardgames.app.data.UiPreferences(), prefs)
+            val prefsFile = java.io.File(storeDir, "ui_prefs.json")
+            // A small valid object loads its non-default value...
+            prefsFile.writeText("""{"themeMode":"DARK"}""")
+            assertEquals(com.cardgames.app.data.AppThemeMode.DARK, repo.loadUiPreferences().themeMode)
+            // ...and the same valid object padded past the limit is refused, not parsed.
+            prefsFile.writeText("""{"themeMode":"DARK","pad":"${"a".repeat(300 * 1024)}"}""")
+            assertEquals(com.cardgames.app.data.UiPreferences(), repo.loadUiPreferences())
         } finally {
             storeDir.deleteRecursively()
         }
@@ -1712,6 +2017,12 @@ class ExtendedMultiplayerAppTest {
                 Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
             )
             aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            // Alice moves first if she's on turn: a turn code goes to the Player on turn.
+            val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            var aliceGuard = 0
+            // A turn of drawing can take several moves, so allow enough for any deal.
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 60) aliceCtrl.stepSeatZero()
+            assertEquals("Bob is on turn before the first code", 1, aliceCtrl.snapshot().activeSeatIndex)
             val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
 
@@ -1722,28 +2033,41 @@ class ExtendedMultiplayerAppTest {
             if (snapBefore.legalCardIds.isNotEmpty()) {
                 val card = snapBefore.handCards.first { it.id in snapBefore.legalCardIds }
                 activeCtrl.playSelectedCardsWithResult(activeSeat, listOf(card))
-            } else {
-                activeCtrl.triggerAction(activeSeat, "DRAW")
             }
+            // The mirror's history holds the Hub's moves as empty placeholders, so look for a real local move.
+            // If the play recorded none (it can wait on a follow-up choice), draw instead so the table advances.
+            if (com.cardgames.core.multiplayer.SeatViews.pendingMoves(activeCtrl).isEmpty()) activeCtrl.triggerAction(activeSeat, "DRAW")
+            val pendingBefore = com.cardgames.core.multiplayer.SeatViews.pendingMoves(activeCtrl)
+            assertTrue("Bob must have a pending local move", pendingBefore.isNotEmpty())
             val advancedCount = activeCtrl.currentActionHistory().size
-            assertTrue("Local match must have advanced", advancedCount > 0)
 
-            // Re-importing the older signed firstCode must be rejected without rolling back progress
-            assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
+            // The Hub's same turn again, while Bob's move waits, is how a Hub that refused the move
+            // answers: it releases the move, so Bob is never stuck waiting on a reply that won't come.
+            assertNotNull("the Hub's unchanged turn answers Bob's waiting move", bobVm.importTurnCode(firstCode))
             val afterStaleCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
-            assertEquals(advancedCount, afterStaleCtrl.currentActionHistory().size)
+            assertEquals(advancedCount - pendingBefore.size, afterStaleCtrl.currentActionHistory().size)
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(afterStaleCtrl).isEmpty())
+            // With nothing waiting, the same turn is old news and changes nothing.
+            assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
+            val baseCount = afterStaleCtrl.currentActionHistory().size
 
             // Outsider Mallory signing a newer packet for the same matchId must be rejected (S15)
-            val forgedResync = activeCtrl.exportResyncState().let { st ->
-                st.copy(actionHistory = st.actionHistory + "ACT:0:DRAW")
-            }
-            val forgedPacket = com.cardgames.core.protocol.MessageTurnCodec.createSignedPacket(
-                resyncState = forgedResync,
+            val first = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
+            val forgedPacket = com.cardgames.core.protocol.MessageTurnCodec.createViewPacket(
+                view = com.cardgames.core.protocol.TableMessage.SeatView(
+                    first.matchId, first.seatIndex, first.dealNumber, first.position + 5, first.view!!
+                ),
+                presetId = first.presetId,
                 profile = malloryVm.uiState.value.profile,
                 turnSequence = 999_999
             )
             val forgedCode = com.cardgames.core.protocol.MessageTurnCodec.encode(forgedPacket)
             assertNull("Outsider signed turn packet must be rejected", bobVm.importTurnCode(forgedCode))
+            // A new key is never taken silently: Bob is asked, and declining leaves the table as it was.
+            assertEquals(malloryVm.uiState.value.profile.publicKeyHex, bobVm.uiState.value.pendingKeyChange?.newKey)
+            bobVm.declinePendingKeyChange()
+            assertNull(bobVm.uiState.value.pendingKeyChange)
+            assertEquals(baseCount, (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
 
             // 4. Pass-and-Play forceViewerSeat prevents Browser Host hand leakage (S05)
             val pnpCtrl = com.cardgames.core.engine.TableMatchController(
@@ -1832,5 +2156,14 @@ class ExtendedMultiplayerAppTest {
         conn.outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
         val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
         return stream.bufferedReader().use { it.readText() }
+    }
+
+    /**
+     * One step of Seat 0's turn: a pending wild-suit choice is answered first, since a timeout play
+     * of an eight leaves Seat 0 on turn until a suit is picked.
+     */
+    private fun com.cardgames.core.engine.TableMatchController.stepSeatZero(): Boolean {
+        val suit = snapshot(defaultViewerSeat = 0, forceViewerSeat = true).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+        return if (suit != null) triggerAction(0, suit.id) else autoPlayForTimeout(0)
     }
 }

@@ -1,0 +1,67 @@
+name: Web build & GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main, 'feat/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the Kotlin/Wasm site
+        run: ./gradlew :web:wasmJsBrowserDistribution --stacktrace
+
+      - name: Check the site has its pages, catalog text, fonts and license texts
+        run: |
+          set -euo pipefail
+          site=web/build/dist/wasmJs/productionExecutable
+          for f in index.html offline-manifest.json cardgames.js mcg-net.js privacy-policy.html join/index.html turn/index.html \
+                   catalog/i18n/en.json fonts/fraunces.ttf fonts/plus_jakarta_sans.ttf \
+                   licenses/LICENSE.txt licenses/NOTICE.txt licenses/THIRD_PARTY_LICENSES.md \
+                   licenses/APACHE-2.0.txt licenses/OFL-1.1.txt licenses/BSD-3-Clause.txt licenses/WEB-NOTICES.txt; do
+            test -s "$site/$f" || { echo "missing $f"; exit 1; }
+          done
+          ls "$site"/*.wasm >/dev/null
+          rm -f "$site"/*.map
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/build/dist/wasmJs/productionExecutable
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

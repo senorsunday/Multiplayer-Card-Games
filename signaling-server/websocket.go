@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -46,8 +47,11 @@ type wsConn struct {
 	br          *bufio.Reader
 	bw          *bufio.Writer
 	writeMu     sync.Mutex
+	closeSent   bool // guarded by writeMu: a Close frame went out, so nothing may follow it
 	isClient    bool
 	readTimeout time.Duration
+	// onPong, when set (tests only, before reading starts), sees each Pong frame this side reads.
+	onPong func(payload []byte)
 
 	// Server-side outbound queue (nil for client connections). Every server-originated text frame goes
 	// through it so one stalled socket never delays deliveries to other sockets, and frames reach the
@@ -77,8 +81,9 @@ func upgradeWebSocket(w http.ResponseWriter, r *http.Request) (*wsConn, error) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return nil, errors.New("websocket upgrade requires GET")
 	}
-	// Native mobile/JVM clients omit Origin; reject browser cross-site WebSocket connections (CSWSH).
-	if strings.TrimSpace(r.Header.Get("Origin")) != "" {
+	// Native mobile/JVM clients omit Origin. Browsers always send one: only the game's own web
+	// build may connect, which blocks cross-site WebSocket hijacking (CSWSH) from any other page.
+	if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" && !isAllowedOrigin(origin) {
 		http.Error(w, "forbidden origin", http.StatusForbidden)
 		return nil, errors.New("cross-site websocket origin forbidden")
 	}
@@ -139,6 +144,8 @@ func dialWebSocket(addr, path string) (*wsConn, error) {
 		"GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n",
 		path, addr, key,
 	)
+	// Bound the handshake: a server that accepts TCP but never answers must not hang a test.
+	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
 	if _, err := io.WriteString(conn, req); err != nil {
 		_ = conn.Close()
 		return nil, err
@@ -159,7 +166,9 @@ func dialWebSocket(addr, path string) (*wsConn, error) {
 			break
 		}
 	}
-	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true, closed: make(chan struct{})}, nil
+	_ = conn.SetDeadline(time.Time{})
+	// Test sockets wait at most 10s for a frame unless a test sets its own timeout.
+	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true, closed: make(chan struct{}), readTimeout: 10 * time.Second}, nil
 }
 
 func computeAcceptKey(key string) string {
@@ -279,6 +288,9 @@ func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 			if controlCount > maxControlFramesPerRead {
 				return nil, ErrTooManyControlFrames
 			}
+			if c.onPong != nil {
+				c.onPong(payload)
+			}
 			continue
 		case opCloseFrame:
 			_ = c.writeFrame(opCloseFrame, nil)
@@ -296,6 +308,13 @@ func (c *wsConn) WriteText(payload []byte) error {
 func (c *wsConn) writeFrame(opcode byte, payload []byte) error {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
+	// Close is the last frame on a WebSocket: queued text after it is dropped.
+	if c.closeSent {
+		return ErrClosed
+	}
+	if opcode == opCloseFrame {
+		c.closeSent = true
+	}
 	return c.writeFrameLocked(opcode, payload)
 }
 
@@ -456,4 +475,28 @@ func (c *wsConn) Close() error {
 		c.closeOnce.Do(func() { close(c.closed) })
 	}
 	return c.conn.Close()
+}
+
+// defaultAllowedOrigins is the published web build. ALLOWED_ORIGINS (comma-separated, exact
+// scheme://host[:port] values) replaces it, e.g. to add a staging site or a local dev server.
+const defaultAllowedOrigins = "https://senorsunday.github.io"
+
+var allowedOrigins = parseAllowedOrigins(os.Getenv("ALLOWED_ORIGINS"))
+
+func parseAllowedOrigins(raw string) map[string]bool {
+	if strings.TrimSpace(raw) == "" {
+		raw = defaultAllowedOrigins
+	}
+	out := map[string]bool{}
+	for _, o := range strings.Split(raw, ",") {
+		o = strings.TrimRight(strings.ToLower(strings.TrimSpace(o)), "/")
+		if o != "" && o != "*" && o != "null" {
+			out[o] = true
+		}
+	}
+	return out
+}
+
+func isAllowedOrigin(origin string) bool {
+	return allowedOrigins[strings.TrimRight(strings.ToLower(origin), "/")]
 }

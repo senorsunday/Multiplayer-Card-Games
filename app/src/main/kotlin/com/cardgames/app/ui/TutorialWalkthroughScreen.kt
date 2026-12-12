@@ -47,8 +47,8 @@ fun TutorialWalkthroughScreen(
     }
     val localizedPresetName = localizedPreset?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
     val session = remember(preset.id, loc) { TutorialSessionController(preset, localeTag = loc) }
-    var currentIndex by remember(preset.id) { mutableStateOf(session.currentStepIndex) }
-    var visitedCount by remember(preset.id) { mutableStateOf(session.completedStepsCount) }
+    var currentIndex by remember(session) { mutableStateOf(session.currentStepIndex) }
+    var visitedCount by remember(session) { mutableStateOf(session.completedStepsCount) }
     var showGlossary by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
 

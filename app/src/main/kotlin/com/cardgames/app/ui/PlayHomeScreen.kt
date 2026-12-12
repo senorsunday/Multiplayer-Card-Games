@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -132,14 +133,11 @@ fun PlayHomeScreen(
 
         if (isExpandedWidth) {
             // Tablet / landscape 2-column layout
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
+            TwoPaneRow(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                first = { paneModifier ->
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = paneModifier,
                     contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -186,9 +184,10 @@ fun PlayHomeScreen(
                         GlossaryShortcutCard(onClick = onOpenGlossary)
                     }
                 }
-
+                },
+                second = { paneModifier ->
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = paneModifier,
                     contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
@@ -213,7 +212,8 @@ fun PlayHomeScreen(
                             totalCatalogCount = totalCatalogCount,
                             preferredSkin = preferredSkin,
                             onSeeAll = { onOpenBrowseFamily(null) },
-                            onSelectFamily = { onOpenBrowseFamily(it) }
+                            onSelectFamily = { onOpenBrowseFamily(it) },
+                            asGrid = true
                         )
                     }
                     if (favoritePresets.isNotEmpty()) {
@@ -247,7 +247,8 @@ fun PlayHomeScreen(
                         }
                     }
                 }
-            }
+                }
+            )
         } else {
             // Compact phone single-column layout
             LazyColumn(
@@ -368,6 +369,7 @@ fun PlayHomeScreen(
             ?: registry.getPreset(toDelete.presetId)?.displayName
             ?: toDelete.presetId
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { confirmDeleteMatch = null },
             title = { Text(GameplayLocalization.ui("removeUnfinishedTitle", activeLocale.code)) },
             text = {
@@ -394,10 +396,15 @@ private fun PlayTopBar(
     onOpenProfileTab: () -> Unit
 ) {
     val strings = LocalAppStrings.current
+    val windowLayout = LocalWindowLayout.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
+            // Lines up with the width-capped columns below on very wide screens.
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = windowLayout.readableContentWidth + 40.dp)
+            .fillMaxWidth()
             .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -867,7 +874,8 @@ private fun GameFamiliesSection(
     totalCatalogCount: Int,
     preferredSkin: RegionalSuitSkin,
     onSeeAll: () -> Unit,
-    onSelectFamily: (String) -> Unit
+    onSelectFamily: (String) -> Unit,
+    asGrid: Boolean = false
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -891,66 +899,27 @@ private fun GameFamiliesSection(
             }
         }
 
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(families, key = { "fam-hub-${it.familyId}" }) { family ->
-                val sampleDeck = remember(family.familyId) {
-                    family.presets.firstOrNull()?.defaultRuleset?.deckSystemId ?: DeckSystemIds.FRENCH_52
-                }
-                val familyTitle = GameplayLocalization.familyName(family.familyId, activeLocale.code, family.displayName)
-                Surface(
-                    modifier = Modifier
-                        .width(138.dp)
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = "$familyTitle (${family.presets.size})",
-                            onClick = { onSelectFamily(family.familyId) }
-                        ),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = cardBorderStroke()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = Alignment.Start
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(86.dp)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                                            MaterialTheme.colorScheme.surfaceContainer
-                                        )
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            DeckArtworkFan(
-                                deckSystemId = sampleDeck,
-                                preferredSkin = preferredSkin,
-                                cardWidth = 42.dp,
-                                cardHeight = 60.dp
-                            )
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = familyTitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "${family.presets.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+        if (asGrid) {
+            // Wide screens: every family visible at once, in as many columns as fit.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val tileWidth = widthForTextScale(150.dp)
+                // One column when large text leaves no room for two tiles; up to six when there's space.
+                val columns = ((maxWidth + 10.dp) / (tileWidth + 10.dp)).toInt().coerceIn(1, 6)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    families.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { family ->
+                                FamilyTile(family, preferredSkin, onSelectFamily, Modifier.weight(1f))
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
+                }
+            }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(families, key = { "fam-hub-${it.familyId}" }) { family ->
+                    FamilyTile(family, preferredSkin, onSelectFamily, Modifier.width(widthForTextScale(138.dp)))
                 }
             }
         }
@@ -1095,6 +1064,75 @@ private fun GlossaryShortcutCard(onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FamilyTile(
+    family: GameFamilyEngine,
+    preferredSkin: RegionalSuitSkin,
+    onSelectFamily: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeLocale = LocalAppLocale.current
+    val sampleDeck = remember(family.familyId) {
+        family.presets.firstOrNull()?.defaultRuleset?.deckSystemId ?: DeckSystemIds.FRENCH_52
+    }
+    val familyTitle = GameplayLocalization.familyName(family.familyId, activeLocale.code, family.displayName)
+    Surface(
+        modifier = modifier
+            .clickable(
+                role = Role.Button,
+                onClickLabel = "$familyTitle (${family.presets.size})",
+                onClick = { onSelectFamily(family.familyId) }
+            ),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = cardBorderStroke()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(86.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                MaterialTheme.colorScheme.surfaceContainer
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                DeckArtworkFan(
+                    deckSystemId = sampleDeck,
+                    preferredSkin = preferredSkin,
+                    cardWidth = 42.dp,
+                    cardHeight = 60.dp
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = familyTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${family.presets.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }

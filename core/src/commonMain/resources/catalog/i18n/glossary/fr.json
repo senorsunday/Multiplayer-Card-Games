@@ -1,0 +1,205 @@
+{
+  "locale": "fr",
+  "entries": {
+    "trick": {
+      "term": "Pli (Levée)",
+      "definition": "Un tour complet où chaque joueur pose une carte face visible. La plus forte carte de la couleur demandée—ou le plus fort atout—remporte le pli.",
+      "example": "Au Pique (Spades), une donne à 4 joueurs compte 13 plis ; le vainqueur du pli entame le suivant."
+    },
+    "trump": {
+      "term": "Atout",
+      "definition": "Une couleur désignée (ou les atouts du Tarot) qui domine toutes les autres couleurs pendant la donne.",
+      "example": "Si Cœur est atout et Trèfle est demandé, un joueur sans Trèfle peut couper l'A♣ avec le 2♥."
+    },
+    "shoot-the-moon": {
+      "term": "Grand Chelem (Shoot the Moon)",
+      "definition": "Pari audacieux dans les jeux d'évitement (comme la Dame de Pique) consistant à ramasser TOUTES les cartes de pénalité pour inverser le score.",
+      "example": "Capturer tous les Cœurs et la Q♠ ajoute +26 points aux adversaires ou retire -26 à votre score."
+    },
+    "bower": {
+      "term": "Bower (Valet droit et gauche)",
+      "definition": "Les deux atouts suprêmes à l'Euchre et au Five Hundred (de l'allemand 'Bauer'). Le Right Bower est le Valet d'atout et le Left Bower le Valet de même couleur.",
+      "example": "Avec Pique atout, J♠ est le plus fort (#1) et J♣ le second (#2, compté comme Pique)."
+    },
+    "lead": {
+      "term": "Entame",
+      "definition": "Jouer la première carte d'un pli, imposant la couleur à fournir aux autres joueurs.",
+      "example": "À la Dame de Pique, le détenteur du 2♣ entame le premier pli."
+    },
+    "follow-suit": {
+      "term": "Fournir à la couleur",
+      "definition": "Obligation de jouer une carte de la couleur demandée dès lors qu'on en possède au moins une.",
+      "example": "Sur une entame Carreau avec 4♦ et A♠ en main, vous devez jouer le 4♦."
+    },
+    "ruff": {
+      "term": "Couper (À l'atout)",
+      "definition": "Jouer un atout lorsqu'on n'a plus de carte de la couleur demandée afin de remporter le pli.",
+      "example": "Sans Trèfle, vous coupez l'A♣ adverse avec un petit Pique."
+    },
+    "slough": {
+      "term": "Défausser (Charger)",
+      "definition": "Poser une carte hors couleur et hors atout lorsqu'on ne peut pas fournir, pour se débarrasser de cartes dangereuses.",
+      "example": "Sans Carreau, vous défaussez la Q♠ sur l'A♦ d'un adversaire."
+    },
+    "renege": {
+      "term": "Renonce",
+      "definition": "Manquer illégalement à l'obligation de fournir la couleur alors qu'on la détient. La validation numérique empêche toute renonce.",
+      "example": "Jouer un Pique en ayant encore un Cœur sur entame Cœur est une renonce."
+    },
+    "break-trump": {
+      "term": "Casser l'atout / les Cœurs",
+      "definition": "Première fois qu'un atout ou un Cœur est défaussé dans un autre pli. Beaucoup de jeux interdisent d'entamer cette couleur avant qu'elle ne soit cassée.",
+      "example": "Au Pique (Spades), impossible d'entamer Pique avant une coupe ou une main uniquement de Piques."
+    },
+    "nil": {
+      "term": "Zéro (Nil)",
+      "definition": "Annonce de zéro pli. Au Pique (Spades), ne faire aucun pli rapporte +100 et en prendre un seul coûte 100. À Oh Hell, réussir l'annonce zéro rapporte 10 points comme toute annonce exacte ; la manquer rapporte 0.",
+      "example": "Votre partenaire annonce 6 pour couvrir vos cartes moyennes pendant votre Nil."
+    },
+    "bags": {
+      "term": "Sacs (Plis excédentaires)",
+      "definition": "Plis gagnés au-delà de l'annonce au Pique (Spades). Chaque pli excédentaire donne +1 pt et 1 sac ; 10 sacs infligent -100 pts.",
+      "example": "Annoncer 5 et faire 7 plis rapporte 52 points et 2 sacs."
+    },
+    "screw-the-dealer": {
+      "term": "Piège du donneur (Hook)",
+      "definition": "Règle empêchant le donneur d'annoncer un nombre de plis qui rendrait le total des annonces égal au nombre de plis de la donne.",
+      "example": "Sur 7 plis avec 5 déjà annoncés, le donneur ne peut pas dire 2."
+    },
+    "kitty": {
+      "term": "Chien / Talon (Kitty)",
+      "definition": "Cartes face cachée mises de côté lors de la donne, échangées par le preneur ou retournées pour fixer l'atout.",
+      "example": "Au Skat, le déclarant prend les 2 cartes du Skat puis en écarte 2."
+    },
+    "marriage": {
+      "term": "Mariage (Roi et Dame)",
+      "definition": "Détenir le Roi et la Dame d'une même couleur (Belote, Pinochle, 66). Le Mariage d'atout vaut le double (40 pts contre 20).",
+      "example": "Annoncer K♥ + Q♥ à l'atout Cœur accorde 40 points bonus."
+    },
+    "ace-ten": {
+      "term": "Système As-Dix",
+      "definition": "Barème européen classique où l'As (11 pts) et le Dix ou Trois (10 pts) dominent le Roi (4), la Dame (3) et le Valet (2).",
+      "example": "Au Skat, Pinochle et Schnapsen, le 10 bat le Roi et vaut 10 points (à la Briscola italienne, le 3 tient ce rôle de 10 points)."
+    },
+    "misere": {
+      "term": "Misère (Nul)",
+      "definition": "Contrat spécial sans atout où le déclarant s'engage à ne remporter aucun pli.",
+      "example": "En Misère ouverte, le déclarant étale sa main face visible tout en évitant chaque pli."
+    },
+    "ante-blinds": {
+      "term": "Ante et Blindes",
+      "definition": "Mises forcées alimentant le pot. L'Ante est payée par tous ; Petite et Grosse Blinde tournent à gauche du donneur.",
+      "example": "Au Texas Hold'em, les blindes créent de l'action à chaque donne."
+    },
+    "hole-community": {
+      "term": "Cartes privatives et tableau",
+      "definition": "Chaque joueur voit ses propres cartes privatives, cachées aux autres joueurs ; le tableau commun (Flop, Turn, River) est partagé au centre.",
+      "example": "En Omaha, combinez exactement 2 de vos 4 cartes privatives avec 3 du tableau."
+    },
+    "side-pot": {
+      "term": "Tapis (All-In) et Pot annexe",
+      "definition": "Lorsqu'un joueur fait tapis, il joue pour le Pot principal tandis que les joueurs plus profonds continuent dans un Pot annexe.",
+      "example": "A fait tapis à 100 ; B et C misent 200 supplémentaires dans un pot annexe."
+    },
+    "straddle": {
+      "term": "Straddle (Sur-blinde)",
+      "definition": "Mise aveugle facultative (2× la Grosse Blinde) posée avant de voir les cartes par le joueur à gauche de la Grosse Blinde.",
+      "example": "En 10/20, un straddle à 40 double l'enjeu de la main."
+    },
+    "run-it-twice": {
+      "term": "Tirer deux tableaux",
+      "definition": "Option au poker distribuant deux fois les cartes communes restantes après un tapis, chaque tableau valant la moitié du pot.",
+      "example": "En gagnant le 1er tableau et perdant le 2e, le pot est partagé 50/50."
+    },
+    "lowball": {
+      "term": "Lowball (Main basse A-5 / 2-7)",
+      "definition": "Variantes où la main la PLUS BASSE gagne. En A-5 l'As est bas ; en 2-7 l'As est haut et quintes/couleurs pénalisent.",
+      "example": "En 2-7 Triple Draw, 7-5-4-3-2 dépareillé est la main ultime."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo (Partage Haut/Bas 8+)",
+      "definition": "La meilleure main haute gagne la moitié du pot et la meilleure main basse qualifiée (5 cartes ≤ 8) gagne l'autre moitié.",
+      "example": "En Omaha Hi-Lo, A-2 vise la roue A-2-3-4-5 tout en jouant une couleur haute."
+    },
+    "showdown": {
+      "term": "Abattage (Showdown)",
+      "definition": "Révélation finale des cartes après le dernier tour d'enchères pour départager le pot. Les mains couchées restent secrètes.",
+      "example": "Si tout le monde se couche face à votre mise, vous gagnez sans abattre."
+    },
+    "meld": {
+      "term": "Combinaison (Brelan et Suite)",
+      "definition": "Groupe valide au rami : Brelan/Carré (3–4 cartes de même rang) ou Suite (3+ cartes consécutives de même couleur).",
+      "example": "7♠-7♥-7♦ est un brelan ; 9♣-10♣-J♣-Q♣ est une suite."
+    },
+    "pure-sequence": {
+      "term": "Suite pure",
+      "definition": "Suite consécutive de même couleur sans aucun Joker ni carte libre, obligatoire au Rami indien.",
+      "example": "4♥-5♥-6♥ est une suite pure ; 4♥-Joker-6♥ ne l'est pas."
+    },
+    "deadwood": {
+      "term": "Points morts (Deadwood)",
+      "definition": "Cartes non combinées restant en main. Les figures valent 10 points et l'As vaut 1.",
+      "example": "Au Gin Rami, vous ne pouvez frapper (Knock) qu'avec 10 points ou moins."
+    },
+    "knock-gin": {
+      "term": "Frapper (Knock) et Gin",
+      "definition": "Terminer une donne de Gin Rami avec ≤ 10 points isolés. Finir avec 0 point est un 'Gin' (+25 bonus).",
+      "example": "Avec un seul 3♦ isolé, vous frappez avec 3 points."
+    },
+    "undercut": {
+      "term": "Undercut (Contre)",
+      "definition": "Lorsque le défenseur égale ou passe sous les points morts du frappeur, remportant la donne plus un bonus (+25).",
+      "example": "Alice frappe à 8 ; Bob descend à 6 en complétant et gagne l'Undercut."
+    },
+    "lay-off": {
+      "term": "Compléter (Lay Off)",
+      "definition": "Ajouter des cartes isolées sur des combinaisons déjà posées pour réduire ses points.",
+      "example": "Sur 6♠-7♠-8♠, vous pouvez poser votre 5♠ ou 9♠."
+    },
+    "canasta": {
+      "term": "Canasta (Naturelle vs Mixte)",
+      "definition": "Combinaison de 7 cartes de même rang. Naturelle sans joker (+500 pts) ; Mixte avec 2 ou Jokers (+300 pts).",
+      "example": "Il faut au moins une Canasta pour pouvoir fermer."
+    },
+    "crib": {
+      "term": "Le Crib (Talon)",
+      "definition": "Main bonus de 4 cartes du donneur au Cribbage, formée par les écarts des joueurs et comptée après les mains.",
+      "example": "Les non-donneurs évitent de jeter des 5 ou des paires dans le Crib."
+    },
+    "pegging-go": {
+      "term": "Pegging et 'Go'",
+      "definition": "Phase de jeu au Cribbage jusqu'à 31 en marquant sur 15 (+2), paires et suites. Impossible de jouer ? Dites 'Go'.",
+      "example": "Jouer un 7 sur un 8 fait 15 pour +2 points immédiats."
+    },
+    "muggins": {
+      "term": "Muggins",
+      "definition": "Règle optionnelle du Cribbage permettant à l'adversaire de réclamer les points que vous avez oublié de compter.",
+      "example": "Si vous oubliez un 15-2, votre adversaire prend ces 2 points."
+    },
+    "skunk": {
+      "term": "Skunk et Double Skunk",
+      "definition": "Victoire écrasante au Cribbage à 121 pts : battre un adversaire sous 91 compte double ; sous 61 compte quadruple.",
+      "example": "Atteindre 121 contre 84 rapporte un Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Balayage (Scopa / Basra)",
+      "definition": "Vider toutes les cartes restantes du tapis en une seule capture, gagnant un bonus spécial.",
+      "example": "Prendre un 4 et un 5 seuls avec un 9 réalise une Scopa (+1 pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku et Koi-Koi",
+      "definition": "Au Hanafuda Koi-Koi, un 'Yaku' est une combinaison de cartes florales. Une fois formé, arrêtez pour encaisser ou criez 'Koi-Koi !' pour continuer : si un adversaire marque ensuite avant vous, vous ne marquez rien et son score est doublé.",
+      "example": "La Coupe de Saké (sept) et les Cerisiers (mars) forment un Yaku de 5 pts."
+    },
+    "shedding-climbing": {
+      "term": "Défausse vs Escalade",
+      "definition": "En défausse (8 Américain) on suit couleur ou rang ; en escalade (Big Two, Président, Dou Dizhu) on bat la combinaison précédente.",
+      "example": "À Big Two, le 2♠ bat l'As et un full ne cède qu'à un full supérieur, un carré accompagné d'une carte ou une quinte flush."
+    },
+    "revolution": {
+      "term": "Révolution (Inversion)",
+      "definition": "Règle culte du Daifugō/Président : poser un carré inverse toute la hiérarchie des cartes.",
+      "example": "Quatre 6 déclenchent une Révolution où les 3 battent les 2."
+    }
+  }
+}

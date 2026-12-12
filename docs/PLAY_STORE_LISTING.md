@@ -40,9 +40,9 @@ MULTIPLAYER EVERYWHERE — ZERO ACCOUNTS REQUIRED
 • Local Wi-Fi Browser Host: host directly from your Android device so friends on Android, iOS, or laptops can scan a QR code and join in any web browser with zero app install.
 • Same Wi-Fi (LAN) & Offline Nearby (Bluetooth / Wi-Fi Direct): automatic radio scanning is OFF by default and only runs when you choose to scan.
 • Internet P2P with 6-Character Room Codes: end-to-end encrypted (ECDH P-256 + AES-256-GCM) peer play through a stateless, RAM-only open-source relay — or enter your own self-hosted relay URL.
-• Direct USB-C Cable Multiplayer: plug two devices together for lag-free wired play with zero internet.
+• Direct USB-C Cable Multiplayer: lag-free wired play with zero internet when the cable link is set up as USB tethering or a supported USB accessory connection.
 • Offline Turn-by-Turn Sync: exchange cryptographically signed turns over QR codes, NFC phone-to-phone tap, acoustic FSK audio (silent UHF, audible, or phone-call voice band), or any messaging app — and switch sync channels mid-match!
-• Transparent Fair-Play disclosure on every table: Private Shuffling (peer mesh) or Host-Dealt (host-arbitrated) mode. Live deals use a shared deal seed among tablemates; cryptographic joint shuffling and automatic post-deal auditing are planned.
+• Transparent Fair-Play disclosure on every table: Private Shuffling (peer mesh) or Host-Dealt (host-arbitrated) mode. The host deals, and each guest receives only their own hand and the face-up cards; cryptographic joint shuffling and automatic post-deal auditing are planned.
 
 PRIVACY-FIRST & ACCESSIBLE
 • Zero advertisements, zero in-app purchases, zero analytics SDKs, and zero accounts.

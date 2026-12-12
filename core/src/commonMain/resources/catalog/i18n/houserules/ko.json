@@ -1,0 +1,464 @@
+{
+  "titles": {
+    "trumpMode": "으뜸패 결정",
+    "mustFollowSuit": "무늬 따르기",
+    "mustBreakTrump": "으뜸패 깨기 제한",
+    "aceTenPointOrder": "에이스-텐 서열",
+    "bowersEnabled": "바우어 (라이트/레프트)",
+    "screwTheDealer": "딜러 비딩 제한",
+    "shootTheMoonMode": "문샷 방식",
+    "bettingLimit": "베팅 구조",
+    "rankingSystem": "족보 방식",
+    "bankruptcyMode": "파산 및 대출 규칙",
+    "straddleEnabled": "스트래들",
+    "runItTwice": "런 잇 트와이스",
+    "deucesWild": "2 와일드 카드",
+    "jokersWild": "조커 와일드 카드",
+    "oneEyedJacksWild": "외눈 잭 와일드",
+    "blackjackPayout": "블랙잭 내추럴 배당",
+    "stackDrawPenalties": "+2/+4 벌칙 누적",
+    "jumpInEnabled": "순서 외 끼어들기",
+    "sevenSwapHands": "7 손패 교환",
+    "zeroRotateHands": "0 전체 손패 회전",
+    "revolutionEnabled": "혁명 (4장 서열 역전)",
+    "durakPassingEnabled": "두락 공격 넘기기",
+    "knockThreshold": "녹(Knock) 제한 점수",
+    "ginBonus": "진(Gin) 보너스",
+    "undercutBonus": "언더컷 보너스",
+    "requirePureSequence": "퓨어 시퀀스 필수",
+    "cribbageTarget": "크리비지 목표 점수",
+    "mugginsEnabled": "크리비지 머긴스",
+    "skunkScoringEnabled": "스컹크 / 더블 스컹크",
+    "anchorRank": "세븐스 기준 숫자",
+    "bustCeiling": "99 버스트 상한",
+    "viewingYakuEnabled": "달맞이·꽃놀이 야쿠",
+    "doubleAtSevenPoints": "7점 이상 2배",
+    "scopaSweepBonus": "스코파 쓸어담기 보너스",
+    "slapDoubles": "더블 슬랩",
+    "slapSandwich": "샌드위치 슬랩",
+    "slapTopBottom": "위아래 일치 슬랩",
+    "slapTens": "합계 10 슬랩",
+    "slapMarriage": "매리지(K+Q) 슬랩",
+    "falseSlapBurn": "오타 슬랩 벌칙",
+    "speedWrapAround": "스피드 A↔2 순환 연결",
+    "warFaceDownCount": "워 무승부 뒷면 카드 수",
+    "autoBurnFourOfAKind": "포카드 자동 버리기",
+    "challengePenaltyWholePile": "도전 실패 시 더미 전체 회수",
+    "maxCardsPerClaim": "1회 선언 최대 카드 수",
+    "cancelMatchingColumns": "같은 세로줄 = 0점",
+    "redKingsNegativeOne": "빨간 K = -1점",
+    "snapDiscardEnabled": "턴 외 즉시 버리기",
+    "dealerChoosesContract": "딜러가 계약 선택",
+    "doublingEnabled": "더블 및 리더블",
+    "goFishNoBluff": "블러핑 금지",
+    "goFishTwoCardBooks": "2장 북"
+  },
+  "descriptions": {
+    "trumpMode": "매 딜마다 으뜸패 무늬를 정하는 방식입니다.",
+    "mustFollowSuit": "끄면 브리스콜라처럼 자유롭게 낼 수 있습니다.",
+    "mustBreakTrump": "으뜸패/하트가 먼저 버려지기 전에는 선도를 금지합니다.",
+    "aceTenPointOrder": "A(11점)와 10/3(10점)이 그림 카드보다 높습니다.",
+    "bowersEnabled": "으뜸패 J와 같은 색 J가 최강 으뜸패가 됩니다.",
+    "screwTheDealer": "전체 비딩 합계가 트릭 수와 같아지지 않도록 막습니다.",
+    "shootTheMoonMode": "상대 전원 +26점 또는 자신 -26점을 선택합니다.",
+    "bettingLimit": "노 리밋, 팟 리밋, 픽스드 리밋 중 선택합니다.",
+    "rankingSystem": "표준 하이, 숏덱 6+, 로우볼, 하이-로우, 틴 패티, 바둑이.",
+    "bankruptcyMode": "탈락, 은행 대출, 플레이어 간 대출 또는 무료 리바이.",
+    "straddleEnabled": "빅 블라인드 왼쪽 자리가 자동으로 2배 블라인드를 겁니다(3인 이상).",
+    "runItTwice": "올인 시 남은 보드를 두 번 깔아 팟을 절반씩 나눕니다.",
+    "deucesWild": "모든 2 카드를 와일드 카드로 사용합니다.",
+    "jokersWild": "세트와 런 조합에 조커를 와일드로 허용합니다.",
+    "oneEyedJacksWild": "스페이드 J(J♠)와 하트 J(J♥)가 와일드가 됩니다.",
+    "blackjackPayout": "내추럴 21 배당 비율(3:2 대 6:5).",
+    "stackDrawPenalties": "+2 위에 +2, +4 위에 +4를 겹쳐 넘길 수 있습니다.",
+    "jumpInEnabled": "정확히 일치하는 카드가 있으면 차례가 아니어도 냅니다.",
+    "sevenSwapHands": "7을 내면 선택한 상대와 손패 전체를 바꿉니다.",
+    "zeroRotateHands": "0을 내면 모든 손패가 진행 방향으로 한 칸씩 이동합니다.",
+    "revolutionEnabled": "같은 숫자 4장을 내면 카드 서열이 완전히 뒤집힙니다.",
+    "durakPassingEnabled": "수비자가 같은 숫자를 추가해 공격을 다음 사람에게 넘깁니다.",
+    "knockThreshold": "녹(Knock)을 선언할 수 있는 최대 데드우드 점수입니다.",
+    "ginBonus": "데드우드 0으로 승리 시 주어지는 보너스 점수입니다.",
+    "undercutBonus": "수비자가 녹 선언자 이하의 점수일 때 받는 보너스입니다.",
+    "requirePureSequence": "와일드 없는 순수 런 1조 이상이 필수입니다(인디언 러미).",
+    "cribbageTarget": "61점 단축전 또는 121점 정규 보드.",
+    "mugginsEnabled": "상대가 놓친 손패 점수를 외쳐 가로챌 수 있습니다.",
+    "skunkScoringEnabled": "121점 게임: 상대 91점 미만 2승, 61점 미만 4승. 61점 게임: 31점 미만 2승.",
+    "anchorRank": "각 무늬 줄을 여는 시작 숫자입니다.",
+    "bustCeiling": "버스트 판정이 나는 누적 합계 상한입니다.",
+    "viewingYakuEnabled": "코이코이에서 5점짜리 달맞이·꽃놀이 야쿠를 켭니다.",
+    "doubleAtSevenPoints": "기본 야쿠가 7점 이상이면 점수를 자동으로 2배 처리합니다.",
+    "scopaSweepBonus": "바닥 카드를 모두 쓸어 담았을 때 받는 보너스 점수입니다.",
+    "slapDoubles": "같은 숫자가 연속 두 장 나오면 슬랩할 수 있습니다.",
+    "slapSandwich": "카드 한 장을 사이에 둔 같은 숫자에 슬랩할 수 있습니다.",
+    "slapTopBottom": "더미 맨 위와 맨 아래 숫자가 같으면 슬랩할 수 있습니다.",
+    "slapTens": "연속된 두 숫자 카드의 합이 10이면 슬랩할 수 있습니다.",
+    "slapMarriage": "K와 Q가 연속으로 나오면 슬랩할 수 있습니다.",
+    "falseSlapBurn": "잘못 슬랩했을 때 더미 바닥으로 반납하는 카드 수입니다.",
+    "speedWrapAround": "스피드에서 A와 K·2가 순환 연결되도록 허용합니다.",
+    "warFaceDownCount": "워 무승부 시 뒷면으로 내는 카드 수(1, 3, 4장).",
+    "autoBurnFourOfAKind": "치트에서 같은 숫자 4장이 모이면 자동으로 버립니다.",
+    "challengePenaltyWholePile": "도전 실패 시 중앙 더미 전체 또는 마지막 패만 가져옵니다.",
+    "maxCardsPerClaim": "치트에서 한 번에 뒷면으로 선언할 수 있는 최대 카드 수입니다.",
+    "cancelMatchingColumns": "같은 숫자가 모인 세로줄은 0점으로 상쇄됩니다.",
+    "redKingsNegativeOne": "빨간 K(K♥, K♦)를 -1점으로 계산합니다(카보 방식).",
+    "snapDiscardEnabled": "버림 더미와 같은 숫자를 차례가 아니어도 즉시 버립니다.",
+    "dealerChoosesContract": "고정 순서 대신 딜러가 남은 계약 중 선택합니다.",
+    "doublingEnabled": "점수 차이를 더블·리더블할 수 있습니다.",
+    "goFishNoBluff": "손에 든 숫자만 요청할 수 있습니다.",
+    "goFishTwoCardBooks": "북이 같은 숫자 4장이 아니라 2장 한 쌍입니다."
+  },
+  "groupTitles": {
+    "betting": "베팅 및 족보 규칙",
+    "wild-cards": "와일드 카드",
+    "slap-patterns": "슬랩 패턴",
+    "action-rules": "특수 액션 규칙",
+    "trump-trick": "으뜸패 및 트릭",
+    "scoring": "득점 및 보너스",
+    "table-rules": "테이블 규칙"
+  },
+  "groupSubtitles": {
+    "betting": "베팅 한도, 족보 방식 및 테이블 옵션을 설정합니다.",
+    "wild-cards": "와일드 카드로 사용할 카드를 선택하세요.",
+    "slap-patterns": "슬랩할 수 있는 카드 조합을 선택하세요.",
+    "action-rules": "벌칙 누적, 손패 교환, 혁명 등 파티 규칙을 켭니다.",
+    "trump-trick": "으뜸패 결정, 무늬 따르기, 서열을 조정합니다.",
+    "scoring": "목표 점수, 벌점, 배수를 맞춤 설정합니다.",
+    "table-rules": "이 게임의 추가 하우스 룰입니다."
+  },
+  "shortLabels": {
+    "deucesWild": "2 와일드",
+    "jokersWild": "조커",
+    "oneEyedJacksWild": "외눈 잭 (J♠ J♥)",
+    "slapDoubles": "더블",
+    "slapSandwich": "샌드위치",
+    "slapTopBottom": "위아래 일치",
+    "slapTens": "합계 10",
+    "slapMarriage": "매리지 (K+Q)",
+    "stackDrawPenalties": "+2/+4 누적",
+    "jumpInEnabled": "끼어들기",
+    "sevenSwapHands": "7 손패 교환",
+    "zeroRotateHands": "0 손패 회전",
+    "revolutionEnabled": "혁명 (4장)",
+    "durakPassingEnabled": "공격 넘기기",
+    "mustFollowSuit": "무늬 따르기",
+    "mustBreakTrump": "으뜸패 깨기",
+    "bowersEnabled": "바우어",
+    "aceTenPointOrder": "A-10 서열",
+    "straddleEnabled": "스트래들",
+    "runItTwice": "2번 깔기",
+    "requirePureSequence": "순수 런 필수",
+    "viewingYakuEnabled": "달/꽃 야쿠",
+    "doubleAtSevenPoints": "7점+ 2배",
+    "mugginsEnabled": "머긴스",
+    "skunkScoringEnabled": "스컹크 2×/4×",
+    "cancelMatchingColumns": "세로줄 = 0",
+    "redKingsNegativeOne": "빨간 K = -1",
+    "snapDiscardEnabled": "즉시 버리기",
+    "speedWrapAround": "A↔2 순환",
+    "autoBurnFourOfAKind": "포카드 자동제거",
+    "challengePenaltyWholePile": "전체 더미 회수",
+    "dealerChoosesContract": "딜러 계약 선택",
+    "doublingEnabled": "더블/리더블"
+  },
+  "optionLabels": {
+    "FIXED": "고정 으뜸패",
+    "TURNED_UP": "뒤집은 카드",
+    "NO_TRUMP": "노 트럼프",
+    "ADD_OTHERS": "상대 전원 +26",
+    "SUBTRACT_SELF": "자신 -26",
+    "NO_LIMIT": "노 리밋",
+    "POT_LIMIT": "팟 리밋",
+    "FIXED_LIMIT": "픽스드 리밋",
+    "STANDARD_HIGH": "표준 하이",
+    "SHORT_DECK_6_PLUS": "숏덱 (6+)",
+    "LOWBALL_A_TO_5": "A-5 로우볼",
+    "LOWBALL_2_TO_7": "2-7 로우볼",
+    "HI_LO_8_OR_BETTER": "하이-로우 (8 이하)",
+    "THREE_CARD_TEEN_PATTI": "틴 패티 (3장)",
+    "BADUGI": "바둑이 (4무늬)",
+    "ELIMINATE": "파산 시 탈락",
+    "BANK_LOAN": "은행 대출",
+    "PEER_OR_BANK_LOAN": "플레이어 / 은행 대출",
+    "UNLIMITED_REBUY": "무료 리바이",
+    "true": "켜짐",
+    "false": "꺼짐"
+  },
+  "keyOptionLabels": {
+    "cribbageTarget": {
+      "61": "61점 (단축)",
+      "121": "121점 (정규)"
+    },
+    "knockThreshold": {
+      "0": "0 (진 전용)",
+      "5": "5점 이하",
+      "10": "10점 이하"
+    },
+    "ginBonus": {
+      "20": "+20점",
+      "25": "+25점",
+      "31": "+31점"
+    },
+    "undercutBonus": {
+      "10": "+10점",
+      "20": "+20점",
+      "25": "+25점"
+    },
+    "scopaSweepBonus": {
+      "1": "+1점",
+      "2": "+2점"
+    },
+    "falseSlapBurn": {
+      "1": "1장 반납",
+      "2": "2장 반납"
+    },
+    "warFaceDownCount": {
+      "1": "뒷면 1장 (클래식)",
+      "3": "뒷면 3장 (표준)",
+      "4": "뒷면 4장 (4배)"
+    },
+    "maxCardsPerClaim": {
+      "2": "최대 2장",
+      "3": "최대 3장",
+      "4": "최대 4장"
+    },
+    "anchorRank": {
+      "6": "6부터 시작",
+      "7": "7부터 시작",
+      "8": "8부터 시작"
+    },
+    "bustCeiling": {
+      "99": "상한 99",
+      "100": "상한 100"
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (표준)",
+      "6:5": "6:5 (하우스)"
+    }
+  },
+  "explanations": {
+    "trumpMode": {
+      "FIXED": "고정 으뜸패: 매 딜마다 지정된 한 무늬가 으뜸패가 됩니다.",
+      "TURNED_UP": "뒤집은 카드: 남은 덱 맨 위 카드를 뒤집어 으뜸패를 정합니다.",
+      "NO_TRUMP": "노 트럼프: 모든 무늬가 동등하며 선도 무늬 최고 카드가 이깁니다."
+    },
+    "shootTheMoonMode": {
+      "ADD_OTHERS": "상대 전원 +26: 모든 하트와 Q♠를 먹으면 다른 모든 플레이어에게 +26점.",
+      "SUBTRACT_SELF": "자신 -26: 자신의 점수에서 26점을 차감합니다."
+    },
+    "mustFollowSuit": {
+      "true": "켜짐: 선도된 무늬가 손에 있다면 반드시 같은 무늬를 내야 합니다.",
+      "false": "꺼짐 (자유 플레이): 브리스콜라처럼 언제든 원하는 카드를 낼 수 있습니다."
+    },
+    "mustBreakTrump": {
+      "true": "켜짐: 다른 무늬 트릭에 으뜸패/하트가 버려지기 전에는 먼저 선도할 수 없습니다(손에 그 무늬만 남은 경우는 예외).",
+      "false": "꺼짐: 첫 선도부터 으뜸패나 하트를 낼 수 있습니다(하트에서는 첫 트릭을 여전히 2♣로 시작합니다)."
+    },
+    "aceTenPointOrder": {
+      "true": "켜짐: 유럽식 에이스-텐 서열로 A(11점), 10/3(10점)이 K(4)·Q(3)·J(2)보다 높습니다.",
+      "false": "꺼짐: 표준 카드 서열(A > K > Q > J > 10 > ... > 2)을 사용합니다."
+    },
+    "bowersEnabled": {
+      "true": "켜짐: 으뜸패 J가 라이트 바우어(#1), 같은 색 J가 레프트 바우어(#2)가 됩니다.",
+      "false": "꺼짐: J는 원래 무늬와 Q 아래의 일반 서열을 유지합니다."
+    },
+    "screwTheDealer": {
+      "true": "켜짐: 딜러는 전체 비딩 합이 트릭 수와 정확히 같아지는 숫자를 부를 수 없습니다.",
+      "false": "꺼짐: 딜러도 자유롭게 비딩할 수 있습니다."
+    },
+    "bettingLimit": {
+      "NO_LIMIT": "노 리밋: 언제든 보유 칩 전액(올인)을 베팅할 수 있습니다.",
+      "POT_LIMIT": "팟 리밋: 현재 팟 크기까지만 레이즈할 수 있습니다.",
+      "FIXED_LIMIT": "픽스드 리밋: 정해진 고정 단위로만 베팅합니다."
+    },
+    "rankingSystem": {
+      "STANDARD_HIGH": "표준 하이: 하이 카드부터 로열 플러시까지의 정통 5장 포커 족보.",
+      "SHORT_DECK_6_PLUS": "숏덱 (6+): 2~5를 제외한 36장 덱. 플러시가 풀하우스를 이기며 A-6-7-8-9도 스트레이트입니다.",
+      "LOWBALL_A_TO_5": "A-5 로우볼: 페어 없는 가장 낮은 패가 승리하며 A-2-3-4-5가 최강입니다.",
+      "LOWBALL_2_TO_7": "2-7 로우볼: A는 높고 스트레이트/플러시가 불리하며 무늬 섞인 7-5-4-3-2가 최강입니다.",
+      "HI_LO_8_OR_BETTER": "하이-로우 (8 이하): 최강 하이 패와 8 이하 자격 로우 패가 팟을 절반씩 나눕니다.",
+      "THREE_CARD_TEEN_PATTI": "틴 패티: 남아시아 3장 족보(트레일 > 스트레이트 플러시 > 스트레이트 > 플러시).",
+      "BADUGI": "바둑이: 4개 무늬가 모두 다른 낮은 4장(레인보우 A-2-3-4가 최강)."
+    },
+    "bankruptcyMode": {
+      "ELIMINATE": "파산 시 탈락: 칩이 0이 되면 다음 딜부터 탈락하며 최후의 1인이 우승합니다.",
+      "BANK_LOAN": "은행 대출: 파산 시 은행에서 칩을 빌려 계속 플레이하며 부채가 기록됩니다.",
+      "PEER_OR_BANK_LOAN": "플레이어 / 은행 대출: 여유 칩이 있는 다른 플레이어나 은행에서 대출받습니다.",
+      "UNLIMITED_REBUY": "무료 리바이: 파산해도 다음 딜에 시작 칩으로 자동 보충됩니다."
+    },
+    "straddleEnabled": {
+      "true": "켜짐: 3명 이상일 때 빅 블라인드 왼쪽 자리가 카드 확인 전 자동으로 2배 블라인드를 겁니다.",
+      "false": "꺼짐: 기본 스몰/빅 블라인드만 사용합니다."
+    },
+    "runItTwice": {
+      "true": "켜짐: 리버 전 전원 올인 시 남은 커뮤니티 카드를 두 번 깔아 각각 팟의 절반을 다툽니다.",
+      "false": "꺼짐: 단일 보드가 팟 100%를 결정합니다."
+    },
+    "deucesWild": {
+      "true": "켜짐: 모든 2가 어떤 카드든 대체할 수 있는 와일드 카드가 됩니다.",
+      "false": "꺼짐: 2는 일반 숫자 카드로 쓰입니다."
+    },
+    "jokersWild": {
+      "true": "켜짐: 조커를 세트와 런의 만능 카드로 사용할 수 있습니다.",
+      "false": "꺼짐: 와일드 조커를 사용하지 않습니다."
+    },
+    "oneEyedJacksWild": {
+      "true": "켜짐: J♠와 J♥가 와일드 카드로 작동합니다.",
+      "false": "꺼짐: 모든 J가 일반 카드로 작동합니다."
+    },
+    "blackjackPayout": {
+      "3:2": "3:2 (표준): 내추럴 21 시 베팅액의 1.5배를 지급하는 플레이어 친화 기준.",
+      "6:5": "6:5 (하우스): 내추럴 21 시 1.2배 지급으로 하우스 우위가 커집니다."
+    },
+    "stackDrawPenalties": {
+      "true": "켜짐: +2나 +4를 맞았을 때 같은 드로우 카드를 겹쳐 다음 사람에게 넘길 수 있습니다.",
+      "false": "꺼짐: 드로우 벌칙을 겹칠 수 없고 즉시 뽑아야 합니다."
+    },
+    "jumpInEnabled": {
+      "true": "켜짐: 무늬·색과 숫자가 정확히 같은 카드를 들고 있으면 차례 밖에서도 끼어들 수 있습니다.",
+      "false": "꺼짐: 항상 엄격하게 차례대로 진행합니다."
+    },
+    "sevenSwapHands": {
+      "true": "켜짐: 7을 내면 원하는 상대와 손패 전체를 맞바꿀 수 있습니다.",
+      "false": "꺼짐: 7은 일반 숫자 카드입니다."
+    },
+    "zeroRotateHands": {
+      "true": "켜짐: 0을 내면 모든 플레이어의 손패가 진행 방향으로 한 자리씩 넘어갑니다.",
+      "false": "꺼짐: 0은 일반 숫자 카드입니다."
+    },
+    "revolutionEnabled": {
+      "true": "켜짐: 같은 숫자 4장을 내면 혁명이 발생해 3이 2를 이기도록 서열이 뒤집힙니다.",
+      "false": "꺼짐: 딜 내내 카드 서열이 고정됩니다."
+    },
+    "durakPassingEnabled": {
+      "true": "켜짐 (넘기기 두락): 수비 전 같은 숫자를 추가해 공격 전체를 다음 사람에게 넘길 수 있습니다.",
+      "false": "꺼짐 (클래식 두락): 모든 공격 카드를 막거나 더미를 가져와야 합니다."
+    },
+    "knockThreshold": {
+      "0": "0 (진 전용): 남은 점수 0의 완벽한 진으로만 라운드를 끝낼 수 있습니다.",
+      "5": "5점 이하: 더 엄격한 녹 기준으로 깊은 승부를 유도합니다.",
+      "10": "10점 이하: 클래식 진 러미의 표준 녹 제한입니다."
+    },
+    "ginBonus": {
+      "20": "데드우드 0으로 진 달성 시 상대 데드우드 외 +20 보너스를 받습니다.",
+      "25": "데드우드 0으로 진 달성 시 표준 +25 보너스를 받습니다.",
+      "31": "진 달성 시 토너먼트용 +31 보너스를 받습니다."
+    },
+    "undercutBonus": {
+      "10": "수비자가 언더컷에 성공하면 +10 보너스를 받습니다.",
+      "20": "수비자가 언더컷에 성공하면 +20 보너스를 받습니다.",
+      "25": "수비자가 언더컷에 성공하면 표준 +25 보너스를 받습니다."
+    },
+    "requirePureSequence": {
+      "true": "켜짐 (인디언 러미): 유효 선언을 위해 조커 없는 순수 런 1조 이상이 필수입니다.",
+      "false": "꺼짐: 와일드 유무와 관계없이 유효한 세트·런으로 마무리할 수 있습니다."
+    },
+    "cribbageTarget": {
+      "61": "61점 (단축): 전통 60홀 보드를 한 바퀴 도는 약 10분짜리 빠른 게임.",
+      "121": "121점 (정규): 공식 두 바퀴 경기. 스컹크(<91), 더블 스컹크(<61) 적용."
+    },
+    "mugginsEnabled": {
+      "true": "켜짐: 손패 점수를 빠뜨리면 상대가 \"머긴스!\"를 외쳐 해당 점수를 챙길 수 있습니다.",
+      "false": "꺼짐: 모든 유효 점수가 자동으로 계산됩니다."
+    },
+    "skunkScoringEnabled": {
+      "true": "켜짐: 121점 승리 시 상대가 91점 미만이면 스컹크(2승), 61점 미만이면 더블 스컹크(4승).",
+      "false": "꺼짐: 점수 차와 무관하게 모든 승리가 1승입니다."
+    },
+    "anchorRank": {
+      "6": "각 무늬 줄이 6에서 열려 위로 K, 아래로 A까지 이어집니다.",
+      "7": "각 무늬 줄이 전통적으로 7에서 열립니다.",
+      "8": "각 무늬 줄이 8에서 열려 차단 전략이 달라집니다."
+    },
+    "bustCeiling": {
+      "99": "누적 합계가 99를 넘기면 생명 1개를 잃고 라운드가 초기화됩니다.",
+      "100": "누적 합계가 100을 넘기면 생명 1개를 잃고 라운드가 초기화됩니다."
+    },
+    "viewingYakuEnabled": {
+      "true": "켜짐: 코이코이에서 5점짜리 2장 족보(달맞이·꽃놀이)를 활성화합니다.",
+      "false": "꺼짐: 2장 족보를 끄고 전통적인 광·열끗·띠 중심 규칙으로 플레이합니다."
+    },
+    "doubleAtSevenPoints": {
+      "true": "켜짐: 코이코이 기본 야쿠 합이 7점 이상이면 점수가 자동 2배가 됩니다.",
+      "false": "꺼짐: 7점 이상 자동 2배 없이 기본 점수로 계산합니다."
+    },
+    "scopaSweepBonus": {
+      "1": "바닥 카드를 모두 쓸어 담을 때마다 +1점(표준) 보너스를 받습니다(그 판의 마지막 획득은 제외).",
+      "2": "스코파 쓸어담기마다 +2점 보너스를 받습니다."
+    },
+    "slapDoubles": {
+      "true": "켜짐: 같은 숫자가 연속 두 장 나오면 슬랩할 수 있습니다.",
+      "false": "꺼짐: 더블 슬랩이 비활성화됩니다."
+    },
+    "slapSandwich": {
+      "true": "켜짐: 한 장을 사이에 둔 같은 숫자에 슬랩할 수 있습니다.",
+      "false": "꺼짐: 샌드위치 슬랩이 비활성화됩니다."
+    },
+    "slapTopBottom": {
+      "true": "켜짐: 더미 맨 위와 맨 아래 숫자가 같으면 슬랩할 수 있습니다.",
+      "false": "꺼짐: 위아래 일치 슬랩이 비활성화됩니다."
+    },
+    "slapTens": {
+      "true": "켜짐: 연속된 두 숫자 카드의 합이 10이면 슬랩할 수 있습니다.",
+      "false": "꺼짐: 합계 10 슬랩이 비활성화됩니다."
+    },
+    "slapMarriage": {
+      "true": "켜짐: K와 Q가 연속으로 나오면 슬랩할 수 있습니다.",
+      "false": "꺼짐: 매리지(K+Q) 슬랩이 비활성화됩니다."
+    },
+    "falseSlapBurn": {
+      "1": "오타 슬랩 시 내 더미 맨 위 1장을 중앙 더미 바닥으로 반납합니다.",
+      "2": "오타 슬랩 시 내 더미 맨 위 2장을 중앙 더미 바닥으로 반납합니다."
+    },
+    "speedWrapAround": {
+      "true": "켜짐: 스피드에서 A가 K와 2 양쪽 모두와 이어집니다.",
+      "false": "꺼짐: A는 여전히 K와 이어지지만 A와 2는 이어지지 않습니다."
+    },
+    "warFaceDownCount": {
+      "1": "뒷면 1장 (클래식): 무승부 시 1장 뒷면, 1장 앞면으로 대결합니다.",
+      "3": "뒷면 3장 (표준): 3장을 뒷면으로 놓고 4번째 카드로 승부합니다.",
+      "4": "뒷면 4장 (4배): 매 무승부마다 10장이 걸리는 초고속 대결."
+    },
+    "autoBurnFourOfAKind": {
+      "true": "켜짐: 치트에서 같은 숫자 4장을 모으면 즉시 버려집니다.",
+      "false": "꺼짐: 4장이 모여도 손패에 유지됩니다."
+    },
+    "challengePenaltyWholePile": {
+      "true": "켜짐: 블러프 도전 패자는 중앙 더미 전체를 가져갑니다.",
+      "false": "꺼짐: 패자는 직전 제출 카드만 가져갑니다."
+    },
+    "maxCardsPerClaim": {
+      "2": "치트에서 한 번에 1~2장의 카드를 뒷면으로 선언할 수 있습니다.",
+      "3": "치트에서 한 번에 1~3장의 카드를 뒷면으로 선언할 수 있습니다.",
+      "4": "치트에서 한 번에 1~4장의 카드를 뒷면으로 선언할 수 있습니다."
+    },
+    "cancelMatchingColumns": {
+      "true": "켜짐: 세로 한 줄의 숫자가 같으면 0점으로 상쇄됩니다.",
+      "false": "꺼짐: 세로로 일치해도 모든 카드 점수를 그대로 계산합니다."
+    },
+    "redKingsNegativeOne": {
+      "true": "켜짐: 빨간 K(K♥, K♦)가 0점 대신 -1점으로 계산됩니다.",
+      "false": "꺼짐: 모든 K가 기본 골프 점수로 계산됩니다."
+    },
+    "snapDiscardEnabled": {
+      "true": "켜짐: 버림 더미 맨 위와 같은 숫자를 차례 밖에서도 즉시 버릴 수 있습니다.",
+      "false": "꺼짐: 자신의 차례에만 버릴 수 있습니다."
+    },
+    "dealerChoosesContract": {
+      "true": "켜짐: 딜러가 남은 계약 중 원하는 것을 자유롭게 선택합니다.",
+      "false": "꺼짐: 정해진 순서대로 계약이 돌아갑니다."
+    },
+    "doublingEnabled": {
+      "true": "켜짐: 플레이어 간 점수 차이를 더블·리더블할 수 있습니다.",
+      "false": "꺼짐: 더블 없이 일반 채점합니다."
+    },
+    "goFishNoBluff": {
+      "true": "켜짐: 손에 있는 숫자만 요청합니다.",
+      "false": "꺼짐: 아직 남아 있는 아무 숫자나 요청할 수 있어 블러핑도 됩니다."
+    },
+    "goFishTwoCardBooks": {
+      "true": "켜짐: 쌍이 생기면 바로 북으로 내려놓습니다.",
+      "false": "꺼짐: 북을 만들려면 같은 숫자 4장이 모두 필요합니다."
+    }
+  },
+  "locale": "ko"
+}

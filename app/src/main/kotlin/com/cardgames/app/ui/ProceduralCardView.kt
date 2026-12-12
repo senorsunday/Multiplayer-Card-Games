@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -224,6 +226,10 @@ object CardVisualMapper {
             }
             card.deckSystemId == DeckSystemIds.LATIN_40 -> when (card.rank) {
                 1 -> "A"; 8 -> "Kn"; 9 -> "Cv"; 10 -> "K"; else -> card.rank.toString()
+            }
+            // Spanish 48-card pack: Sota (10), Caballo (11) and Rey (12), shown like the 40-card courts.
+            card.deckSystemId == DeckSystemIds.LATIN_48 -> when (card.rank) {
+                1 -> "A"; 10 -> "Kn"; 11 -> "Cv"; 12 -> "K"; else -> card.rank.toString()
             }
             card.deckSystemId == DeckSystemIds.SWISS_36 -> when (card.rank) {
                 11 -> "U"; 12 -> "O"; 13 -> "K"; 14 -> "A"; else -> card.rank.toString()
@@ -496,11 +502,18 @@ fun ProceduralCardView(
     selected: Boolean = false,
     highlightedLegal: Boolean = true,
     faceDown: Boolean = false,
-    width: Dp = 80.dp,
-    height: Dp = 114.dp,
+    width: Dp = LocalCardSize.current.width,
+    height: Dp = LocalCardSize.current.height,
     onClick: (() -> Unit)? = null,
-    onSwipeUpToPlay: (() -> Unit)? = null
+    onSwipeUpToPlay: (() -> Unit)? = null,
+    /** Runs when the player taps a face-up card that can't be played, e.g. to explain why. */
+    onExplainNotPlayable: (() -> Unit)? = null
 ) {
+    // Corner indices grow with the card, and partly with the user's text size, but always fit the card.
+    val density = LocalDensity.current
+    val cornerScale = (width / 80.dp) * density.fontScale.coerceIn(1f, 1.3f)
+    val cornerTextSize = with(density) { (13.dp * cornerScale).coerceIn(11.dp, 24.dp).toSp() }
+    val cornerIconSize = (13.dp * cornerScale).coerceIn(11.dp, 24.dp)
     val visual = CardVisualMapper.resolve(card, skin, learnerOverlay)
     val accent = Color(visual.accentColorHex)
     val reduceMotion = LocalReduceMotion.current
@@ -527,10 +540,11 @@ fun ProceduralCardView(
 
     val interactiveModifier = if (onClick != null) {
         Modifier.clickable(
-            enabled = highlightedLegal || faceDown,
+            enabled = highlightedLegal || faceDown || onExplainNotPlayable != null,
             role = Role.Button,
             onClickLabel = if (selected) "Deselect card" else "Select card",
-            onClick = onClick
+            // A card that can't be played stays unplayable: its tap only explains why.
+            onClick = if (highlightedLegal || faceDown) onClick else ({ onExplainNotPlayable?.invoke(); Unit })
         )
     } else {
         Modifier
@@ -610,16 +624,33 @@ fun ProceduralCardView(
                     Text(
                         text = visual.cornerRank,
                         color = accent,
-                        fontSize = 13.sp,
-                        lineHeight = 14.sp,
+                        fontSize = cornerTextSize,
+                        lineHeight = cornerTextSize * 1.08f,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                     SuitEmblemIcon(
                         iconKey = visual.suitIconKey,
                         tint = accent,
-                        size = 13.dp
+                        size = cornerIconSize
                     )
+                }
+                // Large cards get the second, upside-down index real cards have, readable from across the table.
+                if (width >= 96.dp) {
+                    Column(
+                        modifier = Modifier.align(Alignment.BottomEnd).rotate(180f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = visual.cornerRank,
+                            color = accent,
+                            fontSize = cornerTextSize,
+                            lineHeight = cornerTextSize * 1.08f,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                        SuitEmblemIcon(iconKey = visual.suitIconKey, tint = accent, size = cornerIconSize)
+                    }
                 }
                 if (selected) {
                     Box(
@@ -642,7 +673,7 @@ fun ProceduralCardView(
                     CardArtEmblemIcon(
                         artKey = centerArt,
                         tint = accent,
-                        size = (width * 0.44f).coerceIn(26.dp, 40.dp),
+                        size = (width * 0.44f).coerceIn(26.dp, 60.dp),
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else if (centerArt != null) {
@@ -654,19 +685,19 @@ fun ProceduralCardView(
                         CardArtEmblemIcon(
                             artKey = centerArt,
                             tint = accent.copy(alpha = 0.88f),
-                            size = (width * 0.26f).coerceIn(16.dp, 24.dp)
+                            size = (width * 0.26f).coerceIn(16.dp, 36.dp)
                         )
                         SuitEmblemIcon(
                             iconKey = visual.suitIconKey,
                             tint = accent,
-                            size = (width * 0.30f).coerceIn(18.dp, 28.dp)
+                            size = (width * 0.30f).coerceIn(18.dp, 42.dp)
                         )
                     }
                 } else {
                     SuitEmblemIcon(
                         iconKey = visual.suitIconKey,
                         tint = accent,
-                        size = (width * 0.36f).coerceIn(22.dp, 34.dp),
+                        size = (width * 0.36f).coerceIn(22.dp, 52.dp),
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }

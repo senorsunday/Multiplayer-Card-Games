@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
+	"errors"
+	"io"
+	"net"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -76,5 +81,79 @@ func TestStalledPeerDoesNotDelayHealthyRelayRecipients(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 4*time.Second {
 		t.Fatalf("relays to the healthy guest took %v", elapsed)
+	}
+}
+
+// A socket whose writer is blocked (its peer never reads) has new frames refused once its queue is
+// full, and is closed rather than left half-delivered.
+func TestEnqueueRefusesAndClosesAPeerThatStopsReading(t *testing.T) {
+	server, client := net.Pipe() // nobody reads client, so the first write blocks
+	defer client.Close()
+	c := &wsConn{conn: server, br: bufio.NewReader(server), bw: bufio.NewWriter(server)}
+	c.startWriter()
+	payload := make([]byte, 16*1024)
+	var err error
+	for i := 0; i < 10*maxOutboundFrames && err == nil; i++ {
+		err = c.Enqueue("", payload)
+	}
+	if !errors.Is(err, ErrClosed) {
+		t.Fatalf("expected the full queue to refuse with ErrClosed, got %v", err)
+	}
+	select {
+	case <-c.closed:
+	default:
+		t.Fatalf("a peer whose queue overflowed must be closed")
+	}
+	if err := c.Enqueue("", payload); !errors.Is(err, ErrClosed) {
+		t.Fatalf("a closed peer must refuse later frames, got %v", err)
+	}
+}
+
+// deadlineRecorder records every read deadline the socket sets, so a test can see whether control
+// frames moved it.
+type deadlineRecorder struct {
+	net.Conn
+	mu        sync.Mutex
+	deadlines []time.Time
+}
+
+func (d *deadlineRecorder) SetReadDeadline(t time.Time) error {
+	d.mu.Lock()
+	d.deadlines = append(d.deadlines, t)
+	d.mu.Unlock()
+	return d.Conn.SetReadDeadline(t)
+}
+
+func maskedFrame(opcode byte, payload []byte) []byte {
+	mask := [4]byte{0x11, 0x22, 0x33, 0x44}
+	frame := []byte{0x80 | opcode, 0x80 | byte(len(payload)), mask[0], mask[1], mask[2], mask[3]}
+	for i, b := range payload {
+		frame = append(frame, b^mask[i%4])
+	}
+	return frame
+}
+
+// Ping frames read while waiting for a text frame are answered but never move the read deadline:
+// the one deadline set when the read starts is the only one.
+func TestPingFramesLeaveTheReadDeadlineUnchanged(t *testing.T) {
+	server, client := net.Pipe()
+	defer client.Close()
+	rec := &deadlineRecorder{Conn: server}
+	c := &wsConn{conn: rec, br: bufio.NewReader(rec), bw: bufio.NewWriter(rec), readTimeout: time.Second}
+	go func() { _, _ = io.Copy(io.Discard, client) }() // drain the Pongs
+	go func() {
+		for i := 0; i < 5; i++ {
+			_, _ = client.Write(maskedFrame(opPingFrame, []byte("hi")))
+		}
+		_, _ = client.Write(maskedFrame(opTextFrame, []byte("hello")))
+	}()
+	got, err := c.ReadText(MaxMessageBytes)
+	if err != nil || string(got) != "hello" {
+		t.Fatalf("ReadText = %q, %v; want hello", got, err)
+	}
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
+	if len(rec.deadlines) != 1 {
+		t.Fatalf("Ping processing changed the read deadline: %d deadlines set (%v), want 1", len(rec.deadlines), rec.deadlines)
 	}
 }

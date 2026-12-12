@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -84,7 +85,7 @@ fun QrScannerDialog(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().keyboardFocusRing()
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
@@ -253,7 +254,7 @@ private fun Camera2QrPreview(
                             context = context,
                             surfaceTexture = st,
                             onDecoded = { payload, gen -> tv.post { if (holder.isCurrent(gen)) currentOnDecoded(payload) } },
-                            onError = { msg -> tv.post { currentOnError(msg) } }
+                            onError = { msg, gen -> tv.post { if (holder.isLatest(gen)) currentOnError(msg) } }
                         )
                     }
                 }
@@ -278,7 +279,7 @@ private fun Camera2QrPreview(
                             context = context,
                             surfaceTexture = surface,
                             onDecoded = { payload, gen -> post { if (holder.isCurrent(gen)) currentOnDecoded(payload) } },
-                            onError = { msg -> post { currentOnError(msg) } }
+                            onError = { msg, gen -> post { if (holder.isLatest(gen)) currentOnError(msg) } }
                         )
                     }
 
@@ -311,12 +312,16 @@ private class Camera2Holder {
     /** True while the scan session [gen] is still the live one (not paused, closed or restarted). */
     fun isCurrent(gen: Int): Boolean = active && sessionGen.get() == gen
 
+    /** Whether [gen] is still the latest session (an ended one included), for its own error report. */
+    fun isLatest(gen: Int): Boolean = sessionGen.get() == gen
+
     @SuppressLint("MissingPermission")
     fun start(
         context: Context,
         surfaceTexture: SurfaceTexture,
         onDecoded: (payload: String, gen: Int) -> Unit,
-        onError: (String) -> Unit
+        /** Carries the session it came from, so the UI can drop an error from a session already replaced. */
+        onError: (message: String, gen: Int) -> Unit
     ) {
         close()
         val myGen: Int
@@ -332,7 +337,7 @@ private class Camera2Holder {
             } ?: manager?.cameraIdList?.firstOrNull()
             if (manager == null || cameraId == null) {
                 synchronized(lock) { if (sessionGen.get() == myGen) active = false }
-                onError("No camera available on this device.")
+                onError("No camera available on this device.", myGen)
                 return
             }
 
@@ -447,14 +452,14 @@ private class Camera2Holder {
                                             }
                                         }
                                         if (report) {
-                                            onError(err.message?.let { "Unable to start the camera: $it" } ?: "Unable to start the camera.")
+                                            onError(err.message?.let { "Unable to start the camera: $it" } ?: "Unable to start the camera.", myGen)
                                         }
                                     }
                                 }
 
                                 override fun onConfigureFailed(session: CameraCaptureSession) {
                                     if (sessionGen.get() == myGen) {
-                                        onError("Unable to configure camera preview.")
+                                        onError("Unable to configure camera preview.", myGen)
                                     }
                                 }
                             },
@@ -462,17 +467,24 @@ private class Camera2Holder {
                         )
                     }.onFailure { err ->
                         if (sessionGen.get() == myGen) {
-                            onError(err.message ?: "Camera preview failed.")
+                            onError(err.message ?: "Camera preview failed.", myGen)
                         }
                     }
                 }
 
                 override fun onDisconnected(device: CameraDevice) {
-                    synchronized(lock) {
+                    val report = synchronized(lock) {
                         if (cameraDevice === device) cameraDevice = null
-                        if (sessionGen.get() == myGen) active = false
+                        if (sessionGen.get() == myGen) {
+                            active = false
+                            true
+                        } else {
+                            false
+                        }
                     }
                     runCatching { device.close() }
+                    // Only the current session reports; an old device must not interrupt a newer one.
+                    if (report) onError("The camera was disconnected. Close and reopen the scanner, or type the code instead.", myGen)
                 }
 
                 override fun onError(device: CameraDevice, error: Int) {
@@ -487,13 +499,13 @@ private class Camera2Holder {
                     }
                     runCatching { device.close() }
                     if (report) {
-                        onError("Camera error ($error).")
+                        onError("Camera error ($error).", myGen)
                     }
                 }
             }, bgHandler)
         }.onFailure { err ->
             synchronized(lock) { if (sessionGen.get() == myGen) active = false }
-            onError(err.message ?: "Camera unavailable.")
+            onError(err.message ?: "Camera unavailable.", myGen)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,11 +25,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cardgames.core.model.QrCodeEncoder
 import com.cardgames.core.model.QrCodeMatrix
+import com.cardgames.core.protocol.MessageTurnCodec
 
 /**
  * Offline Jetpack Compose QR Code renderer supporting both compact [QrCodeMatrix] (Versions 1–6,
- * <= 134 bytes) and high-capacity [QrCodeEncoder] (Versions 1–20, up to 666 bytes) for Room
- * Invites (`MCGJ2:`), Web Host URLs, House Rules (`MCG1:`), and Turn Transfers (`MCGT1:`).
+ * <= 134 bytes) and high-capacity [QrCodeEncoder] (Versions 1–40, up to 2953 bytes or 4296
+ * alphanumeric characters) for Room Invites (`MCGJ2:`), Web Host URLs, House Rules (`MCG1:`), and
+ * Turn Transfers. A turn code is drawn in its Base45 form (`MCGT2Q:`), which QR alphanumeric mode
+ * stores more densely. Dense codes grow past [sizeDp] so each module stays at least 2dp wide.
  */
 @Composable
 fun QrCodeView(
@@ -37,15 +41,17 @@ fun QrCodeView(
     sizeDp: Dp = 180.dp,
     modifier: Modifier = Modifier
 ) {
-    val byteLen = remember(payload) { payload.encodeToByteArray().size }
-    val compactMatrix = remember(payload, byteLen) {
-        if (byteLen <= QrCodeMatrix.MAX_BYTE_CAPACITY) QrCodeMatrix.encode(payload) else null
+    val qrText = remember(payload) { MessageTurnCodec.qrPayload(payload) }
+    val byteLen = remember(qrText) { qrText.encodeToByteArray().size }
+    val compactMatrix = remember(qrText, byteLen) {
+        if (byteLen <= QrCodeMatrix.MAX_BYTE_CAPACITY) QrCodeMatrix.encode(qrText) else null
     }
-    val extendedMatrix = remember(payload, byteLen) {
+    val extendedMatrix = remember(qrText, byteLen) {
         if (byteLen > QrCodeMatrix.MAX_BYTE_CAPACITY) {
-            runCatching { QrCodeEncoder.encode(payload) }.getOrNull()
+            runCatching { QrCodeEncoder.encode(qrText) }.getOrNull()
         } else null
     }
+    val extendedDp = extendedMatrix?.let { maxOf(sizeDp, ((it.size + 4) * 2).dp) } ?: sizeDp
 
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -81,23 +87,36 @@ fun QrCodeView(
                         }
                     }
                 }
-                extendedMatrix != null -> {
-                    Canvas(
-                        modifier = Modifier
-                            .size(sizeDp)
-                            .background(Color.White)
-                    ) {
-                        val quiet = 2
-                        val total = extendedMatrix.size + quiet * 2
-                        val modulePx = size.width / total.toFloat()
-                        for (y in 0 until extendedMatrix.size) {
-                            for (x in 0 until extendedMatrix.size) {
-                                if (extendedMatrix.isDark(x, y)) {
-                                    drawRect(
-                                        color = Color.Black,
-                                        topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
-                                        size = Size(modulePx + 0.5f, modulePx + 0.5f)
-                                    )
+                extendedMatrix != null -> BoxWithConstraints {
+                    // Below 2dp per module most cameras can't read the code: say so and offer the other ways.
+                    val available = maxWidth
+                    val minimumDp = ((extendedMatrix.size + 4) * 2).dp
+                    if (available < minimumDp) {
+                        Text(
+                            text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Black,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = available)
+                        )
+                    } else {
+                        Canvas(
+                            modifier = Modifier
+                                .size(if (available >= extendedDp) extendedDp else available)
+                                .background(Color.White)
+                        ) {
+                            val quiet = 2
+                            val total = extendedMatrix.size + quiet * 2
+                            val modulePx = size.width / total.toFloat()
+                            for (y in 0 until extendedMatrix.size) {
+                                for (x in 0 until extendedMatrix.size) {
+                                    if (extendedMatrix.isDark(x, y)) {
+                                        drawRect(
+                                            color = Color.Black,
+                                            topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
+                                            size = Size(modulePx + 0.5f, modulePx + 0.5f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -110,7 +129,7 @@ fun QrCodeView(
                         modifier = Modifier.width(sizeDp)
                     ) {
                         Text(
-                            text = "Payload too large for a single QR code ($byteLen bytes). Share via SMS, NFC, or Copy Code instead.",
+                            text = "Too large for one QR code ($byteLen bytes). Share it by message, NFC, or Copy Code instead.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(12.dp)
@@ -130,7 +149,7 @@ fun QrCodeView(
 
 /**
  * Reusable high-contrast QR display dialog for Join Invites (`MCGJ2:`), Web Host URLs,
- * and Turn Transfers (`MCGT1:`), with Copy Code and quick "Scan Opponent's QR" actions.
+ * and Turn Transfers (`MCGT2:`), with Copy Code and quick "Scan Opponent's QR" actions.
  */
 @Composable
 fun QrCodeDisplayDialog(
@@ -142,6 +161,7 @@ fun QrCodeDisplayDialog(
 ) {
     val clipboard = LocalClipboardManager.current
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {

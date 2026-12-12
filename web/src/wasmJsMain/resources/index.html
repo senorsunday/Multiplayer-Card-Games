@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Multiplayer Card Games</title>
+  <meta name="description" content="Hundreds of card games to play in the browser: on one screen, in the same room, or remotely, with or without AI Players.">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0f3d2e; overflow: hidden; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center;
+      color: #f4efe3; font: 18px system-ui, sans-serif; }
+    #loading small { opacity: .75; font-size: 14px; max-width: 32em; text-align: center; padding: 0 16px; }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status">
+    <div>Shuffling the deck…</div>
+    <noscript><small>This game needs JavaScript and WebAssembly.</small></noscript>
+    <small id="unsupported" hidden>This browser can't run WebAssembly with garbage collection. Please update to a current Chrome, Edge, Firefox or Safari (18.2 or newer).</small>
+  </div>
+  <script>
+    // Kotlin/Wasm needs the WebAssembly GC and exception-handling proposals.
+    (function () {
+      const gc = new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,95,1,120,0]);
+      if (!(typeof WebAssembly === 'object' && WebAssembly.validate(gc))) {
+        document.getElementById('unsupported').hidden = false;
+      }
+    })();
+  </script>
+  <small id="load-failed" hidden>The game couldn't load. Check your connection and <button type="button" onclick="location.reload()">try again</button>.</small>
+  <script>
+    // If the game script or its WebAssembly fails to start, say so instead of shuffling forever.
+    function mcgLoadFailed() {
+      const loading = document.getElementById('loading');
+      const failed = document.getElementById('load-failed');
+      if (loading && failed) { loading.appendChild(failed); failed.hidden = false; }
+    }
+    window.addEventListener('unhandledrejection', function (e) {
+      if (document.getElementById('loading')) mcgLoadFailed();
+    });
+  </script>
+  <script>
+    // The game starts only once its network bridge has loaded: with mcg-net.js missing, relay and
+    // direct invites would fail later, so either script failing shows the retry message instead.
+    (function () {
+      function load(src, next) {
+        var el = document.createElement('script');
+        el.src = src;
+        el.onload = next || null;
+        el.onerror = mcgLoadFailed;
+        document.body.appendChild(el);
+      }
+      load('mcg-net.js', function () { load('cardgames.js'); });
+    })();
+  </script>
+</body>
+</html>

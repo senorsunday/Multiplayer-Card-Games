@@ -26,7 +26,7 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
    - **Zero Ads / Zero Tracking / Defensive `AD_ID` Removal:** The app has no Ad SDKs, no Firebase, no Analytics, no Crashlytics, and explicitly strips `com.google.android.gms.permission.AD_ID` via `tools:node="remove"` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml).
 
 ### Privacy Policy URL
-- Host [docs/pages/privacy-policy.html](./pages/privacy-policy.html) via GitHub Pages and paste its URL in **App content → Privacy policy**. With Pages publishing from the `/docs` folder of the default branch (**Settings → Pages → Deploy from a branch → `/docs`**), the file is served at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`. Open that URL in a browser before submitting it.
+- The [Pages workflow](../.github/workflows/pages.yml) (**Settings → Pages → Source: GitHub Actions**) publishes the browser build, and `web/build.gradle.kts` copies [docs/pages/privacy-policy.html](./pages/privacy-policy.html) to the site root, so the policy is served at `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`. Paste that URL in **App content → Privacy policy**, and open it in a browser before submitting.
 
 ---
 
@@ -58,7 +58,7 @@ Every `<uses-permission>` in [AndroidManifest.xml](../app/src/main/AndroidManife
 
 | Permission | API Scope | Runtime? | Trigger & Purpose |
 | :--- | :--- | :--- | :--- |
-| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | All | No (normal) | Lobbies read-only `GET /rooms` directory, optional Internet P2P relay, LAN NSD/mDNS discovery, and Local Wi-Fi Browser Host. Never used in Solo/Pass-and-Play/Split-Table. |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | All | No (normal) | Lobbies read-only `GET /rooms` directory, optional Internet P2P relay, LAN NSD/mDNS discovery, and Local Wi-Fi Browser Host. Also the optional, off-by-default **Keep the full web version on this phone** download, which fetches the published browser version's static files from GitHub Pages (`senorsunday.github.io`). It sends no profile or game data; like any HTTPS request, GitHub Pages sees the phone's IP address. Never used in Solo/Pass-and-Play/Split-Table. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | `maxSdkVersion="30"` | No (legacy normal) | Google Nearby Connections peer discovery on Android 8–11. |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | `maxSdkVersion="32"` | Yes (Android 12L / API 32 and below only) | Required by Android ≤ 12L OS APIs to run Bluetooth / Wi-Fi Direct discovery. **Never** used to read, store, or transmit GPS coordinates; never requested on Android 13+. |
 | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` (`neverForLocation`) | Android 12+ | Yes | Requested **only** when the user taps Scan, enables the default-off Auto-Scan setting, or starts Offline Nearby multiplayer. |
