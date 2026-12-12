@@ -209,17 +209,15 @@ class UsbDirectTransport(
     fun startHost(
         port: Int = DEFAULT_USB_TCP_PORT,
         onError: (String) -> Unit = {},
-        allowPortFallback: Boolean = true
+        allowPortFallback: Boolean = true,
+        /**
+         * Runs once the host can be reached: at once when a USB network address is bound, otherwise
+         * only after the accessory stream opens. A denied permission or failed open reports [onError].
+         */
+        onReady: () -> Unit = {}
     ): Int {
         stop()
         running = true
-
-        connectedUsbAccessory()?.let { acc ->
-            requestUsbAccessoryPermission(
-                accessory = acc,
-                onGranted = { openAccessoryStream(acc) }
-            )
-        }
 
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
         val usbIp = detectUsbOnlyInterfaceIp()
@@ -252,6 +250,31 @@ class UsbDirectTransport(
         boundHostIp = bindIp
         val actualPort = srv.localPort
         onStatusUpdate("USB Direct hosting on $bindIp:$actualPort")
+        if (usbIp != null) onReady()
+        // Ask for the accessory only once the socket is bound, so readiness follows a working host.
+        connectedUsbAccessory()?.let { acc ->
+            requestUsbAccessoryPermission(
+                accessory = acc,
+                onGranted = {
+                    val opened = running && openAccessoryStream(acc)
+                    when {
+                        usbIp != null -> Unit
+                        opened -> onReady()
+                        // Loopback alone can't be reached from the other phone: this host isn't ready.
+                        else -> {
+                            stop()
+                            onError("Couldn't open the USB connection to the other phone. Reconnect the cable and try again.")
+                        }
+                    }
+                },
+                onDenied = {
+                    if (usbIp == null) {
+                        stop()
+                        onError("USB access was denied, so the other phone can't connect. Allow USB access and try again.")
+                    }
+                }
+            )
+        }
 
         try {
             ioExecutor.execute {

@@ -466,10 +466,10 @@ class LocalPersistenceRepository(
             }.getOrNull()
             if (decoded != null) return decoded
         }
-        if (!pausedMatchesFile.exists()) {
-            if (pbExists) throw java.io.IOException("The paused-match archive couldn't be read")
-            return emptyList()
-        }
+        // An unreadable protobuf archive is newer than any legacy JSON left beside it; that JSON may be
+        // stale, so refuse rather than let a save or rebind overwrite newer matches from it.
+        if (pbExists) throw java.io.IOException("The paused-match archive couldn't be read")
+        if (!pausedMatchesFile.exists()) return emptyList()
         val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES)
             ?: throw java.io.IOException("The paused-match archive couldn't be read")
         return runCatching {

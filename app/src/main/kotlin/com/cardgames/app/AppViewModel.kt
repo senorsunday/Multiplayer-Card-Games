@@ -393,12 +393,17 @@ class AndroidLiveTransportFactory(
                     )
                     activeUsb = usb
                     // Lobby guests dial the default port, so never fall back to an unadvertised one here.
-                    val bound = usb.startHost(UsbDirectTransport.DEFAULT_USB_TCP_PORT, onError = onError, allowPortFallback = false)
+                    // Ready only once the other phone can reach this host (USB address bound or accessory open).
+                    val bound = usb.startHost(
+                        UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+                        onError = onError,
+                        allowPortFallback = false,
+                        onReady = { onRoomReady(null) }
+                    )
                     if (bound <= 0) {
                         activeUsb = null
                         return null
                     }
-                    onRoomReady(null)
                     usb
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,

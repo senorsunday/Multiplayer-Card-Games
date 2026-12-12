@@ -74,6 +74,13 @@ class OfflineWebBuildResource(val file: File, val contentType: String) {
 interface WebBuildSource {
     /** The kept file for [relativePath], or null when no copy is kept or the file isn't in it. */
     fun resolve(relativePath: String): OfflineWebBuildResource?
+    /**
+     * Resolves and opens [relativePath] in one step, so a copy swapped or erased in between can't
+     * turn a found file into a missing one. The caller closes the stream; the open handle keeps
+     * streaming the file it opened even if the copy is replaced afterwards.
+     */
+    fun acquire(relativePath: String): java.io.FileInputStream? =
+        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
     /** True when a complete copy is kept on this device. */
     fun isKept(): Boolean
     /** The published site browser players are sent to when no copy is kept. */
@@ -121,6 +128,12 @@ class OfflineWebBuildStore(
         if (!file.canonicalPath.startsWith(currentDir.canonicalPath + File.separator)) return null
         if (!file.isFile) return null
         return OfflineWebBuildResource(file, contentTypeFor(path))
+    }
+
+    // Publication (the swap), erasing and deleting all hold commitLock, so a lookup taken under it sees
+    // one whole copy. The lock is released before the caller streams the opened file.
+    override fun acquire(relativePath: String): java.io.FileInputStream? = synchronized(commitLock) {
+        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
     }
 
     /**
@@ -209,10 +222,12 @@ class OfflineWebBuildStore(
      * some of it is left; the manifest goes first, so a partly deleted copy is never served as kept.
      */
     fun delete(): Boolean = synchronized(lock) {
-        val manifest = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
-        if (manifest.exists() && !manifest.delete()) return@synchronized false
-        root.deleteRecursively()
-        !root.exists() || root.listFiles().isNullOrEmpty()
+        synchronized(commitLock) {
+            val manifest = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
+            if (manifest.exists() && !manifest.delete()) return@synchronized false
+            root.deleteRecursively()
+            !root.exists() || root.listFiles().isNullOrEmpty()
+        }
     }
 
     companion object {

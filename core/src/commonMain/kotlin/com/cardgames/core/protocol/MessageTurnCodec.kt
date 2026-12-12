@@ -155,17 +155,22 @@ object MessageTurnCodec {
         }
         if (groups.isEmpty() || groups[0] != COMPACT_MAGIC) return null
         val cuts = payload.indices.filter { it >= 8 && payload[it] == ' ' } + payload.length
-        var attempts = 0
+        var budget = MAX_FRAME_BOUNDARY_WORK_BYTES
         for (cut in cuts) {
             val bytes = bytesFor(cut) ?: continue
-            if (++attempts > MAX_FRAME_BOUNDARY_ATTEMPTS) return null
+            budget -= bytes.size
+            if (budget < 0) return null
             if (runCatching { decodeCompressedBytes(bytes) }.isSuccess) return QR_PREFIX + payload.substring(0, cut)
         }
         return null
     }
 
-    /** Most full decodes [qrTokenAtFrameBoundary] tries before giving up on pasted text. */
-    private const val MAX_FRAME_BOUNDARY_ATTEMPTS = 64
+    /**
+     * Total candidate bytes [qrTokenAtFrameBoundary] decodes before giving up. A whole QR code holds
+     * under 3 KB, so this covers one with thousands of spaces, while text built to have many more
+     * spaces in a huge paste still can't stall the decoder.
+     */
+    private const val MAX_FRAME_BOUNDARY_WORK_BYTES = 16 * 1024 * 1024
 
     /**
      * What to put in a QR code for [text]: an `MCGT2` code (bare or inside a link or message)
