@@ -233,6 +233,24 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aKeptBrowserSeatWhoseTokenWasLostOpensToTheTablePinOnItsReturn() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.requestSwitch(1, ConnectionKind.WIFI_BROWSER_HOST, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        hub.reopenToBrowserPin(1)
+        assertFalse(hub.isHeldForItsPlayer(1))
+        assertTrue(1 in hub.awaitingSeats())
+        assertTrue("a PIN-verified browser can take it", hub.markBrowserJoined(1))
+        // Switched away again, it is kept for that browser Player as before.
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+    }
+
+    @Test
     fun aBrowserSeatEmptiedByAStoppedBrowserHostIsStillKeptOnASwitch() {
         val hub = MixedSeatHub(
             mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST, 2 to ConnectionKind.WIFI_BROWSER_HOST),
@@ -509,6 +527,19 @@ class MixedSeatConnectionsTest {
             assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
             assertEquals(1, bridge.resolveSeatForToken(joined.token!!)?.first)
             assertFalse(bridge.isParkedToken(joined.token!!))
+
+            // Parked again, then the Browser Host stops and the token is gone. Back on the Browser
+            // Host the Seat isn't stuck kept for a token nobody has: the table PIN opens it again.
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 24) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.SAME_WIFI))
+            assertTrue(bridge.isParkedToken(joined.token!!))
+            host.stopLocalWebHost()
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 30) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+            assertTrue(host.uiState.value.seatConnections!!.ownedWaitingSeats.isEmpty())
+            val rejoined = host.browserHostBridgeForTest().joinBrowserPlayer("Mallory", null)
+            assertTrue(rejoined.ok)
+            assertEquals(1, rejoined.seatIndex)
 
             // A per-player table isn't saved for Resume: a saved match would lose its connections.
             host.autoSaveActiveMatchIfNeeded()

@@ -1954,7 +1954,11 @@ class AppViewModel(
             } else {
                 revokeBrowserReservations(seat)
             }
-            if (ev.to == browserKind && unparkBrowserReservations(seat)) hub.returnToItsBrowserPlayer(seat)
+            if (ev.to == browserKind && hub.isHeldForItsPlayer(seat)) {
+                // Only a Seat still kept for its Player gets its parked token back. If a Browser Host
+                // stop threw the token away, the Seat waits for the table PIN like any other it emptied.
+                if (unparkBrowserReservations(seat)) hub.returnToItsBrowserPlayer(seat) else hub.reopenToBrowserPin(seat)
+            }
             // The former owner's grace timer mustn't hand the Seat to an AI after it moved on. The
             // reassignment runs under the timer's lock, so a timer already deciding sees the new owner.
             val rebuilt = sessionCoordinator.withTakeoverLock {
@@ -2070,9 +2074,14 @@ class AppViewModel(
         val hub = activeMixedHub ?: return
         if (_uiState.value.screen !is AppScreen.ActiveTable) return
         if (!sessionCoordinator.roomState.value.isHost) return
-        val released = hub.releaseSeat(seatIndex) ?: return
-        // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
-        parkedBrowserTokens.remove(seatIndex)
+        // Under the table locks, so a switch back to the Browser Host can't return the parked token
+        // between forgetting the Seat's Player and dropping that token.
+        val released = withTableMoveLocks {
+            hub.releaseSeat(seatIndex)?.also {
+                // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
+                parkedBrowserTokens.remove(seatIndex)
+            }
+        } ?: return
         if (released.isNotEmpty()) sessionCoordinator.cancelPendingTakeover(released)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
@@ -3784,12 +3793,14 @@ class AppViewModel(
     }
 
     /** Resolves [token] to its seat only while that reservation is valid for the current table. */
-    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? {
-        val entry = browserTokenToSeat[token] ?: return null
-        if (browserReservationValid(entry.first)) return entry
-        dropBrowserReservation(token)
-        return null
-    }
+    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? =
+        // One locked step, so a token a switch parks and returns meanwhile isn't dropped by a stale check.
+        synchronized(browserTokenToSeat) {
+            val entry = browserTokenToSeat[token] ?: return null
+            if (browserReservationValid(entry.first)) return entry
+            dropBrowserReservation(token)
+            null
+        }
 
     /** The bridge the Browser Host would serve now, for tests that drive browser joins without a socket. */
     internal fun browserHostBridgeForTest(): CardWebHostBridge = createWebHostBridge(browserHostSessionGen.get())
