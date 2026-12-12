@@ -1015,11 +1015,12 @@ class MultiplayerSessionCoordinator(
         }
     }
 
-    private fun isEligibleVoter(peerId: String, cur: MultiplayerRoomState): Boolean {
+    /** [seats] is one read of the Seat roster, so a whole tally judges every voter by the same roster. */
+    private fun isEligibleVoter(peerId: String, cur: MultiplayerRoomState, seats: List<Seat> = activeSeats): Boolean {
         if (peerId.isBlank()) return false
         if (cur.spectators.any { it.peerId == peerId }) return false
-        if (activeSeats.isNotEmpty()) {
-            return activeSeats.any { !it.isAi && !it.sittingOut && it.peerId == peerId }
+        if (seats.isNotEmpty()) {
+            return seats.any { !it.isAi && !it.sittingOut && it.peerId == peerId }
         }
         return peerId == localPeerId || peerId in cur.connectedPeers
     }
@@ -1074,20 +1075,22 @@ class MultiplayerSessionCoordinator(
         var approvedNow: ActiveRuleProposal? = null
         _roomState.update { cur ->
             approvedNow = null
-            if (!isEligibleVoter(msg.voterPeerId, cur)) return@update cur
+            // One roster for the voter check, the majority and the count, even if a Seat changes hands meanwhile.
+            val seats = activeSeats
+            if (!isEligibleVoter(msg.voterPeerId, cur, seats)) return@update cur
             val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
                 ?: return@update cur
             if (existing.approved != null) return@update cur
             val updatedVotes = existing.votes + (msg.voterPeerId to msg.approve)
-            val eligibleVoters = if (activeSeats.isNotEmpty()) {
-                activeSeats.count { !it.isAi && !it.sittingOut }.coerceAtLeast(1)
+            val eligibleVoters = if (seats.isNotEmpty()) {
+                seats.count { !it.isAi && !it.sittingOut }.coerceAtLeast(1)
             } else {
                 cur.connectedPeers.keys.size.coerceAtLeast(1)
             }
             val majority = (eligibleVoters / 2) + 1
             // Votes belong to the current Seat assignment: a Player who moved on or whose Seat was handed
             // to someone else no longer counts, so one Seat never casts two votes.
-            val countedVotes = updatedVotes.filterKeys { isEligibleVoter(it, cur) }
+            val countedVotes = updatedVotes.filterKeys { isEligibleVoter(it, cur, seats) }
             val yesCount = countedVotes.values.count { it }
             val noCount = countedVotes.values.count { !it }
             val resolved: Boolean? = when {
