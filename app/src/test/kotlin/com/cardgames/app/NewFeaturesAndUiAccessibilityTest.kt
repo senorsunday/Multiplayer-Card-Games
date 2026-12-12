@@ -153,6 +153,38 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
+    fun aPlayerWhoComesBackAsASpectatorStillLeavesTheirSeatToTheAi() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        val timers = mutableListOf<() -> Unit>()
+        var cancelled = 0
+        hostCoord.scheduleAfter = { _, task -> timers += task; { cancelled++ } }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        // Bob comes back on a fresh connection only to watch: that doesn't end his drop's grace.
+        val watcher = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        hub.simulateReconnect("guest-key")
+        watcher.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = true)
+        assertTrue("he is watching", hostCoord.roomState.value.spectators.any { it.peerId == "guest-key" })
+        assertEquals("a Spectator greeting cancels nothing", 0, cancelled)
+        timers.last()()
+        assertEquals("the AI takes the Seat he left", 1, takeovers)
+    }
+
+    @Test
     fun endToEndP2pSpectatorReadyChecksDropInVotingResyncAndSwitchGame() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")

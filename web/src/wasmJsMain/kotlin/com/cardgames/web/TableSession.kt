@@ -334,6 +334,9 @@ class HubSession(
     }
 
     fun requestSwitch(seat: Int, to: ConnectionKind): String? {
+        if (seat in unprovenOwners && needsProvenKey(to)) {
+            return "${seatName(seat)} joined by direct invite, which doesn't prove their key. Send them a new direct invite, or let someone else take this Seat first."
+        }
         val snap = controller.snapshot()
         val ev = switcher.requestSwitch(
             seat, to,
@@ -347,6 +350,10 @@ class HubSession(
 
     /** Seats whose Player's key came from a direct invite's greeting, which doesn't prove it. */
     private val unprovenOwners = mutableSetOf<Int>()
+
+    /** Connections that hand a Seat to its Player by key: the room code's signed key exchange, or signed turn codes. */
+    private fun needsProvenKey(kind: ConnectionKind): Boolean =
+        kind == ConnectionKind.RELAY_ROOM_CODE || kind.cadence == com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN
 
     /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
     fun hasPlayer(seat: Int): Boolean = seat in seatOwner
@@ -400,6 +407,13 @@ class HubSession(
                 // Giving the Seat to someone else is the Hub's own choice ([releaseSeat]).
                 // An AI that held the Seat on its old connection stops: the Seat waits for its Player.
                 controller.setSeatBotTakeover(ev.seatIndex, false)
+                if (ev.seatIndex in unprovenOwners && needsProvenKey(ev.to)) {
+                    // Queued before a direct invite's answer named a key: that key can't be trusted to
+                    // claim the Seat here, so the Seat waits for whoever joins it, and the Hub is told.
+                    seatOwner.remove(ev.seatIndex)
+                    unprovenOwners -= ev.seatIndex
+                    joinNotice = "${seatName(ev.seatIndex)}'s Seat now waits for whoever joins it: their direct invite didn't prove who they are."
+                }
                 if (ev.to.isLocal) {
                     awaitingFirstJoin -= ev.seatIndex
                     handoffNotice = "${seatName(ev.seatIndex)} now plays on this screen. Hand the device over before they look."
@@ -456,6 +470,9 @@ class HubSession(
             val linkKey = linkKey(link, peerId)
             val seat = relay.seatFor(linkKey) ?: return
             handle(switcher.onDisconnected(seat, Browser.nowMs()))
+            // A Player who comes back greets again, and that greeting reports them connected (it keeps the
+            // Seat's owner). Until then the link sends no moves.
+            greeted -= linkKey
             // A direct invite's channel can't be reused: retire it so Connections offers a fresh one.
             if (link is RtcLink) retireRtcInvite(seat, link)
             changed()

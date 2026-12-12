@@ -52,6 +52,14 @@ interface CardWebHostBridge {
     fun currentLobbySnapshot(): CardWebLobbySnapshot
     fun currentTableSnapshotForSeat(seatIndex: Int): TableUiSnapshot?
     fun joinBrowserPlayer(displayName: String, existingToken: String?): CardWebJoinResult
+
+    /**
+     * As [joinBrowserPlayer], told whether the table PIN was checked for this request. A request let
+     * past the PIN by its reconnect token may only get that token's Seat back: if the Seat moved on
+     * meanwhile, it must not get a fresh Seat instead.
+     */
+    fun joinBrowserPlayer(displayName: String, existingToken: String?, pinVerified: Boolean): CardWebJoinResult =
+        joinBrowserPlayer(displayName, existingToken)
     fun resolveSeatForToken(token: String): Pair<Int, String>?
 
     /**
@@ -350,6 +358,7 @@ class LocalWebHostServer(
                                 return@synchronized previous
                             }
                             val isReconnectingValidToken = !existingToken.isNullOrBlank() && bridge.resolveSeatForToken(existingToken) != null
+                            val pinWaived = !joinPin.isNullOrBlank() && isReconnectingValidToken
                             if (!joinPin.isNullOrBlank() && !isReconnectingValidToken) {
                                 if (isPinLockedOut(remoteIp)) {
                                     writeJson(out, 429, JSONObject().put("ok", false).put("error", "Too many failed PIN attempts. Wait 60 seconds and try again."))
@@ -362,7 +371,7 @@ class LocalWebHostServer(
                                 }
                                 clearFailedPin(remoteIp)
                             }
-                            bridge.joinBrowserPlayer(name, existingToken).also { joined ->
+                            bridge.joinBrowserPlayer(name, existingToken, pinVerified = !pinWaived).also { joined ->
                                 if (joined.ok && attemptKey != null) completedJoinAttempts[attemptKey] = joined
                             }
                         }
