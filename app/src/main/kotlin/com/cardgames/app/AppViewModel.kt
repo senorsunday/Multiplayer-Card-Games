@@ -1192,6 +1192,15 @@ class AppViewModel(
      */
     fun rotateIdentityKey(): Boolean {
         val current = _uiState.value.profile
+        // One rotation at a time: a second one while the last one's paused-match rebind is unfinished
+        // would replace the only record that can still repair those snapshots.
+        if (runCatching { repository.hasUnfinishedRebind(current.publicKeyHex) }.getOrDefault(true)) {
+            reportStorageFailure(
+                "Your last key change is still being applied to paused matches",
+                java.io.IOException("try again later")
+            )
+            return false
+        }
         val rotated = com.cardgames.core.crypto.Ed25519.createProfile(current.displayName)
             .copy(avatarColorHex = current.avatarColorHex)
         // The repository records the old-to-new mapping before committing the new key, so the paused-match

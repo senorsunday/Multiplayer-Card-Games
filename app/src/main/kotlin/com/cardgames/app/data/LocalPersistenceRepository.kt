@@ -61,6 +61,8 @@ interface AppPersistenceGateway {
     fun loadCustomGameNames(): Map<String, String> = emptyMap()
     fun saveCustomGameNames(names: Map<String, String>) {}
     fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {}
+    /** Retries a recorded paused-match rebind for [currentPublicKeyHex]; true if it's still unfinished. */
+    fun hasUnfinishedRebind(currentPublicKeyHex: String): Boolean = false
     /** Replaces the local identity and rebinds paused-match seats from [oldPublicKeyHex] to the new key. */
     fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
         saveProfile(replacement)
@@ -215,7 +217,7 @@ class LocalPersistenceRepository(
     }
 
     /** Retries a recorded rebind for [currentPeerId]; clears the record only once the rebind has succeeded. */
-    private fun completePendingRebind(currentPeerId: String) {
+    private fun completePendingRebind(currentPeerId: String, keepRecord: Boolean = false) {
         if (!pendingRebindFile.exists()) return
         val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
             ?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -225,28 +227,37 @@ class LocalPersistenceRepository(
             val rebound = runCatching { rebindPausedMatchesPeerId(oldPeer, newPeer) }.isSuccess
             if (!rebound) return
         }
+        if (keepRecord) return
         // Either the rebind succeeded, or the recorded identity was never committed (nothing to rebind).
         runCatching { pendingRebindFile.delete() }
     }
 
+    override fun hasUnfinishedRebind(currentPublicKeyHex: String): Boolean {
+        completePendingRebind(currentPublicKeyHex)
+        return pendingRebindFile.exists()
+    }
+
+    /** The recorded old -> new identity mapping, if one is on disk. */
+    private fun readPendingRebind(): Pair<String, String>? {
+        if (!pendingRebindFile.exists()) return null
+        val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
+            ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val old = obj.optString("old", "")
+        val new = obj.optString("new", "")
+        return if (old.isNotBlank() && new.isNotBlank()) old to new else null
+    }
+
     override fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
         val newPub = deriveAuthoritativePublicKeyHex(replacement.privateKeyHex, replacement.publicKeyHex)
-        // One old-to-new record at a time: an earlier rotation's paused-match rebind must finish first,
-        // or a second rotation would overwrite the only record that can still repair those snapshots.
-        if (pendingRebindFile.exists()) {
-            completePendingRebind(oldPublicKeyHex)
-            if (pendingRebindFile.exists()) {
-                throw java.io.IOException("Your last key change is still being applied to paused matches")
-            }
-        }
         if (oldPublicKeyHex.isNotBlank() && oldPublicKeyHex != newPub) {
             beginPendingRebind(oldPublicKeyHex, newPub)
         }
         try {
             saveProfile(replacement)
         } catch (e: ProfileMetadataWriteException) {
-            // The new key is committed: finish the rebind, then report the profile.json failure.
-            completePendingRebind(newPub)
+            // The new key is committed: rebind now, but keep the record while profile.json still names
+            // the old key, so a backup taken meanwhile can still map old -> new on restore.
+            completePendingRebind(newPub, keepRecord = true)
             throw e
         }
         completePendingRebind(newPub)
@@ -343,7 +354,13 @@ class LocalPersistenceRepository(
                 // mint a fresh device-bound keypair while preserving displayName & avatar,
                 // and rebind restored paused-match seats from the backed-up publicKeyHex.
                 val regenerated = Ed25519.createProfile(displayName).copy(avatarColorHex = avatarColorHex)
+                // A backup taken while profile.json lagged a rotation names the old key, but its paused
+                // matches may already name the rotated one: the kept record maps old -> rotated.
+                val rotatedSince = readPendingRebind()?.takeIf { it.first == filePublicKey }?.second
                 rotateIdentity(filePublicKey, regenerated)
+                if (rotatedSince != null && rotatedSince != regenerated.publicKeyHex) {
+                    runCatching { rebindPausedMatchesPeerId(rotatedSince, regenerated.publicKeyHex) }
+                }
                 return regenerated
             }
         }
