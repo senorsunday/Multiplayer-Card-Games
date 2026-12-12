@@ -1227,12 +1227,12 @@ class AppViewModel(
         stopLocalWebHost(context)
         NfcHcePayloadStore.clear()
         (context ?: appContext)?.let { ctx -> runCatching { java.io.File(ctx.cacheDir, "turns").deleteRecursively() } }
-        if (!eraseOfflineWebBuild()) {
-            reportStorageFailure("Could not erase all local data", java.io.IOException("the kept web version couldn't be deleted"))
-            return false
-        }
+        // The kept website is only a cache: failing to delete it must not keep the identity and
+        // private records. Try both, then say what's left to retry.
+        val webCopyErased = eraseOfflineWebBuild()
         val freshProfile = runCatching { repository.eraseAllLocalData() }.getOrElse { err ->
-            reportStorageFailure("Could not erase all local data", err)
+            val alsoWeb = if (webCopyErased) "" else " or the kept web version"
+            reportStorageFailure("Could not erase your profile and records$alsoWeb", err)
             return false
         }
         sessionCoordinator.updateProfile(freshProfile, resetSession = true)
@@ -1270,6 +1270,13 @@ class AppViewModel(
                 lastTurnShareText = null,
                 pendingTurnSyncPrompt = false
             )
+        }
+        if (!webCopyErased) {
+            reportStorageFailure(
+                "Your profile and records are erased, but not the kept web version",
+                java.io.IOException("its files couldn't be deleted. Try erasing again.")
+            )
+            return false
         }
         return true
     }
