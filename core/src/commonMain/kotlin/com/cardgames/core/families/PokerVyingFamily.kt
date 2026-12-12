@@ -462,6 +462,10 @@ object PokerVyingEngine {
             .mapNotNull { it.trim().toIntOrNull() }
             .filter { it > 0 }
 
+    /** Whether a hand under [ruleset] deals shared board cards (Hold'em, Omaha), the only kind Run It Twice can rerun. */
+    fun usesCommunityBoard(ruleset: Ruleset): Boolean =
+        parseBoardSchedule(ruleset).isNotEmpty() && !isStudRuleset(ruleset)
+
     fun isStudRuleset(ruleset: Ruleset): Boolean =
         ruleset.intRule("upCardsPerSeat", 0) > 0 && parseBoardSchedule(ruleset).isEmpty()
 

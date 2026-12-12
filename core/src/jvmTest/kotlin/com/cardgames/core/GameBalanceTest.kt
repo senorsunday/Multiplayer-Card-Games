@@ -181,6 +181,35 @@ class GameBalanceTest {
     }
 
     @Test
+    fun privatePeeksInCambioStayHiddenFromOtherSeats() {
+        val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
+        val cambio = preset("cabo-cambio")
+        val ctrl = TableMatchController("cambio", cambio, cambio.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
+        assertTrue(ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
+        // Six-Card Golf flips its two cards face up, so those still show.
+        val golf = preset("six-card-golf")
+        val golfCtrl = TableMatchController("golf", golf, golf.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
+        assertTrue(golfCtrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.isNotEmpty())
+    }
+
+    @Test
+    fun changeListAgreesWithOpenHandsAndRunItTwiceNeedsABoard() {
+        val king = preset("king")
+        val both = GameBalanceEstimator.estimate(
+            king, king.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true").withHouseRule("doublingEnabled", "true")
+        )
+        val doubling = both.changes.firstOrNull { it.id == "doublingEnabled" }
+        if (doubling != null) assertEquals(0, doubling.delta.bluffing)
+        assertEquals(both.adjusted.bluffing, both.base.bluffing + both.changes.sumOf { it.delta.bluffing }.coerceAtLeast(-both.base.bluffing))
+
+        val draw = preset("five-card-draw")
+        assertFalse(GameBalanceEstimator.estimate(draw, draw.defaultRuleset.withHouseRule("runItTwice", "true")).isAdjusted)
+        val holdem = preset("texas-holdem")
+        val twice = GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule("runItTwice", "true"))
+        assertTrue(twice.adjusted.luck < twice.base.luck)
+    }
+
+    @Test
     fun weakHandRedealNeverLeavesAHandWithoutHighCards() {
         // Six-card hands from a 52-card pack are often all small cards, so the rule has work to do.
         val crazy8 = preset("crazy-eights")

@@ -14,6 +14,12 @@ import com.cardgames.core.model.*
 object MemoryGridEngine {
     const val FAMILY_ID = "memory-grid"
 
+    /**
+     * Grid games where the opening two cards are peeked at privately and every card stays face down
+     * until the end: their revealed slots are known only to the owner, so no other seat may see them.
+     */
+    val PRIVATE_PEEK_PRESET_IDS = setOf("cabo-cambio", "four-card-peek-swap")
+
     /** Golf presets whose match is nine Deals ("holes"), won by the lowest cumulative score. */
     val NINE_HOLE_PRESET_IDS = setOf("golf-grid", "six-card-golf", "nine-card-golf")
 

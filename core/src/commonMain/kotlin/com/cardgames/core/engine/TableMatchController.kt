@@ -2727,6 +2727,8 @@ class TableMatchController(
                     }
                 } else emptyList()
             }
+            // In peek games (Cambio) a "revealed" slot is one its owner has looked at, not one turned face up.
+            golfState != null && preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS -> emptyList()
             golfState != null -> {
                 val st = golfState!!
                 seats.filter { it.seatIndex != viewer }.mapNotNull { seat ->

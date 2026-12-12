@@ -2,6 +2,8 @@ package com.cardgames.core.catalog
 
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.families.BluffingSocialEngine
 import com.cardgames.core.families.CompendiumEngine
 import com.cardgames.core.families.FishingEngine
@@ -402,16 +404,19 @@ object GameBalanceEstimator {
         val base = GameBalanceCatalog.baseProfile(preset)
         val standard = contributions(preset, preset.defaultRuleset, base, localeTag)
         val active = contributions(preset, ruleset, base, localeTag)
+        // With every hand face up there is nothing left to bluff about, whatever else the rules add,
+        // so only Open Hands itself moves Bluffing (to 0) and the change list says the same.
+        val openHands = BalanceHouseRules.openHands(preset, ruleset)
         val changes = (active.keys + standard.keys).mapNotNull { id ->
             val a = active[id]
             val s = standard[id]
-            val delta = (a?.delta ?: BalanceDelta()) - (s?.delta ?: BalanceDelta())
+            var delta = (a?.delta ?: BalanceDelta()) - (s?.delta ?: BalanceDelta())
+            if (openHands && id != BalanceHouseRules.OPEN_HANDS) delta = delta.copy(bluffing = 0)
             if (delta.isZero) null else BalanceChange(id, (a ?: s)!!.label, delta)
         }
         var adjusted = base
         for (c in changes) adjusted += c.delta
-        // With every hand face up there is nothing left to bluff about, whatever else the rules add.
-        if (BalanceHouseRules.openHands(preset, ruleset)) adjusted = adjusted.copy(bluffing = 0)
+        if (openHands) adjusted = adjusted.copy(bluffing = 0)
         return AdjustedBalance(base, adjusted.clamped(), changes)
     }
 
@@ -484,7 +489,9 @@ object GameBalanceEstimator {
             if (on(key)) out.add(key, title(key, key), BalanceDelta(luck = 2, strategy = -1))
         }
         if (on("stackDrawPenalties")) out.add("stackDrawPenalties", title("stackDrawPenalties", "stackDrawPenalties"), BalanceDelta(luck = 1))
-        if (on("runItTwice")) out.add("runItTwice", title("runItTwice", "runItTwice"), BalanceDelta(luck = -1))
+        // A second runout needs community cards still to come.
+        if (on("runItTwice") &&
+            TableEngineRouting.engineFor(preset, ruleset) == TableEngine.POKER && PokerVyingEngine.usesCommunityBoard(ruleset)) out.add("runItTwice", title("runItTwice", "runItTwice"), BalanceDelta(luck = -1))
         if (on("straddleEnabled")) out.add("straddleEnabled", title("straddleEnabled", "straddleEnabled"), BalanceDelta(bluffing = 1))
 
         // Out-of-turn plays reward whoever is fastest.
