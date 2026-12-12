@@ -4210,6 +4210,9 @@ class AppViewModel(
         }
     }
 
+    /** An external turn waiting for the user's confirmation, kept here so a rotation doesn't drop it. */
+    @Volatile var pendingExternalTurn: String? = null
+
     /**
      * What the turn-import prompt can honestly say about [packet]'s signer. A valid signature only
      * proves that the key inside the packet signed it, so it means something only when that key is
