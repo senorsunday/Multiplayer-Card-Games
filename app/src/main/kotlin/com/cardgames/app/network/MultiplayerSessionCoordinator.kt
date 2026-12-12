@@ -671,6 +671,9 @@ class MultiplayerSessionCoordinator(
                 pendingTakeovers.remove(droppedPeerId)
                 val now = _roomState.value
                 if (activeMatchId != matchId || droppedPeerId !in now.disconnectedPeerIds) return@scheduleAfter
+                // Only the Hub hands a Seat to an AI. A Guest learns of it from the Hub's Seat Views, so
+                // its own timer can't mark a Seat on its mirror that has since gone to someone else.
+                if (!now.isHost) return@scheduleAfter
                 // The Seat may have moved to another connection or Player meanwhile, or they're back.
                 val stillTheirs = activeSeats.any { it.seatIndex == droppedSeatIndex && !it.isAi && it.peerId == droppedPeerId }
                 // A Player who came back as a Spectator left their Seat: the AI still takes it.
