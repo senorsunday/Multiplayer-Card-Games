@@ -117,6 +117,17 @@ class PrFiveReviewFixesTest {
     }
 
     @Test
+    fun aLeftoverWildPrefersAnImpureMeldSoThePureRunSurvives() {
+        // 3-4-5 of hearts is the only pure run; the spare Joker belongs with 8 and 10 of spades.
+        val rules = preset("classic-rummy-500").defaultRuleset.withHouseRule("jokersWild", "true")
+        val hand = listOf(card("HEARTS", 3), card("HEARTS", 4), card("HEARTS", 5), card("SPADES", 8), card("SPADES", 10),
+            card("JOKER", 0), card("JOKER", 0))
+        val (melds, deadwood) = com.cardgames.core.families.RummyMeldingEngine.extractOptimalMelds(hand, rules)
+        assertEquals(melds.toString(), 0, deadwood)
+        assertTrue(melds.toString(), melds.any { it.type == com.cardgames.core.families.MeldType.RUN && it.isPureNatural })
+    }
+
+    @Test
     fun sevensOffersOnlyOneDeck() {
         val copies = AdventurousHouseRules.allowedDeckCopies(preset("sevens"))
         assertTrue(copies.toString(), copies.filterNotNull().all { it == 1 })

@@ -410,6 +410,7 @@ class CardTableSession(
         val activeSeatPeers = orderedActiveSeatPeers(seats)
         // Validate the whole allocation before touching state or publishing anything.
         require(cardsPerSeat >= 0 && publicPoolCount >= 0) { "Card counts must not be negative" }
+        require(totalCards in 1..1024) { "A deck holds 1 to 1024 cards, not $totalCards" }
         val cardsNeeded = activeSeatPeers.size.toLong() * cardsPerSeat + publicPoolCount
         require(cardsNeeded <= totalCards) {
             "Deal needs $cardsNeeded cards (${activeSeatPeers.size} seats × $cardsPerSeat + $publicPoolCount public) but the deck has $totalCards"
