@@ -71,7 +71,8 @@ fun BrowseCatalogScreen(
         filterState.selectedDuration,
         filterState.selectedDifficulty,
         filterState.selectedRegion,
-        filterState.selectedMinAge
+        filterState.selectedMinAge,
+        filterState.selectedBalance
     ) {
         filterState.toRequiredFacets()
     }
@@ -105,7 +106,8 @@ fun BrowseCatalogScreen(
                 CatalogFacets.SESSION_LENGTH,
                 CatalogFacets.DIFFICULTY,
                 CatalogFacets.REGION,
-                CatalogFacets.MIN_AGE
+                CatalogFacets.MIN_AGE,
+                CatalogFacets.BALANCE
             )
         )
     }
@@ -333,6 +335,14 @@ fun BrowseCatalogScreen(
                             ActiveRemovableFilterChip(
                                 label = localizedAge,
                                 onRemove = { onUpdateFilter { it.copy(selectedMinAge = null) } }
+                            )
+                        }
+                    }
+                    BalanceFilter.fromKey(filterState.selectedBalance)?.let { balanceFilter ->
+                        item(key = "active-balance") {
+                            ActiveRemovableFilterChip(
+                                label = balanceFilter.label(activeLocale.code),
+                                onRemove = { onUpdateFilter { it.copy(selectedBalance = null) } }
                             )
                         }
                     }
@@ -573,6 +583,7 @@ private fun CatalogFilterPanelContent(
     val difficultyCounts = browseResult.countsByFacetValue[CatalogFacets.DIFFICULTY].orEmpty()
     val regionCounts = browseResult.countsByFacetValue[CatalogFacets.REGION].orEmpty()
     val minAgeCounts = browseResult.countsByFacetValue[CatalogFacets.MIN_AGE].orEmpty()
+    val balanceCounts = browseResult.countsByFacetValue[CatalogFacets.BALANCE].orEmpty()
 
     val visiblePlayerCounts = remember(playerCountCounts, filterState.selectedPlayerCount) {
         PlayerCountOption.entries.filter { option ->
@@ -741,6 +752,37 @@ private fun CatalogFilterPanelContent(
                             }
                         },
                         label = { Text("$localized ($count)") },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                    )
+                }
+            }
+        }
+
+        // Balance (from each game's Luck / Strategy / Speed / Bluffing chart)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = GameplayLocalization.balance("filterHeading", activeLocale.code),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = GameplayLocalization.balance("miniChartKey", activeLocale.code),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BalanceFilter.entries.forEach { balanceFilter ->
+                    val count = balanceCounts[balanceFilter.key] ?: 0
+                    if (count == 0 && filterState.selectedBalance != balanceFilter.key) return@forEach
+                    FilterChip(
+                        selected = filterState.selectedBalance == balanceFilter.key,
+                        onClick = {
+                            onUpdateFilter {
+                                it.copy(selectedBalance = if (it.selectedBalance == balanceFilter.key) null else balanceFilter.key)
+                            }
+                        },
+                        label = { Text("${balanceFilter.label(activeLocale.code)} ($count)") },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                     )
                 }

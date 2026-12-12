@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$d 秒回合計時",
     "openHandNote": "明牌",
     "redealLogFormat": "爛牌重派：已重新洗牌（%1$d 次）",
-    "slapPatternsFormat": "拍牌組合：%1$d"
+    "slapPatternsFormat": "拍牌組合：%1$d",
+    "filter_lowLuck": "運氣少",
+    "filter_highLuck": "主要靠運氣",
+    "filter_highStrategy": "策略深",
+    "filter_highSpeed": "反應快",
+    "filter_highBluffing": "詐糊",
+    "filterHeading": "平衡",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": "·",
+    "adjustedNote": "已經被你嘅屋企規則改咗",
+    "showDetails": "顯示詳情",
+    "hideDetails": "收埋詳情",
+    "miniChartKey": "每個遊戲嘅細圖上面係運氣，順時針跟住係策略、速度同詐糊。"
   }
 }

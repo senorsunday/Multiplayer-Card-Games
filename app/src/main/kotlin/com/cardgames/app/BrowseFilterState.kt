@@ -24,6 +24,8 @@ data class BrowseFilterState(
     val selectedDifficulty: String? = null,
     val selectedRegion: String? = null,
     val selectedMinAge: String? = null,
+    /** A [com.cardgames.core.catalog.BalanceFilter] key. */
+    val selectedBalance: String? = null,
     val fitLobbyOnly: Boolean = false,
     val favoritesOnly: Boolean = false,
     val sortOrder: CatalogSortOrder = CatalogSortOrder.POPULAR
@@ -35,7 +37,8 @@ data class BrowseFilterState(
             selectedDuration,
             selectedDifficulty,
             selectedRegion,
-            selectedMinAge
+            selectedMinAge,
+            selectedBalance
         ).size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
 
     /** Clears every filter and the search but keeps the chosen sort order (shared by Android and web). */
@@ -50,5 +53,6 @@ data class BrowseFilterState(
         selectedDifficulty?.let { put(com.cardgames.core.catalog.CatalogFacets.DIFFICULTY, setOf(it)) }
         selectedRegion?.let { put(com.cardgames.core.catalog.CatalogFacets.REGION, setOf(it)) }
         selectedMinAge?.let { put(com.cardgames.core.catalog.CatalogFacets.MIN_AGE, setOf(it)) }
+        selectedBalance?.let { put(com.cardgames.core.catalog.CatalogFacets.BALANCE, setOf(it)) }
     }
 }

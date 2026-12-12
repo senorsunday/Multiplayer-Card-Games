@@ -3,6 +3,7 @@ package com.cardgames.core
 import com.cardgames.core.catalog.BalanceAxis
 import com.cardgames.core.catalog.BalanceHouseRules
 import com.cardgames.core.catalog.BalanceProfile
+import com.cardgames.core.catalog.*
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameBalanceCatalog
 import com.cardgames.core.catalog.GameBalanceEstimator
@@ -90,6 +91,52 @@ class GameBalanceTest {
         val crazy8 = preset("crazy-eights")
         val swap = GameBalanceEstimator.estimate(crazy8, crazy8.defaultRuleset.withHouseRule("sevenSwapHands", "true"))
         assertTrue(swap.adjusted.luck > swap.base.luck)
+    }
+
+    @Test
+    fun trickTakingAndOtherFamilyRulesMoveTheChart() {
+        val hearts = preset("hearts")
+        val turnedUp = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("trumpMode", "TURNED_UP"))
+        assertTrue(turnedUp.adjusted.luck > turnedUp.base.luck)
+        val bowers = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("bowersEnabled", "true"))
+        assertTrue(bowers.adjusted.luck > bowers.base.luck)
+        val noBreak = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("mustBreakTrump", "false"))
+        assertTrue(noBreak.adjusted.strategy < noBreak.base.strategy)
+
+        val goFish = preset("go-fish")
+        val lies = GameBalanceEstimator.estimate(goFish, goFish.defaultRuleset.withHouseRule("goFishNoBluff", "false"))
+        assertTrue(lies.adjusted.bluffing > lies.base.bluffing)
+
+        // falseSlapBurn is a card count, not a switch: only a harsher burn than standard counts.
+        val ratscrew = preset("egyptian-ratscrew")
+        assertFalse(GameBalanceEstimator.estimate(ratscrew, ratscrew.defaultRuleset.withHouseRule("falseSlapBurn", "1")).isAdjusted)
+        val harsh = GameBalanceEstimator.estimate(ratscrew, ratscrew.defaultRuleset.withHouseRule("falseSlapBurn", "2"))
+        assertTrue(harsh.adjusted.strategy > harsh.base.strategy)
+    }
+
+    @Test
+    fun browseBalanceFiltersMatchTheChartAndStayOutOfSearch() {
+        assertTrue(BalanceFilter.HIGH_LUCK.key in BalanceFilter.keysFor(preset("war-battle")))
+        assertTrue(BalanceFilter.LOW_LUCK.key in BalanceFilter.keysFor(preset("contract-bridge")))
+        assertTrue(BalanceFilter.HIGH_SPEED.key in BalanceFilter.keysFor(preset("speed")))
+        assertTrue(BalanceFilter.HIGH_BLUFFING.key in BalanceFilter.keysFor(preset("texas-holdem")))
+        assertFalse(BalanceFilter.HIGH_SPEED.key in BalanceFilter.keysFor(preset("hearts")))
+
+        val browser = CatalogBrowser(registry)
+        val result = browser.browseWithCounts(
+            filter = CatalogFilter(requiredFacets = mapOf(CatalogFacets.BALANCE to setOf(BalanceFilter.HIGH_SPEED.key))),
+            countedFacets = setOf(CatalogFacets.BALANCE)
+        )
+        assertTrue(result.cards.isNotEmpty())
+        assertTrue(result.cards.all { GameBalanceCatalog.baseProfile(it.preset).speed >= 5 })
+        // Counts for the balance facet ignore its own selection, like every other facet.
+        assertTrue((result.countsByFacetValue[CatalogFacets.BALANCE]?.get(BalanceFilter.HIGH_LUCK.key) ?: 0) > 0)
+        // The filter keys aren't search words: "luck" shouldn't match every game.
+        val luckSearch = browser.browseWithCounts(filter = CatalogFilter(query = "highluck"))
+        assertTrue(luckSearch.cards.isEmpty())
+        for (loc in listOf("en", "ja", "ar")) {
+            for (f in BalanceFilter.entries) assertFalse("$loc ${f.key}", f.label(loc).startsWith("filter_"))
+        }
     }
 
     @Test

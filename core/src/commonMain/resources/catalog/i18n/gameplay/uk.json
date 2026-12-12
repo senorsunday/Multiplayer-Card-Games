@@ -643,6 +643,18 @@
     "turnTimerFormat": "Таймер ходу %1$d с",
     "openHandNote": "Відкрита рука",
     "redealLogFormat": "Безнадійна рука: карти перетасовано (%1$d×)",
-    "slapPatternsFormat": "Комбінації для ляпання: %1$d"
+    "slapPatternsFormat": "Комбінації для ляпання: %1$d",
+    "filter_lowLuck": "Мало удачі",
+    "filter_highLuck": "Переважно удача",
+    "filter_highStrategy": "Глибока стратегія",
+    "filter_highSpeed": "Швидка реакція",
+    "filter_highBluffing": "Блеф",
+    "filterHeading": "Баланс",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Змінено вашими домашніми правилами",
+    "showDetails": "Показати подробиці",
+    "hideDetails": "Сховати подробиці",
+    "miniChartKey": "Маленька діаграма кожної гри показує Удачу вгорі, а далі за годинниковою стрілкою Стратегію, Швидкість і Блеф."
   }
 }

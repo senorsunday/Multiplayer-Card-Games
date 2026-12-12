@@ -643,6 +643,18 @@
     "turnTimerFormat": "Minuteur de %1$d s",
     "openHandNote": "Main ouverte",
     "redealLogFormat": "Main sans espoir : cartes remélangées (%1$d×)",
-    "slapPatternsFormat": "Motifs de tape : %1$d"
+    "slapPatternsFormat": "Motifs de tape : %1$d",
+    "filter_lowLuck": "Peu de chance",
+    "filter_highLuck": "Surtout de la chance",
+    "filter_highStrategy": "Stratégie poussée",
+    "filter_highSpeed": "Réflexes rapides",
+    "filter_highBluffing": "Bluff",
+    "filterHeading": "Équilibre",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Modifié par vos règles maison",
+    "showDetails": "Voir les détails",
+    "hideDetails": "Masquer les détails",
+    "miniChartKey": "Le petit graphique de chaque jeu montre la Chance en haut, puis Stratégie, Rapidité et Bluff dans le sens des aiguilles d'une montre."
   }
 }

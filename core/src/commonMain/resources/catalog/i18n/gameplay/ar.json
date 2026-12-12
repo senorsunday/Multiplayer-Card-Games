@@ -643,6 +643,18 @@
     "turnTimerFormat": "مؤقت دور %1$d ث",
     "openHandNote": "يد مكشوفة",
     "redealLogFormat": "يد ميؤوس منها: أُعيد خلط الأوراق (%1$d×)",
-    "slapPatternsFormat": "أنماط الصفع: %1$d"
+    "slapPatternsFormat": "أنماط الصفع: %1$d",
+    "filter_lowLuck": "حظ قليل",
+    "filter_highLuck": "حظ في الغالب",
+    "filter_highStrategy": "إستراتيجية عميقة",
+    "filter_highSpeed": "ردود فعل سريعة",
+    "filter_highBluffing": "خداع",
+    "filterHeading": "التوازن",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "تغيّر بسبب قواعد المنزل",
+    "showDetails": "إظهار التفاصيل",
+    "hideDetails": "إخفاء التفاصيل",
+    "miniChartKey": "يعرض الرسم الصغير لكل لعبة الحظ في الأعلى، ثم الإستراتيجية والسرعة والخداع باتجاه عقارب الساعة."
   }
 }

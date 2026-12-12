@@ -643,6 +643,18 @@
     "turnTimerFormat": "Temporizador de %1$d s",
     "openHandNote": "Mano abierta",
     "redealLogFormat": "Mano sin remedio: cartas barajadas de nuevo (%1$d×)",
-    "slapPatternsFormat": "Patrones de palmada: %1$d"
+    "slapPatternsFormat": "Patrones de palmada: %1$d",
+    "filter_lowLuck": "Poca suerte",
+    "filter_highLuck": "Sobre todo suerte",
+    "filter_highStrategy": "Mucha estrategia",
+    "filter_highSpeed": "Reflejos rápidos",
+    "filter_highBluffing": "Faroles",
+    "filterHeading": "Equilibrio",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Cambiado por tus reglas de la casa",
+    "showDetails": "Ver detalles",
+    "hideDetails": "Ocultar detalles",
+    "miniChartKey": "El gráfico pequeño de cada juego muestra la Suerte arriba y luego Estrategia, Velocidad y Farol en el sentido de las agujas del reloj."
   }
 }

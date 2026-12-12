@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$ds na Turn Timer",
     "openHandNote": "Bukas na kamay",
     "redealLogFormat": "Walang-pag-asang kamay: binalasa muli (%1$d×)",
-    "slapPatternsFormat": "Mga pattern ng sampal: %1$d"
+    "slapPatternsFormat": "Mga pattern ng sampal: %1$d",
+    "filter_lowLuck": "Kaunting suwerte",
+    "filter_highLuck": "Halos suwerte",
+    "filter_highStrategy": "Malalim na diskarte",
+    "filter_highSpeed": "Mabilis na reaksyon",
+    "filter_highBluffing": "Pambobola",
+    "filterHeading": "Balanse",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Binago ng mga house rule mo",
+    "showDetails": "Ipakita ang detalye",
+    "hideDetails": "Itago ang detalye",
+    "miniChartKey": "Sa maliit na tsart ng bawat laro, nasa itaas ang Suwerte, saka pakanan ang Diskarte, Bilis at Pambobola."
   }
 }

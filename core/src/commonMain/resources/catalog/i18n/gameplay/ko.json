@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$d초 턴 타이머",
     "openHandNote": "공개된 패",
     "redealLogFormat": "가망 없는 패: 다시 섞음 (%1$d회)",
-    "slapPatternsFormat": "슬랩 패턴: %1$d"
+    "slapPatternsFormat": "슬랩 패턴: %1$d",
+    "filter_lowLuck": "운이 적음",
+    "filter_highLuck": "대부분 운",
+    "filter_highStrategy": "깊은 전략",
+    "filter_highSpeed": "빠른 반응",
+    "filter_highBluffing": "블러핑",
+    "filterHeading": "밸런스",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "하우스 룰로 바뀜",
+    "showDetails": "자세히 보기",
+    "hideDetails": "자세히 숨기기",
+    "miniChartKey": "각 게임의 작은 차트는 위쪽이 운이고, 시계 방향으로 전략, 속도, 블러핑입니다."
   }
 }

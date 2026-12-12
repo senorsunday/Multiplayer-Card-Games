@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$d秒ターンタイマー",
     "openHandNote": "オープンハンド",
     "redealLogFormat": "見込みのない手札：配り直し（%1$d回）",
-    "slapPatternsFormat": "スラップの役：%1$d"
+    "slapPatternsFormat": "スラップの役：%1$d",
+    "filter_lowLuck": "運の要素が少ない",
+    "filter_highLuck": "ほぼ運",
+    "filter_highStrategy": "戦略重視",
+    "filter_highSpeed": "反射神経",
+    "filter_highBluffing": "ブラフ",
+    "filterHeading": "バランス",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": "・",
+    "adjustedNote": "ハウスルールで変更",
+    "showDetails": "詳細を表示",
+    "hideDetails": "詳細を隠す",
+    "miniChartKey": "各ゲームの小さなチャートは、上が運、そこから時計回りに戦略・スピード・ブラフです。"
   }
 }

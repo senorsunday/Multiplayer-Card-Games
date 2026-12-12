@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$d सेकंड टर्न टाइमर",
     "openHandNote": "खुला हाथ",
     "redealLogFormat": "बेकार हाथ: पत्ते दोबारा फेंटे गए (%1$d×)",
-    "slapPatternsFormat": "थप्पड़ पैटर्न: %1$d"
+    "slapPatternsFormat": "थप्पड़ पैटर्न: %1$d",
+    "filter_lowLuck": "कम किस्मत",
+    "filter_highLuck": "ज़्यादातर किस्मत",
+    "filter_highStrategy": "गहरी रणनीति",
+    "filter_highSpeed": "तेज़ प्रतिक्रिया",
+    "filter_highBluffing": "झांसा",
+    "filterHeading": "संतुलन",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "आपके घरेलू नियमों से बदला गया",
+    "showDetails": "विवरण दिखाएँ",
+    "hideDetails": "विवरण छिपाएँ",
+    "miniChartKey": "हर खेल का छोटा चार्ट ऊपर किस्मत दिखाता है, फिर घड़ी की दिशा में रणनीति, गति और झांसा।"
   }
 }

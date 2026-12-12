@@ -284,6 +284,40 @@ object GameBalanceCatalog {
 }
 
 /**
+ * Browse filters over a game's standard-rules Balance. Each one is a facet value under
+ * [CatalogFacets.BALANCE], so the catalog counts and filters them like any other facet.
+ */
+enum class BalanceFilter(val key: String, private val axis: BalanceAxis, private val high: Boolean) {
+    LOW_LUCK("lowLuck", BalanceAxis.LUCK, high = false),
+    HIGH_LUCK("highLuck", BalanceAxis.LUCK, high = true),
+    HIGH_STRATEGY("highStrategy", BalanceAxis.STRATEGY, high = true),
+    HIGH_SPEED("highSpeed", BalanceAxis.SPEED, high = true),
+    HIGH_BLUFFING("highBluffing", BalanceAxis.BLUFFING, high = true);
+
+    fun matches(profile: BalanceProfile): Boolean {
+        val value = profile[axis]
+        return if (high) value >= threshold else value <= LOW_AT_MOST
+    }
+
+    private val threshold: Int
+        get() = if (axis == BalanceAxis.SPEED || axis == BalanceAxis.BLUFFING) 5 else 7
+
+    fun label(localeTag: String = "en"): String = GameplayLocalization.balance("filter_$key", localeTag)
+
+    companion object {
+        private const val LOW_AT_MOST = 3
+
+        fun fromKey(key: String?): BalanceFilter? = entries.firstOrNull { it.key == key }
+
+        /** The filter keys [preset] matches under its standard rules. */
+        fun keysFor(preset: PresetMetadata): Set<String> {
+            val profile = GameBalanceCatalog.baseProfile(preset)
+            return entries.filter { it.matches(profile) }.mapTo(linkedSetOf()) { it.key }
+        }
+    }
+}
+
+/**
  * The house rules this feature adds to tilt a game toward or away from luck. Both work in any family
  * where every player holds a private hand of standard cards.
  */
@@ -400,6 +434,8 @@ object GameBalanceEstimator {
                 else HouseRuleFormatter.formatRuleKeyTitle(key, key, loc)
         fun has(key: String) = key in specs || key in ruleset.houseRules || key in preset.defaultRuleset.houseRules
         fun on(key: String) = has(key) && ruleset.boolRule(key, specs[key]?.defaultValue?.toBooleanStrictOrNull() ?: false)
+        fun intOf(key: String, fallback: Int) = ruleset.intRule(key, specs[key]?.defaultValue?.toIntOrNull() ?: fallback)
+        fun textOf(key: String, fallback: String) = ruleset.stringRule(key, specs[key]?.defaultValue ?: fallback)
 
         // Turn Timer: the shorter the clock, the more quick thinking matters and the less deep planning can.
         if (BalanceHouseRules.supportsTurnTimer(preset) && ruleset.turnTimer.enabled) {
@@ -459,7 +495,10 @@ object GameBalanceEstimator {
         val slaps = listOf("slapDoubles", "slapSandwich", "slapTopBottom", "slapTens", "slapMarriage").count { on(it) }
         if (slaps > 0) out.add("slapPatterns", GameplayLocalization.balance("slapPatternsFormat", loc, slaps),
             BalanceDelta(speed = (slaps + 1) / 2, strategy = slaps / 3))
-        if (on("falseSlapBurn")) out.add("falseSlapBurn", title("falseSlapBurn", "falseSlapBurn"), BalanceDelta(strategy = 1))
+        // Burning more cards for a wrong slap makes guessing costly.
+        if (has("falseSlapBurn") && intOf("falseSlapBurn", 1) >= 2) {
+            out.add("falseSlapBurn", title("falseSlapBurn", "falseSlapBurn"), BalanceDelta(strategy = 1))
+        }
 
         // Rules that add decisions.
         for (key in listOf("revolutionEnabled", "durakPassingEnabled", "requirePureSequence", "mugginsEnabled", "screwTheDealer")) {
@@ -484,6 +523,69 @@ object GameBalanceEstimator {
         if (has("maxCardsPerClaim")) {
             val n = ruleset.intRule("maxCardsPerClaim", specs["maxCardsPerClaim"]?.defaultValue?.toIntOrNull() ?: 4)
             out.add("maxCardsPerClaim", title("maxCardsPerClaim", "maxCardsPerClaim"), BalanceDelta(bluffing = if (n >= 4) 1 else 0))
+        }
+
+        // Trick-taking: how trumps are chosen and what limits the lead.
+        if (has("trumpMode")) {
+            val delta = when (textOf("trumpMode", "FIXED")) {
+                "TURNED_UP" -> BalanceDelta(luck = 1)
+                "NO_TRUMP" -> BalanceDelta(luck = -1, strategy = 1)
+                else -> BalanceDelta()
+            }
+            out.add("trumpMode", title("trumpMode", "trumpMode"), delta)
+        }
+        if (has("mustBreakTrump") && !ruleset.boolRule("mustBreakTrump", true)) {
+            out.add("mustBreakTrump", title("mustBreakTrump", "mustBreakTrump"), BalanceDelta(strategy = -1))
+        }
+        // Bowers make two more cards top trumps, so whoever is dealt them gains a lot.
+        if (on("bowersEnabled")) out.add("bowersEnabled", title("bowersEnabled", "bowersEnabled"), BalanceDelta(luck = 1))
+        // Shooting the moon costs only the shooter, so a failed try is less risky.
+        if (has("shootTheMoonMode") && textOf("shootTheMoonMode", "ADD_OTHERS") == "SUBTRACT_SELF") {
+            out.add("shootTheMoonMode", title("shootTheMoonMode", "shootTheMoonMode"), BalanceDelta(strategy = 1))
+        }
+
+        // Poker: split pots and lowball reward reading the whole board.
+        if (has("rankingSystem")) {
+            val delta = when (textOf("rankingSystem", "STANDARD_HIGH")) {
+                "HI_LO_8_OR_BETTER" -> BalanceDelta(strategy = 1)
+                "THREE_CARD_TEEN_PATTI" -> BalanceDelta(luck = 1, strategy = -1)
+                else -> BalanceDelta()
+            }
+            out.add("rankingSystem", title("rankingSystem", "rankingSystem"), delta)
+        }
+        // Being knocked out for good makes every bet count.
+        if (has("bankruptcyMode") && textOf("bankruptcyMode", "UNLIMITED_REBUY") == "ELIMINATE") {
+            out.add("bankruptcyMode", title("bankruptcyMode", "bankruptcyMode"), BalanceDelta(strategy = 1, bluffing = 1))
+        }
+
+        // Rummy: a lower knock limit means waiting on the right draw.
+        if (has("knockThreshold")) {
+            val knock = intOf("knockThreshold", 10)
+            out.add("knockThreshold", title("knockThreshold", "knockThreshold"), BalanceDelta(luck = if (knock < 10) 1 else 0))
+        }
+
+        // Fishing: bigger sweep and yaku bonuses make a lucky capture swing the score.
+        if (has("scopaSweepBonus") && intOf("scopaSweepBonus", 1) >= 2) {
+            out.add("scopaSweepBonus", title("scopaSweepBonus", "scopaSweepBonus"), BalanceDelta(luck = 1))
+        }
+        if (has("doubleAtSevenPoints") && !ruleset.boolRule("doubleAtSevenPoints", true)) {
+            out.add("doubleAtSevenPoints", title("doubleAtSevenPoints", "doubleAtSevenPoints"), BalanceDelta(luck = -1))
+        }
+
+        // Golf: a minus card is one more lucky draw.
+        if (on("redKingsNegativeOne")) out.add("redKingsNegativeOne", title("redKingsNegativeOne", "redKingsNegativeOne"), BalanceDelta(luck = 1))
+        if (has("cancelMatchingColumns") && !ruleset.boolRule("cancelMatchingColumns", true)) {
+            out.add("cancelMatchingColumns", title("cancelMatchingColumns", "cancelMatchingColumns"), BalanceDelta(strategy = -1))
+        }
+
+        // Compendium: a dealer who picks the contract can pick to suit the hand.
+        if (has("dealerChoosesContract") && !ruleset.boolRule("dealerChoosesContract", true)) {
+            out.add("dealerChoosesContract", title("dealerChoosesContract", "dealerChoosesContract"), BalanceDelta(luck = 1, strategy = -1))
+        }
+
+        // Go Fish: allowing lies turns asking into bluffing.
+        if (has("goFishNoBluff") && !ruleset.boolRule("goFishNoBluff", true)) {
+            out.add("goFishNoBluff", title("goFishNoBluff", "goFishNoBluff"), BalanceDelta(bluffing = 3))
         }
 
         // Shorter matches leave more to a single lucky deal.

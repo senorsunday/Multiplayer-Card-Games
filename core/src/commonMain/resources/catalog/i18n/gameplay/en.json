@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$ds Turn Timer",
     "openHandNote": "Open hand",
     "redealLogFormat": "Hopeless hand thrown in: cards reshuffled (%1$d×)",
-    "slapPatternsFormat": "Slap patterns: %1$d"
+    "slapPatternsFormat": "Slap patterns: %1$d",
+    "filter_lowLuck": "Little luck",
+    "filter_highLuck": "Mostly luck",
+    "filter_highStrategy": "Deep strategy",
+    "filter_highSpeed": "Quick reflexes",
+    "filter_highBluffing": "Bluffing",
+    "filterHeading": "Balance",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Changed by your house rules",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "miniChartKey": "Each game's small chart shows Luck at the top, then Strategy, Speed and Bluffing going clockwise."
   }
 }

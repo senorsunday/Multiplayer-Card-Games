@@ -1,6 +1,15 @@
 package com.cardgames.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -56,8 +65,10 @@ import kotlin.math.sin
 
 /**
  * Game Balance card: a four-point chart of Luck, Strategy, Speed and Bluffing for [preset] under
- * [ruleset], the same values as text, what the table's rules changed, and (when [onRulesetChange] is
- * given) switches for the house rules that tilt the balance. Shared by the Android and web lobbies.
+ * [ruleset]. Folded, it is one row (a small chart and the four values) so it doesn't crowd the
+ * lobby; tapping it opens the full chart, the values as text, what the table's rules changed, and
+ * (when [onRulesetChange] is given) switches for the house rules that tilt the balance. Shared by
+ * the Android and web lobbies.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,50 +82,154 @@ fun GameBalanceCard(
     // Re-word rule names that were estimated before the web app finished loading this language's catalog.
     val catalogRevision = LocalCatalogRevision.current
     val balance = remember(preset, ruleset, loc, catalogRevision) { GameBalanceEstimator.estimate(preset, ruleset, loc) }
+    var expanded by rememberSaveable(preset.id) { mutableStateOf(false) }
+    val showLabel = GameplayLocalization.balance("showDetails", loc)
+    val hideLabel = GameplayLocalization.balance("hideDetails", loc)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = if (balance.isAdjusted) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
         border = cardBorderStroke(emphasized = balance.isAdjusted)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = GameplayLocalization.balance("chartTitle", loc),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.semantics { heading() }
-            )
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val wide = maxWidth >= 420.dp
-                if (wide) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BalanceRadar(balance, Modifier.size(220.dp))
-                        BalanceValueList(balance, Modifier.weight(1f))
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        BalanceRadar(balance, Modifier.size(220.dp))
-                        BalanceValueList(balance, Modifier.fillMaxWidth())
+        Column(Modifier.animateContentSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = if (expanded) hideLabel else showLabel,
+                        onClick = { expanded = !expanded }
+                    )
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .semantics(mergeDescendants = true) {
+                        heading()
+                        stateDescription = if (expanded) hideLabel else showLabel
+                    },
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BalanceMiniRadar(
+                    profile = balance.adjusted,
+                    standard = if (balance.isAdjusted) balance.base else null,
+                    modifier = Modifier.size(48.dp)
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = GameplayLocalization.balance("chartTitle", loc),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = balanceSummary(balance.adjusted, loc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (balance.isAdjusted) {
+                        Text(
+                            text = GameplayLocalization.balance("adjustedNote", loc),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
+                Icon(
+                    imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            if (balance.isAdjusted) {
-                BalanceLegend()
-                if (balance.changes.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        for (change in balance.changes) {
-                            MetadataPill(text = "${change.label}: ${change.delta.describe(loc)}")
+            if (expanded) {
+                Column(
+                    Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val wide = maxWidth >= 420.dp
+                        if (wide) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                BalanceRadar(balance, Modifier.size(200.dp))
+                                BalanceValueList(balance, Modifier.weight(1f))
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                BalanceRadar(balance, Modifier.size(200.dp))
+                                BalanceValueList(balance, Modifier.fillMaxWidth())
+                            }
                         }
                     }
+                    if (balance.isAdjusted) {
+                        BalanceLegend()
+                        if (balance.changes.isNotEmpty()) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                for (change in balance.changes) {
+                                    MetadataPill(text = "${change.label}: ${change.delta.describe(loc)}")
+                                }
+                            }
+                        }
+                    }
+                    if (onRulesetChange != null) {
+                        BalanceRuleSwitches(preset, ruleset, onRulesetChange)
+                    }
                 }
             }
-            if (onRulesetChange != null) {
-                BalanceRuleSwitches(preset, ruleset, onRulesetChange)
-            }
         }
+    }
+}
+
+/** "Luck 4 · Strategy 6 · Speed 0 · Bluffing 0". */
+private fun balanceSummary(profile: BalanceProfile, loc: String): String =
+    AXES.joinToString(GameplayLocalization.balance("summarySeparator", loc)) { axis ->
+        GameplayLocalization.balance("shortValueFormat", loc, axis.label(loc), profile[axis])
+    }
+
+/**
+ * A small unlabeled Balance chart for game lists and the folded lobby card: Luck at the top, then
+ * Strategy, Speed and Bluffing clockwise. [standard], when given, is drawn dashed underneath.
+ * Screen readers get the values as a sentence unless [describe] is false (when the caller already
+ * says them in text).
+ */
+@Composable
+fun BalanceMiniRadar(
+    profile: BalanceProfile,
+    modifier: Modifier = Modifier,
+    standard: BalanceProfile? = null,
+    describe: Boolean = false
+) {
+    val loc = LocalAppLocale.current.code
+    val highContrast = LocalHighContrast.current
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val currentColor = MaterialTheme.colorScheme.primary
+    val standardColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val semanticsModifier = if (describe) {
+        val description = profile.describe(loc)
+        Modifier.clearAndSetSemantics { contentDescription = description }
+    } else {
+        Modifier.clearAndSetSemantics { }
+    }
+    Canvas(modifier.then(semanticsModifier).padding(2.dp)) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = minOf(size.width, size.height) / 2f
+        val stroke = if (highContrast) 1.5.dp.toPx() else 1.dp.toPx()
+        drawPolygon(center, radius, List(AXES.size) { 1f }, gridColor, Stroke(width = stroke))
+        drawPolygon(center, radius / 2f, List(AXES.size) { 1f }, gridColor, Stroke(width = stroke))
+        for (i in AXES.indices) {
+            drawLine(gridColor, center, pointOn(center, radius, i, 1f), strokeWidth = stroke)
+        }
+        if (standard != null) {
+            drawPolygon(
+                center, radius, fractions(standard), standardColor,
+                Stroke(
+                    width = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))
+                )
+            )
+        }
+        val current = fractions(profile)
+        drawPolygon(center, radius, current, currentColor.copy(alpha = if (highContrast) 0.45f else 0.30f), null)
+        drawPolygon(center, radius, current, currentColor, Stroke(width = if (highContrast) 2.5.dp.toPx() else 1.75.dp.toPx()))
     }
 }
 

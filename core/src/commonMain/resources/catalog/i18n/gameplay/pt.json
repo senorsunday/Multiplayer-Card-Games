@@ -643,6 +643,18 @@
     "turnTimerFormat": "Cronômetro de %1$d s",
     "openHandNote": "Mão aberta",
     "redealLogFormat": "Mão sem salvação: cartas embaralhadas de novo (%1$d×)",
-    "slapPatternsFormat": "Padrões de tapa: %1$d"
+    "slapPatternsFormat": "Padrões de tapa: %1$d",
+    "filter_lowLuck": "Pouca sorte",
+    "filter_highLuck": "Mais sorte",
+    "filter_highStrategy": "Muita estratégia",
+    "filter_highSpeed": "Reflexos rápidos",
+    "filter_highBluffing": "Blefe",
+    "filterHeading": "Equilíbrio",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Alterado pelas suas regras da casa",
+    "showDetails": "Mostrar detalhes",
+    "hideDetails": "Ocultar detalhes",
+    "miniChartKey": "O pequeno gráfico de cada jogo mostra a Sorte no topo e depois Estratégia, Velocidade e Blefe no sentido horário."
   }
 }

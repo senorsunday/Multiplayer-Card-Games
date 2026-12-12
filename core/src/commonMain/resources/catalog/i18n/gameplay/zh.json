@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$d 秒回合计时",
     "openHandNote": "明牌",
     "redealLogFormat": "烂牌重发：已重新洗牌（%1$d 次）",
-    "slapPatternsFormat": "拍牌组合：%1$d"
+    "slapPatternsFormat": "拍牌组合：%1$d",
+    "filter_lowLuck": "运气少",
+    "filter_highLuck": "主要靠运气",
+    "filter_highStrategy": "策略深",
+    "filter_highSpeed": "反应快",
+    "filter_highBluffing": "诈唬",
+    "filterHeading": "平衡",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": "·",
+    "adjustedNote": "已被你的房规改变",
+    "showDetails": "显示详情",
+    "hideDetails": "隐藏详情",
+    "miniChartKey": "每个游戏的小图上方是运气，顺时针依次是策略、速度和诈唬。"
   }
 }

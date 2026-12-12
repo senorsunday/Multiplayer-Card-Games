@@ -643,6 +643,18 @@
     "turnTimerFormat": "%1$ds-Zug-Timer",
     "openHandNote": "Offene Hand",
     "redealLogFormat": "Hoffnungslose Hand: neu gemischt (%1$d×)",
-    "slapPatternsFormat": "Schlag-Muster: %1$d"
+    "slapPatternsFormat": "Schlag-Muster: %1$d",
+    "filter_lowLuck": "Wenig Glück",
+    "filter_highLuck": "Vor allem Glück",
+    "filter_highStrategy": "Viel Strategie",
+    "filter_highSpeed": "Schnelle Reflexe",
+    "filter_highBluffing": "Bluffen",
+    "filterHeading": "Balance",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Durch deine Hausregeln geändert",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden",
+    "miniChartKey": "Das kleine Diagramm jedes Spiels zeigt oben Glück, dann im Uhrzeigersinn Strategie, Tempo und Bluff."
   }
 }

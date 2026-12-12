@@ -325,6 +325,7 @@ fun GamePresetCardV2(
     onSelect: () -> Unit,
     onToggleFavorite: (() -> Unit)? = null,
     reasonBadge: String? = null,
+    showBalance: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val activeLocale = LocalAppLocale.current
@@ -446,6 +447,11 @@ fun GamePresetCardV2(
                         )
                     )
                 }
+            }
+
+            if (showBalance) {
+                val balance = remember(card.preset.id) { GameBalanceCatalog.baseProfile(card.preset) }
+                BalanceMiniRadar(profile = balance, modifier = Modifier.size(40.dp), describe = true)
             }
 
             if (onToggleFavorite != null) {
