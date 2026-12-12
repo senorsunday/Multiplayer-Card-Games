@@ -481,8 +481,14 @@ object RummyMeldingEngine {
         }
         // Where melds go on the table, a fully meldable hand goes out by laying those melds down,
         // so scoring sees them on the table rather than as cards left in hand. Gin stays concealed.
-        val layDownOnExit = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
-        val exitMelds = if (layDownOnExit) extractOptimalMelds(remaining, state.ruleset).first else emptyList()
+        // Zero deadwood isn't full coverage (a lone Joker scores nothing but sits in no meld), so only
+        // clear the hand when the melds hold every card left in it.
+        val exitCandidates = if (wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)) {
+            extractOptimalMelds(remaining, state.ruleset).first
+        } else emptyList()
+        val layDownOnExit = exitCandidates.isNotEmpty() &&
+            exitCandidates.flatMap { it.cards }.map { it.id }.toSet() == remaining.map { it.id }.toSet()
+        val exitMelds = if (layDownOnExit) exitCandidates else emptyList()
         val nextStateBase = state.copy(
             hands = if (layDownOnExit) state.hands + (seatIndex to emptyList()) else updatedHands,
             tableMelds = state.tableMelds + exitMelds.map { seatIndex to it },

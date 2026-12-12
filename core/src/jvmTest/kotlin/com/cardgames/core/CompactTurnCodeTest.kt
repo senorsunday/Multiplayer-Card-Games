@@ -123,6 +123,9 @@ class CompactTurnCodeTest {
         }
         // A code-like name before the real link doesn't hide the link.
         assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
+        // Nor does it take the link's place in a QR code made from the share message.
+        val share = "Next: MCGT2:AAAAAAAA\n${MessageTurnCodec.buildDeepLink(code)}"
+        assertEquals(packet, MessageTurnCodec.decode(MessageTurnCodec.qrPayload(share)))
     }
 
     @Test

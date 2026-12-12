@@ -401,6 +401,7 @@ object PokerVyingEngine {
             val grouped = ranks.groupingBy { it }.eachCount().entries
                 .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
             val category = when {
+                grouped[0].value >= 5 -> 9 // five of a kind, only with more than one deck: the worst low
                 grouped[0].value == 4 -> 7
                 grouped[0].value == 3 && grouped.getOrNull(1)?.value == 2 -> 6
                 grouped[0].value == 3 -> 3
@@ -1245,6 +1246,7 @@ object PokerVyingEngine {
         // In 2-7, Aces are strictly 14 (high), so A-2-3-4-5 is NOT a straight; consecutive ranks 2-3-4-5-6 through T-J-Q-K-A ARE straights!
         val isStraight = grouped.size == 5 && (ranksDesc.first() - ranksDesc.last() == 4)
         val categoryWeight = when {
+            grouped[0].value >= 5 -> 9 // five of a kind, only with more than one deck: the worst low
             isFlush && isStraight -> 8
             grouped[0].value == 4 -> 7
             grouped[0].value == 3 && grouped[1].value == 2 -> 6

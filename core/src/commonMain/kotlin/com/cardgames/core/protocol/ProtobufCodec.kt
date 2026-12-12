@@ -556,7 +556,8 @@ object TableMessageProtobufCodec {
 
         fun read(sub: ProtoReader) {
             var borrower = 0
-            var lender = -1
+            // proto3 omits a zero, so a missing lender is Seat 0. The Bank is always written as -1.
+            var lender = 0
             var owed = 0L
             while (sub.hasMore()) {
                 val st = sub.readTag()

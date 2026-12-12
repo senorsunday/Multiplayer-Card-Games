@@ -90,7 +90,7 @@ class MultiplayerSessionCoordinator(
      * forwards only accepted moves to its other connections. [onRemoteSeatMove] still fires afterwards.
      */
     @Volatile
-    var acceptRemoteSeatMove: ((matchId: String, seatIndex: Int, encodedAction: String) -> Boolean)? = null
+    var acceptRemoteSeatMove: ((matchId: String, seatIndex: Int, encodedAction: String, sequenceNumber: Int) -> Boolean)? = null
     private val seatMoveLock = Any()
 
     @Volatile
@@ -803,7 +803,7 @@ class MultiplayerSessionCoordinator(
                 val accept = acceptRemoteSeatMove
                 if (accept != null) {
                     // Moves arrive on several connection threads; the Hub applies them one at a time.
-                    synchronized(seatMoveLock) { accept(msg.matchId, msg.seatIndex, msg.encodedAction) }
+                    synchronized(seatMoveLock) { accept(msg.matchId, msg.seatIndex, msg.encodedAction, msg.sequenceNumber) }
                 }
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }

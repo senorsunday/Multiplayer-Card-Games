@@ -167,11 +167,17 @@ object HouseRuleAdvisor {
         return RuleAdvice(adviceKey, blocking = true, message = GameplayLocalization.format(SECTION, adviceKey, localeTag, seatCount))
     }
 
-    /** Go Fish books are four of a rank (or pairs); Jokers and odd suit counts leave cards that can never book. */
+    /**
+     * Whether every card can end up in a book, using the book size the engine itself picks for this
+     * deck ([GoFishSubEngine.bookSizeFor]). Jokers never book, and a rank count that isn't a multiple
+     * of the book size leaves cards over.
+     */
     fun goFishDeckMakesFullBooks(ruleset: Ruleset): Boolean {
         if (ruleset.deckSystemId in setOf(DeckSystemIds.FRENCH_54_JOKERS, DeckSystemIds.FIVE_SUIT_65)) return false
         val suits = AdventurousHouseRules.effectiveSuits(ruleset).size
-        return suits == 4 || (suits == 2) || (ruleset.boolRule("goFishTwoCardBooks", false) && suits % 2 == 0)
+        if (suits <= 0) return false
+        val bookSize = GoFishSubEngine.bookSizeFor(ruleset, mapOf(0 to suits))
+        return suits % bookSize == 0
     }
 
     private fun warn(key: String, localeTag: String) =

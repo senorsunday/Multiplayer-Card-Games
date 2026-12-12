@@ -682,8 +682,9 @@ class ExtendedMultiplayerAppTest {
             aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
             val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
             var guard = 0
-            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) aliceCtrl.autoPlayForTimeout(0)
-            assertEquals(1, aliceCtrl.snapshot().activeSeatIndex)
+            val results = mutableListOf<Boolean>()
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) results += aliceCtrl.autoPlayForTimeout(0)
+            assertEquals("Alice's turn should pass to Bob: complete=${aliceCtrl.isDealComplete()} results=${results.take(5)} log=${aliceCtrl.snapshot().recentLog.takeLast(6)}", 1, aliceCtrl.snapshot().activeSeatIndex)
             val code = aliceVm.exportCurrentTurnCode("Your turn")!!
             assertNotNull(restoredBobVm.importTurnCode(code))
 

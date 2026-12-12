@@ -85,8 +85,12 @@ class RulesReviewTest {
         val jokers = p.defaultRuleset.copy(deckSystemId = DeckSystemIds.FRENCH_54_JOKERS)
         assertNull(HouseRuleAdvisor.blockingIssue(p, jokers, 4))
         assertTrue(HouseRuleAdvisor.review(p, jokers, 4).any { it.id == "goFishFourSuits" && !it.blocking })
+        // Three suits play with three-card books, so every card can still book...
         val threeSuits = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES", "HEARTS", "CLUBS"))
-        assertTrue(HouseRuleAdvisor.review(p, threeSuits, 4).any { it.id == "goFishFourSuits" })
+        assertFalse(HouseRuleAdvisor.review(p, threeSuits, 4).any { it.id == "goFishFourSuits" })
+        // ...but pairs leave one card of every rank over.
+        val threeSuitPairs = threeSuits.withHouseRule("goFishTwoCardBooks", "true")
+        assertTrue(HouseRuleAdvisor.review(p, threeSuitPairs, 4).any { it.id == "goFishFourSuits" })
         val twoSuits = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES", "HEARTS"))
         assertFalse(HouseRuleAdvisor.review(p, twoSuits, 4).any { it.id == "goFishFourSuits" })
     }

@@ -83,9 +83,14 @@ class MixedSeatHub(
     }
 
     /**
-     * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
-     * must come from the same key. Returns false if another key already owns the Seat.
+     * The Browser Host stopped, so every browser Player lost their place: their Seats wait again
+     * (and the Hub may let an AI hold them). Returns whether any Seat changed.
      */
+    fun markBrowserSeatsWaiting(): Boolean {
+        val browserSeats = connections().filterValues { it == ConnectionKind.WIFI_BROWSER_HOST }.keys
+        return awaiting.addAll(browserSeats)
+    }
+
     /** Replaces [seat]'s key [oldPeerId] with [newPeerId], after the Hub's Player approved it. */
     fun rebindSeatOwner(seat: Int, oldPeerId: String, newPeerId: String): Boolean {
         if (seatOwner[seat] != oldPeerId || seatOwnedBy(newPeerId) != null) return false
@@ -93,6 +98,10 @@ class MixedSeatHub(
         return true
     }
 
+    /**
+     * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
+     * must come from the same key. Returns false if another key already owns the Seat.
+     */
     fun bindTurnCodeSigner(seat: Int, signerPeerId: String): Boolean {
         val known = seatOwner[seat]
         if (known != null && known != signerPeerId) return false
