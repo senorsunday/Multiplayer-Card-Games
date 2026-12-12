@@ -296,11 +296,13 @@
       $('subtitle').textContent = `Host: ${st.lobby.hostDisplayName} • ${st.lobby.fairPlayLabel}`;
 
       const joined = st.seatIndex !== null && st.seatIndex !== undefined;
-      if (!joined && token && opts.requestHadToken) {
+      // A parked token belongs to a Seat that's playing over another connection for now: keep it,
+      // so this page takes the Seat back if it returns to the browser.
+      if (!joined && token && opts.requestHadToken && !st.parked) {
         token = '';
         try { sessionStorage.removeItem('mcg_web_token'); } catch (_) {}
       }
-      $('joinPanel').style.display = joined ? 'none' : 'block';
+      $('joinPanel').style.display = (joined || st.parked) ? 'none' : 'block';
       $('pinLabel').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
       $('meBadge').style.display = joined ? 'inline-block' : 'none';
       if (joined) $('meBadge').textContent = `Seat ${st.seatIndex + 1} • ${st.playerName}`;

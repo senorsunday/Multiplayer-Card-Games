@@ -3917,6 +3917,10 @@ class AppViewModel(
         }
 
         // Under the reservation lock, which a connection switch takes to revoke a Seat's tokens.
+        override fun isParkedToken(token: String): Boolean =
+            browserHostSessionGen.get() == sessionGen &&
+                synchronized(browserTokenToSeat) { parkedBrowserTokens.values.any { token in it.first } }
+
         override fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
             synchronized(browserTokenToSeat) {
                 val seat = resolveSeatForToken(token) ?: return@synchronized null
