@@ -117,6 +117,9 @@ data class SeatConnectionsView(
  * restored from backup or reinstalled, which makes a new signing key. Nothing changes until the
  * person on this device checks the new key with that Player and accepts it.
  */
+/** How an external turn code's signer compares with the keys this device already trusts for its Match. */
+enum class ExternalTurnSigner { UNSIGNED, BAD_SIGNATURE, KNOWN_KEY, FIRST_CONTACT, CHANGED_KEY }
+
 data class PendingKeyChange(
     val matchId: String,
     val displayName: String,
@@ -843,8 +846,19 @@ class AppViewModel(
     }
 
     fun clearStorageNotice() {
+        val dismissed = _uiState.value.storageNotice
         _uiState.update { it.copy(storageNotice = null) }
+        // The player has now read where the old replays went, so stop reporting it.
+        // Acknowledge exactly the paths named in the notice that was on screen, never a newer one.
+        val shown = replayRecoveryNotice
+        if (dismissed != null && shown != null && dismissed == shown.first) {
+            replayRecoveryNotice = null
+            runCatching { repository.acknowledgeReplayRecovery(shown.second) }
+        }
     }
+
+    /** The replay-recovery notice text and the paths it names, acknowledged once it's dismissed. */
+    @Volatile private var replayRecoveryNotice: Pair<String, List<String>>? = null
 
     private fun reportStorageFailure(action: String, error: Throwable) {
         val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
@@ -2304,6 +2318,8 @@ class AppViewModel(
     }
 
     companion object {
+        /** The longest payload [handleIncomingRawPayload] will look at, in characters. */
+        const val MAX_INCOMING_PAYLOAD_CHARS = 65_536
         const val MAX_PAUSED_MATCHES = 12
         const val MAX_SAVED_RULESETS = 200
     }
@@ -2971,7 +2987,7 @@ class AppViewModel(
         viaUhf: Boolean = false,
         asSpectator: Boolean = false
     ): String? {
-        if (raw.length > 65_536) return null
+        if (raw.length > MAX_INCOMING_PAYLOAD_CHARS) return null
         val text = raw.trim()
         if (text.isEmpty()) return null
 
@@ -4231,6 +4247,53 @@ class AppViewModel(
         }
     }
 
+    /** An external turn waiting for the user's confirmation, kept here so a rotation doesn't drop it. */
+    @Volatile var pendingExternalTurn: String? = null
+        set(value) {
+            field = value
+            pendingExternalTurnTable = value?.let { activeTableMatchId() }
+        }
+
+    /** The Match on screen when [pendingExternalTurn] arrived; its freshness checks assume that table. */
+    @Volatile private var pendingExternalTurnTable: String? = null
+
+    private fun activeTableMatchId(): String? =
+        (_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId
+
+    /**
+     * Whether the waiting turn can still be imported: the table on screen must be the one it arrived
+     * on. Otherwise a turn that was stale for that table could skip its checks against a newer one,
+     * so it is refused and has to be opened again.
+     */
+    fun pendingExternalTurnStillApplies(): Boolean = activeTableMatchId() == pendingExternalTurnTable
+
+    /**
+     * What the turn-import prompt can honestly say about [packet]'s signer. A valid signature only
+     * proves that the key inside the packet signed it, so it means something only when that key is
+     * one this device already holds for the Match.
+     */
+    fun externalTurnSigner(packet: MessageTurnCodec.TurnPacket): ExternalTurnSigner {
+        if (packet.signatureHex.isBlank() && !PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)) {
+            return ExternalTurnSigner.UNSIGNED
+        }
+        if (!packet.verifySignature()) return ExternalTurnSigner.BAD_SIGNATURE
+        val known = if (packet.isReply) {
+            val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+                ?.takeIf { it.matchId == packet.matchId }
+            controller?.seats?.firstOrNull { it.seatIndex == packet.seatIndex }?.peerId
+                ?.takeIf { PeerChannelCrypto.isValidEd25519Hex(it) }
+                ?: turnReplySigners[packet.matchId to packet.seatIndex]
+                ?: activeMixedHub?.takeIf { it.matchId == packet.matchId }?.ownerOf(packet.seatIndex)
+        } else {
+            turnHubSigners[packet.matchId]
+        }
+        return when (known) {
+            null -> ExternalTurnSigner.FIRST_CONTACT
+            packet.senderPeerId -> ExternalTurnSigner.KNOWN_KEY
+            else -> ExternalTurnSigner.CHANGED_KEY
+        }
+    }
+
     fun importTurnCode(rawCodeOrLink: String, targetMode: PlayMode? = null): String? {
         val packet = runCatching { MessageTurnCodec.decode(rawCodeOrLink) }.getOrNull() ?: return null
         return applyDecodedTurnPacket(packet, targetMode ?: PlayMode.SMS_MMS_RCS)
@@ -4861,17 +4924,24 @@ class AppViewModel(
         if (controller.isDealComplete() && !controller.isSeatViewMirror) {
             // Replay storage is best-effort: never abort move completion, table refresh, or
             // browser notifications if the replay archive cannot be read or written.
+            // Storage problems go to the storage notice, which the player sees and dismisses; the
+            // invite notice is only a notification flag and the next import overwrites it.
             val saved = runCatching {
-                repository.appendDealReplay(controller.exportReplayRecord())
-                repository.loadDealHistory()
+                val setAside = repository.appendDealReplay(controller.exportReplayRecord())
+                setAside to repository.loadDealHistory()
             }
-            saved.onSuccess { history ->
-                _uiState.update { it.copy(dealHistory = history) }
+            saved.onSuccess { (setAside, history) ->
+                val recovery = setAside.takeIf { it.isNotEmpty() }?.let { paths ->
+                    "Your old deal replays couldn't be read, so they were kept in ${paths.joinToString(", ")} " +
+                        "and a new replay list was started."
+                }
+                if (recovery != null) replayRecoveryNotice = recovery to setAside
+                _uiState.update {
+                    it.copy(dealHistory = history, storageNotice = recovery ?: it.storageNotice)
+                }
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(
-                        pendingInviteNotice = "Deal replay could not be saved: ${err.message ?: "storage error"}"
-                    )
+                    it.copy(storageNotice = "Deal replay could not be saved: ${err.message ?: "storage error"}")
                 }
             }
         }

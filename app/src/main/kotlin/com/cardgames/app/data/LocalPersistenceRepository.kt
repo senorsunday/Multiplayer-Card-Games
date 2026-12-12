@@ -44,7 +44,13 @@ interface AppPersistenceGateway {
     fun savePausedMatch(snapshot: PausedMatchSnapshot)
     fun removePausedMatch(matchId: String)
     fun loadDealHistory(): List<DealReplayRecord>
-    fun appendDealReplay(record: DealReplayRecord)
+    /**
+     * Saves [record]. Returns every place an unreadable archive was moved to, relative to the store,
+     * that [acknowledgeReplayRecovery] hasn't yet been told the player saw; empty when there are none.
+     */
+    fun appendDealReplay(record: DealReplayRecord): List<String>
+    /** The player has seen these recovery [paths]; stop reporting them, and only them. */
+    fun acknowledgeReplayRecovery(paths: Collection<String>) {}
     fun loadStats(): LocalStatsSnapshot
     fun recordMatchOutcome(
         familyId: String,
@@ -104,6 +110,12 @@ class LocalPersistenceRepository(
     }
 
     companion object {
+        /** Start of the name an unreadable deal replay archive is kept under when a new one is started. */
+        const val UNREADABLE_REPLAY_ARCHIVE_PREFIX = "deal_history.unreadable-"
+        /** Folder in the store, excluded from backups, holding unreadable replay archives. */
+        const val UNREADABLE_REPLAY_DIR = "unreadable_replays"
+        /** Lists, one per line, the archives set aside that the player hasn't been told about yet. */
+        const val UNREADABLE_REPLAY_PENDING_NOTE = "deal_history.unreadable.pending"
         private const val MAX_SMALL_FILE_BYTES = 256 * 1024
         private const val MAX_LARGE_FILE_BYTES = 4 * 1024 * 1024
         private const val MAX_SAVED_RULESETS = 200
@@ -664,8 +676,35 @@ class LocalPersistenceRepository(
         return listOf("… ${events.size - kept.size} earlier events not stored …") + kept
     }
 
-    override fun appendDealReplay(record: DealReplayRecord) {
-        val updated = (listOf(record) + readDealArchive()).take(MAX_REPLAY_RECORDS).toMutableList()
+    @Synchronized
+    override fun appendDealReplay(record: DealReplayRecord): List<String> {
+        // An archive that can't be read is moved aside, not overwritten, so its replays can still be
+        // recovered, and new deals keep saving instead of failing on the same file every time.
+        val existing = try {
+            readDealArchive()
+        } catch (e: java.io.IOException) {
+            null
+        }
+        // Each unreadable archive gets a name of its own, so an earlier one is never replaced. They go
+        // in a folder the backup rules exclude, so old hands don't outlive the history in backups. Each
+        // name joins the outstanding list before the move and leaves it only once the player has seen
+        // it (acknowledgeReplayRecovery), so a crash at any point still lets a later append report it.
+        val dir = replayHistoryFile.parentFile
+        val untold = readUntoldReplayRecoveries()
+        if (existing == null) {
+            val asideDir = File(dir, UNREADABLE_REPLAY_DIR).apply { mkdirs() }
+            val stamp = System.currentTimeMillis()
+            val target = generateSequence(0) { it + 1 }
+                .map { n -> File(asideDir, UNREADABLE_REPLAY_ARCHIVE_PREFIX + stamp + (if (n == 0) "" else "-$n") + ".json") }
+                .first { !it.exists() }
+            val relative = "$UNREADABLE_REPLAY_DIR/${target.name}"
+            writeUntoldReplayRecoveries(untold + relative)
+            if (!replayHistoryFile.renameTo(target)) {
+                writeUntoldReplayRecoveries(untold)
+                throw java.io.IOException("The deal replay archive couldn't be read or set aside")
+            }
+        }
+        val updated = (listOf(record) + existing.orEmpty()).take(MAX_REPLAY_RECORDS).toMutableList()
         // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
         // archive the reader would reject (that would silently discard the whole history).
         var encoded = encodeDealHistory(updated)
@@ -677,6 +716,25 @@ class LocalPersistenceRepository(
             "Deal replay is too large to store"
         }
         writeAtomicallyBytes(replayHistoryFile, encoded)
+        return readUntoldReplayRecoveries()
+    }
+
+    @Synchronized
+    override fun acknowledgeReplayRecovery(paths: Collection<String>) {
+        val untold = readUntoldReplayRecoveries()
+        if (untold.any { it in paths }) writeUntoldReplayRecoveries(untold.filterNot { it in paths })
+    }
+
+    /** Recovery paths the player hasn't seen yet, oldest first, skipping any whose file is gone. */
+    private fun readUntoldReplayRecoveries(): List<String> {
+        val dir = replayHistoryFile.parentFile
+        return runCatching { File(dir, UNREADABLE_REPLAY_PENDING_NOTE).readLines() }.getOrDefault(emptyList())
+            .map { it.trim() }.filter { it.isNotEmpty() && File(dir, it).exists() }.distinct()
+    }
+
+    private fun writeUntoldReplayRecoveries(paths: List<String>) {
+        val note = File(replayHistoryFile.parentFile, UNREADABLE_REPLAY_PENDING_NOTE)
+        if (paths.isEmpty()) note.delete() else writeAtomicallyBytes(note, paths.joinToString("\n").toByteArray())
     }
 
     private fun encodeDealHistory(records: List<DealReplayRecord>): ByteArray {

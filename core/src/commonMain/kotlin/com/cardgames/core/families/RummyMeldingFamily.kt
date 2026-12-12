@@ -291,7 +291,9 @@ object RummyMeldingEngine {
         val extended = bestSelection.toMutableList()
         var savedExtra = 0
         for (wild in leftoverWilds) {
-            val target = extended.indices.firstOrNull { i ->
+            // Prefer a meld that already holds a wild: turning the only pure run impure could cost an
+            // Indian Rummy declaration that placing the wild elsewhere keeps.
+            val target = extended.indices.sortedBy { if (extended[it].isPureNatural) 1 else 0 }.firstOrNull { i ->
                 val grown = extended[i].cards + wild
                 if (extended[i].type == MeldType.RUN) isValidRun(grown, ruleset) else isValidSet(grown, ruleset)
             } ?: continue
