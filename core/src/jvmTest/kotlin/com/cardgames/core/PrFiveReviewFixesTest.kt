@@ -124,6 +124,8 @@ class PrFiveReviewFixesTest {
             card("JOKER", 0), card("JOKER", 0))
         val (melds, deadwood) = com.cardgames.core.families.RummyMeldingEngine.extractOptimalMelds(hand, rules)
         assertEquals(melds.toString(), 0, deadwood)
+        // Jokers carry no deadwood, so check that every card, both Jokers included, landed in a meld.
+        assertEquals(melds.toString(), hand.map { it.id }.sorted(), melds.flatMap { m -> m.cards.map { it.id } }.sorted())
         assertTrue(melds.toString(), melds.any { it.type == com.cardgames.core.families.MeldType.RUN && it.isPureNatural })
     }
 
