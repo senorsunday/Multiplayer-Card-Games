@@ -636,7 +636,6 @@
     "legendStandard": "Regras padrão",
     "tiltHeading": "Incline o equilíbrio",
     "openHandsTitle": "Mãos abertas",
-    "openHandsSubtitle": "Modo de aprendizagem: todas as mãos viradas para cima para que os novatos vejam como os outros jogam. Isso quebra o jogo: sem cartas escondidas e sem blefe.",
     "weakHandRedealTitle": "Redistribuir mãos sem salvação",
     "weakHandRedealSubtitle": "Se alguma mão não tiver Ás, figura nem Curinga, as cartas são embaralhadas de novo antes do jogo. Menos sorte.",
     "timerHint": "O cronômetro de turno soma Velocidade: quanto mais curto, mais ela conta.",
@@ -652,6 +651,9 @@
     "hideDetails": "Ocultar detalhes",
     "miniChartKey": "O pequeno gráfico de cada jogo mostra a Sorte no topo e depois Estratégia, Velocidade e Blefe no sentido horário.",
     "rangeFormat": "%1$s %2$d–%3$d",
-    "rangeHint": "Arraste as pontas de cada barra para definir a nota mínima e máxima."
+    "rangeHint": "Arraste as pontas de cada barra para definir a nota mínima e máxima.",
+    "openHandsSubtitle_minor": "Todas as mãos viradas para cima. Aqui a mão pouco decide, então o jogo fica quase igual: um pouco menos de sorte.",
+    "openHandsSubtitle_major": "Todas as mãos viradas para cima, para os novatos verem como os outros jogam. Menos sorte e mais planejamento: nada para adivinhar.",
+    "openHandsSubtitle_breaks": "Todas as mãos viradas para cima. Este jogo gira em torno de cartas escondidas, então isso o quebra: use só para ensinar."
   }
 }

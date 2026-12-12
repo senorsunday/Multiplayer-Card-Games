@@ -180,6 +180,28 @@ class GameBalanceTest {
     }
 
     @Test
+    fun openHandsDescriptionFollowsHowMuchItChangesTheGame() {
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("texas-holdem")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("cheat")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("go-fish")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("cabo-cambio")))
+        assertEquals(OpenHandsImpact.MAJOR, BalanceHouseRules.openHandsImpact(preset("spades")))
+        assertEquals(OpenHandsImpact.MINOR, BalanceHouseRules.openHandsImpact(preset("speed")))
+        for (loc in listOf("en", "ja", "ar")) {
+            val texts = OpenHandsImpact.entries.map { it.description(loc) }
+            assertEquals(3, texts.toSet().size)
+            assertTrue(texts.none { it.startsWith("openHandsSubtitle") })
+        }
+        // A game it breaks loses its strategy too; one it barely touches moves only a little.
+        val holdem = preset("texas-holdem")
+        val broken = GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
+        assertTrue(broken.adjusted.strategy < broken.base.strategy)
+        val speed = preset("speed")
+        val minor = GameBalanceEstimator.estimate(speed, speed.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
+        assertEquals(speed.let { GameBalanceCatalog.baseProfile(it).luck } - 1, minor.adjusted.luck)
+    }
+
+    @Test
     fun openHandsShowsEveryOtherHandAtTheTable() {
         val whist = preset("whist")
         val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }

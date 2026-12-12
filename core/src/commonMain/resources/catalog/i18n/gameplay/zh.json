@@ -636,7 +636,6 @@
     "legendStandard": "标准规则",
     "tiltHeading": "调整平衡",
     "openHandsTitle": "明牌",
-    "openHandsSubtitle": "教学模式：所有手牌明摆，新手可以看别人怎么打。这会破坏游戏：没有暗牌，也不能诈唬。",
     "weakHandRedealTitle": "烂牌重发",
     "weakHandRedealSubtitle": "如果有人手中没有 A、人头牌或王牌，开打前重新洗牌发牌。运气更少。",
     "timerHint": "回合计时器会增加速度：时间越短，影响越大。",
@@ -652,6 +651,9 @@
     "hideDetails": "隐藏详情",
     "miniChartKey": "每个游戏的小图上方是运气，顺时针依次是策略、速度和诈唬。",
     "rangeFormat": "%1$s %2$d–%3$d",
-    "rangeHint": "拖动每条的两端来设定最低和最高评分。"
+    "rangeHint": "拖动每条的两端来设定最低和最高评分。",
+    "openHandsSubtitle_minor": "所有手牌明摆。这个游戏手牌影响不大，玩起来几乎一样：运气稍少。",
+    "openHandsSubtitle_major": "所有手牌明摆，新手可以看别人怎么打。运气更少、计划更多：不用再猜别人手里有什么。",
+    "openHandsSubtitle_breaks": "所有手牌明摆。这个游戏靠的就是暗牌，所以会破坏游戏：只适合教学。"
   }
 }

@@ -389,7 +389,7 @@ private fun BalanceRuleSwitches(preset: PresetMetadata, ruleset: Ruleset, onChan
         if (openHands) {
             AccessibleSwitchRow(
                 title = GameplayLocalization.balance("openHandsTitle", loc),
-                subtitle = GameplayLocalization.balance("openHandsSubtitle", loc),
+                subtitle = BalanceHouseRules.openHandsImpact(preset).description(loc),
                 checked = ruleset.boolRule(BalanceHouseRules.OPEN_HANDS, false),
                 onCheckedChange = { onChange(ruleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, it.toString())) }
             )

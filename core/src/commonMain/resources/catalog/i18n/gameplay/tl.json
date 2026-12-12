@@ -636,7 +636,6 @@
     "legendStandard": "Karaniwang patakaran",
     "tiltHeading": "Ibahin ang balanse",
     "openHandsTitle": "Bukas na Kamay",
-    "openHandsSubtitle": "Mode ng pagtuturo: nakaharap ang lahat ng kamay para makita ng baguhan kung paano maglaro ang iba. Sinisira nito ang laro: walang nakatagong baraha at walang pambobola.",
     "weakHandRedealTitle": "Ibalasa Muli ang Walang-Pag-asang Kamay",
     "weakHandRedealSubtitle": "Kung may kamay na walang Alas, mukha o Joker, ibabalasa muli ang mga baraha bago maglaro. Mas kaunting suwerte.",
     "timerHint": "Nagdadagdag ng Bilis ang Turn Timer: mas maikli ang oras, mas malaki ang epekto.",
@@ -652,6 +651,9 @@
     "hideDetails": "Itago ang detalye",
     "miniChartKey": "Sa maliit na tsart ng bawat laro, nasa itaas ang Suwerte, saka pakanan ang Diskarte, Bilis at Pambobola.",
     "rangeFormat": "%1$s %2$d–%3$d",
-    "rangeHint": "I-drag ang dalawang dulo ng bawat bar para itakda ang pinakamababa at pinakamataas na marka."
+    "rangeHint": "I-drag ang dalawang dulo ng bawat bar para itakda ang pinakamababa at pinakamataas na marka.",
+    "openHandsSubtitle_minor": "Nakaharap ang lahat ng kamay. Halos hindi nakasalalay sa kamay ang larong ito, kaya halos pareho pa rin: kaunting bawas sa suwerte.",
+    "openHandsSubtitle_major": "Nakaharap ang lahat ng kamay para makita ng baguhan kung paano maglaro ang iba. Mas kaunting suwerte, mas maraming pagpaplano: walang hula.",
+    "openHandsSubtitle_breaks": "Nakaharap ang lahat ng kamay. Nakatagong baraha ang buod ng larong ito, kaya nasisira ito: gamitin lang sa pagtuturo."
   }
 }

@@ -636,7 +636,6 @@
     "legendStandard": "Standardregeln",
     "tiltHeading": "Balance verschieben",
     "openHandsTitle": "Offene Hände",
-    "openHandsSubtitle": "Lernmodus: Alle Hände liegen offen, damit Neue sehen, wie die anderen spielen. Das hebelt das Spiel aus: keine verdeckten Karten, kein Bluff.",
     "weakHandRedealTitle": "Hoffnungslose Hände neu geben",
     "weakHandRedealSubtitle": "Hat eine Hand kein Ass, kein Bild und keinen Joker, wird vor dem Spiel neu gemischt. Weniger Glück.",
     "timerHint": "Ein Zug-Timer erhöht das Tempo: je kürzer die Uhr, desto mehr zählt es.",
@@ -652,6 +651,9 @@
     "hideDetails": "Details ausblenden",
     "miniChartKey": "Das kleine Diagramm jedes Spiels zeigt oben Glück, dann im Uhrzeigersinn Strategie, Tempo und Bluff.",
     "rangeFormat": "%1$s %2$d–%3$d",
-    "rangeHint": "Zieh die Enden jedes Balkens, um die niedrigste und höchste Wertung festzulegen."
+    "rangeHint": "Zieh die Enden jedes Balkens, um die niedrigste und höchste Wertung festzulegen.",
+    "openHandsSubtitle_minor": "Alle Hände liegen offen. Die Hand entscheidet hier kaum, das Spiel bleibt fast gleich: etwas weniger Glück.",
+    "openHandsSubtitle_major": "Alle Hände liegen offen, damit Neue sehen, wie die anderen spielen. Weniger Glück, mehr Planung: nichts mehr zu raten.",
+    "openHandsSubtitle_breaks": "Alle Hände liegen offen. In diesem Spiel geht es um verdeckte Karten, also hebelt das es aus: nur zum Lernen."
   }
 }

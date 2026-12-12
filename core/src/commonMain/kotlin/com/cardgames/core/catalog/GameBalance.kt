@@ -298,6 +298,15 @@ object GameBalanceCatalog {
     }
 }
 
+/** How much the Open Hands house rule changes a game. */
+enum class OpenHandsImpact(val key: String, val delta: (BalanceProfile) -> BalanceDelta) {
+    MINOR("minor", { BalanceDelta(luck = -1, strategy = 1, bluffing = -it.bluffing) }),
+    MAJOR("major", { BalanceDelta(luck = -2, strategy = 2, bluffing = -it.bluffing) }),
+    BREAKS("breaks", { BalanceDelta(luck = -3, strategy = -2, bluffing = -it.bluffing) });
+
+    fun description(localeTag: String = "en"): String = GameplayLocalization.balance("openHandsSubtitle_$key", localeTag)
+}
+
 /**
  * The house rules this feature adds to tilt a game toward or away from luck. Both work in any family
  * where every player holds a private hand of standard cards.
@@ -340,14 +349,36 @@ object BalanceHouseRules {
     private val latinDecks = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.LATIN_48)
 
     /**
-     * Open Hands is offered in every game with a hand to show. It is a teaching aid: in Poker or Cheat it
-     * breaks the game outright, which the lobby says plainly.
+     * Open Hands is offered in every game with a hand to show, as a teaching aid; [openHandsImpact] says
+     * how far it changes each game, and the lobby describes it accordingly.
      */
     fun supportsOpenHands(preset: PresetMetadata): Boolean =
         TableEngineRouting.engineFor(preset) !in NO_HAND_ENGINES
 
     /** War and Egyptian Ratscrew play from face-down stacks with no hand to show. */
     private val NO_HAND_ENGINES = setOf(TableEngine.WAR, TableEngine.RATSCREW)
+
+    /**
+     * How much showing every hand changes [preset], which sets its lobby description and chart effect:
+     * - [OpenHandsImpact.BREAKS]: hidden cards are the game (Poker, Cheat, Go Fish, memory grids,
+     *   Blackjack's hole card, single-card Cuckoo), so it only works as a way to teach.
+     * - [OpenHandsImpact.MINOR]: hands barely matter to the result (Speed's race, 99's running total).
+     * - [OpenHandsImpact.MAJOR]: everything else, where it removes guessing and card counting.
+     */
+    fun openHandsImpact(preset: PresetMetadata): OpenHandsImpact {
+        val engine = TableEngineRouting.engineFor(preset)
+        return when {
+            engine in BREAKS_ENGINES || GameBalanceCatalog.baseProfile(preset).bluffing >= 5 -> OpenHandsImpact.BREAKS
+            engine in MINOR_ENGINES -> OpenHandsImpact.MINOR
+            else -> OpenHandsImpact.MAJOR
+        }
+    }
+
+    private val BREAKS_ENGINES = setOf(
+        TableEngine.POKER, TableEngine.BLACKJACK, TableEngine.TRUCO, TableEngine.CHEAT,
+        TableEngine.GO_FISH, TableEngine.GOLF, TableEngine.CUCKOO
+    )
+    private val MINOR_ENGINES = setOf(TableEngine.SPEED, TableEngine.NINETY_NINE)
 
     /**
      * The redeal needs ranked cards and hands dealt at the start of the deal (Compendium games deal only
@@ -443,7 +474,7 @@ object GameBalanceEstimator {
         // New rules from this feature.
         if (BalanceHouseRules.openHands(preset, ruleset)) {
             out.add(BalanceHouseRules.OPEN_HANDS, GameplayLocalization.balance("openHandsTitle", loc),
-                BalanceDelta(luck = -2, strategy = 2, bluffing = -base.bluffing))
+                BalanceHouseRules.openHandsImpact(preset).delta(base))
         }
         if (BalanceHouseRules.weakHandRedeal(preset, ruleset)) {
             out.add(BalanceHouseRules.WEAK_HAND_REDEAL, GameplayLocalization.balance("weakHandRedealTitle", loc),
