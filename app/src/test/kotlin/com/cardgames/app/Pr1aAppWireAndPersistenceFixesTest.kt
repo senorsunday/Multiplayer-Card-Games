@@ -85,11 +85,21 @@ class Pr1aAppWireAndPersistenceFixesTest {
                 completedAtEpochMs = 1_000L
             )
             // An unreadable archive is kept aside, not overwritten, and new replays still save.
-            assertTrue(repo.appendDealReplay(replay))
-            assertEquals("{not-valid-json", File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_NAME).readText())
+            val firstAside = repo.appendDealReplay(replay)
+            assertNotNull(firstAside)
+            assertEquals("{not-valid-json", File(dir, firstAside!!).readText())
             assertEquals(listOf("d-1"), repo.loadDealHistory().map { it.dealId })
-            assertFalse(repo.appendDealReplay(replay.copy(dealId = "d-2")))
+            assertNull(repo.appendDealReplay(replay.copy(dealId = "d-2")))
             assertEquals(listOf("d-2", "d-1"), repo.loadDealHistory().map { it.dealId })
+
+            // A second unreadable archive gets its own file; the first one set aside survives.
+            replayFile.writeText("[broken-again")
+            val secondAside = repo.appendDealReplay(replay.copy(dealId = "d-3"))
+            assertNotNull(secondAside)
+            assertNotEquals(firstAside, secondAside)
+            assertEquals("{not-valid-json", File(dir, firstAside).readText())
+            assertEquals("[broken-again", File(dir, secondAside!!).readText())
+            assertEquals(listOf("d-3"), repo.loadDealHistory().map { it.dealId })
         } finally {
             dir.deleteRecursively()
         }

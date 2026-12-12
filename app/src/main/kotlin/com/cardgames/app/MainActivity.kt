@@ -1445,8 +1445,9 @@ class MainActivity : ComponentActivity() {
      * A payload from outside the app (deep link, NFC tag, shared text). A turn can open or replace a
      * Match, so one waits for the user's say-so, whether it comes as a turn code or inside a join invite.
      */
-    private fun queueExternalPayload(raw: String, isTurnLink: Boolean = false) {
-        if (isTurnLink || embeddedTurnCode(raw) != null) {
+    private fun queueExternalPayload(raw: String) {
+        // Gate only what really carries a turn, so the prompt never stands in for joining a room.
+        if (embeddedTurnCode(raw) != null) {
             pendingExternalTurnConfirm.value = raw
         } else {
             pendingExternalPayload.value = raw
@@ -1455,9 +1456,12 @@ class MainActivity : ComponentActivity() {
 
     /** The turn code [raw] would import: a turn code or link itself, or the one a join invite carries. */
     private fun embeddedTurnCode(raw: String): String? {
-        if (MessageTurnCodec.extractCode(raw) != null) return raw
-        if (JoinInviteCodec.extractCode(raw) == null) return null
-        return runCatching { JoinInviteCodec.decode(raw).turnCode }.getOrNull()?.takeIf { it.isNotBlank() }
+        // Classify the text the import will see: the join fallback trims it, and padding could
+        // otherwise push a turn past the classifier's length limit and around this prompt.
+        val text = raw.trim()
+        if (MessageTurnCodec.extractCode(text) != null) return text
+        if (JoinInviteCodec.extractCode(text) == null) return null
+        return runCatching { JoinInviteCodec.decode(text).turnCode }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
     private fun handleLaunchIntent(intent: Intent?) {
@@ -1502,7 +1506,7 @@ class MainActivity : ComponentActivity() {
         // 4. Deep link (`mcg://join?...` or `mcg://turn?...`).
         intent.data?.toString()?.takeIf { it.isNotBlank() }?.let { uri ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            queueExternalPayload(uri, isTurnLink = intent.data?.host.equals("turn", ignoreCase = true))
+            queueExternalPayload(uri)
         }
     }
 

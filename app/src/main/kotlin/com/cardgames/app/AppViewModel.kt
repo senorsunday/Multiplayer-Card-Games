@@ -4865,6 +4865,8 @@ class AppViewModel(
         if (controller.isDealComplete() && !controller.isSeatViewMirror) {
             // Replay storage is best-effort: never abort move completion, table refresh, or
             // browser notifications if the replay archive cannot be read or written.
+            // Storage problems go to the storage notice, which the player sees and dismisses; the
+            // invite notice is only a notification flag and the next import overwrites it.
             val saved = runCatching {
                 val setAside = repository.appendDealReplay(controller.exportReplayRecord())
                 setAside to repository.loadDealHistory()
@@ -4873,19 +4875,14 @@ class AppViewModel(
                 _uiState.update {
                     it.copy(
                         dealHistory = history,
-                        pendingInviteNotice = if (setAside) {
-                            "Your old deal replays couldn't be read, so they were kept in " +
-                                "${LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_NAME} and a new replay list was started."
-                        } else {
-                            it.pendingInviteNotice
-                        }
+                        storageNotice = setAside?.let { name ->
+                            "Your old deal replays couldn't be read, so they were kept in $name and a new replay list was started."
+                        } ?: it.storageNotice
                     )
                 }
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(
-                        pendingInviteNotice = "Deal replay could not be saved: ${err.message ?: "storage error"}"
-                    )
+                    it.copy(storageNotice = "Deal replay could not be saved: ${err.message ?: "storage error"}")
                 }
             }
         }

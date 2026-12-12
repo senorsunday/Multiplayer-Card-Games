@@ -44,8 +44,8 @@ interface AppPersistenceGateway {
     fun savePausedMatch(snapshot: PausedMatchSnapshot)
     fun removePausedMatch(matchId: String)
     fun loadDealHistory(): List<DealReplayRecord>
-    /** Saves [record]; true when an unreadable archive had to be set aside to do so. */
-    fun appendDealReplay(record: DealReplayRecord): Boolean
+    /** Saves [record]. Returns the file an unreadable archive was moved to, or null when none was. */
+    fun appendDealReplay(record: DealReplayRecord): String?
     fun loadStats(): LocalStatsSnapshot
     fun recordMatchOutcome(
         familyId: String,
@@ -105,8 +105,8 @@ class LocalPersistenceRepository(
     }
 
     companion object {
-        /** Where an unreadable deal replay archive is kept when a new one has to be started. */
-        const val UNREADABLE_REPLAY_ARCHIVE_NAME = "deal_history.unreadable.json"
+        /** Start of the name an unreadable deal replay archive is kept under when a new one is started. */
+        const val UNREADABLE_REPLAY_ARCHIVE_PREFIX = "deal_history.unreadable-"
         private const val MAX_SMALL_FILE_BYTES = 256 * 1024
         private const val MAX_LARGE_FILE_BYTES = 4 * 1024 * 1024
         private const val MAX_SAVED_RULESETS = 200
@@ -667,7 +667,7 @@ class LocalPersistenceRepository(
         return listOf("… ${events.size - kept.size} earlier events not stored …") + kept
     }
 
-    override fun appendDealReplay(record: DealReplayRecord): Boolean {
+    override fun appendDealReplay(record: DealReplayRecord): String? {
         // An archive that can't be read is moved aside, not overwritten, so its replays can still be
         // recovered, and new deals keep saving instead of failing on the same file every time.
         val existing = try {
@@ -675,12 +675,19 @@ class LocalPersistenceRepository(
         } catch (e: java.io.IOException) {
             null
         }
-        if (existing == null) {
-            val aside = File(replayHistoryFile.parentFile, UNREADABLE_REPLAY_ARCHIVE_NAME)
-            aside.delete()
-            if (!replayHistoryFile.renameTo(aside)) {
+        // Each unreadable archive gets a name of its own, so an earlier one is never replaced.
+        val aside = if (existing == null) {
+            val dir = replayHistoryFile.parentFile
+            val stamp = System.currentTimeMillis()
+            val target = generateSequence(0) { it + 1 }
+                .map { n -> File(dir, UNREADABLE_REPLAY_ARCHIVE_PREFIX + stamp + (if (n == 0) "" else "-$n") + ".json") }
+                .first { !it.exists() }
+            if (!replayHistoryFile.renameTo(target)) {
                 throw java.io.IOException("The deal replay archive couldn't be read or set aside")
             }
+            target.name
+        } else {
+            null
         }
         val updated = (listOf(record) + existing.orEmpty()).take(MAX_REPLAY_RECORDS).toMutableList()
         // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
@@ -694,7 +701,7 @@ class LocalPersistenceRepository(
             "Deal replay is too large to store"
         }
         writeAtomicallyBytes(replayHistoryFile, encoded)
-        return existing == null
+        return aside
     }
 
     private fun encodeDealHistory(records: List<DealReplayRecord>): ByteArray {
