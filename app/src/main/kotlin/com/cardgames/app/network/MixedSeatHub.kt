@@ -86,6 +86,13 @@ class MixedSeatHub(
      * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
      * must come from the same key. Returns false if another key already owns the Seat.
      */
+    /** Replaces [seat]'s key [oldPeerId] with [newPeerId], after the Hub's Player approved it. */
+    fun rebindSeatOwner(seat: Int, oldPeerId: String, newPeerId: String): Boolean {
+        if (seatOwner[seat] != oldPeerId || seatOwnedBy(newPeerId) != null) return false
+        seatOwner[seat] = newPeerId
+        return true
+    }
+
     fun bindTurnCodeSigner(seat: Int, signerPeerId: String): Boolean {
         val known = seatOwner[seat]
         if (known != null && known != signerPeerId) return false

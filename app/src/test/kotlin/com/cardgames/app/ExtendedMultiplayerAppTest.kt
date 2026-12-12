@@ -665,6 +665,61 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
+    fun aRestoredPlayersNewKeyIsAcceptedOnlyAfterTheHubApprovesIt() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        // Bob's phone restored from backup: same Player, new signing key.
+        val (restoredBobVm, restoredDir) = newViewModel("Bob")
+        try {
+            val oldKey = bobVm.uiState.value.profile.publicKeyHex
+            val newKey = restoredBobVm.uiState.value.profile.publicKeyHex
+            assertNotEquals(oldKey, newKey)
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, oldKey, "Bob")
+            )
+            aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            var guard = 0
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) aliceCtrl.autoPlayForTimeout(0)
+            assertEquals(1, aliceCtrl.snapshot().activeSeatIndex)
+            val code = aliceVm.exportCurrentTurnCode("Your turn")!!
+            assertNotNull(restoredBobVm.importTurnCode(code))
+
+            // The restored phone makes Bob's move and replies, signed by its new key.
+            val bobCtrl = (restoredBobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val snap = bobCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+            val legal = snap.handCards.firstOrNull { it.id in snap.legalCardIds }
+            if (legal != null) bobCtrl.playSelectedCardsWithResult(1, listOf(legal))
+            if (com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).isEmpty()) bobCtrl.triggerAction(1, "DRAW")
+            val reply = restoredBobVm.exportCurrentTurnCode()!!
+            val before = aliceCtrl.currentActionHistory().size
+
+            // Alice is asked first, with the new key's device ID to check.
+            assertNull(aliceVm.importTurnCode(reply))
+            val pending = aliceVm.uiState.value.pendingKeyChange!!
+            assertEquals(oldKey, pending.oldKey)
+            assertEquals(newKey, pending.newKey)
+            assertEquals(1, pending.seatIndex)
+            assertEquals(newKey.take(16), pending.newKeyCode)
+            aliceVm.declinePendingKeyChange()
+            assertEquals(before, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
+            assertEquals(oldKey, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.seats[1].peerId)
+
+            // Accepting rebinds Bob's Seat to the new key and imports the move.
+            assertNull(aliceVm.importTurnCode(reply))
+            assertNotNull(aliceVm.acceptPendingKeyChange())
+            assertEquals(newKey, (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.seats[1].peerId)
+            assertTrue((aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size > before)
+            // The old key is now the stranger.
+            assertNull(aliceVm.uiState.value.pendingKeyChange)
+        } finally {
+            aliceDir.deleteRecursively(); bobDir.deleteRecursively(); restoredDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun relayKeyReplacementFailsClosedAtTheRetiredKeyLimit() {
         val alice = com.cardgames.core.crypto.Ed25519.createProfile("Alice")
         val bob = com.cardgames.core.crypto.Ed25519.createProfile("Bob")
@@ -1832,6 +1887,11 @@ class ExtendedMultiplayerAppTest {
             )
             val forgedCode = com.cardgames.core.protocol.MessageTurnCodec.encode(forgedPacket)
             assertNull("Outsider signed turn packet must be rejected", bobVm.importTurnCode(forgedCode))
+            // A new key is never taken silently: Bob is asked, and declining leaves the table as it was.
+            assertEquals(malloryVm.uiState.value.profile.publicKeyHex, bobVm.uiState.value.pendingKeyChange?.newKey)
+            bobVm.declinePendingKeyChange()
+            assertNull(bobVm.uiState.value.pendingKeyChange)
+            assertEquals(advancedCount, (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
 
             // 4. Pass-and-Play forceViewerSeat prevents Browser Host hand leakage (S05)
             val pnpCtrl = com.cardgames.core.engine.TableMatchController(

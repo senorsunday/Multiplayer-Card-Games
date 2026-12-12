@@ -102,6 +102,25 @@ data class SeatConnectionsView(
     val failedSeats: Set<Int> = emptySet()
 )
 
+/**
+ * A signed turn code from a key this table doesn't know for that Player: usually their device was
+ * restored from backup or reinstalled, which makes a new signing key. Nothing changes until the
+ * person on this device checks the new key with that Player and accepts it.
+ */
+data class PendingKeyChange(
+    val matchId: String,
+    val displayName: String,
+    val oldKey: String,
+    val newKey: String,
+    /** The Seat whose key changes; null when it is the Hub's key that changed. */
+    val seatIndex: Int?,
+    val packet: MessageTurnCodec.TurnPacket,
+    val targetMode: PlayMode
+) {
+    /** What both Players compare: the start of the device ID shown in Profile. */
+    val newKeyCode: String get() = newKey.take(16)
+}
+
 data class AppUiState(
     val profile: PlayerProfile,
     val favorites: Set<String> = emptySet(),
@@ -128,6 +147,7 @@ data class AppUiState(
     val pendingPauseEviction: PausedMatchSnapshot? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
     val pendingInviteNotice: String? = null,
+    val pendingKeyChange: PendingKeyChange? = null,
     val showJoinDialog: Boolean = false,
     val joinInput: String = "",
     val joinTransportKind: TransportChannelKind = TransportChannelKind.INTERNET_WEBRTC,
@@ -1989,7 +2009,10 @@ class AppViewModel(
         val seat = mixedTurnCodeSeatOnTurn() ?: return reject("No turn-code Player is on turn right now.")
         val name = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
         val known = hub.ownerOf(seat)
-        if (known != null && known != packet.senderPeerId) return reject("That reply was signed by someone other than $name.")
+        if (known != null && known != packet.senderPeerId) {
+            // A verified reply from a new key: ask, don't refuse outright (a restore makes a new key).
+            return askKeyChange(PendingKeyChange(controller.matchId, name, known, packet.senderPeerId, seat, packet, importTargetMode))
+        }
         val fresh = packet.actions
         // All or nothing: a bad move part-way through leaves this table as it was.
         val result = SeatViews.applyReply(controller, packet, seat)
@@ -3895,7 +3918,57 @@ class AppViewModel(
         return applyDecodedTurnPacket(packet, targetMode)
     }
 
+    /** The mode of the turn code being imported, kept with a key change that waits for approval. */
+    @Volatile private var importTargetMode: PlayMode = PlayMode.SMS_MMS_RCS
+
+    private fun askKeyChange(change: PendingKeyChange): String? {
+        _uiState.update { it.copy(pendingKeyChange = change) }
+        return rejectImport("${change.displayName}'s device has a new key. Check it with them, then accept or decline.")
+    }
+
+    /**
+     * Accepts the new key in [AppUiState.pendingKeyChange] for its Seat (or Hub) and imports the
+     * turn code that brought it. Only the key that was current when the code arrived is replaced.
+     */
+    fun acceptPendingKeyChange(): String? {
+        val change = _uiState.value.pendingKeyChange ?: return null
+        _uiState.update { it.copy(pendingKeyChange = null) }
+        val seat = change.seatIndex
+        if (seat == null) {
+            if (!turnHubSigners.replace(change.matchId, change.oldKey, change.newKey)) {
+                return rejectImport("That key change no longer applies.")
+            }
+        } else {
+            val active = (_uiState.value.screen as? AppScreen.ActiveTable)
+                ?.takeIf { it.controller.matchId == change.matchId }
+                ?: return rejectImport("That key change is for a Match that isn't open.")
+            val hub = activeMixedHub
+            if (hub != null && !hub.rebindSeatOwner(seat, change.oldKey, change.newKey)) {
+                return rejectImport("That key change no longer applies.")
+            }
+            turnReplySigners.replace(change.matchId to seat, change.oldKey, change.newKey)
+            if (active.controller.seats.any { it.seatIndex == seat && it.peerId == change.oldKey }) {
+                rebuildMixedSeats(active) { s ->
+                    if (s.seatIndex == seat && s.peerId == change.oldKey) s.copy(peerId = change.newKey) else s
+                }
+            }
+            if (hub != null) publishSeatViews(resendAll = true)
+        }
+        return applyDecodedTurnPacket(change.packet, change.targetMode)
+    }
+
+    fun declinePendingKeyChange() {
+        val change = _uiState.value.pendingKeyChange ?: return
+        _uiState.update {
+            it.copy(
+                pendingKeyChange = null,
+                pendingInviteNotice = "Kept ${change.displayName}'s old key. That turn code wasn't imported."
+            )
+        }
+    }
+
     private fun applyDecodedTurnPacket(packet: MessageTurnCodec.TurnPacket, targetMode: PlayMode): String? {
+        importTargetMode = targetMode
         val verified = packet.verifySignature()
         val requiresSignature = packet.signatureHex.isNotBlank() ||
             PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)
@@ -3923,8 +3996,12 @@ class AppViewModel(
         }
         // Only the Hub that sent the first turn of a Match speaks for it (S15).
         val hubKey = turnHubSigners[packet.matchId]
-        if (hubKey != null && (!verified || packet.senderPeerId != hubKey)) {
+        if (hubKey != null && !verified) {
             return reject("Rejected turn packet from unauthorized sender for this match")
+        }
+        if (hubKey != null && packet.senderPeerId != hubKey) {
+            val hubName = BotIdentityCatalog.sanitizeHumanName(packet.senderName.take(24), fallback = "The Hub")
+            return askKeyChange(PendingKeyChange(packet.matchId, hubName, hubKey, packet.senderPeerId, null, packet, targetMode))
         }
         if (sameMatch != null) {
             // An older turn would roll back what this device already shows (#11, #17).
@@ -3985,8 +4062,13 @@ class AppViewModel(
         if (seat.seatIndex == hubOwnSeat(controller)) return reject("That reply is for your own Seat.")
         val key = controller.matchId to seat.seatIndex
         val bound = seat.peerId.takeIf { PeerChannelCrypto.isValidEd25519Hex(it) } ?: turnReplySigners[key]
-        if (bound != null && (!verified || bound != packet.senderPeerId)) {
+        if (bound != null && !verified) {
             return reject("That reply was signed by someone other than ${seat.displayName}.")
+        }
+        if (bound != null && bound != packet.senderPeerId) {
+            return askKeyChange(
+                PendingKeyChange(controller.matchId, seat.displayName, bound, packet.senderPeerId, seat.seatIndex, packet, importTargetMode)
+            )
         }
         val result = SeatViews.applyReply(controller, packet, seat.seatIndex)
         if (result.controller !== controller) {
