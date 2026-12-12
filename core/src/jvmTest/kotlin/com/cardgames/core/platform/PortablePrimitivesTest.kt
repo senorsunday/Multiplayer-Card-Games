@@ -2,6 +2,7 @@ package com.cardgames.core.platform
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.MessageDigest
 import java.util.Base64
@@ -57,10 +58,14 @@ class PortablePrimitivesTest {
             val packed = PureDeflate.deflate(s)
             val inflater = Inflater(true)
             inflater.setInput(packed)
-            val out = ByteArray(s.size + 16)
-            val n = inflater.inflate(out)
-            inflater.end()
-            assertArrayEquals(s, out.copyOf(n))
+            try {
+                val out = ByteArray(s.size + 16)
+                val n = inflater.inflate(out)
+                assertTrue("the JDK inflater must reach the end of the stream", inflater.finished())
+                assertArrayEquals(s, out.copyOf(n))
+            } finally {
+                inflater.end()
+            }
         }
     }
 

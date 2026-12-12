@@ -114,14 +114,17 @@ class TwoTierProtocolSeamTest {
 
         // Star topology routed through Host (profiles[0]) for >10 players
         val hub = InMemoryTransportHub(starHostPeerId = profiles[0].publicKeyHex)
+        // Each device works out the deck size from the synced rules on its own, as an app would.
+        val fullPack: (Ruleset, List<Seat>) -> Int? = { _, _ -> 52 }
         val sessions = profiles.map { p ->
-            CardTableSession(p, hub.createTransport(p.publicKeyHex), isSpectator = false, rng = rng)
+            CardTableSession(p, hub.createTransport(p.publicKeyHex), isSpectator = false, rng = rng, deckSizeFor = fullPack)
         }
         val spectator = CardTableSession(
             spectatorProfile,
             hub.createTransport(spectatorProfile.publicKeyHex),
             isSpectator = true,
-            rng = rng
+            rng = rng,
+            deckSizeFor = fullPack
         )
 
         val seats = profiles.mapIndexed { idx, p -> Seat(idx, p.publicKeyHex, p.displayName) }
@@ -161,8 +164,6 @@ class TwoTierProtocolSeamTest {
         assertEquals(4, spectator.publicRevealedSlotToCard.size)
 
         // Post-Deal signed audit passes on every Seat and Spectator that knows the table's deck
-        sessions.forEach { it.expectedDeckSize = 52 }
-        spectator.expectedDeckSize = 52
         sessions[0].hostPublishPostDealAudit()
         sessions.forEach { assertEquals(true, it.lastAuditPassed) }
         assertEquals(true, spectator.lastAuditPassed)

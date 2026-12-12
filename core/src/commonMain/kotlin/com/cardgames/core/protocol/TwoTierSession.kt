@@ -232,7 +232,13 @@ class CardTableSession(
     val profile: PlayerProfile,
     val transport: PeerTransport,
     val isSpectator: Boolean = false,
-    private val rng: SecureRandom = SecureRandom()
+    private val rng: SecureRandom = SecureRandom(),
+    /**
+     * This device's own answer to "how many cards does this deal's deck have", from the game and the
+     * rules the Host synced. A Guest audits against it rather than any size the Host claims. Null, or
+     * a null answer, leaves the size unknown and no audit is recorded.
+     */
+    private val deckSizeFor: ((ruleset: Ruleset, seats: List<Seat>) -> Int?)? = null
 ) {
     val localPeerId: String = profile.publicKeyHex
 
@@ -282,6 +288,12 @@ class CardTableSession(
 
     /** The last private-shuffle step this device accepted, so a repeat can't reset the deal. */
     private var acceptedShuffleStep: Pair<String, Int>? = null
+
+    /** The deck that came with [acceptedShuffleStep], to tell a resend from a restarted shuffle. */
+    private var acceptedShuffleDeck: List<String>? = null
+
+    /** What this device sent on for [acceptedShuffleStep], so a resend gets it delivered again. */
+    private var forwardedShuffleStep: Pair<String, TableMessage>? = null
     private var pendingHostAuditReveal: HostDealAuditReveal? = null
     private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
     val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
@@ -454,7 +466,13 @@ class CardTableSession(
      * Spectators never receive private slot keys.
      */
     fun releaseSlotPrivatelyTo(slotId: Int, recipientPeerId: String) {
-        if (isSpectator || localPeerId == recipientPeerId) return
+        if (isSpectator) return
+        if (localPeerId == recipientPeerId) {
+            // Our own draw: with no other human in the chain there are no keys to wait for, so open
+            // the slot now. Otherwise this waits for the other peers' keys as before.
+            tryDecryptPrivateSlot(slotId)
+            return
+        }
         val dealId = requireNotNull(activeDealId)
         val peer = requireNotNull(privatePeer)
         val keyHex = peer.releaseDecryptionKeyForSlot(slotId).toString(16)
@@ -600,28 +618,31 @@ class CardTableSession(
                     if (fromPeerId.isNotBlank() && fromPeerId != activeParticipantOrder[myIdx - 1]) return
                 }
                 if (msg.deckHex.size !in 1..MAX_DECK_CARDS) return
-                // A repeat of the step already taken would throw away the deal in progress.
-                if (acceptedShuffleStep == msg.dealId to msg.stepIndex) return
+                // The same step with the same deck is a resend: our forward probably never arrived (the
+                // next peer was offline), so send it again rather than throw away the deal in progress.
+                // A new deck under the same step is the previous peer restarting the shuffle: take it.
+                if (acceptedShuffleStep == msg.dealId to msg.stepIndex && acceptedShuffleDeck == msg.deckHex) {
+                    forwardedShuffleStep?.let { (to, out) -> transport.sendToPeer(to, out) }
+                    return
+                }
                 val deck = runCatching { msg.deckHex.map { BigInteger(it, 16) } }.getOrNull() ?: return
                 if (!isValidMentalPokerDeck(deck)) return
                 acceptedShuffleStep = msg.dealId to msg.stepIndex
+                acceptedShuffleDeck = msg.deckHex
                 resetDealStateForNewDeal(msg.dealId)
                 val peer = PrivateShufflingPeer(localPeerId, msg.dealId, deck.size, rng)
                 privatePeer = peer
                 val nextDeck = peer.shuffleAndEncryptDeck(deck)
                 val nextIdx = msg.stepIndex + 1
-                if (nextIdx < activeParticipantOrder.size) {
-                    transport.sendToPeer(
-                        activeParticipantOrder[nextIdx],
+                val forward: Pair<String, TableMessage>? = if (nextIdx < activeParticipantOrder.size) {
+                    activeParticipantOrder[nextIdx] to
                         TableMessage.ShufflePass(msg.dealId, nextIdx, nextDeck.map { it.toString(16) })
-                    )
                 } else if (activeParticipantOrder.isNotEmpty()) {
                     // Begin LockSlotsPass from peer 0
-                    transport.sendToPeer(
-                        activeParticipantOrder[0],
-                        TableMessage.LockSlotsPass(msg.dealId, 0, nextDeck.map { it.toString(16) })
-                    )
-                }
+                    activeParticipantOrder[0] to TableMessage.LockSlotsPass(msg.dealId, 0, nextDeck.map { it.toString(16) })
+                } else null
+                forwardedShuffleStep = forward
+                forward?.let { (to, out) -> transport.sendToPeer(to, out) }
             }
 
             is TableMessage.LockSlotsPass -> {
@@ -729,6 +750,10 @@ class CardTableSession(
                     if (activeDealId != msg.commitment.dealId) clearPhaseResults()
                     activeDealId = msg.commitment.dealId
                     hostCommitment = msg.commitment
+                    if (localPeerId != hostPeerId) {
+                        val rules = ruleset
+                        if (deckSizeFor != null && rules != null) expectedDeckSize = deckSizeFor.invoke(rules, seats)
+                    }
                     myPrivateHandSlotToCard.clear()
                     publicRevealedSlotToCard.clear()
                     lastAuditPassed = null
@@ -853,8 +878,8 @@ class CardTableSession(
     }
 
     private fun tryDecryptPrivateSlot(slotId: Int) {
-        val map = receivedPrivateKeys[slotId] ?: return
         val expectedOtherKeys = activeParticipantOrder.size - 1
+        val map = receivedPrivateKeys[slotId] ?: if (expectedOtherKeys <= 0) emptyMap() else return
         val cipher = lockedSlotCiphertexts[slotId]
         val peer = privatePeer
         if (cipher != null && peer != null && map.size >= expectedOtherKeys) {

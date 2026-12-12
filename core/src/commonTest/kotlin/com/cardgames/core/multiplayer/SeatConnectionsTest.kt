@@ -73,6 +73,8 @@ class SeatConnectionsTest {
             PlayTempo.TURN_BASED,
             holdGraceMs = 1_000
         )
+        // Seat 1's live link has joined, so a human is still connected while seat 0 is held.
+        assertTrue(c.onConnected(1, nowMs = 0).isEmpty())
         // Seat 0 asks during its own turn: queued. A live target is held until its link reports in.
         assertIs<ConnectionEvent.SwitchQueued>(
             c.requestSwitch(0, ConnectionKind.BROWSER_DIRECT_INVITE, atSafePoint = ConnectionSwitchCoordinator.isSafePoint(PlayTempo.TURN_BASED, 0, 0, false), nowMs = 0)
@@ -87,6 +89,15 @@ class SeatConnectionsTest {
         assertEquals(listOf<ConnectionEvent>(ConnectionEvent.SeatResumed(0)), c.onConnected(0, nowMs = 500))
         assertFalse(c.isHeld(0))
         assertTrue(c.log.size >= 3)
+    }
+
+    @Test
+    fun liveSeatThatNeverJoinedDoesNotKeepMatchRunning() {
+        val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.RELAY_ROOM_CODE, 1 to ConnectionKind.BROWSER_DIRECT_INVITE), PlayTempo.TURN_BASED, holdGraceMs = 100)
+        assertTrue(c.onConnected(0, 0).isEmpty())
+        val events = c.onDisconnected(0, 0)
+        assertTrue(ConnectionEvent.SeatHeld(0) in events)
+        assertTrue(ConnectionEvent.MatchPaused in events)
     }
 
     @Test
@@ -114,6 +125,9 @@ class SeatConnectionsTest {
     @Test
     fun holdExpiresToAiAndMatchPausesWithoutHumans() {
         val c = ConnectionSwitchCoordinator(mapOf(0 to ConnectionKind.RELAY_ROOM_CODE, 1 to ConnectionKind.BROWSER_DIRECT_INVITE), PlayTempo.TURN_BASED, holdGraceMs = 100)
+        // Live seats count as connected only once their links join.
+        assertTrue(c.onConnected(0, 0).isEmpty())
+        assertTrue(c.onConnected(1, 0).isEmpty())
         assertEquals(listOf<ConnectionEvent>(ConnectionEvent.SeatHeld(0)), c.onDisconnected(0, 0))
         val events = c.onDisconnected(1, 0)
         assertTrue(ConnectionEvent.MatchPaused in events)

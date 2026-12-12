@@ -59,9 +59,15 @@ object WebPrefs {
         get() = Browser.storageGet(AI_PACE)?.toLongOrNull()?.coerceIn(0L, 3000L) ?: 380L
         set(v) = Browser.storageSet(AI_PACE, v.toString())
 
+    /** This tab's choice, kept in memory too, so it holds where the browser blocks storage. */
+    private var soundChoice: Boolean? = null
+
     var soundEnabled: Boolean
-        get() = Browser.storageGet(SOUND) != "0"
-        set(v) = Browser.storageSet(SOUND, if (v) "1" else "0")
+        get() = soundChoice ?: (Browser.storageGet(SOUND) != "0")
+        set(v) {
+            soundChoice = v
+            Browser.storageSet(SOUND, if (v) "1" else "0")
+        }
 
     var display: WebDisplayPrefs
         get() = WebDisplayPrefs.decode(Browser.storageGet(DISPLAY))

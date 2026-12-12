@@ -83,9 +83,20 @@ class LocalWebHostServer(
     private val failedPinAttempts = mutableMapOf<String, Pair<Int, Long>>()
     /** At most this many `/play/` file responses at once, out of the worker pool. */
     private val staticDownloads = java.util.concurrent.Semaphore(MAX_STATIC_DOWNLOADS)
-    /** Closes a static response's socket when it runs past its write deadline. */
-    private val writeWatchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
-        Thread(r, "mcg-web-write-deadline").apply { isDaemon = true }
+    /**
+     * Closes a static response's socket when it runs past its write deadline. One per server run,
+     * made on first use and shut down by [stop], so start/stop cycles don't leave threads behind.
+     */
+    private var writeWatchdog: java.util.concurrent.ScheduledExecutorService? = null
+    private val writeWatchdogLock = Any()
+
+    /** Schedules [task] on this run's watchdog; null once the server has stopped. */
+    private fun scheduleWriteDeadline(task: () -> Unit): java.util.concurrent.ScheduledFuture<*>? = synchronized(writeWatchdogLock) {
+        if (!running) return null
+        val dog = writeWatchdog ?: java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "mcg-web-write-deadline").apply { isDaemon = true }
+        }.also { writeWatchdog = it }
+        runCatching { dog.schedule(task, STATIC_WRITE_DEADLINE_MS, TimeUnit.MILLISECONDS) }.getOrNull()
     }
     private val activeClientSockets = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
     private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
@@ -202,6 +213,10 @@ class LocalWebHostServer(
             serverSocket.also { serverSocket = null }
         }
         notifyStateChanged()
+        synchronized(writeWatchdogLock) {
+            writeWatchdog?.shutdownNow()
+            writeWatchdog = null
+        }
         runCatching { socketToClose?.close() }
         val clients = activeClientSockets.toList()
         activeClientSockets.clear()
@@ -451,7 +466,7 @@ class LocalWebHostServer(
         val relative = runCatching { URLDecoder.decode(path.removePrefix(PLAY_PATH), "UTF-8") }.getOrNull()
         val lookup = relative?.let { if (it.isEmpty() || it.endsWith("/")) it + "index.html" else it }
         if (lookup == null || !OfflineWebBuildManifest.isSafeRelativePath(lookup)) {
-            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"), headOnly)
             return
         }
         val source = webBuildSource
@@ -463,7 +478,7 @@ class LocalWebHostServer(
         }
         val resource = source.resolve(lookup)
         if (resource == null) {
-            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+            writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"), headOnly)
             return
         }
         fun header(length: Long) = buildString {
@@ -487,7 +502,12 @@ class LocalWebHostServer(
             writeJson(out, 503, JSONObject().put("ok", false).put("error", "Busy, try again"))
             return
         }
-        val watchdog = writeWatchdog.schedule({ runCatching { socket.close() } }, STATIC_WRITE_DEADLINE_MS, TimeUnit.MILLISECONDS)
+        val watchdog = scheduleWriteDeadline { runCatching { socket.close() } }
+        if (watchdog == null) {
+            // Stopping: give the permit back and don't start a write nobody would cut off.
+            staticDownloads.release()
+            return
+        }
         try {
             // Open the file first and take the length from that handle: if the kept copy is replaced
             // or erased meanwhile, this response still sends one whole file, the one it announced.
@@ -740,7 +760,7 @@ class LocalWebHostServer(
         }
     }
 
-    private fun writeJson(out: java.io.OutputStream, status: Int, obj: JSONObject) {
+    private fun writeJson(out: java.io.OutputStream, status: Int, obj: JSONObject, headOnly: Boolean = false) {
         val bytes = obj.toString().toByteArray(StandardCharsets.UTF_8)
         val reason = when (status) {
             200 -> "OK"
@@ -753,7 +773,7 @@ class LocalWebHostServer(
             503 -> "Service Unavailable"
             else -> "Error"
         }
-        writeResponse(out, status, reason, "application/json; charset=utf-8", bytes)
+        writeResponse(out, status, reason, "application/json; charset=utf-8", bytes, headOnly)
     }
 
     private fun writeResponse(
@@ -761,7 +781,9 @@ class LocalWebHostServer(
         status: Int,
         reason: String,
         contentType: String,
-        body: ByteArray
+        body: ByteArray,
+        /** A HEAD answer: the same status and headers (Content-Length included), no body. */
+        headOnly: Boolean = false
     ) {
         val header = buildString {
             append("HTTP/1.1 $status $reason\r\n")
@@ -775,7 +797,7 @@ class LocalWebHostServer(
             append("Connection: close\r\n\r\n")
         }.toByteArray(StandardCharsets.US_ASCII)
         out.write(header)
-        if (body.isNotEmpty()) out.write(body)
+        if (body.isNotEmpty() && !headOnly) out.write(body)
         out.flush()
     }
 

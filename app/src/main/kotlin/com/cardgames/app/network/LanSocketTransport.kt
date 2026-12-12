@@ -506,11 +506,13 @@ class LanSocketTransport(
                         connection.writer.shutdownNow()
                         return@execute
                     }
+                    // Own the cleanup first: if the watchdog closes the socket now, the timeout setter
+                    // below throws, and the finally block must still remove this peer.
+                    registeredConnection = connection
                     pendingSockets.remove(socket)
 
                     // Clear handshake timeout once authenticated peer loop starts
                     socket.soTimeout = 0
-                    registeredConnection = connection
                     handshakeDone = true
                     handshakeFinished.set(true)
                     deadline.cancel(false)

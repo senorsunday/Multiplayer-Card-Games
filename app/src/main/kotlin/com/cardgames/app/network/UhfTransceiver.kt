@@ -71,15 +71,18 @@ class UhfTransceiver(
     fun hasRecordAudioPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-    private fun beginPlayback() {
+    /** Guards the playback count and the busy flag together, so they can't disagree. */
+    private val playbackLock = Any()
+
+    private fun beginPlayback() = synchronized(playbackLock) {
         activePlaybacks.incrementAndGet()
         _status.update { it.copy(isTransmitting = true) }
     }
 
-    private fun endPlayback() {
+    private fun endPlayback() = synchronized(playbackLock) {
         val remaining = activePlaybacks.decrementAndGet().coerceAtLeast(0)
         // Another playback (packet or ACK) may still own the speaker: keep the flag until all finish.
-        _status.update { it.copy(isTransmitting = remaining > 0 || activePlaybacks.get() > 0) }
+        _status.update { it.copy(isTransmitting = remaining > 0) }
     }
 
     fun startListening(
@@ -355,7 +358,7 @@ class UhfTransceiver(
         ackJob = null
         // A cancelled burst still holds the speaker until its track is released (endPlayback runs
         // then), so keep the speaker marked busy while any playback is still winding down.
-        _status.value = UhfTransceiverStatus(isTransmitting = activePlaybacks.get() > 0)
+        synchronized(playbackLock) { _status.value = UhfTransceiverStatus(isTransmitting = activePlaybacks.get() > 0) }
     }
 
     private fun createBestAudioRecord(bufferBytes: Int): AudioRecord? {

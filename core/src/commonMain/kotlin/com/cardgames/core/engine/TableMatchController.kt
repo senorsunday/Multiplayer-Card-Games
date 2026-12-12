@@ -380,6 +380,12 @@ class TableMatchController(
         return List(m.position) { "" } + m.pending
     }
 
+    /** How many moves [currentActionHistory] holds, without building it. */
+    fun currentActionCount(): Int = mirror?.let { it.position + it.pending.size } ?: dealActionHistory.size
+
+    /** On a Guest's table, the Hub position its latest Seat View showed; null on a table that runs the deal. */
+    val seatViewPosition: Int? get() = mirror?.position
+
     /** A Guest's table: what the Hub's latest Seat View shows, with moves sent back as intents. */
     private class SeatViewMirror(var view: TableUiSnapshot, var position: Int) {
         val pending = mutableListOf<String>()

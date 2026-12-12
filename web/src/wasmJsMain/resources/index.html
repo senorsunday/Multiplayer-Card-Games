@@ -46,7 +46,19 @@
       if (document.getElementById('loading')) mcgLoadFailed();
     });
   </script>
-  <script src="mcg-net.js"></script>
-  <script src="cardgames.js" onerror="mcgLoadFailed()"></script>
+  <script>
+    // The game starts only once its network bridge has loaded: with mcg-net.js missing, relay and
+    // direct invites would fail later, so either script failing shows the retry message instead.
+    (function () {
+      function load(src, next) {
+        var el = document.createElement('script');
+        el.src = src;
+        el.onload = next || null;
+        el.onerror = mcgLoadFailed;
+        document.body.appendChild(el);
+      }
+      load('mcg-net.js', function () { load('cardgames.js'); });
+    })();
+  </script>
 </body>
 </html>

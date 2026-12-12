@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -775,9 +776,16 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 		t.Fatalf("dial pingConn: %v", err)
 	}
 	defer pingConn.Close()
-	// Send 8 Pings 50ms apart (fewer than the control-frame cap, so only the deadline can close the
-	// socket). The server must close it around 180ms; if Pings extended the deadline it would stay open
-	// until about 180ms after the last Ping (~580ms).
+	// Pings start at 120ms and follow every 20ms (fewer than the control-frame cap, so only the
+	// deadline can close the socket). Each valid Ping must get its Pong, and the socket must still
+	// close near the original 180ms: closing on the first Ping would be at ~120ms, and a deadline
+	// refreshed by the first Ping alone would hold it to ~300ms.
+	var pongs atomic.Int32
+	pingConn.onPong = func(payload []byte) {
+		if string(payload) == "hi" {
+			pongs.Add(1)
+		}
+	}
 	start := time.Now()
 	closedAt := make(chan time.Duration, 1)
 	go func() {
@@ -790,14 +798,22 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 			return
 		}
 	}()
+	time.Sleep(120 * time.Millisecond)
 	for i := 0; i < 8; i++ {
-		time.Sleep(50 * time.Millisecond)
 		if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
 			break
 		}
+		time.Sleep(20 * time.Millisecond)
 	}
-	if elapsed := <-closedAt; elapsed > 400*time.Millisecond {
+	elapsed := <-closedAt
+	if elapsed < 150*time.Millisecond {
+		t.Fatalf("a valid Ping must not close the socket early; it closed after %v", elapsed)
+	}
+	if elapsed > 260*time.Millisecond {
 		t.Fatalf("expected Ping frames not to extend preJoinTimeout past 180ms; socket closed after %v", elapsed)
+	}
+	if pongs.Load() == 0 {
+		t.Fatalf("expected a Pong for each valid Ping before the deadline")
 	}
 }
 
@@ -1080,8 +1096,13 @@ func TestEmptyRoomGetsItsFullReconnectGrace(t *testing.T) {
 		sig.mu.Lock()
 		empty := len(sig.rooms[created.Room].peers) == 0
 		sig.mu.Unlock()
-		if empty || time.Now().After(deadline) {
+		if empty {
 			break
+		}
+		// Advancing the clock before the server has detached the host would test the occupied-room
+		// TTL, not the reconnect grace: fail here, saying why.
+		if time.Now().After(deadline) {
+			t.Fatalf("the server didn't detach the closed host within 2s")
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

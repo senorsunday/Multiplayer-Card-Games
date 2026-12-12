@@ -88,6 +88,7 @@ class SeatViewTest {
                 spectator.visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards })
         }
         val guestText = guest.allText()
+        val spectatorText = spectator.allText()
         // With two packs a hidden card's twin may have been played and named; then names prove nothing.
         val twinPacks = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
             .any { it.copyIndex > 0 }
@@ -110,18 +111,19 @@ class SeatViewTest {
                 val view = if (viewer == 1) guest else spectator
                 // Every card the view shows, the other Seat's shown cards included.
                 val cards = view.allCards() + view.visibleSeatCards.flatMap { it.cards }
-                val leaked = cards.filter { it in hidden && it !in guest.handCards.takeIf { viewer == 1 }.orEmpty() }
+                // A card of another Seat's hidden hand is a leak even in the Guest's own hand.
+                val leaked = cards.filter { it in hidden }
                 assertTrue("$where: Seat $other's ${leaked.map { it.code }} shown to viewer $viewer", leaked.isEmpty())
                 // A hidden card's name in the text, unless a public card or the viewer's own has that name too.
                 val publicNames = (public + (if (viewer == 1) guest.handCards else emptyList())).map { it.displayName }.toSet() + everPublic
-                // The Guest's text: a hidden card it names must be named in what a Spectator reads too
-                // (a card played earlier, say). The Spectator's own text is that public reference.
-                if (viewer != 1) continue
+                // A hidden card a view names must be named in the Hub's own public reference too
+                // (a card played earlier, say). Both the Guest's and the Spectator's text are checked.
+                val viewText = if (viewer == 1) guestText else spectatorText
                 fun names(text: String, name: String) = Regex("(?<!\\w)${Regex.escape(name)}(?!\\w)").containsMatchIn(text)
                 // Decks with twin cards (Pinochle, two packs) can name a played twin; only unique names count.
                 val named = if (twinPacks) emptyList() else hidden.filter {
                     it.copyIndex == 0 && it.displayName in uniqueNames(it.deckSystemId) &&
-                        it.displayName !in publicNames && names(guestText, it.displayName) && !names(referenceText, it.displayName)
+                        it.displayName !in publicNames && names(viewText, it.displayName) && !names(referenceText, it.displayName)
                 }
                 assertTrue("$where: text names Seat $other's ${named.map { it.displayName }} to viewer $viewer", named.isEmpty())
             }
@@ -192,7 +194,8 @@ class SeatViewTest {
             val intent = guest.currentActionHistory().drop(before).single()
             val sequence = RemoteMoveGate.sequenceOf(view.dealNumber, view.position)
             assertEquals(RemoteMoveGate.Verdict.APPLY, RemoteMoveGate.check(hub, 1, intent, sequence))
-            if (hub.applySerializedAction(intent)) guestMoves++ else assertTrue(hub.autoPlayForTimeout(1))
+            assertTrue("the Hub must accept the Guest's move $intent at step $steps", hub.applySerializedAction(intent))
+            guestMoves++
         }
         assertTrue(hub.isDealComplete())
         assertTrue("guest moves $guestMoves", guestMoves >= 10)

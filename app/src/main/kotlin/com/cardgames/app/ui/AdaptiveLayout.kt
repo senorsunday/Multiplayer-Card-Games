@@ -149,6 +149,9 @@ fun ProvideWindowLayout(fold: FoldInfo = FoldInfo.NONE, content: @Composable () 
  * Two panes side by side, centred and capped at [WindowLayout.readableContentWidth]. On a foldable held
  * like a book, the split lands on the hinge so neither pane is folded through the middle.
  */
+/** The narrowest first pane worth splitting on the hinge for. */
+private val MIN_HINGE_PANE_WIDTH = 160.dp
+
 @Composable
 fun TwoPaneRow(
     modifier: Modifier = Modifier,
@@ -183,10 +186,18 @@ fun TwoPaneRow(
                 rtl && hinge.right < rowRight -> rowRight - hinge.right - gutter / 2
                 else -> null
             }
-            if (firstWidth != null && hinge != null) {
+            if (firstWidth != null && hinge != null && firstWidth >= MIN_HINGE_PANE_WIDTH) {
                 // The first pane ends at the hinge; the second starts after it.
-                first(Modifier.width(firstWidth.coerceAtLeast(160.dp)).fillMaxHeight())
+                first(Modifier.width(firstWidth).fillMaxHeight())
                 Spacer(Modifier.width((hinge.right - hinge.left) + gutter))
+                second(Modifier.weight(1f).fillMaxHeight())
+            } else if (firstWidth != null && hinge != null) {
+                // Too little room before the hinge for a pane: leave that strip and the hinge empty and
+                // put both panes beyond it, so neither is folded.
+                val beforeAndHinge = if (rtl) rowRight - hinge.left else hinge.right - originX
+                Spacer(Modifier.width((beforeAndHinge + gutter / 2).coerceAtLeast(0.dp)))
+                first(Modifier.weight(1f).fillMaxHeight())
+                Spacer(Modifier.width(gutter))
                 second(Modifier.weight(1f).fillMaxHeight())
             } else {
                 first(Modifier.weight(1f).fillMaxHeight())

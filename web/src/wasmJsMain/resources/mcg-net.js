@@ -116,7 +116,14 @@
     const p = peers.get(id); p.ch = ch;
     ch.onopen = () => onOpen();
     ch.onmessage = (e) => onMessage(typeof e.data === 'string' ? e.data : '');
-    ch.onclose = () => onClose();
+    let closed = false;
+    const closeOnce = () => { if (!closed) { closed = true; onClose(); } };
+    ch.onclose = closeOnce;
+    // A connection that fails before its channel opens never closes the channel: report it too.
+    p.pc.addEventListener('connectionstatechange', () => {
+      const s = p.pc.connectionState;
+      if (s === 'failed' || s === 'closed') closeOnce();
+    });
   }
   window.mcgRtc = {
     createOffer(onOffer, onOpen, onMessage, onClose) {
@@ -159,7 +166,11 @@
 (function () {
   window.mcgScan = {
     available() { return 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+    current: null,
+    // Closes the scan in progress (the screen that asked has gone): camera off, no result reported.
+    cancel() { const c = this.current; this.current = null; if (c) c(); },
     scan(cb) {
+      this.cancel();
       let done = false;
       const overlay = document.createElement('div');
       overlay.setAttribute('role', 'dialog');
@@ -174,11 +185,16 @@
       overlay.append(video, cancel);
       document.body.append(overlay);
       let stream = null;
-      const finish = (text) => {
-        if (done) return; done = true;
+      const close = () => {
+        if (done) return false; done = true;
         if (stream) stream.getTracks().forEach(t => t.stop());
-        overlay.remove(); cb(text || '');
+        overlay.remove();
+        if (this.current === silent) this.current = null;
+        return true;
       };
+      const finish = (text) => { if (close()) cb(text || ''); };
+      const silent = () => { close(); };
+      this.current = silent;
       cancel.onclick = () => finish('');
       const detector = new BarcodeDetector({ formats: ['qr_code'] });
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => {
@@ -263,7 +279,9 @@
     listen(onChunk, onError) {
       this.stop();
       const req = this.request;
-      const ctx = this.context();
+      let ctx;
+      // No usable AudioContext: say so instead of leaving the screen on "Listening…".
+      try { ctx = this.context(); } catch (e) { onError(String((e && e.message) || e)); return; }
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
         .then((stream) => {
           // Stopped (or replaced) before permission came back: release the microphone at once.
