@@ -180,6 +180,9 @@ class NewFeaturesAndUiAccessibilityTest {
         watcher.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = true)
         assertTrue("he is watching", hostCoord.roomState.value.spectators.any { it.peerId == "guest-key" })
         assertEquals("a Spectator greeting cancels nothing", 0, cancelled)
+        watcher.requestResync("match-1")
+        assertEquals("nor does a Spectator's resync", 0, cancelled)
+        assertTrue("his drop still stands", "guest-key" in hostCoord.roomState.value.disconnectedPeerIds)
         timers.last()()
         assertEquals("the AI takes the Seat he left", 1, takeovers)
     }

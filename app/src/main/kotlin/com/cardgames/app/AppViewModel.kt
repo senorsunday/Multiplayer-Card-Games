@@ -1906,12 +1906,14 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         if (!sessionCoordinator.roomState.value.isHost) return "Only the Hub can change connections."
         if (to !in seatConnectionChoices(active.controller.preset)) return "That connection isn't offered for this game."
-        val snap = active.controller.snapshot()
-        val atSafePoint = com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(
-            hub.tempo, seatIndex, snap.activeSeatIndex, snap.dealComplete
-        )
-        val ev = hub.requestSwitch(seatIndex, to, atSafePoint, System.currentTimeMillis())
-        handleSeatConnectionEvents(listOf(ev))
+        // The switch and the rebuild it causes are one step: no move lands on the table in between.
+        val ev = withTableMoveLocks {
+            val snap = ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: active.controller).snapshot()
+            val atSafePoint = com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(
+                hub.tempo, seatIndex, snap.activeSeatIndex, snap.dealComplete
+            )
+            hub.requestSwitch(seatIndex, to, atSafePoint, System.currentTimeMillis()).also { handleSeatConnectionEvents(listOf(it)) }
+        }
         refreshSeatConnectionsView()
         return (ev as? com.cardgames.core.multiplayer.ConnectionEvent.SwitchRefused)?.reason?.message
     }
@@ -2034,10 +2036,13 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return
         val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport
-        val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return
-        val rebuilt = rebuildMixedSeats(active) { s ->
-            if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
-        }
+        // Binding the Seat and rebuilding the table with its new Player are one step for movers.
+        val (seat, rebuilt) = withTableMoveLocks {
+            val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTableMoveLocks null
+            seat to rebuildMixedSeats(active) { s ->
+                if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
+            }
+        } ?: return
         rebuilt.setSeatBotTakeover(seat, false)
         sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
         publishSeatViews(resendAll = true)
@@ -2054,14 +2059,17 @@ class AppViewModel(
         val hub = activeMixedHub ?: return
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val now = System.currentTimeMillis()
-        val snap = active.controller.snapshot()
-        if (snap.dealComplete) {
-            handleSeatConnectionEvents(hub.onDealBoundary(now))
-        } else {
-            for (seat in hub.connections().keys) {
-                if (hub.pendingSwitchFor(seat) == null) continue
-                if (com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(hub.tempo, seat, snap.activeSeatIndex, false)) {
-                    hub.onSafePoint(seat, now)?.let { handleSeatConnectionEvents(listOf(it)) }
+        // Reading the position and applying the switches it allows are one step for movers.
+        withTableMoveLocks {
+            val snap = ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: active.controller).snapshot()
+            if (snap.dealComplete) {
+                handleSeatConnectionEvents(hub.onDealBoundary(now))
+            } else {
+                for (seat in hub.connections().keys) {
+                    if (hub.pendingSwitchFor(seat) == null) continue
+                    if (com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(hub.tempo, seat, snap.activeSeatIndex, false)) {
+                        hub.onSafePoint(seat, now)?.let { handleSeatConnectionEvents(listOf(it)) }
+                    }
                 }
             }
         }
@@ -2090,7 +2098,11 @@ class AppViewModel(
      * A turn-code Player's reply on a mixed table: it must continue this exact Deal, hold only moves
      * for the Seat on turn, and (after the first reply) be signed by the same key as before.
      */
-    private fun importMixedTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
+    // A reply's moves, and any switch they bring to its Safe Point, land with other moves held off.
+    private fun importMixedTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? =
+        withTableMoveLocks { importMixedTurnReplyLocked(packet, verified) }
+
+    private fun importMixedTurnReplyLocked(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
         val hub = activeMixedHub ?: return null
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val controller = active.controller
@@ -2204,7 +2216,9 @@ class AppViewModel(
         }
     }
 
-    fun playSelectedCards(): Boolean {
+    fun playSelectedCards(): Boolean = withTableMoveLocks { playSelectedCardsLocked() }
+
+    private fun playSelectedCardsLocked(): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
@@ -2242,7 +2256,9 @@ class AppViewModel(
         return triggerSeatAction(localSeat, actionId)
     }
 
-    fun triggerSeatAction(seatIndex: Int, actionId: String): Boolean {
+    fun triggerSeatAction(seatIndex: Int, actionId: String): Boolean = withTableMoveLocks { triggerSeatActionLocked(seatIndex, actionId) }
+
+    private fun triggerSeatActionLocked(seatIndex: Int, actionId: String): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         // A Guest asks for the next Deal; the Hub shuffles it.
@@ -2266,7 +2282,9 @@ class AppViewModel(
         return ok
     }
 
-    fun playSeatCard(seatIndex: Int, card: Card): Boolean {
+    fun playSeatCard(seatIndex: Int, card: Card): Boolean = withTableMoveLocks { playSeatCardLocked(seatIndex, card) }
+
+    private fun playSeatCardLocked(seatIndex: Int, card: Card): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
@@ -2286,7 +2304,9 @@ class AppViewModel(
         return result.accepted
     }
 
-    fun stepAiTurnIfNeeded(): Boolean {
+    fun stepAiTurnIfNeeded(): Boolean = withTableMoveLocks { stepAiTurnIfNeededLocked() }
+
+    private fun stepAiTurnIfNeededLocked(): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         if (active.isNetworked) {
@@ -2407,7 +2427,10 @@ class AppViewModel(
      * Plays a timed-out turn. [expectedSeat], [expectedDeal] and [expectedActionCount] are what the
      * timer started on: if the table has moved on since (another Seat's turn), the expiry is stale.
      */
-    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean {
+    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean =
+        withTableMoveLocks { triggerTurnTimeoutAutoPlayLocked(expectedSeat, expectedDeal, expectedActionCount) }
+
+    private fun triggerTurnTimeoutAutoPlayLocked(expectedSeat: Int?, expectedDeal: Int?, expectedActionCount: Int?): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val seatIdx = controller.snapshot().activeSeatIndex
@@ -4560,7 +4583,10 @@ class AppViewModel(
         if (fromPeerId.isBlank() || fromPeerId != req.peerId) return
         // A returning Player gets their Seat back and a Seat View of it; anyone else a Spectator's view.
         // Nobody gets the deal seed.
-        val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }
+        // Only a Player back as a Player (the coordinator cleared their drop) takes their Seat from the AI.
+        val room = sessionCoordinator.roomState.value
+        val returning = fromPeerId !in room.disconnectedPeerIds && room.spectators.none { it.peerId == fromPeerId }
+        val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }?.takeIf { returning }
         if (seat != null) {
             controller.setSeatBotTakeover(seat.seatIndex, holding = false)
             sessionCoordinator.broadcastBotTakeover(controller.matchId, seat.seatIndex, botHolding = false)

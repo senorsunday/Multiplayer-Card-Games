@@ -407,13 +407,6 @@ class HubSession(
                 // Giving the Seat to someone else is the Hub's own choice ([releaseSeat]).
                 // An AI that held the Seat on its old connection stops: the Seat waits for its Player.
                 controller.setSeatBotTakeover(ev.seatIndex, false)
-                if (ev.seatIndex in unprovenOwners && needsProvenKey(ev.to)) {
-                    // Queued before a direct invite's answer named a key: that key can't be trusted to
-                    // claim the Seat here, so the Seat waits for whoever joins it, and the Hub is told.
-                    seatOwner.remove(ev.seatIndex)
-                    unprovenOwners -= ev.seatIndex
-                    joinNotice = "${seatName(ev.seatIndex)}'s Seat now waits for whoever joins it: their direct invite didn't prove who they are."
-                }
                 if (ev.to.isLocal) {
                     awaitingFirstJoin -= ev.seatIndex
                     handoffNotice = "${seatName(ev.seatIndex)} now plays on this screen. Hand the device over before they look."
@@ -577,6 +570,12 @@ class HubSession(
                     // That key is only claimed: nothing proved the answerer holds it. It labels the
                     // Seat's views, but never lets anyone take the Seat on another connection.
                     unprovenOwners += seat
+                    // A switch queued before this answer, to a connection that hands the Seat over by key,
+                    // can't go ahead on a claimed key: it is cancelled before it changes anything.
+                    switcher.pendingSwitchFor(seat)?.takeIf { needsProvenKey(it) }?.let { to ->
+                        switcher.cancelPending(seat, Browser.nowMs())
+                        joinNotice = "${seatName(seat)}'s switch to ${to.label} was cancelled: a direct invite doesn't prove who they are. Send them a new invite, or let someone else take this Seat first."
+                    }
                 } else {
                     seatOwner.getOrPut(seat) { message.peerId }
                 }
