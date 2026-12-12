@@ -431,8 +431,9 @@ class EnhancedGameplayAndBotIdentityTest {
             steps++
             val snap = hub.snapshot()
             assertTrue("Hub screen must only ever show a Local Seat's hand", snap.viewingSeatIndex in setOf(0, 1))
-            snap.awaitingPrivacyHandoffForSeat?.let {
-                assertTrue("Handoffs only between Local Seats", it in setOf(0, 1))
+            val handoffSeat = snap.awaitingPrivacyHandoffForSeat
+            if (handoffSeat != null) {
+                assertTrue("Handoffs only between Local Seats", handoffSeat in setOf(0, 1))
                 hub.confirmPassAndPlayHandoff()
                 handoffs++
                 continue

@@ -282,7 +282,22 @@ object RummyMeldingEngine {
             }
         }
         dfs(0, mutableSetOf(), 0, mutableListOf())
-        return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
+        // The candidate search caps wilds and run length to stay fast; any wild it left over is
+        // added to a chosen meld that stays valid with it, so a fully meldable hand reads as such.
+        val used = bestSelection.flatMap { m -> m.cards.map { it.id } }.toMutableSet()
+        val leftoverWilds = hand.filter { it.id !in used && isWild(it, ruleset) }
+        if (leftoverWilds.isEmpty() || bestSelection.isEmpty()) return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
+        val extended = bestSelection.toMutableList()
+        var savedExtra = 0
+        for (wild in leftoverWilds) {
+            val target = extended.indices.firstOrNull { i ->
+                val grown = extended[i].cards + wild
+                if (extended[i].type == MeldType.RUN) isValidRun(grown, ruleset) else isValidSet(grown, ruleset)
+            } ?: continue
+            extended[target] = extended[target].copy(cards = extended[target].cards + wild, isPureNatural = false)
+            savedExtra += cardDeadwoodValue(wild)
+        }
+        return extended to (totalHandDw - bestSaved - savedExtra).coerceAtLeast(0)
     }
 
     /**
