@@ -241,10 +241,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         aiSeats = seats.withIndex().filter { it.value.isAi }.map { it.index }.toSet(),
         connections = connections,
         tempo = tempo
-    ).map { it.message } + listOfNotNull(
-        "Local Seats on one screen must all use Pass-and-Play or all use Split Table."
-            .takeIf { connections.values.filter { it.isLocal }.toSet().size > 1 }
-    )
+    ).map { it.message }
 
     // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
     val ruleAdvice = remember(preset, ruleset, seatCount, localeCode) {
@@ -481,6 +478,14 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var answerCode by remember { mutableStateOf<String?>(null) }
     // Each Accept starts a new attempt; a reply from an older invite is dropped, never shown.
     var answerAttempt by remember { mutableStateOf(0) }
+    // A new invite (scanned or opened while Join is up) retires the old one's reply code.
+    LaunchedEffect(screen.rtcOffer) {
+        if (answerCode != null || answerAttempt > 0) {
+            answerAttempt++
+            answerCode = null
+            status = null
+        }
+    }
 
     fun saveName() {
         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(name, "Player"))
@@ -510,7 +515,11 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
             }
 
             PageSection("Remote: browser direct invite") {
-                OutlinedTextField(value = offer, onValueChange = { offer = it.trim() }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = offer, onValueChange = {
+                    val next = it.trim()
+                    if (next != offer) { answerAttempt++; answerCode = null }
+                    offer = next
+                }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
                     saveName()
                     status = "Preparing your reply code…"
@@ -531,8 +540,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
                     Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
                 }
-                // A tag read after leaving Join must not open anything.
-                DisposableEffect(Unit) { onDispose { nfcCancel() } }
+                // A tag read or QR scan after leaving Join must not open anything.
+                DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
                     if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
@@ -672,8 +681,9 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     val hub = session as? HubSession
     val turnGuest = session as? TurnGuestSession
     var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
-    var showImport by remember { mutableStateOf(false) }
-    var sendCode by remember { mutableStateOf<String?>(null) }
+    // Keyed by the session: opening another table (a turn link, say) drops the old table's dialogs.
+    var showImport by remember(session) { mutableStateOf(false) }
+    var sendCode by remember(session) { mutableStateOf<String?>(null) }
 
     var nowMs by remember { mutableStateOf(Browser.nowMs()) }
     val timer = snap.ruleset.turnTimer
@@ -773,7 +783,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             onDismissRequest = { sendCode = null },
             confirmButton = { TextButton(onClick = { sendCode = null }) { Text("Done") } },
             title = { Text("Send this turn") },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock("Turn for the Player on turn", code, link = hub!!.turnLink(code)) } }
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock("Turn for the Player on turn", code, link = hub?.turnLink(code)) } }
         )
     }
     if (showImport && hub != null) {
@@ -785,7 +795,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Reply code") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
-                    DisposableEffect(Unit) { onDispose { nfcCancel() } }
+                    DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
                         if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
@@ -1105,6 +1115,10 @@ external fun scanAvailable(): Boolean
 
 @JsFun("(cb) => window.mcgScan.scan((t) => cb(t))")
 external fun scanQr(cb: (String) -> Unit)
+
+/** Closes a QR scan in progress (overlay and camera) without reporting a result. */
+@JsFun("() => { if (window.mcgScan && window.mcgScan.cancel) window.mcgScan.cancel(); }")
+external fun scanCancel()
 
 @JsFun("() => !!(window.mcgNfc && window.mcgNfc.available())")
 external fun nfcAvailable(): Boolean

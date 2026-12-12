@@ -683,7 +683,7 @@ class ExtendedMultiplayerAppTest {
             val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
             var guard = 0
             val results = mutableListOf<Boolean>()
-            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) results += aliceCtrl.autoPlayForTimeout(0)
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && guard++ < 60) results += aliceCtrl.stepSeatZero()
             assertEquals("Alice's turn should pass to Bob: complete=${aliceCtrl.isDealComplete()} results=${results.take(5)} log=${aliceCtrl.snapshot().recentLog.takeLast(6)}", 1, aliceCtrl.snapshot().activeSeatIndex)
             val code = aliceVm.exportCurrentTurnCode("Your turn")!!
             assertNotNull(restoredBobVm.importTurnCode(code))
@@ -743,19 +743,19 @@ class ExtendedMultiplayerAppTest {
         }
         try {
             val exchanges = (0..64).map { signedKx() }
-            val codes = exchanges.map { (_, kx) ->
-                aliceTransport.handleRelayPayload(bob.publicKeyHex, kx)
-                aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
-            }
+            fun installed() = aliceTransport.installedRelayKeyForPeer(bob.publicKeyHex)
             // 65 keys: the first 64 were each replaced and retired, filling the list.
-            assertEquals("every replacement below the limit is accepted", 65, codes.toSet().size)
-            val atLimit = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
+            for ((i, exchange) in exchanges.withIndex()) {
+                aliceTransport.handleRelayPayload(bob.publicKeyHex, exchange.second)
+                assertEquals("replacement $i below the limit is accepted", exchange.first, installed())
+            }
+            val atLimit = installed()
             // A replayed retired key is refused...
             aliceTransport.handleRelayPayload(bob.publicKeyHex, exchanges[3].second)
-            assertEquals(atLimit, aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+            assertEquals(atLimit, installed())
             // ...and so is any new key once the list is full: replays can't be ruled out any more.
             aliceTransport.handleRelayPayload(bob.publicKeyHex, signedKx().second)
-            assertEquals("fails closed at the limit", atLimit, aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+            assertEquals("fails closed at the limit", atLimit, installed())
         } finally {
             aliceTransport.closeAll()
         }
@@ -1535,14 +1535,17 @@ class ExtendedMultiplayerAppTest {
             val matchId = (hostVm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId
 
             // 1. Spectator & unseated outsider MUST NOT receive ResyncState (which contains dealSeed!)
+            // The match start already sent the Spectator a view; the resync must send a fresh one.
+            specView = null
             specTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest(matchId, specId, "Watcher"))
+            val resyncedSpecView = requireNotNull(specView) { "the Spectator's resync must answer with a Seat View" }
             specTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest("", specId, "Watcher"))
             outsiderTransport.sendToPeer(hostId, com.cardgames.core.protocol.TableMessage.ResyncRequest(matchId, outsiderId, "Eve"))
             assertFalse("Spectator must NEVER receive ResyncState with dealSeed", specReceivedResync)
             assertFalse("Unseated outsider must NEVER receive ResyncState with dealSeed", outsiderReceivedResync)
 
             // A Spectator gets the table as a Spectator sees it: no hand at all.
-            val spec = com.cardgames.core.protocol.SeatViewCodec.decode(requireNotNull(specView).view)
+            val spec = com.cardgames.core.protocol.SeatViewCodec.decode(resyncedSpecView.view)
             assertTrue(spec.isSpectatorView)
             assertTrue(spec.handCards.isEmpty())
 
@@ -1853,7 +1856,7 @@ class ExtendedMultiplayerAppTest {
             val aliceCtrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
             var aliceGuard = 0
             // A turn of drawing can take several moves, so allow enough for any deal.
-            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 60) aliceCtrl.autoPlayForTimeout(0)
+            while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 60) aliceCtrl.stepSeatZero()
             assertEquals("Bob is on turn before the first code", 1, aliceCtrl.snapshot().activeSeatIndex)
             val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
@@ -1866,15 +1869,18 @@ class ExtendedMultiplayerAppTest {
                 val card = snapBefore.handCards.first { it.id in snapBefore.legalCardIds }
                 activeCtrl.playSelectedCardsWithResult(activeSeat, listOf(card))
             }
-            // If the play recorded no move (it can wait on a follow-up choice), draw instead so the table advances.
-            if (activeCtrl.currentActionHistory().isEmpty()) activeCtrl.triggerAction(activeSeat, "DRAW")
+            // The mirror's history holds the Hub's moves as empty placeholders, so look for a real local move.
+            // If the play recorded none (it can wait on a follow-up choice), draw instead so the table advances.
+            if (com.cardgames.core.multiplayer.SeatViews.pendingMoves(activeCtrl).isEmpty()) activeCtrl.triggerAction(activeSeat, "DRAW")
+            val pendingBefore = com.cardgames.core.multiplayer.SeatViews.pendingMoves(activeCtrl)
+            assertTrue("Bob must have a pending local move", pendingBefore.isNotEmpty())
             val advancedCount = activeCtrl.currentActionHistory().size
-            assertTrue("Local match must have advanced", advancedCount > 0)
 
             // Re-importing the older signed firstCode must be rejected without rolling back progress
             assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
             val afterStaleCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
             assertEquals(advancedCount, afterStaleCtrl.currentActionHistory().size)
+            assertEquals("Bob's pending move survives the stale import", pendingBefore, com.cardgames.core.multiplayer.SeatViews.pendingMoves(afterStaleCtrl))
 
             // Outsider Mallory signing a newer packet for the same matchId must be rejected (S15)
             val first = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
@@ -1981,5 +1987,14 @@ class ExtendedMultiplayerAppTest {
         conn.outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
         val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
         return stream.bufferedReader().use { it.readText() }
+    }
+
+    /**
+     * One step of Seat 0's turn: a pending wild-suit choice is answered first, since a timeout play
+     * of an eight leaves Seat 0 on turn until a suit is picked.
+     */
+    private fun com.cardgames.core.engine.TableMatchController.stepSeatZero(): Boolean {
+        val suit = snapshot(defaultViewerSeat = 0, forceViewerSeat = true).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
+        return if (suit != null) triggerAction(0, suit.id) else autoPlayForTimeout(0)
     }
 }

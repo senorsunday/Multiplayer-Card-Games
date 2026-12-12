@@ -619,7 +619,7 @@ class MainActivity : ComponentActivity() {
                                 // The displayed countdown and the expiry effect share one turn identity and one
                                 // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
-                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections)
+                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections, state.roomState.disconnectedPeerIds)
                                 val timerTurnActionCount = controller.currentActionHistory().size
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
@@ -1092,16 +1092,27 @@ class MainActivity : ComponentActivity() {
                     // Import Async Turn / Invite Dialog
                     if (showImportTurnDialog) {
                         ImportTurnMessageDialog(
-                            onImportRaw = { raw ->
+                            onImportRaw = { raw, report ->
                                 // A pasted invite that needs discovery permissions goes through the same
                                 // permission prompt as a scanned one; turn codes import without a prompt.
+                                // The form stays open (text kept) until the prompt and the import finish.
                                 val invite = JoinInviteCodec.extractCode(raw)?.let { runCatching { JoinInviteCodec.decode(it) }.getOrNull() }
                                 val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
                                 if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
-                                    handleRawPayloadWithPermission(raw, false)
-                                    AppViewModel.RawImportResult.Imported("Asking for permission to join…")
+                                    permissionGate.runWithPermissions(
+                                        permissions = perms,
+                                        onDenied = { missing ->
+                                            report(AppViewModel.RawImportResult.Rejected(
+                                                "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                                            ))
+                                        },
+                                        onGranted = {
+                                            viewModel.clearPermissionNotice()
+                                            report(viewModel.importRawPayload(raw))
+                                        }
+                                    )
                                 } else {
-                                    viewModel.importRawPayload(raw)
+                                    report(viewModel.importRawPayload(raw))
                                 }
                             },
                             onScanQr = {

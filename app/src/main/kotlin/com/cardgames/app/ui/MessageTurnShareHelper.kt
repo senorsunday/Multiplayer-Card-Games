@@ -306,7 +306,8 @@ fun SendTurnMessageDialog(
 
 @Composable
 fun ImportTurnMessageDialog(
-    onImportRaw: (String) -> com.cardgames.app.AppViewModel.RawImportResult,
+    /** Imports the text and reports how it went; the report may come later (after a permission prompt). */
+    onImportRaw: (raw: String, report: (com.cardgames.app.AppViewModel.RawImportResult) -> Unit) -> Unit,
     onScanQr: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
@@ -366,11 +367,13 @@ fun ImportTurnMessageDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    when (val result = onImportRaw(input.trim())) {
-                        is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
-                        is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
-                        com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
-                            errorMsg = "Could not recognize a valid MCGT2 turn code or MCGJ2 invite."
+                    onImportRaw(input.trim()) { result ->
+                        when (result) {
+                            is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
+                            is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
+                            com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
+                                errorMsg = "Could not recognize a valid MCGT2 turn code or MCGJ2 invite."
+                        }
                     }
                 },
                 enabled = input.isNotBlank()

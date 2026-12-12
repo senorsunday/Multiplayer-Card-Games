@@ -108,7 +108,8 @@ enum class ConnectionRefusal(val message: String) {
     UNKNOWN_SEAT("That Seat isn't at this table."),
     SAME_CONNECTION("That Seat already uses this connection."),
     MATCH_PAUSED("The Match is paused until a human Player reconnects."),
-    SPLIT_TABLE_FULL("Split Table fits at most four Players on one screen.")
+    SPLIT_TABLE_FULL("Split Table fits at most four Players on one screen."),
+    MIXED_LOCAL_MODES("Local Seats on one screen must all use Pass-and-Play or all use Split Table.")
 }
 
 /** Validates a whole table's per-seat connections before a Match starts. */
@@ -131,6 +132,11 @@ object SeatConnectionPolicy {
         if (connections.count { it.value == ConnectionKind.SPLIT_TABLE } > MAX_SPLIT_TABLE_SEATS) {
             problems += ConnectionRefusal.SPLIT_TABLE_FULL
         }
+        if (mixesLocalModes(connections)) problems += ConnectionRefusal.MIXED_LOCAL_MODES
         return problems.toList()
     }
+
+    /** One screen plays either Pass-and-Play or Split Table, never both at once. */
+    fun mixesLocalModes(connections: Map<Int, ConnectionKind>): Boolean =
+        connections.values.filter { it.isLocal }.toSet().size > 1
 }

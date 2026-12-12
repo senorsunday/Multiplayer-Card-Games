@@ -344,13 +344,20 @@ class HubSession(
     }
 
     fun letAiHold(seat: Int, holding: Boolean) {
+        // Holding is separate from joining: give the Seat back and it waits for its Player again.
         controller.setSeatBotTakeover(seat, holding)
-        if (holding) awaitingFirstJoin -= seat
         broadcastViews()
         changed()
     }
 
     private fun handle(events: List<ConnectionEvent>) {
+        // Every live Guest sees a switch's effects (a bot hold lifted, a Seat now local) right away.
+        if (events.any { it is ConnectionEvent.SwitchApplied || it is ConnectionEvent.SeatResumed }) {
+            try { handleEach(events) } finally { broadcastViews() }
+        } else handleEach(events)
+    }
+
+    private fun handleEach(events: List<ConnectionEvent>) {
         for (ev in events) when (ev) {
             is ConnectionEvent.SwitchApplied -> {
                 // The Seat's old link no longer speaks for it.
@@ -416,6 +423,8 @@ class HubSession(
             val linkKey = linkKey(link, peerId)
             val seat = relay.seatFor(linkKey) ?: return
             handle(switcher.onDisconnected(seat, Browser.nowMs()))
+            // A direct invite's channel can't be reused: retire it so Connections offers a fresh one.
+            if (link is RtcLink) retireRtcInvite(seat, link)
             changed()
         }
 
@@ -466,8 +475,22 @@ class HubSession(
             else relayError = "This browser couldn't create a WebRTC invite"
             changed()
         }
+        // ICE failed or the reply never opened a channel: let the Hub make a new invite.
+        link.onAttemptFailed = {
+            retireRtcInvite(seat, link)
+            relayError = "The direct invite couldn't connect. Create a new invite and try again."
+            changed()
+        }
         rtcLinks[seat] = link
         relay.bind(link.linkId, seat)
+    }
+
+    /** Drops [seat]'s direct invite [link] (if it is still the current one), so a new one can be made. */
+    private fun retireRtcInvite(seat: Int, link: RtcLink) {
+        if (rtcLinks[seat] !== link) return
+        rtcLinks.remove(seat)
+        rtcOffers.remove(seat)
+        link.close()
     }
 
     fun completeRtcInvite(seat: Int, answer: String, onResult: (Boolean) -> Unit) {
@@ -524,9 +547,9 @@ class HubSession(
         }
         val before = controller.dealNumber
         // The Hub shuffles the next Deal itself: a Guest that chose the shuffle would know every hand.
-        val action = if (move.encodedAction.startsWith("ACT:${move.seatIndex}:NEXT_DEAL")) {
-            "ACT:${move.seatIndex}:NEXT_DEAL:${nonZeroSeed()}"
-        } else move.encodedAction
+        // The gate accepted this parse, so the engine runs exactly what was checked.
+        val parsed = RemoteMoveGate.parse(move.encodedAction) ?: return
+        val action = parsed.forHub(hubSeed = nonZeroSeed())
         val ok = controller.applySerializedAction(action)
         if (!ok) {
             // The Guest waits for an answer before it can move again.
@@ -544,8 +567,9 @@ class HubSession(
             broadcastViews()
             return
         }
-        broadcastViews()
+        // Switches that reached their Safe Point apply first, so the views sent show them.
         applyReachedSafePoints(Browser.nowMs())
+        broadcastViews()
     }
 
     private fun forEachLinkedPeer(block: (PeerLink, String, Int) -> Unit) {

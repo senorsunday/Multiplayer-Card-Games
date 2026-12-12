@@ -87,6 +87,14 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
 
     fun member(kind: TransportChannelKind): PeerTransport? = members[kind]
 
+    /**
+     * Whether [peerId] has a live route right now. A disconnect reported for a peer that is routed
+     * again was overtaken by a newer link (its greeting got in first) and is stale.
+     */
+    fun isRouted(peerId: String): Boolean = synchronized(routeLock) {
+        heardOn[peerId]?.let { members.containsKey(it) } == true
+    }
+
     fun memberKinds(): Set<TransportChannelKind> = members.keys.toSet()
 
     /** The member [peerId] is reachable on, if any. */
