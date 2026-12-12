@@ -4749,9 +4749,15 @@ class AppViewModel(
     }
 
     private fun handleApprovedHouseRuleProposal(key: String, value: String) {
-        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
-        val updated = active.controller.ruleset.withHouseRule(key, value)
-        active.controller.applyUpdatedRulesetForNextDeal(updated)
+        // Under the table locks, so a mixed-table rebuild finishes first and the change lands on the
+        // table it installed, not on the one being replaced.
+        val applied = withTableMoveLocks {
+            val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return@withTableMoveLocks false
+            val updated = active.controller.ruleset.withHouseRule(key, value)
+            active.controller.applyUpdatedRulesetForNextDeal(updated)
+            true
+        }
+        if (!applied) return
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
         notifyWebStateChanged()
     }
