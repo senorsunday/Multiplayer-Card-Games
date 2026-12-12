@@ -2074,15 +2074,27 @@ class AppViewModel(
         val hub = activeMixedHub ?: return
         if (_uiState.value.screen !is AppScreen.ActiveTable) return
         if (!sessionCoordinator.roomState.value.isHost) return
-        // Under the table locks, so a switch back to the Browser Host can't return the parked token
-        // between forgetting the Seat's Player and dropping that token.
+        // One step under the table locks: a switch back to the Browser Host can't return the parked
+        // token midway, and the former Player's key loses the Seat on the Hub, the table and the
+        // session together, so a reconnect in between can't still see the Seat's hand or move for it.
         val released = withTableMoveLocks {
-            hub.releaseSeat(seatIndex)?.also {
-                // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
-                parkedBrowserTokens.remove(seatIndex)
+            sessionCoordinator.withTakeoverLock {
+                hub.releaseSeat(seatIndex)?.also { key ->
+                    // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
+                    parkedBrowserTokens.remove(seatIndex)
+                    if (key.isNotEmpty()) {
+                        sessionCoordinator.cancelPendingTakeover(key)
+                        (_uiState.value.screen as? AppScreen.ActiveTable)?.let { active ->
+                            val placeholder = hub.placeholderPeerId(seatIndex)
+                            rebuildMixedSeatsLocked(active) { s ->
+                                if (s.seatIndex == seatIndex && s.peerId == key) s.copy(peerId = placeholder) else s
+                            }
+                        }
+                    }
+                }
             }
         } ?: return
-        if (released.isNotEmpty()) sessionCoordinator.cancelPendingTakeover(released)
+        if (released.isNotEmpty()) publishSeatViews(resendAll = true)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
     }
