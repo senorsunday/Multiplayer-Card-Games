@@ -1688,6 +1688,8 @@ class AppViewModel(
             browserTokenToSeat.values.forEach { (seat, _) -> hub.markBrowserJoined(seat) }
         }
         val composite = ensureHubComposite(preset, ruleset, seats.size, hub)
+        // A reused table's last Match may have pinned keys to connections: this Match binds afresh.
+        composite.clearPins()
         startRequiredSeatTransports(hub, composite, preset)
 
         // Players already in the room take the Seats that match the connection they came in on.
@@ -3777,7 +3779,8 @@ class AppViewModel(
         val me = _uiState.value.profile.publicKeyHex
         val peers = sessionCoordinator.connectedPeerIds() + resendTo
         for (peer in peers) {
-            if (peer.isBlank() || peer == me || peer.startsWith("web-seat-")) continue
+            // A placeholder isn't a device: a link that claims one gets no Seat's view.
+            if (peer.isBlank() || peer == me || MixedSeatHub.isPlaceholderPeerId(peer)) continue
             val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == peer }?.seatIndex ?: SeatViews.SPECTATOR
             val view = runCatching { SeatViews.forSeat(controller, seat) }.getOrNull() ?: continue
             val key = (view.view.contentHashCode() * 31 + view.position) * 31 + view.dealNumber

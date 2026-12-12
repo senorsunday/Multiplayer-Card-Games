@@ -262,6 +262,11 @@ class MixedSeatHub(
     companion object {
         const val HUB_SEAT = 0
 
+        private val PLACEHOLDER_PREFIXES = listOf("local-human-", "web-seat-", "turn-seat-", "awaiting-seat-")
+
+        /** Whether [peerId] is a Seat's placeholder ([placeholderPeerId]) rather than a Player's key. */
+        fun isPlaceholderPeerId(peerId: String): Boolean = PLACEHOLDER_PREFIXES.any { peerId.startsWith(it) }
+
         /** The Hub-side transport a Live Seat Connection needs, or null for Local and turn-code Seats. */
         fun liveTransportFor(kind: ConnectionKind?): TransportChannelKind? = when (kind) {
             ConnectionKind.SAME_WIFI -> TransportChannelKind.LOCAL_LAN

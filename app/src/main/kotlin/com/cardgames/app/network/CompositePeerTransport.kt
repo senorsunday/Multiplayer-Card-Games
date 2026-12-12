@@ -50,6 +50,8 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         val previous = members.put(kind, member)
         member.setMessageListener { from, msg ->
             if (members[kind] !== member) return@setMessageListener
+            // A Seat's placeholder is not anyone's key: a link claiming one is never heard.
+            if (MixedSeatHub.isPlaceholderPeerId(from)) return@setMessageListener
             if (from.isNotBlank()) {
                 val admitted = synchronized(routeLock) {
                     val pin = pinned[from]
@@ -113,6 +115,11 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         }
     }
 
+    /** A new Match on this table: the last Match's Seats no longer tie anyone to a connection. */
+    fun clearPins() {
+        synchronized(routeLock) { pinned.clear() }
+    }
+
     /** [peerId]'s Seat moved on or was handed on: it may be admitted on another connection again. */
     fun unpinRoute(peerId: String) {
         synchronized(routeLock) { pinned.remove(peerId) }
@@ -130,6 +137,8 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
 
     /** The member [peerId] is reachable on, if any. */
     fun kindOf(peerId: String): TransportChannelKind? {
+        // Nothing is sent to a placeholder, even if some link claims that name.
+        if (MixedSeatHub.isPlaceholderPeerId(peerId)) return null
         pinned[peerId]?.let { return it.takeIf { k -> members.containsKey(k) } }
         return heardOn[peerId]?.takeIf { members.containsKey(it) }
             ?: members.entries.firstOrNull { peerId in it.value.connectedPeerIds() }?.key
