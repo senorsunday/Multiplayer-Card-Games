@@ -218,6 +218,22 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aBrowserSeatEmptiedByAStoppedBrowserHostIsStillKeptOnASwitch() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST, 2 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.markBrowserSeatsWaiting())
+        assertTrue("a browser can still rejoin it with the table PIN", 1 in hub.awaitingSeats())
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.requestSwitch(2, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertFalse("a Seat no browser ever joined stays open", hub.isHeldForItsPlayer(2))
+        assertEquals("the first device takes only the open Seat", 2, hub.bindLivePeer("mallory", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
     fun aBrowserPlayersSeatSwitchedToTurnCodesIsntTakenByTheFirstSigner() {
         val hub = MixedSeatHub(
             mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),

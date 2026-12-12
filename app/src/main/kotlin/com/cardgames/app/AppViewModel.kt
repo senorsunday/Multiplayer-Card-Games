@@ -4132,6 +4132,21 @@ class AppViewModel(
         val change = _uiState.value.pendingKeyChange ?: return null
         _uiState.update { it.copy(pendingKeyChange = null) }
         val seat = change.seatIndex
+        val hub = activeMixedHub
+        if (seat == null || hub == null) return acceptKeyChangeLocked(change)
+        // On a mixed table the swap, the import and any rollback are one step for movers and live
+        // binds, and the approval holds only while the Seat still plays by turn code: a Seat that has
+        // since moved to a live connection mustn't become bindable by the new key.
+        return withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                if (!hub.isTurnCodeSeat(seat)) rejectImport("That key change no longer applies: the Seat changed connection.")
+                else acceptKeyChangeLocked(change)
+            }
+        }
+    }
+
+    private fun acceptKeyChangeLocked(change: PendingKeyChange): String? {
+        val seat = change.seatIndex
         val swapped = swapSigner(change, from = change.oldKey, to = change.newKey)
         if (swapped != null) return rejectImport(swapped)
         lastImportRejection = null
