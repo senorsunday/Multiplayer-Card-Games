@@ -541,11 +541,12 @@ object GameBalanceEstimator {
             }
             out.add("trumpMode", title("trumpMode", "trumpMode"), delta)
         }
-        if (has("mustBreakTrump") && !ruleset.boolRule("mustBreakTrump", true)) {
-            out.add("mustBreakTrump", title("mustBreakTrump", "mustBreakTrump"), BalanceDelta(strategy = -1))
+        // Holding trumps back until they're broken adds planning. Missing means off, as in the engine.
+        if (has("mustBreakTrump") && ruleset.boolRule("mustBreakTrump", false)) {
+            out.add("mustBreakTrump", title("mustBreakTrump", "mustBreakTrump"), BalanceDelta(strategy = 1))
         }
-        // Bowers make two more cards top trumps, so whoever is dealt them gains a lot.
-        if (on("bowersEnabled")) out.add("bowersEnabled", title("bowersEnabled", "bowersEnabled"), BalanceDelta(luck = 1))
+        // Bowers make two more cards top trumps, so whoever is dealt them gains a lot. No trump, no bowers.
+        if (on("bowersEnabled") && textOf("trumpMode", "FIXED") != "NO_TRUMP") out.add("bowersEnabled", title("bowersEnabled", "bowersEnabled"), BalanceDelta(luck = 1))
         // Shooting the moon costs only the shooter, so a failed try is less risky.
         if (has("shootTheMoonMode") && textOf("shootTheMoonMode", "ADD_OTHERS") == "SUBTRACT_SELF") {
             out.add("shootTheMoonMode", title("shootTheMoonMode", "shootTheMoonMode"), BalanceDelta(strategy = 1))
@@ -561,7 +562,10 @@ object GameBalanceEstimator {
             out.add("rankingSystem", title("rankingSystem", "rankingSystem"), delta)
         }
         // Being knocked out for good makes every bet count.
-        if (has("bankruptcyMode") && textOf("bankruptcyMode", "UNLIMITED_REBUY") == "ELIMINATE") {
+        // Only tables that keep chips between deals (a starting stack above 0) can knock anyone out.
+        if (has("bankruptcyMode") && textOf("bankruptcyMode", "UNLIMITED_REBUY") == "ELIMINATE" &&
+            TableEngineRouting.engineFor(preset, ruleset) == TableEngine.POKER && ruleset.startingPlayChips > 0L
+        ) {
             out.add("bankruptcyMode", title("bankruptcyMode", "bankruptcyMode"), BalanceDelta(strategy = 1, bluffing = 1))
         }
 
@@ -575,7 +579,8 @@ object GameBalanceEstimator {
         if (has("scopaSweepBonus") && intOf("scopaSweepBonus", 1) >= 2) {
             out.add("scopaSweepBonus", title("scopaSweepBonus", "scopaSweepBonus"), BalanceDelta(luck = 1))
         }
-        if (has("doubleAtSevenPoints") && !ruleset.boolRule("doubleAtSevenPoints", true)) {
+        // Koi-Koi's doubling; Go-Stop scores without it.
+        if (has("doubleAtSevenPoints") && preset.id != "go-stop-hwatu" && !ruleset.boolRule("doubleAtSevenPoints", true)) {
             out.add("doubleAtSevenPoints", title("doubleAtSevenPoints", "doubleAtSevenPoints"), BalanceDelta(luck = -1))
         }
 

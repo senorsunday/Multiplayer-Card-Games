@@ -98,10 +98,25 @@ class GameBalanceTest {
         val hearts = preset("hearts")
         val turnedUp = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("trumpMode", "TURNED_UP"))
         assertTrue(turnedUp.adjusted.luck > turnedUp.base.luck)
-        val bowers = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("bowersEnabled", "true"))
+        // Hearts has no trump, so bowers can't apply there.
+        assertFalse(GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("bowersEnabled", "true")).isAdjusted)
+        val whist = preset("whist")
+        val bowers = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("bowersEnabled", "true"))
         assertTrue(bowers.adjusted.luck > bowers.base.luck)
-        val noBreak = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("mustBreakTrump", "false"))
-        assertTrue(noBreak.adjusted.strategy < noBreak.base.strategy)
+        // Whist leaves mustBreakTrump out, which the engine reads as off: turning it on is the change.
+        assertFalse(GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "false")).isAdjusted)
+        val mustBreak = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "true"))
+        assertTrue(mustBreak.adjusted.strategy > mustBreak.base.strategy)
+
+        // Elimination only counts when chips carry over between deals.
+        val holdem = preset("texas-holdem")
+        val noChips = holdem.defaultRuleset.copy(startingPlayChips = 0L).withHouseRule("bankruptcyMode", "ELIMINATE")
+        assertTrue(GameBalanceEstimator.estimate(holdem, noChips).changes.none { it.id == "bankruptcyMode" })
+
+        // Go-Stop scores without Koi-Koi's doubling.
+        val goStop = preset("go-stop-hwatu")
+        assertTrue(GameBalanceEstimator.estimate(goStop, goStop.defaultRuleset.withHouseRule("doubleAtSevenPoints", "false"))
+            .changes.none { it.id == "doubleAtSevenPoints" })
 
         val goFish = preset("go-fish")
         val lies = GameBalanceEstimator.estimate(goFish, goFish.defaultRuleset.withHouseRule("goFishNoBluff", "false"))
@@ -176,6 +191,8 @@ class GameBalanceTest {
         for (vis in snap.visibleSeatCards) {
             assertEquals(ctrl.snapshot(defaultViewerSeat = vis.seatIndex, forceViewerSeat = true).handCards, vis.cards)
         }
+        // A spectator has no hand of its own, so every hand shows.
+        assertEquals(setOf(0, 1, 2, 3), ctrl.snapshot(defaultViewerSeat = 0, isSpectator = true).visibleSeatCards.map { it.seatIndex }.toSet())
         val closed = TableMatchController("closed", whist, whist.defaultRuleset, PlayMode.SOLO_AI, seats, Random(5))
         assertTrue(closed.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
     }
