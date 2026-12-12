@@ -1954,10 +1954,11 @@ class AppViewModel(
             } else {
                 revokeBrowserReservations(seat)
             }
-            if (ev.to == browserKind && hub.isHeldForItsPlayer(seat)) {
-                // Only a Seat still kept for its Player gets its parked token back. If a Browser Host
-                // stop threw the token away, the Seat waits for the table PIN like any other it emptied.
-                if (unparkBrowserReservations(seat)) hub.returnToItsBrowserPlayer(seat) else hub.reopenToBrowserPin(seat)
+            // Only a Seat still kept for its Player gets its parked token back. If a Browser Host stop
+            // threw the token away, nothing proves who its Player is: it stays kept until the Hub's
+            // Player hands it on, since the table PIN alone admits a Guest, not that Player (ADR 0001).
+            if (ev.to == browserKind && hub.isHeldForItsPlayer(seat) && unparkBrowserReservations(seat)) {
+                hub.returnToItsBrowserPlayer(seat)
             }
             // The former owner's grace timer mustn't hand the Seat to an AI after it moved on. The
             // reassignment runs under the timer's lock, so a timer already deciding sees the new owner.
