@@ -2049,12 +2049,14 @@ class AppViewModel(
             sessionCoordinator.withTakeoverLock {
                 if (!sessionCoordinator.reachesAsPlayerNow(peerId)) return@withTakeoverLock null
                 val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTakeoverLock null
-                seat to rebuildMixedSeats(active) { s ->
+                val rebuilt = rebuildMixedSeats(active) { s ->
                     if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
                 }
+                // Still under the locks, so no other rebuild can copy the old hold onto a newer table.
+                rebuilt.setSeatBotTakeover(seat, false)
+                seat to rebuilt
             }
         } ?: return
-        rebuilt.setSeatBotTakeover(seat, false)
         sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
         publishSeatViews(resendAll = true)
         _uiState.update { it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") }
