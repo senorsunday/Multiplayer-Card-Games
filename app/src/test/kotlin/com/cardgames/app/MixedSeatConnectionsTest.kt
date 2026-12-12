@@ -524,8 +524,52 @@ class MixedSeatConnectionsTest {
             assertFalse(stale.ok)
             assertNull(stale.token)
             // Switched back to the Browser Host, the Seat is Mallory's again through the same token.
+            // Her page polls /api/state throughout: every answer has her Seat or says the token is
+            // parked, never neither (which would make the page drop the token).
             while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 18) assertTrue(host.triggerTurnTimeoutAutoPlay())
-            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+            val server = com.cardgames.app.network.LocalWebHostServer(indexHtmlProvider = { ByteArray(0) }, bridge = bridge)
+            val started = java.util.concurrent.CountDownLatch(1)
+            val port = java.util.concurrent.atomic.AtomicInteger(-1)
+            server.start(preferredPort = 0, bindAddress = java.net.InetAddress.getByName("127.0.0.1"),
+                onStarted = { p, _ -> port.set(p); started.countDown() }, onError = { started.countDown() })
+            try {
+                assertTrue(started.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                assertTrue(port.get() > 0)
+                fun pollState(): org.json.JSONObject {
+                    val conn = java.net.URL("http://127.0.0.1:${port.get()}/api/state?token=${joined.token}")
+                        .openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 3000
+                    conn.readTimeout = 3000
+                    return org.json.JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                }
+                val whileParked = pollState()
+                assertTrue(whileParked.isNull("seatIndex"))
+                assertTrue(whileParked.getBoolean("parked"))
+                assertFalse("a parked token sees no hand", whileParked.optJSONObject("match")?.has("handCards") == true &&
+                    whileParked.getJSONObject("match").getJSONArray("handCards").length() > 0)
+                val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+                val neither = java.util.concurrent.atomic.AtomicInteger(0)
+                val polls = java.util.concurrent.atomic.AtomicInteger(0)
+                val poller = Thread {
+                    while (!stop.get()) {
+                        val st = runCatching { pollState() }.getOrNull() ?: continue
+                        polls.incrementAndGet()
+                        if (st.isNull("seatIndex") && !st.getBoolean("parked")) neither.incrementAndGet()
+                    }
+                }.apply { start() }
+                while (polls.get() < 3) Thread.sleep(5)
+                assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+                val after = polls.get()
+                while (polls.get() < after + 3) Thread.sleep(5)
+                stop.set(true)
+                poller.join(5000)
+                assertEquals("no poll answered with neither a Seat nor parked", 0, neither.get())
+                val back = pollState()
+                assertEquals(1, back.getInt("seatIndex"))
+                assertFalse(back.getBoolean("parked"))
+            } finally {
+                server.stop()
+            }
             assertEquals(1, bridge.resolveSeatForToken(joined.token!!)?.first)
             assertFalse(bridge.isParkedToken(joined.token!!))
 
