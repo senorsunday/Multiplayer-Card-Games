@@ -115,9 +115,15 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         }
     }
 
-    /** A new Match on this table: the last Match's Seats no longer tie anyone to a connection. */
+    /**
+     * The table is back in its lobby, or a new Match starts: the last Match's Seats no longer tie anyone
+     * to a connection. A route a pin forced is forgotten too, so each key is reached where it speaks next.
+     */
     fun clearPins() {
-        synchronized(routeLock) { pinned.clear() }
+        synchronized(routeLock) {
+            for ((peer, kind) in pinned) heardOn.remove(peer, kind)
+            pinned.clear()
+        }
     }
 
     /** [peerId]'s Seat moved on or was handed on: it may be admitted on another connection again. */
