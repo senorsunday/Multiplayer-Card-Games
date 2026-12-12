@@ -85,6 +85,8 @@ class MultiplayerSessionCoordinator(
     }
 
     private val pendingTakeovers = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+    /** The disconnect each pending takeover belongs to; a timer acts only while its own is current. */
+    private val takeoverTokens = java.util.concurrent.ConcurrentHashMap<String, Any>()
 
     /**
      * Held while a disconnect is accepted, while a takeover timer decides and announces, and while a
@@ -100,6 +102,7 @@ class MultiplayerSessionCoordinator(
 
     /** Stops [peerId]'s pending AI takeover (their Seat moved on, or they came back). */
     fun cancelPendingTakeover(peerId: String) {
+        takeoverTokens.remove(peerId)
         pendingTakeovers.remove(peerId)?.invoke()
     }
 
@@ -651,8 +654,14 @@ class MultiplayerSessionCoordinator(
             statusMessage = "$name disconnected. Their Seat is held for them for now."
         )
         cancelPendingTakeover(droppedPeerId)
+        // This disconnect's own timer: one left over from an earlier drop (already waiting for the
+        // lock when it was cancelled) finds a newer handle here and does nothing.
+        val token = Any()
+        takeoverTokens[droppedPeerId] = token
         pendingTakeovers[droppedPeerId] = scheduleAfter(takeoverGraceMs) {
             synchronized(takeoverLock) {
+                if (takeoverTokens[droppedPeerId] !== token) return@scheduleAfter
+                takeoverTokens.remove(droppedPeerId)
                 pendingTakeovers.remove(droppedPeerId)
                 val now = _roomState.value
                 if (activeMatchId != matchId || droppedPeerId !in now.disconnectedPeerIds) return@scheduleAfter

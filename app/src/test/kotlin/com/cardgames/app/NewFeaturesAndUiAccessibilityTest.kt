@@ -121,6 +121,38 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
+    fun anEarlierDropsTimerCannotEndALaterDropsGrace() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        val timers = mutableListOf<() -> Unit>()
+        // Each timer's cancel handle does nothing, as when the task already started and waits for the lock.
+        hostCoord.scheduleAfter = { _, task -> timers += task; {} }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        hub.simulateReconnect("guest-key")
+        guestCoord.requestResync("match-1")
+        hub.simulateDisconnect("guest-key")
+        assertTrue("each drop starts its own grace", timers.size >= 2)
+        timers.first()()
+        assertEquals("the first drop's timer is stale", 0, takeovers)
+        timers.last()()
+        assertEquals("the latest drop's grace runs out", 1, takeovers)
+    }
+
+    @Test
     fun endToEndP2pSpectatorReadyChecksDropInVotingResyncAndSwitchGame() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")

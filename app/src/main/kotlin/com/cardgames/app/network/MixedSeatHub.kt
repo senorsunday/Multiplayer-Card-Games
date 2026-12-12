@@ -131,6 +131,17 @@ class MixedSeatHub(
     }
 
     /**
+     * The Hub's Player lets someone else take [seat]: it forgets the Seat's Player, so the next device
+     * (or browser) that joins on its connection takes it. Only a live Seat still waiting for its Player
+     * can be released. Returns the key it forgot, or null if nothing changed.
+     */
+    @Synchronized
+    fun releaseSeat(seat: Int): String? {
+        if (seat == HUB_SEAT || seat !in awaiting) return null
+        return seatOwner.remove(seat)
+    }
+
+    /**
      * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
      * must come from the same key. Returns false if another key already owns the Seat.
      */

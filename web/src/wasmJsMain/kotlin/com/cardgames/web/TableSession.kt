@@ -345,6 +345,9 @@ class HubSession(
         return (ev as? ConnectionEvent.SwitchRefused)?.reason?.message
     }
 
+    /** Seats whose Player's key came from a direct invite's greeting, which doesn't prove it. */
+    private val unprovenOwners = mutableSetOf<Int>()
+
     /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
     fun hasPlayer(seat: Int): Boolean = seat in seatOwner
 
@@ -354,6 +357,7 @@ class HubSession(
      */
     fun releaseSeat(seat: Int) {
         seatOwner.remove(seat) ?: return
+        unprovenOwners -= seat
         joinNotice = null
         relay.linkFor(seat)?.let { key ->
             // The Seat's link is going: count it as a disconnect (a hold, or the all-away pause) before
@@ -536,15 +540,25 @@ class HubSession(
                     link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
                     return
                 }
+                if (key in greeted) {
+                    // A link names its Player once, when the Hub admits it; a later greeting can't
+                    // change who owns the Seat. It only asks for the view again.
+                    sendView(link, peerId, seat, force = true)
+                    return
+                }
                 if (link is RtcLink) {
                     // A direct invite is the Hub's own choice of who plays the Seat: it made the invite
                     // for this Seat and pasted this answer back. Whoever answered is now its Player.
                     val previous = seatOwner[seat]
-                    if (previous != null && previous != message.peerId) {
+                    // Said even when the claimed key matches: a greeting can claim any key.
+                    if (previous != null) {
                         joinNotice = "${seatName(seat)}'s Seat is now played by whoever answered its direct invite."
                     }
                     link.remotePeerId = message.peerId
                     seatOwner[seat] = message.peerId
+                    // That key is only claimed: nothing proved the answerer holds it. It labels the
+                    // Seat's views, but never lets anyone take the Seat on another connection.
+                    unprovenOwners += seat
                 } else {
                     seatOwner.getOrPut(seat) { message.peerId }
                 }
@@ -567,7 +581,7 @@ class HubSession(
     private fun claimSeatFor(link: PeerLink, transportPeer: String, helloPeerId: String): Int? {
         if (link !is RelayLink || transportPeer != helloPeerId) return null
         val relaySeats = switcher.currentConnections().filterValues { it == ConnectionKind.RELAY_ROOM_CODE }.keys.sorted()
-        val seat = relaySeats.firstOrNull { seatOwner[it] == helloPeerId }
+        val seat = relaySeats.firstOrNull { seatOwner[it] == helloPeerId && it !in unprovenOwners }
             ?: relaySeats.firstOrNull { it !in seatOwner && relay.linkFor(it) == null }
             ?: return null
         relay.bind(linkKey(link, transportPeer), seat)

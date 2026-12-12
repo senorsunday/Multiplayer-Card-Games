@@ -106,6 +106,8 @@ data class SeatConnectionsView(
     val localSeats: Set<Int> = emptySet(),
     /** Live Seats whose Player hasn't joined yet; the table waits for them unless an AI holds the Seat. */
     val waitingSeats: Set<Int> = emptySet(),
+    /** Waiting Seats that still belong to a Player; only the Hub can let someone else take one. */
+    val ownedWaitingSeats: Set<Int> = emptySet(),
     /** Seats whose connection couldn't start on the Hub (say, a permission was missing); the Hub can retry. */
     val failedSeats: Set<Int> = emptySet()
 )
@@ -1882,6 +1884,7 @@ class AppViewModel(
             turnCodeSeats = hub.turnCodeSeats(),
             localSeats = hub.localSeats(),
             waitingSeats = hub.awaitingSeats(),
+            ownedWaitingSeats = hub.awaitingSeats().filterTo(linkedSetOf()) { hub.ownerOf(it) != null },
             failedSeats = hub.connections().filterValues { kind -> MixedSeatHub.liveTransportFor(kind)?.let { it in failedSeatTransports } == true }.keys
         )
     }
@@ -1986,6 +1989,21 @@ class AppViewModel(
         active.controller.setSeatBotTakeover(seatIndex, holding)
         sessionCoordinator.broadcastBotTakeover(active.controller.matchId, seatIndex, botHolding = holding)
         _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+        refreshSeatConnectionsView()
+        notifyWebStateChanged()
+    }
+
+    /**
+     * The Hub's Player lets someone else take [seatIndex], which is waiting for a Player who switched
+     * connections: the next device or browser to join it takes the Seat. The PIN or room code alone
+     * never hands a Player's Seat to someone else.
+     */
+    fun releaseMixedSeat(seatIndex: Int) {
+        val hub = activeMixedHub ?: return
+        if (_uiState.value.screen !is AppScreen.ActiveTable) return
+        if (!sessionCoordinator.roomState.value.isHost) return
+        val released = hub.releaseSeat(seatIndex) ?: return
+        sessionCoordinator.cancelPendingTakeover(released)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
     }
@@ -3628,7 +3646,10 @@ class AppViewModel(
     private fun isBrowserClaimableSeat(seat: Seat): Boolean =
         activeMixedHub?.let { hub ->
             // On a mixed table only Seats set to Wi-Fi Browser Host take browser guests.
-            !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST
+            // A Seat that still has its Player (it switched here from another connection) waits for
+            // the Hub to let someone else take it: the table PIN alone doesn't hand over a Player's Seat.
+            !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST &&
+                hub.ownerOf(seat.seatIndex) == null
         } ?: (!seat.isAi &&
             seat.peerId != _uiState.value.profile.publicKeyHex &&
             (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
@@ -3782,7 +3803,19 @@ class AppViewModel(
             return validBrowserSeatForToken(token)
         }
 
-        override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult {
+        // Under the reservation lock, which a connection switch takes to revoke a Seat's tokens.
+        override fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
+            synchronized(browserTokenToSeat) {
+                val seat = resolveSeatForToken(token) ?: return@synchronized null
+                seat to currentTableSnapshotForSeat(seat.first)
+            }
+
+        // The token is checked and the move made under the reservation lock: a connection switch
+        // that revokes this Seat's tokens waits, so a checked token can't act after it moved on.
+        override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult =
+            synchronized(browserTokenToSeat) { submitBrowserPlayCardsLocked(token, cardIds) }
+
+        private fun submitBrowserPlayCardsLocked(token: String, cardIds: List<Int>): CardWebActionResult {
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
@@ -3813,7 +3846,12 @@ class AppViewModel(
             return CardWebActionResult(true)
         }
 
-        override fun submitBrowserAction(token: String, actionId: String): CardWebActionResult {
+        // The token is checked and the move made under the reservation lock: a connection switch
+        // that revokes this Seat's tokens waits, so a checked token can't act after it moved on.
+        override fun submitBrowserAction(token: String, actionId: String): CardWebActionResult =
+            synchronized(browserTokenToSeat) { submitBrowserActionLocked(token, actionId) }
+
+        private fun submitBrowserActionLocked(token: String, actionId: String): CardWebActionResult {
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
