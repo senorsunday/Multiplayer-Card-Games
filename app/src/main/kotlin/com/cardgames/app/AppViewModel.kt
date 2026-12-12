@@ -1959,6 +1959,9 @@ class AppViewModel(
             val notice = when {
                 ev.to.isLocal -> "$name now plays on this screen. Hand the device over before they look."
                 hub.isTurnCodeSeat(seat) -> "$name now plays by turn code."
+                ev.to == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST && hub.ownerOf(seat) != null ->
+                    // A browser can't prove it is the same Player's device, so the PIN alone doesn't give it the Seat.
+                    "$name now plays in a browser. When they have opened the table link, tap \"Let someone else take this Seat\" so their browser can take it."
                 else -> "$name now plays over ${ev.to.label}. Their Seat waits for them to join, or you can let an AI hold it."
             }
             // Everyone learns the Seat's new owner; the old device stops speaking for it.
@@ -1978,7 +1981,9 @@ class AppViewModel(
 
     /** Rebuilds the table with changed Seats (same seed and moves), keeping this screen's Seats. */
     private fun rebuildMixedSeats(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController =
-        withTableMoveLocks { rebuildMixedSeatsLocked(active, change) }
+        // The takeover lock too (last, in the usual order): a grace timer that holds a Seat for an AI
+        // waits for the new table, so its hold lands there instead of on the table being replaced.
+        withTableMoveLocks { sessionCoordinator.withTakeoverLock { rebuildMixedSeatsLocked(active, change) } }
 
     private fun rebuildMixedSeatsLocked(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController {
         val hub = activeMixedHub
