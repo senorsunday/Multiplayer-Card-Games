@@ -107,11 +107,14 @@ class MultiplayerSessionCoordinator(
     }
 
     /**
-     * Whether [peerId] reaches us now and no drop of theirs is on record. Call it under
+     * Whether [peerId] reaches us now as a Player: no drop of theirs on record, not a Spectator. Call it under
      * [withTakeoverLock], so a drop can't be accepted between this answer and acting on it.
      */
-    fun reachesAsPlayerNow(peerId: String): Boolean =
-        stillReaches(peerId) && peerId !in _roomState.value.disconnectedPeerIds
+    fun reachesAsPlayerNow(peerId: String): Boolean {
+        val room = _roomState.value
+        return stillReaches(peerId) && peerId !in room.disconnectedPeerIds &&
+            room.spectators.none { it.peerId == peerId }
+    }
 
     /** Whether [peerId] still reaches us, on any connection. */
     private fun stillReaches(peerId: String): Boolean {
@@ -733,7 +736,8 @@ class MultiplayerSessionCoordinator(
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 // Only a Player's return ends their drop's grace (below); a Spectator greeting leaves it running.
                 var greetingReachesNow = false
-                if (msg.isSpectator) {
+                // Under the takeover lock too, so a Seat bind's check can't read the role mid-change.
+                if (msg.isSpectator) synchronized(takeoverLock) {
                     _roomState.update { state ->
                         if (state.spectators.none { it.peerId == msg.peerId } && state.spectators.size >= MAX_PEERS_OR_SPECTATORS) {
                             state

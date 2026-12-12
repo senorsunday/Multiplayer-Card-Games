@@ -40,6 +40,23 @@ class MixedSeatHub(
      */
     private val awaiting = initial.filterValues { it.cadence == ConnectionCadence.LIVE }.keys.toMutableSet()
 
+    /** Wi-Fi Browser Host Seats a browser Player has joined. Browsers carry no key, so no owner is recorded. */
+    private val browserJoined = mutableSetOf<Int>()
+
+    /**
+     * Seats whose browser Player switched them to another connection. Nobody's key is known to bind
+     * them to, so nobody takes them until the Hub lets someone else take the Seat ([releaseSeat]).
+     */
+    private val heldForItsPlayer = mutableSetOf<Int>()
+
+    @Synchronized
+    fun isHeldForItsPlayer(seat: Int): Boolean = seat in heldForItsPlayer
+
+    /** Seats that still have a Player the Hub could let someone else replace. */
+    @Synchronized
+    fun releasableSeats(): Set<Int> =
+        awaiting.filterTo(linkedSetOf()) { seatOwner[it] != null } + heldForItsPlayer
+
     @Synchronized
     fun connections(): Map<Int, ConnectionKind> = switcher.currentConnections()
 
@@ -93,7 +110,7 @@ class MixedSeatHub(
         fun fits(s: Int): Boolean {
             val kind = connectionOf(s)
             // A Seat that has a Player waits for that Player; only the Hub hands it to someone else.
-            return seatOwner[s] == null && kind != ConnectionKind.WIFI_BROWSER_HOST &&
+            return seatOwner[s] == null && s !in heldForItsPlayer && kind != ConnectionKind.WIFI_BROWSER_HOST &&
                 (transport == null || liveTransportFor(kind) == transport)
         }
         // A Seat the Player claimed in the lobby comes first, if it is waiting on their connection.
@@ -108,7 +125,8 @@ class MixedSeatHub(
     /** A browser Player registered for [seat] through the Wi-Fi Browser Host; the Seat stops waiting. */
     @Synchronized
     fun markBrowserJoined(seat: Int): Boolean {
-        if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST) return false
+        if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST || seat in heldForItsPlayer) return false
+        browserJoined += seat
         return awaiting.remove(seat)
     }
 
@@ -119,6 +137,7 @@ class MixedSeatHub(
     @Synchronized
     fun markBrowserSeatsWaiting(): Boolean {
         val browserSeats = connections().filterValues { it == ConnectionKind.WIFI_BROWSER_HOST }.keys
+        browserJoined -= browserSeats
         return awaiting.addAll(browserSeats)
     }
 
@@ -137,7 +156,10 @@ class MixedSeatHub(
      */
     @Synchronized
     fun releaseSeat(seat: Int): String? {
-        if (seat == HUB_SEAT || seat !in awaiting) return null
+        if (seat == HUB_SEAT) return null
+        // A former browser Player's Seat has no key to forget: "" says it was released all the same.
+        if (heldForItsPlayer.remove(seat)) return seatOwner.remove(seat) ?: ""
+        if (seat !in awaiting) return null
         return seatOwner.remove(seat)
     }
 
@@ -147,6 +169,7 @@ class MixedSeatHub(
      */
     @Synchronized
     fun bindTurnCodeSigner(seat: Int, signerPeerId: String): Boolean {
+        if (seat in heldForItsPlayer) return false
         val known = seatOwner[seat]
         if (known != null && known != signerPeerId) return false
         seatOwner[seat] = signerPeerId
@@ -177,6 +200,11 @@ class MixedSeatHub(
      */
     @Synchronized
     private fun onApplied(ev: ConnectionEvent.SwitchApplied) {
+        // A browser Player leaving the Browser Host keeps their Seat, but there is no key to keep it
+        // by: it waits for the Hub to hand it on instead of going to whoever joins first.
+        if (ev.from == ConnectionKind.WIFI_BROWSER_HOST && browserJoined.remove(ev.seatIndex) &&
+            seatOwner[ev.seatIndex] == null
+        ) heldForItsPlayer += ev.seatIndex
         if (ev.to.cadence == ConnectionCadence.LIVE) {
             awaiting += ev.seatIndex
         } else {
@@ -192,6 +220,7 @@ class MixedSeatHub(
         return when {
             seat == HUB_SEAT -> "This device"
             kind.isLocal -> "On this screen"
+            seat in heldForItsPlayer -> "Kept for its Player until you hand it on"
             seat in awaiting -> if (botHeld) "Not joined yet (AI holds the Seat)" else "Not joined yet"
             kind.cadence == ConnectionCadence.TURN_BY_TURN -> if (owner != null) "Plays by turn code" else "Waiting for first turn code"
             kind == ConnectionKind.WIFI_BROWSER_HOST -> if (botHeld) "AI holds the Seat" else "Browser guest"

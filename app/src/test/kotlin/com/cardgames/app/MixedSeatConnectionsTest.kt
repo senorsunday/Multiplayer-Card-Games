@@ -202,6 +202,37 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aBrowserPlayersSeatSwitchedAwayFromTheBrowserHostIsHandedOnOnlyByTheHub() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertNull("the first device to join doesn't take the browser Player's Seat", hub.bindLivePeer("mallory", TransportChannelKind.LOCAL_LAN))
+        assertTrue("the Hub can hand it on", 1 in hub.releasableSeats())
+        assertEquals("", hub.releaseSeat(1))
+        assertFalse(hub.isHeldForItsPlayer(1))
+        assertEquals("once released, whoever joins next takes it", 1, hub.bindLivePeer("dan", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
+    fun aBrowserPlayersSeatSwitchedToTurnCodesIsntTakenByTheFirstSigner() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        val turnCode = ConnectionKind.availableOn(com.cardgames.core.multiplayer.ClientPlatform.ANDROID, PlayTempo.TURN_BASED)
+            .first { it.cadence == com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN }
+        assertTrue(hub.requestSwitch(1, turnCode, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertFalse(hub.bindTurnCodeSigner(1, "mallory"))
+        assertEquals("", hub.releaseSeat(1))
+        assertTrue(hub.bindTurnCodeSigner(1, "dan"))
+    }
+
+    @Test
     fun browserPlayersFromTheLobbyDontLeaveTheirSeatsWaiting() {
         val hub = MixedSeatHub(
             mapOf(
