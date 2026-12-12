@@ -766,144 +766,144 @@ class TableMatchController(
                 } else {
                     seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
                 }
-                dealStartChipStacks = seatChipStacks.toMap()
-                dealStartLoans = currentLoans()
-                val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
-                when {
-                    engine == TableEngine.BLACKJACK -> {
-                        val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
-                        blackjackState = BlackjackTableSubEngine.createDeal(
-                            ruleset = ruleset,
-                            seatIndices = stacks.keys.sorted(),
-                            shuffledCards = shuffled,
-                            wagerAmount = bet,
-                            dealerSeatIndex = effectiveDealer,
-                            seatStacks = stacks
-                        )
-                        log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
-                    }
-                    engine == TableEngine.TRUCO -> {
-                        trucoState = TrucoTableSubEngine.createDeal(
-                            ruleset = ruleset,
-                            seatIndices = stacks.keys.sorted(),
-                            shuffledCards = shuffled,
-                            dealerSeat = effectiveDealer
-                        )
-                        log("Deal #$dealNumber started (${preset.displayName} • 3-trick Latin vying)")
-                    }
-                    else -> {
-                        pokerState = PokerVyingEngine.createPokerDeal(ruleset, stacks, shuffled, dealerSeatIndex = effectiveDealer)
-                        log("Deal #$dealNumber started (${preset.displayName}, pot=${pokerState?.totalPot})")
-                    }
-                }
-            }
-            SheddingClimbingEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.DURAK -> {
-                        durakState = SheddingClimbingEngine.createDurakDeal(ruleset, n, shuffled)
-                    }
-                    engine == TableEngine.CLIMBING -> {
-                        val perSeat = (shuffled.size / n).coerceAtLeast(1)
-                        val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
-                        val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
-                        val starterSuit = ruleset.stringRule("starterSuit", "DIAMONDS")
-                        val opener = if (needsStarter) {
-                            hands.entries.firstOrNull { (_, h) -> h.any { it.suit == starterSuit && it.rank == 3 } }?.key ?: 0
-                        } else 0
-                        climbingState = ClimbingDealState(
-                            ruleset = ruleset,
-                            seatCount = n,
-                            hands = hands,
-                            activeSeatIndex = opener,
-                            mustIncludeStarterCard = needsStarter,
-                            starterSuit = starterSuit
-                        )
-                    }
-                    else -> {
-                        matchingState = SheddingClimbingEngine.createMatchingDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                    dealStartChipStacks = seatChipStacks.toMap()
+                    dealStartLoans = currentLoans()
+                    val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
+                    when {
+                        engine == TableEngine.BLACKJACK -> {
+                            val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
+                            blackjackState = BlackjackTableSubEngine.createDeal(
+                                ruleset = ruleset,
+                                seatIndices = stacks.keys.sorted(),
+                                shuffledCards = shuffled,
+                                wagerAmount = bet,
+                                dealerSeatIndex = effectiveDealer,
+                                seatStacks = stacks
+                            )
+                            log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
+                        }
+                        engine == TableEngine.TRUCO -> {
+                            trucoState = TrucoTableSubEngine.createDeal(
+                                ruleset = ruleset,
+                                seatIndices = stacks.keys.sorted(),
+                                shuffledCards = shuffled,
+                                dealerSeat = effectiveDealer
+                            )
+                            log("Deal #$dealNumber started (${preset.displayName} • 3-trick Latin vying)")
+                        }
+                        else -> {
+                            pokerState = PokerVyingEngine.createPokerDeal(ruleset, stacks, shuffled, dealerSeatIndex = effectiveDealer)
+                            log("Deal #$dealNumber started (${preset.displayName}, pot=${pokerState?.totalPot})")
+                        }
                     }
                 }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            FishingEngine.FAMILY_ID -> {
-                fishingState = FishingEngine.createDeal(ruleset, n, shuffled)
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            RealTimeReflexEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.SPEED -> {
-                        speedState = SpeedSubEngine.createDeal(ruleset, n, shuffled)
+                SheddingClimbingEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.DURAK -> {
+                            durakState = SheddingClimbingEngine.createDurakDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.CLIMBING -> {
+                            val perSeat = (shuffled.size / n).coerceAtLeast(1)
+                            val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
+                            val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
+                            val starterSuit = ruleset.stringRule("starterSuit", "DIAMONDS")
+                            val opener = if (needsStarter) {
+                                hands.entries.firstOrNull { (_, h) -> h.any { it.suit == starterSuit && it.rank == 3 } }?.key ?: 0
+                            } else 0
+                            climbingState = ClimbingDealState(
+                                ruleset = ruleset,
+                                seatCount = n,
+                                hands = hands,
+                                activeSeatIndex = opener,
+                                mustIncludeStarterCard = needsStarter,
+                                starterSuit = starterSuit
+                            )
+                        }
+                        else -> {
+                            matchingState = SheddingClimbingEngine.createMatchingDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                        }
                     }
-                    engine == TableEngine.WAR -> {
-                        warState = WarSubEngine.createDeal(ruleset, n, shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                FishingEngine.FAMILY_ID -> {
+                    fishingState = FishingEngine.createDeal(ruleset, n, shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                RealTimeReflexEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.SPEED -> {
+                            speedState = SpeedSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.WAR -> {
+                            warState = WarSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        else -> {
+                            ratscrewState = RealTimeReflexEngine.createRatscrewDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                        }
                     }
-                    else -> {
-                        ratscrewState = RealTimeReflexEngine.createRatscrewDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                RummyMeldingEngine.FAMILY_ID -> {
+                    rummyState = RummyMeldingEngine.createDeal(ruleset, n, shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                BluffingSocialEngine.FAMILY_ID -> {
+                    if (engine == TableEngine.GO_FISH) {
+                        goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
+                    } else {
+                        cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                MemoryGridEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.THIRTY_ONE -> {
+                            thirtyOneState = ThirtyOneSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.CUCKOO -> {
+                            cuckooState = CuckooSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
+                        }
+                        else -> {
+                            golfState = MemoryGridEngine.createGolfDeal(ruleset, n, shuffled)
+                        }
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                LayoutAddingEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.CRIBBAGE -> {
+                            // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
+                            val countOut = !isPartnershipTable()
+                            cribbageState = CribbageSubEngine.createDeal(
+                                ruleset, n, shuffled, dealerSeat = dealerSeat,
+                                matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
+                                matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
+                            )
+                        }
+                        engine == TableEngine.SEVENS -> {
+                            sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        else -> {
+                            ninetyNineState = LayoutAddingEngine.createNinetyNineDeal(ruleset, n, shuffled)
+                        }
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                CompendiumEngine.FAMILY_ID -> {
+                    val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
+                    val comp = if (baseComp.isMatchComplete) CompendiumEngine.createMatch(ruleset, n) else baseComp
+                    compendiumState = comp
+                    pendingCompendiumDeck = shuffled
+                    val dealerChooses = ruleset.boolRule("dealerChoosesContract", true)
+                    val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
+                    if (!dealerChooses && avail.isNotEmpty()) {
+                        startCompendiumContract(comp.activeDealerSeat, avail.first().id)
+                    } else {
+                        log("Deal #$dealNumber: ${seatName(comp.activeDealerSeat)} to choose Compendium contract")
                     }
                 }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            RummyMeldingEngine.FAMILY_ID -> {
-                rummyState = RummyMeldingEngine.createDeal(ruleset, n, shuffled)
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            BluffingSocialEngine.FAMILY_ID -> {
-                if (engine == TableEngine.GO_FISH) {
-                    goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
-                } else {
-                    cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            MemoryGridEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.THIRTY_ONE -> {
-                        thirtyOneState = ThirtyOneSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    engine == TableEngine.CUCKOO -> {
-                        cuckooState = CuckooSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
-                    }
-                    else -> {
-                        golfState = MemoryGridEngine.createGolfDeal(ruleset, n, shuffled)
-                    }
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            LayoutAddingEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.CRIBBAGE -> {
-                        // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
-                        val countOut = !isPartnershipTable()
-                        cribbageState = CribbageSubEngine.createDeal(
-                            ruleset, n, shuffled, dealerSeat = dealerSeat,
-                            matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
-                            matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
-                        )
-                    }
-                    engine == TableEngine.SEVENS -> {
-                        sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    else -> {
-                        ninetyNineState = LayoutAddingEngine.createNinetyNineDeal(ruleset, n, shuffled)
-                    }
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            CompendiumEngine.FAMILY_ID -> {
-                val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
-                val comp = if (baseComp.isMatchComplete) CompendiumEngine.createMatch(ruleset, n) else baseComp
-                compendiumState = comp
-                pendingCompendiumDeck = shuffled
-                val dealerChooses = ruleset.boolRule("dealerChoosesContract", true)
-                val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
-                if (!dealerChooses && avail.isNotEmpty()) {
-                    startCompendiumContract(comp.activeDealerSeat, avail.first().id)
-                } else {
-                    log("Deal #$dealNumber: ${seatName(comp.activeDealerSeat)} to choose Compendium contract")
-                }
-            }
-            else -> {
-                trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled)
+                else -> {
+                    trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled)
             }
         }
         }
