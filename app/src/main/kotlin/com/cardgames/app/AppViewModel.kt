@@ -1811,7 +1811,7 @@ class AppViewModel(
             kind = kind,
             profile = state.profile,
             settings = state.networkSettings,
-            maxPeers = (hub.connections().size + 1).coerceIn(2, 32),
+            maxPeers = (hub.connections().size + 2).coerceIn(2, 32), // one spare place while a let-go Player leaves
             presetId = preset.id,
             roomCode = sessionCoordinator.roomState.value.roomCode,
             onRoomReady = { code -> recordJoinInfo(kind, code) },

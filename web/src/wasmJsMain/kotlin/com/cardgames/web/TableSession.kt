@@ -489,9 +489,10 @@ class HubSession(
 
     /**
      * Room size: the Hub plus every human Seat, since any of them may switch to the room code
-     * mid-match. Sizing for all of them up front means a switch never finds the room full.
+     * mid-match, plus one spare place: a Player the Hub let go leaves the room a moment after the
+     * notice, and whoever takes their Seat may join before that. Joining guests also retry a full room.
      */
-    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 1).coerceIn(2, 32)
+    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2).coerceIn(2, 32)
 
     fun relaySafetyCode(seat: Int): String? {
         val owner = seatOwner[seat] ?: return null
