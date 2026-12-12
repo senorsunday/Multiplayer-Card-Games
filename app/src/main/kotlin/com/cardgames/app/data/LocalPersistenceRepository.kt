@@ -107,6 +107,8 @@ class LocalPersistenceRepository(
     companion object {
         /** Start of the name an unreadable deal replay archive is kept under when a new one is started. */
         const val UNREADABLE_REPLAY_ARCHIVE_PREFIX = "deal_history.unreadable-"
+        /** Names the archive being set aside until the new one is written, to survive a crash in between. */
+        const val UNREADABLE_REPLAY_PENDING_NOTE = "deal_history.unreadable.pending"
         private const val MAX_SMALL_FILE_BYTES = 256 * 1024
         private const val MAX_LARGE_FILE_BYTES = 4 * 1024 * 1024
         private const val MAX_SAVED_RULESETS = 200
@@ -675,19 +677,25 @@ class LocalPersistenceRepository(
         } catch (e: java.io.IOException) {
             null
         }
-        // Each unreadable archive gets a name of its own, so an earlier one is never replaced.
+        // Each unreadable archive gets a name of its own, so an earlier one is never replaced. The name
+        // is noted before the move and cleared only once the new archive is written, so a crash in
+        // between still lets the next append report where the old replays went.
+        val dir = replayHistoryFile.parentFile
+        val noted = File(dir, UNREADABLE_REPLAY_PENDING_NOTE)
+        val interrupted = runCatching { noted.readText().trim() }.getOrNull()
+            ?.takeIf { it.isNotEmpty() && File(dir, it).exists() }
         val aside = if (existing == null) {
-            val dir = replayHistoryFile.parentFile
             val stamp = System.currentTimeMillis()
             val target = generateSequence(0) { it + 1 }
                 .map { n -> File(dir, UNREADABLE_REPLAY_ARCHIVE_PREFIX + stamp + (if (n == 0) "" else "-$n") + ".json") }
                 .first { !it.exists() }
+            writeAtomicallyBytes(noted, target.name.toByteArray())
             if (!replayHistoryFile.renameTo(target)) {
                 throw java.io.IOException("The deal replay archive couldn't be read or set aside")
             }
             target.name
         } else {
-            null
+            interrupted
         }
         val updated = (listOf(record) + existing.orEmpty()).take(MAX_REPLAY_RECORDS).toMutableList()
         // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
@@ -701,6 +709,7 @@ class LocalPersistenceRepository(
             "Deal replay is too large to store"
         }
         writeAtomicallyBytes(replayHistoryFile, encoded)
+        noted.delete()
         return aside
     }
 

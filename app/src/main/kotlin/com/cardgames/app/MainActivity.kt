@@ -1471,9 +1471,14 @@ class MainActivity : ComponentActivity() {
         val text = raw.trim()
         // The import refuses anything longer, so never offer to import it.
         if (text.length > AppViewModel.MAX_INCOMING_PAYLOAD_CHARS) return null
-        if (MessageTurnCodec.extractCode(text) != null) return text
-        if (JoinInviteCodec.extractCode(text) == null) return null
-        return runCatching { JoinInviteCodec.decode(text).turnCode }.getOrNull()?.takeIf { it.isNotBlank() }
+        val code = if (MessageTurnCodec.extractCode(text) != null) {
+            text
+        } else {
+            if (JoinInviteCodec.extractCode(text) == null) return null
+            runCatching { JoinInviteCodec.decode(text).turnCode }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        }
+        // Only a turn that decodes gets the prompt; a damaged one can't be imported anyway.
+        return code.takeIf { runCatching { MessageTurnCodec.decode(it) }.isSuccess }
     }
 
     private fun handleLaunchIntent(intent: Intent?) {

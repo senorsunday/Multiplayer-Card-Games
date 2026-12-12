@@ -100,6 +100,15 @@ class Pr1aAppWireAndPersistenceFixesTest {
             assertEquals("{not-valid-json", File(dir, firstAside).readText())
             assertEquals("[broken-again", File(dir, secondAside!!).readText())
             assertEquals(listOf("d-3"), repo.loadDealHistory().map { it.dealId })
+
+            // A crash after the move but before the new archive is written: the live file is gone and
+            // the note names the moved one. The next append still reports where the replays went.
+            val crashedAside = File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_PREFIX + "1.json")
+            replayFile.renameTo(crashedAside)
+            File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_PENDING_NOTE).writeText(crashedAside.name)
+            assertEquals(crashedAside.name, repo.appendDealReplay(replay.copy(dealId = "d-4")))
+            assertFalse(File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_PENDING_NOTE).exists())
+            assertNull(repo.appendDealReplay(replay.copy(dealId = "d-5")))
         } finally {
             dir.deleteRecursively()
         }
