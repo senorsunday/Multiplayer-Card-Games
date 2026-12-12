@@ -69,6 +69,12 @@ interface CardWebHostBridge {
      */
     fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
         resolveSeatForToken(token)?.let { seat -> seat to currentTableSnapshotForSeat(seat.first) }
+
+    /**
+     * True when [token] belongs to a Seat kept for its browser Player while it plays over another
+     * connection: the token grants nothing now, but the browser should keep it for the Seat's return.
+     */
+    fun isParkedToken(token: String): Boolean = false
     fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult
     fun submitBrowserAction(token: String, actionId: String): CardWebActionResult
 }
@@ -600,6 +606,8 @@ class LocalWebHostServer(
             .put("phase", if (tableSnap == null) "LOBBY" else if (tableSnap.dealComplete) "DEAL_COMPLETE" else "ACTIVE")
             .put("seatIndex", seatInfo?.first ?: JSONObject.NULL)
             .put("playerName", seatInfo?.second ?: JSONObject.NULL)
+            // No view and no moves, but the browser keeps its token so the Seat can come back to it.
+            .put("parked", seatInfo == null && token.isNotBlank() && bridge.isParkedToken(token))
             .put(
                 "lobby",
                 JSONObject()
