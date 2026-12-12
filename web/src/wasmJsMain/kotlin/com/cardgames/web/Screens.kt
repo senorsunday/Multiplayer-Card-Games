@@ -871,12 +871,16 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                             if (!st.kind.isLocal) {
                                 val held = st.state == "AI is holding this Seat"
                                 OutlinedButton(onClick = { hub.letAiHold(st.seatIndex, !held) }) { Text(if (held) "Give the Seat back" else "Let an AI hold the Seat") }
+                                if (hub.hasPlayer(st.seatIndex)) {
+                                    OutlinedButton(onClick = { hub.releaseSeat(st.seatIndex) }) { Text("Let someone else take this Seat") }
+                                }
                             }
                             ConnectionPicker(st.pending ?: st.kind, options, hub.tempo) { to -> refusal = hub.requestSwitch(st.seatIndex, to) }
                         }
                     }
                 }
                 refusal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                hub.joinNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
                     Text("Connection log", fontWeight = FontWeight.Bold)

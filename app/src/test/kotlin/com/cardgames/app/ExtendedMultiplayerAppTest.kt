@@ -176,6 +176,83 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
+    fun hostingOverAPendingJoinEndsThatJoinsWait() {
+        val dir = Files.createTempDirectory("mcg_ext_mp_test").toFile()
+        // A LAN join whose host never answers: it stays pending until something supersedes it.
+        val factory = object : LiveTransportFactory {
+            override fun hostTransport(
+                kind: TransportChannelKind, profile: PlayerProfile, settings: com.cardgames.app.network.NetworkSettings, starTopology: Boolean,
+                maxPeers: Int, isPublic: Boolean, presetId: String?, roomCode: String?,
+                onRoomReady: (roomCode: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? = null
+            override fun joinTransport(
+                kind: TransportChannelKind, roomCode: String, profile: PlayerProfile, settings: com.cardgames.app.network.NetworkSettings,
+                onJoined: (hostPeerId: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? = null
+            override fun connectDirectLan(
+                hostIp: String, port: Int, profile: PlayerProfile,
+                onJoined: (hostPeerId: String?) -> Unit, onError: (String) -> Unit
+            ): com.cardgames.core.protocol.PeerTransport? =
+                InMemoryTransportHub(starHostPeerId = "silent-host").createTransport(profile.publicKeyHex)
+            override fun stopActiveTransport() = Unit
+        }
+        val repo = LocalPersistenceRepository(dir)
+        val vm = AppViewModel(repository = repo, transportFactory = factory)
+        try {
+            assertTrue(vm.joinLanDirectHost("192.168.1.20", 4000))
+            val attempt = vm.latestJoinAttempt()
+            assertNull(vm.uiState.value.joinOutcome?.takeIf { it.attempt == attempt })
+            vm.startLanDirectHost()
+            assertEquals(JoinOutcome(attempt, null, cancelled = true), vm.uiState.value.joinOutcome)
+        } finally {
+            vm.leaveP2pRoom()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun theHubsUnchangedTurnReleasesAMoveItDidNotTake() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        try {
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
+            )
+            var hub: com.cardgames.core.engine.TableMatchController? = null
+            for (attempt in 0 until 40) {
+                aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+                val ctrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+                var guard = 0
+                while (ctrl.snapshot().activeSeatIndex == 0 && guard++ < 60) ctrl.stepSeatZero()
+                if (ctrl.snapshot().activeSeatIndex == 1) { hub = ctrl; break }
+            }
+            requireNotNull(hub) { "no deal put Bob on turn" }
+            val turnCode = aliceVm.exportCurrentTurnCode("Bob's turn")!!
+            assertNotNull(bobVm.importTurnCode(turnCode))
+            val bobCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val bobSnap = bobCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+            val move = bobSnap.handCards.firstOrNull { it.id in bobSnap.legalCardIds }
+            if (move != null) {
+                assertTrue(bobCtrl.playSelectedCards(1, listOf(move)))
+            } else {
+                assertTrue(bobVm.triggerTableAction(bobSnap.actionButtons.first().id))
+            }
+            assertEquals(1, com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).size)
+
+            // The Hub never took that move and sends its unchanged turn again.
+            assertNotNull("the unchanged turn releases Bob's waiting move", bobVm.importTurnCode(turnCode))
+            val after = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(after).isEmpty())
+            assertNull("with nothing waiting, the same turn is old news", bobVm.importTurnCode(turnCode))
+        } finally {
+            aliceDir.deleteRecursively()
+            bobDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun midMatchSyncModeSwitchAndAsyncTurnExchangePreserveFullState() {
         val (aliceVm, aliceDir) = newViewModel("Alice")
         val (bobVm, bobDir) = newViewModel("Bob")
@@ -1943,11 +2020,15 @@ class ExtendedMultiplayerAppTest {
             assertTrue("Bob must have a pending local move", pendingBefore.isNotEmpty())
             val advancedCount = activeCtrl.currentActionHistory().size
 
-            // Re-importing the older signed firstCode must be rejected without rolling back progress
-            assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
+            // The Hub's same turn again, while Bob's move waits, is how a Hub that refused the move
+            // answers: it releases the move, so Bob is never stuck waiting on a reply that won't come.
+            assertNotNull("the Hub's unchanged turn answers Bob's waiting move", bobVm.importTurnCode(firstCode))
             val afterStaleCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
-            assertEquals(advancedCount, afterStaleCtrl.currentActionHistory().size)
-            assertEquals("Bob's pending move survives the stale import", pendingBefore, com.cardgames.core.multiplayer.SeatViews.pendingMoves(afterStaleCtrl))
+            assertEquals(advancedCount - pendingBefore.size, afterStaleCtrl.currentActionHistory().size)
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(afterStaleCtrl).isEmpty())
+            // With nothing waiting, the same turn is old news and changes nothing.
+            assertNull("Stale signed turn packet must be rejected", bobVm.importTurnCode(firstCode))
+            val baseCount = afterStaleCtrl.currentActionHistory().size
 
             // Outsider Mallory signing a newer packet for the same matchId must be rejected (S15)
             val first = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
@@ -1965,7 +2046,7 @@ class ExtendedMultiplayerAppTest {
             assertEquals(malloryVm.uiState.value.profile.publicKeyHex, bobVm.uiState.value.pendingKeyChange?.newKey)
             bobVm.declinePendingKeyChange()
             assertNull(bobVm.uiState.value.pendingKeyChange)
-            assertEquals(advancedCount, (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
+            assertEquals(baseCount, (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller.currentActionHistory().size)
 
             // 4. Pass-and-Play forceViewerSeat prevents Browser Host hand leakage (S05)
             val pnpCtrl = com.cardgames.core.engine.TableMatchController(

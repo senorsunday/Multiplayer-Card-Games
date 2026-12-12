@@ -71,6 +71,8 @@ fun MatchSyncMethodDialog(
         connectingTo = null
         connectingRoomCode = null
         connectingAttempt = null
+        // A host or another join took over: nothing to report for this one.
+        if (outcome.cancelled) return@LaunchedEffect
         val err = outcome.error
         if (err != null) joinErrorMessage = err else if (roomCode != null) onDismiss()
     }

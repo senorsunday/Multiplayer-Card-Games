@@ -116,6 +116,12 @@ class OfflineWebBuildStore(
     private val root = File(baseDir, "offline-web")
     private val gensDir = File(root, "gens")
     private val pointer = File(root, "current.txt")
+    /**
+     * The last generation number handed out. It lives beside the kept copy, not in it, so deleting
+     * the copy doesn't restart the numbers: a page still open on an old `/play/g<n>/` never gets
+     * another release's files under its number.
+     */
+    private val lastGeneration = File(baseDir, "offline-web-generation.txt")
     private val stagingDir = File(root, "staging")
     private val lock = Any()
     /** Taken by the final commit of a download and by [eraseNow], so neither sees the other half-done. */
@@ -215,7 +221,11 @@ class OfflineWebBuildStore(
                     File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
                     val previous = currentGeneration()
                     val existing = gensDir.listFiles().orEmpty().mapNotNull { it.name.toLongOrNull() }
-                    val next = ((existing + listOfNotNull(previous?.toLongOrNull())).maxOrNull() ?: 0L) + 1L
+                    val handedOut = runCatching { lastGeneration.readText().trim().toLong() }.getOrNull()
+                    val next = ((existing + listOfNotNull(previous?.toLongOrNull(), handedOut)).maxOrNull() ?: 0L) + 1L
+                    if (!isGeneration(next.toString())) throw IOException("Too many web versions kept")
+                    // Record the number before using it, so no later copy can reuse it.
+                    lastGeneration.writeText(next.toString())
                     val nextDir = dirFor(next.toString())
                     gensDir.mkdirs()
                     if (!stagingDir.renameTo(nextDir)) throw IOException("Could not keep the web version")

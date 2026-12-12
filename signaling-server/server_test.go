@@ -10,7 +10,6 @@ import (
 	"os"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -748,7 +747,7 @@ func TestPerIPConnectionCapAndPreJoinIdleTimeout(t *testing.T) {
 	}
 }
 
-func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) {
+func TestWebSocketRejectsRsvBitsAndAnswersPreJoinPing(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 180 * time.Millisecond
 	ts := httptest.NewServer(srv.Handler())
@@ -770,50 +769,42 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 		t.Fatalf("expected server to close connection on non-zero RSV1 bit")
 	}
 
-	// 2. Repeated Ping frames must NOT reset preJoinTimeout
-	pingConn, err := dialWebSocket(addr, "/ws")
+	// 2. A valid Ping before joining gets its Pong. Whether Pings move the read deadline is
+	// checked without timing in TestPingFramesLeaveTheReadDeadlineUnchanged; this server's
+	// longer pre-join timeout keeps the Pong check free of scheduling races.
+	pingSrv := NewSignalingServer(time.Minute)
+	pingSrv.preJoinTimeout = 10 * time.Second
+	pingTs := httptest.NewServer(pingSrv.Handler())
+	defer pingTs.Close()
+	pingConn, err := dialWebSocket(strings.TrimPrefix(pingTs.URL, "http://"), "/ws")
 	if err != nil {
 		t.Fatalf("dial pingConn: %v", err)
 	}
 	defer pingConn.Close()
-	// Pings start at 120ms and follow every 20ms (fewer than the control-frame cap, so only the
-	// deadline can close the socket). Each valid Ping must get its Pong, and the socket must still
-	// close near the original 180ms: closing on the first Ping would be at ~120ms, and a deadline
-	// refreshed by the first Ping alone would hold it to ~300ms.
-	var pongs atomic.Int32
+	ponged := make(chan struct{}, 1)
 	pingConn.onPong = func(payload []byte) {
 		if string(payload) == "hi" {
-			pongs.Add(1)
+			select {
+			case ponged <- struct{}{}:
+			default:
+			}
 		}
 	}
-	start := time.Now()
-	closedAt := make(chan time.Duration, 1)
 	go func() {
-		pingConn.SetReadTimeout(2 * time.Second)
+		pingConn.SetReadTimeout(5 * time.Second)
 		for {
-			if _, err := pingConn.ReadText(MaxMessageBytes); err == nil {
-				continue
+			if _, err := pingConn.ReadText(MaxMessageBytes); err != nil {
+				return
 			}
-			closedAt <- time.Since(start)
-			return
 		}
 	}()
-	time.Sleep(120 * time.Millisecond)
-	for i := 0; i < 8; i++ {
-		if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
-			break
-		}
-		time.Sleep(20 * time.Millisecond)
+	if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
+		t.Fatalf("write ping: %v", err)
 	}
-	elapsed := <-closedAt
-	if elapsed < 150*time.Millisecond {
-		t.Fatalf("a valid Ping must not close the socket early; it closed after %v", elapsed)
-	}
-	if elapsed > 260*time.Millisecond {
-		t.Fatalf("expected Ping frames not to extend preJoinTimeout past 180ms; socket closed after %v", elapsed)
-	}
-	if pongs.Load() == 0 {
-		t.Fatalf("expected a Pong for each valid Ping before the deadline")
+	select {
+	case <-ponged:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("expected a Pong for a valid Ping before joining")
 	}
 }
 

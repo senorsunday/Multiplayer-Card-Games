@@ -486,8 +486,14 @@ class LocalWebHostServer(
             return
         }
         if (generation != null && generation != current && source.resolve("index.html", generation) == null) {
-            // That release is gone (two updates ago): start the load again on the current one.
-            writeRedirect(out, 302, PLAY_PATH + relative + safeQuery)
+            if (lookup.endsWith(".html")) {
+                // That release is gone (two updates ago): start the page again on the current one.
+                writeRedirect(out, 302, PLAY_PATH + relative + safeQuery)
+            } else {
+                // A script or asset for a page of that release: another release's file would mix two
+                // builds in one page, so refuse it and let the page's own error handler offer a reload.
+                writeJson(out, 410, JSONObject().put("ok", false).put("error", "That release was replaced; reload the page"), headOnly)
+            }
             return
         }
         val resource = source.resolve(lookup, generation)
