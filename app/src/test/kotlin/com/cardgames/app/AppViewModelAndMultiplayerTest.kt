@@ -59,8 +59,10 @@ class AppViewModelAndMultiplayerTest {
                 Seat(3, "ai-3", "AI 4", isAi = true)
             )
             val controller = TableMatchController("m-save-1", spades, customRules, PlayMode.SOLO_AI, seats)
-            controller.triggerAction(0, "BID_3")
+            val bidder = controller.snapshot().activeSeatIndex
+            assertTrue("Opening bid must be legal", controller.triggerAction(bidder, "BID_3"))
             val paused = controller.exportPausedSnapshot()
+            assertTrue("History must hold the bid before the round trip", paused.dealActionHistory.isNotEmpty())
             repo.savePausedMatch(paused)
             val reloadedPaused = repo.loadPausedMatches().single()
             assertEquals("m-save-1", reloadedPaused.matchId)
@@ -433,6 +435,12 @@ class AppViewModelAndMultiplayerTest {
             assertEquals("HEARTS", parsed[1].suit)
             assertEquals(10, parsed[1].rank)
             assertEquals("JOKER", parsed[2].suit)
+            val trickPlay = com.cardgames.app.ui.ReplayCardCodeParser.extractCardsFromEvent("Alice played A of Spades")
+            assertEquals(listOf("SA"), trickPlay.map { it.code })
+            assertTrue(com.cardgames.app.ui.ReplayCardCodeParser.extractCardsFromEvent("Bea played S2", deckSystemId = "latin-40").isEmpty())
+            assertEquals(null, com.cardgames.app.ui.ReplayCardCodeParser.parseAll(listOf("S2", "B2"), "french-52"))
+            assertEquals(null, com.cardgames.app.ui.ReplayCardCodeParser.parseAll(listOf("S2"), "latin-40"))
+            assertEquals(2, com.cardgames.app.ui.ReplayCardCodeParser.parseAll(listOf("S2", "HA"), "french-52")?.size)
         } finally {
             tmpDir.deleteRecursively()
         }

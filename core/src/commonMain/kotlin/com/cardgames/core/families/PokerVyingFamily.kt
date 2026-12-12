@@ -401,6 +401,7 @@ object PokerVyingEngine {
             val grouped = ranks.groupingBy { it }.eachCount().entries
                 .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
             val category = when {
+                grouped[0].value >= 5 -> 9 // five of a kind, only with more than one deck: the worst low
                 grouped[0].value == 4 -> 7
                 grouped[0].value == 3 && grouped.getOrNull(1)?.value == 2 -> 6
                 grouped[0].value == 3 -> 3
@@ -460,6 +461,10 @@ object PokerVyingEngine {
             .split(",")
             .mapNotNull { it.trim().toIntOrNull() }
             .filter { it > 0 }
+
+    /** Whether a hand under [ruleset] deals shared board cards (Hold'em, Omaha), the only kind Run It Twice can rerun. */
+    fun usesCommunityBoard(ruleset: Ruleset): Boolean =
+        parseBoardSchedule(ruleset).isNotEmpty() && !isStudRuleset(ruleset)
 
     fun isStudRuleset(ruleset: Ruleset): Boolean =
         ruleset.intRule("upCardsPerSeat", 0) > 0 && parseBoardSchedule(ruleset).isEmpty()
@@ -916,6 +921,18 @@ object PokerVyingEngine {
             }
             val burn = if (state.ruleset.boolRule("burnCards", true) && state.remainingDeck.size > cardsStillNeeded) 1 else 0
             var deck = state.remainingDeck.drop(burn)
+            // A street that can't give every live seat its card is not dealt at all: the hand goes to
+            // showdown with equal card counts instead of settling some seats a card short.
+            val seatsNeedingCard = activeUnfolded.count {
+                (needMoreUp && it.upCards.size < targetUp) || (needFinalHole && it.holeCards.size < targetHole)
+            }
+            if (deck.size < seatsNeedingCard) {
+                return state.copy(
+                    seats = state.seats.mapValues { (_, s) -> s.copy(committedThisStreet = 0L) },
+                    dealComplete = true,
+                    raisesThisStreet = 0
+                )
+            }
             val updatedSeats = state.seats.toMutableMap()
             for (seatIdx in state.seats.keys.sorted()) {
                 val seat = updatedSeats.getValue(seatIdx)
@@ -1245,6 +1262,7 @@ object PokerVyingEngine {
         // In 2-7, Aces are strictly 14 (high), so A-2-3-4-5 is NOT a straight; consecutive ranks 2-3-4-5-6 through T-J-Q-K-A ARE straights!
         val isStraight = grouped.size == 5 && (ranksDesc.first() - ranksDesc.last() == 4)
         val categoryWeight = when {
+            grouped[0].value >= 5 -> 9 // five of a kind, only with more than one deck: the worst low
             isFlush && isStraight -> 8
             grouped[0].value == 4 -> 7
             grouped[0].value == 3 && grouped[1].value == 2 -> 6

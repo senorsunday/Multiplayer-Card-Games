@@ -99,9 +99,17 @@ object JoinInviteCodec {
 
         while (r.hasMore()) {
             val tag = r.readTag()
-            if (tag == 0) break
+            // Bytes remain, so a zero tag is malformed protobuf, not the end of the invite.
+            require(tag != 0) { "Malformed invite: zero tag" }
             val field = tag ushr 3
             val wire = tag and 0x7
+            // Known fields must carry their declared wire type (0 = varint, 2 = length-delimited).
+            val expectedWire = when (field) {
+                1, 6, 10 -> 0
+                in 2..12 -> 2
+                else -> null
+            }
+            require(expectedWire == null || wire == expectedWire) { "Malformed invite: field $field has wire type $wire" }
             when (field) {
                 1 -> {
                     val ordinal = r.readInt32()

@@ -56,6 +56,14 @@ class RelayLink(
 
     private class Pending(val from: String, val parts: Array<String?>, val startedMs: Double) { var bytes = 0 }
     private val chunkBuffers = HashMap<String, Pending>()
+    /**
+     * Peers whose signed key exchange checked out and whose key is still being derived, with the data
+     * that arrived before the key: a few frames, kept briefly, then replayed. Only the latest
+     * derivation for a peer settles it, so a stale one finishing after a rejoin drops nothing.
+     */
+    private val deriving = com.cardgames.core.protocol.PendingKeyDerivations<String>(MAX_EARLY_FRAMES, EARLY_DATA_TTL_MS)
+    /** Whether the relay admitted us to a room (created or joined), as opposed to just asking. */
+    private var admitted = false
     private val safetyCodes = HashMap<String, String>()
     private var nextMsgId = 1
 
@@ -67,6 +75,7 @@ class RelayLink(
 
     /** Opens a new star room; [onRoom] gets the 6-character code. */
     fun host(maxPeers: Int, onRoom: (String) -> Unit, onError: (String) -> Unit) {
+        admitted = false
         open(onError) {
             send(JsonText.obj("type" to "create_room", "peerId" to localPeerId, "topology" to "star", "maxPeers" to maxPeers.coerceIn(2, 32)))
         }
@@ -75,6 +84,7 @@ class RelayLink(
 
     fun join(code: String, onJoined: (String) -> Unit, onError: (String) -> Unit) {
         roomCode = code.trim().uppercase()
+        admitted = false
         open(onError) {
             send(JsonText.obj("type" to "join_room", "room" to roomCode, "peerId" to localPeerId))
         }
@@ -133,6 +143,7 @@ class RelayLink(
     private fun onText(text: String, onError: (String) -> Unit) {
         when (JsonText.string(text, "type")) {
             "room_created", "room_joined" -> {
+                admitted = true
                 supportsRelayType = "relay" in JsonText.strings(text, "capabilities")
                 roomCode = JsonText.string(text, "room").orEmpty()
                 hostPeerId = JsonText.string(text, "hostId") ?: localPeerId
@@ -156,6 +167,7 @@ class RelayLink(
                 dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
                 recvQueues.remove(left); recvBusy -= left
+                deriving.forget(left)
                 if (connected.remove(left)) listener.onPeerDisconnected(this, left)
             }
             "relay", "ice" -> {
@@ -173,8 +185,9 @@ class RelayLink(
             }
             "error" -> {
                 val message = JsonText.string(text, "error") ?: "Relay error"
-                // Before a room is open, an error ends the attempt: don't leave the socket and keys alive.
-                if (roomCode.isEmpty()) close()
+                // Before the relay admits us, an error (room not found, full) ends the attempt: close the
+                // socket and keys, so a later timeout can't replace this error. Once in, errors are recoverable.
+                if (!admitted) close()
                 onError(message)
             }
         }
@@ -208,10 +221,13 @@ class RelayLink(
         }
         val epoch = socketEpoch
         val peerAt = peerEpoch[from]
+        val generation = deriving.start(from)
         derive(keyPairId, remotePub, localPeerId, from) { keyId ->
+            // Null: a newer derivation for this peer started (it left and came back); that one settles.
+            val held = deriving.finish(from, generation, Browser.nowMs().toDouble())
             if (keyId.isEmpty()) return@derive
-            // Closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
-            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
+            // Superseded, closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
+            if (held == null || closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
                 forgetKey(keyId)
                 return@derive
             }
@@ -223,11 +239,18 @@ class RelayLink(
             if (from !in sentKx) initiateKeyExchange(from)
             if (connected.add(from)) listener.onPeerConnected(this, from)
             pendingOutbound.remove(from)?.forEach { enqueueSend(from, it) }
+            // Frames that beat the key here (the peer finished deriving first) are authenticated now.
+            held.forEach { onData(from, it) }
         }
     }
 
     private fun onData(from: String, payload: String) {
-        if (peerKeys[from] == null) return
+        if (peerKeys[from] == null) {
+            // Its greeting may arrive before our key is ready: hold a few frames, only for a peer whose
+            // signed exchange already verified, and drop them if the key never comes or the peer leaves.
+            if (payload.length <= 64 * 1024) deriving.hold(from, payload, Browser.nowMs().toDouble())
+            return
+        }
         val msgId = JsonText.int(payload, "id") ?: return
         val idx = JsonText.int(payload, "i") ?: 0
         val total = JsonText.int(payload, "n") ?: 1
@@ -351,6 +374,7 @@ class RelayLink(
         if (keyPairId.isNotEmpty()) forgetKey(keyPairId)
         keyPairId = ""
         chunkBuffers.clear()
+        deriving.clear()
     }
 
     private fun dropFragmentsFrom(peer: String) {
@@ -372,6 +396,8 @@ class RelayLink(
         private const val MAX_PENDING_PER_PEER = 4
         private const val MAX_PENDING_BYTES = 6 * 1024 * 1024
         private const val FRAGMENT_TTL_MS = 30_000.0
+        private const val MAX_EARLY_FRAMES = 8
+        private const val EARLY_DATA_TTL_MS = 10_000.0
 
         /** Same 6-digit Short Authentication String as the Android app, for comparing out loud. */
         fun safetyCode(idA: String, pubA: String, idB: String, pubB: String): String {

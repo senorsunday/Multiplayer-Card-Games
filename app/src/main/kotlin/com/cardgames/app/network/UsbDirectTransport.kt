@@ -209,33 +209,42 @@ class UsbDirectTransport(
     fun startHost(
         port: Int = DEFAULT_USB_TCP_PORT,
         onError: (String) -> Unit = {},
-        allowPortFallback: Boolean = true
+        allowPortFallback: Boolean = true,
+        /**
+         * Runs once the host can be reached: at once when a USB network address is bound, otherwise
+         * only after the accessory stream opens. A denied permission or failed open reports [onError].
+         */
+        onReady: () -> Unit = {}
     ): Int {
         stop()
         running = true
 
-        connectedUsbAccessory()?.let { acc ->
-            requestUsbAccessoryPermission(
-                accessory = acc,
-                onGranted = { openAccessoryStream(acc) }
-            )
-        }
-
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
-        val bindIp = detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
+        val usbIp = detectUsbOnlyInterfaceIp()
+        // The accessory found now is the one asked for and opened below: a second lookup could find
+        // none (cable pulled) and leave a loopback host that never reports ready or failed.
+        val accessory = connectedUsbAccessory()
+        if (usbIp == null && accessory == null) {
+            // Loopback alone can't be reached from another phone: don't report a room nobody can join.
+            stop()
+            onError("No USB connection found. Turn on USB tethering, or connect the other phone by cable, then try again.")
+            return -1
+        }
+        val bindIp = usbIp ?: "127.0.0.1"
         val bindAddr = runCatching { java.net.InetAddress.getByName(bindIp) }.getOrNull()
         val srv = try {
             ServerSocket(port, 8, bindAddr)
         } catch (e: Exception) {
             if (!allowPortFallback) {
-                running = false
+                // A failed start releases what it opened (an accessory may already be open).
+                stop()
                 onError("USB Direct port $port is unavailable: ${e.message ?: "bind failed"}")
                 return -1
             }
             try {
                 ServerSocket(0, 8, bindAddr)
             } catch (e: Exception) {
-                running = false
+                stop()
                 onError(e.message ?: "USB Direct host socket failed")
                 return -1
             }
@@ -244,6 +253,31 @@ class UsbDirectTransport(
         boundHostIp = bindIp
         val actualPort = srv.localPort
         onStatusUpdate("USB Direct hosting on $bindIp:$actualPort")
+        if (usbIp != null) onReady()
+        // Ask for the accessory only once the socket is bound, so readiness follows a working host.
+        accessory?.let { acc ->
+            requestUsbAccessoryPermission(
+                accessory = acc,
+                onGranted = {
+                    val opened = running && openAccessoryStream(acc)
+                    when {
+                        usbIp != null -> Unit
+                        opened -> onReady()
+                        // Loopback alone can't be reached from the other phone: this host isn't ready.
+                        else -> {
+                            stop()
+                            onError("Couldn't open the USB connection to the other phone. Reconnect the cable and try again.")
+                        }
+                    }
+                },
+                onDenied = {
+                    if (usbIp == null) {
+                        stop()
+                        onError("USB access was denied, so the other phone can't connect. Allow USB access and try again.")
+                    }
+                }
+            )
+        }
 
         try {
             ioExecutor.execute {
@@ -257,11 +291,13 @@ class UsbDirectTransport(
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            runCatching { srv.close() }
-            running = false
+            stop()
             onError("USB worker pool saturated")
             return -1
         }
+        // A permission already granted runs its callback before we get here; if that failed and
+        // stopped the host, say so instead of returning a port for a stopped listener.
+        if (!running || srv.isClosed) return -1
         return actualPort
     }
 
@@ -350,8 +386,15 @@ class UsbDirectTransport(
         peerLinks[remoteKey] = link
         onStatusUpdate("USB Accessory connected")
 
-        runCatching {
+        val greeted = runCatching {
             writeCrcFrame(output, WireCodec.encode(TableMessage.PeerHello(roomCode, localPeerId, displayName)))
+        }.isSuccess
+        if (!greeted) {
+            // Without a greeting the other side never learns who we are: fail, so TCP can be tried.
+            peerLinks.remove(remoteKey, link)
+            link.close()
+            accessoryFd = null
+            return false
         }
 
         try {
@@ -374,7 +417,9 @@ class UsbDirectTransport(
                 } finally {
                     peerLinks.remove(knownPeerId, link)
                     peerLinks.remove(remoteKey, link)
-                    link.writer.shutdownNow()
+                    // Close the descriptor now, not at the next stop(), and forget it if it is still ours.
+                    link.close()
+                    if (accessoryFd === fd) accessoryFd = null
                     disconnectListener?.invoke(knownPeerId)
                 }
             }

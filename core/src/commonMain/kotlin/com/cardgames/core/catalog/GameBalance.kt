@@ -2,6 +2,9 @@ package com.cardgames.core.catalog
 
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
+import com.cardgames.core.engine.TrucoTableSubEngine
 import com.cardgames.core.families.BluffingSocialEngine
 import com.cardgames.core.families.CompendiumEngine
 import com.cardgames.core.families.FishingEngine
@@ -34,6 +37,19 @@ enum class BalanceAxis(val key: String) {
     fun label(localeTag: String = "en"): String = GameplayLocalization.balance("axis_$key", localeTag)
 
     fun explanation(localeTag: String = "en"): String = GameplayLocalization.balance("axisHint_$key", localeTag)
+
+    /** Catalog facet holding each game's standard-rules rating on this axis ("0".."10"), for Browse's range filters. */
+    val facet: String get() = "balance.$key"
+
+    companion object {
+        fun fromKey(key: String): BalanceAxis? = entries.firstOrNull { it.key == key }
+
+        /** Every axis's facet and value for [preset]; kept out of search text by the catalog index. */
+        fun facetsFor(preset: PresetMetadata): Map<String, Set<String>> {
+            val profile = GameBalanceCatalog.baseProfile(preset)
+            return entries.associate { it.facet to setOf(profile[it].toString()) }
+        }
+    }
 }
 
 /** A game's 0–10 rating on each [BalanceAxis]. */
@@ -283,6 +299,15 @@ object GameBalanceCatalog {
     }
 }
 
+/** How much the Open Hands house rule changes a game. */
+enum class OpenHandsImpact(val key: String, val delta: (BalanceProfile) -> BalanceDelta) {
+    MINOR("minor", { BalanceDelta(luck = -1, strategy = 1, bluffing = -it.bluffing) }),
+    MAJOR("major", { BalanceDelta(luck = -2, strategy = 2, bluffing = -it.bluffing) }),
+    BREAKS("breaks", { BalanceDelta(luck = -3, strategy = -2, bluffing = -it.bluffing) });
+
+    fun description(localeTag: String = "en"): String = GameplayLocalization.balance("openHandsSubtitle_$key", localeTag)
+}
+
 /**
  * The house rules this feature adds to tilt a game toward or away from luck. Both work in any family
  * where every player holds a private hand of standard cards.
@@ -324,9 +349,43 @@ object BalanceHouseRules {
     )
     private val latinDecks = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.LATIN_48)
 
-    /** Open Hands fits games where hands are private and hiding them isn't the whole point. */
-    fun supportsOpenHands(preset: PresetMetadata): Boolean =
-        preset.familyId in privateHandFamilies && preset.playTempo == PlayTempo.TURN_BASED
+    /**
+     * Open Hands is offered in every game with a hand to show, as a teaching aid; [openHandsImpact] says
+     * how far it changes each game, and the lobby describes it accordingly.
+     */
+    fun supportsOpenHands(preset: PresetMetadata): Boolean {
+        val engine = TableEngineRouting.engineFor(preset)
+        if (engine in NO_HAND_ENGINES) return false
+        // In plain Golf nobody knows their own face-down cards and flipped ones are already public,
+        // so there is nothing to open. Cambio-style peeks are private, so those can be shown.
+        if (engine == TableEngine.GOLF) return preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS
+        return true
+    }
+
+    /** War and Egyptian Ratscrew play from face-down stacks with no hand to show. */
+    private val NO_HAND_ENGINES = setOf(TableEngine.WAR, TableEngine.RATSCREW)
+
+    /**
+     * How much showing every hand changes [preset], which sets its lobby description and chart effect:
+     * - [OpenHandsImpact.BREAKS]: hidden cards are the game (Poker, Cheat, Go Fish, memory grids,
+     *   Blackjack's hole card, single-card Cuckoo), so it only works as a way to teach.
+     * - [OpenHandsImpact.MINOR]: hands barely matter to the result (Speed's race, 99's running total).
+     * - [OpenHandsImpact.MAJOR]: everything else, where it removes guessing and card counting.
+     */
+    fun openHandsImpact(preset: PresetMetadata): OpenHandsImpact {
+        val engine = TableEngineRouting.engineFor(preset)
+        return when {
+            engine in BREAKS_ENGINES || GameBalanceCatalog.baseProfile(preset).bluffing >= 5 -> OpenHandsImpact.BREAKS
+            engine in MINOR_ENGINES -> OpenHandsImpact.MINOR
+            else -> OpenHandsImpact.MAJOR
+        }
+    }
+
+    private val BREAKS_ENGINES = setOf(
+        TableEngine.POKER, TableEngine.BLACKJACK, TableEngine.TRUCO, TableEngine.CHEAT,
+        TableEngine.GO_FISH, TableEngine.GOLF, TableEngine.CUCKOO
+    )
+    private val MINOR_ENGINES = setOf(TableEngine.SPEED, TableEngine.NINETY_NINE)
 
     /**
      * The redeal needs ranked cards and hands dealt at the start of the deal (Compendium games deal only
@@ -368,16 +427,19 @@ object GameBalanceEstimator {
         val base = GameBalanceCatalog.baseProfile(preset)
         val standard = contributions(preset, preset.defaultRuleset, base, localeTag)
         val active = contributions(preset, ruleset, base, localeTag)
+        // With every hand face up there is nothing left to bluff about, whatever else the rules add,
+        // so only Open Hands itself moves Bluffing (to 0) and the change list says the same.
+        val openHands = BalanceHouseRules.openHands(preset, ruleset)
         val changes = (active.keys + standard.keys).mapNotNull { id ->
             val a = active[id]
             val s = standard[id]
-            val delta = (a?.delta ?: BalanceDelta()) - (s?.delta ?: BalanceDelta())
+            var delta = (a?.delta ?: BalanceDelta()) - (s?.delta ?: BalanceDelta())
+            if (openHands && id != BalanceHouseRules.OPEN_HANDS) delta = delta.copy(bluffing = 0)
             if (delta.isZero) null else BalanceChange(id, (a ?: s)!!.label, delta)
         }
         var adjusted = base
         for (c in changes) adjusted += c.delta
-        // With every hand face up there is nothing left to bluff about, whatever else the rules add.
-        if (BalanceHouseRules.openHands(preset, ruleset)) adjusted = adjusted.copy(bluffing = 0)
+        if (openHands) adjusted = adjusted.copy(bluffing = 0)
         return AdjustedBalance(base, adjusted.clamped(), changes)
     }
 
@@ -400,6 +462,8 @@ object GameBalanceEstimator {
                 else HouseRuleFormatter.formatRuleKeyTitle(key, key, loc)
         fun has(key: String) = key in specs || key in ruleset.houseRules || key in preset.defaultRuleset.houseRules
         fun on(key: String) = has(key) && ruleset.boolRule(key, specs[key]?.defaultValue?.toBooleanStrictOrNull() ?: false)
+        fun intOf(key: String, fallback: Int) = ruleset.intRule(key, specs[key]?.defaultValue?.toIntOrNull() ?: fallback)
+        fun textOf(key: String, fallback: String) = ruleset.stringRule(key, specs[key]?.defaultValue ?: fallback)
 
         // Turn Timer: the shorter the clock, the more quick thinking matters and the less deep planning can.
         if (BalanceHouseRules.supportsTurnTimer(preset) && ruleset.turnTimer.enabled) {
@@ -417,7 +481,7 @@ object GameBalanceEstimator {
         // New rules from this feature.
         if (BalanceHouseRules.openHands(preset, ruleset)) {
             out.add(BalanceHouseRules.OPEN_HANDS, GameplayLocalization.balance("openHandsTitle", loc),
-                BalanceDelta(luck = -2, strategy = 2, bluffing = -base.bluffing))
+                BalanceHouseRules.openHandsImpact(preset).delta(base))
         }
         if (BalanceHouseRules.weakHandRedeal(preset, ruleset)) {
             out.add(BalanceHouseRules.WEAK_HAND_REDEAL, GameplayLocalization.balance("weakHandRedealTitle", loc),
@@ -448,7 +512,9 @@ object GameBalanceEstimator {
             if (on(key)) out.add(key, title(key, key), BalanceDelta(luck = 2, strategy = -1))
         }
         if (on("stackDrawPenalties")) out.add("stackDrawPenalties", title("stackDrawPenalties", "stackDrawPenalties"), BalanceDelta(luck = 1))
-        if (on("runItTwice")) out.add("runItTwice", title("runItTwice", "runItTwice"), BalanceDelta(luck = -1))
+        // A second runout needs community cards still to come.
+        if (on("runItTwice") &&
+            TableEngineRouting.engineFor(preset, ruleset) == TableEngine.POKER && PokerVyingEngine.usesCommunityBoard(ruleset)) out.add("runItTwice", title("runItTwice", "runItTwice"), BalanceDelta(luck = -1))
         if (on("straddleEnabled")) out.add("straddleEnabled", title("straddleEnabled", "straddleEnabled"), BalanceDelta(bluffing = 1))
 
         // Out-of-turn plays reward whoever is fastest.
@@ -459,7 +525,10 @@ object GameBalanceEstimator {
         val slaps = listOf("slapDoubles", "slapSandwich", "slapTopBottom", "slapTens", "slapMarriage").count { on(it) }
         if (slaps > 0) out.add("slapPatterns", GameplayLocalization.balance("slapPatternsFormat", loc, slaps),
             BalanceDelta(speed = (slaps + 1) / 2, strategy = slaps / 3))
-        if (on("falseSlapBurn")) out.add("falseSlapBurn", title("falseSlapBurn", "falseSlapBurn"), BalanceDelta(strategy = 1))
+        // Burning more cards for a wrong slap makes guessing costly.
+        if (has("falseSlapBurn") && intOf("falseSlapBurn", 1) >= 2) {
+            out.add("falseSlapBurn", title("falseSlapBurn", "falseSlapBurn"), BalanceDelta(strategy = 1))
+        }
 
         // Rules that add decisions.
         for (key in listOf("revolutionEnabled", "durakPassingEnabled", "requirePureSequence", "mugginsEnabled", "screwTheDealer")) {
@@ -484,6 +553,79 @@ object GameBalanceEstimator {
         if (has("maxCardsPerClaim")) {
             val n = ruleset.intRule("maxCardsPerClaim", specs["maxCardsPerClaim"]?.defaultValue?.toIntOrNull() ?: 4)
             out.add("maxCardsPerClaim", title("maxCardsPerClaim", "maxCardsPerClaim"), BalanceDelta(bluffing = if (n >= 4) 1 else 0))
+        }
+
+        // Trick-taking: how trumps are chosen and what limits the lead.
+        if (has("trumpMode")) {
+            val delta = when (textOf("trumpMode", "FIXED")) {
+                "TURNED_UP" -> BalanceDelta(luck = 1)
+                "NO_TRUMP" -> BalanceDelta(luck = -1, strategy = 1)
+                else -> BalanceDelta()
+            }
+            out.add("trumpMode", title("trumpMode", "trumpMode"), delta)
+        }
+        // Holding trumps back until they're broken adds planning. Missing means off, as in the engine.
+        // It only bites when there is a trump suit, or in Hearts, where it gates leading hearts.
+        val heartsScoring = ruleset.stringRule("scoringMode", "") == "HEARTS_AVOIDANCE"
+        if (has("mustBreakTrump") && ruleset.boolRule("mustBreakTrump", false) &&
+            (heartsScoring || textOf("trumpMode", "FIXED") != "NO_TRUMP")
+        ) {
+            out.add("mustBreakTrump", title("mustBreakTrump", "mustBreakTrump"), BalanceDelta(strategy = 1))
+        }
+        // Bowers make two more cards top trumps, so whoever is dealt them gains a lot. No trump, no bowers.
+        if (on("bowersEnabled") && textOf("trumpMode", "FIXED") != "NO_TRUMP") out.add("bowersEnabled", title("bowersEnabled", "bowersEnabled"), BalanceDelta(luck = 1))
+        // Shooting the moon costs only the shooter, so a failed try is less risky.
+        if (has("shootTheMoonMode") && textOf("shootTheMoonMode", "ADD_OTHERS") == "SUBTRACT_SELF") {
+            out.add("shootTheMoonMode", title("shootTheMoonMode", "shootTheMoonMode"), BalanceDelta(strategy = 1))
+        }
+
+        // Poker: split pots and lowball reward reading the whole board.
+        if (has("rankingSystem")) {
+            val delta = when (textOf("rankingSystem", "STANDARD_HIGH")) {
+                "HI_LO_8_OR_BETTER" -> BalanceDelta(strategy = 1)
+                "THREE_CARD_TEEN_PATTI" -> BalanceDelta(luck = 1, strategy = -1)
+                else -> BalanceDelta()
+            }
+            out.add("rankingSystem", title("rankingSystem", "rankingSystem"), delta)
+        }
+        // Being knocked out for good makes every bet count.
+        // Only tables that keep chips between deals (Poker or Blackjack with a starting stack above 0) can knock anyone out.
+        if (has("bankruptcyMode") && textOf("bankruptcyMode", "UNLIMITED_REBUY") == "ELIMINATE" &&
+            ruleset.familyId == PokerVyingEngine.FAMILY_ID && !TrucoTableSubEngine.isTrucoPreset(preset.id) &&
+            ruleset.startingPlayChips > 0L
+        ) {
+            out.add("bankruptcyMode", title("bankruptcyMode", "bankruptcyMode"), BalanceDelta(strategy = 1, bluffing = 1))
+        }
+
+        // Rummy: a lower knock limit means waiting on the right draw.
+        if (has("knockThreshold")) {
+            val knock = intOf("knockThreshold", 10)
+            out.add("knockThreshold", title("knockThreshold", "knockThreshold"), BalanceDelta(luck = if (knock < 10) 1 else 0))
+        }
+
+        // Fishing: bigger sweep and yaku bonuses make a lucky capture swing the score.
+        if (has("scopaSweepBonus") && intOf("scopaSweepBonus", 1) >= 2) {
+            out.add("scopaSweepBonus", title("scopaSweepBonus", "scopaSweepBonus"), BalanceDelta(luck = 1))
+        }
+        // Koi-Koi's doubling; Go-Stop scores without it.
+        if (has("doubleAtSevenPoints") && preset.id != "go-stop-hwatu" && !ruleset.boolRule("doubleAtSevenPoints", true)) {
+            out.add("doubleAtSevenPoints", title("doubleAtSevenPoints", "doubleAtSevenPoints"), BalanceDelta(luck = -1))
+        }
+
+        // Golf: a minus card is one more lucky draw.
+        if (on("redKingsNegativeOne")) out.add("redKingsNegativeOne", title("redKingsNegativeOne", "redKingsNegativeOne"), BalanceDelta(luck = 1))
+        if (has("cancelMatchingColumns") && !ruleset.boolRule("cancelMatchingColumns", true)) {
+            out.add("cancelMatchingColumns", title("cancelMatchingColumns", "cancelMatchingColumns"), BalanceDelta(strategy = -1))
+        }
+
+        // Compendium: a dealer who picks the contract can pick to suit the hand.
+        if (has("dealerChoosesContract") && !ruleset.boolRule("dealerChoosesContract", true)) {
+            out.add("dealerChoosesContract", title("dealerChoosesContract", "dealerChoosesContract"), BalanceDelta(luck = 1, strategy = -1))
+        }
+
+        // Go Fish: allowing lies turns asking into bluffing.
+        if (has("goFishNoBluff") && !ruleset.boolRule("goFishNoBluff", true)) {
+            out.add("goFishNoBluff", title("goFishNoBluff", "goFishNoBluff"), BalanceDelta(bluffing = 3))
         }
 
         // Shorter matches leave more to a single lucky deal.

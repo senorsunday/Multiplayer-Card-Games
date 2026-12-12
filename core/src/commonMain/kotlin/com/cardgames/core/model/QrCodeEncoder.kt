@@ -382,9 +382,10 @@ object QrCodeEncoder {
             }
         }
 
+        // Built once per penalty pass rather than for every one of the hundreds of thousands of windows.
+        val p1 = booleanArrayOf(true, false, true, true, true, false, true, false, false, false, false)
+        val p2 = booleanArrayOf(false, false, false, false, true, false, true, true, true, false, true)
         fun matchesFinderLike(arr: BooleanArray, start: Int, step: Int): Boolean {
-            val p1 = booleanArrayOf(true, false, true, true, true, false, true, false, false, false, false)
-            val p2 = booleanArrayOf(false, false, false, false, true, false, true, true, true, false, true)
             var m1 = true
             var m2 = true
             for (i in 0 until 11) {

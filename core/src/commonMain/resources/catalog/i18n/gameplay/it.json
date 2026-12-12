@@ -636,13 +636,24 @@
     "legendStandard": "Regole standard",
     "tiltHeading": "Sposta l'equilibrio",
     "openHandsTitle": "Mani scoperte",
-    "openHandsSubtitle": "Tutti giocano con la mano scoperta. Meno fortuna, più strategia, niente bluff.",
     "weakHandRedealTitle": "Ridistribuisci le mani senza speranza",
     "weakHandRedealSubtitle": "Se una mano non ha Asso, figura o Jolly, le carte vengono rimescolate prima di giocare. Meno fortuna.",
     "timerHint": "Il timer del turno aggiunge Velocità: più è breve, più conta.",
     "turnTimerFormat": "Timer da %1$d s",
     "openHandNote": "Mano scoperta",
     "redealLogFormat": "Mano senza speranza: carte rimescolate (%1$d×)",
-    "slapPatternsFormat": "Combinazioni da schiaffo: %1$d"
+    "slapPatternsFormat": "Combinazioni da schiaffo: %1$d",
+    "filterHeading": "Equilibrio",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Modificato dalle tue regole della casa",
+    "showDetails": "Mostra dettagli",
+    "hideDetails": "Nascondi dettagli",
+    "miniChartKey": "Il piccolo grafico di ogni gioco mostra la Fortuna in alto, poi Strategia, Velocità e Bluff in senso orario.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Trascina gli estremi di ogni barra per scegliere il valore minimo e massimo.",
+    "openHandsSubtitle_minor": "Tutte le mani scoperte. Qui la mano conta poco, si gioca quasi uguale: un po' meno fortuna.",
+    "openHandsSubtitle_major": "Tutte le mani scoperte, così i nuovi vedono come giocano gli altri. Meno fortuna e più strategia: niente da indovinare.",
+    "openHandsSubtitle_breaks": "Tutte le mani scoperte. Questo gioco si basa sulle carte nascoste, quindi lo rompe: usalo solo per insegnare."
   }
 }

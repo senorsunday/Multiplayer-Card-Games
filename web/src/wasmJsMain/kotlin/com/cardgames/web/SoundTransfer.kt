@@ -110,11 +110,10 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
                 WebAudioModem.stopListening()
                 listening = false
                 status = "Turn received."
-                // Answer with an ACK so an Android sender stops repeating, then open the turn.
-                WebAudioModem.ack(packet.packetId, band) {
-                    if (attempt != mine) return@ack
-                    onTurnCode(MessageTurnCodec.PREFIX + Base64Url.encode(packet.payload))
-                }
+                // Answer with an ACK so an Android sender stops repeating, and open the turn now: a
+                // suspended audio output may never finish the ACK, and the turn mustn't wait on it.
+                WebAudioModem.ack(packet.packetId, band) {}
+                if (attempt == mine) onTurnCode(MessageTurnCodec.PREFIX + Base64Url.encode(packet.payload))
             }, onError = {
                 listening = false
                 status = "The microphone isn't available: $it"

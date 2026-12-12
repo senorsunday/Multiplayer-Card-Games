@@ -636,13 +636,24 @@
     "legendStandard": "Standard rules",
     "tiltHeading": "Tilt the balance",
     "openHandsTitle": "Open Hands",
-    "openHandsSubtitle": "Everyone plays with their hand face up. Less luck, more strategy, no bluffing.",
     "weakHandRedealTitle": "Redeal Hopeless Hands",
     "weakHandRedealSubtitle": "If any hand has no Ace, picture card or Joker, the cards are reshuffled before anyone plays. Less luck.",
     "timerHint": "A Turn Timer adds Speed: the shorter the clock, the more it counts.",
     "turnTimerFormat": "%1$ds Turn Timer",
     "openHandNote": "Open hand",
     "redealLogFormat": "Hopeless hand thrown in: cards reshuffled (%1$d×)",
-    "slapPatternsFormat": "Slap patterns: %1$d"
+    "slapPatternsFormat": "Slap patterns: %1$d",
+    "filterHeading": "Balance",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Changed by your house rules",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "miniChartKey": "Each game's small chart shows Luck at the top, then Strategy, Speed and Bluffing going clockwise.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Drag the ends of each bar to set the lowest and highest rating you want.",
+    "openHandsSubtitle_minor": "Every hand is face up. Hands barely decide this game, so it plays almost the same: a little less luck.",
+    "openHandsSubtitle_major": "Every hand is face up, so new players can watch how others play. Less luck and more planning: no guessing what others hold.",
+    "openHandsSubtitle_breaks": "Every hand is face up. Hidden cards are what this game is about, so this breaks it: use it only to teach."
   }
 }

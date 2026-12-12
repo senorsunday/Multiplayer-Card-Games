@@ -100,7 +100,9 @@ object BotIdentityCatalog {
             }
             if (text.regionMatches(start, "bot", 0, 3, ignoreCase = true)) {
                 val next = start + 3
-                val boundary = next >= text.length || !(text[next].isLetterOrDigit() || text[next] == '_')
+                // Like the JVM's \b, a combining mark after "bot" (e.g. "bot\u0301Name") keeps it part of the word.
+                val boundary = next >= text.length || !(text[next].isLetterOrDigit() || text[next] == '_' ||
+                    text[next].category == CharCategory.NON_SPACING_MARK)
                 if (boundary) { end = afterSeparator(next); continue }
             }
             return end

@@ -745,7 +745,8 @@ object SheddingClimbingEngine {
             for ((_, suited) in hand.filter { it.suit != "JOKER" }.groupBy { it.suit }) {
                 val byRank = suited.associateBy { it.rank }
                 for (low in byRank.keys.sorted()) {
-                    val run = (low until low + 5).map { byRank[it] ?: break }
+                    // A missing rank only rules out this window; a later low card can still start a run.
+                    val run = (low until low + 5).mapNotNull { byRank[it] }
                     if (run.size < 5) continue
                     val combo = classifyCombo(run, ruleset, rev)
                     if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return run

@@ -48,22 +48,38 @@ class RtcLink private constructor(
         listener.onMessage(this, remotePeerId, msg)
     }
 
+    /**
+     * Runs when this attempt ends without its channel ever opening (ICE failed, or it timed out
+     * after the reply was applied), so the Hub can retire it and offer a fresh invite.
+     */
+    var onAttemptFailed: (() -> Unit)? = null
+
     private fun onClosed() {
         if (open) {
             open = false
             listener.onPeerDisconnected(this, remotePeerId)
+        } else if (!isClosed) {
+            onAttemptFailed?.invoke()
         }
     }
 
-    /** Hub side: call [completeWithAnswer] with the guest's reply code. */
+    /**
+     * Hub side: call [completeWithAnswer] with the guest's reply code. [onResult] says whether the
+     * reply was applied; the channel opening is reported separately ([onAttemptFailed] if it doesn't).
+     */
     fun completeWithAnswer(answerCode: String, onResult: (Boolean) -> Unit) {
         val clean = answerCode.trim().removePrefix(ANSWER_PREFIX)
-        rtcComplete(rtcId, clean) { ok -> onResult(ok) }
+        rtcComplete(rtcId, clean) { ok ->
+            onResult(ok)
+            if (ok) rtcLater(OPEN_TIMEOUT_MS) { if (!open && !isClosed) onAttemptFailed?.invoke() }
+        }
     }
 
     companion object {
         const val OFFER_PREFIX = "MCGW1O:"
         const val ANSWER_PREFIX = "MCGW1A:"
+        /** How long an applied reply has to open its channel before the attempt counts as failed. */
+        private const val OPEN_TIMEOUT_MS = 30_000
         private var counter = 0
 
         fun createOffer(listener: LinkListener, onOffer: (RtcLink, String?) -> Unit): RtcLink {
@@ -106,3 +122,6 @@ private external fun rtcSend(id: String, text: String): Boolean
 
 @JsFun("(id) => window.mcgRtc.close(id)")
 private external fun rtcClose(id: String)
+
+@JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
+private external fun rtcLater(ms: Int, cb: () -> Unit)

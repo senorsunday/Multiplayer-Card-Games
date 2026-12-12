@@ -35,13 +35,30 @@
     function mcgLoadFailed() {
       const loading = document.getElementById('loading');
       const failed = document.getElementById('load-failed');
-      if (loading && failed) { loading.appendChild(failed); failed.hidden = false; }
+      if (!loading || !failed) return;
+      // Replace "Shuffling the deck…" with the error so the page no longer looks like it is loading.
+      const shuffling = loading.querySelector('div');
+      if (shuffling) shuffling.hidden = true;
+      loading.appendChild(failed);
+      failed.hidden = false;
     }
     window.addEventListener('unhandledrejection', function (e) {
       if (document.getElementById('loading')) mcgLoadFailed();
     });
   </script>
-  <script src="mcg-net.js"></script>
-  <script src="cardgames.js" onerror="mcgLoadFailed()"></script>
+  <script>
+    // The game starts only once its network bridge has loaded: with mcg-net.js missing, relay and
+    // direct invites would fail later, so either script failing shows the retry message instead.
+    (function () {
+      function load(src, next) {
+        var el = document.createElement('script');
+        el.src = src;
+        el.onload = next || null;
+        el.onerror = mcgLoadFailed;
+        document.body.appendChild(el);
+      }
+      load('mcg-net.js', function () { load('cardgames.js'); });
+    })();
+  </script>
 </body>
 </html>

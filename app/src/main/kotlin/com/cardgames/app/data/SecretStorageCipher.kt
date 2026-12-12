@@ -73,6 +73,7 @@ internal object SecretStorageCipher {
         return PREFIX_KEYSTORE + Base64.getEncoder().encodeToString(combined)
     }
 
+    /** Deletes the secrets key; throws when the Keystore can't, so callers don't report a reset that didn't happen. */
     fun deleteKeystoreKey() {
         if (isHostJvmWithoutAndroidKeyStore()) return
         val ks = KeyStore.getInstance(KEYSTORE_PROVIDER)

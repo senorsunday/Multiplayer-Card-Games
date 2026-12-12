@@ -316,6 +316,7 @@ fun MetadataPill(
  * Redesigned Game Card v2 with deck thumbnail, uppercase family badge, serif title,
  * single-line summary, icon metadata pills, and 48dp favorite star.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GamePresetCardV2(
     card: PresetDiscoveryCard,
@@ -325,6 +326,7 @@ fun GamePresetCardV2(
     onSelect: () -> Unit,
     onToggleFavorite: (() -> Unit)? = null,
     reasonBadge: String? = null,
+    showBalance: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val activeLocale = LocalAppLocale.current
@@ -429,9 +431,10 @@ fun GamePresetCardV2(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Row(
+                // Wraps to a second line on narrow cards so no pill is cut off.
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
                     MetadataPill(text = playerSpan, icon = AppIcons.Groups)
@@ -446,6 +449,11 @@ fun GamePresetCardV2(
                         )
                     )
                 }
+            }
+
+            if (showBalance) {
+                val balance = remember(card.preset.id) { GameBalanceCatalog.baseProfile(card.preset) }
+                BalanceMiniRadar(profile = balance, modifier = Modifier.size(40.dp), describe = true)
             }
 
             if (onToggleFavorite != null) {
@@ -543,12 +551,26 @@ fun CompactGameCard(
                         modifier = Modifier.weight(1f)
                     )
                     if (onToggleFavorite != null) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
-                            contentDescription = null,
-                            tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        // Its own labelled button, so tapping the star saves instead of opening the game.
+                        IconButton(
+                            onClick = onToggleFavorite,
+                            modifier = Modifier
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .semantics {
+                                    stateDescription = if (isFavorite) "Saved to favorites" else "Not saved"
+                                }
+                        ) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
+                                contentDescription = if (isFavorite) {
+                                    "Remove $cardTitle from saved games"
+                                } else {
+                                    "Save $cardTitle to favorites"
+                                },
+                                tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
                 Text(
@@ -575,7 +597,7 @@ fun GameNightPickerSheet(
     preferredSkin: RegionalSuitSkin,
     initialPlayerCount: Int = 4,
     onToggleFavorite: (String) -> Unit,
-    onSelectPreset: (PresetMetadata, Ruleset) -> Unit,
+    onSelectPreset: (PresetMetadata, Ruleset, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -750,7 +772,8 @@ fun GameNightPickerSheet(
                         reasonBadge = rec.reason,
                         onSelect = {
                             onDismiss()
-                            onSelectPreset(rec.preset, rec.preset.defaultRuleset)
+                            // The group's chosen player count carries into the lobby.
+                            onSelectPreset(rec.preset, rec.preset.defaultRuleset, pickerPlayers)
                         },
                         onToggleFavorite = { onToggleFavorite(rec.preset.id) }
                     )

@@ -50,6 +50,12 @@ fun NfcJoinDialog(
     val activity = remember(context) { context.findActivityOrNull() }
     val nfcSupported = remember(context) { NfcJoinManager.isNfcSupported(context) }
     val nfcEnabled = remember(context) { NfcJoinManager.isNfcEnabled(context) }
+    // Send Tap serves the payload by host card emulation, which some NFC phones lack.
+    val hceSupported = remember(context) {
+        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
+    }
+    // True only while a Send Tap payload is actually being served.
+    var sendArmed by remember { mutableStateOf(false) }
 
     var selectedTab by remember { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
     var statusText by remember { mutableStateOf<String?>(null) }
@@ -90,14 +96,19 @@ fun NfcJoinDialog(
                     activity?.let { NfcJoinManager.stopReaderMode(it) }
                     sendExpired = false
                     sendServed = false
-                    val published = NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
+                    sendArmed = false
+                    val published = hceSupported && NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
                         if (sessionActive) {
                             sendServed = true
                             statusText = "Sent via NFC tap! ✓"
                             isError = false
                         }
                     }
-                    if (published) {
+                    if (!hceSupported) {
+                        statusText = "This phone can't send by tap. Use Write Tag, a QR code, sound, or another connection method instead."
+                        isError = true
+                    } else if (published) {
+                        sendArmed = true
                         statusText = "Hold the back of your phone against your opponent's phone (with Receive open)."
                         isError = false
                     } else {
@@ -163,8 +174,8 @@ fun NfcJoinDialog(
     }
 
     // The HCE store stops serving the payload after its TTL; say so and offer to re-arm it.
-    LaunchedEffect(selectedTab, outboundPayloadUri, isForeground, sendArmGeneration) {
-        if (selectedTab != 0 || !isForeground || !nfcSupported || !nfcEnabled) return@LaunchedEffect
+    LaunchedEffect(selectedTab, outboundPayloadUri, isForeground, sendArmGeneration, sendArmed) {
+        if (selectedTab != 0 || !isForeground || !nfcSupported || !nfcEnabled || !sendArmed) return@LaunchedEffect
         kotlinx.coroutines.delay(NfcHcePayloadStore.DEFAULT_TTL_MS)
         if (!sendServed) {
             sendExpired = true
@@ -248,14 +259,27 @@ fun UhfJoinDialog(
     val status by transceiver.status.collectAsState()
     var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK) }
     var infoMessage by remember { mutableStateOf("Choose an audio band, then Send Invite or Listen.") }
+    // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
+    var receiveSession by remember { mutableIntStateOf(0) }
 
     // Reply with the ACK first and hand the invite over only after it has played: handing it over closes
     // this dialog, which would cancel the ACK and leave the sender without a reply.
     val acknowledgeInvite: (UhfAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
         transceiver.stopListening()
         infoMessage = "Invite received — replying…"
-        transceiver.transmitAck(packet.packetId, band) {
-            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onInviteReceived(decoded) }
+        val session = receiveSession
+        transceiver.transmitAck(packet.packetId, band) { played ->
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                // A pause or close ended this receive; a cancelled reply must not deliver.
+                if (session != receiveSession) return@launch
+                // The invite arrived either way; without the reply the sender keeps repeating it.
+                if (!played) {
+                    infoMessage = "Invite received, but the reply couldn't play. Ask them to stop sending."
+                    kotlinx.coroutines.delay(2_500L)
+                    if (session != receiveSession) return@launch
+                }
+                onInviteReceived(decoded)
+            }
         }
     }
 
@@ -282,12 +306,14 @@ fun UhfJoinDialog(
             if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE ||
                 event == androidx.lifecycle.Lifecycle.Event.ON_STOP
             ) {
+                receiveSession++
                 transceiver.stopAll()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            receiveSession++
             transceiver.stopAll()
         }
     }
@@ -364,13 +390,26 @@ fun UhfTurnDialog(
     val status by transceiver.status.collectAsState()
     var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
     var infoMessage by remember { mutableStateOf("Send or listen for compressed turn bursts (even over a phone call!).") }
+    // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
+    var receiveSession by remember { mutableIntStateOf(0) }
 
     // Hand the turn over only after its ACK has played (handing it over closes this dialog).
     val acknowledgeTurn: (UhfAcousticModem.DecodedPacket) -> Unit = { packet ->
         transceiver.stopListening()
         infoMessage = "Turn received — replying…"
-        transceiver.transmitAck(packet.packetId, band) {
-            scope.launch(kotlinx.coroutines.Dispatchers.Main) { onTurnBytesReceived(packet.payload) }
+        val session = receiveSession
+        transceiver.transmitAck(packet.packetId, band) { played ->
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                // A pause or close ended this receive; a cancelled reply must not deliver.
+                if (session != receiveSession) return@launch
+                // The turn arrived either way; without the reply the sender keeps repeating it.
+                if (!played) {
+                    infoMessage = "Turn received, but the reply couldn't play. Ask them to stop sending."
+                    kotlinx.coroutines.delay(2_500L)
+                    if (session != receiveSession) return@launch
+                }
+                onTurnBytesReceived(packet.payload)
+            }
         }
     }
 
@@ -401,12 +440,14 @@ fun UhfTurnDialog(
             if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE ||
                 event == androidx.lifecycle.Lifecycle.Event.ON_STOP
             ) {
+                receiveSession++
                 transceiver.stopAll()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            receiveSession++
             transceiver.stopAll()
         }
     }
