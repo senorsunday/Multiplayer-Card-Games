@@ -2042,10 +2042,16 @@ class AppViewModel(
         if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return
         val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport
         // Binding the Seat and rebuilding the table with its new Player are one step for movers.
+        // A drop is accepted under the takeover lock too, so one that lands after the greeting can't
+        // slip in before the bind: then the Seat stays waiting (with its hold) instead of going to
+        // a Player who is already gone and whom no grace timer is watching.
         val (seat, rebuilt) = withTableMoveLocks {
-            val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTableMoveLocks null
-            seat to rebuildMixedSeats(active) { s ->
-                if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
+            sessionCoordinator.withTakeoverLock {
+                if (!sessionCoordinator.reachesAsPlayerNow(peerId)) return@withTakeoverLock null
+                val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTakeoverLock null
+                seat to rebuildMixedSeats(active) { s ->
+                    if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
+                }
             }
         } ?: return
         rebuilt.setSeatBotTakeover(seat, false)
