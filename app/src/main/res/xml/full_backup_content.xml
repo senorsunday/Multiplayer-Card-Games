@@ -6,4 +6,6 @@
          After a restore the app makes a new key; the other Player approves it on their device
          (they check the restored device ID) before signed turns from it are accepted. -->
     <include domain="file" path="mcg_store/" />
+    <!-- Unreadable replay archives set aside for recovery stay on this device only. -->
+    <exclude domain="file" path="mcg_store/unreadable_replays/" />
 </full-backup-content>

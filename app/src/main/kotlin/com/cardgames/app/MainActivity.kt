@@ -1269,8 +1269,9 @@ class MainActivity : ComponentActivity() {
                                 Button(
                                     onClick = {
                                         val payloadToImport = pendingTurnPayload
+                                        val stillApplies = viewModel.pendingExternalTurnStillApplies()
                                         setPendingExternalTurn(null)
-                                        handleRawPayloadWithPermission(payloadToImport, false)
+                                        if (stillApplies) handleRawPayloadWithPermission(payloadToImport, false)
                                     }
                                 ) {
                                     Text("Import Turn")

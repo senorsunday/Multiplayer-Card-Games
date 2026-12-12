@@ -846,8 +846,17 @@ class AppViewModel(
     }
 
     fun clearStorageNotice() {
+        val dismissed = _uiState.value.storageNotice
         _uiState.update { it.copy(storageNotice = null) }
+        // The player has now read where the old replays went, so stop reporting it.
+        if (dismissed != null && dismissed == replayRecoveryNotice) {
+            replayRecoveryNotice = null
+            runCatching { repository.acknowledgeReplayRecovery() }
+        }
     }
+
+    /** The replay-recovery notice on screen, acknowledged to the repository once it's dismissed. */
+    @Volatile private var replayRecoveryNotice: String? = null
 
     private fun reportStorageFailure(action: String, error: Throwable) {
         val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
@@ -4212,6 +4221,27 @@ class AppViewModel(
 
     /** An external turn waiting for the user's confirmation, kept here so a rotation doesn't drop it. */
     @Volatile var pendingExternalTurn: String? = null
+        set(value) {
+            field = value
+            pendingExternalTurnTable = value?.let { activeTableMatchId() }
+        }
+
+    /** The Match on screen when [pendingExternalTurn] arrived; its freshness checks assume that table. */
+    @Volatile private var pendingExternalTurnTable: String? = null
+
+    private fun activeTableMatchId(): String? =
+        (_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId
+
+    /**
+     * Whether the waiting turn can still be imported: the table on screen must be the one it arrived
+     * on. Otherwise a turn that was stale for that table could skip its checks against a newer one,
+     * so it is refused and has to be opened again.
+     */
+    fun pendingExternalTurnStillApplies(): Boolean {
+        if (activeTableMatchId() == pendingExternalTurnTable) return true
+        rejectImport("The table changed while that turn waited, so it wasn't imported. Open the turn again to import it.")
+        return false
+    }
 
     /**
      * What the turn-import prompt can honestly say about [packet]'s signer. A valid signature only
@@ -4877,13 +4907,12 @@ class AppViewModel(
                 setAside to repository.loadDealHistory()
             }
             saved.onSuccess { (setAside, history) ->
+                val recovery = setAside?.let { name ->
+                    "Your old deal replays couldn't be read, so they were kept in $name and a new replay list was started."
+                }
+                if (recovery != null) replayRecoveryNotice = recovery
                 _uiState.update {
-                    it.copy(
-                        dealHistory = history,
-                        storageNotice = setAside?.let { name ->
-                            "Your old deal replays couldn't be read, so they were kept in $name and a new replay list was started."
-                        } ?: it.storageNotice
-                    )
+                    it.copy(dealHistory = history, storageNotice = recovery ?: it.storageNotice)
                 }
             }.onFailure { err ->
                 _uiState.update {

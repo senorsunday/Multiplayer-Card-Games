@@ -44,8 +44,13 @@ interface AppPersistenceGateway {
     fun savePausedMatch(snapshot: PausedMatchSnapshot)
     fun removePausedMatch(matchId: String)
     fun loadDealHistory(): List<DealReplayRecord>
-    /** Saves [record]. Returns the file an unreadable archive was moved to, or null when none was. */
+    /**
+     * Saves [record]. Returns where an unreadable archive was moved, relative to the store, until
+     * [acknowledgeReplayRecovery] says the player has been told; null when there is nothing to tell.
+     */
     fun appendDealReplay(record: DealReplayRecord): String?
+    /** The player has been shown where the unreadable replay archive went; stop reporting it. */
+    fun acknowledgeReplayRecovery() {}
     fun loadStats(): LocalStatsSnapshot
     fun recordMatchOutcome(
         familyId: String,
@@ -107,7 +112,9 @@ class LocalPersistenceRepository(
     companion object {
         /** Start of the name an unreadable deal replay archive is kept under when a new one is started. */
         const val UNREADABLE_REPLAY_ARCHIVE_PREFIX = "deal_history.unreadable-"
-        /** Names the archive being set aside until the new one is written, to survive a crash in between. */
+        /** Folder in the store, excluded from backups, holding unreadable replay archives. */
+        const val UNREADABLE_REPLAY_DIR = "unreadable_replays"
+        /** Names the archive set aside until the player has been told where it went. */
         const val UNREADABLE_REPLAY_PENDING_NOTE = "deal_history.unreadable.pending"
         private const val MAX_SMALL_FILE_BYTES = 256 * 1024
         private const val MAX_LARGE_FILE_BYTES = 4 * 1024 * 1024
@@ -677,25 +684,28 @@ class LocalPersistenceRepository(
         } catch (e: java.io.IOException) {
             null
         }
-        // Each unreadable archive gets a name of its own, so an earlier one is never replaced. The name
-        // is noted before the move and cleared only once the new archive is written, so a crash in
-        // between still lets the next append report where the old replays went.
+        // Each unreadable archive gets a name of its own, so an earlier one is never replaced. They go
+        // in a folder the backup rules exclude, so old hands don't outlive the history in backups. The
+        // name is noted before the move and cleared only once the player has been told
+        // (acknowledgeReplayRecovery), so a crash at any point still lets a later append report it.
         val dir = replayHistoryFile.parentFile
         val noted = File(dir, UNREADABLE_REPLAY_PENDING_NOTE)
-        val interrupted = runCatching { noted.readText().trim() }.getOrNull()
+        val untold = runCatching { noted.readText().trim() }.getOrNull()
             ?.takeIf { it.isNotEmpty() && File(dir, it).exists() }
         val aside = if (existing == null) {
+            val asideDir = File(dir, UNREADABLE_REPLAY_DIR).apply { mkdirs() }
             val stamp = System.currentTimeMillis()
             val target = generateSequence(0) { it + 1 }
-                .map { n -> File(dir, UNREADABLE_REPLAY_ARCHIVE_PREFIX + stamp + (if (n == 0) "" else "-$n") + ".json") }
+                .map { n -> File(asideDir, UNREADABLE_REPLAY_ARCHIVE_PREFIX + stamp + (if (n == 0) "" else "-$n") + ".json") }
                 .first { !it.exists() }
-            writeAtomicallyBytes(noted, target.name.toByteArray())
+            val relative = "$UNREADABLE_REPLAY_DIR/${target.name}"
+            writeAtomicallyBytes(noted, relative.toByteArray())
             if (!replayHistoryFile.renameTo(target)) {
                 throw java.io.IOException("The deal replay archive couldn't be read or set aside")
             }
-            target.name
+            relative
         } else {
-            interrupted
+            untold
         }
         val updated = (listOf(record) + existing.orEmpty()).take(MAX_REPLAY_RECORDS).toMutableList()
         // Drop the oldest replays until the archive fits what loadDealHistory accepts; never write an
@@ -709,8 +719,12 @@ class LocalPersistenceRepository(
             "Deal replay is too large to store"
         }
         writeAtomicallyBytes(replayHistoryFile, encoded)
-        noted.delete()
+        if (aside == null) noted.delete()
         return aside
+    }
+
+    override fun acknowledgeReplayRecovery() {
+        File(replayHistoryFile.parentFile, UNREADABLE_REPLAY_PENDING_NOTE).delete()
     }
 
     private fun encodeDealHistory(records: List<DealReplayRecord>): ByteArray {

@@ -2027,7 +2027,12 @@ class ExtendedMultiplayerAppTest {
             val firstPacket = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
             // The import prompt can't vouch for a sender it has never seen, whatever name they typed.
             assertEquals(ExternalTurnSigner.FIRST_CONTACT, bobVm.externalTurnSigner(firstPacket))
+            // A turn that waited while another table opened isn't imported against the new table.
+            bobVm.pendingExternalTurn = firstCode
+            assertTrue(bobVm.pendingExternalTurnStillApplies())
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
+            assertFalse(bobVm.pendingExternalTurnStillApplies())
+            bobVm.pendingExternalTurn = null
             assertEquals(ExternalTurnSigner.KNOWN_KEY, bobVm.externalTurnSigner(firstPacket))
             assertEquals(ExternalTurnSigner.UNSIGNED, bobVm.externalTurnSigner(firstPacket.copy(signatureHex = "", senderPeerId = "")))
             assertEquals(ExternalTurnSigner.BAD_SIGNATURE, bobVm.externalTurnSigner(firstPacket.copy(turnSequence = firstPacket.turnSequence + 1)))
