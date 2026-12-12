@@ -722,6 +722,7 @@ class MultiplayerSessionCoordinator(
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 // Only a Player's return ends their drop's grace (below); a Spectator greeting leaves it running.
+                var greetingReachesNow = false
                 if (msg.isSpectator) {
                     _roomState.update { state ->
                         if (state.spectators.none { it.peerId == msg.peerId } && state.spectators.size >= MAX_PEERS_OR_SPECTATORS) {
@@ -741,8 +742,10 @@ class MultiplayerSessionCoordinator(
                     }
                 } else synchronized(takeoverLock) {
                     // Their drop's grace ends only if they really reach us now: a greeting read after a
-                    // newer drop doesn't cancel that drop's timer.
-                    if (stillReaches(msg.peerId)) cancelPendingTakeover(msg.peerId)
+                    // newer drop cancels nothing and leaves the drop marked, which that drop's timer needs.
+                    val reachesNow = stillReaches(msg.peerId)
+                    greetingReachesNow = reachesNow
+                    if (reachesNow) cancelPendingTakeover(msg.peerId)
                     _roomState.update { state ->
                         if (!state.connectedPeers.containsKey(msg.peerId) && state.connectedPeers.size >= MAX_PEERS_OR_SPECTATORS) {
                             state
@@ -751,7 +754,7 @@ class MultiplayerSessionCoordinator(
                             state.copy(
                                 connectedPeers = updated,
                                 spectators = state.spectators.filterNot { it.peerId == msg.peerId },
-                                disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
+                                disconnectedPeerIds = if (reachesNow) state.disconnectedPeerIds - msg.peerId else state.disconnectedPeerIds,
                                 statusMessage = "$cleanName joined Room ${state.roomCode} (${updated.size} peers)"
                             )
                         }
@@ -771,7 +774,7 @@ class MultiplayerSessionCoordinator(
                     )
                 }
                 // After the preview, so a Seat given mid-match lands on the table rather than the lobby.
-                if (!msg.isSpectator) onPeerGreeted(msg.peerId, cleanName)
+                if (!msg.isSpectator && greetingReachesNow) onPeerGreeted(msg.peerId, cleanName)
             }
             is TableMessage.PeerReady -> {
                 // Prevent a remote peer from forging another player's ready status or stealing their seat claim
@@ -858,7 +861,15 @@ class MultiplayerSessionCoordinator(
                 val accept = acceptRemoteSeatMove
                 if (accept != null) {
                     // Moves arrive on several connection threads; the Hub applies them one at a time.
-                    synchronized(seatMoveLock) { accept(msg.matchId, msg.seatIndex, msg.encodedAction, msg.sequenceNumber) }
+                    synchronized(seatMoveLock) {
+                        // Checked again where the move is applied: a Seat handed to someone else after the
+                        // check above no longer takes this sender's moves.
+                        val stillOwner = fromPeerId.isBlank() || activeSeats.any {
+                            it.seatIndex == msg.seatIndex && !it.isAi && it.peerId == fromPeerId
+                        }
+                        if (!stillOwner) return
+                        accept(msg.matchId, msg.seatIndex, msg.encodedAction, msg.sequenceNumber)
+                    }
                 }
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
@@ -882,15 +893,18 @@ class MultiplayerSessionCoordinator(
                 val ownsSeat = activeSeats.any { !it.isAi && it.peerId == msg.peerId }
                 // Under the takeover lock, so an expiring grace timer can't re-hold the Seat after this.
                 synchronized(takeoverLock) {
-                    // As for a greeting: only a Player who reaches us now ends their drop's grace.
-                    if (ownsSeat && stillReaches(msg.peerId)) cancelPendingTakeover(msg.peerId)
+                    // As for a greeting: only a Player (not a Spectator) who reaches us now returns to
+                    // their Seat. Anyone else's resync just gets a view: their drop and its grace stand.
+                    val returningPlayer = ownsSeat && stillReaches(msg.peerId) &&
+                        _roomState.value.spectators.none { it.peerId == msg.peerId }
+                    if (returningPlayer) cancelPendingTakeover(msg.peerId)
                     _roomState.update { state ->
                         state.copy(
-                            connectedPeers = if (ownsSeat || msg.peerId in state.connectedPeers) {
+                            connectedPeers = if (returningPlayer || (!ownsSeat && msg.peerId in state.connectedPeers)) {
                                 state.connectedPeers + (msg.peerId to cleanName)
                             } else state.connectedPeers,
-                            disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
-                            statusMessage = "$cleanName reconnected — syncing table"
+                            disconnectedPeerIds = if (returningPlayer || !ownsSeat) state.disconnectedPeerIds - msg.peerId else state.disconnectedPeerIds,
+                            statusMessage = if (returningPlayer) "$cleanName reconnected — syncing table" else state.statusMessage
                         )
                     }
                 }

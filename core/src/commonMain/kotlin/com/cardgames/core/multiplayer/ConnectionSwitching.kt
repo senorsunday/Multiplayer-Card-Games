@@ -117,6 +117,13 @@ class ConnectionSwitchCoordinator(
         }
     }
 
+    /** Drops [seatIndex]'s queued switch, if any, without applying it. Returns the connection it was for. */
+    fun cancelPending(seatIndex: Int, nowMs: Long): ConnectionKind? {
+        val to = pending.remove(seatIndex) ?: return null
+        _log += ConnectionLogEntry(nowMs, seatIndex, connections.getValue(seatIndex), to, "Queued switch cancelled")
+        return to
+    }
+
     /** Call when [seatIndex] reaches a Safe Point; applies its queued switch, if any. */
     fun onSafePoint(seatIndex: Int, nowMs: Long): ConnectionEvent? = applyPending(seatIndex, nowMs)
 
