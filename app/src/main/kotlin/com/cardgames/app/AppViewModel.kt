@@ -4515,8 +4515,9 @@ class AppViewModel(
         // Same position check as the browser Hub: a move only applies from the position it was made
         // at, so a repeated "next deal" can't replace the deal the first one just started.
         when (RemoteMoveGate.check(active.controller, authorizedSeatIndex, encodedAction, sequenceNumber)) {
-            RemoteMoveGate.Verdict.IGNORE -> return false
-            RemoteMoveGate.Verdict.RESYNC -> {
+            // A refused move still answers with the current view: the Guest's mirror holds the move
+            // as pending and waits, actions off, until a view comes back.
+            RemoteMoveGate.Verdict.IGNORE, RemoteMoveGate.Verdict.RESYNC -> {
                 active.controller.seats.firstOrNull { it.seatIndex == authorizedSeatIndex }?.peerId
                     ?.let { publishSeatViews(resendTo = setOf(it)) }
                 return false

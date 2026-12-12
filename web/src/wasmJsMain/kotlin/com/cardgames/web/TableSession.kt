@@ -538,8 +538,8 @@ class HubSession(
         // A guest may start the next Deal only once this one is over, and only from the position it
         // saw end, so a stale request can't skip a later Deal.
         when (RemoteMoveGate.check(controller, move.seatIndex, move.encodedAction, move.sequenceNumber)) {
-            RemoteMoveGate.Verdict.IGNORE -> return
-            RemoteMoveGate.Verdict.RESYNC -> {
+            // A refused move still answers with the current view, so the Guest's mirror stops waiting.
+            RemoteMoveGate.Verdict.IGNORE, RemoteMoveGate.Verdict.RESYNC -> {
                 relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
                 return
             }
