@@ -540,6 +540,12 @@ class HubSession(
                     link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
                     return
                 }
+                if (key in greeted) {
+                    // A link names its Player once, when the Hub admits it; a later greeting can't
+                    // change who owns the Seat. It only asks for the view again.
+                    sendView(link, peerId, seat, force = true)
+                    return
+                }
                 if (link is RtcLink) {
                     // A direct invite is the Hub's own choice of who plays the Seat: it made the invite
                     // for this Seat and pasted this answer back. Whoever answered is now its Player.

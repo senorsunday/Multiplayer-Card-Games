@@ -53,6 +53,14 @@ interface CardWebHostBridge {
     fun currentTableSnapshotForSeat(seatIndex: Int): TableUiSnapshot?
     fun joinBrowserPlayer(displayName: String, existingToken: String?): CardWebJoinResult
     fun resolveSeatForToken(token: String): Pair<Int, String>?
+
+    /**
+     * The token's Seat and that Seat's table, read together: a Seat that switches connections
+     * between the two reads can't hand this token the next Player's view. Null when the token
+     * holds no Seat.
+     */
+    fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
+        resolveSeatForToken(token)?.let { seat -> seat to currentTableSnapshotForSeat(seat.first) }
     fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult
     fun submitBrowserAction(token: String, actionId: String): CardWebActionResult
 }
@@ -572,11 +580,11 @@ class LocalWebHostServer(
     private fun buildStateJson(token: String): JSONObject {
         val version = bridge.currentStateVersion()
         val lobby = bridge.currentLobbySnapshot()
-        val seatInfo = if (token.isNotBlank()) bridge.resolveSeatForToken(token) else null
+        val seated = if (token.isNotBlank()) bridge.seatAndTableForToken(token) else null
+        val seatInfo = seated?.first
         val pinRequired = !joinPin.isNullOrBlank()
         val revealLobbyNames = !pinRequired || seatInfo != null
-        val seatIndex = seatInfo?.first ?: 0
-        val tableSnap = bridge.currentTableSnapshotForSeat(seatIndex)
+        val tableSnap = if (seated != null) seated.second else bridge.currentTableSnapshotForSeat(0)
 
         val root = JSONObject()
             .put("version", version)
@@ -715,9 +723,8 @@ class LocalWebHostServer(
     /** Maps face-down aliases from the browser back to the seat's real card IDs. */
     private fun resolveFaceDownAliases(token: String, cardIds: List<Int>): List<Int> {
         if (cardIds.none { it < 0 }) return cardIds
-        val seatIndex = token.takeIf { it.isNotBlank() }?.let { bridge.resolveSeatForToken(it)?.first }
+        val snap = token.takeIf { it.isNotBlank() }?.let { bridge.seatAndTableForToken(it)?.second }
             ?: return cardIds.filter { it >= 0 }
-        val snap = bridge.currentTableSnapshotForSeat(seatIndex) ?: return cardIds.filter { it >= 0 }
         return cardIds.mapNotNull { id ->
             if (id >= 0) {
                 id

@@ -991,6 +991,7 @@ class MainActivity : ComponentActivity() {
                             botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),
                             onLetAiHold = { seatIdx, holding -> viewModel.letAiHoldSeat(seatIdx, holding) },
                             onRetryFailed = { viewModel.retryFailedSeatConnections() },
+                            onReleaseSeat = { seatIdx -> viewModel.releaseMixedSeat(seatIdx) },
                             onOpenSendTurn = {
                                 showSeatConnectionsDialog = false
                                 showSendTurnDialog = true

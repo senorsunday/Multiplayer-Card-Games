@@ -182,6 +182,26 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aPlayersSeatMovedToTheBrowserHostIsHandedOnOnlyByTheHub() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.SAME_WIFI),
+            PlayTempo.TURN_BASED
+        )
+        assertEquals(1, hub.bindLivePeer("bob", TransportChannelKind.LOCAL_LAN))
+        assertEquals(2, hub.bindLivePeer("cara", TransportChannelKind.LOCAL_LAN))
+        assertNull("a connected Player's Seat can't be released", hub.releaseSeat(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.WIFI_BROWSER_HOST, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        // The Seat still has Bob, so the table PIN alone doesn't let a browser take it.
+        assertEquals("bob", hub.ownerOf(1))
+        assertNull("the Hub's own Seat is never released", hub.releaseSeat(MixedSeatHub.HUB_SEAT))
+        assertEquals("bob", hub.releaseSeat(1))
+        assertNull(hub.ownerOf(1))
+        assertTrue("the Seat still waits for whoever joins it next", 1 in hub.awaitingSeats())
+        assertNull("releasing twice changes nothing", hub.releaseSeat(1))
+        assertEquals("cara keeps her Seat", "cara", hub.ownerOf(2))
+    }
+
+    @Test
     fun browserPlayersFromTheLobbyDontLeaveTheirSeatsWaiting() {
         val hub = MixedSeatHub(
             mapOf(
