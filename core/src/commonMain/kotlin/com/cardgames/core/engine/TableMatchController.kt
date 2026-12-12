@@ -382,6 +382,14 @@ class TableMatchController(
     /** How many moves [currentActionHistory] holds, without building it. */
     fun currentActionCount(): Int = mirror?.let { it.position + it.pending.size } ?: dealActionHistory.size
 
+    /**
+     * On a Guest's table, whether it already shows exactly [view] at [position]. A Hub answers a move
+     * at the same position when it refused it or asks a follow-up choice (a wild card's suit), so a
+     * same-position view is new only if it differs from the one shown.
+     */
+    fun showsSeatView(view: TableUiSnapshot, position: Int): Boolean =
+        mirror?.let { it.position == position && it.view == view } == true
+
     /** On a Guest's table, the moves sent to the Hub that its latest Seat View doesn't show yet. */
     fun pendingMirrorMoves(): List<String> = mirror?.pending?.toList().orEmpty()
 

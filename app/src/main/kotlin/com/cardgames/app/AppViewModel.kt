@@ -22,6 +22,7 @@ import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
+import com.cardgames.core.protocol.SeatViewCodec
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
@@ -4085,11 +4086,15 @@ class AppViewModel(
             return askKeyChange(PendingKeyChange(packet.matchId, hubName, hubKey, packet.senderPeerId, null, packet, targetMode))
         }
         if (sameMatch != null) {
-            // An older turn would roll back what this device already shows (#11, #17).
+            // An older turn would roll back what this device already shows (#11, #17). A turn at the
+            // same position is new only if it shows something else: the Hub refused a move, or asks
+            // for a follow-up choice (a wild card's suit) that doesn't advance its moves.
             val pending = SeatViews.pendingMoves(sameMatch).size
             val base = sameMatch.currentActionCount() - pending
+            val samePositionRepeat = view.position == base &&
+                runCatching { sameMatch.showsSeatView(SeatViewCodec.decode(view.view), view.position) }.getOrDefault(true)
             val older = view.dealNumber < sameMatch.dealNumber ||
-                (view.dealNumber == sameMatch.dealNumber && view.position <= base)
+                (view.dealNumber == sameMatch.dealNumber && (view.position < base || samePositionRepeat))
             if (older) return reject("Ignored older turn packet (already on Deal #${sameMatch.dealNumber}, move #$base)")
         }
         val prevImportedSeq = highestImportedTurnSequenceByMatch[packet.matchId] ?: 0

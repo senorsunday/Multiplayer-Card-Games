@@ -72,15 +72,23 @@ class OfflineWebBuildResource(val file: File, val contentType: String) {
 
 /** What the Wi-Fi Browser Host serves under `/play/`: the kept copy if there is one, otherwise a redirect. */
 interface WebBuildSource {
-    /** The kept file for [relativePath], or null when no copy is kept or the file isn't in it. */
-    fun resolve(relativePath: String): OfflineWebBuildResource?
+    /**
+     * The kept file for [relativePath] in [generation] (the current copy when null), or null when no
+     * such copy is kept or the file isn't in it.
+     */
+    fun resolve(relativePath: String, generation: String? = null): OfflineWebBuildResource?
     /**
      * Resolves and opens [relativePath] in one step, so a copy swapped or erased in between can't
      * turn a found file into a missing one. The caller closes the stream; the open handle keeps
      * streaming the file it opened even if the copy is replaced afterwards.
      */
-    fun acquire(relativePath: String): java.io.FileInputStream? =
-        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
+    fun acquire(relativePath: String, generation: String? = null): java.io.FileInputStream? =
+        resolve(relativePath, generation)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
+    /**
+     * The kept copy's generation, or null when the source has none. The Host serves a page and its
+     * scripts from one generation (`/play/g<generation>/…`), so a browser never mixes two releases.
+     */
+    fun currentGeneration(): String? = null
     /** True when a complete copy is kept on this device. */
     fun isKept(): Boolean
     /** The published site browser players are sent to when no copy is kept. */
@@ -95,6 +103,10 @@ interface WebBuildSource {
  * Downloads go to a staging folder, every file is checked against the manifest's SHA-256, and the
  * staging folder replaces the kept copy only once it is complete, so a failed or cancelled download
  * never leaves a half-written copy being served.
+ *
+ * Each kept copy is a numbered generation, and one pointer file names the current one. Activating a
+ * new copy only rewrites the pointer, and the previous generation stays until the next download, so
+ * a browser that loaded its entry page from it still gets that release's scripts.
  */
 class OfflineWebBuildStore(
     baseDir: File,
@@ -102,7 +114,8 @@ class OfflineWebBuildStore(
     private val fetch: (url: String) -> InputStream = ::defaultFetch
 ) : WebBuildSource {
     private val root = File(baseDir, "offline-web")
-    private val currentDir = File(root, "current")
+    private val gensDir = File(root, "gens")
+    private val pointer = File(root, "current.txt")
     private val stagingDir = File(root, "staging")
     private val lock = Any()
     /** Taken by the final commit of a download and by [eraseNow], so neither sees the other half-done. */
@@ -112,28 +125,40 @@ class OfflineWebBuildStore(
 
     override fun isKept(): Boolean = keptManifest() != null
 
-    /** The manifest of the kept copy, or null when none is kept. */
-    fun keptManifest(): OfflineWebBuildManifest? {
-        val f = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
+    /** The current generation's number, or null when no copy is kept. */
+    override fun currentGeneration(): String? {
+        if (!pointer.isFile || pointer.length() > 32) return null
+        return runCatching { pointer.readText().trim() }.getOrNull()?.takeIf { isGeneration(it) }
+    }
+
+    private fun dirFor(generation: String): File = File(gensDir, generation)
+
+    /** The manifest of the kept copy ([generation], or the current one), or null when none is kept. */
+    fun keptManifest(generation: String? = null): OfflineWebBuildManifest? {
+        val gen = generation ?: currentGeneration() ?: return null
+        if (!isGeneration(gen)) return null
+        val f = File(dirFor(gen), OfflineWebBuildManifest.FILE_NAME)
         if (!f.isFile || f.length() > 1024 * 1024) return null
         return runCatching { OfflineWebBuildManifest.parse(f.readText()) }.getOrNull()
     }
 
-    override fun resolve(relativePath: String): OfflineWebBuildResource? {
+    override fun resolve(relativePath: String, generation: String?): OfflineWebBuildResource? {
         val path = relativePath.ifEmpty { "index.html" }.let { if (it.endsWith("/")) it + "index.html" else it }
         if (!OfflineWebBuildManifest.isSafeRelativePath(path)) return null
-        if (keptManifest() == null) return null
-        val file = File(currentDir, path)
+        val gen = generation ?: currentGeneration() ?: return null
+        if (keptManifest(gen) == null) return null
+        val genDir = dirFor(gen)
+        val file = File(genDir, path)
         // Belt and braces on top of the path check: never serve anything outside the kept copy.
-        if (!file.canonicalPath.startsWith(currentDir.canonicalPath + File.separator)) return null
+        if (!file.canonicalPath.startsWith(genDir.canonicalPath + File.separator)) return null
         if (!file.isFile) return null
         return OfflineWebBuildResource(file, contentTypeFor(path))
     }
 
-    // Publication (the swap), erasing and deleting all hold commitLock, so a lookup taken under it sees
-    // one whole copy. The lock is released before the caller streams the opened file.
-    override fun acquire(relativePath: String): java.io.FileInputStream? = synchronized(commitLock) {
-        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
+    // Publication (the pointer swap), erasing and deleting all hold commitLock, so a lookup taken under
+    // it sees one whole copy. The lock is released before the caller streams the opened file.
+    override fun acquire(relativePath: String, generation: String?): java.io.FileInputStream? = synchronized(commitLock) {
+        resolve(relativePath, generation)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
     }
 
     /**
@@ -188,14 +213,26 @@ class OfflineWebBuildStore(
                     if (cancelled()) throw IOException("Download cancelled")
                     // The manifest goes in last, so a copy only counts as kept once every file is in place.
                     File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
-                    val old = File(root, "old")
-                    old.deleteRecursively()
-                    if (currentDir.exists() && !currentDir.renameTo(old)) throw IOException("Could not replace the kept web version")
-                    if (!stagingDir.renameTo(currentDir)) {
-                        old.renameTo(currentDir)
-                        throw IOException("Could not keep the web version")
+                    val previous = currentGeneration()
+                    val existing = gensDir.listFiles().orEmpty().mapNotNull { it.name.toLongOrNull() }
+                    val next = ((existing + listOfNotNull(previous?.toLongOrNull())).maxOrNull() ?: 0L) + 1L
+                    val nextDir = dirFor(next.toString())
+                    gensDir.mkdirs()
+                    if (!stagingDir.renameTo(nextDir)) throw IOException("Could not keep the web version")
+                    // Activation is the pointer's atomic replacement: until then the previous copy is current.
+                    val tmp = File(root, "current.tmp")
+                    try {
+                        tmp.writeText(next.toString())
+                        if (!tmp.renameTo(pointer)) throw IOException("Could not switch to the new web version")
+                    } catch (e: IOException) {
+                        tmp.delete()
+                        nextDir.deleteRecursively()
+                        throw e
                     }
-                    old.deleteRecursively()
+                    // Keep the previous generation for browsers still loading it; older ones go.
+                    gensDir.listFiles().orEmpty()
+                        .filter { it.name != next.toString() && it.name != previous }
+                        .forEach { it.deleteRecursively() }
                 }
             } finally {
                 stagingDir.deleteRecursively()
@@ -214,23 +251,26 @@ class OfflineWebBuildStore(
         // A running download may still be writing its staging folder; it deletes that itself when it
         // stops. Everything else under the root must be gone.
         val left = root.listFiles()?.filter { it.name != stagingDir.name }.orEmpty()
-        left.isEmpty() && !currentDir.exists()
+        left.isEmpty() && !pointer.exists()
     }
 
     /**
      * Deletes the kept copy, so guests are redirected to the published site again. Returns false when
-     * some of it is left; the manifest goes first, so a partly deleted copy is never served as kept.
+     * some of it is left; the pointer goes first, so a partly deleted copy is never served as kept.
      */
     fun delete(): Boolean = synchronized(lock) {
         synchronized(commitLock) {
-            val manifest = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
-            if (manifest.exists() && !manifest.delete()) return@synchronized false
+            // The pointer goes first, so a partly deleted copy is never served as kept.
+            if (pointer.exists() && !pointer.delete()) return@synchronized false
             root.deleteRecursively()
             !root.exists() || root.listFiles().isNullOrEmpty()
         }
     }
 
     companion object {
+        /** A generation number as the pointer and `/play/g<n>/` paths spell it. */
+        fun isGeneration(s: String): Boolean = s.length in 1..9 && s.all { it in '0'..'9' }
+
         fun contentTypeFor(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
             "html", "htm" -> "text/html; charset=utf-8"
             "js", "mjs" -> "text/javascript; charset=utf-8"
