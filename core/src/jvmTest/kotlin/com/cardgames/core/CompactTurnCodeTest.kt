@@ -126,6 +126,19 @@ class CompactTurnCodeTest {
     }
 
     @Test
+    fun aCodeWithManySpacesStillStopsAtItsRealEnd() {
+        // A random summary doesn't compress, so its frame's Base45 has well over 64 spaces.
+        val rnd = java.util.Random(7)
+        val noise = (1..6000).map { ('!' + rnd.nextInt(90)) }.joinToString("")
+        val packet = packetFor("hearts", 4).copy(lastActionSummary = noise)
+        val qr = MessageTurnCodec.qrPayload(MessageTurnCodec.encode(packet))
+        assertTrue("fixture needs many candidate cuts", qr.count { it == ' ' } > 64)
+        for (suffix in listOf(" 00", " 00 00", " and thanks")) {
+            assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
+        }
+    }
+
+    @Test
     fun aDictionaryMismatchIsReportedAsAVersionMismatch() {
         val packet = packetFor("hearts", 4)
         val frame = MessageTurnCodec.encodeCompressedBytes(packet)

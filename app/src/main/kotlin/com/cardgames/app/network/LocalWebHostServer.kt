@@ -388,12 +388,17 @@ class LocalWebHostServer(
                         // A face-down card is named by its slot, which a new deal fills with another card:
                         // refuse a slot pick made on an older table, and let the browser refresh its hand.
                         val pickedVersion = if (json.has("version")) json.optLong("version", -1L) else null
-                        val staleSlotPick = rawCardIds.any { it < 0 } &&
-                            (pickedVersion == null || pickedVersion != bridge.currentStateVersion())
-                        val res = if (staleSlotPick) {
+                        val hasSlotPick = rawCardIds.any { it < 0 }
+                        fun pickIsCurrent() = pickedVersion != null && pickedVersion == bridge.currentStateVersion()
+                        // Resolve slots only on the table the pick was made on, and check again after
+                        // resolving, so a change in between can't turn a slot into another card.
+                        val resolved = if (!hasSlotPick) rawCardIds
+                        else if (pickIsCurrent()) resolveFaceDownAliases(token, rawCardIds).takeIf { pickIsCurrent() }
+                        else null
+                        val res = if (resolved == null) {
                             CardWebActionResult(false, "The table changed. Pick your card again.")
                         } else {
-                            bridge.submitBrowserPlayCards(token, resolveFaceDownAliases(token, rawCardIds))
+                            bridge.submitBrowserPlayCards(token, resolved)
                         }
                         if (res.ok) notifyStateChanged()
                         writeJson(
@@ -486,7 +491,8 @@ class LocalWebHostServer(
         try {
             // Open the file first and take the length from that handle: if the kept copy is replaced
             // or erased meanwhile, this response still sends one whole file, the one it announced.
-            val opened = runCatching { resource.open() as java.io.FileInputStream }.getOrNull()
+            // acquire() resolves and opens together, so a swap between the two can't cause a 404.
+            val opened = source.acquire(lookup)
             if (opened == null) {
                 writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
                 return

@@ -665,6 +665,47 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
+    fun relayKeyReplacementFailsClosedAtTheRetiredKeyLimit() {
+        val alice = com.cardgames.core.crypto.Ed25519.createProfile("Alice")
+        val bob = com.cardgames.core.crypto.Ed25519.createProfile("Bob")
+        val aliceTransport = com.cardgames.app.network.RemoteRelayTransport(
+            localPeerId = alice.publicKeyHex,
+            localPrivateKeyHex = alice.privateKeyHex
+        )
+        fun signedKx(): Pair<String, JSONObject> {
+            val pub = com.cardgames.app.network.PeerChannelCrypto.encodePublicKey(
+                com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()
+            )
+            val sig = com.cardgames.app.network.PeerChannelCrypto.signKeyExchange(
+                roomCode = "",
+                senderPeerId = bob.publicKeyHex,
+                targetPeerId = alice.publicKeyHex,
+                senderEphemeralPubEncoded = pub,
+                senderPrivateKeyHex = bob.privateKeyHex
+            )!!
+            return pub to JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", pub).put("sig", sig)
+        }
+        try {
+            val exchanges = (0..64).map { signedKx() }
+            val codes = exchanges.map { (_, kx) ->
+                aliceTransport.handleRelayPayload(bob.publicKeyHex, kx)
+                aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
+            }
+            // 65 keys: the first 64 were each replaced and retired, filling the list.
+            assertEquals("every replacement below the limit is accepted", 65, codes.toSet().size)
+            val atLimit = aliceTransport.safetyCodeForPeer(bob.publicKeyHex)
+            // A replayed retired key is refused...
+            aliceTransport.handleRelayPayload(bob.publicKeyHex, exchanges[3].second)
+            assertEquals(atLimit, aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+            // ...and so is any new key once the list is full: replays can't be ruled out any more.
+            aliceTransport.handleRelayPayload(bob.publicKeyHex, signedKx().second)
+            assertEquals("fails closed at the limit", atLimit, aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
+        } finally {
+            aliceTransport.closeAll()
+        }
+    }
+
+    @Test
     fun secretsExcludedFromBackupFilesAndKeyRotationAndEraseWorkCleanly() {
         val root = Files.createTempDirectory("mcg_secrets_test").toFile()
         val storeDir = java.io.File(root, "mcg_store")
