@@ -82,7 +82,7 @@ Multiplayer Card Games is intended for a general **18+** audience (due to simula
 
 Because we do not operate user accounts or persistent cloud databases:
 - **On-device data:** Delete anytime in-app via **Profile & Settings → Privacy, Security & Discovery → Erase All Local Data**, via Android Settings → Apps → Multiplayer Card Games → Storage → Clear Data, or by uninstalling the app. You can also rotate your Ed25519 identity key anytime in-app.
-- **Ephemeral Relay rooms:** Automatically wiped from RAM when all peers leave or after 60 minutes of inactivity.
+- **Ephemeral Relay rooms:** Unlisted from the public room list as soon as all peers leave, then wiped from RAM once a 2-minute reconnect window passes (a periodic sweep removes them); any room is also wiped after 60 minutes of inactivity.
 
 ---
 

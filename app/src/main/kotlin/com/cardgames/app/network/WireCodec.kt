@@ -201,6 +201,11 @@ object WireCodec {
                 obj.put("name", message.displayName)
             }
             is TableMessage.ResyncState -> {
+                // The JSON form has no score ledger, bags or loans: refuse a state it would lose them from
+                // (the Protobuf form carries them all).
+                require(message.dealScoreLedger.isEmpty() && message.spadesBagsByTeam.values.all { it == 0 } && message.loans.isEmpty) {
+                    "This table state needs the binary wire format"
+                }
                 obj.put("t", "resync_state")
                 obj.put("matchId", message.matchId)
                 obj.put("presetId", message.presetId)
@@ -241,6 +246,14 @@ object WireCodec {
                 obj.put("matchId", message.matchId)
                 obj.put("seat", message.seatIndex)
                 obj.put("hold", message.botHolding)
+            }
+            is TableMessage.SeatView -> {
+                obj.put("t", "seat_view")
+                obj.put("matchId", message.matchId)
+                obj.put("seat", message.seatIndex)
+                obj.put("deal", message.dealNumber)
+                obj.put("position", message.position)
+                obj.put("view", java.util.Base64.getEncoder().encodeToString(message.view))
             }
             is TableMessage.HostMigration -> {
                 obj.put("t", "host_migration")
@@ -374,6 +387,13 @@ object WireCodec {
                 )
             }
             "bot_takeover" -> TableMessage.SeatBotTakeover(obj.getString("matchId"), obj.getInt("seat"), obj.getBoolean("hold"))
+            "seat_view" -> TableMessage.SeatView(
+                obj.getString("matchId"),
+                obj.getInt("seat"),
+                obj.getInt("deal"),
+                obj.getInt("position"),
+                java.util.Base64.getDecoder().decode(obj.getString("view"))
+            )
             "host_migration" -> TableMessage.HostMigration(obj.getString("matchId"), obj.getString("newHost"), obj.getInt("term"))
             else -> throw IllegalArgumentException("Unknown wire message type: $t")
         }

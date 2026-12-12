@@ -6,8 +6,12 @@
   <title>Multiplayer Card Games</title>
   <script>
     // /turn/#CODE (or /turn/?c=CODE) opens the game with the code. The part after "#" never leaves the browser.
+    // A code in ?c= must be percent-encoded, as encodeURIComponent(code) or URLSearchParams.set('c', code) does.
     (function () {
-      var code = location.hash.replace(/^#/, '') || new URLSearchParams(location.search).get('c') || '';
+      // Both the fragment and the raw query value are still percent-encoded, so pass them on as they are.
+      // The query isn't read through URLSearchParams, which would turn a "+" in the code into a space.
+      var m = location.search.match(/[?&]c=([^&]*)/);
+      var code = location.hash.replace(/^#/, '') || (m ? m[1] : '');
       location.replace('../#turn=' + code);
     })();
   </script>

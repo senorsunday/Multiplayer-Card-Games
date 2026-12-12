@@ -251,7 +251,7 @@ object HouseRuleFormatter {
             }
             "rankingSystem" -> when (selectedValue) {
                 "STANDARD_HIGH" -> "Standard High: Classic 5-card poker hierarchy from High Card up to Royal Flush; the highest hand wins the pot."
-                "SHORT_DECK_6_PLUS" -> "Short Deck (6+): Cards 2–5 are removed (36-card pack). Because flushes are rarer than full houses, a Flush beats a Full House and A-6-7-8-9 plays as the lowest straight."
+                "SHORT_DECK_6_PLUS" -> "Short Deck (6+) ranking: a Flush beats a Full House and A-6-7-8-9 plays as the lowest straight. This changes hand ranking only; pick the 36-card deck as well to remove the 2s through 5s."
                 "LOWBALL_A_TO_5", "ACE_TO_FIVE_LOWBALL" -> "Ace-to-5 Lowball: The lowest unpaired hand wins; Aces count low and straights/flushes do NOT hurt you, making A-2-3-4-5 ('The Wheel') unbeatable."
                 "LOWBALL_2_TO_7", "DEUCE_TO_SEVEN_LOWBALL" -> "2-to-7 Lowball: Strict lowest-hand poker where Aces are always high and straights/flushes count against you, making 7-5-4-3-2 offsuit the best possible hand."
                 "HI_LO_8_OR_BETTER", "HI_LO_EIGHT_OR_BETTER" -> "Hi-Lo Split (8+): Half the pot goes to the best High hand and half to the best unpaired Low hand of 8-or-lower (A–5). If nobody qualifies for Low, High scoops the entire pot."

@@ -316,7 +316,7 @@
       "turnFlow": "Receive 3 face-down cards and lock their order permanently; bet across 4 face-up card streets, then flip Down Card #1 (bet), #2 (bet), and #3 (showdown)!",
       "scoringSummary": "Best 5-of-7 High hand and lowest 5-of-7 Low hand split the pot 50/50 (or High scoops!).",
       "history": "Bull Poker is a clever 7-card High-Low Stud game documented in Bicycle's Official Rules where every player begins with 3 face-down cards locked in permanent order—creating a dramatic reverse-Stud endgame as down cards flip one by one!",
-      "funFact": "Known across China as 'Niu Niu' ('Bull-Bull' or 'Fight the Bull'), this fast five-card comparing game is immensely popular across Guangdong, Hong Kong, and Southeast Asian Lunar New Year tables.",
+      "funFact": "Each player fixes the order of their three down cards before any up card is dealt and can never change it, so choosing that order is the game's key decision.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Locked 3-Down Order, 4 Up-Cards & Slow-Rolling Your Down Cards!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "bura-thirty-one": {
@@ -1084,7 +1084,7 @@
       "summary": "Universally loved 2–8 player card-asking & memory deduction game collecting complete 4-of-a-kind Books!",
       "objective": "Collect the most 4-of-a-kind Books by asking opponents for ranks you hold and tracking every 'Go Fish!'",
       "turnFlow": "Ask any opponent for a rank in your Hand; if they have it they hand over all matching cards and you go again, else Go Fish!",
-      "scoringSummary": "1 point per completed 4-card Book; most Books when the deck empties wins.",
+      "scoringSummary": "1 point per completed 4-card Book; play continues after the deck empties until no more Books can form, then most Books wins.",
       "history": "Go Fish is the playful, streamlined descendant of the 19th-century Victorian deduction game Authors/Quartets, replacing specific card titles with simple rank requests and adding a central drawing 'pond' whenever an opponent replies 'Go Fish!'",
       "funFact": "Despite its reputation as a children's game, competitive Go Fish rewards razor-sharp memory of every single rank requested and denied around the table.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Books of Four & Streak Turns", "Scoring & Winning", "Strategy & Live Practice"]

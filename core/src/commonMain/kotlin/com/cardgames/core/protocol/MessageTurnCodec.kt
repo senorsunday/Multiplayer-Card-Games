@@ -11,25 +11,25 @@ import com.cardgames.core.model.RulesetCodec
 import com.cardgames.core.platform.Base45
 import com.cardgames.core.platform.PureDeflate
 
+
 /**
- * Compact Protobuf + lossless compression + CRC-32 + optional Ed25519-signed turn-by-turn
- * synchronization codec (`MCGT2:` / `mcg://turn?data=MCGT2:...`).
- *
- * Powers asynchronous multiplayer across ALL turn-by-turn transports:
+ * Compact Protobuf + lossless compression + CRC-32 + Ed25519-signed turn codes
+ * (`MCGT2:` / `mcg://turn?data=MCGT2:...`), for asynchronous play over any turn-by-turn transport:
  *  - SMS / MMS / RCS / any messaging app (copy-paste or share sheet)
  *  - QR Code turn display & camera scan
  *  - NFC phone-to-phone HCE tap or writable NFC tags
  *  - UHF / Audible / Narrowband Phone-Call acoustic modem bursts
  *
- * Every packet carries a complete deterministic [TableMessage.ResyncState] so recipients can
- * import turns cleanly even if they join mid-match, switch devices, or change sync methods!
+ * Turn codes always go between the Hub and one Guest. The Hub's code carries a Seat View of the
+ * Guest's Seat ([TurnPacket.view]): their hand and what's face up, never the deal seed or other
+ * hands. The Guest's reply carries only the moves they made ([TurnPacket.actions]) from the
+ * position that view showed; the Hub checks and plays them.
  *
- * Wire format `MCGT2:`: the packet's protobuf with player keys and the signature as raw bytes
- * in a de-duplicated key table instead of hex, and the ruleset as its plain canonical text
- * instead of a Base64 share code. DEFLATE runs with a preset dictionary made of the game's
- * default ruleset and the move vocabulary, which both sides already know. Decoding rebuilds the
- * exact strings the sender signed, so signatures verify unchanged. [qrPayload] turns a code into
- * `MCGT2Q:` + Base45, which QR codes store in their denser alphanumeric mode.
+ * Wire format: a small header (preset id, dictionary fingerprint, CRC-32) and the packet's protobuf,
+ * DEFLATE-compressed with a preset dictionary made of the game's default ruleset and the words
+ * views and moves are made of, which both sides already know. The sender's key and signature are
+ * raw bytes. [qrPayload] turns a code into `MCGT2Q:` + Base45, which QR codes store in their denser
+ * alphanumeric mode.
  */
 object MessageTurnCodec {
 
@@ -43,33 +43,75 @@ object MessageTurnCodec {
     const val MAX_DECOMPRESSED_BYTES = 256 * 1024
     private val TOKEN_REGEX = Regex("""MCGT2:[A-Za-z0-9_-]{8,}""")
     private val QR_TOKEN_REGEX = Regex("""MCGT2Q:[0-9A-Z $%*+\-./:]{8,}""")
+    private val LINK_TOKEN_REGEX = Regex("""mcg://turn\?data=(MCGT2:[A-Za-z0-9_-]{8,})""")
     private const val COMPACT_MAGIC: Byte = 0x5C
     private const val FLAG_DEFLATE = 1
     private const val FLAG_DICTIONARY = 2
-    private const val KEY_REF = '\u0001'
 
-
-    data class TurnPacket(
-        val resyncState: TableMessage.ResyncState,
+    /**
+     * One turn code. From the Hub, [view] is the Seat View of [seatIndex] at [position] moves into
+     * Deal [dealNumber]. From a Guest, [actions] are the moves [seatIndex] made from that position.
+     */
+    class TurnPacket(
+        val matchId: String,
+        val presetId: String,
+        val dealNumber: Int,
+        val position: Int,
+        val seatIndex: Int,
+        val view: ByteArray? = null,
+        val actions: List<String> = emptyList(),
         val senderPeerId: String,
         val senderName: String,
         val turnSequence: Int,
         val lastActionSummary: String = "",
         val signatureHex: String = ""
     ) {
+        /** A Guest's reply (moves for the Hub), as opposed to the Hub's view for a Guest. */
+        val isReply: Boolean get() = view == null
+
+        /** The Seat View this code carries, as a [TableMessage.SeatView]. */
+        fun seatView(): TableMessage.SeatView? =
+            view?.let { TableMessage.SeatView(matchId, seatIndex, dealNumber, position, it) }
+
         fun verifySignature(): Boolean {
             if (signatureHex.isBlank() || senderPeerId.isBlank()) return false
             return runCatching {
-                val canonical = canonicalUnsignedBytes(
-                    resyncState = resyncState,
-                    senderPeerId = senderPeerId,
-                    senderName = senderName,
-                    turnSequence = turnSequence,
-                    lastActionSummary = lastActionSummary
-                )
-                Ed25519.verify(canonical, signatureHex.hexToBytes(), senderPeerId.hexToBytes())
+                Ed25519.verify(canonicalUnsignedBytes(this), signatureHex.hexToBytes(), senderPeerId.hexToBytes())
             }.getOrDefault(false)
         }
+
+        fun copy(
+            matchId: String = this.matchId,
+            presetId: String = this.presetId,
+            dealNumber: Int = this.dealNumber,
+            position: Int = this.position,
+            seatIndex: Int = this.seatIndex,
+            view: ByteArray? = this.view,
+            actions: List<String> = this.actions,
+            senderPeerId: String = this.senderPeerId,
+            senderName: String = this.senderName,
+            turnSequence: Int = this.turnSequence,
+            lastActionSummary: String = this.lastActionSummary,
+            signatureHex: String = this.signatureHex
+        ): TurnPacket = TurnPacket(
+            matchId, presetId, dealNumber, position, seatIndex, view, actions,
+            senderPeerId, senderName, turnSequence, lastActionSummary, signatureHex
+        )
+
+        override fun equals(other: Any?): Boolean {
+            if (other !is TurnPacket) return false
+            val sameView = if (view == null) other.view == null else other.view != null && view.contentEquals(other.view)
+            return sameView && matchId == other.matchId && presetId == other.presetId &&
+                dealNumber == other.dealNumber && position == other.position && seatIndex == other.seatIndex &&
+                actions == other.actions && senderPeerId == other.senderPeerId && senderName == other.senderName &&
+                turnSequence == other.turnSequence && lastActionSummary == other.lastActionSummary &&
+                signatureHex == other.signatureHex
+        }
+
+        override fun hashCode(): Int = ((matchId.hashCode() * 31 + dealNumber) * 31 + position) * 31 + seatIndex
+
+        override fun toString(): String = "TurnPacket(match=$matchId, deal=$dealNumber, position=$position, seat=$seatIndex, " +
+            (if (view != null) "view of ${view.size} bytes" else "actions=$actions") + ", from=$senderName)"
     }
 
     fun buildDeepLink(code: String): String = "$DEEP_LINK_PREFIX${code.trim()}"
@@ -77,9 +119,58 @@ object MessageTurnCodec {
     /** Finds a turn code (`MCGT2:` or the QR form `MCGT2Q:`) in pasted text, a link or a scan. */
     fun extractCode(raw: String): String? {
         if (raw.length > MAX_ENCODED_CHARS) return null
-        QR_TOKEN_REGEX.find(raw)?.let { return it.value }
-        return TOKEN_REGEX.find(raw)?.value
+        // A share message's explicit link wins over code-like text elsewhere (a player's name, say).
+        LINK_TOKEN_REGEX.find(raw)?.let { return it.groupValues[1] }
+        QR_TOKEN_REGEX.find(raw)?.let { m -> qrTokenAtFrameBoundary(m.value)?.let { return it } }
+        TOKEN_REGEX.find(raw)?.let { return it.value }
+        return QR_TOKEN_REGEX.find(raw)?.value
     }
+
+    /**
+     * Base45 can contain spaces, so pasted text after a QR code can look like more payload, and
+     * some of it (" 00", say) even decodes. Find where the frame really ends: the shortest prefix,
+     * cut at a space or not at all, that decodes to a whole turn whose checksum matches. A shorter
+     * cut inside the real frame fails that checksum, so the first one that passes is the frame.
+     */
+    private fun qrTokenAtFrameBoundary(token: String): String? {
+        val payload = token.removePrefix(QR_PREFIX)
+        // Base45 decodes in independent 3-character groups, so decode the payload once and take each
+        // candidate's bytes as a prefix of that. Every candidate shares the first byte, so a payload
+        // without the frame's magic byte is rejected at once, and the full decodes are capped: a
+        // real code has a few dozen spaces at most, and text built to have thousands can't stall us.
+        val groups = ArrayList<Byte>(payload.length / 3 * 2 + 1)
+        var whole = 0
+        while (whole + 3 <= payload.length) {
+            val pair = runCatching { Base45.decode(payload.substring(whole, whole + 3)) }.getOrNull() ?: break
+            pair.forEach { groups += it }
+            whole += 3
+        }
+        fun bytesFor(cut: Int): ByteArray? {
+            if (cut % 3 == 1 || cut > whole + 2) return null
+            val full = (cut / 3) * 2
+            if (cut % 3 == 0) return if (cut <= whole) ByteArray(full) { groups[it] } else null
+            if (cut - 2 > whole) return null
+            val last = runCatching { Base45.decode(payload.substring(cut - 2, cut)) }.getOrNull() ?: return null
+            return ByteArray(full + 1) { if (it < full) groups[it] else last[0] }
+        }
+        if (groups.isEmpty() || groups[0] != COMPACT_MAGIC) return null
+        val cuts = payload.indices.filter { it >= 8 && payload[it] == ' ' } + payload.length
+        var budget = MAX_FRAME_BOUNDARY_WORK_BYTES
+        for (cut in cuts) {
+            val bytes = bytesFor(cut) ?: continue
+            budget -= bytes.size
+            if (budget < 0) return null
+            if (runCatching { decodeCompressedBytes(bytes) }.isSuccess) return QR_PREFIX + payload.substring(0, cut)
+        }
+        return null
+    }
+
+    /**
+     * Total candidate bytes [qrTokenAtFrameBoundary] decodes before giving up. A whole QR code holds
+     * under 3 KB, so this covers one with thousands of spaces, while text built to have many more
+     * spaces in a huge paste still can't stall the decoder.
+     */
+    private const val MAX_FRAME_BOUNDARY_WORK_BYTES = 16 * 1024 * 1024
 
     /**
      * What to put in a QR code for [text]: an `MCGT2` code (bare or inside a link or message)
@@ -91,97 +182,80 @@ object MessageTurnCodec {
         return QR_PREFIX + Base45.encode(bytes)
     }
 
-    /**
-     * Builds a turn packet signed with [profile]'s Ed25519 seed.
-     *
-     * Throws [IllegalArgumentException] when the history exceeds what a receiver can import, and
-     * [IllegalStateException] when the profile has an Ed25519 public key but its seed cannot produce a
-     * signature that verifies (recipients would reject such a packet), so callers never offer it.
-     */
-    fun createSignedPacket(
-        resyncState: TableMessage.ResyncState,
+    /** The Hub's turn code for a Guest: [view] of their Seat, signed with [profile]'s key. */
+    fun createViewPacket(
+        view: TableMessage.SeatView,
+        presetId: String,
         profile: PlayerProfile,
         turnSequence: Int,
         lastActionSummary: String = ""
-    ): TurnPacket {
-        require(resyncState.actionHistory.size <= TableMessageProtobufCodec.MAX_PROTO_ACTIONS) {
-            "Turn history (${resyncState.actionHistory.size} actions) exceeds the ${TableMessageProtobufCodec.MAX_PROTO_ACTIONS}-action import limit"
-        }
-        val canonical = canonicalUnsignedBytes(
-            resyncState = resyncState,
+    ): TurnPacket = sign(
+        TurnPacket(
+            matchId = view.matchId,
+            presetId = presetId,
+            dealNumber = view.dealNumber,
+            position = view.position,
+            seatIndex = view.seatIndex,
+            view = view.view,
             senderPeerId = profile.publicKeyHex,
             senderName = profile.displayName,
             turnSequence = turnSequence,
             lastActionSummary = lastActionSummary
+        ),
+        profile
+    )
+
+    /** A Guest's reply: the [actions] [seatIndex] made from [position] moves into Deal [dealNumber]. */
+    fun createReplyPacket(
+        matchId: String,
+        presetId: String,
+        dealNumber: Int,
+        position: Int,
+        seatIndex: Int,
+        actions: List<String>,
+        profile: PlayerProfile,
+        turnSequence: Int,
+        lastActionSummary: String = ""
+    ): TurnPacket {
+        require(actions.isNotEmpty()) { "A reply needs at least one move" }
+        require(actions.size <= TableMessageProtobufCodec.MAX_PROTO_ACTIONS) { "Too many moves in one turn" }
+        return sign(
+            TurnPacket(
+                matchId = matchId,
+                presetId = presetId,
+                dealNumber = dealNumber,
+                position = position,
+                seatIndex = seatIndex,
+                actions = actions,
+                senderPeerId = profile.publicKeyHex,
+                senderName = profile.displayName,
+                turnSequence = turnSequence,
+                lastActionSummary = lastActionSummary
+            ),
+            profile
         )
+    }
+
+    /**
+     * Signs [unsigned] with [profile]'s Ed25519 seed. Throws [IllegalStateException] when the profile
+     * has an Ed25519 public key but its seed can't produce a signature that verifies (receivers would
+     * reject the packet), so callers never offer one.
+     */
+    private fun sign(unsigned: TurnPacket, profile: PlayerProfile): TurnPacket {
         val sig = runCatching {
             val seed = profile.privateKeyHex.hexToBytes()
             try {
-                Ed25519.sign(canonical, seed).toHex()
+                Ed25519.sign(canonicalUnsignedBytes(unsigned), seed).toHex()
             } finally {
                 seed.fill(0)
             }
         }.getOrDefault("")
-        val packet = TurnPacket(
-            resyncState = resyncState,
-            senderPeerId = profile.publicKeyHex,
-            senderName = profile.displayName,
-            turnSequence = turnSequence,
-            lastActionSummary = lastActionSummary,
-            signatureHex = sig
-        )
-        // A 32-byte public key makes receivers demand a valid signature; refuse to build one they would reject.
-        val hasEd25519Key = profile.publicKeyHex.length == 64 && profile.publicKeyHex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+        val packet = unsigned.copy(signatureHex = sig)
+        val hasEd25519Key = isKeyHex(profile.publicKeyHex.lowercase(), 32)
         check(!hasEd25519Key || packet.verifySignature()) {
             "Cannot sign turn: the stored identity key is unusable"
         }
         return packet
-    }
-
-    fun encodeProtoBytes(packet: TurnPacket): ByteArray {
-        val w = ProtoWriter()
-        w.writeBytes(1, TableMessageProtobufCodec.encode(packet.resyncState), writeDefault = true)
-        w.writeString(2, packet.senderPeerId)
-        w.writeString(3, packet.senderName)
-        w.writeInt32(4, packet.turnSequence)
-        w.writeString(5, packet.lastActionSummary)
-        w.writeString(6, packet.signatureHex)
-        return w.toByteArray()
-    }
-
-    fun decodeProtoBytes(bytes: ByteArray): TurnPacket {
-        val r = ProtoReader(bytes)
-        var resyncBytes = ByteArray(0)
-        var senderPeerId = ""
-        var senderName = ""
-        var turnSeq = 0
-        var lastActionSummary = ""
-        var signatureHex = ""
-        while (r.hasMore()) {
-            val tag = r.readTag()
-            if (tag == 0) break
-            val field = tag ushr 3
-            val wire = tag and 0x7
-            when (field) {
-                1 -> resyncBytes = r.readBytes()
-                2 -> senderPeerId = r.readString()
-                3 -> senderName = r.readString()
-                4 -> turnSeq = r.readInt32()
-                5 -> lastActionSummary = r.readString()
-                6 -> signatureHex = r.readString()
-                else -> r.skipField(wire)
-            }
-        }
-        val msg = TableMessageProtobufCodec.decode(resyncBytes)
-        require(msg is TableMessage.ResyncState) { "Turn packet missing valid ResyncState payload" }
-        return TurnPacket(
-            resyncState = msg,
-            senderPeerId = senderPeerId,
-            senderName = senderName,
-            turnSequence = turnSeq,
-            lastActionSummary = lastActionSummary,
-            signatureHex = signatureHex
-        )
     }
 
     /** Encodes [packet] into compact binary bytes (ideal for UHF acoustic & NFC). */
@@ -226,7 +300,7 @@ object MessageTurnCodec {
         val summary = packet.lastActionSummary.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
         val nextLine = nextPlayerName?.takeIf { it.isNotBlank() }?.let { "Up next: $it\n" }.orEmpty()
         return buildString {
-            append("🃏 $gameName • Deal #${packet.resyncState.dealNumber}$summary\n")
+            append("🃏 $gameName • Deal #${packet.dealNumber}$summary\n")
             append(nextLine)
             append("Tap to play your turn: $link")
         }
@@ -240,12 +314,19 @@ object MessageTurnCodec {
      */
     private const val DICTIONARY_VOCABULARY =
         "PLAY:0:PLAY:1:PLAY:2:PLAY:3:ACT:0:ACT:1:ACT:2:ACT:3:NEXT_DEAL:PASS,CALL,CHECK,RAISE,FOLD,BET,DRAW,KNOCK,STAND,HIT," +
-            "Your turn: Player played seat-1seat-2seat-3turn-seat-mcg-"
-
-    private const val RULESET_SHARE_PREFIX = "MCG1:"
+            "Your turn: Player played seat-1seat-2seat-3turn-seat-mcg-" +
+            "french-52HEARTSDIAMONDSCLUBSSPADES of Hearts of Diamonds of Clubs of Spades" +
+            "Ace King Queen Jack 10 9 8 7 6 5 4 3 2 Deal # started  played  won the trick Bot "
 
     private val registry by lazy { DefaultFamilyRegistry.create() }
     private val dictionaryCache = HashMap<String, ByteArray>()
+
+    /**
+     * Frames carry a short fingerprint of their preset dictionary. The dictionaries come from each
+     * game's default ruleset, so two different builds can disagree; the receiver then reports a
+     * version mismatch instead of garbled moves.
+     */
+    private fun dictionaryFingerprint(dict: ByteArray): Int = computeCrc32(dict) and 0xFFFF
 
     /** Preset dictionary for [presetId]: the move vocabulary plus that game's default ruleset text. */
     private fun dictionaryFor(presetId: String): ByteArray? {
@@ -262,75 +343,71 @@ object MessageTurnCodec {
     private fun isKeyHex(s: String, bytes: Int): Boolean =
         s.length == bytes * 2 && s.all { it in '0'..'9' || it in 'a'..'f' }
 
+    /** The packet's fields without its signature. [senderKey] writes the sender's key. */
+    private fun ProtoWriter.writeUnsigned(p: TurnPacket, senderKey: ProtoWriter.() -> Unit) {
+        writeString(1, p.matchId, writeDefault = true)
+        writeInt32(2, p.dealNumber)
+        writeInt32(3, p.position)
+        writeSInt32(4, p.seatIndex, writeDefault = true)
+        p.view?.let { writeBytes(5, it, writeDefault = true) }
+        for (a in p.actions) writeString(6, a, writeDefault = true)
+        senderKey()
+        writeString(11, p.senderName)
+        writeInt32(12, p.turnSequence)
+        writeString(13, p.lastActionSummary)
+    }
+
+    /** What the sender signs: every field but the signature, the preset id included. */
+    private fun canonicalUnsignedBytes(p: TurnPacket): ByteArray = ProtoWriter().apply {
+        writeString(15, p.presetId, writeDefault = true)
+        writeUnsigned(p) { writeString(10, p.senderPeerId) }
+    }.toByteArray()
+
     private fun encodeCompactFrame(packet: TurnPacket): ByteArray {
-        val r = packet.resyncState
-        val presetBytes = r.presetId.encodeToByteArray()
+        val presetBytes = packet.presetId.encodeToByteArray()
         require(presetBytes.size in 1..255) { "Preset id out of range for the compact frame" }
-
-        val keys = ArrayList<String>()
-        fun ref(id: String): String {
-            if (!isKeyHex(id, 32)) {
-                require(!id.startsWith(KEY_REF)) { "Peer id collides with the key-reference marker" }
-                return id
-            }
-            var idx = keys.indexOf(id)
-            if (idx < 0) {
-                keys += id
-                idx = keys.size - 1
-            }
-            return "$KEY_REF$idx"
-        }
-        val stripped = r.copy(
-            presetId = "",
-            rulesetCode = "",
-            seats = r.seats.map { it.copy(peerId = ref(it.peerId), aiRunnerPeerId = it.aiRunnerPeerId?.let(::ref)) },
-            spectators = r.spectators.map { it.copy(peerId = ref(it.peerId)) }
-        )
-        val senderRef = ref(packet.senderPeerId)
-
         val w = ProtoWriter()
-        w.writeBytes(1, TableMessageProtobufCodec.encode(stripped), writeDefault = true)
-        w.writeString(2, senderRef)
-        w.writeString(3, packet.senderName)
-        w.writeInt32(4, packet.turnSequence)
-        w.writeString(5, packet.lastActionSummary)
-        if (isKeyHex(packet.signatureHex, 64)) {
-            w.writeBytes(6, packet.signatureHex.hexToBytes(), writeDefault = true)
-        } else {
-            w.writeString(16, packet.signatureHex)
+        w.writeUnsigned(packet) {
+            if (isKeyHex(packet.senderPeerId, 32)) writeBytes(14, packet.senderPeerId.hexToBytes(), writeDefault = true)
+            else writeString(10, packet.senderPeerId)
         }
-        for (k in keys) w.writeBytes(7, k.hexToBytes(), writeDefault = true)
-        val ruleText = r.rulesetCode.takeIf { it.startsWith(RULESET_SHARE_PREFIX) }
-            ?.let { runCatching { Base64Url.decode(it.removePrefix(RULESET_SHARE_PREFIX)).decodeToString() }.getOrNull() }
-            ?.takeIf { RULESET_SHARE_PREFIX + Base64Url.encode(it.encodeToByteArray()) == r.rulesetCode }
-        if (ruleText != null) w.writeString(8, ruleText, writeDefault = true) else w.writeString(9, r.rulesetCode, writeDefault = true)
+        if (isKeyHex(packet.signatureHex, 64)) {
+            w.writeBytes(16, packet.signatureHex.hexToBytes(), writeDefault = true)
+        } else {
+            w.writeString(17, packet.signatureHex)
+        }
         val body = w.toByteArray()
         require(body.size <= MAX_DECOMPRESSED_BYTES) {
             "Turn packet (${body.size} bytes) exceeds the $MAX_DECOMPRESSED_BYTES-byte receive limit"
         }
 
-        val dict = dictionaryFor(r.presetId)
+        val dict = dictionaryFor(packet.presetId)
         val deflated = PureDeflate.deflate(body, dict ?: ByteArray(0))
         val useDeflate = deflated.size < body.size
         val flags = (if (useDeflate) FLAG_DEFLATE else 0) or (if (useDeflate && dict != null) FLAG_DICTIONARY else 0)
         val payload = if (useDeflate) deflated else body
         val crc = computeCrc32(body)
-        val header = 3 + presetBytes.size
+        // A dictionary-compressed frame names its dictionary, so a receiver whose game catalog differs
+        // says so plainly instead of failing the checksum.
+        val fingerprint = if (flags and FLAG_DICTIONARY != 0) dictionaryFingerprint(dict!!) else null
+        val header = 3 + presetBytes.size + (if (fingerprint != null) 2 else 0)
         val out = ByteArray(header + 4 + payload.size)
         out[0] = COMPACT_MAGIC
         out[1] = flags.toByte()
         out[2] = presetBytes.size.toByte()
         presetBytes.copyInto(out, 3)
+        if (fingerprint != null) {
+            out[3 + presetBytes.size] = (fingerprint ushr 8).toByte()
+            out[4 + presetBytes.size] = fingerprint.toByte()
+        }
         out[header] = (crc ushr 24).toByte()
         out[header + 1] = (crc ushr 16).toByte()
         out[header + 2] = (crc ushr 8).toByte()
         out[header + 3] = crc.toByte()
         payload.copyInto(out, header + 4)
         require(out.size <= MAX_COMPRESSED_BYTES) { "Compressed turn packet exceeds $MAX_COMPRESSED_BYTES bytes" }
-
-        // Only ship the compact form if it rebuilds the exact bytes the sender signed.
-        val back = decodeCompactFrame(out)
-        check(encodeProtoBytes(back).contentEquals(encodeProtoBytes(packet))) { "Compact turn frame did not round-trip" }
+        // Only ship the compact form if it rebuilds the exact packet the sender signed.
+        check(decodeCompactFrame(out) == packet) { "Compact turn frame did not round-trip" }
         return out
     }
 
@@ -341,7 +418,12 @@ object MessageTurnCodec {
         val presetLen = framed[2].toInt() and 0xFF
         require(presetLen >= 1 && framed.size >= 3 + presetLen + 4) { "Malformed compact turn packet frame" }
         val presetId = framed.copyOfRange(3, 3 + presetLen).decodeToString()
-        val o = 3 + presetLen
+        val usesDictionary = flags and FLAG_DEFLATE != 0 && flags and FLAG_DICTIONARY != 0
+        require(!usesDictionary || framed.size >= 3 + presetLen + 2 + 4) { "Malformed compact turn packet frame" }
+        val sentFingerprint = if (usesDictionary) {
+            ((framed[3 + presetLen].toInt() and 0xFF) shl 8) or (framed[4 + presetLen].toInt() and 0xFF)
+        } else null
+        val o = 3 + presetLen + (if (usesDictionary) 2 else 0)
         val expectedCrc = ((framed[o].toInt() and 0xFF) shl 24) or ((framed[o + 1].toInt() and 0xFF) shl 16) or
             ((framed[o + 2].toInt() and 0xFF) shl 8) or (framed[o + 3].toInt() and 0xFF)
         val payload = framed.copyOfRange(o + 4, framed.size)
@@ -349,9 +431,12 @@ object MessageTurnCodec {
             flags and FLAG_DEFLATE == 0 -> payload.also {
                 require(it.size <= MAX_DECOMPRESSED_BYTES) { "Turn packet exceeds the receive limit" }
             }
-            flags and FLAG_DICTIONARY != 0 -> {
+            usesDictionary -> {
                 val dict = dictionaryFor(presetId)
                     ?: throw IllegalArgumentException("This turn is for a game this version doesn't know ($presetId)")
+                require(dictionaryFingerprint(dict) == sentFingerprint) {
+                    "This turn was made with a different version of the app. Update the app on both devices."
+                }
                 PureDeflate.inflate(payload, MAX_DECOMPRESSED_BYTES, dict)
             }
             else -> PureDeflate.inflate(payload, MAX_DECOMPRESSED_BYTES)
@@ -359,75 +444,56 @@ object MessageTurnCodec {
         require(computeCrc32(body) == expectedCrc) { "Corrupted turn packet (checksum mismatch)" }
 
         val r = ProtoReader(body)
-        var resyncBytes = ByteArray(0)
-        var senderRef = ""
+        var matchId = ""
+        var deal = 0
+        var position = 0
+        var seat = 0
+        var view: ByteArray? = null
+        val actions = ArrayList<String>()
+        var sender = ""
         var senderName = ""
         var turnSeq = 0
         var summary = ""
         var signatureHex = ""
-        val keys = ArrayList<String>()
-        var ruleText: String? = null
-        var rulesetCode: String? = null
         while (r.hasMore()) {
             val tag = r.readTag()
             if (tag == 0) break
             when (tag ushr 3) {
-                1 -> resyncBytes = r.readBytes()
-                2 -> senderRef = r.readString()
-                3 -> senderName = r.readString()
-                4 -> turnSeq = r.readInt32()
-                5 -> summary = r.readString()
-                6 -> signatureHex = r.readBytes().also { require(it.size == 64) { "Bad signature length" } }.toHex()
-                16 -> signatureHex = r.readString()
-                7 -> {
-                    require(keys.size < 256) { "Too many keys in turn packet" }
-                    keys += r.readBytes().also { require(it.size == 32) { "Bad key length" } }.toHex()
+                1 -> matchId = r.readString()
+                2 -> deal = r.readInt32()
+                3 -> position = r.readInt32()
+                4 -> seat = r.readSInt32()
+                5 -> view = r.readBytes()
+                6 -> {
+                    require(actions.size < TableMessageProtobufCodec.MAX_PROTO_ACTIONS) { "Too many moves in one turn" }
+                    actions += r.readString()
                 }
-                8 -> ruleText = r.readString()
-                9 -> rulesetCode = r.readString()
+                10 -> sender = r.readString()
+                14 -> sender = r.readBytes().also { require(it.size == 32) { "Bad key length" } }.toHex()
+                11 -> senderName = r.readString()
+                12 -> turnSeq = r.readInt32()
+                13 -> summary = r.readString()
+                16 -> signatureHex = r.readBytes().also { require(it.size == 64) { "Bad signature length" } }.toHex()
+                17 -> signatureHex = r.readString()
                 else -> r.skipField(tag and 0x7)
             }
         }
-        fun deref(id: String): String {
-            if (!id.startsWith(KEY_REF)) return id
-            val idx = id.substring(1).toIntOrNull() ?: throw IllegalArgumentException("Bad key reference")
-            return keys.getOrNull(idx) ?: throw IllegalArgumentException("Bad key reference")
-        }
-        val msg = TableMessageProtobufCodec.decode(resyncBytes)
-        require(msg is TableMessage.ResyncState) { "Turn packet missing valid ResyncState payload" }
-        val code = rulesetCode
-            ?: ruleText?.let { RULESET_SHARE_PREFIX + Base64Url.encode(it.encodeToByteArray()) }
-            ?: throw IllegalArgumentException("Turn packet missing its ruleset")
-        val resync = msg.copy(
-            presetId = presetId,
-            rulesetCode = code,
-            seats = msg.seats.map { it.copy(peerId = deref(it.peerId), aiRunnerPeerId = it.aiRunnerPeerId?.let(::deref)) },
-            spectators = msg.spectators.map { it.copy(peerId = deref(it.peerId)) }
-        )
+        require(matchId.isNotEmpty()) { "Turn packet names no Match" }
+        require((view == null) != actions.isEmpty()) { "Turn packet must carry either a view or moves" }
         return TurnPacket(
-            resyncState = resync,
-            senderPeerId = deref(senderRef),
+            matchId = matchId,
+            presetId = presetId,
+            dealNumber = deal,
+            position = position,
+            seatIndex = seat,
+            view = view,
+            actions = actions,
+            senderPeerId = sender,
             senderName = senderName,
             turnSequence = turnSeq,
             lastActionSummary = summary,
             signatureHex = signatureHex
         )
-    }
-
-    private fun canonicalUnsignedBytes(
-        resyncState: TableMessage.ResyncState,
-        senderPeerId: String,
-        senderName: String,
-        turnSequence: Int,
-        lastActionSummary: String
-    ): ByteArray {
-        val w = ProtoWriter()
-        w.writeBytes(1, TableMessageProtobufCodec.encode(resyncState), writeDefault = true)
-        w.writeString(2, senderPeerId)
-        w.writeString(3, senderName)
-        w.writeInt32(4, turnSequence)
-        w.writeString(5, lastActionSummary)
-        return w.toByteArray()
     }
 
     private fun computeCrc32(data: ByteArray): Int {

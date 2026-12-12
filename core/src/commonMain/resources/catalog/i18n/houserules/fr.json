@@ -64,7 +64,7 @@
     "bettingLimit": "Mises en No-Limit, Pot-Limit ou Limite fixe.",
     "rankingSystem": "Haute classique, Paquet court 6+, Lowball, Hi-Lo, Teen Patti ou Badugi.",
     "bankruptcyMode": "Élimination, prêt bancaire, prêt entre joueurs ou recave gratuite.",
-    "straddleEnabled": "Autorise une sur-blinde facultative 2× avant de voir les cartes.",
+    "straddleEnabled": "Le joueur à gauche de la grosse blinde pose automatiquement une sur-blinde 2× (3 joueurs ou plus).",
     "runItTwice": "Distribue deux tableaux après un tapis et partage le pot.",
     "deucesWild": "Tous les 2 servent de cartes jokers.",
     "jokersWild": "Autorise les Jokers comme substituts dans les mains et combinaisons.",

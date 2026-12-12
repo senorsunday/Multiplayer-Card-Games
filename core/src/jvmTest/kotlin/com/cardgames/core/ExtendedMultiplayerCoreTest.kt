@@ -86,9 +86,10 @@ class ExtendedMultiplayerCoreTest {
         }
         assertEquals("Alice's move must hand the turn to Bob", 1, aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex)
 
-        val resync = aliceCtrl.exportResyncState()
-        val packet = MessageTurnCodec.createSignedPacket(
-            resyncState = resync,
+        // Alice (the Hub) sends Bob a view of his Seat: his hand and the face-up cards, no seed.
+        val packet = MessageTurnCodec.createViewPacket(
+            view = com.cardgames.core.multiplayer.SeatViews.forSeat(aliceCtrl, 1, ownerKey = bob.publicKeyHex),
+            presetId = preset.id,
             profile = alice,
             turnSequence = 1,
             lastActionSummary = "Alice moved"
@@ -103,14 +104,31 @@ class ExtendedMultiplayerCoreTest {
         val decoded = MessageTurnCodec.decode(shareMsg)
         assertTrue("Decoded turn packet signature must verify", decoded.verifySignature())
         assertEquals(alice.publicKeyHex, decoded.senderPeerId)
-        assertEquals(resync.dealSeed, decoded.resyncState.dealSeed)
-        assertEquals(resync.actionHistory, decoded.resyncState.actionHistory)
+        assertFalse("A Guest's turn code never carries the deal seed", decoded.toString().contains(aliceCtrl.currentDealSeed().toString()))
 
-        val bobCtrl = TableMatchController.fromResyncState(decoded.resyncState, preset, PlayMode.SMS_MMS_RCS)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).tableCards, bobCtrl.snapshot(defaultViewerSeat = 1).tableCards)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 1).handCards, bobCtrl.snapshot(defaultViewerSeat = 1).handCards)
-        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).activeSeatIndex, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
-        assertEquals("Bob must be the active seat after importing Alice's turn", 1, bobCtrl.snapshot(defaultViewerSeat = 1).activeSeatIndex)
+        val bobCtrl = com.cardgames.core.multiplayer.SeatViews.guestTable(null, decoded.seatView()!!, PlayMode.SMS_MMS_RCS)
+        assertTrue(bobCtrl.isSeatViewMirror)
+        val bobSnap = bobCtrl.snapshot(defaultViewerSeat = 1)
+        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 0).tableCards, bobSnap.tableCards)
+        assertEquals(aliceCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, bobSnap.handCards)
+        assertEquals("Bob must be the active seat after importing Alice's turn", 1, bobSnap.activeSeatIndex)
+
+        // Bob moves on his view and replies with only that move; Alice plays it.
+        val bobCard = bobSnap.handCards.firstOrNull { it.id in bobSnap.legalCardIds && it.rank != 8 }
+        if (bobCard != null) assertTrue(bobCtrl.playSelectedCardsWithResult(1, listOf(bobCard)).accepted)
+        else assertTrue(bobCtrl.triggerAction(1, bobSnap.actionButtons.first().id))
+        val moves = com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl)
+        assertEquals(1, moves.size)
+        val reply = MessageTurnCodec.decode(MessageTurnCodec.encode(MessageTurnCodec.createReplyPacket(
+            aliceCtrl.matchId, preset.id, decoded.dealNumber, decoded.position, 1, moves, bob, 2, "Bob moved"
+        )))
+        assertTrue(reply.verifySignature())
+        val before = aliceCtrl.currentActionHistory().size
+        val applied = com.cardgames.core.multiplayer.SeatViews.applyReply(aliceCtrl, reply, 1)
+        assertNull(applied.error)
+        assertEquals(before + 1, applied.controller.currentActionHistory().size)
+        // The same reply again no longer matches the table.
+        assertNotNull(com.cardgames.core.multiplayer.SeatViews.applyReply(applied.controller, reply, 1).error)
 
         // Tampered packet fails signature verification
         val tampered = decoded.copy(lastActionSummary = "TAMPERED")
@@ -309,17 +327,26 @@ class ExtendedMultiplayerCoreTest {
         fun body(n: Int, salt: Int) = (0 until n).joinToString("") {
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[(it * 37 + salt) % 64].toString()
         }
+        // The shortest body that needs exactly version [v] (versions only grow with length).
+        fun textForVersion(prefix: String, v: Int, salt: Int): String {
+            var lo = 1
+            var hi = 3000
+            while (lo < hi) {
+                val mid = (lo + hi) / 2
+                if (com.cardgames.core.model.QrCodeEncoder.encode(prefix + body(mid, salt)).version >= v) hi = mid else lo = mid + 1
+            }
+            return prefix + body(lo, salt)
+        }
         val samples = listOf(
             "mcg://j?r=AB1" to 1, // V1
-            "MCGJ2:" + body(110, 3) to 7, // V7 (version info + 3x3 alignment grid)
-            "MCGT2:" + body(220, 5) to 11, // V11 (16-bit byte length + multi-group RS)
-            "MCGT2:" + body(420, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
-            "MCGT2:" + body(640, 11) to 20 // V20
+            textForVersion("MCGJ2:", 7, 3) to 7, // V7 (version info + 3x3 alignment grid)
+            textForVersion("MCGT2:", 11, 5) to 11, // V11 (16-bit byte length + multi-group RS)
+            textForVersion("MCGT2:", 16, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
+            textForVersion("MCGT2:", 20, 11) to 20 // V20
         )
         for ((text, expectedVersion) in samples) {
             val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)
-            // Level L is allowed when it saves a version, so M's version is an upper bound.
-            assertTrue("Payload of ${text.length}B must fit in V$expectedVersion or smaller", matrix.version <= expectedVersion)
+            assertEquals("Payload of ${text.length}B must need exactly V$expectedVersion", expectedVersion, matrix.version)
             val decoded = com.cardgames.core.model.QrCodeDecoder.decodeMatrix(matrix)
             assertEquals("Failed direct decode for V${matrix.version} (${text.length}B)", text, decoded)
 
@@ -470,5 +497,47 @@ class ExtendedMultiplayerCoreTest {
             com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("SPADES", 2), pusoy) >
                 com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("CLUBS", 2), pusoy)
         )
+    }
+
+    @Test
+    fun aDenseCandidateThatWontDecodeFailsQuickly() {
+        fun render(matrix: QrCodeEncoder.QrMatrix, findersOnly: Boolean): ByteArray {
+            val dim = 640
+            val scale = 3
+            val offset = (dim - matrix.size * scale) / 2
+            val lum = ByteArray(dim * dim) { 240.toByte() }
+            val n = matrix.size
+            fun inFinder(x: Int, y: Int) = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8)
+            for (y in 0 until n) for (x in 0 until n) {
+                if (!matrix.isDark(x, y) || (findersOnly && !inFinder(x, y))) continue
+                for (dy in 0 until scale) for (dx in 0 until scale) {
+                    lum[(offset + y * scale + dy) * dim + offset + x * scale + dx] = 15.toByte()
+                }
+            }
+            return lum
+        }
+        fun textOfVersion(v: Int): String {
+            var lo = 1
+            var hi = 2953
+            while (lo < hi) {
+                val mid = (lo + hi + 1) / 2
+                val ok = runCatching { com.cardgames.core.model.QrCodeEncoder.encode("q".repeat(mid)).version <= v }.getOrDefault(false)
+                if (ok) lo = mid else hi = mid - 1
+            }
+            return "q".repeat(lo)
+        }
+        // Three real finders 90 and 170 modules apart (V20 and V40 at 3 px per module), nothing else.
+        for (v in listOf(20, 40)) {
+            val matrix = com.cardgames.core.model.QrCodeEncoder.encode(textOfVersion(v))
+            assertEquals(v, matrix.version)
+            val start = System.nanoTime()
+            assertNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(render(matrix, findersOnly = true), 640, 640))
+            val failMs = (System.nanoTime() - start) / 1_000_000
+            val cleanStart = System.nanoTime()
+            assertNotNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(render(matrix, findersOnly = false), 640, 640))
+            val cleanMs = (System.nanoTime() - cleanStart) / 1_000_000
+            println("V$v: failing scan ${failMs} ms, clean decode ${cleanMs} ms")
+            assertTrue("A failing V$v scan took ${failMs} ms", failMs < 4_000)
+        }
     }
 }

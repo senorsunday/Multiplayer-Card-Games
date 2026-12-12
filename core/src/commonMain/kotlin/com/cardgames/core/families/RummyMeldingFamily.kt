@@ -228,8 +228,8 @@ object RummyMeldingEngine {
                                 val runCards = window.map { it.second }
                                 if (isValidRun(runCards, ruleset)) candidates += RummyMeld(MeldType.RUN, runCards, isPureNatural = true)
                             }
-                            // Wild-assisted: fill the internal gaps, optionally extending one rank past the window.
-                            for (w in maxOf(gaps, 1)..minOf(wildPool.size, gaps + 1)) {
+                            // Wild-assisted: fill the internal gaps, then extend past the window up to the longest run.
+                            for (w in maxOf(gaps, 1)..minOf(wildPool.size, 6 - window.size)) {
                                 if (window.size + w < 3 || window.size + w > 6) continue
                                 for (ws in cardSubsets(wildPool, w)) {
                                     val runCards = window.map { it.second } + ws
@@ -451,9 +451,11 @@ object RummyMeldingEngine {
                 require(naturalMatches >= 2) { "The discard pile is frozen: you need a natural pair matching ${top.displayName}." }
             }
         }
+        // Canasta takes the whole discard pile; other rummies take only the top card.
+        val taken = if (isCanastaFamily(state.ruleset)) state.discardPile else listOf(top)
         return state.copy(
-            hands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + top)),
-            discardPile = state.discardPile.dropLast(1),
+            hands = state.hands + (seatIndex to (state.hands.getValue(seatIndex) + taken)),
+            discardPile = state.discardPile.dropLast(taken.size),
             hasDrawnThisTurn = true,
             consecutiveDiscardDraws = state.consecutiveDiscardDraws + 1
         )
@@ -477,8 +479,13 @@ object RummyMeldingEngine {
             deadwood = extractOptimalMelds(remaining, state.ruleset).second
             wentOut = remaining.isEmpty() || deadwood == 0
         }
+        // Where melds go on the table, a fully meldable hand goes out by laying those melds down,
+        // so scoring sees them on the table rather than as cards left in hand. Gin stays concealed.
+        val layDownOnExit = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
+        val exitMelds = if (layDownOnExit) extractOptimalMelds(remaining, state.ruleset).first else emptyList()
         val nextStateBase = state.copy(
-            hands = updatedHands,
+            hands = if (layDownOnExit) state.hands + (seatIndex to emptyList()) else updatedHands,
+            tableMelds = state.tableMelds + exitMelds.map { seatIndex to it },
             discardPile = state.discardPile + card,
             activeSeatIndex = (seatIndex + 1) % state.seatCount,
             hasDrawnThisTurn = false
@@ -496,8 +503,11 @@ object RummyMeldingEngine {
         }
     }
 
+    /** Gin variants keep every meld concealed until the hand ends. */
+    private val CONCEALED_GIN_PRESETS = setOf("gin-rummy", "oklahoma-gin", "hollywood-gin")
+
     fun supportsTableMelds(ruleset: Ruleset): Boolean =
-        ruleset.presetId != "gin-rummy" && ruleset.boolRule("tableMeldingAllowed", true) &&
+        ruleset.presetId !in CONCEALED_GIN_PRESETS && ruleset.boolRule("tableMeldingAllowed", true) &&
             // Close-all-at-once games (Remigio, Konkan) never expose partial melds; the hand closes on the final discard.
             !ruleset.boolRule("closeHandAllAtOnce", false)
 

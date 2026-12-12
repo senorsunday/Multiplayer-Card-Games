@@ -160,7 +160,9 @@ class TwoTierProtocolSeamTest {
         assertTrue(spectator.myPrivateHandSlotToCard.isEmpty())
         assertEquals(4, spectator.publicRevealedSlotToCard.size)
 
-        // Post-Deal signed audit passes on every Seat and Spectator
+        // Post-Deal signed audit passes on every Seat and Spectator that knows the table's deck
+        sessions.forEach { it.expectedDeckSize = 52 }
+        spectator.expectedDeckSize = 52
         sessions[0].hostPublishPostDealAudit()
         sessions.forEach { assertEquals(true, it.lastAuditPassed) }
         assertEquals(true, spectator.lastAuditPassed)

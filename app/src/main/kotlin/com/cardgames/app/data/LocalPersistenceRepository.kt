@@ -191,11 +191,16 @@ class LocalPersistenceRepository(
 
     override fun discardUnreadableSecrets() {
         if (loadSecretsResult() !is SecretsLoadResult.Failed) return
+        // Delete the key first: if that fails, the unreadable file stays, and so does the recovery
+        // screen, so the player can try again. The next save mints a fresh key.
+        try {
+            SecretStorageCipher.deleteKeystoreKey()
+        } catch (e: Exception) {
+            throw java.io.IOException("Could not delete the old secrets key", e)
+        }
         if (secretsFile.exists() && !secretsFile.delete()) {
             throw java.io.IOException("Could not delete the unreadable secrets file")
         }
-        // The old Keystore key can no longer decrypt anything useful; let the next save mint a fresh one.
-        SecretStorageCipher.deleteKeystoreKey()
     }
 
     /**
@@ -229,7 +234,13 @@ class LocalPersistenceRepository(
         if (oldPublicKeyHex.isNotBlank() && oldPublicKeyHex != newPub) {
             beginPendingRebind(oldPublicKeyHex, newPub)
         }
-        saveProfile(replacement)
+        try {
+            saveProfile(replacement)
+        } catch (e: ProfileMetadataWriteException) {
+            // The new key is committed: finish the rebind, then report the profile.json failure.
+            completePendingRebind(newPub)
+            throw e
+        }
         completePendingRebind(newPub)
     }
 
@@ -360,7 +371,13 @@ class LocalPersistenceRepository(
         // Commit the complete encrypted keypair BEFORE updating backup-eligible profile.json
         // so an interrupted write or legacy migration can never leave a torn pair or drop the key.
         saveSecretsJson(secrets)
-        writeProfileJsonOnly(normalized)
+        // The encrypted write is the commit point: the identity is saved now, and the next load
+        // repairs profile.json from it. Report a failed profile.json write separately.
+        try {
+            writeProfileJsonOnly(normalized)
+        } catch (e: Exception) {
+            throw ProfileMetadataWriteException(e)
+        }
     }
 
     override fun eraseAllLocalData(): PlayerProfile {
@@ -433,7 +450,15 @@ class LocalPersistenceRepository(
         writeAtomically(customNamesFile, obj.toString())
     }
 
-    override fun loadPausedMatches(): List<PausedMatchSnapshot> {
+    override fun loadPausedMatches(): List<PausedMatchSnapshot> =
+        runCatching { readPausedArchive() }.getOrDefault(emptyList())
+
+    /**
+     * The paused-match archive, or an exception when a file exists but can't be read. Changes to the
+     * archive go through this, so an unreadable archive is never replaced by a list missing its matches.
+     */
+    private fun readPausedArchive(): List<PausedMatchSnapshot> {
+        val pbExists = pausedMatchesPbFile.exists()
         val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
         if (pbBytes != null) {
             val decoded = runCatching {
@@ -441,7 +466,12 @@ class LocalPersistenceRepository(
             }.getOrNull()
             if (decoded != null) return decoded
         }
-        val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES) ?: return emptyList()
+        // An unreadable protobuf archive is newer than any legacy JSON left beside it; that JSON may be
+        // stale, so refuse rather than let a save or rebind overwrite newer matches from it.
+        if (pbExists) throw java.io.IOException("The paused-match archive couldn't be read")
+        if (!pausedMatchesFile.exists()) return emptyList()
+        val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES)
+            ?: throw java.io.IOException("The paused-match archive couldn't be read")
         return runCatching {
             val arr = JSONArray(legacyRaw)
             (0 until arr.length()).map { i ->
@@ -484,7 +514,7 @@ class LocalPersistenceRepository(
                     recentEvents = recentEvents
                 )
             }.sortedByDescending { it.savedAtEpochMs }
-        }.getOrDefault(emptyList())
+        }.getOrElse { throw java.io.IOException("The paused-match archive couldn't be read", it) }
     }
 
     /** Encodes and commits the whole archive in one write, refusing archives the reader would reject. */
@@ -498,26 +528,27 @@ class LocalPersistenceRepository(
     }
 
     override fun savePausedMatch(snapshot: PausedMatchSnapshot) {
-        val updated = (loadPausedMatches().filterNot { it.matchId == snapshot.matchId } + snapshot)
+        val updated = (readPausedArchive().filterNot { it.matchId == snapshot.matchId } + snapshot)
             .sortedByDescending { it.savedAtEpochMs }
             .take(MAX_PAUSED_MATCHES_STORED)
         writePausedMatches(updated)
     }
 
     override fun replacePausedMatch(evictMatchId: String, snapshot: PausedMatchSnapshot) {
-        val updated = (loadPausedMatches().filterNot { it.matchId == evictMatchId || it.matchId == snapshot.matchId } + snapshot)
+        val updated = (readPausedArchive().filterNot { it.matchId == evictMatchId || it.matchId == snapshot.matchId } + snapshot)
             .sortedByDescending { it.savedAtEpochMs }
             .take(MAX_PAUSED_MATCHES_STORED)
         writePausedMatches(updated)
     }
 
     override fun removePausedMatch(matchId: String) {
-        writePausedMatches(loadPausedMatches().filterNot { it.matchId == matchId })
+        writePausedMatches(readPausedArchive().filterNot { it.matchId == matchId })
     }
 
     override fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {
         if (oldPeerId.isBlank() || newPeerId.isBlank() || oldPeerId == newPeerId) return
-        val matches = loadPausedMatches()
+        // An unreadable archive throws, so the pending rebind stays for a later launch.
+        val matches = readPausedArchive()
         if (matches.isEmpty()) return
         var changed = false
         val rebound = matches.map { snap ->
@@ -581,7 +612,8 @@ class LocalPersistenceRepository(
                     redactedFoldedPeers = redacted,
                     scoreDeltasByPeer = deltas,
                     completedAtEpochMs = o.getLong("completedAtEpochMs"),
-                    auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() }
+                    auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() },
+                    deckSystemId = o.optString("deckSystemId", "").takeIf { it.isNotBlank() }
                 )
             }
         }.getOrDefault(emptyList())
@@ -629,6 +661,7 @@ class LocalPersistenceRepository(
                 put("scoreDeltas", JSONObject(r.scoreDeltasByPeer))
                 put("completedAtEpochMs", r.completedAtEpochMs)
                 put("auditDeckCommitmentHash", r.auditDeckCommitmentHash ?: "")
+                put("deckSystemId", r.deckSystemId ?: "")
             })
         }
         return arr.toString().toByteArray(Charsets.UTF_8)
@@ -751,9 +784,11 @@ class LocalPersistenceRepository(
     }
 
     override fun loadNetworkSettings(): NetworkSettings {
-        val raw = readBoundedText(networkFile, MAX_SMALL_FILE_BYTES) ?: return NetworkSettings()
+        // A missing or damaged network.json still reads the TURN record from encrypted storage, which
+        // can commit before network.json on a first save; only the fields kept in network.json default.
+        val raw = readBoundedText(networkFile, MAX_SMALL_FILE_BYTES)
         return runCatching {
-            val obj = JSONObject(raw)
+            val obj = raw?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
             val stuns = obj.optJSONArray("stunUrls")?.let { arr ->
                 (0 until minOf(arr.length(), 16)).map { arr.getString(it) }
             } ?: NetworkSettings().stunUrls
@@ -805,10 +840,6 @@ class LocalPersistenceRepository(
         }
         secrets.put("turnUrl", settings.turnUrl)
         secrets.put("turnUsername", settings.turnUsername)
-        // Commit encrypted secrets (credential + its TURN URL/username in one record) BEFORE stripping any
-        // legacy turnCredential from network.json.
-        saveSecretsJson(secrets)
-        if (settings.turnCredential.isNotBlank()) turnCredentialUnknown = false
         val obj = JSONObject().apply {
             put("signalingServerUrl", settings.signalingServerUrl)
             put("stunUrls", JSONArray(settings.stunUrls.take(16)))
@@ -817,7 +848,16 @@ class LocalPersistenceRepository(
             put("autoScanWifiAndBluetooth", settings.autoScanWifiAndBluetooth)
             put("autoRefreshOnlineRooms", settings.autoRefreshOnlineRooms)
         }
-        writeAtomically(networkFile, obj.toString())
+        val networkText = obj.toString()
+        // Refuse settings the next launch couldn't read, before either file changes.
+        require(networkText.toByteArray(Charsets.UTF_8).size <= MAX_SMALL_FILE_BYTES) {
+            "These network settings are too large to save; the previous settings were kept"
+        }
+        // Commit encrypted secrets (credential + its TURN URL/username in one record) BEFORE stripping any
+        // legacy turnCredential from network.json. saveSecretsJson refuses an oversized record itself.
+        saveSecretsJson(secrets)
+        if (settings.turnCredential.isNotBlank()) turnCredentialUnknown = false
+        writeAtomically(networkFile, networkText)
     }
 
     private fun encodeStatMap(map: Map<String, StatBucket>): JSONObject = JSONObject().apply {
@@ -893,3 +933,10 @@ class LocalPersistenceRepository(
         }
     }
 }
+
+/**
+ * The identity was committed to encrypted storage, but the public profile file (name and color)
+ * couldn't be written. The caller should keep using the new profile; the next load repairs the file.
+ */
+class ProfileMetadataWriteException(cause: Throwable) :
+    java.io.IOException("Saved your identity, but couldn't update the profile file", cause)

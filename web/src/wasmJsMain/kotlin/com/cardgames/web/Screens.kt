@@ -71,6 +71,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -245,8 +246,26 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             .takeIf { connections.values.filter { it.isLocal }.toSet().size > 1 }
     )
 
-    Page(preset.displayName, onBack = { app.back() }) {
+    // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
+    val ruleAdvice = remember(preset, ruleset, seatCount, localeCode) {
+        com.cardgames.core.model.HouseRuleAdvisor.review(preset, ruleset, seatCount, localeCode)
+    }
+    val simplifiedNotice = remember(preset.id, localeCode) {
+        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, localeCode) { targetId ->
+            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(targetId, localeCode)?.displayName ?: targetId
+        }
+    }
+
+    Page(preset.displayName, onBack = { app.goBack() }) {
         Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
+        if (simplifiedNotice != null) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode), fontWeight = FontWeight.SemiBold)
+                    Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         OutlinedTextField(
             value = myName,
             onValueChange = { myName = it.take(24); seats.firstOrNull()?.name = myName },
@@ -307,6 +326,23 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         }
         com.cardgames.app.ui.GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
         RulesSection(preset, ruleset, localeCode) { ruleset = it }
+        val blockedRules = ruleAdvice.filter { it.blocking }
+        val ruleWarnings = ruleAdvice.filterNot { it.blocking }
+        if (blockedRules.isNotEmpty() || ruleWarnings.isNotEmpty()) {
+            Column(
+                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (blockedRules.isNotEmpty()) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                    blockedRules.forEach { Text("• ${it.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+                if (ruleWarnings.isNotEmpty()) {
+                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
+                    ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        }
         if (problems.isNotEmpty()) {
             Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
                 problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -318,7 +354,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 WebPrefs.saveProfile(app.profile)
                 startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
             },
-            enabled = problems.isEmpty(),
+            enabled = problems.isEmpty() && ruleAdvice.none { it.blocking },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) { Text("Start Match", style = MaterialTheme.typography.titleMedium) }
     }
@@ -329,7 +365,8 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
 @Composable
 private fun RulesSection(preset: com.cardgames.core.catalog.PresetMetadata, ruleset: com.cardgames.core.model.Ruleset, loc: String, onChange: (com.cardgames.core.model.Ruleset) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val specs = preset.houseRuleSpecs
+    // Only house rules that change play for this preset.
+    val specs = remember(preset.id) { com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset) }
     val turnBased = preset.playTempo == com.cardgames.core.model.PlayTempo.TURN_BASED
     if (specs.isEmpty() && !turnBased) return
     OutlinedButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth()) {
@@ -437,11 +474,14 @@ fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, te
 @Composable
 fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var name by remember { mutableStateOf(app.profile.displayName) }
-    var room by remember { mutableStateOf(screen.roomCode.orEmpty()) }
-    var offer by remember { mutableStateOf(screen.rtcOffer.orEmpty()) }
+    // Keyed by the invite, so scanning a new one while this screen is open fills in its code.
+    var room by remember(screen.roomCode) { mutableStateOf(screen.roomCode.orEmpty()) }
+    var offer by remember(screen.rtcOffer) { mutableStateOf(screen.rtcOffer.orEmpty()) }
     var turn by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var answerCode by remember { mutableStateOf<String?>(null) }
+    // Each Accept starts a new attempt; a reply from an older invite is dropped, never shown.
+    var answerAttempt by remember { mutableStateOf(0) }
 
     fun saveName() {
         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(name, "Player"))
@@ -475,7 +515,14 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 Button(onClick = {
                     saveName()
                     status = "Preparing your reply code…"
-                    joinRtc(app, offer, onAnswer = { answerCode = it; status = if (it == null) "That invite didn't work." else "Send this reply code back to the host." }, onStatus = { status = it })
+                    answerCode = null
+                    val attempt = ++answerAttempt
+                    joinRtc(app, offer, onAnswer = {
+                        if (attempt == answerAttempt) {
+                            answerCode = it
+                            status = if (it == null) "That invite didn't work." else "Send this reply code back to the host."
+                        }
+                    }, onStatus = { if (attempt == answerAttempt) status = it })
                 }, enabled = offer.length > 20, modifier = Modifier.heightIn(min = 48.dp)) { Text("Accept invite") }
                 answerCode?.let { CodeBlock("Reply code for the host", it) }
             }
@@ -485,6 +532,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
                     Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
                 }
+                // A tag read after leaving Join must not open anything.
+                DisposableEffect(Unit) { onDispose { nfcCancel() } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
                     if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
@@ -520,14 +569,19 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
     var session: GuestSession? = null
     var hubPeer: String = ""
 
+    /** True while [link] is still the join attempt on show; an abandoned attempt stays quiet. */
+    fun isCurrent(link: PeerLink): Boolean = app.pendingGuestLink === link
+
     override fun onPeerConnected(link: PeerLink, peerId: String) {
+        if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
         onStatus("Connected. Waiting for the host to seat you…")
         link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName))
     }
 
     override fun onPeerDisconnected(link: PeerLink, peerId: String) {
-        session?.onDisconnected() ?: onStatus("The host left.")
+        val s = session
+        if (s != null) s.onDisconnected() else if (isCurrent(link)) onStatus("The host left.")
     }
 
     override fun onMessage(link: PeerLink, peerId: String, message: TableMessage) {
@@ -536,11 +590,17 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
             existing.onMessage(message)
             return
         }
+        // Only the latest join attempt may open a table; an abandoned one closes quietly.
+        if (!isCurrent(link)) {
+            link.close()
+            return
+        }
         when (message) {
-            is TableMessage.ResyncState -> {
-                val preset = app.registry.getPreset(message.presetId) ?: return onStatus("The host is playing a game this version doesn't know.")
-                val s = GuestSession(app.profile, app.registry, link, peerId, message, preset)
+            is TableMessage.SeatView -> {
+                val s = runCatching { GuestSession(app.profile, link, peerId, message) }.getOrNull()
+                    ?: return onStatus("The host is playing a game this version doesn't know.")
                 session = s
+                app.pendingGuestLink = null
                 app.open(WebScreen.Table(s))
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) onStatus("The host has no free room-code Seat for you.")
@@ -548,18 +608,29 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
         }
     }
 
-    override fun onStatus(link: PeerLink, status: String) = onStatus(status)
+    override fun onStatus(link: PeerLink, status: String) {
+        if (session != null || isCurrent(link)) onStatus(status)
+    }
 }
 
 private fun joinRelay(app: WebAppState, room: String, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
-    link.join(room, onJoined = { onStatus("In room $it. Securing the connection…") }, onError = { onStatus(it) })
+    app.replacePendingGuestLink(link)
+    link.join(
+        room,
+        onJoined = { if (wiring.isCurrent(link)) onStatus("In room $it. Securing the connection…") },
+        onError = { if (wiring.isCurrent(link)) onStatus(it) }
+    )
 }
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
-    RtcLink.acceptOffer(offer, wiring) { _, answer -> onAnswer(answer) }
+    val link = RtcLink.acceptOffer(offer, wiring) { answeredLink, answer ->
+        // An answer for an attempt the player has left behind is dropped with it.
+        if (wiring.isCurrent(answeredLink)) onAnswer(answer)
+    }
+    app.replacePendingGuestLink(link)
 }
 
 @Composable
@@ -569,12 +640,24 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
             Text(title, fontWeight = FontWeight.Bold)
             val payload = link ?: code
             if (payload.length <= 4000) QrCodeView(payload = payload, caption = "Scan with the other device")
-            SelectionContainer { Text(if (payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall) }
+            var showFull by remember(payload) { mutableStateOf(false) }
+            var copyNote by remember(payload) { mutableStateOf<String?>(null) }
+            SelectionContainer {
+                Text(if (!showFull && payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall)
+            }
+            if (payload.length > 160) {
+                TextButton(onClick = { showFull = !showFull }) { Text(if (showFull) "Show less" else "Show the full code to select") }
+            }
+            val copied: (Boolean) -> Unit = { ok ->
+                copyNote = if (ok) "Copied" else "Couldn't copy. Show the full code and select it instead."
+                if (!ok) showFull = true
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { Browser.copyToClipboard(payload) }) { Text("Copy") }
-                OutlinedButton(onClick = { if (!Browser.share(title, payload)) Browser.copyToClipboard(payload) }) { Text("Share") }
+                Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text("Copy") }
+                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { ok -> if (!ok) copied(false) } }) { Text("Share") }
                 if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
             }
+            copyNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             if (MessageTurnCodec.extractCode(code) != null) SoundSend(code)
         }
     }
@@ -632,6 +715,12 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+        if (hub != null && hub.isTableOnly && snap.dealComplete && snap.matchWinnerHeadline == null) {
+            // No Seat plays on this screen, so the Hub starts the next Deal itself.
+            Button(onClick = { session.validationMessage = hub.startNextDealAsHub() }, modifier = Modifier.padding(8.dp)) {
+                Text("Start the next Deal")
+            }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
             CodeBlock("Your turn is done. Send this reply to ${turnGuest.packet.senderName}", remember(session.tick) { turnGuest.replyCode() })
@@ -697,6 +786,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Reply code") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
+                    DisposableEffect(Unit) { onDispose { nfcCancel() } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
                         if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
@@ -814,6 +904,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
     var licenseText by remember { mutableStateOf<Pair<String, String>?>(null) }
     var relayUrl by remember { mutableStateOf(WebPrefs.relayUrl) }
     var relaySaved by remember { mutableStateOf(false) }
+    var relaySaveFailed by remember { mutableStateOf(false) }
     var sound by remember { mutableStateOf(WebPrefs.soundEnabled) }
     var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
     val locale = LocalAppLocale.current
@@ -939,13 +1030,25 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
             PageSection("Connection") {
                 OutlinedTextField(
                     value = relayUrl,
-                    onValueChange = { relayUrl = it; relaySaved = false },
+                    onValueChange = { relayUrl = it; relaySaved = false; relaySaveFailed = false },
                     label = { Text("Relay address (wss://)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = { WebPrefs.relayUrl = relayUrl; relayUrl = WebPrefs.relayUrl; relaySaved = true }) { Text("Save relay address") }
+                    OutlinedButton(onClick = {
+                        // Keep what the player typed if the browser won't store it.
+                        relaySaveFailed = !WebPrefs.saveRelayUrl(relayUrl)
+                        relaySaved = !relaySaveFailed
+                        if (relaySaved) relayUrl = WebPrefs.relayUrl
+                    }) { Text("Save relay address") }
+                    if (relaySaveFailed) {
+                        Text(
+                            "This browser didn't save the address (private browsing or storage turned off).",
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                     if (relaySaved) {
                         Text("Saved", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
@@ -1012,3 +1115,6 @@ external fun nfcWrite(text: String, cb: (Boolean) -> Unit)
 
 @JsFun("(cb) => window.mcgNfc.read((t) => cb(t))")
 external fun nfcRead(cb: (String) -> Unit)
+
+@JsFun("() => { if (window.mcgNfc) window.mcgNfc.cancel(); }")
+external fun nfcCancel()

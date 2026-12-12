@@ -23,18 +23,18 @@ import (
 )
 
 const (
-	MaxPeersPerRoom     = 32
-	MinPeersPerRoom     = 2
-	DefaultMaxRooms     = 2000
-	MaxMessageBytes     = 256 * 1024
-	DefaultRoomTTL      = 60 * time.Minute
-	DefaultConnBurst    = 60.0
-	DefaultConnRefill   = 20.0
-	DefaultMsgBurst     = 120.0
-	DefaultMsgRefill    = 40.0
-	TopologyMesh        = "mesh"
-	TopologyStar        = "star"
-	roomCodeChars       = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // Excludes ambiguous 0/O/1/I
+	MaxPeersPerRoom   = 32
+	MinPeersPerRoom   = 2
+	DefaultMaxRooms   = 2000
+	MaxMessageBytes   = 256 * 1024
+	DefaultRoomTTL    = 60 * time.Minute
+	DefaultConnBurst  = 60.0
+	DefaultConnRefill = 20.0
+	DefaultMsgBurst   = 120.0
+	DefaultMsgRefill  = 40.0
+	TopologyMesh      = "mesh"
+	TopologyStar      = "star"
+	roomCodeChars     = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // Excludes ambiguous 0/O/1/I
 )
 
 type SignalEnvelope struct {
@@ -170,10 +170,11 @@ const EmptyRoomReconnectGrace = 2 * time.Minute
 
 // roomExpired reports whether a room should be removed: idle past the TTL, or empty past the reconnect grace.
 func (s *SignalingServer) roomExpired(rm *room, now time.Time) bool {
-	if now.Sub(rm.lastActive) > s.roomTTL {
-		return true
+	// An empty room gets its whole reconnect grace, even if it was nearly idle when the last peer left.
+	if len(rm.peers) == 0 && !rm.emptySince.IsZero() {
+		return now.Sub(rm.emptySince) > EmptyRoomReconnectGrace
 	}
-	return len(rm.peers) == 0 && !rm.emptySince.IsZero() && now.Sub(rm.emptySince) > EmptyRoomReconnectGrace
+	return now.Sub(rm.lastActive) > s.roomTTL
 }
 
 const (
@@ -438,10 +439,9 @@ func (s *SignalingServer) handleRooms(w http.ResponseWriter, r *http.Request) {
 		if !rm.isPublic {
 			continue
 		}
-		if rm.topology == TopologyStar {
-			if _, hostActive := rm.peers[rm.hostID]; !hostActive {
-				continue
-			}
+		// A room is listed only while its host is there; a host that reclaims it is listed again.
+		if _, hostActive := rm.peers[rm.hostID]; !hostActive {
+			continue
 		}
 		if now.Sub(rm.lastActive) > s.roomTTL {
 			continue
@@ -637,14 +637,9 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			maxPeers := clampMaxPeers(env.MaxPeers)
-			if currentRoom != "" {
-				s.removePeer(currentRoom, currentPeerID, conn)
-				currentRoom = ""
-				preJoinDeadline = time.Now().Add(s.preJoinTimeout)
-				preJoinErrors = 0
-			}
 			// createRoom queues room_created while it still holds s.mu, so no peer_joined can overtake it.
-			code, createErr := s.createRoom(peerID, topology, maxPeers, env.IsPublic, env.PresetID, env.HostName, conn)
+			// The socket leaves its current room only once the new one exists.
+			code, createErr := s.createRoom(peerID, topology, maxPeers, env.IsPublic, env.PresetID, env.HostName, conn, s.leaver(currentRoom, currentPeerID, conn))
 			if createErr != "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Error: createErr})
 				preJoinErrors++
@@ -665,15 +660,14 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				}
 				continue
 			}
-			if currentRoom != "" {
-				s.removePeer(currentRoom, currentPeerID, conn)
-				currentRoom = ""
-				preJoinDeadline = time.Now().Add(s.preJoinTimeout)
-				preJoinErrors = 0
-			}
 			// joinRoom queues room_joined and the peer_joined notifications while it holds s.mu, so
-			// membership notifications reach every socket in the order of the room transitions.
-			joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn)
+			// membership notifications reach every socket in the order of the room transitions. The
+			// socket leaves its current room only once the new one admits it.
+			var leave func()
+			if currentRoom != code || currentPeerID != peerID {
+				leave = s.leaver(currentRoom, currentPeerID, conn)
+			}
+			joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn, leave)
 			if joinErr != "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: code, Error: joinErr})
 				preJoinErrors++
@@ -743,7 +737,8 @@ func trimField(raw string, maxRunes int) string {
 	return strings.TrimSpace(b.String())
 }
 
-func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPublic bool, presetID, hostName string, conn *wsConn) (string, string) {
+// createRoom makes a room hosted by conn. leave works as in joinRoom.
+func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPublic bool, presetID, hostName string, conn *wsConn, leave func()) (string, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.nowFunc()
@@ -772,6 +767,22 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 			return "", "unable to allocate room code"
 		}
 		if _, exists := s.rooms[code]; !exists {
+			if err := s.sendEnvelope(conn, SignalEnvelope{
+				Type:         "room_created",
+				Room:         code,
+				PeerID:       peerID,
+				HostID:       peerID,
+				HostToken:    hostToken,
+				Topology:     topology,
+				MaxPeers:     maxPeers,
+				Peers:        []string{peerID},
+				Capabilities: []string{"relay", "rooms"},
+			}); err != nil {
+				return "", "connection closed"
+			}
+			if leave != nil {
+				leave()
+			}
 			s.rooms[code] = &room{
 				code:       code,
 				hostID:     peerID,
@@ -786,24 +797,15 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 			}
 			s.totalRoomsCreated.Add(1)
 			conn.setRoom(code)
-			s.sendEnvelope(conn, SignalEnvelope{
-				Type:         "room_created",
-				Room:         code,
-				PeerID:       peerID,
-				HostID:       peerID,
-				HostToken:    hostToken,
-				Topology:     topology,
-				MaxPeers:     maxPeers,
-				Peers:        []string{peerID},
-				Capabilities: []string{"relay", "rooms"},
-			})
 			return code, ""
 		}
 	}
 	return "", "unable to allocate unique room code"
 }
 
-func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn) string {
+// joinRoom admits conn as peerID. leave, if set, runs (with s.mu held) only once admission is certain,
+// so a socket moving between rooms keeps its old room when the new one refuses it.
+func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn, leave func()) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rm, exists := s.rooms[code]
@@ -863,17 +865,16 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn)
 			}
 		}
 	}
-	rm.peers[peerID] = conn
-	rm.lastActive = s.nowFunc()
-	rm.emptySince = time.Time{}
-
-	peerIDs := make([]string, 0, len(rm.peers))
+	peerIDs := make([]string, 0, len(rm.peers)+1)
 	for id := range rm.peers {
-		peerIDs = append(peerIDs, id)
+		if id != peerID {
+			peerIDs = append(peerIDs, id)
+		}
 	}
+	peerIDs = append(peerIDs, peerID)
 	sort.Strings(peerIDs)
-	conn.setRoom(code)
-	s.sendEnvelope(conn, SignalEnvelope{
+	// The acknowledgement is queued first; a socket that can't take it is not admitted or announced.
+	if err := s.sendEnvelope(conn, SignalEnvelope{
 		Type:         "room_joined",
 		Room:         code,
 		PeerID:       peerID,
@@ -882,7 +883,16 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn)
 		MaxPeers:     rm.maxPeers,
 		Peers:        peerIDs,
 		Capabilities: []string{"relay"},
-	})
+	}); err != nil {
+		return "connection closed"
+	}
+	if leave != nil {
+		leave()
+	}
+	rm.peers[peerID] = conn
+	rm.lastActive = s.nowFunc()
+	rm.emptySince = time.Time{}
+	conn.setRoom(code)
 	for _, otherConn := range others {
 		s.sendEnvelope(otherConn, SignalEnvelope{
 			Type:     "peer_joined",
@@ -949,9 +959,14 @@ func (s *SignalingServer) relaySignal(code string, env SignalEnvelope) {
 
 func (s *SignalingServer) removePeer(code, peerID string, conn *wsConn) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.removePeerLocked(code, peerID, conn)
+}
+
+// removePeerLocked is removePeer for a caller that holds s.mu.
+func (s *SignalingServer) removePeerLocked(code, peerID string, conn *wsConn) {
 	rm, exists := s.rooms[code]
 	if !exists {
-		s.mu.Unlock()
 		return
 	}
 	if current, ok := rm.peers[peerID]; ok && current == conn {
@@ -960,19 +975,15 @@ func (s *SignalingServer) removePeer(code, peerID string, conn *wsConn) {
 	if conn.roomCode() == code {
 		conn.setRoom("")
 	}
+	// GET /rooms stops listing the room while its host is away (see handleRooms).
 	hostLeft := peerID == rm.hostID
-	if hostLeft {
-		// Stop advertising the room in GET /rooms once the host leaves.
-		rm.isPublic = false
-	}
 	remaining := make([]*wsConn, 0, len(rm.peers))
 	for _, c := range rm.peers {
 		remaining = append(remaining, c)
 	}
 	if len(rm.peers) == 0 {
-		// Keep the room (unlisted) for a short reconnect window instead of deleting it and
-		// its host token; cleanup and capacity eviction remove it once the grace passes.
-		rm.isPublic = false
+		// Keep the room (unlisted, as its host is gone) for a short reconnect window instead of deleting
+		// it and its host token; cleanup and capacity eviction remove it once the grace passes.
 		rm.emptySince = s.nowFunc()
 	}
 	// Queue peer_left before releasing s.mu so a later reclaim of the same peer ID (whose peer_joined is
@@ -985,17 +996,24 @@ func (s *SignalingServer) removePeer(code, peerID string, conn *wsConn) {
 			HostLeft: hostLeft,
 		})
 	}
-	s.mu.Unlock()
+}
+
+// leaver returns what moving conn out of its current room does (nil when it is in none), to run with s.mu held.
+func (s *SignalingServer) leaver(code, peerID string, conn *wsConn) func() {
+	if code == "" || peerID == "" {
+		return nil
+	}
+	return func() { s.removePeerLocked(code, peerID, conn) }
 }
 
 // sendEnvelope queues env on conn without blocking (see wsConn.Enqueue), so it is safe to call while
 // holding s.mu. Stalled or broken peers are disconnected by the queue instead of delaying others.
-func (s *SignalingServer) sendEnvelope(conn *wsConn, env SignalEnvelope) {
+func (s *SignalingServer) sendEnvelope(conn *wsConn, env SignalEnvelope) error {
 	data, err := json.Marshal(env)
 	if err != nil {
-		return
+		return err
 	}
-	_ = conn.Enqueue("", data)
+	return conn.Enqueue("", data)
 }
 
 func generateRoomCode() (string, error) {

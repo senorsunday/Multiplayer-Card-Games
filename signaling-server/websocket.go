@@ -47,6 +47,7 @@ type wsConn struct {
 	br          *bufio.Reader
 	bw          *bufio.Writer
 	writeMu     sync.Mutex
+	closeSent   bool // guarded by writeMu: a Close frame went out, so nothing may follow it
 	isClient    bool
 	readTimeout time.Duration
 
@@ -141,6 +142,8 @@ func dialWebSocket(addr, path string) (*wsConn, error) {
 		"GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n",
 		path, addr, key,
 	)
+	// Bound the handshake: a server that accepts TCP but never answers must not hang a test.
+	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
 	if _, err := io.WriteString(conn, req); err != nil {
 		_ = conn.Close()
 		return nil, err
@@ -161,7 +164,9 @@ func dialWebSocket(addr, path string) (*wsConn, error) {
 			break
 		}
 	}
-	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true, closed: make(chan struct{})}, nil
+	_ = conn.SetDeadline(time.Time{})
+	// Test sockets wait at most 10s for a frame unless a test sets its own timeout.
+	return &wsConn{conn: conn, br: br, bw: bufio.NewWriter(conn), isClient: true, closed: make(chan struct{}), readTimeout: 10 * time.Second}, nil
 }
 
 func computeAcceptKey(key string) string {
@@ -298,6 +303,13 @@ func (c *wsConn) WriteText(payload []byte) error {
 func (c *wsConn) writeFrame(opcode byte, payload []byte) error {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
+	// Close is the last frame on a WebSocket: queued text after it is dropped.
+	if c.closeSent {
+		return ErrClosed
+	}
+	if opcode == opCloseFrame {
+		c.closeSent = true
+	}
 	return c.writeFrameLocked(opcode, payload)
 }
 

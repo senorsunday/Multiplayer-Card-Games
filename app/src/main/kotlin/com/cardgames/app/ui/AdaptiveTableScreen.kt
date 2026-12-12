@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -1763,6 +1764,11 @@ fun AdaptiveTableScreen(
                                             ?: GameplayLocalization.hint("cardCannotPlay", loc)
                                         onExplainIllegalCard(hint)
                                     }
+                                },
+                                onExplainNotPlayable = {
+                                    onExplainIllegalCard(
+                                        snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                    )
                                 }
                             )
                         }
@@ -1808,6 +1814,7 @@ fun AdaptiveTableScreen(
         val displayScoring = localizedPreset?.scoringSummary?.takeIf { it.isNotBlank() }
             ?: snapshot.preset.quickRules.scoringSummary
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showQuickRules = false },
             title = { Text("$localizedPresetName • ${strings.quickRules}") },
             text = {
@@ -2482,6 +2489,7 @@ private fun ScoringHandsInspectorDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2636,6 +2644,7 @@ private fun RaiseAmountDialog(
     val fullPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize)).coerceIn(minTo, maxTo)
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2746,6 +2755,7 @@ private fun RoundActionLogDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2806,6 +2816,7 @@ private fun MatchScoreLedgerDialog(
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -2896,7 +2907,7 @@ private fun DropInRuleProposalDialog(
 ) {
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
-    val specs = preset.houseRuleSpecs.filter { it.allowedValues.size >= 2 }
+    val specs = com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset).filter { it.allowedValues.size >= 2 }
     var selectedSpec by remember(preset.id) { mutableStateOf(specs.firstOrNull()) }
     var selectedValue by remember(selectedSpec) {
         val sp = selectedSpec
@@ -2905,6 +2916,7 @@ private fun DropInRuleProposalDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Text(

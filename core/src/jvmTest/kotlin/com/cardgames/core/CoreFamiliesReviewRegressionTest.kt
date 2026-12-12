@@ -378,7 +378,8 @@ class CoreFamiliesReviewRegressionTest {
         val preset = registry.getPreset("baccarat-punto-banco")!!
         assertEquals("6", preset.defaultRuleset.houseRules["deckCopies"])
         val est = GameTimeEstimator.estimate(preset, preset.defaultRuleset.copy(deckCopiesOverride = 2))
-        assertTrue("Fewer decks must not lengthen the estimate", est.adjustedMaxMinutes <= preset.estimatedDuration.maxMinutes)
+        val baseline = GameTimeEstimator.estimate(preset, preset.defaultRuleset)
+        assertTrue("Two decks instead of six must shorten the estimate", est.adjustedMaxMinutes < baseline.adjustedMaxMinutes)
     }
 
     @Test

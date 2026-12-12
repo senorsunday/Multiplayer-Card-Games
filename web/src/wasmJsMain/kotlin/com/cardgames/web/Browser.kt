@@ -21,9 +21,19 @@ object Browser {
 
     fun storageGet(key: String): String? = jsStorageGet(key)
 
-    fun storageSet(key: String, value: String) = jsStorageSet(key, value)
+    fun storageSet(key: String, value: String) {
+        jsStorageSet(key, value)
+    }
 
-    fun storageRemove(key: String) = jsStorageRemove(key)
+    /** Stores [value]; false when the browser refuses (private mode, storage full or blocked). */
+    fun storageTrySet(key: String, value: String): Boolean = jsStorageSet(key, value)
+
+    fun storageRemove(key: String) {
+        jsStorageRemove(key)
+    }
+
+    /** Removes [key]; false when the browser refuses. */
+    fun storageTryRemove(key: String): Boolean = jsStorageRemove(key)
 
     /** The part of the address after `#`, without the `#`. */
     fun hash(): String = jsHash()
@@ -35,10 +45,19 @@ object Browser {
 
     fun language(): String = jsLanguage()
 
-    fun copyToClipboard(text: String) = jsCopy(text)
+    /**
+     * Copies [text], then reports whether it worked. Uses the Clipboard API where the page is a
+     * secure context, and the older copy command otherwise (a Wi-Fi host serves plain HTTP).
+     */
+    fun copyToClipboard(text: String, done: (Boolean) -> Unit = {}) = jsCopy(text) { ok -> done(ok) }
 
     /** Opens the system share sheet where the browser has one; returns false otherwise. */
     fun share(title: String, text: String): Boolean = jsShare(title, text)
+
+    /** Opens the share sheet, or copies [text] where there is none; [done] says whether either worked. */
+    fun shareOrCopy(title: String, text: String, done: (Boolean) -> Unit) {
+        if (share(title, text)) done(true) else copyToClipboard(text, done)
+    }
 
     fun nowMs(): Long = jsNow().toLong()
 
@@ -46,10 +65,14 @@ object Browser {
 
     fun log(message: String) = jsLog(message)
 
-    /** Adds a history entry so the browser's Back button returns to the current screen. */
-    fun pushHistoryEntry() = jsPushHistory()
+    /** Adds a history entry, numbered [seq], so the browser's Back button returns to the current screen. */
+    fun pushHistoryEntry(seq: Int) = jsPushHistory(seq)
 
-    fun replaceHistoryEntry() = jsReplaceHistory()
+    /** Renumbers the current history entry as [seq] without adding one. */
+    fun replaceHistoryEntry(seq: Int) = jsReplaceHistory(seq)
+
+    /** The browser's own Back, so in-app Back keeps the browser's history in step. */
+    fun historyBack() = jsHistoryBack()
 
     fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
 
@@ -92,14 +115,16 @@ object Browser {
     fun encodeStandardBase64(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
 }
 
+// Startup waits on these fetches, so each has a deadline that also aborts a stalled body: on a
+// timeout the app opens with its built-in fallbacks instead of staying on the loading screen.
 @JsFun(
-    """(url, ok, fail) => { fetch(url).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => ok(t)).catch(() => fail()); }"""
+    """(url, ok, fail) => { fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => ok(t)).catch(() => fail()); }"""
 )
 private external fun jsFetchText(url: String, ok: (String) -> Unit, fail: () -> Unit)
 
 @JsFun(
     """(url, ok, fail) => {
-        fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
+        fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
             const bytes = new Uint8Array(buf); let s = '';
             for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
             ok(btoa(s));
@@ -111,16 +136,17 @@ private external fun jsFetchBase64(url: String, ok: (String) -> Unit, fail: () -
 @JsFun("(k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }")
 private external fun jsStorageGet(key: String): String?
 
-@JsFun("(k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }")
-private external fun jsStorageSet(key: String, value: String)
+@JsFun("(k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }")
+private external fun jsStorageSet(key: String, value: String): Boolean
 
-@JsFun("(k) => { try { localStorage.removeItem(k); } catch (e) {} }")
-private external fun jsStorageRemove(key: String)
+@JsFun("(k) => { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }")
+private external fun jsStorageRemove(key: String): Boolean
 
-@JsFun("() => decodeURIComponent((location.hash || '').replace(/^#/, ''))")
+// A malformed escape such as "#turn=%" would throw URIError; treat it as no fragment instead.
+@JsFun("() => { try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; } }")
 private external fun jsHash(): String
 
-@JsFun("() => { history.replaceState(null, '', location.pathname + location.search); }")
+@JsFun("() => { history.replaceState(history.state, '', location.pathname + location.search); }")
 private external fun jsClearHash()
 
 @JsFun("() => location.origin + location.pathname.replace(/[^/]*$/, '')")
@@ -129,8 +155,26 @@ private external fun jsSiteBase(): String
 @JsFun("() => (navigator.language || 'en')")
 private external fun jsLanguage(): String
 
-@JsFun("(t) => { try { navigator.clipboard.writeText(t); } catch (e) {} }")
-private external fun jsCopy(text: String)
+@JsFun(
+    """(t, done) => {
+        const fallback = () => {
+            try {
+                const area = document.createElement('textarea');
+                area.value = t; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+                document.body.appendChild(area); area.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(area);
+                done(!!ok);
+            } catch (e) { done(false); }
+        };
+        try {
+            if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(t).then(() => done(true), fallback);
+            } else fallback();
+        } catch (e) { fallback(); }
+    }"""
+)
+private external fun jsCopy(text: String, done: (Boolean) -> Unit)
 
 @JsFun("(title, text) => { if (!navigator.share) return false; navigator.share({ title: title, text: text }).catch(() => {}); return true; }")
 private external fun jsShare(title: String, text: String): Boolean
@@ -144,11 +188,14 @@ private external fun jsInnerWidth(): Int
 @JsFun("(m) => console.log('[mcg] ' + m)")
 private external fun jsLog(message: String)
 
-@JsFun("() => { history.pushState({ mcg: Date.now() }, ''); }")
-private external fun jsPushHistory()
+@JsFun("(seq) => { history.pushState({ mcg: seq }, ''); }")
+private external fun jsPushHistory(seq: Int)
 
-@JsFun("() => { history.replaceState({ mcg: Date.now() }, ''); }")
-private external fun jsReplaceHistory()
+@JsFun("(seq) => { history.replaceState({ mcg: seq }, ''); }")
+private external fun jsReplaceHistory(seq: Int)
+
+@JsFun("() => { history.back(); }")
+private external fun jsHistoryBack()
 
 @JsFun("(t) => { document.title = t; }")
 private external fun jsSetTitle(title: String)

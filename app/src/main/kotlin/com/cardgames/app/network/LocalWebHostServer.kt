@@ -81,6 +81,12 @@ class LocalWebHostServer(
     private val pinFailureLock = Any()
     private val joinGateLock = Any()
     private val failedPinAttempts = mutableMapOf<String, Pair<Int, Long>>()
+    /** At most this many `/play/` file responses at once, out of the worker pool. */
+    private val staticDownloads = java.util.concurrent.Semaphore(MAX_STATIC_DOWNLOADS)
+    /** Closes a static response's socket when it runs past its write deadline. */
+    private val writeWatchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "mcg-web-write-deadline").apply { isDaemon = true }
+    }
     private val activeClientSockets = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
     private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
     private val activeLongPolls = java.util.concurrent.atomic.AtomicInteger(0)
@@ -145,11 +151,15 @@ class LocalWebHostServer(
                 try {
                     if (!running || startGeneration.get() != gen) return@execute
                     ss = openServerSocket(preferredPort, bindAddress)
-                    if (!running || startGeneration.get() != gen) {
+                    // Publish under the lock stop() takes, so a Stop either came first (and this socket is
+                    // closed here) or sees it and closes it.
+                    val owned = synchronized(joinGateLock) {
+                        (running && startGeneration.get() == gen).also { if (it) serverSocket = ss }
+                    }
+                    if (!owned) {
                         runCatching { ss.close() }
                         return@execute
                     }
-                    serverSocket = ss
                     val boundPort = ss.localPort
                     val urls = when {
                         bindAddress != null && bindAddress.isLoopbackAddress -> listOf("http://127.0.0.1:$boundPort")
@@ -186,13 +196,13 @@ class LocalWebHostServer(
     fun stop() {
         startGeneration.incrementAndGet()
         // Synchronize with /api/join admission so no in-flight join can issue a token after stop() returns.
-        synchronized(joinGateLock) {
+        val socketToClose = synchronized(joinGateLock) {
             running = false
             completedJoinAttempts.clear()
+            serverSocket.also { serverSocket = null }
         }
         notifyStateChanged()
-        runCatching { serverSocket?.close() }
-        serverSocket = null
+        runCatching { socketToClose?.close() }
         val clients = activeClientSockets.toList()
         activeClientSockets.clear()
         for (c in clients) {
@@ -375,7 +385,21 @@ class LocalWebHostServer(
                         val rawCardIds = (0 until count).mapNotNull { i ->
                             idsArr.optInt(i, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
                         }
-                        val res = bridge.submitBrowserPlayCards(token, resolveFaceDownAliases(token, rawCardIds))
+                        // A face-down card is named by its slot, which a new deal fills with another card:
+                        // refuse a slot pick made on an older table, and let the browser refresh its hand.
+                        val pickedVersion = if (json.has("version")) json.optLong("version", -1L) else null
+                        val hasSlotPick = rawCardIds.any { it < 0 }
+                        fun pickIsCurrent() = pickedVersion != null && pickedVersion == bridge.currentStateVersion()
+                        // Resolve slots only on the table the pick was made on, and check again after
+                        // resolving, so a change in between can't turn a slot into another card.
+                        val resolved = if (!hasSlotPick) rawCardIds
+                        else if (pickIsCurrent()) resolveFaceDownAliases(token, rawCardIds).takeIf { pickIsCurrent() }
+                        else null
+                        val res = if (resolved == null) {
+                            CardWebActionResult(false, "The table changed. Pick your card again.")
+                        } else {
+                            bridge.submitBrowserPlayCards(token, resolved)
+                        }
                         if (res.ok) notifyStateChanged()
                         writeJson(
                             out,
@@ -400,7 +424,7 @@ class LocalWebHostServer(
                         )
                     }
                     (method == "GET" || method == "HEAD") && (path == PLAY_PATH.trimEnd('/') || path.startsWith(PLAY_PATH)) -> {
-                        serveWebBuild(out, method == "HEAD", path, if (qIdx >= 0) rawTarget.substring(qIdx) else "")
+                        serveWebBuild(sock, out, method == "HEAD", path, if (qIdx >= 0) rawTarget.substring(qIdx) else "")
                     }
                     else -> {
                         writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
@@ -419,7 +443,7 @@ class LocalWebHostServer(
      * guests can load it with no internet; otherwise the guest is redirected to the same path on the
      * published site. The query (for example a join code) is kept, and browsers keep the `#fragment`.
      */
-    private fun serveWebBuild(out: java.io.OutputStream, headOnly: Boolean, path: String, rawQuery: String) {
+    private fun serveWebBuild(socket: Socket, out: java.io.OutputStream, headOnly: Boolean, path: String, rawQuery: String) {
         if (path == PLAY_PATH.trimEnd('/')) {
             writeRedirect(out, 301, PLAY_PATH + rawQuery)
             return
@@ -442,19 +466,54 @@ class LocalWebHostServer(
             writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
             return
         }
-        val header = buildString {
+        fun header(length: Long) = buildString {
             append("HTTP/1.1 200 OK\r\n")
             append("Content-Type: ${resource.contentType}\r\n")
-            append("Content-Length: ${resource.length}\r\n")
+            append("Content-Length: $length\r\n")
             append("Cache-Control: no-cache\r\n")
             append("X-Content-Type-Options: nosniff\r\n")
             append("X-Frame-Options: DENY\r\n")
             append("Referrer-Policy: no-referrer\r\n")
             append("Connection: close\r\n\r\n")
         }.toByteArray(StandardCharsets.US_ASCII)
-        out.write(header)
-        if (!headOnly) resource.open().use { it.copyTo(out, 64 * 1024) }
-        out.flush()
+        if (headOnly) {
+            out.write(header(resource.length))
+            out.flush()
+            return
+        }
+        // Anyone on the Wi-Fi can ask for these files, so bound them: only a few at once (joins and
+        // moves keep their workers), and a client that stops reading is cut off at a deadline.
+        if (!staticDownloads.tryAcquire()) {
+            writeJson(out, 503, JSONObject().put("ok", false).put("error", "Busy, try again"))
+            return
+        }
+        val watchdog = writeWatchdog.schedule({ runCatching { socket.close() } }, STATIC_WRITE_DEADLINE_MS, TimeUnit.MILLISECONDS)
+        try {
+            // Open the file first and take the length from that handle: if the kept copy is replaced
+            // or erased meanwhile, this response still sends one whole file, the one it announced.
+            // acquire() resolves and opens together, so a swap between the two can't cause a 404.
+            val opened = source.acquire(lookup)
+            if (opened == null) {
+                writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
+                return
+            }
+            opened.use { input ->
+                val length = input.channel.size()
+                out.write(header(length))
+                var remaining = length
+                val buf = ByteArray(64 * 1024)
+                while (remaining > 0) {
+                    val n = input.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
+                    if (n <= 0) break
+                    out.write(buf, 0, n)
+                    remaining -= n
+                }
+            }
+            out.flush()
+        } finally {
+            watchdog.cancel(false)
+            staticDownloads.release()
+        }
     }
 
     private fun writeRedirect(out: java.io.OutputStream, status: Int, location: String) {
@@ -748,7 +807,9 @@ class LocalWebHostServer(
             if (n <= 0) break
             offset += n
         }
-        return if (offset == count) buf else buf.copyOf(offset)
+        // A body shorter than its Content-Length is refused, even when the bytes so far parse.
+        if (offset != count) throw java.io.EOFException("Request body ended before its Content-Length")
+        return buf
     }
 
     private fun parseQuery(raw: String): Map<String, String> {
@@ -780,6 +841,9 @@ class LocalWebHostServer(
         private const val MAX_PLAY_CARD_IDS = 128
         private const val MAX_TRACKED_JOIN_ATTEMPTS = 64
         private const val REQUEST_READ_DEADLINE_MS = 15_000L
+        /** Long enough for the ~16 MB browser version over slow Wi-Fi, short enough to free a stuck worker. */
+        private const val STATIC_WRITE_DEADLINE_MS = 120_000L
+        private const val MAX_STATIC_DOWNLOADS = 8
 
         internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
             val trimmed = rawHost.trim().lowercase()

@@ -103,7 +103,7 @@ object HouseRuleTransformationCatalog {
             triggerValue = "SHORT_DECK_6_PLUS",
             targetPresetId = "short-deck-6-plus",
             targetGameName = "Short-Deck 6+ Hold'em",
-            reason = "Short-Deck (6+) ranking turns Texas Hold'em into Short-Deck 6+ Hold'em."
+            reason = "Short-Deck (6+) ranking turns Texas Hold'em into Short-Deck 6+ Hold'em rankings; pick the 36-card deck too for the full Short-Deck game."
         ),
         RuleTransformSpec(
             sourcePresetIds = setOf("texas-holdem"),

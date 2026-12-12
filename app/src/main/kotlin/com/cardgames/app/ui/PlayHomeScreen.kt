@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -368,6 +369,7 @@ fun PlayHomeScreen(
             ?: registry.getPreset(toDelete.presetId)?.displayName
             ?: toDelete.presetId
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { confirmDeleteMatch = null },
             title = { Text(GameplayLocalization.ui("removeUnfinishedTitle", activeLocale.code)) },
             text = {
@@ -901,7 +903,8 @@ private fun GameFamiliesSection(
             // Wide screens: every family visible at once, in as many columns as fit.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val tileWidth = widthForTextScale(150.dp)
-                val columns = ((maxWidth + 10.dp) / (tileWidth + 10.dp)).toInt().coerceIn(2, 6)
+                // One column when large text leaves no room for two tiles; up to six when there's space.
+                val columns = ((maxWidth + 10.dp) / (tileWidth + 10.dp)).toInt().coerceIn(1, 6)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     families.chunked(columns).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

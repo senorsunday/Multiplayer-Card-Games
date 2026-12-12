@@ -1,5 +1,6 @@
 package com.cardgames.app.ui.theme
 
+import androidx.compose.ui.composed
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -120,9 +121,18 @@ fun CardGamesTheme(
  * Draws the keyboard focus ring ([drawFocusRing]) around whichever control below it has focus, while
  * the user drives the app with a hardware keyboard, D-pad or switch.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun KeyboardFocusRingHost(content: @Composable () -> Unit) {
+    Box(Modifier.keyboardFocusRing()) { content() }
+}
+
+/**
+ * Draws the keyboard focus ring ([drawFocusRing]) around whichever control inside this element has
+ * focus, while the user drives the app with a hardware keyboard, D-pad or switch. The app theme puts
+ * one on the whole screen; a dialog opens in its own window, so each dialog's content carries its own.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.keyboardFocusRing(): Modifier = composed {
     val mode = remember { KeyboardInputMode() }
     var host by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var focused by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -130,23 +140,23 @@ private fun KeyboardFocusRingHost(content: @Composable () -> Unit) {
     var moves by remember { mutableIntStateOf(0) }
     val outer = MaterialTheme.colorScheme.tertiary
     val inner = MaterialTheme.colorScheme.background
-    Box(
-        Modifier
-            .onGloballyPositioned { host = it }
-            .trackKeyboardInputMode(mode)
-            .onFocusedBoundsChanged { coordinates ->
-                if (coordinates != null) mode.onFocusMoved()
-                focused = coordinates
-                moves++
+    this
+        .onGloballyPositioned { host = it }
+        .trackKeyboardInputMode(mode)
+        .onFocusedBoundsChanged { coordinates ->
+            // Only a move to another control can mean keyboard input; a relayout of the same one just
+            // repositions the ring.
+            if (coordinates != null && coordinates !== focused) mode.onFocusMoved()
+            focused = coordinates
+            moves++
+        }
+        .drawWithContent {
+            drawContent()
+            moves
+            val target = focused
+            val root = host
+            if (mode.active && target != null && root != null && target.isAttached && root.isAttached) {
+                drawFocusRing(root.localBoundingBoxOf(target, clipBounds = true), outer, inner)
             }
-            .drawWithContent {
-                drawContent()
-                moves
-                val target = focused
-                val root = host
-                if (mode.active && target != null && root != null && target.isAttached && root.isAttached) {
-                    drawFocusRing(root.localBoundingBoxOf(target, clipBounds = true), outer, inner)
-                }
-            }
-    ) { content() }
+        }
 }

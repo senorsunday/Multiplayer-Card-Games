@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -51,6 +52,7 @@ fun LobbySetupScreen(
     initialRuleset: Ruleset,
     localProfile: PlayerProfile,
     initialPlayMode: PlayMode? = null,
+    initialSeatCount: Int? = null,
     isFavorite: Boolean = false,
     customName: String? = null,
     pausedMatchesForPreset: List<PausedMatchSnapshot> = emptyList(),
@@ -117,7 +119,12 @@ fun LobbySetupScreen(
             preset.maxPlayers
         }
     }
-    var seatCount by remember(preset) { mutableStateOf(preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers) }
+    var seatCount by remember(preset, initialSeatCount) {
+        mutableStateOf(
+            initialSeatCount?.coerceIn(preset.minPlayers, maxSeatsForMode)
+                ?: preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+        )
+    }
     LaunchedEffect(maxSeatsForMode) {
         if (seatCount > maxSeatsForMode) seatCount = maxSeatsForMode
     }
@@ -215,11 +222,23 @@ fun LobbySetupScreen(
     val compatibleDecks = remember(preset) { AdventurousHouseRules.compatibleDeckSwaps(preset) }
     val supportsReverseRank = remember(preset) { AdventurousHouseRules.supportsReverseRankOrder(preset) }
     val supportsCustomSuits = remember(preset) { AdventurousHouseRules.supportsCustomSuits(preset) }
+    // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
+    val ruleAdvice = remember(preset, ruleset, seatCount, activeLocale.code) {
+        HouseRuleAdvisor.review(preset, ruleset, seatCount, activeLocale.code)
+    }
+    val rulesBlocked = ruleAdvice.any { it.blocking }
+    val simplifiedNotice = remember(preset.id, activeLocale.code) {
+        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, activeLocale.code) { targetId ->
+            CatalogLocalizationRegistry.resolvePreset(targetId, activeLocale.code)?.displayName ?: targetId
+        }
+    }
     val groupedRules = remember(preset.id) {
+        // Only house rules that change play for this preset (family-wide rules for other engines are hidden).
+        val visible = HouseRuleAdvisor.visibleSpecs(preset)
         val specs = if (preset.familyId == com.cardgames.core.families.PokerVyingEngine.FAMILY_ID) {
-            preset.houseRuleSpecs.filterNot { it.key == "bankruptcyMode" }
+            visible.filterNot { it.key == "bankruptcyMode" }
         } else {
-            preset.houseRuleSpecs
+            visible
         }
         HouseRuleGrouper.group(specs)
     }
@@ -305,6 +324,7 @@ fun LobbySetupScreen(
             }
             val defaultLabel = GameplayLocalization.ui("defaultSuffix", activeLocale.code)
             AlertDialog(
+                modifier = Modifier.keyboardFocusRing(),
                 onDismissRequest = { showRenameDialog = false },
                 title = { Text(GameplayLocalization.ui("chooseGameName", activeLocale.code)) },
                 text = {
@@ -439,6 +459,17 @@ fun LobbySetupScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                // Rules review notices: simplified-rules notice, blocking problems and balance warnings.
+                if (simplifiedNotice != null || ruleAdvice.isNotEmpty()) {
+                    item(key = "rule-advice-banner") {
+                        RuleAdviceBanner(
+                            simplifiedNotice = simplifiedNotice,
+                            advice = ruleAdvice,
+                            localeCode = activeLocale.code
+                        )
                     }
                 }
 
@@ -1993,7 +2024,15 @@ fun LobbySetupScreen(
                 }
 
                 item {
-                    val canStartTable = !roomState.isActive || roomState.isHost
+                    val canStartTable = (!roomState.isActive || roomState.isHost) && !rulesBlocked
+                    ruleAdvice.firstOrNull { it.blocking }?.let { block ->
+                        Text(
+                            text = block.message,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                     mixedStartError?.let { err ->
                         Text(
                             text = err,
@@ -2961,6 +3000,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showRotateKeyConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showRotateKeyConfirm = false },
             title = { Text("Rotate Local Identity Key?", fontWeight = FontWeight.Bold) },
             text = {
@@ -2985,6 +3025,7 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showEraseDataConfirm) {
         AlertDialog(
+            modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showEraseDataConfirm = false },
             title = { Text("Erase All Local Data?", fontWeight = FontWeight.Bold) },
             text = {
@@ -3075,6 +3116,58 @@ fun SeatConnectionPicker(
                         }
                     )
                 }
+            }
+        }
+    }
+}
+
+
+/** Lobby card for the rules review: a simplified-rules notice, then blocking problems, then balance warnings. */
+@Composable
+private fun RuleAdviceBanner(
+    simplifiedNotice: String?,
+    advice: List<RuleAdvice>,
+    localeCode: String
+) {
+    val blocked = advice.filter { it.blocking }
+    val warnings = advice.filterNot { it.blocking }
+    val container = if (blocked.isNotEmpty()) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val onContainer = if (blocked.isNotEmpty()) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        shape = MaterialTheme.shapes.large,
+        color = container,
+        border = cardBorderStroke(emphasized = blocked.isNotEmpty())
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (simplifiedNotice != null) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall, color = onContainer)
+            }
+            if (blocked.isNotEmpty()) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                blocked.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall, color = onContainer) }
+            }
+            if (warnings.isNotEmpty()) {
+                Text(
+                    text = GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onContainer
+                )
+                warnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall, color = onContainer) }
             }
         }
     }

@@ -6,12 +6,10 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.engine.BlackjackTableSubEngine
-import com.cardgames.core.engine.CribbageSubEngine
-import com.cardgames.core.engine.CuckooSubEngine
-import com.cardgames.core.engine.SevensSubEngine
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TablePhase
-import com.cardgames.core.engine.ThirtyOneSubEngine
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
@@ -75,6 +73,11 @@ object GameTutorialCatalog {
         val localizedTurnFlow = localized?.turnFlow?.takeIf { it.isNotBlank() } ?: preset.quickRules.turnFlow
         val localizedObjective = localized?.objective?.takeIf { it.isNotBlank() } ?: preset.quickRules.objective
         val localizedScoring = localized?.scoringSummary?.takeIf { it.isNotBlank() } ?: preset.quickRules.scoringSummary
+        // A stand-in preset practises on a related game's engine: say so up front so the steps below
+        // (which describe the native game) aren't mistaken for the practice table's controls.
+        val practiceNotice = com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, localeTag.ifBlank { "en" }) { targetId ->
+            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(targetId, localeTag.ifBlank { "en" })?.displayName ?: targetId
+        }
         val deckOverview = "${deck.displayName} (${deck.singlePackSize} cards/pack) • " +
             "${preset.minPlayers}–${preset.maxPlayers} players (best with ${preset.recommendedPlayers.sorted().joinToString("/")}) • " +
             "${fairPlay.shortBadge}"
@@ -85,7 +88,8 @@ object GameTutorialCatalog {
                 title = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "Deck & Table Setup",
                 headline = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
                     ?: "How $displayName sets up before Turn 1",
-                explanation = if (localizedSummary != null) "$localizedSummary\n\n$deckOverview" else "$deckOverview.\n\n${bp.setupDetail}",
+                explanation = (practiceNotice?.let { "$it\n\n" } ?: "") +
+                    if (localizedSummary != null) "$localizedSummary\n\n$deckOverview" else "$deckOverview.\n\n${bp.setupDetail}",
                 exampleScenario = "Fair-Play Mode for $recSeats seats: ${fairPlay.title} — ${fairPlay.plainEnglishExplanation}",
                 coachTip = "Learner Overlays can be toggled anytime to show card points, suit badges, or month tiers while you learn."
             ),
@@ -295,7 +299,7 @@ class TutorialSessionController(
                 }
                 PokerVyingEngine.FAMILY_ID -> {
                     val actionLabels = snapshot.actionButtons.joinToString(" / ") { it.label }
-                    if (BlackjackTableSubEngine.isBlackjackPreset(presetId)) {
+                    if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.BLACKJACK) {
                         val (total, soft) = BlackjackTableSubEngine.evaluateTotal(snapshot.handCards)
                         val handLabel = if (soft) "a soft $total" else "$total"
                         return "Coach: Your hand totals $handLabel. Hit to draw another card or Stand to keep it and let the dealer play. Available actions: ${actionLabels.ifBlank { "Hit / Stand" }}."
@@ -319,6 +323,10 @@ class TutorialSessionController(
                     }
                 }
                 FishingEngine.FAMILY_ID -> {
+                    // Koi-Koi / Go-Stop: a new yaku pauses card play until the seat decides to continue or stop.
+                    if (snapshot.actionButtons.any { it.id == "KOI_KOI" || it.id == "STOP_YAKU" }) {
+                        return "Coach: You just made a scoring set! Stop to bank your points now, or call Koi-Koi to keep playing for a bigger score—if an opponent scores first, you get nothing."
+                    }
                     val capturing = snapshot.handCards.firstOrNull { capturesFromPool(it, snapshot.tableCards, snapshot.ruleset) }
                     if (capturing != null) {
                         "Coach: Great capture available! Play ${capturing.displayName} to capture from the table pool."
@@ -329,21 +337,23 @@ class TutorialSessionController(
                 RealTimeReflexEngine.FAMILY_ID -> {
                     "Coach: Stay sharp! Watch the top two center cards—tap Slap the instant a legal pattern lands, or Flip quickly to keep pressure on!"
                 }
-                BluffingSocialEngine.FAMILY_ID -> {
+                BluffingSocialEngine.FAMILY_ID -> if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.GO_FISH) {
+                    "Coach: Pick a rank you already hold, then pick an opponent to ask. If they have it you take every matching card and ask again; collect all four of a rank to lay down a Book."
+                } else {
                     "Coach: Play truthful cards when you have the target rank, or mix in an occasional face-down bluff—tap Challenge if an opponent's claim looks suspicious!"
                 }
-                MemoryGridEngine.FAMILY_ID -> when (presetId) {
-                    in ThirtyOneSubEngine.PRESET_IDS ->
+                MemoryGridEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
+                    TableEngine.THIRTY_ONE ->
                         "Coach: Draw from the stock or take the discard, then discard a card that doesn't help your best single-suit total—knock when you're confident it beats the table!"
-                    in CuckooSubEngine.PRESET_IDS ->
+                    TableEngine.CUCKOO ->
                         "Coach: Keep a high card, or swap a low one with your neighbor so you aren't left holding the lowest card when everyone reveals."
                     else ->
                         "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
                 }
-                LayoutAddingEngine.FAMILY_ID -> when (presetId) {
-                    in SevensSubEngine.PRESET_IDS ->
+                LayoutAddingEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
+                    TableEngine.SEVENS ->
                         "Coach: Build each suit outward from its starting card—play cards that open new spots for you, and hold back ones that only help opponents."
-                    in CribbageSubEngine.PRESET_IDS ->
+                    TableEngine.CRIBBAGE ->
                         "Coach: Keep cards that make fifteens, pairs and runs together; while pegging, avoid leaving the count at 5 or 21 for your opponent."
                     // Every other layout preset runs the shared running-total (Ninety-Nine) sub-engine.
                     else ->

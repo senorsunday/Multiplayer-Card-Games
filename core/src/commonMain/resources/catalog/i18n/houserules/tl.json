@@ -64,7 +64,7 @@
     "bettingLimit": "Walang Limit, Limit ng Pot, o Nakatakdang Limit.",
     "rankingSystem": "Karaniwang Mataas, Maikling Deck 6+, Lowball, Hi-Lo, Teen Patti, o Badugi.",
     "bankruptcyMode": "Tanggal kapag ubos, utang sa bangko, utang sa manlalaro, o libreng rebuy.",
-    "straddleEnabled": "Opsyonal na 2× blind bago tingnan ang baraha.",
+    "straddleEnabled": "Awtomatikong naglalagay ng 2× blind ang upuan sa kaliwa ng big blind (3+ manlalaro).",
     "runItTwice": "Dalawang beses ilalatag ang natitirang board kapag all-in at hahatiin ang pot.",
     "deucesWild": "Lahat ng Dos (2) ay gumaganap na wild card.",
     "jokersWild": "Puwedeng pamalit ang mga Joker sa sets at escalera.",

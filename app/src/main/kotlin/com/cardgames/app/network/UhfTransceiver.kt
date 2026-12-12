@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
@@ -61,6 +62,10 @@ class UhfTransceiver(
     private companion object {
         /** Peer decode + reply latency allowed on top of the ACK burst itself. */
         const val ACK_TURNAROUND_MS = 1_500L
+        /** How often a full speaker buffer is checked again. */
+        const val WRITE_POLL_MS = 10L
+        /** How long a speaker buffer may stay full before the burst gives up. */
+        const val WRITE_STALL_LIMIT_MS = 2_000L
     }
 
     fun hasRecordAudioPermission(): Boolean =
@@ -302,19 +307,33 @@ class UhfTransceiver(
     }
 
     /**
-     * Plays the ACK for [packetId]. [onComplete] runs once playback has finished (or was skipped or
-     * stopped), so callers can wait for the ACK before closing the UI that owns this transceiver.
-     * Playback failures are reported as ACK errors and never escape the job.
+     * Plays the ACK for [packetId], waiting for the speaker if another burst is still playing.
+     * [onComplete] runs once it is over with true when the ACK played, false when it couldn't (the
+     * sender then keeps repeating), so callers can wait for it before closing the UI that owns this
+     * transceiver. Playback failures never escape the job.
      */
-    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: () -> Unit = {}) {
+    private val ACK_WAIT_FOR_SPEAKER_MS = 10_000L
+
+    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: (played: Boolean) -> Unit = {}) {
         ackJob?.cancel()
         ackJob = scope.launch(Dispatchers.Default) {
+            var played = false
             try {
-                if (_status.value.isTransmitting) return@launch
+                // Queue behind a burst that is still playing rather than skipping the ACK.
+                var waited = 0L
+                while (_status.value.isTransmitting && waited < ACK_WAIT_FOR_SPEAKER_MS) {
+                    delay(50L)
+                    waited += 50L
+                }
+                if (_status.value.isTransmitting) {
+                    _status.update { it.copy(lastError = "Couldn't reply: the speaker is busy") }
+                    return@launch
+                }
                 val burst = UhfAcousticModem.modulateAck(packetId, band)
                 beginPlayback()
                 try {
                     playPcmBurst(burst)
+                    played = true
                 } finally {
                     endPlayback()
                 }
@@ -323,7 +342,7 @@ class UhfTransceiver(
             } catch (t: Throwable) {
                 _status.update { it.copy(lastError = "ACK playback failed: ${t.message ?: "audio error"}") }
             } finally {
-                onComplete()
+                onComplete(played)
             }
         }
     }
@@ -334,7 +353,9 @@ class UhfTransceiver(
         transmitJob = null
         ackJob?.cancel()
         ackJob = null
-        _status.value = UhfTransceiverStatus()
+        // A cancelled burst still holds the speaker until its track is released (endPlayback runs
+        // then), so keep the speaker marked busy while any playback is still winding down.
+        _status.value = UhfTransceiverStatus(isTransmitting = activePlaybacks.get() > 0)
     }
 
     private fun createBestAudioRecord(bufferBytes: Int): AudioRecord? {
@@ -393,13 +414,26 @@ class UhfTransceiver(
             }
             track.play()
             var written = 0
+            var stalledMs = 0L
             while (written < samples.size) {
+                // Non-blocking writes, waiting with a cancellable delay while the buffer is full, so a
+                // stopped burst frees the speaker at once instead of after a blocked write returns.
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val count = minOf(2048, samples.size - written)
-                val res = track.write(samples, written, count, AudioTrack.WRITE_BLOCKING)
-                if (res <= 0) {
-                    throw IllegalStateException("AudioTrack write failed ($res)")
+                val res = track.write(samples, written, count, AudioTrack.WRITE_NON_BLOCKING)
+                when {
+                    res < 0 -> throw IllegalStateException("AudioTrack write failed ($res)")
+                    res == 0 -> {
+                        // A track that never drains (a stuck audio route) must not hold the speaker forever.
+                        if (stalledMs >= WRITE_STALL_LIMIT_MS) throw IllegalStateException("AudioTrack stopped draining")
+                        delay(WRITE_POLL_MS)
+                        stalledMs += WRITE_POLL_MS
+                    }
+                    else -> {
+                        written += res
+                        stalledMs = 0L
+                    }
                 }
-                written += res
             }
             val durationMs = (byteLen.toLong() * 1000L) / (UhfAcousticModem.SAMPLE_RATE * 2L)
             delay(minOf(250L, durationMs.coerceAtLeast(40L)))

@@ -676,6 +676,18 @@ object SheddingClimbingEngine {
             }
             best?.let { return it.cards }
         }
+        // 1c. Straight-flush bomb against a smaller play: try each same-suit run of five ranks.
+        if (prev.cards.size != 5 && ruleset.boolRule("straightFlushIsBomb", false)) {
+            for ((_, suited) in hand.filter { it.suit != "JOKER" }.groupBy { it.suit }) {
+                val byRank = suited.associateBy { it.rank }
+                for (low in byRank.keys.sorted()) {
+                    val run = (low until low + 5).map { byRank[it] ?: break }
+                    if (run.size < 5) continue
+                    val combo = classifyCombo(run, ruleset, rev)
+                    if (combo != null && canBeatClimbingPlay(combo, prev, ruleset)) return run
+                }
+            }
+        }
         // 2. Four-of-a-kind bomb
         for ((_, grp) in hand.groupBy { it.rank }) {
             if (grp.size >= 4) {
@@ -1107,7 +1119,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
         sheddingPreset(
             "crazy-eights", "Crazy Eights / Mau-Mau", "Classic 52-card matching shedding where 8s are wild and House Rules turn face cards into action cards.",
             DeckSystemIds.FRENCH_52, 2, 16, setOf(3, 4, 6), "Global", setOf("Free-for-All"), setOf("Wild Cards"),
-            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "8", "twosDrawTwo" to "true", "stackDrawPenalties" to "true"),
+            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "8", "twosDrawTwo" to "false", "stackDrawPenalties" to "false"),
             "Be the first player to empty your Hand.", "Match the top card's suit or rank, or play an 8 to change suit.", "Winner scores points for cards left in opponents' Hands.",
             setOf("color-shift", "durak")
         ),

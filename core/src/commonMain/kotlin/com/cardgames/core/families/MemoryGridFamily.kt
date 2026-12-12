@@ -144,7 +144,8 @@ object MemoryGridEngine {
      */
     fun drawStockAndDiscard(state: GolfDealState, seatIndex: Int): GolfDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex)
-        if (state.stock.isEmpty()) return state.copy(dealComplete = true)
+        // An empty stock leaves nothing to draw; the seat must take the discard instead.
+        require(state.stock.isNotEmpty()) { "Stock is empty" }
         val drawn = state.stock.first()
         val nextStock = state.stock.drop(1)
         val (triggerSeat, turnsLeft, done) = computeFinalRoundProgress(state, seatIndex, allRevealedNow = false, stockEmpty = nextStock.isEmpty())

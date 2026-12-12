@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
+	"errors"
+	"net"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -76,5 +79,30 @@ func TestStalledPeerDoesNotDelayHealthyRelayRecipients(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 4*time.Second {
 		t.Fatalf("relays to the healthy guest took %v", elapsed)
+	}
+}
+
+// A socket whose writer is blocked (its peer never reads) has new frames refused once its queue is
+// full, and is closed rather than left half-delivered.
+func TestEnqueueRefusesAndClosesAPeerThatStopsReading(t *testing.T) {
+	server, client := net.Pipe() // nobody reads client, so the first write blocks
+	defer client.Close()
+	c := &wsConn{conn: server, br: bufio.NewReader(server), bw: bufio.NewWriter(server)}
+	c.startWriter()
+	payload := make([]byte, 16*1024)
+	var err error
+	for i := 0; i < 10*maxOutboundFrames && err == nil; i++ {
+		err = c.Enqueue("", payload)
+	}
+	if !errors.Is(err, ErrClosed) {
+		t.Fatalf("expected the full queue to refuse with ErrClosed, got %v", err)
+	}
+	select {
+	case <-c.closed:
+	default:
+		t.Fatalf("a peer whose queue overflowed must be closed")
+	}
+	if err := c.Enqueue("", payload); !errors.Is(err, ErrClosed) {
+		t.Fatalf("a closed peer must refuse later frames, got %v", err)
 	}
 }

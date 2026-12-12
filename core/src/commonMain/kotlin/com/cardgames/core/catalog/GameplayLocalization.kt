@@ -25,8 +25,9 @@ object GameplayLocalization {
     private fun loadBundle(localeTag: String): Bundle {
         val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
         cache[lang]?.let { return it }
+        // A missing resource may still be loading in the browser: answer with the fallback but never cache it.
         val root = CatalogLocalizationRegistry.loadJsonObjectResource("catalog/i18n/gameplay/$lang.json")
-            ?: if (lang != "en") return loadBundle("en") else emptyMap()
+            ?: return if (lang != "en") loadBundle("en") else Bundle(locale = "en", sections = emptyMap())
         val sections = linkedMapOf<String, Map<String, String>>()
         for ((k, v) in root) {
             if (k == "locale") continue

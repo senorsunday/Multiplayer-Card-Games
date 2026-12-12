@@ -64,7 +64,7 @@
     "bettingLimit": "No-Limit, Pot-Limit oder Fixed-Limit Einsätze.",
     "rankingSystem": "Standard High, Short Deck 6+, Lowball, Hi-Lo, Teen Patti oder Badugi.",
     "bankruptcyMode": "Ausscheiden, Bankkredit, Spielerkredit oder kostenloser Wiedereinstieg.",
-    "straddleEnabled": "Erlaubt optionalen 2×-Blind-Einsatz vor dem Kartenansehen.",
+    "straddleEnabled": "Der Platz links vom Big Blind setzt automatisch einen 2×-Blind (ab 3 Spielern).",
     "runItTwice": "Bei All-In zwei Rest-Boards geben und den Pot teilen.",
     "deucesWild": "Alle Zweien gelten als universelle Joker.",
     "jokersWild": "Joker ersetzen beliebige Karten in Sätzen und Straßen.",

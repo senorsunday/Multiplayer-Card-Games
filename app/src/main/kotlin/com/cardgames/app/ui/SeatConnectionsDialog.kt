@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,10 +31,12 @@ fun SeatConnectionsDialog(
     onLetAiHold: (seatIndex: Int, holding: Boolean) -> Unit = { _, _ -> },
     onOpenSendTurn: () -> Unit,
     onOpenImportTurn: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onRetryFailed: () -> Unit = {}
 ) {
     var lastResult by remember { mutableStateOf<String?>(null) }
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Player connections") },
         text = {
@@ -57,6 +60,9 @@ fun SeatConnectionsDialog(
                         )
                         view.joinInfo[seatIdx]?.let { info ->
                             Text("Join: $info", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (isHub && seatIdx in view.failedSeats) {
+                            TextButton(onClick = onRetryFailed) { Text("Try this connection again") }
                         }
                         if (isHub && seatIdx in view.waitingSeats) {
                             val held = seatIdx in botHeldSeats

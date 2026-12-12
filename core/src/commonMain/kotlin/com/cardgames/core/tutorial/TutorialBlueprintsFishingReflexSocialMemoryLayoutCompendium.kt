@@ -730,7 +730,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "Pegging count sits at 19 after Seat 1 played 10♥ and Seat 2 played 9♣—you drop 8♠ for a 3-card Run (+3!) and 27, setting up a Go!",
         signatureRuleTitle = "5-Card Deal + Mystery Crib Card & 3-Way Pegging Traps",
         signatureRuleDetail = "Unlike 2-player Cribbage (6 cards, discard 2), every player discards just 1 card to the Crib alongside a blind card from the deck—and 3-way Pegging to 31 creates explosive 3-of-a-kind (+6) and 4-card Run (+4) combos!",
-        signatureExample = "You hold 5♥-5♠-6♣-J♦ and the cut Starter flips 4♦: 15s (6 pts) + Pair (2) + Double Run (6) + His Nobs (1) = 15 points in the Show!",
+        signatureExample = "You hold 5♥-5♠-6♣-J♦ and the cut Starter flips 4♦: four 15s (8 pts) + Pair (2) + Double Run (6) + His Nobs (1) = 17 points in the Show!",
         scoringExample = "First of the 3 players to peg 121 points wins immediately (non-dealers count their Hands BEFORE the Dealer counts Hand + Crib)!",
         strategyTip = "When you are NOT Dealer, NEVER toss a 5 or a middle connector (6/7/8) into the Crib—and in 3-way Pegging, avoid leaving the count at 21 (handing the next seat a 10 for 31)!",
         commonMistakes = listOf("Forgetting the Dealer's Crib contains 1 totally random blind card from the deck!", "Discarding a 5 into an opponent's Crib to keep a marginal hand.")
@@ -836,7 +836,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Holding two of your packets open at the same time (you may ONLY inspect ONE 4-card packet at a time!).", "Dumping a rank into the center that you forgot you were collecting in Packet #5!")
     ),
     "gops-goofspiel" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–4 players: place the 13 Diamonds (A=1..K=13) face-down as the Prize Deck, and deal each player ONE complete 13-card suit (Spades, Hearts, or Clubs)!",
+        setupDetail = "52-card pack for 2–3 players (a 4th player needs a suit from a second pack): place the 13 Diamonds (A=1..K=13) face-down as the Prize Deck, and deal each player ONE complete 13-card suit (Spades, Hearts, or Clubs)!",
         turnExample = "The King of Diamonds (13 pts!) flips up! Instead of automatically burning your King to tie your rival's King, you slyly throw your 2—conceding K♦ cheaply so your King dominates Q♦ and J♦ uncontested!",
         signatureRuleTitle = "Zero-Luck Identical Hands & Simultaneous Sealed-Bid Auctions!",
         signatureRuleDetail = "Flip 1 Diamond prize card each round. Everyone secretly selects 1 card from their suit and reveals simultaneously—highest UNIQUE bid wins the prize! Ties roll the prize over onto the next round (or swap hands in Conway's SWOPS!).",

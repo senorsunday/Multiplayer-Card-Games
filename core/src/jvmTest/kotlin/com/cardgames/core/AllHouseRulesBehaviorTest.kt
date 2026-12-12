@@ -243,6 +243,12 @@ class AllHouseRulesBehaviorTest {
         val l27Rules = holdem.withHouseRule("rankingSystem", PokerRankingSystem.LOWBALL_2_TO_7.name)
         assertTrue("In A-5 Lowball, A-2-3-4-5 beats 7-5-4-3-2", PokerVyingEngine.evaluateHand(wheel5, emptyList(), a5Rules) > PokerVyingEngine.evaluateHand(sevenFive, emptyList(), a5Rules))
         assertTrue("In 2-7 Lowball, 7-5-4-3-2 beats A-2-3-4-5 (Ace high)", PokerVyingEngine.evaluateHand(sevenFive, emptyList(), l27Rules) > PokerVyingEngine.evaluateHand(wheel5, emptyList(), l27Rules))
+        // 2-7 counts straights and flushes against the hand.
+        val sixHighStraight = listOf(card("SPADES", 6), card("HEARTS", 5), card("CLUBS", 4), card("DIAMONDS", 3), card("SPADES", 2))
+        assertTrue("In 2-7 Lowball, 7-5-4-3-2 beats the 6-high straight", PokerVyingEngine.evaluateHand(sevenFive, emptyList(), l27Rules) > PokerVyingEngine.evaluateHand(sixHighStraight, emptyList(), l27Rules))
+        val sevenFiveFlush = listOf(card("SPADES", 7), card("SPADES", 5), card("SPADES", 4), card("SPADES", 3), card("SPADES", 2))
+        val eightSix = listOf(card("SPADES", 8), card("HEARTS", 6), card("CLUBS", 4), card("DIAMONDS", 3), card("SPADES", 2))
+        assertTrue("In 2-7 Lowball, a flush loses to an unpaired non-flush", PokerVyingEngine.evaluateHand(eightSix, emptyList(), l27Rules) > PokerVyingEngine.evaluateHand(sevenFiveFlush, emptyList(), l27Rules))
 
         // HI_LO_8_OR_BETTER splits pot between High winner and qualified Low winner
         val hiLoRules = holdem.withHouseRule("rankingSystem", PokerRankingSystem.HI_LO_8_OR_BETTER.name)

@@ -116,13 +116,26 @@ class OfflineWebBuildTest {
             webBuildSource = webBuildSource
         )
         val latch = CountDownLatch(1)
-        var port = -1
-        server.start(preferredPort = 0, bindAddress = InetAddress.getByName("127.0.0.1"), onStarted = { p, _ ->
-            port = p
-            latch.countDown()
-        })
-        assertTrue(latch.await(5, TimeUnit.SECONDS))
-        return server to port
+        val portRef = java.util.concurrent.atomic.AtomicInteger(-1)
+        val startError = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        server.start(
+            preferredPort = 0,
+            bindAddress = InetAddress.getByName("127.0.0.1"),
+            onStarted = { p, _ ->
+                portRef.set(p)
+                latch.countDown()
+            },
+            onError = { err ->
+                startError.set(err)
+                latch.countDown()
+            }
+        )
+        // A failed or late start must not leave a loopback server behind.
+        if (!latch.await(5, TimeUnit.SECONDS) || startError.get() != null || portRef.get() < 0) {
+            server.stop()
+            throw AssertionError("Web host did not start: ${startError.get() ?: "timed out"}")
+        }
+        return server to portRef.get()
     }
 
     private fun get(port: Int, path: String): HttpURLConnection =
@@ -135,26 +148,29 @@ class OfflineWebBuildTest {
     @Test
     fun hostSendsGuestsToThePublishedSiteWhenNoCopyIsKept() {
         val dir = Files.createTempDirectory("mcg_offline_web").toFile()
-        val store = storeFor(dir) { emptyMap() }
-        val (server, port) = startServer(store)
         try {
-            get(port, "/play/join/?c=ABC123").let {
-                assertEquals(302, it.responseCode)
-                assertEquals(PUBLISHED_WEB_BUILD_URL + "join/?c=ABC123", it.getHeaderField("Location"))
+            val store = storeFor(dir) { emptyMap() }
+            val (server, port) = startServer(store)
+            try {
+                get(port, "/play/join/?c=ABC123").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals(PUBLISHED_WEB_BUILD_URL + "join/?c=ABC123", it.getHeaderField("Location"))
+                }
+                get(port, "/play/").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals(PUBLISHED_WEB_BUILD_URL, it.getHeaderField("Location"))
+                }
+                get(port, "/play").let {
+                    assertEquals(301, it.responseCode)
+                    assertEquals("/play/", it.getHeaderField("Location"))
+                }
+                assertEquals(404, get(port, "/play/%2e%2e/secret").responseCode)
+                // The lightweight page at "/" is unchanged.
+                assertEquals(200, get(port, "/").responseCode)
+            } finally {
+                server.stop()
             }
-            get(port, "/play/").let {
-                assertEquals(302, it.responseCode)
-                assertEquals(PUBLISHED_WEB_BUILD_URL, it.getHeaderField("Location"))
-            }
-            get(port, "/play").let {
-                assertEquals(301, it.responseCode)
-                assertEquals("/play/", it.getHeaderField("Location"))
-            }
-            assertEquals(404, get(port, "/play/%2e%2e/secret").responseCode)
-            // The lightweight page at "/" is unchanged.
-            assertEquals(200, get(port, "/").responseCode)
         } finally {
-            server.stop()
             dir.deleteRecursively()
         }
     }
@@ -162,25 +178,102 @@ class OfflineWebBuildTest {
     @Test
     fun hostServesTheKeptCopyWithNoInternet() {
         val dir = Files.createTempDirectory("mcg_offline_web").toFile()
-        val files = site(mapOf("index.html" to "<html>full</html>".toByteArray(), "cardgames.wasm" to ByteArray(200_000) { it.toByte() }))
-        val store = storeFor(dir) { files }
-        store.download()
-        val (server, port) = startServer(store)
         try {
-            get(port, "/play/").let {
-                assertEquals(200, it.responseCode)
-                assertTrue(it.contentType.startsWith("text/html"))
-                assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
+            val files = site(mapOf("index.html" to "<html>full</html>".toByteArray(), "cardgames.wasm" to ByteArray(200_000) { it.toByte() }))
+            val store = storeFor(dir) { files }
+            store.download()
+            val (server, port) = startServer(store)
+            try {
+                get(port, "/play/").let {
+                    assertEquals(200, it.responseCode)
+                    assertTrue(it.contentType.startsWith("text/html"))
+                    assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
+                }
+                get(port, "/play/cardgames.wasm").let {
+                    assertEquals(200, it.responseCode)
+                    assertEquals("application/wasm", it.contentType)
+                    assertEquals(200_000, it.inputStream.readBytes().size)
+                }
+                assertEquals(404, get(port, "/play/nope.js").responseCode)
+                assertNotNull(store.keptManifest())
+            } finally {
+                server.stop()
             }
-            get(port, "/play/cardgames.wasm").let {
-                assertEquals(200, it.responseCode)
-                assertEquals("application/wasm", it.contentType)
-                assertEquals(200_000, it.inputStream.readBytes().size)
-            }
-            assertEquals(404, get(port, "/play/nope.js").responseCode)
-            assertNotNull(store.keptManifest())
         } finally {
-            server.stop()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun eraseDuringADownloadLeavesNothingKept() {
+        val dir = Files.createTempDirectory("mcg_offline_web_erase").toFile()
+        val v1 = site(mapOf("index.html" to "<html>1</html>".toByteArray()), version = "v1")
+        val v2 = site(mapOf("index.html" to "<html>2</html>".toByteArray(), "b.js" to "b".toByteArray()), version = "v2")
+        var files = v1
+        val fetching = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val store = OfflineWebBuildStore(dir, sourceUrl = source) { url ->
+            val path = url.removePrefix(source)
+            if (files === v2 && path == "b.js") {
+                fetching.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }
+            ByteArrayInputStream(files[path] ?: throw IOException("404 $url"))
+        }
+        try {
+            store.download()
+            assertNotNull(store.keptManifest())
+            files = v2
+            var failure: Throwable? = null
+            val worker = Thread { try { store.download() } catch (e: Throwable) { failure = e } }
+            worker.start()
+            assertTrue(fetching.await(5, TimeUnit.SECONDS))
+            // Erase lands while the update is mid-file: nothing kept is left, and the update can't keep its copy.
+            assertTrue(store.eraseNow())
+            assertNull(store.keptManifest())
+            release.countDown()
+            worker.join(5_000)
+            assertTrue(failure is IOException)
+            assertNull(store.keptManifest())
+            assertTrue(dir.listFiles().orEmpty().all { it.isDirectory && it.listFiles().isNullOrEmpty() })
+        } finally {
+            release.countDown()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun onOffOnWhileTheFirstDownloadRunsEndsWithOneVisibleDownload() {
+        val dir = Files.createTempDirectory("mcg_offline_web_vm").toFile()
+        val files = site(mapOf("index.html" to "<html>v1</html>".toByteArray()))
+        val firstEntered = CountDownLatch(1)
+        val releaseFirst = CountDownLatch(1)
+        var indexFetches = 0
+        val store = OfflineWebBuildStore(dir, sourceUrl = source) { url ->
+            val path = url.removePrefix(source)
+            if (path == "index.html" && synchronized(this) { ++indexFetches } == 1) {
+                firstEntered.countDown()
+                releaseFirst.await(5, TimeUnit.SECONDS)
+            }
+            ByteArrayInputStream(files[path] ?: throw IOException("404 $url"))
+        }
+        val repo = com.cardgames.app.data.LocalPersistenceRepository(Files.createTempDirectory("mcg_vm").toFile())
+        val vm = AppViewModel(repository = repo, offlineWebBuildStore = store)
+        try {
+            vm.setKeepOfflineWebBuild(true)
+            assertTrue(firstEntered.await(5, TimeUnit.SECONDS))
+            vm.setKeepOfflineWebBuild(false)
+            vm.setKeepOfflineWebBuild(true)
+            assertTrue("The second On shows its download", vm.uiState.value.offlineWebBuild.downloading)
+            releaseFirst.countDown()
+            val deadline = System.currentTimeMillis() + 10_000
+            while (vm.uiState.value.offlineWebBuild.downloading && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            assertFalse(vm.uiState.value.offlineWebBuild.downloading)
+            assertTrue("The last switch position (On) wins", store.isKept())
+            assertTrue(vm.uiState.value.offlineWebBuild.kept)
+            assertEquals("Only one more download ran", 2, indexFetches)
+        } finally {
+            releaseFirst.countDown()
             dir.deleteRecursively()
         }
     }

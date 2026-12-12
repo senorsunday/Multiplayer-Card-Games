@@ -47,7 +47,10 @@ class RummyReviewFixesTest {
         // The Joker under the 9 freezes the pile: a single natural 9 is not enough.
         assertThrows(IllegalArgumentException::class.java) { RummyMeldingEngine.drawFromDiscard(state, 0) }
         val withPair = state.copy(hands = state.hands + (0 to state.hands.getValue(0) + card("SPADES", 9, 8, d)))
-        assertEquals(4, RummyMeldingEngine.drawFromDiscard(withPair, 0).hands.getValue(0).size)
+        // Canasta takes the whole discard pile, Joker included.
+        val tookPile = RummyMeldingEngine.drawFromDiscard(withPair, 0)
+        assertEquals(5, tookPile.hands.getValue(0).size)
+        assertTrue(tookPile.discardPile.isEmpty())
 
         // A wild on top can never be taken.
         val wildTop = state.copy(discardPile = listOf(card("DIAMONDS", 9, 7, d), joker))

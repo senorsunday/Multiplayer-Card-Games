@@ -64,7 +64,7 @@
     "bettingLimit": "無限注、底池限注或者固定限注。",
     "rankingSystem": "標準大牌、短牌6+、比細、高低分池、印度三張或四花比細。",
     "bankruptcyMode": "籌碼清零時揀淘汰、向銀行借、向玩家借定免費補碼。",
-    "straddleEnabled": "容許大盲左邊玩家未睇牌前自願落2倍盲注。",
+    "straddleEnabled": "大盲左邊嘅玩家會自動落 2 倍盲注（3 人或以上）。",
     "runItTwice": "全枱晒冷時派兩輪剩餘公牌，各計一半底池。",
     "deucesWild": "所有2仔都可以當百搭牌用。",
     "jokersWild": "容許小丑牌頂替刻子同順子入面嘅牌。",

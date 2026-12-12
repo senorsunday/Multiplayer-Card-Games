@@ -378,9 +378,9 @@
     "switchGameKeepRoom": "Cambia gioco",
     "peekCards": "Guarda",
     "hideCards": "Nascondi",
-    "goFishSeatSummaryFormat": "%1$d carte • %2$d tris",
+    "goFishSeatSummaryFormat": "%1$d carte • Libri: %2$d",
     "seatCardCountFormat": "%d carte",
-    "goFishBooksTitle": "Tris"
+    "goFishBooksTitle": "Libri"
   },
   "ui": {
     "adventurousTitle": "Mazzi avanzati e regole caos",
@@ -558,6 +558,37 @@
     "ROYAL_TARTAN": "Tartan reale",
     "GEOMETRIC_DIAMOND": "Rombo geometrico",
     "HANAFUDA_CREST": "Stemma Hanafuda"
+  },
+  "ruleAdvice": {
+    "blockedHeading": "Impossibile iniziare con queste regole",
+    "warningsHeading": "Queste regole cambiano l'equilibrio",
+    "simplifiedBadge": "Regole semplificate",
+    "simplifiedRulesFormat": "Questo gioco non ha ancora un proprio motore di regole, quindi per ora si gioca come %1$s.",
+    "notEnoughCards": "Non ci sono abbastanza carte per %1$d giocatori con questo mazzo e questi semi. Aggiungi un mazzo, scegli più semi o fai sedere meno giocatori.",
+    "cannotDeal": "Con queste regole non si può distribuire per %1$d giocatori. Cambia il mazzo, i semi o le regole della casa.",
+    "goFishFourSuits": "I libri di Go Fish richiedono ogni valore in 4 semi (o coppie con 2 semi). Con i Jolly o un numero dispari di semi alcune carte non formano mai un libro, quindi la mano finisce prima e decide di più la fortuna.",
+    "deckSwap": "Questo gioco è bilanciato per un altro mazzo, quindi valori delle carte e probabilità cambiano con questo.",
+    "extraDecks": "I mazzi in più mettono in gioco carte doppie: contare le carte non funziona più, la fortuna conta di più e le mani durano di più.",
+    "moreSuits": "Più semi del normale rendono le corrispondenze più rare e le mani molto più lunghe.",
+    "fewerSuits": "Meno semi del normale riducono il mazzo, quindi la distribuzione decide di più la partita.",
+    "reverseRank": "Le carte basse battono le alte: le mani che sembrano forti sono deboli e l'esperienza conta meno.",
+    "stackDrawPenalties": "Accumulare fa crescere le penalità di pesca: un turno sfortunato può costare sei carte o più.",
+    "jumpInEnabled": "Inserirsi fuori turno premia i riflessi più della strategia e favorisce i giocatori veloci rispetto ai posti passa-e-gioca.",
+    "sevenSwapHands": "Scambiare le mani può regalare in una giocata una partita quasi vinta a un altro: fortuna e posizione contano più dell'abilità.",
+    "zeroRotateHands": "Ruotare tutte le mani passa il vantaggio del primo al vicino: l'ordine dei posti decide più dell'abilità.",
+    "revolutionOn": "Una rivoluzione inverte l'ordine dei valori a metà mano e una mano debole può vincere all'improvviso: più fortuna, più rimonte.",
+    "revolutionOff": "Senza rivoluzioni la mano più forte distribuita è difficilissima da battere, quindi decide di più la distribuzione.",
+    "challengeLastPlayOnly": "Perdere una sfida costa solo l'ultima giocata, quindi bluffare è quasi gratis e favorisce i più audaci.",
+    "noAutoBurn": "I poker non vengono più scartati, quindi le mani crescono soltanto dopo le sfide perse e le mani durano molto di più.",
+    "smallClaims": "Dichiarazioni più piccole rallentano la mano e lasciano meno spazio per infilare un bluff.",
+    "goFishBluff": "Si può chiedere un valore che non si ha, quindi le richieste non rivelano più le mani e la memoria conta meno.",
+    "goFishPairs": "Con libri da 2 carte quasi ogni presa completa un libro, quindi la distribuzione decide più della memoria.",
+    "noFollowSuit": "Senza obbligo di rispondere al seme vincono semplicemente le carte più alte: strategia e semi lunghi contano molto meno.",
+    "trumpAnytime": "Si può aprire con briscola in qualsiasi momento, quindi una mano piena di briscole può spogliare tutti presto.",
+    "noFalseSlapPenalty": "I colpi sbagliati non costano nulla, quindi colpire di continuo batte osservare il mazzo.",
+    "noLimitBetting": "Con No Limit un solo all-in può decidere la partita, favorendo chi ha più fiches e i giocatori audaci.",
+    "wildCards": "Le carte jolly rendono comuni le mani forti e le combinazioni facili: la fortuna conta di più e le mani finiscono prima.",
+    "duplicateLayoutCards": "In Sevens ogni seme ospita una sola carta per valore, quindi un secondo mazzo lascia doppioni che non si possono mai giocare. Usa un solo mazzo."
   },
   "transformations": {
     "defaultNote": "Variante regole personalizzate attiva"

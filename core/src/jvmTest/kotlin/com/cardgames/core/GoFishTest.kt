@@ -141,9 +141,39 @@ class GoFishTest {
         assertEquals(2, askButtons.size)
         assertTrue(c.triggerAction(0, askButtons.first().id))
 
-        val packet = MessageTurnCodec.createSignedPacket(c.exportResyncState(), host, 1)
-        val restored = TableMatchController.fromResyncState(MessageTurnCodec.decode(MessageTurnCodec.encode(packet)).resyncState, preset, PlayMode.PASS_AND_PLAY)
-        assertEquals(c.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards, restored.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).handCards)
+        // Bob's turn code shows Bob's own hand and whose turn it is.
+        val packet = MessageTurnCodec.createViewPacket(com.cardgames.core.multiplayer.SeatViews.forSeat(c, 1), preset.id, host, 1)
+        val restored = com.cardgames.core.multiplayer.SeatViews.guestTable(
+            null, MessageTurnCodec.decode(MessageTurnCodec.encode(packet)).seatView()!!, PlayMode.SMS_MMS_RCS
+        )
+        assertEquals(c.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, restored.snapshot().handCards)
         assertEquals(c.snapshot().activeSeatIndex, restored.snapshot().activeSeatIndex)
+    }
+
+    @Test
+    fun aOneSuitDeckStillEnds() {
+        // Thirteen unique ranks: no book can ever form, so the deal must end once the stock is gone.
+        val oneSuit = (2..14).mapIndexed { i, r -> card(i, r) }.shuffled(kotlin.random.Random(5))
+        var st = GoFishSubEngine.createDeal(preset.defaultRuleset, 2, oneSuit)
+        assertEquals(2, st.bookSize)
+        var steps = 0
+        while (!st.isDealComplete && steps++ < 200) {
+            val seat = st.activeSeatIndex
+            val choice = GoFishSubEngine.chooseAiAsk(st, seat, 1, kotlin.random.Random(steps))
+            st = if (choice == null) {
+                GoFishSubEngine.fishWithoutAsking(st, seat, ::name)
+            } else {
+                GoFishSubEngine.ask(st, seat, choice.second, choice.first, ::name)
+            }
+        }
+        assertTrue("deal never ended", st.isDealComplete)
+        assertTrue(st.stock.isEmpty())
+    }
+
+    @Test
+    fun twoSuitDecksUsePairsAsBooks() {
+        val twoSuits = (2..14).flatMap { r -> listOf(card(r * 2, r), card(r * 2 + 1, r, "HEARTS")) }
+        assertEquals(2, GoFishSubEngine.createDeal(preset.defaultRuleset, 2, twoSuits).bookSize)
+        assertEquals(4, GoFishSubEngine.createDeal(preset.defaultRuleset, 2, deck()).bookSize)
     }
 }

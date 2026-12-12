@@ -5,6 +5,7 @@ import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.RemoteMoveGate
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.random.Random
@@ -220,9 +221,8 @@ class EnhancedGameplayAndBotIdentityTest {
 
         val passedBySeat0 = initSnap.handCards.take(3)
         assertTrue("Passing 3 cards must succeed", ctrl.playSelectedCards(0, passedBySeat0))
-        while (ctrl.currentPhase() == TablePhase.PASSING) {
-            assertTrue(ctrl.stepAiTurnIfNeeded())
-        }
+        // The three AI seats pass once each; a rejected pass must fail the assertion below, not loop forever.
+        repeat(3) { if (ctrl.currentPhase() == TablePhase.PASSING) assertTrue(ctrl.stepAiTurnIfNeeded()) }
         assertEquals("After all 4 seats pass, Hearts enters PLAYING phase", TablePhase.PLAYING, ctrl.currentPhase())
 
         // Seat 1 (Left of seat 0) must now hold all 3 cards passed by seat 0
@@ -450,5 +450,128 @@ class EnhancedGameplayAndBotIdentityTest {
         }
         assertTrue(hub.isDealComplete())
         assertTrue("Ana and Ben still hand the screen to each other", handoffs > 0)
+    }
+
+    @Test
+    fun aTableOnlyScreenDoesNotNameAnyHandInItsBanner() {
+        val cuckoo = requireNotNull(registry.getPreset("cuckoo"))
+        val seats = listOf(
+            Seat(0, "r0", "Ana (remote)", isAi = false),
+            Seat(1, "r1", "Ben (remote)", isAi = false),
+            Seat(2, "b2", "🤖 Atlas", isAi = true, aiDifficultyTier = 3)
+        )
+        val hub = TableMatchController("table-only", cuckoo, cuckoo.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(7))
+        hub.screenSharingSeats = emptySet()
+        val tableView = hub.snapshot()
+        assertTrue(tableView.isSpectatorView)
+        assertTrue(tableView.handCards.isEmpty())
+        for (seat in seats.indices) {
+            val card = hub.snapshot(defaultViewerSeat = seat, forceViewerSeat = true).handCards.single()
+            assertFalse(
+                "Seat $seat's card must not show on a screen with no Local Seat",
+                tableView.statusBanner.contains(card.displayName)
+            )
+        }
+        // The Player's own view still names their card.
+        val own = hub.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
+        assertTrue(own.statusBanner.contains(own.handCards.single().displayName))
+    }
+
+    @Test
+    fun rebuildingTheTableKeepsTheHandOnShowAndAsksForAHandoff() {
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = listOf(
+            Seat(0, "h0", "Ana", isAi = false),
+            Seat(1, "h1", "Ben", isAi = false),
+            Seat(2, "r2", "Cy (remote)", isAi = false),
+            Seat(3, "r3", "Dee (remote)", isAi = false)
+        )
+        val hub = TableMatchController("rebuild-view", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(5))
+        hub.screenSharingSeats = setOf(0, 1)
+
+        fun playFor(seat: Int) {
+            val snap = hub.snapshot(defaultViewerSeat = seat, forceViewerSeat = true)
+            val cards = if (snap.phase == TablePhase.PASSING) snap.handCards.take(3)
+            else listOf(snap.handCards.first { snap.legalCardIds.isEmpty() || it.id in snap.legalCardIds })
+            assertTrue(hub.applySerializedAction("PLAY:$seat:${cards.joinToString(",") { it.id.toString() }}"))
+        }
+
+        // Play until Ben (Seat 1) was the last hand shown and remote Seat 3 is on turn.
+        var steps = 0
+        while (steps++ < 300 && !hub.isDealComplete()) {
+            val snap = hub.snapshot()
+            if (snap.awaitingPrivacyHandoffForSeat != null) { hub.confirmPassAndPlayHandoff(); continue }
+            if (snap.activeSeatIndex == 3 && snap.viewingSeatIndex == 1 && snap.phase != TablePhase.PASSING) break
+            playFor(snap.activeSeatIndex)
+        }
+        val before = hub.snapshot()
+        assertEquals(3, before.activeSeatIndex)
+        assertEquals(1, before.viewingSeatIndex)
+
+        // Ben moves to his own device: the table is rebuilt with only Ana on this screen.
+        val rebuilt = TableMatchController.fromResyncState(hub.exportResyncState(), hearts, PlayMode.PASS_AND_PLAY)
+        rebuilt.continueScreenViewFrom(hub, setOf(0))
+        val after = rebuilt.snapshot()
+        assertEquals("Ana confirms before her hand appears", 0, after.awaitingPrivacyHandoffForSeat)
+        assertTrue(after.handCards.isEmpty())
+    }
+
+    @Test
+    fun aTurnCodeReplyGoesInWholeOrNotAtAll() {
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = (0 until 4).map { Seat(it, "p$it", "P$it", isAi = false) }
+        val hub = TableMatchController("atomic", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(11))
+        fun moveFor(c: TableMatchController): String {
+            val seat = c.snapshot().activeSeatIndex
+            val snap = c.snapshot(defaultViewerSeat = seat, forceViewerSeat = true)
+            val cards = if (snap.phase == TablePhase.PASSING) snap.handCards.take(3)
+            else listOf(snap.handCards.first { snap.legalCardIds.isEmpty() || it.id in snap.legalCardIds })
+            return "PLAY:$seat:${cards.joinToString(",") { it.id.toString() }}"
+        }
+        val before = hub.exportResyncState()
+        val good = moveFor(hub)
+        val seat = good.split(":")[1]
+
+        // A good move followed by a bad one: nothing goes in.
+        val rejected = TableMatchController.applyAllOrNothing(hub, listOf(good, "PLAY:$seat:99999"))
+        assertFalse(rejected.applied)
+        assertSame(hub, rejected.controller)
+        assertEquals(before, hub.exportResyncState())
+
+        // The good move alone goes in.
+        val accepted = TableMatchController.applyAllOrNothing(hub, listOf(good))
+        assertTrue(accepted.applied)
+        assertSame(hub, accepted.controller)
+        assertEquals(before.actionHistory + good, hub.exportResyncState().actionHistory)
+    }
+
+    @Test
+    fun aGuestCanStartTheNextDealOnlyFromWhereTheLastOneEnded() {
+        val gate = RemoteMoveGate
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = (0 until 4).map { Seat(it, "p$it", "P$it", isAi = it != 1) }
+        val hub = TableMatchController("next-deal", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(3))
+        fun position() = gate.sequenceOf(hub.dealNumber, hub.currentActionHistory().size)
+
+        // While the Deal is in progress, a guest's NEXT_DEAL is ignored, at any position.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", position()))
+
+        var steps = 0
+        while (!hub.isDealComplete() && steps++ < 600) {
+            if (!hub.stepAiTurnIfNeeded()) hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
+        }
+        assertTrue(hub.isDealComplete())
+        val endedAt = position()
+
+        // A request from an older position is stale: the guest gets the table again instead.
+        assertEquals(RemoteMoveGate.Verdict.RESYNC, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt - 1))
+        // Another Seat's request, or one dressed up as another Seat's, is ignored.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:2:NEXT_DEAL:42", endedAt))
+        // From where the Deal ended, it goes through.
+        assertEquals(RemoteMoveGate.Verdict.APPLY, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt))
+        assertTrue(hub.applySerializedAction("ACT:1:NEXT_DEAL:42"))
+        assertEquals(2, hub.dealNumber)
+        // Replaying that same request now targets an old position.
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, gate.check(hub, 1, "ACT:1:NEXT_DEAL:42", endedAt))
     }
 }

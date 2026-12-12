@@ -25,12 +25,13 @@ object MiniFormat {
             val digitsStart = j
             while (j < pattern.length && pattern[j].isDigit()) j++
             if (j < pattern.length && pattern[j] == '$' && j > digitsStart) {
-                index = pattern.substring(digitsStart, j).toInt() - 1
+                // An index too big for an Int is malformed: copy the specifier through like any other.
+                index = pattern.substring(digitsStart, j).toIntOrNull()?.minus(1) ?: -2
                 j++
             } else {
                 j = digitsStart
             }
-            if (j < pattern.length && (pattern[j] == 's' || pattern[j] == 'd')) {
+            if (index != -2 && j < pattern.length && (pattern[j] == 's' || pattern[j] == 'd')) {
                 val argIndex = if (index >= 0) index else next++
                 if (argIndex >= args.size) throw IllegalArgumentException("Missing format argument ${argIndex + 1}")
                 val arg = args[argIndex]

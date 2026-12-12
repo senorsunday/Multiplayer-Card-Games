@@ -92,13 +92,15 @@ class RemoteRelayTransportTest {
             assertTrue(offerToken.startsWith("MCG2:"))
 
             val answerRef = AtomicReference<String>()
+            val answerPeerRef = AtomicReference<String>()
             val answerLatch = CountDownLatch(1)
             guestLink.acceptOfferAndCreateAnswerToken(offerToken) { answer, remoteId ->
-                assertEquals("peer-host", remoteId)
+                answerPeerRef.set(remoteId)
                 answerRef.set(answer)
                 answerLatch.countDown()
             }
             assertTrue("Answer token timed out", answerLatch.await(5, TimeUnit.SECONDS))
+            assertEquals("peer-host", answerPeerRef.get())
 
             hostLink.completeHandshake("pending-guest", answerRef.get())
 

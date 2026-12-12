@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -86,23 +87,36 @@ fun QrCodeView(
                         }
                     }
                 }
-                extendedMatrix != null -> {
-                    Canvas(
-                        modifier = Modifier
-                            .size(extendedDp)
-                            .background(Color.White)
-                    ) {
-                        val quiet = 2
-                        val total = extendedMatrix.size + quiet * 2
-                        val modulePx = size.width / total.toFloat()
-                        for (y in 0 until extendedMatrix.size) {
-                            for (x in 0 until extendedMatrix.size) {
-                                if (extendedMatrix.isDark(x, y)) {
-                                    drawRect(
-                                        color = Color.Black,
-                                        topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
-                                        size = Size(modulePx + 0.5f, modulePx + 0.5f)
-                                    )
+                extendedMatrix != null -> BoxWithConstraints {
+                    // Below 2dp per module most cameras can't read the code: say so and offer the other ways.
+                    val available = maxWidth
+                    val minimumDp = ((extendedMatrix.size + 4) * 2).dp
+                    if (available < minimumDp) {
+                        Text(
+                            text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Black,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = available)
+                        )
+                    } else {
+                        Canvas(
+                            modifier = Modifier
+                                .size(if (available >= extendedDp) extendedDp else available)
+                                .background(Color.White)
+                        ) {
+                            val quiet = 2
+                            val total = extendedMatrix.size + quiet * 2
+                            val modulePx = size.width / total.toFloat()
+                            for (y in 0 until extendedMatrix.size) {
+                                for (x in 0 until extendedMatrix.size) {
+                                    if (extendedMatrix.isDark(x, y)) {
+                                        drawRect(
+                                            color = Color.Black,
+                                            topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
+                                            size = Size(modulePx + 0.5f, modulePx + 0.5f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -147,6 +161,7 @@ fun QrCodeDisplayDialog(
 ) {
     val clipboard = LocalClipboardManager.current
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {

@@ -29,7 +29,19 @@
       }
     })();
   </script>
+  <small id="load-failed" hidden>The game couldn't load. Check your connection and <button type="button" onclick="location.reload()">try again</button>.</small>
+  <script>
+    // If the game script or its WebAssembly fails to start, say so instead of shuffling forever.
+    function mcgLoadFailed() {
+      const loading = document.getElementById('loading');
+      const failed = document.getElementById('load-failed');
+      if (loading && failed) { loading.appendChild(failed); failed.hidden = false; }
+    }
+    window.addEventListener('unhandledrejection', function (e) {
+      if (document.getElementById('loading')) mcgLoadFailed();
+    });
+  </script>
   <script src="mcg-net.js"></script>
-  <script src="cardgames.js"></script>
+  <script src="cardgames.js" onerror="mcgLoadFailed()"></script>
 </body>
 </html>

@@ -120,7 +120,11 @@ sealed class TableMessage {
         val seats: List<Seat>,
         val spectators: List<Spectator>,
         val botHeldSeats: Set<Int> = emptySet(),
-        val dealScoreLedger: List<DealScoreEntry> = emptyList()
+        val dealScoreLedger: List<DealScoreEntry> = emptyList(),
+        /** Spades sandbags each team carried into this deal; the replay re-adds the deal's own. */
+        val spadesBagsByTeam: Map<Int, Int> = emptyMap(),
+        /** Play-Chip loans owed at the start of this deal; the replay re-adds the deal's own. */
+        val loans: com.cardgames.core.storage.LoanBalances = com.cardgames.core.storage.LoanBalances()
     ) : TableMessage()
 
     /** Broadcast when an AFK / disconnected seat is temporarily held or reclaimed from AI (Issues #54, #59). */
@@ -129,6 +133,26 @@ sealed class TableMessage {
         val seatIndex: Int,
         val botHolding: Boolean
     ) : TableMessage()
+
+    /**
+     * The table as one Seat may see it, sent by the Hub to that Seat's Guest after every change
+     * ([seatIndex] -1 for a Spectator). It replaces the deal seed and move history, so a Guest can't
+     * rebuild other Players' hands. [position] is how many moves this Deal has had, for [SeatMove]'s
+     * sequence number. [view] is [SeatViewCodec]'s encoding.
+     */
+    class SeatView(
+        val matchId: String,
+        val seatIndex: Int,
+        val dealNumber: Int,
+        val position: Int,
+        val view: ByteArray
+    ) : TableMessage() {
+        override fun equals(other: Any?): Boolean = other is SeatView && matchId == other.matchId &&
+            seatIndex == other.seatIndex && dealNumber == other.dealNumber && position == other.position &&
+            view.contentEquals(other.view)
+        override fun hashCode(): Int = ((matchId.hashCode() * 31 + seatIndex) * 31 + dealNumber) * 31 + position
+        override fun toString(): String = "SeatView(matchId=$matchId, seat=$seatIndex, deal=$dealNumber, position=$position, ${view.size} bytes)"
+    }
 
     /** Broadcast when a backup peer assumes Host authority after the previous Host drops mid-match. */
     data class HostMigration(
@@ -248,6 +272,16 @@ class CardTableSession(
         private set
     var lastAuditPassed: Boolean? = null
         private set
+
+    /**
+     * How many cards this table's deck has, as this device knows it from the game and its rules (the
+     * Host sets it when it deals). A post-Deal audit only passes against this: a signed reveal proves
+     * it matches the commitment, not that it holds the whole deck. Unknown, no audit is recorded.
+     */
+    var expectedDeckSize: Int? = null
+
+    /** The last private-shuffle step this device accepted, so a repeat can't reset the deal. */
+    private var acceptedShuffleStep: Pair<String, Int>? = null
     private var pendingHostAuditReveal: HostDealAuditReveal? = null
     private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
     val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
@@ -370,6 +404,7 @@ class CardTableSession(
         }
         activeParticipantOrder = shuffleParticipantPeers(seats)
         resetDealStateForNewDeal(dealId)
+        expectedDeckSize = totalCards
 
         if (fairPlayMode == FairPlayMode.PRIVATE_SHUFFLING) {
             val peer = PrivateShufflingPeer(localPeerId, dealId, totalCards, rng)
@@ -378,6 +413,10 @@ class CardTableSession(
             val nextPeer = activeParticipantOrder.getOrNull(1)
             if (nextPeer != null) {
                 transport.sendToPeer(nextPeer, TableMessage.ShufflePass(dealId, 1, shuffled.map { it.toString(16) }))
+            } else {
+                // The Host is the only human participant (AI Seats take no part in the chain): it runs
+                // the lock stage itself and publishes the locked deck, as the last peer would.
+                onMessage(localPeerId, TableMessage.LockSlotsPass(dealId, 0, shuffled.map { it.toString(16) }))
             }
         } else {
             val deckOrder = (0 until totalCards).shuffledWith(rng)
@@ -470,7 +509,7 @@ class CardTableSession(
     fun hostPublishPostDealAudit() {
         require(localPeerId == hostPeerId) { "Only Host publishes post-Deal audit" }
         val reveal = requireNotNull(pendingHostAuditReveal)
-        val expectedCards = (0 until reveal.deckOrder.size).toSet()
+        val expectedCards = (0 until requireNotNull(expectedDeckSize)).toSet()
         val ok = HostDealtAudit.verifyPostDealAudit(
             requireNotNull(hostCommitment),
             reveal,
@@ -559,8 +598,11 @@ class CardTableSession(
                     if (fromPeerId.isNotBlank() && fromPeerId != activeParticipantOrder[myIdx - 1]) return
                 }
                 if (msg.deckHex.size !in 1..MAX_DECK_CARDS) return
+                // A repeat of the step already taken would throw away the deal in progress.
+                if (acceptedShuffleStep == msg.dealId to msg.stepIndex) return
                 val deck = runCatching { msg.deckHex.map { BigInteger(it, 16) } }.getOrNull() ?: return
                 if (!isValidMentalPokerDeck(deck)) return
+                acceptedShuffleStep = msg.dealId to msg.stepIndex
                 resetDealStateForNewDeal(msg.dealId)
                 val peer = PrivateShufflingPeer(localPeerId, msg.dealId, deck.size, rng)
                 privatePeer = peer
@@ -708,7 +750,12 @@ class CardTableSession(
             is TableMessage.HostAuditBroadcast -> {
                 if (!isFromCurrentHost) return
                 val commit = hostCommitment ?: return
-                val expectedCards = (0 until msg.auditReveal.deckOrder.size).toSet()
+                val deckSize = expectedDeckSize
+                if (deckSize == null) {
+                    lastAuditPassed = null
+                    return
+                }
+                val expectedCards = (0 until deckSize).toSet()
                 lastAuditPassed = HostDealtAudit.verifyPostDealAudit(
                     commit,
                     msg.auditReveal,
@@ -779,14 +826,17 @@ class CardTableSession(
             is TableMessage.LobbyRulesPreview,
             is TableMessage.ResyncRequest,
             is TableMessage.ResyncState,
+            is TableMessage.SeatView,
             is TableMessage.SeatBotTakeover -> Unit
         }
     }
 
     private fun applyLobbySync(sync: TableMessage.LobbySync) {
+        // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
+        val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
         matchId = sync.matchId
         hostPeerId = sync.hostPeerId
-        ruleset = RulesetCodec.fromShareCode(sync.rulesetCode)
+        ruleset = syncedRuleset
         playTempo = sync.playTempo
         fairPlayMode = sync.fairPlayMode
         seats = sync.seats

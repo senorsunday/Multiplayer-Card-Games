@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -84,7 +85,7 @@ fun QrScannerDialog(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().keyboardFocusRing()
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
@@ -468,11 +469,18 @@ private class Camera2Holder {
                 }
 
                 override fun onDisconnected(device: CameraDevice) {
-                    synchronized(lock) {
+                    val report = synchronized(lock) {
                         if (cameraDevice === device) cameraDevice = null
-                        if (sessionGen.get() == myGen) active = false
+                        if (sessionGen.get() == myGen) {
+                            active = false
+                            true
+                        } else {
+                            false
+                        }
                     }
                     runCatching { device.close() }
+                    // Only the current session reports; an old device must not interrupt a newer one.
+                    if (report) onError("The camera was disconnected. Close and reopen the scanner, or type the code instead.")
                 }
 
                 override fun onError(device: CameraDevice, error: Int) {

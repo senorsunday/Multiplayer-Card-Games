@@ -7,6 +7,7 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.QrCodeDecoder
 import com.cardgames.core.model.QrCodeEncoder
 import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.protocol.MessageTurnCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,8 +32,28 @@ class CompactTurnCodeTest {
             }
         }
         val c = TableMatchController("mcg-1a2b3c4d", p, p.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = 1234567L)
-        repeat(moves) { c.stepAiTurnIfNeeded() }
-        return MessageTurnCodec.createSignedPacket(c.exportResyncState(), host, 3, "Your turn")
+        // AI Seats move themselves; a human Seat on turn plays the Turn Timer's safe move.
+        repeat(moves) {
+            if (c.isDealComplete()) return@repeat
+            if (!c.stepAiTurnIfNeeded()) c.autoPlayForTimeout(c.snapshot().activeSeatIndex)
+        }
+        return MessageTurnCodec.createViewPacket(
+            SeatViews.forSeat(c, 1, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false), presetId, host, 3, "Your turn"
+        )
+    }
+
+    @Test
+    fun repliesCarryOnlyTheMovesAndStillVerify() {
+        val reply = MessageTurnCodec.createReplyPacket("mcg-1a2b3c4d", "hearts", 1, 12, 1, listOf("PLAY:1:3,17,40"), guest, 4, "Guest played")
+        val code = MessageTurnCodec.encode(reply)
+        val back = MessageTurnCodec.decode(code)
+        assertEquals(reply, back)
+        assertTrue(back.verifySignature())
+        assertTrue(back.isReply)
+        println("REPLY-SIZE code=${code.length}")
+        assertTrue("reply is ${code.length} chars", code.length < 260)
+        // Moving the reply to another position breaks its signature.
+        assertTrue(!back.copy(position = 11).verifySignature())
     }
 
     @Test
@@ -54,11 +75,17 @@ class CompactTurnCodeTest {
     @Test
     fun turnCodesFitInAScannableQrCode() {
         for ((id, seats) in listOf("hearts" to 4, "gin-rummy" to 2)) {
-            val code = MessageTurnCodec.encode(packetFor(id, seats))
+            val packet = packetFor(id, seats)
+            // The size check must cover a code with moves in it, not just a fresh deal.
+            assertTrue("$id recorded no moves", packet.position > 0)
+            val code = MessageTurnCodec.encode(packet)
             val qrText = MessageTurnCodec.qrPayload(code)
             val matrix = QrCodeEncoder.encode(qrText)
             println("TURN-SIZE $id code=${code.length} qr=${qrText.length} version=${matrix.version}")
-            assertTrue("$id turn code is ${code.length} chars", code.length < 700)
+            // A Seat View (the Guest's hand and the face-up cards) instead of the whole deal: a bit
+            // larger than a seed and moves, still a QR code a phone camera reads at a glance.
+            assertTrue("$id turn code is ${code.length} chars", code.length < 800)
+            assertTrue("$id needs QR version ${matrix.version}", matrix.version <= 18)
             assertEquals(qrText, QrCodeDecoder.decodeMatrix(matrix))
         }
     }
@@ -80,5 +107,45 @@ class CompactTurnCodeTest {
         val forged = MessageTurnCodec.decode(MessageTurnCodec.encode(packet.copy(senderName = "Mallory")))
         assertEquals("Mallory", forged.senderName)
         assertTrue(!forged.verifySignature())
+    }
+
+    @Test
+    fun pastedCodesStopAtTheirRealEnd() {
+        val packet = packetFor("hearts", 4)
+        val code = MessageTurnCodec.encode(packet)
+        val qr = MessageTurnCodec.qrPayload(code)
+        // Text after a QR code isn't payload, even though Base45 allows spaces.
+        assertEquals(packet, MessageTurnCodec.decode("$qr A"))
+        assertEquals(packet, MessageTurnCodec.decode("$qr and thanks"))
+        // Suffixes that are themselves valid Base45 (one, two or three more characters).
+        for (suffix in listOf(" 0", " 00", " 000", " 00 00", " ABC DEF")) {
+            assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
+        }
+        // A code-like name before the real link doesn't hide the link.
+        assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
+    }
+
+    @Test
+    fun aCodeWithManySpacesStillStopsAtItsRealEnd() {
+        // A random summary doesn't compress, so its frame's Base45 has well over 64 spaces.
+        val rnd = java.util.Random(7)
+        val noise = (1..6000).map { ('!' + rnd.nextInt(90)) }.joinToString("")
+        val packet = packetFor("hearts", 4).copy(lastActionSummary = noise)
+        val qr = MessageTurnCodec.qrPayload(MessageTurnCodec.encode(packet))
+        assertTrue("fixture needs many candidate cuts", qr.count { it == ' ' } > 64)
+        for (suffix in listOf(" 00", " 00 00", " and thanks")) {
+            assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
+        }
+    }
+
+    @Test
+    fun aDictionaryMismatchIsReportedAsAVersionMismatch() {
+        val packet = packetFor("hearts", 4)
+        val frame = MessageTurnCodec.encodeCompressedBytes(packet)
+        val presetLen = frame[2].toInt() and 0xFF
+        // Pretend the sender had another dictionary.
+        frame[3 + presetLen] = (frame[3 + presetLen].toInt() xor 0x5A).toByte()
+        val error = assertThrows(IllegalArgumentException::class.java) { MessageTurnCodec.decodeCompressedBytes(frame) }
+        assertTrue(error.message!!.contains("different version"))
     }
 }

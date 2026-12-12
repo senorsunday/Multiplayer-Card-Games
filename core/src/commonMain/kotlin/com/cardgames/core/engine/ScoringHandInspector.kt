@@ -58,7 +58,7 @@ object ScoringHandInspector {
             LayoutAddingEngine.FAMILY_ID -> inspectLayoutAndCribbage(visible, context, preset)
             RummyMeldingEngine.FAMILY_ID -> inspectRummy(visible, ruleset)
             TrickTakingEngine.FAMILY_ID -> inspectTrickTaking(visible, preset, ruleset)
-            FishingEngine.FAMILY_ID -> inspectFishing(visible, ruleset)
+            FishingEngine.FAMILY_ID -> inspectFishing(visible, ruleset, preset)
             MemoryGridEngine.FAMILY_ID -> inspectMemoryGrid(visible, preset, ruleset)
             else -> inspectGeneralCombinations(visible, prefix = null)
         }
@@ -118,8 +118,8 @@ object ScoringHandInspector {
         val combined = visible + board
 
         // Specialized comparing games inside PokerVying
-        if (preset.id.contains("blackjack") || preset.id == "pontoon" || preset.id == "spanish-21" || preset.id == "ochko") {
-            val total = evaluateBlackjackTotal(visible)
+        if (preset.id.contains("blackjack") || BlackjackTableSubEngine.isBlackjackPreset(preset.id)) {
+            val total = BlackjackTableSubEngine.evaluateTotal(visible)
             out += ScoringHandEntry(
                 title = when {
                     total.first > 21 -> "Bust (${total.first})"
@@ -502,10 +502,14 @@ object ScoringHandInspector {
         return marriageGameMarkers.any { it in text }
     }
 
-    private fun inspectFishing(visible: List<Card>, ruleset: Ruleset): List<ScoringHandEntry> {
+    private fun inspectFishing(visible: List<Card>, ruleset: Ruleset, preset: PresetMetadata): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
         if (visible.first().deckSystemId == DeckSystemIds.HANAFUDA_48) {
-            val yakus = FishingEngine.evaluateHanafudaYaku(visible, ruleset)
+            val yakus = if (preset.id == "go-stop-hwatu") {
+                FishingEngine.evaluateGoStopYaku(visible)
+            } else {
+                FishingEngine.evaluateHanafudaYaku(visible, ruleset)
+            }
             for (y in yakus) {
                 out += ScoringHandEntry(
                     title = y.name,
@@ -724,23 +728,6 @@ object ScoringHandInspector {
             if (ranks.all { it in byRank }) return ranks.reversed().map { byRank.getValue(it).first() }
         }
         return null
-    }
-
-    private fun evaluateBlackjackTotal(cards: List<Card>): Pair<Int, Boolean> {
-        var total = 0
-        var aces = 0
-        for (c in cards) {
-            when {
-                c.rank == 14 || c.rank == 1 -> { total += 11; aces++ }
-                c.rank >= 10 -> total += 10
-                else -> total += c.rank
-            }
-        }
-        while (total > 21 && aces > 0) {
-            total -= 10
-            aces--
-        }
-        return total to (aces > 0)
     }
 
     private fun cribbagePipValue(card: Card): Int = when {

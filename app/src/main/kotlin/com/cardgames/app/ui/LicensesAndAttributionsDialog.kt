@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ fun LicensesAndAttributionsDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Licenses, Copyrights & Trademarks", fontWeight = FontWeight.Bold) },
         text = {
@@ -200,12 +202,13 @@ fun PrivacyPolicyDialog(
         runCatching {
             context.assets.open("licenses/PRIVACY_POLICY.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrElse {
-            "Multiplayer Card Games stores all data locally on your device, contains zero ads, zero tracking, " +
-                "and zero user accounts. Full policy: https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
+            "The offline copy of the privacy policy could not be loaded. Read the full policy at " +
+                "https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
         }
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = { Text("Privacy Policy", fontWeight = FontWeight.Bold) },
         text = {

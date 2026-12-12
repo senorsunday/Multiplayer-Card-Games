@@ -72,12 +72,53 @@ class WebAppState {
     var skin: RegionalSuitSkin
         get() = display.skin
         set(value) = updateDisplay(display.copy(skin = value))
-    var notice by mutableStateOf<String?>(null)
+    var notice by mutableStateOf<String?>(
+        if (WebPrefs.profileStored) null
+        else "This browser isn't saving your player identity (private browsing or storage turned off). " +
+            "You can play, but after a reload you can't rejoin a Seat you joined online."
+    )
     /** Set while the browser's Back button or Escape asks to leave a table, so a game isn't lost to one stray press. */
     var confirmLeaveTable by mutableStateOf(false)
 
     /** Screens to return to with the browser's Back button or Escape; the tabs start a fresh stack. */
     private val backStack = mutableListOf<WebScreen>()
+    /** Screens the browser's Forward button returns to, after Back. */
+    private val forwardStack = mutableListOf<WebScreen>()
+
+    /**
+     * Each browser history entry this app makes carries a number, rising with every new entry, so a
+     * `popstate` tells Back (a lower number) from Forward (a higher one). Replacing an entry keeps its
+     * number. [baseSeq] is the lowest entry the in-app Back may return through: going back from there
+     * with browser history would leave the site.
+     */
+    private var currentSeq = 0
+    private var maxSeq = 0
+    private var baseSeq = 0
+
+    private fun pushEntry() {
+        maxSeq++
+        currentSeq = maxSeq
+        Browser.pushHistoryEntry(currentSeq)
+    }
+
+    private fun replaceEntry() = Browser.replaceHistoryEntry(currentSeq)
+
+    /**
+     * Takes the place of the current entry, as replacing would, but also drops the browser's Forward
+     * entries when there are any, to match the cleared forward stack. Replacing can't drop them, so
+     * then it pushes a new entry instead, which becomes the base the in-app Back stops at.
+     */
+    private fun replaceEntryDroppingForward() {
+        if (maxSeq > currentSeq) {
+            pushEntry()
+            baseSeq = currentSeq
+        } else {
+            replaceEntry()
+        }
+    }
+
+    /** Numbers the page's first history entry; call once at start. */
+    fun startHistory() = replaceEntry()
     val canGoBack: Boolean get() = screen != WebScreen.Home
 
     fun updateDisplay(next: WebDisplayPrefs) {
@@ -85,32 +126,114 @@ class WebAppState {
         WebPrefs.display = next
     }
 
+    /**
+     * A guest's join attempt (relay or browser invite) until it becomes a table. Starting another
+     * attempt, or another table, closes it, so a late answer can't open an old table over a new one.
+     */
+    var pendingGuestLink: com.cardgames.web.net.PeerLink? = null
+
+    fun replacePendingGuestLink(link: com.cardgames.web.net.PeerLink?) {
+        pendingGuestLink?.takeIf { it !== link }?.close()
+        pendingGuestLink = link
+    }
+
     fun open(screen: WebScreen) {
         if (screen == this.screen) return
-        (this.screen as? WebScreen.Table)?.session?.takeIf { screen !is WebScreen.Table }?.close()
+        val leaving = (this.screen as? WebScreen.Table)?.session
+        val arriving = (screen as? WebScreen.Table)?.session
+        // Any table session that stops being shown is closed: its links don't outlive the screen.
+        val closedLeaving = leaving != null && leaving !== arriving
+        if (closedLeaving) leaving!!.close()
+        // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
+        // opened from it already took the link.
+        if (screen !is WebScreen.Join || this.screen is WebScreen.Join) replacePendingGuestLink(null)
+        forwardStack.clear()
         if (screen.isTab) {
             backStack.clear()
             if (screen != WebScreen.Home) backStack += WebScreen.Home
-            Browser.replaceHistoryEntry()
+            replaceEntryDroppingForward()
+        } else if (closedLeaving) {
+            // Back can't return to a closed table, so it gets no history entry of its own.
+            replaceEntryDroppingForward()
         } else {
             backStack += this.screen
-            Browser.pushHistoryEntry()
+            pushEntry()
         }
         this.screen = screen
     }
 
-    /** One step back, as the browser's Back button or Escape asks. */
-    fun back() {
+    /**
+     * Back from inside the app (a Back button, Escape, "Leave table"). It goes through the browser's
+     * history when this app has an entry to go back to, so Back and Forward stay in step with it.
+     */
+    fun goBack() {
+        if (currentSeq > baseSeq) {
+            Browser.historyBack()
+            return
+        }
+        val before = screen
+        back()
+        if (screen != before) {
+            // No entry of this app's to go back to, so this step becomes a new entry. Pushing it drops
+            // the browser's Forward entries, matching the cleared forward stack.
+            forwardStack.clear()
+            pushEntry()
+            baseSeq = currentSeq
+        }
+    }
+
+    /** The browser moved to the history entry numbered [seq] (-1 for one this app didn't number). */
+    fun onHistoryMoved(seq: Int) {
+        if (seq < 0) {
+            // A new entry the browser made itself (a #join or #turn link opened in this tab): number it;
+            // the hashchange handler opens its screen.
+            maxSeq++
+            currentSeq = maxSeq
+            replaceEntry()
+            return
+        }
+        val target = seq
+        when {
+            target < currentSeq -> {
+                currentSeq = target
+                back()
+            }
+            target > currentSeq -> {
+                currentSeq = target
+                forward()
+            }
+        }
+    }
+
+    /** One step back, as the browser's Back button asks. */
+    private fun back() {
         if (screen is WebScreen.Table && !confirmLeaveTable) {
             confirmLeaveTable = true
             // Stay on this page in the browser's history until the player decides.
-            Browser.pushHistoryEntry()
+            pushEntry()
             return
         }
         confirmLeaveTable = false
         val previous = backStack.removeLastOrNull() ?: WebScreen.Home
-        (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }?.close()
+        if (previous == screen) return
+        val leavingTable = (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }
+        if (leavingTable != null) {
+            leavingTable.close()
+            // A closed table can't come back with Forward.
+            forwardStack.clear()
+        } else {
+            forwardStack += screen
+        }
+        if (previous !is WebScreen.Join) replacePendingGuestLink(null)
         screen = previous
+    }
+
+    /** One step forward again, as the browser's Forward button asks. */
+    private fun forward() {
+        val next = forwardStack.removeLastOrNull() ?: return
+        backStack += screen
+        if (next !is WebScreen.Join) replacePendingGuestLink(null)
+        screen = next
     }
 
     fun toggleFavorite(id: String) {
@@ -145,12 +268,15 @@ class WebAppState {
             notice = "That turn link is damaged or its signature doesn't check out."
             return
         }
-        val preset = registry.getPreset(packet.resyncState.presetId)
-        if (preset == null) {
+        if (packet.isReply) {
+            notice = "That's a reply code. Open it on the table that sent the turn."
+            return
+        }
+        if (registry.getPreset(packet.presetId) == null) {
             notice = "That turn is for a game this version doesn't know."
             return
         }
-        val session = runCatching { TurnGuestSession(profile, packet, preset) }.getOrNull()
+        val session = runCatching { TurnGuestSession(profile, packet) }.getOrNull()
         if (session == null) {
             notice = "Couldn't rebuild that table from the turn code."
             return
@@ -188,9 +314,10 @@ fun WebApp() {
         catalogReady++
     }
     LaunchedEffect(Unit) {
+        app.startHistory()
         app.handleHash()
         onHashChange { app.handleHash() }
-        onPopState { app.back() }
+        onPopState { seq -> app.onHistoryMoved(seq) }
     }
     var fold by remember { mutableStateOf(Browser.foldInfo()) }
     LaunchedEffect(Unit) { Browser.onLayoutChange { fold = Browser.foldInfo() } }
@@ -226,7 +353,7 @@ fun WebApp() {
                         Modifier.fillMaxSize().onKeyEvent { event ->
                             // Escape goes back, as the browser's Back button does; dialogs and fields see it first.
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && app.canGoBack) {
-                                app.back()
+                                app.goBack()
                                 true
                             } else false
                         }
@@ -267,7 +394,8 @@ fun WebApp() {
                                     onToggleFavorite = { app.toggleFavorite(it) }
                                 )
                             }
-                            WebScreen.Browse -> WebShell(app, wide) {
+                            // Browse caches its results by locale: rebuild it when that locale's catalog arrives.
+                            WebScreen.Browse -> WebShell(app, wide) { androidx.compose.runtime.key(catalogReady) {
                                 BrowseCatalogScreen(
                                     registry = app.registry,
                                     filterState = app.filter,
@@ -279,11 +407,11 @@ fun WebApp() {
                                     preferredSkin = app.skin,
                                     showPermanentFilterPane = windowLayout.widthClass >= WidthClass.EXPANDED,
                                     onUpdateFilter = { f -> app.filter = f(app.filter) },
-                                    onClearFilters = { app.filter = BrowseFilterState() },
+                                    onClearFilters = { app.filter = app.filter.cleared() },
                                     onToggleFavorite = { app.toggleFavorite(it) },
                                     onSelectPreset = { p, r -> app.openLobby(p, r) }
                                 )
-                            }
+                            } }
                             WebScreen.Glossary -> GlossaryIndexScreen(
                                 registry = app.registry,
                                 onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
@@ -295,12 +423,12 @@ fun WebApp() {
                                 preferredSkin = app.skin,
                                 onSelectPreset = { p, r -> app.openLobby(p, r) },
                                 onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
-                                onBack = { app.back() }
+                                onBack = { app.goBack() }
                             )
                             is WebScreen.Tutorial -> TutorialWalkthroughScreen(
                                 preset = screen.preset,
                                 ruleset = screen.ruleset,
-                                onBack = { app.back() },
+                                onBack = { app.goBack() },
                                 onStartGuidedPractice = { p, r, overlay -> app.open(WebScreen.Lobby(p, r, overlay)) },
                                 onOpenLobby = { p, r -> app.openLobby(p, r) }
                             )
@@ -321,7 +449,7 @@ fun WebApp() {
                                 onDismissRequest = { app.confirmLeaveTable = false },
                                 title = { Text("Leave this table?") },
                                 text = { Text("The game ends for this browser, and anyone connected through it is disconnected.") },
-                                confirmButton = { TextButton(onClick = { app.back() }) { Text("Leave table") } },
+                                confirmButton = { TextButton(onClick = { app.goBack() }) { Text("Leave table") } },
                                 dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
                             )
                         }
@@ -345,5 +473,5 @@ fun WebApp() {
 @JsFun("(cb) => window.addEventListener('hashchange', () => cb())")
 private external fun onHashChange(cb: () -> Unit)
 
-@JsFun("(cb) => window.addEventListener('popstate', () => cb())")
-private external fun onPopState(cb: () -> Unit)
+@JsFun("(cb) => window.addEventListener('popstate', (e) => cb(e.state && typeof e.state.mcg === 'number' ? e.state.mcg : -1))")
+private external fun onPopState(cb: (Int) -> Unit)

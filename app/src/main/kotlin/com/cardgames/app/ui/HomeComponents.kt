@@ -543,12 +543,26 @@ fun CompactGameCard(
                         modifier = Modifier.weight(1f)
                     )
                     if (onToggleFavorite != null) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
-                            contentDescription = null,
-                            tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        // Its own labelled button, so tapping the star saves instead of opening the game.
+                        IconButton(
+                            onClick = onToggleFavorite,
+                            modifier = Modifier
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .semantics {
+                                    stateDescription = if (isFavorite) "Saved to favorites" else "Not saved"
+                                }
+                        ) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
+                                contentDescription = if (isFavorite) {
+                                    "Remove $cardTitle from saved games"
+                                } else {
+                                    "Save $cardTitle to favorites"
+                                },
+                                tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
                 Text(
@@ -575,7 +589,7 @@ fun GameNightPickerSheet(
     preferredSkin: RegionalSuitSkin,
     initialPlayerCount: Int = 4,
     onToggleFavorite: (String) -> Unit,
-    onSelectPreset: (PresetMetadata, Ruleset) -> Unit,
+    onSelectPreset: (PresetMetadata, Ruleset, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -656,11 +670,11 @@ fun GameNightPickerSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(2, 3, 4, 5, 6, 8), key = { "gn-p-$it" }) { count ->
+                        items(listOf(2, 3, 4, 5, 6, 7, 8), key = { "gn-p-$it" }) { count ->
                             FilterChip(
                                 selected = pickerPlayers == count,
                                 onClick = { pickerPlayers = count },
-                                label = { Text(if (count == 8) "7+" else "$count") },
+                                label = { Text("$count") },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                             )
                         }
@@ -750,7 +764,8 @@ fun GameNightPickerSheet(
                         reasonBadge = rec.reason,
                         onSelect = {
                             onDismiss()
-                            onSelectPreset(rec.preset, rec.preset.defaultRuleset)
+                            // The group's chosen player count carries into the lobby.
+                            onSelectPreset(rec.preset, rec.preset.defaultRuleset, pickerPlayers)
                         },
                         onToggleFavorite = { onToggleFavorite(rec.preset.id) }
                     )

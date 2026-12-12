@@ -18,6 +18,13 @@ object WebPrefs {
     private const val SOUND = "mcg.sound.v1"
     private const val DISPLAY = "mcg.display.v1"
 
+    /**
+     * False when this browser wouldn't store the identity: it lasts only until the page reloads, so a
+     * Seat it joined can't be reclaimed after a reload.
+     */
+    var profileStored: Boolean = true
+        private set
+
     fun loadOrCreateProfile(): PlayerProfile {
         Browser.storageGet(PROFILE)?.split('|')?.takeIf { it.size == 4 }?.let { (name, color, pub, priv) ->
             val c = color.toLongOrNull()
@@ -28,9 +35,11 @@ object WebPrefs {
         return created
     }
 
-    fun saveProfile(p: PlayerProfile) {
+    /** Returns false (and [profileStored] turns false) when the browser refuses to store it. */
+    fun saveProfile(p: PlayerProfile): Boolean {
         val safeName = p.displayName.replace('|', ' ').take(24)
-        Browser.storageSet(PROFILE, "$safeName|${p.avatarColorHex}|${p.publicKeyHex}|${p.privateKeyHex}")
+        profileStored = Browser.storageTrySet(PROFILE, "$safeName|${p.avatarColorHex}|${p.publicKeyHex}|${p.privateKeyHex}")
+        return profileStored
     }
 
     fun favorites(): Set<String> = Browser.storageGet(FAVORITES)?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
@@ -39,9 +48,12 @@ object WebPrefs {
     fun recents(): List<String> = Browser.storageGet(RECENTS)?.split(',')?.filter { it.isNotBlank() } ?: emptyList()
     fun pushRecent(id: String) = Browser.storageSet(RECENTS, (listOf(id) + recents().filter { it != id }).take(12).joinToString(","))
 
-    var relayUrl: String
+    val relayUrl: String
         get() = Browser.storageGet(RELAY_URL)?.takeIf { it.isNotBlank() } ?: RelayLink.DEFAULT_URL
-        set(v) = if (v.isBlank()) Browser.storageRemove(RELAY_URL) else Browser.storageSet(RELAY_URL, v.trim())
+
+    /** Saves the relay address (blank: back to the default). False when the browser refuses. */
+    fun saveRelayUrl(v: String): Boolean =
+        if (v.isBlank()) Browser.storageTryRemove(RELAY_URL) else Browser.storageTrySet(RELAY_URL, v.trim())
 
     var aiPaceMs: Long
         get() = Browser.storageGet(AI_PACE)?.toLongOrNull()?.coerceIn(0L, 3000L) ?: 380L

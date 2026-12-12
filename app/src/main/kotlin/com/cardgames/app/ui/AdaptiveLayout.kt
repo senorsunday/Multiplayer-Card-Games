@@ -1,5 +1,7 @@
 package com.cardgames.app.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -157,19 +159,33 @@ fun TwoPaneRow(
     val layout = LocalWindowLayout.current
     val hinge = layout.bookHinge
     var originX by remember { mutableStateOf(0.dp) }
+    var rowWidth by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
+    // In a right-to-left language the first pane sits on the right, so it ends at the hinge's right edge.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Row(
             Modifier
                 .fillMaxHeight()
                 .widthIn(max = layout.readableContentWidth)
                 .fillMaxWidth()
-                .onGloballyPositioned { originX = with(density) { it.positionInWindow().x.toDp() } }
+                .onGloballyPositioned {
+                    with(density) {
+                        originX = it.positionInWindow().x.toDp()
+                        rowWidth = it.size.width.toDp()
+                    }
+                }
         ) {
-            if (hinge != null && hinge.left > originX) {
-                // Left pane ends at the hinge; the right one starts after it.
-                val firstWidth = (hinge.left - originX - gutter / 2).coerceAtLeast(160.dp)
-                first(Modifier.width(firstWidth).fillMaxHeight())
+            val rowRight = originX + rowWidth
+            val firstWidth = when {
+                hinge == null || rowWidth <= 0.dp -> null
+                !rtl && hinge.left > originX -> hinge.left - originX - gutter / 2
+                rtl && hinge.right < rowRight -> rowRight - hinge.right - gutter / 2
+                else -> null
+            }
+            if (firstWidth != null && hinge != null) {
+                // The first pane ends at the hinge; the second starts after it.
+                first(Modifier.width(firstWidth.coerceAtLeast(160.dp)).fillMaxHeight())
                 Spacer(Modifier.width((hinge.right - hinge.left) + gutter))
                 second(Modifier.weight(1f).fillMaxHeight())
             } else {

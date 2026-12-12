@@ -19,7 +19,8 @@ object NfcHcePayloadStore {
     const val DEFAULT_TTL_MS: Long = 120_000L
 
     @Volatile
-    internal var clockMs: () -> Long = { System.currentTimeMillis() }
+    /** An elapsed-time clock, so a wall-clock change can't stretch or cut a payload's lifetime. */
+    internal var clockMs: () -> Long = { System.nanoTime() / 1_000_000L }
 
     /**
      * One immutable published payload. The bytes, expiry and served-callback are swapped together
@@ -84,6 +85,13 @@ class CardGamesNfcHceService : HostApduService() {
     @Volatile
     private var selectedEntry: NfcHcePayloadStore.Entry? = null
 
+    /** How far from the start this tap has read without a gap; the send counts once it covers the payload. */
+    @Volatile
+    private var coveredBytes = 0
+
+    @Volatile
+    private var servedReported = false
+
     override fun processCommandApdu(commandApdu: ByteArray?, extras: Bundle?): ByteArray {
         val apdu = commandApdu ?: return SW_WRONG_LENGTH
         if (apdu.size < 4) return SW_WRONG_LENGTH
@@ -100,6 +108,8 @@ class CardGamesNfcHceService : HostApduService() {
                 return SW_FILE_NOT_FOUND
             }
             selectedEntry = null
+            coveredBytes = 0
+            servedReported = false
             val entry = NfcHcePayloadStore.activeEntry() ?: return SW_FILE_NOT_FOUND
             selectedEntry = entry
             val len = entry.bytes.size.coerceAtMost(0xFFFF)
@@ -130,7 +140,10 @@ class CardGamesNfcHceService : HostApduService() {
             payload.copyInto(out, 0, offset, end)
             out[sliceLen] = 0x90.toByte()
             out[sliceLen + 1] = 0x00.toByte()
-            if (end >= payload.size) {
+            // Report the send once this tap has read every byte, not just the last chunk.
+            if (offset <= coveredBytes) coveredBytes = maxOf(coveredBytes, end)
+            if (coveredBytes >= payload.size && !servedReported) {
+                servedReported = true
                 entry.onServed?.invoke()
             }
             return out
@@ -141,6 +154,8 @@ class CardGamesNfcHceService : HostApduService() {
 
     override fun onDeactivated(reason: Int) {
         selectedEntry = null
+        coveredBytes = 0
+        servedReported = false
     }
 
     companion object {

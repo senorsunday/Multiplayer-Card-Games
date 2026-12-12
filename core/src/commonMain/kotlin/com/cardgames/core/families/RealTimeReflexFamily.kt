@@ -169,8 +169,9 @@ object RealTimeReflexEngine {
             // The tribute also ends when its defender has no card left to answer with.
             if (remaining <= 0 || updatedStacks.getValue(seatIndex).isEmpty()) {
                 val owner = state.challengeOwnerSeat
-                // If the final challenge flip created a slappable pattern, keep the pile on table for a slap window
-                if (isSlappable(updatedPile, state.ruleset)) {
+                // If the final challenge flip created a slappable pattern, keep the pile on table for a slap window.
+                // At the flip cap no slap can follow, so the challenger takes the pile before the deal is scored.
+                if (nextFlips < 300 && isSlappable(updatedPile, state.ruleset)) {
                     return state.copy(
                         stacks = updatedStacks,
                         centerPile = updatedPile,

@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1763,6 +1764,7 @@ fun LanguagePickerDialog(
     val isSystem = selectedPreferenceTag.equals(CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG, ignoreCase = true)
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         icon = { Icon(AppIcons.Language, contentDescription = null) },
         title = { Text(strings.language) },

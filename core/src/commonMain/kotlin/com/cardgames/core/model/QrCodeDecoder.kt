@@ -352,7 +352,7 @@ object QrCodeDecoder {
         val m = (size - 7).toDouble()
         val px = originX + m * ux + m * vx
         val py = originY + m * uy + m * vy
-        val radius = maxOf(4.0 * moduleSize, size * 0.2 * moduleSize).coerceAtMost(600.0)
+        val wantedRadius = maxOf(4.0 * moduleSize, size * 0.2 * moduleSize).coerceAtMost(600.0)
         fun score(cx: Double, cy: Double, k: Double): Int {
             var s = 0
             if (dark(cx, cy)) s++
@@ -365,13 +365,20 @@ object QrCodeDecoder {
             }
             return s
         }
-        // Coarse pass half a module apart, then a fine pass around the best coarse hit.
-        val coarse = maxOf(1.0, moduleSize / 2.0)
+        // Coarse pass half a module apart, then a fine pass around the best coarse hit. The coarse
+        // pass has a fixed budget of positions over all scales, so a dense candidate that won't decode
+        // can't hold up the rest of the scan: past it the step grows (up to a whole module, which still
+        // lands inside the pattern's dark centre ring), and only then does the radius shrink.
+        val scales = doubleArrayOf(1.0, 0.9, 1.1, 0.8, 1.25, 0.7, 0.6)
+        val perScale = ALIGNMENT_SEARCH_BUDGET / scales.size
+        val side = kotlin.math.sqrt(perScale.toDouble())
+        val coarse = maxOf(1.0, moduleSize / 2.0, minOf(moduleSize.toDouble(), 2.0 * wantedRadius / side))
+        val radius = minOf(wantedRadius, coarse * side / 2.0)
         var best = -1
         var bestX = px
         var bestY = py
         var bestK = 1.0
-        for (k in doubleArrayOf(1.0, 0.9, 1.1, 0.8, 1.25, 0.7, 0.6)) {
+        for (k in scales) {
             var dy = -radius
             while (dy <= radius) {
                 var dx = -radius
@@ -384,7 +391,7 @@ object QrCodeDecoder {
                 }
                 dy += coarse
             }
-            if (best == 25) break
+            if (best >= 24) break
         }
         if (best < 19) return null
         var fineBest = -1
@@ -757,3 +764,6 @@ object QrCodeDecoder {
         return bytes.decodeToString()
     }
 }
+
+/** Positions the bottom-right alignment search may score per candidate size (about 25 reads each). */
+private const val ALIGNMENT_SEARCH_BUDGET = 28_000

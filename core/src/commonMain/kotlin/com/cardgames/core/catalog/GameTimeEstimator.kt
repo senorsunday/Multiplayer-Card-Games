@@ -103,9 +103,17 @@ object GameTimeEstimator {
 
         // 4. Deck copies override (multi-deck chaos)
         // Same precedence as the controller: explicit override, then the preset's deckCopies house rule, then one pack.
-        fun copiesOf(r: Ruleset): Int? = r.deckCopiesOverride ?: r.houseRules["deckCopies"]?.toIntOrNull()
-        val defaultCopies = copiesOf(defaultRuleset) ?: 1
-        val activeCopies = copiesOf(ruleset) ?: defaultCopies
+        // Auto copies resolve the way the deal sizes them, so picking the count Auto would use changes nothing.
+        val sizingSeats = seatCount ?: preset.recommendedPlayers.minOrNull() ?: preset.minPlayers
+        fun copiesOf(r: Ruleset): Int = r.deckCopiesOverride ?: r.houseRules["deckCopies"]?.toIntOrNull()
+            ?: runCatching {
+                val (perSeat, reserve, _) = com.cardgames.core.engine.TableMatchController.deckSizingFor(preset, r, sizingSeats)
+                com.cardgames.core.deck.DeckScaler.buildScaledDeck(
+                    r.deckSystemId, sizingSeats, perSeat, reserve, null, AdventurousHouseRules.parseCustomSuits(r)
+                ).copies
+            }.getOrDefault(1)
+        val defaultCopies = copiesOf(defaultRuleset)
+        val activeCopies = copiesOf(ruleset)
         if (activeCopies != defaultCopies) {
             val copyFactor = (1.0 + (activeCopies - defaultCopies) * 0.35).coerceIn(0.65, 2.40)
             multiplier *= copyFactor
@@ -145,7 +153,8 @@ object GameTimeEstimator {
         if (preset.familyId == PokerVyingEngine.FAMILY_ID) {
             val defaultChips = defaultRuleset.startingPlayChips
             val activeChips = ruleset.startingPlayChips
-            if (activeChips != defaultChips && activeChips > 0L) {
+            val betChanged = PokerVyingEngine.effectiveStartingBet(ruleset) != PokerVyingEngine.effectiveStartingBet(defaultRuleset)
+            if ((activeChips != defaultChips || betChanged) && activeChips > 0L) {
                 val startingBet = PokerVyingEngine.effectiveStartingBet(ruleset).coerceAtLeast(1L)
                 val stackMultiple = activeChips.toDouble() / startingBet.toDouble()
                 val defaultBet = PokerVyingEngine.effectiveStartingBet(defaultRuleset).coerceAtLeast(1L)

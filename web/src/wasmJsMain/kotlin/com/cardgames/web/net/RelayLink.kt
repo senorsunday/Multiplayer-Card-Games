@@ -9,6 +9,7 @@ import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.platform.Digests
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
+import com.cardgames.web.Browser
 
 /**
  * Room-code play through the Ephemeral Relay (the Go signaling server), speaking the same
@@ -48,7 +49,13 @@ class RelayLink(
     private val recvBusy = HashSet<String>()
     private val seenIds = HashMap<String, MutableSet<Int>>()
     private val highestId = HashMap<String, Int>()
-    private val chunkBuffers = HashMap<String, Array<String?>>()
+    /** Fragments of messages still arriving, by "peer:msgId", with when they started and their size so far. */
+    /** Bumped when the socket drops, or (per peer) when a peer leaves: a key derived before then is stale. */
+    private var socketEpoch = 0
+    private val peerEpoch = HashMap<String, Int>()
+
+    private class Pending(val from: String, val parts: Array<String?>, val startedMs: Double) { var bytes = 0 }
+    private val chunkBuffers = HashMap<String, Pending>()
     private val safetyCodes = HashMap<String, String>()
     private var nextMsgId = 1
 
@@ -82,6 +89,11 @@ class RelayLink(
             return
         }
         newKeyPair { id, pub ->
+            // Closed while the key was being made: release it and don't open a socket.
+            if (closed) {
+                if (id.isNotEmpty()) forgetKey(id)
+                return@newKeyPair
+            }
             if (id.isEmpty()) {
                 onError("This browser can't create encryption keys (WebCrypto unavailable)")
                 return@newKeyPair
@@ -103,7 +115,14 @@ class RelayLink(
         socketId = null
         val lost = connected.toList()
         connected.clear()
+        socketEpoch++
+        peerKeys.values.forEach { forgetKey(it) }
         peerKeys.clear()
+        peerPubs.clear(); sentKx.clear()
+        // The link's own key pair belonged to that socket's session; a new one is made on reopening.
+        if (keyPairId.isNotEmpty()) forgetKey(keyPairId)
+        keyPairId = ""
+        chunkBuffers.clear()
         for (p in lost) listener.onPeerDisconnected(this, p)
         if (!closed) {
             onError(if (code == 0) "Couldn't reach the relay" else "Relay connection closed ($code)")
@@ -132,14 +151,19 @@ class RelayLink(
             }
             "peer_left" -> {
                 val left = JsonText.string(text, "peerId").orEmpty()
-                peerKeys.remove(left); peerPubs.remove(left); sentKx.remove(left)
+                peerEpoch[left] = (peerEpoch[left] ?: 0) + 1
+                peerKeys.remove(left)?.let { forgetKey(it) }; peerPubs.remove(left); sentKx.remove(left)
+                dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
+                recvQueues.remove(left); recvBusy -= left
                 if (connected.remove(left)) listener.onPeerDisconnected(this, left)
             }
             "relay", "ice" -> {
                 val from = JsonText.string(text, "peerId").orEmpty()
                 if (from.isBlank() || from == localPeerId) return
-                if (topology == "star" && hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
+                // A guest takes the table only from the host, whatever the room's topology: the relay lets
+                // mesh-room members reach each other, but no other member speaks for the table.
+                if (hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
                 val payload = JsonText.objectAt(text, "payload") ?: return
                 if (!JsonText.bool(payload, "mcg_relay")) return
                 when (JsonText.string(payload, "k")) {
@@ -147,7 +171,12 @@ class RelayLink(
                     "d" -> onData(from, payload)
                 }
             }
-            "error" -> onError(JsonText.string(text, "error") ?: "Relay error")
+            "error" -> {
+                val message = JsonText.string(text, "error") ?: "Relay error"
+                // Before a room is open, an error ends the attempt: don't leave the socket and keys alive.
+                if (roomCode.isEmpty()) close()
+                onError(message)
+            }
         }
     }
 
@@ -177,9 +206,17 @@ class RelayLink(
             if (from !in sentKx) initiateKeyExchange(from)
             return
         }
+        val epoch = socketEpoch
+        val peerAt = peerEpoch[from]
         derive(keyPairId, remotePub, localPeerId, from) { keyId ->
             if (keyId.isEmpty()) return@derive
-            peerKeys[from] = keyId
+            // Closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
+            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
+                forgetKey(keyId)
+                return@derive
+            }
+            // Operations already running hold the old key themselves, so it can go now.
+            peerKeys.put(from, keyId)?.takeIf { it != keyId }?.let { forgetKey(it) }
             peerPubs[from] = remotePub
             seenIds.remove(from); highestId.remove(from)
             safetyCodes[from] = safetyCode(localPeerId, localPub, from, remotePub)
@@ -199,12 +236,26 @@ class RelayLink(
         if (isReplay(from, msgId)) return
         val full = if (total == 1) b else {
             val key = "$from:$msgId"
-            val parts = chunkBuffers.getOrPut(key) { arrayOfNulls(total) }
-            if (parts.size != total) return
+            expireFragments()
+            val pending = chunkBuffers[key] ?: run {
+                // Bound what a peer can leave half-sent: a few messages each, and a total for the link.
+                if (chunkBuffers.values.count { it.from == from } >= MAX_PENDING_PER_PEER) return
+                // Expiry also runs on a timer, so a message nobody finishes doesn't wait for more traffic.
+                later(FRAGMENT_TTL_MS.toInt() + 1_000) { if (!closed) expireFragments() }
+                Pending(from, arrayOfNulls(total), Browser.nowMs().toDouble()).also { chunkBuffers[key] = it }
+            }
+            val parts = pending.parts
+            if (parts.size != total || parts[idx] != null) return
+            if (chunkBuffers.values.sumOf { it.bytes } + b.length > MAX_PENDING_BYTES) {
+                chunkBuffers.remove(key)
+                return
+            }
             parts[idx] = b
+            pending.bytes += b.length
             if (parts.any { it == null }) return
             chunkBuffers.remove(key)
-            val bytes = parts.fold(ByteArray(0)) { acc, part -> acc + Base64Url.decode(part!!) }
+            // A part that isn't valid Base64 drops the whole message instead of throwing from the callback.
+            val bytes = runCatching { parts.fold(ByteArray(0)) { acc, part -> acc + Base64Url.decode(part!!) } }.getOrNull() ?: return
             Base64Url.encode(bytes)
         }
         recvQueues.getOrPut(from) { ArrayDeque() }.addLast(msgId to full)
@@ -215,10 +266,19 @@ class RelayLink(
         if (from in recvBusy) return
         val next = recvQueues[from]?.removeFirstOrNull() ?: return
         val keyId = peerKeys[from] ?: return
-        recvBusy += from
         val (msgId, b64url) = next
-        val packetStd = toStd(Base64Url.decode(b64url))
+        // A malformed packet is dropped; it must not leave this peer marked busy forever.
+        val packetStd = runCatching { toStd(Base64Url.decode(b64url)) }.getOrElse {
+            pumpReceive(from)
+            return
+        }
+        recvBusy += from
+        val epoch = socketEpoch
+        val peerAt = peerEpoch[from]
         decrypt(keyId, packetStd, "MCG-WS-RELAY-V1:$from:$localPeerId:$msgId") { plainStd ->
+            // The link closed, the socket dropped, or the peer left while decrypting: drop the result,
+            // so it can't refill the replay window or reach the table after the peer is gone.
+            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) return@decrypt
             recvBusy -= from
             if (plainStd.isNotEmpty() && recordId(from, msgId)) {
                 val bytes = kotlin.io.encoding.Base64.Default.decode(plainStd)
@@ -286,6 +346,20 @@ class RelayLink(
         socketId?.let { socketClose(it) }
         socketId = null
         connected.clear()
+        peerKeys.values.forEach { forgetKey(it) }
+        peerKeys.clear()
+        if (keyPairId.isNotEmpty()) forgetKey(keyPairId)
+        keyPairId = ""
+        chunkBuffers.clear()
+    }
+
+    private fun dropFragmentsFrom(peer: String) {
+        chunkBuffers.entries.removeAll { it.value.from == peer }
+    }
+
+    private fun expireFragments() {
+        val now = Browser.nowMs().toDouble()
+        chunkBuffers.entries.removeAll { now - it.value.startedMs > FRAGMENT_TTL_MS }
     }
 
     private fun toStd(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
@@ -295,6 +369,9 @@ class RelayLink(
         private const val CHUNK = 24 * 1024
         private const val MAX_FRAGMENTS = (2 * 1024 * 1024 + 4096 + CHUNK - 1) / CHUNK
         private const val REPLAY_WINDOW = 4096
+        private const val MAX_PENDING_PER_PEER = 4
+        private const val MAX_PENDING_BYTES = 6 * 1024 * 1024
+        private const val FRAGMENT_TTL_MS = 30_000.0
 
         /** Same 6-digit Short Authentication String as the Android app, for comparing out loud. */
         fun safetyCode(idA: String, pubA: String, idB: String, pubB: String): String {
@@ -309,6 +386,12 @@ class RelayLink(
         }
     }
 }
+
+@JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
+private external fun later(ms: Int, cb: () -> Unit)
+
+@JsFun("(id) => window.mcgE2E.forget(id)")
+private external fun forgetKey(id: String)
 
 @JsFun("(cb) => window.mcgE2E.newKeyPair((id, pub) => cb(id, pub))")
 private external fun newKeyPair(cb: (String, String) -> Unit)

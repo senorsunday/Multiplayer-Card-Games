@@ -21,8 +21,21 @@ data class PausedMatchSnapshot(
     val dealActionHistory: List<String> = emptyList(),
     val recentEvents: List<String> = emptyList(),
     /** Spades sandbags each team carried into the paused deal (team index -> bags). */
-    val spadesBagsByTeam: Map<Int, Int> = emptyMap()
+    val spadesBagsByTeam: Map<Int, Int> = emptyMap(),
+    /** Play-Chip loans owed at the start of the paused deal; the replay re-adds the deal's own. */
+    val loans: LoanBalances = LoanBalances()
 )
+
+/**
+ * Play-Chip loans still owed: to the Bank by Seat, and to other Seats by (borrower, lender).
+ * Snapshots carry the balances at the start of a deal, since replaying the deal re-adds its own loans.
+ */
+data class LoanBalances(
+    val bankBySeat: Map<Int, Long> = emptyMap(),
+    val peerByBorrowerLender: Map<Pair<Int, Int>, Long> = emptyMap()
+) {
+    val isEmpty: Boolean get() = bankBySeat.values.all { it <= 0L } && peerByBorrowerLender.values.all { it <= 0L }
+}
 
 /**
  * Privacy-preserving Deal replay record.
@@ -39,7 +52,9 @@ data class DealReplayRecord(
     val redactedFoldedPeers: Set<String>,
     val scoreDeltasByPeer: Map<String, Int>,
     val completedAtEpochMs: Long,
-    val auditDeckCommitmentHash: String? = null
+    val auditDeckCommitmentHash: String? = null,
+    /** Deck the card codes belong to. Null when unknown; viewers then show raw text. */
+    val deckSystemId: String? = null
 )
 
 data class StatBucket(

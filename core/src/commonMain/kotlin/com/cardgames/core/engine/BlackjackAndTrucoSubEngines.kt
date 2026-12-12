@@ -33,7 +33,7 @@ data class BlackjackTableDealState(
 object BlackjackTableSubEngine {
 
     fun isBlackjackPreset(presetId: String): Boolean =
-        presetId in setOf("blackjack", "pontoon", "spanish-21", "ochko")
+        presetId in setOf("blackjack", "pontoon", "spanish-21", "ochko", "ochko-twenty-one")
 
     fun evaluateTotal(cards: List<Card>): Pair<Int, Boolean> {
         var total = 0
@@ -287,7 +287,20 @@ object BlackjackTableSubEngine {
         }
         val banker = state.bankerSeatIndex
         if (banker != null) {
-            deltas[banker] = -deltas.values.sum()
+            // A player-banker can only pay out its stack plus what the losing seats hand over:
+            // when winners are owed more, each winner gets a proportional share of what is there.
+            val bankerStack = state.seatStacks[banker]
+            if (bankerStack != null) {
+                val owed = deltas.filterKeys { it != banker }.values.filter { it > 0L }.sum()
+                val collected = -deltas.filterKeys { it != banker }.values.filter { it < 0L }.sum()
+                val available = bankerStack.coerceAtLeast(0L) + collected
+                if (owed > available) {
+                    for ((seat, d) in deltas.entries.toList()) {
+                        if (seat != banker && d > 0L) deltas[seat] = d * available / owed
+                    }
+                }
+            }
+            deltas[banker] = -deltas.filterKeys { it != banker }.values.sum()
         }
         return deltas
     }

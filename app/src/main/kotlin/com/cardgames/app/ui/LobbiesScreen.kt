@@ -178,14 +178,12 @@ fun LobbiesScreen(
         }
 
         if (isExpandedWidth) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
+            // On a foldable held like a book, the gutter between the two lists sits on the hinge.
+            TwoPaneRow(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                first = { paneModifier ->
                 LazyColumn(
-                    modifier = Modifier.weight(0.95f).fillMaxHeight(),
+                    modifier = paneModifier,
                     contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -203,6 +201,17 @@ fun LobbiesScreen(
                             ActiveRoomBannerCard(
                                 roomState = roomState,
                                 onLeave = onLeaveActiveRoom
+                            )
+                        }
+                    }
+                    // A discovered room can fail before any room is active; show why.
+                    val roomError = roomState.lastError
+                    if (!roomState.isActive && roomError != null) {
+                        item(key = "room-error") {
+                            Text(
+                                text = roomError,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -236,9 +245,10 @@ fun LobbiesScreen(
                         )
                     }
                 }
-
+            },
+            second = { paneModifier ->
                 LazyColumn(
-                    modifier = Modifier.weight(1.15f).fillMaxHeight(),
+                    modifier = paneModifier,
                     contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -286,6 +296,7 @@ fun LobbiesScreen(
                     }
                 }
             }
+            )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -306,6 +317,17 @@ fun LobbiesScreen(
                         ActiveRoomBannerCard(
                             roomState = roomState,
                             onLeave = onLeaveActiveRoom
+                        )
+                    }
+                }
+                // A discovered room can fail before any room is active; show why.
+                val roomError = roomState.lastError
+                if (!roomState.isActive && roomError != null) {
+                    item(key = "room-error") {
+                        Text(
+                            text = roomError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                 }

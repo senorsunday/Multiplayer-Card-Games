@@ -359,6 +359,10 @@ object TableMessageProtobufCodec {
                 writeString(3, message.displayName)
             }
             is TableMessage.ResyncState -> writeMessage(23) {
+                // The reader refuses a longer history, and replay needs all of it: fail here, at the sender.
+                require(message.actionHistory.size <= MAX_PROTO_ACTIONS) {
+                    "ResyncState action history exceeds maximum of $MAX_PROTO_ACTIONS actions"
+                }
                 writeString(1, message.matchId)
                 writeString(2, message.presetId)
                 writeString(3, message.rulesetCode)
@@ -381,10 +385,9 @@ object TableMessageProtobufCodec {
                 if (message.botHeldSeats.isNotEmpty()) {
                     writePackedInt32(10, message.botHeldSeats.sorted())
                 }
-                require(message.dealScoreLedger.size <= MAX_PROTO_LEDGER_ENTRIES) {
-                    "ResyncState score ledger exceeds maximum of $MAX_PROTO_LEDGER_ENTRIES deals"
-                }
-                for (entry in message.dealScoreLedger) {
+                // A long Match keeps going past the cap: send the most recent deals, which is what a
+                // rejoining table shows. The scores and this deal's moves are always sent whole.
+                for (entry in message.dealScoreLedger.takeLast(MAX_PROTO_LEDGER_ENTRIES)) {
                     writeMessage(11) {
                         writeInt32(1, entry.dealNumber, writeDefault = true)
                         for ((k, v) in entry.deltasBySeat) {
@@ -401,6 +404,13 @@ object TableMessageProtobufCodec {
                         }
                     }
                 }
+                for ((team, bags) in message.spadesBagsByTeam) {
+                    writeMessage(12) {
+                        writeInt32(1, team, writeDefault = true)
+                        writeInt32(2, bags, writeDefault = true)
+                    }
+                }
+                writeLoans(13, message.loans)
             }
             is TableMessage.SeatBotTakeover -> writeMessage(24) {
                 writeString(1, message.matchId)
@@ -411,6 +421,13 @@ object TableMessageProtobufCodec {
                 writeString(1, message.matchId)
                 writeString(2, message.newHostPeerId)
                 writeInt32(3, message.term, writeDefault = true)
+            }
+            is TableMessage.SeatView -> writeMessage(26) {
+                writeString(1, message.matchId)
+                writeSInt32(2, message.seatIndex, writeDefault = true)
+                writeInt32(3, message.dealNumber, writeDefault = true)
+                writeInt32(4, message.position, writeDefault = true)
+                writeBytes(5, message.view, writeDefault = true)
             }
         }
     }.toByteArray()
@@ -453,6 +470,7 @@ object TableMessageProtobufCodec {
                 23 -> readResyncState(sub)
                 24 -> readSeatBotTakeover(sub)
                 25 -> readHostMigration(sub)
+                26 -> readSeatView(sub)
                 else -> result
             }
         }
@@ -513,6 +531,53 @@ object TableMessageProtobufCodec {
     private const val MAX_PROTO_DECK_ITEMS = 1024
     const val MAX_PROTO_ACTIONS = 16_384
     const val MAX_PROTO_LEDGER_ENTRIES = 256
+
+    /**
+     * One loan per entry: borrower Seat (1), lender Seat or -1 for the Bank (2), amount owed (3).
+     * Field [fieldNumber] repeats once per loan.
+     */
+    internal fun ProtoWriter.writeLoans(fieldNumber: Int, loans: com.cardgames.core.storage.LoanBalances) {
+        for ((seat, owed) in loans.bankBySeat) if (owed > 0L) writeMessage(fieldNumber) {
+            writeInt32(1, seat, writeDefault = true)
+            writeSInt32(2, -1, writeDefault = true)
+            writeInt64(3, owed, writeDefault = true)
+        }
+        for ((key, owed) in loans.peerByBorrowerLender) if (owed > 0L) writeMessage(fieldNumber) {
+            writeInt32(1, key.first, writeDefault = true)
+            writeSInt32(2, key.second, writeDefault = true)
+            writeInt64(3, owed, writeDefault = true)
+        }
+    }
+
+    /** Collects the entries [writeLoans] wrote, capped like the other per-Seat fields. */
+    internal class LoanReader {
+        private val bank = linkedMapOf<Int, Long>()
+        private val peer = linkedMapOf<Pair<Int, Int>, Long>()
+
+        fun read(sub: ProtoReader) {
+            var borrower = 0
+            var lender = -1
+            var owed = 0L
+            while (sub.hasMore()) {
+                val st = sub.readTag()
+                when (st ushr 3) {
+                    1 -> borrower = sub.readInt32()
+                    2 -> lender = sub.readSInt32()
+                    3 -> owed = sub.readInt64()
+                    else -> sub.skipField(st and 0x07)
+                }
+            }
+            if (owed <= 0L || borrower !in 0 until MAX_PROTO_SEATS) return
+            if (lender == -1) {
+                if (bank.size < MAX_PROTO_SEATS || borrower in bank) bank[borrower] = owed
+            } else if (lender in 0 until MAX_PROTO_SEATS && lender != borrower) {
+                val key = borrower to lender
+                if (peer.size < MAX_PROTO_SEATS * 4 || key in peer) peer[key] = owed
+            }
+        }
+
+        fun build() = com.cardgames.core.storage.LoanBalances(bank, peer)
+    }
 
     private fun readLobbySync(r: ProtoReader): TableMessage.LobbySync {
         var matchId = ""
@@ -904,6 +969,26 @@ object TableMessageProtobufCodec {
         return TableMessage.PeerHello(room, peerId, name, isSpectator)
     }
 
+    private fun readSeatView(r: ProtoReader): TableMessage.SeatView {
+        var matchId = ""
+        var seat = 0
+        var deal = 0
+        var position = 0
+        var view = ByteArray(0)
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> matchId = r.readString()
+                2 -> seat = r.readSInt32()
+                3 -> deal = r.readInt32()
+                4 -> position = r.readInt32()
+                5 -> view = r.readBytes()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return TableMessage.SeatView(matchId, seat, deal, position, view)
+    }
+
     private fun readSeatMove(r: ProtoReader): TableMessage.SeatMove {
         var matchId = ""
         var seq = 0
@@ -986,6 +1071,8 @@ object TableMessageProtobufCodec {
         val spectators = mutableListOf<Spectator>()
         val botHeld = mutableListOf<Int>()
         val ledger = mutableListOf<DealScoreEntry>()
+        val bags = linkedMapOf<Int, Int>()
+        val loans = LoanReader()
         while (r.hasMore()) {
             val tag = r.readTag()
             val wire = tag and 0x07
@@ -1085,6 +1172,21 @@ object TableMessageProtobufCodec {
                     }
                     ledger += DealScoreEntry(dealNumber = dNum, deltasBySeat = deltas, totalsBySeat = totals)
                 }
+                12 -> {
+                    val sub = r.readSubReader()
+                    var k = 0
+                    var v = 0
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> k = sub.readInt32()
+                            2 -> v = sub.readInt32()
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    if (k in 0..1) bags[k] = v.coerceIn(0, 9)
+                }
+                13 -> loans.read(r.readSubReader())
                 else -> r.skipField(wire)
             }
         }
@@ -1099,7 +1201,9 @@ object TableMessageProtobufCodec {
             seats = seats,
             spectators = spectators,
             botHeldSeats = botHeld.toSet(),
-            dealScoreLedger = ledger
+            dealScoreLedger = ledger,
+            spadesBagsByTeam = bags,
+            loans = loans.build()
         )
     }
 
@@ -1213,6 +1317,7 @@ object PausedMatchProtobufCodec {
                         writeInt32(2, bags, writeDefault = true)
                     }
                 }
+                with(TableMessageProtobufCodec) { writeLoans(16, m.loans) }
             }
         }
     }.toByteArray()
@@ -1252,6 +1357,7 @@ object PausedMatchProtobufCodec {
         val actionHistory = mutableListOf<String>()
         val recentEvents = mutableListOf<String>()
         val spadesBags = linkedMapOf<Int, Int>()
+        val loans = TableMessageProtobufCodec.LoanReader()
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1322,6 +1428,7 @@ object PausedMatchProtobufCodec {
                     }
                     if (k in 0..1) spadesBags[k] = v.coerceIn(0, 9)
                 }
+                16 -> loans.read(r.readSubReader())
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -1340,7 +1447,8 @@ object PausedMatchProtobufCodec {
             dealSeed = dealSeed,
             dealActionHistory = actionHistory,
             recentEvents = recentEvents,
-            spadesBagsByTeam = spadesBags
+            spadesBagsByTeam = spadesBags,
+            loans = loans.build()
         )
     }
 }

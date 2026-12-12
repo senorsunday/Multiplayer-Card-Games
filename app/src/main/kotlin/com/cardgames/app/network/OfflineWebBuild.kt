@@ -74,6 +74,13 @@ class OfflineWebBuildResource(val file: File, val contentType: String) {
 interface WebBuildSource {
     /** The kept file for [relativePath], or null when no copy is kept or the file isn't in it. */
     fun resolve(relativePath: String): OfflineWebBuildResource?
+    /**
+     * Resolves and opens [relativePath] in one step, so a copy swapped or erased in between can't
+     * turn a found file into a missing one. The caller closes the stream; the open handle keeps
+     * streaming the file it opened even if the copy is replaced afterwards.
+     */
+    fun acquire(relativePath: String): java.io.FileInputStream? =
+        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
     /** True when a complete copy is kept on this device. */
     fun isKept(): Boolean
     /** The published site browser players are sent to when no copy is kept. */
@@ -98,6 +105,10 @@ class OfflineWebBuildStore(
     private val currentDir = File(root, "current")
     private val stagingDir = File(root, "staging")
     private val lock = Any()
+    /** Taken by the final commit of a download and by [eraseNow], so neither sees the other half-done. */
+    private val commitLock = Any()
+    /** Bumped by [eraseNow]; a download that started before it must not keep its copy. */
+    private val epoch = java.util.concurrent.atomic.AtomicLong(0L)
 
     override fun isKept(): Boolean = keptManifest() != null
 
@@ -119,6 +130,12 @@ class OfflineWebBuildStore(
         return OfflineWebBuildResource(file, contentTypeFor(path))
     }
 
+    // Publication (the swap), erasing and deleting all hold commitLock, so a lookup taken under it sees
+    // one whole copy. The lock is released before the caller streams the opened file.
+    override fun acquire(relativePath: String): java.io.FileInputStream? = synchronized(commitLock) {
+        resolve(relativePath)?.let { r -> runCatching { r.open() as java.io.FileInputStream }.getOrNull() }
+    }
+
     /**
      * Downloads the published web build and makes it the kept copy. [onProgress] gets the bytes
      * downloaded so far and the total. [isCancelled] is checked between chunks. Throws on any failure,
@@ -128,6 +145,8 @@ class OfflineWebBuildStore(
         onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
         isCancelled: () -> Boolean = { false }
     ) {
+        val startedAt = epoch.get()
+        val cancelled = { isCancelled() || epoch.get() != startedAt }
         synchronized(lock) {
             stagingDir.deleteRecursively()
             if (!stagingDir.mkdirs()) throw IOException("Could not create a folder for the web version")
@@ -138,7 +157,7 @@ class OfflineWebBuildStore(
                 var done = 0L
                 onProgress(0L, total)
                 for (entry in manifest.files) {
-                    if (isCancelled()) throw IOException("Download cancelled")
+                    if (cancelled()) throw IOException("Download cancelled")
                     val target = File(stagingDir, entry.path)
                     target.parentFile?.mkdirs()
                     val digest = MessageDigest.getInstance("SHA-256")
@@ -147,7 +166,7 @@ class OfflineWebBuildStore(
                         target.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
-                                if (isCancelled()) throw IOException("Download cancelled")
+                                if (cancelled()) throw IOException("Download cancelled")
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 written += n
@@ -163,26 +182,51 @@ class OfflineWebBuildStore(
                     if (hex != entry.sha256) throw IOException("${entry.path} failed its checksum")
                     done += entry.size
                 }
-                // The manifest goes in last, so a copy only counts as kept once every file is in place.
-                File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
-                val old = File(root, "old")
-                old.deleteRecursively()
-                if (currentDir.exists() && !currentDir.renameTo(old)) throw IOException("Could not replace the kept web version")
-                if (!stagingDir.renameTo(currentDir)) {
-                    old.renameTo(currentDir)
-                    throw IOException("Could not keep the web version")
+                // The last check and the swap hold the commit lock, which eraseNow also takes, so an
+                // erase either lands before the check (and stops this copy) or after the swap.
+                synchronized(commitLock) {
+                    if (cancelled()) throw IOException("Download cancelled")
+                    // The manifest goes in last, so a copy only counts as kept once every file is in place.
+                    File(stagingDir, OfflineWebBuildManifest.FILE_NAME).writeBytes(manifestBytes)
+                    val old = File(root, "old")
+                    old.deleteRecursively()
+                    if (currentDir.exists() && !currentDir.renameTo(old)) throw IOException("Could not replace the kept web version")
+                    if (!stagingDir.renameTo(currentDir)) {
+                        old.renameTo(currentDir)
+                        throw IOException("Could not keep the web version")
+                    }
+                    old.deleteRecursively()
                 }
-                old.deleteRecursively()
             } finally {
                 stagingDir.deleteRecursively()
             }
         }
     }
 
-    /** Deletes the kept copy, so guests are redirected to the published site again. */
-    fun delete() {
-        synchronized(lock) {
+    /**
+     * Deletes the kept copy right away, without waiting for a download in progress: that download
+     * is told to stop and can't keep what it fetched. Returns true only when nothing kept is left:
+     * no current, previous or half-swapped copy.
+     */
+    fun eraseNow(): Boolean = synchronized(commitLock) {
+        epoch.incrementAndGet()
+        root.deleteRecursively()
+        // A running download may still be writing its staging folder; it deletes that itself when it
+        // stops. Everything else under the root must be gone.
+        val left = root.listFiles()?.filter { it.name != stagingDir.name }.orEmpty()
+        left.isEmpty() && !currentDir.exists()
+    }
+
+    /**
+     * Deletes the kept copy, so guests are redirected to the published site again. Returns false when
+     * some of it is left; the manifest goes first, so a partly deleted copy is never served as kept.
+     */
+    fun delete(): Boolean = synchronized(lock) {
+        synchronized(commitLock) {
+            val manifest = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
+            if (manifest.exists() && !manifest.delete()) return@synchronized false
             root.deleteRecursively()
+            !root.exists() || root.listFiles().isNullOrEmpty()
         }
     }
 

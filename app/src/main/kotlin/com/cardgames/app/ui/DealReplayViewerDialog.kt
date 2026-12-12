@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -34,6 +35,19 @@ import kotlinx.coroutines.delay
  */
 internal object ReplayCardCodeParser {
     private val codeRegex = Regex("""\b(JK[12]?|[SHDC][2-9JQKA]|[SHDC]10)\b""")
+    /** Trick events record `card.displayName`, such as "A of Spades". */
+    private val displayNameRegex = Regex("""\b(A|K|Q|J|10|[2-9]) of (Spades|Hearts|Diamonds|Clubs)\b""")
+    private val frenchDecks = setOf(DeckSystemIds.FRENCH_52, DeckSystemIds.FRENCH_54_JOKERS)
+
+    /** Only French codes decode faithfully; other decks (Latin S2/B2 and so on) stay as raw text. */
+    fun supportsDeck(deckSystemId: String?): Boolean = deckSystemId in frenchDecks
+
+    /** All-or-nothing: a partial reconstruction would hide cards, so any unknown code returns null. */
+    fun parseAll(codes: List<String>, deckSystemId: String?, seedOffset: Int = 0): List<Card>? {
+        if (!supportsDeck(deckSystemId)) return null
+        val cards = codes.mapIndexed { idx, code -> parseCode(code, seedOffset + idx) ?: return null }
+        return cards.takeIf { it.isNotEmpty() }
+    }
 
     fun parseCode(raw: String, indexId: Int = 0): Card? {
         val code = raw.trim().uppercase()
@@ -75,10 +89,14 @@ internal object ReplayCardCodeParser {
         )
     }
 
-    fun extractCardsFromEvent(eventText: String, seedOffset: Int = 0): List<Card> =
-        codeRegex.findAll(eventText).mapIndexedNotNull { idx, match ->
-            parseCode(match.value, seedOffset + idx)
-        }.toList()
+    fun extractCardsFromEvent(eventText: String, seedOffset: Int = 0, deckSystemId: String? = DeckSystemIds.FRENCH_52): List<Card> {
+        if (!supportsDeck(deckSystemId)) return emptyList()
+        val codes = (codeRegex.findAll(eventText).map { it.range.first to it.value } +
+            displayNameRegex.findAll(eventText).map { m ->
+                m.range.first to "${m.groupValues[2].first()}${m.groupValues[1]}"
+            }).sortedBy { it.first }.map { it.second }.toList()
+        return codes.mapIndexedNotNull { idx, code -> parseCode(code, seedOffset + idx) }
+    }
 }
 
 /**
@@ -114,6 +132,7 @@ fun DealReplayViewerDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
         title = {
             Row(
@@ -190,13 +209,13 @@ fun DealReplayViewerDialog(
                 if (totalSteps > 0) {
                     val activeEvent = record.events[stepIndex]
                     val activeCards = remember(stepIndex, activeEvent) {
-                        ReplayCardCodeParser.extractCardsFromEvent(activeEvent, seedOffset = stepIndex * 16)
+                        ReplayCardCodeParser.extractCardsFromEvent(activeEvent, seedOffset = stepIndex * 16, deckSystemId = record.deckSystemId)
                     }
                     // Cumulative cards played up to the current step (recent 6)
                     val recentTableCards = remember(stepIndex, record.dealId) {
                         val collected = mutableListOf<Card>()
                         for (i in 0..stepIndex) {
-                            collected += ReplayCardCodeParser.extractCardsFromEvent(record.events[i], seedOffset = i * 16)
+                            collected += ReplayCardCodeParser.extractCardsFromEvent(record.events[i], seedOffset = i * 16, deckSystemId = record.deckSystemId)
                         }
                         collected.takeLast(6)
                     }
@@ -354,10 +373,8 @@ fun DealReplayViewerDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(GameplayLocalization.tableUi("revealedHands", localeCode), style = MaterialTheme.typography.labelLarge)
                         record.shownHandsByPeer.entries.forEachIndexed { peerIdx, (peer, codes) ->
-                            val parsedCards = remember(peer, codes) {
-                                codes.mapIndexedNotNull { cIdx, code ->
-                                    ReplayCardCodeParser.parseCode(code, peerIdx * 32 + cIdx)
-                                }
+                            val parsedCards = remember(peer, codes, record.deckSystemId) {
+                                ReplayCardCodeParser.parseAll(codes, record.deckSystemId, peerIdx * 32).orEmpty()
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(

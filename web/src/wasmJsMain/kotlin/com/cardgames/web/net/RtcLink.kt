@@ -27,7 +27,12 @@ class RtcLink private constructor(
         rtcSend(rtcId, kotlin.io.encoding.Base64.Default.encode(TableMessageProtobufCodec.encode(message)))
     }
 
+    /** True once [close] ran: callbacks for this link are dropped. */
+    var isClosed = false
+        private set
+
     override fun close() {
+        isClosed = true
         if (rtcId.isNotEmpty()) rtcClose(rtcId)
         open = false
     }
@@ -64,7 +69,7 @@ class RtcLink private constructor(
         fun createOffer(listener: LinkListener, onOffer: (RtcLink, String?) -> Unit): RtcLink {
             val link = RtcLink(listener, "rtc-${++counter}")
             link.rtcId = rtcCreateOffer(
-                { _, offer -> onOffer(link, offer.takeIf { it.isNotEmpty() }?.let { OFFER_PREFIX + it }) },
+                { _, offer -> if (!link.isClosed) onOffer(link, offer.takeIf { it.isNotEmpty() }?.let { OFFER_PREFIX + it }) },
                 { link.onOpen() },
                 { t -> link.onText(t) },
                 { link.onClosed() }
@@ -77,7 +82,7 @@ class RtcLink private constructor(
             val clean = offerCode.trim().substringAfter(OFFER_PREFIX)
             link.rtcId = rtcAcceptOffer(
                 clean,
-                { _, answer -> onAnswer(link, answer.takeIf { it.isNotEmpty() }?.let { ANSWER_PREFIX + it }) },
+                { _, answer -> if (!link.isClosed) onAnswer(link, answer.takeIf { it.isNotEmpty() }?.let { ANSWER_PREFIX + it }) },
                 { link.onOpen() },
                 { t -> link.onText(t) },
                 { link.onClosed() }

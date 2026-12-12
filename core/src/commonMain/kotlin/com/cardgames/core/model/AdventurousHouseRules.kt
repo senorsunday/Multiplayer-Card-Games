@@ -4,6 +4,8 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
+import com.cardgames.core.engine.TableEngine
+import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.*
 
@@ -136,10 +138,25 @@ object AdventurousHouseRules {
             )
             else -> listOf(DeckSystemIds.FRENCH_52, DeckSystemIds.FRENCH_54_JOKERS)
         }
+        val engine = TableEngineRouting.engineFor(preset)
+        val usable = when (engine) {
+            // Go Fish books need every rank in four suits with no Jokers.
+            TableEngine.GO_FISH ->
+                candidates.filterNot { it == DeckSystemIds.FRENCH_54_JOKERS || it == DeckSystemIds.FIVE_SUIT_65 }
+            // Truco's card hierarchy only covers the Spanish-suited pack it is native to.
+            TableEngine.TRUCO -> emptyList()
+            // Sevens-style rows open on the anchor rank, so the deck must contain it.
+            TableEngine.SEVENS -> candidates.filter { id ->
+                id == nativeId || DeckSystems.get(id).buildSinglePack(0, 0).any { card ->
+                    LayoutAddingEngine.sevensLayoutRank(card, preset.defaultRuleset) == preset.defaultRuleset.intRule("anchorRank", 7)
+                }
+            }
+            else -> candidates
+        }
         val byId = STANDARD_COMPATIBLE_SWAPS.associateBy { it.deckSystemId }
         val result = linkedMapOf<String, DeckSwapOption>()
         result[nativeId] = nativeOption
-        for (id in candidates) {
+        for (id in usable) {
             // Skip decks that lack the suits the preset scores (e.g. Hearts on a Latin pack).
             if (!defaultSuitsForDeck(id).containsAll(requiredSuits)) continue
             byId[id]?.let { if (id !in result) result[id] = it }
@@ -157,8 +174,8 @@ object AdventurousHouseRules {
             RealTimeReflexEngine.FAMILY_ID
         ) && preset.id !in REVERSE_RANK_UNSUPPORTED_PRESETS
 
-    /** Presets whose special trump hierarchy does not invert cleanly (Doppelkopf's ordinary trumps). */
-    private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf")
+    /** Presets whose special hierarchy does not invert cleanly (Doppelkopf's ordinary trumps, Guan Dan's tubes). */
+    private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf", "guan-dan")
 
     /**
      * Descriptor for an individual suit available in the Adventurous "Custom Suits" picker.

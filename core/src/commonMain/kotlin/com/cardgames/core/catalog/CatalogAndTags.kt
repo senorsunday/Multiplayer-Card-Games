@@ -349,7 +349,8 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
                 indexedAliases = indexedAliases
             )
         }
-        indexByLocale[effectiveLocale] = built
+        // An English fallback (translation still loading) is not cached under the selected locale.
+        if (localizedBundle == null || localizedBundle.locale == effectiveLocale) indexByLocale[effectiveLocale] = built
         return built
     }
 
