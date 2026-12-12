@@ -892,10 +892,11 @@ class MultiplayerSessionCoordinator(
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
-                // Only a returning Player rejoins the Player roster; a Spectator's resync leaves it alone.
-                val ownsSeat = activeSeats.any { !it.isAi && it.peerId == msg.peerId }
                 // Under the takeover lock, so an expiring grace timer can't re-hold the Seat after this.
                 synchronized(takeoverLock) {
+                    // Only a returning Player rejoins the Player roster; a Spectator's resync leaves it alone.
+                    // Read here, with the drop and any reassignment it races settled under this same lock.
+                    val ownsSeat = activeSeats.any { !it.isAi && it.peerId == msg.peerId }
                     // As for a greeting: only a Player (not a Spectator) who reaches us now returns to
                     // their Seat. Anyone else's resync just gets a view: their drop and its grace stand.
                     val returningPlayer = ownsSeat && stillReaches(msg.peerId) &&
