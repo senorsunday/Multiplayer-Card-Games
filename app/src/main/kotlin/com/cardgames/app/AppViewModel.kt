@@ -1886,7 +1886,7 @@ class AppViewModel(
             turnCodeSeats = hub.turnCodeSeats(),
             localSeats = hub.localSeats(),
             waitingSeats = hub.awaitingSeats(),
-            ownedWaitingSeats = hub.awaitingSeats().filterTo(linkedSetOf()) { hub.ownerOf(it) != null },
+            ownedWaitingSeats = hub.releasableSeats(),
             failedSeats = hub.connections().filterValues { kind -> MixedSeatHub.liveTransportFor(kind)?.let { it in failedSeatTransports } == true }.keys
         )
     }
@@ -2030,7 +2030,7 @@ class AppViewModel(
         if (_uiState.value.screen !is AppScreen.ActiveTable) return
         if (!sessionCoordinator.roomState.value.isHost) return
         val released = hub.releaseSeat(seatIndex) ?: return
-        sessionCoordinator.cancelPendingTakeover(released)
+        if (released.isNotEmpty()) sessionCoordinator.cancelPendingTakeover(released)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
     }
@@ -2123,6 +2123,9 @@ class AppViewModel(
         if (!verified) return reject("That turn code's signature doesn't check out.")
         val seat = mixedTurnCodeSeatOnTurn() ?: return reject("No turn-code Player is on turn right now.")
         val name = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
+        if (hub.isHeldForItsPlayer(seat)) {
+            return reject("$name's Seat is kept for its Player. Let someone else take it first, in Seat Connections.")
+        }
         val known = hub.ownerOf(seat)
         if (known != null && known != packet.senderPeerId) {
             // A verified reply from a new key: ask, don't refuse outright (a restore makes a new key).
@@ -3708,7 +3711,7 @@ class AppViewModel(
             // A Seat that still has its Player (it switched here from another connection) waits for
             // the Hub to let someone else take it: the table PIN alone doesn't hand over a Player's Seat.
             !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST &&
-                hub.ownerOf(seat.seatIndex) == null
+                hub.ownerOf(seat.seatIndex) == null && !hub.isHeldForItsPlayer(seat.seatIndex)
         } ?: (!seat.isAi &&
             seat.peerId != _uiState.value.profile.publicKeyHex &&
             (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
@@ -4270,6 +4273,9 @@ class AppViewModel(
         val seat = controller.seats.firstOrNull { it.seatIndex == packet.seatIndex && !it.isAi }
             ?: return reject("That reply is for a Seat no Player holds.")
         if (seat.seatIndex == hubOwnSeat(controller)) return reject("That reply is for your own Seat.")
+        // Every reply must be signed, the first one too: it binds the signer to the Seat, and an
+        // unsigned one could come from anyone who knows the position.
+        if (!verified) return reject("That reply isn't signed, so it can't be checked.")
         val key = controller.matchId to seat.seatIndex
         val bound = seat.peerId.takeIf { PeerChannelCrypto.isValidEd25519Hex(it) } ?: turnReplySigners[key]
         if (bound != null && !verified) {
@@ -4597,12 +4603,20 @@ class AppViewModel(
         // A returning Player gets their Seat back and a Seat View of it; anyone else a Spectator's view.
         // Nobody gets the deal seed.
         // Only a Player back as a Player (the coordinator cleared their drop) takes their Seat from the AI.
-        val room = sessionCoordinator.roomState.value
-        val returning = fromPeerId !in room.disconnectedPeerIds && room.spectators.none { it.peerId == fromPeerId }
-        val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }?.takeIf { returning }
-        if (seat != null) {
-            controller.setSeatBotTakeover(seat.seatIndex, holding = false)
-            sessionCoordinator.broadcastBotTakeover(controller.matchId, seat.seatIndex, botHolding = false)
+        // Under the table locks, against the table on screen now: a rebuild for another Seat can't
+        // replace it meanwhile and carry the old hold onto its successor.
+        withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+                    ?.takeIf { it.matchId == req.matchId } ?: return@withTakeoverLock
+                val room = sessionCoordinator.roomState.value
+                val returning = fromPeerId !in room.disconnectedPeerIds && room.spectators.none { it.peerId == fromPeerId }
+                val seat = current.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }?.takeIf { returning }
+                if (seat != null) {
+                    current.setSeatBotTakeover(seat.seatIndex, holding = false)
+                    sessionCoordinator.broadcastBotTakeover(current.matchId, seat.seatIndex, botHolding = false)
+                }
+            }
         }
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
         publishSeatViews(resendTo = setOf(fromPeerId))
