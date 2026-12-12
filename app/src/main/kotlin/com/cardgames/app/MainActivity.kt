@@ -619,8 +619,8 @@ class MainActivity : ComponentActivity() {
                                 // The displayed countdown and the expiry effect share one turn identity and one
                                 // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
-                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections)
-                                val timerTurnActionCount = controller.currentActionHistory().size
+                                val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections, state.roomState.disconnectedPeerIds)
+                                val timerTurnActionCount = controller.currentActionCount()
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
                                     snap.dealNumber,
@@ -991,6 +991,7 @@ class MainActivity : ComponentActivity() {
                             botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),
                             onLetAiHold = { seatIdx, holding -> viewModel.letAiHoldSeat(seatIdx, holding) },
                             onRetryFailed = { viewModel.retryFailedSeatConnections() },
+                            onReleaseSeat = { seatIdx -> viewModel.releaseMixedSeat(seatIdx) },
                             onOpenSendTurn = {
                                 showSeatConnectionsDialog = false
                                 showSendTurnDialog = true
@@ -1092,16 +1093,27 @@ class MainActivity : ComponentActivity() {
                     // Import Async Turn / Invite Dialog
                     if (showImportTurnDialog) {
                         ImportTurnMessageDialog(
-                            onImportRaw = { raw ->
+                            onImportRaw = { raw, report ->
                                 // A pasted invite that needs discovery permissions goes through the same
                                 // permission prompt as a scanned one; turn codes import without a prompt.
+                                // The form stays open (text kept) until the prompt and the import finish.
                                 val invite = JoinInviteCodec.extractCode(raw)?.let { runCatching { JoinInviteCodec.decode(it) }.getOrNull() }
                                 val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
                                 if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
-                                    handleRawPayloadWithPermission(raw, false)
-                                    AppViewModel.RawImportResult.Imported("Asking for permission to join…")
+                                    permissionGate.runWithPermissions(
+                                        permissions = perms,
+                                        onDenied = { missing ->
+                                            report(AppViewModel.RawImportResult.Rejected(
+                                                "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                                            ))
+                                        },
+                                        onGranted = {
+                                            viewModel.clearPermissionNotice()
+                                            report(viewModel.importRawPayload(raw))
+                                        }
+                                    )
                                 } else {
-                                    viewModel.importRawPayload(raw)
+                                    report(viewModel.importRawPayload(raw))
                                 }
                             },
                             onScanQr = {
@@ -1237,6 +1249,29 @@ class MainActivity : ComponentActivity() {
                                 OutlinedButton(onClick = { pendingUsbHostConfirm.value = false }) {
                                     Text("Cancel")
                                 }
+                            }
+                        )
+                    }
+
+                    // A Player's turn code is signed by a new key (restored or reinstalled app): ask first.
+                    state.pendingKeyChange?.let { change ->
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { viewModel.declinePendingKeyChange() },
+                            title = { Text("${change.displayName} has a new key") },
+                            text = {
+                                Text(
+                                    "This turn code is signed by a key this table doesn't know for ${change.displayName}. " +
+                                        "That happens when their app was restored from a backup or reinstalled. " +
+                                        "Ask ${change.displayName} (by call or in person) to open Profile and read their device ID. " +
+                                        "Accept only if it starts with:\n\n${change.newKeyCode}"
+                                )
+                            },
+                            confirmButton = {
+                                Button(onClick = { viewModel.acceptPendingKeyChange() }) { Text("It matches, accept") }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
                             }
                         )
                     }

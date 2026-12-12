@@ -307,6 +307,9 @@ class RemoteRelayTransport(
 
     fun safetyCodeForPeer(peerId: String): String? = peerSafetyCodes[peerId]
 
+    /** The relay key currently installed for [peerId], for tests. */
+    internal fun installedRelayKeyForPeer(peerId: String): String? = relayPeerPubKeys[peerId]
+
     fun allSafetyCodes(): Map<String, String> = peerSafetyCodes.toMap()
 
     fun setConnectionListener(listener: (String, Boolean) -> Unit) {

@@ -12,6 +12,7 @@ import com.cardgames.core.protocol.InMemoryTransportHub
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import org.junit.Assert.*
+import com.cardgames.core.multiplayer.ConnectionEvent
 import org.junit.Test
 import java.nio.file.Files
 
@@ -120,6 +121,78 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aPinnedPlayerIsHeardAndReachedOnlyOnTheirOwnConnection() {
+        val lan = InMemoryTransportHub(starHostPeerId = "hub")
+        val usb = InMemoryTransportHub(starHostPeerId = "hub")
+        val composite = CompositePeerTransport("hub")
+        composite.addMember(TransportChannelKind.LOCAL_LAN, lan.createTransport("hub"))
+        composite.addMember(TransportChannelKind.USB_DIRECT, usb.createTransport("hub"))
+        val got = mutableListOf<Pair<String, TransportChannelKind?>>()
+        composite.setMessageListener { from, _ -> got += from to composite.kindOf(from) }
+        val bob = lan.createTransport("bob")
+        val impostor = usb.createTransport("bob")
+        val bobGot = mutableListOf<TableMessage>()
+        val impostorGot = mutableListOf<TableMessage>()
+        bob.setMessageListener { _, m -> bobGot += m }
+        impostor.setMessageListener { _, m -> impostorGot += m }
+        val move = TableMessage.SeatMove("m", 1, 1, "ACT:1:X")
+
+        bob.broadcast(move)
+        composite.pinRoute("bob", TransportChannelKind.LOCAL_LAN)
+        // Another connection claiming Bob's key is neither heard nor sent his Seat's private traffic.
+        impostor.broadcast(move)
+        assertEquals(1, got.size)
+        assertEquals(TransportChannelKind.LOCAL_LAN, composite.kindOf("bob"))
+        composite.sendToPeer("bob", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertEquals(1, bobGot.size)
+        assertTrue(impostorGot.isEmpty())
+
+        // A link claiming a Seat's placeholder as its key is neither heard nor reached.
+        val squatter = usb.createTransport("awaiting-seat-2")
+        val squatterGot = mutableListOf<TableMessage>()
+        squatter.setMessageListener { _, m -> squatterGot += m }
+        squatter.broadcast(move)
+        assertEquals(1, got.size)
+        assertNull(composite.kindOf("awaiting-seat-2"))
+        composite.sendToPeer("awaiting-seat-2", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertTrue(squatterGot.isEmpty())
+
+        // Once his Seat moves on, Bob may be admitted on another connection again.
+        composite.unpinRoute("bob")
+        impostor.broadcast(move)
+        assertEquals(2, got.size)
+        assertEquals(TransportChannelKind.USB_DIRECT, composite.kindOf("bob"))
+    }
+
+    @Test
+    fun clearingPinsInTheLobbyLetsAPlayerRejoinOnAnotherConnection() {
+        val lan = InMemoryTransportHub(starHostPeerId = "hub")
+        val relay = InMemoryTransportHub(starHostPeerId = "hub")
+        val composite = CompositePeerTransport("hub")
+        composite.addMember(TransportChannelKind.LOCAL_LAN, lan.createTransport("hub"))
+        composite.addMember(TransportChannelKind.INTERNET_WEBRTC, relay.createTransport("hub"))
+        val got = mutableListOf<String>()
+        composite.setMessageListener { from, _ -> got += from }
+        val bobLan = lan.createTransport("bob")
+        val move = TableMessage.SeatMove("m", 1, 1, "ACT:1:X")
+        bobLan.broadcast(move)
+        composite.pinRoute("bob", TransportChannelKind.LOCAL_LAN)
+        // Bob's Wi-Fi link drops after the Match; the table returns to its lobby.
+        lan.simulateDisconnect("bob")
+        composite.clearPins()
+        // The old pinned route is forgotten, not left to steer startup back to Wi-Fi.
+        assertNull(composite.kindOf("bob"))
+        val bobRelay = relay.createTransport("bob")
+        val bobRelayGot = mutableListOf<TableMessage>()
+        bobRelay.setMessageListener { _, m -> bobRelayGot += m }
+        bobRelay.broadcast(move)
+        assertEquals(listOf("bob", "bob"), got)
+        assertEquals(TransportChannelKind.INTERNET_WEBRTC, composite.kindOf("bob"))
+        composite.sendToPeer("bob", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertEquals(1, bobRelayGot.size)
+    }
+
+    @Test
     fun mixedSeatHubBindsPeersToSeatsOnTheirOwnTransport() {
         val hub = MixedSeatHub(
             mapOf(
@@ -144,6 +217,122 @@ class MixedSeatConnectionsTest {
         assertTrue(MixedSeatHub.isMixed(hub.connections()))
         assertFalse(MixedSeatHub.isMixed(mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.PASS_AND_PLAY)))
         assertEquals(PlayMode.PASS_AND_PLAY, MixedSeatHub.controllerPlayMode(hub.connections()))
+    }
+
+    @Test
+    fun anUnfitClaimDoesNotTakeAnotherGuestsClaimedSeat() {
+        val hub = MixedSeatHub(
+            mapOf(
+                0 to ConnectionKind.PASS_AND_PLAY,
+                1 to ConnectionKind.SAME_WIFI,
+                2 to ConnectionKind.SAME_WIFI
+            ),
+            PlayTempo.TURN_BASED
+        )
+        // Ann claimed the Local Seat 0, which a Wi-Fi device can't take; Ben claimed Seat 2.
+        assertNull("A claim that doesn't fit binds nothing", hub.bindLivePeer("ann", TransportChannelKind.LOCAL_LAN, preferredSeat = 0, fallback = false))
+        assertEquals(2, hub.bindLivePeer("ben", TransportChannelKind.LOCAL_LAN, preferredSeat = 2, fallback = false))
+        // Ann then takes what's left on her connection.
+        assertEquals(1, hub.bindLivePeer("ann", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
+    fun aSeatThatSwitchesConnectionsWaitsForItsOwnPlayer() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.SAME_WIFI),
+            PlayTempo.TURN_BASED
+        )
+        assertEquals(1, hub.bindLivePeer("bob", TransportChannelKind.LOCAL_LAN))
+        // Bob's Seat moves to the room-code relay; Mallory, also in the room, greets first.
+        assertTrue(hub.requestSwitch(1, ConnectionKind.RELAY_ROOM_CODE, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertNull("another key doesn't take Bob's Seat", hub.bindLivePeer("mallory", TransportChannelKind.INTERNET_WEBRTC))
+        assertNull("nor by claiming it", hub.bindLivePeer("mallory", TransportChannelKind.INTERNET_WEBRTC, preferredSeat = 1))
+        assertEquals("Bob gets his Seat back on the new connection", 1, hub.bindLivePeer("bob", TransportChannelKind.INTERNET_WEBRTC))
+        // Handing the Seat to someone else is the Hub's explicit choice.
+        assertTrue(hub.rebindSeatOwner(1, "bob", "mallory"))
+        assertEquals("mallory", hub.ownerOf(1))
+    }
+
+    @Test
+    fun aPlayersSeatMovedToTheBrowserHostIsHandedOnOnlyByTheHub() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.SAME_WIFI),
+            PlayTempo.TURN_BASED
+        )
+        assertEquals(1, hub.bindLivePeer("bob", TransportChannelKind.LOCAL_LAN))
+        assertEquals(2, hub.bindLivePeer("cara", TransportChannelKind.LOCAL_LAN))
+        assertNull("a connected Player's Seat can't be released", hub.releaseSeat(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.WIFI_BROWSER_HOST, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        // The Seat still has Bob, so the table PIN alone doesn't let a browser take it.
+        assertEquals("bob", hub.ownerOf(1))
+        assertNull("the Hub's own Seat is never released", hub.releaseSeat(MixedSeatHub.HUB_SEAT))
+        assertEquals("bob", hub.releaseSeat(1))
+        assertNull(hub.ownerOf(1))
+        assertTrue("the Seat still waits for whoever joins it next", 1 in hub.awaitingSeats())
+        assertNull("releasing twice changes nothing", hub.releaseSeat(1))
+        assertEquals("cara keeps her Seat", "cara", hub.ownerOf(2))
+    }
+
+    @Test
+    fun aBrowserPlayersSeatSwitchedAwayFromTheBrowserHostIsHandedOnOnlyByTheHub() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertNull("the first device to join doesn't take the browser Player's Seat", hub.bindLivePeer("mallory", TransportChannelKind.LOCAL_LAN))
+        assertTrue("the Hub can hand it on", 1 in hub.releasableSeats())
+        assertEquals("", hub.releaseSeat(1))
+        assertFalse(hub.isHeldForItsPlayer(1))
+        assertEquals("once released, whoever joins next takes it", 1, hub.bindLivePeer("dan", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
+    fun aKeptBrowserSeatSwitchedBackGoesToItsBrowserPlayerAgain() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.WIFI_BROWSER_HOST, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        hub.returnToItsBrowserPlayer(1)
+        assertFalse(hub.isHeldForItsPlayer(1))
+        assertFalse("their browser holds it again, so it isn't waiting", 1 in hub.awaitingSeats())
+    }
+
+    @Test
+    fun aBrowserSeatEmptiedByAStoppedBrowserHostIsStillKeptOnASwitch() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST, 2 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.markBrowserSeatsWaiting())
+        assertTrue("a browser can still rejoin it with the table PIN", 1 in hub.awaitingSeats())
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.requestSwitch(2, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertFalse("a Seat no browser ever joined stays open", hub.isHeldForItsPlayer(2))
+        assertEquals("the first device takes only the open Seat", 2, hub.bindLivePeer("mallory", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
+    fun aBrowserPlayersSeatSwitchedToTurnCodesIsntTakenByTheFirstSigner() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        val turnCode = ConnectionKind.availableOn(com.cardgames.core.multiplayer.ClientPlatform.ANDROID, PlayTempo.TURN_BASED)
+            .first { it.cadence == com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN }
+        assertTrue(hub.requestSwitch(1, turnCode, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertFalse(hub.bindTurnCodeSigner(1, "mallory"))
+        assertEquals("", hub.releaseSeat(1))
+        assertTrue(hub.bindTurnCodeSigner(1, "dan"))
     }
 
     @Test
@@ -334,6 +523,151 @@ class MixedSeatConnectionsTest {
             assertTrue(notOnTurn in host.table().botHeldSeats)
 
             assertNotNull("Seat 1 can't leave this device", host.requestSeatConnectionSwitch(0, ConnectionKind.SAME_WIFI))
+        } finally {
+            dirs.forEach { it.deleteRecursively() }
+        }
+    }
+
+    @Test
+    fun theTablePinAloneDoesntHandABrowserGuestAPlayersSwitchedSeat() {
+        val lan = InMemoryTransportHub()
+        val factory = FakeHubFactory(mapOf(TransportChannelKind.LOCAL_LAN to lan))
+        val host = newViewModel("Alice", factory)
+        val bob = newViewModel("Bob")
+        try {
+            val preset = host.registry.getPreset("whist")!!
+            val seats = listOf(Seat(0, host.id(), "Alice"), Seat(1, "", "Bob"), Seat(2, "", "Cy"), Seat(3, "", "Di"))
+            val kinds = mapOf(1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.PASS_AND_PLAY, 3 to ConnectionKind.PASS_AND_PLAY)
+            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, kinds))
+            joinAsGuest(bob, lan, TransportChannelKind.LOCAL_LAN, host.id(), host.sessionCoordinator.roomState.value.roomCode)
+            assertEquals(bob.id(), host.table().seats[1].peerId)
+            // Play on until Bob isn't on turn, so his Seat can move to the Browser Host at once.
+            var guard = 0
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 6) assertTrue(guestMove(bob))
+            // A rule change approved mid-deal waits for the next deal; the switch's rebuild keeps it waiting.
+            val live = host.table().ruleset
+            host.table().applyUpdatedRulesetForNextDeal(live.copy(houseRules = live.houseRules + ("test-pending-rule" to "on")))
+            val pending = host.table().pendingRuleset
+            assertNotNull(pending)
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+            assertEquals(ConnectionKind.WIFI_BROWSER_HOST, host.uiState.value.seatConnections!!.connections[1])
+            assertEquals(pending, host.table().pendingRuleset)
+            assertEquals("the deal in progress keeps its rules", live, host.table().ruleset)
+            assertEquals(setOf(1), host.uiState.value.seatConnections!!.ownedWaitingSeats)
+
+            // Someone who knows the table PIN joins from a browser: Bob's Seat, and his hand, stay his.
+            val bridge = host.browserHostBridgeForTest()
+            val refused = bridge.joinBrowserPlayer("Mallory", null)
+            assertFalse("no Seat for a PIN-only guest", refused.ok)
+            assertNull(refused.token)
+            assertFalse(1 in host.uiState.value.webHostPlayers)
+
+            // The Hub lets someone else take it: now the next browser guest gets Seat 1 and its view.
+            host.releaseMixedSeat(1)
+            assertTrue(host.uiState.value.seatConnections!!.ownedWaitingSeats.isEmpty())
+            assertTrue("Bob's key holds no Seat on the table either", host.table().seats.none { it.peerId == bob.id() })
+            val joined = bridge.joinBrowserPlayer("Mallory", null)
+            assertTrue(joined.ok)
+            assertEquals(1, joined.seatIndex)
+            val (seat, table) = bridge.seatAndTableForToken(joined.token!!)!!
+            assertEquals(1, seat.first)
+            assertNotNull(table)
+
+            // The Seat moves on: Mallory's token grants nothing now, and the PIN-less token gets no
+            // fresh Seat. But it is parked, not revoked, so her page keeps it for the Seat's return.
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 12) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.SAME_WIFI))
+            assertNull(bridge.resolveSeatForToken(joined.token!!))
+            assertNull("a parked token sees no hand", bridge.seatAndTableForToken(joined.token!!))
+            assertTrue(bridge.isParkedToken(joined.token!!))
+            assertEquals(null to true, bridge.seatTableOrParked(joined.token!!))
+            val stale = bridge.joinBrowserPlayer("Mallory", joined.token, pinVerified = false)
+            assertFalse(stale.ok)
+            assertNull(stale.token)
+            // Switched back to the Browser Host, the Seat is Mallory's again through the same token.
+            // Her page polls /api/state throughout: every answer has her Seat or says the token is
+            // parked, never neither (which would make the page drop the token).
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 18) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            val server = com.cardgames.app.network.LocalWebHostServer(indexHtmlProvider = { ByteArray(0) }, bridge = bridge)
+            val started = java.util.concurrent.CountDownLatch(1)
+            val port = java.util.concurrent.atomic.AtomicInteger(-1)
+            server.start(preferredPort = 0, bindAddress = java.net.InetAddress.getByName("127.0.0.1"),
+                onStarted = { p, _ -> port.set(p); started.countDown() }, onError = { started.countDown() })
+            try {
+                assertTrue(started.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                assertTrue(port.get() > 0)
+                fun pollState(): org.json.JSONObject {
+                    val conn = java.net.URL("http://127.0.0.1:${port.get()}/api/state?token=${joined.token}")
+                        .openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 3000
+                    conn.readTimeout = 3000
+                    return org.json.JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                }
+                val whileParked = pollState()
+                assertTrue(whileParked.isNull("seatIndex"))
+                assertTrue(whileParked.getBoolean("parked"))
+                assertFalse("a parked token sees no hand", whileParked.optJSONObject("match")?.has("handCards") == true &&
+                    whileParked.getJSONObject("match").getJSONArray("handCards").length() > 0)
+                val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+                val neither = java.util.concurrent.atomic.AtomicInteger(0)
+                val polls = java.util.concurrent.atomic.AtomicInteger(0)
+                val pollError = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+                val poller = Thread {
+                    try {
+                        while (!stop.get()) {
+                            val st = pollState()
+                            polls.incrementAndGet()
+                            if (st.isNull("seatIndex") && !st.getBoolean("parked")) neither.incrementAndGet()
+                        }
+                    } catch (t: Throwable) {
+                        pollError.set(t)
+                    }
+                }.apply { start() }
+                fun awaitPolls(target: Int) {
+                    val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10)
+                    while (polls.get() < target && pollError.get() == null && System.nanoTime() < deadline) Thread.sleep(5)
+                    pollError.get()?.let { throw AssertionError("polling /api/state failed", it) }
+                    assertTrue("the page kept polling", polls.get() >= target)
+                }
+                try {
+                    awaitPolls(3)
+                    assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+                    awaitPolls(polls.get() + 3)
+                } finally {
+                    stop.set(true)
+                    poller.join(5000)
+                }
+                pollError.get()?.let { throw AssertionError("polling /api/state failed", it) }
+                assertEquals("no poll answered with neither a Seat nor parked", 0, neither.get())
+                val back = pollState()
+                assertEquals(1, back.getInt("seatIndex"))
+                assertFalse(back.getBoolean("parked"))
+            } finally {
+                server.stop()
+            }
+            assertEquals(1, bridge.resolveSeatForToken(joined.token!!)?.first)
+            assertFalse(bridge.isParkedToken(joined.token!!))
+
+            // Parked again, then the Browser Host stops and the token is gone. Back on the Browser
+            // Host nothing proves who its Player is, so the PIN alone doesn't open it: the Seat stays
+            // kept until the Hub hands it on.
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 24) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.SAME_WIFI))
+            assertTrue(bridge.isParkedToken(joined.token!!))
+            host.stopLocalWebHost()
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 30) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+            assertEquals(setOf(1), host.uiState.value.seatConnections!!.ownedWaitingSeats)
+            assertFalse(host.browserHostBridgeForTest().joinBrowserPlayer("Eve", null).ok)
+            host.releaseMixedSeat(1)
+            assertTrue(host.uiState.value.seatConnections!!.ownedWaitingSeats.isEmpty())
+            val rejoined = host.browserHostBridgeForTest().joinBrowserPlayer("Mallory", null)
+            assertTrue(rejoined.ok)
+            assertEquals(1, rejoined.seatIndex)
+
+            // A per-player table isn't saved for Resume: a saved match would lose its connections.
+            host.autoSaveActiveMatchIfNeeded()
+            assertTrue(host.uiState.value.pausedMatches.none { it.matchId == host.table().matchId })
         } finally {
             dirs.forEach { it.deleteRecursively() }
         }

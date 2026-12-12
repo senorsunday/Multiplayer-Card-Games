@@ -193,14 +193,22 @@ class WebAppState {
             return
         }
         val target = seq
+        // The browser's history menu can jump several entries at once: take that many steps, so the
+        // screen shown is the one that entry was for. A live table still asks before it's left, and
+        // that question ends the walk there.
         when {
             target < currentSeq -> {
+                val steps = currentSeq - target
                 currentSeq = target
-                back()
+                for (i in 0 until steps) {
+                    back()
+                    if (confirmLeaveTable) break
+                }
             }
             target > currentSeq -> {
+                val steps = target - currentSeq
                 currentSeq = target
-                forward()
+                repeat(steps) { forward() }
             }
         }
     }

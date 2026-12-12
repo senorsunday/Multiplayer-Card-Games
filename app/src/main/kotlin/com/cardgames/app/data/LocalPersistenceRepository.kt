@@ -61,6 +61,8 @@ interface AppPersistenceGateway {
     fun loadCustomGameNames(): Map<String, String> = emptyMap()
     fun saveCustomGameNames(names: Map<String, String>) {}
     fun rebindPausedMatchesPeerId(oldPeerId: String, newPeerId: String) {}
+    /** Retries a recorded paused-match rebind for [currentPublicKeyHex]; true if it's still unfinished. */
+    fun hasUnfinishedRebind(currentPublicKeyHex: String): Boolean = false
     /** Replaces the local identity and rebinds paused-match seats from [oldPublicKeyHex] to the new key. */
     fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
         saveProfile(replacement)
@@ -204,29 +206,50 @@ class LocalPersistenceRepository(
     }
 
     /**
-     * Records an old-to-new identity mapping BEFORE the new identity is committed, so the paused-match
-     * rebind can be retried on a later launch if it fails or the process stops in between.
+     * The rebind journal: every identity key this profile has had whose paused-match Seats may still
+     * name it. Keys are added BEFORE a new identity is committed, and the journal is cleared only once
+     * every listed key's Seats have moved to the current key AND profile.json names that key, so a
+     * failure or a backup taken at any point in between can still be repaired (also on restore).
      */
+    private fun readRebindJournal(): List<String> {
+        if (!pendingRebindFile.exists()) return emptyList()
+        val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
+            ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptyList()
+        val arr = obj.optJSONArray("keys") ?: return emptyList()
+        return (0 until arr.length()).map { arr.optString(it, "") }.filter { it.isNotBlank() }
+    }
+
     private fun beginPendingRebind(oldPeerId: String, newPeerId: String) {
+        val keys = (readRebindJournal() + oldPeerId + newPeerId).distinct()
         writeAtomically(pendingRebindFile, JSONObject().apply {
-            put("old", oldPeerId)
-            put("new", newPeerId)
+            put("keys", org.json.JSONArray(keys))
         }.toString())
     }
 
-    /** Retries a recorded rebind for [currentPeerId]; clears the record only once the rebind has succeeded. */
+    private fun profileJsonPublicKey(): String? =
+        readBoundedText(profileFile, MAX_SMALL_FILE_BYTES)
+            ?.let { runCatching { JSONObject(it).optString("publicKeyHex", "") }.getOrNull() }
+
+    /**
+     * Moves paused-match Seats of every journaled key to [currentPeerId]. Clears the journal only once
+     * all of them succeeded and profile.json names [currentPeerId]; otherwise it stays for a retry.
+     */
     private fun completePendingRebind(currentPeerId: String) {
-        if (!pendingRebindFile.exists()) return
-        val obj = readBoundedText(pendingRebindFile, MAX_SMALL_FILE_BYTES)
-            ?.let { runCatching { JSONObject(it) }.getOrNull() }
-        val oldPeer = obj?.optString("old", "").orEmpty()
-        val newPeer = obj?.optString("new", "").orEmpty()
-        if (obj != null && oldPeer.isNotBlank() && newPeer == currentPeerId) {
-            val rebound = runCatching { rebindPausedMatchesPeerId(oldPeer, newPeer) }.isSuccess
-            if (!rebound) return
+        val keys = readRebindJournal()
+        if (keys.isEmpty()) {
+            if (pendingRebindFile.exists()) runCatching { pendingRebindFile.delete() }
+            return
         }
-        // Either the rebind succeeded, or the recorded identity was never committed (nothing to rebind).
+        val allMoved = keys.filter { it != currentPeerId }
+            .map { runCatching { rebindPausedMatchesPeerId(it, currentPeerId) }.isSuccess }
+            .all { it }
+        if (!allMoved || profileJsonPublicKey() != currentPeerId) return
         runCatching { pendingRebindFile.delete() }
+    }
+
+    override fun hasUnfinishedRebind(currentPublicKeyHex: String): Boolean {
+        completePendingRebind(currentPublicKeyHex)
+        return pendingRebindFile.exists()
     }
 
     override fun rotateIdentity(oldPublicKeyHex: String, replacement: PlayerProfile) {
@@ -237,7 +260,8 @@ class LocalPersistenceRepository(
         try {
             saveProfile(replacement)
         } catch (e: ProfileMetadataWriteException) {
-            // The new key is committed: finish the rebind, then report the profile.json failure.
+            // The new key is committed: rebind now. The journal stays while profile.json names the
+            // old key, so a backup taken meanwhile can still map both keys to a restored one.
             completePendingRebind(newPub)
             throw e
         }
@@ -335,6 +359,8 @@ class LocalPersistenceRepository(
                 // mint a fresh device-bound keypair while preserving displayName & avatar,
                 // and rebind restored paused-match seats from the backed-up publicKeyHex.
                 val regenerated = Ed25519.createProfile(displayName).copy(avatarColorHex = avatarColorHex)
+                // The journal (backed up with this store) may list keys rotated since profile.json was
+                // written; rotateIdentity adds this one and moves all of them to the new key.
                 rotateIdentity(filePublicKey, regenerated)
                 return regenerated
             }

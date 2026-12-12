@@ -177,7 +177,10 @@ object MessageTurnCodec {
      * becomes `MCGT2Q:` + Base45, about 23% denser in a QR code. Anything else is returned as is.
      */
     fun qrPayload(text: String): String {
-        val code = TOKEN_REGEX.find(text)?.value ?: return text
+        // Same link-first choice as [extractCode], so a code-like player name can't take the QR's place.
+        val code = LINK_TOKEN_REGEX.find(text)?.groupValues?.get(1)
+            ?: TOKEN_REGEX.find(text)?.value
+            ?: return text
         val bytes = runCatching { Base64Url.decode(code.removePrefix(PREFIX)) }.getOrNull() ?: return text
         return QR_PREFIX + Base45.encode(bytes)
     }

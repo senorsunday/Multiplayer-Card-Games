@@ -221,7 +221,10 @@ class UsbDirectTransport(
 
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
         val usbIp = detectUsbOnlyInterfaceIp()
-        if (usbIp == null && connectedUsbAccessory() == null) {
+        // The accessory found now is the one asked for and opened below: a second lookup could find
+        // none (cable pulled) and leave a loopback host that never reports ready or failed.
+        val accessory = connectedUsbAccessory()
+        if (usbIp == null && accessory == null) {
             // Loopback alone can't be reached from another phone: don't report a room nobody can join.
             stop()
             onError("No USB connection found. Turn on USB tethering, or connect the other phone by cable, then try again.")
@@ -252,7 +255,7 @@ class UsbDirectTransport(
         onStatusUpdate("USB Direct hosting on $bindIp:$actualPort")
         if (usbIp != null) onReady()
         // Ask for the accessory only once the socket is bound, so readiness follows a working host.
-        connectedUsbAccessory()?.let { acc ->
+        accessory?.let { acc ->
             requestUsbAccessoryPermission(
                 accessory = acc,
                 onGranted = {
@@ -292,6 +295,9 @@ class UsbDirectTransport(
             onError("USB worker pool saturated")
             return -1
         }
+        // A permission already granted runs its callback before we get here; if that failed and
+        // stopped the host, say so instead of returning a port for a stopped listener.
+        if (!running || srv.isClosed) return -1
         return actualPort
     }
 

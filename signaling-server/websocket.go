@@ -50,6 +50,8 @@ type wsConn struct {
 	closeSent   bool // guarded by writeMu: a Close frame went out, so nothing may follow it
 	isClient    bool
 	readTimeout time.Duration
+	// onPong, when set (tests only, before reading starts), sees each Pong frame this side reads.
+	onPong func(payload []byte)
 
 	// Server-side outbound queue (nil for client connections). Every server-originated text frame goes
 	// through it so one stalled socket never delays deliveries to other sockets, and frames reach the
@@ -285,6 +287,9 @@ func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 			controlCount++
 			if controlCount > maxControlFramesPerRead {
 				return nil, ErrTooManyControlFrames
+			}
+			if c.onPong != nil {
+				c.onPong(payload)
 			}
 			continue
 		case opCloseFrame:

@@ -61,26 +61,23 @@ fun MatchSyncMethodDialog(
     var connectingTo by remember { mutableStateOf<PlayMode?>(null) }
     // A room-code join in progress: the form stays open (code kept) until that room is joined.
     var connectingRoomCode by remember { mutableStateOf<String?>(null) }
+    // The join attempt in progress: only its own result ends the wait, not a mode already active.
+    var connectingAttempt by remember { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(connectingTo, connectingRoomCode, uiState.activeSyncMode, uiState.roomState.lastError, uiState.roomState.roomCode) {
-        val target = connectingTo ?: return@LaunchedEffect
+    LaunchedEffect(connectingAttempt, uiState.joinOutcome) {
+        val attempt = connectingAttempt ?: return@LaunchedEffect
+        val outcome = uiState.joinOutcome?.takeIf { it.attempt == attempt } ?: return@LaunchedEffect
         val roomCode = connectingRoomCode
-        if (uiState.activeSyncMode == target && (roomCode == null || uiState.roomState.roomCode == roomCode)) {
-            connectingTo = null
-            connectingRoomCode = null
-            if (roomCode != null) onDismiss()
-        } else {
-            uiState.roomState.lastError?.takeIf { it.isNotBlank() }?.let { err ->
-                joinErrorMessage = err
-                connectingTo = null
-                connectingRoomCode = null
-            }
-        }
+        connectingTo = null
+        connectingRoomCode = null
+        connectingAttempt = null
+        // A host or another join took over: nothing to report for this one.
+        if (outcome.cancelled) return@LaunchedEffect
+        val err = outcome.error
+        if (err != null) joinErrorMessage = err else if (roomCode != null) onDismiss()
     }
-    // Host buttons: commit the mode once the host is ready, and show a later startup failure.
-    fun hostReady(mode: PlayMode): () -> Unit = {
-        scope.launch { viewModel.switchActiveMatchSyncMode(mode, context) }
-    }
+    // Host buttons: the ViewModel commits the mode once the host is ready, even if this dialog has closed.
+    fun hostReady(mode: PlayMode): () -> Unit = viewModel.syncModeCommitterFor(mode)
     val hostFailed: (String) -> Unit = { err -> scope.launch { joinErrorMessage = err } }
     fun latestConnectError(fallback: String): String {
         val st = viewModel.uiState.value
@@ -272,6 +269,7 @@ fun MatchSyncMethodDialog(
                                 if (viewModel.joinUsbDirectHost(usbHostIp)) {
                                     // The join's handshake sets Active sync; until then show progress.
                                     connectingTo = PlayMode.USB_DIRECT_P2P
+                                    connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
                                     joinErrorMessage = latestConnectError("Unable to connect over USB to $usbHostIp")
                                 }
@@ -335,6 +333,7 @@ fun MatchSyncMethodDialog(
                                     viewModel.clearConnectionError()
                                     if (viewModel.joinLanDirectHost(ip, port)) {
                                         connectingTo = PlayMode.LAN_TCP_P2P
+                                        connectingAttempt = viewModel.latestJoinAttempt()
                                     } else {
                                         joinErrorMessage = latestConnectError("Unable to connect to $lanHostInput")
                                     }
@@ -456,6 +455,7 @@ fun MatchSyncMethodDialog(
                                 if (viewModel.submitJoinDialog()) {
                                     connectingRoomCode = roomCodeInput
                                     connectingTo = PlayMode.WEBRTC_P2P
+                                    connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
                                     joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $roomCodeInput"
                                 }
@@ -482,6 +482,7 @@ fun MatchSyncMethodDialog(
                                     if (viewModel.submitJoinDialog()) {
                                         connectingRoomCode = code
                                         connectingTo = PlayMode.NEARBY_P2P
+                                        connectingAttempt = viewModel.latestJoinAttempt()
                                     } else {
                                         joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join Nearby room $code"
                                     }

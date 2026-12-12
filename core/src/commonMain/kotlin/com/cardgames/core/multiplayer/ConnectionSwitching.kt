@@ -66,6 +66,8 @@ class ConnectionSwitchCoordinator(
     private val pending = linkedMapOf<Int, ConnectionKind>()
     private val heldSince = linkedMapOf<Int, Long>()
     private val expired = mutableSetOf<Int>()
+    /** Live Seats whose link has reported in since the Seat got its current connection. */
+    private val liveJoined = mutableSetOf<Int>()
     private val _log = mutableListOf<ConnectionLogEntry>()
 
     var isPaused: Boolean = false
@@ -99,13 +101,27 @@ class ConnectionSwitchCoordinator(
         if (to == ConnectionKind.SPLIT_TABLE && splitSeatsCounting(pendingToo = true, except = seatIndex) >= SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS) {
             return refuse(seatIndex, ConnectionRefusal.SPLIT_TABLE_FULL)
         }
+        if (to.isLocal && SeatConnectionPolicy.mixesLocalModes(connections + (seatIndex to to))) {
+            return refuse(seatIndex, ConnectionRefusal.MIXED_LOCAL_MODES)
+        }
         pending[seatIndex] = to
-        return if (atSafePoint) {
+        // Pause recovery: with every human away, nothing can move the active turn on, so a Seat whose
+        // link is gone may come to this screen now. The turn stays where it is, and the privacy
+        // handoff still hides the hand until its Player confirms.
+        val recoversPause = isPaused && to.isLocal && !isConnected(seatIndex)
+        return if (atSafePoint || recoversPause) {
             applyPending(seatIndex, nowMs)!!
         } else {
             _log += ConnectionLogEntry(nowMs, seatIndex, from, to, "Switch requested; applies at this Seat's next Safe Point")
             ConnectionEvent.SwitchQueued(seatIndex, to)
         }
+    }
+
+    /** Drops [seatIndex]'s queued switch, if any, without applying it. Returns the connection it was for. */
+    fun cancelPending(seatIndex: Int, nowMs: Long): ConnectionKind? {
+        val to = pending.remove(seatIndex) ?: return null
+        _log += ConnectionLogEntry(nowMs, seatIndex, connections.getValue(seatIndex), to, "Queued switch cancelled")
+        return to
     }
 
     /** Call when [seatIndex] reaches a Safe Point; applies its queued switch, if any. */
@@ -122,7 +138,14 @@ class ConnectionSwitchCoordinator(
             _log += ConnectionLogEntry(nowMs, seatIndex, from, to, "Switch dropped; the Split Table is full")
             return refuse(seatIndex, ConnectionRefusal.SPLIT_TABLE_FULL)
         }
+        // Re-check the screen's local mode: another switch may have changed it since this one queued.
+        if (to.isLocal && SeatConnectionPolicy.mixesLocalModes(connections + (seatIndex to to))) {
+            _log += ConnectionLogEntry(nowMs, seatIndex, from, to, "Switch dropped; this screen uses another local mode")
+            return refuse(seatIndex, ConnectionRefusal.MIXED_LOCAL_MODES)
+        }
         connections[seatIndex] = to
+        // A new live connection has to report in before its Seat counts as connected.
+        liveJoined -= seatIndex
         val handoff = to.isLocal
         _log += ConnectionLogEntry(nowMs, seatIndex, from, to, if (handoff) "Switched; privacy handoff before play" else "Switched")
         if (to.isLocal || to.cadence == ConnectionCadence.TURN_BY_TURN) {
@@ -151,6 +174,7 @@ class ConnectionSwitchCoordinator(
     fun onConnected(seatIndex: Int, nowMs: Long): List<ConnectionEvent> {
         if (seatIndex !in connections) return emptyList()
         val events = mutableListOf<ConnectionEvent>()
+        liveJoined += seatIndex
         if (release(seatIndex)) {
             _log += ConnectionLogEntry(nowMs, seatIndex, null, connections[seatIndex], "Connected")
             events += ConnectionEvent.SeatResumed(seatIndex)
@@ -202,7 +226,18 @@ class ConnectionSwitchCoordinator(
         return heldSince.remove(seatIndex) != null
     }
 
-    private fun anyHumanConnected(): Boolean = connections.keys.any { it !in heldSince }
+    /**
+     * Local and turn-code Seats need no live link. A live Seat counts once its link has reported in
+     * ([onConnected]) and while it isn't held, so a Seat nobody has joined yet doesn't keep the
+     * Match running for an AI.
+     */
+    private fun isConnected(seatIndex: Int): Boolean {
+        val kind = connections[seatIndex] ?: return false
+        if (kind.isLocal || kind.cadence == ConnectionCadence.TURN_BY_TURN) return true
+        return seatIndex in liveJoined && seatIndex !in heldSince
+    }
+
+    private fun anyHumanConnected(): Boolean = connections.keys.any { isConnected(it) }
 
     private fun checkPause(nowMs: Long): List<ConnectionEvent> {
         if (!isPaused && !anyHumanConnected()) {

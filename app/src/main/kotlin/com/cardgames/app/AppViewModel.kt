@@ -22,6 +22,7 @@ import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
+import com.cardgames.core.protocol.SeatViewCodec
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
@@ -73,7 +74,9 @@ sealed class AppScreen {
  */
 fun isTurnTimerEligible(
     snap: com.cardgames.core.engine.TableUiSnapshot,
-    seatConnections: SeatConnectionsView?
+    seatConnections: SeatConnectionsView?,
+    /** Players whose link dropped: their Seat waits out the reconnect grace without a countdown. */
+    disconnectedPeerIds: Set<String> = emptySet()
 ): Boolean {
     val timer = snap.ruleset.turnTimer
     val seat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex } ?: return false
@@ -83,8 +86,13 @@ fun isTurnTimerEligible(
         !seat.isAi &&
         seat.seatIndex !in snap.botHeldSeats &&
         seat.seatIndex !in seatConnections?.turnCodeSeats.orEmpty() &&
-        seat.seatIndex !in seatConnections?.waitingSeats.orEmpty()
+        seat.seatIndex !in seatConnections?.waitingSeats.orEmpty() &&
+        seat.peerId !in disconnectedPeerIds
 }
+
+/** One join attempt's result: connected ([error] null) or failed. */
+/** How join [attempt] ended: joined ([error] null), failed, or [cancelled] when a later host or join superseded it. */
+data class JoinOutcome(val attempt: Long, val error: String?, val cancelled: Boolean = false)
 
 /** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
 data class SeatConnectionsView(
@@ -98,9 +106,30 @@ data class SeatConnectionsView(
     val localSeats: Set<Int> = emptySet(),
     /** Live Seats whose Player hasn't joined yet; the table waits for them unless an AI holds the Seat. */
     val waitingSeats: Set<Int> = emptySet(),
+    /** Waiting Seats that still belong to a Player; only the Hub can let someone else take one. */
+    val ownedWaitingSeats: Set<Int> = emptySet(),
     /** Seats whose connection couldn't start on the Hub (say, a permission was missing); the Hub can retry. */
     val failedSeats: Set<Int> = emptySet()
 )
+
+/**
+ * A signed turn code from a key this table doesn't know for that Player: usually their device was
+ * restored from backup or reinstalled, which makes a new signing key. Nothing changes until the
+ * person on this device checks the new key with that Player and accepts it.
+ */
+data class PendingKeyChange(
+    val matchId: String,
+    val displayName: String,
+    val oldKey: String,
+    val newKey: String,
+    /** The Seat whose key changes; null when it is the Hub's key that changed. */
+    val seatIndex: Int?,
+    val packet: MessageTurnCodec.TurnPacket,
+    val targetMode: PlayMode
+) {
+    /** What both Players compare: the start of the device ID shown in Profile. */
+    val newKeyCode: String get() = newKey.take(16)
+}
 
 data class AppUiState(
     val profile: PlayerProfile,
@@ -128,6 +157,7 @@ data class AppUiState(
     val pendingPauseEviction: PausedMatchSnapshot? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
     val pendingInviteNotice: String? = null,
+    val pendingKeyChange: PendingKeyChange? = null,
     val showJoinDialog: Boolean = false,
     val joinInput: String = "",
     val joinTransportKind: TransportChannelKind = TransportChannelKind.INTERNET_WEBRTC,
@@ -156,7 +186,9 @@ data class AppUiState(
     val seatConnections: SeatConnectionsView? = null,
     val permissionNotice: String? = null,
     /** A failed local save or erase that the player must know about (shown as a dialog). */
-    val storageNotice: String? = null
+    val storageNotice: String? = null,
+    /** How the latest finished join attempt ended (see [AppViewModel.latestJoinAttempt]). */
+    val joinOutcome: JoinOutcome? = null
 ) {
     val detectedSystemLocale: AppLocaleOption
         get() = CatalogLocalizationRegistry.resolveEffectiveLocale(
@@ -698,12 +730,29 @@ class AppViewModel(
     private val webStateVersion = AtomicLong(1L)
     private val browserHostSessionGen = AtomicLong(0L)
     private val pendingJoinGen = AtomicLong(0L)
+
+    /** The join attempt the latest call started; a dialog waits for [AppUiState.joinOutcome] of this one. */
+    fun latestJoinAttempt(): Long = pendingJoinGen.get()
+
+    /**
+     * Stops waiting on the join in progress: its callbacks no longer report, so report its end here,
+     * or a dialog waiting on that attempt would show "Connecting" forever.
+     */
+    private fun cancelPendingJoin() {
+        val superseded = pendingJoinGen.getAndIncrement()
+        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true)) }
+    }
+
+    private fun reportJoinOutcome(attempt: Long, error: String?) {
+        _uiState.update { it.copy(joinOutcome = JoinOutcome(attempt, error)) }
+    }
     private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
     private var localWebHostServer: LocalWebHostServer? = null
     private var activeLobbySeatCount: Int = 4
 
     val sessionCoordinator: MultiplayerSessionCoordinator = MultiplayerSessionCoordinator(
-        profile = initialProfile
+        profile = initialProfile,
+        registry = registry
     )
 
     private val _uiState = MutableStateFlow(
@@ -742,8 +791,8 @@ class AppViewModel(
             }
         }
         sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
-        sessionCoordinator.acceptRemoteSeatMove = { matchId, seatIndex, encoded ->
-            handleRemoteSeatMove(matchId, seatIndex, encoded)
+        sessionCoordinator.acceptRemoteSeatMove = { matchId, seatIndex, encoded, sequence ->
+            handleRemoteSeatMove(matchId, seatIndex, encoded, sequence)
         }
         sessionCoordinator.onRulesPreviewReceived = { preview -> handleIncomingRulesPreview(preview) }
         sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
@@ -951,6 +1000,7 @@ class AppViewModel(
 
         fun commitDiscoveredJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            reportJoinOutcome(gen, null)
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,
@@ -991,6 +1041,7 @@ class AppViewModel(
             onError = { err ->
                 if (pendingJoinGen.get() != gen) return@connectToDiscoveredLobby
                 syncError.compareAndSet(null, err)
+                reportJoinOutcome(gen, err)
                 sessionCoordinator.reportError("${lobby.hostName}: $err")
                 _uiState.update {
                     it.copy(
@@ -1141,6 +1192,15 @@ class AppViewModel(
      */
     fun rotateIdentityKey(): Boolean {
         val current = _uiState.value.profile
+        // One rotation at a time: a second one while the last one's paused-match rebind is unfinished
+        // would replace the only record that can still repair those snapshots.
+        if (runCatching { repository.hasUnfinishedRebind(current.publicKeyHex) }.getOrDefault(true)) {
+            reportStorageFailure(
+                "Your last key change is still being applied to paused matches",
+                java.io.IOException("try again later")
+            )
+            return false
+        }
         val rotated = com.cardgames.core.crypto.Ed25519.createProfile(current.displayName)
             .copy(avatarColorHex = current.avatarColorHex)
         // The repository records the old-to-new mapping before committing the new key, so the paused-match
@@ -1172,18 +1232,18 @@ class AppViewModel(
      * generating a fresh local identity keypair and clearing all in-memory session & turn artifacts.
      */
     fun eraseAllLocalData(context: Context? = null): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         stopLobbyDiscovery()
         transportFactory?.stopActiveTransport()
         stopLocalWebHost(context)
         NfcHcePayloadStore.clear()
         (context ?: appContext)?.let { ctx -> runCatching { java.io.File(ctx.cacheDir, "turns").deleteRecursively() } }
-        if (!eraseOfflineWebBuild()) {
-            reportStorageFailure("Could not erase all local data", java.io.IOException("the kept web version couldn't be deleted"))
-            return false
-        }
+        // The kept website is only a cache: failing to delete it must not keep the identity and
+        // private records. Try both, then say what's left to retry.
+        val webCopyErased = eraseOfflineWebBuild()
         val freshProfile = runCatching { repository.eraseAllLocalData() }.getOrElse { err ->
-            reportStorageFailure("Could not erase all local data", err)
+            val alsoWeb = if (webCopyErased) "" else " or the kept web version"
+            reportStorageFailure("Could not erase your profile and records$alsoWeb", err)
             return false
         }
         sessionCoordinator.updateProfile(freshProfile, resetSession = true)
@@ -1221,6 +1281,13 @@ class AppViewModel(
                 lastTurnShareText = null,
                 pendingTurnSyncPrompt = false
             )
+        }
+        if (!webCopyErased) {
+            reportStorageFailure(
+                "Your profile and records are erased, but not the kept web version",
+                java.io.IOException("its files couldn't be deleted. Try erasing again.")
+            )
+            return false
         }
         return true
     }
@@ -1363,7 +1430,7 @@ class AppViewModel(
         onReady: (() -> Unit)? = null,
         onFailed: ((String) -> Unit)? = null
     ): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         activeLobbySeatCount = expectedSeats
         val kind = transportKindFor(playMode)
         val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
@@ -1380,7 +1447,9 @@ class AppViewModel(
             profile = state.profile,
             settings = state.networkSettings,
             starTopology = starTopology,
-            maxPeers = expectedSeats.coerceIn(2, 32),
+            // A relay room keeps one spare place, as a mixed table's own rooms do: a Player the Hub lets
+            // go may still be leaving when whoever takes their Seat joins.
+            maxPeers = (if (kind == TransportChannelKind.INTERNET_WEBRTC) expectedSeats + 1 else expectedSeats).coerceIn(2, 32),
             isPublic = isPublic,
             presetId = preset.id,
             roomCode = code,
@@ -1435,7 +1504,7 @@ class AppViewModel(
     }
 
     fun leaveP2pRoom() {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
         mixedHub = null
@@ -1619,6 +1688,8 @@ class AppViewModel(
             browserTokenToSeat.values.forEach { (seat, _) -> hub.markBrowserJoined(seat) }
         }
         val composite = ensureHubComposite(preset, ruleset, seats.size, hub)
+        // A reused table's last Match may have pinned keys to connections: this Match binds afresh.
+        composite.clearPins()
         startRequiredSeatTransports(hub, composite, preset)
 
         // Players already in the room take the Seats that match the connection they came in on.
@@ -1645,11 +1716,20 @@ class AppViewModel(
                 )
             }
         }
-        for ((peerId, name) in room.connectedPeers) {
-            if (peerId == me.publicKeyHex) continue
-            val seatIdx = hub.bindLivePeer(peerId, composite.kindOf(peerId)) ?: continue
+        // Seats claimed in the lobby are bound first, and only to the Seat claimed, so a guest who
+        // connected later still gets the Seat they picked and an unfit claim can't take another
+        // guest's. Everyone left then takes the lowest waiting Seat on their connection.
+        val claimedBy = room.claimedSeats.entries.associate { (seat, peer) -> peer to seat }
+        val guests = room.connectedPeers.filterKeys { it != me.publicKeyHex }
+        val bound = HashSet<String>()
+        fun bind(peerId: String, name: String, preferred: Int?, fallback: Boolean) {
+            val seatIdx = hub.bindLivePeer(peerId, composite.kindOf(peerId), preferredSeat = preferred, fallback = fallback) ?: return
+            pinSeatRoute(composite, hub, seatIdx, peerId)
+            bound += peerId
             built = built.map { if (it.seatIndex == seatIdx) it.copy(peerId = peerId, displayName = name) else it }
         }
+        for ((peerId, name) in guests) claimedBy[peerId]?.let { bind(peerId, name, it, fallback = false) }
+        for ((peerId, name) in guests) if (peerId !in bound) bind(peerId, name, null, fallback = true)
 
         val matchId = "mcg-${UUID.randomUUID().toString().take(8)}"
         val initialSeed = nextNonZeroSeed()
@@ -1728,7 +1808,8 @@ class AppViewModel(
     private fun startSeatTransport(kind: TransportChannelKind, hub: MixedSeatHub, composite: CompositePeerTransport, preset: PresetMetadata) {
         val state = _uiState.value
         if (kind == TransportChannelKind.LOCAL_WEB_HOST) {
-            if (localWebHostServer?.isRunning != true) startLocalWebHost(appContext)
+            val retrying = failedSeatTransports.remove(kind)
+            if (retrying || localWebHostServer?.isRunning != true) startLocalWebHost(appContext)
             return
         }
         val retrying = failedSeatTransports.remove(kind)
@@ -1744,7 +1825,7 @@ class AppViewModel(
             kind = kind,
             profile = state.profile,
             settings = state.networkSettings,
-            maxPeers = (hub.connections().size + 1).coerceIn(2, 32),
+            maxPeers = (hub.connections().size + 2).coerceIn(2, 32), // one spare place while a let-go Player leaves
             presetId = preset.id,
             roomCode = sessionCoordinator.roomState.value.roomCode,
             onRoomReady = { code -> recordJoinInfo(kind, code) },
@@ -1806,7 +1887,7 @@ class AppViewModel(
         val joinInfo = mixedJoinInfo.toMap() + (webInfo?.let { mapOf(TransportChannelKind.LOCAL_WEB_HOST to it) } ?: emptyMap())
         return SeatConnectionsView(
             connections = hub.connections(),
-            pending = hub.connections().keys.mapNotNull { s -> hub.switcher.pendingSwitchFor(s)?.let { s to it } }.toMap(),
+            pending = hub.connections().keys.mapNotNull { s -> hub.pendingSwitchFor(s)?.let { s to it } }.toMap(),
             statuses = hub.connections().keys.associateWith { s ->
                 hub.statusOf(s, botHeld = s in controller.botHeldSeats, connectedPeers = connected)
             },
@@ -1817,6 +1898,7 @@ class AppViewModel(
             turnCodeSeats = hub.turnCodeSeats(),
             localSeats = hub.localSeats(),
             waitingSeats = hub.awaitingSeats(),
+            ownedWaitingSeats = hub.releasableSeats(),
             failedSeats = hub.connections().filterValues { kind -> MixedSeatHub.liveTransportFor(kind)?.let { it in failedSeatTransports } == true }.keys
         )
     }
@@ -1836,28 +1918,67 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         if (!sessionCoordinator.roomState.value.isHost) return "Only the Hub can change connections."
         if (to !in seatConnectionChoices(active.controller.preset)) return "That connection isn't offered for this game."
-        val snap = active.controller.snapshot()
-        val atSafePoint = com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(
-            hub.tempo, seatIndex, snap.activeSeatIndex, snap.dealComplete
-        )
-        val ev = hub.requestSwitch(seatIndex, to, atSafePoint, System.currentTimeMillis())
-        handleSeatConnectionEvents(listOf(ev))
+        // The switch and the rebuild it causes are one step: no move lands on the table in between.
+        val ev = withTableMoveLocks {
+            val snap = ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: active.controller).snapshot()
+            val atSafePoint = com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(
+                hub.tempo, seatIndex, snap.activeSeatIndex, snap.dealComplete
+            )
+            hub.requestSwitch(seatIndex, to, atSafePoint, System.currentTimeMillis()).also { handleSeatConnectionEvents(listOf(it)) }
+        }
         refreshSeatConnectionsView()
         return (ev as? com.cardgames.core.multiplayer.ConnectionEvent.SwitchRefused)?.reason?.message
     }
 
     private fun handleSeatConnectionEvents(events: List<com.cardgames.core.multiplayer.ConnectionEvent>) {
+        // Locks in the table's order (remote moves, browser moves, then the takeover timers), so the
+        // rebuild below can't lose a move made on the old table and no two paths wait on each other.
+        withTableMoveLocks { handleSeatConnectionEventsLocked(events) }
+    }
+
+    /**
+     * Holds off remote and browser moves while [block] runs. Always taken in this order: a remote move
+     * holds the first lock and a browser move the second when they reach a Safe Point and come back here.
+     */
+    private fun <T> withTableMoveLocks(block: () -> T): T =
+        sessionCoordinator.withSeatMoveLock { synchronized(browserTokenToSeat) { block() } }
+
+    private fun handleSeatConnectionEventsLocked(events: List<com.cardgames.core.multiplayer.ConnectionEvent>) {
         val hub = activeMixedHub ?: return
         for (ev in events) {
             if (ev !is com.cardgames.core.multiplayer.ConnectionEvent.SwitchApplied) continue
             val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
             val seat = ev.seatIndex
-            revokeBrowserReservations(seat)
-            val placeholder = hub.placeholderPeerId(seat)
-            val rebuilt = rebuildMixedSeats(active) { s -> if (s.seatIndex == seat) s.copy(peerId = placeholder) else s }
+            val browserKind = com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST
+            if (ev.from == browserKind && hub.isHeldForItsPlayer(seat)) {
+                // The browser Player's token is the only proof of who they are: park it, so switching the
+                // Seat back to the Browser Host returns it to the same browser instead of stranding them.
+                parkBrowserReservations(seat)
+            } else {
+                revokeBrowserReservations(seat)
+            }
+            // Only a Seat still kept for its Player gets its parked token back. If a Browser Host stop
+            // threw the token away, nothing proves who its Player is: it stays kept until the Hub's
+            // Player hands it on, since the table PIN alone admits a Guest, not that Player (ADR 0001).
+            if (ev.to == browserKind && hub.isHeldForItsPlayer(seat) && unparkBrowserReservations(seat)) {
+                hub.returnToItsBrowserPlayer(seat)
+            }
+            // The former owner's grace timer mustn't hand the Seat to an AI after it moved on. The
+            // reassignment runs under the timer's lock, so a timer already deciding sees the new owner.
+            val rebuilt = sessionCoordinator.withTakeoverLock {
+                active.controller.seats.firstOrNull { it.seatIndex == seat }?.peerId
+                    ?.takeIf { it.isNotBlank() }?.let {
+                        sessionCoordinator.cancelPendingTakeover(it)
+                        // Its Player may now be admitted on the Seat's new connection.
+                        (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.unpinRoute(it)
+                    }
+                val placeholder = hub.placeholderPeerId(seat)
+                rebuildMixedSeats(active) { s -> if (s.seatIndex == seat) s.copy(peerId = placeholder) else s }.also {
+                    // The Seat is held for its Player (no AI moves) until their new connection reports in.
+                    it.setSeatBotTakeover(seat, false)
+                }
+            }
             val nowLive = MixedSeatHub.liveTransportFor(ev.to)
-            // The Seat is held for its Player (no AI moves) until their new connection reports in.
-            rebuilt.setSeatBotTakeover(seat, false)
             if (nowLive != null) {
                 (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.let { composite ->
                     startRequiredSeatTransports(hub, composite, rebuilt.preset)
@@ -1867,12 +1988,39 @@ class AppViewModel(
             val notice = when {
                 ev.to.isLocal -> "$name now plays on this screen. Hand the device over before they look."
                 hub.isTurnCodeSeat(seat) -> "$name now plays by turn code."
+                ev.to == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST && hub.ownerOf(seat) != null ->
+                    // A browser can't prove it is the same Player's device, so the PIN alone doesn't give it the Seat.
+                    "$name now plays in a browser. When they have opened the table link, tap \"Let someone else take this Seat\" so their browser can take it."
                 else -> "$name now plays over ${ev.to.label}. Their Seat waits for them to join, or you can let an AI hold it."
             }
             // Everyone learns the Seat's new owner; the old device stops speaking for it.
             publishSeatViews(resendAll = true)
             _uiState.update { it.copy(pendingInviteNotice = notice) }
         }
+    }
+
+    /** Browser tokens (and names) of Seats kept for their browser Player while on another connection. */
+    private val parkedBrowserTokens = ConcurrentHashMap<Int, Pair<Map<String, Pair<Int, String>>, String?>>()
+
+    private fun parkBrowserReservations(seat: Int) {
+        synchronized(browserTokenToSeat) {
+            val tokens = browserTokenToSeat.filterValues { it.first == seat }
+            browserTokenToSeat.keys.removeAll(tokens.keys)
+            parkedBrowserTokens[seat] = tokens to _uiState.value.webHostPlayers[seat]
+        }
+        _uiState.update { it.copy(webHostPlayers = it.webHostPlayers - seat) }
+        notifyWebStateChanged()
+    }
+
+    /** Gives a parked Seat's tokens back to the Browser Host. Returns whether any came back. */
+    private fun unparkBrowserReservations(seat: Int): Boolean {
+        val (tokens, name) = synchronized(browserTokenToSeat) {
+            parkedBrowserTokens.remove(seat)?.also { browserTokenToSeat.putAll(it.first) }
+        } ?: return false
+        if (tokens.isEmpty()) return false
+        if (name != null) _uiState.update { it.copy(webHostPlayers = it.webHostPlayers + (seat to name)) }
+        notifyWebStateChanged()
+        return true
     }
 
     /** A Seat that changed connection drops its browser token, so an old token can't skip the join PIN later. */
@@ -1885,14 +2033,23 @@ class AppViewModel(
     }
 
     /** Rebuilds the table with changed Seats (same seed and moves), keeping this screen's Seats. */
-    private fun rebuildMixedSeats(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController {
+    private fun rebuildMixedSeats(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController =
+        // The takeover lock too (last, in the usual order): a grace timer that holds a Seat for an AI
+        // waits for the new table, so its hold lands there instead of on the table being replaced.
+        withTableMoveLocks { sessionCoordinator.withTakeoverLock { rebuildMixedSeatsLocked(active, change) } }
+
+    private fun rebuildMixedSeatsLocked(active: AppScreen.ActiveTable, change: (Seat) -> Seat): TableMatchController {
         val hub = activeMixedHub
-        val current = active.controller
+        // The table on screen now: an earlier rebuild may have replaced the one [active] saw.
+        val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+            ?.takeIf { it.matchId == active.controller.matchId } ?: active.controller
         val base = current.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
         val changed = base.copy(seats = base.seats.map(change))
         val rebuilt = runCatching { TableMatchController.fromResyncState(changed, current.preset, current.playMode) }.getOrNull()
             ?: return current
         rebuilt.localeTag = current.localeTag
+        // An approved rule change waiting for the next deal isn't in the resync state: keep it.
+        rebuilt.carryPendingRulesetFrom(current)
         if (hub != null) {
             // Keep the hand on show and any owed handoff, so a Seat that just left the screen triggers one.
             rebuilt.continueScreenViewFrom(current, hub.localSeats())
@@ -1918,17 +2075,73 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
+    /**
+     * The Hub's Player lets someone else take [seatIndex], which is waiting for a Player who switched
+     * connections: the next device or browser to join it takes the Seat. The PIN or room code alone
+     * never hands a Player's Seat to someone else.
+     */
+    fun releaseMixedSeat(seatIndex: Int) {
+        val hub = activeMixedHub ?: return
+        if (_uiState.value.screen !is AppScreen.ActiveTable) return
+        if (!sessionCoordinator.roomState.value.isHost) return
+        // One step under the table locks: a switch back to the Browser Host can't return the parked
+        // token midway, and the former Player's key loses the Seat on the Hub, the table and the
+        // session together, so a reconnect in between can't still see the Seat's hand or move for it.
+        val released = withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                hub.releaseSeat(seatIndex)?.also { key ->
+                    // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
+                    parkedBrowserTokens.remove(seatIndex)
+                    if (key.isNotEmpty()) {
+                        sessionCoordinator.cancelPendingTakeover(key)
+                        (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.unpinRoute(key)
+                        (_uiState.value.screen as? AppScreen.ActiveTable)?.let { active ->
+                            val placeholder = hub.placeholderPeerId(seatIndex)
+                            rebuildMixedSeatsLocked(active) { s ->
+                                if (s.seatIndex == seatIndex && s.peerId == key) s.copy(peerId = placeholder) else s
+                            }
+                        }
+                    }
+                }
+            }
+        } ?: return
+        if (released.isNotEmpty()) publishSeatViews(resendAll = true)
+        refreshSeatConnectionsView()
+        notifyWebStateChanged()
+    }
+
+    /**
+     * Ties a seated Player's key to the connection its Seat was admitted on, so a greeting claiming the
+     * same key on another connection can't move for the Seat or receive its private view.
+     */
+    private fun pinSeatRoute(composite: CompositePeerTransport, hub: MixedSeatHub, seat: Int, peerId: String) {
+        val kind = MixedSeatHub.liveTransportFor(hub.connectionOf(seat)) ?: composite.kindOf(peerId) ?: return
+        composite.pinRoute(peerId, kind)
+    }
+
     /** A device said hello to the Hub of a mixed table: give it its Seat if one is waiting for it. */
     private fun handlePeerGreetedOnMixedTable(peerId: String, displayName: String) {
         val hub = activeMixedHub ?: return
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return
         val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport
-        val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return
-        val rebuilt = rebuildMixedSeats(active) { s ->
-            if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
-        }
-        rebuilt.setSeatBotTakeover(seat, false)
+        // Binding the Seat and rebuilding the table with its new Player are one step for movers.
+        // A drop is accepted under the takeover lock too, so one that lands after the greeting can't
+        // slip in before the bind: then the Seat stays waiting (with its hold) instead of going to
+        // a Player who is already gone and whom no grace timer is watching.
+        val (seat, rebuilt) = withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                if (!sessionCoordinator.reachesAsPlayerNow(peerId)) return@withTakeoverLock null
+                val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTakeoverLock null
+                composite?.let { pinSeatRoute(it, hub, seat, peerId) }
+                val rebuilt = rebuildMixedSeats(active) { s ->
+                    if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
+                }
+                // Still under the locks, so no other rebuild can copy the old hold onto a newer table.
+                rebuilt.setSeatBotTakeover(seat, false)
+                seat to rebuilt
+            }
+        } ?: return
         sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
         publishSeatViews(resendAll = true)
         _uiState.update { it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") }
@@ -1944,14 +2157,17 @@ class AppViewModel(
         val hub = activeMixedHub ?: return
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val now = System.currentTimeMillis()
-        val snap = active.controller.snapshot()
-        if (snap.dealComplete) {
-            handleSeatConnectionEvents(hub.onDealBoundary(now))
-        } else {
-            for (seat in hub.connections().keys) {
-                if (hub.switcher.pendingSwitchFor(seat) == null) continue
-                if (com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(hub.tempo, seat, snap.activeSeatIndex, false)) {
-                    hub.onSafePoint(seat, now)?.let { handleSeatConnectionEvents(listOf(it)) }
+        // Reading the position and applying the switches it allows are one step for movers.
+        withTableMoveLocks {
+            val snap = ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: active.controller).snapshot()
+            if (snap.dealComplete) {
+                handleSeatConnectionEvents(hub.onDealBoundary(now))
+            } else {
+                for (seat in hub.connections().keys) {
+                    if (hub.pendingSwitchFor(seat) == null) continue
+                    if (com.cardgames.core.multiplayer.ConnectionSwitchCoordinator.isSafePoint(hub.tempo, seat, snap.activeSeatIndex, false)) {
+                        hub.onSafePoint(seat, now)?.let { handleSeatConnectionEvents(listOf(it)) }
+                    }
                 }
             }
         }
@@ -1980,7 +2196,11 @@ class AppViewModel(
      * A turn-code Player's reply on a mixed table: it must continue this exact Deal, hold only moves
      * for the Seat on turn, and (after the first reply) be signed by the same key as before.
      */
-    private fun importMixedTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
+    // A reply's moves, and any switch they bring to its Safe Point, land with other moves held off.
+    private fun importMixedTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? =
+        withTableMoveLocks { importMixedTurnReplyLocked(packet, verified) }
+
+    private fun importMixedTurnReplyLocked(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
         val hub = activeMixedHub ?: return null
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val controller = active.controller
@@ -1988,8 +2208,14 @@ class AppViewModel(
         if (!verified) return reject("That turn code's signature doesn't check out.")
         val seat = mixedTurnCodeSeatOnTurn() ?: return reject("No turn-code Player is on turn right now.")
         val name = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
+        if (hub.isHeldForItsPlayer(seat)) {
+            return reject("$name's Seat is kept for its Player. Let someone else take it first, in Seat Connections.")
+        }
         val known = hub.ownerOf(seat)
-        if (known != null && known != packet.senderPeerId) return reject("That reply was signed by someone other than $name.")
+        if (known != null && known != packet.senderPeerId) {
+            // A verified reply from a new key: ask, don't refuse outright (a restore makes a new key).
+            return askKeyChange(PendingKeyChange(controller.matchId, name, known, packet.senderPeerId, seat, packet, importTargetMode))
+        }
         val fresh = packet.actions
         // All or nothing: a bad move part-way through leaves this table as it was.
         val result = SeatViews.applyReply(controller, packet, seat)
@@ -2091,7 +2317,9 @@ class AppViewModel(
         }
     }
 
-    fun playSelectedCards(): Boolean {
+    fun playSelectedCards(): Boolean = withTableMoveLocks { playSelectedCardsLocked() }
+
+    private fun playSelectedCardsLocked(): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
@@ -2129,7 +2357,9 @@ class AppViewModel(
         return triggerSeatAction(localSeat, actionId)
     }
 
-    fun triggerSeatAction(seatIndex: Int, actionId: String): Boolean {
+    fun triggerSeatAction(seatIndex: Int, actionId: String): Boolean = withTableMoveLocks { triggerSeatActionLocked(seatIndex, actionId) }
+
+    private fun triggerSeatActionLocked(seatIndex: Int, actionId: String): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         // A Guest asks for the next Deal; the Hub shuffles it.
@@ -2153,7 +2383,9 @@ class AppViewModel(
         return ok
     }
 
-    fun playSeatCard(seatIndex: Int, card: Card): Boolean {
+    fun playSeatCard(seatIndex: Int, card: Card): Boolean = withTableMoveLocks { playSeatCardLocked(seatIndex, card) }
+
+    private fun playSeatCardLocked(seatIndex: Int, card: Card): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
@@ -2173,7 +2405,9 @@ class AppViewModel(
         return result.accepted
     }
 
-    fun stepAiTurnIfNeeded(): Boolean {
+    fun stepAiTurnIfNeeded(): Boolean = withTableMoveLocks { stepAiTurnIfNeededLocked() }
+
+    private fun stepAiTurnIfNeededLocked(): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         if (active.isNetworked) {
@@ -2183,7 +2417,7 @@ class AppViewModel(
             val room = sessionCoordinator.roomState.value
             if (seat == null || (room.isActive && !room.isHost)) return false
         }
-        val beforeCount = controller.currentActionHistory().size
+        val beforeCount = controller.currentActionCount()
         val ok = controller.stepAiTurnIfNeeded()
         if (ok) {
             if (active.isNetworked) {
@@ -2294,24 +2528,32 @@ class AppViewModel(
      * Plays a timed-out turn. [expectedSeat], [expectedDeal] and [expectedActionCount] are what the
      * timer started on: if the table has moved on since (another Seat's turn), the expiry is stale.
      */
-    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean {
+    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean =
+        withTableMoveLocks { triggerTurnTimeoutAutoPlayLocked(expectedSeat, expectedDeal, expectedActionCount) }
+
+    private fun triggerTurnTimeoutAutoPlayLocked(expectedSeat: Int?, expectedDeal: Int?, expectedActionCount: Int?): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val seatIdx = controller.snapshot().activeSeatIndex
         if (expectedSeat != null && seatIdx != expectedSeat) return false
         if (expectedDeal != null && controller.dealNumber != expectedDeal) return false
-        if (expectedActionCount != null && controller.currentActionHistory().size != expectedActionCount) return false
+        if (expectedActionCount != null && controller.currentActionCount() != expectedActionCount) return false
         val mixed = activeMixedHub
         // A turn-code Player plays on their own schedule, so the Turn Timer never runs for them.
         if (mixed?.isTurnCodeSeat(seatIdx) == true) return false
         if (mixed != null && seatIdx in mixed.awaitingSeats() && seatIdx !in controller.botHeldSeats) return false
+        // A Player in their reconnect grace keeps their turn; only the takeover after grace plays it.
+        val ownerPeer = controller.seats.firstOrNull { it.seatIndex == seatIdx }?.peerId
+        if (seatIdx !in controller.botHeldSeats && ownerPeer != null &&
+            ownerPeer in sessionCoordinator.roomState.value.disconnectedPeerIds
+        ) return false
         val hubRunsSeat = mixed != null && sessionCoordinator.roomState.value.isHost && seatIdx in mixed.localSeats()
         if (!hubRunsSeat && active.isNetworked && sessionCoordinator.roomState.value.isActive) {
             val seat = controller.seats.firstOrNull { it.seatIndex == seatIdx }
             // The Hub plays every timed-out turn; a Guest's table can't move by itself.
             if (seat == null || !sessionCoordinator.roomState.value.isHost) return false
         }
-        val beforeCount = controller.currentActionHistory().size
+        val beforeCount = controller.currentActionCount()
         val ok = controller.autoPlayForTimeout(seatIdx)
         if (ok) {
             if (active.isNetworked) {
@@ -2446,6 +2688,8 @@ class AppViewModel(
             active?.controller?.playMode ?: PlayMode.SOLO_AI
         }
         if (room.isActive && room.isHost) {
+            // Back in the lobby, nobody holds a Seat: a Player may rejoin on any connection before the next Match.
+            (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.clearPins()
             val seatCount = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
                 .coerceAtLeast(room.connectedPeers.size.coerceIn(preset.minPlayers, preset.maxPlayers))
             sessionCoordinator.broadcastRulesPreview(preset.id, ruleset, seatCount)
@@ -2478,15 +2722,21 @@ class AppViewModel(
     }
 
     fun deletePausedMatch(matchId: String) {
-        repository.removePausedMatch(matchId)
-        _uiState.update { it.copy(pausedMatches = repository.loadPausedMatches()) }
+        // An archive that turned unreadable is left alone: keep the list on screen and say why.
+        runCatching {
+            repository.removePausedMatch(matchId)
+            repository.loadPausedMatches()
+        }.onSuccess { list -> _uiState.update { it.copy(pausedMatches = list) } }
+            .onFailure { reportStorageFailure("Couldn't remove the paused match", it) }
     }
 
     fun pauseAndExitTable() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val controller = active.controller
-        if (controller.isSeatViewMirror) {
-            // A Guest has no deal to save; they rejoin the Hub's table with the same invite.
+        if (controller.isSeatViewMirror || activeMixedHub != null) {
+            // A Guest has no deal to save; they rejoin the Hub's table with the same invite. A per-player
+            // table isn't saved either: a saved match keeps no Seat Connections, so Resume would put every
+            // remote Player on this screen.
             finishExitingActiveTable(active)
             return
         }
@@ -2513,7 +2763,8 @@ class AppViewModel(
      */
     fun autoSaveActiveMatchIfNeeded() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
-        if (active.controller.isSeatViewMirror) return
+        // Neither a Guest's mirror nor a per-player table can be resumed from a saved match (see pauseAndExitTable).
+        if (active.controller.isSeatViewMirror || activeMixedHub != null) return
         val snapshot = active.controller.exportPausedSnapshot()
         val existing = repository.loadPausedMatches()
         val alreadySaved = existing.any { it.matchId == snapshot.matchId }
@@ -2926,7 +3177,7 @@ class AppViewModel(
     // --- Direct USB Cable & Direct LAN Host / Join ---
 
     fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
         val roomCode = st.roomState.roomCode.ifBlank { "USBDIR" }
@@ -3001,6 +3252,7 @@ class AppViewModel(
 
         fun commitUsbJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            reportJoinOutcome(gen, null)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -3060,6 +3312,7 @@ class AppViewModel(
             onError = { err ->
                 if (pendingJoinGen.get() != gen) return@connectDirectUsb
                 syncError.compareAndSet(null, err)
+                reportJoinOutcome(gen, err)
                 sessionCoordinator.reportError(err)
                 _uiState.update {
                     it.copy(
@@ -3112,7 +3365,7 @@ class AppViewModel(
 
     /** [onReady] runs once the listener is bound; [onFailed] when hosting fails, now or later. */
     fun startLanDirectHost(onReady: (() -> Unit)? = null, onFailed: ((String) -> Unit)? = null): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
         val preset = activeTable?.controller?.preset
@@ -3199,6 +3452,7 @@ class AppViewModel(
 
         fun commitLanJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            reportJoinOutcome(gen, null)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -3253,6 +3507,7 @@ class AppViewModel(
             onError = { err ->
                 if (pendingJoinGen.get() != gen) return@connectDirectLan
                 syncError.compareAndSet(null, err)
+                reportJoinOutcome(gen, err)
                 sessionCoordinator.reportError(err)
                 _uiState.update {
                     it.copy(
@@ -3305,7 +3560,7 @@ class AppViewModel(
         if (localWebHostServer?.isRunning == true) return
         val effectiveCtx = context?.applicationContext ?: appContext
         val sessionGen = browserHostSessionGen.incrementAndGet()
-        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear(); parkedBrowserTokens.clear() }
         val htmlProvider: () -> ByteArray = {
             indexHtmlBytes ?: runCatching {
                 effectiveCtx?.assets?.open("web/index.html")?.use { it.readBytes() }
@@ -3323,8 +3578,11 @@ class AppViewModel(
         server.start(
             preferredPort = preferredPort,
             bindAddress = LocalWebHostServer.resolvePreferredLanBindAddress(),
-            onStarted = { _, urls ->
+            onStarted = { _, urls -> synchronized(browserHostLifecycleLock) {
+                // Under the lock stop takes to end this generation, so a stop can't slip in between
+                // this check and publishing the address (and then leave a dead address showing).
                 if (browserHostSessionGen.get() != sessionGen) return@start
+                failedSeatTransports.remove(TransportChannelKind.LOCAL_WEB_HOST)
                 val primary = urls.firstOrNull().orEmpty()
                 val qrUrl = if (primary.isNotBlank()) "$primary/?pin=$pin" else ""
                 // Keep the lock-screen notification URL free of the table PIN
@@ -3342,14 +3600,19 @@ class AppViewModel(
                 }
                 refreshSeatConnectionsView()
                 notifyWebStateChanged()
-                if (webHostPendingSyncSwitch) {
-                    webHostPendingSyncSwitch = false
-                    commitSyncMode(PlayMode.LOCAL_WEB_HOST)
+                synchronized(syncModeLock) {
+                    webHostPendingSyncSwitch?.let { pending ->
+                        webHostPendingSyncSwitch = null
+                        // Only the request that started this host, for the Match it was made on.
+                        if (pending.request == syncSwitchRequest.get()) commitSyncMode(PlayMode.LOCAL_WEB_HOST, pending.matchId)
+                    }
                 }
-            },
-            onError = { err ->
+            } },
+            onError = { err -> synchronized(browserHostLifecycleLock) {
                 if (browserHostSessionGen.get() != sessionGen) return@start
-                webHostPendingSyncSwitch = false
+                // A mixed table offers a retry for this, like any other connection that failed to start.
+                failedSeatTransports += TransportChannelKind.LOCAL_WEB_HOST
+                webHostPendingSyncSwitch = null
                 LocalWebHostService.release(this)
                 _uiState.update {
                     it.copy(
@@ -3358,7 +3621,8 @@ class AppViewModel(
                         pendingInviteNotice = "Web Host error: $err"
                     )
                 }
-            }
+                refreshSeatConnectionsView()
+            } }
         )
     }
 
@@ -3449,14 +3713,17 @@ class AppViewModel(
         return removed
     }
 
+    /** Held while a Browser Host start publishes its result and while stop ends that generation. */
+    private val browserHostLifecycleLock = Any()
+
     fun stopLocalWebHost(context: Context? = null) {
-        browserHostSessionGen.incrementAndGet()
+        synchronized(browserHostLifecycleLock) { browserHostSessionGen.incrementAndGet() }
         // Only the screen that owns the running host stops its foreground service; tearing down an
         // older screen must not strip a newer screen's host of its protection and Stop action.
         val owned = LocalWebHostService.release(this)
         localWebHostServer?.stop()
         localWebHostServer = null
-        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear(); parkedBrowserTokens.clear() }
         val effectiveCtx = context?.applicationContext ?: appContext
         if (effectiveCtx != null && owned) {
             LocalWebHostService.stop(effectiveCtx)
@@ -3470,7 +3737,7 @@ class AppViewModel(
                 webHostPlayers = emptyMap()
             )
         }
-        webHostPendingSyncSwitch = false
+        webHostPendingSyncSwitch = null
         // A table synced through the Browser Host goes back to the mode it had before.
         val active = _uiState.value.screen as? AppScreen.ActiveTable
         if (active != null && _uiState.value.activeSyncMode == PlayMode.LOCAL_WEB_HOST) {
@@ -3484,6 +3751,8 @@ class AppViewModel(
             }
         }
         syncModeBeforeWebHost = null
+        // The browser Players' reservations are gone, so their Seats wait for them again.
+        activeMixedHub?.markBrowserSeatsWaiting()
         // Mid-match, the Seat Connections view shows the host address; drop it now.
         refreshSeatConnectionsView()
     }
@@ -3512,7 +3781,8 @@ class AppViewModel(
         val me = _uiState.value.profile.publicKeyHex
         val peers = sessionCoordinator.connectedPeerIds() + resendTo
         for (peer in peers) {
-            if (peer.isBlank() || peer == me || peer.startsWith("web-seat-")) continue
+            // A placeholder isn't a device: a link that claims one gets no Seat's view.
+            if (peer.isBlank() || peer == me || MixedSeatHub.isPlaceholderPeerId(peer)) continue
             val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == peer }?.seatIndex ?: SeatViews.SPECTATOR
             val view = runCatching { SeatViews.forSeat(controller, seat) }.getOrNull() ?: continue
             val key = (view.view.contentHashCode() * 31 + view.position) * 31 + view.dealNumber
@@ -3526,7 +3796,10 @@ class AppViewModel(
     private fun isBrowserClaimableSeat(seat: Seat): Boolean =
         activeMixedHub?.let { hub ->
             // On a mixed table only Seats set to Wi-Fi Browser Host take browser guests.
-            !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST
+            // A Seat that still has its Player (it switched here from another connection) waits for
+            // the Hub to let someone else take it: the table PIN alone doesn't hand over a Player's Seat.
+            !seat.isAi && hub.connectionOf(seat.seatIndex) == com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST &&
+                hub.ownerOf(seat.seatIndex) == null && !hub.isHeldForItsPlayer(seat.seatIndex)
         } ?: (!seat.isAi &&
             seat.peerId != _uiState.value.profile.publicKeyHex &&
             (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
@@ -3556,12 +3829,17 @@ class AppViewModel(
     }
 
     /** Resolves [token] to its seat only while that reservation is valid for the current table. */
-    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? {
-        val entry = browserTokenToSeat[token] ?: return null
-        if (browserReservationValid(entry.first)) return entry
-        dropBrowserReservation(token)
-        return null
-    }
+    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? =
+        // One locked step, so a token a switch parks and returns meanwhile isn't dropped by a stale check.
+        synchronized(browserTokenToSeat) {
+            val entry = browserTokenToSeat[token] ?: return null
+            if (browserReservationValid(entry.first)) return entry
+            dropBrowserReservation(token)
+            null
+        }
+
+    /** The bridge the Browser Host would serve now, for tests that drive browser joins without a socket. */
+    internal fun browserHostBridgeForTest(): CardWebHostBridge = createWebHostBridge(browserHostSessionGen.get())
 
     private fun createWebHostBridge(sessionGen: Long): CardWebHostBridge = object : CardWebHostBridge {
         override fun currentStateVersion(): Long = webStateVersion.get()
@@ -3604,6 +3882,9 @@ class AppViewModel(
         }
 
         override fun joinBrowserPlayer(displayName: String, existingToken: String?): CardWebJoinResult =
+            joinBrowserPlayer(displayName, existingToken, pinVerified = true)
+
+        override fun joinBrowserPlayer(displayName: String, existingToken: String?, pinVerified: Boolean): CardWebJoinResult =
             synchronized(browserTokenToSeat) {
                 if (browserHostSessionGen.get() != sessionGen) {
                     return CardWebJoinResult(ok = false, error = "Browser host session has ended")
@@ -3615,6 +3896,8 @@ class AppViewModel(
                         return CardWebJoinResult(ok = true, token = existingToken, seatIndex = seatIdx, displayName = savedName)
                     }
                 }
+                // Let past the PIN only to reclaim its token's Seat, which moved on meanwhile: no fresh Seat.
+                if (!pinVerified) return CardWebJoinResult(ok = false, error = "Your Seat has changed. Enter the table PIN to join again.")
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(displayName, fallback = "Browser Guest")
                 val active = _uiState.value.screen as? AppScreen.ActiveTable
                 val maxSeats = active?.controller?.seats?.size ?: activeLobbySeatCount.coerceAtLeast(2)
@@ -3661,7 +3944,16 @@ class AppViewModel(
                     st.copy(webHostPlayers = st.webHostPlayers + (candidateSeat to cleanName))
                 }
                 // A mixed table's browser Seat waits (no Hub autoplay) until its Player registers here.
-                if (activeMixedHub?.markBrowserJoined(candidateSeat) == true) refreshSeatConnectionsView()
+                if (activeMixedHub?.markBrowserJoined(candidateSeat) == true) {
+                    // An AI that held the Seat meanwhile hands it back, as when a device joins live.
+                    val controller = active?.controller
+                    if (controller != null && candidateSeat in controller.botHeldSeats) {
+                        controller.setSeatBotTakeover(candidateSeat, false)
+                        sessionCoordinator.broadcastBotTakeover(controller.matchId, candidateSeat, botHolding = false)
+                        _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+                    }
+                    refreshSeatConnectionsView()
+                }
                 notifyWebStateChanged()
                 CardWebJoinResult(ok = true, token = token, seatIndex = candidateSeat, displayName = cleanName)
             }
@@ -3671,7 +3963,30 @@ class AppViewModel(
             return validBrowserSeatForToken(token)
         }
 
-        override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult {
+        // Under the reservation lock, which a connection switch takes to revoke a Seat's tokens.
+        override fun isParkedToken(token: String): Boolean =
+            browserHostSessionGen.get() == sessionGen &&
+                synchronized(browserTokenToSeat) { parkedBrowserTokens.values.any { token in it.first } }
+
+        // Under the reservation lock both reads see the same side of a park or unpark.
+        override fun seatTableOrParked(token: String): Pair<Pair<Pair<Int, String>, TableUiSnapshot?>?, Boolean> =
+            synchronized(browserTokenToSeat) {
+                val seated = seatAndTableForToken(token)
+                seated to (seated == null && isParkedToken(token))
+            }
+
+        override fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
+            synchronized(browserTokenToSeat) {
+                val seat = resolveSeatForToken(token) ?: return@synchronized null
+                seat to currentTableSnapshotForSeat(seat.first)
+            }
+
+        // The token is checked and the move made under the reservation lock: a connection switch
+        // that revokes this Seat's tokens waits, so a checked token can't act after it moved on.
+        override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult =
+            withTableMoveLocks { submitBrowserPlayCardsLocked(token, cardIds) }
+
+        private fun submitBrowserPlayCardsLocked(token: String, cardIds: List<Int>): CardWebActionResult {
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
@@ -3702,7 +4017,12 @@ class AppViewModel(
             return CardWebActionResult(true)
         }
 
-        override fun submitBrowserAction(token: String, actionId: String): CardWebActionResult {
+        // The token is checked and the move made under the reservation lock: a connection switch
+        // that revokes this Seat's tokens waits, so a checked token can't act after it moved on.
+        override fun submitBrowserAction(token: String, actionId: String): CardWebActionResult =
+            withTableMoveLocks { submitBrowserActionLocked(token, actionId) }
+
+        private fun submitBrowserActionLocked(token: String, actionId: String): CardWebActionResult {
             if (browserHostSessionGen.get() != sessionGen) {
                 return CardWebActionResult(false, "Browser host session has ended")
             }
@@ -3775,7 +4095,7 @@ class AppViewModel(
     /** Throws when the code can't be built so a receiver accepts it (see [MessageTurnCodec]). */
     private fun buildTurnPacket(controller: TableMatchController, summary: String): MessageTurnCodec.TurnPacket? {
         val profile = _uiState.value.profile
-        val sequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size)
+        val sequence = computeTurnSequence(controller.dealNumber, controller.currentActionCount())
         if (controller.isSeatViewMirror) {
             val moves = SeatViews.pendingMoves(controller)
             if (moves.isEmpty()) return null
@@ -3783,7 +4103,7 @@ class AppViewModel(
                 matchId = controller.matchId,
                 presetId = controller.preset.id,
                 dealNumber = controller.dealNumber,
-                position = controller.currentActionHistory().size - moves.size,
+                position = controller.currentActionCount() - moves.size,
                 seatIndex = controller.snapshot().viewingSeatIndex,
                 actions = moves,
                 profile = profile,
@@ -3895,7 +4215,83 @@ class AppViewModel(
         return applyDecodedTurnPacket(packet, targetMode)
     }
 
+    /** The mode of the turn code being imported, kept with a key change that waits for approval. */
+    @Volatile private var importTargetMode: PlayMode = PlayMode.SMS_MMS_RCS
+
+    private fun askKeyChange(change: PendingKeyChange): String? {
+        _uiState.update { it.copy(pendingKeyChange = change) }
+        return rejectImport("${change.displayName}'s device has a new key. Check it with them, then accept or decline.")
+    }
+
+    /**
+     * Accepts the new key in [AppUiState.pendingKeyChange] for its Seat (or Hub) and imports the
+     * turn code that brought it. Only the key that was current when the code arrived is replaced,
+     * and the replacement stands only if that turn code is accepted: a stale or refused code puts
+     * the old key back, so the old device can still play.
+     */
+    fun acceptPendingKeyChange(): String? {
+        val change = _uiState.value.pendingKeyChange ?: return null
+        _uiState.update { it.copy(pendingKeyChange = null) }
+        val seat = change.seatIndex
+        val hub = activeMixedHub
+        if (seat == null || hub == null) return acceptKeyChangeLocked(change)
+        // On a mixed table the swap, the import and any rollback are one step for movers and live
+        // binds, and the approval holds only while the Seat still plays by turn code: a Seat that has
+        // since moved to a live connection mustn't become bindable by the new key.
+        return withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                if (!hub.isTurnCodeSeat(seat)) rejectImport("That key change no longer applies: the Seat changed connection.")
+                else acceptKeyChangeLocked(change)
+            }
+        }
+    }
+
+    private fun acceptKeyChangeLocked(change: PendingKeyChange): String? {
+        val seat = change.seatIndex
+        val swapped = swapSigner(change, from = change.oldKey, to = change.newKey)
+        if (swapped != null) return rejectImport(swapped)
+        lastImportRejection = null
+        val notice = applyDecodedTurnPacket(change.packet, change.targetMode)
+        if (notice == null || lastImportRejection != null) {
+            swapSigner(change, from = change.newKey, to = change.oldKey)
+            if (seat != null && activeMixedHub != null) publishSeatViews(resendAll = true)
+            if (lastImportRejection == null) return rejectImport("That turn code couldn't be imported, so the old key stays.")
+            return null
+        }
+        if (seat != null && activeMixedHub != null) publishSeatViews(resendAll = true)
+        return notice
+    }
+
+    /** Moves [change]'s Seat (or Hub) from key [from] to key [to]. Returns why it couldn't, or null. */
+    private fun swapSigner(change: PendingKeyChange, from: String, to: String): String? {
+        val seat = change.seatIndex
+        if (seat == null) {
+            return if (turnHubSigners.replace(change.matchId, from, to)) null else "That key change no longer applies."
+        }
+        val active = (_uiState.value.screen as? AppScreen.ActiveTable)
+            ?.takeIf { it.controller.matchId == change.matchId }
+            ?: return "That key change is for a Match that isn't open."
+        val hub = activeMixedHub
+        if (hub != null && !hub.rebindSeatOwner(seat, from, to)) return "That key change no longer applies."
+        turnReplySigners.replace(change.matchId to seat, from, to)
+        if (active.controller.seats.any { it.seatIndex == seat && it.peerId == from }) {
+            rebuildMixedSeats(active) { s -> if (s.seatIndex == seat && s.peerId == from) s.copy(peerId = to) else s }
+        }
+        return null
+    }
+
+    fun declinePendingKeyChange() {
+        val change = _uiState.value.pendingKeyChange ?: return
+        _uiState.update {
+            it.copy(
+                pendingKeyChange = null,
+                pendingInviteNotice = "Kept ${change.displayName}'s old key. That turn code wasn't imported."
+            )
+        }
+    }
+
     private fun applyDecodedTurnPacket(packet: MessageTurnCodec.TurnPacket, targetMode: PlayMode): String? {
+        importTargetMode = targetMode
         val verified = packet.verifySignature()
         val requiresSignature = packet.signatureHex.isNotBlank() ||
             PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)
@@ -3923,15 +4319,25 @@ class AppViewModel(
         }
         // Only the Hub that sent the first turn of a Match speaks for it (S15).
         val hubKey = turnHubSigners[packet.matchId]
-        if (hubKey != null && (!verified || packet.senderPeerId != hubKey)) {
+        if (hubKey != null && !verified) {
             return reject("Rejected turn packet from unauthorized sender for this match")
         }
+        if (hubKey != null && packet.senderPeerId != hubKey) {
+            val hubName = BotIdentityCatalog.sanitizeHumanName(packet.senderName.take(24), fallback = "The Hub")
+            return askKeyChange(PendingKeyChange(packet.matchId, hubName, hubKey, packet.senderPeerId, null, packet, targetMode))
+        }
         if (sameMatch != null) {
-            // An older turn would roll back what this device already shows (#11, #17).
+            // An older turn would roll back what this device already shows (#11, #17). A turn at the
+            // same position is new only if it shows something else: the Hub refused a move, or asks
+            // for a follow-up choice (a wild card's suit) that doesn't advance its moves. With a move
+            // still waiting on the Hub, even the unchanged view is news: the Hub didn't take that move,
+            // and the view releases it so the Player can try another.
             val pending = SeatViews.pendingMoves(sameMatch).size
-            val base = sameMatch.currentActionHistory().size - pending
+            val base = sameMatch.currentActionCount() - pending
+            val samePositionRepeat = pending == 0 && view.position == base &&
+                runCatching { sameMatch.showsSeatView(SeatViewCodec.decode(view.view), view.position) }.getOrDefault(true)
             val older = view.dealNumber < sameMatch.dealNumber ||
-                (view.dealNumber == sameMatch.dealNumber && view.position <= base)
+                (view.dealNumber == sameMatch.dealNumber && (view.position < base || samePositionRepeat))
             if (older) return reject("Ignored older turn packet (already on Deal #${sameMatch.dealNumber}, move #$base)")
         }
         val prevImportedSeq = highestImportedTurnSequenceByMatch[packet.matchId] ?: 0
@@ -3983,10 +4389,18 @@ class AppViewModel(
         val seat = controller.seats.firstOrNull { it.seatIndex == packet.seatIndex && !it.isAi }
             ?: return reject("That reply is for a Seat no Player holds.")
         if (seat.seatIndex == hubOwnSeat(controller)) return reject("That reply is for your own Seat.")
+        // Every reply must be signed, the first one too: it binds the signer to the Seat, and an
+        // unsigned one could come from anyone who knows the position.
+        if (!verified) return reject("That reply isn't signed, so it can't be checked.")
         val key = controller.matchId to seat.seatIndex
         val bound = seat.peerId.takeIf { PeerChannelCrypto.isValidEd25519Hex(it) } ?: turnReplySigners[key]
-        if (bound != null && (!verified || bound != packet.senderPeerId)) {
+        if (bound != null && !verified) {
             return reject("That reply was signed by someone other than ${seat.displayName}.")
+        }
+        if (bound != null && bound != packet.senderPeerId) {
+            return askKeyChange(
+                PendingKeyChange(controller.matchId, seat.displayName, bound, packet.senderPeerId, seat.seatIndex, packet, importTargetMode)
+            )
         }
         val result = SeatViews.applyReply(controller, packet, seat.seatIndex)
         if (result.controller !== controller) {
@@ -4037,13 +4451,25 @@ class AppViewModel(
     }
 
     /** Set while a Browser Host start, asked for as the table's sync mode, has not yet bound. */
-    @Volatile private var webHostPendingSyncSwitch = false
+    /** A switch to the Browser Host that waits for the server to listen: its Match and request. */
+    private class PendingSyncSwitch(val matchId: String, val request: Long)
+    @Volatile private var webHostPendingSyncSwitch: PendingSyncSwitch? = null
+    /** Bumped by every sync-mode request, so only the latest one may still commit. */
+    private val syncSwitchRequest = AtomicLong(0L)
     /** The sync mode before Browser Host took over, restored when the Browser Host stops. */
     @Volatile private var syncModeBeforeWebHost: PlayMode? = null
 
-    private fun commitSyncMode(targetMode: PlayMode) {
-        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+    /**
+     * Held while a sync-mode request is checked and committed, so a newer request can't slip between.
+     * It is the Browser Host's lifecycle lock, since a Browser Host start commits under that lock.
+     */
+    private val syncModeLock: Any get() = browserHostLifecycleLock
+
+    /** Switches the table on screen to [targetMode], but only while it still shows [matchId]. */
+    private fun commitSyncMode(targetMode: PlayMode, matchId: String) {
         _uiState.update {
+            val active = it.screen as? AppScreen.ActiveTable ?: return@update it
+            if (active.controller.matchId != matchId) return@update it
             if (targetMode == PlayMode.LOCAL_WEB_HOST && it.activeSyncMode != PlayMode.LOCAL_WEB_HOST) {
                 syncModeBeforeWebHost = it.activeSyncMode
             }
@@ -4056,16 +4482,40 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
-    fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null) {
+    /**
+     * A callback for a host's ready signal that switches the table on screen to [mode], but only if
+     * it is still the Match (and the latest sync request) it was made for. The ViewModel runs it, not
+     * the dialog's coroutine scope, so closing the dialog that asked doesn't lose it.
+     */
+    fun syncModeCommitterFor(mode: PlayMode): () -> Unit {
+        // Each host attempt is a request of its own: an older attempt's ready signal can't commit.
+        val (matchId, request) = synchronized(syncModeLock) {
+            webHostPendingSyncSwitch = null
+            (_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId to syncSwitchRequest.incrementAndGet()
+        }
+        return {
+            synchronized(syncModeLock) {
+                val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId
+                if (matchId != null && current == matchId && syncSwitchRequest.get() == request) {
+                    switchActiveMatchSyncMode(mode, appContext)
+                }
+            }
+        }
+    }
+
+    fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null): Unit = synchronized(syncModeLock) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val controller = active.controller
         sessionCoordinator.updateActiveMatchContext(controller.matchId, controller.seats)
+        // A newer choice replaces any Browser Host switch still waiting for its server.
+        val request = syncSwitchRequest.incrementAndGet()
+        webHostPendingSyncSwitch = null
 
         when (targetMode) {
             PlayMode.LOCAL_WEB_HOST -> {
                 // The mode changes only once the server is listening (see startLocalWebHost's onStarted).
                 if (!_uiState.value.webHostRunning) {
-                    webHostPendingSyncSwitch = true
+                    webHostPendingSyncSwitch = PendingSyncSwitch(controller.matchId, request)
                     startLocalWebHost(context)
                     return
                 }
@@ -4078,7 +4528,7 @@ class AppViewModel(
             }
             else -> Unit
         }
-        commitSyncMode(targetMode)
+        commitSyncMode(targetMode, controller.matchId)
     }
 
     fun clearInviteNotice() {
@@ -4108,6 +4558,7 @@ class AppViewModel(
 
         fun commitPayloadJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            reportJoinOutcome(gen, null)
             sessionCoordinator.joinRoom(
                 roomCode = payload.roomCode,
                 hostPeerId = hostPeerId,
@@ -4159,6 +4610,7 @@ class AppViewModel(
             onError = { err ->
                 if (pendingJoinGen.get() != gen) return@joinTransport
                 syncError.compareAndSet(null, err)
+                reportJoinOutcome(gen, err)
                 sessionCoordinator.reportError("Room ${payload.roomCode}: $err")
                 _uiState.update {
                     it.copy(
@@ -4266,10 +4718,21 @@ class AppViewModel(
         if (fromPeerId.isBlank() || fromPeerId != req.peerId) return
         // A returning Player gets their Seat back and a Seat View of it; anyone else a Spectator's view.
         // Nobody gets the deal seed.
-        val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }
-        if (seat != null) {
-            controller.setSeatBotTakeover(seat.seatIndex, holding = false)
-            sessionCoordinator.broadcastBotTakeover(controller.matchId, seat.seatIndex, botHolding = false)
+        // Only a Player back as a Player (the coordinator cleared their drop) takes their Seat from the AI.
+        // Under the table locks, against the table on screen now: a rebuild for another Seat can't
+        // replace it meanwhile and carry the old hold onto its successor.
+        withTableMoveLocks {
+            sessionCoordinator.withTakeoverLock {
+                val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+                    ?.takeIf { it.matchId == req.matchId } ?: return@withTakeoverLock
+                val room = sessionCoordinator.roomState.value
+                val returning = fromPeerId !in room.disconnectedPeerIds && room.spectators.none { it.peerId == fromPeerId }
+                val seat = current.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }?.takeIf { returning }
+                if (seat != null) {
+                    current.setSeatBotTakeover(seat.seatIndex, holding = false)
+                    sessionCoordinator.broadcastBotTakeover(current.matchId, seat.seatIndex, botHolding = false)
+                }
+            }
         }
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
         publishSeatViews(resendTo = setOf(fromPeerId))
@@ -4307,9 +4770,15 @@ class AppViewModel(
     }
 
     private fun handleApprovedHouseRuleProposal(key: String, value: String) {
-        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
-        val updated = active.controller.ruleset.withHouseRule(key, value)
-        active.controller.applyUpdatedRulesetForNextDeal(updated)
+        // Under the table locks, so a mixed-table rebuild finishes first and the change lands on the
+        // table it installed, not on the one being replaced.
+        val applied = withTableMoveLocks {
+            val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return@withTableMoveLocks false
+            val updated = active.controller.ruleset.withHouseRule(key, value)
+            active.controller.applyUpdatedRulesetForNextDeal(updated)
+            true
+        }
+        if (!applied) return
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
         notifyWebStateChanged()
     }
@@ -4325,24 +4794,37 @@ class AppViewModel(
         sessionCoordinator.broadcastMove(controller.matchId, seatIndex, entry, RemoteMoveGate.sequenceOf(controller.dealNumber, index))
     }
 
-    private fun handleRemoteSeatMove(matchId: String, authorizedSeatIndex: Int, encodedAction: String): Boolean {
+    private fun handleRemoteSeatMove(matchId: String, authorizedSeatIndex: Int, encodedAction: String, sequenceNumber: Int): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         if (active.controller.matchId != matchId) return false
         // Enforce that the encoded serialized action targets the exact seat authorized by
         // MultiplayerSessionCoordinator so no peer can spoof another seat's move (#13, S07).
-        val encodedSeat = encodedAction.split(":", limit = 3).getOrNull(1)?.toIntOrNull()
-        if (encodedSeat == null || encodedSeat != authorizedSeatIndex) return false
+        // Parsed once, the way the engine reads it, for the Seat check, the gate and the shuffle.
+        val move = RemoteMoveGate.parse(encodedAction) ?: return false
+        if (move.seat != authorizedSeatIndex) return false
+        // Same position check as the browser Hub: a move only applies from the position it was made
+        // at, so a repeated "next deal" can't replace the deal the first one just started.
+        when (RemoteMoveGate.check(active.controller, authorizedSeatIndex, encodedAction, sequenceNumber)) {
+            // A refused move still answers with the current view: the Guest's mirror holds the move
+            // as pending and waits, actions off, until a view comes back.
+            RemoteMoveGate.Verdict.IGNORE, RemoteMoveGate.Verdict.RESYNC -> {
+                active.controller.seats.firstOrNull { it.seatIndex == authorizedSeatIndex }?.peerId
+                    ?.let { publishSeatViews(resendTo = setOf(it)) }
+                return false
+            }
+            RemoteMoveGate.Verdict.APPLY -> Unit
+        }
         // The Hub picks the next Deal's shuffle itself: a Guest that chose it would know every hand.
-        val action = if (encodedAction.startsWith("ACT:$authorizedSeatIndex:NEXT_DEAL")) {
-            "ACT:$authorizedSeatIndex:NEXT_DEAL:${nextNonZeroSeed()}"
-        } else encodedAction
+        val action = move.forHub(hubSeed = nextNonZeroSeed())
         if (!active.controller.applySerializedAction(action)) {
             // The Guest waits for an answer before it can move again.
             active.controller.seats.firstOrNull { it.seatIndex == authorizedSeatIndex }?.peerId
                 ?.let { publishSeatViews(resendTo = setOf(it)) }
             return false
         }
-        recordDealReplayIfComplete(active.controller)
+        // The move is in: a replay that fails to save (a full disk, say) mustn't keep the Guest waiting.
+        runCatching { recordDealReplayIfComplete(active.controller) }
+            .onFailure { reportStorageFailure("Couldn't save this deal's replay", it) }
         _uiState.update { it.copy(tableTick = it.tableTick + 1) }
         afterMixedTableChange()
         notifyWebStateChanged()

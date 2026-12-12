@@ -20,6 +20,12 @@ import java.util.concurrent.ConcurrentHashMap
 class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
     private val members = ConcurrentHashMap<TransportChannelKind, PeerTransport>()
     private val heardOn = ConcurrentHashMap<String, TransportChannelKind>()
+    /**
+     * Seated Players' admitted connections. A pinned key is heard and reached only on its own member:
+     * another member claiming the same key (a greeting proves nothing on some links, such as USB) can't
+     * move for that Seat or draw its private view.
+     */
+    private val pinned = ConcurrentHashMap<String, TransportChannelKind>()
     /** Members whose guests only reach the Hub. */
     private val starMembers = ConcurrentHashMap.newKeySet<TransportChannelKind>()
 
@@ -44,7 +50,15 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         val previous = members.put(kind, member)
         member.setMessageListener { from, msg ->
             if (members[kind] !== member) return@setMessageListener
-            if (from.isNotBlank()) synchronized(routeLock) { heardOn[from] = kind }
+            // A Seat's placeholder is not anyone's key: a link claiming one is never heard.
+            if (MixedSeatHub.isPlaceholderPeerId(from)) return@setMessageListener
+            if (from.isNotBlank()) {
+                val admitted = synchronized(routeLock) {
+                    val pin = pinned[from]
+                    (pin == null || pin == kind).also { if (it) heardOn[from] = kind }
+                }
+                if (!admitted) return@setMessageListener
+            }
             messageListener(from, msg)
         }
         member.setConnectionLifecycleListener(
@@ -56,6 +70,11 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
                     val lastKind = heardOn[peer]
                     // A peer that moved to another member already speaks there; ignore the old link closing.
                     if (lastKind != null && lastKind != kind) return@synchronized false
+                    // A pinned Player reaches the Hub only on its own connection: losing it is a drop.
+                    if (pinned[peer] == kind) {
+                        heardOn.remove(peer)
+                        return@synchronized true
+                    }
                     val stillReached = members.entries.firstOrNull { (k, m) -> k != kind && peer in m.connectedPeerIds() }?.key
                     if (stillReached != null) {
                         heardOn[peer] = stillReached
@@ -87,12 +106,49 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
 
     fun member(kind: TransportChannelKind): PeerTransport? = members[kind]
 
+    /** Ties [peerId] to [kind], the connection its Seat admitted it on, until [unpinRoute]. */
+    fun pinRoute(peerId: String, kind: TransportChannelKind) {
+        if (peerId.isBlank()) return
+        synchronized(routeLock) {
+            pinned[peerId] = kind
+            heardOn[peerId] = kind
+        }
+    }
+
+    /**
+     * The table is back in its lobby, or a new Match starts: the last Match's Seats no longer tie anyone
+     * to a connection. A route a pin forced is forgotten too, so each key is reached where it speaks next.
+     */
+    fun clearPins() {
+        synchronized(routeLock) {
+            for ((peer, kind) in pinned) heardOn.remove(peer, kind)
+            pinned.clear()
+        }
+    }
+
+    /** [peerId]'s Seat moved on or was handed on: it may be admitted on another connection again. */
+    fun unpinRoute(peerId: String) {
+        synchronized(routeLock) { pinned.remove(peerId) }
+    }
+
+    /**
+     * Whether [peerId] has a live route right now. A disconnect reported for a peer that is routed
+     * again was overtaken by a newer link (its greeting got in first) and is stale.
+     */
+    fun isRouted(peerId: String): Boolean = synchronized(routeLock) {
+        heardOn[peerId]?.let { members.containsKey(it) } == true
+    }
+
     fun memberKinds(): Set<TransportChannelKind> = members.keys.toSet()
 
     /** The member [peerId] is reachable on, if any. */
-    fun kindOf(peerId: String): TransportChannelKind? =
-        heardOn[peerId]?.takeIf { members.containsKey(it) }
+    fun kindOf(peerId: String): TransportChannelKind? {
+        // Nothing is sent to a placeholder, even if some link claims that name.
+        if (MixedSeatHub.isPlaceholderPeerId(peerId)) return null
+        pinned[peerId]?.let { return it.takeIf { k -> members.containsKey(k) } }
+        return heardOn[peerId]?.takeIf { members.containsKey(it) }
             ?: members.entries.firstOrNull { peerId in it.value.connectedPeerIds() }?.key
+    }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {
         val kind = kindOf(targetPeerId) ?: return

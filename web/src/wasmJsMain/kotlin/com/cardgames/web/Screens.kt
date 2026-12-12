@@ -241,10 +241,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         aiSeats = seats.withIndex().filter { it.value.isAi }.map { it.index }.toSet(),
         connections = connections,
         tempo = tempo
-    ).map { it.message } + listOfNotNull(
-        "Local Seats on one screen must all use Pass-and-Play or all use Split Table."
-            .takeIf { connections.values.filter { it.isLocal }.toSet().size > 1 }
-    )
+    ).map { it.message }
 
     // Rules review: blocking problems stop the table; warnings say how a rule tilts the game.
     val ruleAdvice = remember(preset, ruleset, seatCount, localeCode) {
@@ -482,6 +479,14 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     var answerCode by remember { mutableStateOf<String?>(null) }
     // Each Accept starts a new attempt; a reply from an older invite is dropped, never shown.
     var answerAttempt by remember { mutableStateOf(0) }
+    // A new invite (scanned or opened while Join is up) retires the old one's reply code.
+    LaunchedEffect(screen.rtcOffer) {
+        if (answerCode != null || answerAttempt > 0) {
+            answerAttempt++
+            answerCode = null
+            status = null
+        }
+    }
 
     fun saveName() {
         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(name, "Player"))
@@ -511,7 +516,11 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
             }
 
             PageSection("Remote: browser direct invite") {
-                OutlinedTextField(value = offer, onValueChange = { offer = it.trim() }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = offer, onValueChange = {
+                    val next = it.trim()
+                    if (next != offer) { answerAttempt++; answerCode = null; status = null }
+                    offer = next
+                }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
                     saveName()
                     status = "Preparing your reply code…"
@@ -532,8 +541,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
                     Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
                 }
-                // A tag read after leaving Join must not open anything.
-                DisposableEffect(Unit) { onDispose { nfcCancel() } }
+                // A tag read or QR scan after leaving Join must not open anything.
+                DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
                     if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
@@ -603,7 +612,11 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
                 app.pendingGuestLink = null
                 app.open(WebScreen.Table(s))
             }
-            is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) onStatus("The host has no free room-code Seat for you.")
+            is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
+                // Leave the room, so a place stays free for the Player the Seat is waiting for.
+                link.close()
+                onStatus("The host has no free room-code Seat for you.")
+            }
             else -> Unit
         }
     }
@@ -613,16 +626,30 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
     }
 }
 
-private fun joinRelay(app: WebAppState, room: String, onStatus: (String) -> Unit) {
+private fun joinRelay(app: WebAppState, room: String, attempt: Int = 0, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
     app.replacePendingGuestLink(link)
     link.join(
         room,
         onJoined = { if (wiring.isCurrent(link)) onStatus("In room $it. Securing the connection…") },
-        onError = { if (wiring.isCurrent(link)) onStatus(it) }
+        onError = { err ->
+            if (!wiring.isCurrent(link)) return@join
+            // A Player the Hub just let go may still be leaving the room: try again shortly, a few times,
+            // unless a newer join attempt has replaced this one meanwhile.
+            if (err.startsWith("room full") && attempt < ROOM_FULL_RETRIES) {
+                onStatus("The room is full right now. Trying again…")
+                retryLater(ROOM_FULL_RETRY_MS) { if (wiring.isCurrent(link)) joinRelay(app, room, attempt + 1, onStatus) }
+            } else onStatus(err)
+        }
     )
 }
+
+private const val ROOM_FULL_RETRIES = 5
+private const val ROOM_FULL_RETRY_MS = 2000
+
+@JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
+private external fun retryLater(ms: Int, cb: () -> Unit)
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
@@ -654,7 +681,13 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text("Copy") }
-                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { ok -> if (!ok) copied(false) } }) { Text("Share") }
+                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { result ->
+                    when (result) {
+                        Browser.ShareResult.COPIED -> copied(true)
+                        Browser.ShareResult.FAILED -> copied(false)
+                        Browser.ShareResult.SHARED, Browser.ShareResult.CANCELLED -> Unit
+                    }
+                } }) { Text("Share") }
                 if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
             }
             copyNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -673,8 +706,9 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     val hub = session as? HubSession
     val turnGuest = session as? TurnGuestSession
     var aiPace by remember { mutableStateOf(WebPrefs.aiPaceMs) }
-    var showImport by remember { mutableStateOf(false) }
-    var sendCode by remember { mutableStateOf<String?>(null) }
+    // Keyed by the session: opening another table (a turn link, say) drops the old table's dialogs.
+    var showImport by remember(session) { mutableStateOf(false) }
+    var sendCode by remember(session) { mutableStateOf<String?>(null) }
 
     var nowMs by remember { mutableStateOf(Browser.nowMs()) }
     val timer = snap.ruleset.turnTimer
@@ -774,7 +808,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             onDismissRequest = { sendCode = null },
             confirmButton = { TextButton(onClick = { sendCode = null }) { Text("Done") } },
             title = { Text("Send this turn") },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock("Turn for the Player on turn", code, link = hub!!.turnLink(code)) } }
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock("Turn for the Player on turn", code, link = hub?.turnLink(code)) } }
         )
     }
     if (showImport && hub != null) {
@@ -786,7 +820,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Reply code") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
-                    DisposableEffect(Unit) { onDispose { nfcCancel() } }
+                    DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
                         if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
@@ -856,12 +890,16 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                             if (!st.kind.isLocal) {
                                 val held = st.state == "AI is holding this Seat"
                                 OutlinedButton(onClick = { hub.letAiHold(st.seatIndex, !held) }) { Text(if (held) "Give the Seat back" else "Let an AI hold the Seat") }
+                                if (hub.hasPlayer(st.seatIndex)) {
+                                    OutlinedButton(onClick = { hub.releaseSeat(st.seatIndex) }) { Text("Let someone else take this Seat") }
+                                }
                             }
                             ConnectionPicker(st.pending ?: st.kind, options, hub.tempo) { to -> refusal = hub.requestSwitch(st.seatIndex, to) }
                         }
                     }
                 }
                 refusal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                hub.joinNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
                     Text("Connection log", fontWeight = FontWeight.Bold)
@@ -1106,6 +1144,10 @@ external fun scanAvailable(): Boolean
 
 @JsFun("(cb) => window.mcgScan.scan((t) => cb(t))")
 external fun scanQr(cb: (String) -> Unit)
+
+/** Closes a QR scan in progress (overlay and camera) without reporting a result. */
+@JsFun("() => { if (window.mcgScan && window.mcgScan.cancel) window.mcgScan.cancel(); }")
+external fun scanCancel()
 
 @JsFun("() => !!(window.mcgNfc && window.mcgNfc.available())")
 external fun nfcAvailable(): Boolean

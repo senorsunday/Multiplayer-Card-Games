@@ -285,6 +285,26 @@ object RummyMeldingEngine {
         return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
     }
 
+    /** A set of disjoint melds holding every card of [hand], or null when there's none. */
+    internal fun fullCoverMelds(hand: List<Card>, ruleset: Ruleset): List<RummyMeld>? {
+        val candidates = buildCandidateMelds(hand, ruleset)
+        val idSets = candidates.map { m -> m.cards.map { it.id }.toSet() }
+        val all = hand.map { it.id }.toSet()
+        var nodes = 0
+        fun dfs(used: Set<Int>, chosen: List<RummyMeld>): List<RummyMeld>? {
+            if (used == all) return chosen
+            if (++nodes > 4_000) return null
+            // Every cover holds the lowest uncovered card, so only melds with it need trying.
+            val next = hand.first { it.id !in used }.id
+            for (i in candidates.indices) {
+                val ids = idSets[i]
+                if (next in ids && ids.none { it in used }) dfs(used + ids, chosen + candidates[i])?.let { return it }
+            }
+            return null
+        }
+        return dfs(emptySet(), emptyList())
+    }
+
     /**
      * Searches specifically for a disjoint meld partition of [hand] (combined with [existingTableMelds])
      * whose unmatched deadwood is <= [maxDeadwood] AND satisfies Indian Rummy's sequence rules
@@ -481,8 +501,16 @@ object RummyMeldingEngine {
         }
         // Where melds go on the table, a fully meldable hand goes out by laying those melds down,
         // so scoring sees them on the table rather than as cards left in hand. Gin stays concealed.
-        val layDownOnExit = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
-        val exitMelds = if (layDownOnExit) extractOptimalMelds(remaining, state.ruleset).first else emptyList()
+        // Zero deadwood isn't full coverage (a lone Joker scores nothing but sits in no meld), so only
+        // clear the hand when the melds hold every card left in it.
+        // The deadwood search can pick a smaller natural run over an equal-deadwood run holding a Joker,
+        // so look for a partition that covers every card instead.
+        val exitCandidates = if (wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)) {
+            fullCoverMelds(remaining, state.ruleset) ?: extractOptimalMelds(remaining, state.ruleset).first
+        } else emptyList()
+        val layDownOnExit = exitCandidates.isNotEmpty() &&
+            exitCandidates.flatMap { it.cards }.map { it.id }.toSet() == remaining.map { it.id }.toSet()
+        val exitMelds = if (layDownOnExit) exitCandidates else emptyList()
         val nextStateBase = state.copy(
             hands = if (layDownOnExit) state.hands + (seatIndex to emptyList()) else updatedHands,
             tableMelds = state.tableMelds + exitMelds.map { seatIndex to it },

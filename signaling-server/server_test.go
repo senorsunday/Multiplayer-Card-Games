@@ -747,7 +747,7 @@ func TestPerIPConnectionCapAndPreJoinIdleTimeout(t *testing.T) {
 	}
 }
 
-func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) {
+func TestWebSocketRejectsRsvBitsAndAnswersPreJoinPing(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 180 * time.Millisecond
 	ts := httptest.NewServer(srv.Handler())
@@ -769,35 +769,42 @@ func TestWebSocketRejectsRsvBitsAndPingCannotExtendPreJoinTimeout(t *testing.T) 
 		t.Fatalf("expected server to close connection on non-zero RSV1 bit")
 	}
 
-	// 2. Repeated Ping frames must NOT reset preJoinTimeout
-	pingConn, err := dialWebSocket(addr, "/ws")
+	// 2. A valid Ping before joining gets its Pong. Whether Pings move the read deadline is
+	// checked without timing in TestPingFramesLeaveTheReadDeadlineUnchanged; this server's
+	// longer pre-join timeout keeps the Pong check free of scheduling races.
+	pingSrv := NewSignalingServer(time.Minute)
+	pingSrv.preJoinTimeout = 10 * time.Second
+	pingTs := httptest.NewServer(pingSrv.Handler())
+	defer pingTs.Close()
+	pingConn, err := dialWebSocket(strings.TrimPrefix(pingTs.URL, "http://"), "/ws")
 	if err != nil {
 		t.Fatalf("dial pingConn: %v", err)
 	}
 	defer pingConn.Close()
-	// Send 8 Pings 50ms apart (fewer than the control-frame cap, so only the deadline can close the
-	// socket). The server must close it around 180ms; if Pings extended the deadline it would stay open
-	// until about 180ms after the last Ping (~580ms).
-	start := time.Now()
-	closedAt := make(chan time.Duration, 1)
-	go func() {
-		pingConn.SetReadTimeout(2 * time.Second)
-		for {
-			if _, err := pingConn.ReadText(MaxMessageBytes); err == nil {
-				continue
+	ponged := make(chan struct{}, 1)
+	pingConn.onPong = func(payload []byte) {
+		if string(payload) == "hi" {
+			select {
+			case ponged <- struct{}{}:
+			default:
 			}
-			closedAt <- time.Since(start)
-			return
-		}
-	}()
-	for i := 0; i < 8; i++ {
-		time.Sleep(50 * time.Millisecond)
-		if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
-			break
 		}
 	}
-	if elapsed := <-closedAt; elapsed > 400*time.Millisecond {
-		t.Fatalf("expected Ping frames not to extend preJoinTimeout past 180ms; socket closed after %v", elapsed)
+	go func() {
+		pingConn.SetReadTimeout(5 * time.Second)
+		for {
+			if _, err := pingConn.ReadText(MaxMessageBytes); err != nil {
+				return
+			}
+		}
+	}()
+	if err := pingConn.writeFrame(opPingFrame, []byte("hi")); err != nil {
+		t.Fatalf("write ping: %v", err)
+	}
+	select {
+	case <-ponged:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("expected a Pong for a valid Ping before joining")
 	}
 }
 
@@ -1080,8 +1087,13 @@ func TestEmptyRoomGetsItsFullReconnectGrace(t *testing.T) {
 		sig.mu.Lock()
 		empty := len(sig.rooms[created.Room].peers) == 0
 		sig.mu.Unlock()
-		if empty || time.Now().After(deadline) {
+		if empty {
 			break
+		}
+		// Advancing the clock before the server has detached the host would test the occupied-room
+		// TTL, not the reconnect grace: fail here, saying why.
+		if time.Now().After(deadline) {
+			t.Fatalf("the server didn't detach the closed host within 2s")
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

@@ -131,7 +131,8 @@ object NfcJoinManager {
         if (isGamePayload(t)) return true
         if (Regex("^[A-Za-z0-9]{4,16}$").matches(t)) return true
         val host = runCatching { java.net.URI(t) }.getOrNull()?.takeIf { it.scheme == "http" }?.host ?: return false
-        return Regex("^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|127\\.)\\d").containsMatchIn(host)
+        // The same strict check the Browser Host uses for the addresses it publishes (link-local too).
+        return LocalWebHostServer.isStrictLocalIpOrLoopback(host)
     }
 
     private fun isGamePayload(text: String): Boolean =

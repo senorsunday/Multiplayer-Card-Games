@@ -51,13 +51,26 @@ object Browser {
      */
     fun copyToClipboard(text: String, done: (Boolean) -> Unit = {}) = jsCopy(text) { ok -> done(ok) }
 
-    /** Opens the system share sheet where the browser has one; returns false otherwise. */
-    fun share(title: String, text: String): Boolean = jsShare(title, text)
+    /** How [shareOrCopy] ended. */
+    enum class ShareResult { SHARED, COPIED, CANCELLED, FAILED }
 
-    /** Opens the share sheet, or copies [text] where there is none; [done] says whether either worked. */
-    fun shareOrCopy(title: String, text: String, done: (Boolean) -> Unit) {
-        if (share(title, text)) done(true) else copyToClipboard(text, done)
+    /**
+     * Opens the share sheet, or copies [text] where there is none. [done] reports how it ended, once
+     * the share sheet closes: cancelling Share is [ShareResult.CANCELLED] (nothing is copied), and a
+     * share that fails falls back to copying.
+     */
+    fun shareOrCopy(title: String, text: String, done: (ShareResult) -> Unit) {
+        jsShare(title, text) { outcome ->
+            when (outcome) {
+                SHARE_DONE -> done(ShareResult.SHARED)
+                SHARE_CANCELLED -> done(ShareResult.CANCELLED)
+                else -> copyToClipboard(text) { ok -> done(if (ok) ShareResult.COPIED else ShareResult.FAILED) }
+            }
+        }
     }
+
+    private const val SHARE_DONE = 1
+    private const val SHARE_CANCELLED = 2
 
     fun nowMs(): Long = jsNow().toLong()
 
@@ -96,7 +109,10 @@ object Browser {
         val (l, t, r, b) = n
         val vertical = n[4] > 0.5
         val folded = n[8] > 0.5
-        val bounds = FoldBounds(l.toFloat().dp, t.toFloat().dp, r.toFloat().dp, b.toFloat().dp, isVertical = vertical, separating = folded || r - l > 0.5 || b - t > 0.5)
+        // The gap's thickness is across the hinge: its width for a vertical hinge, its height for a
+        // horizontal one. Touching flat segments have none, so they don't separate.
+        val thickness = if (vertical) r - l else b - t
+        val bounds = FoldBounds(l.toFloat().dp, t.toFloat().dp, r.toFloat().dp, b.toFloat().dp, isVertical = vertical, separating = folded || thickness > 0.5)
         val posture = when {
             !folded -> FoldPosture.FLAT
             vertical -> FoldPosture.BOOK
@@ -176,8 +192,17 @@ private external fun jsLanguage(): String
 )
 private external fun jsCopy(text: String, done: (Boolean) -> Unit)
 
-@JsFun("(title, text) => { if (!navigator.share) return false; navigator.share({ title: title, text: text }).catch(() => {}); return true; }")
-private external fun jsShare(title: String, text: String): Boolean
+// 1 shared, 2 cancelled by the user, 0 no share sheet or it failed.
+@JsFun("""(title, text, done) => {
+    if (!navigator.share) { done(0); return; }
+    try {
+        navigator.share({ title: title, text: text }).then(
+            () => done(1),
+            (e) => done(e && e.name === 'AbortError' ? 2 : 0)
+        );
+    } catch (e) { done(0); }
+}""")
+private external fun jsShare(title: String, text: String, done: (Int) -> Unit)
 
 @JsFun("() => Date.now()")
 private external fun jsNow(): Double
