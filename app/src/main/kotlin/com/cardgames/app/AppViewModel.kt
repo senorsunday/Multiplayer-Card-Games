@@ -2688,6 +2688,8 @@ class AppViewModel(
             active?.controller?.playMode ?: PlayMode.SOLO_AI
         }
         if (room.isActive && room.isHost) {
+            // Back in the lobby, nobody holds a Seat: a Player may rejoin on any connection before the next Match.
+            (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.clearPins()
             val seatCount = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
                 .coerceAtLeast(room.connectedPeers.size.coerceIn(preset.minPlayers, preset.maxPlayers))
             sessionCoordinator.broadcastRulesPreview(preset.id, ruleset, seatCount)

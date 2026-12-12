@@ -165,6 +165,34 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun clearingPinsInTheLobbyLetsAPlayerRejoinOnAnotherConnection() {
+        val lan = InMemoryTransportHub(starHostPeerId = "hub")
+        val relay = InMemoryTransportHub(starHostPeerId = "hub")
+        val composite = CompositePeerTransport("hub")
+        composite.addMember(TransportChannelKind.LOCAL_LAN, lan.createTransport("hub"))
+        composite.addMember(TransportChannelKind.INTERNET_WEBRTC, relay.createTransport("hub"))
+        val got = mutableListOf<String>()
+        composite.setMessageListener { from, _ -> got += from }
+        val bobLan = lan.createTransport("bob")
+        val move = TableMessage.SeatMove("m", 1, 1, "ACT:1:X")
+        bobLan.broadcast(move)
+        composite.pinRoute("bob", TransportChannelKind.LOCAL_LAN)
+        // Bob's Wi-Fi link drops after the Match; the table returns to its lobby.
+        lan.simulateDisconnect("bob")
+        composite.clearPins()
+        // The old pinned route is forgotten, not left to steer startup back to Wi-Fi.
+        assertNull(composite.kindOf("bob"))
+        val bobRelay = relay.createTransport("bob")
+        val bobRelayGot = mutableListOf<TableMessage>()
+        bobRelay.setMessageListener { _, m -> bobRelayGot += m }
+        bobRelay.broadcast(move)
+        assertEquals(listOf("bob", "bob"), got)
+        assertEquals(TransportChannelKind.INTERNET_WEBRTC, composite.kindOf("bob"))
+        composite.sendToPeer("bob", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertEquals(1, bobRelayGot.size)
+    }
+
+    @Test
     fun mixedSeatHubBindsPeersToSeatsOnTheirOwnTransport() {
         val hub = MixedSeatHub(
             mapOf(
