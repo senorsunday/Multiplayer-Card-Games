@@ -1722,6 +1722,7 @@ class AppViewModel(
         val bound = HashSet<String>()
         fun bind(peerId: String, name: String, preferred: Int?, fallback: Boolean) {
             val seatIdx = hub.bindLivePeer(peerId, composite.kindOf(peerId), preferredSeat = preferred, fallback = fallback) ?: return
+            pinSeatRoute(composite, hub, seatIdx, peerId)
             bound += peerId
             built = built.map { if (it.seatIndex == seatIdx) it.copy(peerId = peerId, displayName = name) else it }
         }
@@ -1964,7 +1965,11 @@ class AppViewModel(
             // reassignment runs under the timer's lock, so a timer already deciding sees the new owner.
             val rebuilt = sessionCoordinator.withTakeoverLock {
                 active.controller.seats.firstOrNull { it.seatIndex == seat }?.peerId
-                    ?.takeIf { it.isNotBlank() }?.let { sessionCoordinator.cancelPendingTakeover(it) }
+                    ?.takeIf { it.isNotBlank() }?.let {
+                        sessionCoordinator.cancelPendingTakeover(it)
+                        // Its Player may now be admitted on the Seat's new connection.
+                        (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.unpinRoute(it)
+                    }
                 val placeholder = hub.placeholderPeerId(seat)
                 rebuildMixedSeats(active) { s -> if (s.seatIndex == seat) s.copy(peerId = placeholder) else s }.also {
                     // The Seat is held for its Player (no AI moves) until their new connection reports in.
@@ -2087,6 +2092,7 @@ class AppViewModel(
                     parkedBrowserTokens.remove(seatIndex)
                     if (key.isNotEmpty()) {
                         sessionCoordinator.cancelPendingTakeover(key)
+                        (sessionCoordinator.activeTransport() as? CompositePeerTransport)?.unpinRoute(key)
                         (_uiState.value.screen as? AppScreen.ActiveTable)?.let { active ->
                             val placeholder = hub.placeholderPeerId(seatIndex)
                             rebuildMixedSeatsLocked(active) { s ->
@@ -2100,6 +2106,15 @@ class AppViewModel(
         if (released.isNotEmpty()) publishSeatViews(resendAll = true)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
+    }
+
+    /**
+     * Ties a seated Player's key to the connection its Seat was admitted on, so a greeting claiming the
+     * same key on another connection can't move for the Seat or receive its private view.
+     */
+    private fun pinSeatRoute(composite: CompositePeerTransport, hub: MixedSeatHub, seat: Int, peerId: String) {
+        val kind = MixedSeatHub.liveTransportFor(hub.connectionOf(seat)) ?: composite.kindOf(peerId) ?: return
+        composite.pinRoute(peerId, kind)
     }
 
     /** A device said hello to the Hub of a mixed table: give it its Seat if one is waiting for it. */
@@ -2116,6 +2131,7 @@ class AppViewModel(
             sessionCoordinator.withTakeoverLock {
                 if (!sessionCoordinator.reachesAsPlayerNow(peerId)) return@withTakeoverLock null
                 val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTakeoverLock null
+                composite?.let { pinSeatRoute(it, hub, seat, peerId) }
                 val rebuilt = rebuildMixedSeats(active) { s ->
                     if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
                 }
