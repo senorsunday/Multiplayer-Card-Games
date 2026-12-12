@@ -53,6 +53,8 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var viewModel: AppViewModel
     private val pendingExternalPayload = mutableStateOf<String?>(null)
+    private val pendingExternalTurnConfirm = mutableStateOf<String?>(null)
+    private val externalTurnRefused = mutableStateOf(false)
     private val pendingUsbHostConfirm = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +76,11 @@ class MainActivity : ComponentActivity() {
         syncSystemLocale(resources.configuration)
         if (savedInstanceState == null) {
             handleLaunchIntent(intent)
+        } else {
+            // A turn still waiting for the user's answer survives a rotation through the retained
+            // ViewModel. After process death it's gone on purpose: the Hub key and Match it would be
+            // checked against are gone too, so the sender has to send it again.
+            pendingExternalTurnConfirm.value = viewModel.pendingExternalTurn
         }
 
         setContent {
@@ -1227,6 +1234,62 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    val pendingTurnPayload = pendingExternalTurnConfirm.value
+                    if (pendingTurnPayload != null) {
+                        val previewPacket = remember(pendingTurnPayload) {
+                            embeddedTurnCode(pendingTurnPayload)?.let { code ->
+                                runCatching { MessageTurnCodec.decode(code) }.getOrNull()
+                            }
+                        }
+                        // The sender's name is whatever they typed, and a valid signature only proves
+                        // the key inside the packet signed it. Say only what the device can vouch for.
+                        val claimedName = previewPacket?.senderName?.ifBlank { null }?.let { "\"${it.take(24)}\"" } ?: "The sender"
+                        val signatureNote = when (previewPacket?.let { viewModel.externalTurnSigner(it) }) {
+                            null -> "This link's turn couldn't be read."
+                            ExternalTurnSigner.KNOWN_KEY -> "Signed by the same key as earlier turns of this Match."
+                            ExternalTurnSigner.FIRST_CONTACT -> "This device hasn't seen this Match before, so it can't check who sent it. $claimedName is only the name the sender typed. Import it only if you expected a turn from them."
+                            ExternalTurnSigner.CHANGED_KEY -> "Signed by a different key than earlier turns of this Match. If you import it, you'll be asked to confirm the new key."
+                            ExternalTurnSigner.UNSIGNED -> "This turn isn't signed, so anyone could have made it. Import it only if you trust where it came from."
+                            ExternalTurnSigner.BAD_SIGNATURE -> "This turn's signature doesn't check out, so it will be refused."
+                        }
+                        AlertDialog(
+                            onDismissRequest = { setPendingExternalTurn(null) },
+                            title = { Text("Import External Turn?") },
+                            text = {
+                                Text(
+                                    buildString {
+                                        append("An external link wants to load a turn into Multiplayer Card Games.\n\n")
+                                        if (previewPacket != null) {
+                                            append("Match: ${previewPacket.matchId} (Deal #${previewPacket.dealNumber})\n")
+                                        }
+                                        append(signatureNote)
+                                    }
+                                )
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        val payloadToImport = pendingTurnPayload
+                                        val stillApplies = viewModel.pendingExternalTurnStillApplies()
+                                        setPendingExternalTurn(null)
+                                        if (stillApplies) {
+                                            handleRawPayloadWithPermission(payloadToImport, false)
+                                        } else {
+                                            externalTurnRefused.value = true
+                                        }
+                                    }
+                                ) {
+                                    Text("Import Turn")
+                                }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { setPendingExternalTurn(null) }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+
                     if (pendingUsbHostConfirm.value) {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
@@ -1272,6 +1335,20 @@ class MainActivity : ComponentActivity() {
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
+                            }
+                        )
+                    }
+
+                    if (externalTurnRefused.value) {
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { externalTurnRefused.value = false },
+                            title = { Text("Turn Not Imported") },
+                            text = {
+                                Text("A different table opened while that turn was waiting, so it wasn't imported. Open the turn again to import it.")
+                            },
+                            confirmButton = {
+                                Button(onClick = { externalTurnRefused.value = false }) { Text("OK") }
                             }
                         )
                     }
@@ -1389,20 +1466,55 @@ class MainActivity : ComponentActivity() {
         handleLaunchIntent(intent)
     }
 
+    /**
+     * A payload from outside the app (deep link, NFC tag, shared text). A turn can open or replace a
+     * Match, so one waits for the user's say-so, whether it comes as a turn code or inside a join invite.
+     */
+    private fun setPendingExternalTurn(raw: String?) {
+        pendingExternalTurnConfirm.value = raw
+        viewModel.pendingExternalTurn = raw
+    }
+
+    private fun queueExternalPayload(raw: String) {
+        // Gate only what really carries a turn, so the prompt never stands in for joining a room.
+        if (embeddedTurnCode(raw) != null) {
+            setPendingExternalTurn(raw)
+        } else {
+            pendingExternalPayload.value = raw
+        }
+    }
+
+    /** The turn code [raw] would import: a turn code or link itself, or the one a join invite carries. */
+    private fun embeddedTurnCode(raw: String): String? {
+        // Classify the text the import will see: the join fallback trims it, and padding could
+        // otherwise push a turn past the classifier's length limit and around this prompt.
+        val text = raw.trim()
+        // The import refuses anything longer, so never offer to import it.
+        if (text.length > AppViewModel.MAX_INCOMING_PAYLOAD_CHARS) return null
+        val code = if (MessageTurnCodec.extractCode(text) != null) {
+            text
+        } else {
+            if (JoinInviteCodec.extractCode(text) == null) return null
+            runCatching { JoinInviteCodec.decode(text).turnCode }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        }
+        // Only a turn that decodes gets the prompt; a damaged one can't be imported anyway.
+        return code.takeIf { runCatching { MessageTurnCodec.decode(it) }.isSuccess }
+    }
+
     private fun handleLaunchIntent(intent: Intent?) {
         if (intent == null || !::viewModel.isInitialized) return
         if (intent.getBooleanExtra(EXTRA_INTENT_CONSUMED, false)) return
         // 1. NFC NDEF tag launch
         NfcJoinManager.extractPayloadFromIntent(intent)?.let { nfcPayload ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            pendingExternalPayload.value = nfcPayload
+            queueExternalPayload(nfcPayload)
             return
         }
         // 2. Shared text from SMS / WhatsApp / Messenger (`ACTION_SEND`)
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { sharedText ->
                 intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-                pendingExternalPayload.value = sharedText
+                queueExternalPayload(sharedText)
                 return
             }
         }
@@ -1428,10 +1540,10 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        // 4. Deep link (`mcg://join?...` or `mcg://turn?...`)
+        // 4. Deep link (`mcg://join?...` or `mcg://turn?...`).
         intent.data?.toString()?.takeIf { it.isNotBlank() }?.let { uri ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            pendingExternalPayload.value = uri
+            queueExternalPayload(uri)
         }
     }
 

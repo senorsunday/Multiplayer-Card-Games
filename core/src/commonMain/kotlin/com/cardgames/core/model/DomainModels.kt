@@ -299,6 +299,12 @@ object RulesetCodec {
         val deckCopies = fields["deckCopiesOverride"]?.takeIf { it.isNotEmpty() }?.toInt()?.also {
             require(it in 1..16) { "deckCopiesOverride out of safe range (1..16): $it" }
         }
+        houseRules["deckCopies"]?.takeIf { it.isNotEmpty() }?.let { rawCopies ->
+            val parsedCopies = rawCopies.toIntOrNull()
+            require(parsedCopies != null && parsedCopies in 1..16) {
+                "hr.deckCopies out of safe range (1..16): $rawCopies"
+            }
+        }
         val secondsPerTurn = (fields["timerSeconds"]?.toInt() ?: 30).coerceIn(5, 3600)
         val blindEscalation = fields["timerEscalation"]?.takeIf { it.isNotEmpty() }?.toInt()?.coerceIn(1, 240)
         val startingChips = (fields["startingPlayChips"]?.toLong() ?: 0L).coerceIn(0L, 10_000_000L)

@@ -2024,7 +2024,18 @@ class ExtendedMultiplayerAppTest {
             while (aliceCtrl.snapshot().activeSeatIndex == 0 && aliceGuard++ < 60) aliceCtrl.stepSeatZero()
             assertEquals("Bob is on turn before the first code", 1, aliceCtrl.snapshot().activeSeatIndex)
             val firstCode = aliceVm.exportCurrentTurnCode("Deal #1 start")!!
+            val firstPacket = com.cardgames.core.protocol.MessageTurnCodec.decode(firstCode)
+            // The import prompt can't vouch for a sender it has never seen, whatever name they typed.
+            assertEquals(ExternalTurnSigner.FIRST_CONTACT, bobVm.externalTurnSigner(firstPacket))
+            // A turn that waited while another table opened isn't imported against the new table.
+            bobVm.pendingExternalTurn = firstCode
+            assertTrue(bobVm.pendingExternalTurnStillApplies())
             assertNotNull("Bob's first import must succeed", bobVm.importTurnCode(firstCode))
+            assertFalse(bobVm.pendingExternalTurnStillApplies())
+            bobVm.pendingExternalTurn = null
+            assertEquals(ExternalTurnSigner.KNOWN_KEY, bobVm.externalTurnSigner(firstPacket))
+            assertEquals(ExternalTurnSigner.UNSIGNED, bobVm.externalTurnSigner(firstPacket.copy(signatureHex = "", senderPeerId = "")))
+            assertEquals(ExternalTurnSigner.BAD_SIGNATURE, bobVm.externalTurnSigner(firstPacket.copy(turnSequence = firstPacket.turnSequence + 1)))
 
             // Advance Bob's local table by 1 move
             val activeCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
@@ -2062,6 +2073,7 @@ class ExtendedMultiplayerAppTest {
                 turnSequence = 999_999
             )
             val forgedCode = com.cardgames.core.protocol.MessageTurnCodec.encode(forgedPacket)
+            assertEquals(ExternalTurnSigner.CHANGED_KEY, bobVm.externalTurnSigner(forgedPacket))
             assertNull("Outsider signed turn packet must be rejected", bobVm.importTurnCode(forgedCode))
             // A new key is never taken silently: Bob is asked, and declining leaves the table as it was.
             assertEquals(malloryVm.uiState.value.profile.publicKeyHex, bobVm.uiState.value.pendingKeyChange?.newKey)

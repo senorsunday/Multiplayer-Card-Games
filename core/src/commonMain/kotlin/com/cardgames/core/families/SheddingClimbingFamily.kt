@@ -653,27 +653,100 @@ object SheddingClimbingEngine {
             }
             else -> Unit
         }
-        // 1b. Any five-card combination (straight, flush, full house, four-plus-one,
-        // straight flush) that the validator accepts against a five-card play.
+        // 1b. Structured five-card combination search (straight, flush, full house, four-plus-one,
+        // straight flush). Constructs candidates directly by category instead of enumerating all
+        // C(n, 5) subsets so large multi-pack hands (e.g. 78 cards) stay sub-millisecond.
         if (prev.cards.size == 5 && hand.size >= 5) {
             var best: ClimbingCombo? = null
-            val n = hand.size
-            val idx = IntArray(5) { it }
-            while (true) {
-                val pick = idx.map { hand[it] }
-                val combo = classifyCombo(pick, ruleset, rev)
-                if (combo != null && combo.cards.size == 5 && canBeatClimbingPlay(combo, prev, ruleset)) {
-                    val current = best
-                    if (current == null ||
-                        compareValuesBy(combo, current, { it.kind.weight }, { it.primaryRankOrder }, { it.tiebreakerSuitOrder }) < 0
-                    ) best = combo
+            fun consider(pick: List<Card>) {
+                val combo = classifyCombo(pick, ruleset, rev) ?: return
+                if (combo.cards.size != 5 || !canBeatClimbingPlay(combo, prev, ruleset)) return
+                val current = best
+                if (current == null ||
+                    compareValuesBy(combo, current, { it.kind.weight }, { it.primaryRankOrder }, { it.tiebreakerSuitOrder }) < 0
+                ) {
+                    best = combo
                 }
-                var k = 4
-                while (k >= 0 && idx[k] == n - 5 + k) k--
-                if (k < 0) break
-                idx[k]++
-                for (j in k + 1 until 5) idx[j] = idx[j - 1] + 1
             }
+
+            // 1b-i. Five-card Straights (cheapest bottom 4 ranks + each distinct suit of top rank).
+            val minStraight = ruleset.intRule("minStraightLength", 5)
+            if (minStraight <= 5) {
+                val straightByRank = hand.filter { it.rank != 2 && it.rank < 15 }.groupBy { it.rank }
+                val sRanks = straightByRank.keys.sorted()
+                for (i in 0..sRanks.size - 5) {
+                    val slice = sRanks.subList(i, i + 5)
+                    if (slice.last() - slice.first() == 4) {
+                        val low4 = slice.subList(0, 4).map { r -> straightByRank.getValue(r).first() }
+                        for (topCard in straightByRank.getValue(slice.last()).distinctBy { it.suit }) {
+                            consider(low4 + topCard)
+                        }
+                    }
+                }
+            }
+
+            // 1b-ii. Five-card Flushes & Straight Flushes (grouped by suit; hand is already sorted
+            // ascending by climbingRankOrder, so s[0..3] + s[k] gives the cheapest flush for top s[k]).
+            for ((_, allSuited) in hand.groupBy { it.suit }) {
+                if (allSuited.size < 5) continue
+                // With several packs a suit can hold repeated ranks. Four alike make the cheapest five a
+                // four-plus-one, and three alike with a pair a full house, not the cheaper ordinary flush,
+                // so also try the suit with at most three, then at most two, of each rank.
+                fun capped(perRank: Int) = allSuited.groupBy { it.rank }.values.flatMap { it.take(perRank) }
+                    .sortedBy { allSuited.indexOf(it) }
+                for (suited in listOf(allSuited, capped(3), capped(2)).distinct()) {
+                    if (suited.size < 5) continue
+                    val base4 = suited.subList(0, 4)
+                    for (k in 4 until suited.size) {
+                        consider(base4 + suited[k])
+                        // If base4 + suited[k] accidentally formed a straight flush and we have extra
+                        // cards in this suit, also try swapping one base card to yield an ordinary flush.
+                        if (k > 4) {
+                            consider(listOf(suited[0], suited[1], suited[2], suited[4], suited[k]))
+                        }
+                    }
+                }
+                val suited = allSuited
+                if (minStraight <= 5) {
+                    val sfByRank = suited.filter { it.rank != 2 && it.rank < 15 }.groupBy { it.rank }
+                    val sfRanks = sfByRank.keys.sorted()
+                    for (i in 0..sfRanks.size - 5) {
+                        val slice = sfRanks.subList(i, i + 5)
+                        if (slice.last() - slice.first() == 4) {
+                            consider(slice.map { r -> sfByRank.getValue(r).first() })
+                        }
+                    }
+                }
+            }
+
+            // 1b-iii. Full Houses & Four-Plus-One (grouped by rank; for each triple/quad rank,
+            // pairing the cheapest cards with each distinct top suit covers every tiebreaker).
+            val byRank = hand.groupBy { it.rank }
+            val pairsByRank = byRank.filterValues { it.size >= 2 }
+            for ((tripleRank, tripleGrp) in byRank) {
+                if (tripleGrp.size < 3) continue
+                val cheapestPair = pairsByRank.entries.firstOrNull { it.key != tripleRank }?.value?.take(2)
+                    ?: continue
+                val seenSuits = HashSet<String>()
+                for (topIdx in 2 until tripleGrp.size) {
+                    val topCard = tripleGrp[topIdx]
+                    if (seenSuits.add(topCard.suit)) {
+                        consider(listOf(tripleGrp[0], tripleGrp[1], topCard) + cheapestPair)
+                    }
+                }
+            }
+            for ((quadRank, quadGrp) in byRank) {
+                if (quadGrp.size < 4) continue
+                val kicker = hand.firstOrNull { it.rank != quadRank } ?: continue
+                val seenSuits = HashSet<String>()
+                for (topIdx in 3 until quadGrp.size) {
+                    val topCard = quadGrp[topIdx]
+                    if (seenSuits.add(topCard.suit)) {
+                        consider(listOf(quadGrp[0], quadGrp[1], quadGrp[2], topCard, kicker))
+                    }
+                }
+            }
+
             best?.let { return it.cards }
         }
         // 1c. Straight-flush bomb against a smaller play: try each same-suit run of five ranks.

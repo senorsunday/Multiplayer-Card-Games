@@ -5,10 +5,13 @@
          credentials in mcg_secrets/, SharedPreferences, and databases) is excluded by default.
          After a restore the app makes a new key; the other Player approves it on their device
          (they check the restored device ID) before signed turns from it are accepted. -->
+    <!-- Unreadable replay archives set aside for recovery stay on this device only. -->
     <cloud-backup>
         <include domain="file" path="mcg_store/" />
+        <exclude domain="file" path="mcg_store/unreadable_replays/" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="mcg_store/" />
+        <exclude domain="file" path="mcg_store/unreadable_replays/" />
     </device-transfer>
 </data-extraction-rules>
