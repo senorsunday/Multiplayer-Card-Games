@@ -121,6 +121,40 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aPinnedPlayerIsHeardAndReachedOnlyOnTheirOwnConnection() {
+        val lan = InMemoryTransportHub(starHostPeerId = "hub")
+        val usb = InMemoryTransportHub(starHostPeerId = "hub")
+        val composite = CompositePeerTransport("hub")
+        composite.addMember(TransportChannelKind.LOCAL_LAN, lan.createTransport("hub"))
+        composite.addMember(TransportChannelKind.USB_DIRECT, usb.createTransport("hub"))
+        val got = mutableListOf<Pair<String, TransportChannelKind?>>()
+        composite.setMessageListener { from, _ -> got += from to composite.kindOf(from) }
+        val bob = lan.createTransport("bob")
+        val impostor = usb.createTransport("bob")
+        val bobGot = mutableListOf<TableMessage>()
+        val impostorGot = mutableListOf<TableMessage>()
+        bob.setMessageListener { _, m -> bobGot += m }
+        impostor.setMessageListener { _, m -> impostorGot += m }
+        val move = TableMessage.SeatMove("m", 1, 1, "ACT:1:X")
+
+        bob.broadcast(move)
+        composite.pinRoute("bob", TransportChannelKind.LOCAL_LAN)
+        // Another connection claiming Bob's key is neither heard nor sent his Seat's private traffic.
+        impostor.broadcast(move)
+        assertEquals(1, got.size)
+        assertEquals(TransportChannelKind.LOCAL_LAN, composite.kindOf("bob"))
+        composite.sendToPeer("bob", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertEquals(1, bobGot.size)
+        assertTrue(impostorGot.isEmpty())
+
+        // Once his Seat moves on, Bob may be admitted on another connection again.
+        composite.unpinRoute("bob")
+        impostor.broadcast(move)
+        assertEquals(2, got.size)
+        assertEquals(TransportChannelKind.USB_DIRECT, composite.kindOf("bob"))
+    }
+
+    @Test
     fun mixedSeatHubBindsPeersToSeatsOnTheirOwnTransport() {
         val hub = MixedSeatHub(
             mapOf(
