@@ -85,26 +85,28 @@ class Pr1aAppWireAndPersistenceFixesTest {
                 completedAtEpochMs = 1_000L
             )
             // An unreadable archive is kept aside, not overwritten, and new replays still save.
-            val firstAside = repo.appendDealReplay(replay)
-            assertNotNull(firstAside)
-            assertTrue("kept out of backups", firstAside!!.startsWith(LocalPersistenceRepository.UNREADABLE_REPLAY_DIR + "/"))
+            val firstAside = repo.appendDealReplay(replay).single()
+            assertTrue("kept out of backups", firstAside.startsWith(LocalPersistenceRepository.UNREADABLE_REPLAY_DIR + "/"))
             assertEquals("{not-valid-json", File(dir, firstAside).readText())
             assertEquals(listOf("d-1"), repo.loadDealHistory().map { it.dealId })
             // Until the player has been told, every append keeps reporting where the replays went.
-            assertEquals(firstAside, repo.appendDealReplay(replay.copy(dealId = "d-1b")))
-            repo.acknowledgeReplayRecovery()
-            assertNull(repo.appendDealReplay(replay.copy(dealId = "d-2")))
-            assertEquals(listOf("d-2", "d-1b", "d-1"), repo.loadDealHistory().map { it.dealId })
+            assertEquals(listOf(firstAside), repo.appendDealReplay(replay.copy(dealId = "d-1b")))
 
-            // A second unreadable archive gets its own file; the first one set aside survives.
+            // A second archive turns unreadable before the first is acknowledged: both stay reported,
+            // and acknowledging one leaves the other.
             replayFile.writeText("[broken-again")
-            val secondAside = repo.appendDealReplay(replay.copy(dealId = "d-3"))
-            assertNotNull(secondAside)
-            assertNotEquals(firstAside, secondAside)
+            val both = repo.appendDealReplay(replay.copy(dealId = "d-2"))
+            assertEquals(2, both.size)
+            assertEquals(firstAside, both[0])
+            val secondAside = both[1]
             assertEquals("{not-valid-json", File(dir, firstAside).readText())
-            assertEquals("[broken-again", File(dir, secondAside!!).readText())
-            assertEquals(listOf("d-3"), repo.loadDealHistory().map { it.dealId })
-            repo.acknowledgeReplayRecovery()
+            assertEquals("[broken-again", File(dir, secondAside).readText())
+            repo.acknowledgeReplayRecovery(listOf(secondAside))
+            assertEquals(listOf(firstAside), repo.appendDealReplay(replay.copy(dealId = "d-3")))
+            repo.acknowledgeReplayRecovery(listOf(firstAside))
+            assertEquals(emptyList<String>(), repo.appendDealReplay(replay.copy(dealId = "d-4")))
+            assertEquals(listOf("d-4", "d-3", "d-2"), repo.loadDealHistory().map { it.dealId })
+            assertFalse(File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_PENDING_NOTE).exists())
 
             // A crash after the move but before the new archive is written: the live file is gone and
             // the note names the moved one. The next append still reports where the replays went.
@@ -112,10 +114,9 @@ class Pr1aAppWireAndPersistenceFixesTest {
                 LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_PREFIX + "1.json"
             replayFile.renameTo(File(dir, crashedName))
             File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_PENDING_NOTE).writeText(crashedName)
-            assertEquals(crashedName, repo.appendDealReplay(replay.copy(dealId = "d-4")))
-            repo.acknowledgeReplayRecovery()
-            assertFalse(File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_PENDING_NOTE).exists())
-            assertNull(repo.appendDealReplay(replay.copy(dealId = "d-5")))
+            assertEquals(listOf(crashedName), repo.appendDealReplay(replay.copy(dealId = "d-5")))
+            repo.acknowledgeReplayRecovery(listOf(crashedName))
+            assertEquals(emptyList<String>(), repo.appendDealReplay(replay.copy(dealId = "d-6")))
         } finally {
             dir.deleteRecursively()
         }

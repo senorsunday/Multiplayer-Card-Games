@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var viewModel: AppViewModel
     private val pendingExternalPayload = mutableStateOf<String?>(null)
     private val pendingExternalTurnConfirm = mutableStateOf<String?>(null)
+    private val externalTurnRefused = mutableStateOf(false)
     private val pendingUsbHostConfirm = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1271,7 +1272,11 @@ class MainActivity : ComponentActivity() {
                                         val payloadToImport = pendingTurnPayload
                                         val stillApplies = viewModel.pendingExternalTurnStillApplies()
                                         setPendingExternalTurn(null)
-                                        if (stillApplies) handleRawPayloadWithPermission(payloadToImport, false)
+                                        if (stillApplies) {
+                                            handleRawPayloadWithPermission(payloadToImport, false)
+                                        } else {
+                                            externalTurnRefused.value = true
+                                        }
                                     }
                                 ) {
                                     Text("Import Turn")
@@ -1330,6 +1335,20 @@ class MainActivity : ComponentActivity() {
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
+                            }
+                        )
+                    }
+
+                    if (externalTurnRefused.value) {
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { externalTurnRefused.value = false },
+                            title = { Text("Turn Not Imported") },
+                            text = {
+                                Text("A different table opened while that turn was waiting, so it wasn't imported. Open the turn again to import it.")
+                            },
+                            confirmButton = {
+                                Button(onClick = { externalTurnRefused.value = false }) { Text("OK") }
                             }
                         )
                     }

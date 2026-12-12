@@ -849,14 +849,16 @@ class AppViewModel(
         val dismissed = _uiState.value.storageNotice
         _uiState.update { it.copy(storageNotice = null) }
         // The player has now read where the old replays went, so stop reporting it.
-        if (dismissed != null && dismissed == replayRecoveryNotice) {
+        // Acknowledge exactly the paths named in the notice that was on screen, never a newer one.
+        val shown = replayRecoveryNotice
+        if (dismissed != null && shown != null && dismissed == shown.first) {
             replayRecoveryNotice = null
-            runCatching { repository.acknowledgeReplayRecovery() }
+            runCatching { repository.acknowledgeReplayRecovery(shown.second) }
         }
     }
 
-    /** The replay-recovery notice on screen, acknowledged to the repository once it's dismissed. */
-    @Volatile private var replayRecoveryNotice: String? = null
+    /** The replay-recovery notice text and the paths it names, acknowledged once it's dismissed. */
+    @Volatile private var replayRecoveryNotice: Pair<String, List<String>>? = null
 
     private fun reportStorageFailure(action: String, error: Throwable) {
         val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
@@ -4237,11 +4239,7 @@ class AppViewModel(
      * on. Otherwise a turn that was stale for that table could skip its checks against a newer one,
      * so it is refused and has to be opened again.
      */
-    fun pendingExternalTurnStillApplies(): Boolean {
-        if (activeTableMatchId() == pendingExternalTurnTable) return true
-        rejectImport("The table changed while that turn waited, so it wasn't imported. Open the turn again to import it.")
-        return false
-    }
+    fun pendingExternalTurnStillApplies(): Boolean = activeTableMatchId() == pendingExternalTurnTable
 
     /**
      * What the turn-import prompt can honestly say about [packet]'s signer. A valid signature only
@@ -4907,10 +4905,11 @@ class AppViewModel(
                 setAside to repository.loadDealHistory()
             }
             saved.onSuccess { (setAside, history) ->
-                val recovery = setAside?.let { name ->
-                    "Your old deal replays couldn't be read, so they were kept in $name and a new replay list was started."
+                val recovery = setAside.takeIf { it.isNotEmpty() }?.let { paths ->
+                    "Your old deal replays couldn't be read, so they were kept in ${paths.joinToString(", ")} " +
+                        "and a new replay list was started."
                 }
-                if (recovery != null) replayRecoveryNotice = recovery
+                if (recovery != null) replayRecoveryNotice = recovery to setAside
                 _uiState.update {
                     it.copy(dealHistory = history, storageNotice = recovery ?: it.storageNotice)
                 }
