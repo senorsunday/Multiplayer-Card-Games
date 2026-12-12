@@ -496,17 +496,20 @@ object RummyMeldingEngine {
         }
         // Where melds go on the table, a fully meldable hand goes out by laying those melds down,
         // so scoring sees them on the table rather than as cards left in hand. Gin stays concealed.
-        val layDownOnExit = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
-        val exitMelds = if (layDownOnExit) extractOptimalMelds(remaining, state.ruleset).first else emptyList()
+        val wantsLayDown = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
+        val exitMelds = if (wantsLayDown) extractOptimalMelds(remaining, state.ruleset).first else emptyList()
+        // Going out by laying down needs melds covering every card left (a lone Joker can't go out on its own).
+        val layDownOnExit = wantsLayDown && exitMelds.sumOf { it.cards.size } == remaining.size
         val nextStateBase = state.copy(
             hands = if (layDownOnExit) state.hands + (seatIndex to emptyList()) else updatedHands,
-            tableMelds = state.tableMelds + exitMelds.map { seatIndex to it },
+            tableMelds = if (layDownOnExit) state.tableMelds + exitMelds.map { seatIndex to it } else state.tableMelds,
             discardPile = state.discardPile + card,
             activeSeatIndex = (seatIndex + 1) % state.seatCount,
             hasDrawnThisTurn = false
         )
+        val goesOut = wentOut && (!wantsLayDown || layDownOnExit)
         return when {
-            wentOut -> {
+            goesOut -> {
                 val scores = computeGoingOutScores(nextStateBase, seatIndex, isGin = deadwood == 0 && !supportsTableMelds(state.ruleset))
                 nextStateBase.copy(winnerSeat = seatIndex, dealScores = scores, dealComplete = true)
             }

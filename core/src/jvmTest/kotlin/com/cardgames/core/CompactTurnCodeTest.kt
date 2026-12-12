@@ -110,6 +110,14 @@ class CompactTurnCodeTest {
     }
 
     @Test
+    fun signatureBindsTurnSequence() {
+        val packet = packetFor("gin-rummy", 2)
+        val bumped = MessageTurnCodec.decode(MessageTurnCodec.encode(packet.copy(turnSequence = packet.turnSequence + 1)))
+        assertEquals(packet.turnSequence + 1, bumped.turnSequence)
+        assertTrue(!bumped.verifySignature())
+    }
+
+    @Test
     fun pastedCodesStopAtTheirRealEnd() {
         val packet = packetFor("hearts", 4)
         val code = MessageTurnCodec.encode(packet)

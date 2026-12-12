@@ -281,7 +281,7 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
                 rng = Random(42 + copies)
             )
             val packSize = DeckSystems.get(deckId).singlePackSize
-            assertTrue("$presetId must deal from at least $copies $deckId packs", controller.lastDealDeckCopies >= copies)
+            assertEquals("$presetId must deal from exactly $copies $deckId packs", copies, controller.lastDealDeckCopies)
             assertEquals(
                 "$presetId must deal from ${controller.lastDealDeckCopies} whole $deckId packs",
                 packSize * controller.lastDealDeckCopies,

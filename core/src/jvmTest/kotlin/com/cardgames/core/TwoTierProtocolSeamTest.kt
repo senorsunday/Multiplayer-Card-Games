@@ -412,11 +412,10 @@ class TwoTierProtocolSeamTest {
         listOf(host, guest, eve).forEach { assertEquals("true", it.ruleset?.houseRules?.get("jokers")) }
 
         // 3. HostDealtAudit rejects a deck commitment containing duplicate card IDs
-        val (dupCommit, dupReveal) = HostDealtAudit.createCommitment(pHost, "deal-dup", listOf(0, 1, 1, 3), rng)
-        assertFalse(
-            "HostDealtAudit must reject duplicate card IDs in deckOrder",
-            HostDealtAudit.verifyPostDealAudit(dupCommit, dupReveal, mapOf(0 to 0))
-        )
+        // (the host can't even sign one; verification also rejects a duplicate deck it receives)
+        assertThrows(IllegalArgumentException::class.java) {
+            HostDealtAudit.createCommitment(pHost, "deal-dup", listOf(0, 1, 1, 3), rng)
+        }
 
         // 4. During a live private-shuffling deal, forged final LockSlotsPass messages must not replace the locked deck.
         assertEquals(FairPlayMode.PRIVATE_SHUFFLING, guest.fairPlayMode)

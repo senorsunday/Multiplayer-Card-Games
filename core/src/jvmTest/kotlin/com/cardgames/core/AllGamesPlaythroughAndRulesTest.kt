@@ -528,7 +528,8 @@ class AllGamesPlaythroughAndRulesTest {
         for (id in representativePresetIds) {
             val preset = requireNotNull(registry.getPreset(id)) { "Missing representative preset $id" }
             val counts = setOf(
-                preset.minPlayers.coerceAtLeast(2),
+                // Blackjack plays one funded seat against the house; the rest need at least two seats.
+                preset.minPlayers.coerceAtLeast(if (id == "blackjack") 1 else 2),
                 preset.maxPlayers.coerceAtLeast(2)
             )
             for (count in counts) {

@@ -9,11 +9,12 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
 ### Overview Questions
 
 1. **Does your app collect or share any of the required user data types?**
-   - **Recommended answer: `Yes` (optional, ephemeral display name for opt-in Public Rooms only)** — or **`No`** only if you disable/omit the opt-in Public Room directory.
+   - **Recommended answer: `Yes` (Nearby SDK diagnostics, plus an optional, ephemeral display name for opt-in Public Rooms)** — Disabling the opt-in Public Room directory removes the display-name entry but not the Nearby SDK's diagnostics entry below, so the answer stays **`Yes`**.
    - **Exact Play Console declaration for opt-in Public Rooms:**
      - Because hosting an opt-in **Public Room** sends the host's chosen display name (along with game preset, seat count, and room code) to `GET /rooms` so other players can browse open tables, declare:
        - *Personal info → Name (Display name)* — **Collected: Yes**, **Shared: No**, **Processed ephemerally: Yes** (RAM-only on the relay, auto-expired after ≤60 minutes of inactivity, never logged or stored in a database), **Optional: Yes** (sent *only* when the user explicitly toggles **Public Room** online), **Purpose: App functionality**.
-       - *All other categories (Email, User IDs, Location, Contacts, Photos, Audio, Device/Ad IDs, Crash logs, Diagnostics)* — **No**.
+       - *App info and performance → Diagnostics* — **Collected: Yes**, **Shared: No**, **Optional: No** (the device's *Usage & diagnostics* setting controls it, not an in-app toggle), **Purpose: Analytics**. The Google Play services Nearby Connections SDK used for offline tables sends discovery and connection performance metrics with device info (model, country, build and package name) to Google when the device has Usage & diagnostics on. This applies whether or not Public Rooms are used. Confirm the current wording against Google's [Play services data disclosure](https://developers.google.com/android/guides/play-services-data-safety) before each release.
+       - *All other categories (Email, User IDs, Location, Contacts, Photos, Audio, Device/Ad IDs, Crash logs)* — **No**.
      - Under **Security practices**:
        - **Is all of the user data collected by your app encrypted in transit?** → **`Yes`** (`wss://` / HTTPS TLS enforced by Android Network Security Config; game messages additionally use Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use key pinning).
        - **Do you provide a way for users to request that their data is deleted?** → **`No` (no user accounts or persistent server storage)**; users can rotate their local key or erase all local data in-app anytime.

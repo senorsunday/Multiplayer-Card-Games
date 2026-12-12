@@ -57,6 +57,10 @@ object HostDealtAudit {
     ): Pair<HostDealCommitment, HostDealAuditReveal> {
         // Snapshot the order so later mutation of the caller's list cannot desync the reveal from the hash.
         val deckSnapshot = deckOrder.toList()
+        // Never sign a deck the verifier would reject.
+        require(deckSnapshot.isNotEmpty() && deckSnapshot.size <= 1024) { "Deck must hold 1–1024 cards" }
+        require(deckSnapshot.none { it < 0 }) { "Card IDs must be non-negative" }
+        require(deckSnapshot.toSet().size == deckSnapshot.size) { "Card IDs must be unique" }
         val nonce = ByteArray(16).also { rng.nextBytes(it) }.toHex()
         val deckHash = computeDeckHash(dealId, deckSnapshot, nonce)
         val commitPayload = "HOST-COMMIT:$dealId:${hostProfile.publicKeyHex}:$deckHash".encodeToByteArray()
