@@ -1,0 +1,3567 @@
+package com.cardgames.app
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.cardgames.app.data.AppPersistenceGateway
+import com.cardgames.app.data.CardBackPattern
+import com.cardgames.app.data.LocalPersistenceRepository
+import com.cardgames.app.data.TableFeltTheme
+import com.cardgames.app.data.UiPreferences
+import com.cardgames.app.network.*
+import com.cardgames.app.ui.AppStringsCatalog
+import com.cardgames.core.catalog.AppLocaleOption
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.FamilyRegistry
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.deck.Card
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.model.*
+import com.cardgames.core.protocol.MessageTurnCodec
+import com.cardgames.core.protocol.PeerTransport
+import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.storage.DealReplayRecord
+import com.cardgames.core.storage.LocalStatsSnapshot
+import com.cardgames.core.storage.PausedMatchSnapshot
+import com.cardgames.core.tutorial.TutorialSessionController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.security.SecureRandom
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
+
+enum class HomeTab {
+    PLAY,
+    BROWSE,
+    LOBBIES,
+    PROFILE
+}
+
+enum class CatalogSortOrder {
+    POPULAR,
+    A_TO_Z,
+    SHORTEST,
+    EASIEST
+}
+
+data class BrowseFilterState(
+    val searchQuery: String = "",
+    val selectedFamilyId: String? = null,
+    val selectedPlayerCount: String? = null,
+    val selectedDuration: String? = null,
+    val selectedDifficulty: String? = null,
+    val selectedRegion: String? = null,
+    val selectedMinAge: String? = null,
+    val fitLobbyOnly: Boolean = false,
+    val favoritesOnly: Boolean = false,
+    val sortOrder: CatalogSortOrder = CatalogSortOrder.POPULAR
+) {
+    val facetFilterCount: Int
+        get() = listOfNotNull(
+            selectedFamilyId,
+            selectedPlayerCount,
+            selectedDuration,
+            selectedDifficulty,
+            selectedRegion,
+            selectedMinAge
+        ).size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
+
+    val hasActiveFilters: Boolean
+        get() = facetFilterCount > 0 || searchQuery.isNotBlank()
+
+    fun toRequiredFacets(): Map<String, Set<String>> = buildMap {
+        selectedPlayerCount?.let { put(com.cardgames.core.catalog.CatalogFacets.PLAYER_COUNT, setOf(it)) }
+        selectedDuration?.let { put(com.cardgames.core.catalog.CatalogFacets.SESSION_LENGTH, setOf(it)) }
+        selectedDifficulty?.let { put(com.cardgames.core.catalog.CatalogFacets.DIFFICULTY, setOf(it)) }
+        selectedRegion?.let { put(com.cardgames.core.catalog.CatalogFacets.REGION, setOf(it)) }
+        selectedMinAge?.let { put(com.cardgames.core.catalog.CatalogFacets.MIN_AGE, setOf(it)) }
+    }
+}
+
+sealed class AppScreen {
+    object Home : AppScreen()
+    object ProfileAndSettings : AppScreen()
+    data class GlossaryIndex(val returnToLobby: Lobby? = null) : AppScreen()
+    data class GlossaryDetail(val entryId: String, val returnToLobby: Lobby? = null) : AppScreen()
+    data class Tutorial(val preset: PresetMetadata, val ruleset: Ruleset) : AppScreen()
+    data class Lobby(
+        val preset: PresetMetadata,
+        val ruleset: Ruleset,
+        val initialPlayMode: PlayMode? = null
+    ) : AppScreen()
+    data class ActiveTable(
+        val controller: TableMatchController,
+        val coachMode: Boolean = false,
+        val recommendedOverlay: LearnerOverlayConfig? = null,
+        val isNetworked: Boolean = false
+    ) : AppScreen()
+}
+
+data class AppUiState(
+    val profile: PlayerProfile,
+    val favorites: Set<String> = emptySet(),
+    val customGameNames: Map<String, String> = emptyMap(),
+    val savedRulesets: List<Ruleset> = emptyList(),
+    val pausedMatches: List<PausedMatchSnapshot> = emptyList(),
+    val dealHistory: List<DealReplayRecord> = emptyList(),
+    val stats: LocalStatsSnapshot = LocalStatsSnapshot(),
+    val uiPrefs: UiPreferences = UiPreferences(),
+    val networkSettings: NetworkSettings = NetworkSettings(),
+    val systemLocaleTag: String = Locale.getDefault().toLanguageTag(),
+    val showLanguageDialog: Boolean = false,
+    val screen: AppScreen = AppScreen.Home,
+    val activeTab: HomeTab = HomeTab.PLAY,
+    val browseFilter: BrowseFilterState = BrowseFilterState(),
+    val discoveredLobbies: List<DiscoveredLobby> = emptyList(),
+    val isScanningLobbies: Boolean = false,
+    val lobbyChannelFilter: TransportChannelKind? = null,
+    val lobbyChannelStatuses: Map<TransportChannelKind, String> = emptyMap(),
+    val tableTick: Int = 0,
+    val selectedCardIds: Set<Int> = emptySet(),
+    val lastCallout: String? = null,
+    val tableValidationMessage: String? = null,
+    val pendingPauseEviction: PausedMatchSnapshot? = null,
+    val roomState: MultiplayerRoomState = MultiplayerRoomState(),
+    val pendingInviteNotice: String? = null,
+    val showJoinDialog: Boolean = false,
+    val joinInput: String = "",
+    val joinTransportKind: TransportChannelKind = TransportChannelKind.INTERNET_WEBRTC,
+    val joinError: String? = null,
+    val joinAsSpectator: Boolean = false,
+    val soloCoachHint: String? = null,
+    // Extended multiplayer state (USB Direct, Local Wi-Fi Web Host, Direct LAN, Async Turn Sync)
+    val webHostRunning: Boolean = false,
+    val webHostUrl: String = "",
+    val webHostUrls: List<String> = emptyList(),
+    val webHostPin: String = "",
+    val webHostPlayers: Map<Int, String> = emptyMap(),
+    val usbDirectIp: String = "",
+    val usbDirectPort: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+    val usbDirectStatus: String = "",
+    val activeLanHostDisplay: String = "",
+    val activeLanHostIp: String = "",
+    val activeLanHostPort: Int = 0,
+    val activeSyncMode: PlayMode? = null,
+    val lastTurnMessageCode: String? = null,
+    val lastTurnShareText: String? = null,
+    val pendingTurnSyncPrompt: Boolean = false,
+    val permissionNotice: String? = null,
+    /** A failed local save or erase that the player must know about (shown as a dialog). */
+    val storageNotice: String? = null
+) {
+    val detectedSystemLocale: AppLocaleOption
+        get() = CatalogLocalizationRegistry.resolveEffectiveLocale(
+            preferredTag = CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG,
+            systemLocaleTag = systemLocaleTag
+        )
+
+    val effectiveLocale: AppLocaleOption
+        get() = CatalogLocalizationRegistry.resolveEffectiveLocale(
+            preferredTag = uiPrefs.languageTag,
+            systemLocaleTag = systemLocaleTag
+        )
+}
+
+/**
+ * Abstraction for creating and shutting down live P2P transports (WebRTC, LAN NSD+TCP, Nearby Connections,
+ * Direct USB Cable) so [AppViewModel] works identically on Android devices and in deterministic JVM unit tests.
+ */
+interface LiveTransportFactory {
+    fun hostTransport(
+        kind: TransportChannelKind,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        starTopology: Boolean,
+        maxPeers: Int,
+        isPublic: Boolean = false,
+        presetId: String? = null,
+        roomCode: String? = null,
+        onRoomReady: (roomCode: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport?
+
+    fun joinTransport(
+        kind: TransportChannelKind,
+        roomCode: String,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport?
+
+    fun connectDirectLan(
+        hostIp: String,
+        port: Int,
+        profile: PlayerProfile,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? = null
+
+    fun hostUsbDirect(
+        port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+        profile: PlayerProfile,
+        roomCode: String,
+        onStatus: (String) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ): Pair<PeerTransport, Int>? = null
+
+    fun connectDirectUsb(
+        hostIp: String,
+        port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+        profile: PlayerProfile,
+        roomCode: String,
+        onStatus: (String) -> Unit = {},
+        onJoined: (hostPeerId: String?) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ): PeerTransport? = null
+
+    fun activeLanBoundPort(): Int = 0
+
+    fun activeUsbBoundIp(): String? = null
+
+    fun connectToDiscoveredLobby(
+        lobby: DiscoveredLobby,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? = joinTransport(
+        kind = lobby.channel,
+        roomCode = lobby.roomCode.orEmpty(),
+        profile = profile,
+        settings = settings,
+        onJoined = onJoined,
+        onError = onError
+    )
+
+    fun stopActiveTransport()
+}
+
+/**
+ * Android-backed [LiveTransportFactory] wiring [RemoteRelayTransport], [LanSocketTransport],
+ * [NearbyConnectionsTransport], and [UsbDirectTransport] into [MultiplayerSessionCoordinator].
+ */
+class AndroidLiveTransportFactory(
+    private val appContext: Context,
+    private val permissionChecker: LocalDiscoveryPermissionChecker = AndroidPermissionChecker(appContext)
+) : LiveTransportFactory {
+    private var activeRelay: RemoteRelayTransport? = null
+    private var activeLan: LanSocketTransport? = null
+    private var activeNearby: NearbyConnectionsTransport? = null
+    private var activeUsb: UsbDirectTransport? = null
+
+    override fun activeLanBoundPort(): Int = activeLan?.localBoundPort ?: 0
+
+    override fun activeUsbBoundIp(): String? = activeUsb?.boundIp
+
+    override fun hostTransport(
+        kind: TransportChannelKind,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        starTopology: Boolean,
+        maxPeers: Int,
+        isPublic: Boolean,
+        presetId: String?,
+        roomCode: String?,
+        onRoomReady: (roomCode: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        stopActiveTransport()
+        val beaconLabel = LobbyBeaconCodec.encode(profile.displayName, presetId, maxPeers, roomCode)
+        return runCatching {
+            when (kind) {
+                TransportChannelKind.INTERNET_WEBRTC -> {
+                    val relay = RemoteRelayTransport(
+                        localPeerId = profile.publicKeyHex,
+                        settings = settings,
+                        localPrivateKeyHex = profile.privateKeyHex
+                    )
+                    activeRelay = relay
+                    relay.createRoomViaSignaling(
+                        starTopology = starTopology,
+                        maxPeers = maxPeers,
+                        isPublic = isPublic,
+                        presetId = presetId,
+                        hostName = profile.displayName,
+                        onRoomCreated = { code -> onRoomReady(code) },
+                        onError = onError
+                    )
+                    relay
+                }
+                TransportChannelKind.LOCAL_LAN -> {
+                    if (!permissionChecker.hasWifiDiscoveryPermission()) {
+                        onError("Nearby Wi-Fi permission is required to host on local Wi-Fi.")
+                        return null
+                    }
+                    val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+                    activeLan = lan
+                    lan.startHosting(serviceLabel = beaconLabel, onStarted = { onRoomReady(null) }, onError = onError)
+                    lan
+                }
+                TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.hasNearbyPermission()) {
+                        onError("Bluetooth & Nearby Devices permission is required to host Offline Nearby.")
+                        return null
+                    }
+                    val nearby = NearbyConnectionsTransport(
+                        context = appContext,
+                        localPeerId = profile.publicKeyHex,
+                        displayName = profile.displayName,
+                        useStarStrategy = starTopology,
+                        localPrivateKeyHex = profile.privateKeyHex
+                    )
+                    activeNearby = nearby
+                    nearby.startAdvertising(endpointLabel = beaconLabel, onError = onError)
+                    onRoomReady(null)
+                    nearby
+                }
+                TransportChannelKind.USB_DIRECT -> {
+                    val usb = UsbDirectTransport(
+                        context = appContext,
+                        localPeerId = profile.publicKeyHex,
+                        displayName = profile.displayName,
+                        roomCode = roomCode?.takeIf { it.isNotBlank() } ?: "USBDIR"
+                    )
+                    activeUsb = usb
+                    // Lobby guests dial the default port, so never fall back to an unadvertised one here.
+                    val bound = usb.startHost(UsbDirectTransport.DEFAULT_USB_TCP_PORT, onError = onError, allowPortFallback = false)
+                    if (bound <= 0) {
+                        activeUsb = null
+                        return null
+                    }
+                    onRoomReady(null)
+                    usb
+                }
+                TransportChannelKind.LOCAL_WEB_HOST,
+                TransportChannelKind.SMS_MMS_RCS,
+                TransportChannelKind.UHF_RADIO -> {
+                    onRoomReady(null)
+                    null
+                }
+            }
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to initialize ${kind.label}")
+        }.getOrNull()
+    }
+
+    override fun joinTransport(
+        kind: TransportChannelKind,
+        roomCode: String,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        stopActiveTransport()
+        return runCatching {
+            when (kind) {
+                TransportChannelKind.INTERNET_WEBRTC -> {
+                    val relay = RemoteRelayTransport(
+                        localPeerId = profile.publicKeyHex,
+                        settings = settings,
+                        localPrivateKeyHex = profile.privateKeyHex
+                    )
+                    activeRelay = relay
+                    relay.joinRoomViaSignaling(
+                        roomCode = roomCode,
+                        onJoined = { _, hostId, _ -> onJoined(hostId.ifBlank { null }) },
+                        onError = onError
+                    )
+                    relay
+                }
+                TransportChannelKind.LOCAL_LAN -> {
+                    if (!permissionChecker.hasWifiDiscoveryPermission()) {
+                        onError("Nearby Wi-Fi permission is required to scan local Wi-Fi.")
+                        return null
+                    }
+                    val targetCode = roomCode.trim().uppercase().filter { it.isLetterOrDigit() }
+                    if (targetCode.isBlank()) {
+                        onError("A LAN room code or table selection is required to join.")
+                        return null
+                    }
+                    val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+                    activeLan = lan
+                    val matched = AtomicBoolean(false)
+                    lan.startDiscovery(
+                        onLobbyFound = { lobby ->
+                            val parsed = LobbyBeaconCodec.parse(lobby.serviceName)
+                            if (!parsed.roomCode.equals(targetCode, ignoreCase = true)) {
+                                return@startDiscovery
+                            }
+                            val hostAddr = lobby.host.hostAddress ?: return@startDiscovery
+                            if (!matched.compareAndSet(false, true)) return@startDiscovery
+                            lan.stopDiscovery()
+                            lan.connectToHost(
+                                host = hostAddr,
+                                port = lobby.port,
+                                onConnected = { hostPeerId -> onJoined(hostPeerId) },
+                                onError = onError
+                            )
+                        },
+                        onError = onError
+                    )
+                    lan
+                }
+                TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.hasNearbyPermission()) {
+                        onError("Bluetooth & Nearby Devices permission is required to scan Nearby Offline.")
+                        return null
+                    }
+                    val targetCode = roomCode.trim().uppercase().filter { it.isLetterOrDigit() }
+                    if (targetCode.isBlank()) {
+                        onError("A Nearby room code or table selection is required to join.")
+                        return null
+                    }
+                    val nearby = NearbyConnectionsTransport(
+                        context = appContext,
+                        localPeerId = profile.publicKeyHex,
+                        displayName = profile.displayName,
+                        localPrivateKeyHex = profile.privateKeyHex
+                    )
+                    activeNearby = nearby
+                    val matched = AtomicBoolean(false)
+                    nearby.startDiscovery(
+                        onEndpointFound = { endpointId, name ->
+                            val parsed = LobbyBeaconCodec.parse(name)
+                            if (!parsed.roomCode.equals(targetCode, ignoreCase = true)) {
+                                return@startDiscovery
+                            }
+                            if (!matched.compareAndSet(false, true)) return@startDiscovery
+                            nearby.stopDiscovery()
+                            nearby.requestConnection(
+                                endpointId = endpointId,
+                                onConnected = { verifiedPeerId -> onJoined(verifiedPeerId) },
+                                onError = onError
+                            )
+                        },
+                        onError = onError
+                    )
+                    nearby
+                }
+                TransportChannelKind.USB_DIRECT -> {
+                    val usb = UsbDirectTransport(appContext, profile.publicKeyHex, profile.displayName, roomCode = roomCode)
+                    activeUsb = usb
+                    val hostIp = UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1"
+                    usb.connectToHost(hostIp, UsbDirectTransport.DEFAULT_USB_TCP_PORT, onConnected = onJoined, onError = onError)
+                    usb
+                }
+                TransportChannelKind.LOCAL_WEB_HOST,
+                TransportChannelKind.SMS_MMS_RCS,
+                TransportChannelKind.UHF_RADIO -> null
+            }
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to join via ${kind.label}")
+        }.getOrNull()
+    }
+
+    override fun connectDirectLan(
+        hostIp: String,
+        port: Int,
+        profile: PlayerProfile,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        stopActiveTransport()
+        return runCatching {
+            val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+            activeLan = lan
+            lan.connectToHost(
+                host = hostIp.trim(),
+                port = port,
+                onConnected = { hostPeerId -> onJoined(hostPeerId) },
+                onError = onError
+            )
+            lan
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to connect to LAN host $hostIp:$port")
+        }.getOrNull()
+    }
+
+    override fun hostUsbDirect(
+        port: Int,
+        profile: PlayerProfile,
+        roomCode: String,
+        onStatus: (String) -> Unit,
+        onError: (String) -> Unit
+    ): Pair<PeerTransport, Int>? {
+        stopActiveTransport()
+        return runCatching {
+            val usb = UsbDirectTransport(
+                context = appContext,
+                localPeerId = profile.publicKeyHex,
+                displayName = profile.displayName,
+                roomCode = roomCode,
+                onStatusUpdate = onStatus
+            )
+            activeUsb = usb
+            val bound = usb.startHost(port, onError = onError)
+            if (bound <= 0) {
+                activeUsb = null
+                return null
+            }
+            usb to bound
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to start USB Direct host")
+        }.getOrNull()
+    }
+
+    override fun connectDirectUsb(
+        hostIp: String,
+        port: Int,
+        profile: PlayerProfile,
+        roomCode: String,
+        onStatus: (String) -> Unit,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        stopActiveTransport()
+        return runCatching {
+            val usb = UsbDirectTransport(
+                context = appContext,
+                localPeerId = profile.publicKeyHex,
+                displayName = profile.displayName,
+                roomCode = roomCode,
+                onStatusUpdate = onStatus
+            )
+            activeUsb = usb
+            usb.connectToHost(hostIp.trim(), port, onConnected = onJoined, onError = onError)
+            usb
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to connect via USB Direct")
+        }.getOrNull()
+    }
+
+    override fun connectToDiscoveredLobby(
+        lobby: DiscoveredLobby,
+        profile: PlayerProfile,
+        settings: NetworkSettings,
+        onJoined: (hostPeerId: String?) -> Unit,
+        onError: (String) -> Unit
+    ): PeerTransport? {
+        stopActiveTransport()
+        return runCatching {
+            when (lobby.channel) {
+                TransportChannelKind.INTERNET_WEBRTC -> {
+                    val code = lobby.roomCode ?: return null
+                    joinTransport(TransportChannelKind.INTERNET_WEBRTC, code, profile, settings, onJoined, onError)
+                }
+                TransportChannelKind.LOCAL_LAN -> {
+                    val host = lobby.lanHost ?: return null
+                    val port = lobby.lanPort ?: return null
+                    val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+                    activeLan = lan
+                    lan.connectToHost(
+                        host = host,
+                        port = port,
+                        onConnected = { hostPeerId -> onJoined(hostPeerId) },
+                        onError = onError
+                    )
+                    lan
+                }
+                TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.hasNearbyPermission()) {
+                        onError("Bluetooth & Nearby Devices permission is required to join Nearby Offline.")
+                        return null
+                    }
+                    val endpointId = lobby.nearbyEndpointId ?: return null
+                    val nearby = NearbyConnectionsTransport(
+                        context = appContext,
+                        localPeerId = profile.publicKeyHex,
+                        displayName = profile.displayName,
+                        localPrivateKeyHex = profile.privateKeyHex
+                    )
+                    activeNearby = nearby
+                    nearby.requestConnection(
+                        endpointId = endpointId,
+                        onConnected = { verifiedPeerId -> onJoined(verifiedPeerId) },
+                        onError = onError
+                    )
+                    nearby
+                }
+                TransportChannelKind.USB_DIRECT -> {
+                    val host = lobby.lanHost ?: UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1"
+                    val port = lobby.lanPort ?: UsbDirectTransport.DEFAULT_USB_TCP_PORT
+                    connectDirectUsb(host, port, profile, lobby.roomCode ?: "USBDIR", onJoined = onJoined, onError = onError)
+                }
+                TransportChannelKind.LOCAL_WEB_HOST,
+                TransportChannelKind.SMS_MMS_RCS,
+                TransportChannelKind.UHF_RADIO -> null
+            }
+        }.onFailure { err ->
+            onError(err.message ?: "Unable to connect to ${lobby.hostName}")
+        }.getOrNull()
+    }
+
+    override fun stopActiveTransport() {
+        runCatching { activeRelay?.closeAll() }
+        runCatching { activeLan?.stopAll() }
+        runCatching { activeNearby?.stopAll() }
+        runCatching { activeUsb?.stop() }
+        activeRelay = null
+        activeLan = null
+        activeNearby = null
+        activeUsb = null
+    }
+}
+
+/**
+ * Lifecycle-aware state holder surviving configuration changes (Issue #14), coordinating
+ * local persistence, navigation, active [TableMatchController], live P2P [MultiplayerSessionCoordinator]
+ * (Issue #15), multi-connection [LobbyDiscoveryCoordinator], and `mcg://join?...` deep-link / QR invite handling (Issue #16).
+ */
+class AppViewModel(
+    private val repository: AppPersistenceGateway,
+    val registry: FamilyRegistry = DefaultFamilyRegistry.create(),
+    private val transportFactory: LiveTransportFactory? = null,
+    private val discoveryCoordinator: LobbyDiscoveryCoordinator? = null,
+    private val permissionChecker: LocalDiscoveryPermissionChecker? = null,
+    private val appContext: Context? = null
+) : ViewModel() {
+
+    private val initialProfile = repository.loadOrCreateProfile()
+    private val seedRng = SecureRandom()
+    private val webStateVersion = AtomicLong(1L)
+    private val browserHostSessionGen = AtomicLong(0L)
+    private val pendingJoinGen = AtomicLong(0L)
+    private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
+    private var localWebHostServer: LocalWebHostServer? = null
+    private var activeLobbySeatCount: Int = 4
+
+    val sessionCoordinator: MultiplayerSessionCoordinator = MultiplayerSessionCoordinator(
+        profile = initialProfile
+    )
+
+    private val _uiState = MutableStateFlow(
+        AppUiState(
+            profile = initialProfile,
+            favorites = repository.loadFavorites(),
+            customGameNames = repository.loadCustomGameNames(),
+            savedRulesets = repository.loadSavedRulesets(),
+            pausedMatches = repository.loadPausedMatches(),
+            dealHistory = repository.loadDealHistory(),
+            stats = repository.loadStats(),
+            uiPrefs = repository.loadUiPreferences(),
+            networkSettings = repository.loadNetworkSettings()
+        )
+    )
+    val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
+
+    /**
+     * Mirrors the coordinator's room state (membership, readiness, votes) into [uiState] for the ViewModel's
+     * lifetime. Unconfined so it needs no Main dispatcher; [MutableStateFlow.update] is thread-safe.
+     */
+    private val roomStateMirrorScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+
+    init {
+        roomStateMirrorScope.launch {
+            sessionCoordinator.roomState.collect { room ->
+                _uiState.update { if (it.roomState == room) it else it.copy(roomState = room) }
+            }
+        }
+        sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
+        sessionCoordinator.onRemoteSeatMove = { matchId, seatIndex, encoded ->
+            handleRemoteSeatMove(matchId, seatIndex, encoded)
+        }
+        sessionCoordinator.onRulesPreviewReceived = { preview -> handleIncomingRulesPreview(preview) }
+        sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
+        sessionCoordinator.onResyncStateReceived = { resync -> handleIncomingResyncState(resync) }
+        sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
+        sessionCoordinator.onRuleProposalApproved = { key, value -> handleApprovedHouseRuleProposal(key, value) }
+        sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
+        sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
+    }
+
+    private val discoveryListener = object : LobbyDiscoveryListener {
+        override fun onLobbyDiscovered(lobby: DiscoveredLobby) {
+            _uiState.update { st ->
+                val merged = (st.discoveredLobbies.filterNot { it.id == lobby.id } + lobby)
+                    .sortedByDescending { it.discoveredAtMs }
+                st.copy(discoveredLobbies = merged)
+            }
+        }
+
+        override fun onLobbyLost(lobbyId: String) {
+            _uiState.update { st ->
+                st.copy(discoveredLobbies = st.discoveredLobbies.filterNot { it.id == lobbyId })
+            }
+        }
+
+        override fun onInternetRoomsReplaced(rooms: List<DiscoveredLobby>) {
+            _uiState.update { st ->
+                val nonInternet = st.discoveredLobbies.filterNot { it.channel == TransportChannelKind.INTERNET_WEBRTC }
+                val merged = (nonInternet + rooms).sortedByDescending { it.discoveredAtMs }
+                st.copy(discoveredLobbies = merged)
+            }
+        }
+
+        override fun onChannelStatus(channel: TransportChannelKind, status: String) {
+            _uiState.update { st ->
+                st.copy(lobbyChannelStatuses = st.lobbyChannelStatuses + (channel to status))
+            }
+        }
+    }
+
+    fun showPermissionNotice(message: String) {
+        _uiState.update { it.copy(permissionNotice = message) }
+    }
+
+    fun clearPermissionNotice() {
+        _uiState.update { it.copy(permissionNotice = null) }
+    }
+
+    fun clearStorageNotice() {
+        _uiState.update { it.copy(storageNotice = null) }
+    }
+
+    private fun reportStorageFailure(action: String, error: Throwable) {
+        val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+        _uiState.update { it.copy(storageNotice = "$action: $detail") }
+    }
+
+    fun navigateHome(tab: HomeTab? = null) {
+        val nextTab = tab ?: _uiState.value.activeTab
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.Home,
+                activeTab = nextTab,
+                selectedCardIds = emptySet(),
+                lastCallout = null
+            )
+        }
+        if (nextTab == HomeTab.LOBBIES) onLobbiesTabEntered() else stopLobbyDiscovery()
+    }
+
+    fun selectTab(tab: HomeTab) {
+        _uiState.update { it.copy(screen = AppScreen.Home, activeTab = tab) }
+        if (tab == HomeTab.LOBBIES) onLobbiesTabEntered() else stopLobbyDiscovery()
+    }
+
+    private fun hasAnyLocalScanPermission(): Boolean {
+        val checker = permissionChecker ?: return true
+        return checker.hasWifiDiscoveryPermission() || checker.hasNearbyPermission()
+    }
+
+    private fun onLobbiesTabEntered() {
+        val state = _uiState.value
+        val autoLocal = state.networkSettings.autoScanWifiAndBluetooth
+        val autoOnline = state.networkSettings.autoRefreshOnlineRooms
+        if (autoLocal && hasAnyLocalScanPermission()) {
+            startLobbyDiscovery()
+            if (!autoOnline) {
+                _uiState.update { st ->
+                    st.copy(
+                        lobbyChannelStatuses = st.lobbyChannelStatuses + (TransportChannelKind.INTERNET_WEBRTC to "Auto-refresh off • Tap Refresh")
+                    )
+                }
+            }
+            return
+        }
+
+        discoveryCoordinator?.stopDiscovery()
+        val localLabel = if (autoLocal) "Permission required" else "Auto-scan off • Tap Scan"
+        val onlineLabel = if (autoOnline) "Refreshing…" else "Auto-refresh off • Tap Refresh"
+        _uiState.update { st ->
+            st.copy(
+                isScanningLobbies = false,
+                lobbyChannelStatuses = st.lobbyChannelStatuses + mapOf(
+                    TransportChannelKind.LOCAL_LAN to localLabel,
+                    TransportChannelKind.OFFLINE_NEARBY to localLabel,
+                    TransportChannelKind.INTERNET_WEBRTC to onlineLabel
+                )
+            )
+        }
+        if (autoOnline) {
+            discoveryCoordinator?.refreshInternetRooms(state.networkSettings, discoveryListener)
+        }
+    }
+
+    fun startLobbyDiscovery() {
+        val state = _uiState.value
+        if (!hasAnyLocalScanPermission()) {
+            refreshInternetRoomsOnly("Wi-Fi & Bluetooth discovery permissions are required to scan for nearby tables.")
+            return
+        }
+        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = null) }
+        discoveryCoordinator?.startDiscovery(state.profile, state.networkSettings, discoveryListener)
+    }
+
+    fun refreshLobbyDiscovery() {
+        val state = _uiState.value
+        if (!hasAnyLocalScanPermission()) {
+            refreshInternetRoomsOnly("Wi-Fi & Bluetooth discovery permissions are required to scan for nearby tables.")
+            return
+        }
+        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = null) }
+        discoveryCoordinator?.startDiscovery(
+            profile = state.profile,
+            settings = state.networkSettings,
+            listener = discoveryListener,
+            forceRefreshOnlineRooms = true
+        )
+    }
+
+    fun refreshInternetRoomsOnly(permissionDeniedMessage: String? = null) {
+        val state = _uiState.value
+        discoveryCoordinator?.stopDiscovery()
+        _uiState.update { st ->
+            st.copy(
+                isScanningLobbies = false,
+                permissionNotice = permissionDeniedMessage ?: st.permissionNotice,
+                lobbyChannelStatuses = st.lobbyChannelStatuses + mapOf(
+                    TransportChannelKind.LOCAL_LAN to "Permission required",
+                    TransportChannelKind.OFFLINE_NEARBY to "Permission required"
+                )
+            )
+        }
+        discoveryCoordinator?.refreshInternetRooms(state.networkSettings, discoveryListener)
+    }
+
+    fun stopLobbyDiscovery() {
+        discoveryCoordinator?.stopDiscovery()
+        _uiState.update { st ->
+            val updatedStatuses = if (!st.networkSettings.autoScanWifiAndBluetooth) {
+                st.lobbyChannelStatuses + mapOf(
+                    TransportChannelKind.LOCAL_LAN to "Auto-scan off • Tap Scan",
+                    TransportChannelKind.OFFLINE_NEARBY to "Auto-scan off • Tap Scan"
+                )
+            } else {
+                st.lobbyChannelStatuses
+            }
+            st.copy(isScanningLobbies = false, lobbyChannelStatuses = updatedStatuses)
+        }
+    }
+
+    fun setLobbyChannelFilter(channel: TransportChannelKind?) {
+        _uiState.update { it.copy(lobbyChannelFilter = channel) }
+    }
+
+    fun joinDiscoveredLobby(lobby: DiscoveredLobby, asSpectator: Boolean = false) {
+        if (lobby.channel == TransportChannelKind.LOCAL_LAN || lobby.channel == TransportChannelKind.USB_DIRECT) {
+            val host = lobby.lanHost?.trim().orEmpty()
+            val port = lobby.lanPort ?: -1
+            if (host.isNotEmpty() && !LocalWebHostServer.isAllowedLocalHostHeader(host)) {
+                _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local LAN/USB lobby host") }
+                return
+            }
+            if (port != -1 && port !in 1..65535) {
+                _uiState.update { it.copy(pendingInviteNotice = "Rejected invalid LAN/USB lobby port") }
+                return
+            }
+        }
+        stopLobbyDiscovery()
+        val state = _uiState.value
+        val preset = lobby.presetId?.let { registry.getPreset(it) }
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val roomLabel = lobby.roomCode ?: lobby.hostName.take(6).uppercase().ifBlank { "LOCAL" }
+        val playMode = playModeFor(lobby.channel)
+        val loc = state.effectiveLocale.code
+        val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
+        val gen = pendingJoinGen.incrementAndGet()
+
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
+        fun commitDiscoveredJoin(hostPeerId: String?) {
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            sessionCoordinator.joinRoom(
+                roomCode = roomLabel,
+                hostPeerId = hostPeerId,
+                transportKind = lobby.channel,
+                asSpectator = asSpectator,
+                sendHello = true
+            )
+            _uiState.update {
+                it.copy(
+                    screen = AppScreen.Lobby(preset = preset, ruleset = preset.defaultRuleset, initialPlayMode = playMode),
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = GameplayLocalization.ui("connectedToNoticeFormat", loc, lobby.hostName, localizedPresetName)
+                )
+            }
+        }
+
+        if (transportFactory == null) {
+            commitDiscoveredJoin(null)
+            return
+        }
+
+        val transportAttached = AtomicBoolean(false)
+        val joinedFired = AtomicBoolean(false)
+        val joinedHostPeer = AtomicReference<String?>(null)
+        val syncError = AtomicReference<String?>(null)
+        val liveTransport = transportFactory.connectToDiscoveredLobby(
+            lobby = lobby,
+            profile = state.profile,
+            settings = state.networkSettings,
+            onJoined = { hostPeerId ->
+                if (pendingJoinGen.get() != gen) return@connectToDiscoveredLobby
+                joinedHostPeer.set(hostPeerId)
+                joinedFired.set(true)
+                if (transportAttached.get()) {
+                    commitDiscoveredJoin(hostPeerId)
+                }
+            },
+            onError = { err ->
+                if (pendingJoinGen.get() != gen) return@connectToDiscoveredLobby
+                syncError.compareAndSet(null, err)
+                sessionCoordinator.reportError("${lobby.hostName}: $err")
+                _uiState.update {
+                    it.copy(
+                        roomState = sessionCoordinator.roomState.value,
+                        pendingInviteNotice = "${lobby.hostName}: $err"
+                    )
+                }
+            }
+        )
+        if (liveTransport == null || syncError.get() != null) {
+            transportFactory.stopActiveTransport()
+            val errMsg = syncError.get() ?: "Unable to connect to ${lobby.hostName}"
+            sessionCoordinator.reportError("${lobby.hostName}: $errMsg")
+            _uiState.update {
+                it.copy(
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = "${lobby.hostName}: $errMsg"
+                )
+            }
+            return
+        }
+        sessionCoordinator.attachTransport(liveTransport, lobby.channel)
+        transportAttached.set(true)
+        if (joinedFired.get()) {
+            commitDiscoveredJoin(joinedHostPeer.get())
+        } else {
+            _uiState.update {
+                it.copy(
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = "Connecting to ${lobby.hostName}…"
+                )
+            }
+        }
+    }
+
+    fun openBrowseWithFamily(familyId: String?) {
+        stopLobbyDiscovery()
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.Home,
+                activeTab = HomeTab.BROWSE,
+                browseFilter = it.browseFilter.copy(
+                    selectedFamilyId = familyId,
+                    fitLobbyOnly = false
+                )
+            )
+        }
+    }
+
+    fun openBrowseForLobby() {
+        stopLobbyDiscovery()
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.Home,
+                activeTab = HomeTab.BROWSE,
+                browseFilter = it.browseFilter.copy(
+                    fitLobbyOnly = true,
+                    selectedPlayerCount = null
+                )
+            )
+        }
+    }
+
+    fun updateBrowseFilter(transform: (BrowseFilterState) -> BrowseFilterState) {
+        _uiState.update { it.copy(browseFilter = transform(it.browseFilter)) }
+    }
+
+    fun clearBrowseFilters() {
+        _uiState.update {
+            it.copy(browseFilter = BrowseFilterState(sortOrder = it.browseFilter.sortOrder))
+        }
+    }
+
+    fun openProfileAndSettings() {
+        stopLobbyDiscovery()
+        _uiState.update { it.copy(screen = AppScreen.Home, activeTab = HomeTab.PROFILE) }
+    }
+
+    fun openTutorial(preset: PresetMetadata, ruleset: Ruleset) {
+        _uiState.update { it.copy(screen = AppScreen.Tutorial(preset, ruleset)) }
+    }
+
+    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null) {
+        _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode)) }
+    }
+
+    fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
+        _uiState.update { it.copy(screen = AppScreen.GlossaryIndex(returnToLobby)) }
+    }
+
+    fun openGlossaryEntry(entryId: String, returnToLobby: AppScreen.Lobby? = null) {
+        _uiState.update { it.copy(screen = AppScreen.GlossaryDetail(entryId, returnToLobby)) }
+    }
+
+    fun navigateBackFromGlossary(returnToLobby: AppScreen.Lobby? = null) {
+        _uiState.update { it.copy(screen = returnToLobby ?: AppScreen.Home) }
+    }
+
+    fun toggleFavorite(presetId: String) {
+        val updated = _uiState.value.favorites.let { if (presetId in it) it - presetId else it + presetId }
+        repository.saveFavorites(updated)
+        _uiState.update { it.copy(favorites = updated) }
+    }
+
+    fun setCustomGameName(presetId: String, customName: String?) {
+        val clean = customName?.trim()?.take(48).orEmpty()
+        val updated = if (clean.isEmpty()) {
+            _uiState.value.customGameNames - presetId
+        } else {
+            _uiState.value.customGameNames + (presetId to clean)
+        }
+        repository.saveCustomGameNames(updated)
+        _uiState.update { it.copy(customGameNames = updated) }
+    }
+
+    fun saveCustomRuleset(custom: Ruleset): Boolean {
+        val existing = _uiState.value.savedRulesets
+        if (existing.none { it.id == custom.id } && existing.size >= MAX_SAVED_RULESETS) {
+            _uiState.update {
+                it.copy(storageNotice = "Could not save ruleset: you already have $MAX_SAVED_RULESETS saved rulesets. Delete one and try again.")
+            }
+            return false
+        }
+        val updated = existing.filterNot { it.id == custom.id } + custom
+        val saved = runCatching { repository.saveRulesets(updated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save ruleset", err)
+            return false
+        }
+        _uiState.update { it.copy(savedRulesets = updated) }
+        return true
+    }
+
+    fun updateProfileName(newName: String) {
+        val clean = BotIdentityCatalog.sanitizeHumanName(newName, fallback = "Player")
+        val updated = _uiState.value.profile.copy(displayName = clean)
+        repository.saveProfile(updated)
+        sessionCoordinator.updateProfile(updated, resetSession = false)
+        _uiState.update { it.copy(profile = updated, roomState = sessionCoordinator.roomState.value) }
+    }
+
+    /**
+     * Rotates the local Ed25519 identity keypair while keeping the player's display name and avatar color,
+     * preventing long-term cross-session peer correlation.
+     */
+    fun rotateIdentityKey(): Boolean {
+        val current = _uiState.value.profile
+        val rotated = com.cardgames.core.crypto.Ed25519.createProfile(current.displayName)
+            .copy(avatarColorHex = current.avatarColorHex)
+        // The repository records the old-to-new mapping before committing the new key, so the paused-match
+        // rebind is retried on a later launch if it cannot finish now.
+        val saved = runCatching { repository.rotateIdentity(current.publicKeyHex, rotated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not rotate your identity key", err)
+            return false
+        }
+        transportFactory?.stopActiveTransport()
+        sessionCoordinator.updateProfile(rotated, resetSession = true)
+        _uiState.update {
+            it.copy(
+                profile = rotated,
+                pausedMatches = repository.loadPausedMatches(),
+                roomState = sessionCoordinator.roomState.value
+            )
+        }
+        return true
+    }
+
+    /**
+     * Permanently erases all locally stored stats, replays, custom rulesets, preferences, and secrets,
+     * generating a fresh local identity keypair and clearing all in-memory session & turn artifacts.
+     */
+    fun eraseAllLocalData(context: Context? = null): Boolean {
+        pendingJoinGen.incrementAndGet()
+        stopLobbyDiscovery()
+        transportFactory?.stopActiveTransport()
+        stopLocalWebHost(context)
+        NfcHcePayloadStore.clear()
+        (context ?: appContext)?.let { ctx -> runCatching { java.io.File(ctx.cacheDir, "turns").deleteRecursively() } }
+        val freshProfile = runCatching { repository.eraseAllLocalData() }.getOrElse { err ->
+            reportStorageFailure("Could not erase all local data", err)
+            return false
+        }
+        sessionCoordinator.updateProfile(freshProfile, resetSession = true)
+        val freshPrefs = UiPreferences()
+        val freshNet = NetworkSettings()
+        _uiState.update { st ->
+            st.copy(
+                profile = freshProfile,
+                savedRulesets = emptyList(),
+                favorites = emptySet(),
+                customGameNames = emptyMap(),
+                pausedMatches = emptyList(),
+                dealHistory = emptyList(),
+                stats = LocalStatsSnapshot(),
+                uiPrefs = freshPrefs,
+                networkSettings = freshNet,
+                screen = AppScreen.Home,
+                activeTab = HomeTab.PLAY,
+                discoveredLobbies = emptyList(),
+                roomState = sessionCoordinator.roomState.value,
+                pendingInviteNotice = null,
+                permissionNotice = null,
+                selectedCardIds = emptySet(),
+                lastCallout = null,
+                tableValidationMessage = null,
+                soloCoachHint = null,
+                usbDirectIp = "",
+                usbDirectStatus = "",
+                activeLanHostDisplay = "",
+                activeLanHostIp = "",
+                activeLanHostPort = 0,
+                activeSyncMode = null,
+                lastTurnMessageCode = null,
+                lastTurnShareText = null,
+                pendingTurnSyncPrompt = false
+            )
+        }
+        return true
+    }
+
+    fun updateUiPreferences(updated: UiPreferences) {
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun updateSystemLocale(systemLocaleTag: String) {
+        if (systemLocaleTag.isNotBlank()) {
+            _uiState.update { st ->
+                val next = st.copy(systemLocaleTag = systemLocaleTag)
+                (next.screen as? AppScreen.ActiveTable)?.controller?.localeTag = next.effectiveLocale.code
+                next
+            }
+        }
+    }
+
+    fun setLanguageTag(languageTag: String) {
+        val updated = _uiState.value.uiPrefs.copy(languageTag = languageTag)
+        repository.saveUiPreferences(updated)
+        _uiState.update { st ->
+            val next = st.copy(uiPrefs = updated)
+            (next.screen as? AppScreen.ActiveTable)?.controller?.localeTag = next.effectiveLocale.code
+            next
+        }
+    }
+
+    fun openLanguageDialog() {
+        _uiState.update { it.copy(showLanguageDialog = true) }
+    }
+
+    fun dismissLanguageDialog() {
+        _uiState.update { it.copy(showLanguageDialog = false) }
+    }
+
+    fun updateNetworkSettings(updated: NetworkSettings): Boolean {
+        val prev = _uiState.value.networkSettings
+        // Keep the stored data and the current settings if the encrypted store cannot be read or written.
+        val saved = runCatching { repository.saveNetworkSettings(updated) }
+        saved.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save network settings", err)
+            return false
+        }
+        _uiState.update { it.copy(networkSettings = updated) }
+        val inLobbies = _uiState.value.screen == AppScreen.Home && _uiState.value.activeTab == HomeTab.LOBBIES
+        if (prev.autoScanWifiAndBluetooth != updated.autoScanWifiAndBluetooth) {
+            if (!updated.autoScanWifiAndBluetooth) {
+                stopLobbyDiscovery()
+            } else if (inLobbies) {
+                onLobbiesTabEntered()
+            }
+        }
+        if (prev.autoRefreshOnlineRooms != updated.autoRefreshOnlineRooms && inLobbies) {
+            onLobbiesTabEntered()
+        }
+        return true
+    }
+
+    fun setAutoScanWifiAndBluetooth(enabled: Boolean) {
+        updateNetworkSettings(_uiState.value.networkSettings.copy(autoScanWifiAndBluetooth = enabled))
+    }
+
+    fun setAutoRefreshOnlineRooms(enabled: Boolean) {
+        updateNetworkSettings(_uiState.value.networkSettings.copy(autoRefreshOnlineRooms = enabled))
+    }
+
+    fun startGuidedPractice(preset: PresetMetadata, ruleset: Ruleset, recommendedOverlay: LearnerOverlayConfig) {
+        val profile = _uiState.value.profile
+        val controller = TutorialSessionController(preset).createGuidedPracticeController(
+            localDisplayName = profile.displayName,
+            localPeerId = profile.publicKeyHex,
+            ruleset = ruleset
+        ).also { it.localeTag = _uiState.value.effectiveLocale.code }
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(
+                    controller = controller,
+                    coachMode = true,
+                    recommendedOverlay = recommendedOverlay,
+                    isNetworked = false
+                ),
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                lastCallout = null
+            )
+        }
+    }
+
+    fun resumePausedMatch(paused: PausedMatchSnapshot) {
+        val preset = registry.getPreset(paused.presetId) ?: return
+        val rs = runCatching { RulesetCodec.fromShareCode(paused.rulesetCode) }.getOrDefault(preset.defaultRuleset)
+        val profile = _uiState.value.profile
+        val seatCount = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+        val botNames = BotIdentityCatalog.generateBotNames((seatCount - 1).coerceAtLeast(0))
+        val fallbackSeats = (0 until seatCount).map { idx ->
+            if (idx == 0) Seat(0, profile.publicKeyHex, BotIdentityCatalog.sanitizeHumanName(profile.displayName, "Player"))
+            else Seat(idx, "ai-$idx", botNames[idx - 1], isAi = true, aiDifficultyTier = 6, aiRunnerPeerId = profile.publicKeyHex)
+        }
+        val effectivePaused = if (paused.seats.isNotEmpty() && paused.seats.none { !it.isAi && it.peerId == profile.publicKeyHex }) {
+            val humans = paused.seats.filter { !it.isAi }
+            val rebindTarget = if (humans.size == 1) humans.first() else null
+            if (rebindTarget != null) {
+                val oldKey = rebindTarget.peerId
+                paused.copy(
+                    seats = paused.seats.map { seat ->
+                        when {
+                            seat.seatIndex == rebindTarget.seatIndex -> seat.copy(peerId = profile.publicKeyHex)
+                            seat.aiRunnerPeerId == oldKey -> seat.copy(aiRunnerPeerId = profile.publicKeyHex)
+                            else -> seat
+                        }
+                    }
+                )
+            } else {
+                paused
+            }
+        } else {
+            paused
+        }
+        val controller = TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs, fallbackSeats)
+            .also { it.localeTag = _uiState.value.effectiveLocale.code }
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = false),
+                activeSyncMode = controller.playMode,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                lastCallout = null
+            )
+        }
+    }
+
+    fun hostP2pRoom(
+        preset: PresetMetadata,
+        ruleset: Ruleset,
+        playMode: PlayMode,
+        expectedSeats: Int,
+        isPublic: Boolean = false
+    ): Boolean {
+        pendingJoinGen.incrementAndGet()
+        activeLobbySeatCount = expectedSeats
+        val kind = transportKindFor(playMode)
+        val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
+        val starTopology = fairPlay == FairPlayMode.HOST_DEALT
+        val state = _uiState.value
+        val code = sessionCoordinator.hostRoom(
+            preset = preset,
+            ruleset = ruleset,
+            expectedSeatCount = expectedSeats,
+            transportKind = kind
+        )
+        val liveTransport = transportFactory?.hostTransport(
+            kind = kind,
+            profile = state.profile,
+            settings = state.networkSettings,
+            starTopology = starTopology,
+            maxPeers = expectedSeats.coerceIn(2, 32),
+            isPublic = isPublic,
+            presetId = preset.id,
+            roomCode = code,
+            onRoomReady = { serverRoomCode ->
+                if (!serverRoomCode.isNullOrBlank() && serverRoomCode.length == 6) {
+                    sessionCoordinator.hostRoom(
+                        preset = preset,
+                        ruleset = ruleset,
+                        expectedSeatCount = expectedSeats,
+                        transportKind = kind,
+                        explicitRoomCode = serverRoomCode
+                    )
+                    syncRoomState()
+                }
+                if (kind == TransportChannelKind.LOCAL_LAN) {
+                    val ip = LanSocketTransport.resolveLocalIpv4Address().orEmpty()
+                    val port = transportFactory.activeLanBoundPort()
+                    _uiState.update {
+                        it.copy(
+                            activeLanHostIp = ip,
+                            activeLanHostPort = port,
+                            activeLanHostDisplay = if (ip.isNotBlank() && port > 0) "$ip:$port" else ""
+                        )
+                    }
+                } else if (kind == TransportChannelKind.USB_DIRECT) {
+                    val ip = transportFactory.activeUsbBoundIp()
+                        ?: UsbDirectTransport.detectUsbOnlyInterfaceIp()
+                        ?: "127.0.0.1"
+                    _uiState.update {
+                        it.copy(
+                            usbDirectIp = ip,
+                            usbDirectPort = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+                            usbDirectStatus = "USB Direct hosting on $ip:${UsbDirectTransport.DEFAULT_USB_TCP_PORT}"
+                        )
+                    }
+                }
+            },
+            onError = { err ->
+                sessionCoordinator.reportError("Room $code local fallback: $err")
+                syncRoomState()
+            }
+        )
+        if (liveTransport != null) {
+            sessionCoordinator.attachTransport(liveTransport, kind)
+        }
+        syncRoomState()
+        notifyWebStateChanged()
+        return liveTransport != null || transportFactory == null
+    }
+
+    fun leaveP2pRoom() {
+        pendingJoinGen.incrementAndGet()
+        transportFactory?.stopActiveTransport()
+        sessionCoordinator.leaveRoom()
+        _uiState.update {
+            it.copy(
+                activeLanHostDisplay = "",
+                activeLanHostIp = "",
+                activeLanHostPort = 0,
+                usbDirectStatus = ""
+            )
+        }
+        syncRoomState()
+        notifyWebStateChanged()
+    }
+
+    fun startMatch(preset: PresetMetadata, ruleset: Ruleset, playMode: PlayMode, seats: List<Seat>) {
+        val matchId = "mcg-${UUID.randomUUID().toString().take(8)}"
+        val isNetworked = playMode.isLiveNetworked
+        val isAsync = playMode.isAsyncTurnExchange
+        val webHostActive = localWebHostServer?.isRunning == true ||
+            _uiState.value.webHostRunning ||
+            playMode == PlayMode.LOCAL_WEB_HOST
+        val webPlayers = if (webHostActive) _uiState.value.webHostPlayers else emptyMap()
+
+        // Reserve browser-joined seats first (when Browser Host is active) so P2P peers and
+        // browser guests never collide or overwrite each other (#08).
+        val webReservedIndices = mutableSetOf<Int>()
+        val seatsWithWeb = if (webPlayers.isNotEmpty()) {
+            seats.map { s ->
+                val webName = webPlayers[s.seatIndex]
+                if (webName != null && s.seatIndex > 0) {
+                    webReservedIndices += s.seatIndex
+                    s.copy(peerId = "web-seat-${s.seatIndex}", displayName = webName, isAi = false)
+                } else s
+            }
+        } else {
+            seats
+        }
+
+        val connectedPeers = if (isNetworked) {
+            sessionCoordinator.roomState.value.connectedPeers
+        } else {
+            emptyMap()
+        }
+        val mergedSeats = if (isNetworked && connectedPeers.size > 1) {
+            mergeConnectedPeersIntoSeats(
+                seats = seatsWithWeb,
+                connectedPeers = connectedPeers,
+                startingChips = ruleset.startingPlayChips,
+                reservedSeatIndices = webReservedIndices
+            )
+        } else {
+            seatsWithWeb
+        }
+
+        val usedBotNames = mutableSetOf<String>()
+        val finalSeats = mergedSeats.mapIndexed { idx, seat ->
+            if (seat.isAi) {
+                val botName = if (BotIdentityCatalog.isBotDisplayName(seat.displayName) && usedBotNames.add(seat.displayName)) {
+                    seat.displayName
+                } else {
+                    BotIdentityCatalog.nextRandomBotName(excludeNames = usedBotNames).also { usedBotNames += it }
+                }
+                seat.copy(displayName = botName, aiRunnerPeerId = seat.aiRunnerPeerId ?: _uiState.value.profile.publicKeyHex)
+            } else {
+                seat.copy(displayName = BotIdentityCatalog.sanitizeHumanName(seat.displayName, fallback = "Player ${idx + 1}"))
+            }
+        }
+        val humanCount = finalSeats.count { !it.isAi }
+        val effectivePlayMode = when {
+            isNetworked || isAsync || playMode == PlayMode.SPLIT_TABLE -> playMode
+            humanCount >= 2 -> PlayMode.PASS_AND_PLAY
+            else -> PlayMode.SOLO_AI
+        }
+        val initialSeed = nextNonZeroSeed()
+        val controller = TableMatchController(
+            matchId = matchId,
+            preset = preset,
+            ruleset = ruleset,
+            playMode = effectivePlayMode,
+            seats = finalSeats,
+            explicitInitialSeed = initialSeed
+        ).also { it.localeTag = _uiState.value.effectiveLocale.code }
+        sessionCoordinator.updateActiveMatchContext(matchId, finalSeats)
+        if (isNetworked && sessionCoordinator.roomState.value.isActive) {
+            sessionCoordinator.broadcastLobbyStart(
+                matchId = matchId,
+                preset = preset,
+                ruleset = ruleset,
+                seats = finalSeats,
+                initialDealSeed = initialSeed
+            )
+            syncRoomState()
+        }
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = isNetworked),
+                activeSyncMode = effectivePlayMode,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                lastCallout = null,
+                pendingTurnSyncPrompt = false,
+                lastTurnMessageCode = null,
+                lastTurnShareText = null
+            )
+        }
+        if (isAsync) {
+            refreshTurnSyncPacket(controller, lastActionSummary = "Deal #1 started")
+        }
+        notifyWebStateChanged()
+    }
+
+    /**
+     * Resolves which [Seat.seatIndex] belongs to the local device for [controller].
+     * Ensures guests on seats 1..N view and play their own hand instead of seat 0.
+     */
+    fun localSeatIndexFor(controller: TableMatchController): Int {
+        val mode = _uiState.value.activeSyncMode ?: controller.playMode
+        if (mode == PlayMode.PASS_AND_PLAY) {
+            return controller.snapshot().viewingSeatIndex
+        }
+        val myPeerId = _uiState.value.profile.publicKeyHex
+        controller.seats.firstOrNull { !it.isAi && it.peerId == myPeerId }?.let { return it.seatIndex }
+        val myName = _uiState.value.profile.displayName.trim()
+        if (myName.isNotEmpty()) {
+            controller.seats.firstOrNull { !it.isAi && it.displayName.equals(myName, ignoreCase = true) }
+                ?.let { return it.seatIndex }
+        }
+        if (mode.isAsyncTurnExchange) {
+            val activeSeat = controller.snapshot().activeSeatIndex
+            if (controller.seats.firstOrNull { it.seatIndex == activeSeat }?.isAi == false) {
+                return activeSeat
+            }
+        }
+        return controller.seats.firstOrNull { !it.isAi }?.seatIndex ?: 0
+    }
+
+    companion object {
+        const val MAX_PAUSED_MATCHES = 12
+        const val MAX_SAVED_RULESETS = 200
+    }
+
+    fun clearTableValidationMessage() {
+        _uiState.update { it.copy(tableValidationMessage = null) }
+    }
+
+    fun showTableValidationMessage(message: String) {
+        _uiState.update { it.copy(tableValidationMessage = message) }
+    }
+
+    fun dismissTurnSyncPrompt() {
+        _uiState.update { it.copy(pendingTurnSyncPrompt = false) }
+    }
+
+    fun toggleCardSelection(card: Card) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null) {
+            val loc = _uiState.value.effectiveLocale.code
+            val localSeat = localSeatIndexFor(active.controller)
+            val snap = active.controller.snapshot(
+                defaultViewerSeat = localSeat,
+                localeTag = loc,
+                isSpectator = _uiState.value.roomState.isSpectator
+            )
+            if (!snap.canPlayCardsNow) {
+                _uiState.update {
+                    it.copy(tableValidationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", loc))
+                }
+                return
+            }
+        }
+        _uiState.update { st ->
+            val next = if (card.id in st.selectedCardIds) st.selectedCardIds - card.id else st.selectedCardIds + card.id
+            st.copy(selectedCardIds = next, tableValidationMessage = null)
+        }
+    }
+
+    fun playSelectedCards(): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val controller = active.controller
+        val loc = _uiState.value.effectiveLocale.code
+        controller.localeTag = loc
+        val localSeat = localSeatIndexFor(controller)
+        val snap = controller.snapshot(
+            defaultViewerSeat = localSeat,
+            localeTag = loc,
+            isSpectator = _uiState.value.roomState.isSpectator
+        )
+        if (snap.isSpectatorView) return false
+        val chosen = snap.handCards.filter { it.id in _uiState.value.selectedCardIds }
+        val result = controller.playSelectedCardsWithResult(snap.viewingSeatIndex, chosen)
+        if (result.accepted) {
+            val awaitingWildChoice = controller.snapshot(defaultViewerSeat = localSeat, localeTag = loc)
+                .actionButtons.any { it.id.startsWith("WILD_SUIT:") }
+            if (active.isNetworked && !awaitingWildChoice) {
+                val encoded = "PLAY:${snap.viewingSeatIndex}:${chosen.joinToString(",") { it.id.toString() }}"
+                sessionCoordinator.broadcastMove(controller.matchId, snap.viewingSeatIndex, encoded)
+            }
+            recordDealReplayIfComplete(controller)
+            val summary = "${_uiState.value.profile.displayName} played ${chosen.joinToString(" ") { it.displayName }}"
+            onLocalMoveCompleted(controller, summary, promptAsync = !awaitingWildChoice)
+        } else {
+            _uiState.update {
+                it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("moveNotLegal", loc))
+            }
+        }
+        return result.accepted
+    }
+
+    fun triggerTableAction(actionId: String): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val localSeat = localSeatIndexFor(active.controller)
+        return triggerSeatAction(localSeat, actionId)
+    }
+
+    fun triggerSeatAction(seatIndex: Int, actionId: String): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val controller = active.controller
+        val effectiveActionId = if (actionId == "NEXT_DEAL" && (active.isNetworked || (_uiState.value.activeSyncMode?.isMultiDevice == true))) {
+            "NEXT_DEAL:${nextNonZeroSeed()}"
+        } else {
+            actionId
+        }
+        val ok = controller.triggerAction(seatIndex, effectiveActionId)
+        if (ok) {
+            if (active.isNetworked) {
+                val encoded = "ACT:$seatIndex:$effectiveActionId"
+                sessionCoordinator.broadcastMove(controller.matchId, seatIndex, encoded)
+            }
+            recordDealReplayIfComplete(controller)
+            val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName}: $actionId"
+            onLocalMoveCompleted(controller, label, promptAsync = true)
+        }
+        return ok
+    }
+
+    fun playSeatCard(seatIndex: Int, card: Card): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val controller = active.controller
+        val loc = _uiState.value.effectiveLocale.code
+        controller.localeTag = loc
+        val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
+        if (result.accepted) {
+            if (active.isNetworked) {
+                sessionCoordinator.broadcastMove(controller.matchId, seatIndex, "PLAY:$seatIndex:${card.id}")
+            }
+            recordDealReplayIfComplete(controller)
+            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = true)
+        } else {
+            _uiState.update {
+                it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("cardCannotPlay", loc))
+            }
+        }
+        return result.accepted
+    }
+
+    fun stepAiTurnIfNeeded(): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val controller = active.controller
+        if (active.isNetworked) {
+            val activeSeatIdx = controller.snapshot().activeSeatIndex
+            val seat = controller.seats.firstOrNull { it.seatIndex == activeSeatIdx }
+            val myPeerId = _uiState.value.profile.publicKeyHex
+            val isHost = sessionCoordinator.roomState.value.isHost
+            val runnerPeerId = seat?.aiRunnerPeerId ?: sessionCoordinator.roomState.value.hostPeerId
+            val shouldRunHere = when {
+                runnerPeerId == myPeerId -> true
+                runnerPeerId.isBlank() && isHost -> true
+                !sessionCoordinator.roomState.value.isActive -> true
+                else -> false
+            }
+            if (!shouldRunHere) return false
+        }
+        val beforeCount = controller.currentActionHistory().size
+        val ok = controller.stepAiTurnIfNeeded()
+        if (ok) {
+            if (active.isNetworked) {
+                val history = controller.currentActionHistory()
+                for (i in beforeCount until history.size) {
+                    val entry = history[i]
+                    val seatIdx = entry.split(":").getOrNull(1)?.toIntOrNull() ?: 0
+                    sessionCoordinator.broadcastMove(controller.matchId, seatIdx, entry)
+                }
+            }
+            recordDealReplayIfComplete(controller)
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            notifyWebStateChanged()
+        }
+        return ok
+    }
+
+    private fun onLocalMoveCompleted(controller: TableMatchController, summary: String, promptAsync: Boolean) {
+        val syncMode = _uiState.value.activeSyncMode ?: controller.playMode
+        _uiState.update {
+            it.copy(
+                selectedCardIds = emptySet(),
+                tableValidationMessage = null,
+                tableTick = it.tableTick + 1
+            )
+        }
+        if (syncMode.isAsyncTurnExchange) {
+            refreshTurnSyncPacket(controller, lastActionSummary = summary, triggerPrompt = promptAsync)
+        }
+        notifyWebStateChanged()
+    }
+
+    private fun nextNonZeroSeed(): Long {
+        var s = seedRng.nextLong()
+        while (s == 0L) s = seedRng.nextLong()
+        return s
+    }
+
+    fun undoLastMove(): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val ok = active.controller.undoLastHumanMove()
+        if (ok) {
+            _uiState.update { it.copy(selectedCardIds = emptySet(), tableValidationMessage = null, tableTick = it.tableTick + 1) }
+        }
+        return ok
+    }
+
+    fun setPreferredSkin(skin: RegionalSuitSkin) {
+        val updated = _uiState.value.uiPrefs.copy(preferredSkin = skin)
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun setSortHandByRank(byRank: Boolean) {
+        val updated = _uiState.value.uiPrefs.copy(sortHandByRank = byRank)
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun setAiPaceMs(paceMs: Long) {
+        val updated = _uiState.value.uiPrefs.copy(aiPaceMs = paceMs.coerceIn(80L, 1500L))
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun setFeltTheme(theme: TableFeltTheme) {
+        val updated = _uiState.value.uiPrefs.copy(feltTheme = theme)
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun setCardBackPattern(pattern: CardBackPattern) {
+        val updated = _uiState.value.uiPrefs.copy(cardBackPattern = pattern)
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    fun setDefaultAiTier(tier: Int) {
+        val clamped = tier.coerceIn(1, 10)
+        val updated = _uiState.value.uiPrefs.copy(defaultAiTier = clamped)
+        repository.saveUiPreferences(updated)
+        _uiState.update { it.copy(uiPrefs = updated) }
+    }
+
+    /** Toggles AFK Bot Takeover for the local human seat during an active match (Issues #54, #59). */
+    fun toggleAfkBotTakeover() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val controller = active.controller
+        val localSeat = controller.seats.firstOrNull { it.peerId == _uiState.value.profile.publicKeyHex }?.seatIndex ?: 0
+        val nowHolding = localSeat !in controller.botHeldSeats
+        controller.setSeatBotTakeover(localSeat, nowHolding)
+        if (active.isNetworked) {
+            sessionCoordinator.broadcastBotTakeover(controller.matchId, localSeat, nowHolding)
+            syncRoomState()
+        }
+        _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+    }
+
+    /** Triggers safe auto-play when the turn countdown timer reaches 0 (Issue #54). */
+    fun triggerTurnTimeoutAutoPlay(): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        val controller = active.controller
+        val seatIdx = controller.snapshot().activeSeatIndex
+        if (active.isNetworked && sessionCoordinator.roomState.value.isActive) {
+            val seat = controller.seats.firstOrNull { it.seatIndex == seatIdx }
+            val myPeerId = _uiState.value.profile.publicKeyHex
+            val isHost = sessionCoordinator.roomState.value.isHost
+            val isManagedByRunner = seat == null ||
+                seat.isAi ||
+                seatIdx in controller.botHeldSeats ||
+                seat.peerId.startsWith("web-seat-")
+            val authorizedHere = if (isManagedByRunner) {
+                val runnerPeerId = seat?.aiRunnerPeerId ?: sessionCoordinator.roomState.value.hostPeerId
+                runnerPeerId == myPeerId || (runnerPeerId.isBlank() && isHost) ||
+                    (seat?.peerId?.startsWith("web-seat-") == true && isHost)
+            } else {
+                seat.peerId == myPeerId
+            }
+            if (!authorizedHere) return false
+        }
+        val beforeCount = controller.currentActionHistory().size
+        val ok = controller.autoPlayForTimeout(seatIdx)
+        if (ok) {
+            if (active.isNetworked) {
+                val history = controller.currentActionHistory()
+                for (i in beforeCount until history.size) {
+                    val entry = history[i]
+                    val entrySeat = entry.split(":").getOrNull(1)?.toIntOrNull() ?: seatIdx
+                    sessionCoordinator.broadcastMove(controller.matchId, entrySeat, entry)
+                }
+            }
+            recordDealReplayIfComplete(controller)
+            _uiState.update { it.copy(selectedCardIds = emptySet(), tableTick = it.tableTick + 1) }
+            notifyWebStateChanged()
+        }
+        return ok
+    }
+
+    /** Escalates Poker blinds by 2× when the blind-escalation interval elapses (Issue #54). */
+    fun escalateBlindsIfDue(): Long? {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+        val newBet = active.controller.escalateBlinds()
+        if (newBet != null) {
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+        }
+        return newBet
+    }
+
+    /** Requests a live on-demand tactical hint in Solo AI matches (Issue #58). */
+    fun requestSoloCoachHint() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val loc = _uiState.value.effectiveLocale.code
+        val snap = active.controller.snapshot(defaultViewerSeat = localSeatIndexFor(active.controller), localeTag = loc)
+        val hint = TutorialSessionController.generateLiveCoachHint(snap)
+        _uiState.update { it.copy(soloCoachHint = hint) }
+    }
+
+    fun dismissSoloCoachHint() {
+        _uiState.update { it.copy(soloCoachHint = null) }
+    }
+
+    /** Interactive Pre-Game Lobby: toggles ready check for the local peer (Issue #60). */
+    fun toggleLobbyReady(claimedSeatIndex: Int = -1) {
+        val cur = sessionCoordinator.roomState.value
+        val nowReady = sessionCoordinator.localPeerId !in cur.readyPeers
+        sessionCoordinator.setLocalReady(ready = nowReady, claimedSeatIndex = claimedSeatIndex)
+        syncRoomState()
+    }
+
+    /** Interactive Pre-Game Lobby: claims a preferred human seat index (Issue #60). */
+    fun claimLobbySeat(seatIndex: Int) {
+        val cur = sessionCoordinator.roomState.value
+        val alreadyReady = sessionCoordinator.localPeerId in cur.readyPeers
+        sessionCoordinator.setLocalReady(ready = alreadyReady, claimedSeatIndex = seatIndex)
+        syncRoomState()
+    }
+
+    /** Host broadcasts live preset/ruleset updates to lobby guests (Issues #58, #60). */
+    fun broadcastLobbyPreview(presetId: String, ruleset: Ruleset, seatCount: Int) {
+        activeLobbySeatCount = seatCount
+        sessionCoordinator.broadcastRulesPreview(presetId, ruleset, seatCount)
+        syncRoomState()
+        notifyWebStateChanged()
+    }
+
+    /** Proposes a between-deal Drop-In house-rule change (Issue #55). */
+    fun proposeBetweenDealRule(key: String, value: String) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (active.isNetworked) {
+            sessionCoordinator.proposeHouseRule(key, value)
+            syncRoomState()
+        } else {
+            val updated = active.controller.ruleset.withHouseRule(key, value)
+            active.controller.applyUpdatedRulesetForNextDeal(updated)
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+        }
+        notifyWebStateChanged()
+    }
+
+    /** Votes on an active Drop-In between-deal house-rule proposal (Issue #55). */
+    fun voteBetweenDealRule(proposalId: String, approve: Boolean) {
+        sessionCoordinator.voteHouseRule(proposalId, approve)
+        syncRoomState()
+    }
+
+    /** Requests deterministic state resync from the host after reconnecting mid-game (Issue #59). */
+    fun requestMidGameResync() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        sessionCoordinator.requestResync(active.controller.matchId)
+        syncRoomState()
+    }
+
+    private fun recordLocalMatchOutcomeIfEligible(controller: TableMatchController) {
+        if (!(controller.dealNumber > 1 || controller.isDealComplete())) return
+        if (_uiState.value.roomState.isSpectator) return
+        val myPeerId = _uiState.value.profile.publicKeyHex
+        val localSeat = controller.seats.firstOrNull { !it.isAi && it.peerId == myPeerId }
+            ?: if (!controller.playMode.isLiveNetworked) {
+                controller.seats.firstOrNull { it.seatIndex == 0 && !it.isAi }
+            } else {
+                null
+            }
+            ?: return
+        val localIdx = localSeat.seatIndex
+        val myScore = controller.cumulativeScores[localIdx] ?: 0
+        val maxOther = controller.cumulativeScores.filterKeys { it != localIdx }.values.maxOrNull() ?: 0
+        val opponentKeys = controller.seats
+            .filter { it.seatIndex != localIdx && it.peerId != myPeerId }
+            .map { it.peerId }
+        repository.recordMatchOutcome(
+            familyId = controller.ruleset.familyId,
+            presetId = controller.ruleset.presetId,
+            opponentPeerKeys = opponentKeys,
+            localWon = myScore >= maxOther,
+            dealsPlayed = controller.dealNumber,
+            highlightScoreOrPot = myScore.toLong()
+        )
+    }
+
+    /** Post-match 'Switch Game (Keep Room)' flow: returns host & peers to Lobby with new preset while keeping P2P room open (Issue #58). */
+    fun switchGameKeepingRoom(preset: PresetMetadata, ruleset: Ruleset = preset.defaultRuleset) {
+        val room = sessionCoordinator.roomState.value
+        // A guest leaving through Keep Room would abandon the shared table while everyone else stays in it.
+        if (room.isActive && !room.isHost) return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null) {
+            recordLocalMatchOutcomeIfEligible(active.controller)
+        }
+        val playMode = if (room.isActive) {
+            playModeFor(room.transportKind)
+        } else {
+            active?.controller?.playMode ?: PlayMode.SOLO_AI
+        }
+        if (room.isActive && room.isHost) {
+            val seatCount = (preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
+                .coerceAtLeast(room.connectedPeers.size.coerceIn(preset.minPlayers, preset.maxPlayers))
+            sessionCoordinator.broadcastRulesPreview(preset.id, ruleset, seatCount)
+        }
+        _uiState.update {
+            it.copy(
+                stats = repository.loadStats(),
+                screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = playMode),
+                activeSyncMode = null,
+                roomState = sessionCoordinator.roomState.value,
+                selectedCardIds = emptySet(),
+                lastCallout = null,
+                soloCoachHint = null,
+                tableValidationMessage = null
+            )
+        }
+        notifyWebStateChanged()
+    }
+
+    fun confirmPassAndPlayHandoff() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        active.controller.confirmPassAndPlayHandoff()
+        _uiState.update { it.copy(selectedCardIds = emptySet(), tableValidationMessage = null, tableTick = it.tableTick + 1) }
+    }
+
+    fun emitCallout(text: String) {
+        val name = _uiState.value.profile.displayName
+        _uiState.update { it.copy(lastCallout = "$name: \"$text\"") }
+    }
+
+    fun deletePausedMatch(matchId: String) {
+        repository.removePausedMatch(matchId)
+        _uiState.update { it.copy(pausedMatches = repository.loadPausedMatches()) }
+    }
+
+    fun pauseAndExitTable() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val controller = active.controller
+        val snapshot = controller.exportPausedSnapshot()
+        val existing = repository.loadPausedMatches()
+        val alreadySaved = existing.any { it.matchId == snapshot.matchId }
+        if (!alreadySaved && existing.size >= MAX_PAUSED_MATCHES) {
+            // Warn player before evicting any unfinished saved match
+            _uiState.update { it.copy(pendingPauseEviction = snapshot) }
+            return
+        }
+        val saved = runCatching { repository.savePausedMatch(snapshot) }
+        if (saved.isFailure) {
+            val err = saved.exceptionOrNull()?.message ?: "Match history is too large to pause safely."
+            _uiState.update { it.copy(tableValidationMessage = "Could not save paused match: $err") }
+            return
+        }
+        finishExitingActiveTable(active)
+    }
+
+    /**
+     * Quietly persists the active match when the app moves to the background (e.g. Activity onStop),
+     * ensuring 1-human Solo and multiplayer tables can always be resumed even if the OS stops the app.
+     */
+    fun autoSaveActiveMatchIfNeeded() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val snapshot = active.controller.exportPausedSnapshot()
+        val existing = repository.loadPausedMatches()
+        val alreadySaved = existing.any { it.matchId == snapshot.matchId }
+        if (alreadySaved || existing.size < MAX_PAUSED_MATCHES) {
+            if (runCatching { repository.savePausedMatch(snapshot) }.isSuccess) {
+                _uiState.update { it.copy(pausedMatches = repository.loadPausedMatches()) }
+            }
+        }
+    }
+
+    fun confirmPauseWithEviction(evictMatchId: String?) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val pending = _uiState.value.pendingPauseEviction
+        if (pending != null && evictMatchId != null) {
+            // Save the table as it is now (moves may have arrived while the dialog was open), and only if
+            // the dialog still belongs to this table.
+            val current = active.controller.exportPausedSnapshot()
+            if (current.matchId != pending.matchId) {
+                _uiState.update { it.copy(pendingPauseEviction = null) }
+                return
+            }
+            // One write replaces the evicted match with this table; on failure the old archive is kept.
+            val saved = runCatching { repository.replacePausedMatch(evictMatchId, current) }
+            if (saved.isFailure) {
+                val err = saved.exceptionOrNull()?.message ?: "Match history is too large to pause safely."
+                _uiState.update {
+                    it.copy(
+                        pendingPauseEviction = null,
+                        tableValidationMessage = "Could not save paused match: $err"
+                    )
+                }
+                return
+            }
+        } else if (evictMatchId != null) {
+            repository.removePausedMatch(evictMatchId)
+        }
+        _uiState.update { it.copy(pendingPauseEviction = null) }
+        finishExitingActiveTable(active)
+    }
+
+    fun cancelPauseEviction() {
+        _uiState.update { it.copy(pendingPauseEviction = null) }
+    }
+
+    private fun finishExitingActiveTable(active: AppScreen.ActiveTable) {
+        val controller = active.controller
+        recordLocalMatchOutcomeIfEligible(controller)
+        if (active.isNetworked) {
+            leaveP2pRoom()
+        }
+        if (localWebHostServer != null || _uiState.value.webHostRunning || browserTokenToSeat.isNotEmpty()) {
+            stopLocalWebHost()
+        }
+        _uiState.update {
+            it.copy(
+                pausedMatches = repository.loadPausedMatches(),
+                stats = repository.loadStats(),
+                screen = AppScreen.Home,
+                activeSyncMode = null,
+                selectedCardIds = emptySet(),
+                lastCallout = null,
+                tableValidationMessage = null,
+                pendingPauseEviction = null
+            )
+        }
+    }
+
+    // --- Join Dialog & Deep-Link / QR Invites (Issue #16) ---
+
+    fun openJoinDialog() {
+        _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
+    }
+
+    fun dismissJoinDialog() {
+        _uiState.update { it.copy(showJoinDialog = false, joinError = null) }
+    }
+
+    fun updateJoinInput(value: String) {
+        _uiState.update { it.copy(joinInput = value, joinError = null) }
+    }
+
+    fun selectJoinTransport(kind: TransportChannelKind) {
+        _uiState.update { it.copy(joinTransportKind = kind, joinError = null) }
+    }
+
+    fun setJoinAsSpectator(asSpectator: Boolean) {
+        _uiState.update { it.copy(joinAsSpectator = asSpectator, joinError = null) }
+    }
+
+    fun submitJoinDialog(): Boolean {
+        val raw = _uiState.value.joinInput.trim()
+        val loc = _uiState.value.effectiveLocale.code
+        val asSpectator = _uiState.value.joinAsSpectator
+
+        // 1. Universal turn code / join invite / deep link / IP:port intake
+        if (MessageTurnCodec.extractCode(raw) != null ||
+            JoinInviteCodec.extractCode(raw) != null ||
+            raw.startsWith("${InviteLinkCodec.SCHEME}://", ignoreCase = true)
+        ) {
+            val handled = handleIncomingRawPayload(raw, asSpectator = asSpectator) != null
+            if (handled) {
+                _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+            } else {
+                val err = sessionCoordinator.roomState.value.lastError
+                    ?: _uiState.value.pendingInviteNotice
+                    ?: GameplayLocalization.ui("invalidInviteError", loc)
+                _uiState.update { it.copy(joinError = err) }
+            }
+            return handled
+        }
+
+        // 2. Direct IP[:port] for USB Direct or Same Wi-Fi LAN
+        val selectedKind = _uiState.value.joinTransportKind
+        if (selectedKind == TransportChannelKind.USB_DIRECT || selectedKind == TransportChannelKind.LOCAL_LAN) {
+            val ipPortMatch = Regex("""^([0-9]{1,3}(?:\.[0-9]{1,3}){3})(?::([0-9]{2,5}))?$""").matchEntire(raw)
+            if (ipPortMatch != null) {
+                val hostIp = ipPortMatch.groupValues[1]
+                val port = ipPortMatch.groupValues[2].toIntOrNull()
+                    ?: if (selectedKind == TransportChannelKind.USB_DIRECT) UsbDirectTransport.DEFAULT_USB_TCP_PORT else 0
+                if (selectedKind == TransportChannelKind.USB_DIRECT && port in 1..65535) {
+                    val ok = joinUsbDirectHost(hostIp, port, asSpectator = asSpectator)
+                    if (ok) {
+                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                    } else {
+                        _uiState.update {
+                            it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect via USB")
+                        }
+                    }
+                    return ok
+                } else if (port in 1..65535) {
+                    val ok = joinLanDirectHost(hostIp, port, asSpectator = asSpectator)
+                    if (ok) {
+                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                    } else {
+                        _uiState.update {
+                            it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect to LAN host")
+                        }
+                    }
+                    return ok
+                }
+            }
+        }
+
+        // 3. Standard 6-character room code
+        val cleanCode = raw.uppercase().filter { it.isLetterOrDigit() }
+        if (cleanCode.length != 6) {
+            _uiState.update { it.copy(joinError = AppStringsCatalog.forLocale(loc).joinPrompt) }
+            return false
+        }
+        val ok = joinRoomByPayload(
+            payload = InviteLinkPayload(roomCode = cleanCode),
+            transportKind = selectedKind,
+            asSpectator = asSpectator
+        )
+        if (ok) {
+            _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+        } else {
+            val err = sessionCoordinator.roomState.value.lastError
+                ?: _uiState.value.pendingInviteNotice
+                ?: GameplayLocalization.ui("invalidInviteError", loc)
+            _uiState.update { it.copy(joinError = err) }
+        }
+        return ok
+    }
+
+    fun handleIncomingInviteUri(uri: String, asSpectator: Boolean = false): Boolean {
+        return handleIncomingRawPayload(uri, asSpectator = asSpectator) != null
+    }
+
+    /**
+     * Universal payload router for QR scans, NFC taps, UHF acoustic packets, deep links
+     * (`mcg://join?...`, `mcg://turn?...`), Android `ACTION_SEND` shared text, or pasted codes.
+     * Returns a user-facing status notice if handled, or null if unrecognized.
+     */
+    fun handleIncomingRawPayload(
+        raw: String,
+        viaUhf: Boolean = false,
+        asSpectator: Boolean = false
+    ): String? {
+        if (raw.length > 65_536) return null
+        val text = raw.trim()
+        if (text.isEmpty()) return null
+
+        // 1. Async Turn Sync packet (`MCGT1:...` or `mcg://turn?data=MCGT1:...`)
+        if (MessageTurnCodec.extractCode(text) != null) {
+            val targetMode = if (viaUhf) PlayMode.UHF_RADIO else PlayMode.SMS_MMS_RCS
+            return importTurnCode(text, targetMode = targetMode)
+        }
+
+        // 2. Universal multi-channel Join Invite (`MCGJ2:...` or `mcg://join?data=MCGJ2:...`)
+        if (JoinInviteCodec.extractCode(text) != null) {
+            val invite = runCatching { JoinInviteCodec.decode(text) }.getOrNull() ?: return null
+            return applyJoinInvite(invite, asSpectator = asSpectator)
+        }
+
+        // 3. Classic InviteLinkCodec URI (`mcg://join?room=...` or `mcg://join?pb=...`)
+        InviteLinkCodec.decode(text)?.let { payload ->
+            val ok = joinRoomByPayload(payload, _uiState.value.joinTransportKind, asSpectator = asSpectator)
+            return if (ok) "Joining Room ${payload.roomCode}" else null
+        }
+
+        // 4. Direct HTTP URL for Local Wi-Fi Web Host (restricted strictly to RFC 1918 LAN / loopback hosts)
+        if (isLocalLanWebHostUrl(text)) {
+            _uiState.update { it.copy(pendingInviteNotice = "Open local table in browser: $text") }
+            return "Open local table in browser: $text"
+        }
+
+        // 5. Bare 6-character room code
+        val clean = text.uppercase().filter { it.isLetterOrDigit() }
+        if (clean.length == 6) {
+            val ok = joinRoomByPayload(InviteLinkPayload(roomCode = clean), TransportChannelKind.INTERNET_WEBRTC, asSpectator = asSpectator)
+            return if (ok) "Joining Room $clean" else null
+        }
+
+        return null
+    }
+
+    internal fun isLocalLanWebHostUrl(url: String): Boolean {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty() || trimmed.length > 512) return false
+        val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "http" && scheme != "https") return false
+        if (uri.userInfo != null) return false
+        val host = uri.host?.lowercase() ?: return false
+        if (uri.port != -1 && uri.port !in 1..65535) return false
+        return LocalWebHostServer.isStrictLocalIpOrLoopback(host)
+    }
+
+    /** Builds a compact universal [JoinInviteCodec.JoinInvite] reflecting the current lobby or active table. */
+    fun buildJoinInviteForCurrentLobby(): JoinInviteCodec.JoinInvite {
+        val st = _uiState.value
+        val activeTable = st.screen as? AppScreen.ActiveTable
+        val lobby = st.screen as? AppScreen.Lobby
+        val preset = activeTable?.controller?.preset
+            ?: lobby?.preset
+            ?: st.roomState.previewPresetId?.let { registry.getPreset(it) }
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val ruleset = activeTable?.controller?.ruleset ?: lobby?.ruleset ?: preset.defaultRuleset
+        val syncMode = if (activeTable != null) {
+            st.activeSyncMode ?: activeTable.controller.playMode
+        } else {
+            lobby?.initialPlayMode
+                ?: if (st.roomState.isActive) playModeFor(st.roomState.transportKind) else PlayMode.WEBRTC_P2P
+        }
+
+        val channel = when {
+            st.webHostRunning && st.webHostUrl.isNotBlank() -> JoinInviteCodec.JoinChannel.LOCAL_WEB_HOST
+            syncMode == PlayMode.USB_DIRECT_P2P -> JoinInviteCodec.JoinChannel.USB_DIRECT
+            syncMode == PlayMode.LAN_TCP_P2P -> JoinInviteCodec.JoinChannel.LOCAL_LAN
+            syncMode == PlayMode.NEARBY_P2P -> JoinInviteCodec.JoinChannel.OFFLINE_NEARBY
+            syncMode == PlayMode.SMS_MMS_RCS -> JoinInviteCodec.JoinChannel.SMS_MMS_RCS
+            syncMode == PlayMode.UHF_RADIO -> JoinInviteCodec.JoinChannel.UHF_RADIO
+            else -> JoinInviteCodec.JoinChannel.INTERNET_WEBRTC
+        }
+
+        val lanHost = when (channel) {
+            JoinInviteCodec.JoinChannel.LOCAL_LAN ->
+                st.activeLanHostIp.ifBlank { LanSocketTransport.resolveLocalIpv4Address().orEmpty() }
+            JoinInviteCodec.JoinChannel.USB_DIRECT ->
+                st.usbDirectIp.ifBlank {
+                    transportFactory?.activeUsbBoundIp()
+                        ?: UsbDirectTransport.detectUsbOnlyInterfaceIp()
+                        ?: "127.0.0.1"
+                }
+            else -> ""
+        }
+        val lanPort = when (channel) {
+            JoinInviteCodec.JoinChannel.LOCAL_LAN -> st.activeLanHostPort.takeIf { it > 0 } ?: (transportFactory?.activeLanBoundPort() ?: 0)
+            JoinInviteCodec.JoinChannel.USB_DIRECT -> st.usbDirectPort
+            else -> 0
+        }
+
+        return JoinInviteCodec.JoinInvite(
+            channel = channel,
+            hostName = st.profile.displayName,
+            roomCode = st.roomState.roomCode,
+            webUrl = if (channel == JoinInviteCodec.JoinChannel.LOCAL_WEB_HOST) st.webHostUrl else "",
+            lanHost = lanHost,
+            lanPort = lanPort,
+            presetId = preset.id,
+            rulesetCode = RulesetCodec.toShareCode(ruleset),
+            turnCode = if (syncMode.isAsyncTurnExchange) exportCurrentTurnCode().orEmpty() else "",
+            matchId = activeTable?.controller?.matchId.orEmpty()
+        )
+    }
+
+    fun buildJoinInviteCode(): String {
+        val invite = buildJoinInviteForCurrentLobby()
+        // An inline turn too large for the receiver's limits falls back to a room-only invite.
+        return runCatching { JoinInviteCodec.encode(invite) }
+            .getOrElse { JoinInviteCodec.encode(invite.copy(turnCode = "")) }
+    }
+
+    fun buildJoinInviteDeepLink(): String = JoinInviteCodec.buildDeepLink(buildJoinInviteCode())
+
+    /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, UHF, deep link, or share sheet. */
+    fun applyJoinInvite(invite: JoinInviteCodec.JoinInvite, asSpectator: Boolean = false): String? {
+        // If invite carries an inline turn packet, apply it immediately!
+        if (invite.turnCode.isNotBlank()) {
+            val target = if (invite.channel == JoinInviteCodec.JoinChannel.UHF_RADIO) PlayMode.UHF_RADIO else PlayMode.SMS_MMS_RCS
+            return importTurnCode(invite.turnCode, targetMode = target)
+        }
+
+        val preset = invite.presetId.takeIf { it.isNotBlank() }?.let { registry.getPreset(it) }
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val ruleset = invite.rulesetCode.takeIf { it.isNotBlank() }?.let {
+            runCatching { RulesetCodec.fromShareCode(it) }.getOrNull()
+        } ?: preset.defaultRuleset
+
+        return when (invite.channel) {
+            JoinInviteCodec.JoinChannel.INTERNET_WEBRTC -> {
+                val code = invite.roomCode.trim().uppercase()
+                if (code.length == 6) {
+                    val ok = joinRoomByPayload(
+                        InviteLinkPayload(roomCode = code, presetId = preset.id, rulesetCode = invite.rulesetCode.ifBlank { null }),
+                        TransportChannelKind.INTERNET_WEBRTC,
+                        asSpectator = asSpectator
+                    )
+                    if (ok) "Joining Internet Room $code" else null
+                } else null
+            }
+            JoinInviteCodec.JoinChannel.LOCAL_LAN -> {
+                if (invite.lanHost.isNotBlank() && invite.lanPort in 1..65535) {
+                    if (!LocalWebHostServer.isAllowedLocalHostHeader(invite.lanHost)) {
+                        _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local LAN invite host") }
+                        return null
+                    }
+                    val ok = joinLanDirectHost(invite.lanHost, invite.lanPort, preset = preset, ruleset = ruleset, asSpectator = asSpectator)
+                    if (ok) "Connecting to LAN host ${invite.lanHost}:${invite.lanPort}" else null
+                } else if (invite.roomCode.isNotBlank()) {
+                    val ok = joinRoomByPayload(
+                        InviteLinkPayload(roomCode = invite.roomCode, presetId = preset.id),
+                        TransportChannelKind.LOCAL_LAN,
+                        asSpectator = asSpectator
+                    )
+                    if (ok) "Scanning LAN for ${invite.hostName.ifBlank { "host" }} (${invite.roomCode.uppercase()})" else null
+                } else {
+                    val notice = "Select ${invite.hostName.ifBlank { "host" }}'s table in Nearby Lobbies"
+                    navigateHome(HomeTab.LOBBIES)
+                    setLobbyChannelFilter(TransportChannelKind.LOCAL_LAN)
+                    _uiState.update { it.copy(pendingInviteNotice = notice) }
+                    notice
+                }
+            }
+            JoinInviteCodec.JoinChannel.USB_DIRECT -> {
+                if (invite.lanHost.isNotBlank() && !LocalWebHostServer.isAllowedLocalHostHeader(invite.lanHost)) {
+                    _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local USB invite host") }
+                    return null
+                }
+                val hostIp = invite.lanHost.ifBlank { UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1" }
+                val port = invite.lanPort.takeIf { it in 1..65535 } ?: UsbDirectTransport.DEFAULT_USB_TCP_PORT
+                val ok = joinUsbDirectHost(
+                    hostIp, port, preset = preset, ruleset = ruleset, asSpectator = asSpectator,
+                    inviteRoomCode = invite.roomCode
+                )
+                if (ok) "Connecting over USB to $hostIp:$port" else null
+            }
+            JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> {
+                if (invite.roomCode.isNotBlank()) {
+                    val ok = joinRoomByPayload(
+                        InviteLinkPayload(roomCode = invite.roomCode, presetId = preset.id),
+                        TransportChannelKind.OFFLINE_NEARBY,
+                        asSpectator = asSpectator
+                    )
+                    if (ok) "Scanning Nearby Offline for ${invite.hostName.ifBlank { "host" }} (${invite.roomCode.uppercase()})" else null
+                } else {
+                    val notice = "Select ${invite.hostName.ifBlank { "host" }}'s table in Nearby Lobbies"
+                    navigateHome(HomeTab.LOBBIES)
+                    setLobbyChannelFilter(TransportChannelKind.OFFLINE_NEARBY)
+                    _uiState.update { it.copy(pendingInviteNotice = notice) }
+                    notice
+                }
+            }
+            JoinInviteCodec.JoinChannel.LOCAL_WEB_HOST -> {
+                if (invite.webUrl.isNotBlank() && !isLocalLanWebHostUrl(invite.webUrl)) {
+                    _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local Web Host URL in invite") }
+                    return null
+                }
+                val notice = if (invite.webUrl.isNotBlank()) "Join in any browser: ${invite.webUrl}" else "Local Wi-Fi Browser table invite"
+                _uiState.update { it.copy(pendingInviteNotice = notice) }
+                notice
+            }
+            JoinInviteCodec.JoinChannel.SMS_MMS_RCS,
+            JoinInviteCodec.JoinChannel.QR_CODE,
+            JoinInviteCodec.JoinChannel.NFC_TAP -> {
+                _uiState.update {
+                    it.copy(
+                        screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.SMS_MMS_RCS),
+                        pendingInviteNotice = "Ready for turn-by-turn ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
+                    )
+                }
+                "Opened ${preset.displayName} turn-by-turn lobby"
+            }
+            JoinInviteCodec.JoinChannel.UHF_RADIO -> {
+                _uiState.update {
+                    it.copy(
+                        screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.UHF_RADIO),
+                        pendingInviteNotice = "Ready for Audio / UHF ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
+                    )
+                }
+                "Opened ${preset.displayName} Audio / UHF lobby"
+            }
+        }
+    }
+
+    // --- Direct USB Cable & Direct LAN Host / Join ---
+
+    fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT): Boolean {
+        pendingJoinGen.incrementAndGet()
+        val st = _uiState.value
+        val activeTable = st.screen as? AppScreen.ActiveTable
+        val roomCode = st.roomState.roomCode.ifBlank { "USBDIR" }
+        val result = transportFactory?.hostUsbDirect(
+            port = port,
+            profile = st.profile,
+            roomCode = roomCode,
+            onStatus = { status ->
+                _uiState.update { it.copy(usbDirectStatus = status) }
+            },
+            onError = { err ->
+                sessionCoordinator.reportError(err)
+                _uiState.update { it.copy(usbDirectStatus = err) }
+                syncRoomState()
+            }
+        )
+        val ip = transportFactory?.activeUsbBoundIp()
+            ?: UsbDirectTransport.detectUsbOnlyInterfaceIp()
+            ?: "127.0.0.1"
+        val boundPort = result?.second ?: port
+        if (result != null) {
+            if (activeTable != null) {
+                sessionCoordinator.updateActiveMatchContext(activeTable.controller.matchId, activeTable.controller.seats)
+                sessionCoordinator.switchLiveTransport(
+                    newTransport = result.first,
+                    kind = TransportChannelKind.USB_DIRECT,
+                    isHost = true,
+                    roomCode = roomCode,
+                    statusMessage = "USB Direct host on $ip:$boundPort",
+                    initialResync = activeTable.controller.exportResyncState(sessionCoordinator.roomState.value.spectators)
+                )
+            } else {
+                sessionCoordinator.attachTransport(result.first, TransportChannelKind.USB_DIRECT)
+            }
+        }
+        _uiState.update {
+            it.copy(
+                usbDirectIp = ip,
+                usbDirectPort = boundPort,
+                usbDirectStatus = if (result != null || transportFactory == null) {
+                    "USB Direct hosting on $ip:$boundPort"
+                } else {
+                    it.usbDirectStatus.ifBlank { "Unable to start USB Direct host" }
+                },
+                roomState = sessionCoordinator.roomState.value
+            )
+        }
+        return result != null || transportFactory == null
+    }
+
+    fun joinUsbDirectHost(
+        hostIp: String,
+        port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+        preset: PresetMetadata? = null,
+        ruleset: Ruleset? = null,
+        asSpectator: Boolean = false,
+        inviteRoomCode: String? = null
+    ): Boolean {
+        val cleanHost = hostIp.trim()
+        if (!LocalWebHostServer.isAllowedLocalHostHeader(cleanHost) || port !in 1..65535) {
+            _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local USB host or invalid port") }
+            return false
+        }
+        val st = _uiState.value
+        val activeTable = st.screen as? AppScreen.ActiveTable
+        val roomCode = inviteRoomCode?.trim()?.takeIf { it.isNotBlank() }
+            ?: st.roomState.roomCode.ifBlank { "USBDIR" }
+        val gen = pendingJoinGen.incrementAndGet()
+
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
+        fun commitUsbJoin(hostPeerId: String?) {
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            sessionCoordinator.joinRoom(
+                roomCode = roomCode,
+                hostPeerId = hostPeerId,
+                transportKind = TransportChannelKind.USB_DIRECT,
+                asSpectator = asSpectator,
+                sendHello = true
+            )
+            // A resync may have replaced the table's controller while the link was dialing: hand off the
+            // table currently on screen if it is still the same match, never the pre-dial snapshot.
+            val currentTable = (_uiState.value.screen as? AppScreen.ActiveTable)
+                ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+            if (currentTable != null) {
+                sessionCoordinator.requestResync(currentTable.controller.matchId)
+            }
+            _uiState.update { cur ->
+                val onScreenTable = (cur.screen as? AppScreen.ActiveTable)
+                    ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+                val nextScreen = if (activeTable != null) {
+                    onScreenTable?.copy(isNetworked = true) ?: cur.screen
+                } else if (preset != null) {
+                    AppScreen.Lobby(preset = preset, ruleset = ruleset ?: preset.defaultRuleset, initialPlayMode = PlayMode.USB_DIRECT_P2P)
+                } else cur.screen
+                cur.copy(
+                    screen = nextScreen,
+                    activeSyncMode = if (onScreenTable != null) PlayMode.USB_DIRECT_P2P else cur.activeSyncMode,
+                    usbDirectIp = cleanHost,
+                    usbDirectPort = port,
+                    usbDirectStatus = "Connected over USB ($cleanHost:$port)",
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+        }
+
+        if (transportFactory == null) {
+            commitUsbJoin(null)
+            return true
+        }
+
+        val transportAttached = AtomicBoolean(false)
+        val joinedFired = AtomicBoolean(false)
+        val joinedHostPeer = AtomicReference<String?>(null)
+        val syncError = AtomicReference<String?>(null)
+        val liveTransport = transportFactory.connectDirectUsb(
+            hostIp = cleanHost,
+            port = port,
+            profile = st.profile,
+            roomCode = roomCode,
+            onStatus = { status -> _uiState.update { it.copy(usbDirectStatus = status) } },
+            onJoined = { hostPeerId ->
+                if (pendingJoinGen.get() != gen) return@connectDirectUsb
+                joinedHostPeer.set(hostPeerId)
+                joinedFired.set(true)
+                if (transportAttached.get()) {
+                    commitUsbJoin(hostPeerId)
+                }
+            },
+            onError = { err ->
+                if (pendingJoinGen.get() != gen) return@connectDirectUsb
+                syncError.compareAndSet(null, err)
+                sessionCoordinator.reportError(err)
+                _uiState.update {
+                    it.copy(
+                        usbDirectStatus = err,
+                        pendingInviteNotice = err,
+                        roomState = sessionCoordinator.roomState.value
+                    )
+                }
+            }
+        )
+        if (liveTransport == null || syncError.get() != null) {
+            transportFactory.stopActiveTransport()
+            val errMsg = syncError.get() ?: "Unable to connect over USB to $cleanHost:$port"
+            sessionCoordinator.reportError(errMsg)
+            _uiState.update {
+                it.copy(
+                    usbDirectStatus = errMsg,
+                    pendingInviteNotice = errMsg,
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+            return false
+        }
+        if (activeTable != null) {
+            sessionCoordinator.switchLiveTransport(
+                newTransport = liveTransport,
+                kind = TransportChannelKind.USB_DIRECT,
+                isHost = false,
+                roomCode = roomCode,
+                statusMessage = "Connecting over USB ($cleanHost:$port)…"
+            )
+        } else {
+            sessionCoordinator.attachTransport(liveTransport, TransportChannelKind.USB_DIRECT)
+        }
+        transportAttached.set(true)
+        if (joinedFired.get()) {
+            commitUsbJoin(joinedHostPeer.get())
+        } else {
+            _uiState.update { cur ->
+                cur.copy(
+                    usbDirectIp = cleanHost,
+                    usbDirectPort = port,
+                    usbDirectStatus = "Connecting over USB to $cleanHost:$port…",
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+        }
+        return true
+    }
+
+    fun startLanDirectHost(): Boolean {
+        pendingJoinGen.incrementAndGet()
+        val st = _uiState.value
+        val activeTable = st.screen as? AppScreen.ActiveTable
+        val preset = activeTable?.controller?.preset
+            ?: (st.screen as? AppScreen.Lobby)?.preset
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val ruleset = activeTable?.controller?.ruleset
+            ?: (st.screen as? AppScreen.Lobby)?.ruleset
+            ?: preset.defaultRuleset
+        val seatCount = activeTable?.controller?.seats?.size ?: activeLobbySeatCount
+        val roomCode = if (activeTable != null) {
+            st.roomState.roomCode.ifBlank {
+                sessionCoordinator.hostRoom(preset, ruleset, seatCount, TransportChannelKind.LOCAL_LAN)
+            }
+        } else {
+            sessionCoordinator.hostRoom(preset, ruleset, seatCount, TransportChannelKind.LOCAL_LAN)
+        }
+
+        val liveTransport = transportFactory?.hostTransport(
+            kind = TransportChannelKind.LOCAL_LAN,
+            profile = st.profile,
+            settings = st.networkSettings,
+            starTopology = preset.fairPlayForSeatCount(seatCount) == FairPlayMode.HOST_DEALT,
+            maxPeers = seatCount.coerceIn(2, 32),
+            presetId = preset.id,
+            roomCode = roomCode,
+            onRoomReady = {
+                val ip = LanSocketTransport.resolveLocalIpv4Address().orEmpty()
+                val port = transportFactory.activeLanBoundPort()
+                _uiState.update {
+                    it.copy(
+                        activeLanHostIp = ip,
+                        activeLanHostPort = port,
+                        activeLanHostDisplay = if (ip.isNotBlank() && port > 0) "$ip:$port" else ""
+                    )
+                }
+            },
+            onError = { err ->
+                sessionCoordinator.reportError(err)
+                syncRoomState()
+            }
+        )
+        if (liveTransport != null) {
+            if (activeTable != null) {
+                sessionCoordinator.updateActiveMatchContext(activeTable.controller.matchId, activeTable.controller.seats)
+                sessionCoordinator.switchLiveTransport(
+                    newTransport = liveTransport,
+                    kind = TransportChannelKind.LOCAL_LAN,
+                    isHost = true,
+                    roomCode = roomCode,
+                    statusMessage = "Hosting Same Wi-Fi LAN",
+                    initialResync = activeTable.controller.exportResyncState(sessionCoordinator.roomState.value.spectators)
+                )
+            } else {
+                sessionCoordinator.attachTransport(liveTransport, TransportChannelKind.LOCAL_LAN)
+            }
+        }
+        syncRoomState()
+        return liveTransport != null || transportFactory == null
+    }
+
+    fun joinLanDirectHost(
+        hostIp: String,
+        port: Int,
+        preset: PresetMetadata? = null,
+        ruleset: Ruleset? = null,
+        asSpectator: Boolean = false
+    ): Boolean {
+        val cleanHost = hostIp.trim()
+        if (!LocalWebHostServer.isAllowedLocalHostHeader(cleanHost) || port !in 1..65535) {
+            _uiState.update { it.copy(pendingInviteNotice = "Rejected non-local LAN host or invalid port") }
+            return false
+        }
+        val st = _uiState.value
+        val activeTable = st.screen as? AppScreen.ActiveTable
+        val roomCode = st.roomState.roomCode.ifBlank { "LAN001" }
+        val gen = pendingJoinGen.incrementAndGet()
+
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
+        fun commitLanJoin(hostPeerId: String?) {
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            sessionCoordinator.joinRoom(
+                roomCode = roomCode,
+                hostPeerId = hostPeerId,
+                transportKind = TransportChannelKind.LOCAL_LAN,
+                asSpectator = asSpectator,
+                sendHello = true
+            )
+            // A resync may have replaced the table's controller while the link was dialing: hand off the
+            // table currently on screen if it is still the same match, never the pre-dial snapshot.
+            val currentTable = (_uiState.value.screen as? AppScreen.ActiveTable)
+                ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+            if (currentTable != null) {
+                sessionCoordinator.requestResync(currentTable.controller.matchId)
+            }
+            _uiState.update { cur ->
+                val onScreenTable = (cur.screen as? AppScreen.ActiveTable)
+                    ?.takeIf { activeTable != null && it.controller.matchId == activeTable.controller.matchId }
+                val nextScreen = if (activeTable != null) {
+                    onScreenTable?.copy(isNetworked = true) ?: cur.screen
+                } else if (preset != null) {
+                    AppScreen.Lobby(preset = preset, ruleset = ruleset ?: preset.defaultRuleset, initialPlayMode = PlayMode.LAN_TCP_P2P)
+                } else cur.screen
+                cur.copy(
+                    screen = nextScreen,
+                    activeSyncMode = if (onScreenTable != null) PlayMode.LAN_TCP_P2P else cur.activeSyncMode,
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+        }
+
+        if (transportFactory == null) {
+            commitLanJoin(null)
+            return true
+        }
+
+        val transportAttached = AtomicBoolean(false)
+        val joinedFired = AtomicBoolean(false)
+        val joinedHostPeer = AtomicReference<String?>(null)
+        val syncError = AtomicReference<String?>(null)
+        val liveTransport = transportFactory.connectDirectLan(
+            hostIp = cleanHost,
+            port = port,
+            profile = st.profile,
+            onJoined = { hostPeerId ->
+                if (pendingJoinGen.get() != gen) return@connectDirectLan
+                joinedHostPeer.set(hostPeerId)
+                joinedFired.set(true)
+                if (transportAttached.get()) {
+                    commitLanJoin(hostPeerId)
+                }
+            },
+            onError = { err ->
+                if (pendingJoinGen.get() != gen) return@connectDirectLan
+                syncError.compareAndSet(null, err)
+                sessionCoordinator.reportError(err)
+                _uiState.update {
+                    it.copy(
+                        pendingInviteNotice = err,
+                        roomState = sessionCoordinator.roomState.value
+                    )
+                }
+            }
+        )
+        if (liveTransport == null || syncError.get() != null) {
+            transportFactory.stopActiveTransport()
+            val errMsg = syncError.get() ?: "Unable to connect to LAN host $cleanHost:$port"
+            sessionCoordinator.reportError(errMsg)
+            _uiState.update {
+                it.copy(
+                    pendingInviteNotice = errMsg,
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+            return false
+        }
+        if (activeTable != null) {
+            sessionCoordinator.switchLiveTransport(
+                newTransport = liveTransport,
+                kind = TransportChannelKind.LOCAL_LAN,
+                isHost = false,
+                roomCode = roomCode,
+                statusMessage = "Connecting to LAN $cleanHost:$port…"
+            )
+        } else {
+            sessionCoordinator.attachTransport(liveTransport, TransportChannelKind.LOCAL_LAN)
+        }
+        transportAttached.set(true)
+        if (joinedFired.get()) {
+            commitLanJoin(joinedHostPeer.get())
+        } else {
+            _uiState.update { cur ->
+                cur.copy(
+                    pendingInviteNotice = "Connecting to LAN host $cleanHost:$port…",
+                    roomState = sessionCoordinator.roomState.value
+                )
+            }
+        }
+        return true
+    }
+
+    // --- Local Wi-Fi Browser Host ---
+
+    fun startLocalWebHost(context: Context? = null, preferredPort: Int = 8088, indexHtmlBytes: ByteArray? = null) {
+        if (localWebHostServer?.isRunning == true) return
+        val effectiveCtx = context?.applicationContext ?: appContext
+        val sessionGen = browserHostSessionGen.incrementAndGet()
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        val htmlProvider: () -> ByteArray = {
+            indexHtmlBytes ?: runCatching {
+                effectiveCtx?.assets?.open("web/index.html")?.use { it.readBytes() }
+            }.getOrNull() ?: "<html><body><h2>Multiplayer Card Games Web Host</h2></body></html>".toByteArray(Charsets.UTF_8)
+        }
+        val pin = "%04d".format(java.security.SecureRandom().nextInt(10_000))
+        val server = LocalWebHostServer(
+            indexHtmlProvider = htmlProvider,
+            bridge = createWebHostBridge(sessionGen),
+            joinPin = pin
+        )
+        localWebHostServer = server
+        LocalWebHostService.onStopRequested = { stopLocalWebHost(effectiveCtx) }
+        server.start(
+            preferredPort = preferredPort,
+            bindAddress = LocalWebHostServer.resolvePreferredLanBindAddress(),
+            onStarted = { _, urls ->
+                if (browserHostSessionGen.get() != sessionGen) return@start
+                val primary = urls.firstOrNull().orEmpty()
+                val qrUrl = if (primary.isNotBlank()) "$primary/?pin=$pin" else ""
+                // Keep the lock-screen notification URL free of the table PIN
+                val foregroundProtected = effectiveCtx == null || primary.isBlank() ||
+                    LocalWebHostService.start(effectiveCtx, primary)
+                _uiState.update {
+                    it.copy(
+                        webHostRunning = true,
+                        webHostUrl = qrUrl,
+                        webHostUrls = urls,
+                        webHostPin = pin,
+                        pendingInviteNotice = if (foregroundProtected) it.pendingInviteNotice
+                        else "Web Host is running, but Android blocked background protection. Keep the app open while guests play."
+                    )
+                }
+                notifyWebStateChanged()
+            },
+            onError = { err ->
+                if (browserHostSessionGen.get() != sessionGen) return@start
+                LocalWebHostService.onStopRequested = null
+                _uiState.update {
+                    it.copy(
+                        webHostRunning = false,
+                        webHostPin = "",
+                        pendingInviteNotice = "Web Host error: $err"
+                    )
+                }
+            }
+        )
+    }
+
+    fun stopLocalWebHost(context: Context? = null) {
+        browserHostSessionGen.incrementAndGet()
+        LocalWebHostService.onStopRequested = null
+        localWebHostServer?.stop()
+        localWebHostServer = null
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        val effectiveCtx = context?.applicationContext ?: appContext
+        if (effectiveCtx != null) {
+            LocalWebHostService.stop(effectiveCtx)
+        }
+        _uiState.update {
+            it.copy(
+                webHostRunning = false,
+                webHostUrl = "",
+                webHostUrls = emptyList(),
+                webHostPin = "",
+                webHostPlayers = emptyMap()
+            )
+        }
+    }
+
+    private fun notifyWebStateChanged() {
+        webStateVersion.incrementAndGet()
+        localWebHostServer?.notifyStateChanged()
+    }
+
+    /** A seat a browser guest may hold: not AI, not the host, and not owned by a live P2P peer. */
+    private fun isBrowserClaimableSeat(seat: Seat): Boolean =
+        !seat.isAi &&
+            seat.peerId != _uiState.value.profile.publicKeyHex &&
+            (seat.peerId.isBlank() || seat.peerId.startsWith("open-") ||
+                seat.peerId.startsWith("web-seat-") || seat.peerId.startsWith("local-"))
+
+    /**
+     * True if a browser reservation for [seatIdx] still belongs to that seat at the current table (or lobby).
+     * Reservations can go stale when the host switches games or a match assigns the seat to someone else.
+     */
+    private fun browserReservationValid(seatIdx: Int): Boolean {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null) {
+            val seat = active.controller.seats.getOrNull(seatIdx) ?: return false
+            return isBrowserClaimableSeat(seat)
+        }
+        return seatIdx in 1 until activeLobbySeatCount.coerceAtLeast(2)
+    }
+
+    private fun dropBrowserReservation(token: String) {
+        synchronized(browserTokenToSeat) {
+            val removed = browserTokenToSeat.remove(token) ?: return
+            if (browserTokenToSeat.values.none { it.first == removed.first }) {
+                _uiState.update { it.copy(webHostPlayers = it.webHostPlayers - removed.first) }
+            }
+        }
+        notifyWebStateChanged()
+    }
+
+    /** Resolves [token] to its seat only while that reservation is valid for the current table. */
+    private fun validBrowserSeatForToken(token: String): Pair<Int, String>? {
+        val entry = browserTokenToSeat[token] ?: return null
+        if (browserReservationValid(entry.first)) return entry
+        dropBrowserReservation(token)
+        return null
+    }
+
+    private fun createWebHostBridge(sessionGen: Long): CardWebHostBridge = object : CardWebHostBridge {
+        override fun currentStateVersion(): Long = webStateVersion.get()
+
+        override fun currentLobbySnapshot(): CardWebLobbySnapshot {
+            val st = _uiState.value
+            val activeTable = st.screen as? AppScreen.ActiveTable
+            val lobby = st.screen as? AppScreen.Lobby
+            val preset = activeTable?.controller?.preset
+                ?: lobby?.preset
+                ?: registry.getPreset("spades")
+                ?: registry.allPresets().first()
+            val seats = activeTable?.controller?.seats ?: (0 until activeLobbySeatCount.coerceIn(2, preset.maxPlayers)).map { idx ->
+                when {
+                    idx == 0 -> Seat(0, st.profile.publicKeyHex, st.profile.displayName)
+                    st.webHostPlayers.containsKey(idx) -> Seat(idx, "web-seat-$idx", st.webHostPlayers[idx]!!)
+                    else -> Seat(idx, "", "Open Seat ${idx + 1}", isAi = false)
+                }
+            }
+            return CardWebLobbySnapshot(
+                hostDisplayName = st.profile.displayName,
+                gameTitle = st.customGameNames[preset.id] ?: preset.displayName,
+                presetId = preset.id,
+                fairPlayLabel = preset.fairPlayForSeatCount(seats.size).shortBadge,
+                seats = seats,
+                hostLanguageCode = st.effectiveLocale.code
+            )
+        }
+
+        override fun currentTableSnapshotForSeat(seatIndex: Int): TableUiSnapshot? {
+            if (browserHostSessionGen.get() != sessionGen) return null
+            val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+            // Always scope browser snapshots strictly to the token's own seat, even when the
+            // underlying controller retains PASS_AND_PLAY mode (S05).
+            return active.controller.snapshot(
+                defaultViewerSeat = seatIndex,
+                localeTag = _uiState.value.effectiveLocale.code,
+                forceViewerSeat = true
+            )
+        }
+
+        override fun joinBrowserPlayer(displayName: String, existingToken: String?): CardWebJoinResult =
+            synchronized(browserTokenToSeat) {
+                if (browserHostSessionGen.get() != sessionGen) {
+                    return CardWebJoinResult(ok = false, error = "Browser host session has ended")
+                }
+                if (!existingToken.isNullOrBlank()) {
+                    // Reconnect only if the reservation still matches a seat at the current table.
+                    validBrowserSeatForToken(existingToken)?.let { (seatIdx, savedName) ->
+                        return CardWebJoinResult(ok = true, token = existingToken, seatIndex = seatIdx, displayName = savedName)
+                    }
+                }
+                val cleanName = BotIdentityCatalog.sanitizeHumanName(displayName, fallback = "Browser Guest")
+                val active = _uiState.value.screen as? AppScreen.ActiveTable
+                val maxSeats = active?.controller?.seats?.size ?: activeLobbySeatCount.coerceAtLeast(2)
+                val takenSeats = browserTokenToSeat.values.map { it.first }.toMutableSet()
+                val room = sessionCoordinator.roomState.value
+                if (active == null && room.isActive) {
+                    // Exclude seats explicitly claimed by live P2P peers AND reserve slots for
+                    // unclaimed connected P2P guests so browser seats never overwrite P2P peers (#08).
+                    val claimedByLivePeers = room.claimedSeats.filterValues { it in room.connectedPeers }
+                    takenSeats.addAll(claimedByLivePeers.keys)
+                    val unclaimedNonHostCount = room.connectedPeers.keys.count { peerId ->
+                        peerId != _uiState.value.profile.publicKeyHex &&
+                            peerId !in claimedByLivePeers.values
+                    }
+                    var remainingToReserve = unclaimedNonHostCount
+                    for (idx in 1 until maxSeats) {
+                        if (remainingToReserve <= 0) break
+                        if (idx !in takenSeats) {
+                            takenSeats += idx
+                            remainingToReserve--
+                        }
+                    }
+                }
+                val candidateSeat = (1 until maxSeats).firstOrNull { idx ->
+                    if (idx in takenSeats) return@firstOrNull false
+                    if (active != null) {
+                        val s = active.controller.seats.getOrNull(idx) ?: return@firstOrNull false
+                        // Mid-match browser joins may only claim open non-AI human/web seats;
+                        // never hand out an active AI seat whose controller keeps playing it (#12).
+                        isBrowserClaimableSeat(s)
+                    } else true
+                } ?: return CardWebJoinResult(
+                    ok = false,
+                    error = if (active != null) {
+                        "Match already started — open seats can only be joined in the lobby"
+                    } else {
+                        "All seats are currently taken"
+                    }
+                )
+
+                val token = "web-${PeerChannelCrypto.randomNonceHex(16)}"
+                browserTokenToSeat[token] = candidateSeat to cleanName
+                _uiState.update { st ->
+                    st.copy(webHostPlayers = st.webHostPlayers + (candidateSeat to cleanName))
+                }
+                notifyWebStateChanged()
+                CardWebJoinResult(ok = true, token = token, seatIndex = candidateSeat, displayName = cleanName)
+            }
+
+        override fun resolveSeatForToken(token: String): Pair<Int, String>? {
+            if (browserHostSessionGen.get() != sessionGen) return null
+            return validBrowserSeatForToken(token)
+        }
+
+        override fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult {
+            if (browserHostSessionGen.get() != sessionGen) {
+                return CardWebActionResult(false, "Browser host session has ended")
+            }
+            val (seatIdx, _) = validBrowserSeatForToken(token)
+                ?: return CardWebActionResult(false, "Please join a seat first")
+            if (cardIds.isEmpty() || cardIds.size > 64) {
+                return CardWebActionResult(false, "Select between 1 and 64 cards")
+            }
+            val active = _uiState.value.screen as? AppScreen.ActiveTable
+                ?: return CardWebActionResult(false, "Match has not started yet")
+            val controller = active.controller
+            val snap = controller.snapshot(
+                defaultViewerSeat = seatIdx,
+                localeTag = _uiState.value.effectiveLocale.code,
+                forceViewerSeat = true
+            )
+            val chosen = snap.handCards.filter { it.id in cardIds }
+            if (chosen.isEmpty()) return CardWebActionResult(false, "Select at least one card")
+            val res = controller.playSelectedCardsWithResult(seatIdx, chosen)
+            if (!res.accepted) return CardWebActionResult(false, res.reason ?: "Illegal play")
+            if (active.isNetworked) {
+                sessionCoordinator.broadcastMove(controller.matchId, seatIdx, "PLAY:$seatIdx:${chosen.joinToString(",") { it.id.toString() }}")
+            }
+            recordDealReplayIfComplete(controller)
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            notifyWebStateChanged()
+            return CardWebActionResult(true)
+        }
+
+        override fun submitBrowserAction(token: String, actionId: String): CardWebActionResult {
+            if (browserHostSessionGen.get() != sessionGen) {
+                return CardWebActionResult(false, "Browser host session has ended")
+            }
+            val (seatIdx, _) = validBrowserSeatForToken(token)
+                ?: return CardWebActionResult(false, "Please join a seat first")
+            if (actionId.isBlank() || actionId.length > 64 || actionId.startsWith("NEXT_DEAL:")) {
+                return CardWebActionResult(false, "Invalid action")
+            }
+            val active = _uiState.value.screen as? AppScreen.ActiveTable
+                ?: return CardWebActionResult(false, "Match has not started yet")
+            val controller = active.controller
+            val effectiveAction = if (actionId == "NEXT_DEAL") "NEXT_DEAL:${nextNonZeroSeed()}" else actionId
+            val ok = controller.triggerAction(seatIdx, effectiveAction)
+            if (!ok) return CardWebActionResult(false, "Action not available right now")
+            if (active.isNetworked) {
+                sessionCoordinator.broadcastMove(controller.matchId, seatIdx, "ACT:$seatIdx:$effectiveAction")
+            }
+            recordDealReplayIfComplete(controller)
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            notifyWebStateChanged()
+            return CardWebActionResult(true)
+        }
+    }
+
+    // --- Asynchronous Turn-by-Turn Sync (SMS / MMS / RCS / QR / NFC / UHF Audio) ---
+
+    private val highestImportedTurnSequenceByMatch = ConcurrentHashMap<String, Int>()
+
+    private fun computeTurnSequence(dealNumber: Int, actionCount: Int): Int =
+        dealNumber * 100_000 + actionCount
+
+    fun exportCurrentTurnPacket(lastActionSummary: String = ""): MessageTurnCodec.TurnPacket? {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+        val controller = active.controller
+        val resync = controller.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
+        // Never offer a turn recipients would reject (unusable signing key, history over import limits).
+        return runCatching {
+            MessageTurnCodec.createSignedPacket(
+                resyncState = resync,
+                profile = _uiState.value.profile,
+                turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
+                lastActionSummary = lastActionSummary
+            )
+        }.onFailure { err ->
+            _uiState.update { it.copy(pendingInviteNotice = "Cannot share this turn: ${err.message}") }
+        }.getOrNull()
+    }
+
+    fun exportCurrentTurnCode(lastActionSummary: String = ""): String? =
+        exportCurrentTurnPacket(lastActionSummary)?.let { runCatching { MessageTurnCodec.encode(it) }.getOrNull() }
+
+    fun exportCurrentTurnCompressedBytes(lastActionSummary: String = ""): ByteArray? =
+        exportCurrentTurnPacket(lastActionSummary)?.let { runCatching { MessageTurnCodec.encodeCompressedBytes(it) }.getOrNull() }
+
+    fun exportCurrentTurnShareMessage(lastActionSummary: String = ""): String? {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
+        val packet = exportCurrentTurnPacket(lastActionSummary) ?: return null
+        val loc = _uiState.value.effectiveLocale.code
+        val gameName = CatalogLocalizationRegistry.resolvePreset(active.controller.preset.id, loc)?.displayName
+            ?: active.controller.preset.displayName
+        val nextSeatIdx = active.controller.snapshot(localeTag = loc).activeSeatIndex
+        val nextName = active.controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
+        return runCatching {
+            MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+        }.getOrNull()
+    }
+
+    private fun refreshTurnSyncPacket(
+        controller: TableMatchController,
+        lastActionSummary: String,
+        triggerPrompt: Boolean = false
+    ) {
+        val resync = controller.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
+        // A turn recipients cannot verify or import is never offered; tell the sender why instead.
+        val encoded = runCatching {
+            val signed = MessageTurnCodec.createSignedPacket(
+                resyncState = resync,
+                profile = _uiState.value.profile,
+                turnSequence = computeTurnSequence(controller.dealNumber, controller.currentActionHistory().size),
+                lastActionSummary = lastActionSummary
+            )
+            signed to MessageTurnCodec.encode(signed)
+        }
+        val (packet, code) = encoded.getOrElse { err ->
+            _uiState.update {
+                it.copy(
+                    lastTurnMessageCode = null,
+                    lastTurnShareText = null,
+                    pendingTurnSyncPrompt = false,
+                    pendingInviteNotice = "Cannot share this turn: ${err.message}"
+                )
+            }
+            return
+        }
+        val loc = _uiState.value.effectiveLocale.code
+        val gameName = CatalogLocalizationRegistry.resolvePreset(controller.preset.id, loc)?.displayName
+            ?: controller.preset.displayName
+        val nextSeatIdx = controller.snapshot(localeTag = loc).activeSeatIndex
+        val nextName = controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
+        val shareText = MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+        _uiState.update {
+            it.copy(
+                lastTurnMessageCode = code,
+                lastTurnShareText = shareText,
+                pendingTurnSyncPrompt = triggerPrompt
+            )
+        }
+    }
+
+    fun importTurnCode(rawCodeOrLink: String, targetMode: PlayMode? = null): String? {
+        val packet = runCatching { MessageTurnCodec.decode(rawCodeOrLink) }.getOrNull() ?: return null
+        return applyDecodedTurnPacket(packet, targetMode ?: PlayMode.SMS_MMS_RCS)
+    }
+
+    fun importTurnCompressedBytes(bytes: ByteArray, targetMode: PlayMode = PlayMode.UHF_RADIO): String? {
+        val packet = runCatching { MessageTurnCodec.decodeCompressedBytes(bytes) }.getOrNull() ?: return null
+        return applyDecodedTurnPacket(packet, targetMode)
+    }
+
+    private fun applyDecodedTurnPacket(packet: MessageTurnCodec.TurnPacket, targetMode: PlayMode): String? {
+        val verified = packet.verifySignature()
+        val requiresSignature = packet.signatureHex.isNotBlank() ||
+            PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)
+        if (requiresSignature && !verified) {
+            _uiState.update {
+                it.copy(pendingInviteNotice = "Rejected tampered turn packet (invalid Ed25519 signature)")
+            }
+            return null
+        }
+        val resync = packet.resyncState
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null && active.controller.matchId == resync.matchId) {
+            // Authorize sender against the active match's seated non-AI human participants (S15).
+            val activeHumanPeers = active.controller.seats
+                .filter { !it.isAi && it.peerId.isNotBlank() }
+                .map { it.peerId }
+                .toSet()
+            val hasCryptographicSeats = activeHumanPeers.any { PeerChannelCrypto.isValidEd25519Hex(it) }
+            val senderAuthorized = packet.senderPeerId == _uiState.value.profile.publicKeyHex ||
+                packet.senderPeerId in activeHumanPeers ||
+                (!hasCryptographicSeats && packet.senderPeerId.isBlank())
+            if (!senderAuthorized || (hasCryptographicSeats && !verified)) {
+                _uiState.update {
+                    it.copy(pendingInviteNotice = "Rejected turn packet from unauthorized sender for this match")
+                }
+                return null
+            }
+            // Reject stale/replayed turn packets that would roll back newer local progress (#11, #17).
+            val currentDeal = active.controller.dealNumber
+            val currentActions = active.controller.currentActionHistory().size
+            val isNewerState = resync.dealNumber > currentDeal ||
+                (resync.dealNumber == currentDeal && resync.actionHistory.size > currentActions)
+            val prevImportedSeq = highestImportedTurnSequenceByMatch[resync.matchId] ?: 0
+            val seqRegressed = prevImportedSeq > 0 && packet.turnSequence > 0 && packet.turnSequence <= prevImportedSeq
+            if (!isNewerState || seqRegressed) {
+                _uiState.update {
+                    it.copy(
+                        pendingInviteNotice = "Ignored older turn packet (already on Deal #$currentDeal, move #$currentActions)"
+                    )
+                }
+                return null
+            }
+        } else {
+            // The match is not on screen (e.g. reopened from Home): check freshness against what this device
+            // already knows about the match, so an older share cannot reopen an earlier table. The first
+            // import of an unknown match stays valid.
+            val prevImportedSeq = highestImportedTurnSequenceByMatch[resync.matchId] ?: 0
+            val seqRegressed = prevImportedSeq > 0 && packet.turnSequence > 0 && packet.turnSequence < prevImportedSeq
+            val saved = _uiState.value.pausedMatches.firstOrNull { it.matchId == resync.matchId }
+            val savedIsNewer = saved != null && (
+                saved.dealNumber > resync.dealNumber ||
+                    (saved.dealNumber == resync.dealNumber && saved.dealActionHistory.size > resync.actionHistory.size)
+                )
+            if (seqRegressed || savedIsNewer) {
+                val knownDeal = saved?.dealNumber ?: resync.dealNumber
+                _uiState.update {
+                    it.copy(
+                        pendingInviteNotice = "Ignored older turn packet (this match is already further along, Deal #$knownDeal). Resume it from Home instead."
+                    )
+                }
+                return null
+            }
+        }
+        val preset = registry.getPreset(resync.presetId) ?: registry.allPresets().first()
+        val controller = TableMatchController.fromResyncState(resync, preset, targetMode)
+            .also { it.localeTag = _uiState.value.effectiveLocale.code }
+        if (packet.turnSequence > 0) {
+            highestImportedTurnSequenceByMatch[resync.matchId] = maxOf(
+                highestImportedTurnSequenceByMatch[resync.matchId] ?: 0,
+                packet.turnSequence
+            )
+        }
+        val badge = if (verified) "✓" else "(unsigned)"
+        val notice = "Imported Deal #${resync.dealNumber} from ${packet.senderName.ifBlank { "opponent" }} $badge".trim()
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = targetMode.isLiveNetworked),
+                activeSyncMode = targetMode,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                soloCoachHint = null,
+                pendingTurnSyncPrompt = false,
+                pendingInviteNotice = notice
+            )
+        }
+        notifyWebStateChanged()
+        return notice
+    }
+
+    // --- Mid-Match Live Sync Method Switching ---
+
+    /** Points the session at the active match before a live join, without changing the shown sync mode. */
+    fun prepareLiveSyncSwitch() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        sessionCoordinator.updateActiveMatchContext(active.controller.matchId, active.controller.seats)
+    }
+
+    /**
+     * Prepares a turn transfer (QR, message, audio). A table with an active live connection keeps its live
+     * sync and only refreshes the exportable turn; other tables switch to the turn-by-turn [targetMode].
+     */
+    fun prepareTurnTransfer(targetMode: PlayMode, context: Context? = null) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val liveSyncActive = active.isNetworked && sessionCoordinator.roomState.value.isActive
+        if (liveSyncActive) {
+            refreshTurnSyncPacket(active.controller, lastActionSummary = "Shared current turn", triggerPrompt = false)
+        } else {
+            switchActiveMatchSyncMode(targetMode, context)
+        }
+    }
+
+    fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val controller = active.controller
+        sessionCoordinator.updateActiveMatchContext(controller.matchId, controller.seats)
+
+        when (targetMode) {
+            PlayMode.LOCAL_WEB_HOST -> {
+                startLocalWebHost(context)
+            }
+            PlayMode.SMS_MMS_RCS, PlayMode.UHF_RADIO -> {
+                refreshTurnSyncPacket(controller, lastActionSummary = "Switched to ${targetMode.name}", triggerPrompt = false)
+            }
+            PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.USB_DIRECT_P2P -> {
+                // Keep active table alive while updating transport kind
+            }
+            else -> Unit
+        }
+        _uiState.update {
+            it.copy(
+                screen = active.copy(isNetworked = targetMode.isLiveNetworked),
+                activeSyncMode = targetMode,
+                tableTick = it.tableTick + 1
+            )
+        }
+        notifyWebStateChanged()
+    }
+
+    fun clearInviteNotice() {
+        _uiState.update { it.copy(pendingInviteNotice = null) }
+    }
+
+    private fun joinRoomByPayload(
+        payload: InviteLinkPayload,
+        transportKind: TransportChannelKind,
+        asSpectator: Boolean = false
+    ): Boolean {
+        val state = _uiState.value
+        val activeTable = state.screen as? AppScreen.ActiveTable
+        val preset = payload.presetId?.let { registry.getPreset(it) }
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val ruleset = payload.rulesetCode?.let { code ->
+            runCatching { RulesetCodec.fromShareCode(code) }.getOrNull()
+        } ?: preset.defaultRuleset
+        val playMode = playModeFor(transportKind)
+        val loc = state.effectiveLocale.code
+        val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
+        val gen = pendingJoinGen.incrementAndGet()
+
+        // First commit wins: the transport callback and the caller can both see the other's flag.
+        val joinCommitted = AtomicBoolean(false)
+
+        fun commitPayloadJoin(hostPeerId: String?) {
+            if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
+            sessionCoordinator.joinRoom(
+                roomCode = payload.roomCode,
+                hostPeerId = hostPeerId,
+                transportKind = transportKind,
+                asSpectator = asSpectator,
+                sendHello = true
+            )
+            if (activeTable != null) {
+                sessionCoordinator.requestResync(activeTable.controller.matchId)
+            }
+            _uiState.update { cur ->
+                val keepActiveTable = cur.screen as? AppScreen.ActiveTable
+                val nextScreen = if (keepActiveTable != null) {
+                    keepActiveTable.copy(isNetworked = true)
+                } else {
+                    AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = playMode)
+                }
+                cur.copy(
+                    screen = nextScreen,
+                    activeSyncMode = if (keepActiveTable != null) playMode else cur.activeSyncMode,
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = GameplayLocalization.ui("joinedRoomNoticeFormat", loc, payload.roomCode, localizedPresetName)
+                )
+            }
+        }
+
+        if (transportFactory == null) {
+            commitPayloadJoin(null)
+            return true
+        }
+
+        val transportAttached = AtomicBoolean(false)
+        val joinedFired = AtomicBoolean(false)
+        val joinedHostPeer = AtomicReference<String?>(null)
+        val syncError = AtomicReference<String?>(null)
+        val liveTransport = transportFactory.joinTransport(
+            kind = transportKind,
+            roomCode = payload.roomCode,
+            profile = state.profile,
+            settings = state.networkSettings,
+            onJoined = { hostPeerId ->
+                if (pendingJoinGen.get() != gen) return@joinTransport
+                joinedHostPeer.set(hostPeerId)
+                joinedFired.set(true)
+                if (transportAttached.get()) {
+                    commitPayloadJoin(hostPeerId)
+                }
+            },
+            onError = { err ->
+                if (pendingJoinGen.get() != gen) return@joinTransport
+                syncError.compareAndSet(null, err)
+                sessionCoordinator.reportError("Room ${payload.roomCode}: $err")
+                _uiState.update {
+                    it.copy(
+                        roomState = sessionCoordinator.roomState.value,
+                        pendingInviteNotice = "Room ${payload.roomCode}: $err"
+                    )
+                }
+            }
+        )
+        if (liveTransport == null || syncError.get() != null) {
+            transportFactory.stopActiveTransport()
+            val errMsg = syncError.get() ?: "Unable to join Room ${payload.roomCode}"
+            sessionCoordinator.reportError("Room ${payload.roomCode}: $errMsg")
+            _uiState.update {
+                it.copy(
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = "Room ${payload.roomCode}: $errMsg"
+                )
+            }
+            return false
+        }
+        if (activeTable != null) {
+            sessionCoordinator.switchLiveTransport(
+                newTransport = liveTransport,
+                kind = transportKind,
+                isHost = false,
+                roomCode = payload.roomCode,
+                statusMessage = "Connecting to Room ${payload.roomCode}…"
+            )
+        } else {
+            sessionCoordinator.attachTransport(liveTransport, transportKind)
+        }
+        transportAttached.set(true)
+        if (joinedFired.get()) {
+            commitPayloadJoin(joinedHostPeer.get())
+        } else {
+            _uiState.update {
+                it.copy(
+                    roomState = sessionCoordinator.roomState.value,
+                    pendingInviteNotice = "Connecting to Room ${payload.roomCode}…"
+                )
+            }
+        }
+        return true
+    }
+
+    private fun handleIncomingLobbySync(sync: TableMessage.LobbySync) {
+        val ruleset = runCatching { RulesetCodec.fromShareCode(sync.rulesetCode) }.getOrNull() ?: return
+        val boundedSeats = sync.seats.take(32)
+        if (boundedSeats.size < 2) return
+        val preset = registry.getPreset(ruleset.presetId) ?: registry.allPresets().first()
+        val playMode = playModeFor(sessionCoordinator.roomState.value.transportKind)
+        val controller = TableMatchController(
+            matchId = sync.matchId,
+            preset = preset,
+            ruleset = ruleset,
+            playMode = playMode,
+            seats = boundedSeats,
+            explicitInitialSeed = sync.initialDealSeed.takeIf { it != 0L }
+        ).also { it.localeTag = _uiState.value.effectiveLocale.code }
+        sessionCoordinator.updateActiveMatchContext(sync.matchId, boundedSeats)
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = true),
+                activeSyncMode = playMode,
+                roomState = sessionCoordinator.roomState.value,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                soloCoachHint = null
+            )
+        }
+        notifyWebStateChanged()
+    }
+
+    private fun handleIncomingRulesPreview(preview: TableMessage.LobbyRulesPreview) {
+        val preset = registry.getPreset(preview.presetId) ?: return
+        val ruleset = runCatching { RulesetCodec.fromShareCode(preview.rulesetCode) }.getOrDefault(preset.defaultRuleset)
+        val playMode = playModeFor(sessionCoordinator.roomState.value.transportKind)
+        _uiState.update { st ->
+            val nextScreen = when (st.screen) {
+                is AppScreen.Lobby, is AppScreen.ActiveTable ->
+                    AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = playMode)
+                else -> st.screen
+            }
+            st.copy(
+                screen = nextScreen,
+                roomState = sessionCoordinator.roomState.value,
+                selectedCardIds = emptySet(),
+                soloCoachHint = null
+            )
+        }
+    }
+
+    private fun handleIncomingResyncRequest(fromPeerId: String, req: TableMessage.ResyncRequest) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val controller = active.controller
+        if (!sessionCoordinator.roomState.value.isHost) return
+        if (req.matchId.isBlank() || controller.matchId != req.matchId) return
+        if (fromPeerId.isBlank() || fromPeerId != req.peerId) return
+        // Only seated human players may receive ResyncState (which carries dealSeed); never spectators or outsiders!
+        val seat = controller.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId } ?: return
+        controller.setSeatBotTakeover(seat.seatIndex, holding = false)
+        sessionCoordinator.broadcastBotTakeover(controller.matchId, seat.seatIndex, botHolding = false)
+        val state = controller.exportResyncState(spectators = sessionCoordinator.roomState.value.spectators)
+        sessionCoordinator.sendResyncState(fromPeerId, state)
+        _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
+    }
+
+    private fun handleIncomingResyncState(resync: TableMessage.ResyncState) {
+        val preset = registry.getPreset(resync.presetId) ?: registry.allPresets().first()
+        val playMode = playModeFor(sessionCoordinator.roomState.value.transportKind)
+        val controller = TableMatchController.fromResyncState(resync, preset, playMode)
+            .also { it.localeTag = _uiState.value.effectiveLocale.code }
+        sessionCoordinator.updateActiveMatchContext(resync.matchId, resync.seats)
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.ActiveTable(controller = controller, isNetworked = true),
+                activeSyncMode = playMode,
+                roomState = sessionCoordinator.roomState.value,
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                soloCoachHint = null
+            )
+        }
+        notifyWebStateChanged()
+    }
+
+    private fun handleIncomingBotTakeover(takeover: TableMessage.SeatBotTakeover) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (active.controller.matchId != takeover.matchId) return
+        active.controller.setSeatBotTakeover(takeover.seatIndex, takeover.botHolding)
+        _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
+        notifyWebStateChanged()
+    }
+
+    private fun handleApprovedHouseRuleProposal(key: String, value: String) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val updated = active.controller.ruleset.withHouseRule(key, value)
+        active.controller.applyUpdatedRulesetForNextDeal(updated)
+        _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
+        notifyWebStateChanged()
+    }
+
+    private fun handleRemoteSeatMove(matchId: String, authorizedSeatIndex: Int, encodedAction: String) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (active.controller.matchId != matchId) return
+        // Enforce that the encoded serialized action targets the exact seat authorized by
+        // MultiplayerSessionCoordinator so no peer can spoof another seat's move (#13, S07).
+        val encodedSeat = encodedAction.split(":", limit = 3).getOrNull(1)?.toIntOrNull()
+        if (encodedSeat == null || encodedSeat != authorizedSeatIndex) return
+        if (active.controller.applySerializedAction(encodedAction)) {
+            recordDealReplayIfComplete(active.controller)
+            _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            notifyWebStateChanged()
+        }
+    }
+
+    private fun recordDealReplayIfComplete(controller: TableMatchController) {
+        if (controller.isDealComplete()) {
+            repository.appendDealReplay(controller.exportReplayRecord())
+            _uiState.update { it.copy(dealHistory = repository.loadDealHistory()) }
+        }
+    }
+
+    private fun syncRoomState() {
+        _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value) }
+    }
+
+    fun playModeFor(kind: TransportChannelKind): PlayMode = when (kind) {
+        TransportChannelKind.INTERNET_WEBRTC -> PlayMode.WEBRTC_P2P
+        TransportChannelKind.LOCAL_LAN -> PlayMode.LAN_TCP_P2P
+        TransportChannelKind.OFFLINE_NEARBY -> PlayMode.NEARBY_P2P
+        TransportChannelKind.USB_DIRECT -> PlayMode.USB_DIRECT_P2P
+        TransportChannelKind.LOCAL_WEB_HOST -> PlayMode.LOCAL_WEB_HOST
+        TransportChannelKind.SMS_MMS_RCS -> PlayMode.SMS_MMS_RCS
+        TransportChannelKind.UHF_RADIO -> PlayMode.UHF_RADIO
+    }
+
+    private fun transportKindFor(playMode: PlayMode): TransportChannelKind = when (playMode) {
+        PlayMode.LAN_TCP_P2P -> TransportChannelKind.LOCAL_LAN
+        PlayMode.NEARBY_P2P -> TransportChannelKind.OFFLINE_NEARBY
+        PlayMode.USB_DIRECT_P2P -> TransportChannelKind.USB_DIRECT
+        PlayMode.LOCAL_WEB_HOST -> TransportChannelKind.LOCAL_WEB_HOST
+        PlayMode.SMS_MMS_RCS -> TransportChannelKind.SMS_MMS_RCS
+        PlayMode.UHF_RADIO -> TransportChannelKind.UHF_RADIO
+        else -> TransportChannelKind.INTERNET_WEBRTC
+    }
+
+    private fun mergeConnectedPeersIntoSeats(
+        seats: List<Seat>,
+        connectedPeers: Map<String, String>,
+        startingChips: Long,
+        reservedSeatIndices: Set<Int> = emptySet()
+    ): List<Seat> {
+        val claimed = sessionCoordinator.roomState.value.claimedSeats
+        val assignedPeerIds = mutableSetOf<String>()
+        val occupiedIndices = reservedSeatIndices.toMutableSet()
+        val result = seats.toMutableList()
+
+        // First assign any explicitly claimed seats (#60) that aren't already reserved
+        for ((seatIdx, peerId) in claimed) {
+            val name = connectedPeers[peerId] ?: continue
+            if (seatIdx in result.indices && seatIdx !in occupiedIndices && assignedPeerIds.add(peerId)) {
+                occupiedIndices += seatIdx
+                result[seatIdx] = Seat(
+                    seatIndex = seatIdx,
+                    peerId = peerId,
+                    displayName = name,
+                    isAi = false,
+                    playChips = startingChips
+                )
+            }
+        }
+        // Then fill remaining unreserved seats in order with unclaimed connected peers
+        val remainingPeers = connectedPeers.entries.filter { it.key !in assignedPeerIds }
+        var pIdx = 0
+        for (idx in result.indices) {
+            if (pIdx >= remainingPeers.size) break
+            if (idx !in occupiedIndices) {
+                val peer = remainingPeers[pIdx++]
+                occupiedIndices += idx
+                result[idx] = Seat(
+                    seatIndex = idx,
+                    peerId = peer.key,
+                    displayName = peer.value,
+                    isAi = false,
+                    playChips = startingChips
+                )
+            }
+        }
+        return result
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        roomStateMirrorScope.cancel()
+        pendingJoinGen.incrementAndGet()
+        stopLocalWebHost(appContext)
+        NfcHcePayloadStore.clear()
+        discoveryCoordinator?.stopDiscovery()
+        transportFactory?.stopActiveTransport()
+        sessionCoordinator.leaveRoom()
+    }
+}
+
+class AppViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        val appCtx = context.applicationContext
+        val permissionChecker = AndroidPermissionChecker(appCtx)
+        return AppViewModel(
+            repository = LocalPersistenceRepository(appCtx),
+            registry = DefaultFamilyRegistry.create(),
+            transportFactory = AndroidLiveTransportFactory(appCtx, permissionChecker),
+            discoveryCoordinator = AndroidLobbyDiscoveryCoordinator(appCtx, permissionChecker),
+            permissionChecker = permissionChecker,
+            appContext = appCtx
+        ) as T
+    }
+}

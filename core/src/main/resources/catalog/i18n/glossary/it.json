@@ -1,0 +1,205 @@
+{
+  "locale": "it",
+  "entries": {
+    "trick": {
+      "term": "Presa (Mano)",
+      "definition": "Un giro completo in cui ogni giocatore cala una carta. Vince la carta più alta del seme uscito—o la briscola più alta.",
+      "example": "A Picche ci sono 13 prese; chi vince una presa apre la successiva."
+    },
+    "trump": {
+      "term": "Briscola (Atout)",
+      "definition": "Un seme designato che batte tutte le carte degli altri semi durante la mano.",
+      "example": "Se Cuori è briscola e esce Fiori, senza Fiori puoi tagliare l'A♣ con il 2♥."
+    },
+    "shoot-the-moon": {
+      "term": "Cappotto (Shoot the Moon)",
+      "definition": "Mossa audace a Cuori in cui prendi TUTTE le carte penalità per ribaltare il punteggio.",
+      "example": "Prendere tutti i 13 Cuori e la Q♠ dà +26 agli avversari o -26 a te."
+    },
+    "bower": {
+      "term": "Bower (Destro e Sinistro)",
+      "definition": "Le due briscole supreme di Euchre e Five Hundred: il Fante di briscola e il Fante dello stesso colore.",
+      "example": "Con Picche briscola, J♠ è #1 e J♣ è #2 (vale come Picche)."
+    },
+    "lead": {
+      "term": "Uscita (Di mano)",
+      "definition": "Giocare la prima carta di una presa, stabilendo il seme richiesto.",
+      "example": "A Cuori chi ha il 2♣ apre la prima presa."
+    },
+    "follow-suit": {
+      "term": "Rispondere al seme",
+      "definition": "Obbligo di giocare una carta dello stesso seme uscito se la si possiede.",
+      "example": "Se esce Quadri e hai 4♦ e A♠, devi giocare 4♦ (tranne giochi liberi come la Briscola)."
+    },
+    "ruff": {
+      "term": "Tagliare (Con briscola)",
+      "definition": "Giocare una briscola quando non hai carte del seme uscito per vincere la presa.",
+      "example": "Senza Fiori, tagli l'A♣ avversario con una Picche bassa."
+    },
+    "slough": {
+      "term": "Scartare (Caricare)",
+      "definition": "Giocare una carta di un altro seme non briscola quando non puoi rispondere.",
+      "example": "Senza Quadri a Cuori, scarichi la Q♠ sull'A♦ dell'avversario."
+    },
+    "renege": {
+      "term": "Rinuncia irregolare",
+      "definition": "Non rispondere al seme pur avendolo in mano. L'app blocca gli errori involontari.",
+      "example": "Giocare Picche avendo ancora Cuori su uscita di Cuori è irregolare."
+    },
+    "break-trump": {
+      "term": "Rompere la briscola / i Cuori",
+      "definition": "Prima volta che si scarta briscola o Cuori su un altro seme; spesso non si può uscire prima.",
+      "example": "A Picche non puoi uscire di Picche finché qualcuno non ha tagliato, a meno che in mano ti restino solo Picche."
+    },
+    "nil": {
+      "term": "Zero (Nil)",
+      "definition": "Dichiarazione di zero prese. A Spades, non fare prese vale +100 e farne anche una costa 100. A Oh Hell, centrare lo zero vale 10 punti come ogni dichiarazione esatta; mancarlo vale 0.",
+      "example": "Il compagno dichiara 6 per coprire le tue carte medie durante il Nil."
+    },
+    "bags": {
+      "term": "Sacchi (Prese extra)",
+      "definition": "Prese vinte oltre la dichiarazione a Picche (+1 pt e 1 sacco; 10 sacchi = -100 pts).",
+      "example": "Dichiarare 5 e fare 7 prese vale 52 punti e 2 sacchi."
+    },
+    "screw-the-dealer": {
+      "term": "Blocco del mazziere (Hook)",
+      "definition": "Impedisce al mazziere di dichiarare una cifra che faccia combaciare il totale delle offerte con il numero di prese.",
+      "example": "Su 7 prese con 5 già offerte, il mazziere non può dire 2."
+    },
+    "kitty": {
+      "term": "Tallone / Pozzo (Kitty)",
+      "definition": "Carte coperte messe da parte durante la distribuzione per scambi o per voltare la briscola.",
+      "example": "Nello Skat il dichiarante prende le 2 carte dello Skat e ne scarta 2."
+    },
+    "marriage": {
+      "term": "Matrimonio (Re e Donna)",
+      "definition": "Possedere Re e Donna dello stesso seme (Pinochle, 66, Belote). A briscola vale il doppio (40 vs 20).",
+      "example": "Dichiarare K♥ + Q♥ con Cuori briscola vale 40 punti."
+    },
+    "ace-ten": {
+      "term": "Sistema Asso-Dieci",
+      "definition": "Classico punteggio europeo: Asso (11) e Tre/Dieci (10) battono Re (4), Donna/Cavallo (3) e Fante (2).",
+      "example": "A Briscola l'Asso vale 11 e il Tre vale 10 sopra il Re."
+    },
+    "misere": {
+      "term": "Misère (Nullo)",
+      "definition": "Contratto senza briscola in cui il dichiarante si impegna a non fare alcuna presa.",
+      "example": "In Nullo Aperto si scopre la mano e si evita comunque ogni presa."
+    },
+    "ante-blinds": {
+      "term": "Ante e Bui (Blinds)",
+      "definition": "Puntate forzate iniziali: l'Ante la pagano tutti; Small e Big Blind ruotano a sinistra del mazziere.",
+      "example": "Nel Texas Hold'em i bui garantiscono azione ogni mano."
+    },
+    "hole-community": {
+      "term": "Carte coperte e comuni",
+      "definition": "Le carte coperte sono private; le comuni (Flop, Turn, River) sono condivise al centro.",
+      "example": "Nell'Omaha combini esattamente 2 delle 4 carte private con 3 del tavolo."
+    },
+    "side-pot": {
+      "term": "All-In e Piatto Secondario",
+      "definition": "Quando un giocatore va All-In, compete per il piatto principale mentre gli altri puntano nel piatto secondario.",
+      "example": "A va All-In per 100; B e C puntano altri 200 nel piatto secondario."
+    },
+    "straddle": {
+      "term": "Straddle",
+      "definition": "Puntata al buio volontaria (2× il Big Blind) a sinistra del Big Blind prima di guardare le carte.",
+      "example": "Con bui 10/20, uno straddle da 40 raddoppia la posta."
+    },
+    "run-it-twice": {
+      "term": "Girare due volte (Run It Twice)",
+      "definition": "Con tutti in All-In si distribuiscono due board separati, ognuno per metà piatto.",
+      "example": "Vincendo il primo board e perdendo il secondo si divide il piatto 50/50."
+    },
+    "lowball": {
+      "term": "Lowball (A–5 vs 2–7)",
+      "definition": "Vince la mano PIÙ BASSA. In A–5 l'Asso è basso; in 2–7 l'Asso è alto e scale/colori penalizzano.",
+      "example": "In 2-7 Triple Draw, 7-5-4-3-2 di semi misti è imbattibile."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo (Divisione 8+)",
+      "definition": "Metà piatto alla mano alta migliore, metà alla migliore bassa qualificata (5 carte ≤ 8).",
+      "example": "Nell'Omaha Hi-Lo, A-2 punta alla scala bassa A-2-3-4-5."
+    },
+    "showdown": {
+      "term": "Showdown",
+      "definition": "Rivelazione finale delle carte dopo l'ultimo giro di puntate. Le mani passate restano nascoste.",
+      "example": "Se tutti foldano alla tua puntata, vinci senza mostrare."
+    },
+    "meld": {
+      "term": "Combinazione (Tris e Scala)",
+      "definition": "Gruppo valido nel ramino: Tris/Poker (3–4 uguali) o Scala (3+ consecutive dello stesso seme).",
+      "example": "7♠-7♥-7♦ è un tris; 9♣-10♣-J♣-Q♣ è una scala."
+    },
+    "pure-sequence": {
+      "term": "Scala pura",
+      "definition": "Scala dello stesso seme senza alcun Jolly—obbligatoria nel Ramino Indiano.",
+      "example": "4♥-5♥-6♥ è pura; 4♥-Jolly-6♥ non lo è."
+    },
+    "deadwood": {
+      "term": "Carte morte (Deadwood)",
+      "definition": "Carte spaiate rimaste in mano. Le figure valgono 10 punti, gli Assi 1.",
+      "example": "A Gin Ramino puoi chiudere (Knock) solo con ≤ 10 punti spaiati."
+    },
+    "knock-gin": {
+      "term": "Bussare (Knock) e Gin",
+      "definition": "Chiudere a Gin Ramino con ≤ 10 punti spaiati. Chiudere con 0 è 'Gin' (+25 bonus).",
+      "example": "Con solo un 3♦ libero, bussi a 3 punti."
+    },
+    "undercut": {
+      "term": "Undercut",
+      "definition": "Quando il difensore eguaglia o scende sotto i punti di chi ha bussato, vincendo +25 bonus.",
+      "example": "Alice bussa con 8; Bob attacca una carta scendendo a 6 e vince."
+    },
+    "lay-off": {
+      "term": "Attaccare (Lay Off)",
+      "definition": "Aggiungere carte singole alle combinazioni già sul tavolo per ridurre i punti in mano.",
+      "example": "Su 6♠-7♠-8♠ puoi attaccare 5♠ o 9♠."
+    },
+    "canasta": {
+      "term": "Canasta (Pura vs Impura)",
+      "definition": "Combinazione di 7 carte uguali: Pura senza matte (+500); Impura con 2 o Jolly (+300).",
+      "example": "Serve almeno una Canasta per chiudere."
+    },
+    "crib": {
+      "term": "Il Crib",
+      "definition": "Mano bonus di 4 carte del mazziere a Cribbage formata dagli scarti dei giocatori.",
+      "example": "Evita di scartare 5 o coppie nel Crib avversario."
+    },
+    "pegging-go": {
+      "term": "Pegging e 'Go'",
+      "definition": "Conteggio alternato fino a 31 a Cribbage segnando 15 (+2), coppie e scale. Senza mosse, dici 'Go'.",
+      "example": "Calare un 7 su un 8 fa subito 15 (+2 punti)."
+    },
+    "muggins": {
+      "term": "Muggins",
+      "definition": "Regola tradizionale di Cribbage: l'avversario può reclamare i punti che dimentichi di contare.",
+      "example": "Se dimentichi un 15-2, il rivale incassa quei 2 punti."
+    },
+    "skunk": {
+      "term": "Skunk e Doppio Skunk",
+      "definition": "Vittoria schiacciante a Cribbage (121): lasciare il rivale sotto 91 vale 2×, sotto 61 vale 4×.",
+      "example": "Arrivare a 121 contro 84 vale uno Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Scopa (Presa totale)",
+      "definition": "Ripulire tutte le carte rimaste sul tavolo in una sola presa guadagnando un punto extra.",
+      "example": "Prendere un 4 e un 5 solitari con un 9 fa Scopa (+1 pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku e Koi-Koi",
+      "definition": "In Hanafuda Koi-Koi uno 'Yaku' è una combinazione floreale. Puoi incassare o gridare 'Koi-Koi!' rischiando per più punti.",
+      "example": "Coppa di Sakè (set) + Ciliegi (mar) valgono 5 punti."
+    },
+    "shedding-climbing": {
+      "term": "Scarto vs Scalata",
+      "definition": "Nei giochi di scarto segui seme/rango; in scalata (Big Two, Presidente) batti la combinazione precedente.",
+      "example": "A Big Two il 2♠ batte l'Asso e un full cede solo a un full più alto, a un poker con carta spaiata o a una scala colore."
+    },
+    "revolution": {
+      "term": "Rivoluzione",
+      "definition": "Regola celebre di Daifugō/Presidente: calare un poker capovolge l'intera gerarchia delle carte.",
+      "example": "Quattro 6 attivano una Rivoluzione dove i 3 battono i 2."
+    }
+  }
+}

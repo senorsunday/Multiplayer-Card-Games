@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+out/
+local.properties
+.idea/
+*.iml
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+.env
+.env.*
+google-services.json
+signaling-server/signaling-server
+docs/adr/

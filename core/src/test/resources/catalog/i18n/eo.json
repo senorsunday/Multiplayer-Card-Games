@@ -1,0 +1,17 @@
+{
+  "locale": "eo",
+  "presetCount": 1,
+  "facets": {},
+  "presets": {
+    "spades": {
+      "displayName": "Pikoj",
+      "summary": "",
+      "objective": "Gajnu viajn prenojn.",
+      "turnFlow": "",
+      "scoringSummary": "",
+      "history": "",
+      "funFact": "",
+      "tutorialStepTitles": []
+    }
+  }
+}

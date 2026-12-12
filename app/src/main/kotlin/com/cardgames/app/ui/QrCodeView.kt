@@ -1,0 +1,191 @@
+package com.cardgames.app.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.cardgames.core.model.QrCodeEncoder
+import com.cardgames.core.model.QrCodeMatrix
+
+/**
+ * Offline Jetpack Compose QR Code renderer supporting both compact [QrCodeMatrix] (Versions 1–6,
+ * <= 134 bytes) and high-capacity [QrCodeEncoder] (Versions 1–20, up to 666 bytes) for Room
+ * Invites (`MCGJ2:`), Web Host URLs, House Rules (`MCG1:`), and Turn Transfers (`MCGT1:`).
+ */
+@Composable
+fun QrCodeView(
+    payload: String,
+    caption: String = "Scan to join",
+    sizeDp: Dp = 180.dp,
+    modifier: Modifier = Modifier
+) {
+    val byteLen = remember(payload) { payload.encodeToByteArray().size }
+    val compactMatrix = remember(payload, byteLen) {
+        if (byteLen <= QrCodeMatrix.MAX_BYTE_CAPACITY) QrCodeMatrix.encode(payload) else null
+    }
+    val extendedMatrix = remember(payload, byteLen) {
+        if (byteLen > QrCodeMatrix.MAX_BYTE_CAPACITY) {
+            runCatching { QrCodeEncoder.encode(payload) }.getOrNull()
+        } else null
+    }
+
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = Color.White,
+        tonalElevation = 2.dp,
+        modifier = modifier.semantics { contentDescription = "$caption QR code" }
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            when {
+                compactMatrix != null -> {
+                    Canvas(
+                        modifier = Modifier
+                            .size(sizeDp)
+                            .background(Color.White)
+                    ) {
+                        val quiet = 2
+                        val total = compactMatrix.size + quiet * 2
+                        val modulePx = size.width / total.toFloat()
+                        for (r in 0 until compactMatrix.size) {
+                            for (c in 0 until compactMatrix.size) {
+                                if (compactMatrix.isDark(r, c)) {
+                                    drawRect(
+                                        color = Color.Black,
+                                        topLeft = Offset((c + quiet) * modulePx, (r + quiet) * modulePx),
+                                        size = Size(modulePx + 0.5f, modulePx + 0.5f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                extendedMatrix != null -> {
+                    Canvas(
+                        modifier = Modifier
+                            .size(sizeDp)
+                            .background(Color.White)
+                    ) {
+                        val quiet = 2
+                        val total = extendedMatrix.size + quiet * 2
+                        val modulePx = size.width / total.toFloat()
+                        for (y in 0 until extendedMatrix.size) {
+                            for (x in 0 until extendedMatrix.size) {
+                                if (extendedMatrix.isDark(x, y)) {
+                                    drawRect(
+                                        color = Color.Black,
+                                        topLeft = Offset((x + quiet) * modulePx, (y + quiet) * modulePx),
+                                        size = Size(modulePx + 0.5f, modulePx + 0.5f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.width(sizeDp)
+                    ) {
+                        Text(
+                            text = "Payload too large for a single QR code ($byteLen bytes). Share via SMS, NFC, or Copy Code instead.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            }
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Black,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+/**
+ * Reusable high-contrast QR display dialog for Join Invites (`MCGJ2:`), Web Host URLs,
+ * and Turn Transfers (`MCGT1:`), with Copy Code and quick "Scan Opponent's QR" actions.
+ */
+@Composable
+fun QrCodeDisplayDialog(
+    title: String,
+    subtitle: String,
+    payload: String,
+    onScanAnother: (() -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                QrCodeView(
+                    payload = payload,
+                    caption = "Point opponent's camera here",
+                    sizeDp = 230.dp
+                )
+                OutlinedButton(
+                    onClick = { clipboard.setText(AnnotatedString(payload)) },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
+                ) {
+                    Text("Copy Code / Link")
+                }
+                if (onScanAnother != null) {
+                    FilledTonalButton(
+                        onClick = onScanAnother,
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
+                    ) {
+                        Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Scan Opponent's QR")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = 46.dp)
+            ) { Text("Close") }
+        }
+    )
+}

@@ -1,0 +1,205 @@
+{
+  "locale": "tl",
+  "entries": {
+    "trick": {
+      "term": "Trick (Isang Ikot ng Tapon)",
+      "definition": "Isang buong ikot kung saan naglalapag ng isang nakaharap na baraha ang bawat manlalaro sa gitna. Ang pinakamataas na baraha ng unang suit—o pinakamataas na trump—ang nakakakuha ng trick.",
+      "example": "Sa Spades na may 4 manlalaro, may 13 trick sa isang deal; ang nanalo ng trick ang unang maglalapag sa kasunod."
+    },
+    "trump": {
+      "term": "Trunfo / Trump",
+      "definition": "Itinalagang suit (o espesyal na baraha tulad ng Tarot trump) na tumatalo sa lahat ng baraha ng ibang suit sa isang deal.",
+      "example": "Kung Hearts ang trump at Clubs ang unang inilapag, maaaring talunin ng 2♥ ang A♣ kapag wala ka nang Clubs."
+    },
+    "shoot-the-moon": {
+      "term": "Shoot the Moon (Kuning Lahat)",
+      "definition": "Matapang na galaw sa mga larong umiiwas sa parusa (tulad ng Hearts) kung saan sinasadyang kunin ng isang manlalaro ang LAHAT ng parusang baraha upang mabaligtad ang laban.",
+      "example": "Sa Hearts, kapag nakuha mo ang lahat ng 13 Hearts at Q♠, +26 puntos ang idadagdag sa bawat kalaban o -26 sa iyong sariling iskor."
+    },
+    "bower": {
+      "term": "Bower (Kanan at Kaliwang Bower)",
+      "definition": "Ang dalawang pinakamalakas na trump sa Euchre, Five Hundred, at mga larong nagmula sa Alemanya (mula sa 'Bauer'). Ang Right Bower ay ang Jack ng trump suit; ang Left Bower ay ang Jack ng kaparehong kulay na nagiging bahagi ng trump.",
+      "example": "Kapag Spades ang trump, J♠ ang Right Bower (#1) at J♣ ang Left Bower (#2, itinuturing na Spade sa pag-follow ng suit)."
+    },
+    "lead": {
+      "term": "Lead (Unang Lapag)",
+      "definition": "Paglapag ng pinakaunang baraha sa isang trick na nagtatakda ng suit na kailangang sundan ng iba kung mayroon sila.",
+      "example": "Sa Hearts, ang may hawak ng 2♣ ang kailangang mag-lead nito sa unang trick."
+    },
+    "follow-suit": {
+      "term": "Sundan ang Suit (Follow Suit)",
+      "definition": "Patakarang nag-aatas na maglapag ng barahang kapareho ng suit na unang inilapag hangga't may hawak ka pa nito.",
+      "example": "Kung Diamonds ang lead at may 4♦ at A♠ ka, kailangan mong ilapag ang 4♦ (maliban sa free-play na larong tulad ng Briscola)."
+    },
+    "ruff": {
+      "term": "Ruff (Pag-trump / Pagtaga)",
+      "definition": "Paglapag ng trump card kapag ubos ka na sa suit na inilapag, upang makuha ang trick laban sa mas mataas na plain card.",
+      "example": "Kapag wala ka nang Clubs, maaari mong i-ruff ang A♣ ng kalaban gamit ang mababang Spade."
+    },
+    "slough": {
+      "term": "Slough (Pagtatapon ng Baraha)",
+      "definition": "Pagtapon ng ibang suit na hindi trump kapag wala kang ma-follow—para ipasa ang parusang baraha sa kalaban o magbawas ng mababang baraha.",
+      "example": "Kapag ubos ka sa Diamonds sa Hearts, itapon ang Q♠ sa panalong A♦ ng kalaban."
+    },
+    "renege": {
+      "term": "Renege (Maling Hindi Pagsunod)",
+      "definition": "Ilegal na hindi pagsunod sa suit kahit may hawak ka pa nito. Pinipigilan ng awtomatikong pagsusuri sa app ang aksidenteng renege.",
+      "example": "Ang paglapag ng Spade habang may hawak pang Heart sa isang Heart lead ay isang renege."
+    },
+    "break-trump": {
+      "term": "Pagbasag ng Trump / Hearts",
+      "definition": "Ang unang pagkakataon na may naglapag ng trump (sa Spades) o Heart (sa Hearts) sa ibang suit. Bawal itong i-lead hangga't hindi pa 'nababasag', maliban kung iyon na lang ang suit na hawak mo.",
+      "example": "Sa Spades, hindi ka maaaring mag-lead ng Spade hangga't wala pang nag-ruff nito o puro Spades na lang ang hawak mo."
+    },
+    "nil": {
+      "term": "Nil (Zero na Taya)",
+      "definition": "Pustang zero tricks. Sa Spades, +100 kapag walang nakuhang trick at -100 kapag nakakuha kahit isa. Sa Oh Hell, 10 puntos ang tamang zero na taya gaya ng ibang eksaktong taya, at 0 kapag mintis.",
+      "example": "Tumaya ng 6 ang kakampi mo at Nil ka naman—tutulungan ka niyang kunin ang mga trick para hindi ka masabit."
+    },
+    "bags": {
+      "term": "Bags (Sobra sa Taya)",
+      "definition": "Mga ekstrang trick na lampas sa taya ng koponan sa Spades. Bawat sobra ay +1 puntos at 1 bag; kapag umabot sa 10 bags, may -100 parusa.",
+      "example": "Kung 5 ang taya at 7 ang nakuha, 52 puntos ang iskor plus 2 bags patungo sa 10-bag penalty."
+    },
+    "screw-the-dealer": {
+      "term": "Screw the Dealer (Bawal Mag-tugma)",
+      "definition": "Patakaran sa pagtaya sa Oh Hell kung saan bawal pumili ang dealer ng taya na magpapatugma sa kabuuang taya at bilang ng tricks—para siguradong may hindi makakatupad.",
+      "example": "Sa 7-barahang deal kung saan 5 na ang kabuuang taya ng iba, bawal tumaya ng 2 ang dealer."
+    },
+    "kitty": {
+      "term": "Kitty (Sobrang Baraha / Talon)",
+      "definition": "Mga ekstrang nakataob na barahang nakatabi sa pagbabahagi. Depende sa laro, maaari itong ipalit ng nanalo sa subasta o buksan upang itakda ang trump.",
+      "example": "Sa Skat, napupunta ang 2-barahang 'Skat' sa declarer upang pagandahin ang kamay bago magtapon ng 2 baraha."
+    },
+    "marriage": {
+      "term": "Marriage (Hari at Reyna)",
+      "definition": "Paghawak ng parehong King at Queen ng iisang suit sa Pinochle, Sixty-Six, at Belote. Doble ang puntos ng Trump Marriage (karaniwang 40 kumpara sa 20).",
+      "example": "Ang pagdeklara ng K♥ + Q♥ kapag Hearts ang trump ay nagbibigay ng 40 bonus puntos sa Sixty-Six."
+    },
+    "ace-ten": {
+      "term": "Sistemang Ace-Ten",
+      "definition": "Tradisyonal na sistemang Europeo kung saan mas mataas ang Ace (11 pts) at Ten (10 pts, o Tres sa Briscola) kaysa King (4), Queen (3), at Jack (2).",
+      "example": "Sa Skat, Pinochle, at Schnapsen, tinatalo ng 10 ang King at may 10 puntos (habang sa Italian Briscola, ang 3 ang may 10 puntos)."
+    },
+    "misere": {
+      "term": "Misère (Walang Trick / Null)",
+      "definition": "Espesyal na kontrata sa Skat, Solo Whist, at Five Hundred kung saan nangangako ang declarer na wala siyang makukuhang kahit isang trick nang walang trump.",
+      "example": "Sa Open Misère, inilalatag pa nang nakaharap ang buong kamay ng declarer habang iniiwasan ang bawat trick."
+    },
+    "ante-blinds": {
+      "term": "Ante at Blinds (Sapilitang Taya)",
+      "definition": "Mga sapilitang panimulang taya na nagpapalaki sa pot bago maglaro. Ang Ante ay binabayaran ng lahat; ang Small at Big Blind ay umiikot sa dalawang puwesto sa kaliwa ng dealer.",
+      "example": "Sa Texas Hold'em, tinitiyak ng blinds na may labanan sa bawat kamay kahit walang ante."
+    },
+    "hole-community": {
+      "term": "Hole Cards at Community Board",
+      "definition": "Ang hole cards ay pribadong barahang nakataob para sa isang manlalaro; ang community cards (Flop, Turn, River) ay nakaharap sa gitna at pinaghahatian ng lahat.",
+      "example": "Sa Omaha, may 4 hole cards ka at dapat mong isama ang eksaktong 2 nito sa 3 community cards."
+    },
+    "side-pot": {
+      "term": "All-In at Side Pot",
+      "definition": "Kapag itinaya ng manlalarong kapos sa chips ang lahat (All-In), bubuo ito ng Main Pot na maaari niyang mapanalunan, habang ang mas maraming chips ay nagpapatuloy sa hiwalay na Side Pot.",
+      "example": "All-in si A sa 100 chips; nagtaya pa sina B at C ng 200 sa Side Pot na sila lang ang puwedeng manalo."
+    },
+    "straddle": {
+      "term": "Straddle (Dobleng Blind)",
+      "definition": "Opsyonal na blind bet (karaniwang 2× ng Big Blind) na inilalapag ng katabi sa kaliwa ng Big Blind bago tingnan ang baraha para palakihin ang taya at huling kumilos sa preflop.",
+      "example": "Sa 10/20 na blind, ang 40-chip na straddle ay nagdodoble ng pusta sa round na iyon."
+    },
+    "run-it-twice": {
+      "term": "Run It Twice (Dalawang Latag)",
+      "definition": "Opsyon sa poker kapag all-in na ang lahat bago ang river: dalawang beses ilalatag ang natitirang community cards at bawat board ay may tig-kalahati ng pot.",
+      "example": "Kung nanalo ka sa Board 1 at naka-flush ang kalaban sa Board 2, hati kayo 50/50 sa pot."
+    },
+    "lowball": {
+      "term": "Lowball (A–5 vs. 2–7)",
+      "definition": "Mga poker na pinakamababang kamay ang panalo. Sa A–5 lowball, mababa ang Ace at hindi nakakasira ang straight/flush (pinakamalakas: A-2-3-4-5). Sa 2–7, mataas ang Ace at talo ang straight/flush (pinakamalakas: 7-5-4-3-2 offsuit).",
+      "example": "Sa 2-to-7 Triple Draw, ang magkakaibang suit na 7-5-4-3-2 ang hindi matatalong 'Number One'."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo Split (8-or-Better)",
+      "definition": "Hating pot kung saan kalahati ay sa pinakamalakas na High hand at kalahati sa pinakamababang Low hand (5 magkakaibang baraha na 8 pababa). Kung walang Low, buong pot ang nakukuha ng High.",
+      "example": "Sa Omaha Hi-Lo, ang A-2 ay malakas sa 'wheel' (A-2-3-4-5) habang puwede ring habulin ang mataas na flush."
+    },
+    "showdown": {
+      "term": "Showdown (Bukasan ng Baraha)",
+      "definition": "Huling pagbubukas ng baraha matapos ang pinakahuling tayaan upang ikumpara ang mga kamay at ibigay ang pot. Nananatiling lihim ang mga nag-fold.",
+      "example": "Kapag nag-fold lahat sa taya sa river, walang showdown at panalo agad ang tumaya."
+    },
+    "meld": {
+      "term": "Meld / Bahay (Set at Straight)",
+      "definition": "Valid na kombinasyon ng baraha sa rummy: Set/Trio (3 o 4 na magkaparehong numero sa ibang suit) o Run/Escalera (3+ magkakasunod na baraha ng iisang suit).",
+      "example": "Ang 7♠-7♥-7♦ ay Set; ang 9♣-10♣-J♣-Q♣ ay Escalera o Run."
+    },
+    "pure-sequence": {
+      "term": "Purong Escalera (Pure Sequence)",
+      "definition": "Magkakasunod na baraha ng iisang suit na walang kahit anong Joker o wild card—kinakailangan upang makapag-deklara sa Indian Rummy.",
+      "example": "Ang 4♥-5♥-6♥ ay pure sequence; ang 4♥-Joker-6♥ ay impure."
+    },
+    "deadwood": {
+      "term": "Deadwood (Natirang Baraha)",
+      "definition": "Mga walang kapares na barahang natira sa kamay na hindi kabilang sa anumang Set o Run. Karaniwang 10 puntos ang face cards at 1 ang Ace.",
+      "example": "Sa Gin Rummy, puwede kang mag-Knock lamang kapag 10 puntos pababa ang iyong deadwood."
+    },
+    "knock-gin": {
+      "term": "Knock at Gin",
+      "definition": "Pagtatapos ng deal sa Gin Rummy kapag abot sa limit (karaniwang 10) ang deadwood. Ang 0 deadwood ay 'Gin' na may +25 bonus at bawal mag-sapaw ang kalaban.",
+      "example": "Kung isang 3♦ na lang ang walang pares, maaari kang mag-Knock nang may 3 deadwood."
+    },
+    "undercut": {
+      "term": "Undercut (Balik-Panalo)",
+      "definition": "Kapag ang kalaban sa Gin Rummy ay nakapagtapos ng deadwood na kapantay o MAS MABABA kaysa sa nag-Knock, kaya siya ang nananalo plus Undercut bonus (karaniwang +25).",
+      "example": "Nag-knock si Ana na may 8; nag-sapaw si Ben kaya bumaba sa 6 at nakuha ang Undercut bonus plus 2 puntos."
+    },
+    "lay-off": {
+      "term": "Sapaw / Laying Off",
+      "definition": "Pagdadagdag ng solong baraha mula sa iyong kamay sa mga nakababa nang meld sa mesa (iyo man o sa kalaban) upang bawasan ang iyong deadwood.",
+      "example": "Kung may 6♠-7♠-8♠ sa mesa, maaari mong isapaw ang 5♠ o 9♠ mo rito."
+    },
+    "canasta": {
+      "term": "Canasta (Natural vs. Dirty)",
+      "definition": "Kumpletong 7-barahang meld ng parehong numero sa Canasta. Ang Natural (Pulang) Canasta ay walang wild card (+500 pts); ang Mixed/Dirty (Itim) ay may wild 2s o Joker (+300 pts).",
+      "example": "Kailangang makabuo ng kahit isang Canasta bago makapagtapos ang inyong tambalan."
+    },
+    "crib": {
+      "term": "The Crib (Ekstrang Kamay ng Dealer)",
+      "definition": "Bonus na 4-barahang kamay ng Dealer sa Cribbage na binubuo mula sa mga itinapong baraha ng bawat manlalaro sa simula ng round.",
+      "example": "Iniiwasan ng mga hindi dealer na magtapon ng 5 o pares sa Crib ng Dealer."
+    },
+    "pegging-go": {
+      "term": "Pegging at 'Go'",
+      "definition": "Yugto ng Cribbage kung saan salitan ang paglapag hanggang 31, at agad may puntos ang 15 (+2), pares, sunod-sunod, at eksaktong 31 (+2). Kung hindi na makapaglapag, sabihin ang 'Go' (+1 sa huling naglapag).",
+      "example": "Ang paglapag ng 7 sa ibabaw ng 8 ay eksaktong 15 para sa 2 puntos agad."
+    },
+    "muggins": {
+      "term": "Muggins (Agaw-Puntos)",
+      "definition": "Opsyonal na lumang patakaran sa Cribbage kung saan puwedeng sumigaw ng 'Muggins!' ang kalaban upang kunin ang mga puntos na nakaligtaan mong bilangin.",
+      "example": "Kung nakalimutan mong bilangin ang isang 15-2 sa kamay mo, makukuha ng kalaban ang 2 puntos na iyon."
+    },
+    "skunk": {
+      "term": "Skunk at Double Skunk",
+      "definition": "Tambak na panalo sa 121-puntong Cribbage: kapag wala pang 91 ang kalaban, Skunk ito (2 panalo); kapag wala pang 61, Double Skunk (4 panalo).",
+      "example": "Ang pag-abot sa 121 habang nasa 84 pa lang ang kalaban ay isang Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Sweep / Limas-Mesa (Scopa / Seep)",
+      "definition": "Pagkuha sa lahat ng natitirang baraha sa gitna ng mesa sa isang galaw sa mga fishing game tulad ng Scopa, Basra, o Seep para sa espesyal na bonus.",
+      "example": "Ang paglapag ng 9 upang kunin ang natitirang 4 at 5 sa mesa ay isang Scopa (+1 pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku at Koi-Koi",
+      "definition": "Sa Hanafuda Koi-Koi ng Hapon, ang 'Yaku' ay kombinasyon ng mga nakuhang barahang bulaklak. Kapag nakabuo ka, puwede kang tumigil o sumigaw ng 'Koi-Koi!' para sa mas malaking iskor—ngunit zero ka kapag naunahan ka ng kalaban.",
+      "example": "Ang Sake Cup (Setyembre) at Cherry Curtain (Marso) ay bumubuo ng 5-puntong Hanami-zake Yaku."
+    },
+    "shedding-climbing": {
+      "term": "Shedding vs. Climbing (Ubusan vs. Akyatan)",
+      "definition": "Sa Shedding (Crazy Eights, Color Shift), ubusan ito sa pamamagitan ng pagtugma sa suit, kulay, o numero. Sa Climbing (Pusoy Dos, Big Two, Dou Dizhu), kailangan mong talunin ang naunang baraha o kombinasyon hanggang mag-pass ang lahat.",
+      "example": "Sa Pusoy Dos, tinatalo ng 2♠ ang Ace, at ang full house ay matatalo lang ng mas mataas na full house, four of a kind na may isang baraha, o straight flush."
+    },
+    "revolution": {
+      "term": "Revolution (Baligtaran ng Lakas)",
+      "definition": "Sikat na house rule sa Daifugo/President kung saan ang paglapag ng apat na magkaparehong baraha ay nagbabaligtad ng buong ranggo—ang mababang 3 ay nagiging pinakamalakas.",
+      "example": "Kapag naglapag ng apat na 6, magkakaroon ng Revolution kaya tatalunin ng 3 ang 2."
+    }
+  }
+}

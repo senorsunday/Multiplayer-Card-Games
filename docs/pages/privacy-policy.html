@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Multiplayer Card Games</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8faf9;
+      --card: #ffffff;
+      --text: #16211c;
+      --muted: #52635b;
+      --accent: #146c43;
+      --border: #d7e2dc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1713;
+        --card: #16211c;
+        --text: #edf4f0;
+        --muted: #9eb3a8;
+        --accent: #52c98f;
+        --border: #26382f;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 26px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    h1 { margin-top: 0; font-size: 1.9rem; }
+    h2 { margin-top: 1.8rem; font-size: 1.25rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { margin-top: 1.2rem; font-size: 1.05rem; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.2rem; }
+    .pill {
+      display: inline-block;
+      background: rgba(20, 108, 67, 0.12);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 10px; border: 1px solid var(--border); vertical-align: top; }
+    th { background: rgba(20, 108, 67, 0.08); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+    a { color: var(--accent); }
+    footer { margin-top: 28px; color: var(--muted); font-size: 0.86rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card">
+      <div class="pill">Zero Ads • Zero Tracking • Zero User Accounts • Free &amp; Open Source</div>
+      <h1>Privacy Policy — Multiplayer Card Games</h1>
+      <div class="meta">
+        <strong>Effective Date:</strong> December 2026 &nbsp;|&nbsp;
+        <strong>Developer:</strong> [DEVELOPER_NAME] &nbsp;|&nbsp;
+        <strong>Package:</strong> <code>com.cardgames.app</code><br />
+        <strong>Contact:</strong> <a href="mailto:[PRIVACY_CONTACT_EMAIL]">[PRIVACY_CONTACT_EMAIL]</a> &nbsp;|&nbsp;
+        <strong>Source:</strong> <a href="https://github.com/senorsunday/Multiplayer-Card-Games">github.com/senorsunday/Multiplayer-Card-Games</a>
+      </div>
+
+      <p>
+        Multiplayer Card Games is a free, MIT-licensed, offline-first card game application. We have
+        <strong>no intent to collect, sell, rent, or monetize user data</strong>. The app contains
+        <strong>no advertisements, no in-app purchases, no real-money gambling, no behavioral analytics or tracking SDKs, and no central user accounts</strong>.
+      </p>
+
+      <h2>1. Data Stored Locally on Your Device</h2>
+      <p>All app data is stored locally in your Android device's private application storage:</p>
+      <ul>
+        <li><strong>Player Profile:</strong> Your chosen display name, avatar badge color, and a locally generated Ed25519 cryptographic keypair used to sign multiplayer actions and authenticate peer encryption keys without central accounts. Your Ed25519 private key and optional TURN password are encrypted at rest with <strong>Android Keystore (AES-256-GCM)</strong> inside <code>mcg_secrets/</code>.</li>
+        <li><strong>Gameplay &amp; Preferences:</strong> Saved custom Rulesets, favorite games, custom game names, paused Matches, Deal replay history, local win/loss statistics, accessibility/theme/language/screen-privacy preferences, and optional custom relay/STUN/TURN server URLs.</li>
+      </ul>
+      <p>We do not have access to this data. You can rotate your Ed25519 key or erase all local data anytime in <strong>Profile &amp; Settings &rarr; Privacy, Security &amp; Discovery</strong>, or via Android Settings (Clear Data / Uninstall).</p>
+
+      <h3>Optional Android Auto Backup</h3>
+      <p>
+        The app permits standard Android OS Auto Backup (<code>android:allowBackup="true"</code>) for non-secret gameplay files (<code>mcg_store/</code>) if Android Backup is enabled in system settings. Device-bound secrets (<code>mcg_secrets/</code>, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are <strong>explicitly excluded</strong> from cloud backup and device transfer via <code>data_extraction_rules.xml</code> and <code>full_backup_content.xml</code>.
+      </p>
+
+      <h2>2. Optional Multiplayer &amp; Network Connections</h2>
+      <p>Solo AI, Pass-and-Play, Split-Table, and browsing the <strong>Lobbies</strong> tab make <strong>zero network or radio requests by default</strong>. Connections occur only when you explicitly initiate them or opt in:</p>
+      <ul>
+        <li><strong>Lobbies Public Room Directory (<code>GET /rooms</code> — Off by Default):</strong> Automatic online room refresh is <strong>off by default</strong>. Only when you tap Refresh or enable Auto-refresh in Settings does the app send a read-only HTTPS <code>GET /rooms</code> request (with no user ID or personal profile data) to list open public rooms.</li>
+        <li><strong>Internet P2P (6-Character Room Codes &amp; Direct Links):</strong> Connects over TLS (<code>wss://</code>, enforced by Android Network Security Config) to our stateless, open-source Go WebSocket relay on <strong>Fly.io</strong> (<code>wss://multiplayer-card-games-signaling.fly.dev/ws</code>) or any self-hosted relay URL you configure. Messages are end-to-end encrypted using <strong>Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM</strong> with Trust-On-First-Use (TOFU) key pinning: keys seen on first contact are trusted without an out-of-band check. The app does not yet show per-peer safety codes, so it cannot detect a compromised relay substituting peer identities on first contact. Rooms exist in RAM only and expire automatically after 60 minutes of inactivity; our Go relay maintains no database and writes no IP, room-code, or move logs, holding client IPs strictly in RAM for token-bucket rate limiting (pruned after 60 minutes). At the hosting layer, Fly.io's edge proxy still processes your IP address during TLS termination and routing under Fly.io's Privacy Policy. Public rooms transiently list your chosen display name, game preset, seat count, and room code on <code>GET /rooms</code> while open. For direct peer NAT traversal (<code>MCG2</code> links), the app queries Google's public STUN servers (<code>stun:stun.l.google.com:19302</code> / <code>stun:stun1.l.google.com:19302</code>), which transiently observe your IP address under Google's Privacy Policy.</li>
+        <li><strong>Same Wi-Fi (LAN) &amp; Offline Nearby (Bluetooth / Wi-Fi Direct):</strong> Automatic scanning is <strong>off by default</strong>. Scanning runs only when you explicitly tap Scan or enable Auto-Scan and grant Android permissions. Nearby Connections uses Google Play Services Nearby under Google's Privacy Policy.</li>
+        <li><strong>Local Wi-Fi Browser Host:</strong> Runs a temporary local-network HTTP/1.1 + long-poll server directly on your device (bound to your local Wi-Fi interface and rejecting non-local client IPs) protected by a random <strong>4-digit table PIN</strong>, same-origin policy, and strict Content-Security-Policy headers so guests on the same Wi-Fi can join in a browser without installing a custom certificate. Because local browser traffic uses HTTP on your Wi-Fi, use Browser Host only on <strong>trusted private Wi-Fi</strong> (or use app-to-app E2E-encrypted LAN/USB/Internet modes on untrusted networks). Traffic never leaves your local Wi-Fi.</li>
+        <li><strong>Direct USB Cable Multiplayer:</strong> Exchanges game messages directly over a physical USB-C cable with zero internet traffic.</li>
+        <li><strong>Offline Turn-by-Turn Sync (QR, NFC, Audio/UHF Modem, SMS/Messaging) &amp; Clipboard:</strong> QR codes, NFC taps (auto-expiring after 2 minutes), and acoustic FSK audio operate directly between devices without servers. Audio is processed in memory only and never recorded or uploaded. Messaging share opens Android's standard share sheet; the app never reads your SMS inbox or contacts. Clipboard access happens strictly when you tap explicit Copy/Paste buttons and never uploads clipboard contents.</li>
+        <li><strong>External Historical Links:</strong> Optional bibliographic citations in Game History open in your system browser only when tapped.</li>
+      </ul>
+
+      <h2>3. Device Permissions</h2>
+      <p>Every sensitive permission is optional and requested only when you use the corresponding feature:</p>
+      <table>
+        <thead>
+          <tr><th>Permission</th><th>When Requested</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Nearby Wi-Fi / Bluetooth</strong> (including legacy <code>BLUETOOTH</code> / <code>BLUETOOTH_ADMIN</code> on Android &le; 11)</td>
+            <td>Manual Scan, Auto-Scan toggle, or LAN/Nearby host/join</td>
+            <td>Discover and connect to nearby peers over local Wi-Fi or Bluetooth (<code>neverForLocation</code> on Android 12+).</td>
+          </tr>
+          <tr>
+            <td><strong>Location</strong> (<code>ACCESS_FINE_LOCATION</code> &amp; <code>ACCESS_COARSE_LOCATION</code>, Android 12L / API 32 &amp; below only)</td>
+            <td>LAN/Nearby scan on Android 12L or older</td>
+            <td>Required by older Android OS versions for local radio discovery. GPS coordinates are never read, stored, or shared, and location is never requested on Android 13+.</td>
+          </tr>
+          <tr>
+            <td><strong>Camera</strong></td>
+            <td>Opening the in-app QR scanner</td>
+            <td>Decode invite, ruleset, or turn QR codes locally in memory; frames are never saved or uploaded.</td>
+          </tr>
+          <tr>
+            <td><strong>Microphone</strong></td>
+            <td>Tapping Listen in Audio/UHF Join or Turn Sync</td>
+            <td>Demodulate acoustic FSK turn/invite bursts in memory; audio is never recorded, saved, or uploaded.</td>
+          </tr>
+          <tr>
+            <td><strong>Notifications</strong> (Android 13+)</td>
+            <td>Starting Local Wi-Fi Browser Host</td>
+            <td>Show the ongoing foreground service notification (<code>Multiplayer Card Games — Web Host</code>, with one-tap <strong>Stop Host</strong>) while browser hosting is active.</td>
+          </tr>
+          <tr>
+            <td><strong>NFC &amp; USB Accessory</strong></td>
+            <td>Using NFC Tap or USB cable play</td>
+            <td>Exchange invite or turn payloads directly with a tapped or cabled device.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4. Virtual Play-Chips &amp; No Real-Money Gambling</h2>
+      <p>
+        Poker, Blackjack, Baccarat, and similar games use strictly virtual <strong>Play-Chips</strong> with zero monetary value. There is no real-money wagering, no in-app purchasing, and no real-world prizes or cash-out.
+      </p>
+
+      <h2>5. Children's Privacy</h2>
+      <p>
+        Multiplayer Card Games is intended for an <strong>18+</strong> audience (due to simulated casino card games using virtual Play-Chips) and is not directed to children under 13 (or the applicable age of digital consent). We do not knowingly collect personal information from children.
+      </p>
+
+      <h2>6. Data Retention &amp; Deletion</h2>
+      <p>
+        Because we maintain no user accounts or cloud databases, you can delete all local data anytime in-app via <strong>Profile &amp; Settings &rarr; Privacy, Security &amp; Discovery &rarr; Erase All Local Data</strong>, via <strong>Android Settings &rarr; Apps &rarr; Multiplayer Card Games &rarr; Storage &rarr; Clear Data</strong>, or by uninstalling the app. You can also rotate your Ed25519 key anytime in-app. Ephemeral relay rooms are automatically wiped from RAM after 60 minutes of inactivity.
+      </p>
+
+      <h2>7. Contact</h2>
+      <p>
+        For privacy questions or support, contact <strong>[DEVELOPER_NAME]</strong> at
+        <a href="mailto:[PRIVACY_CONTACT_EMAIL]">[PRIVACY_CONTACT_EMAIL]</a> or open an issue at
+        <a href="https://github.com/senorsunday/Multiplayer-Card-Games/issues">github.com/senorsunday/Multiplayer-Card-Games/issues</a>.
+      </p>
+    </article>
+    <footer>
+      Multiplayer Card Games &bull; MIT License &bull; Independent open-source project
+    </footer>
+  </main>
+</body>
+</html>

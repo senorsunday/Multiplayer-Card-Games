@@ -1,0 +1,5009 @@
+{
+  "locale": "zh",
+  "presetCount": 310,
+  "facets": {
+    "difficulty": {
+      "Easy": "简单",
+      "Medium": "中等",
+      "Hard": "困难",
+      "Expert": "专家"
+    },
+    "sessionLength": {
+      "Quick (<10 min)": "快速 (<10分钟)",
+      "Short (10–20 min)": "较短 (10–20分钟)",
+      "Medium (20–30 min)": "中等 (20–30分钟)",
+      "Long (30–60 min)": "较长 (30–60分钟)",
+      "Extended (60+ min)": "超长 (60+分钟)"
+    },
+    "playerCount": {
+      "2 Players": "2人",
+      "3 Players": "3人",
+      "4 Players": "4人",
+      "5 Players": "5人",
+      "6 Players": "6人",
+      "7+ Players": "7人以上"
+    },
+    "region": {
+      "Global": "全球",
+      "North America": "北美",
+      "Western Europe": "西欧",
+      "Central/Eastern Europe": "中东欧",
+      "Mediterranean": "地中海",
+      "East Asia": "东亚",
+      "South Asia": "南亚",
+      "Middle East": "中东",
+      "Latin America": "拉丁美洲",
+      "Africa": "非洲"
+    },
+    "minAge": {
+      "4+": "4岁以上",
+      "6+": "6岁以上",
+      "8+": "8岁以上",
+      "10+": "10岁以上",
+      "13+": "13岁以上",
+      "18+": "18岁以上"
+    }
+  },
+  "presets": {
+    "agonia-greek": {
+      "displayName": "Agonia (Greek Action Shedding)",
+      "summary": "源自地中海的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Agonia (Greek Action Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于地中海的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Agonia (Greek Action Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "all-fours": {
+      "displayName": "All Fours (Seven Up / High-Low-Jack)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《All Fours (Seven Up / High-Low-Jack)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《All Fours (Seven Up / High-Low-Jack)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "aluette-signals": {
+      "displayName": "Aluette (48-Card Secret-Signal Partnership)",
+      "summary": "源自西欧的经典吹牛与社交纸牌游戏（4人，使用latin_48），还原地道牌桌规则。",
+      "objective": "在《Aluette (48-Card Secret-Signal Partnership)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于西欧的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Aluette (48-Card Secret-Signal Partnership)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "anaconda-poker": {
+      "displayName": "Anaconda (Pass the Trash)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Anaconda (Pass the Trash)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Anaconda (Pass the Trash)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "andar-bahar": {
+      "displayName": "Andar Bahar (Katti / Mangatha)",
+      "summary": "源自南亚的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Andar Bahar (Katti / Mangatha)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于南亚的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Andar Bahar (Katti / Mangatha)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "arlington-rummy": {
+      "displayName": "Arlington (No-Discard 7-Hand Rummy)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Arlington (No-Discard 7-Hand Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Arlington (No-Discard 7-Hand Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "authors-literature": {
+      "displayName": "Literature (Half-Suit Team Deduction)",
+      "summary": "源自西欧的经典吹牛与社交纸牌游戏（6–8人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Literature (Half-Suit Team Deduction)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于西欧的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Literature (Half-Suit Team Deduction)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "baccarat-punto-banco": {
+      "displayName": "百家乐",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "badugi": {
+      "displayName": "Badugi",
+      "summary": "源自东亚的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Badugi》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于东亚的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Badugi》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "baloot": {
+      "displayName": "巴鲁特 (Baloot)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "barbu": {
+      "displayName": "胡子牌 (Barbu)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "baseball-poker": {
+      "displayName": "Baseball Poker (3s & 9s Wild + 4s Extra Card)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Baseball Poker (3s & 9s Wild + 4s Extra Card)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Baseball Poker (3s & 9s Wild + 4s Extra Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "basra": {
+      "displayName": "巴斯拉捕牌",
+      "summary": "通过手牌与桌面牌配对捕牌的传统桌游玩法。",
+      "objective": "捕获桌面高分牌与经典牌型，率先取得高分优势。",
+      "turnFlow": "打出与桌面牌相匹配的手牌将其收入囊中，无法捕获则留在桌面。",
+      "scoringSummary": "根据捕获的特殊牌、数量优势及清台奖励累计得分。",
+      "history": "横跨地中海、中东与东亚的古老经典牌戏流派。",
+      "funFact": "留意桌面留牌，避免给对手送出轻松清台或成型的机会。",
+      "tutorialStepTitles": [
+        "开局摆牌",
+        "配对捕牌",
+        "牌型与清台",
+        "局末计分",
+        "攻防策略"
+      ]
+    },
+    "batak-turkish": {
+      "displayName": "Batak (Turkish Spades Bidding)",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Batak (Turkish Spades Bidding)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Batak (Turkish Spades Bidding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "beggar-my-neighbor": {
+      "displayName": "Beggar-My-Neighbor (Strip Jack Naked)",
+      "summary": "源自西欧的经典实时反应与战争纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Beggar-My-Neighbor (Strip Jack Naked)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于西欧的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Beggar-My-Neighbor (Strip Jack Naked)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "belote": {
+      "displayName": "贝洛特 (Belote)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "belote-algerian": {
+      "displayName": "Belote Algérienne (Maghreb Café)",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（2–4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Belote Algérienne (Maghreb Café)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Belote Algérienne (Maghreb Café)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bezique": {
+      "displayName": "Bézique",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Bézique》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bézique》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bhabhi-thulla": {
+      "displayName": "Bhabhi / Thulla (Get Away)",
+      "summary": "源自南亚的经典吹牛与社交纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Bhabhi / Thulla (Get Away)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于南亚的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bhabhi / Thulla (Get Away)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bid-whist": {
+      "displayName": "叫牌惠斯特",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "big-two": {
+      "displayName": "锄大地（大老二）",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "biriba-greek": {
+      "displayName": "Biriba (Greek Bonus-Suit Buraco)",
+      "summary": "源自地中海的经典拉米与组牌纸牌游戏（2–4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Biriba (Greek Bonus-Suit Buraco)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于地中海的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Biriba (Greek Bonus-Suit Buraco)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bisca": {
+      "displayName": "Bisca (Portuguese & Brazilian Briscola)",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Bisca (Portuguese & Brazilian Briscola)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bisca (Portuguese & Brazilian Briscola)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bismarck-swedish": {
+      "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
+      "summary": "源自西欧的经典综合多合约纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Bismarck (Nordic Trick-Quota Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于西欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bismarck (Nordic Trick-Quota Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "blackjack": {
+      "displayName": "二十一点 (Blackjack)",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "bolivia-canasta": {
+      "displayName": "Bolivia (Triple-Deck Wild Canasta)",
+      "summary": "源自南亚的经典拉米与组牌纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Bolivia (Triple-Deck Wild Canasta)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于南亚的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bolivia (Triple-Deck Wild Canasta)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "booray-bourre": {
+      "displayName": "Booray (Bourré)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Booray (Bourré)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Booray (Bourré)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bouillotte": {
+      "displayName": "Bouillotte (18th-Century French Vying)",
+      "summary": "源自西欧的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Bouillotte (18th-Century French Vying)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于西欧的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bouillotte (18th-Century French Vying)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "briscola": {
+      "displayName": "布里斯科拉",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "buck-euchre": {
+      "displayName": "Buck Euchre / Dirty Clubs",
+      "summary": "源自北美的经典吃墩类纸牌游戏（3–4人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Buck Euchre / Dirty Clubs》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Buck Euchre / Dirty Clubs》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bull-poker": {
+      "displayName": "Bull Poker (High-Low Roll-Your-Own Stud)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Bull Poker (High-Low Roll-Your-Own Stud)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bull Poker (High-Low Roll-Your-Own Stud)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "bura-thirty-one": {
+      "displayName": "Bura (Ukrainian 31-Point Multi-Card Ace-Ten)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（2–3人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "按照《Bura (Ukrainian 31-Point Multi-Card Ace-Ten)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Bura (Ukrainian 31-Point Multi-Card Ace-Ten)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "buraco": {
+      "displayName": "Buraco",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Buraco》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Buraco》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cabo-cambio": {
+      "displayName": "Cambio / Tamalou",
+      "summary": "源自西欧的经典记忆与网格纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Cambio / Tamalou》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于西欧的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cambio / Tamalou》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cacho-brisca-puerto-rico": {
+      "displayName": "Brisca Boricua (Caribbean Brisca)",
+      "summary": "源自拉丁美洲的经典吃墩类纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Brisca Boricua (Caribbean Brisca)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于拉丁美洲的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Brisca Boricua (Caribbean Brisca)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "california-jack": {
+      "displayName": "California Jack",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《California Jack》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《California Jack》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "california-speed": {
+      "displayName": "California Speed",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《California Speed》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《California Speed》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "call-break": {
+      "displayName": "叫墩王 (Call Break)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "calypso": {
+      "displayName": "Calypso (Trinidadian Personal-Trump Classic)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Calypso (Trinidadian Personal-Trump Classic)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Calypso (Trinidadian Personal-Trump Classic)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "canadian-salad": {
+      "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
+      "summary": "源自北美的经典综合多合约纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Canadian Salad (6-Hand Avoidance Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于北美的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Canadian Salad (6-Hand Avoidance Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "canasta": {
+      "displayName": "卡纳斯塔",
+      "summary": "通过摸牌与弃牌组成刻子、顺子的经典拉米合牌玩法。",
+      "objective": "将手牌组成有效牌组，以最少散牌率先胡牌或摊牌。",
+      "turnFlow": "每回合从牌堆或弃牌堆摸一张牌，理牌或亮出组合后打出一张。",
+      "scoringSummary": "按对手未成组散牌点数计算本局得分。",
+      "history": "兼具记牌与组合艺术的经典世界牌戏。",
+      "funFact": "留意对手从弃牌堆捡走的牌，避免放炮或送出关键张。",
+      "tutorialStepTitles": [
+        "摸牌与弃牌",
+        "刻子与顺子",
+        "亮牌与搭牌",
+        "摊牌计分",
+        "防守思路"
+      ]
+    },
+    "capsa-banting": {
+      "displayName": "Capsa Banting (Indonesian Big Two)",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Capsa Banting (Indonesian Big Two)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Capsa Banting (Indonesian Big Two)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "casino": {
+      "displayName": "Casino (Cassino)",
+      "summary": "源自北美的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Casino (Cassino)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于北美的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Casino (Cassino)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "casino-south-africa": {
+      "displayName": "South African Casino (Big Build)",
+      "summary": "源自非洲的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《South African Casino (Big Build)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于非洲的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《South African Casino (Big Build)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "casita-robada": {
+      "displayName": "Stealing Bundles (Casita Robada / Rubamazzo)",
+      "summary": "源自北美的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Stealing Bundles (Casita Robada / Rubamazzo)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于北美的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Stealing Bundles (Casita Robada / Rubamazzo)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cassino-build": {
+      "displayName": "造堆卡西诺",
+      "summary": "通过手牌与桌面牌配对捕牌的传统桌游玩法。",
+      "objective": "捕获桌面高分牌与经典牌型，率先取得高分优势。",
+      "turnFlow": "打出与桌面牌相匹配的手牌将其收入囊中，无法捕获则留在桌面。",
+      "scoringSummary": "根据捕获的特殊牌、数量优势及清台奖励累计得分。",
+      "history": "横跨地中海、中东与东亚的古老经典牌戏流派。",
+      "funFact": "留意桌面留牌，避免给对手送出轻松清台或成型的机会。",
+      "tutorialStepTitles": [
+        "开局摆牌",
+        "配对捕牌",
+        "牌型与清台",
+        "局末计分",
+        "攻防策略"
+      ]
+    },
+    "chahar-barg-persian": {
+      "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Haft Khaj (Persian Seven-of-Clubs Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Haft Khaj (Persian Seven-of-Clubs Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cheat": {
+      "displayName": "吹牛（质疑）",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "chinchon": {
+      "displayName": "Chinchón (Conga)",
+      "summary": "源自地中海的经典拉米与组牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Chinchón (Conga)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于地中海的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Chinchón (Conga)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "chinese-poker": {
+      "displayName": "十三水（十三张）",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "chkobba-tunisian": {
+      "displayName": "Chkobba (Tunisian National Fishing)",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Chkobba (Tunisian National Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Chkobba (Tunisian National Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cinch-double-pedro": {
+      "displayName": "Cinch (High Five / Double Pedro)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Cinch (High Five / Double Pedro)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cinch (High Five / Double Pedro)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cincinnati-liz": {
+      "displayName": "Cincinnati Liz (Wild-Center 5+5 Poker)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Cincinnati Liz (Wild-Center 5+5 Poker)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cincinnati Liz (Wild-Center 5+5 Poker)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cinquillo-spanish": {
+      "displayName": "西班牙排五",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "classic-rummy-500": {
+      "displayName": "拉米 500",
+      "summary": "通过摸牌与弃牌组成刻子、顺子的经典拉米合牌玩法。",
+      "objective": "将手牌组成有效牌组，以最少散牌率先胡牌或摊牌。",
+      "turnFlow": "每回合从牌堆或弃牌堆摸一张牌，理牌或亮出组合后打出一张。",
+      "scoringSummary": "按对手未成组散牌点数计算本局得分。",
+      "history": "兼具记牌与组合艺术的经典世界牌戏。",
+      "funFact": "留意对手从弃牌堆捡走的牌，避免放炮或送出关键张。",
+      "tutorialStepTitles": [
+        "摸牌与弃牌",
+        "刻子与顺子",
+        "亮牌与搭牌",
+        "摊牌计分",
+        "防守思路"
+      ]
+    },
+    "clockwork-race": {
+      "displayName": "Clockwork Race (13-Hour Tableau)",
+      "summary": "源自西欧的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Clockwork Race (13-Hour Tableau)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于西欧的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Clockwork Race (13-Hour Tableau)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "coiffeur-jass": {
+      "displayName": "Coiffeur Jass",
+      "summary": "源自西欧的经典综合多合约纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Coiffeur Jass》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于西欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Coiffeur Jass》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "coinche": {
+      "displayName": "Coinche (Belote Contrée)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Coinche (Belote Contrée)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Coinche (Belote Contrée)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "color-shift": {
+      "displayName": "变色龙（四色动作牌）",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "commodity-pit": {
+      "displayName": "Commodity Exchange (Trading Floor)",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（3–12人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Commodity Exchange (Trading Floor)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Commodity Exchange (Trading Floor)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "concentration-pairs": {
+      "displayName": "Memory Pairs (Shinkei-Suijaku)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Memory Pairs (Shinkei-Suijaku)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Memory Pairs (Shinkei-Suijaku)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "conquian": {
+      "displayName": "Conquián",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Conquián》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Conquián》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "continental-rummy": {
+      "displayName": "Continental / May I? Rummy",
+      "summary": "源自拉丁美洲的经典拉米与组牌纸牌游戏（3–8人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Continental / May I? Rummy》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于拉丁美洲的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Continental / May I? Rummy》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "contract-bridge": {
+      "displayName": "桥牌",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "contract-rummy": {
+      "displayName": "Contract / Shanghai Rummy",
+      "summary": "源自地中海的经典拉米与组牌纸牌游戏（3–8人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Contract / Shanghai Rummy》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于地中海的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Contract / Shanghai Rummy》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "court-intrigue": {
+      "displayName": "Court Intrigue (15-Card)",
+      "summary": "源自全球的经典吹牛与社交纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Court Intrigue (15-Card)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于全球的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Court Intrigue (15-Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "crazy-eights": {
+      "displayName": "疯狂八点",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "crazy-pineapple": {
+      "displayName": "Pineapple & Crazy Pineapple",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pineapple & Crazy Pineapple》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pineapple & Crazy Pineapple》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cribbage": {
+      "displayName": "克里比奇",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "cribbage-three-hand": {
+      "displayName": "Three-Hand Cribbage (Cutthroat 121)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Three-Hand Cribbage (Cutthroat 121)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Three-Hand Cribbage (Cutthroat 121)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "crown-57": {
+      "displayName": "Crown 57",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用four_suit_rook_57），还原地道牌桌规则。",
+      "objective": "按照《Crown 57》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Crown 57》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "csapd-le-csacsi": {
+      "displayName": "Csapd le Csacsi (Drop It, Donkey!)",
+      "summary": "源自西欧的经典吹牛与社交纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Csapd le Csacsi (Drop It, Donkey!)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于西欧的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Csapd le Csacsi (Drop It, Donkey!)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cuarenta-ecuador": {
+      "displayName": "Cuarenta (Ecuadorian National 40-Card)",
+      "summary": "源自拉丁美洲的经典钓鱼与抓牌纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Cuarenta (Ecuadorian National 40-Card)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于拉丁美洲的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cuarenta (Ecuadorian National 40-Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cuckoo": {
+      "displayName": "Cuckoo / Chase the Ace",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（3–16人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Cuckoo / Chase the Ace》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cuckoo / Chase the Ace》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "cucumber-agurk": {
+      "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Cucumber / Agurk (Nordic Last-Trick Avoidance)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cucumber / Agurk (Nordic Last-Trick Avoidance)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "custom-medley": {
+      "displayName": "Custom Medley",
+      "summary": "源自北美的经典综合多合约纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Custom Medley》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于北美的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Custom Medley》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "daifugo-tycoon": {
+      "displayName": "Daifugō / Daihinmin (Japanese Tycoon)",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Daifugō / Daihinmin (Japanese Tycoon)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Daifugō / Daihinmin (Japanese Tycoon)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "dam-cameroon": {
+      "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
+      "summary": "源自非洲的经典记忆与网格纸牌游戏（2–4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Dam (Cameroonian 3-Quartet Exchange)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于非洲的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Dam (Cameroonian 3-Quartet Exchange)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "deberts-kharkiv": {
+      "displayName": "Deberts (Kharkiv / Odesa Klabor)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（2–4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Deberts (Kharkiv / Odesa Klabor)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Deberts (Kharkiv / Odesa Klabor)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "deuce-to-seven-triple-draw": {
+      "displayName": "2-7 Triple Draw Lowball",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《2-7 Triple Draw Lowball》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《2-7 Triple Draw Lowball》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "devyatka-ukrainian-nine": {
+      "displayName": "Devyatka (Ukrainian 36-Card Nine)",
+      "summary": "源自中东欧的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Devyatka (Ukrainian 36-Card Nine)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于中东欧的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Devyatka (Ukrainian 36-Card Nine)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "dhumbal-jhyap": {
+      "displayName": "Dhumbal / Jhyap (Nepali Low-Hand Showdown)",
+      "summary": "源自南亚的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Dhumbal / Jhyap (Nepali Low-Hand Showdown)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于南亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Dhumbal / Jhyap (Nepali Low-Hand Showdown)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "doppelkopf": {
+      "displayName": "Doppelkopf",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（4人，使用doubled_48），还原地道牌桌规则。",
+      "objective": "按照《Doppelkopf》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Doppelkopf》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "dou-dizhu": {
+      "displayName": "斗地主",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "double-deck-pinochle": {
+      "displayName": "Double-Deck Pinochle (80-Card)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4–6人，使用double_pinochle_80），还原地道牌桌规则。",
+      "objective": "按照《Double-Deck Pinochle (80-Card)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Double-Deck Pinochle (80-Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "durak": {
+      "displayName": "杜拉克（傻瓜牌）",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "ecarte": {
+      "displayName": "Écarté",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Écarté》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Écarté》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "egyptian-ratscrew": {
+      "displayName": "埃及拍拍乐",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "elewenjewe": {
+      "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
+      "summary": "源自非洲的经典钓鱼与抓牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Eléwénjewé (Nigerian Yorùbá Scoop Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于非洲的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Eléwénjewé (Nigerian Yorùbá Scoop Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "escoba": {
+      "displayName": "Escoba (Broom of 15)",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Escoba (Broom of 15)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Escoba (Broom of 15)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "estimation-egypt": {
+      "displayName": "Estimation (Egyptian Bidding Whist)",
+      "summary": "源自中东的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Estimation (Egyptian Bidding Whist)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Estimation (Egyptian Bidding Whist)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "euchre": {
+      "displayName": "尤克牌 (Euchre)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "fan-tan-parliament": {
+      "displayName": "Fan Tan (Parliament / Play-or-Pay)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Fan Tan (Parliament / Play-or-Pay)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Fan Tan (Parliament / Play-or-Pay)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "fifty-one-commerce": {
+      "displayName": "51 / Wǔshíyī (Five-Card Suit Exchange)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《51 / Wǔshíyī (Five-Card Suit Exchange)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《51 / Wǔshíyī (Five-Card Suit Exchange)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "five-card-draw": {
+      "displayName": "五张换牌扑克",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "five-card-stud": {
+      "displayName": "5-Card Stud",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《5-Card Stud》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《5-Card Stud》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "five-hundred": {
+      "displayName": "500 (Five Hundred)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（3–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "按照《500 (Five Hundred)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《500 (Five Hundred)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "five-star-rummy": {
+      "displayName": "Five-Star Progressive Rummy",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Five-Star Progressive Rummy》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Five-Star Progressive Rummy》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "follow-the-queen": {
+      "displayName": "Follow the Queen (Dynamic-Wild Stud)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Follow the Queen (Dynamic-Wild Stud)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Follow the Queen (Dynamic-Wild Stud)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "forty-five": {
+      "displayName": "Forty-Five (45s / Irish Trump)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Forty-Five (45s / Irish Trump)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Forty-Five (45s / Irish Trump)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "four-card-peek-swap": {
+      "displayName": "Four-Card Peek & Swap",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Four-Card Peek & Swap》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Four-Card Peek & Swap》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "four-of-a-kind-dash": {
+      "displayName": "Four-of-a-Kind Dash (Secret Agent)",
+      "summary": "源自全球的经典实时反应与战争纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Four-of-a-Kind Dash (Secret Agent)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于全球的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Four-of-a-Kind Dash (Secret Agent)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "four-seasons-climbing": {
+      "displayName": "Four-Seasons Climbing",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Four-Seasons Climbing》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Four-Seasons Climbing》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "french-tarot": {
+      "displayName": "法式塔罗牌戏",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "german-whist": {
+      "displayName": "German Whist",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《German Whist》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《German Whist》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "gin-rummy": {
+      "displayName": "金拉米 (Gin Rummy)",
+      "summary": "经典双人拉米对决，通过组合顺子与三条将散牌点数降至最低。",
+      "history": "由埃尔伍德·贝克父子于1909年在纽约布鲁克林发明，1940年代风靡好莱坞片场。",
+      "funFact": "名字戏仿自前身牌戏“朗姆”（Rum），顺势取名“金酒”（Gin）。",
+      "objective": "在《金拉米 (Gin Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "go-boom": {
+      "displayName": "Go Boom",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Go Boom》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Go Boom》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "go-fish": {
+      "displayName": "钓鱼凑对 (Go Fish)",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "go-stop-hwatu": {
+      "displayName": "韩国花斗 (Go-Stop)",
+      "summary": "通过手牌与桌面牌配对捕牌的传统桌游玩法。",
+      "objective": "捕获桌面高分牌与经典牌型，率先取得高分优势。",
+      "turnFlow": "打出与桌面牌相匹配的手牌将其收入囊中，无法捕获则留在桌面。",
+      "scoringSummary": "根据捕获的特殊牌、数量优势及清台奖励累计得分。",
+      "history": "横跨地中海、中东与东亚的古老经典牌戏流派。",
+      "funFact": "留意桌面留牌，避免给对手送出轻松清台或成型的机会。",
+      "tutorialStepTitles": [
+        "开局摆牌",
+        "配对捕牌",
+        "牌型与清台",
+        "局末计分",
+        "攻防策略"
+      ]
+    },
+    "golf-grid": {
+      "displayName": "4 / 6 / 9-Card Golf",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《4 / 6 / 9-Card Golf》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《4 / 6 / 9-Card Golf》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "gops-goofspiel": {
+      "displayName": "GOPS / Goofspiel (Game of Pure Strategy)",
+      "summary": "源自北美的经典吹牛与社交纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《GOPS / Goofspiel (Game of Pure Strategy)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于北美的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《GOPS / Goofspiel (Game of Pure Strategy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "guan-dan": {
+      "displayName": "Guan Dan (Throwing Eggs)",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Guan Dan (Throwing Eggs)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Guan Dan (Throwing Eggs)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "guts-poker": {
+      "displayName": "Guts (Drop-or-Hold Showdown)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Guts (Drop-or-Hold Showdown)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Guts (Drop-or-Hold Showdown)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "haggle-sackson": {
+      "displayName": "Haggle (Secret-Rule Trading Party Game)",
+      "summary": "源自北美的经典吹牛与社交纸牌游戏（6–12人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Haggle (Secret-Rule Trading Party Game)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于北美的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Haggle (Secret-Rule Trading Party Game)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hanafuda-koi-koi": {
+      "displayName": "花札 来来 (Koi-Koi)",
+      "summary": "日本传统花牌配对游戏，成役后可选择见好就收或喊出“来来”继续翻倍博弈。",
+      "history": "花札盛行于日本江户时代，以十二个月的四季花鸟风月入画。",
+      "funFact": "任天堂于1889年在京都创业时，最早生产的就是手工花札牌！",
+      "objective": "在《花札 来来 (Koi-Koi)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hand-and-foot": {
+      "displayName": "Hand & Foot",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Hand & Foot》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hand & Foot》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hand-rummy-levant": {
+      "displayName": "Hand / Konkan (Levantine 14-Card Rummy)",
+      "summary": "源自中东的经典拉米与组牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Hand / Konkan (Levantine 14-Card Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于中东的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hand / Konkan (Levantine 14-Card Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hearts": {
+      "displayName": "红心大战 (Hearts)",
+      "summary": "躲避红心与黑桃Q——或一口气全收触发“猪羊变色”反杀所有对手。",
+      "history": "源自18世纪欧洲的避分牌戏 Reversis，后成为风靡全球的经典纸牌游戏。",
+      "funFact": "在英语文化中，罚分高达13分的黑桃Q常被称为“黑玛丽亚”（Black Maria）。",
+      "objective": "按照《红心大战 (Hearts)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "herzeln": {
+      "displayName": "Herzeln (Austrian Compendium)",
+      "summary": "源自中东欧的经典综合多合约纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Herzeln (Austrian Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于中东欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Herzeln (Austrian Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hokm": {
+      "displayName": "Hokm (Persian Court Piece / Rung)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Hokm (Persian Court Piece / Rung)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hokm (Persian Court Piece / Rung)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hollywood-eights": {
+      "displayName": "Hollywood Eights",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Hollywood Eights》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hollywood Eights》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hollywood-gin": {
+      "displayName": "Hollywood Gin (3-Game Scorecard)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Hollywood Gin (3-Game Scorecard)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hollywood Gin (3-Game Scorecard)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "hoola-korean": {
+      "displayName": "Hoola (Korean 7-Card Rummy)",
+      "summary": "源自地中海的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Hoola (Korean 7-Card Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于地中海的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hoola (Korean 7-Card Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "in-between-yablon": {
+      "displayName": "In-Between (Yablon / Maverick)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《In-Between (Yablon / Maverick)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《In-Between (Yablon / Maverick)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "indian-rummy": {
+      "displayName": "印度拉米",
+      "summary": "通过摸牌与弃牌组成刻子、顺子的经典拉米合牌玩法。",
+      "objective": "将手牌组成有效牌组，以最少散牌率先胡牌或摊牌。",
+      "turnFlow": "每回合从牌堆或弃牌堆摸一张牌，理牌或亮出组合后打出一张。",
+      "scoringSummary": "按对手未成组散牌点数计算本局得分。",
+      "history": "兼具记牌与组合艺术的经典世界牌戏。",
+      "funFact": "留意对手从弃牌堆捡走的牌，避免放炮或送出关键张。",
+      "tutorialStepTitles": [
+        "摸牌与弃牌",
+        "刻子与顺子",
+        "亮牌与搭牌",
+        "摊牌计分",
+        "防守思路"
+      ]
+    },
+    "inter-cameroon": {
+      "displayName": "Inter / 151 (Cameroonian Shedding)",
+      "summary": "源自非洲的经典清牌与攀爬纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Inter / 151 (Cameroonian Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于非洲的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Inter / 151 (Cameroonian Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "iron-cross-poker": {
+      "displayName": "Iron Cross (Cross-Board Community Poker)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Iron Cross (Cross-Board Community Poker)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Iron Cross (Cross-Board Community Poker)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "island-stud": {
+      "displayName": "Island Five-Card Stud (vs. Dealer)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Island Five-Card Stud (vs. Dealer)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Island Five-Card Stud (vs. Dealer)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "judgement-kachuful": {
+      "displayName": "Kachuful (Gujarati Pyramid Judgement)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（3–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Kachuful (Gujarati Pyramid Judgement)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kachuful (Gujarati Pyramid Judgement)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kaiser": {
+      "displayName": "Kaiser (Troika)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Kaiser (Troika)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kaiser (Troika)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kalabrias": {
+      "displayName": "Kalabrias (Clobyosh / Bela)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Kalabrias (Clobyosh / Bela)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kalabrias (Clobyosh / Bela)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kalooki": {
+      "displayName": "Kalooki",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（3–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Kalooki》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kalooki》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kemps": {
+      "displayName": "Kemps",
+      "summary": "源自全球的经典吹牛与社交纸牌游戏（4–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Kemps》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于全球的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kemps》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kenyan-kadi": {
+      "displayName": "Kadi (East African Shedding)",
+      "summary": "源自西欧的经典清牌与攀爬纸牌游戏（2–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Kadi (East African Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于西欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kadi (East African Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "khanhoo": {
+      "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
+      "summary": "源自东亚的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于东亚的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "king": {
+      "displayName": "King",
+      "summary": "源自西欧的经典综合多合约纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《King》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于西欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《King》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "king-rifki-turkish": {
+      "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
+      "summary": "源自中东欧的经典综合多合约纸牌游戏（2–6人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "在《Rıfkı / Turkish King (20-Deal Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于中东欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Rıfkı / Turkish King (20-Deal Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kings-in-the-corner": {
+      "displayName": "Kings in the Corner",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Kings in the Corner》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kings in the Corner》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "klaverjas": {
+      "displayName": "Klaverjas",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Klaverjas》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Klaverjas》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "klawerjas-sa": {
+      "displayName": "Klawerjas (South African Cape Club)",
+      "summary": "源自非洲的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Klawerjas (South African Cape Club)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于非洲的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Klawerjas (South African Cape Club)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "knock-rummy": {
+      "displayName": "Knock Rummy (Poker Rum)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Knock Rummy (Poker Rum)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Knock Rummy (Poker Rum)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "knock-thirty-one": {
+      "displayName": "Knock Thirty-One (Three-Card Blitz)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–9人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Knock Thirty-One (Three-Card Blitz)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Knock Thirty-One (Three-Card Blitz)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "knockout-whist": {
+      "displayName": "Knock-Out Whist (Scrounge / Trumps)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Knock-Out Whist (Scrounge / Trumps)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Knock-Out Whist (Scrounge / Trumps)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "konigrufen-tarock": {
+      "displayName": "Königrufen / Tarok",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（4人，使用tarock_54），还原地道牌桌规则。",
+      "objective": "按照《Königrufen / Tarok》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Königrufen / Tarok》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "konkian-ghana-spar": {
+      "displayName": "Spa / Spar (West African 5-Trick)",
+      "summary": "源自非洲的经典吃墩类纸牌游戏（2–6人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Spa / Spar (West African 5-Trick)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于非洲的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spa / Spar (West African 5-Trick)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kout-bo-6": {
+      "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
+      "summary": "源自中东的经典吃墩类纸牌游戏（6人，使用latin_48），还原地道牌桌规则。",
+      "objective": "按照《Kout Bo 6 (Kuwaiti 6-Player 3v3)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kout Bo 6 (Kuwaiti 6-Player 3v3)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kowah": {
+      "displayName": "Kowah (Javanese Checki Rummy)",
+      "summary": "源自西欧的经典拉米与组牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Kowah (Javanese Checki Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于西欧的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kowah (Javanese Checki Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "kozel-ukrainian": {
+      "displayName": "Kozel (Ukrainian 4-Card Multi-Trick)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（2–4人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "按照《Kozel (Ukrainian 4-Card Multi-Trick)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Kozel (Ukrainian 4-Card Multi-Trick)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "le-truc": {
+      "displayName": "Le Truc (French 3-Trick Vying Duel)",
+      "summary": "源自西欧的经典扑克与押注比牌纸牌游戏（2–6人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "在《Le Truc (French 3-Trick Vying Duel)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于西欧的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Le Truc (French 3-Trick Vying Duel)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "leekha-levant": {
+      "displayName": "Leekha (Levantine Hearts Avoidance)",
+      "summary": "源自中东的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Leekha (Levantine Hearts Avoidance)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Leekha (Levantine Hearts Avoidance)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "liars-deck": {
+      "displayName": "Liar's Deck",
+      "summary": "源自全球的经典吹牛与社交纸牌游戏（2–8人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "在《Liar's Deck》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于全球的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Liar's Deck》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "liars-poker-escalation": {
+      "displayName": "Liar's Poker (Collective Bid)",
+      "summary": "源自南亚的经典吹牛与社交纸牌游戏（2–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Liar's Poker (Collective Bid)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于南亚的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Liar's Poker (Collective Bid)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "lightning-deck-race": {
+      "displayName": "Lightning Deck Race (4-Color Blitz)",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（2–8人，使用four_color_action_108），还原地道牌桌规则。",
+      "objective": "在《Lightning Deck Race (4-Color Blitz)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Lightning Deck Race (4-Color Blitz)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "linger-longer": {
+      "displayName": "Linger Longer",
+      "summary": "源自北美的经典吃墩类纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Linger Longer》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Linger Longer》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "loba-carioca": {
+      "displayName": "Carioca (Chilean Multi-Contract Rummy)",
+      "summary": "源自中东欧的经典综合多合约纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Carioca (Chilean Multi-Contract Rummy)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于中东欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Carioca (Chilean Multi-Contract Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "lora-balkan": {
+      "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
+      "summary": "源自北美的经典综合多合约纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Lora (Balkan & Libyan 32-Card Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于北美的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Lora (Balkan & Libyan 32-Card Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "macau-polish": {
+      "displayName": "Makao (Polish Action Shedding)",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Makao (Polish Action Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Makao (Polish Action Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "machiavelli-rummy": {
+      "displayName": "Machiavelli (Italian Table-Split Rummy)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Machiavelli (Italian Table-Split Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Machiavelli (Italian Table-Split Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mahjong-card-rummy": {
+      "displayName": "麻将牌拉米",
+      "summary": "通过摸牌与弃牌组成刻子、顺子的经典拉米合牌玩法。",
+      "objective": "将手牌组成有效牌组，以最少散牌率先胡牌或摊牌。",
+      "turnFlow": "每回合从牌堆或弃牌堆摸一张牌，理牌或亮出组合后打出一张。",
+      "scoringSummary": "按对手未成组散牌点数计算本局得分。",
+      "history": "兼具记牌与组合艺术的经典世界牌戏。",
+      "funFact": "留意对手从弃牌堆捡走的牌，避免放炮或送出关键张。",
+      "tutorialStepTitles": [
+        "摸牌与弃牌",
+        "刻子与顺子",
+        "亮牌与搭牌",
+        "摊牌计分",
+        "防守思路"
+      ]
+    },
+    "manila-holdem": {
+      "displayName": "Manila Hold 'Em (32-Card Stripped Hold'em)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Manila Hold 'Em (32-Card Stripped Hold'em)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Manila Hold 'Em (32-Card Stripped Hold'em)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "manille": {
+      "displayName": "Manille (Belgian & French Tens-High)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Manille (Belgian & French Tens-High)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Manille (Belgian & French Tens-High)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mao": {
+      "displayName": "Mao (Secret-Rule Shedding)",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（3–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Mao (Secret-Rule Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mao (Secret-Rule Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "marjapussi": {
+      "displayName": "Marjapussi (Finnish Bidding & Marriages)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（4人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "按照《Marjapussi (Finnish Bidding & Marriages)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Marjapussi (Finnish Bidding & Marriages)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "marriage-nepali": {
+      "displayName": "Nepali Marriage (21-Card Rummy)",
+      "summary": "源自南亚的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Nepali Marriage (21-Card Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于南亚的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Nepali Marriage (21-Card Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "matatu-uganda": {
+      "displayName": "Matatu (Ugandan Seven-Card Shedding)",
+      "summary": "源自非洲的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Matatu (Ugandan Seven-Card Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于非洲的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Matatu (Ugandan Seven-Card Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mate-capellen": {
+      "displayName": "Mate (Capellen's 1915 Card Chess)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Mate (Capellen's 1915 Card Chess)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mate (Capellen's 1915 Card Chess)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mau-mau": {
+      "displayName": "毛毛牌 (Mau-Mau)",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "mendikot": {
+      "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Mendikot (Dehla Pakad / Ten-Capture)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mendikot (Dehla Pakad / Ten-Capture)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mentiroso": {
+      "displayName": "Mentiroso (Spanish & Latin Bluffing)",
+      "summary": "源自地中海的经典吹牛与社交纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Mentiroso (Spanish & Latin Bluffing)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于地中海的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mentiroso (Spanish & Latin Bluffing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "michigan-rummy": {
+      "displayName": "Michigan Rummy (Boodle)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（3–9人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Michigan Rummy (Boodle)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Michigan Rummy (Boodle)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mighty": {
+      "displayName": "Mighty (Korean 53-Card 5-Player)",
+      "summary": "源自东亚的经典吃墩类纸牌游戏（5人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "按照《Mighty (Korean 53-Card 5-Player)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于东亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mighty (Korean 53-Card 5-Player)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "money-floos": {
+      "displayName": "Money / Floos (Arab Bank-Card Capture)",
+      "summary": "源自中东的经典实时反应与战争纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Money / Floos (Arab Bank-Card Capture)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于中东的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Money / Floos (Arab Bank-Card Capture)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "mus": {
+      "displayName": "Mus",
+      "summary": "源自地中海的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Mus》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于地中海的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Mus》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "napoleon-nap": {
+      "displayName": "Napoleon (Nap)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Napoleon (Nap)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Napoleon (Nap)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "nertz": {
+      "displayName": "Nertz / Racing Patience",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（2–12人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Nertz / Racing Patience》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Nertz / Racing Patience》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "nine-card-golf": {
+      "displayName": "Nine-Card Golf (3×3 Grid)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Nine-Card Golf (3×3 Grid)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Nine-Card Golf (3×3 Grid)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ninety-nine": {
+      "displayName": "九十九点",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "ninety-nine-trick": {
+      "displayName": "99 (Parlett Trick-Taking)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（3人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "按照《99 (Parlett Trick-Taking)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《99 (Parlett Trick-Taking)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ochko-twenty-one": {
+      "displayName": "Ochko (Ukrainian 36-Card Twenty-One)",
+      "summary": "源自中东欧的经典扑克与押注比牌纸牌游戏（2–6人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Ochko (Ukrainian 36-Card Twenty-One)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于中东欧的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Ochko (Ukrainian 36-Card Twenty-One)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ocho-loco": {
+      "displayName": "Ocho Loco (Latin American Crazy Eights)",
+      "summary": "源自中东欧的经典清牌与攀爬纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Ocho Loco (Latin American Crazy Eights)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Ocho Loco (Latin American Crazy Eights)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "oh-hell": {
+      "displayName": "精准叫墩 (Oh Hell)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "oicho-kabu": {
+      "displayName": "Oicho-Kabu",
+      "summary": "源自地中海的经典扑克与押注比牌纸牌游戏（2–6人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Oicho-Kabu》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于地中海的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Oicho-Kabu》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "oklahoma-gin": {
+      "displayName": "Oklahoma Gin",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Oklahoma Gin》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Oklahoma Gin》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "old-maid-babanuki": {
+      "displayName": "Old Maid / Babanuki",
+      "summary": "源自全球的经典吹牛与社交纸牌游戏（2–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Old Maid / Babanuki》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于全球的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Old Maid / Babanuki》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "omaha": {
+      "displayName": "奥马哈扑克",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "omaha-hi-lo": {
+      "displayName": "Omaha Hi-Lo (Eight-or-Better)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Omaha Hi-Lo (Eight-or-Better)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Omaha Hi-Lo (Eight-or-Better)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ombre": {
+      "displayName": "Ombre (Tresillo)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（3人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Ombre (Tresillo)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Ombre (Tresillo)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "omi-sri-lanka": {
+      "displayName": "Omi (Sri Lankan 32-Card Trump)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Omi (Sri Lankan 32-Card Trump)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Omi (Sri Lankan 32-Card Trump)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "one-card-korean": {
+      "displayName": "One Card (Korean Action Shedding)",
+      "summary": "源自东亚的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《One Card (Korean Action Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于东亚的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《One Card (Korean Action Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "page-one": {
+      "displayName": "Page One",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Page One》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Page One》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "palace-castle": {
+      "displayName": "Palace / Castle",
+      "summary": "源自西欧的经典清牌与攀爬纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Palace / Castle》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于西欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Palace / Castle》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pasur": {
+      "displayName": "Pasur (Chahar-Barg / 11s)",
+      "summary": "源自中东的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pasur (Chahar-Barg / 11s)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于中东的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pasur (Chahar-Barg / 11s)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pattern-prophet": {
+      "displayName": "Pattern Prophet (Inductive Rule Deduction)",
+      "summary": "源自北美的经典吹牛与社交纸牌游戏（3–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pattern Prophet (Inductive Rule Deduction)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于北美的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pattern Prophet (Inductive Rule Deduction)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "peep-nap": {
+      "displayName": "Peep Nap",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Peep Nap》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Peep Nap》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pepper-bid-euchre": {
+      "displayName": "Pepper (Bid Euchre)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Pepper (Bid Euchre)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pepper (Bid Euchre)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "perevodnoy-durak-kyiv": {
+      "displayName": "Perevodnoy Durak (Kyiv Transfer Fool)",
+      "summary": "源自中东欧的经典清牌与攀爬纸牌游戏（2–6人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Perevodnoy Durak (Kyiv Transfer Fool)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Perevodnoy Durak (Kyiv Transfer Fool)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pianytsia-ukrainian": {
+      "displayName": "Pianytsia (Ukrainian 36-Card Six-Beats-Ace War)",
+      "summary": "源自中东欧的经典实时反应与战争纸牌游戏（2–4人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Pianytsia (Ukrainian 36-Card Six-Beats-Ace War)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于中东欧的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pianytsia (Ukrainian 36-Card Six-Beats-Ace War)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pife-cacheta": {
+      "displayName": "Cacheta / Pife (Brazilian 9-Card Rummy)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Cacheta / Pife (Brazilian 9-Card Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Cacheta / Pife (Brazilian 9-Card Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pig-race": {
+      "displayName": "Pig (Silent Quartet Party Race)",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（3–13人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pig (Silent Quartet Party Race)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pig (Silent Quartet Party Race)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pinochle": {
+      "displayName": "皮诺克 (Pinochle)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "piquet": {
+      "displayName": "Piquet",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Piquet》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Piquet》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pishe-pasha": {
+      "displayName": "Pishe Pasha (Competitive Foundation Duel)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Pishe Pasha (Competitive Foundation Duel)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pishe Pasha (Competitive Foundation Duel)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pisti": {
+      "displayName": "Pişti (Turkish Fishing)",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pişti (Turkish Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pişti (Turkish Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pitch-setback": {
+      "displayName": "Pitch / Setback (High-Low-Jack)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Pitch / Setback (High-Low-Jack)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pitch / Setback (High-Low-Jack)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "play-or-pay": {
+      "displayName": "Play or Pay (Continuous Wrap Stops)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Play or Pay (Continuous Wrap Stops)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Play or Pay (Continuous Wrap Stops)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "plo5-courchevel": {
+      "displayName": "5-Card Omaha (PLO5) & Courchevel",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《5-Card Omaha (PLO5) & Courchevel》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《5-Card Omaha (PLO5) & Courchevel》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "polish-bezique": {
+      "displayName": "Polish Bézique (Capture-to-Meld)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Polish Bézique (Capture-to-Meld)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Polish Bézique (Capture-to-Meld)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "pope-joan-stops": {
+      "displayName": "Pope Joan / Newmarket (Stops)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Pope Joan / Newmarket (Stops)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Pope Joan / Newmarket (Stops)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "preferans": {
+      "displayName": "Preferans (Preference)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（3–4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Preferans (Preference)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Preferans (Preference)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "president": {
+      "displayName": "大富豪（总统牌）",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "pusoy-dos": {
+      "displayName": "菲律宾锄大地",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "quartets": {
+      "displayName": "Quartets (Happy Families / Authors)",
+      "summary": "源自西欧的经典吹牛与社交纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Quartets (Happy Families / Authors)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于西欧的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Quartets (Happy Families / Authors)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "queen-city-rum": {
+      "displayName": "Queen City Rum (Cincinnati Rummy)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Queen City Rum (Cincinnati Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Queen City Rum (Cincinnati Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "racing-demon": {
+      "displayName": "Racing Demon (British Nertz)",
+      "summary": "源自西欧的经典实时反应与战争纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Racing Demon (British Nertz)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于西欧的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Racing Demon (British Nertz)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "rang-milanti": {
+      "displayName": "Rang Milanti (Bengali Suit-Match Flip)",
+      "summary": "源自南亚的经典实时反应与战争纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Rang Milanti (Bengali Suit-Match Flip)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于南亚的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Rang Milanti (Bengali Suit-Match Flip)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "razz": {
+      "displayName": "Razz (7-Card Stud Low)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Razz (7-Card Stud Low)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Razz (7-Card Stud Low)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "red-dog-acey-deucey": {
+      "displayName": "Red Dog (Acey-Deucey)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Red Dog (Acey-Deucey)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Red Dog (Acey-Deucey)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "remigio-spanish": {
+      "displayName": "Remigio (Spanish Double-Deck Rummy)",
+      "summary": "源自地中海的经典拉米与组牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Remigio (Spanish Double-Deck Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于地中海的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Remigio (Spanish Double-Deck Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "rentz-romanian": {
+      "displayName": "Rentz (Romanian 8-Contract Compendium)",
+      "summary": "源自北美的经典综合多合约纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Rentz (Romanian 8-Contract Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于北美的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Rentz (Romanian 8-Contract Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "reverse-hearts": {
+      "displayName": "Reverse & Omnibus Hearts (Pagat Variant)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（3–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Reverse & Omnibus Hearts (Pagat Variant)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Reverse & Omnibus Hearts (Pagat Variant)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "rolling-stone": {
+      "displayName": "Rolling Stone (Enflé)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4–6人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Rolling Stone (Enflé)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Rolling Stone (Enflé)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ronda": {
+      "displayName": "Ronda (Moroccan Fishing)",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Ronda (Moroccan Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Ronda (Moroccan Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "royal-casino": {
+      "displayName": "Royal Casino",
+      "summary": "源自全球的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Royal Casino》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于全球的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Royal Casino》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "royal-courier": {
+      "displayName": "Royal Courier (16-Card)",
+      "summary": "源自全球的经典吹牛与社交纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Royal Courier (16-Card)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于全球的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Royal Courier (16-Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "rubicon-bezique": {
+      "displayName": "Rubicon Bézique (4-Deck Churchill Classic)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Rubicon Bézique (4-Deck Churchill Classic)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Rubicon Bézique (4-Deck Churchill Classic)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "russian-bank-crapette": {
+      "displayName": "Russian Bank (Crapette)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Russian Bank (Crapette)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Russian Bank (Crapette)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sakura-hanafuda": {
+      "displayName": "Sakura (Hawaiian Hanafuda)",
+      "summary": "源自北美的经典钓鱼与抓牌纸牌游戏（2–4人，使用hanafuda_48），还原地道牌桌规则。",
+      "objective": "在《Sakura (Hawaiian Hanafuda)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于北美的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sakura (Hawaiian Hanafuda)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "samba-canasta": {
+      "displayName": "Samba (Triple-Deck Canasta)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Samba (Triple-Deck Canasta)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Samba (Triple-Deck Canasta)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sampen": {
+      "displayName": "Sampen (Asian Duplicate-Match Shedder)",
+      "summary": "源自中东欧的经典清牌与攀爬纸牌游戏（2–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Sampen (Asian Duplicate-Match Shedder)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sampen (Asian Duplicate-Match Shedder)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "satte-pe-satta": {
+      "displayName": "Satte Pe Satta (Indian Seven on Seven)",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Satte Pe Satta (Indian Seven on Seven)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Satte Pe Satta (Indian Seven on Seven)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "scala-40": {
+      "displayName": "Scala 40",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Scala 40》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Scala 40》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "schafkopf": {
+      "displayName": "Schafkopf",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（4人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Schafkopf》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Schafkopf》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "schnapsen": {
+      "displayName": "Schnapsen / 66",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（2人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Schnapsen / 66》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Schnapsen / 66》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "schwimmen-blitz": {
+      "displayName": "Schwimmen (Knack / Blitz)",
+      "summary": "源自西欧的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Schwimmen (Knack / Blitz)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于西欧的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Schwimmen (Knack / Blitz)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "scopa": {
+      "displayName": "意式扫牌 (Scopa)",
+      "summary": "通过手牌与桌面牌配对捕牌的传统桌游玩法。",
+      "objective": "捕获桌面高分牌与经典牌型，率先取得高分优势。",
+      "turnFlow": "打出与桌面牌相匹配的手牌将其收入囊中，无法捕获则留在桌面。",
+      "scoringSummary": "根据捕获的特殊牌、数量优势及清台奖励累计得分。",
+      "history": "横跨地中海、中东与东亚的古老经典牌戏流派。",
+      "funFact": "留意桌面留牌，避免给对手送出轻松清台或成型的机会。",
+      "tutorialStepTitles": [
+        "开局摆牌",
+        "配对捕牌",
+        "牌型与清台",
+        "局末计分",
+        "攻防策略"
+      ]
+    },
+    "scopa-d-assi": {
+      "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Scopa d'Assi (Ace-Sweep Scopa)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Scopa d'Assi (Ace-Sweep Scopa)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "scopone": {
+      "displayName": "Scopone",
+      "summary": "源自地中海的经典钓鱼与抓牌纸牌游戏（4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "在《Scopone》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于地中海的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Scopone》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "screw-your-neighbor": {
+      "displayName": "Screw Your Neighbor (1-Card Swap Survival)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（3–12人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Screw Your Neighbor (1-Card Swap Survival)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Screw Your Neighbor (1-Card Swap Survival)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "scum-warlords": {
+      "displayName": "Warlords & Scumbags (Bomb Climbing)",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（3–8人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Warlords & Scumbags (Bomb Climbing)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Warlords & Scumbags (Bomb Climbing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "seka-three-card": {
+      "displayName": "Seka (3-Card Vying)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Seka (3-Card Vying)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Seka (3-Card Vying)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sergeant-major-358": {
+      "displayName": "3-5-8 (Sergeant Major)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（3人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《3-5-8 (Sergeant Major)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《3-5-8 (Sergeant Major)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "seven-bridge": {
+      "displayName": "Seven Bridge (Japanese Mahjong-Style Rummy)",
+      "summary": "源自东亚的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Seven Bridge (Japanese Mahjong-Style Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于东亚的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Seven Bridge (Japanese Mahjong-Style Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "seven-card-stud": {
+      "displayName": "七张梭哈",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "seven-card-stud-hi-lo": {
+      "displayName": "Seven-Card Stud Hi-Lo (8-or-Better)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Seven-Card Stud Hi-Lo (8-or-Better)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Seven-Card Stud Hi-Lo (8-or-Better)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sevens": {
+      "displayName": "接龙排七",
+      "summary": "节奏明快的出牌跑牌玩法，率先清空手牌者获胜。",
+      "objective": "巧妙组合牌型或使用功能牌，抢在对手之前打完手中所有牌。",
+      "turnFlow": "按花色、点数衔接或压制上家出牌，无牌可出时摸牌或过牌。",
+      "scoringSummary": "根据出完牌的名次或对手剩余手牌结算本局得分。",
+      "history": "老少皆宜、节奏紧凑的经典聚会跑牌游戏。",
+      "funFact": "保留大牌或万能牌用于收官阶段，更容易一举锁定胜局。",
+      "tutorialStepTitles": [
+        "发牌开局",
+        "出牌规则",
+        "功能与牌型",
+        "胜负计分",
+        "出牌技巧"
+      ]
+    },
+    "shasta-sam": {
+      "displayName": "Shasta Sam",
+      "summary": "源自北美的经典吃墩类纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Shasta Sam》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Shasta Sam》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sheepshead": {
+      "displayName": "羊头牌 (Sheepshead)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "shelem-persian": {
+      "displayName": "Shelem (Persian 165-Point Auction)",
+      "summary": "源自中东的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Shelem (Persian 165-Point Auction)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Shelem (Persian 165-Point Auction)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sheng-ji": {
+      "displayName": "Sheng Ji (Tractor)",
+      "summary": "源自东亚的经典吃墩类纸牌游戏（4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "按照《Sheng Ji (Tractor)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于东亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sheng Ji (Tractor)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "short-deck-6-plus": {
+      "displayName": "Short-Deck 6+ Hold'em",
+      "summary": "源自东亚的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Short-Deck 6+ Hold'em》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于东亚的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Short-Deck 6+ Hold'em》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sir-garnet": {
+      "displayName": "Sir Garnet (Widow Napoleon)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Sir Garnet (Widow Napoleon)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sir Garnet (Widow Napoleon)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "six-card-golf": {
+      "displayName": "六张高尔夫",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "sixty-six": {
+      "displayName": "Sixty-Six (Sechsundsechzig)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–4人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Sixty-Six (Sechsundsechzig)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sixty-Six (Sechsundsechzig)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "skat": {
+      "displayName": "斯卡特 (Skat)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "skitgubbe": {
+      "displayName": "Skitgubbe / Vändtia",
+      "summary": "源自西欧的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Skitgubbe / Vändtia》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于西欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Skitgubbe / Vändtia》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "slapjack": {
+      "displayName": "Slapjack",
+      "summary": "源自全球的经典实时反应与战争纸牌游戏（2–12人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Slapjack》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于全球的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Slapjack》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "snap": {
+      "displayName": "快手拍牌 (Snap)",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "snip-snap-snorem": {
+      "displayName": "Snip Snap Snorem",
+      "summary": "源自北美的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Snip Snap Snorem》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于北美的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Snip Snap Snorem》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spades": {
+      "displayName": "黑桃王 (Spades)",
+      "summary": "经典双人搭档吃墩游戏，黑桃永远是主牌，每队需精准叫分并完成目标墩数。",
+      "history": "黑桃王于1930年代末诞生于美国中西部，二战期间在军营中迅速风靡全美。",
+      "funFact": "相比规则严谨的桥牌，它成为了美国大学宿舍与家庭聚会的国民牌戏。",
+      "objective": "按照《黑桃王 (Spades)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spades-with-jokers": {
+      "displayName": "Spades with Jokers (Joker-Joker-Deuce-Deuce)",
+      "summary": "源自北美的经典吃墩类纸牌游戏（4人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "按照《Spades with Jokers (Joker-Joker-Deuce-Deuce)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于北美的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spades with Jokers (Joker-Joker-Deuce-Deuce)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "speed": {
+      "displayName": "闪电接龙 (Speed)",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "spit": {
+      "displayName": "Spit (2-Player Tableau Speed)",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（2人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Spit (2-Player Tableau Speed)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spit (2-Player Tableau Speed)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spite-and-malice": {
+      "displayName": "Spite & Malice (Cat & Mouse)",
+      "summary": "源自西欧的经典排牌、累加与克里比奇纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Spite & Malice (Cat & Mouse)》中稳健接龙或控制累计点数，避免卡死或爆点。",
+      "turnFlow": "轮到你时向桌面序列或当前计数添上一张合法牌，无牌可出则过牌。",
+      "scoringSummary": "依据完成序列、抢先清手及剩余手牌罚分结算名次。",
+      "history": "流传于西欧的传统排牌、累加与克里比奇玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spite & Malice (Cat & Mouse)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "排牌、累加与克里比奇核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spoil-five": {
+      "displayName": "Spoil Five",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Spoil Five》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spoil Five》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spoons": {
+      "displayName": "Spoons / Pig",
+      "summary": "源自全球的经典实时反应与战争纸牌游戏（3–16人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Spoons / Pig》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于全球的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spoons / Pig》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "spy-swap-quartets": {
+      "displayName": "Spy Swap (6-Packet Quartet Race)",
+      "summary": "源自北美的经典实时反应与战争纸牌游戏（2–3人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Spy Swap (6-Packet Quartet Race)》中凭借更快的反应抢夺牌堆或率先出空自己的备用牌。",
+      "turnFlow": "快节奏翻牌并在出现有效匹配组合的瞬间立即出手。",
+      "scoringSummary": "控制全部牌组或最先清空手牌堆的玩家获胜。",
+      "history": "流传于北美的传统实时反应与战争玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Spy Swap (6-Packet Quartet Race)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "实时反应与战争核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sto-odyn-bridge": {
+      "displayName": "Sto Odyn (Ukrainian 101 / Czech Bridge)",
+      "summary": "源自中东欧的经典清牌与攀爬纸牌游戏（2–6人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Sto Odyn (Ukrainian 101 / Czech Bridge)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sto Odyn (Ukrainian 101 / Czech Bridge)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sueca": {
+      "displayName": "Sueca",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Sueca》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sueca》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sviten-special": {
+      "displayName": "Sviten Special / Drawmaha (Celestial Poker)",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Sviten Special / Drawmaha (Celestial Poker)》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Sviten Special / Drawmaha (Celestial Poker)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "sweep-seep": {
+      "displayName": "Seep / Sweep (North Indian & Pakistani)",
+      "summary": "源自南亚的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Seep / Sweep (North Indian & Pakistani)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于南亚的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Seep / Sweep (North Indian & Pakistani)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "swiss-jass": {
+      "displayName": "瑞士雅斯 (Jass)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "switch-last-card": {
+      "displayName": "Switch (Last Card)",
+      "summary": "源自西欧的经典清牌与攀爬纸牌游戏（2–10人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Switch (Last Card)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于西欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Switch (Last Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "swoop": {
+      "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
+      "summary": "源自北美的经典清牌与攀爬纸牌游戏（3–8人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Swoop (Multi-Deck Equal-or-Lower Shedder)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于北美的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Swoop (Multi-Deck Equal-or-Lower Shedder)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tablanette": {
+      "displayName": "Tablanette (Balkan Fishing)",
+      "summary": "源自中东欧的经典钓鱼与抓牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Tablanette (Balkan Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于中东欧的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tablanette (Balkan Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tarneeb": {
+      "displayName": "塔尼布 (Tarneeb)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "teen-do-paanch": {
+      "displayName": "3-2-5 (Teen Do Paanch)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（3人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《3-2-5 (Teen Do Paanch)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《3-2-5 (Teen Do Paanch)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "teen-patti": {
+      "displayName": "印度三张牌 (Teen Patti)",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "telefunken": {
+      "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
+      "summary": "源自中东欧的经典综合多合约纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Telefunken (Ecuadorian 7-Contract Compendium)》轮换的多项定约中兼顾赢墩、避分与接龙，赢取最高总分。",
+      "turnFlow": "每局由庄家选择或顺序进入下一个定约，并执行对应专属规则。",
+      "scoringSummary": "将所有定约的正负分累计汇总，完整轮次结束后总分最高者夺冠。",
+      "history": "流传于中东欧的传统综合多合约玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Telefunken (Ecuadorian 7-Contract Compendium)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "综合多合约核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "texas-holdem": {
+      "displayName": "德州扑克",
+      "summary": "风靡全球的公共牌扑克：两张手牌搭配五张公共牌组成最强五张牌型。",
+      "history": "20世纪初诞生于美国德克萨斯州罗布斯敦，并于1967年传入拉斯维加斯后风靡全球。",
+      "funFact": "一副52张扑克牌中，两张起手牌共有正好1,326种组合。",
+      "objective": "在《德州扑克》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "thirty-one": {
+      "displayName": "三十一点 (31)",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "three-card-brag": {
+      "displayName": "Three-Card Brag",
+      "summary": "源自北美的经典扑克与押注比牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Three-Card Brag》中组成最强牌型或运用游戏筹码施压迫使对手弃牌，赢下底池。",
+      "turnFlow": "每轮下注可选择过牌、跟注、加注或弃牌，直至摊牌比大小。",
+      "scoringSummary": "摊牌最大牌型或最后留场玩家赢得主池与边池。",
+      "history": "流传于北美的传统扑克与押注比牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Three-Card Brag》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "扑克与押注比牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "three-thirteen": {
+      "displayName": "Three Thirteen (Progressive 11-Round Wild Rummy)",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Three Thirteen (Progressive 11-Round Wild Rummy)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Three Thirteen (Progressive 11-Round Wild Rummy)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "thunee": {
+      "displayName": "Thunee (Durban 24-Card Trick-Taking)",
+      "summary": "源自南亚的经典吃墩类纸牌游戏（4人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Thunee (Durban 24-Card Trick-Taking)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于南亚的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Thunee (Durban 24-Card Trick-Taking)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tien-len": {
+      "displayName": "Tiến Lên",
+      "summary": "源自中东欧的经典清牌与攀爬纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Tiến Lên》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tiến Lên》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "toepen": {
+      "displayName": "Toepen (Dutch Last-Trick Bluff)",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（3–8人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Toepen (Dutch Last-Trick Bluff)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Toepen (Dutch Last-Trick Bluff)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tong-its": {
+      "displayName": "菲律宾拉米 (Tong-its)",
+      "summary": "通过摸牌与弃牌组成刻子、顺子的经典拉米合牌玩法。",
+      "objective": "将手牌组成有效牌组，以最少散牌率先胡牌或摊牌。",
+      "turnFlow": "每回合从牌堆或弃牌堆摸一张牌，理牌或亮出组合后打出一张。",
+      "scoringSummary": "按对手未成组散牌点数计算本局得分。",
+      "history": "兼具记牌与组合艺术的经典世界牌戏。",
+      "funFact": "留意对手从弃牌堆捡走的牌，避免放炮或送出关键张。",
+      "tutorialStepTitles": [
+        "摸牌与弃牌",
+        "刻子与顺子",
+        "亮牌与搭牌",
+        "摊牌计分",
+        "防守思路"
+      ]
+    },
+    "tonk": {
+      "displayName": "Tonk",
+      "summary": "源自北美的经典拉米与组牌纸牌游戏（2–5人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Tonk》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于北美的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tonk》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "totit": {
+      "displayName": "Totit (Javanese Identical-Pair Fishing)",
+      "summary": "源自东亚的经典钓鱼与抓牌纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Totit (Javanese Identical-Pair Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于东亚的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Totit (Javanese Identical-Pair Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tranca-brazil": {
+      "displayName": "Tranca (Brazilian Lock-Pile Canasta)",
+      "summary": "源自拉丁美洲的经典拉米与组牌纸牌游戏（2–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Tranca (Brazilian Lock-Pile Canasta)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于拉丁美洲的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tranca (Brazilian Lock-Pile Canasta)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "trash-garbage": {
+      "displayName": "Trash / Garbage (10-Card Flip Race)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Trash / Garbage (10-Card Flip Race)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Trash / Garbage (10-Card Flip Race)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tressette": {
+      "displayName": "Tressette",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Tressette》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tressette》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "trix": {
+      "displayName": "中东组合王 (Trix)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "truco": {
+      "displayName": "南美斗牛 (Truco)",
+      "summary": "结合游戏筹码下注、概率计算与心理博弈的经典扑克玩法。",
+      "objective": "组成最大牌型或通过加注逼退对手，赢得底池筹码。",
+      "turnFlow": "在每轮下注中选择过牌、跟注、加注或弃牌。",
+      "scoringSummary": "摊牌胜出者或最后未弃牌的玩家赢走全部底池。",
+      "history": "风靡全球的策略与心理对抗扑克经典。",
+      "funFact": "后位行动能先观察对手反应，是筹码博弈中的重要优势。",
+      "tutorialStepTitles": [
+        "筹码与盲注",
+        "下注轮次",
+        "牌型大小",
+        "摊牌与底池",
+        "位置与诈唬"
+      ]
+    },
+    "tuta-moroccan": {
+      "displayName": "Hez2 (Moroccan 40-Card Action Shedding)",
+      "summary": "源自中东的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Hez2 (Moroccan 40-Card Action Shedding)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于中东的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Hez2 (Moroccan 40-Card Action Shedding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tute": {
+      "displayName": "Tute (Subastado / Cabrón)",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（2–4人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Tute (Subastado / Cabrón)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tute (Subastado / Cabrón)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tute-cabrero": {
+      "displayName": "Tute Cabrero (Cutthroat Highest-or-Lowest)",
+      "summary": "源自地中海的经典吃墩类纸牌游戏（3–5人，使用latin_40），还原地道牌桌规则。",
+      "objective": "按照《Tute Cabrero (Cutthroat Highest-or-Lowest)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于地中海的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tute Cabrero (Cutthroat Highest-or-Lowest)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "twenty-nine": {
+      "displayName": "二十九点 (29)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "tysiac-1000": {
+      "displayName": "Tysiąc (Polish / Eastern European 1000)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（2–4人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Tysiąc (Polish / Eastern European 1000)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Tysiąc (Polish / Eastern European 1000)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "tysiacha-lviv": {
+      "displayName": "Lviv Tysiacha (Galician 900-Barrel 1000)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（3人，使用stripped_24），还原地道牌桌规则。",
+      "objective": "按照《Lviv Tysiacha (Galician 900-Barrel 1000)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Lviv Tysiacha (Galician 900-Barrel 1000)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "ulti": {
+      "displayName": "Ulti (Hungarian Point-Trick)",
+      "summary": "源自中东欧的经典吃墩类纸牌游戏（3人，使用stripped_32），还原地道牌桌规则。",
+      "objective": "按照《Ulti (Hungarian Point-Trick)》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于中东欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Ulti (Hungarian Point-Trick)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "verish-ne-verish": {
+      "displayName": "Verish-Ne-Verish (Believe It or Not)",
+      "summary": "源自西欧的经典吹牛与社交纸牌游戏（2–6人，使用stripped_36），还原地道牌桌规则。",
+      "objective": "在《Verish-Ne-Verish (Believe It or Not)》中洞察对手心理并巧妙虚张声势，率先出光手牌或拆穿谎言。",
+      "turnFlow": "暗扣出牌并声明点数，其他玩家可选择相信或当场质疑。",
+      "scoringSummary": "虚报被揭穿者受罚收堆；若质疑失败则由质疑者承担惩罚。",
+      "history": "流传于西欧的传统吹牛与社交玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Verish-Ne-Verish (Believe It or Not)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吹牛与社交核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "war-battle": {
+      "displayName": "比大小战争",
+      "summary": "规则清晰、节奏明快的经典桌面纸牌玩法。",
+      "objective": "凭借反应、记忆与精准判断力压对手取得胜利。",
+      "turnFlow": "轮到你时结合牌桌局势打出合适手牌或执行操作。",
+      "scoringSummary": "每局结束后系统自动结算双方得分与胜负。",
+      "history": "历久弥新、广受全球玩家喜爱的经典纸牌游戏。",
+      "funFact": "把握场上节奏与出牌时机，往往能一举逆转局势。",
+      "tutorialStepTitles": [
+        "发牌准备",
+        "回合流程",
+        "核心规则",
+        "计分结算",
+        "进阶技巧"
+      ]
+    },
+    "west-african-shapes": {
+      "displayName": "Five-Symbol Shedding (54-Card)",
+      "summary": "源自非洲的经典清牌与攀爬纸牌游戏（2–8人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Five-Symbol Shedding (54-Card)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于非洲的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Five-Symbol Shedding (54-Card)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "whisky-poker": {
+      "displayName": "Whisky Poker (5-Card Widow Commerce)",
+      "summary": "源自北美的经典记忆与网格纸牌游戏（2–7人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Whisky Poker (5-Card Widow Commerce)》中记住自己的暗牌方阵，逐步把高分牌换成低分牌或对子。",
+      "turnFlow": "摸牌后替换方阵中的一张牌，或弃掉以触发特殊效果。",
+      "scoringSummary": "本局结束翻开所有方阵，总分最低的玩家获胜。",
+      "history": "流传于北美的传统记忆与网格玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Whisky Poker (5-Card Widow Commerce)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "记忆与网格核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "whist": {
+      "displayName": "惠斯特 (Whist)",
+      "summary": "融合主花色博弈与记牌推理的经典赢墩牌戏。",
+      "objective": "赢下关键牌墩并率先完成叫墩或达到目标分数。",
+      "turnFlow": "轮到你时须跟出首家花色，无该花色时可用主牌毙牌或垫牌。",
+      "scoringSummary": "每局结束后根据赢墩数与合约奖惩结算积分。",
+      "history": "广受欢迎的传统赢墩玩法，兼具配合与策略深度。",
+      "funFact": "记住已打出的主牌张数，是掌控残局节奏的制胜秘诀。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "叫牌与定主",
+        "跟花与毙牌",
+        "计分规则",
+        "进阶策略"
+      ]
+    },
+    "whist-solo": {
+      "displayName": "Solo Whist",
+      "summary": "源自西欧的经典吃墩类纸牌游戏（4人，使用french_52），还原地道牌桌规则。",
+      "objective": "按照《Solo Whist》的定约目标赢取或回避墩数，在整局结算中领先对手。",
+      "turnFlow": "首家引出花色，其余玩家优先跟花色；主牌或同花色最大牌赢得当前一墩。",
+      "scoringSummary": "根据赢墩数、牌面分值或叫牌完成度累计得分。",
+      "history": "流传于西欧的传统吃墩类玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Solo Whist》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "吃墩类核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "yaniv": {
+      "displayName": "Yaniv",
+      "summary": "源自西欧的经典清牌与攀爬纸牌游戏（2–6人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Yaniv》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于西欧的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Yaniv》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "zetema": {
+      "displayName": "Zetema (Victorian 65-Card Tableau Melding)",
+      "summary": "源自西欧的经典拉米与组牌纸牌游戏（2–6人，使用five_suit_65），还原地道牌桌规则。",
+      "objective": "在《Zetema (Victorian 65-Card Tableau Melding)》中将手牌整理成有效刻子与顺子，尽量降低散牌点数。",
+      "turnFlow": "每回合从牌库或弃牌堆摸一张，按规则亮出组合并打出一张弃牌。",
+      "scoringSummary": "胡牌或敲牌结束时，对手剩余未成组散牌折算为胜者得分或罚分。",
+      "history": "流传于西欧的传统拉米与组牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Zetema (Victorian 65-Card Tableau Melding)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "拉米与组牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "zheng-shangyou": {
+      "displayName": "Zheng Shangyou (Run Fast / Pao De Kuai)",
+      "summary": "源自地中海的经典清牌与攀爬纸牌游戏（3–4人，使用french_52），还原地道牌桌规则。",
+      "objective": "在《Zheng Shangyou (Run Fast / Pao De Kuai)》中通过跟出或压过桌面牌型，抢先出完所有手牌获胜。",
+      "turnFlow": "轮到你时打出合法单牌或组合；无法压制时抓牌或过牌。",
+      "scoringSummary": "最先清手者赢得本局，其余玩家按剩余手牌计算得分或罚分。",
+      "history": "流传于地中海的传统清牌与攀爬玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Zheng Shangyou (Run Fast / Pao De Kuai)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "清牌与攀爬核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    },
+    "zwickern": {
+      "displayName": "Zwickern (North German Joker Fishing)",
+      "summary": "源自西欧的经典钓鱼与抓牌纸牌游戏（2–6人，使用french_54_jokers），还原地道牌桌规则。",
+      "objective": "在《Zwickern (North German Joker Fishing)》中通过配对或凑点数从桌面吃牌，积累最高分数。",
+      "turnFlow": "打出一张手牌收走桌面匹配的牌，若无法匹配则留在桌面。",
+      "scoringSummary": "按收牌数量、花色优势、特殊组合及清台奖励综合计分。",
+      "history": "流传于西欧的传统钓鱼与抓牌玩法变体，支持单人AI与多人联机对战。",
+      "funFact": "在《Zwickern (North German Joker Fishing)》中，开局前可自定义房规，并随时切换不同地区的花色风格。",
+      "tutorialStepTitles": [
+        "牌组与发牌",
+        "回合流程",
+        "钓鱼与抓牌核心规则",
+        "计分与结算",
+        "进阶技巧"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+app = "multiplayer-card-games-signaling"
+primary_region = "sea"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# Room state lives strictly in RAM with zero database persistence.
+# Keep this service on exactly ONE Fly Machine across ALL regions so host and guests joining by
+# room code always land on the same Machine:
+#   - First deploy: `fly deploy --ha=false` (the default creates two Machines).
+#   - Existing app: run `fly machine list` (app-wide, every region) and `fly machine destroy <id>`
+#     every Machine except the one in `sea` before opening the relay to traffic.
+#     (`fly scale count 1 --region sea` only changes `sea`; Machines in other regions keep serving.)
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  method = "GET"
+  path = "/healthz"

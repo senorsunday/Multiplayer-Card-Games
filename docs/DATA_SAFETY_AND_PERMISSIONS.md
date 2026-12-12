@@ -1,0 +1,78 @@
+# Google Play Data Safety & Permissions Guide — Multiplayer Card Games
+
+Exact, audited answers for the **Google Play Console → App content → Data safety** form, **Foreground service permissions** declaration, and runtime permission justifications for `com.cardgames.app`.
+
+---
+
+## 1. Data Safety Form (Click-by-Click Guide)
+
+### Overview Questions
+
+1. **Does your app collect or share any of the required user data types?**
+   - **Recommended answer: `Yes` (optional, ephemeral display name for opt-in Public Rooms only)** — or **`No`** only if you disable/omit the opt-in Public Room directory.
+   - **Exact Play Console declaration for opt-in Public Rooms:**
+     - Because hosting an opt-in **Public Room** sends the host's chosen display name (along with game preset, seat count, and room code) to `GET /rooms` so other players can browse open tables, declare:
+       - *Personal info → Name (Display name)* — **Collected: Yes**, **Shared: No**, **Processed ephemerally: Yes** (RAM-only on the relay, auto-expired after ≤60 minutes of inactivity, never logged or stored in a database), **Optional: Yes** (sent *only* when the user explicitly toggles **Public Room** online), **Purpose: App functionality**.
+       - *All other categories (Email, User IDs, Location, Contacts, Photos, Audio, Device/Ad IDs, Crash logs, Diagnostics)* — **No**.
+     - Under **Security practices**:
+       - **Is all of the user data collected by your app encrypted in transit?** → **`Yes`** (`wss://` / HTTPS TLS enforced by Android Network Security Config; game messages additionally use Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use key pinning).
+       - **Do you provide a way for users to request that their data is deleted?** → **`No` (no user accounts or persistent server storage)**; users can rotate their local key or erase all local data in-app anytime.
+   - **Why all other app operations are exempt under Google Play's [Data Safety Policy](https://support.google.com/googleplay/android-developer/answer/10787469):**
+     1. **On-device processing** (local player profile, Keystore-encrypted Ed25519 keypair in backup-excluded `mcg_secrets/`, saved rulesets, stats, local LAN/Bluetooth/USB/QR/NFC/audio exchanges).
+     2. **End-to-end encrypted data** transmitted through a server that cannot read it (Internet P2P game payloads).
+     3. **Ephemeral transport/rate-limit processing** (stateless Go relay on Fly.io holds client IPs strictly in RAM for token-bucket rate limiting with zero persistence or logging; online `GET /rooms` refresh is off by default and sends no user ID; Google STUN transiently reflects IP addresses for `MCG2` NAT traversal; Fly.io's edge proxy handles transport-layer IPs during TLS termination under Fly.io's Privacy Policy).
+     4. **User-initiated OS backup** (`android:allowBackup="true"` for non-secret `mcg_store/` only; `mcg_secrets/` is explicitly excluded via `data_extraction_rules.xml` & `full_backup_content.xml`).
+     5. **User-initiated third-party sharing & clipboard** (invoking Android's share sheet for SMS/messaging turn codes, explicit Copy/Paste buttons, or tapping optional Game History bibliographic links).
+   - **Zero Ads / Zero Tracking / Defensive `AD_ID` Removal:** The app has no Ad SDKs, no Firebase, no Analytics, no Crashlytics, and explicitly strips `com.google.android.gms.permission.AD_ID` via `tools:node="remove"` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml).
+
+### Privacy Policy URL
+- Host [docs/pages/privacy-policy.html](./pages/privacy-policy.html) via GitHub Pages and paste its URL in **App content → Privacy policy**. With Pages publishing from the `/docs` folder of the default branch (**Settings → Pages → Deploy from a branch → `/docs`**), the file is served at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`. Open that URL in a browser before submitting it.
+
+---
+
+## 2. Foreground Service Permission Declaration (`FOREGROUND_SERVICE_SPECIAL_USE`)
+
+Google Play requires a formal declaration and short video demo for `android.permission.FOREGROUND_SERVICE_SPECIAL_USE`.
+
+- **Declared Service:** `com.cardgames.app.network.LocalWebHostService`
+- **Manifest Property (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`):** `Local Wi-Fi multiplayer card game HTTP server`
+- **Why no standard foreground service type fits:**
+  - `connectedDevice` covers interactions with external devices over Bluetooth, NFC, IR, USB, or network connections, and its prerequisites include `CHANGE_WIFI_STATE` or `CHANGE_WIFI_MULTICAST_STATE` (both declared in the manifest), so the platform would accept it. We do not use it because browser guests are not external devices that the app pairs with or controls: they are other people's general-purpose phones and laptops that open a web page served by the host on the shared Wi-Fi, with no pairing step. Play's `connectedDevice` review also expects a video of in-app pairing with an external device, which this feature does not have. The `specialUse` declaration rests on that decision, not on a claim that `connectedDevice` is limited to Bluetooth or USB.
+  - `dataSync` is subject to a 6-hour system timeout and is reserved for finite background data transfers, not interactive local multiplayer hosting.
+  - `mediaProjection`, `mediaPlayback`, `location`, `camera`, `microphone`, `phoneCall`, and `remoteMessaging` do not apply.
+- **Copy-paste justification for Play Console:**
+  > Multiplayer Card Games includes an optional, user-initiated "Local Wi-Fi Browser Host" multiplayer mode that runs an embedded HTTP/1.1 + long-poll web server directly on the host device so nearby players on Android, iOS, or laptops on the same Wi-Fi network can scan a QR code and join a tabletop card game in their browser without installing an app. Because tabletop card games last 15–60 minutes and players frequently lock or dim their screens between turns, a foreground service (`specialUse`) with an ongoing, user-visible notification (`Multiplayer Card Games — Web Host`, including a one-tap **Stop Host** button) is required to keep the local HTTP server socket alive without disconnecting guests. The service only starts when the user explicitly starts Local Wi-Fi Browser Host and stops immediately when the user ends the session or taps **Stop Host** in the notification.
+
+### Required Review Demo Video (15–30 seconds)
+Record a clean screen capture (and optionally a second device/browser window) showing:
+1. Open **Multiplayer Card Games** → pick a game (e.g., Hearts or Crazy Eights) → choose **Local Wi-Fi Browser Host** → tap Start/Host.
+2. Grant `POST_NOTIFICATIONS` (if prompted on Android 13+) and pull down the notification shade to clearly show the persistent notification (`Multiplayer Card Games — Web Host` with the **Stop Host** action).
+3. Show the local LAN URL / QR code on screen and a browser joining a seat and making a move.
+4. Tap **Stop Host** (in-app or in the notification) and show the foreground service notification dismissing cleanly.
+
+---
+
+## 3. Complete Manifest Permission Audit
+
+Every `<uses-permission>` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml) is verified below:
+
+| Permission | API Scope | Runtime? | Trigger & Purpose |
+| :--- | :--- | :--- | :--- |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | All | No (normal) | Lobbies read-only `GET /rooms` directory, optional Internet P2P relay, LAN NSD/mDNS discovery, and Local Wi-Fi Browser Host. Never used in Solo/Pass-and-Play/Split-Table. |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | `maxSdkVersion="30"` | No (legacy normal) | Google Nearby Connections peer discovery on Android 8–11. |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | `maxSdkVersion="32"` | Yes (Android 12L / API 32 and below only) | Required by Android ≤ 12L OS APIs to run Bluetooth / Wi-Fi Direct discovery. **Never** used to read, store, or transmit GPS coordinates; never requested on Android 13+. |
+| `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` (`neverForLocation`) | Android 12+ | Yes | Requested **only** when the user taps Scan, enables the default-off Auto-Scan setting, or starts Offline Nearby multiplayer. |
+| `NEARBY_WIFI_DEVICES` (`neverForLocation`) | Android 13+ | Yes | Requested **only** when the user taps Scan, enables Auto-Scan, or starts LAN / Offline Nearby multiplayer. |
+| `CAMERA` | All | Yes | Requested **only** when the user opens the in-app QR scanner for join invites, rulesets, or turn codes. Frames are decoded in memory only. |
+| `RECORD_AUDIO` | All | Yes | Requested **only** when the user taps **Listen** in Audio/UHF Join or Turn Sync. Audio is demodulated in memory and never recorded or uploaded. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | All / Android 14+ | No (declared in Play Console) | Keeps `LocalWebHostService` alive while hosting a Local Wi-Fi Browser table. |
+| `POST_NOTIFICATIONS` | Android 13+ | Yes | Requested **only** when starting Local Wi-Fi Browser Host so Android displays the ongoing service notification with a **Stop Host** button. Zero background notification workers exist. |
+| `NFC` | All | No (normal) | Enables NFC HCE phone-to-phone tap and NDEF tag reads when the user activates NFC Join / Turn Sync. |
+| `com.google.android.gms.permission.AD_ID` | Removed (`tools:node="remove"`) | N/A | Explicitly stripped so no transitive Play Services library can declare Advertising ID permission. |
+
+### Optional Hardware Features
+All `<uses-feature>` entries (`camera`, `bluetooth`, `location`, `wifi`, `nfc`, `nfc.hce`, `microphone`, `usb.accessory`, `usb.host`) are marked `android:required="false"` so tablets, Chromebooks, and devices without NFC/cameras remain eligible on Google Play.
+
+### Default-Off Scanning Safeguard
+- `NetworkSettings.autoScanWifiAndBluetooth` defaults to **`false`**.
+- Entering the Lobbies tab does **not** trigger Wi-Fi/Bluetooth scanning or OS permission prompts until the user taps **Scan** or explicitly opts into Auto-Scan in Settings.

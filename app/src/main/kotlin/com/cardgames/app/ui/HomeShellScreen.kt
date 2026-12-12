@@ -1,0 +1,381 @@
+package com.cardgames.app.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.cardgames.app.BrowseFilterState
+import com.cardgames.app.HomeTab
+import com.cardgames.app.data.UiPreferences
+import com.cardgames.app.network.DiscoveredLobby
+import com.cardgames.app.network.MultiplayerRoomState
+import com.cardgames.app.network.NetworkSettings
+import com.cardgames.app.network.TransportChannelKind
+import com.cardgames.app.ui.theme.LocalReduceMotion
+import com.cardgames.core.catalog.*
+import com.cardgames.core.model.PlayMode
+import com.cardgames.core.model.PlayerProfile
+import com.cardgames.core.model.Ruleset
+import com.cardgames.core.storage.DealReplayRecord
+import com.cardgames.core.storage.LocalStatsSnapshot
+import com.cardgames.core.storage.PausedMatchSnapshot
+
+/**
+ * Adaptive 4-tab application shell (Play, Browse, Lobbies, Profile).
+ * Renders a Material 3 NavigationBar on phones and switches to a NavigationRail +
+ * two-column Play/Lobbies and permanent-filter Browse layouts on tablets and landscape screens.
+ */
+@Composable
+fun HomeShellScreen(
+    activeTab: HomeTab,
+    registry: FamilyRegistry,
+    profile: PlayerProfile,
+    stats: LocalStatsSnapshot,
+    favoritePresetIds: Set<String>,
+    savedRulesets: List<Ruleset>,
+    pausedMatches: List<PausedMatchSnapshot>,
+    dealHistory: List<DealReplayRecord>,
+    recentPresetIds: List<String>,
+    customGameNames: Map<String, String>,
+    currentLobbySeatCount: Int?,
+    hasActiveNotification: Boolean,
+    uiPrefs: UiPreferences,
+    detectedSystemLocale: AppLocaleOption,
+    networkSettings: NetworkSettings,
+    browseFilter: BrowseFilterState,
+    discoveredLobbies: List<DiscoveredLobby>,
+    isScanningLobbies: Boolean,
+    lobbyChannelFilter: TransportChannelKind?,
+    lobbyChannelStatuses: Map<TransportChannelKind, String>,
+    roomState: MultiplayerRoomState,
+    joinInput: String,
+    joinTransportKind: TransportChannelKind,
+    joinError: String?,
+    onSelectTab: (HomeTab) -> Unit,
+    onOpenBrowseWithFamily: (String?) -> Unit,
+    onOpenBrowseForLobby: () -> Unit,
+    onUpdateBrowseFilter: ((BrowseFilterState) -> BrowseFilterState) -> Unit,
+    onClearBrowseFilters: () -> Unit,
+    onSelectLobbyChannel: (TransportChannelKind?) -> Unit,
+    onRefreshLobbies: () -> Unit,
+    onJoinDiscoveredLobby: (DiscoveredLobby) -> Unit,
+    onUpdateJoinInput: (String) -> Unit,
+    onSelectJoinTransport: (TransportChannelKind) -> Unit,
+    onSubmitJoinCode: () -> Unit,
+    onLeaveActiveRoom: () -> Unit,
+    onResumePausedMatch: (PausedMatchSnapshot) -> Unit,
+    onDeletePausedMatch: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit,
+    onSelectPreset: (PresetMetadata, Ruleset, PlayMode?) -> Unit,
+    onOpenTutorial: (PresetMetadata, Ruleset) -> Unit,
+    onOpenGlossary: () -> Unit,
+    onOpenJoinLobby: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
+    onUpdateProfileName: (String) -> Unit,
+    onUpdateUiPrefs: (UiPreferences) -> Unit,
+    onSelectLanguageTag: (String) -> Unit,
+    onUpdateNetworkSettings: (NetworkSettings) -> Unit,
+    joinAsSpectator: Boolean = false,
+    onSetJoinAsSpectator: (Boolean) -> Unit = {},
+    onSpectateDiscoveredLobby: (DiscoveredLobby) -> Unit = {},
+    onQrCodeScanned: (String) -> Unit = {},
+    onOpenNfcJoin: () -> Unit = {},
+    onOpenUhfJoin: () -> Unit = {},
+    onOpenImportTurn: () -> Unit = {},
+    onToggleAutoScan: (Boolean) -> Unit = {},
+    onStopScanLobbies: () -> Unit = {},
+    permissionNotice: String? = null,
+    onDismissPermissionNotice: () -> Unit = {},
+    onRotateIdentityKey: () -> Boolean = { false },
+    onEraseAllLocalData: () -> Boolean = { false }
+) {
+    val strings = LocalAppStrings.current
+    val activeLocale = LocalAppLocale.current
+    val reduceMotion = LocalReduceMotion.current
+    val recommender = remember(registry) { GameNightRecommender(registry) }
+
+    var showGameNightPicker by remember { mutableStateOf(false) }
+    var quickStartMode by remember { mutableStateOf<PlayMode?>(null) }
+
+    val navItems = remember(strings) {
+        listOf(
+            NavDestination(HomeTab.PLAY, strings.navPlay, Icons.Rounded.PlayArrow),
+            NavDestination(HomeTab.BROWSE, strings.navBrowse, AppIcons.GridView),
+            NavDestination(HomeTab.LOBBIES, strings.navLobbies, AppIcons.Groups),
+            NavDestination(HomeTab.PROFILE, strings.navProfile, Icons.Rounded.Person)
+        )
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 720.dp
+        val showPermanentFilterPane = maxWidth >= 840.dp
+
+        val tabContent: @Composable (Modifier) -> Unit = { contentModifier ->
+            AnimatedContent(
+                targetState = activeTab,
+                modifier = contentModifier,
+                transitionSpec = {
+                    val dur = if (reduceMotion) 0 else 180
+                    fadeIn(tween(dur)) togetherWith fadeOut(tween(dur))
+                },
+                label = "homeTabTransition"
+            ) { tab ->
+                when (tab) {
+                    HomeTab.PLAY -> PlayHomeScreen(
+                        registry = registry,
+                        profile = profile,
+                        favoritePresetIds = favoritePresetIds,
+                        pausedMatches = pausedMatches,
+                        recentPresetIds = recentPresetIds,
+                        customGameNames = customGameNames,
+                        currentLobbySeatCount = currentLobbySeatCount,
+                        hasActiveNotification = hasActiveNotification,
+                        preferredSkin = uiPrefs.preferredSkin,
+                        isExpandedWidth = useRail,
+                        onResumePausedMatch = onResumePausedMatch,
+                        onDeletePausedMatch = onDeletePausedMatch,
+                        onOpenHostPicker = { quickStartMode = PlayMode.WEBRTC_P2P },
+                        onOpenJoinLobby = onOpenJoinLobby,
+                        onOpenAiPicker = { quickStartMode = PlayMode.SOLO_AI },
+                        onOpenGameNightPicker = { showGameNightPicker = true },
+                        onSurpriseMe = {
+                            val pick = recommender.surpriseMe(
+                                filter = CatalogFilter(
+                                    lobbySeatCount = currentLobbySeatCount,
+                                    localeTag = activeLocale.code,
+                                    customNamesByPreset = customGameNames
+                                ),
+                                excludeRecentIds = recentPresetIds.toSet(),
+                                favoritePresetIds = favoritePresetIds
+                            )
+                            if (pick != null) onSelectPreset(pick, pick.defaultRuleset, null)
+                        },
+                        onOpenBrowseFamily = onOpenBrowseWithFamily,
+                        onOpenBrowseForLobby = onOpenBrowseForLobby,
+                        onOpenProfileTab = { onSelectTab(HomeTab.PROFILE) },
+                        onOpenLanguagePicker = onOpenLanguagePicker,
+                        onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) },
+                        onOpenTutorial = onOpenTutorial,
+                        onOpenGlossary = onOpenGlossary,
+                        onToggleFavorite = onToggleFavorite
+                    )
+
+                    HomeTab.BROWSE -> BrowseCatalogScreen(
+                        registry = registry,
+                        filterState = browseFilter,
+                        favoritePresetIds = favoritePresetIds,
+                        savedRulesets = savedRulesets,
+                        recentPresetIds = recentPresetIds,
+                        customGameNames = customGameNames,
+                        currentLobbySeatCount = currentLobbySeatCount,
+                        preferredSkin = uiPrefs.preferredSkin,
+                        showPermanentFilterPane = showPermanentFilterPane,
+                        onUpdateFilter = onUpdateBrowseFilter,
+                        onClearFilters = onClearBrowseFilters,
+                        onToggleFavorite = onToggleFavorite,
+                        onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) }
+                    )
+
+                    HomeTab.LOBBIES -> LobbiesScreen(
+                        registry = registry,
+                        discoveredLobbies = discoveredLobbies,
+                        isScanning = isScanningLobbies,
+                        selectedChannel = lobbyChannelFilter,
+                        channelStatuses = lobbyChannelStatuses,
+                        roomState = roomState,
+                        joinInput = joinInput,
+                        joinTransportKind = joinTransportKind,
+                        joinError = joinError,
+                        customGameNames = customGameNames,
+                        preferredSkin = uiPrefs.preferredSkin,
+                        isExpandedWidth = useRail,
+                        onSelectChannel = onSelectLobbyChannel,
+                        onRefreshScan = onRefreshLobbies,
+                        onJoinDiscoveredLobby = onJoinDiscoveredLobby,
+                        onUpdateJoinInput = onUpdateJoinInput,
+                        onSelectJoinTransport = onSelectJoinTransport,
+                        onSubmitJoinCode = onSubmitJoinCode,
+                        onOpenHostPicker = { quickStartMode = PlayMode.WEBRTC_P2P },
+                        onLeaveActiveRoom = onLeaveActiveRoom,
+                        joinAsSpectator = joinAsSpectator,
+                        onSetJoinAsSpectator = onSetJoinAsSpectator,
+                        onSpectateDiscoveredLobby = onSpectateDiscoveredLobby,
+                        onQrCodeScanned = onQrCodeScanned,
+                        onOpenNfcJoin = onOpenNfcJoin,
+                        onOpenUhfJoin = onOpenUhfJoin,
+                        onOpenImportTurn = onOpenImportTurn,
+                        autoScanWifiAndBluetooth = networkSettings.autoScanWifiAndBluetooth,
+                        onToggleAutoScan = onToggleAutoScan,
+                        onStopScan = onStopScanLobbies,
+                        permissionNotice = permissionNotice,
+                        onDismissPermissionNotice = onDismissPermissionNotice
+                    )
+
+                    HomeTab.PROFILE -> ProfileStatsAndSettingsScreen(
+                        profile = profile,
+                        stats = stats,
+                        pausedMatches = pausedMatches,
+                        dealHistory = dealHistory,
+                        uiPrefs = uiPrefs,
+                        detectedSystemLocale = detectedSystemLocale,
+                        networkSettings = networkSettings,
+                        onUpdateProfileName = onUpdateProfileName,
+                        onUpdateUiPrefs = onUpdateUiPrefs,
+                        onSelectLanguageTag = onSelectLanguageTag,
+                        onUpdateNetworkSettings = onUpdateNetworkSettings,
+                        onResumePausedMatch = onResumePausedMatch,
+                        onRotateIdentityKey = onRotateIdentityKey,
+                        onEraseAllLocalData = onEraseAllLocalData,
+                        onBack = { onSelectTab(HomeTab.PLAY) },
+                        showBackButton = false,
+                        registry = registry
+                    )
+                }
+            }
+        }
+
+        val renderTabIcon: @Composable (NavDestination) -> Unit = { item ->
+            if (item.tab == HomeTab.LOBBIES && discoveredLobbies.isNotEmpty()) {
+                BadgedBox(
+                    badge = {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary
+                        ) {
+                            Text("${discoveredLobbies.size.coerceAtMost(99)}")
+                        }
+                    }
+                ) {
+                    Icon(imageVector = item.icon, contentDescription = null)
+                }
+            } else {
+                Icon(imageVector = item.icon, contentDescription = null)
+            }
+        }
+
+        if (useRail) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.statusBarsPadding().navigationBarsPadding()
+                    ) {
+                        Spacer(Modifier.height(12.dp))
+                        for (item in navItems) {
+                            val selected = activeTab == item.tab
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { onSelectTab(item.tab) },
+                                icon = { renderTabIcon(item) },
+                                label = {
+                                    Text(
+                                        text = item.label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    tabContent(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        tonalElevation = 2.dp
+                    ) {
+                        for (item in navItems) {
+                            val selected = activeTab == item.tab
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { onSelectTab(item.tab) },
+                                icon = { renderTabIcon(item) },
+                                label = {
+                                    Text(
+                                        text = item.label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                tabContent(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                )
+            }
+        }
+    }
+
+    if (showGameNightPicker) {
+        GameNightPickerSheet(
+            registry = registry,
+            favoritePresetIds = favoritePresetIds,
+            customGameNames = customGameNames,
+            preferredSkin = uiPrefs.preferredSkin,
+            initialPlayerCount = currentLobbySeatCount ?: 4,
+            onToggleFavorite = onToggleFavorite,
+            onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) },
+            onDismiss = { showGameNightPicker = false }
+        )
+    }
+
+    quickStartMode?.let { mode ->
+        QuickStartGamePickerSheet(
+            targetMode = mode,
+            registry = registry,
+            favoritePresetIds = favoritePresetIds,
+            recentPresetIds = recentPresetIds,
+            customGameNames = customGameNames,
+            preferredSkin = uiPrefs.preferredSkin,
+            onSelectPreset = { preset, rs, playMode ->
+                onSelectPreset(preset, rs, playMode)
+            },
+            onBrowseAll = { onSelectTab(HomeTab.BROWSE) },
+            onDismiss = { quickStartMode = null }
+        )
+    }
+}
+
+private data class NavDestination(
+    val tab: HomeTab,
+    val label: String,
+    val icon: ImageVector
+)

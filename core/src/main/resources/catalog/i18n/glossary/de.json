@@ -1,0 +1,205 @@
+{
+  "locale": "de",
+  "entries": {
+    "trick": {
+      "term": "Stich",
+      "definition": "Eine vollständige Runde, in der jeder Spieler eine Karte ausspielt. Die höchste Karte der angespielten Farbe – oder der höchste Trumpf – gewinnt den Stich.",
+      "example": "Bei Spades hat ein 4-Spieler-Spiel 13 Stiche; der Stichgewinner spielt als Nächster aus."
+    },
+    "trump": {
+      "term": "Trumpf",
+      "definition": "Eine festgelegte Farbe (oder spezielle Karten wie im Tarock), die alle anderen Farben übersticht.",
+      "example": "Ist Herz Trumpf und Kreuz wird angespielt, sticht 2♥ ohne Kreuz sogar das A♣."
+    },
+    "shoot-the-moon": {
+      "term": "Durchmarsch (Shoot the Moon)",
+      "definition": "Riskante Strategie bei Hearts: Wer ALLE Minuskarten einsammelt, dreht das Blatt komplett zu seinen Gunsten.",
+      "example": "Alle 13 Herzen plus Q♠ geben allen Gegnern +26 Strafpunkte oder ziehen dir -26 ab."
+    },
+    "bower": {
+      "term": "Bauer (Rechter & Linker Bauer)",
+      "definition": "Die beiden höchsten Trümpfe in Euchre und Five Hundred. Der Rechte Bauer ist der Trumpf-Bube, der Linke der gleichfarbige Bube.",
+      "example": "Ist Pik Trumpf, ist J♠ der Rechte Bauer (#1) und J♣ der Linke Bauer (#2, zählt als Pik)."
+    },
+    "lead": {
+      "term": "Ausspiel (Vorhand)",
+      "definition": "Die erste Karte eines Stichs ausspielen und damit die bedienpflichtige Farbe vorgeben.",
+      "example": "Bei Hearts eröffnet der Besitzer der 2♣ den ersten Stich."
+    },
+    "follow-suit": {
+      "term": "Farbe bedienen",
+      "definition": "Die Pflicht, eine Karte der angespielten Farbe zu legen, sofern man mindestens eine besitzt.",
+      "example": "Wird Karo angespielt und du hältst 4♦ und A♠, musst du 4♦ spielen."
+    },
+    "ruff": {
+      "term": "Stechen (Trumpfen)",
+      "definition": "Eine Trumpfkarte spielen, wenn man die angespielte Farbe nicht mehr besitzt, um den Stich zu gewinnen.",
+      "example": "Ohne Kreuz stichst du das gegnerische A♣ mit einem niedrigen Pik."
+    },
+    "slough": {
+      "term": "Abwerfen (Schmieren)",
+      "definition": "Eine fremde Fehlfarbe abwerfen, wenn man nicht bedienen kann – um Strafkarten loszuwerden.",
+      "example": "Ohne Karo wirfst du bei Hearts die Q♠ auf das gegnerische A♦ ab."
+    },
+    "renege": {
+      "term": "Farbverstoß (Revoke)",
+      "definition": "Regelwidriges Nichtbedienen trotz passender Karte auf der Hand. Die App verhindert dies automatisch.",
+      "example": "Pik spielen, obwohl noch Herz auf der Hand ist, wäre ein Farbverstoß."
+    },
+    "break-trump": {
+      "term": "Trumpf / Herz anbrechen",
+      "definition": "Das erste Abwerfen von Trumpf oder Herz in einem anderen Stich. Viele Spiele verbieten das Anspielen zuvor.",
+      "example": "Bei Spades darfst du Pik erst anspielen, nachdem jemand mit Pik gestochen hat."
+    },
+    "nil": {
+      "term": "Null (Nil)",
+      "definition": "Ansage von null Stichen. Bei Spades bringt kein Stich +100, schon ein Stich kostet 100. Bei Oh Hell bringt eine erfüllte Null-Ansage wie jede exakte Ansage 10 Punkte, eine verfehlte 0.",
+      "example": "Dein Partner sagt 6 an und deckt deine riskanten Mittelkarten ab."
+    },
+    "bags": {
+      "term": "Säcke (Überstiche)",
+      "definition": "Zusätzliche Stiche über das Gebot bei Spades (+1 Pt & 1 Sack; 10 Säcke ergeben -100 Punkte).",
+      "example": "5 ansagen und 7 machen bringt 52 Punkte und 2 Säcke."
+    },
+    "screw-the-dealer": {
+      "term": "Geber-Sperre (Hook)",
+      "definition": "Regel bei Oh Hell, die dem Geber verbietet, die Summe aller Gebote exakt gleich der Stichzahl zu machen.",
+      "example": "Bei 7 Stichen und 5 bisherigen Geboten darf der Geber nicht 2 ansagen."
+    },
+    "kitty": {
+      "term": "Skat / Stock / Talon",
+      "definition": "Verdeckt abgelegte Zusatzkarten, die der Alleinspieler tauscht oder zur Trumpfwahl aufdeckt.",
+      "example": "Beim Skat nimmt der Alleinspieler den 2-Karten-Skat auf und drückt 2 Karten."
+    },
+    "marriage": {
+      "term": "Hochzeit / Paar (König & Dame)",
+      "definition": "König und Dame derselben Farbe (Pinochle, 66, Belote). In Trumpf zählt das Paar doppelt (40 statt 20).",
+      "example": "K♥ + Q♥ in Herz-Trumpf bringt 40 Bonuspunkte."
+    },
+    "ace-ten": {
+      "term": "Ass-Zehn-Wertung",
+      "definition": "Klassisches europäisches Punktesystem: Ass (11) und Zehn/Drei (10) schlagen König (4), Dame (3) und Bube (2).",
+      "example": "In Skat, Pinochle und Schnapsen sticht die 10 den König (im italienischen Briscola übernimmt die 3 diese 10-Punkte-Rolle)."
+    },
+    "misere": {
+      "term": "Nullspiel (Misère)",
+      "definition": "Sonderkontrakt ohne Trumpf, bei dem der Alleinspieler keinen einzigen Stich machen darf.",
+      "example": "Bei Null Ouvert werden sogar alle eigenen Karten offen ausgelegt."
+    },
+    "ante-blinds": {
+      "term": "Ante & Blinds",
+      "definition": "Pflichteinsätze zu Beginn jeder Pokerhand. Ante zahlen alle; Small und Big Blind rotieren links vom Geber.",
+      "example": "Bei Texas Hold'em sorgen Blinds in jeder Hand für Action."
+    },
+    "hole-community": {
+      "term": "Handkarten & Gemeinschaftskarten",
+      "definition": "Verdeckte Privatkarten kombiniert mit offenen Gemeinschaftskarten (Flop, Turn, River) in der Tischmitte.",
+      "example": "Bei Omaha musst du exakt 2 deiner 4 Handkarten mit 3 Board-Karten kombinieren."
+    },
+    "side-pot": {
+      "term": "All-In & Nebenpot (Side Pot)",
+      "definition": "Geht ein Spieler mit kleinem Stack All-In, spielen tiefere Stacks im separaten Side Pot weiter.",
+      "example": "Spieler A ist mit 100 All-In; B und C setzen weitere 200 in den Side Pot."
+    },
+    "straddle": {
+      "term": "Straddle (Doppelblind)",
+      "definition": "Freiwilliger 2×-Blind-Einsatz links vom Big Blind vor dem Kartenansehen für größere Pötte.",
+      "example": "Bei 10/20-Blinds verdoppelt ein 40er-Straddle die Einsätze."
+    },
+    "run-it-twice": {
+      "term": "Zweimal ausgeben (Run It Twice)",
+      "definition": "Sind alle All-In, werden die restlichen Board-Karten zweimal gedealt – jedes Board zählt für den halben Pot.",
+      "example": "Gewinnst du Board 1 und verlierst Board 2, wird der Pot geteilt."
+    },
+    "lowball": {
+      "term": "Lowball (A–5 vs. 2–7)",
+      "definition": "Poker mit niedrigster Hand. Bei A–5 ist Ass tief (A-2-3-4-5 top); bei 2–7 ist Ass hoch (7-5-4-3-2 top).",
+      "example": "Bei 2-7 Triple Draw ist 7-5-4-3-2 in gemischten Farben unschlagbar."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo Split (8 oder besser)",
+      "definition": "Halber Pot für das beste High-Blatt, halber Pot für das beste Low-Blatt (5 Karten ≤ 8).",
+      "example": "Bei Omaha Hi-Lo zielt A-2 auf das 'Wheel' A-2-3-4-5."
+    },
+    "showdown": {
+      "term": "Showdown (Aufdecken)",
+      "definition": "Vergleich der verbliebenen Hände nach der letzten Setzrunde. Gepasste Hände bleiben geheim.",
+      "example": "Passen alle Gegner auf deinen Einsatz, gewinnst du ohne Aufdecken."
+    },
+    "meld": {
+      "term": "Meldung (Satz & Straße)",
+      "definition": "Gültige Rommé-Figur: Satz (3–4 gleiche Ränge) oder Straße (3+ aufeinanderfolgende Karten gleicher Farbe).",
+      "example": "7♠-7♥-7♦ ist ein Satz; 9♣-10♣-J♣-Q♣ eine Straße."
+    },
+    "pure-sequence": {
+      "term": "Reine Sequenz",
+      "definition": "Gleichfarbige Straße komplett ohne Joker oder Wildcards – Pflicht im Indischen Rommé.",
+      "example": "4♥-5♥-6♥ ist eine reine Sequenz; 4♥-Joker-6♥ nicht."
+    },
+    "deadwood": {
+      "term": "Restpunkte (Deadwood)",
+      "definition": "Nicht gemeldete Restkarten auf der Hand. Bilder zählen meist 10 Punkte, Asse 1.",
+      "example": "Bei Gin Rommé darfst du erst ab ≤ 10 Restpunkten klopfen."
+    },
+    "knock-gin": {
+      "term": "Klopfen (Knock) & Gin",
+      "definition": "Beenden einer Gin-Rommé-Runde mit ≤ 10 Restpunkten. Mit 0 Restpunkten erreichst du 'Gin' (+25 Bonus).",
+      "example": "Mit nur einer freien 3♦ klopfst du auf 3 Punkte."
+    },
+    "undercut": {
+      "term": "Undercut (Unterbieten)",
+      "definition": "Hat der Verteidiger nach dem Anlegen gleich viele oder weniger Restpunkte als der Klopfer, erhält er den Undercut-Bonus (+25).",
+      "example": "Alice klopft mit 8; Bob legt an auf 6 und holt den Undercut."
+    },
+    "lay-off": {
+      "term": "Anlegen (Lay Off)",
+      "definition": "Einzelkarten an bestehende Meldungen auf dem Tisch anlegen, um Handpunkte abzubauen.",
+      "example": "An 6♠-7♠-8♠ kannst du deine 5♠ oder 9♠ anlegen."
+    },
+    "canasta": {
+      "term": "Canasta (Rein vs. Gemischt)",
+      "definition": "7er-Meldung gleichen Rangs: Rein ohne Wildcards (+500), Gemischt mit 2ern/Jokern (+300).",
+      "example": "Mindestens eine Canasta ist zum Ausmachen nötig."
+    },
+    "crib": {
+      "term": "Der Crib",
+      "definition": "4-Karten-Bonushand des Gebers bei Cribbage aus den Abwürfen der Spieler.",
+      "example": "Nicht-Geber werfen ungern 5er oder Paare in den gegnerischen Crib."
+    },
+    "pegging-go": {
+      "term": "Pegging & 'Go'",
+      "definition": "Wechselseitiges Auslegen bis 31 bei Cribbage für 15er (+2), Paare und Folgen. Kannst du nicht unter 31 bleiben, sagst du 'Go'.",
+      "example": "Eine 7 auf eine 8 macht sofort 15 für +2 Punkte."
+    },
+    "muggins": {
+      "term": "Muggins",
+      "definition": "Optionale Cribbage-Regel: Der Gegner darf übersehene Punkte deiner Hand beanspruchen.",
+      "example": "Übersiehst du eine 15-2, steckt der Gegner diese 2 Punkte ab."
+    },
+    "skunk": {
+      "term": "Skunk & Doppel-Skunk",
+      "definition": "Klarer Cribbage-Sieg bis 121: Gegner unter 91 zählt doppelt (Skunk), unter 61 vierfach.",
+      "example": "121 zu 84 gewinnt einen Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Tischfeger (Scopa / Zwicker)",
+      "definition": "Alle restlichen Karten auf einmal vom Tisch räumen für einen Extrapunkt.",
+      "example": "Mit einer 9 eine 4 und 5 allein abräumen ergibt eine Scopa (+1 Pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku & Koi-Koi",
+      "definition": "Bei Hanafuda Koi-Koi ist ein 'Yaku' eine Blumenkarten-Kombination. Danach kassierst du oder rufst 'Koi-Koi!' auf Risiko.",
+      "example": "Sake-Schale (Sept) + Kirschblüte (März) geben 5 Punkte."
+    },
+    "shedding-climbing": {
+      "term": "Ablegen vs. Klettern",
+      "definition": "Ablegespiele (Mau-Mau) bedienen Farbe/Rang; Kletterspiele (Big Two, Präsident, Dou Dizhu) überbieten Kombinationen.",
+      "example": "Bei Big Two schlägt 2♠ das Ass, und ein Full House wird nur von einem höheren Full House, einem Vierling mit Beikarte oder einem Straight Flush geschlagen."
+    },
+    "revolution": {
+      "term": "Revolution (Rangumkehr)",
+      "definition": "Berühmte Daifugō/Präsident-Regel: Ein Vierling dreht die komplette Kartenrangfolge um.",
+      "example": "Vier 6er starten eine Revolution, in der 3er plötzlich 2er schlagen."
+    }
+  }
+}

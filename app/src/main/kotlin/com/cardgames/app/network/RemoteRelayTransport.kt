@@ -1,0 +1,951 @@
+package com.cardgames.app.network
+
+import com.cardgames.core.protocol.PeerTransport
+import com.cardgames.core.protocol.TableMessage
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import javax.crypto.SecretKey
+
+data class NetworkSettings(
+    val signalingServerUrl: String = "wss://multiplayer-card-games-signaling.fly.dev/ws",
+    val stunUrls: List<String> = listOf(
+        "stun:stun.l.google.com:19302",
+        "stun:stun1.l.google.com:19302"
+    ),
+    val turnUrl: String = "",
+    val turnUsername: String = "",
+    val turnCredential: String = "",
+    val autoScanWifiAndBluetooth: Boolean = false,
+    val autoRefreshOnlineRooms: Boolean = false
+) {
+    /** Derives the HTTP `/ice-servers` endpoint from [signalingServerUrl]. */
+    fun iceServersEndpointUrl(): String =
+        signalingServerUrl
+            .replaceFirst("wss://", "https://")
+            .replaceFirst("ws://", "http://")
+            .replace(Regex("/ws/?$"), "/ice-servers")
+
+    /** Derives the HTTP `/rooms` public directory endpoint from [signalingServerUrl]. */
+    fun publicRoomsEndpointUrl(): String =
+        signalingServerUrl
+            .replaceFirst("wss://", "https://")
+            .replaceFirst("ws://", "http://")
+            .replace(Regex("/ws/?$"), "/rooms")
+
+    companion object {
+        /**
+         * Returns true if [url] uses unencrypted `ws://` or `http://` targeting a non-loopback host
+         * (or contains embedded userinfo credentials / unparseable host).
+         * Matches Android's `network_security_config.xml` which blocks cleartext for all hosts except
+         * loopback (`localhost` / `127.0.0.1` / `::1`).
+         */
+        fun isInsecureRemoteRelayUrl(url: String): Boolean {
+            val trimmed = url.trim()
+            val lower = trimmed.lowercase()
+            if (!lower.startsWith("ws://") && !lower.startsWith("http://")) return false
+            val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: return true
+            if (uri.userInfo != null) return true
+            val host = uri.host?.lowercase()?.removePrefix("[")?.removeSuffix("]") ?: return true
+            return host != "localhost" && host != "127.0.0.1" && host != "::1"
+        }
+    }
+}
+
+/**
+ * Pure-Kotlin Remote Internet Transport replacing `io.getstream:stream-webrtc-android`
+ * (Issue #25 — eliminates ~43 MB of native Chromium media stack).
+ *
+ * Supports BOTH:
+ *  1. 1-step 6-char Room Codes via the stateless 32-peer Go WebSocket signaling/relay server
+ *     in either "mesh" (2-10 Private Shuffling) or "star" (Real-Time / >10 Host-Dealt) topology,
+ *     with Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM encryption and transparent payload chunking.
+ *     Uses `"relay"` envelopes when advertised by the server, falling back to `"ice"` on older servers.
+ *  2. Zero-server manual MCG2 invite/reply code exchange via [DirectPeerLink] (STUN + UDP
+ *     hole-punching + direct TCP fallback, E2E encrypted).
+ */
+class RemoteRelayTransport(
+    override val localPeerId: String,
+    private val settings: NetworkSettings = NetworkSettings(),
+    private val httpClient: OkHttpClient = defaultHttpClient(),
+    private val localPrivateKeyHex: String? = null
+) : PeerTransport {
+
+    companion object {
+        private const val RELAY_CHUNK_RAW_BYTES = 24 * 1024
+        private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
+        /** Fragment cap shared by sender and receiver, derived from the ciphertext cap so they always agree. */
+        private const val MAX_RELAY_FRAGMENTS = (MAX_RELAY_CIPHERTEXT_BYTES + RELAY_CHUNK_RAW_BYTES - 1) / RELAY_CHUNK_RAW_BYTES
+        /** IDs this far below a peer's highest authenticated relay message ID are rejected as replays. */
+        private const val RELAY_REPLAY_WINDOW = 4096
+        private const val MAX_PUBLIC_ROOMS_BODY_BYTES = 512 * 1024
+        private const val MAX_PUBLIC_ROOMS_PARSED = 200
+
+        internal fun relayDataAad(fromPeerId: String, toPeerId: String, msgId: Int): ByteArray =
+            "MCG-WS-RELAY-V1:$fromPeerId:$toPeerId:$msgId".toByteArray(Charsets.UTF_8)
+
+        private fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(true)
+            .build()
+
+        fun fetchPublicRooms(
+            settings: NetworkSettings,
+            httpClient: OkHttpClient = defaultHttpClient(),
+            onResult: (List<DiscoveredLobby>) -> Unit,
+            onError: (String) -> Unit = {}
+        ) {
+            val url = settings.publicRoomsEndpointUrl().trim()
+            if (url.isEmpty()) {
+                onResult(emptyList())
+                return
+            }
+            if (NetworkSettings.isInsecureRemoteRelayUrl(url)) {
+                onError("Refusing unencrypted remote signaling URL (use wss://)")
+                return
+            }
+            val request = try {
+                Request.Builder().url(url).get().build()
+            } catch (e: Exception) {
+                onError(e.message ?: "Invalid signaling server URL")
+                return
+            }
+            httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    onError(e.message ?: "Unable to reach signaling server")
+                }
+
+                override fun onResponse(call: okhttp3.Call, response: Response) {
+                    response.use { res ->
+                        if (res.code == 404) {
+                            // Older signaling server without /rooms support
+                            onResult(emptyList())
+                            return
+                        }
+                        if (!res.isSuccessful) {
+                            onError("Signaling directory HTTP ${res.code}")
+                            return
+                        }
+                        val bodyBytes = runCatching {
+                            val stream = res.body?.byteStream() ?: return@runCatching ByteArray(0)
+                            val out = ByteArrayOutputStream()
+                            val buf = ByteArray(8192)
+                            var total = 0
+                            while (total < MAX_PUBLIC_ROOMS_BODY_BYTES) {
+                                val n = stream.read(buf, 0, minOf(buf.size, MAX_PUBLIC_ROOMS_BODY_BYTES - total))
+                                if (n <= 0) break
+                                out.write(buf, 0, n)
+                                total += n
+                            }
+                            out.toByteArray()
+                        }.getOrDefault(ByteArray(0))
+                        val rooms = parsePublicRoomsJson(String(bodyBytes, Charsets.UTF_8))
+                        onResult(rooms)
+                    }
+                }
+            })
+        }
+
+        fun parsePublicRoomsJson(rawJson: String): List<DiscoveredLobby> {
+            val root = runCatching { JSONObject(rawJson) }.getOrNull() ?: return emptyList()
+            val arr = root.optJSONArray("rooms") ?: return emptyList()
+            val out = mutableListOf<DiscoveredLobby>()
+            val limit = minOf(arr.length(), MAX_PUBLIC_ROOMS_PARSED)
+            for (i in 0 until limit) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val code = obj.optString("room", "").trim().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(16)
+                if (code.isEmpty()) continue
+                val hostName = obj.optString("hostName", "")
+                    .filter { !it.isISOControl() }
+                    .trim()
+                    .take(36)
+                    .ifBlank { "Online Host" }
+                val presetId = obj.optString("presetId", "")
+                    .filter { !it.isISOControl() }
+                    .trim()
+                    .take(48)
+                    .ifBlank { null }
+                val players = obj.optInt("players", 1).coerceIn(1, 32)
+                val maxPeers = obj.optInt("maxPeers", 0).takeIf { it in 2..32 }
+                val topology = obj.optString("topology", "").trim().takeIf { it == "mesh" || it == "star" }
+                out += DiscoveredLobby(
+                    id = "internet:$code",
+                    channel = TransportChannelKind.INTERNET_WEBRTC,
+                    hostName = hostName,
+                    presetId = presetId,
+                    roomCode = code,
+                    currentPlayers = players,
+                    maxPlayers = maxPeers,
+                    topology = topology
+                )
+            }
+            return out
+        }
+    }
+
+    private data class EphemeralKeyState(
+        val keyPair: java.security.KeyPair,
+        val pubEncoded: String
+    )
+
+    private fun newEphemeralKeyState(): EphemeralKeyState {
+        val kp = PeerChannelCrypto.generateEphemeralKeyPair()
+        return EphemeralKeyState(kp, PeerChannelCrypto.encodePublicKey(kp))
+    }
+
+    @Volatile private var relayKeyState: EphemeralKeyState = newEphemeralKeyState()
+    internal val currentLocalPubKeyEncoded: String get() = relayKeyState.pubEncoded
+    private val directLinkKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
+
+    private val peerChannelLocks = ConcurrentHashMap<String, Any>()
+    private fun peerLock(peerId: String): Any = peerChannelLocks.computeIfAbsent(peerId) { Any() }
+
+    private val relayPeerKeys = ConcurrentHashMap<String, SecretKey>()
+    private val relayPeerPubKeys = ConcurrentHashMap<String, String>()
+    private val authenticatedRelayPeers = ConcurrentHashMap.newKeySet<String>()
+    /** Per-key replay window: a high-water mark plus the IDs seen inside the window below it. */
+    private class RelayReplayWindow {
+        var highest = Int.MIN_VALUE
+        val seen = HashSet<Int>()
+
+        fun isReplay(msgId: Int): Boolean =
+            (highest != Int.MIN_VALUE && msgId.toLong() <= highest.toLong() - RELAY_REPLAY_WINDOW) || msgId in seen
+    }
+
+    private val seenRelayMsgIds = ConcurrentHashMap<String, RelayReplayWindow>()
+    private val peerSafetyCodes = ConcurrentHashMap<String, String>()
+    private val relayConnectedPeers = ConcurrentHashMap.newKeySet<String>()
+    private val sentKxToPeers = ConcurrentHashMap.newKeySet<String>()
+    private val pendingOutbound = ConcurrentHashMap<String, ConcurrentLinkedQueue<ByteArray>>()
+    private val inboundChunkBuffers = ConcurrentHashMap<String, ConcurrentHashMap<Int, ByteArray>>()
+    private val nextMsgId = AtomicInteger(1)
+    private val reconnectScheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
+    private val reconnectAttempt = AtomicInteger(0)
+    private val reconnectBackoffMs = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
+
+    @Volatile private var relaySocket: WebSocket? = null
+    /** Generation of [relaySocket]; callbacks and sends from any other generation are stale. */
+    @Volatile private var relaySocketGen: Int = 0
+    private val relayGeneration = AtomicInteger(0)
+    private val relayLock = Any()
+    /** Peers dropped by a local relay outage; departures are only reported once membership is confirmed. */
+    private val peersLostInOutage = ConcurrentHashMap.newKeySet<String>()
+    /** While a reconnect notification is pending, the peer whose key exchange must finish first (the host). */
+    @Volatile private var reconnectNotifyPeerId: String? = null
+    @Volatile private var serverSupportsRelayType: Boolean = false
+    @Volatile private var activeTopology: String = "mesh"
+    @Volatile private var activeHostId: String = ""
+    @Volatile private var hostReconnectToken: String = ""
+    @Volatile private var lastRoomCode: String? = null
+    @Volatile private var lastWasHost: Boolean = false
+    @Volatile private var lastStarTopology: Boolean = false
+    @Volatile private var lastMaxPeers: Int = 32
+    @Volatile private var lastIsPublic: Boolean = false
+    @Volatile private var lastPresetId: String? = null
+    @Volatile private var lastHostName: String? = null
+    @Volatile private var lastErrorCallback: ((String) -> Unit)? = null
+    @Volatile private var pendingReconnectNotify: Boolean = false
+    @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
+    @Volatile private var connListener: ((String, Boolean) -> Unit)? = null
+    @Volatile private var peerDisconnectListener: ((String) -> Unit)? = null
+    @Volatile private var reconnectedListener: (() -> Unit)? = null
+    private val closed = AtomicBoolean(false)
+
+    private val directLink = DirectPeerLink(
+        localPeerId = localPeerId,
+        localKeyPair = directLinkKeyPair,
+        stunUrls = settings.stunUrls,
+        onPeerConnected = { remotePeerId -> connListener?.invoke(remotePeerId, true) },
+        onPeerDisconnected = { remotePeerId ->
+            connListener?.invoke(remotePeerId, false)
+            peerDisconnectListener?.invoke(remotePeerId)
+        },
+        onMessage = { remotePeerId, msg -> msgListener?.invoke(remotePeerId, msg) }
+    )
+
+    fun iceServersEndpointUrl(): String = settings.iceServersEndpointUrl()
+
+    fun safetyCodeForPeer(peerId: String): String? = peerSafetyCodes[peerId]
+
+    fun allSafetyCodes(): Map<String, String> = peerSafetyCodes.toMap()
+
+    fun setConnectionListener(listener: (String, Boolean) -> Unit) {
+        connListener = listener
+    }
+
+    override fun setConnectionLifecycleListener(
+        onPeerDisconnected: (peerId: String) -> Unit,
+        onReconnected: () -> Unit
+    ) {
+        peerDisconnectListener = onPeerDisconnected
+        reconnectedListener = onReconnected
+    }
+
+    // ---- Mode 1: 1-Step 6-Char Room Codes via Go WebSocket Signaling/Relay Server ----
+
+    fun createRoomViaSignaling(
+        starTopology: Boolean,
+        maxPeers: Int = 32,
+        isPublic: Boolean = false,
+        presetId: String? = null,
+        hostName: String? = null,
+        onRoomCreated: (roomCode: String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        lastWasHost = true
+        peersLostInOutage.clear()
+        lastStarTopology = starTopology
+        lastMaxPeers = maxPeers.coerceIn(2, 32)
+        lastIsPublic = isPublic
+        lastPresetId = presetId
+        lastHostName = hostName
+        hostReconnectToken = ""
+        lastErrorCallback = onError
+        reconnectAttempt.set(0)
+        connectRelay(
+            isReconnect = false,
+            onOpen = { ws ->
+                ws.send(JSONObject().apply {
+                    put("type", "create_room")
+                    put("peerId", localPeerId)
+                    put("topology", if (starTopology) "star" else "mesh")
+                    put("maxPeers", maxPeers.coerceIn(2, 32))
+                    if (isPublic) {
+                        put("public", true)
+                        if (!presetId.isNullOrBlank()) put("presetId", presetId)
+                        if (!hostName.isNullOrBlank()) put("hostName", hostName)
+                    }
+                }.toString())
+            },
+            onRoomReady = { code, _, _, _ ->
+                lastRoomCode = code
+                onRoomCreated(code)
+            },
+            onError = onError
+        )
+    }
+
+    fun joinRoomViaSignaling(
+        roomCode: String,
+        onJoined: (roomCode: String, hostId: String, peers: List<String>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val cleanCode = roomCode.trim().uppercase()
+        lastWasHost = false
+        peersLostInOutage.clear()
+        hostReconnectToken = ""
+        lastRoomCode = cleanCode
+        lastErrorCallback = onError
+        reconnectAttempt.set(0)
+        connectRelay(
+            isReconnect = false,
+            onOpen = { ws ->
+                ws.send(JSONObject().apply {
+                    put("type", "join_room")
+                    put("room", cleanCode)
+                    put("peerId", localPeerId)
+                }.toString())
+            },
+            onRoomReady = { code, hostId, topology, peers ->
+                lastRoomCode = code
+                onJoined(code, hostId, peers)
+                val targets = if (topology == "star") listOf(hostId) else peers
+                for (remotePeer in targets) {
+                    if (remotePeer.isNotBlank() && remotePeer != localPeerId) {
+                        initiateKeyExchange(remotePeer)
+                    }
+                }
+            },
+            onError = onError
+        )
+    }
+
+    private fun scheduleRelayReconnect() {
+        val code = lastRoomCode ?: return
+        if (closed.get()) return
+        val attempt = reconnectAttempt.getAndIncrement()
+        if (attempt >= reconnectBackoffMs.size) {
+            lastErrorCallback?.invoke("Lost connection to signaling relay after ${reconnectBackoffMs.size} attempts")
+            return
+        }
+        val delayMs = reconnectBackoffMs[attempt]
+        runCatching {
+            reconnectScheduler.schedule(
+                {
+                    if (closed.get()) return@schedule
+                    connectRelay(
+                        isReconnect = true,
+                        onOpen = { ws ->
+                            ws.send(JSONObject().apply {
+                                put("type", "join_room")
+                                put("room", code)
+                                put("peerId", localPeerId)
+                                if (lastWasHost && hostReconnectToken.isNotBlank()) {
+                                    put("hostToken", hostReconnectToken)
+                                }
+                            }.toString())
+                        },
+                        onRoomReady = { _, hostId, topology, peers ->
+                            // Report only confirmed departures: peers lost in the outage that are no
+                            // longer members of the room after rejoining.
+                            val members = peers.toSet() + hostId
+                            val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
+                            peersLostInOutage.clear()
+                            for (peer in departed) {
+                                peerDisconnectListener?.invoke(peer)
+                            }
+                            val targets = (if (topology == "star") listOf(hostId) else peers)
+                                .filter { it.isNotBlank() && it != localPeerId }
+                            if (targets.isEmpty()) {
+                                pendingReconnectNotify = false
+                                reconnectedListener?.invoke()
+                            } else {
+                                // Wait until the E2E key exchange with the host completes (or with any
+                                // peer when the host is not among the targets) before firing
+                                // reconnectedListener, so ResyncRequest reaches the host over an
+                                // established encrypted channel in both star and mesh rooms.
+                                reconnectNotifyPeerId = hostId.takeIf { it in targets }
+                                pendingReconnectNotify = true
+                                for (remotePeer in targets) {
+                                    initiateKeyExchange(remotePeer)
+                                }
+                            }
+                        },
+                        onError = { err ->
+                            val permanent = err.contains("not found", ignoreCase = true) ||
+                                err.contains("expired", ignoreCase = true) ||
+                                err.contains("hostToken", ignoreCase = true) ||
+                                err.contains("room full", ignoreCase = true)
+                            if (permanent) {
+                                reconnectAttempt.set(reconnectBackoffMs.size)
+                                lastRoomCode = null
+                            }
+                            lastErrorCallback?.invoke("Relay reconnect failed: $err")
+                        }
+                    )
+                },
+                delayMs,
+                TimeUnit.MILLISECONDS
+            )
+        }
+    }
+
+    private fun connectRelay(
+        isReconnect: Boolean,
+        onOpen: (WebSocket) -> Unit,
+        onRoomReady: (code: String, hostId: String, topology: String, peers: List<String>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val url = settings.signalingServerUrl.trim()
+        if (url.isEmpty()) {
+            onError("Signaling server URL is empty")
+            return
+        }
+        if (NetworkSettings.isInsecureRemoteRelayUrl(url)) {
+            onError("Refusing unencrypted remote signaling URL (use wss://)")
+            return
+        }
+        val request = try {
+            Request.Builder().url(url).build()
+        } catch (e: Exception) {
+            onError(e.message ?: "Invalid signaling server URL")
+            return
+        }
+
+        // Rotate ephemeral ECDH keypair on every new relay session/reconnect so cleared replay
+        // windows can never be paired with a previously derived AES-GCM key.
+        if (isReconnect || relaySocket != null) {
+            relayKeyState = newEphemeralKeyState()
+        }
+
+        val previousSocket = relaySocket
+        serverSupportsRelayType = false
+        val gen = relayGeneration.incrementAndGet()
+
+        val listener = object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                if (closed.get() || relayGeneration.get() != gen) {
+                    webSocket.close(1000, "closed")
+                    return
+                }
+                onOpen(webSocket)
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                if (closed.get() || relayGeneration.get() != gen) return
+                val json = runCatching { JSONObject(text) }.getOrNull() ?: return
+                when (json.optString("type")) {
+                    "room_created", "room_joined" -> {
+                        reconnectAttempt.set(0)
+                        val capsArr = json.optJSONArray("capabilities")
+                        if (capsArr != null) {
+                            for (i in 0 until capsArr.length()) {
+                                if (capsArr.optString(i) == "relay") {
+                                    serverSupportsRelayType = true
+                                }
+                            }
+                        }
+                        val code = json.getString("room")
+                        val hostId = json.optString("hostId", localPeerId)
+                        val topology = json.optString("topology", "mesh")
+                        val token = json.optString("hostToken", "").trim()
+                        if (token.isNotBlank()) {
+                            hostReconnectToken = token
+                        }
+                        activeHostId = hostId
+                        activeTopology = topology
+                        val arr = json.optJSONArray("peers")
+                        val peers = buildList {
+                            if (arr != null) {
+                                for (i in 0 until arr.length()) add(arr.getString(i))
+                            }
+                        }
+                        onRoomReady(code, hostId, topology, peers)
+                    }
+
+                    "peer_joined" -> {
+                        val joinedPeer = json.optString("peerId")
+                        if (joinedPeer.isNotBlank() && joinedPeer != localPeerId) {
+                            if (activeTopology != "star" || localPeerId == activeHostId || joinedPeer == activeHostId) {
+                                initiateKeyExchange(joinedPeer)
+                            }
+                        }
+                    }
+
+                    "peer_left" -> {
+                        val leftPeer = json.optString("peerId")
+                        if (leftPeer.isNotBlank()) {
+                            synchronized(peerLock(leftPeer)) {
+                                relayPeerKeys.remove(leftPeer)
+                                relayPeerPubKeys.remove(leftPeer)
+                                authenticatedRelayPeers.remove(leftPeer)
+                                seenRelayMsgIds.remove(leftPeer)
+                                peerSafetyCodes.remove(leftPeer)
+                                sentKxToPeers.remove(leftPeer)
+                                pendingOutbound.remove(leftPeer)
+                                inboundChunkBuffers.keys.removeIf { it.startsWith("$leftPeer:") }
+                            }
+                            if (relayConnectedPeers.remove(leftPeer)) {
+                                connListener?.invoke(leftPeer, false)
+                                peerDisconnectListener?.invoke(leftPeer)
+                            }
+                        }
+                    }
+
+                    "relay", "ice" -> {
+                        val from = json.optString("peerId")
+                        if (from.isBlank() || from == localPeerId) return
+                        if (activeTopology == "star" && activeHostId.isNotBlank() &&
+                            localPeerId != activeHostId && from != activeHostId
+                        ) return
+                        val payload = json.optJSONObject("payload") ?: return
+                        if (!payload.optBoolean("mcg_relay", false)) return
+                        handleRelayPayload(from, payload)
+                    }
+
+                    "error" -> {
+                        onError(json.optString("error", "Signaling error"))
+                    }
+                }
+            }
+
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                // Callbacks from a superseded socket must not tear down or reconnect its replacement.
+                if (!retireRelayGeneration(gen)) return
+                if (!closed.get() && code != 1000) {
+                    scheduleRelayReconnect()
+                }
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                if (!retireRelayGeneration(gen)) return
+                if (!closed.get()) {
+                    if (!isReconnect) {
+                        onError(t.message ?: "Relay connection failed (use zero-server invite fallback)")
+                    }
+                    scheduleRelayReconnect()
+                }
+            }
+        }
+        synchronized(relayLock) {
+            relaySocket = httpClient.newWebSocket(request, listener)
+            relaySocketGen = gen
+        }
+        previousSocket?.close(1000, "reconnecting")
+    }
+
+    /**
+     * Retires relay connection [gen] exactly once (later callbacks or failed sends from it become
+     * no-ops) and drops its peer channels as a local outage. Returns false if [gen] is not current.
+     */
+    private fun retireRelayGeneration(gen: Int): Boolean {
+        if (!relayGeneration.compareAndSet(gen, gen + 1)) return false
+        disconnectAllRelayPeers()
+        return true
+    }
+
+    private fun initiateKeyExchange(remotePeerId: String) {
+        val ks = relayKeyState
+        sentKxToPeers.add(remotePeerId)
+        val roomCode = lastRoomCode.orEmpty()
+        val sigHex = localPrivateKeyHex?.let { privHex ->
+            PeerChannelCrypto.signKeyExchange(
+                roomCode = roomCode,
+                senderPeerId = localPeerId,
+                targetPeerId = remotePeerId,
+                senderEphemeralPubEncoded = ks.pubEncoded,
+                senderPrivateKeyHex = privHex
+            )
+        }
+        val payload = JSONObject().apply {
+            put("mcg_relay", true)
+            put("k", "kx")
+            put("pub", ks.pubEncoded)
+            if (!sigHex.isNullOrBlank()) {
+                put("sig", sigHex)
+            }
+        }
+        sendEnvelope(targetPeerId = remotePeerId, payload = payload)
+    }
+
+    private fun isRelayMsgIdSeen(fromPeerId: String, msgId: Int): Boolean {
+        val window = seenRelayMsgIds[fromPeerId] ?: return false
+        return synchronized(window) { window.isReplay(msgId) }
+    }
+
+    /**
+     * Records an authenticated relay message ID. Rejects IDs already seen and IDs older than the replay
+     * window below the peer's high-water mark, so forgotten IDs can never be accepted again.
+     */
+    private fun recordRelayMsgIdIfNew(fromPeerId: String, msgId: Int): Boolean {
+        val window = seenRelayMsgIds.computeIfAbsent(fromPeerId) { RelayReplayWindow() }
+        return synchronized(window) {
+            if (window.isReplay(msgId)) {
+                false
+            } else {
+                window.seen.add(msgId)
+                if (msgId > window.highest) {
+                    window.highest = msgId
+                    val floor = msgId.toLong() - RELAY_REPLAY_WINDOW
+                    window.seen.removeIf { it.toLong() <= floor }
+                }
+                true
+            }
+        }
+    }
+
+    internal fun handleRelayPayload(fromPeerId: String, payload: JSONObject) {
+        when (payload.optString("k")) {
+            "kx" -> {
+                if (!relayPeerKeys.containsKey(fromPeerId) && relayPeerKeys.size >= 32) return
+                val ks = relayKeyState
+                val remotePub = payload.optString("pub").trim()
+                if (remotePub.isBlank() || remotePub.length > 512 || remotePub == ks.pubEncoded) return
+                val remoteSig = payload.optString("sig", "").trim()
+                val roomCode = lastRoomCode.orEmpty()
+                val requireAuth = (!localPrivateKeyHex.isNullOrBlank() && PeerChannelCrypto.isValidEd25519Hex(fromPeerId)) ||
+                    (fromPeerId in authenticatedRelayPeers)
+                var sigVerified = false
+                if (remoteSig.isNotBlank() || requireAuth) {
+                    val verified = PeerChannelCrypto.verifyKeyExchange(
+                        roomCode = roomCode,
+                        senderPeerId = fromPeerId,
+                        targetPeerId = localPeerId,
+                        senderEphemeralPubEncoded = remotePub,
+                        signatureHex = remoteSig
+                    )
+                    if (!verified) {
+                        // Reject unauthenticated or tampered key exchange (potential relay MITM or downgrade)
+                        return
+                    }
+                    sigVerified = true
+                }
+
+                val existingPub = relayPeerPubKeys[fromPeerId]
+                if (existingPub != null) {
+                    if (existingPub == remotePub) {
+                        // Duplicate identical kx (e.g., simultaneous handshake); keep existing key & replay window.
+                        if (sigVerified) authenticatedRelayPeers.add(fromPeerId)
+                        if (sentKxToPeers.add(fromPeerId)) {
+                            initiateKeyExchange(fromPeerId)
+                        }
+                        return
+                    }
+                    // Block unsolicited unauthenticated key replacement on an already-established peer channel.
+                    if (!sigVerified) return
+                }
+
+                val sharedKey = runCatching {
+                    PeerChannelCrypto.deriveSharedAesKey(
+                        localPrivateKey = ks.keyPair.private,
+                        remotePublicKeyEncoded = remotePub,
+                        peerIdA = localPeerId,
+                        peerIdB = fromPeerId
+                    )
+                }.getOrNull() ?: return
+
+                var queuedToFlush: List<ByteArray> = emptyList()
+                val becameConnected: Boolean
+                synchronized(peerLock(fromPeerId)) {
+                    relayPeerKeys[fromPeerId] = sharedKey
+                    relayPeerPubKeys[fromPeerId] = remotePub
+                    if (sigVerified) authenticatedRelayPeers.add(fromPeerId)
+                    seenRelayMsgIds.remove(fromPeerId)
+                    inboundChunkBuffers.keys.removeIf { it.startsWith("$fromPeerId:") }
+                    peerSafetyCodes[fromPeerId] = PeerChannelCrypto.computeSafetyCode(
+                        peerIdA = localPeerId,
+                        pubKeyA = ks.pubEncoded,
+                        peerIdB = fromPeerId,
+                        pubKeyB = remotePub
+                    )
+                    becameConnected = relayConnectedPeers.add(fromPeerId)
+                    val q = pendingOutbound.remove(fromPeerId)
+                    if (q != null) {
+                        val drained = mutableListOf<ByteArray>()
+                        while (true) {
+                            drained += q.poll() ?: break
+                        }
+                        queuedToFlush = drained
+                    }
+                }
+                if (sentKxToPeers.add(fromPeerId)) {
+                    initiateKeyExchange(fromPeerId)
+                }
+                if (becameConnected) {
+                    connListener?.invoke(fromPeerId, true)
+                }
+                for (raw in queuedToFlush) {
+                    sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
+                }
+                val notifyAfter = reconnectNotifyPeerId
+                if (pendingReconnectNotify && (notifyAfter == null || fromPeerId == notifyAfter)) {
+                    pendingReconnectNotify = false
+                    reconnectNotifyPeerId = null
+                    reconnectedListener?.invoke()
+                }
+            }
+
+            "d" -> {
+                val sharedKey = relayPeerKeys[fromPeerId] ?: return
+                val msgId = payload.optInt("id", -1)
+                val idx = payload.optInt("i", 0)
+                val total = payload.optInt("n", 1)
+                val dataB64 = payload.optString("b")
+                if (msgId < 0 || total <= 0 || total > MAX_RELAY_FRAGMENTS || idx < 0 || idx >= total ||
+                    dataB64.isBlank() || dataB64.length > 48 * 1024
+                ) return
+                if (isRelayMsgIdSeen(fromPeerId, msgId)) return
+
+                val chunkBytes = runCatching { Base64.getUrlDecoder().decode(dataB64) }.getOrNull() ?: return
+                val fullCiphertext = if (total == 1) {
+                    if (chunkBytes.size > MAX_RELAY_CIPHERTEXT_BYTES) return
+                    chunkBytes
+                } else {
+                    val bufKey = "$fromPeerId:$msgId"
+                    if (!inboundChunkBuffers.containsKey(bufKey) && inboundChunkBuffers.size >= 32) {
+                        // Drop stale incomplete buffer to bound heap usage against chunk-flood DoS
+                        inboundChunkBuffers.keys.firstOrNull()?.let { inboundChunkBuffers.remove(it) }
+                    }
+                    val parts = inboundChunkBuffers.computeIfAbsent(bufKey) { ConcurrentHashMap() }
+                    parts[idx] = chunkBytes
+                    if (parts.size < total) return
+                    inboundChunkBuffers.remove(bufKey)
+                    val out = ByteArrayOutputStream()
+                    var totalBytes = 0
+                    for (i in 0 until total) {
+                        val part = parts[i] ?: return
+                        totalBytes += part.size
+                        if (totalBytes > MAX_RELAY_CIPHERTEXT_BYTES) return
+                        out.write(part)
+                    }
+                    out.toByteArray()
+                }
+
+                val aad = relayDataAad(fromPeerId = fromPeerId, toPeerId = localPeerId, msgId = msgId)
+                val plaintext = runCatching {
+                    PeerChannelCrypto.decrypt(sharedKey, fullCiphertext, aad)
+                }.getOrNull() ?: return
+                // Record msgId only AFTER AES-GCM authentication succeeds (with msgId bound in AAD)
+                // so neither forged frames nor relay-rewritten msgIds can bypass replay protection.
+                if (!recordRelayMsgIdIfNew(fromPeerId, msgId)) return
+                val msg = runCatching { WireCodec.decode(plaintext) }.getOrNull() ?: return
+                msgListener?.invoke(fromPeerId, msg)
+            }
+        }
+    }
+
+    private fun sendEncryptedRelayBytes(targetPeerId: String, key: SecretKey, rawWireBytes: ByteArray) {
+        val msgId = nextMsgId.getAndIncrement()
+        val aad = relayDataAad(fromPeerId = localPeerId, toPeerId = targetPeerId, msgId = msgId)
+        val ciphertext = PeerChannelCrypto.encrypt(key, rawWireBytes, aad)
+        if (ciphertext.size > MAX_RELAY_CIPHERTEXT_BYTES) {
+            // The receiver would drop it; refuse before emitting any fragment.
+            return
+        }
+        val totalChunks = ((ciphertext.size + RELAY_CHUNK_RAW_BYTES - 1) / RELAY_CHUNK_RAW_BYTES).coerceAtLeast(1)
+
+        for (i in 0 until totalChunks) {
+            val start = i * RELAY_CHUNK_RAW_BYTES
+            val end = minOf(ciphertext.size, start + RELAY_CHUNK_RAW_BYTES)
+            val slice = ciphertext.copyOfRange(start, end)
+            val payload = JSONObject().apply {
+                put("mcg_relay", true)
+                put("k", "d")
+                put("id", msgId)
+                put("i", i)
+                put("n", totalChunks)
+                put("b", Base64.getUrlEncoder().withoutPadding().encodeToString(slice))
+            }
+            // Stop after the first rejected fragment: the link is being torn down and reconnected.
+            if (!sendEnvelope(targetPeerId = targetPeerId, payload = payload)) return
+        }
+    }
+
+    private fun sendEnvelope(targetPeerId: String, payload: JSONObject): Boolean {
+        val (ws, gen) = synchronized(relayLock) { relaySocket to relaySocketGen }
+        if (ws == null) return false
+        val envelopeType = if (serverSupportsRelayType) "relay" else "ice"
+        val sent = ws.send(JSONObject().apply {
+            put("type", envelopeType)
+            put("target", targetPeerId)
+            put("payload", payload)
+        }.toString())
+        if (!sent) {
+            // OkHttp rejects a send when its outgoing buffer is full (and starts a graceful close) or the
+            // socket is closing: treat it as a failed link and go through reconnect + resync.
+            if (retireRelayGeneration(gen)) {
+                runCatching { ws.cancel() }
+                if (!closed.get()) scheduleRelayReconnect()
+            }
+        }
+        return sent
+    }
+
+    /**
+     * Drops every relay peer channel after a LOCAL link loss. This is not a membership change, so
+     * peers are not reported as departed (a dropped host must not trigger host election); the server's
+     * `peer_left` events, or the member list after rejoining, report real departures.
+     */
+    private fun disconnectAllRelayPeers() {
+        val peers = relayConnectedPeers.toList()
+        peersLostInOutage.addAll(peers)
+        relayConnectedPeers.clear()
+        relayPeerKeys.clear()
+        relayPeerPubKeys.clear()
+        authenticatedRelayPeers.clear()
+        seenRelayMsgIds.clear()
+        peerSafetyCodes.clear()
+        sentKxToPeers.clear()
+        pendingOutbound.clear()
+        inboundChunkBuffers.clear()
+        pendingReconnectNotify = false
+        reconnectNotifyPeerId = null
+        for (peer in peers) {
+            connListener?.invoke(peer, false)
+        }
+    }
+
+    // ---- Mode 2: Zero-Server Manual Invite/Reply Token (MCG2: STUN + UDP/TCP Direct Link) ----
+
+    fun createZeroServerOfferToken(
+        remotePeerPlaceholderId: String,
+        onTokenReady: (inviteToken: String) -> Unit
+    ) {
+        directLink.createOfferToken(remotePeerPlaceholderId, onTokenReady)
+    }
+
+    fun acceptZeroServerOfferAndCreateAnswerToken(
+        inviteToken: String,
+        onAnswerTokenReady: (answerToken: String, remotePeerId: String) -> Unit
+    ) {
+        directLink.acceptOfferAndCreateAnswerToken(inviteToken, onAnswerTokenReady)
+    }
+
+    fun completeZeroServerHandshake(remotePeerPlaceholderId: String, answerToken: String) {
+        directLink.completeHandshake(remotePeerPlaceholderId, answerToken)
+    }
+
+    // ---- PeerTransport Implementation ----
+
+    override fun sendToPeer(targetPeerId: String, message: TableMessage) {
+        if (closed.get()) return
+        val raw = WireCodec.encode(message)
+        if (directLink.sendToPeer(targetPeerId, raw)) return
+
+        val readyKey: SecretKey? = synchronized(peerLock(targetPeerId)) {
+            val key = relayPeerKeys[targetPeerId]
+            if (key != null) {
+                key
+            } else {
+                if (relaySocket != null && (pendingOutbound.containsKey(targetPeerId) || pendingOutbound.size < 32)) {
+                    val queue = pendingOutbound.computeIfAbsent(targetPeerId) { ConcurrentLinkedQueue() }
+                    while (queue.size >= 64) {
+                        queue.poll() ?: break
+                    }
+                    queue.add(raw)
+                }
+                null
+            }
+        }
+        if (readyKey != null) {
+            sendEncryptedRelayBytes(targetPeerId, readyKey, raw)
+        }
+    }
+
+    override fun broadcast(message: TableMessage) {
+        if (closed.get()) return
+        val raw = WireCodec.encode(message)
+        val directPeers = directLink.connectedPeerIds()
+        for (peerId in directPeers) {
+            directLink.sendToPeer(peerId, raw)
+        }
+        for (peerId in relayConnectedPeers) {
+            if (peerId !in directPeers) {
+                val key = relayPeerKeys[peerId] ?: continue
+                sendEncryptedRelayBytes(peerId, key, raw)
+            }
+        }
+    }
+
+    override fun setMessageListener(listener: (String, TableMessage) -> Unit) {
+        msgListener = listener
+    }
+
+    override fun connectedPeerIds(): Set<String> =
+        relayConnectedPeers + directLink.connectedPeerIds()
+
+    fun closeAll() {
+        if (!closed.compareAndSet(false, true)) return
+        lastRoomCode = null
+        runCatching { reconnectScheduler.shutdownNow() }
+        relaySocket?.close(1000, "closed")
+        relaySocket = null
+        relayConnectedPeers.clear()
+        relayPeerKeys.clear()
+        relayPeerPubKeys.clear()
+        authenticatedRelayPeers.clear()
+        seenRelayMsgIds.clear()
+        peerSafetyCodes.clear()
+        sentKxToPeers.clear()
+        pendingOutbound.clear()
+        inboundChunkBuffers.clear()
+        directLink.closeAll()
+    }
+}

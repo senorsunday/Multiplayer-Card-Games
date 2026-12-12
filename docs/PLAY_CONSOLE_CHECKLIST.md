@@ -1,0 +1,78 @@
+# Google Play Console Submission Checklist — Multiplayer Card Games
+
+Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.cardgames.app`) to Google Play.
+
+---
+
+## 1. Pre-Upload Blockers (Complete First!)
+
+- [ ] **Verify Application ID availability (`com.cardgames.app`):**
+  > **IMPORTANT:** Generic package names like `com.cardgames.app` are frequently already claimed on Google Play. Before your first AAB upload, create the app entry in Play Console or test uploading an internal-track AAB. If `com.cardgames.app` is taken, update `applicationId` in `app/build.gradle.kts` (for example, `io.github.senorsunday.cardgames`) **and** update the package name listed in [PRIVACY_POLICY.md](./PRIVACY_POLICY.md), [privacy-policy.html](./pages/privacy-policy.html), and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
+- [ ] **Replace contact placeholders** across all privacy files:
+  - Replace `[DEVELOPER_NAME]` with your Play Console developer display name.
+  - Replace `[PRIVACY_CONTACT_EMAIL]` with your public support/privacy email (must match your Play Console Store Listing email).
+  - Files to update:
+    - `docs/PRIVACY_POLICY.md`
+    - `docs/pages/privacy-policy.html`
+    - `app/src/main/assets/licenses/PRIVACY_POLICY.txt`
+- [ ] **Publish Privacy Policy URL via GitHub Pages:**
+  - Serve `docs/pages/privacy-policy.html` over HTTPS (e.g., GitHub Pages publishing the `/docs` folder serves it at `https://senorsunday.github.io/Multiplayer-Card-Games/pages/privacy-policy.html`).
+  - Confirm the URL returns HTTP `200 OK` without login walls and renders cleanly on mobile.
+- [ ] **Check targetSdk requirement:**
+  - `app/build.gradle.kts` currently targets `targetSdk = 35` (Android 15). Confirm Google Play's active API-level requirement at submission time (upgrade to `targetSdk = 36` if submitting after August 31, 2026).
+- [ ] **Configure release signing & Play App Signing:**
+  - Generate an upload keystore (store securely outside git) and enroll in **Google Play App Signing**.
+  - Configure a `signingConfigs.release` block in `app/build.gradle.kts` (reading keystore path/passwords from environment variables or an untracked `keystore.properties` file) **before** building the upload AAB, since the repository's default release build type is intentionally unsigned for public CI.
+  - Build the signed release AAB with `./gradlew :app:bundleRelease` (verify ProGuard/R8 rules do not strip Compose/Kotlinx Serialization/Ed25519 classes).
+
+---
+
+## 2. App Content Declarations (Play Console → Policy → App content)
+
+- [ ] **Privacy policy:** Paste your live HTTPS URL for `privacy-policy.html`.
+- [ ] **App access:** Select **"All functionality is available without special access"** (no login or credentials required).
+- [ ] **Ads:** Select **"No, my app does not contain ads"**.
+- [ ] **Content rating (IARC questionnaire):**
+  - Category: **Game**
+  - **Simulated gambling:** Answer **`Yes`** — explain that traditional casino card presets (Poker, Blackjack, Baccarat, Teen Patti) use strictly virtual **Play-Chips** with zero monetary value, no IAP, and no cash-out.
+  - **Real-money gambling / cash prizes:** Answer **`No`**.
+  - **User interaction (online multiplayer):** Answer **`Yes`** (optional peer-to-peer rooms and custom display names; in-table callouts are **preset quick callouts only** such as *"Nice Play!"*, *"Thinking..."*, *"Good Game!"*, *"Gin!"*, or *"Scopa!"* — there is **no free-text chat**).
+  - **Shares location / digital purchases:** Answer **`No`**.
+  - Expect an **18+ / Teen–Mature** regional rating (e.g., PEGI 18 / IARC 12+–18+ depending on territory) because of simulated casino card games — this is expected and compliant.
+- [ ] **Target audience and content:**
+  - Target age group: Select **`18 and over`** (keeps the app cleanly outside Google Play's Families Policy and matches the simulated casino games).
+  - Store listing appeal to children: Select **`No`**.
+- [ ] **News apps:** **`No`**.
+- [ ] **COVID-19 contact tracing / status:** **`No`**.
+- [ ] **Data safety:** Follow [DATA_SAFETY_AND_PERMISSIONS.md](./DATA_SAFETY_AND_PERMISSIONS.md).
+- [ ] **Government apps:** **`No`**.
+- [ ] **Financial features:** Select **"My app doesn't provide any financial features"**.
+- [ ] **Health:** Select **"My app does not have any health features"**.
+- [ ] **Foreground service permissions (`FOREGROUND_SERVICE_SPECIAL_USE`):**
+  - Paste the justification from [DATA_SAFETY_AND_PERMISSIONS.md](./DATA_SAFETY_AND_PERMISSIONS.md#2-foreground-service-permission-declaration-foreground_service_special_use).
+  - Attach your 15–30s screen-recording demo of `LocalWebHostService`.
+- [ ] **Advertising ID (`AD_ID`):** Declare **`No`** (`com.google.android.gms.permission.AD_ID` is defensively stripped via `tools:node="remove"` in `AndroidManifest.xml`; still spot-check the merged release manifest before uploading).
+
+---
+
+## 3. Store Listing & Release Track
+
+- [ ] Paste App Name, Short Description, Full Description, and Release Notes from [PLAY_STORE_LISTING.md](./PLAY_STORE_LISTING.md).
+- [ ] Upload App Icon (512×512), Feature Graphic (1024×500), and 2–8 Phone Screenshots.
+- [ ] Set **App category:** `Games → Card` and add up to 5 tags.
+- [ ] Enter Developer contact email (same as `[PRIVACY_CONTACT_EMAIL]`) and optional GitHub website URL.
+- [ ] If using a **personal Play Developer account created after November 2023**, complete the required **Closed Testing** track (12+ testers opted in for 14 continuous days) before applying for Production access.
+
+---
+
+## 4. In-App Compliance Verification (Before Building Release AAB)
+
+- [ ] Open **Profile & Settings → About & Legal** and verify:
+  - **Privacy Policy** button opens the full in-app policy cleanly.
+  - **Licenses, Copyrights & Trademarks** dialog opens and displays Fraunces/Plus Jakarta Sans SIL OFL 1.1 text, Apache 2.0 text, Google Play Services Nearby notice, and trademark non-affiliation notices.
+- [ ] Verify **Lobbies** tab does **not** prompt for Wi-Fi/Bluetooth/Location permissions on fresh install until the user taps **Scan** or enables Auto-Scan.
+- [ ] Verify **QR Scanner** (`CAMERA`), **Audio/UHF Listen** (`RECORD_AUDIO`), and **Local Wi-Fi Browser Host** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
+- [ ] Run full verification suite:
+  ```bash
+  ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug --no-daemon
+  ```

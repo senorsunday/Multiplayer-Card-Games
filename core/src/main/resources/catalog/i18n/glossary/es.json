@@ -1,0 +1,205 @@
+{
+  "locale": "es",
+  "entries": {
+    "trick": {
+      "term": "Baza",
+      "definition": "Una ronda completa en la que cada jugador coloca una carta boca arriba en el centro. La carta más alta del palo de salida—o el triunfo más alto—gana la baza.",
+      "example": "En Picas, una mano de 4 jugadores tiene 13 bazas; quien gana una baza sale primero en la siguiente."
+    },
+    "trump": {
+      "term": "Triunfo",
+      "definition": "Un palo designado (o grupo especial de cartas, como los arcanos del Tarot) que supera a cualquier carta de los demás palos durante una mano.",
+      "example": "Si Corazones es triunfo y se sale de Tréboles, un jugador sin Tréboles puede jugar el 2♥ para vencer al A♣."
+    },
+    "shoot-the-moon": {
+      "term": "Disparar a la Luna",
+      "definition": "Jugada arriesgada en juegos de evasión (sobre todo Corazones) donde un jugador captura TODAS las cartas de penalización en una mano para voltear el marcador a su favor.",
+      "example": "En Corazones, llevarte los 13 Corazones y la Q♠ suma +26 puntos a cada rival o resta -26 a tu puntuación."
+    },
+    "bower": {
+      "term": "Bower (Derecho e Izquierdo)",
+      "definition": "Los dos triunfos más altos en Euchre y Five Hundred (del alemán 'Bauer'). El Bower Derecho es la Jota de triunfo y el Izquierdo es la Jota del otro palo del mismo color.",
+      "example": "Si Picas es triunfo, J♠ es el Bower Derecho (#1) y J♣ es el Bower Izquierdo (#2, contado como Pica)."
+    },
+    "lead": {
+      "term": "Salida",
+      "definition": "Jugar la primera carta de una baza, estableciendo el palo que todos los demás deben seguir si pueden.",
+      "example": "En Corazones, quien tiene el 2♣ debe hacer la primera salida."
+    },
+    "follow-suit": {
+      "term": "Seguir el palo (Asistir)",
+      "definition": "Regla que obliga a jugar una carta del mismo palo que abrió la baza siempre que tengas al menos una en la mano.",
+      "example": "Si se sale de Diamantes y tienes 4♦ y A♠, debes jugar el 4♦."
+    },
+    "ruff": {
+      "term": "Fallar (Cortar con triunfo)",
+      "definition": "Jugar una carta de triunfo cuando no tienes cartas del palo de salida, permitiéndote ganar la baza incluso contra cartas altas.",
+      "example": "Sin Tréboles en mano, fallas el A♣ rival con una Pica baja."
+    },
+    "slough": {
+      "term": "Descartar (Cargar / Soltar)",
+      "definition": "Jugar una carta de otro palo sin ser triunfo cuando no puedes asistir, para deshacerte de cartas peligrosas o inútiles.",
+      "example": "Sin Diamantes en Corazones, sueltas la Q♠ sobre el A♦ ganador de un rival."
+    },
+    "renege": {
+      "term": "Renuncio",
+      "definition": "Incumplir ilegalmente la obligación de seguir el palo teniendo una carta de ese palo en la mano. La validación digital evita renuncios accidentales.",
+      "example": "Jugar una Pica mientras aún conservas un Corazón en una salida de Corazones es un renuncio."
+    },
+    "break-trump": {
+      "term": "Romper el triunfo / Corazones",
+      "definition": "La primera vez que se descarta un triunfo o un Corazón en la baza de otro palo. Muchos juegos prohíben salir de ese palo hasta que se haya roto.",
+      "example": "En Picas, no puedes salir con Picas hasta que alguien falle con una o solo te queden Picas."
+    },
+    "nil": {
+      "term": "Cero (Nil)",
+      "definition": "Puja de cero bazas. En Picas, no ganar ninguna baza da +100 y ganar una sola cuesta 100. En Oh Hell, cumplir la puja de cero vale 10 puntos como cualquier puja exacta, y fallarla vale 0.",
+      "example": "Tu compañero puja 6 y tú pujas Cero; él intenta cubrir tus cartas medianas riesgosas."
+    },
+    "bags": {
+      "term": "Bolsas (Sobrebazas)",
+      "definition": "Bazas extra ganadas por encima de la puja en Picas. Cada sobrebaza suma +1 punto y 1 bolsa; acumular 10 bolsas penaliza con -100 puntos.",
+      "example": "Pujar 5 y ganar 7 bazas suma 52 puntos y 2 bolsas."
+    },
+    "screw-the-dealer": {
+      "term": "Apretar al repartidor (Gancho)",
+      "definition": "Regla en Oh Hell y Bid Euchre que prohíbe al repartidor hacer una puja que iguale la suma total de pujas al número exacto de bazas.",
+      "example": "En una mano de 7 cartas con 5 bazas ya pujadas, el repartidor no puede pujar 2."
+    },
+    "kitty": {
+      "term": "Viuda / Pozo (Kitty / Talón)",
+      "definition": "Cartas boca abajo apartadas durante el reparto que el ganador de la subasta intercambia o voltea para definir el triunfo.",
+      "example": "En Skat, el declarante recoge las 2 cartas del 'Skat' y descarta otras 2."
+    },
+    "marriage": {
+      "term": "Cante / Matrimonio (Rey y Reina)",
+      "definition": "Tener el Rey y la Reina del mismo palo en Pinochle, 66, Belote o Tute. En el palo de triunfo (40) vale el doble que en un palo normal (20).",
+      "example": "Cantar K♥ + Q♥ cuando Corazones es triunfo suma 40 puntos extra."
+    },
+    "ace-ten": {
+      "term": "Puntuación As-Diez",
+      "definition": "Sistema europeo clásico donde Ases (11 pts) y Dieces o Treses (10 pts) valen y ganan por encima de Reyes (4), Reinas/Caballos (3) y Jotas/Sotas (2).",
+      "example": "En Skat, Pinochle y Schnapsen, un 10 vence al Rey y aporta 10 puntos (en la Briscola italiana, ese papel de 10 puntos lo cumple el 3)."
+    },
+    "misere": {
+      "term": "Misère (Nulo)",
+      "definition": "Contrato especial en Skat, Solo Whist y juegos compendio donde el declarante se compromete a no ganar ninguna baza sin triunfo.",
+      "example": "En Nulo Abierto, el declarante muestra toda su mano boca arriba y evita cada baza."
+    },
+    "ante-blinds": {
+      "term": "Ante y Ciegas",
+      "definition": "Apuestas forzadas iniciales que alimentan el pozo. El Ante lo pagan todos; la Ciega Pequeña y Grande rotan a la izquierda del repartidor.",
+      "example": "En Texas Hold'em, las ciegas garantizan acción en cada mano."
+    },
+    "hole-community": {
+      "term": "Cartas ocultas y comunitarias",
+      "definition": "Las cartas ocultas son privadas de cada jugador; las comunitarias (Flop, Turn, River) se revelan en el centro para todos.",
+      "example": "En Omaha recibes 4 ocultas y debes usar exactamente 2 con 3 de las 5 comunitarias."
+    },
+    "side-pot": {
+      "term": "All-In y Pozo Paralelo",
+      "definition": "Cuando un jugador apuesta todas sus fichas (All-In), compite por el Pozo Principal mientras jugadores con más fichas siguen apostando en un Pozo Paralelo.",
+      "example": "El jugador A va All-In por 100 fichas; B y C apuestan 200 adicionales en un pozo paralelo."
+    },
+    "straddle": {
+      "term": "Straddle (Ciega extra)",
+      "definition": "Apuesta ciega voluntaria (normalmente 2× la Ciega Grande) del jugador a la izquierda de la Ciega Grande antes de ver cartas.",
+      "example": "En ciegas 10/20, un straddle de 40 duplica las apuestas de esa mano."
+    },
+    "run-it-twice": {
+      "term": "Repartir dos veces (Run It Twice)",
+      "definition": "Opción de póker que reparte dos veces las cartas comunitarias restantes tras un All-In, dividiendo el pozo mitad por cada tablero.",
+      "example": "Si ganas el primer tablero y tu rival gana el segundo, reparten el pozo 50/50."
+    },
+    "lowball": {
+      "term": "Lowball (Mano baja A-5 vs 2-7)",
+      "definition": "Variantes donde gana la mano MÁS BAJA. En A-5 los Ases son bajos y escaleras/colores no dañan; en 2-7 los Ases son altos y escaleras/colores sí perjudican.",
+      "example": "En 2-7 Triple Draw, 7-5-4-3-2 de palos mixtos es la mejor mano posible."
+    },
+    "hi-lo": {
+      "term": "Hi-Lo (Pozo dividido 8 o menos)",
+      "definition": "La mejor mano alta gana la mitad del pozo y la mejor mano baja válida (5 cartas distintas de 8 o menos) gana la otra mitad.",
+      "example": "En Omaha Hi-Lo, A-2 busca la escalera baja A-2-3-4-5 mientras persigue color alto."
+    },
+    "showdown": {
+      "term": "Showdown (Enfrentamiento)",
+      "definition": "Revelación final tras la última ronda de apuestas para comparar manos y asignar el pozo. Las manos retiradas nunca se muestran.",
+      "example": "Si todos se retiran ante tu apuesta en el River, ganas sin mostrar cartas."
+    },
+    "meld": {
+      "term": "Combinación (Trío y Escalera)",
+      "definition": "Jugada válida en rummy: un Trío/Cuarteto (3 o 4 cartas del mismo valor) o una Escalera (3+ cartas seguidas del mismo palo).",
+      "example": "7♠-7♥-7♦ es un trío; 9♣-10♣-J♣-Q♣ es una escalera."
+    },
+    "pure-sequence": {
+      "term": "Escalera pura",
+      "definition": "Escalera consecutiva del mismo palo sin comodines ni Jokers, obligatoria para cerrar en Indian Rummy.",
+      "example": "4♥-5♥-6♥ es escalera pura; 4♥-Joker-6♥ no lo es."
+    },
+    "deadwood": {
+      "term": "Puntos muertos (Deadwood)",
+      "definition": "Cartas sueltas en mano que no forman parte de ningún trío ni escalera. Las figuras suelen valer 10 puntos y los Ases 1.",
+      "example": "En Gin Rummy solo puedes cerrar (Knock) con 10 o menos puntos muertos."
+    },
+    "knock-gin": {
+      "term": "Knock y Gin",
+      "definition": "Cerrar una mano de Gin Rummy con 10 o menos puntos muertos. Cerrar con 0 puntos muertos es 'Gin' (+25 puntos extra).",
+      "example": "Con solo un 3♦ sin combinar, haces Knock con 3 puntos muertos."
+    },
+    "undercut": {
+      "term": "Undercut (Contraataque)",
+      "definition": "Cuando el defensor en Gin Rummy iguala o queda por debajo de los puntos muertos de quien cerró, ganando la mano más +25 puntos.",
+      "example": "Alice cierra con 8; Bob acopla una carta para bajar a 6 y gana el Undercut."
+    },
+    "lay-off": {
+      "term": "Acoplar (Lay Off)",
+      "definition": "Añadir cartas sueltas de tu mano a combinaciones ya bajadas en la mesa para reducir tus puntos muertos.",
+      "example": "Sobre una escalera 6♠-7♠-8♠ puedes acoplar tu 5♠ o 9♠."
+    },
+    "canasta": {
+      "term": "Canasta (Limpia vs Sucia)",
+      "definition": "Combinación de 7 cartas del mismo valor. Una Canasta Limpia/Natural sin comodines vale +500; una Sucia/Mixta con 2s o Jokers vale +300.",
+      "example": "Debes completar al menos una Canasta para poder cerrar."
+    },
+    "crib": {
+      "term": "La Cuna (Crib)",
+      "definition": "Mano extra de 4 cartas del repartidor en Cribbage formada por descartes de los jugadores y puntuada tras las manos principales.",
+      "example": "Quien no reparte evita tirar cincos o pares a la Cuna del repartidor."
+    },
+    "pegging-go": {
+      "term": "Pegging y Paso ('Go')",
+      "definition": "Fase interactiva de Cribbage sumando cartas hasta 31, puntuando por 15s (+2), pares y escaleras. Si no puedes jugar sin pasarte de 31, dices 'Go'.",
+      "example": "Jugar un 7 sobre un 8 suma 15 para +2 puntos al instante."
+    },
+    "muggins": {
+      "term": "Muggins",
+      "definition": "Regla tradicional de Cribbage donde el rival puede gritar '¡Muggins!' para quedarse con puntos que olvidaste contar en tu mano.",
+      "example": "Si pasas por alto un 15-2 al contar, tu rival avanza esos 2 puntos."
+    },
+    "skunk": {
+      "term": "Skunk y Doble Skunk",
+      "definition": "Victoria aplastante en Cribbage a 121 puntos: ganar dejando al rival bajo 91 cuenta doble (Skunk); bajo 61 cuenta cuádruple.",
+      "example": "Llegar a 121 con tu rival en 84 otorga un Skunk."
+    },
+    "sweep-scopa": {
+      "term": "Barrida (Scopa / Basra / Seep)",
+      "definition": "Limpiar todas las cartas de la mesa en una sola captura en juegos de pesca, logrando una bonificación especial.",
+      "example": "Jugar un 9 para llevarse un 4 y un 5 solitarios logra una Scopa (+1 pt)."
+    },
+    "yaku-koikoi": {
+      "term": "Yaku y Koi-Koi",
+      "definition": "En Hanafuda Koi-Koi, un 'Yaku' es una combinación ganadora de flores. Al completarlo, cobras o gritas '¡Koi-Koi!' para arriesgar por más puntos.",
+      "example": "Capturar la Copa de Sake (sept) y la Cortina de Cerezos (mar) suma 5 puntos."
+    },
+    "shedding-climbing": {
+      "term": "Descarte vs Escalada",
+      "definition": "En juegos de descarte (Ocho Loco) igualas palo o valor; en escalada (Big Two, Presidente, Dou Dizhu) debes superar la jugada anterior con una combinación mayor.",
+      "example": "En Big Two, el 2♠ vence al As y un full solo cae ante un full mayor, un póker con carta suelta o una escalera de color."
+    },
+    "revolution": {
+      "term": "Revolución (Inversión de rangos)",
+      "definition": "Regla célebre de Daifugō/Presidente: jugar cuatro cartas iguales invierte el orden de fuerza de toda la baraja.",
+      "example": "Jugar cuatro 6s inicia una Revolución donde los 3s vencen a los 2s."
+    }
+  }
+}
