@@ -117,6 +117,9 @@ data class SeatConnectionsView(
  * restored from backup or reinstalled, which makes a new signing key. Nothing changes until the
  * person on this device checks the new key with that Player and accepts it.
  */
+/** How an external turn code's signer compares with the keys this device already trusts for its Match. */
+enum class ExternalTurnSigner { UNSIGNED, BAD_SIGNATURE, KNOWN_KEY, FIRST_CONTACT, CHANGED_KEY }
+
 data class PendingKeyChange(
     val matchId: String,
     val displayName: String,
@@ -4205,6 +4208,33 @@ class AppViewModel(
         }
     }
 
+    /**
+     * What the turn-import prompt can honestly say about [packet]'s signer. A valid signature only
+     * proves that the key inside the packet signed it, so it means something only when that key is
+     * one this device already holds for the Match.
+     */
+    fun externalTurnSigner(packet: MessageTurnCodec.TurnPacket): ExternalTurnSigner {
+        if (packet.signatureHex.isBlank() && !PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)) {
+            return ExternalTurnSigner.UNSIGNED
+        }
+        if (!packet.verifySignature()) return ExternalTurnSigner.BAD_SIGNATURE
+        val known = if (packet.isReply) {
+            val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+                ?.takeIf { it.matchId == packet.matchId }
+            controller?.seats?.firstOrNull { it.seatIndex == packet.seatIndex }?.peerId
+                ?.takeIf { PeerChannelCrypto.isValidEd25519Hex(it) }
+                ?: turnReplySigners[packet.matchId to packet.seatIndex]
+                ?: activeMixedHub?.takeIf { it.matchId == packet.matchId }?.ownerOf(packet.seatIndex)
+        } else {
+            turnHubSigners[packet.matchId]
+        }
+        return when (known) {
+            null -> ExternalTurnSigner.FIRST_CONTACT
+            packet.senderPeerId -> ExternalTurnSigner.KNOWN_KEY
+            else -> ExternalTurnSigner.CHANGED_KEY
+        }
+    }
+
     fun importTurnCode(rawCodeOrLink: String, targetMode: PlayMode? = null): String? {
         val packet = runCatching { MessageTurnCodec.decode(rawCodeOrLink) }.getOrNull() ?: return null
         return applyDecodedTurnPacket(packet, targetMode ?: PlayMode.SMS_MMS_RCS)
@@ -4836,11 +4866,21 @@ class AppViewModel(
             // Replay storage is best-effort: never abort move completion, table refresh, or
             // browser notifications if the replay archive cannot be read or written.
             val saved = runCatching {
-                repository.appendDealReplay(controller.exportReplayRecord())
-                repository.loadDealHistory()
+                val setAside = repository.appendDealReplay(controller.exportReplayRecord())
+                setAside to repository.loadDealHistory()
             }
-            saved.onSuccess { history ->
-                _uiState.update { it.copy(dealHistory = history) }
+            saved.onSuccess { (setAside, history) ->
+                _uiState.update {
+                    it.copy(
+                        dealHistory = history,
+                        pendingInviteNotice = if (setAside) {
+                            "Your old deal replays couldn't be read, so they were kept in " +
+                                "${LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_NAME} and a new replay list was started."
+                        } else {
+                            it.pendingInviteNotice
+                        }
+                    )
+                }
             }.onFailure { err ->
                 _uiState.update {
                     it.copy(

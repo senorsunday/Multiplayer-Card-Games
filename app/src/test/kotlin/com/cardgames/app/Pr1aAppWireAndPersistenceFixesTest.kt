@@ -84,12 +84,12 @@ class Pr1aAppWireAndPersistenceFixesTest {
                 scoreDeltasByPeer = emptyMap(),
                 completedAtEpochMs = 1_000L
             )
-            try {
-                repo.appendDealReplay(replay)
-                fail("Expected appendDealReplay to abort on corrupt replay archive")
-            } catch (_: IOException) {
-                assertEquals("{not-valid-json", replayFile.readText())
-            }
+            // An unreadable archive is kept aside, not overwritten, and new replays still save.
+            assertTrue(repo.appendDealReplay(replay))
+            assertEquals("{not-valid-json", File(dir, LocalPersistenceRepository.UNREADABLE_REPLAY_ARCHIVE_NAME).readText())
+            assertEquals(listOf("d-1"), repo.loadDealHistory().map { it.dealId })
+            assertFalse(repo.appendDealReplay(replay.copy(dealId = "d-2")))
+            assertEquals(listOf("d-2", "d-1"), repo.loadDealHistory().map { it.dealId })
         } finally {
             dir.deleteRecursively()
         }

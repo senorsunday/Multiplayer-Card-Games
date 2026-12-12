@@ -1231,12 +1231,20 @@ class MainActivity : ComponentActivity() {
                     val pendingTurnPayload = pendingExternalTurnConfirm.value
                     if (pendingTurnPayload != null) {
                         val previewPacket = remember(pendingTurnPayload) {
-                            runCatching { MessageTurnCodec.decode(pendingTurnPayload) }.getOrNull()
+                            embeddedTurnCode(pendingTurnPayload)?.let { code ->
+                                runCatching { MessageTurnCodec.decode(code) }.getOrNull()
+                            }
                         }
-                        val signatureNote = when {
-                            previewPacket == null -> "Unrecognized turn payload."
-                            previewPacket.verifySignature() -> "Signed by ${previewPacket.senderName.ifBlank { "peer" }} (Ed25519 verified)."
-                            else -> "Unsigned turn packet from ${previewPacket.senderName.ifBlank { "unknown sender" }} — only import if you trust the sender."
+                        // The sender's name is whatever they typed, and a valid signature only proves
+                        // the key inside the packet signed it. Say only what the device can vouch for.
+                        val claimedName = previewPacket?.senderName?.ifBlank { null }?.let { "\"${it.take(24)}\"" } ?: "The sender"
+                        val signatureNote = when (previewPacket?.let { viewModel.externalTurnSigner(it) }) {
+                            null -> "This link's turn couldn't be read."
+                            ExternalTurnSigner.KNOWN_KEY -> "Signed by the same key as earlier turns of this Match."
+                            ExternalTurnSigner.FIRST_CONTACT -> "This device hasn't seen this Match before, so it can't check who sent it. $claimedName is only the name the sender typed. Import it only if you expected a turn from them."
+                            ExternalTurnSigner.CHANGED_KEY -> "Signed by a different key than earlier turns of this Match. If you import it, you'll be asked to confirm the new key."
+                            ExternalTurnSigner.UNSIGNED -> "This turn isn't signed, so anyone could have made it. Import it only if you trust where it came from."
+                            ExternalTurnSigner.BAD_SIGNATURE -> "This turn's signature doesn't check out, so it will be refused."
                         }
                         AlertDialog(
                             onDismissRequest = { pendingExternalTurnConfirm.value = null },
@@ -1433,20 +1441,39 @@ class MainActivity : ComponentActivity() {
         handleLaunchIntent(intent)
     }
 
+    /**
+     * A payload from outside the app (deep link, NFC tag, shared text). A turn can open or replace a
+     * Match, so one waits for the user's say-so, whether it comes as a turn code or inside a join invite.
+     */
+    private fun queueExternalPayload(raw: String, isTurnLink: Boolean = false) {
+        if (isTurnLink || embeddedTurnCode(raw) != null) {
+            pendingExternalTurnConfirm.value = raw
+        } else {
+            pendingExternalPayload.value = raw
+        }
+    }
+
+    /** The turn code [raw] would import: a turn code or link itself, or the one a join invite carries. */
+    private fun embeddedTurnCode(raw: String): String? {
+        if (MessageTurnCodec.extractCode(raw) != null) return raw
+        if (JoinInviteCodec.extractCode(raw) == null) return null
+        return runCatching { JoinInviteCodec.decode(raw).turnCode }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
     private fun handleLaunchIntent(intent: Intent?) {
         if (intent == null || !::viewModel.isInitialized) return
         if (intent.getBooleanExtra(EXTRA_INTENT_CONSUMED, false)) return
         // 1. NFC NDEF tag launch
         NfcJoinManager.extractPayloadFromIntent(intent)?.let { nfcPayload ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            pendingExternalPayload.value = nfcPayload
+            queueExternalPayload(nfcPayload)
             return
         }
         // 2. Shared text from SMS / WhatsApp / Messenger (`ACTION_SEND`)
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { sharedText ->
                 intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-                pendingExternalPayload.value = sharedText
+                queueExternalPayload(sharedText)
                 return
             }
         }
@@ -1473,17 +1500,9 @@ class MainActivity : ComponentActivity() {
             return
         }
         // 4. Deep link (`mcg://join?...` or `mcg://turn?...`).
-        //    External `mcg://turn` links can open or replace a match state, so require explicit
-        //    user confirmation before importing (same safeguard as USB_ACCESSORY_ATTACHED).
         intent.data?.toString()?.takeIf { it.isNotBlank() }?.let { uri ->
             intent.putExtra(EXTRA_INTENT_CONSUMED, true)
-            val isTurnDeepLink = intent.data?.host.equals("turn", ignoreCase = true) ||
-                MessageTurnCodec.extractCode(uri) != null
-            if (isTurnDeepLink) {
-                pendingExternalTurnConfirm.value = uri
-            } else {
-                pendingExternalPayload.value = uri
-            }
+            queueExternalPayload(uri, isTurnLink = intent.data?.host.equals("turn", ignoreCase = true))
         }
     }
 
