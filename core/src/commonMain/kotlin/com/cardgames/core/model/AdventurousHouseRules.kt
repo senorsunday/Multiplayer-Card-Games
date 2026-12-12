@@ -52,6 +52,8 @@ object AdventurousHouseRules {
         if (preset.defaultRuleset.deckSystemId in setOf(DeckSystemIds.MICRO_COURT_15, DeckSystemIds.MICRO_COURIER_16)) {
             return listOf(null)
         }
+        // Sevens rows hold one card per rank, so a second copy could never be played.
+        if (TableEngineRouting.engineFor(preset) == TableEngine.SEVENS) return listOf(null, 1)
         return when (preset.familyId) {
             TrickTakingEngine.FAMILY_ID,
             SheddingClimbingEngine.FAMILY_ID,

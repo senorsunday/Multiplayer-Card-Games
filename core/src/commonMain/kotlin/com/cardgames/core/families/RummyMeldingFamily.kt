@@ -282,7 +282,24 @@ object RummyMeldingEngine {
             }
         }
         dfs(0, mutableSetOf(), 0, mutableListOf())
-        return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
+        // The candidate search caps wilds and run length to stay fast; any wild it left over is
+        // added to a chosen meld that stays valid with it, so a fully meldable hand reads as such.
+        val used = bestSelection.flatMap { m -> m.cards.map { it.id } }.toMutableSet()
+        val leftoverWilds = hand.filter { it.id !in used && isWild(it, ruleset) }
+        if (leftoverWilds.isEmpty() || bestSelection.isEmpty()) return bestSelection to (totalHandDw - bestSaved).coerceAtLeast(0)
+        val extended = bestSelection.toMutableList()
+        var savedExtra = 0
+        for (wild in leftoverWilds) {
+            // Prefer a meld that already holds a wild: turning the only pure run impure could cost an
+            // Indian Rummy declaration that placing the wild elsewhere keeps.
+            val target = extended.indices.sortedBy { if (extended[it].isPureNatural) 1 else 0 }.firstOrNull { i ->
+                val grown = extended[i].cards + wild
+                if (extended[i].type == MeldType.RUN) isValidRun(grown, ruleset) else isValidSet(grown, ruleset)
+            } ?: continue
+            extended[target] = extended[target].copy(cards = extended[target].cards + wild, isPureNatural = false)
+            savedExtra += cardDeadwoodValue(wild)
+        }
+        return extended to (totalHandDw - bestSaved - savedExtra).coerceAtLeast(0)
     }
 
     /** A set of disjoint melds holding every card of [hand], or null when there's none. */
@@ -501,11 +518,12 @@ object RummyMeldingEngine {
         }
         // Where melds go on the table, a fully meldable hand goes out by laying those melds down,
         // so scoring sees them on the table rather than as cards left in hand. Gin stays concealed.
+        val wantsLayDown = wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)
         // Zero deadwood isn't full coverage (a lone Joker scores nothing but sits in no meld), so only
         // clear the hand when the melds hold every card left in it.
         // The deadwood search can pick a smaller natural run over an equal-deadwood run holding a Joker,
         // so look for a partition that covers every card instead.
-        val exitCandidates = if (wentOut && !requirePure && remaining.isNotEmpty() && supportsTableMelds(state.ruleset)) {
+        val exitCandidates = if (wantsLayDown) {
             fullCoverMelds(remaining, state.ruleset) ?: extractOptimalMelds(remaining, state.ruleset).first
         } else emptyList()
         val layDownOnExit = exitCandidates.isNotEmpty() &&
@@ -513,13 +531,14 @@ object RummyMeldingEngine {
         val exitMelds = if (layDownOnExit) exitCandidates else emptyList()
         val nextStateBase = state.copy(
             hands = if (layDownOnExit) state.hands + (seatIndex to emptyList()) else updatedHands,
-            tableMelds = state.tableMelds + exitMelds.map { seatIndex to it },
+            tableMelds = if (layDownOnExit) state.tableMelds + exitMelds.map { seatIndex to it } else state.tableMelds,
             discardPile = state.discardPile + card,
             activeSeatIndex = (seatIndex + 1) % state.seatCount,
             hasDrawnThisTurn = false
         )
+        val goesOut = wentOut && (!wantsLayDown || layDownOnExit)
         return when {
-            wentOut -> {
+            goesOut -> {
                 val scores = computeGoingOutScores(nextStateBase, seatIndex, isGin = deadwood == 0 && !supportsTableMelds(state.ruleset))
                 nextStateBase.copy(winnerSeat = seatIndex, dealScores = scores, dealComplete = true)
             }

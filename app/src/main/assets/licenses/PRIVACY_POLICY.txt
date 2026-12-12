@@ -35,7 +35,7 @@ Solo AI, Pass-and-Play, Split-Table, and browsing the Lobbies tab make zero netw
 
 - Same Wi-Fi (LAN) & Offline Nearby (Bluetooth / Wi-Fi Direct):
   Automatic scanning is OFF by default. The app never scans Wi-Fi or Bluetooth without your explicit action (tapping Scan or enabling Auto-Scan in Settings) and granting Android runtime permissions.
-  Traffic stays strictly between devices on your local network or radio range. Nearby Connections uses Google Play Services Nearby under Google's Privacy Policy.
+  Game traffic stays strictly between devices on your local network or radio range. Nearby Connections uses Google Play Services Nearby under Google's Privacy Policy. When your device's Usage & diagnostics setting is on, the Nearby Connections SDK sends Google discovery and connection performance metrics with device info (such as model, country, build and package name); Google uses them to improve its own service. The app itself sends Google nothing.
 
 - Local Wi-Fi Browser Host (Zero-Install Web Server):
   Runs a temporary local-network HTTP/1.1 + long-poll server directly on your phone (bound to your local Wi-Fi interface and rejecting non-local client IPs) protected by a random 4-digit table PIN (auto-embedded in the QR code), same-origin policy, and strict Content-Security-Policy headers so nearby players on Android, iOS, or laptops can join via browser without installing a custom certificate. Because local browser traffic uses unencrypted HTTP on your Wi-Fi, use Browser Host only on trusted private Wi-Fi (or use app-to-app E2E-encrypted LAN/USB/Internet modes on untrusted networks). Traffic never leaves your local Wi-Fi network.

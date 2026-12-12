@@ -721,78 +721,78 @@ class TableMatchController(
         val engine = TableEngineRouting.engineFor(preset, ruleset)
 
         fun dealHands(shuffled: List<Card>) {
-            when (ruleset.familyId) {
-                TrickTakingEngine.FAMILY_ID -> {
-                    if (TrickBiddingSubEngine.requiresInteractiveBidding(preset.id, ruleset)) {
-                        trickBiddingState = TrickBiddingSubEngine.createBiddingState(preset.id, ruleset, n, shuffled, dealerSeat)
-                        log("Deal #$dealNumber bidding opened (${preset.displayName})")
-                    } else if (HeartsPassSubEngine.requiresPassing(preset.id, ruleset, n, dealNumber) && shuffled.size >= 52) {
-                        val (dirLabel, offset) = HeartsPassSubEngine.passDirectionForDeal(dealNumber)!!
-                        val hands = (0 until 4).associateWith { s -> shuffled.subList(s * 13, (s + 1) * 13).toList() }
-                        heartsPassState = HeartsPassState(
-                            ruleset = ruleset,
-                            hands = hands,
-                            directionLabel = dirLabel,
-                            offset = offset,
-                            activeSeatIndex = 0
-                        )
-                        log("Deal #$dealNumber started (Hearts — Pass 3 cards $dirLabel)")
-                    } else {
-                        trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
-                        log("Deal #$dealNumber started (${preset.displayName}, trump=${trickState?.trumpSuit ?: "None"})")
-                    }
+        when (ruleset.familyId) {
+            TrickTakingEngine.FAMILY_ID -> {
+                if (TrickBiddingSubEngine.requiresInteractiveBidding(preset.id, ruleset)) {
+                    trickBiddingState = TrickBiddingSubEngine.createBiddingState(preset.id, ruleset, n, shuffled, dealerSeat)
+                    log("Deal #$dealNumber bidding opened (${preset.displayName})")
+                } else if (HeartsPassSubEngine.requiresPassing(preset.id, ruleset, n, dealNumber) && shuffled.size >= 52) {
+                    val (dirLabel, offset) = HeartsPassSubEngine.passDirectionForDeal(dealNumber)!!
+                    val hands = (0 until 4).associateWith { s -> shuffled.subList(s * 13, (s + 1) * 13).toList() }
+                    heartsPassState = HeartsPassState(
+                        ruleset = ruleset,
+                        hands = hands,
+                        directionLabel = dirLabel,
+                        offset = offset,
+                        activeSeatIndex = 0
+                    )
+                    log("Deal #$dealNumber started (Hearts — Pass 3 cards $dirLabel)")
+                } else {
+                    trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
+                    log("Deal #$dealNumber started (${preset.displayName}, trump=${trickState?.trumpSuit ?: "None"})")
                 }
-                PokerVyingEngine.FAMILY_ID -> {
-                    val stacks: Map<Int, Long> = if (usesPersistentChips()) {
-                        val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
-                        if (matchChampionSeat != null) {
-                            for (s in seats) {
-                                seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                                bankDebtBySeat[s.seatIndex] = 0L
-                            }
-                            eliminatedSeats.clear()
-                            peerDebtLedger.clear()
-                            matchChampionSeat = null
-                        }
-                        // Handle any busted seats before dealing according to bankruptcyMode
+            }
+            PokerVyingEngine.FAMILY_ID -> {
+                val stacks: Map<Int, Long> = if (usesPersistentChips()) {
+                    val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
+                    if (matchChampionSeat != null) {
                         for (s in seats) {
-                            val cur = seatChipStacks[s.seatIndex] ?: 0L
-                            if (cur <= 0L) {
-                                when (mode) {
-                                    "UNLIMITED_REBUY" -> {
-                                        seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                                        eliminatedSeats.remove(s.seatIndex)
-                                        log("${s.displayName} rebought ${ruleset.startingPlayChips} Play-Chips")
-                                    }
-                                    "BANK_LOAN" -> {
-                                        borrowFromBank(s.seatIndex)
-                                    }
-                                    "PEER_OR_BANK_LOAN" -> {
-                                        val lender = seats
-                                            .filter { it.seatIndex != s.seatIndex && (seatChipStacks[it.seatIndex] ?: 0L) > loanAmount() }
-                                            .maxByOrNull { seatChipStacks[it.seatIndex] ?: 0L }
-                                        if (lender != null) borrowFromPeer(s.seatIndex, lender.seatIndex)
-                                        else borrowFromBank(s.seatIndex)
-                                    }
-                                    else -> {
-                                        eliminatedSeats += s.seatIndex
-                                    }
+                            seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                            bankDebtBySeat[s.seatIndex] = 0L
+                        }
+                        eliminatedSeats.clear()
+                        peerDebtLedger.clear()
+                        matchChampionSeat = null
+                    }
+                    // Handle any busted seats before dealing according to bankruptcyMode
+                    for (s in seats) {
+                        val cur = seatChipStacks[s.seatIndex] ?: 0L
+                        if (cur <= 0L) {
+                            when (mode) {
+                                "UNLIMITED_REBUY" -> {
+                                    seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                                    eliminatedSeats.remove(s.seatIndex)
+                                    log("${s.displayName} rebought ${ruleset.startingPlayChips} Play-Chips")
+                                }
+                                "BANK_LOAN" -> {
+                                    borrowFromBank(s.seatIndex)
+                                }
+                                "PEER_OR_BANK_LOAN" -> {
+                                    val lender = seats
+                                        .filter { it.seatIndex != s.seatIndex && (seatChipStacks[it.seatIndex] ?: 0L) > loanAmount() }
+                                        .maxByOrNull { seatChipStacks[it.seatIndex] ?: 0L }
+                                    if (lender != null) borrowFromPeer(s.seatIndex, lender.seatIndex)
+                                    else borrowFromBank(s.seatIndex)
+                                }
+                                else -> {
+                                    eliminatedSeats += s.seatIndex
                                 }
                             }
                         }
-                        val active = seats.filter { it.seatIndex !in eliminatedSeats && (seatChipStacks[it.seatIndex] ?: 0L) > 0L }
-                        if (active.size < 2) {
-                            // Reset for a fresh table if fewer than 2 funded seats remain
-                            for (s in seats) seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                            eliminatedSeats.clear()
-                            matchChampionSeat = null
-                            seats.associate { it.seatIndex to ruleset.startingPlayChips }
-                        } else {
-                            active.associate { it.seatIndex to (seatChipStacks[it.seatIndex] ?: ruleset.startingPlayChips) }
-                        }
-                    } else {
-                        seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
                     }
+                    val active = seats.filter { it.seatIndex !in eliminatedSeats && (seatChipStacks[it.seatIndex] ?: 0L) > 0L }
+                    if (active.size < 2) {
+                        // Reset for a fresh table if fewer than 2 funded seats remain
+                        for (s in seats) seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                        eliminatedSeats.clear()
+                        matchChampionSeat = null
+                        seats.associate { it.seatIndex to ruleset.startingPlayChips }
+                    } else {
+                        active.associate { it.seatIndex to (seatChipStacks[it.seatIndex] ?: ruleset.startingPlayChips) }
+                    }
+                } else {
+                    seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
+                }
                     dealStartChipStacks = seatChipStacks.toMap()
                     dealStartLoans = currentLoans()
                     val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
@@ -931,8 +931,8 @@ class TableMatchController(
                 }
                 else -> {
                     trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled)
-                }
             }
+        }
         }
         val logSizeBeforeDeal = eventLog.size
         dealHands(shuffled)

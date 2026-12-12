@@ -921,6 +921,18 @@ object PokerVyingEngine {
             }
             val burn = if (state.ruleset.boolRule("burnCards", true) && state.remainingDeck.size > cardsStillNeeded) 1 else 0
             var deck = state.remainingDeck.drop(burn)
+            // A street that can't give every live seat its card is not dealt at all: the hand goes to
+            // showdown with equal card counts instead of settling some seats a card short.
+            val seatsNeedingCard = activeUnfolded.count {
+                (needMoreUp && it.upCards.size < targetUp) || (needFinalHole && it.holeCards.size < targetHole)
+            }
+            if (deck.size < seatsNeedingCard) {
+                return state.copy(
+                    seats = state.seats.mapValues { (_, s) -> s.copy(committedThisStreet = 0L) },
+                    dealComplete = true,
+                    raisesThisStreet = 0
+                )
+            }
             val updatedSeats = state.seats.toMutableMap()
             for (seatIdx in state.seats.keys.sorted()) {
                 val seat = updatedSeats.getValue(seatIdx)

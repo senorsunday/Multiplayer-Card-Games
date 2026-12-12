@@ -761,7 +761,7 @@
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Build your own rotating card-night playlist combining contracts from any registered Game Family.",
+      "summary": "A dealer's-choice contract night: each deal the dealer picks a contract from the Barbu set (custom playlists are planned).",
       "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
       "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
       "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",

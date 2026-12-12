@@ -206,26 +206,32 @@ object QrCodeDecoder {
     ): Float? {
         if (cx !in 0 until w) return null
         fun darkAt(py: Int) = (lum[py * w + cx].toInt() and 0xFF) < threshold
+        // A finder is 7 modules tall; never walk further than its size tolerance allows from the start row,
+        // so finder-like stripes can't make each candidate scan a whole column.
+        val reach = (estMod * 7f * 1.45f).toInt() + 2
+        val minY = maxOf(0, startY - reach)
+        val maxY = minOf(h - 1, startY + reach)
         var y = startY
-        while (y >= 0 && darkAt(y)) y--
+        while (y >= minY && darkAt(y)) y--
         val topCenter = y + 1
         var yUp = y
-        while (yUp >= 0 && !darkAt(yUp)) yUp--
+        while (yUp >= minY && !darkAt(yUp)) yUp--
         val whiteUp = y - yUp
         var yTopDark = yUp
-        while (yTopDark >= 0 && darkAt(yTopDark)) yTopDark--
+        while (yTopDark >= minY && darkAt(yTopDark)) yTopDark--
         val darkUp = yUp - yTopDark
 
         y = startY
-        while (y < h && darkAt(y)) y++
+        while (y <= maxY && darkAt(y)) y++
         val bottomCenter = y - 1
         val centerDark = bottomCenter - topCenter + 1
         var yDn = y
-        while (yDn < h && !darkAt(yDn)) yDn++
+        while (yDn <= maxY && !darkAt(yDn)) yDn++
         val whiteDn = yDn - y
         var yBotDark = yDn
-        while (yBotDark < h && darkAt(yBotDark)) yBotDark++
+        while (yBotDark <= maxY && darkAt(yBotDark)) yBotDark++
         val darkDn = yBotDark - yDn
+        if (yTopDark < minY && minY > 0 || yBotDark > maxY && maxY < h - 1) return null
 
         val runs = intArrayOf(darkUp, whiteUp, centerDark, whiteDn, darkDn)
         if (!matchesFinderRatio(runs)) return null
@@ -703,6 +709,15 @@ object QrCodeDecoder {
         return true
     }
 
+    /** True when no further segment follows bit [bitPos]: the data ends or a 0000 terminator comes next. */
+    private fun endsAfter(data: ByteArray, bitPos: Int): Boolean {
+        if (bitPos + 4 > data.size * 8) return true
+        var nibble = 0
+        for (b in bitPos until bitPos + 4) nibble = (nibble shl 1) or ((data[b ushr 3].toInt() ushr (7 - (b and 7))) and 1)
+        return nibble == 0
+    }
+
+    // Only single-segment symbols are read; a second segment makes the scan fail instead of returning half the text.
     private fun parsePayload(data: ByteArray, ver: Int): String? {
         if (data.isEmpty()) return null
         val mode = (data[0].toInt() and 0xF0) ushr 4
@@ -722,7 +737,7 @@ object QrCodeDecoder {
             return v
         }
         val length = read(QrTables.alphanumericCountBits(ver)) ?: return null
-        if (length <= 0) return null
+        if (length < 0) return null
         val sb = StringBuilder(length)
         while (sb.length + 1 < length) {
             val pair = read(11) ?: return null
@@ -734,6 +749,7 @@ object QrCodeDecoder {
             if (single >= 45) return null
             sb.append(QrTables.ALPHANUMERIC[single])
         }
+        if (!endsAfter(data, bitPos)) return null
         return sb.toString()
     }
 
@@ -746,14 +762,14 @@ object QrCodeDecoder {
         if (ver <= 9) {
             length = ((data[0].toInt() and 0x0F) shl 4) or ((data[1].toInt() and 0xF0) ushr 4)
             startByte = 1
-            if (length <= 0 || length > data.size - 2) return null
+            if (length < 0 || length > data.size - 2) return null
         } else {
             if (data.size < 3) return null
             length = ((data[0].toInt() and 0x0F) shl 12) or
                 ((data[1].toInt() and 0xFF) shl 4) or
                 ((data[2].toInt() and 0xF0) ushr 4)
             startByte = 2
-            if (length <= 0 || length > data.size - 3) return null
+            if (length < 0 || length > data.size - 3) return null
         }
         val bytes = ByteArray(length)
         for (i in 0 until length) {
@@ -761,6 +777,8 @@ object QrCodeDecoder {
             val lo = (data[startByte + 1 + i].toInt() and 0xF0) ushr 4
             bytes[i] = (hi or lo).toByte()
         }
+        val countBits = if (ver <= 9) 8 else 16
+        if (!endsAfter(data, 4 + countBits + 8 * length)) return null
         return bytes.decodeToString()
     }
 }
