@@ -183,18 +183,6 @@ class MixedSeatHub(
     }
 
     /**
-     * A Seat kept for its browser Player came back to the Wi-Fi Browser Host, but that Player's token
-     * was lost when the Browser Host stopped. It waits like any Seat a stopped Browser Host emptied:
-     * the table PIN lets a browser take it again.
-     */
-    @Synchronized
-    fun reopenToBrowserPin(seat: Int) {
-        if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST || !heldForItsPlayer.remove(seat)) return
-        browserLeft += seat
-        awaiting += seat
-    }
-
-    /**
      * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
      * must come from the same key. Returns false if another key already owns the Seat.
      */
