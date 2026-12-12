@@ -507,6 +507,14 @@ class TableMatchController(
         log(locLog("rulesUpdatedLogFormat", "House rules updated for next deal (${updated.houseRules.size} active rules)", updated.houseRules.size))
     }
 
+    /**
+     * Carries an approved change still waiting for the next deal over to a table rebuilt from a resync
+     * state (which doesn't record it). Call it after the rebuild, so the deal in progress keeps its rules.
+     */
+    fun carryPendingRulesetFrom(previous: TableMatchController) {
+        pendingRuleset = previous.pendingRuleset
+    }
+
     private fun usesPersistentChips(): Boolean =
         ruleset.familyId == PokerVyingEngine.FAMILY_ID &&
             !TrucoTableSubEngine.isTrucoPreset(preset.id) &&

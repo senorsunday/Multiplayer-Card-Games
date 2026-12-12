@@ -490,8 +490,15 @@ class MixedSeatConnectionsTest {
             // Play on until Bob isn't on turn, so his Seat can move to the Browser Host at once.
             var guard = 0
             while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 6) assertTrue(guestMove(bob))
+            // A rule change approved mid-deal waits for the next deal; the switch's rebuild keeps it waiting.
+            val live = host.table().ruleset
+            host.table().applyUpdatedRulesetForNextDeal(live.copy(houseRules = live.houseRules + ("test-pending-rule" to "on")))
+            val pending = host.table().pendingRuleset
+            assertNotNull(pending)
             assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
             assertEquals(ConnectionKind.WIFI_BROWSER_HOST, host.uiState.value.seatConnections!!.connections[1])
+            assertEquals(pending, host.table().pendingRuleset)
+            assertEquals("the deal in progress keeps its rules", live, host.table().ruleset)
             assertEquals(setOf(1), host.uiState.value.seatConnections!!.ownedWaitingSeats)
 
             // Someone who knows the table PIN joins from a browser: Bob's Seat, and his hand, stay his.
@@ -550,19 +557,33 @@ class MixedSeatConnectionsTest {
                 val stop = java.util.concurrent.atomic.AtomicBoolean(false)
                 val neither = java.util.concurrent.atomic.AtomicInteger(0)
                 val polls = java.util.concurrent.atomic.AtomicInteger(0)
+                val pollError = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
                 val poller = Thread {
-                    while (!stop.get()) {
-                        val st = runCatching { pollState() }.getOrNull() ?: continue
-                        polls.incrementAndGet()
-                        if (st.isNull("seatIndex") && !st.getBoolean("parked")) neither.incrementAndGet()
+                    try {
+                        while (!stop.get()) {
+                            val st = pollState()
+                            polls.incrementAndGet()
+                            if (st.isNull("seatIndex") && !st.getBoolean("parked")) neither.incrementAndGet()
+                        }
+                    } catch (t: Throwable) {
+                        pollError.set(t)
                     }
                 }.apply { start() }
-                while (polls.get() < 3) Thread.sleep(5)
-                assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
-                val after = polls.get()
-                while (polls.get() < after + 3) Thread.sleep(5)
-                stop.set(true)
-                poller.join(5000)
+                fun awaitPolls(target: Int) {
+                    val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10)
+                    while (polls.get() < target && pollError.get() == null && System.nanoTime() < deadline) Thread.sleep(5)
+                    pollError.get()?.let { throw AssertionError("polling /api/state failed", it) }
+                    assertTrue("the page kept polling", polls.get() >= target)
+                }
+                try {
+                    awaitPolls(3)
+                    assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+                    awaitPolls(polls.get() + 3)
+                } finally {
+                    stop.set(true)
+                    poller.join(5000)
+                }
+                pollError.get()?.let { throw AssertionError("polling /api/state failed", it) }
                 assertEquals("no poll answered with neither a Seat nor parked", 0, neither.get())
                 val back = pollState()
                 assertEquals(1, back.getInt("seatIndex"))
