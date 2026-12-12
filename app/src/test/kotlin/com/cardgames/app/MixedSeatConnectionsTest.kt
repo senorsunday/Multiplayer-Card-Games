@@ -395,6 +395,47 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun theTablePinAloneDoesntHandABrowserGuestAPlayersSwitchedSeat() {
+        val lan = InMemoryTransportHub()
+        val factory = FakeHubFactory(mapOf(TransportChannelKind.LOCAL_LAN to lan))
+        val host = newViewModel("Alice", factory)
+        val bob = newViewModel("Bob")
+        try {
+            val preset = host.registry.getPreset("whist")!!
+            val seats = listOf(Seat(0, host.id(), "Alice"), Seat(1, "", "Bob"), Seat(2, "", "Cy"), Seat(3, "", "Di"))
+            val kinds = mapOf(1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.PASS_AND_PLAY, 3 to ConnectionKind.PASS_AND_PLAY)
+            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, kinds))
+            joinAsGuest(bob, lan, TransportChannelKind.LOCAL_LAN, host.id(), host.sessionCoordinator.roomState.value.roomCode)
+            assertEquals(bob.id(), host.table().seats[1].peerId)
+            // Play on until Bob isn't on turn, so his Seat can move to the Browser Host at once.
+            var guard = 0
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 6) assertTrue(guestMove(bob))
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.WIFI_BROWSER_HOST))
+            assertEquals(ConnectionKind.WIFI_BROWSER_HOST, host.uiState.value.seatConnections!!.connections[1])
+            assertEquals(setOf(1), host.uiState.value.seatConnections!!.ownedWaitingSeats)
+
+            // Someone who knows the table PIN joins from a browser: Bob's Seat, and his hand, stay his.
+            val bridge = host.browserHostBridgeForTest()
+            val refused = bridge.joinBrowserPlayer("Mallory", null)
+            assertFalse("no Seat for a PIN-only guest", refused.ok)
+            assertNull(refused.token)
+            assertFalse(1 in host.uiState.value.webHostPlayers)
+
+            // The Hub lets someone else take it: now the next browser guest gets Seat 1 and its view.
+            host.releaseMixedSeat(1)
+            assertTrue(host.uiState.value.seatConnections!!.ownedWaitingSeats.isEmpty())
+            val joined = bridge.joinBrowserPlayer("Mallory", null)
+            assertTrue(joined.ok)
+            assertEquals(1, joined.seatIndex)
+            val (seat, table) = bridge.seatAndTableForToken(joined.token!!)!!
+            assertEquals(1, seat.first)
+            assertNotNull(table)
+        } finally {
+            dirs.forEach { it.deleteRecursively() }
+        }
+    }
+
+    @Test
     fun mixedTablesStillNeedAHumanAndRealTimeGamesRefuseTurnCodes() {
         val host = newViewModel("Alice")
         try {

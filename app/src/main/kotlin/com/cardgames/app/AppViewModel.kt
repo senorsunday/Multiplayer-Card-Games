@@ -3686,6 +3686,9 @@ class AppViewModel(
         return null
     }
 
+    /** The bridge the Browser Host would serve now, for tests that drive browser joins without a socket. */
+    internal fun browserHostBridgeForTest(): CardWebHostBridge = createWebHostBridge(browserHostSessionGen.get())
+
     private fun createWebHostBridge(sessionGen: Long): CardWebHostBridge = object : CardWebHostBridge {
         override fun currentStateVersion(): Long = webStateVersion.get()
 
