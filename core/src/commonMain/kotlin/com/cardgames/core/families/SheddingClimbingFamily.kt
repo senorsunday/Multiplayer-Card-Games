@@ -687,17 +687,26 @@ object SheddingClimbingEngine {
 
             // 1b-ii. Five-card Flushes & Straight Flushes (grouped by suit; hand is already sorted
             // ascending by climbingRankOrder, so s[0..3] + s[k] gives the cheapest flush for top s[k]).
-            for ((_, suited) in hand.groupBy { it.suit }) {
-                if (suited.size < 5) continue
-                val base4 = suited.subList(0, 4)
-                for (k in 4 until suited.size) {
-                    consider(base4 + suited[k])
-                    // If base4 + suited[k] accidentally formed a straight flush and we have extra
-                    // cards in this suit, also try swapping one base card to yield an ordinary flush.
-                    if (k > 4) {
-                        consider(listOf(suited[0], suited[1], suited[2], suited[4], suited[k]))
+            for ((_, allSuited) in hand.groupBy { it.suit }) {
+                if (allSuited.size < 5) continue
+                // With several packs a suit can hold repeated ranks. Four alike make the cheapest five a
+                // four-plus-one, and three alike with a pair a full house, not the cheaper ordinary flush,
+                // so also try the suit with at most three, then at most two, of each rank.
+                fun capped(perRank: Int) = allSuited.groupBy { it.rank }.values.flatMap { it.take(perRank) }
+                    .sortedBy { allSuited.indexOf(it) }
+                for (suited in listOf(allSuited, capped(3), capped(2)).distinct()) {
+                    if (suited.size < 5) continue
+                    val base4 = suited.subList(0, 4)
+                    for (k in 4 until suited.size) {
+                        consider(base4 + suited[k])
+                        // If base4 + suited[k] accidentally formed a straight flush and we have extra
+                        // cards in this suit, also try swapping one base card to yield an ordinary flush.
+                        if (k > 4) {
+                            consider(listOf(suited[0], suited[1], suited[2], suited[4], suited[k]))
+                        }
                     }
                 }
+                val suited = allSuited
                 if (minStraight <= 5) {
                     val sfByRank = suited.filter { it.rank != 2 && it.rank < 15 }.groupBy { it.rank }
                     val sfRanks = sfByRank.keys.sorted()

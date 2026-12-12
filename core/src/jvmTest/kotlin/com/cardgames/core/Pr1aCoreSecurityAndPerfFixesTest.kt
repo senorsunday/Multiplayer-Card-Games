@@ -60,17 +60,19 @@ class Pr1aCoreSecurityAndPerfFixesTest {
         val threePacks = DeckScaler.buildScaledDeck(DeckSystemIds.FRENCH_52, seatCount = 2, cardsPerSeat = 78, explicitCopies = 3).cards
         // Build a 78-card hand (half of a 3-pack deck) guaranteed to contain a Flush/Full House
         val bigHand = threePacks.take(78)
+        // A flush, so the search can't stop at the plain straight lookup and must run the structured one.
         val prevStraight = SheddingClimbingEngine.classifyCombo(
             listOf(
-                card("CLUBS", 3, 901),
-                card("DIAMONDS", 4, 902),
-                card("HEARTS", 5, 903),
-                card("SPADES", 6, 904),
-                card("CLUBS", 7, 905)
+                card("HEARTS", 3, 901),
+                card("HEARTS", 5, 902),
+                card("HEARTS", 7, 903),
+                card("HEARTS", 9, 904),
+                card("HEARTS", 11, 905)
             ),
             bigTwo,
             revolution = false
         )!!
+        assertEquals(ComboKind.FLUSH, prevStraight.kind)
         val state = ClimbingDealState(
             ruleset = bigTwo,
             seatCount = 2,
@@ -87,7 +89,28 @@ class Pr1aCoreSecurityAndPerfFixesTest {
         assertEquals(5, response!!.size)
         val combo = SheddingClimbingEngine.classifyCombo(response, bigTwo, revolution = false)!!
         assertTrue(SheddingClimbingEngine.canBeatClimbingPlay(combo, prevStraight, bigTwo))
+        assertEquals("a higher flush is the cheapest answer to a flush", ComboKind.FLUSH, combo.kind)
         assertTrue("Structured 5-card search took too long: ${elapsedMs}ms", elapsedMs < 500L)
+    }
+
+    @Test
+    fun climbingFlushSearchSkipsRepeatedRanksThatWouldMakeAFourPlusOne() {
+        val bigTwo = registry.getPreset("big-two")!!.defaultRuleset
+        val prev = SheddingClimbingEngine.classifyCombo(
+            listOf(card("HEARTS", 3, 901), card("HEARTS", 3, 902, 1), card("HEARTS", 4, 903),
+                card("HEARTS", 4, 904, 1), card("HEARTS", 5, 905)),
+            bigTwo,
+            revolution = false
+        )!!
+        assertEquals(ComboKind.FLUSH, prev.kind)
+        val hand = (0 until 5).map { card("DIAMONDS", 3, 10 + it, it) } +
+            listOf(card("DIAMONDS", 4, 20), card("DIAMONDS", 6, 21))
+        val state = ClimbingDealState(
+            ruleset = bigTwo, seatCount = 2, hands = mapOf(0 to hand, 1 to emptyList()),
+            activeSeatIndex = 0, lastPlay = prev, lastPlaySeat = 1
+        )
+        val response = SheddingClimbingEngine.findFirstLegalClimbingResponse(state, 0)!!
+        assertEquals(response.toString(), ComboKind.FLUSH, SheddingClimbingEngine.classifyCombo(response, bigTwo, false)!!.kind)
     }
 
     @Test
