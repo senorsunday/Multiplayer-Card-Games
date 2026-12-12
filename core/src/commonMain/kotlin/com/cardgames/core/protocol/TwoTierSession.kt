@@ -748,6 +748,9 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 if (hostPeerId.isNotEmpty() && msg.commitment.hostPublicKeyHex != hostPeerId) return
                 if (HostDealtAudit.verifyCommitment(msg.commitment)) {
+                    // Keep the first verified commitment and its recorded observations for this deal
+                    // so a duplicate or retransmitted HostCommitBroadcast cannot erase prior evidence.
+                    if (hostCommitment != null && activeDealId == msg.commitment.dealId) return
                     if (activeDealId != msg.commitment.dealId) clearPhaseResults()
                     activeDealId = msg.commitment.dealId
                     hostCommitment = msg.commitment
@@ -784,7 +787,13 @@ class CardTableSession(
                     return
                 }
                 val expectedCards = (0 until deckSize).toSet()
-                lastAuditPassed = HostDealtAudit.verifyPostDealAudit(
+                // A host that showed a slot one card privately and another publicly fails the audit; the
+                // map merge below would otherwise hide the difference.
+                val hasConflictingObservation = myPrivateHandSlotToCard.any { (slot, privCard) ->
+                    val pubCard = publicRevealedSlotToCard[slot]
+                    pubCard != null && pubCard != privCard
+                }
+                lastAuditPassed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
                     commit,
                     msg.auditReveal,
                     publicRevealedSlotToCard + myPrivateHandSlotToCard,

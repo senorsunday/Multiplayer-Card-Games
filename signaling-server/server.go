@@ -155,6 +155,7 @@ type room struct {
 	hostToken  string
 	topology   string
 	maxPeers   int
+	wantPublic bool
 	isPublic   bool
 	presetID   string
 	hostName   string
@@ -794,6 +795,7 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 				hostToken:  hostToken,
 				topology:   topology,
 				maxPeers:   maxPeers,
+				wantPublic: isPublic,
 				isPublic:   isPublic,
 				presetID:   trimField(presetID, 48),
 				hostName:   trimField(hostName, 36),
@@ -847,9 +849,9 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 			}
 		}
 		capacity := rm.maxPeers
-		if rm.topology == TopologyStar && peerID != rm.hostID {
-			// Keep one seat reserved for an absent Star host so an authenticated reclaim
-			// can still succeed after guests fill the remaining seats.
+		if peerID != rm.hostID && rm.hostID != "" {
+			// Keep one seat reserved for an absent host (in both Star and Mesh rooms) so an
+			// authenticated hostToken reclaim still succeeds after guests fill the other seats.
 			if _, hostPresent := rm.peers[rm.hostID]; !hostPresent || gone(rm.hostID) {
 				capacity--
 			}
@@ -907,6 +909,9 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		leave()
 	}
 	rm.peers[peerID] = conn
+	if peerID == rm.hostID && rm.wantPublic {
+		rm.isPublic = true
+	}
 	rm.lastActive = s.nowFunc()
 	rm.emptySince = time.Time{}
 	conn.setRoom(code)

@@ -152,6 +152,7 @@ class MultiplayerSessionCoordinator(
 
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
+    private val resolvedProposalIds = LinkedHashSet<String>()
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
@@ -752,6 +753,7 @@ class MultiplayerSessionCoordinator(
                                 spectators = updatedSpecs,
                                 connectedPeers = state.connectedPeers - msg.peerId,
                                 readyPeers = state.readyPeers - msg.peerId,
+                                claimedSeats = state.claimedSeats.filterValues { it != msg.peerId },
                                 statusMessage = "$cleanName is spectating Room ${state.roomCode}"
                             )
                         }
@@ -1029,8 +1031,11 @@ class MultiplayerSessionCoordinator(
 
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
         _roomState.update { cur ->
+            // A proposal resolved earlier stays closed even after it's trimmed from the list.
+            val alreadyResolved = synchronized(resolvedProposalIds) { msg.proposalId in resolvedProposalIds }
             if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
                 cur.activeRuleProposals.count { it.approved == null } >= MAX_ACTIVE_PROPOSALS ||
+                alreadyResolved ||
                 cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
             ) {
                 return@update cur
@@ -1100,6 +1105,15 @@ class MultiplayerSessionCoordinator(
                 noCount >= majority -> false
                 else -> null
             }
+            if (resolved != null) {
+                synchronized(resolvedProposalIds) {
+                    resolvedProposalIds += existing.proposalId
+                    while (resolvedProposalIds.size > MAX_RESOLVED_PROPOSAL_IDS) {
+                        val it = resolvedProposalIds.iterator()
+                        if (it.hasNext()) { it.next(); it.remove() } else break
+                    }
+                }
+            }
             if (resolved == true) approvedNow = existing
             val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
             cur.copy(
@@ -1124,5 +1138,6 @@ class MultiplayerSessionCoordinator(
         }
         private const val MAX_PEERS_OR_SPECTATORS = 64
         private const val MAX_ACTIVE_PROPOSALS = 32
+        private const val MAX_RESOLVED_PROPOSAL_IDS = 256
     }
 }
