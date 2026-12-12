@@ -430,6 +430,19 @@ class MixedSeatConnectionsTest {
             val (seat, table) = bridge.seatAndTableForToken(joined.token!!)!!
             assertEquals(1, seat.first)
             assertNotNull(table)
+
+            // The Seat moves on, so Mallory's token goes. Let past the PIN by that token, she gets no
+            // fresh Seat: only the PIN does that.
+            while (host.table().snapshot().activeSeatIndex == 1 && guard++ < 12) assertTrue(host.triggerTurnTimeoutAutoPlay())
+            assertNull(host.requestSeatConnectionSwitch(1, ConnectionKind.SAME_WIFI))
+            assertNull(bridge.resolveSeatForToken(joined.token!!))
+            val stale = bridge.joinBrowserPlayer("Mallory", joined.token, pinVerified = false)
+            assertFalse(stale.ok)
+            assertNull(stale.token)
+
+            // A per-player table isn't saved for Resume: a saved match would lose its connections.
+            host.autoSaveActiveMatchIfNeeded()
+            assertTrue(host.uiState.value.pausedMatches.none { it.matchId == host.table().matchId })
         } finally {
             dirs.forEach { it.deleteRecursively() }
         }
