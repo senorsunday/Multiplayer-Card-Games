@@ -235,6 +235,34 @@ class GameBalanceTest {
     }
 
     @Test
+    fun openHandsInCambioShowsOnlyPeekedSlotsAndPlainGolfHasNoSwitch() {
+        val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
+        val cambio = preset("cabo-cambio")
+        val ctrl = TableMatchController(
+            "cambio-open", cambio, cambio.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"),
+            PlayMode.SOLO_AI, seats, Random(3)
+        )
+        val rows = ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.filter { it.isOpenHand }
+        assertEquals(3, rows.size)
+        // Only the two cards each player peeked at, never the whole grid.
+        assertTrue(rows.all { it.cards.size == 2 })
+        assertFalse(BalanceHouseRules.supportsOpenHands(preset("six-card-golf")))
+        assertTrue(BalanceHouseRules.supportsOpenHands(cambio))
+    }
+
+    @Test
+    fun mustBreakTrumpNeedsATrumpOrHeartsAndBlackjackCanEliminate() {
+        val whist = preset("whist")
+        val noTrump = whist.defaultRuleset.withHouseRule("trumpMode", "NO_TRUMP").withHouseRule("mustBreakTrump", "true")
+        assertTrue(GameBalanceEstimator.estimate(whist, noTrump).changes.none { it.id == "mustBreakTrump" })
+        val fixed = whist.defaultRuleset.withHouseRule("trumpMode", "FIXED").withHouseRule("mustBreakTrump", "true")
+        assertTrue(GameBalanceEstimator.estimate(whist, fixed).changes.any { it.id == "mustBreakTrump" })
+        val bj = preset("blackjack")
+        val elim = GameBalanceEstimator.estimate(bj, bj.defaultRuleset.withHouseRule("bankruptcyMode", "ELIMINATE"))
+        assertEquals(bj.defaultRuleset.startingPlayChips > 0L, elim.changes.any { it.id == "bankruptcyMode" })
+    }
+
+    @Test
     fun changeListAgreesWithOpenHandsAndRunItTwiceNeedsABoard() {
         val king = preset("king")
         val both = GameBalanceEstimator.estimate(

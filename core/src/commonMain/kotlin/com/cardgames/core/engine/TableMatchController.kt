@@ -2751,7 +2751,12 @@ class TableMatchController(
         val tableOnlyView = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
         val visibleSeatCards: List<RevealedSeatCards> = if (BalanceHouseRules.openHands(preset, ruleset) && !isDealComplete()) {
             ruleRevealedSeatCards + seats.filter { tableOnlyView || it.seatIndex != viewer }.mapNotNull { seat ->
-                val cards = rawHandForSeat(seat.seatIndex)
+                // Open Hands shows what each player knows of their own cards. In a memory grid that is only
+                // the slots they have peeked at or flipped; slots nobody has seen stay face down.
+                val cards = golfState?.let { st ->
+                    val rev = st.revealedSlots[seat.seatIndex].orEmpty()
+                    st.grids[seat.seatIndex].orEmpty().filterIndexed { idx, _ -> idx in rev }
+                } ?: rawHandForSeat(seat.seatIndex)
                 if (cards.isEmpty()) null else RevealedSeatCards(
                     seatIndex = seat.seatIndex,
                     displayName = seat.displayName,

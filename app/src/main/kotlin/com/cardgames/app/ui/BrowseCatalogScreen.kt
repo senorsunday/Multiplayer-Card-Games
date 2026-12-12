@@ -776,8 +776,9 @@ private fun CatalogFilterPanelContent(
             )
             BalanceAxis.entries.forEach { axis ->
                 val range = filterState.balanceRanges[axis.key] ?: BalanceProfile.MIN..BalanceProfile.MAX
+                val axisLabel = axis.label(activeLocale.code)
                 val rangeText = GameplayLocalization.balance(
-                    "rangeFormat", activeLocale.code, axis.label(activeLocale.code), range.first, range.last
+                    "rangeFormat", activeLocale.code, axisLabel, range.first, range.last
                 )
                 Column {
                     Text(text = rangeText, style = MaterialTheme.typography.labelMedium)
@@ -791,7 +792,10 @@ private fun CatalogFilterPanelContent(
                         steps = BalanceProfile.MAX - BalanceProfile.MIN - 1,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { stateDescription = rangeText }
+                            .semantics {
+                                contentDescription = axisLabel
+                                stateDescription = rangeText
+                            }
                     )
                 }
             }

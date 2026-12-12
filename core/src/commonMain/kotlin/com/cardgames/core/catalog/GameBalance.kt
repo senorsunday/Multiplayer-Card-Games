@@ -4,6 +4,7 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.engine.TableEngine
 import com.cardgames.core.engine.TableEngineRouting
+import com.cardgames.core.engine.TrucoTableSubEngine
 import com.cardgames.core.families.BluffingSocialEngine
 import com.cardgames.core.families.CompendiumEngine
 import com.cardgames.core.families.FishingEngine
@@ -352,8 +353,14 @@ object BalanceHouseRules {
      * Open Hands is offered in every game with a hand to show, as a teaching aid; [openHandsImpact] says
      * how far it changes each game, and the lobby describes it accordingly.
      */
-    fun supportsOpenHands(preset: PresetMetadata): Boolean =
-        TableEngineRouting.engineFor(preset) !in NO_HAND_ENGINES
+    fun supportsOpenHands(preset: PresetMetadata): Boolean {
+        val engine = TableEngineRouting.engineFor(preset)
+        if (engine in NO_HAND_ENGINES) return false
+        // In plain Golf nobody knows their own face-down cards and flipped ones are already public,
+        // so there is nothing to open. Cambio-style peeks are private, so those can be shown.
+        if (engine == TableEngine.GOLF) return preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS
+        return true
+    }
 
     /** War and Egyptian Ratscrew play from face-down stacks with no hand to show. */
     private val NO_HAND_ENGINES = setOf(TableEngine.WAR, TableEngine.RATSCREW)
@@ -558,7 +565,11 @@ object GameBalanceEstimator {
             out.add("trumpMode", title("trumpMode", "trumpMode"), delta)
         }
         // Holding trumps back until they're broken adds planning. Missing means off, as in the engine.
-        if (has("mustBreakTrump") && ruleset.boolRule("mustBreakTrump", false)) {
+        // It only bites when there is a trump suit, or in Hearts, where it gates leading hearts.
+        val heartsScoring = ruleset.stringRule("scoringMode", "") == "HEARTS_AVOIDANCE"
+        if (has("mustBreakTrump") && ruleset.boolRule("mustBreakTrump", false) &&
+            (heartsScoring || textOf("trumpMode", "FIXED") != "NO_TRUMP")
+        ) {
             out.add("mustBreakTrump", title("mustBreakTrump", "mustBreakTrump"), BalanceDelta(strategy = 1))
         }
         // Bowers make two more cards top trumps, so whoever is dealt them gains a lot. No trump, no bowers.
@@ -578,9 +589,10 @@ object GameBalanceEstimator {
             out.add("rankingSystem", title("rankingSystem", "rankingSystem"), delta)
         }
         // Being knocked out for good makes every bet count.
-        // Only tables that keep chips between deals (a starting stack above 0) can knock anyone out.
+        // Only tables that keep chips between deals (Poker or Blackjack with a starting stack above 0) can knock anyone out.
         if (has("bankruptcyMode") && textOf("bankruptcyMode", "UNLIMITED_REBUY") == "ELIMINATE" &&
-            TableEngineRouting.engineFor(preset, ruleset) == TableEngine.POKER && ruleset.startingPlayChips > 0L
+            ruleset.familyId == PokerVyingEngine.FAMILY_ID && !TrucoTableSubEngine.isTrucoPreset(preset.id) &&
+            ruleset.startingPlayChips > 0L
         ) {
             out.add("bankruptcyMode", title("bankruptcyMode", "bankruptcyMode"), BalanceDelta(strategy = 1, bluffing = 1))
         }
