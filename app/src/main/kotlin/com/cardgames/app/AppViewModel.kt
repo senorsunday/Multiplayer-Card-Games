@@ -3921,6 +3921,13 @@ class AppViewModel(
             browserHostSessionGen.get() == sessionGen &&
                 synchronized(browserTokenToSeat) { parkedBrowserTokens.values.any { token in it.first } }
 
+        // Under the reservation lock both reads see the same side of a park or unpark.
+        override fun seatTableOrParked(token: String): Pair<Pair<Pair<Int, String>, TableUiSnapshot?>?, Boolean> =
+            synchronized(browserTokenToSeat) {
+                val seated = seatAndTableForToken(token)
+                seated to (seated == null && isParkedToken(token))
+            }
+
         override fun seatAndTableForToken(token: String): Pair<Pair<Int, String>, TableUiSnapshot?>? =
             synchronized(browserTokenToSeat) {
                 val seat = resolveSeatForToken(token) ?: return@synchronized null
