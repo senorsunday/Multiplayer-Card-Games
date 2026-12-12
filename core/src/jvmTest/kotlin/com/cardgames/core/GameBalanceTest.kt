@@ -3,6 +3,7 @@ package com.cardgames.core
 import com.cardgames.core.catalog.BalanceAxis
 import com.cardgames.core.catalog.BalanceHouseRules
 import com.cardgames.core.catalog.BalanceProfile
+import com.cardgames.core.catalog.*
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameBalanceCatalog
 import com.cardgames.core.catalog.GameBalanceEstimator
@@ -93,12 +94,73 @@ class GameBalanceTest {
     }
 
     @Test
+    fun trickTakingAndOtherFamilyRulesMoveTheChart() {
+        val hearts = preset("hearts")
+        val turnedUp = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("trumpMode", "TURNED_UP"))
+        assertTrue(turnedUp.adjusted.luck > turnedUp.base.luck)
+        // Hearts has no trump, so bowers can't apply there.
+        assertFalse(GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("bowersEnabled", "true")).isAdjusted)
+        val whist = preset("whist")
+        val bowers = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("bowersEnabled", "true"))
+        assertTrue(bowers.adjusted.luck > bowers.base.luck)
+        // Whist leaves mustBreakTrump out, which the engine reads as off: turning it on is the change.
+        assertFalse(GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "false")).isAdjusted)
+        val mustBreak = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "true"))
+        assertTrue(mustBreak.adjusted.strategy > mustBreak.base.strategy)
+
+        // Elimination only counts when chips carry over between deals.
+        val holdem = preset("texas-holdem")
+        val noChips = holdem.defaultRuleset.copy(startingPlayChips = 0L).withHouseRule("bankruptcyMode", "ELIMINATE")
+        assertTrue(GameBalanceEstimator.estimate(holdem, noChips).changes.none { it.id == "bankruptcyMode" })
+
+        // Go-Stop scores without Koi-Koi's doubling.
+        val goStop = preset("go-stop-hwatu")
+        assertTrue(GameBalanceEstimator.estimate(goStop, goStop.defaultRuleset.withHouseRule("doubleAtSevenPoints", "false"))
+            .changes.none { it.id == "doubleAtSevenPoints" })
+
+        val goFish = preset("go-fish")
+        val lies = GameBalanceEstimator.estimate(goFish, goFish.defaultRuleset.withHouseRule("goFishNoBluff", "false"))
+        assertTrue(lies.adjusted.bluffing > lies.base.bluffing)
+
+        // falseSlapBurn is a card count, not a switch: only a harsher burn than standard counts.
+        val ratscrew = preset("egyptian-ratscrew")
+        assertFalse(GameBalanceEstimator.estimate(ratscrew, ratscrew.defaultRuleset.withHouseRule("falseSlapBurn", "1")).isAdjusted)
+        val harsh = GameBalanceEstimator.estimate(ratscrew, ratscrew.defaultRuleset.withHouseRule("falseSlapBurn", "2"))
+        assertTrue(harsh.adjusted.strategy > harsh.base.strategy)
+    }
+
+    @Test
+    fun browseBalanceRangesFilterOnEachAxisAndStayOutOfSearch() {
+        val browser = CatalogBrowser(registry)
+        val luckAndBluff = browser.browseWithCounts(
+            filter = CatalogFilter(
+                requiredFacets = mapOf(
+                    BalanceAxis.LUCK.facet to (0..4).map { it.toString() }.toSet(),
+                    BalanceAxis.BLUFFING.facet to (6..10).map { it.toString() }.toSet()
+                )
+            )
+        )
+        assertTrue(luckAndBluff.cards.isNotEmpty())
+        assertTrue(luckAndBluff.cards.all {
+            val p = GameBalanceCatalog.baseProfile(it.preset)
+            p.luck <= 4 && p.bluffing >= 6
+        })
+        // Facet values like "7" must not turn every game into a search hit.
+        val all = browser.browseWithCounts().cards.size
+        assertTrue(browser.browseWithCounts(filter = CatalogFilter(query = "balance.luck")).cards.size < all)
+        for (loc in listOf("en", "ja", "ar")) {
+            assertFalse(GameplayLocalization.balance("rangeFormat", loc, "Luck", 2, 7).startsWith("rangeFormat"))
+        }
+    }
+
+    @Test
     fun openHandsRemovesBluffingAndCutsLuck() {
         val spades = preset("spades")
         assertTrue(BalanceHouseRules.supportsOpenHands(spades))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("texas-holdem")))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("cheat")))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("speed")))
+        // Offered everywhere there's a hand to show, as a teaching aid, even where it breaks the game.
+        assertTrue(BalanceHouseRules.supportsOpenHands(preset("texas-holdem")))
+        assertTrue(BalanceHouseRules.supportsOpenHands(preset("cheat")))
+        assertFalse(BalanceHouseRules.supportsOpenHands(preset("war-battle")))
         val open = GameBalanceEstimator.estimate(spades, spades.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
         assertEquals(0, open.adjusted.bluffing)
         assertTrue(open.adjusted.luck < open.base.luck)
@@ -109,9 +171,34 @@ class GameBalanceTest {
             king, king.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true").withHouseRule("doublingEnabled", "true")
         )
         assertEquals(0, kingOpen.adjusted.bluffing)
-        // Unsupported games ignore the rule.
+        // Poker allows it too, and it wipes out the bluffing that defines the game.
         val holdem = preset("texas-holdem")
-        assertFalse(GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).isAdjusted)
+        assertEquals(0, GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).adjusted.bluffing)
+        // Games with no hand to show ignore the rule.
+        val war = preset("war-battle")
+        assertFalse(GameBalanceEstimator.estimate(war, war.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).isAdjusted)
+    }
+
+    @Test
+    fun openHandsDescriptionFollowsHowMuchItChangesTheGame() {
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("texas-holdem")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("cheat")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("go-fish")))
+        assertEquals(OpenHandsImpact.BREAKS, BalanceHouseRules.openHandsImpact(preset("cabo-cambio")))
+        assertEquals(OpenHandsImpact.MAJOR, BalanceHouseRules.openHandsImpact(preset("spades")))
+        assertEquals(OpenHandsImpact.MINOR, BalanceHouseRules.openHandsImpact(preset("speed")))
+        for (loc in listOf("en", "ja", "ar")) {
+            val texts = OpenHandsImpact.entries.map { it.description(loc) }
+            assertEquals(3, texts.toSet().size)
+            assertTrue(texts.none { it.startsWith("openHandsSubtitle") })
+        }
+        // A game it breaks loses its strategy too; one it barely touches moves only a little.
+        val holdem = preset("texas-holdem")
+        val broken = GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
+        assertTrue(broken.adjusted.strategy < broken.base.strategy)
+        val speed = preset("speed")
+        val minor = GameBalanceEstimator.estimate(speed, speed.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
+        assertEquals(speed.let { GameBalanceCatalog.baseProfile(it).luck } - 1, minor.adjusted.luck)
     }
 
     @Test
@@ -129,8 +216,67 @@ class GameBalanceTest {
         for (vis in snap.visibleSeatCards) {
             assertEquals(ctrl.snapshot(defaultViewerSeat = vis.seatIndex, forceViewerSeat = true).handCards, vis.cards)
         }
+        // A spectator has no hand of its own, so every hand shows.
+        assertEquals(setOf(0, 1, 2, 3), ctrl.snapshot(defaultViewerSeat = 0, isSpectator = true).visibleSeatCards.map { it.seatIndex }.toSet())
         val closed = TableMatchController("closed", whist, whist.defaultRuleset, PlayMode.SOLO_AI, seats, Random(5))
         assertTrue(closed.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
+    }
+
+    @Test
+    fun privatePeeksInCambioStayHiddenFromOtherSeats() {
+        val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
+        val cambio = preset("cabo-cambio")
+        val ctrl = TableMatchController("cambio", cambio, cambio.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
+        assertTrue(ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
+        // Six-Card Golf flips its two cards face up, so those still show.
+        val golf = preset("six-card-golf")
+        val golfCtrl = TableMatchController("golf", golf, golf.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
+        assertTrue(golfCtrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.isNotEmpty())
+    }
+
+    @Test
+    fun openHandsInCambioShowsOnlyPeekedSlotsAndPlainGolfHasNoSwitch() {
+        val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
+        val cambio = preset("cabo-cambio")
+        val ctrl = TableMatchController(
+            "cambio-open", cambio, cambio.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"),
+            PlayMode.SOLO_AI, seats, Random(3)
+        )
+        val rows = ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.filter { it.isOpenHand }
+        assertEquals(3, rows.size)
+        // Only the two cards each player peeked at, never the whole grid.
+        assertTrue(rows.all { it.cards.size == 2 })
+        assertFalse(BalanceHouseRules.supportsOpenHands(preset("six-card-golf")))
+        assertTrue(BalanceHouseRules.supportsOpenHands(cambio))
+    }
+
+    @Test
+    fun mustBreakTrumpNeedsATrumpOrHeartsAndBlackjackCanEliminate() {
+        val whist = preset("whist")
+        val noTrump = whist.defaultRuleset.withHouseRule("trumpMode", "NO_TRUMP").withHouseRule("mustBreakTrump", "true")
+        assertTrue(GameBalanceEstimator.estimate(whist, noTrump).changes.none { it.id == "mustBreakTrump" })
+        val fixed = whist.defaultRuleset.withHouseRule("trumpMode", "FIXED").withHouseRule("mustBreakTrump", "true")
+        assertTrue(GameBalanceEstimator.estimate(whist, fixed).changes.any { it.id == "mustBreakTrump" })
+        val bj = preset("blackjack")
+        val elim = GameBalanceEstimator.estimate(bj, bj.defaultRuleset.withHouseRule("bankruptcyMode", "ELIMINATE"))
+        assertEquals(bj.defaultRuleset.startingPlayChips > 0L, elim.changes.any { it.id == "bankruptcyMode" })
+    }
+
+    @Test
+    fun changeListAgreesWithOpenHandsAndRunItTwiceNeedsABoard() {
+        val king = preset("king")
+        val both = GameBalanceEstimator.estimate(
+            king, king.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true").withHouseRule("doublingEnabled", "true")
+        )
+        val doubling = both.changes.firstOrNull { it.id == "doublingEnabled" }
+        if (doubling != null) assertEquals(0, doubling.delta.bluffing)
+        assertEquals(both.adjusted.bluffing, both.base.bluffing + both.changes.sumOf { it.delta.bluffing }.coerceAtLeast(-both.base.bluffing))
+
+        val draw = preset("five-card-draw")
+        assertFalse(GameBalanceEstimator.estimate(draw, draw.defaultRuleset.withHouseRule("runItTwice", "true")).isAdjusted)
+        val holdem = preset("texas-holdem")
+        val twice = GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule("runItTwice", "true"))
+        assertTrue(twice.adjusted.luck < twice.base.luck)
     }
 
     @Test

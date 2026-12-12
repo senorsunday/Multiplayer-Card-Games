@@ -713,13 +713,29 @@ class LocalWebHostServer(
         return root
     }
 
+    /**
+     * The short rank the browser prints on a card face. Action cards and Hanafuda tiers keep the part
+     * that tells them apart (Wild vs Wild +4, a month's Bright vs Chaff), which the plain rank loses.
+     */
+    private fun browserRankLabel(c: Card): String {
+        when (c.attr("action")) {
+            "WILD" -> return "W"
+            "WILD_DRAW_4" -> return "W+4"
+            "SKIP" -> return "⊘"
+            "REVERSE" -> return "⇄"
+            "DRAW_2" -> return "+2"
+        }
+        if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48) return c.code.removePrefix("M")
+        return c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() }
+    }
+
     private fun cardsToJson(cards: List<Card>): JSONArray = JSONArray().apply {
         for (c in cards) {
             put(
                 JSONObject()
                     .put("id", c.id)
                     .put("code", c.code)
-                    .put("rank", c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() })
+                    .put("rank", browserRankLabel(c))
                     .put("suit", c.suit)
                     .put("label", c.displayName)
             )

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.CatalogSortOrder
+import com.cardgames.app.withBalanceRange
 import com.cardgames.app.ui.theme.DisplayFontFamily
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.*
@@ -71,7 +72,8 @@ fun BrowseCatalogScreen(
         filterState.selectedDuration,
         filterState.selectedDifficulty,
         filterState.selectedRegion,
-        filterState.selectedMinAge
+        filterState.selectedMinAge,
+        filterState.balanceRanges
     ) {
         filterState.toRequiredFacets()
     }
@@ -336,6 +338,17 @@ fun BrowseCatalogScreen(
                             )
                         }
                     }
+                    for ((axisKey, range) in filterState.balanceRanges) {
+                        val axis = BalanceAxis.fromKey(axisKey) ?: continue
+                        item(key = "active-balance-$axisKey") {
+                            ActiveRemovableFilterChip(
+                                label = GameplayLocalization.balance(
+                                    "rangeFormat", activeLocale.code, axis.label(activeLocale.code), range.first, range.last
+                                ),
+                                onRemove = { onUpdateFilter { it.copy(balanceRanges = it.balanceRanges - axisKey) } }
+                            )
+                        }
+                    }
                     if (filterState.favoritesOnly) {
                         item(key = "active-favs") {
                             ActiveRemovableFilterChip(
@@ -552,7 +565,7 @@ private fun ActiveRemovableFilterChip(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun CatalogFilterPanelContent(
     registry: FamilyRegistry,
@@ -742,6 +755,47 @@ private fun CatalogFilterPanelContent(
                         },
                         label = { Text("$localized ($count)") },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                    )
+                }
+            }
+        }
+
+        // Balance (from each game's Luck / Strategy / Speed / Bluffing chart): a min/max range per axis.
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = GameplayLocalization.balance("filterHeading", activeLocale.code),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = GameplayLocalization.balance("rangeHint", activeLocale.code) + " " +
+                    GameplayLocalization.balance("miniChartKey", activeLocale.code),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            BalanceAxis.entries.forEach { axis ->
+                val range = filterState.balanceRanges[axis.key] ?: BalanceProfile.MIN..BalanceProfile.MAX
+                val axisLabel = axis.label(activeLocale.code)
+                val rangeText = GameplayLocalization.balance(
+                    "rangeFormat", activeLocale.code, axisLabel, range.first, range.last
+                )
+                Column {
+                    Text(text = rangeText, style = MaterialTheme.typography.labelMedium)
+                    RangeSlider(
+                        value = range.first.toFloat()..range.last.toFloat(),
+                        onValueChange = { v ->
+                            val next = kotlin.math.round(v.start).toInt()..kotlin.math.round(v.endInclusive).toInt()
+                            if (next != range) onUpdateFilter { it.withBalanceRange(axis.key, next) }
+                        },
+                        valueRange = BalanceProfile.MIN.toFloat()..BalanceProfile.MAX.toFloat(),
+                        steps = BalanceProfile.MAX - BalanceProfile.MIN - 1,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics {
+                                contentDescription = axisLabel
+                                stateDescription = rangeText
+                            }
                     )
                 }
             }

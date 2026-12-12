@@ -2727,6 +2727,8 @@ class TableMatchController(
                     }
                 } else emptyList()
             }
+            // In peek games (Cambio) a "revealed" slot is one its owner has looked at, not one turned face up.
+            golfState != null && preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS -> emptyList()
             golfState != null -> {
                 val st = golfState!!
                 seats.filter { it.seatIndex != viewer }.mapNotNull { seat ->
@@ -2744,10 +2746,17 @@ class TableMatchController(
             }
             else -> emptyList()
         }
-        // "Open Hands" house rule: every other Player's hand is shown face up beside the table.
+        // "Open Hands" house rule: every other Player's hand is shown face up beside the table. A table-only
+        // view (spectator, or no Local Seat) has no hand of its own, so it shows every hand, the viewer's too.
+        val tableOnlyView = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
         val visibleSeatCards: List<RevealedSeatCards> = if (BalanceHouseRules.openHands(preset, ruleset) && !isDealComplete()) {
-            ruleRevealedSeatCards + seats.filter { it.seatIndex != viewer }.mapNotNull { seat ->
-                val cards = rawHandForSeat(seat.seatIndex)
+            ruleRevealedSeatCards + seats.filter { tableOnlyView || it.seatIndex != viewer }.mapNotNull { seat ->
+                // Open Hands shows what each player knows of their own cards. In a memory grid that is only
+                // the slots they have peeked at or flipped; slots nobody has seen stay face down.
+                val cards = golfState?.let { st ->
+                    val rev = st.revealedSlots[seat.seatIndex].orEmpty()
+                    st.grids[seat.seatIndex].orEmpty().filterIndexed { idx, _ -> idx in rev }
+                } ?: rawHandForSeat(seat.seatIndex)
                 if (cards.isEmpty()) null else RevealedSeatCards(
                     seatIndex = seat.seatIndex,
                     displayName = seat.displayName,
@@ -2836,7 +2845,7 @@ class TableMatchController(
         } else null
 
         // With no Local Seat the screen is a table view only, like a spectator's.
-        val spectating = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
+        val spectating = tableOnlyView
         val pendingHandoff = !spectating && !forceViewerSeat && awaitingHandoffSeat != null
         val redactPrivateHand = spectating || pendingHandoff
         val effectiveHand = if (redactPrivateHand) emptyList() else hand

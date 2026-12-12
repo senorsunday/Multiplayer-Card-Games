@@ -636,13 +636,24 @@
     "legendStandard": "Reglas estándar",
     "tiltHeading": "Inclina el equilibrio",
     "openHandsTitle": "Manos abiertas",
-    "openHandsSubtitle": "Todos juegan con la mano boca arriba. Menos suerte, más estrategia y nada de faroles.",
     "weakHandRedealTitle": "Repartir de nuevo manos sin remedio",
     "weakHandRedealSubtitle": "Si alguna mano no tiene As, figura ni Comodín, se vuelven a barajar las cartas antes de jugar. Menos suerte.",
     "timerHint": "El temporizador de turno suma Velocidad: cuanto más corto, más cuenta.",
     "turnTimerFormat": "Temporizador de %1$d s",
     "openHandNote": "Mano abierta",
     "redealLogFormat": "Mano sin remedio: cartas barajadas de nuevo (%1$d×)",
-    "slapPatternsFormat": "Patrones de palmada: %1$d"
+    "slapPatternsFormat": "Patrones de palmada: %1$d",
+    "filterHeading": "Equilibrio",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "Cambiado por tus reglas de la casa",
+    "showDetails": "Ver detalles",
+    "hideDetails": "Ocultar detalles",
+    "miniChartKey": "El gráfico pequeño de cada juego muestra la Suerte arriba y luego Estrategia, Velocidad y Farol en el sentido de las agujas del reloj.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Arrastra los extremos de cada barra para fijar la puntuación mínima y máxima.",
+    "openHandsSubtitle_minor": "Todas las manos boca arriba. Aquí las manos apenas deciden, así que se juega casi igual: un poco menos de suerte.",
+    "openHandsSubtitle_major": "Todas las manos boca arriba, para que los nuevos vean cómo juegan los demás. Menos suerte y más planificación: nada que adivinar.",
+    "openHandsSubtitle_breaks": "Todas las manos boca arriba. Este juego gira en torno a las cartas ocultas, así que lo rompe: úsalo solo para enseñar."
   }
 }

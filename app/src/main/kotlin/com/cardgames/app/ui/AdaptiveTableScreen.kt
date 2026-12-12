@@ -2999,7 +2999,9 @@ private fun TabletFourSideSplitTableScreen(
         val seatSnap = seatSnapshots.getOrNull(seatIdx) ?: return
         val seat = snapshot.seats.firstOrNull { it.seatIndex == seatIdx } ?: return
         val isTurn = snapshot.activeSeatIndex == seatIdx
-        val isPeeking = seatIdx in peekingSeats
+        // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
+        val handsOpen = com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
+        val isPeeking = handsOpen || seatIdx in peekingSeats
         val score = snapshot.cumulativeScores[seatIdx] ?: 0
         Surface(
             shape = MaterialTheme.shapes.medium,
@@ -3023,16 +3025,18 @@ private fun TabletFourSideSplitTableScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    OutlinedButton(
-                        onClick = { togglePeek(seatIdx) },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.defaultMinSize(minHeight = 32.dp)
-                    ) {
-                        Text(
-                            text = if (isPeeking) GameplayLocalization.tableUi("hideCards", loc)
-                            else GameplayLocalization.tableUi("peekCards", loc),
-                            style = MaterialTheme.typography.labelSmall
-                        )
+                    if (!handsOpen) {
+                        OutlinedButton(
+                            onClick = { togglePeek(seatIdx) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 32.dp)
+                        ) {
+                            Text(
+                                text = if (isPeeking) GameplayLocalization.tableUi("hideCards", loc)
+                                else GameplayLocalization.tableUi("peekCards", loc),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     }
                 }
                 if (seatSnap.actionButtons.isNotEmpty()) {
