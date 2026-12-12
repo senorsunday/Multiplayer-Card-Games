@@ -504,6 +504,7 @@ class MixedSeatConnectionsTest {
             // The Hub lets someone else take it: now the next browser guest gets Seat 1 and its view.
             host.releaseMixedSeat(1)
             assertTrue(host.uiState.value.seatConnections!!.ownedWaitingSeats.isEmpty())
+            assertTrue("Bob's key holds no Seat on the table either", host.table().seats.none { it.peerId == bob.id() })
             val joined = bridge.joinBrowserPlayer("Mallory", null)
             assertTrue(joined.ok)
             assertEquals(1, joined.seatIndex)
