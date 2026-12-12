@@ -218,6 +218,21 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aKeptBrowserSeatSwitchedBackGoesToItsBrowserPlayerAgain() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST),
+            PlayTempo.TURN_BASED
+        )
+        assertTrue(hub.markBrowserJoined(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.SAME_WIFI, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertTrue(hub.isHeldForItsPlayer(1))
+        assertTrue(hub.requestSwitch(1, ConnectionKind.WIFI_BROWSER_HOST, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        hub.returnToItsBrowserPlayer(1)
+        assertFalse(hub.isHeldForItsPlayer(1))
+        assertFalse("their browser holds it again, so it isn't waiting", 1 in hub.awaitingSeats())
+    }
+
+    @Test
     fun aBrowserSeatEmptiedByAStoppedBrowserHostIsStillKeptOnASwitch() {
         val hub = MixedSeatHub(
             mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.WIFI_BROWSER_HOST, 2 to ConnectionKind.WIFI_BROWSER_HOST),

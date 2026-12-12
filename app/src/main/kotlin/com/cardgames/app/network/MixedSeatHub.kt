@@ -172,6 +172,17 @@ class MixedSeatHub(
     }
 
     /**
+     * A Seat kept for its browser Player came back to the Wi-Fi Browser Host with that Player's token:
+     * it is theirs again, as before the switch.
+     */
+    @Synchronized
+    fun returnToItsBrowserPlayer(seat: Int) {
+        if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST || !heldForItsPlayer.remove(seat)) return
+        browserJoined += seat
+        awaiting -= seat
+    }
+
+    /**
      * Ties a turn-code Seat to the key that signed its first reply (trust on first use). Later replies
      * must come from the same key. Returns false if another key already owns the Seat.
      */

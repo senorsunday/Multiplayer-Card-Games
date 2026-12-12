@@ -1946,7 +1946,15 @@ class AppViewModel(
             if (ev !is com.cardgames.core.multiplayer.ConnectionEvent.SwitchApplied) continue
             val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
             val seat = ev.seatIndex
-            revokeBrowserReservations(seat)
+            val browserKind = com.cardgames.core.multiplayer.ConnectionKind.WIFI_BROWSER_HOST
+            if (ev.from == browserKind && hub.isHeldForItsPlayer(seat)) {
+                // The browser Player's token is the only proof of who they are: park it, so switching the
+                // Seat back to the Browser Host returns it to the same browser instead of stranding them.
+                parkBrowserReservations(seat)
+            } else {
+                revokeBrowserReservations(seat)
+            }
+            if (ev.to == browserKind && unparkBrowserReservations(seat)) hub.returnToItsBrowserPlayer(seat)
             // The former owner's grace timer mustn't hand the Seat to an AI after it moved on. The
             // reassignment runs under the timer's lock, so a timer already deciding sees the new owner.
             val rebuilt = sessionCoordinator.withTakeoverLock {
@@ -1977,6 +1985,30 @@ class AppViewModel(
             publishSeatViews(resendAll = true)
             _uiState.update { it.copy(pendingInviteNotice = notice) }
         }
+    }
+
+    /** Browser tokens (and names) of Seats kept for their browser Player while on another connection. */
+    private val parkedBrowserTokens = ConcurrentHashMap<Int, Pair<Map<String, Pair<Int, String>>, String?>>()
+
+    private fun parkBrowserReservations(seat: Int) {
+        synchronized(browserTokenToSeat) {
+            val tokens = browserTokenToSeat.filterValues { it.first == seat }
+            browserTokenToSeat.keys.removeAll(tokens.keys)
+            parkedBrowserTokens[seat] = tokens to _uiState.value.webHostPlayers[seat]
+        }
+        _uiState.update { it.copy(webHostPlayers = it.webHostPlayers - seat) }
+        notifyWebStateChanged()
+    }
+
+    /** Gives a parked Seat's tokens back to the Browser Host. Returns whether any came back. */
+    private fun unparkBrowserReservations(seat: Int): Boolean {
+        val (tokens, name) = synchronized(browserTokenToSeat) {
+            parkedBrowserTokens.remove(seat)?.also { browserTokenToSeat.putAll(it.first) }
+        } ?: return false
+        if (tokens.isEmpty()) return false
+        if (name != null) _uiState.update { it.copy(webHostPlayers = it.webHostPlayers + (seat to name)) }
+        notifyWebStateChanged()
+        return true
     }
 
     /** A Seat that changed connection drops its browser token, so an old token can't skip the join PIN later. */
@@ -2039,6 +2071,8 @@ class AppViewModel(
         if (_uiState.value.screen !is AppScreen.ActiveTable) return
         if (!sessionCoordinator.roomState.value.isHost) return
         val released = hub.releaseSeat(seatIndex) ?: return
+        // The Hub handed the Seat on: its former browser Player's parked token no longer returns it.
+        parkedBrowserTokens.remove(seatIndex)
         if (released.isNotEmpty()) sessionCoordinator.cancelPendingTakeover(released)
         refreshSeatConnectionsView()
         notifyWebStateChanged()
@@ -3482,7 +3516,7 @@ class AppViewModel(
         if (localWebHostServer?.isRunning == true) return
         val effectiveCtx = context?.applicationContext ?: appContext
         val sessionGen = browserHostSessionGen.incrementAndGet()
-        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear(); parkedBrowserTokens.clear() }
         val htmlProvider: () -> ByteArray = {
             indexHtmlBytes ?: runCatching {
                 effectiveCtx?.assets?.open("web/index.html")?.use { it.readBytes() }
@@ -3645,7 +3679,7 @@ class AppViewModel(
         val owned = LocalWebHostService.release(this)
         localWebHostServer?.stop()
         localWebHostServer = null
-        synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
+        synchronized(browserTokenToSeat) { browserTokenToSeat.clear(); parkedBrowserTokens.clear() }
         val effectiveCtx = context?.applicationContext ?: appContext
         if (effectiveCtx != null && owned) {
             LocalWebHostService.stop(effectiveCtx)
