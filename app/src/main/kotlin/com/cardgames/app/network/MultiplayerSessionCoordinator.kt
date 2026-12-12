@@ -728,6 +728,8 @@ class MultiplayerSessionCoordinator(
     }
 
     private fun handleIncoming(fromPeerId: String, msg: TableMessage) {
+        // A Seat's placeholder names no Player: nothing sent under one is trusted, whatever the link.
+        if (MixedSeatHub.isPlaceholderPeerId(fromPeerId)) return
         val cur = _roomState.value
         when (msg) {
             is TableMessage.PeerHello -> {

@@ -147,6 +147,16 @@ class MixedSeatConnectionsTest {
         assertEquals(1, bobGot.size)
         assertTrue(impostorGot.isEmpty())
 
+        // A link claiming a Seat's placeholder as its key is neither heard nor reached.
+        val squatter = usb.createTransport("awaiting-seat-2")
+        val squatterGot = mutableListOf<TableMessage>()
+        squatter.setMessageListener { _, m -> squatterGot += m }
+        squatter.broadcast(move)
+        assertEquals(1, got.size)
+        assertNull(composite.kindOf("awaiting-seat-2"))
+        composite.sendToPeer("awaiting-seat-2", TableMessage.ResyncRequest("m", "hub", "Hub"))
+        assertTrue(squatterGot.isEmpty())
+
         // Once his Seat moves on, Bob may be admitted on another connection again.
         composite.unpinRoute("bob")
         impostor.broadcast(move)
