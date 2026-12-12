@@ -106,6 +106,13 @@ class MultiplayerSessionCoordinator(
         pendingTakeovers.remove(peerId)?.invoke()
     }
 
+    /**
+     * Whether [peerId] reaches us now and no drop of theirs is on record. Call it under
+     * [withTakeoverLock], so a drop can't be accepted between this answer and acting on it.
+     */
+    fun reachesAsPlayerNow(peerId: String): Boolean =
+        stillReaches(peerId) && peerId !in _roomState.value.disconnectedPeerIds
+
     /** Whether [peerId] still reaches us, on any connection. */
     private fun stillReaches(peerId: String): Boolean {
         val t = transport ?: return false
