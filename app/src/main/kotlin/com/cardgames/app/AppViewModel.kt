@@ -91,7 +91,8 @@ fun isTurnTimerEligible(
 }
 
 /** One join attempt's result: connected ([error] null) or failed. */
-data class JoinOutcome(val attempt: Long, val error: String?)
+/** How join [attempt] ended: joined ([error] null), failed, or [cancelled] when a later host or join superseded it. */
+data class JoinOutcome(val attempt: Long, val error: String?, val cancelled: Boolean = false)
 
 /** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
 data class SeatConnectionsView(
@@ -731,6 +732,15 @@ class AppViewModel(
     /** The join attempt the latest call started; a dialog waits for [AppUiState.joinOutcome] of this one. */
     fun latestJoinAttempt(): Long = pendingJoinGen.get()
 
+    /**
+     * Stops waiting on the join in progress: its callbacks no longer report, so report its end here,
+     * or a dialog waiting on that attempt would show "Connecting" forever.
+     */
+    private fun cancelPendingJoin() {
+        val superseded = pendingJoinGen.getAndIncrement()
+        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true)) }
+    }
+
     private fun reportJoinOutcome(attempt: Long, error: String?) {
         _uiState.update { it.copy(joinOutcome = JoinOutcome(attempt, error)) }
     }
@@ -1211,7 +1221,7 @@ class AppViewModel(
      * generating a fresh local identity keypair and clearing all in-memory session & turn artifacts.
      */
     fun eraseAllLocalData(context: Context? = null): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         stopLobbyDiscovery()
         transportFactory?.stopActiveTransport()
         stopLocalWebHost(context)
@@ -1402,7 +1412,7 @@ class AppViewModel(
         onReady: (() -> Unit)? = null,
         onFailed: ((String) -> Unit)? = null
     ): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         activeLobbySeatCount = expectedSeats
         val kind = transportKindFor(playMode)
         val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
@@ -1474,7 +1484,7 @@ class AppViewModel(
     }
 
     fun leaveP2pRoom() {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
         mixedHub = null
@@ -2993,7 +3003,7 @@ class AppViewModel(
     // --- Direct USB Cable & Direct LAN Host / Join ---
 
     fun startUsbDirectHost(port: Int = UsbDirectTransport.DEFAULT_USB_TCP_PORT): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
         val roomCode = st.roomState.roomCode.ifBlank { "USBDIR" }
@@ -3181,7 +3191,7 @@ class AppViewModel(
 
     /** [onReady] runs once the listener is bound; [onFailed] when hosting fails, now or later. */
     fun startLanDirectHost(onReady: (() -> Unit)? = null, onFailed: ((String) -> Unit)? = null): Boolean {
-        pendingJoinGen.incrementAndGet()
+        cancelPendingJoin()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
         val preset = activeTable?.controller?.preset
@@ -4088,10 +4098,12 @@ class AppViewModel(
         if (sameMatch != null) {
             // An older turn would roll back what this device already shows (#11, #17). A turn at the
             // same position is new only if it shows something else: the Hub refused a move, or asks
-            // for a follow-up choice (a wild card's suit) that doesn't advance its moves.
+            // for a follow-up choice (a wild card's suit) that doesn't advance its moves. With a move
+            // still waiting on the Hub, even the unchanged view is news: the Hub didn't take that move,
+            // and the view releases it so the Player can try another.
             val pending = SeatViews.pendingMoves(sameMatch).size
             val base = sameMatch.currentActionCount() - pending
-            val samePositionRepeat = view.position == base &&
+            val samePositionRepeat = pending == 0 && view.position == base &&
                 runCatching { sameMatch.showsSeatView(SeatViewCodec.decode(view.view), view.position) }.getOrDefault(true)
             val older = view.dealNumber < sameMatch.dealNumber ||
                 (view.dealNumber == sameMatch.dealNumber && (view.position < base || samePositionRepeat))

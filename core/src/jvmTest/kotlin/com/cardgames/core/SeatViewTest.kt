@@ -215,4 +215,28 @@ class SeatViewTest {
         assertFalse(last.applySerializedAction("ACT:1:NEXT_DEAL"))
         assertFalse(last.stepAiTurnIfNeeded())
     }
+
+    @Test
+    fun aPlayersMoveIsRefusedWhileAnAiHoldsTheirSeat() {
+        val hub = hubFor("crazy-eights", 3)!!
+        var guard = 0
+        while (hub.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).activeSeatIndex != 1 && guard++ < 60) {
+            val active = hub.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).activeSeatIndex
+            if (!hub.stepAiTurnIfNeeded()) assertTrue(hub.autoPlayForTimeout(active))
+        }
+        val view = SeatViews.forSeat(hub, 1)
+        val guest = SeatViews.guestTable(null, view, PlayMode.LAN_TCP_P2P)
+        val snap = guest.snapshot()
+        val before = guest.currentActionHistory().size
+        assertTrue(
+            if (snap.legalCardIds.isNotEmpty()) guest.playSelectedCards(1, snap.handCards.filter { it.id in snap.legalCardIds }.take(1))
+            else guest.triggerAction(1, snap.actionButtons.first().id)
+        )
+        val intent = guest.currentActionHistory().drop(before).single()
+        val sequence = RemoteMoveGate.sequenceOf(view.dealNumber, view.position)
+        hub.setSeatBotTakeover(1, true)
+        assertEquals(RemoteMoveGate.Verdict.IGNORE, RemoteMoveGate.check(hub, 1, intent, sequence))
+        hub.setSeatBotTakeover(1, false)
+        assertEquals(RemoteMoveGate.Verdict.APPLY, RemoteMoveGate.check(hub, 1, intent, sequence))
+    }
 }

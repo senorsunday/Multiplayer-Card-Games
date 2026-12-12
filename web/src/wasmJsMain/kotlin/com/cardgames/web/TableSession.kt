@@ -184,6 +184,8 @@ class HubSession(
     var relayRoomCode by mutableStateOf<String?>(null)
         private set
     var relayError by mutableStateOf<String?>(null)
+    /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
+    var joinNotice by mutableStateOf<String?>(null)
         private set
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
     val rtcOffers = linkedMapOf<Int, String>()
@@ -343,6 +345,24 @@ class HubSession(
         return (ev as? ConnectionEvent.SwitchRefused)?.reason?.message
     }
 
+    /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
+    fun hasPlayer(seat: Int): Boolean = seat in seatOwner
+
+    /**
+     * Lets someone else take [seat]: the Player who had it is dropped from its connection and the
+     * next person to join it becomes its Player. Only the Hub decides this, never a connection change.
+     */
+    fun releaseSeat(seat: Int) {
+        seatOwner.remove(seat) ?: return
+        joinNotice = null
+        relay.linkFor(seat)?.let { relay.unbind(it) }
+        rtcLinks.remove(seat)?.close()
+        rtcOffers.remove(seat)
+        val kind = switcher.currentConnections()[seat]
+        if (kind != null && !kind.isLocal) awaitingFirstJoin += seat
+        changed()
+    }
+
     fun letAiHold(seat: Int, holding: Boolean) {
         // Holding is separate from joining: give the Seat back and it waits for its Player again.
         controller.setSeatBotTakeover(seat, holding)
@@ -364,7 +384,8 @@ class HubSession(
                 relay.linkFor(ev.seatIndex)?.let { relay.unbind(it) }
                 rtcLinks.remove(ev.seatIndex)?.close()
                 rtcOffers.remove(ev.seatIndex)
-                seatOwner.remove(ev.seatIndex)
+                // The Seat keeps its Player: on the new connection only the same key gets its view.
+                // Giving the Seat to someone else is the Hub's own choice ([releaseSeat]).
                 // An AI that held the Seat on its old connection stops: the Seat waits for its Player.
                 controller.setSeatBotTakeover(ev.seatIndex, false)
                 if (ev.to.isLocal) {
@@ -504,6 +525,15 @@ class HubSession(
             is TableMessage.PeerHello -> {
                 val seat = relay.seatFor(key) ?: claimSeatFor(link, peerId, message.peerId) ?: run {
                     link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
+                    return
+                }
+                val known = seatOwner[seat]
+                if (known != null && known != message.peerId) {
+                    // Someone else answered this Seat's invite: its Player keeps it and its private view.
+                    relay.unbind(key)
+                    link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
+                    joinNotice = "Someone other than ${seatName(seat)} tried to join their Seat. Choose \"Let someone else take this Seat\" if that's who should play it."
+                    changed()
                     return
                 }
                 if (link is RtcLink) link.remotePeerId = message.peerId

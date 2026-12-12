@@ -684,6 +684,12 @@ object DeckSystems {
  * Builds single-pack or auto-scaled multi-pack decks when large tables exceed one pack's capacity.
  */
 object DeckScaler {
+    /**
+     * The most packs one deck is built from. A ruleset can come from another device (a Host's
+     * house rules), so a copy count or hand size past this is refused before any card is made.
+     */
+    const val MAX_DECK_COPIES = 16
+
     data class ScaledDeck(
         val deckSystem: DeckSystem,
         val copies: Int,
@@ -699,7 +705,7 @@ object DeckScaler {
         customSuits: List<String> = emptyList()
     ): ScaledDeck {
         val system = DeckSystems.get(deckSystemId)
-        val requiredCards = seatCount * cardsPerSeat + reserveCards
+        val requiredCards = seatCount.toLong() * cardsPerSeat + reserveCards
 
         if (customSuits.isNotEmpty()) {
             val templatePack = system.buildSinglePack(0, 0)
@@ -719,13 +725,15 @@ object DeckScaler {
             if (rankTemplate.isNotEmpty()) {
                 val perCopySize = (customSuits.sumOf { templateFor(it).size } + specialCards.size).coerceAtLeast(1)
                 val copies = if (explicitCopies != null) {
-                    require(explicitCopies >= 1 && explicitCopies * perCopySize >= requiredCards) {
+                    require(explicitCopies in 1..MAX_DECK_COPIES) { "deckCopies=$explicitCopies is outside 1..$MAX_DECK_COPIES" }
+                    require(explicitCopies.toLong() * perCopySize >= requiredCards) {
                         "Explicit deckCopies=$explicitCopies supplies ${explicitCopies * perCopySize} cards, fewer than required $requiredCards"
                     }
                     explicitCopies
                 } else {
-                    ((requiredCards + perCopySize - 1) / perCopySize).coerceAtLeast(1)
+                    ((requiredCards.toLong() + perCopySize - 1) / perCopySize).coerceIn(1L, MAX_DECK_COPIES + 1L).toInt()
                 }
+                require(copies <= MAX_DECK_COPIES) { "A deck of $copies packs is more than the $MAX_DECK_COPIES allowed" }
                 val cards = mutableListOf<Card>()
                 var nextId = 0
                 for (copyIdx in 0 until copies) {
@@ -754,13 +762,15 @@ object DeckScaler {
         }
 
         val copies = if (explicitCopies != null) {
-            require(explicitCopies >= 1 && explicitCopies * system.singlePackSize >= requiredCards) {
+            require(explicitCopies in 1..MAX_DECK_COPIES) { "deckCopies=$explicitCopies is outside 1..$MAX_DECK_COPIES" }
+            require(explicitCopies.toLong() * system.singlePackSize >= requiredCards) {
                 "Explicit deckCopies=$explicitCopies supplies ${explicitCopies * system.singlePackSize} cards, fewer than required $requiredCards"
             }
             explicitCopies
         } else {
-            ((requiredCards + system.singlePackSize - 1) / system.singlePackSize).coerceAtLeast(1)
+            ((requiredCards.toLong() + system.singlePackSize - 1) / system.singlePackSize).coerceIn(1L, MAX_DECK_COPIES + 1L).toInt()
         }
+        require(copies <= MAX_DECK_COPIES) { "A deck of $copies packs is more than the $MAX_DECK_COPIES allowed" }
         val cards = mutableListOf<Card>()
         var nextId = 0
         for (copyIdx in 0 until copies) {

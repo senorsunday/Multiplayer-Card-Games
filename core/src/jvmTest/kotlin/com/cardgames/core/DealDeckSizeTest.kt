@@ -49,4 +49,27 @@ class DealDeckSizeTest {
         sessions[0].hostPublishPostDealAudit()
         sessions.drop(1).forEach { assertEquals(false, it.lastAuditPassed) }
     }
+
+    @Test
+    fun aHostsOversizedDeckRulesAreRefusedBeforeAnyCardIsMade() {
+        val hearts = registry.getPreset("hearts")!!.defaultRuleset
+        val start = System.nanoTime()
+        // A million packs, or a hand of a hundred million cards, would build billions of cards.
+        assertNull(TableMatchController.dealDeckSize(registry, hearts.copy(houseRules = hearts.houseRules + ("deckCopies" to "1000000")), 4))
+        val trick = registry.allPresets().first { it.familyId == com.cardgames.core.families.TrickTakingEngine.FAMILY_ID }.defaultRuleset
+        assertNull(TableMatchController.dealDeckSize(registry, trick.copy(houseRules = trick.houseRules + ("cardsPerSeat" to "100000000")), 4))
+        assertNull(TableMatchController.dealDeckSize(registry, trick.copy(houseRules = trick.houseRules + ("cardsPerSeat" to Int.MAX_VALUE.toString())), 12))
+        assertTrue("refused without building the decks", System.nanoTime() - start < 2_000_000_000L)
+        // The most packs allowed still deal.
+        val most = com.cardgames.core.deck.DeckScaler.MAX_DECK_COPIES
+        assertEquals(52 * most, TableMatchController.dealDeckSize(registry, hearts.copy(houseRules = hearts.houseRules + ("deckCopies" to "$most")), 4))
+    }
+
+    @Test
+    fun everyGameStillSizesItsDeckAtItsLargestTable() {
+        val unfit = registry.allPresets().filter { p ->
+            TableMatchController.dealDeckSize(registry, p.defaultRuleset, p.maxPlayers) == null
+        }.map { "${it.id}@${it.maxPlayers}" }
+        assertEquals(emptyList<String>(), unfit)
+    }
 }

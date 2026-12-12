@@ -50,6 +50,9 @@ object RemoteMoveGate {
     fun check(controller: TableMatchController, seatIndex: Int, encodedAction: String, sequenceNumber: Int): Verdict {
         val move = parse(encodedAction) ?: return Verdict.IGNORE
         if (move.seat != seatIndex) return Verdict.IGNORE
+        // While an AI holds the Seat it plays for it: the Player's link, still connected or not,
+        // takes the Seat back only when the Hub gives it back.
+        if (seatIndex in controller.botHeldSeats) return Verdict.IGNORE
         if (move.isNextDeal && !controller.isDealComplete()) return Verdict.IGNORE
         val expected = sequenceOf(controller.dealNumber, controller.currentActionCount())
         return if (sequenceNumber == expected) Verdict.APPLY else Verdict.RESYNC

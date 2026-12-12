@@ -18,6 +18,9 @@ object SeatViews {
     /** Log lines a turn code's Seat View keeps, so the code still fits a QR code. */
     const val TURN_CODE_LOG_LINES = 4
 
+    /** Times [forSeat] builds a view again when moves keep landing while it builds one. */
+    private const val CAPTURE_ATTEMPTS = 8
+
     /**
      * The Seat View the Hub sends the Guest at [seatIndex] ([SPECTATOR] for a Spectator). With
      * [ownerKey], that Seat shows the Guest's key (and no other Seat does), so the Guest finds its
@@ -34,7 +37,7 @@ object SeatViews {
     ): TableMessage.SeatView {
         check(!controller.isSeatViewMirror) { "Only the Hub's table has views to share" }
         val spectator = seatIndex !in controller.seats.indices
-        val snapshot = controller.snapshot(
+        fun capture() = controller.snapshot(
             defaultViewerSeat = if (spectator) 0 else seatIndex,
             localeTag = localeTag,
             isSpectator = spectator,
@@ -61,11 +64,25 @@ object SeatViews {
                 if (s.peerId.length == 64) s.copy(peerId = "seat-${s.seatIndex}") else s
             })
         }
+        // Another thread can apply a move while this one builds the view. Label the view with the
+        // Deal and position it was built at, and build it again if a move landed meanwhile, so a
+        // Guest never gets an older table under a newer position.
+        var deal = controller.dealNumber
+        var position = controller.currentActionCount()
+        var snapshot = capture()
+        for (attempt in 0 until CAPTURE_ATTEMPTS) {
+            val dealAfter = controller.dealNumber
+            val positionAfter = controller.currentActionCount()
+            if (dealAfter == deal && positionAfter == position) break
+            deal = dealAfter
+            position = positionAfter
+            snapshot = capture()
+        }
         return TableMessage.SeatView(
             matchId = controller.matchId,
             seatIndex = if (spectator) SPECTATOR else seatIndex,
-            dealNumber = controller.dealNumber,
-            position = controller.currentActionCount(),
+            dealNumber = deal,
+            position = position,
             view = SeatViewCodec.encode(snapshot)
         )
     }

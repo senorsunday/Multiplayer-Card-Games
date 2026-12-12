@@ -225,14 +225,42 @@ class OfflineWebBuildTest {
                 assertEquals("the old page still gets its own script", "one", get(port, "/play/g1/cardgames.js").inputStream.readBytes().decodeToString())
                 assertEquals("/play/g2/", get(port, "/play/").getHeaderField("Location"))
                 assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
-                // Two updates on, the first release is gone: its load starts again on the current one.
+                // Two updates on, the first release is gone: its page starts again on the current one,
+                // but its scripts are refused rather than mixed with another release's page.
                 files = site(mapOf("index.html" to "<html>3</html>".toByteArray(), "cardgames.js" to "three".toByteArray()), version = "v3")
                 store.download()
-                get(port, "/play/g1/cardgames.js").let {
+                get(port, "/play/g1/").let {
                     assertEquals(302, it.responseCode)
-                    assertEquals("/play/cardgames.js", it.getHeaderField("Location"))
+                    assertEquals("/play/", it.getHeaderField("Location"))
                 }
+                assertEquals(410, get(port, "/play/g1/cardgames.js").responseCode)
                 assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
+            } finally {
+                server.stop()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aDeletedCopysGenerationNumberIsNeverHandedOutAgain() {
+        val dir = Files.createTempDirectory("mcg_offline_web_regen").toFile()
+        try {
+            var files = site(mapOf("index.html" to "<html>A</html>".toByteArray(), "cardgames.js" to "A".toByteArray()), version = "vA")
+            val store = storeFor(dir) { files }
+            store.download()
+            assertEquals("1", store.currentGeneration())
+            assertTrue(store.delete())
+            files = site(mapOf("index.html" to "<html>B</html>".toByteArray(), "cardgames.js" to "B".toByteArray()), version = "vB")
+            // A new store over the same folder, as after an app restart.
+            val again = storeFor(dir) { files }
+            again.download()
+            assertEquals("2", again.currentGeneration())
+            val (server, port) = startServer(again)
+            try {
+                assertEquals("a page of the deleted release doesn't get B's script", 410, get(port, "/play/g1/cardgames.js").responseCode)
+                assertEquals("B", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
             } finally {
                 server.stop()
             }
@@ -272,7 +300,9 @@ class OfflineWebBuildTest {
             worker.join(5_000)
             assertTrue(failure is IOException)
             assertNull(store.keptManifest())
-            assertTrue(dir.listFiles().orEmpty().all { it.isDirectory && it.listFiles().isNullOrEmpty() })
+            // Only the generation counter stays, so a later copy never reuses a number.
+            assertTrue(dir.listFiles().orEmpty().filter { it.name != "offline-web-generation.txt" }
+                .all { it.isDirectory && it.listFiles().isNullOrEmpty() })
         } finally {
             release.countDown()
             dir.deleteRecursively()

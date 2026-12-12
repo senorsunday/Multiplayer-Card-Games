@@ -9,6 +9,8 @@ A Match used to pick one table-wide play mode, so every human had to use the sam
 
 ## Consequences
 
-- The Hub is a single point of failure. The existing Host migration covers single-connection tables only: it does not yet rebuild a mixed table's per-Seat transports on the new Host, so a mixed table ends if the Hub's device drops.
-- Connection Switches apply only at the switching Seat's Safe Point and are logged. The Seat is held (Turn Timer paused, no AI moves) during the switch. A switch to a Turn-by-Turn Connection is refused in Real-Time and Simultaneous games.
+- The Hub is a single point of failure. Each Guest gets only a Seat View of its own Seat, so no Guest holds the deal and none can take over a Match in progress. Host migration therefore applies only before a Match starts, on any table. If the Hub's device drops during a Match, the Match waits for that device to come back.
+- Connection Switches apply only at the switching Seat's Safe Point and are logged. Until then, the Seat's current connection keeps playing it. From the switch until the new connection joins, the Seat is held (Turn Timer paused, no AI moves). A switch to a Turn-by-Turn Connection is refused in Real-Time and Simultaneous games.
+- A Seat keeps its Player across Connection Switches: only the same Player's key gets the Seat's view on the new connection. Giving the Seat to someone else is a separate choice the Hub makes.
+- While an AI holds a Seat, the Hub refuses moves from that Seat's Player until the Seat is given back.
 - A Match with no human Player connected becomes a Paused Match. It never continues with AI Players alone.
