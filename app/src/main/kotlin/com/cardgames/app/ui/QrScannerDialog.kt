@@ -469,11 +469,18 @@ private class Camera2Holder {
                 }
 
                 override fun onDisconnected(device: CameraDevice) {
-                    synchronized(lock) {
+                    val report = synchronized(lock) {
                         if (cameraDevice === device) cameraDevice = null
-                        if (sessionGen.get() == myGen) active = false
+                        if (sessionGen.get() == myGen) {
+                            active = false
+                            true
+                        } else {
+                            false
+                        }
                     }
                     runCatching { device.close() }
+                    // Only the current session reports; an old device must not interrupt a newer one.
+                    if (report) onError("The camera was disconnected. Close and reopen the scanner, or type the code instead.")
                 }
 
                 override fun onError(device: CameraDevice, error: Int) {

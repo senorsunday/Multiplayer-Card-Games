@@ -55,7 +55,9 @@ sealed class AppScreen {
     data class Lobby(
         val preset: PresetMetadata,
         val ruleset: Ruleset,
-        val initialPlayMode: PlayMode? = null
+        val initialPlayMode: PlayMode? = null,
+        /** Seats to start with (e.g. the Game Night player count); null uses the preset's default. */
+        val initialSeatCount: Int? = null
     ) : AppScreen()
     data class ActiveTable(
         val controller: TableMatchController,
@@ -63,6 +65,25 @@ sealed class AppScreen {
         val recommendedOverlay: LearnerOverlayConfig? = null,
         val isNetworked: Boolean = false
     ) : AppScreen()
+}
+
+/**
+ * Whether the Turn Timer counts down for the Seat on turn. AI, bot-held, turn-code and waiting
+ * Seats never run it; the countdown and its expiry share this one condition.
+ */
+fun isTurnTimerEligible(
+    snap: com.cardgames.core.engine.TableUiSnapshot,
+    seatConnections: SeatConnectionsView?
+): Boolean {
+    val timer = snap.ruleset.turnTimer
+    val seat = snap.seats.firstOrNull { it.seatIndex == snap.activeSeatIndex } ?: return false
+    return timer.enabled &&
+        !snap.dealComplete &&
+        snap.awaitingPrivacyHandoffForSeat == null &&
+        !seat.isAi &&
+        seat.seatIndex !in snap.botHeldSeats &&
+        seat.seatIndex !in seatConnections?.turnCodeSeats.orEmpty() &&
+        seat.seatIndex !in seatConnections?.waitingSeats.orEmpty()
 }
 
 /** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
@@ -705,7 +726,14 @@ class AppViewModel(
     init {
         roomStateMirrorScope.launch {
             sessionCoordinator.roomState.collect { room ->
-                _uiState.update { if (it.roomState == room) it else it.copy(roomState = room) }
+                _uiState.update {
+                    if (it.roomState == room) it
+                    else it.copy(
+                        roomState = room,
+                        // "Fits Lobby" means nothing without a room: drop it so the filter count stays true.
+                        browseFilter = if (!room.isActive && it.browseFilter.fitLobbyOnly) it.browseFilter.copy(fitLobbyOnly = false) else it.browseFilter
+                    )
+                }
             }
         }
         sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
@@ -836,13 +864,14 @@ class AppViewModel(
         discoveryCoordinator?.startDiscovery(state.profile, state.networkSettings, discoveryListener)
     }
 
-    fun refreshLobbyDiscovery() {
+    /** Starts scanning; [partialPermissionNotice] keeps a note that only some channels were allowed. */
+    fun refreshLobbyDiscovery(partialPermissionNotice: String? = null) {
         val state = _uiState.value
         if (!hasAnyLocalScanPermission()) {
             refreshInternetRoomsOnly("Wi-Fi & Bluetooth discovery permissions are required to scan for nearby tables.")
             return
         }
-        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = null) }
+        _uiState.update { it.copy(isScanningLobbies = true, permissionNotice = partialPermissionNotice) }
         discoveryCoordinator?.startDiscovery(
             profile = state.profile,
             settings = state.networkSettings,
@@ -900,6 +929,8 @@ class AppViewModel(
             }
         }
         stopLobbyDiscovery()
+        sessionCoordinator.clearError()
+        _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value) }
         val state = _uiState.value
         val preset = lobby.presetId?.let { registry.getPreset(it) }
             ?: registry.getPreset("spades")
@@ -1037,8 +1068,8 @@ class AppViewModel(
         _uiState.update { it.copy(screen = AppScreen.Tutorial(preset, ruleset)) }
     }
 
-    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null) {
-        _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode)) }
+    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null, initialSeatCount: Int? = null) {
+        _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode, initialSeatCount)) }
     }
 
     fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
@@ -1091,7 +1122,10 @@ class AppViewModel(
     fun updateProfileName(newName: String) {
         val clean = BotIdentityCatalog.sanitizeHumanName(newName, fallback = "Player")
         val updated = _uiState.value.profile.copy(displayName = clean)
-        repository.saveProfile(updated)
+        runCatching { repository.saveProfile(updated) }.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not save your name", err)
+            if (err !is com.cardgames.app.data.ProfileMetadataWriteException) return
+        }
         sessionCoordinator.updateProfile(updated, resetSession = false)
         _uiState.update { it.copy(profile = updated, roomState = sessionCoordinator.roomState.value) }
     }
@@ -1108,8 +1142,13 @@ class AppViewModel(
         // rebind is retried on a later launch if it cannot finish now.
         val saved = runCatching { repository.rotateIdentity(current.publicKeyHex, rotated) }
         saved.exceptionOrNull()?.let { err ->
-            reportStorageFailure("Could not rotate your identity key", err)
-            return false
+            if (err is com.cardgames.app.data.ProfileMetadataWriteException) {
+                // The new key is the saved identity now: use it, and say only the profile file lagged.
+                reportStorageFailure("Your new identity key is saved, but your profile file couldn't be updated", err)
+            } else {
+                reportStorageFailure("Could not rotate your identity key", err)
+                return false
+            }
         }
         transportFactory?.stopActiveTransport()
         sessionCoordinator.updateProfile(rotated, resetSession = true)
@@ -1315,7 +1354,9 @@ class AppViewModel(
         ruleset: Ruleset,
         playMode: PlayMode,
         expectedSeats: Int,
-        isPublic: Boolean = false
+        isPublic: Boolean = false,
+        onReady: (() -> Unit)? = null,
+        onFailed: ((String) -> Unit)? = null
     ): Boolean {
         pendingJoinGen.incrementAndGet()
         activeLobbySeatCount = expectedSeats
@@ -1371,15 +1412,18 @@ class AppViewModel(
                         )
                     }
                 }
+                onReady?.invoke()
             },
             onError = { err ->
                 sessionCoordinator.reportError("Room $code local fallback: $err")
                 syncRoomState()
+                onFailed?.invoke(err)
             }
         )
         if (liveTransport != null) {
             sessionCoordinator.attachTransport(liveTransport, kind)
         }
+        if (transportFactory == null) onReady?.invoke()
         syncRoomState()
         notifyWebStateChanged()
         return liveTransport != null || transportFactory == null
@@ -1935,10 +1979,7 @@ class AppViewModel(
         val hub = activeMixedHub ?: return null
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val controller = active.controller
-        fun reject(reason: String): String? {
-            _uiState.update { it.copy(pendingInviteNotice = reason) }
-            return null
-        }
+        fun reject(reason: String): String? = rejectImport(reason)
         if (!verified) return reject("That turn code's signature doesn't check out.")
         val seat = mixedTurnCodeSeatOnTurn() ?: return reject("No turn-code Player is on turn right now.")
         val name = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
@@ -2244,10 +2285,17 @@ class AppViewModel(
     }
 
     /** Triggers safe auto-play when the turn countdown timer reaches 0 (Issue #54). */
-    fun triggerTurnTimeoutAutoPlay(): Boolean {
+    /**
+     * Plays a timed-out turn. [expectedSeat], [expectedDeal] and [expectedActionCount] are what the
+     * timer started on: if the table has moved on since (another Seat's turn), the expiry is stale.
+     */
+    fun triggerTurnTimeoutAutoPlay(expectedSeat: Int? = null, expectedDeal: Int? = null, expectedActionCount: Int? = null): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val seatIdx = controller.snapshot().activeSeatIndex
+        if (expectedSeat != null && seatIdx != expectedSeat) return false
+        if (expectedDeal != null && controller.dealNumber != expectedDeal) return false
+        if (expectedActionCount != null && controller.currentActionHistory().size != expectedActionCount) return false
         val mixed = activeMixedHub
         // A turn-code Player plays on their own schedule, so the Turn Timer never runs for them.
         if (mixed?.isTurnCodeSeat(seatIdx) == true) return false
@@ -3057,7 +3105,8 @@ class AppViewModel(
         return true
     }
 
-    fun startLanDirectHost(): Boolean {
+    /** [onReady] runs once the listener is bound; [onFailed] when hosting fails, now or later. */
+    fun startLanDirectHost(onReady: (() -> Unit)? = null, onFailed: ((String) -> Unit)? = null): Boolean {
         pendingJoinGen.incrementAndGet()
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
@@ -3095,12 +3144,15 @@ class AppViewModel(
                         activeLanHostDisplay = if (ip.isNotBlank() && port > 0) "$ip:$port" else ""
                     )
                 }
+                onReady?.invoke()
             },
             onError = { err ->
                 sessionCoordinator.reportError(err)
                 syncRoomState()
+                onFailed?.invoke(err)
             }
         )
+        if (transportFactory == null) onReady?.invoke()
         if (liveTransport != null) {
             if (activeTable != null) {
                 sessionCoordinator.updateActiveMatchContext(activeTable.controller.matchId, activeTable.controller.seats)
@@ -3262,7 +3314,7 @@ class AppViewModel(
             webBuildSource = offlineWebBuildStore
         )
         localWebHostServer = server
-        LocalWebHostService.onStopRequested = { stopLocalWebHost(effectiveCtx) }
+        LocalWebHostService.claim(this) { stopLocalWebHost(effectiveCtx) }
         server.start(
             preferredPort = preferredPort,
             bindAddress = LocalWebHostServer.resolvePreferredLanBindAddress(),
@@ -3285,10 +3337,15 @@ class AppViewModel(
                 }
                 refreshSeatConnectionsView()
                 notifyWebStateChanged()
+                if (webHostPendingSyncSwitch) {
+                    webHostPendingSyncSwitch = false
+                    commitSyncMode(PlayMode.LOCAL_WEB_HOST)
+                }
             },
             onError = { err ->
                 if (browserHostSessionGen.get() != sessionGen) return@start
-                LocalWebHostService.onStopRequested = null
+                webHostPendingSyncSwitch = false
+                LocalWebHostService.release(this)
                 _uiState.update {
                     it.copy(
                         webHostRunning = false,
@@ -3368,9 +3425,11 @@ class AppViewModel(
             offlineWebBuildCancel.set(true)
             val request = newOfflineWebBuildRequest { it.copy(downloading = false, error = null) }
             offlineWebBuildScope.launch {
-                store.delete()
+                val removed = store.delete()
                 val status = OfflineWebBuildStatus.from(store.keptManifest())
-                updateOfflineWebBuildIfLatest(request) { status }
+                updateOfflineWebBuildIfLatest(request) {
+                    status.copy(error = if (removed) null else "Couldn't remove all of the kept web version. Try again.")
+                }
             }
         }
     }
@@ -3387,12 +3446,14 @@ class AppViewModel(
 
     fun stopLocalWebHost(context: Context? = null) {
         browserHostSessionGen.incrementAndGet()
-        LocalWebHostService.onStopRequested = null
+        // Only the screen that owns the running host stops its foreground service; tearing down an
+        // older screen must not strip a newer screen's host of its protection and Stop action.
+        val owned = LocalWebHostService.release(this)
         localWebHostServer?.stop()
         localWebHostServer = null
         synchronized(browserTokenToSeat) { browserTokenToSeat.clear() }
         val effectiveCtx = context?.applicationContext ?: appContext
-        if (effectiveCtx != null) {
+        if (effectiveCtx != null && owned) {
             LocalWebHostService.stop(effectiveCtx)
         }
         _uiState.update {
@@ -3404,6 +3465,20 @@ class AppViewModel(
                 webHostPlayers = emptyMap()
             )
         }
+        webHostPendingSyncSwitch = false
+        // A table synced through the Browser Host goes back to the mode it had before.
+        val active = _uiState.value.screen as? AppScreen.ActiveTable
+        if (active != null && _uiState.value.activeSyncMode == PlayMode.LOCAL_WEB_HOST) {
+            val previous = syncModeBeforeWebHost
+            _uiState.update {
+                it.copy(
+                    screen = active.copy(isNetworked = previous?.isLiveNetworked ?: active.controller.playMode.isLiveNetworked),
+                    activeSyncMode = previous,
+                    tableTick = it.tableTick + 1
+                )
+            }
+        }
+        syncModeBeforeWebHost = null
         // Mid-match, the Seat Connections view shows the host address; drop it now.
         refreshSeatConnectionsView()
     }
@@ -3777,6 +3852,34 @@ class AppViewModel(
         }
     }
 
+    /** Why the last recognised turn code was refused; read by [importRawPayload]. */
+    @Volatile private var lastImportRejection: String? = null
+
+    private fun rejectImport(reason: String): String? {
+        lastImportRejection = reason
+        _uiState.update { it.copy(pendingInviteNotice = reason) }
+        return null
+    }
+
+    /** What a pasted code did, so the import dialog can tell a refused turn from an unknown code. */
+    sealed interface RawImportResult {
+        data class Imported(val notice: String) : RawImportResult
+        data class Rejected(val reason: String) : RawImportResult
+        data object Unrecognized : RawImportResult
+    }
+
+    fun importRawPayload(raw: String): RawImportResult {
+        lastImportRejection = null
+        val notice = handleIncomingRawPayload(raw)
+        val rejection = lastImportRejection
+        lastImportRejection = null
+        return when {
+            notice != null -> RawImportResult.Imported(notice)
+            rejection != null -> RawImportResult.Rejected(rejection)
+            else -> RawImportResult.Unrecognized
+        }
+    }
+
     fun importTurnCode(rawCodeOrLink: String, targetMode: PlayMode? = null): String? {
         val packet = runCatching { MessageTurnCodec.decode(rawCodeOrLink) }.getOrNull() ?: return null
         return applyDecodedTurnPacket(packet, targetMode ?: PlayMode.SMS_MMS_RCS)
@@ -3792,16 +3895,10 @@ class AppViewModel(
         val requiresSignature = packet.signatureHex.isNotBlank() ||
             PeerChannelCrypto.isValidEd25519Hex(packet.senderPeerId)
         if (requiresSignature && !verified) {
-            _uiState.update {
-                it.copy(pendingInviteNotice = "Rejected tampered turn packet (invalid Ed25519 signature)")
-            }
-            return null
+            return rejectImport("Rejected tampered turn packet (invalid Ed25519 signature)")
         }
         val active = _uiState.value.screen as? AppScreen.ActiveTable
-        fun reject(reason: String): String? {
-            _uiState.update { it.copy(pendingInviteNotice = reason) }
-            return null
-        }
+        fun reject(reason: String): String? = rejectImport(reason)
         val sameMatch = active?.controller?.takeIf { it.matchId == packet.matchId }
         if (packet.isReply) {
             // A reply is for the Hub, which has the Match on screen.
@@ -3877,10 +3974,7 @@ class AppViewModel(
     private fun importTurnReply(packet: MessageTurnCodec.TurnPacket, verified: Boolean): String? {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val controller = active.controller
-        fun reject(reason: String): String? {
-            _uiState.update { it.copy(pendingInviteNotice = reason) }
-            return null
-        }
+        fun reject(reason: String): String? = rejectImport(reason)
         val seat = controller.seats.firstOrNull { it.seatIndex == packet.seatIndex && !it.isAi }
             ?: return reject("That reply is for a Seat no Player holds.")
         if (seat.seatIndex == hubOwnSeat(controller)) return reject("That reply is for your own Seat.")
@@ -3912,6 +4006,12 @@ class AppViewModel(
     // --- Mid-Match Live Sync Method Switching ---
 
     /** Points the session at the active match before a live join, without changing the shown sync mode. */
+    /** Clears the last connection error so a new attempt's result is the one shown. */
+    fun clearConnectionError() {
+        sessionCoordinator.clearError()
+        syncRoomState()
+    }
+
     fun prepareLiveSyncSwitch() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         sessionCoordinator.updateActiveMatchContext(active.controller.matchId, active.controller.seats)
@@ -3931,6 +4031,26 @@ class AppViewModel(
         }
     }
 
+    /** Set while a Browser Host start, asked for as the table's sync mode, has not yet bound. */
+    @Volatile private var webHostPendingSyncSwitch = false
+    /** The sync mode before Browser Host took over, restored when the Browser Host stops. */
+    @Volatile private var syncModeBeforeWebHost: PlayMode? = null
+
+    private fun commitSyncMode(targetMode: PlayMode) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        _uiState.update {
+            if (targetMode == PlayMode.LOCAL_WEB_HOST && it.activeSyncMode != PlayMode.LOCAL_WEB_HOST) {
+                syncModeBeforeWebHost = it.activeSyncMode
+            }
+            it.copy(
+                screen = active.copy(isNetworked = targetMode.isLiveNetworked),
+                activeSyncMode = targetMode,
+                tableTick = it.tableTick + 1
+            )
+        }
+        notifyWebStateChanged()
+    }
+
     fun switchActiveMatchSyncMode(targetMode: PlayMode, context: Context? = null) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val controller = active.controller
@@ -3938,7 +4058,12 @@ class AppViewModel(
 
         when (targetMode) {
             PlayMode.LOCAL_WEB_HOST -> {
-                startLocalWebHost(context)
+                // The mode changes only once the server is listening (see startLocalWebHost's onStarted).
+                if (!_uiState.value.webHostRunning) {
+                    webHostPendingSyncSwitch = true
+                    startLocalWebHost(context)
+                    return
+                }
             }
             PlayMode.SMS_MMS_RCS, PlayMode.UHF_RADIO -> {
                 refreshTurnSyncPacket(controller, lastActionSummary = "Switched to ${targetMode.name}", triggerPrompt = false)
@@ -3948,14 +4073,7 @@ class AppViewModel(
             }
             else -> Unit
         }
-        _uiState.update {
-            it.copy(
-                screen = active.copy(isNetworked = targetMode.isLiveNetworked),
-                activeSyncMode = targetMode,
-                tableTick = it.tableTick + 1
-            )
-        }
-        notifyWebStateChanged()
+        commitSyncMode(targetMode)
     }
 
     fun clearInviteNotice() {

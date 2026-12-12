@@ -68,6 +68,24 @@ class MultiplayerSessionCoordinator(
     var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> }
 ) {
     /**
+     * How long a dropped Player's Seat waits for them before an AI takes it over (the glossary's
+     * reconnect grace). Reconnecting inside it cancels the takeover.
+     */
+    var takeoverGraceMs: Long = DEFAULT_TAKEOVER_GRACE_MS
+
+    /** Runs a task after a delay and returns its cancel; tests swap in their own clock. */
+    var scheduleAfter: (delayMs: Long, task: () -> Unit) -> (() -> Unit) = { delayMs, task ->
+        val future = takeoverTimer.schedule(task, delayMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        ({ future.cancel(false) })
+    }
+
+    private val pendingTakeovers = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+
+    private fun cancelPendingTakeover(peerId: String) {
+        pendingTakeovers.remove(peerId)?.invoke()
+    }
+
+    /**
      * When set, applies a validated remote Seat move and says whether the table accepted it. The Hub
      * forwards only accepted moves to its other connections. [onRemoteSeatMove] still fires afterwards.
      */
@@ -153,7 +171,7 @@ class MultiplayerSessionCoordinator(
                 !it.isAi &&
                     !it.sittingOut &&
                     it.peerId.isNotBlank() &&
-                    !it.peerId.startsWith("web-seat-") &&
+                    !isSeatPlaceholder(it.peerId) &&
                     it.peerId != oldHostPeerId &&
                     it.peerId !in disconnectedPeerIds
             }
@@ -163,9 +181,16 @@ class MultiplayerSessionCoordinator(
         // Receivers only accept a migration from an eligible seat, so never elect someone else here.
         if (seats.isNotEmpty()) return null
         return _roomState.value.connectedPeers.keys
-            .filter { it.isNotBlank() && !it.startsWith("web-seat-") && it != oldHostPeerId && it !in disconnectedPeerIds }
+            .filter { it.isNotBlank() && !isSeatPlaceholder(it) && it != oldHostPeerId && it !in disconnectedPeerIds }
             .minOrNull()
     }
+
+    /**
+     * Seat IDs that stand for a Player who isn't a live peer (a browser, turn-code or still-unjoined
+     * Seat; see [MixedSeatHub]). They can't take the Hub's authority.
+     */
+    private fun isSeatPlaceholder(peerId: String): Boolean =
+        peerId.startsWith("web-seat-") || peerId.startsWith("turn-seat-") || peerId.startsWith("awaiting-seat-")
 
     fun hostRoom(
         preset: PresetMetadata,
@@ -335,9 +360,9 @@ class MultiplayerSessionCoordinator(
         preset: PresetMetadata,
         ruleset: Ruleset,
         seats: List<Seat>,
-        spectators: List<Spectator> = _roomState.value.spectators,
-        initialDealSeed: Long = 0L
+        spectators: List<Spectator> = _roomState.value.spectators
     ) {
+        // The deal seed never goes out: Guests and Spectators see the table only through Seat Views.
         activeMatchId = matchId
         activeSeats = seats
         val fairPlay = preset.fairPlayForSeatCount(seats.size)
@@ -349,8 +374,7 @@ class MultiplayerSessionCoordinator(
                 ruleset = ruleset,
                 playTempo = preset.playTempo,
                 seats = seats,
-                spectators = spectators,
-                initialDealSeed = initialDealSeed
+                spectators = spectators
             )
         } else {
             transport?.broadcast(
@@ -361,8 +385,7 @@ class MultiplayerSessionCoordinator(
                     playTempo = preset.playTempo,
                     fairPlayMode = fairPlay,
                     seats = seats,
-                    spectators = spectators,
-                    initialDealSeed = initialDealSeed
+                    spectators = spectators
                 )
             )
         }
@@ -387,15 +410,14 @@ class MultiplayerSessionCoordinator(
 
     /**
      * Switches the active live [PeerTransport] mid-match without clearing game state, seats, or
-     * room membership, then broadcasts [initialResync] if provided (e.g., when migrating host/channel).
+     * room membership. Guests catch up from their next Seat View; no deal state is broadcast.
      */
     fun switchLiveTransport(
         newTransport: PeerTransport,
         kind: TransportChannelKind,
         isHost: Boolean,
         roomCode: String = _roomState.value.roomCode.ifBlank { generateRoomCode() },
-        statusMessage: String = "Switched sync to ${kind.label}",
-        initialResync: TableMessage.ResyncState? = null
+        statusMessage: String = "Switched sync to ${kind.label}"
     ) {
         attachTransport(newTransport, kind)
         val cur = _roomState.value
@@ -408,9 +430,6 @@ class MultiplayerSessionCoordinator(
             statusMessage = statusMessage,
             lastError = null
         )
-        if (initialResync != null) {
-            transport?.broadcast(initialResync)
-        }
     }
 
     /**
@@ -495,11 +514,6 @@ class MultiplayerSessionCoordinator(
         transport?.sendToPeer(targetPeerId, state)
     }
 
-    /** Host broadcasts [TableMessage.ResyncState] to all connected peers (e.g., after transport switch). */
-    fun broadcastResyncState(state: TableMessage.ResyncState) {
-        transport?.broadcast(state)
-    }
-
     /** Marks a peer as disconnected and optionally notifies the table of temporary bot seat hold (Issue #59). */
     fun markPeerDisconnected(peerId: String, seatIndex: Int? = null, matchId: String? = null) {
         val cur = _roomState.value
@@ -533,7 +547,13 @@ class MultiplayerSessionCoordinator(
         _roomState.value = _roomState.value.copy(lastError = message, statusMessage = message)
     }
 
+    /** Clears a previous attempt's error when a new connection attempt begins. */
+    fun clearError() {
+        _roomState.value = _roomState.value.copy(lastError = null)
+    }
+
     fun leaveRoom() {
+        pendingTakeovers.keys.toList().forEach { cancelPendingTakeover(it) }
         tableSession = null
         transport = null
         activeMatchId = null
@@ -590,17 +610,28 @@ class MultiplayerSessionCoordinator(
             }
         }
 
+        val name = cur.connectedPeers[droppedPeerId] ?: "Player"
+        if (droppedSeatIndex == null || matchId == null) {
+            _roomState.value = cur.copy(disconnectedPeerIds = nextDisc, statusMessage = "$name disconnected")
+            return
+        }
+        // The Seat waits for its Player through the reconnect grace; only then does an AI play it.
         _roomState.value = cur.copy(
             disconnectedPeerIds = nextDisc,
-            botHeldSeats = nextHeld,
-            statusMessage = "${cur.connectedPeers[droppedPeerId] ?: "Player"} disconnected — Bot holding seat"
+            statusMessage = "$name disconnected. Their Seat is held for them for now."
         )
-        if (droppedSeatIndex != null && matchId != null) {
+        cancelPendingTakeover(droppedPeerId)
+        pendingTakeovers[droppedPeerId] = scheduleAfter(takeoverGraceMs) {
+            pendingTakeovers.remove(droppedPeerId)
+            val now = _roomState.value
+            if (activeMatchId != matchId || droppedPeerId !in now.disconnectedPeerIds) return@scheduleAfter
+            _roomState.value = now.copy(
+                botHeldSeats = now.botHeldSeats + droppedSeatIndex,
+                statusMessage = "$name hasn't come back. An AI is holding their Seat."
+            )
             val takeover = TableMessage.SeatBotTakeover(matchId, droppedSeatIndex, botHolding = true)
             onBotTakeoverReceived(takeover)
-            if (cur.isHost) {
-                transport?.broadcast(takeover)
-            }
+            if (now.isHost) transport?.broadcast(takeover)
         }
     }
 
@@ -636,6 +667,7 @@ class MultiplayerSessionCoordinator(
         when (msg) {
             is TableMessage.PeerHello -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                cancelPendingTakeover(msg.peerId)
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 if (msg.isSpectator) {
@@ -776,22 +808,29 @@ class MultiplayerSessionCoordinator(
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {
-                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId) return
+                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !isRelayedByHost(fromPeerId)) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 registerProposal(msg)
+                relayFromGuest(fromPeerId, msg)
             }
             is TableMessage.HouseRuleVote -> {
-                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId) return
+                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !isRelayedByHost(fromPeerId)) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 applyProposalVote(msg)
+                relayFromGuest(fromPeerId, msg)
             }
             is TableMessage.ResyncRequest -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
+                cancelPendingTakeover(msg.peerId)
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
+                // Only a returning Player rejoins the Player roster; a Spectator's resync leaves it alone.
+                val ownsSeat = activeSeats.any { !it.isAi && it.peerId == msg.peerId }
                 _roomState.update { state ->
                     state.copy(
-                        connectedPeers = state.connectedPeers + (msg.peerId to cleanName),
+                        connectedPeers = if (ownsSeat || msg.peerId in state.connectedPeers) {
+                            state.connectedPeers + (msg.peerId to cleanName)
+                        } else state.connectedPeers,
                         disconnectedPeerIds = state.disconnectedPeerIds - msg.peerId,
                         statusMessage = "$cleanName reconnected — syncing table"
                     )
@@ -891,7 +930,7 @@ class MultiplayerSessionCoordinator(
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
         _roomState.update { cur ->
             if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
-                cur.activeRuleProposals.size >= MAX_ACTIVE_PROPOSALS ||
+                cur.activeRuleProposals.count { it.approved == null } >= MAX_ACTIVE_PROPOSALS ||
                 cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
             ) {
                 return@update cur
@@ -905,8 +944,31 @@ class MultiplayerSessionCoordinator(
                 proposedByPeerId = msg.proposedByPeerId,
                 proposedByName = proposerName
             )
-            cur.copy(activeRuleProposals = cur.activeRuleProposals + item)
+            // Resolved proposals stay for duplicate detection, but only the most recent of them.
+            val kept = (cur.activeRuleProposals + item).let { all ->
+                val resolved = all.filter { it.approved != null }
+                val dropCount = (resolved.size - MAX_ACTIVE_PROPOSALS).coerceAtLeast(0)
+                val dropped = resolved.take(dropCount).toSet()
+                all.filterNot { it in dropped }
+            }
+            cur.copy(activeRuleProposals = kept)
         }
+    }
+
+    /** True when [fromPeerId] is this room's Hub, which passes on other Guests' proposals and votes. */
+    private fun isRelayedByHost(fromPeerId: String): Boolean {
+        val cur = _roomState.value
+        return !cur.isHost && cur.hostPeerId.isNotBlank() && fromPeerId == cur.hostPeerId
+    }
+
+    /**
+     * On a star table (and across a mixed table's connections) Guests only reach the Hub, so the Hub
+     * passes each Guest's proposal or vote on to everyone. Every device then tallies the same votes;
+     * a repeat is harmless, since a vote is keyed by its voter.
+     */
+    private fun relayFromGuest(fromPeerId: String, msg: TableMessage) {
+        val cur = _roomState.value
+        if (cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId) transport?.broadcast(msg)
     }
 
     private fun applyProposalVote(msg: TableMessage.HouseRuleVote) {
@@ -948,6 +1010,13 @@ class MultiplayerSessionCoordinator(
         (1..6).map { roomChars[rng.nextInt(roomChars.length)] }.joinToString("")
 
     companion object {
+        const val DEFAULT_TAKEOVER_GRACE_MS = 60_000L
+        /** One daemon thread for every coordinator's takeover timers. */
+        private val takeoverTimer: java.util.concurrent.ScheduledExecutorService by lazy {
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+                Thread(r, "seat-takeover-timer").apply { isDaemon = true }
+            }
+        }
         private const val MAX_PEERS_OR_SPECTATORS = 64
         private const val MAX_ACTIVE_PROPOSALS = 32
     }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
@@ -302,19 +303,33 @@ class UhfTransceiver(
     }
 
     /**
-     * Plays the ACK for [packetId]. [onComplete] runs once playback has finished (or was skipped or
-     * stopped), so callers can wait for the ACK before closing the UI that owns this transceiver.
-     * Playback failures are reported as ACK errors and never escape the job.
+     * Plays the ACK for [packetId], waiting for the speaker if another burst is still playing.
+     * [onComplete] runs once it is over with true when the ACK played, false when it couldn't (the
+     * sender then keeps repeating), so callers can wait for it before closing the UI that owns this
+     * transceiver. Playback failures never escape the job.
      */
-    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: () -> Unit = {}) {
+    private val ACK_WAIT_FOR_SPEAKER_MS = 10_000L
+
+    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: (played: Boolean) -> Unit = {}) {
         ackJob?.cancel()
         ackJob = scope.launch(Dispatchers.Default) {
+            var played = false
             try {
-                if (_status.value.isTransmitting) return@launch
+                // Queue behind a burst that is still playing rather than skipping the ACK.
+                var waited = 0L
+                while (_status.value.isTransmitting && waited < ACK_WAIT_FOR_SPEAKER_MS) {
+                    delay(50L)
+                    waited += 50L
+                }
+                if (_status.value.isTransmitting) {
+                    _status.update { it.copy(lastError = "Couldn't reply: the speaker is busy") }
+                    return@launch
+                }
                 val burst = UhfAcousticModem.modulateAck(packetId, band)
                 beginPlayback()
                 try {
                     playPcmBurst(burst)
+                    played = true
                 } finally {
                     endPlayback()
                 }
@@ -323,7 +338,7 @@ class UhfTransceiver(
             } catch (t: Throwable) {
                 _status.update { it.copy(lastError = "ACK playback failed: ${t.message ?: "audio error"}") }
             } finally {
-                onComplete()
+                onComplete(played)
             }
         }
     }
@@ -394,6 +409,8 @@ class UhfTransceiver(
             track.play()
             var written = 0
             while (written < samples.size) {
+                // Stop between writes once playback is cancelled, so a stopped burst frees the speaker.
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val count = minOf(2048, samples.size - written)
                 val res = track.write(samples, written, count, AudioTrack.WRITE_BLOCKING)
                 if (res <= 0) {

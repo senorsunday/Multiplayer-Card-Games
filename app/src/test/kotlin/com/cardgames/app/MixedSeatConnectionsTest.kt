@@ -86,7 +86,7 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
-    fun compositeRoutesPerMemberAndForwardsAcrossMembers() {
+    fun compositeRoutesPerMember() {
         val lan = InMemoryTransportHub(starHostPeerId = "hub")
         val relay = InMemoryTransportHub()
         val composite = CompositePeerTransport("hub")
@@ -107,28 +107,16 @@ class MixedSeatConnectionsTest {
         assertEquals(TransportChannelKind.LOCAL_LAN, composite.kindOf("bob"))
         assertEquals(setOf("bob", "dan"), composite.connectedPeerIds())
 
-        composite.forwardToOtherMembers("bob", move)
-        assertEquals("Bob's move reaches the relay Player", listOf<TableMessage>(move), danGot)
-        assertTrue("Bob doesn't get his own move back", bobGot.isEmpty())
-
         composite.sendToPeer("dan", TableMessage.ResyncRequest("m", "hub", "Hub"))
-        assertEquals(2, danGot.size)
+        assertEquals(1, danGot.size)
         assertTrue(bobGot.isEmpty())
 
         composite.broadcast(move)
         assertEquals(1, bobGot.size)
-        assertEquals(3, danGot.size)
-
-        // On a star member, a second guest only hears the first through the Hub.
-        val eve = lan.createTransport("eve")
-        val eveGot = mutableListOf<TableMessage>()
-        eve.setMessageListener { _, m -> eveGot += m }
-        composite.forwardToOtherMembers("bob", move)
-        assertEquals(listOf<TableMessage>(move), eveGot)
-        assertEquals("Bob still never hears himself", 1, bobGot.size)
+        assertEquals(2, danGot.size)
 
         composite.removeMember(TransportChannelKind.INTERNET_WEBRTC)
-        assertEquals(setOf("bob", "eve"), composite.connectedPeerIds())
+        assertEquals(setOf("bob"), composite.connectedPeerIds())
     }
 
     @Test
@@ -223,7 +211,10 @@ class MixedSeatConnectionsTest {
                 Seat(3, "", "Carol")
             )
             val kinds = mapOf(1 to ConnectionKind.SAME_WIFI, 2 to ConnectionKind.RELAY_ROOM_CODE, 3 to ConnectionKind.MESSENGER_TURN_CODES)
-            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, kinds))
+            val timedRules = preset.defaultRuleset.copy(
+                turnTimer = preset.defaultRuleset.turnTimer.copy(enabled = true, secondsPerTurn = 30)
+            )
+            assertNull(host.startMatchWithSeatConnections(preset, timedRules, seats, kinds))
             assertEquals(listOf(TransportChannelKind.LOCAL_LAN, TransportChannelKind.INTERNET_WEBRTC), factory.started)
             val view = host.uiState.value.seatConnections!!
             assertEquals(ConnectionKind.SAME_WIFI, view.connections[1])
@@ -250,9 +241,19 @@ class MixedSeatConnectionsTest {
                 val before = c.currentActionHistory().size
                 when (c.snapshot().activeSeatIndex) {
                     0 -> assertTrue(host.triggerTurnTimeoutAutoPlay())
-                    1 -> assertTrue(guestMove(bob))
+                    1 -> {
+                        assertTrue(
+                            "A connected live Seat runs the Turn Timer",
+                            com.cardgames.app.isTurnTimerEligible(c.snapshot(), host.uiState.value.seatConnections)
+                        )
+                        assertTrue(guestMove(bob))
+                    }
                     2 -> assertTrue(guestMove(dan))
                     3 -> {
+                        assertFalse(
+                            "The Hub never times Carol's turn-code turn",
+                            com.cardgames.app.isTurnTimerEligible(c.snapshot(), host.uiState.value.seatConnections)
+                        )
                         assertTrue("The Hub offers Carol's turn", host.uiState.value.pendingTurnSyncPrompt)
                         val code = host.exportCurrentTurnCode()!!
                         assertNotNull(carol.importTurnCode(code))

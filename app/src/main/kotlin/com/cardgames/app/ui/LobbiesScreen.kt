@@ -204,6 +204,17 @@ fun LobbiesScreen(
                             )
                         }
                     }
+                    // A discovered room can fail before any room is active; show why.
+                    val roomError = roomState.lastError
+                    if (!roomState.isActive && roomError != null) {
+                        item(key = "room-error") {
+                            Text(
+                                text = roomError,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
                     item(key = "join-code-card") {
                         InlineJoinByCodeCard(
                             joinInput = joinInput,
@@ -306,6 +317,17 @@ fun LobbiesScreen(
                         ActiveRoomBannerCard(
                             roomState = roomState,
                             onLeave = onLeaveActiveRoom
+                        )
+                    }
+                }
+                // A discovered room can fail before any room is active; show why.
+                val roomError = roomState.lastError
+                if (!roomState.isActive && roomError != null) {
+                    item(key = "room-error") {
+                        Text(
+                            text = roomError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                 }

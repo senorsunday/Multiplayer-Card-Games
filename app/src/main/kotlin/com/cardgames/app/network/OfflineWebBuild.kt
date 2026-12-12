@@ -204,11 +204,15 @@ class OfflineWebBuildStore(
         left.isEmpty() && !currentDir.exists()
     }
 
-    /** Deletes the kept copy, so guests are redirected to the published site again. */
-    fun delete() {
-        synchronized(lock) {
-            root.deleteRecursively()
-        }
+    /**
+     * Deletes the kept copy, so guests are redirected to the published site again. Returns false when
+     * some of it is left; the manifest goes first, so a partly deleted copy is never served as kept.
+     */
+    fun delete(): Boolean = synchronized(lock) {
+        val manifest = File(currentDir, OfflineWebBuildManifest.FILE_NAME)
+        if (manifest.exists() && !manifest.delete()) return@synchronized false
+        root.deleteRecursively()
+        !root.exists() || root.listFiles().isNullOrEmpty()
     }
 
     companion object {

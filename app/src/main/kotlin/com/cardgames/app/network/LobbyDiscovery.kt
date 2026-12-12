@@ -82,17 +82,23 @@ object LobbyBeaconCodec {
         return truncateUtf8Bytes("$PREFIX$cleanHost$suffix", MAX_DNS_SD_BYTES)
     }
 
+    /** The first [n] characters, never splitting an emoji or other surrogate pair. */
+    private fun String.takeCodePoints(n: Int): String {
+        if (codePointCount(0, length) <= n) return this
+        return substring(0, offsetByCodePoints(0, n))
+    }
+
     fun parse(rawLabel: String): ParsedBeacon {
         val trimmed = rawLabel.filter { !it.isISOControl() }.trim()
         if (trimmed.startsWith(PREFIX)) {
             val parts = trimmed.removePrefix(PREFIX).split("|")
-            val host = parts.getOrNull(0)?.trim()?.take(32)?.ifBlank { "Host" } ?: "Host"
+            val host = parts.getOrNull(0)?.trim()?.takeCodePoints(32)?.ifBlank { "Host" } ?: "Host"
             val preset = parts.getOrNull(1)?.trim()?.take(48)?.ifBlank { null }
             val seats = parts.getOrNull(2)?.trim()?.toIntOrNull()?.takeIf { it in 2..32 }
             val code = parts.getOrNull(3)?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(16)?.ifBlank { null }
             return ParsedBeacon(hostName = host, presetId = preset, maxPlayers = seats, roomCode = code)
         }
-        val legacyHost = trimmed.removePrefix("MCG-").trim().take(32).ifBlank { "Local Host" }
+        val legacyHost = trimmed.removePrefix("MCG-").trim().takeCodePoints(32).ifBlank { "Local Host" }
         return ParsedBeacon(hostName = legacyHost)
     }
 }

@@ -256,7 +256,16 @@ message ResyncStateProto {
   repeated SeatProto seats = 8;
   repeated SpectatorProto spectators = 9;
   repeated int32 bot_held_seats = 10;
-  repeated DealScoreEntryProto deal_score_ledger = 11;
+  repeated DealScoreEntryProto deal_score_ledger = 11; // the most recent 256 deals
+  map<int32, int32> spades_bags_by_team = 12; // bags carried into this deal; replay adds its own
+  repeated LoanProto loans = 13;              // loans owed at the start of this deal
+}
+
+// A Play-Chip loan still owed.
+message LoanProto {
+  int32 borrower_seat = 1;
+  sint32 lender_seat = 2; // -1: the Bank
+  int64 amount = 3;
 }
 
 message DealScoreEntryProto {
@@ -300,6 +309,7 @@ message PausedMatchSnapshotProto {
   repeated string deal_action_history = 13;
   repeated string recent_events = 14;
   map<int32, int32> spades_bags_by_team = 15; // bags carried into the paused deal
+  repeated LoanProto loans = 16;               // loans owed at the start of the paused deal
 }
 
 message PausedMatchStoreProto {

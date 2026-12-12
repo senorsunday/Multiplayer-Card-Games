@@ -82,8 +82,8 @@
     <div id="joinPanel" class="panel">
       <h3>Join Local Table</h3>
       <div class="row">
-        <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" />
-        <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="display:none;max-width:130px;" />
+        <label for="nameInput">Your name <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" /></label>
+        <label id="pinLabel" for="pinInput" style="display:none;">Table PIN <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="max-width:130px;" /></label>
         <button id="joinBtn" class="primary">Join Seat</button>
       </div>
       <div id="joinError" class="error"></div>
@@ -216,7 +216,8 @@
         const res = await fetch('/api/play', {
           method: 'POST',
           headers,
-          body: JSON.stringify({ cardIds: Array.from(selectedIds) })
+          // The table version the selection was made on: a face-down pick from an older table is refused.
+          body: JSON.stringify({ cardIds: Array.from(selectedIds), version: stateVersion })
         });
         const data = await res.json();
         if (!data.ok) {
@@ -298,7 +299,7 @@
         try { sessionStorage.removeItem('mcg_web_token'); } catch (_) {}
       }
       $('joinPanel').style.display = joined ? 'none' : 'block';
-      $('pinInput').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
+      $('pinLabel').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
       $('meBadge').style.display = joined ? 'inline-block' : 'none';
       if (joined) $('meBadge').textContent = `Seat ${st.seatIndex + 1} • ${st.playerName}`;
 
@@ -444,7 +445,9 @@
         }
       }
       if (myGen === sessionGen) {
-        pollTimer = setTimeout(() => pollOnce(15000, myGen), 120);
+        // The host answers an unjoined browser at once (no long poll), so wait longer between its polls.
+        // A successful join restarts polling right away.
+        pollTimer = setTimeout(() => pollOnce(15000, myGen), token ? 120 : 1500);
       }
     }
 

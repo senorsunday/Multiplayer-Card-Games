@@ -222,20 +222,28 @@ class UsbDirectTransport(
         }
 
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
-        val bindIp = detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
+        val usbIp = detectUsbOnlyInterfaceIp()
+        if (usbIp == null && connectedUsbAccessory() == null) {
+            // Loopback alone can't be reached from another phone: don't report a room nobody can join.
+            stop()
+            onError("No USB connection found. Turn on USB tethering, or connect the other phone by cable, then try again.")
+            return -1
+        }
+        val bindIp = usbIp ?: "127.0.0.1"
         val bindAddr = runCatching { java.net.InetAddress.getByName(bindIp) }.getOrNull()
         val srv = try {
             ServerSocket(port, 8, bindAddr)
         } catch (e: Exception) {
             if (!allowPortFallback) {
-                running = false
+                // A failed start releases what it opened (an accessory may already be open).
+                stop()
                 onError("USB Direct port $port is unavailable: ${e.message ?: "bind failed"}")
                 return -1
             }
             try {
                 ServerSocket(0, 8, bindAddr)
             } catch (e: Exception) {
-                running = false
+                stop()
                 onError(e.message ?: "USB Direct host socket failed")
                 return -1
             }
@@ -257,8 +265,7 @@ class UsbDirectTransport(
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            runCatching { srv.close() }
-            running = false
+            stop()
             onError("USB worker pool saturated")
             return -1
         }
@@ -350,8 +357,15 @@ class UsbDirectTransport(
         peerLinks[remoteKey] = link
         onStatusUpdate("USB Accessory connected")
 
-        runCatching {
+        val greeted = runCatching {
             writeCrcFrame(output, WireCodec.encode(TableMessage.PeerHello(roomCode, localPeerId, displayName)))
+        }.isSuccess
+        if (!greeted) {
+            // Without a greeting the other side never learns who we are: fail, so TCP can be tried.
+            peerLinks.remove(remoteKey, link)
+            link.close()
+            accessoryFd = null
+            return false
         }
 
         try {
@@ -374,7 +388,9 @@ class UsbDirectTransport(
                 } finally {
                     peerLinks.remove(knownPeerId, link)
                     peerLinks.remove(remoteKey, link)
-                    link.writer.shutdownNow()
+                    // Close the descriptor now, not at the next stop(), and forget it if it is still ours.
+                    link.close()
+                    if (accessoryFd === fd) accessoryFd = null
                     disconnectListener?.invoke(knownPeerId)
                 }
             }
