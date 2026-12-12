@@ -1,6 +1,7 @@
 package com.cardgames.core.engine
 
 import com.cardgames.core.platform.currentTimeMillis
+import com.cardgames.core.catalog.BalanceHouseRules
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
@@ -38,7 +39,9 @@ data class RevealedSeatCards(
     val displayName: String,
     val cards: List<Card>,
     val statusNote: String? = null,
-    val isViewer: Boolean = false
+    val isViewer: Boolean = false,
+    /** True for a row added by the Open Hands house rule (a Player's live hand, not a public meld or up-card). */
+    val isOpenHand: Boolean = false
 )
 
 /**
@@ -704,10 +707,8 @@ class TableMatchController(
         )
         lastDealDeckCopies = scaled.copies
         lastDealDeckSize = scaled.cards.size
-        val shuffled = scaled.cards.shuffled(dealRng)
-        currentDeckAuditHash = sha256Hex(
-            "$matchId|$dealNumber|$currentDealSeed|${shuffled.joinToString(",") { it.code }}"
-        )
+        var shuffled = scaled.cards.shuffled(dealRng)
+        val auditDealNumber = dealNumber
         val dealerSeat = (dealNumber - 1) % n
         if (matchTargetWinnerHeadline != null) {
             for (s in seats) cumulativeScores[s.seatIndex] = 0
@@ -719,218 +720,242 @@ class TableMatchController(
         dealStartSpadesBags = spadesBagsByTeam.toMap()
         val engine = TableEngineRouting.engineFor(preset, ruleset)
 
-        when (ruleset.familyId) {
-            TrickTakingEngine.FAMILY_ID -> {
-                if (TrickBiddingSubEngine.requiresInteractiveBidding(preset.id, ruleset)) {
-                    trickBiddingState = TrickBiddingSubEngine.createBiddingState(preset.id, ruleset, n, shuffled, dealerSeat)
-                    log("Deal #$dealNumber bidding opened (${preset.displayName})")
-                } else if (HeartsPassSubEngine.requiresPassing(preset.id, ruleset, n, dealNumber) && shuffled.size >= 52) {
-                    val (dirLabel, offset) = HeartsPassSubEngine.passDirectionForDeal(dealNumber)!!
-                    val hands = (0 until 4).associateWith { s -> shuffled.subList(s * 13, (s + 1) * 13).toList() }
-                    heartsPassState = HeartsPassState(
-                        ruleset = ruleset,
-                        hands = hands,
-                        directionLabel = dirLabel,
-                        offset = offset,
-                        activeSeatIndex = 0
-                    )
-                    log("Deal #$dealNumber started (Hearts — Pass 3 cards $dirLabel)")
-                } else {
-                    trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
-                    log("Deal #$dealNumber started (${preset.displayName}, trump=${trickState?.trumpSuit ?: "None"})")
-                }
-            }
-            PokerVyingEngine.FAMILY_ID -> {
-                val stacks: Map<Int, Long> = if (usesPersistentChips()) {
-                    val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
-                    if (matchChampionSeat != null) {
-                        for (s in seats) {
-                            seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                            bankDebtBySeat[s.seatIndex] = 0L
-                        }
-                        eliminatedSeats.clear()
-                        peerDebtLedger.clear()
-                        matchChampionSeat = null
+        fun dealHands(shuffled: List<Card>) {
+            when (ruleset.familyId) {
+                TrickTakingEngine.FAMILY_ID -> {
+                    if (TrickBiddingSubEngine.requiresInteractiveBidding(preset.id, ruleset)) {
+                        trickBiddingState = TrickBiddingSubEngine.createBiddingState(preset.id, ruleset, n, shuffled, dealerSeat)
+                        log("Deal #$dealNumber bidding opened (${preset.displayName})")
+                    } else if (HeartsPassSubEngine.requiresPassing(preset.id, ruleset, n, dealNumber) && shuffled.size >= 52) {
+                        val (dirLabel, offset) = HeartsPassSubEngine.passDirectionForDeal(dealNumber)!!
+                        val hands = (0 until 4).associateWith { s -> shuffled.subList(s * 13, (s + 1) * 13).toList() }
+                        heartsPassState = HeartsPassState(
+                            ruleset = ruleset,
+                            hands = hands,
+                            directionLabel = dirLabel,
+                            offset = offset,
+                            activeSeatIndex = 0
+                        )
+                        log("Deal #$dealNumber started (Hearts — Pass 3 cards $dirLabel)")
+                    } else {
+                        trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
+                        log("Deal #$dealNumber started (${preset.displayName}, trump=${trickState?.trumpSuit ?: "None"})")
                     }
-                    // Handle any busted seats before dealing according to bankruptcyMode
-                    for (s in seats) {
-                        val cur = seatChipStacks[s.seatIndex] ?: 0L
-                        if (cur <= 0L) {
-                            when (mode) {
-                                "UNLIMITED_REBUY" -> {
-                                    seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                                    eliminatedSeats.remove(s.seatIndex)
-                                    log("${s.displayName} rebought ${ruleset.startingPlayChips} Play-Chips")
-                                }
-                                "BANK_LOAN" -> {
-                                    borrowFromBank(s.seatIndex)
-                                }
-                                "PEER_OR_BANK_LOAN" -> {
-                                    val lender = seats
-                                        .filter { it.seatIndex != s.seatIndex && (seatChipStacks[it.seatIndex] ?: 0L) > loanAmount() }
-                                        .maxByOrNull { seatChipStacks[it.seatIndex] ?: 0L }
-                                    if (lender != null) borrowFromPeer(s.seatIndex, lender.seatIndex)
-                                    else borrowFromBank(s.seatIndex)
-                                }
-                                else -> {
-                                    eliminatedSeats += s.seatIndex
+                }
+                PokerVyingEngine.FAMILY_ID -> {
+                    val stacks: Map<Int, Long> = if (usesPersistentChips()) {
+                        val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
+                        if (matchChampionSeat != null) {
+                            for (s in seats) {
+                                seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                                bankDebtBySeat[s.seatIndex] = 0L
+                            }
+                            eliminatedSeats.clear()
+                            peerDebtLedger.clear()
+                            matchChampionSeat = null
+                        }
+                        // Handle any busted seats before dealing according to bankruptcyMode
+                        for (s in seats) {
+                            val cur = seatChipStacks[s.seatIndex] ?: 0L
+                            if (cur <= 0L) {
+                                when (mode) {
+                                    "UNLIMITED_REBUY" -> {
+                                        seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                                        eliminatedSeats.remove(s.seatIndex)
+                                        log("${s.displayName} rebought ${ruleset.startingPlayChips} Play-Chips")
+                                    }
+                                    "BANK_LOAN" -> {
+                                        borrowFromBank(s.seatIndex)
+                                    }
+                                    "PEER_OR_BANK_LOAN" -> {
+                                        val lender = seats
+                                            .filter { it.seatIndex != s.seatIndex && (seatChipStacks[it.seatIndex] ?: 0L) > loanAmount() }
+                                            .maxByOrNull { seatChipStacks[it.seatIndex] ?: 0L }
+                                        if (lender != null) borrowFromPeer(s.seatIndex, lender.seatIndex)
+                                        else borrowFromBank(s.seatIndex)
+                                    }
+                                    else -> {
+                                        eliminatedSeats += s.seatIndex
+                                    }
                                 }
                             }
                         }
-                    }
-                    val active = seats.filter { it.seatIndex !in eliminatedSeats && (seatChipStacks[it.seatIndex] ?: 0L) > 0L }
-                    if (active.size < 2) {
-                        // Reset for a fresh table if fewer than 2 funded seats remain
-                        for (s in seats) seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
-                        eliminatedSeats.clear()
-                        matchChampionSeat = null
-                        seats.associate { it.seatIndex to ruleset.startingPlayChips }
+                        val active = seats.filter { it.seatIndex !in eliminatedSeats && (seatChipStacks[it.seatIndex] ?: 0L) > 0L }
+                        if (active.size < 2) {
+                            // Reset for a fresh table if fewer than 2 funded seats remain
+                            for (s in seats) seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
+                            eliminatedSeats.clear()
+                            matchChampionSeat = null
+                            seats.associate { it.seatIndex to ruleset.startingPlayChips }
+                        } else {
+                            active.associate { it.seatIndex to (seatChipStacks[it.seatIndex] ?: ruleset.startingPlayChips) }
+                        }
                     } else {
-                        active.associate { it.seatIndex to (seatChipStacks[it.seatIndex] ?: ruleset.startingPlayChips) }
+                        seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
                     }
-                } else {
-                    seats.associate { it.seatIndex to maxOf(it.playChips, 1000L) }
-                }
-                dealStartChipStacks = seatChipStacks.toMap()
-                dealStartLoans = currentLoans()
-                val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
-                when {
-                    engine == TableEngine.BLACKJACK -> {
-                        val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
-                        blackjackState = BlackjackTableSubEngine.createDeal(
-                            ruleset = ruleset,
-                            seatIndices = stacks.keys.sorted(),
-                            shuffledCards = shuffled,
-                            wagerAmount = bet,
-                            dealerSeatIndex = effectiveDealer,
-                            seatStacks = stacks
-                        )
-                        log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
-                    }
-                    engine == TableEngine.TRUCO -> {
-                        trucoState = TrucoTableSubEngine.createDeal(
-                            ruleset = ruleset,
-                            seatIndices = stacks.keys.sorted(),
-                            shuffledCards = shuffled,
-                            dealerSeat = effectiveDealer
-                        )
-                        log("Deal #$dealNumber started (${preset.displayName} • 3-trick Latin vying)")
-                    }
-                    else -> {
-                        pokerState = PokerVyingEngine.createPokerDeal(ruleset, stacks, shuffled, dealerSeatIndex = effectiveDealer)
-                        log("Deal #$dealNumber started (${preset.displayName}, pot=${pokerState?.totalPot})")
+                    dealStartChipStacks = seatChipStacks.toMap()
+                    dealStartLoans = currentLoans()
+                    val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
+                    when {
+                        engine == TableEngine.BLACKJACK -> {
+                            val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
+                            blackjackState = BlackjackTableSubEngine.createDeal(
+                                ruleset = ruleset,
+                                seatIndices = stacks.keys.sorted(),
+                                shuffledCards = shuffled,
+                                wagerAmount = bet,
+                                dealerSeatIndex = effectiveDealer,
+                                seatStacks = stacks
+                            )
+                            log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
+                        }
+                        engine == TableEngine.TRUCO -> {
+                            trucoState = TrucoTableSubEngine.createDeal(
+                                ruleset = ruleset,
+                                seatIndices = stacks.keys.sorted(),
+                                shuffledCards = shuffled,
+                                dealerSeat = effectiveDealer
+                            )
+                            log("Deal #$dealNumber started (${preset.displayName} • 3-trick Latin vying)")
+                        }
+                        else -> {
+                            pokerState = PokerVyingEngine.createPokerDeal(ruleset, stacks, shuffled, dealerSeatIndex = effectiveDealer)
+                            log("Deal #$dealNumber started (${preset.displayName}, pot=${pokerState?.totalPot})")
+                        }
                     }
                 }
-            }
-            SheddingClimbingEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.DURAK -> {
-                        durakState = SheddingClimbingEngine.createDurakDeal(ruleset, n, shuffled)
+                SheddingClimbingEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.DURAK -> {
+                            durakState = SheddingClimbingEngine.createDurakDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.CLIMBING -> {
+                            val perSeat = (shuffled.size / n).coerceAtLeast(1)
+                            val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
+                            val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
+                            val starterSuit = ruleset.stringRule("starterSuit", "DIAMONDS")
+                            val opener = if (needsStarter) {
+                                hands.entries.firstOrNull { (_, h) -> h.any { it.suit == starterSuit && it.rank == 3 } }?.key ?: 0
+                            } else 0
+                            climbingState = ClimbingDealState(
+                                ruleset = ruleset,
+                                seatCount = n,
+                                hands = hands,
+                                activeSeatIndex = opener,
+                                mustIncludeStarterCard = needsStarter,
+                                starterSuit = starterSuit
+                            )
+                        }
+                        else -> {
+                            matchingState = SheddingClimbingEngine.createMatchingDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                        }
                     }
-                    engine == TableEngine.CLIMBING -> {
-                        val perSeat = (shuffled.size / n).coerceAtLeast(1)
-                        val hands = (0 until n).associateWith { s -> shuffled.subList(s * perSeat, (s + 1) * perSeat) }
-                        val needsStarter = preset.id == "big-two" || preset.id == "pusoy-dos"
-                        val starterSuit = ruleset.stringRule("starterSuit", "DIAMONDS")
-                        val opener = if (needsStarter) {
-                            hands.entries.firstOrNull { (_, h) -> h.any { it.suit == starterSuit && it.rank == 3 } }?.key ?: 0
-                        } else 0
-                        climbingState = ClimbingDealState(
-                            ruleset = ruleset,
-                            seatCount = n,
-                            hands = hands,
-                            activeSeatIndex = opener,
-                            mustIncludeStarterCard = needsStarter,
-                            starterSuit = starterSuit
-                        )
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                FishingEngine.FAMILY_ID -> {
+                    fishingState = FishingEngine.createDeal(ruleset, n, shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                RealTimeReflexEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.SPEED -> {
+                            speedState = SpeedSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.WAR -> {
+                            warState = WarSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        else -> {
+                            ratscrewState = RealTimeReflexEngine.createRatscrewDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                        }
                     }
-                    else -> {
-                        matchingState = SheddingClimbingEngine.createMatchingDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                RummyMeldingEngine.FAMILY_ID -> {
+                    rummyState = RummyMeldingEngine.createDeal(ruleset, n, shuffled)
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                BluffingSocialEngine.FAMILY_ID -> {
+                    if (engine == TableEngine.GO_FISH) {
+                        goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
+                    } else {
+                        cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                MemoryGridEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.THIRTY_ONE -> {
+                            thirtyOneState = ThirtyOneSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        engine == TableEngine.CUCKOO -> {
+                            cuckooState = CuckooSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
+                        }
+                        else -> {
+                            golfState = MemoryGridEngine.createGolfDeal(ruleset, n, shuffled)
+                        }
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                LayoutAddingEngine.FAMILY_ID -> {
+                    when {
+                        engine == TableEngine.CRIBBAGE -> {
+                            // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
+                            val countOut = !isPartnershipTable()
+                            cribbageState = CribbageSubEngine.createDeal(
+                                ruleset, n, shuffled, dealerSeat = dealerSeat,
+                                matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
+                                matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
+                            )
+                        }
+                        engine == TableEngine.SEVENS -> {
+                            sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
+                        }
+                        else -> {
+                            ninetyNineState = LayoutAddingEngine.createNinetyNineDeal(ruleset, n, shuffled)
+                        }
+                    }
+                    log("Deal #$dealNumber started (${preset.displayName})")
+                }
+                CompendiumEngine.FAMILY_ID -> {
+                    val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
+                    val comp = if (baseComp.isMatchComplete) CompendiumEngine.createMatch(ruleset, n) else baseComp
+                    compendiumState = comp
+                    pendingCompendiumDeck = shuffled
+                    val dealerChooses = ruleset.boolRule("dealerChoosesContract", true)
+                    val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
+                    if (!dealerChooses && avail.isNotEmpty()) {
+                        startCompendiumContract(comp.activeDealerSeat, avail.first().id)
+                    } else {
+                        log("Deal #$dealNumber: ${seatName(comp.activeDealerSeat)} to choose Compendium contract")
                     }
                 }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            FishingEngine.FAMILY_ID -> {
-                fishingState = FishingEngine.createDeal(ruleset, n, shuffled)
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            RealTimeReflexEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.SPEED -> {
-                        speedState = SpeedSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    engine == TableEngine.WAR -> {
-                        warState = WarSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    else -> {
-                        ratscrewState = RealTimeReflexEngine.createRatscrewDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
-                    }
+                else -> {
+                    trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled)
                 }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            RummyMeldingEngine.FAMILY_ID -> {
-                rummyState = RummyMeldingEngine.createDeal(ruleset, n, shuffled)
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            BluffingSocialEngine.FAMILY_ID -> {
-                if (engine == TableEngine.GO_FISH) {
-                    goFishState = GoFishSubEngine.createDeal(ruleset, n, shuffled)
-                } else {
-                    cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            MemoryGridEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.THIRTY_ONE -> {
-                        thirtyOneState = ThirtyOneSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    engine == TableEngine.CUCKOO -> {
-                        cuckooState = CuckooSubEngine.createDeal(ruleset, n, shuffled, dealerSeat = dealerSeat)
-                    }
-                    else -> {
-                        golfState = MemoryGridEngine.createGolfDeal(ruleset, n, shuffled)
-                    }
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            LayoutAddingEngine.FAMILY_ID -> {
-                when {
-                    engine == TableEngine.CRIBBAGE -> {
-                        // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
-                        val countOut = !isPartnershipTable()
-                        cribbageState = CribbageSubEngine.createDeal(
-                            ruleset, n, shuffled, dealerSeat = dealerSeat,
-                            matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
-                            matchTarget = if (countOut) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
-                        )
-                    }
-                    engine == TableEngine.SEVENS -> {
-                        sevensState = SevensSubEngine.createDeal(ruleset, n, shuffled)
-                    }
-                    else -> {
-                        ninetyNineState = LayoutAddingEngine.createNinetyNineDeal(ruleset, n, shuffled)
-                    }
-                }
-                log("Deal #$dealNumber started (${preset.displayName})")
-            }
-            CompendiumEngine.FAMILY_ID -> {
-                val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
-                val comp = if (baseComp.isMatchComplete) CompendiumEngine.createMatch(ruleset, n) else baseComp
-                compendiumState = comp
-                pendingCompendiumDeck = shuffled
-                val dealerChooses = ruleset.boolRule("dealerChoosesContract", true)
-                val avail = comp.availableContractsPerDealer[comp.activeDealerSeat].orEmpty()
-                if (!dealerChooses && avail.isNotEmpty()) {
-                    startCompendiumContract(comp.activeDealerSeat, avail.first().id)
-                } else {
-                    log("Deal #$dealNumber: ${seatName(comp.activeDealerSeat)} to choose Compendium contract")
-                }
-            }
-            else -> {
-                trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled)
             }
         }
+        val logSizeBeforeDeal = eventLog.size
+        dealHands(shuffled)
+        // "Redeal hopeless hands": throw the deal in and reshuffle (from the same seeded generator, so every
+        // device and replay lands on the same cards) while any Player holds no Ace, picture card or Joker.
+        // Each rejected deal's log lines are dropped, so the log describes the deal actually played.
+        if (BalanceHouseRules.weakHandRedeal(preset, ruleset)) {
+            var redeals = 0
+            while (redeals < MAX_WEAK_HAND_REDEALS &&
+                seats.any { BalanceHouseRules.isWeakHand(rawHandForSeat(it.seatIndex)) }
+            ) {
+                redeals++
+                while (eventLog.size > logSizeBeforeDeal) eventLog.removeAt(eventLog.size - 1)
+                clearStates()
+                shuffled = scaled.cards.shuffled(dealRng)
+                dealHands(shuffled)
+            }
+            // Stored as a marker and worded when shown, because the first deal runs before the table's language is set.
+            if (redeals > 0) log("$REDEAL_LOG_MARKER$redeals")
+        }
+        currentDeckAuditHash = sha256Hex(
+            "$matchId|$auditDealNumber|$currentDealSeed|${shuffled.joinToString(",") { it.code }}"
+        )
         if (isDealComplete()) {
             finalizeDealIfComplete()
         }
@@ -2628,7 +2653,7 @@ class TableMatchController(
             banner = matchTargetWinnerHeadline ?: lastDealSummary?.headline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
         }
 
-        val visibleSeatCards: List<RevealedSeatCards> = when {
+        val ruleRevealedSeatCards: List<RevealedSeatCards> = when {
             goFishState != null -> {
                 // Every player's books are on the table for all to see, with how many cards they hold.
                 val st = goFishState!!
@@ -2702,6 +2727,8 @@ class TableMatchController(
                     }
                 } else emptyList()
             }
+            // In peek games (Cambio) a "revealed" slot is one its owner has looked at, not one turned face up.
+            golfState != null && preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS -> emptyList()
             golfState != null -> {
                 val st = golfState!!
                 seats.filter { it.seatIndex != viewer }.mapNotNull { seat ->
@@ -2719,6 +2746,27 @@ class TableMatchController(
             }
             else -> emptyList()
         }
+        // "Open Hands" house rule: every other Player's hand is shown face up beside the table. A table-only
+        // view (spectator, or no Local Seat) has no hand of its own, so it shows every hand, the viewer's too.
+        val tableOnlyView = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
+        val visibleSeatCards: List<RevealedSeatCards> = if (BalanceHouseRules.openHands(preset, ruleset) && !isDealComplete()) {
+            ruleRevealedSeatCards + seats.filter { tableOnlyView || it.seatIndex != viewer }.mapNotNull { seat ->
+                // Open Hands shows what each player knows of their own cards. In a memory grid that is only
+                // the slots they have peeked at or flipped; slots nobody has seen stay face down.
+                val cards = golfState?.let { st ->
+                    val rev = st.revealedSlots[seat.seatIndex].orEmpty()
+                    st.grids[seat.seatIndex].orEmpty().filterIndexed { idx, _ -> idx in rev }
+                } ?: rawHandForSeat(seat.seatIndex)
+                if (cards.isEmpty()) null else RevealedSeatCards(
+                    seatIndex = seat.seatIndex,
+                    displayName = seat.displayName,
+                    cards = cards,
+                    statusNote = GameplayLocalization.balance("openHandNote", loc),
+                    isViewer = false,
+                    isOpenHand = true
+                )
+            }
+        } else ruleRevealedSeatCards
 
         val liveStacks: Map<Int, Long> = if (usesPersistentChips()) {
             val activePoker = pokerState
@@ -2797,7 +2845,7 @@ class TableMatchController(
         } else null
 
         // With no Local Seat the screen is a table view only, like a spectator's.
-        val spectating = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
+        val spectating = tableOnlyView
         val pendingHandoff = !spectating && !forceViewerSeat && awaitingHandoffSeat != null
         val redactPrivateHand = spectating || pendingHandoff
         val effectiveHand = if (redactPrivateHand) emptyList() else hand
@@ -2827,7 +2875,7 @@ class TableMatchController(
             actionButtons = effectiveButtons,
             cumulativeScores = cumulativeScores.toMap(),
             dealComplete = isDealComplete(),
-            recentLog = eventLog.takeLast(60),
+            recentLog = eventLog.takeLast(60).map { renderLogEntry(it, loc) },
             phase = phase,
             canPlayCardsNow = effectiveCanPlay,
             playActionLabel = playActionLabel,
@@ -2935,7 +2983,7 @@ class TableMatchController(
         cumulativeScoresBySeat = cumulativeScores.toMap(),
         dealSeed = currentDealSeed,
         dealActionHistory = dealActionHistory.toList(),
-        recentEvents = eventLog.takeLast(20),
+        recentEvents = eventLog.takeLast(20).map { renderLogEntry(it, localeTag) },
         // Bags carried INTO this deal: the restore replays the deal, which re-adds its own bags.
         spadesBagsByTeam = dealStartSpadesBags,
         loans = if (usesPersistentChips()) dealStartLoans else LoanBalances()
@@ -2971,7 +3019,7 @@ class TableMatchController(
             familyId = ruleset.familyId,
             presetId = ruleset.presetId,
             playTempo = preset.playTempo,
-            rawEvents = eventLog.toList(),
+            rawEvents = eventLog.map { renderLogEntry(it, localeTag) },
             candidateHandsByPeer = shownHands,
             foldedPeers = foldedPeers,
             scoreDeltasByPeer = seats.associate { it.peerId to (cumulativeScores[it.seatIndex] ?: 0) },
@@ -3477,6 +3525,12 @@ class TableMatchController(
         eventLog += entry
     }
 
+    /** Words log entries that were stored as language-neutral markers. */
+    private fun renderLogEntry(entry: String, loc: String): String =
+        if (entry.startsWith(REDEAL_LOG_MARKER)) {
+            GameplayLocalization.balance("redealLogFormat", loc, entry.removePrefix(REDEAL_LOG_MARKER).toIntOrNull() ?: 1)
+        } else entry
+
     private fun emitPopup(title: String, detail: String) {
         if (isReplaying) return
         popupSeq += 1L
@@ -3574,6 +3628,10 @@ class TableMatchController(
     }
 
     companion object {
+        /** Cap on automatic "Redeal hopeless hands" reshuffles per deal, so a sparse deck can never loop for long. */
+        const val MAX_WEAK_HAND_REDEALS = 20
+        private const val REDEAL_LOG_MARKER = "\u0000redeal:"
+
         /**
          * How many cards a Deal of [ruleset] at a [seatCount]-seat table uses, worked out the same way
          * [startNewDeal] builds the deck. A Guest audits a Host-Dealt reveal against this rather than a

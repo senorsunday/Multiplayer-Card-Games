@@ -321,6 +321,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 }
             }
         }
+        com.cardgames.app.ui.GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
         RulesSection(preset, ruleset, localeCode) { ruleset = it }
         val blockedRules = ruleAdvice.filter { it.blocking }
         val ruleWarnings = ruleAdvice.filterNot { it.blocking }
@@ -391,7 +392,7 @@ private fun RulesSection(preset: com.cardgames.core.catalog.PresetMetadata, rule
             if (turnBased) {
                 Text(com.cardgames.core.catalog.GameplayLocalization.ui("turnTimerLabel", loc), fontWeight = FontWeight.SemiBold)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (secs in listOf(0, 15, 30, 60)) {
+                    for (secs in com.cardgames.core.catalog.BalanceHouseRules.TURN_TIMER_CHOICES) {
                         val t = ruleset.turnTimer
                         androidx.compose.material3.FilterChip(
                             selected = if (secs == 0) !t.enabled else t.enabled && t.secondsPerTurn == secs,

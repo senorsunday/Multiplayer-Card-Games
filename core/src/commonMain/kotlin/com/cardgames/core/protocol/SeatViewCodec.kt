@@ -270,6 +270,7 @@ object SeatViewCodec {
             writeCards(3, seat.cards, ref)
             seat.statusNote?.let { writeString(4, it, writeDefault = true) }
             writeBool(5, seat.isViewer)
+            writeBool(6, seat.isOpenHand)
         }
         for ((label, card) in v.lastCompletedTrickCards) writeMessage(27) { writeString(1, label); writeInt32(2, ref(card), writeDefault = true) }
         v.lastCompletedTrickLabel?.let { writeString(28, it, writeDefault = true) }
@@ -503,6 +504,7 @@ object SeatViewCodec {
                     var cards = emptyList<Card>()
                     var note: String? = null
                     var isViewer = false
+                    var isOpenHand = false
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
@@ -511,10 +513,11 @@ object SeatViewCodec {
                             3 -> cards = readCards(s, card)
                             4 -> note = s.readString()
                             5 -> isViewer = s.readBool()
+                            6 -> isOpenHand = s.readBool()
                             else -> s.skipField(t and 0x07)
                         }
                     }
-                    if (visible.size < MAX_ITEMS) visible += RevealedSeatCards(seat, name, cards, note, isViewer)
+                    if (visible.size < MAX_ITEMS) visible += RevealedSeatCards(seat, name, cards, note, isViewer, isOpenHand = isOpenHand)
                 }
                 27 -> {
                     val s = r.readSubReader()

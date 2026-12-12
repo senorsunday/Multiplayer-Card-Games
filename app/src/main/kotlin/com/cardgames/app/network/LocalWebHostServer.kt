@@ -674,6 +674,22 @@ class LocalWebHostServer(
                         }
                     })
                     .put("tableCards", if (revealMatchDetails) cardsToJson(tableSnap.tableCards) else JSONArray())
+                    // Face-up cards in front of each seat (Stud up-cards, melds, Open Hands). The snapshot is already
+                    // built for this seat, so it holds only what this Player may see.
+                    .put("visibleSeatCards", JSONArray().apply {
+                        if (seatInfo != null) {
+                            for (vis in tableSnap.visibleSeatCards) {
+                                if (vis.cards.isEmpty()) continue
+                                put(
+                                    JSONObject()
+                                        .put("seatIndex", vis.seatIndex)
+                                        .put("displayName", vis.displayName)
+                                        .put("statusNote", vis.statusNote ?: "")
+                                        .put("cards", cardsToJson(vis.cards))
+                                )
+                            }
+                        }
+                    })
                     .put("handCards", if (seatInfo != null) handCardsToJson(tableSnap) else JSONArray())
                     .put(
                         "legalCardIds",
@@ -697,13 +713,29 @@ class LocalWebHostServer(
         return root
     }
 
+    /**
+     * The short rank the browser prints on a card face. Action cards and Hanafuda tiers keep the part
+     * that tells them apart (Wild vs Wild +4, a month's Bright vs Chaff), which the plain rank loses.
+     */
+    private fun browserRankLabel(c: Card): String {
+        when (c.attr("action")) {
+            "WILD" -> return "W"
+            "WILD_DRAW_4" -> return "W+4"
+            "SKIP" -> return "⊘"
+            "REVERSE" -> return "⇄"
+            "DRAW_2" -> return "+2"
+        }
+        if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48) return c.code.removePrefix("M")
+        return c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() }
+    }
+
     private fun cardsToJson(cards: List<Card>): JSONArray = JSONArray().apply {
         for (c in cards) {
             put(
                 JSONObject()
                     .put("id", c.id)
                     .put("code", c.code)
-                    .put("rank", c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() })
+                    .put("rank", browserRankLabel(c))
                     .put("suit", c.suit)
                     .put("label", c.displayName)
             )

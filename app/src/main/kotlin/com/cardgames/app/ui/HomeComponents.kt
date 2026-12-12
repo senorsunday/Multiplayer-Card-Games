@@ -316,6 +316,7 @@ fun MetadataPill(
  * Redesigned Game Card v2 with deck thumbnail, uppercase family badge, serif title,
  * single-line summary, icon metadata pills, and 48dp favorite star.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GamePresetCardV2(
     card: PresetDiscoveryCard,
@@ -325,6 +326,7 @@ fun GamePresetCardV2(
     onSelect: () -> Unit,
     onToggleFavorite: (() -> Unit)? = null,
     reasonBadge: String? = null,
+    showBalance: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val activeLocale = LocalAppLocale.current
@@ -429,9 +431,10 @@ fun GamePresetCardV2(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Row(
+                // Wraps to a second line on narrow cards so no pill is cut off.
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
                     MetadataPill(text = playerSpan, icon = AppIcons.Groups)
@@ -446,6 +449,11 @@ fun GamePresetCardV2(
                         )
                     )
                 }
+            }
+
+            if (showBalance) {
+                val balance = remember(card.preset.id) { GameBalanceCatalog.baseProfile(card.preset) }
+                BalanceMiniRadar(profile = balance, modifier = Modifier.size(40.dp), describe = true)
             }
 
             if (onToggleFavorite != null) {
