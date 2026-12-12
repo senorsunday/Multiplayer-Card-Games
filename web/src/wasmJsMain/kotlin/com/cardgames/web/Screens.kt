@@ -626,16 +626,30 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
     }
 }
 
-private fun joinRelay(app: WebAppState, room: String, onStatus: (String) -> Unit) {
+private fun joinRelay(app: WebAppState, room: String, attempt: Int = 0, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
     app.replacePendingGuestLink(link)
     link.join(
         room,
         onJoined = { if (wiring.isCurrent(link)) onStatus("In room $it. Securing the connection…") },
-        onError = { if (wiring.isCurrent(link)) onStatus(it) }
+        onError = { err ->
+            if (!wiring.isCurrent(link)) return@join
+            // A Player the Hub just let go may still be leaving the room: try again shortly, a few times,
+            // unless a newer join attempt has replaced this one meanwhile.
+            if (err.startsWith("room full") && attempt < ROOM_FULL_RETRIES) {
+                onStatus("The room is full right now. Trying again…")
+                retryLater(ROOM_FULL_RETRY_MS) { if (wiring.isCurrent(link)) joinRelay(app, room, attempt + 1, onStatus) }
+            } else onStatus(err)
+        }
     )
 }
+
+private const val ROOM_FULL_RETRIES = 5
+private const val ROOM_FULL_RETRY_MS = 2000
+
+@JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
+private external fun retryLater(ms: Int, cb: () -> Unit)
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
     val wiring = GuestWiring(app, onStatus)
