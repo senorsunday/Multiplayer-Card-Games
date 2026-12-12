@@ -620,7 +620,7 @@ class MainActivity : ComponentActivity() {
                                 // eligibility condition, so they always describe the same turn.
                                 val timerConfig = snap.ruleset.turnTimer
                                 val timerTurnEligible = isTurnTimerEligible(snap, state.seatConnections, state.roomState.disconnectedPeerIds)
-                                val timerTurnActionCount = controller.currentActionHistory().size
+                                val timerTurnActionCount = controller.currentActionCount()
                                 var turnSecondsRemaining by remember(
                                     controller.matchId,
                                     snap.dealNumber,

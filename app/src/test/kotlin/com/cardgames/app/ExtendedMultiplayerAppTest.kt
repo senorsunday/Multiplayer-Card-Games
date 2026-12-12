@@ -109,6 +109,73 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
+    fun anOlderHostAttemptsReadySignalCannotCommitOverANewerOne() {
+        val (vm, dir) = newViewModel("Alice")
+        try {
+            val preset = vm.registry.getPreset("spades")!!
+            val seats = listOf(
+                Seat(0, vm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, "ai-1", "Bot 1", isAi = true),
+                Seat(2, "ai-2", "Bot 2", isAi = true),
+                Seat(3, "ai-3", "Bot 3", isAi = true)
+            )
+            vm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            // Two host attempts overlap: LAN first, then Nearby. The LAN host's ready signal arrives late.
+            val lanReady = vm.syncModeCommitterFor(PlayMode.LAN_TCP_P2P)
+            val nearbyReady = vm.syncModeCommitterFor(PlayMode.NEARBY_P2P)
+            lanReady()
+            assertEquals("the older attempt must not commit", PlayMode.SMS_MMS_RCS, vm.uiState.value.activeSyncMode)
+            nearbyReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+            lanReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aWildCardsSuitPickerSentByTurnCodeReachesTheGuest() {
+        val (aliceVm, aliceDir) = newViewModel("Alice")
+        val (bobVm, bobDir) = newViewModel("Bob")
+        try {
+            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val seats = listOf(
+                Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
+            )
+            // Deal until Bob is on turn holding an 8 (always playable, and it asks for a suit).
+            var eight: com.cardgames.core.deck.Card? = null
+            var hub: com.cardgames.core.engine.TableMatchController? = null
+            for (attempt in 0 until 40) {
+                aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+                val ctrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
+                var guard = 0
+                while (ctrl.snapshot().activeSeatIndex == 0 && guard++ < 60) ctrl.stepSeatZero()
+                if (ctrl.snapshot().activeSeatIndex != 1) continue
+                val bobSnap = ctrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+                eight = bobSnap.handCards.firstOrNull { it.rank == 8 && it.id in bobSnap.legalCardIds && bobSnap.handCards.size > 1 }
+                if (eight != null) { hub = ctrl; break }
+            }
+            val hubCtrl = requireNotNull(hub) { "no deal gave Bob an 8 on turn" }
+            assertNotNull(bobVm.importTurnCode(aliceVm.exportCurrentTurnCode("Bob's turn")!!))
+            val position = hubCtrl.currentActionCount()
+
+            // Bob's 8 reaches the Hub, which asks him for a suit without advancing its moves.
+            assertTrue(hubCtrl.applySerializedAction("PLAY:1:${eight!!.id}"))
+            assertEquals(position, hubCtrl.currentActionCount())
+            val pickerCode = aliceVm.exportCurrentTurnCode("Pick a suit")!!
+            assertNotNull("the same-position turn with the suit picker is new to Bob", bobVm.importTurnCode(pickerCode))
+            val bobCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
+            assertTrue(bobCtrl.snapshot().actionButtons.any { it.id.startsWith("WILD_SUIT:") })
+            assertNull("the same turn twice is old news", bobVm.importTurnCode(pickerCode))
+        } finally {
+            aliceDir.deleteRecursively()
+            bobDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun midMatchSyncModeSwitchAndAsyncTurnExchangePreserveFullState() {
         val (aliceVm, aliceDir) = newViewModel("Alice")
         val (bobVm, bobDir) = newViewModel("Bob")

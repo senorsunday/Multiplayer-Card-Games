@@ -463,20 +463,34 @@ class LocalWebHostServer(
             writeRedirect(out, 301, PLAY_PATH + rawQuery)
             return
         }
-        val relative = runCatching { URLDecoder.decode(path.removePrefix(PLAY_PATH), "UTF-8") }.getOrNull()
+        val decoded = runCatching { URLDecoder.decode(path.removePrefix(PLAY_PATH), "UTF-8") }.getOrNull()
+        // `g<n>/…` names the kept copy's generation: a page and the scripts it loads come from one release.
+        val generation = decoded?.let { GENERATION_PREFIX.find(it) }?.groupValues?.get(1)
+        val relative = if (generation != null) decoded?.substringAfter('/') else decoded
         val lookup = relative?.let { if (it.isEmpty() || it.endsWith("/")) it + "index.html" else it }
         if (lookup == null || !OfflineWebBuildManifest.isSafeRelativePath(lookup)) {
             writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"), headOnly)
             return
         }
+        val safeQuery = rawQuery.takeIf { q -> q.length <= 2048 && q.none { it.isWhitespace() || it.isISOControl() } }.orEmpty()
         val source = webBuildSource
         if (source == null || !source.isKept()) {
             val base = source?.publishedUrl ?: PUBLISHED_WEB_BUILD_URL
-            val safeQuery = rawQuery.takeIf { q -> q.length <= 2048 && q.none { it.isWhitespace() || it.isISOControl() } }.orEmpty()
             writeRedirect(out, 302, base + relative + safeQuery)
             return
         }
-        val resource = source.resolve(lookup)
+        val current = source.currentGeneration()
+        if (generation == null && current != null) {
+            // Pin this load to the current release; the browser keeps any #fragment across the redirect.
+            writeRedirect(out, 302, PLAY_PATH + "g$current/" + relative + safeQuery)
+            return
+        }
+        if (generation != null && generation != current && source.resolve("index.html", generation) == null) {
+            // That release is gone (two updates ago): start the load again on the current one.
+            writeRedirect(out, 302, PLAY_PATH + relative + safeQuery)
+            return
+        }
+        val resource = source.resolve(lookup, generation)
         if (resource == null) {
             writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"), headOnly)
             return
@@ -512,7 +526,7 @@ class LocalWebHostServer(
             // Open the file first and take the length from that handle: if the kept copy is replaced
             // or erased meanwhile, this response still sends one whole file, the one it announced.
             // acquire() resolves and opens together, so a swap between the two can't cause a 404.
-            val opened = source.acquire(lookup)
+            val opened = source.acquire(lookup, generation)
             if (opened == null) {
                 writeJson(out, 404, JSONObject().put("ok", false).put("error", "Not found"))
                 return
@@ -852,6 +866,7 @@ class LocalWebHostServer(
     companion object {
         /** Where the full browser version is served, next to the lightweight page at `/`. */
         const val PLAY_PATH = "/play/"
+        private val GENERATION_PREFIX = Regex("^g([0-9]{1,9})/")
         private const val MAX_WORKER_THREADS = 32
         private const val MAX_CONCURRENT_LONG_POLLS = 20
         private const val MAX_HEADER_COUNT = 64

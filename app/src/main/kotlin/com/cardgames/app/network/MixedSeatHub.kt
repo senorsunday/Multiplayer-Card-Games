@@ -74,7 +74,13 @@ class MixedSeatHub(
      * first Seat still waiting on that transport. Returns null if no Seat fits.
      */
     @Synchronized
-    fun bindLivePeer(peerId: String, transport: TransportChannelKind?, preferredSeat: Int? = null): Int? {
+    fun bindLivePeer(
+        peerId: String,
+        transport: TransportChannelKind?,
+        preferredSeat: Int? = null,
+        /** False binds only [preferredSeat]: a claim that doesn't fit takes no other Seat. */
+        fallback: Boolean = true
+    ): Int? {
         seatOwnedBy(peerId)?.let { seat ->
             if (transport == null || liveTransportFor(connectionOf(seat)) == transport) {
                 awaiting -= seat
@@ -90,7 +96,7 @@ class MixedSeatHub(
         }
         // A Seat the Player claimed in the lobby comes first, if it is waiting on their connection.
         val seat = preferredSeat?.takeIf { it in awaiting && fits(it) }
-            ?: awaiting.sorted().firstOrNull { fits(it) }
+            ?: (if (fallback) awaiting.sorted().firstOrNull { fits(it) } else null)
             ?: return null
         awaiting -= seat
         seatOwner[seat] = peerId

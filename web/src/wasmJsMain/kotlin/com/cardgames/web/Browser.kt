@@ -51,17 +51,20 @@ object Browser {
      */
     fun copyToClipboard(text: String, done: (Boolean) -> Unit = {}) = jsCopy(text) { ok -> done(ok) }
 
-    /** Opens the system share sheet where the browser has one; returns false otherwise. */
+    /** How [shareOrCopy] ended. */
+    enum class ShareResult { SHARED, COPIED, CANCELLED, FAILED }
+
     /**
-     * Opens the share sheet, or copies [text] where there is none. [done] says whether it was shared
-     * or copied, once the share sheet closes. Cancelling Share counts as done (nothing to copy); a
+     * Opens the share sheet, or copies [text] where there is none. [done] reports how it ended, once
+     * the share sheet closes: cancelling Share is [ShareResult.CANCELLED] (nothing is copied), and a
      * share that fails falls back to copying.
      */
-    fun shareOrCopy(title: String, text: String, done: (Boolean) -> Unit) {
+    fun shareOrCopy(title: String, text: String, done: (ShareResult) -> Unit) {
         jsShare(title, text) { outcome ->
             when (outcome) {
-                SHARE_DONE, SHARE_CANCELLED -> done(true)
-                else -> copyToClipboard(text, done)
+                SHARE_DONE -> done(ShareResult.SHARED)
+                SHARE_CANCELLED -> done(ShareResult.CANCELLED)
+                else -> copyToClipboard(text) { ok -> done(if (ok) ShareResult.COPIED else ShareResult.FAILED) }
             }
         }
     }

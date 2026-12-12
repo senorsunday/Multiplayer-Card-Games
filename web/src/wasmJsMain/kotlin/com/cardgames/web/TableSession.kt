@@ -128,7 +128,7 @@ abstract class TableSession(val profile: PlayerProfile) {
             timerKey = null
             return null
         }
-        val key = "${controller.dealNumber}:${controller.currentActionHistory().size}:${snap.activeSeatIndex}"
+        val key = "${controller.dealNumber}:${controller.currentActionCount()}:${snap.activeSeatIndex}"
         if (key != timerKey) {
             timerKey = key
             timerStartMs = nowMs
@@ -710,7 +710,7 @@ class GuestSession(
         if (seat != mySeat) return "You can only move for your own Seat."
         if (!connected) return "Reconnecting to the host…"
         val deal = controller.dealNumber
-        val before = controller.currentActionHistory().size
+        val before = controller.currentActionCount()
         val reason = apply()
         if (reason != null) return reason
         val history = controller.currentActionHistory()

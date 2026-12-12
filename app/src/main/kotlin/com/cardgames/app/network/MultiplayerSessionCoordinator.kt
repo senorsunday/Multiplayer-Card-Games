@@ -1,6 +1,9 @@
 package com.cardgames.app.network
 
+import com.cardgames.core.catalog.FamilyRegistry
 import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
 import com.cardgames.core.protocol.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,7 +68,9 @@ class MultiplayerSessionCoordinator(
     var onAutoResyncNeeded: (matchId: String) -> Unit = {},
     var onHostMigrated: (newHostPeerId: String, term: Int) -> Unit = { _, _ -> },
     /** A seated (non-spectator) peer said hello; the Hub of a mixed table may give them a Seat mid-match. */
-    var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> }
+    var onPeerGreeted: (peerId: String, displayName: String) -> Unit = { _, _ -> },
+    /** The games this device knows, so a Guest can size a Host-Dealt deck itself before auditing it. */
+    private val registry: FamilyRegistry = DefaultFamilyRegistry.create()
 ) {
     /**
      * How long a dropped Player's Seat waits for them before an AI takes it over (the glossary's
@@ -86,6 +91,12 @@ class MultiplayerSessionCoordinator(
      * returning Player's greeting clears their disconnect, so none of these can interleave.
      */
     private val takeoverLock = Any()
+
+    /**
+     * Runs [block] under the lock a takeover timer decides under, so a Seat the Hub reassigns can't
+     * be handed to an AI by a timer that checked its owner just before the reassignment.
+     */
+    fun <T> withTakeoverLock(block: () -> T): T = synchronized(takeoverLock) { block() }
 
     /** Stops [peerId]'s pending AI takeover (their Seat moved on, or they came back). */
     fun cancelPendingTakeover(peerId: String) {
@@ -150,7 +161,11 @@ class MultiplayerSessionCoordinator(
     fun attachTransport(newTransport: PeerTransport, kind: TransportChannelKind) {
         transport = newTransport
         // Construct CardTableSession first, then register our multiplexer listener so both receive every message.
-        tableSession = CardTableSession(profile = profile, transport = newTransport)
+        tableSession = CardTableSession(
+            profile = profile,
+            transport = newTransport,
+            deckSizeFor = { ruleset, seats -> TableMatchController.dealDeckSize(registry, ruleset, seats.size) }
+        )
         newTransport.setMessageListener { fromPeerId, msg ->
             if (transport !== newTransport) return@setMessageListener
             handleIncoming(fromPeerId, msg)

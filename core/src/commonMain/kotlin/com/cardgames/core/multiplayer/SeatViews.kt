@@ -91,7 +91,7 @@ object SeatViews {
     }
 
     /** The moves made on a Guest's [table] that the Hub hasn't answered yet. */
-    fun pendingMoves(table: TableMatchController): List<String> = table.currentActionHistory().filter { it.isNotEmpty() }
+    fun pendingMoves(table: TableMatchController): List<String> = table.pendingMirrorMoves()
 
     /** What the Hub made of a Guest's turn-code reply. */
     class ReplyResult(val controller: TableMatchController, val error: String?)

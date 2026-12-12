@@ -184,18 +184,55 @@ class OfflineWebBuildTest {
             store.download()
             val (server, port) = startServer(store)
             try {
-                get(port, "/play/").let {
+                // The entry page is pinned to the kept copy's generation; the query comes along.
+                get(port, "/play/join/?c=ABC").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals("/play/g1/join/?c=ABC", it.getHeaderField("Location"))
+                }
+                get(port, "/play/g1/").let {
                     assertEquals(200, it.responseCode)
                     assertTrue(it.contentType.startsWith("text/html"))
                     assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
                 }
-                get(port, "/play/cardgames.wasm").let {
+                get(port, "/play/g1/cardgames.wasm").let {
                     assertEquals(200, it.responseCode)
                     assertEquals("application/wasm", it.contentType)
                     assertEquals(200_000, it.inputStream.readBytes().size)
                 }
-                assertEquals(404, get(port, "/play/nope.js").responseCode)
+                assertEquals(404, get(port, "/play/g1/nope.js").responseCode)
                 assertNotNull(store.keptManifest())
+            } finally {
+                server.stop()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aPageLoadedBeforeAnUpdateKeepsGettingItsOwnReleasesScripts() {
+        val dir = Files.createTempDirectory("mcg_offline_web_gen").toFile()
+        try {
+            var files = site(mapOf("index.html" to "<html>1</html>".toByteArray(), "cardgames.js" to "one".toByteArray()), version = "v1")
+            val store = storeFor(dir) { files }
+            store.download()
+            val (server, port) = startServer(store)
+            try {
+                assertEquals("/play/g1/", get(port, "/play/").getHeaderField("Location"))
+                // An update lands while a browser is between its entry page and its scripts.
+                files = site(mapOf("index.html" to "<html>2</html>".toByteArray(), "cardgames.js" to "two".toByteArray()), version = "v2")
+                store.download()
+                assertEquals("the old page still gets its own script", "one", get(port, "/play/g1/cardgames.js").inputStream.readBytes().decodeToString())
+                assertEquals("/play/g2/", get(port, "/play/").getHeaderField("Location"))
+                assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
+                // Two updates on, the first release is gone: its load starts again on the current one.
+                files = site(mapOf("index.html" to "<html>3</html>".toByteArray(), "cardgames.js" to "three".toByteArray()), version = "v3")
+                store.download()
+                get(port, "/play/g1/cardgames.js").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals("/play/cardgames.js", it.getHeaderField("Location"))
+                }
+                assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
             } finally {
                 server.stop()
             }
