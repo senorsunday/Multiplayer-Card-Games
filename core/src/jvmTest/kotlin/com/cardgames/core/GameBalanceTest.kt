@@ -130,27 +130,26 @@ class GameBalanceTest {
     }
 
     @Test
-    fun browseBalanceFiltersMatchTheChartAndStayOutOfSearch() {
-        assertTrue(BalanceFilter.HIGH_LUCK.key in BalanceFilter.keysFor(preset("war-battle")))
-        assertTrue(BalanceFilter.LOW_LUCK.key in BalanceFilter.keysFor(preset("contract-bridge")))
-        assertTrue(BalanceFilter.HIGH_SPEED.key in BalanceFilter.keysFor(preset("speed")))
-        assertTrue(BalanceFilter.HIGH_BLUFFING.key in BalanceFilter.keysFor(preset("texas-holdem")))
-        assertFalse(BalanceFilter.HIGH_SPEED.key in BalanceFilter.keysFor(preset("hearts")))
-
+    fun browseBalanceRangesFilterOnEachAxisAndStayOutOfSearch() {
         val browser = CatalogBrowser(registry)
-        val result = browser.browseWithCounts(
-            filter = CatalogFilter(requiredFacets = mapOf(CatalogFacets.BALANCE to setOf(BalanceFilter.HIGH_SPEED.key))),
-            countedFacets = setOf(CatalogFacets.BALANCE)
+        val luckAndBluff = browser.browseWithCounts(
+            filter = CatalogFilter(
+                requiredFacets = mapOf(
+                    BalanceAxis.LUCK.facet to (0..4).map { it.toString() }.toSet(),
+                    BalanceAxis.BLUFFING.facet to (6..10).map { it.toString() }.toSet()
+                )
+            )
         )
-        assertTrue(result.cards.isNotEmpty())
-        assertTrue(result.cards.all { GameBalanceCatalog.baseProfile(it.preset).speed >= 5 })
-        // Counts for the balance facet ignore its own selection, like every other facet.
-        assertTrue((result.countsByFacetValue[CatalogFacets.BALANCE]?.get(BalanceFilter.HIGH_LUCK.key) ?: 0) > 0)
-        // The filter keys aren't search words: "luck" shouldn't match every game.
-        val luckSearch = browser.browseWithCounts(filter = CatalogFilter(query = "highluck"))
-        assertTrue(luckSearch.cards.isEmpty())
+        assertTrue(luckAndBluff.cards.isNotEmpty())
+        assertTrue(luckAndBluff.cards.all {
+            val p = GameBalanceCatalog.baseProfile(it.preset)
+            p.luck <= 4 && p.bluffing >= 6
+        })
+        // Facet values like "7" must not turn every game into a search hit.
+        val all = browser.browseWithCounts().cards.size
+        assertTrue(browser.browseWithCounts(filter = CatalogFilter(query = "balance.luck")).cards.size < all)
         for (loc in listOf("en", "ja", "ar")) {
-            for (f in BalanceFilter.entries) assertFalse("$loc ${f.key}", f.label(loc).startsWith("filter_"))
+            assertFalse(GameplayLocalization.balance("rangeFormat", loc, "Luck", 2, 7).startsWith("rangeFormat"))
         }
     }
 
@@ -158,9 +157,10 @@ class GameBalanceTest {
     fun openHandsRemovesBluffingAndCutsLuck() {
         val spades = preset("spades")
         assertTrue(BalanceHouseRules.supportsOpenHands(spades))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("texas-holdem")))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("cheat")))
-        assertFalse(BalanceHouseRules.supportsOpenHands(preset("speed")))
+        // Offered everywhere there's a hand to show, as a teaching aid, even where it breaks the game.
+        assertTrue(BalanceHouseRules.supportsOpenHands(preset("texas-holdem")))
+        assertTrue(BalanceHouseRules.supportsOpenHands(preset("cheat")))
+        assertFalse(BalanceHouseRules.supportsOpenHands(preset("war-battle")))
         val open = GameBalanceEstimator.estimate(spades, spades.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true"))
         assertEquals(0, open.adjusted.bluffing)
         assertTrue(open.adjusted.luck < open.base.luck)
@@ -171,9 +171,12 @@ class GameBalanceTest {
             king, king.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true").withHouseRule("doublingEnabled", "true")
         )
         assertEquals(0, kingOpen.adjusted.bluffing)
-        // Unsupported games ignore the rule.
+        // Poker allows it too, and it wipes out the bluffing that defines the game.
         val holdem = preset("texas-holdem")
-        assertFalse(GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).isAdjusted)
+        assertEquals(0, GameBalanceEstimator.estimate(holdem, holdem.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).adjusted.bluffing)
+        // Games with no hand to show ignore the rule.
+        val war = preset("war-battle")
+        assertFalse(GameBalanceEstimator.estimate(war, war.defaultRuleset.withHouseRule(BalanceHouseRules.OPEN_HANDS, "true")).isAdjusted)
     }
 
     @Test

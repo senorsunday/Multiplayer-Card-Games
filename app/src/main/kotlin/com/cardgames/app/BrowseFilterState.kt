@@ -24,8 +24,11 @@ data class BrowseFilterState(
     val selectedDifficulty: String? = null,
     val selectedRegion: String? = null,
     val selectedMinAge: String? = null,
-    /** A [com.cardgames.core.catalog.BalanceFilter] key. */
-    val selectedBalance: String? = null,
+    /**
+     * Balance range filters by axis key (luck, strategy, speed, bluffing). An axis left at its full
+     * 0..10 range is not stored, so only the axes the player narrowed count as filters.
+     */
+    val balanceRanges: Map<String, IntRange> = emptyMap(),
     val fitLobbyOnly: Boolean = false,
     val favoritesOnly: Boolean = false,
     val sortOrder: CatalogSortOrder = CatalogSortOrder.POPULAR
@@ -37,9 +40,8 @@ data class BrowseFilterState(
             selectedDuration,
             selectedDifficulty,
             selectedRegion,
-            selectedMinAge,
-            selectedBalance
-        ).size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
+            selectedMinAge
+        ).size + balanceRanges.size + (if (favoritesOnly) 1 else 0) + (if (fitLobbyOnly) 1 else 0)
 
     /** Clears every filter and the search but keeps the chosen sort order (shared by Android and web). */
     fun cleared(): BrowseFilterState = BrowseFilterState(sortOrder = sortOrder)
@@ -53,6 +55,16 @@ data class BrowseFilterState(
         selectedDifficulty?.let { put(com.cardgames.core.catalog.CatalogFacets.DIFFICULTY, setOf(it)) }
         selectedRegion?.let { put(com.cardgames.core.catalog.CatalogFacets.REGION, setOf(it)) }
         selectedMinAge?.let { put(com.cardgames.core.catalog.CatalogFacets.MIN_AGE, setOf(it)) }
-        selectedBalance?.let { put(com.cardgames.core.catalog.CatalogFacets.BALANCE, setOf(it)) }
+        for ((axisKey, range) in balanceRanges) {
+            val axis = com.cardgames.core.catalog.BalanceAxis.fromKey(axisKey) ?: continue
+            put(axis.facet, range.map { it.toString() }.toSet())
+        }
     }
+}
+
+/** Sets [axisKey]'s Balance range, dropping it when it covers the whole scale (no filter). */
+fun BrowseFilterState.withBalanceRange(axisKey: String, range: IntRange): BrowseFilterState {
+    val full = range.first <= com.cardgames.core.catalog.BalanceProfile.MIN &&
+        range.last >= com.cardgames.core.catalog.BalanceProfile.MAX
+    return copy(balanceRanges = if (full) balanceRanges - axisKey else balanceRanges + (axisKey to range))
 }

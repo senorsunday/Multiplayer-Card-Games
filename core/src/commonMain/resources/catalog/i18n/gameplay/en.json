@@ -636,7 +636,7 @@
     "legendStandard": "Standard rules",
     "tiltHeading": "Tilt the balance",
     "openHandsTitle": "Open Hands",
-    "openHandsSubtitle": "Everyone plays with their hand face up. Less luck, more strategy, no bluffing.",
+    "openHandsSubtitle": "Teaching mode: every hand is face up so new players can watch how others play. This breaks the game: no hidden cards and no bluffing.",
     "weakHandRedealTitle": "Redeal Hopeless Hands",
     "weakHandRedealSubtitle": "If any hand has no Ace, picture card or Joker, the cards are reshuffled before anyone plays. Less luck.",
     "timerHint": "A Turn Timer adds Speed: the shorter the clock, the more it counts.",
@@ -644,17 +644,14 @@
     "openHandNote": "Open hand",
     "redealLogFormat": "Hopeless hand thrown in: cards reshuffled (%1$d×)",
     "slapPatternsFormat": "Slap patterns: %1$d",
-    "filter_lowLuck": "Little luck",
-    "filter_highLuck": "Mostly luck",
-    "filter_highStrategy": "Deep strategy",
-    "filter_highSpeed": "Quick reflexes",
-    "filter_highBluffing": "Bluffing",
     "filterHeading": "Balance",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": " · ",
     "adjustedNote": "Changed by your house rules",
     "showDetails": "Show details",
     "hideDetails": "Hide details",
-    "miniChartKey": "Each game's small chart shows Luck at the top, then Strategy, Speed and Bluffing going clockwise."
+    "miniChartKey": "Each game's small chart shows Luck at the top, then Strategy, Speed and Bluffing going clockwise.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Drag the ends of each bar to set the lowest and highest rating you want."
   }
 }

@@ -36,6 +36,19 @@ enum class BalanceAxis(val key: String) {
     fun label(localeTag: String = "en"): String = GameplayLocalization.balance("axis_$key", localeTag)
 
     fun explanation(localeTag: String = "en"): String = GameplayLocalization.balance("axisHint_$key", localeTag)
+
+    /** Catalog facet holding each game's standard-rules rating on this axis ("0".."10"), for Browse's range filters. */
+    val facet: String get() = "balance.$key"
+
+    companion object {
+        fun fromKey(key: String): BalanceAxis? = entries.firstOrNull { it.key == key }
+
+        /** Every axis's facet and value for [preset]; kept out of search text by the catalog index. */
+        fun facetsFor(preset: PresetMetadata): Map<String, Set<String>> {
+            val profile = GameBalanceCatalog.baseProfile(preset)
+            return entries.associate { it.facet to setOf(profile[it].toString()) }
+        }
+    }
 }
 
 /** A game's 0–10 rating on each [BalanceAxis]. */
@@ -286,40 +299,6 @@ object GameBalanceCatalog {
 }
 
 /**
- * Browse filters over a game's standard-rules Balance. Each one is a facet value under
- * [CatalogFacets.BALANCE], so the catalog counts and filters them like any other facet.
- */
-enum class BalanceFilter(val key: String, private val axis: BalanceAxis, private val high: Boolean) {
-    LOW_LUCK("lowLuck", BalanceAxis.LUCK, high = false),
-    HIGH_LUCK("highLuck", BalanceAxis.LUCK, high = true),
-    HIGH_STRATEGY("highStrategy", BalanceAxis.STRATEGY, high = true),
-    HIGH_SPEED("highSpeed", BalanceAxis.SPEED, high = true),
-    HIGH_BLUFFING("highBluffing", BalanceAxis.BLUFFING, high = true);
-
-    fun matches(profile: BalanceProfile): Boolean {
-        val value = profile[axis]
-        return if (high) value >= threshold else value <= LOW_AT_MOST
-    }
-
-    private val threshold: Int
-        get() = if (axis == BalanceAxis.SPEED || axis == BalanceAxis.BLUFFING) 5 else 7
-
-    fun label(localeTag: String = "en"): String = GameplayLocalization.balance("filter_$key", localeTag)
-
-    companion object {
-        private const val LOW_AT_MOST = 3
-
-        fun fromKey(key: String?): BalanceFilter? = entries.firstOrNull { it.key == key }
-
-        /** The filter keys [preset] matches under its standard rules. */
-        fun keysFor(preset: PresetMetadata): Set<String> {
-            val profile = GameBalanceCatalog.baseProfile(preset)
-            return entries.filter { it.matches(profile) }.mapTo(linkedSetOf()) { it.key }
-        }
-    }
-}
-
-/**
  * The house rules this feature adds to tilt a game toward or away from luck. Both work in any family
  * where every player holds a private hand of standard cards.
  */
@@ -360,9 +339,15 @@ object BalanceHouseRules {
     )
     private val latinDecks = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.LATIN_48)
 
-    /** Open Hands fits games where hands are private and hiding them isn't the whole point. */
+    /**
+     * Open Hands is offered in every game with a hand to show. It is a teaching aid: in Poker or Cheat it
+     * breaks the game outright, which the lobby says plainly.
+     */
     fun supportsOpenHands(preset: PresetMetadata): Boolean =
-        preset.familyId in privateHandFamilies && preset.playTempo == PlayTempo.TURN_BASED
+        TableEngineRouting.engineFor(preset) !in NO_HAND_ENGINES
+
+    /** War and Egyptian Ratscrew play from face-down stacks with no hand to show. */
+    private val NO_HAND_ENGINES = setOf(TableEngine.WAR, TableEngine.RATSCREW)
 
     /**
      * The redeal needs ranked cards and hands dealt at the start of the deal (Compendium games deal only

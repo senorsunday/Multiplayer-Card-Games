@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.CatalogSortOrder
+import com.cardgames.app.withBalanceRange
 import com.cardgames.app.ui.theme.DisplayFontFamily
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.*
@@ -72,7 +73,7 @@ fun BrowseCatalogScreen(
         filterState.selectedDifficulty,
         filterState.selectedRegion,
         filterState.selectedMinAge,
-        filterState.selectedBalance
+        filterState.balanceRanges
     ) {
         filterState.toRequiredFacets()
     }
@@ -106,8 +107,7 @@ fun BrowseCatalogScreen(
                 CatalogFacets.SESSION_LENGTH,
                 CatalogFacets.DIFFICULTY,
                 CatalogFacets.REGION,
-                CatalogFacets.MIN_AGE,
-                CatalogFacets.BALANCE
+                CatalogFacets.MIN_AGE
             )
         )
     }
@@ -338,11 +338,14 @@ fun BrowseCatalogScreen(
                             )
                         }
                     }
-                    BalanceFilter.fromKey(filterState.selectedBalance)?.let { balanceFilter ->
-                        item(key = "active-balance") {
+                    for ((axisKey, range) in filterState.balanceRanges) {
+                        val axis = BalanceAxis.fromKey(axisKey) ?: continue
+                        item(key = "active-balance-$axisKey") {
                             ActiveRemovableFilterChip(
-                                label = balanceFilter.label(activeLocale.code),
-                                onRemove = { onUpdateFilter { it.copy(selectedBalance = null) } }
+                                label = GameplayLocalization.balance(
+                                    "rangeFormat", activeLocale.code, axis.label(activeLocale.code), range.first, range.last
+                                ),
+                                onRemove = { onUpdateFilter { it.copy(balanceRanges = it.balanceRanges - axisKey) } }
                             )
                         }
                     }
@@ -562,7 +565,7 @@ private fun ActiveRemovableFilterChip(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun CatalogFilterPanelContent(
     registry: FamilyRegistry,
@@ -583,7 +586,6 @@ private fun CatalogFilterPanelContent(
     val difficultyCounts = browseResult.countsByFacetValue[CatalogFacets.DIFFICULTY].orEmpty()
     val regionCounts = browseResult.countsByFacetValue[CatalogFacets.REGION].orEmpty()
     val minAgeCounts = browseResult.countsByFacetValue[CatalogFacets.MIN_AGE].orEmpty()
-    val balanceCounts = browseResult.countsByFacetValue[CatalogFacets.BALANCE].orEmpty()
 
     val visiblePlayerCounts = remember(playerCountCounts, filterState.selectedPlayerCount) {
         PlayerCountOption.entries.filter { option ->
@@ -758,7 +760,7 @@ private fun CatalogFilterPanelContent(
             }
         }
 
-        // Balance (from each game's Luck / Strategy / Speed / Bluffing chart)
+        // Balance (from each game's Luck / Strategy / Speed / Bluffing chart): a min/max range per axis.
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = GameplayLocalization.balance("filterHeading", activeLocale.code),
@@ -767,23 +769,29 @@ private fun CatalogFilterPanelContent(
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = GameplayLocalization.balance("miniChartKey", activeLocale.code),
+                text = GameplayLocalization.balance("rangeHint", activeLocale.code) + " " +
+                    GameplayLocalization.balance("miniChartKey", activeLocale.code),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                BalanceFilter.entries.forEach { balanceFilter ->
-                    val count = balanceCounts[balanceFilter.key] ?: 0
-                    if (count == 0 && filterState.selectedBalance != balanceFilter.key) return@forEach
-                    FilterChip(
-                        selected = filterState.selectedBalance == balanceFilter.key,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedBalance = if (it.selectedBalance == balanceFilter.key) null else balanceFilter.key)
-                            }
+            BalanceAxis.entries.forEach { axis ->
+                val range = filterState.balanceRanges[axis.key] ?: BalanceProfile.MIN..BalanceProfile.MAX
+                val rangeText = GameplayLocalization.balance(
+                    "rangeFormat", activeLocale.code, axis.label(activeLocale.code), range.first, range.last
+                )
+                Column {
+                    Text(text = rangeText, style = MaterialTheme.typography.labelMedium)
+                    RangeSlider(
+                        value = range.first.toFloat()..range.last.toFloat(),
+                        onValueChange = { v ->
+                            val next = kotlin.math.round(v.start).toInt()..kotlin.math.round(v.endInclusive).toInt()
+                            if (next != range) onUpdateFilter { it.withBalanceRange(axis.key, next) }
                         },
-                        label = { Text("${balanceFilter.label(activeLocale.code)} ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        valueRange = BalanceProfile.MIN.toFloat()..BalanceProfile.MAX.toFloat(),
+                        steps = BalanceProfile.MAX - BalanceProfile.MIN - 1,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { stateDescription = rangeText }
                     )
                 }
             }

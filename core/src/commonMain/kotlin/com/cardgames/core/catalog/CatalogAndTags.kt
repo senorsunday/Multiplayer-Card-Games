@@ -26,8 +26,6 @@ object CatalogFacets {
     const val ACCESSIBILITY = "accessibility"
     const val RELATED_GAMES = "relatedGames"
     const val USER_TAGS = "userTags"
-    /** Computed from each game's Balance ([BalanceFilter] keys); kept out of search text. */
-    const val BALANCE = "balance"
 }
 
 /**
@@ -310,7 +308,7 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
         }
         val built = registry.allPresets().map { preset ->
             val searchableTags = preset.effectiveTags
-            val effectiveTags = searchableTags + (CatalogFacets.BALANCE to BalanceFilter.keysFor(preset))
+            val effectiveTags = searchableTags + BalanceAxis.facetsFor(preset)
             val localized = localizedBundle?.presets?.get(preset.id)
             val primaryTitleNorm = normalizeForSearch(
                 buildString {

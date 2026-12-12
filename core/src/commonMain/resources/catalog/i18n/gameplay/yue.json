@@ -636,7 +636,7 @@
     "legendStandard": "標準規則",
     "tiltHeading": "調整平衡",
     "openHandsTitle": "明牌",
-    "openHandsSubtitle": "所有人攤開手牌嚟玩。運氣少啲，策略多啲，冇得詐糊。",
+    "openHandsSubtitle": "教學模式：所有手牌攤開，新手可以睇人哋點打。咁樣會玩爛個遊戲：冇暗牌，亦唔可以詐糊。",
     "weakHandRedealTitle": "爛牌重派",
     "weakHandRedealSubtitle": "如果有人手牌冇 A、公仔牌或者鬼牌，開打前重新洗牌再派。運氣少啲。",
     "timerHint": "回合計時器會加速度：時間越短，影響越大。",
@@ -644,17 +644,14 @@
     "openHandNote": "明牌",
     "redealLogFormat": "爛牌重派：已重新洗牌（%1$d 次）",
     "slapPatternsFormat": "拍牌組合：%1$d",
-    "filter_lowLuck": "運氣少",
-    "filter_highLuck": "主要靠運氣",
-    "filter_highStrategy": "策略深",
-    "filter_highSpeed": "反應快",
-    "filter_highBluffing": "詐糊",
     "filterHeading": "平衡",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": "·",
     "adjustedNote": "已經被你嘅屋企規則改咗",
     "showDetails": "顯示詳情",
     "hideDetails": "收埋詳情",
-    "miniChartKey": "每個遊戲嘅細圖上面係運氣，順時針跟住係策略、速度同詐糊。"
+    "miniChartKey": "每個遊戲嘅細圖上面係運氣，順時針跟住係策略、速度同詐糊。",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "拖每條嘅兩頭嚟揀最低同最高評分。"
   }
 }

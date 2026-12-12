@@ -636,7 +636,7 @@
     "legendStandard": "Regras padrão",
     "tiltHeading": "Incline o equilíbrio",
     "openHandsTitle": "Mãos abertas",
-    "openHandsSubtitle": "Todos jogam com a mão virada para cima. Menos sorte, mais estratégia, sem blefe.",
+    "openHandsSubtitle": "Modo de aprendizagem: todas as mãos viradas para cima para que os novatos vejam como os outros jogam. Isso quebra o jogo: sem cartas escondidas e sem blefe.",
     "weakHandRedealTitle": "Redistribuir mãos sem salvação",
     "weakHandRedealSubtitle": "Se alguma mão não tiver Ás, figura nem Curinga, as cartas são embaralhadas de novo antes do jogo. Menos sorte.",
     "timerHint": "O cronômetro de turno soma Velocidade: quanto mais curto, mais ela conta.",
@@ -644,17 +644,14 @@
     "openHandNote": "Mão aberta",
     "redealLogFormat": "Mão sem salvação: cartas embaralhadas de novo (%1$d×)",
     "slapPatternsFormat": "Padrões de tapa: %1$d",
-    "filter_lowLuck": "Pouca sorte",
-    "filter_highLuck": "Mais sorte",
-    "filter_highStrategy": "Muita estratégia",
-    "filter_highSpeed": "Reflexos rápidos",
-    "filter_highBluffing": "Blefe",
     "filterHeading": "Equilíbrio",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": " · ",
     "adjustedNote": "Alterado pelas suas regras da casa",
     "showDetails": "Mostrar detalhes",
     "hideDetails": "Ocultar detalhes",
-    "miniChartKey": "O pequeno gráfico de cada jogo mostra a Sorte no topo e depois Estratégia, Velocidade e Blefe no sentido horário."
+    "miniChartKey": "O pequeno gráfico de cada jogo mostra a Sorte no topo e depois Estratégia, Velocidade e Blefe no sentido horário.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Arraste as pontas de cada barra para definir a nota mínima e máxima."
   }
 }

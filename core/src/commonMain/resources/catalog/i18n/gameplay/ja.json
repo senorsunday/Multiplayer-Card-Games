@@ -636,7 +636,7 @@
     "legendStandard": "標準ルール",
     "tiltHeading": "バランスを調整",
     "openHandsTitle": "オープンハンド",
-    "openHandsSubtitle": "全員が手札を表向きにしてプレイします。運は減り、戦略が増え、ブラフはなくなります。",
+    "openHandsSubtitle": "練習モード：全員の手札を表向きにして、初心者が他の人の打ち方を見られるようにします。ゲームとしては成立しません（隠れた札もブラフもなし）。",
     "weakHandRedealTitle": "見込みのない手札を配り直す",
     "weakHandRedealSubtitle": "エース・絵札・ジョーカーが1枚もない手札があれば、プレイ前に配り直します。運が減ります。",
     "timerHint": "ターンタイマーはスピードを加えます。時間が短いほど影響が大きくなります。",
@@ -644,17 +644,14 @@
     "openHandNote": "オープンハンド",
     "redealLogFormat": "見込みのない手札：配り直し（%1$d回）",
     "slapPatternsFormat": "スラップの役：%1$d",
-    "filter_lowLuck": "運の要素が少ない",
-    "filter_highLuck": "ほぼ運",
-    "filter_highStrategy": "戦略重視",
-    "filter_highSpeed": "反射神経",
-    "filter_highBluffing": "ブラフ",
     "filterHeading": "バランス",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": "・",
     "adjustedNote": "ハウスルールで変更",
     "showDetails": "詳細を表示",
     "hideDetails": "詳細を隠す",
-    "miniChartKey": "各ゲームの小さなチャートは、上が運、そこから時計回りに戦略・スピード・ブラフです。"
+    "miniChartKey": "各ゲームの小さなチャートは、上が運、そこから時計回りに戦略・スピード・ブラフです。",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "各バーの両端をドラッグして、最小値と最大値を決めます。"
   }
 }

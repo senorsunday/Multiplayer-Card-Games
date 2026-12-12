@@ -636,7 +636,7 @@
     "legendStandard": "Regole standard",
     "tiltHeading": "Sposta l'equilibrio",
     "openHandsTitle": "Mani scoperte",
-    "openHandsSubtitle": "Tutti giocano con la mano scoperta. Meno fortuna, più strategia, niente bluff.",
+    "openHandsSubtitle": "Modalità didattica: tutte le mani scoperte, così i nuovi vedono come giocano gli altri. Rompe il gioco: niente carte nascoste né bluff.",
     "weakHandRedealTitle": "Ridistribuisci le mani senza speranza",
     "weakHandRedealSubtitle": "Se una mano non ha Asso, figura o Jolly, le carte vengono rimescolate prima di giocare. Meno fortuna.",
     "timerHint": "Il timer del turno aggiunge Velocità: più è breve, più conta.",
@@ -644,17 +644,14 @@
     "openHandNote": "Mano scoperta",
     "redealLogFormat": "Mano senza speranza: carte rimescolate (%1$d×)",
     "slapPatternsFormat": "Combinazioni da schiaffo: %1$d",
-    "filter_lowLuck": "Poca fortuna",
-    "filter_highLuck": "Soprattutto fortuna",
-    "filter_highStrategy": "Strategia profonda",
-    "filter_highSpeed": "Riflessi rapidi",
-    "filter_highBluffing": "Bluff",
     "filterHeading": "Equilibrio",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": " · ",
     "adjustedNote": "Modificato dalle tue regole della casa",
     "showDetails": "Mostra dettagli",
     "hideDetails": "Nascondi dettagli",
-    "miniChartKey": "Il piccolo grafico di ogni gioco mostra la Fortuna in alto, poi Strategia, Velocità e Bluff in senso orario."
+    "miniChartKey": "Il piccolo grafico di ogni gioco mostra la Fortuna in alto, poi Strategia, Velocità e Bluff in senso orario.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "Trascina gli estremi di ogni barra per scegliere il valore minimo e massimo."
   }
 }

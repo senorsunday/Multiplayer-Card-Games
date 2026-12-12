@@ -636,7 +636,7 @@
     "legendStandard": "Karaniwang patakaran",
     "tiltHeading": "Ibahin ang balanse",
     "openHandsTitle": "Bukas na Kamay",
-    "openHandsSubtitle": "Lahat ay naglalaro nang nakaharap ang baraha. Mas kaunting suwerte, mas maraming diskarte, walang pambobola.",
+    "openHandsSubtitle": "Mode ng pagtuturo: nakaharap ang lahat ng kamay para makita ng baguhan kung paano maglaro ang iba. Sinisira nito ang laro: walang nakatagong baraha at walang pambobola.",
     "weakHandRedealTitle": "Ibalasa Muli ang Walang-Pag-asang Kamay",
     "weakHandRedealSubtitle": "Kung may kamay na walang Alas, mukha o Joker, ibabalasa muli ang mga baraha bago maglaro. Mas kaunting suwerte.",
     "timerHint": "Nagdadagdag ng Bilis ang Turn Timer: mas maikli ang oras, mas malaki ang epekto.",
@@ -644,17 +644,14 @@
     "openHandNote": "Bukas na kamay",
     "redealLogFormat": "Walang-pag-asang kamay: binalasa muli (%1$d×)",
     "slapPatternsFormat": "Mga pattern ng sampal: %1$d",
-    "filter_lowLuck": "Kaunting suwerte",
-    "filter_highLuck": "Halos suwerte",
-    "filter_highStrategy": "Malalim na diskarte",
-    "filter_highSpeed": "Mabilis na reaksyon",
-    "filter_highBluffing": "Pambobola",
     "filterHeading": "Balanse",
     "shortValueFormat": "%1$s %2$d",
     "summarySeparator": " · ",
     "adjustedNote": "Binago ng mga house rule mo",
     "showDetails": "Ipakita ang detalye",
     "hideDetails": "Itago ang detalye",
-    "miniChartKey": "Sa maliit na tsart ng bawat laro, nasa itaas ang Suwerte, saka pakanan ang Diskarte, Bilis at Pambobola."
+    "miniChartKey": "Sa maliit na tsart ng bawat laro, nasa itaas ang Suwerte, saka pakanan ang Diskarte, Bilis at Pambobola.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "I-drag ang dalawang dulo ng bawat bar para itakda ang pinakamababa at pinakamataas na marka."
   }
 }
