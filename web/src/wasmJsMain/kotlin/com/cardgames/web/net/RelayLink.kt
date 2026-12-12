@@ -56,10 +56,12 @@ class RelayLink(
 
     private class Pending(val from: String, val parts: Array<String?>, val startedMs: Double) { var bytes = 0 }
     private val chunkBuffers = HashMap<String, Pending>()
-    /** Peers whose signed key exchange checked out and whose key is still being derived. */
-    private val deriving = HashSet<String>()
-    /** Data that arrived from a [deriving] peer before its key: a few frames, kept briefly, then replayed. */
-    private val earlyData = HashMap<String, MutableList<Pair<String, Double>>>()
+    /**
+     * Peers whose signed key exchange checked out and whose key is still being derived, with the data
+     * that arrived before the key: a few frames, kept briefly, then replayed. Only the latest
+     * derivation for a peer settles it, so a stale one finishing after a rejoin drops nothing.
+     */
+    private val deriving = com.cardgames.core.protocol.PendingKeyDerivations<String>(MAX_EARLY_FRAMES, EARLY_DATA_TTL_MS)
     /** Whether the relay admitted us to a room (created or joined), as opposed to just asking. */
     private var admitted = false
     private val safetyCodes = HashMap<String, String>()
@@ -165,7 +167,7 @@ class RelayLink(
                 dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
                 recvQueues.remove(left); recvBusy -= left
-                deriving -= left; earlyData.remove(left)
+                deriving.forget(left)
                 if (connected.remove(left)) listener.onPeerDisconnected(this, left)
             }
             "relay", "ice" -> {
@@ -219,12 +221,13 @@ class RelayLink(
         }
         val epoch = socketEpoch
         val peerAt = peerEpoch[from]
-        deriving += from
+        val generation = deriving.start(from)
         derive(keyPairId, remotePub, localPeerId, from) { keyId ->
-            deriving -= from
-            if (keyId.isEmpty()) { earlyData.remove(from); return@derive }
-            // Closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
-            if (closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
+            // Null: a newer derivation for this peer started (it left and came back); that one settles.
+            val held = deriving.finish(from, generation, Browser.nowMs().toDouble())
+            if (keyId.isEmpty()) return@derive
+            // Superseded, closed, the socket dropped, or the peer left while deriving: this key is no longer wanted.
+            if (held == null || closed || epoch != socketEpoch || peerAt != peerEpoch[from]) {
                 forgetKey(keyId)
                 return@derive
             }
@@ -237,8 +240,7 @@ class RelayLink(
             if (connected.add(from)) listener.onPeerConnected(this, from)
             pendingOutbound.remove(from)?.forEach { enqueueSend(from, it) }
             // Frames that beat the key here (the peer finished deriving first) are authenticated now.
-            val now = Browser.nowMs().toDouble()
-            earlyData.remove(from)?.filter { now - it.second <= EARLY_DATA_TTL_MS }?.forEach { onData(from, it.first) }
+            held.forEach { onData(from, it) }
         }
     }
 
@@ -246,10 +248,7 @@ class RelayLink(
         if (peerKeys[from] == null) {
             // Its greeting may arrive before our key is ready: hold a few frames, only for a peer whose
             // signed exchange already verified, and drop them if the key never comes or the peer leaves.
-            if (from in deriving) {
-                val q = earlyData.getOrPut(from) { mutableListOf() }
-                if (q.size < MAX_EARLY_FRAMES && payload.length <= 64 * 1024) q += payload to Browser.nowMs().toDouble()
-            }
+            if (payload.length <= 64 * 1024) deriving.hold(from, payload, Browser.nowMs().toDouble())
             return
         }
         val msgId = JsonText.int(payload, "id") ?: return
@@ -376,7 +375,6 @@ class RelayLink(
         keyPairId = ""
         chunkBuffers.clear()
         deriving.clear()
-        earlyData.clear()
     }
 
     private fun dropFragmentsFrom(peer: String) {
