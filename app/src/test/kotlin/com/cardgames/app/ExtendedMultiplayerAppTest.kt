@@ -1606,6 +1606,24 @@ class ExtendedMultiplayerAppTest {
                 hostVm.sessionCoordinator.roomState.value.activeRuleProposals.none { it.proposalId == "spec-p1" }
             )
 
+            // Votes follow the current Seat assignment: when Bob's Seat goes to Carol, his earlier vote
+            // stops counting, so one Seat never casts two votes on the same proposal.
+            val pid = hostVm.sessionCoordinator.proposeHouseRule("nilPoints", "150")
+            guest1Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest1Id, approve = false))
+            val carolId = "carol-peer-16"
+            val carolTransport = hub.createTransport(carolId)
+            hostVm.sessionCoordinator.updateActiveMatchContext(
+                matchId, listOf(Seat(0, hostId, "Alice"), Seat(1, carolId, "Carol"), Seat(2, guest2Id, "Eve"))
+            )
+            carolTransport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, carolId, approve = false))
+            assertNull(
+                "Bob's vote no longer counts once his Seat is Carol's",
+                hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved
+            )
+            guest2Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest2Id, approve = false))
+            assertEquals(false, hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved)
+            hostVm.sessionCoordinator.updateActiveMatchContext(matchId, seats)
+
             // 3. NetworkSettings.isInsecureRemoteRelayUrl blocks prefix/userinfo bypasses & RemoteRelayTransport enforces it
             assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://10.evil.com/ws"))
             assertTrue(com.cardgames.app.network.NetworkSettings.isInsecureRemoteRelayUrl("ws://192.168.attacker.example/ws"))

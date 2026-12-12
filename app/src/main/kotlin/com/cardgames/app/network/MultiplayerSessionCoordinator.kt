@@ -1085,8 +1085,11 @@ class MultiplayerSessionCoordinator(
                 cur.connectedPeers.keys.size.coerceAtLeast(1)
             }
             val majority = (eligibleVoters / 2) + 1
-            val yesCount = updatedVotes.values.count { it }
-            val noCount = updatedVotes.values.count { !it }
+            // Votes belong to the current Seat assignment: a Player who moved on or whose Seat was handed
+            // to someone else no longer counts, so one Seat never casts two votes.
+            val countedVotes = updatedVotes.filterKeys { isEligibleVoter(it, cur) }
+            val yesCount = countedVotes.values.count { it }
+            val noCount = countedVotes.values.count { !it }
             val resolved: Boolean? = when {
                 yesCount >= majority -> true
                 noCount >= majority -> false
