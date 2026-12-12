@@ -12,6 +12,7 @@ import com.cardgames.core.protocol.InMemoryTransportHub
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import org.junit.Assert.*
+import com.cardgames.core.multiplayer.ConnectionEvent
 import org.junit.Test
 import java.nio.file.Files
 
@@ -161,6 +162,23 @@ class MixedSeatConnectionsTest {
         assertEquals(2, hub.bindLivePeer("ben", TransportChannelKind.LOCAL_LAN, preferredSeat = 2, fallback = false))
         // Ann then takes what's left on her connection.
         assertEquals(1, hub.bindLivePeer("ann", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
+    fun aSeatThatSwitchesConnectionsWaitsForItsOwnPlayer() {
+        val hub = MixedSeatHub(
+            mapOf(0 to ConnectionKind.PASS_AND_PLAY, 1 to ConnectionKind.SAME_WIFI),
+            PlayTempo.TURN_BASED
+        )
+        assertEquals(1, hub.bindLivePeer("bob", TransportChannelKind.LOCAL_LAN))
+        // Bob's Seat moves to the room-code relay; Mallory, also in the room, greets first.
+        assertTrue(hub.requestSwitch(1, ConnectionKind.RELAY_ROOM_CODE, atSafePoint = true, nowMs = 0L) is ConnectionEvent.SwitchApplied)
+        assertNull("another key doesn't take Bob's Seat", hub.bindLivePeer("mallory", TransportChannelKind.INTERNET_WEBRTC))
+        assertNull("nor by claiming it", hub.bindLivePeer("mallory", TransportChannelKind.INTERNET_WEBRTC, preferredSeat = 1))
+        assertEquals("Bob gets his Seat back on the new connection", 1, hub.bindLivePeer("bob", TransportChannelKind.INTERNET_WEBRTC))
+        // Handing the Seat to someone else is the Hub's explicit choice.
+        assertTrue(hub.rebindSeatOwner(1, "bob", "mallory"))
+        assertEquals("mallory", hub.ownerOf(1))
     }
 
     @Test

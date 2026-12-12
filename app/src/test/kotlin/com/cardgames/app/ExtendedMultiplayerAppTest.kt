@@ -835,9 +835,12 @@ class ExtendedMultiplayerAppTest {
             // The restored phone makes Bob's move and replies, signed by its new key.
             val bobCtrl = (restoredBobVm.uiState.value.screen as AppScreen.ActiveTable).controller
             val snap = bobCtrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
-            val legal = snap.handCards.firstOrNull { it.id in snap.legalCardIds }
+            // Not an 8: the Hub takes an 8 without advancing its moves (it asks for a suit next), and
+            // this test checks the move lands.
+            val legal = snap.handCards.firstOrNull { it.id in snap.legalCardIds && it.rank != 8 }
             if (legal != null) bobCtrl.playSelectedCardsWithResult(1, listOf(legal))
             if (com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).isEmpty()) bobCtrl.triggerAction(1, "DRAW")
+            assertTrue(com.cardgames.core.multiplayer.SeatViews.pendingMoves(bobCtrl).isNotEmpty())
             val reply = restoredBobVm.exportCurrentTurnCode()!!
             val before = aliceCtrl.currentActionHistory().size
 

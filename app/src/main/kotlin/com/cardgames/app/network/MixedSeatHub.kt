@@ -92,7 +92,9 @@ class MixedSeatHub(
         }
         fun fits(s: Int): Boolean {
             val kind = connectionOf(s)
-            return kind != ConnectionKind.WIFI_BROWSER_HOST && (transport == null || liveTransportFor(kind) == transport)
+            // A Seat that has a Player waits for that Player; only the Hub hands it to someone else.
+            return seatOwner[s] == null && kind != ConnectionKind.WIFI_BROWSER_HOST &&
+                (transport == null || liveTransportFor(kind) == transport)
         }
         // A Seat the Player claimed in the lobby comes first, if it is waiting on their connection.
         val seat = preferredSeat?.takeIf { it in awaiting && fits(it) }
@@ -157,10 +159,13 @@ class MixedSeatHub(
     fun onDealBoundary(nowMs: Long): List<ConnectionEvent> =
         switcher.onDealBoundary(nowMs).onEach { if (it is ConnectionEvent.SwitchApplied) onApplied(it) }
 
-    /** The old device no longer speaks for a Seat that switched; a live target waits for its device. */
+    /**
+     * A live target waits for its device. The Seat keeps its Player across the switch: only the same
+     * key takes it on the new connection ([bindLivePeer], [bindTurnCodeSigner]), and giving it to
+     * someone else goes through [rebindSeatOwner] after the Hub's Player approves.
+     */
     @Synchronized
     private fun onApplied(ev: ConnectionEvent.SwitchApplied) {
-        seatOwner.remove(ev.seatIndex)
         if (ev.to.cadence == ConnectionCadence.LIVE) {
             awaiting += ev.seatIndex
         } else {

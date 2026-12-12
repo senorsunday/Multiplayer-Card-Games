@@ -612,7 +612,11 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
                 app.pendingGuestLink = null
                 app.open(WebScreen.Table(s))
             }
-            is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) onStatus("The host has no free room-code Seat for you.")
+            is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
+                // Leave the room, so a place stays free for the Player the Seat is waiting for.
+                link.close()
+                onStatus("The host has no free room-code Seat for you.")
+            }
             else -> Unit
         }
     }

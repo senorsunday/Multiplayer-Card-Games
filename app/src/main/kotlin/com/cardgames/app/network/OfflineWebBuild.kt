@@ -225,7 +225,13 @@ class OfflineWebBuildStore(
                     val next = ((existing + listOfNotNull(previous?.toLongOrNull(), handedOut)).maxOrNull() ?: 0L) + 1L
                     if (!isGeneration(next.toString())) throw IOException("Too many web versions kept")
                     // Record the number before using it, so no later copy can reuse it.
-                    lastGeneration.writeText(next.toString())
+                    // Swapped in whole, like the pointer: an interrupted write keeps the old number.
+                    val counterTmp = File(lastGeneration.parentFile, "offline-web-generation.tmp")
+                    counterTmp.writeText(next.toString())
+                    if (!counterTmp.renameTo(lastGeneration)) {
+                        counterTmp.delete()
+                        throw IOException("Could not record the web version's number")
+                    }
                     val nextDir = dirFor(next.toString())
                     gensDir.mkdirs()
                     if (!stagingDir.renameTo(nextDir)) throw IOException("Could not keep the web version")
