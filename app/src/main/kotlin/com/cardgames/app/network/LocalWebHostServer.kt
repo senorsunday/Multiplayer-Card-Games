@@ -75,6 +75,12 @@ interface CardWebHostBridge {
      * connection: the token grants nothing now, but the browser should keep it for the Seat's return.
      */
     fun isParkedToken(token: String): Boolean = false
+
+    /** [seatAndTableForToken] and [isParkedToken] read together, so a switch can't land in between. */
+    fun seatTableOrParked(token: String): Pair<Pair<Pair<Int, String>, TableUiSnapshot?>?, Boolean> {
+        val seated = seatAndTableForToken(token)
+        return seated to (seated == null && isParkedToken(token))
+    }
     fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult
     fun submitBrowserAction(token: String, actionId: String): CardWebActionResult
 }
@@ -595,7 +601,7 @@ class LocalWebHostServer(
     private fun buildStateJson(token: String): JSONObject {
         val version = bridge.currentStateVersion()
         val lobby = bridge.currentLobbySnapshot()
-        val seated = if (token.isNotBlank()) bridge.seatAndTableForToken(token) else null
+        val (seated, parked) = if (token.isNotBlank()) bridge.seatTableOrParked(token) else (null to false)
         val seatInfo = seated?.first
         val pinRequired = !joinPin.isNullOrBlank()
         val revealLobbyNames = !pinRequired || seatInfo != null
@@ -607,7 +613,7 @@ class LocalWebHostServer(
             .put("seatIndex", seatInfo?.first ?: JSONObject.NULL)
             .put("playerName", seatInfo?.second ?: JSONObject.NULL)
             // No view and no moves, but the browser keeps its token so the Seat can come back to it.
-            .put("parked", seatInfo == null && token.isNotBlank() && bridge.isParkedToken(token))
+            .put("parked", parked)
             .put(
                 "lobby",
                 JSONObject()

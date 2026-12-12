@@ -500,6 +500,7 @@ class MixedSeatConnectionsTest {
             assertNull(bridge.resolveSeatForToken(joined.token!!))
             assertNull("a parked token sees no hand", bridge.seatAndTableForToken(joined.token!!))
             assertTrue(bridge.isParkedToken(joined.token!!))
+            assertEquals(null to true, bridge.seatTableOrParked(joined.token!!))
             val stale = bridge.joinBrowserPlayer("Mallory", joined.token, pinVerified = false)
             assertFalse(stale.ok)
             assertNull(stale.token)
