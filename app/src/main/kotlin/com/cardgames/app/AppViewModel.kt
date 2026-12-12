@@ -2040,6 +2040,8 @@ class AppViewModel(
         val rebuilt = runCatching { TableMatchController.fromResyncState(changed, current.preset, current.playMode) }.getOrNull()
             ?: return current
         rebuilt.localeTag = current.localeTag
+        // An approved rule change waiting for the next deal isn't in the resync state: keep it.
+        rebuilt.carryPendingRulesetFrom(current)
         if (hub != null) {
             // Keep the hand on show and any owed handoff, so a Seat that just left the screen triggers one.
             rebuilt.continueScreenViewFrom(current, hub.localSeats())
