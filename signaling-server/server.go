@@ -665,10 +665,15 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 			// membership notifications reach every socket in the order of the room transitions. The
 			// socket leaves its current room only once the new one admits it.
 			var leave func()
+			departing := ""
 			if currentRoom != code || currentPeerID != peerID {
 				leave = s.leaver(currentRoom, currentPeerID, conn)
+				if currentRoom == code {
+					// Same room under a new identity: the old one leaves as this one joins.
+					departing = currentPeerID
+				}
 			}
-			joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn, leave)
+			joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn, leave, departing)
 			if joinErr != "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: code, Error: joinErr})
 				preJoinErrors++
@@ -806,8 +811,10 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 }
 
 // joinRoom admits conn as peerID. leave, if set, runs (with s.mu held) only once admission is certain,
-// so a socket moving between rooms keeps its old room when the new one refuses it.
-func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn, leave func()) string {
+// so a socket moving between rooms keeps its old room when the new one refuses it. departing names
+// this socket's own current identity in the same room, if any: admission is judged, and the roster
+// and notifications built, as if it had already left, while it stays put if admission fails.
+func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn, leave func(), departing string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rm, exists := s.rooms[code]
@@ -822,6 +829,12 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		s.totalExpiredCleaned.Add(1)
 		return "room expired"
 	}
+	if departing != "" {
+		if c, ok := rm.peers[departing]; !ok || c != conn {
+			departing = ""
+		}
+	}
+	gone := func(id string) bool { return departing != "" && id == departing }
 	if existing, already := rm.peers[peerID]; already {
 		if existing != conn {
 			return "peerId already active in room"
@@ -839,11 +852,15 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		if peerID != rm.hostID && rm.hostID != "" {
 			// Keep one seat reserved for an absent host (in both Star and Mesh rooms) so an
 			// authenticated hostToken reclaim still succeeds after guests fill the other seats.
-			if _, hostPresent := rm.peers[rm.hostID]; !hostPresent {
+			if _, hostPresent := rm.peers[rm.hostID]; !hostPresent || gone(rm.hostID) {
 				capacity--
 			}
 		}
-		if len(rm.peers) >= capacity {
+		occupied := len(rm.peers)
+		if departing != "" {
+			occupied--
+		}
+		if occupied >= capacity {
 			return fmt.Sprintf("room full (max %d peers)", rm.maxPeers)
 		}
 	}
@@ -853,23 +870,23 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		if peerID == rm.hostID {
 			// Authenticated host rejoined a Star room: notify all waiting guests so they restore channels.
 			for id, c := range rm.peers {
-				if id != peerID {
+				if id != peerID && !gone(id) {
 					others = append(others, c)
 				}
 			}
-		} else if hostConn, ok := rm.peers[rm.hostID]; ok {
+		} else if hostConn, ok := rm.peers[rm.hostID]; ok && !gone(rm.hostID) {
 			others = append(others, hostConn)
 		}
 	} else {
 		for id, c := range rm.peers {
-			if id != peerID {
+			if id != peerID && !gone(id) {
 				others = append(others, c)
 			}
 		}
 	}
 	peerIDs := make([]string, 0, len(rm.peers)+1)
 	for id := range rm.peers {
-		if id != peerID {
+		if id != peerID && !gone(id) {
 			peerIDs = append(peerIDs, id)
 		}
 	}

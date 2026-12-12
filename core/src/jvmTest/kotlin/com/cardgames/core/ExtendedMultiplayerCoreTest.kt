@@ -2,6 +2,7 @@ package com.cardgames.core
 
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
 import com.cardgames.core.protocol.*
@@ -104,7 +105,13 @@ class ExtendedMultiplayerCoreTest {
         val decoded = MessageTurnCodec.decode(shareMsg)
         assertTrue("Decoded turn packet signature must verify", decoded.verifySignature())
         assertEquals(alice.publicKeyHex, decoded.senderPeerId)
-        assertFalse("A Guest's turn code never carries the deal seed", decoded.toString().contains(aliceCtrl.currentDealSeed().toString()))
+        // Look inside the Seat View itself: every field of the decoded snapshot, its log included.
+        val seed = aliceCtrl.currentDealSeed().toString()
+        fun carriesSeed(view: TableUiSnapshot) = view.toString().contains(seed)
+        val bobView = SeatViewCodec.decode(decoded.seatView()!!.view)
+        assertFalse("A Guest's turn code never carries the deal seed", carriesSeed(bobView))
+        // Control: the same view with the seed written into its log must be caught.
+        assertTrue("the seed check must see a leaked seed", carriesSeed(bobView.copy(recentLog = bobView.recentLog + "seed $seed")))
 
         val bobCtrl = com.cardgames.core.multiplayer.SeatViews.guestTable(null, decoded.seatView()!!, PlayMode.SMS_MMS_RCS)
         assertTrue(bobCtrl.isSeatViewMirror)

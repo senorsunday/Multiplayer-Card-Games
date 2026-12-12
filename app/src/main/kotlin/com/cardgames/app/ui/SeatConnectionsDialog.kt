@@ -32,7 +32,8 @@ fun SeatConnectionsDialog(
     onOpenSendTurn: () -> Unit,
     onOpenImportTurn: () -> Unit,
     onDismiss: () -> Unit,
-    onRetryFailed: () -> Unit = {}
+    onRetryFailed: () -> Unit = {},
+    onReleaseSeat: (seatIndex: Int) -> Unit = {}
 ) {
     var lastResult by remember { mutableStateOf<String?>(null) }
     AlertDialog(
@@ -69,6 +70,9 @@ fun SeatConnectionsDialog(
                             TextButton(onClick = { onLetAiHold(seatIdx, !held) }) {
                                 Text(if (held) "Wait for them instead" else "Let an AI hold the Seat")
                             }
+                        }
+                        if (isHub && seatIdx in view.ownedWaitingSeats) {
+                            TextButton(onClick = { onReleaseSeat(seatIdx) }) { Text("Let someone else take this Seat") }
                         }
                         view.pending[seatIdx]?.let { next ->
                             Text(

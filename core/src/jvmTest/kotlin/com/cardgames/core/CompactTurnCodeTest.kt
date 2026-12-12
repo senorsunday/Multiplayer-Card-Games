@@ -110,6 +110,14 @@ class CompactTurnCodeTest {
     }
 
     @Test
+    fun signatureBindsTurnSequence() {
+        val packet = packetFor("gin-rummy", 2)
+        val bumped = MessageTurnCodec.decode(MessageTurnCodec.encode(packet.copy(turnSequence = packet.turnSequence + 1)))
+        assertEquals(packet.turnSequence + 1, bumped.turnSequence)
+        assertTrue(!bumped.verifySignature())
+    }
+
+    @Test
     fun pastedCodesStopAtTheirRealEnd() {
         val packet = packetFor("hearts", 4)
         val code = MessageTurnCodec.encode(packet)
@@ -123,6 +131,22 @@ class CompactTurnCodeTest {
         }
         // A code-like name before the real link doesn't hide the link.
         assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
+        // Nor does it take the link's place in a QR code made from the share message.
+        val share = "Next: MCGT2:AAAAAAAA\n${MessageTurnCodec.buildDeepLink(code)}"
+        assertEquals(packet, MessageTurnCodec.decode(MessageTurnCodec.qrPayload(share)))
+    }
+
+    @Test
+    fun aCodeWithManySpacesStillStopsAtItsRealEnd() {
+        // A random summary doesn't compress, so its frame's Base45 has well over 64 spaces.
+        val rnd = java.util.Random(7)
+        val noise = (1..6000).map { ('!' + rnd.nextInt(90)) }.joinToString("")
+        val packet = packetFor("hearts", 4).copy(lastActionSummary = noise)
+        val qr = MessageTurnCodec.qrPayload(MessageTurnCodec.encode(packet))
+        assertTrue("fixture needs many candidate cuts", qr.count { it == ' ' } > 64)
+        for (suffix in listOf(" 00", " 00 00", " and thanks")) {
+            assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
+        }
     }
 
     @Test

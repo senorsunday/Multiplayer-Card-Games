@@ -25,6 +25,7 @@ import com.cardgames.app.network.UsbDirectTransport
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.model.PlayMode
+import kotlinx.coroutines.launch
 
 /**
  * Mid-match dialog allowing players to switch turn-sync mechanisms live without losing cards,
@@ -56,6 +57,28 @@ fun MatchSyncMethodDialog(
     var roomCodeInput by remember { mutableStateOf("") }
     var permissionMessage by remember { mutableStateOf<String?>(null) }
     var joinErrorMessage by remember { mutableStateOf<String?>(null) }
+    // A LAN or USB join in progress: the mode changes only when the handshake completes.
+    var connectingTo by remember { mutableStateOf<PlayMode?>(null) }
+    // A room-code join in progress: the form stays open (code kept) until that room is joined.
+    var connectingRoomCode by remember { mutableStateOf<String?>(null) }
+    // The join attempt in progress: only its own result ends the wait, not a mode already active.
+    var connectingAttempt by remember { mutableStateOf<Long?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(connectingAttempt, uiState.joinOutcome) {
+        val attempt = connectingAttempt ?: return@LaunchedEffect
+        val outcome = uiState.joinOutcome?.takeIf { it.attempt == attempt } ?: return@LaunchedEffect
+        val roomCode = connectingRoomCode
+        connectingTo = null
+        connectingRoomCode = null
+        connectingAttempt = null
+        // A host or another join took over: nothing to report for this one.
+        if (outcome.cancelled) return@LaunchedEffect
+        val err = outcome.error
+        if (err != null) joinErrorMessage = err else if (roomCode != null) onDismiss()
+    }
+    // Host buttons: the ViewModel commits the mode once the host is ready, even if this dialog has closed.
+    fun hostReady(mode: PlayMode): () -> Unit = viewModel.syncModeCommitterFor(mode)
+    val hostFailed: (String) -> Unit = { err -> scope.launch { joinErrorMessage = err } }
     fun latestConnectError(fallback: String): String {
         val st = viewModel.uiState.value
         return st.roomState.lastError?.takeIf { it.isNotBlank() }
@@ -105,7 +128,12 @@ fun MatchSyncMethodDialog(
                     },
                     onGranted = {
                         permissionMessage = null
-                        viewModel.handleIncomingRawPayload(code)
+                        // Say why a scanned code was refused (e.g. a turn already applied); Scan QR stays open for a retry.
+                        joinErrorMessage = when (val result = viewModel.importRawPayload(code)) {
+                            is AppViewModel.RawImportResult.Imported -> null
+                            is AppViewModel.RawImportResult.Rejected -> result.reason
+                            AppViewModel.RawImportResult.Unrecognized -> "That QR code isn't a turn code or invite for this table."
+                        }
                     }
                 )
             },
@@ -139,7 +167,14 @@ fun MatchSyncMethodDialog(
                     )
                 }
 
-                (permissionMessage ?: joinErrorMessage)?.let { msg ->
+                connectingTo?.let { mode ->
+                    Text(
+                        "Connecting (${mode.name.replace('_', ' ').lowercase()})… Active sync changes when the other device answers.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                                (permissionMessage ?: joinErrorMessage)?.let { msg ->
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = RoundedCornerShape(10.dp),
@@ -200,6 +235,7 @@ fun MatchSyncMethodDialog(
                     FilledTonalButton(
                         onClick = {
                             joinErrorMessage = null
+                            permissionMessage = null
                             // Show USB as the active sync only once its transport is attached.
                             if (viewModel.startUsbDirectHost()) {
                                 viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
@@ -218,6 +254,7 @@ fun MatchSyncMethodDialog(
                             onValueChange = {
                                 usbHostIp = it.trim()
                                 joinErrorMessage = null
+                                permissionMessage = null
                             },
                             label = { Text("Host USB IP") },
                             singleLine = true,
@@ -226,9 +263,13 @@ fun MatchSyncMethodDialog(
                         Button(
                             onClick = {
                                 joinErrorMessage = null
+                                permissionMessage = null
                                 viewModel.prepareLiveSyncSwitch()
+                                viewModel.clearConnectionError()
                                 if (viewModel.joinUsbDirectHost(usbHostIp)) {
-                                    viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
+                                    // The join's handshake sets Active sync; until then show progress.
+                                    connectingTo = PlayMode.USB_DIRECT_P2P
+                                    connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
                                     joinErrorMessage = latestConnectError("Unable to connect over USB to $usbHostIp")
                                 }
@@ -250,9 +291,7 @@ fun MatchSyncMethodDialog(
                                 onGranted = {
                                     permissionMessage = null
                                     joinErrorMessage = null
-                                    if (viewModel.startLanDirectHost()) {
-                                        viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
-                                    } else {
+                                    if (!viewModel.startLanDirectHost(onReady = hostReady(PlayMode.LAN_TCP_P2P), onFailed = hostFailed)) {
                                         joinErrorMessage = latestConnectError("Unable to host on local Wi-Fi")
                                     }
                                 }
@@ -274,6 +313,7 @@ fun MatchSyncMethodDialog(
                             onValueChange = {
                                 lanHostInput = it.trim()
                                 joinErrorMessage = null
+                                permissionMessage = null
                             },
                             label = { Text("IP:Port") },
                             singleLine = true,
@@ -285,12 +325,15 @@ fun MatchSyncMethodDialog(
                                 val ip = parts.getOrNull(0).orEmpty()
                                 val port = parts.getOrNull(1)?.toIntOrNull() ?: 0
                                 joinErrorMessage = null
+                                permissionMessage = null
                                 if (ip.isBlank() || port <= 0) {
                                     joinErrorMessage = "Enter the host as IP:port, for example 192.168.1.20:47321"
                                 } else {
                                     viewModel.prepareLiveSyncSwitch()
+                                    viewModel.clearConnectionError()
                                     if (viewModel.joinLanDirectHost(ip, port)) {
-                                        viewModel.switchActiveMatchSyncMode(PlayMode.LAN_TCP_P2P, context)
+                                        connectingTo = PlayMode.LAN_TCP_P2P
+                                        connectingAttempt = viewModel.latestJoinAttempt()
                                     } else {
                                         joinErrorMessage = latestConnectError("Unable to connect to $lanHostInput")
                                     }
@@ -348,9 +391,11 @@ fun MatchSyncMethodDialog(
                                             permissionMessage = null
                                             joinErrorMessage = null
                                             viewModel.prepareLiveSyncSwitch()
-                                            if (viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.NEARBY_P2P, ctrl.seats.size)) {
-                                                viewModel.switchActiveMatchSyncMode(PlayMode.NEARBY_P2P, context)
-                                            } else {
+                                            if (!viewModel.hostP2pRoom(
+                                                    ctrl.preset, ctrl.ruleset, PlayMode.NEARBY_P2P, ctrl.seats.size,
+                                                    onReady = hostReady(PlayMode.NEARBY_P2P), onFailed = hostFailed
+                                                )
+                                            ) {
                                                 joinErrorMessage = latestConnectError("Unable to host Nearby Offline")
                                             }
                                         }
@@ -364,10 +409,13 @@ fun MatchSyncMethodDialog(
                                 val ctrl = activeTable?.controller
                                 if (ctrl != null) {
                                     joinErrorMessage = null
+                                    permissionMessage = null
                                     viewModel.prepareLiveSyncSwitch()
-                                    if (viewModel.hostP2pRoom(ctrl.preset, ctrl.ruleset, PlayMode.WEBRTC_P2P, ctrl.seats.size)) {
-                                        viewModel.switchActiveMatchSyncMode(PlayMode.WEBRTC_P2P, context)
-                                    } else {
+                                    if (!viewModel.hostP2pRoom(
+                                            ctrl.preset, ctrl.ruleset, PlayMode.WEBRTC_P2P, ctrl.seats.size,
+                                            onReady = hostReady(PlayMode.WEBRTC_P2P), onFailed = hostFailed
+                                        )
+                                    ) {
                                         joinErrorMessage = latestConnectError("Unable to host an Internet room")
                                     }
                                 }
@@ -389,6 +437,7 @@ fun MatchSyncMethodDialog(
                             onValueChange = {
                                 roomCodeInput = it.uppercase().take(6)
                                 joinErrorMessage = null
+                                permissionMessage = null
                             },
                             label = { Text("6-char Room Code") },
                             singleLine = true,
@@ -397,12 +446,16 @@ fun MatchSyncMethodDialog(
                         Button(
                             onClick = {
                                 joinErrorMessage = null
+                                permissionMessage = null
                                 viewModel.selectJoinTransport(TransportChannelKind.INTERNET_WEBRTC)
                                 // This button joins as a player; a spectator choice left over from the Join dialog must not apply.
                                 viewModel.setJoinAsSpectator(false)
                                 viewModel.updateJoinInput(roomCodeInput)
+                                viewModel.clearConnectionError()
                                 if (viewModel.submitJoinDialog()) {
-                                    onDismiss()
+                                    connectingRoomCode = roomCodeInput
+                                    connectingTo = PlayMode.WEBRTC_P2P
+                                    connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
                                     joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $roomCodeInput"
                                 }
@@ -413,6 +466,7 @@ fun MatchSyncMethodDialog(
                     OutlinedButton(
                         onClick = {
                             joinErrorMessage = null
+                            permissionMessage = null
                             val code = roomCodeInput
                             permissionGate.runWithPermissions(
                                 permissions = AppPermissions.nearbyPermissionsForSdk(),
@@ -424,8 +478,11 @@ fun MatchSyncMethodDialog(
                                     viewModel.selectJoinTransport(TransportChannelKind.OFFLINE_NEARBY)
                                     viewModel.setJoinAsSpectator(false)
                                     viewModel.updateJoinInput(code)
+                                    viewModel.clearConnectionError()
                                     if (viewModel.submitJoinDialog()) {
-                                        onDismiss()
+                                        connectingRoomCode = code
+                                        connectingTo = PlayMode.NEARBY_P2P
+                                        connectingAttempt = viewModel.latestJoinAttempt()
                                     } else {
                                         joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join Nearby room $code"
                                     }

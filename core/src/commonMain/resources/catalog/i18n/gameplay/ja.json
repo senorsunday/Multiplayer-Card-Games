@@ -636,13 +636,24 @@
     "legendStandard": "標準ルール",
     "tiltHeading": "バランスを調整",
     "openHandsTitle": "オープンハンド",
-    "openHandsSubtitle": "全員が手札を表向きにしてプレイします。運は減り、戦略が増え、ブラフはなくなります。",
     "weakHandRedealTitle": "見込みのない手札を配り直す",
     "weakHandRedealSubtitle": "エース・絵札・ジョーカーが1枚もない手札があれば、プレイ前に配り直します。運が減ります。",
     "timerHint": "ターンタイマーはスピードを加えます。時間が短いほど影響が大きくなります。",
     "turnTimerFormat": "%1$d秒ターンタイマー",
     "openHandNote": "オープンハンド",
     "redealLogFormat": "見込みのない手札：配り直し（%1$d回）",
-    "slapPatternsFormat": "スラップの役：%1$d"
+    "slapPatternsFormat": "スラップの役：%1$d",
+    "filterHeading": "バランス",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": "・",
+    "adjustedNote": "ハウスルールで変更",
+    "showDetails": "詳細を表示",
+    "hideDetails": "詳細を隠す",
+    "miniChartKey": "各ゲームの小さなチャートは、上が運、そこから時計回りに戦略・スピード・ブラフです。",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "各バーの両端をドラッグして、最小値と最大値を決めます。",
+    "openHandsSubtitle_minor": "全員の手札が表向きになります。このゲームは手札の影響が小さいので、ほぼ同じように遊べます（運が少し減る）。",
+    "openHandsSubtitle_major": "全員の手札が表向きになり、初心者が他の人の打ち方を見られます。運が減り、読み合いではなく計画が中心になります。",
+    "openHandsSubtitle_breaks": "全員の手札が表向きになります。このゲームは隠れた札が要なので成立しなくなります。練習用にだけ使ってください。"
   }
 }

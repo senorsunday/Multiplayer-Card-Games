@@ -52,6 +52,7 @@ fun LobbySetupScreen(
     initialRuleset: Ruleset,
     localProfile: PlayerProfile,
     initialPlayMode: PlayMode? = null,
+    initialSeatCount: Int? = null,
     isFavorite: Boolean = false,
     customName: String? = null,
     pausedMatchesForPreset: List<PausedMatchSnapshot> = emptyList(),
@@ -119,7 +120,12 @@ fun LobbySetupScreen(
             preset.maxPlayers
         }
     }
-    var seatCount by remember(preset) { mutableStateOf(preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers) }
+    var seatCount by remember(preset, initialSeatCount) {
+        mutableStateOf(
+            initialSeatCount?.coerceIn(preset.minPlayers, maxSeatsForMode)
+                ?: preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+        )
+    }
     LaunchedEffect(maxSeatsForMode) {
         if (seatCount > maxSeatsForMode) seatCount = maxSeatsForMode
     }

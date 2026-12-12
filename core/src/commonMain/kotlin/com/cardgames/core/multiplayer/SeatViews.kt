@@ -18,6 +18,9 @@ object SeatViews {
     /** Log lines a turn code's Seat View keeps, so the code still fits a QR code. */
     const val TURN_CODE_LOG_LINES = 4
 
+    /** Times [forSeat] builds a view again when moves keep landing while it builds one. */
+    private const val CAPTURE_ATTEMPTS = 8
+
     /**
      * The Seat View the Hub sends the Guest at [seatIndex] ([SPECTATOR] for a Spectator). With
      * [ownerKey], that Seat shows the Guest's key (and no other Seat does), so the Guest finds its
@@ -34,7 +37,7 @@ object SeatViews {
     ): TableMessage.SeatView {
         check(!controller.isSeatViewMirror) { "Only the Hub's table has views to share" }
         val spectator = seatIndex !in controller.seats.indices
-        val snapshot = controller.snapshot(
+        fun capture() = controller.snapshot(
             defaultViewerSeat = if (spectator) 0 else seatIndex,
             localeTag = localeTag,
             isSpectator = spectator,
@@ -61,11 +64,25 @@ object SeatViews {
                 if (s.peerId.length == 64) s.copy(peerId = "seat-${s.seatIndex}") else s
             })
         }
+        // Another thread can apply a move while this one builds the view. Label the view with the
+        // Deal and position it was built at, and build it again if a move landed meanwhile, so a
+        // Guest never gets an older table under a newer position.
+        var deal = controller.dealNumber
+        var position = controller.currentActionCount()
+        var snapshot = capture()
+        for (attempt in 0 until CAPTURE_ATTEMPTS) {
+            val dealAfter = controller.dealNumber
+            val positionAfter = controller.currentActionCount()
+            if (dealAfter == deal && positionAfter == position) break
+            deal = dealAfter
+            position = positionAfter
+            snapshot = capture()
+        }
         return TableMessage.SeatView(
             matchId = controller.matchId,
             seatIndex = if (spectator) SPECTATOR else seatIndex,
-            dealNumber = controller.dealNumber,
-            position = controller.currentActionHistory().size,
+            dealNumber = deal,
+            position = position,
             view = SeatViewCodec.encode(snapshot)
         )
     }
@@ -75,6 +92,13 @@ object SeatViews {
      * belongs to another Match or set of Seats. Returns the table to show.
      */
     fun guestTable(current: TableMatchController?, message: TableMessage.SeatView, playMode: PlayMode): TableMatchController {
+        require(message.position in 0..RemoteMoveGate.MAX_POSITION) { "Seat View position out of range" }
+        // An older view of the same Match (published late, from another thread) mustn't roll the
+        // table back or drop moves waiting for an answer. The same position again is a refresh.
+        val shownAt = current?.seatViewPosition
+        if (current != null && shownAt != null && current.matchId == message.matchId &&
+            (message.dealNumber < current.dealNumber || (message.dealNumber == current.dealNumber && message.position < shownAt))
+        ) return current
         val view = SeatViewCodec.decode(message.view)
         require(view.matchId == message.matchId) { "Seat View for another Match" }
         if (current != null && current.isSeatViewMirror && current.applySeatView(view, message.position)) return current
@@ -84,7 +108,7 @@ object SeatViews {
     }
 
     /** The moves made on a Guest's [table] that the Hub hasn't answered yet. */
-    fun pendingMoves(table: TableMatchController): List<String> = table.currentActionHistory().filter { it.isNotEmpty() }
+    fun pendingMoves(table: TableMatchController): List<String> = table.pendingMirrorMoves()
 
     /** What the Hub made of a Guest's turn-code reply. */
     class ReplyResult(val controller: TableMatchController, val error: String?)
@@ -98,13 +122,14 @@ object SeatViews {
         if (reply.view != null) return fail("That's a turn code for a Guest, not a reply.")
         if (reply.matchId != controller.matchId) return fail("That turn code is for a different Match.")
         if (reply.dealNumber != controller.dealNumber) return fail("That turn code is for a different Deal.")
-        if (reply.position != controller.currentActionHistory().size) {
+        if (reply.position != controller.currentActionCount()) {
             return fail("That reply doesn't continue this table's moves. Send the latest turn again.")
         }
         if (reply.seatIndex != seatIndex) return fail("That reply is for another Seat.")
-        if (reply.actions.any { it.startsWith("NEXT_DEAL") || it.split(":").getOrNull(1)?.toIntOrNull() != seatIndex }) {
-            return fail("That reply contains moves for other Seats.")
-        }
+        // Parsed the way the engine reads them: a reply never starts a Deal (the Hub shuffles).
+        val parsed = reply.actions.map { RemoteMoveGate.parse(it) }
+        if (parsed.any { it == null || it.seat != seatIndex }) return fail("That reply contains moves for other Seats.")
+        if (parsed.any { it!!.isNextDeal }) return fail("A reply can't start the next Deal.")
         val result = TableMatchController.applyAllOrNothing(controller, reply.actions)
         return ReplyResult(result.controller, if (result.applied) null else "A move in that reply isn't legal here.")
     }

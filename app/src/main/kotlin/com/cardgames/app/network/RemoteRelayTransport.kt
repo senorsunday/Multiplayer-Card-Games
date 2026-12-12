@@ -84,6 +84,7 @@ class RemoteRelayTransport(
 ) : PeerTransport {
 
     companion object {
+        private const val MAX_RETIRED_KEYS_PER_PEER = 64
         private const val RELAY_CHUNK_RAW_BYTES = 24 * 1024
         private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
         /** Fragment cap shared by sender and receiver, derived from the ciphertext cap so they always agree. */
@@ -155,7 +156,11 @@ class RemoteRelayTransport(
                                 total += n
                             }
                             out.toByteArray()
-                        }.getOrDefault(ByteArray(0))
+                        }.getOrElse {
+                            // A failed read isn't an empty directory: keep the rooms already shown.
+                            onError("Couldn't read the room list: ${it.message ?: "connection dropped"}")
+                            return
+                        }
                         val rooms = parsePublicRoomsJson(String(bodyBytes, Charsets.UTF_8))
                         onResult(rooms)
                     }
@@ -219,6 +224,24 @@ class RemoteRelayTransport(
 
     private val relayPeerKeys = ConcurrentHashMap<String, SecretKey>()
     private val relayPeerPubKeys = ConcurrentHashMap<String, String>()
+    /**
+     * Keys each peer has replaced, kept for as long as this device keeps the relay session, so a relay
+     * that saved an older signed key exchange can't put a retired key (and its replay window) back.
+     */
+    private val retiredRelayPubKeys = ConcurrentHashMap<String, MutableSet<String>>()
+
+    /** Records [old] as retired for [peerId]. Must be called with that peer's lock held. */
+    private fun retireRelayPubKey(peerId: String, old: String) {
+        val retired = retiredRelayPubKeys.computeIfAbsent(peerId) { ConcurrentHashMap.newKeySet() }
+        if (retired.size < MAX_RETIRED_KEYS_PER_PEER) retired += old
+    }
+
+    /**
+     * A peer whose retired-key list is full can't be checked against further replays, so it fails
+     * closed: no new key is accepted from it for the rest of this relay session.
+     */
+    private fun retiredKeysFull(peerId: String): Boolean =
+        (retiredRelayPubKeys[peerId]?.size ?: 0) >= MAX_RETIRED_KEYS_PER_PEER
     private val authenticatedRelayPeers = ConcurrentHashMap.newKeySet<String>()
     /** Per-key replay window: a high-water mark plus the IDs seen inside the window below it. */
     private class RelayReplayWindow {
@@ -283,6 +306,9 @@ class RemoteRelayTransport(
     fun iceServersEndpointUrl(): String = settings.iceServersEndpointUrl()
 
     fun safetyCodeForPeer(peerId: String): String? = peerSafetyCodes[peerId]
+
+    /** The relay key currently installed for [peerId], for tests. */
+    internal fun installedRelayKeyForPeer(peerId: String): String? = relayPeerPubKeys[peerId]
 
     fun allSafetyCodes(): Map<String, String> = peerSafetyCodes.toMap()
 
@@ -536,7 +562,8 @@ class RemoteRelayTransport(
                         if (leftPeer.isNotBlank()) {
                             synchronized(peerLock(leftPeer)) {
                                 relayPeerKeys.remove(leftPeer)
-                                relayPeerPubKeys.remove(leftPeer)
+                                // A peer that rejoins makes a fresh key; its old one stays retired.
+                                relayPeerPubKeys.remove(leftPeer)?.let { old -> retireRelayPubKey(leftPeer, old) }
                                 authenticatedRelayPeers.remove(leftPeer)
                                 seenRelayMsgIds.remove(leftPeer)
                                 peerSafetyCodes.remove(leftPeer)
@@ -559,7 +586,7 @@ class RemoteRelayTransport(
                         ) return
                         val payload = json.optJSONObject("payload") ?: return
                         if (!payload.optBoolean("mcg_relay", false)) return
-                        handleRelayPayload(from, payload)
+                        handleRelayPayload(from, payload, gen)
                     }
 
                     "error" -> {
@@ -597,11 +624,18 @@ class RemoteRelayTransport(
      * Retires relay connection [gen] exactly once (later callbacks or failed sends from it become
      * no-ops) and drops its peer channels as a local outage. Returns false if [gen] is not current.
      */
-    private fun retireRelayGeneration(gen: Int): Boolean {
+    private fun retireRelayGeneration(gen: Int): Boolean = synchronized(relayGenerationLock) {
         if (!relayGeneration.compareAndSet(gen, gen + 1)) return false
         disconnectAllRelayPeers()
-        return true
+        true
     }
+
+    /**
+     * Held while a connection generation is retired and while a peer key is published and announced,
+     * so a retirement can't clear peer state between a publication's generation check and its key.
+     * Lock order: this lock, then a peer's lock.
+     */
+    private val relayGenerationLock = Any()
 
     private fun initiateKeyExchange(remotePeerId: String) {
         val ks = relayKeyState
@@ -653,7 +687,8 @@ class RemoteRelayTransport(
         }
     }
 
-    internal fun handleRelayPayload(fromPeerId: String, payload: JSONObject) {
+    /** [gen] is the relay connection that received [payload]; a key is only kept while it is current. */
+    internal fun handleRelayPayload(fromPeerId: String, payload: JSONObject, gen: Int = relayGeneration.get()) {
         when (payload.optString("k")) {
             "kx" -> {
                 if (!relayPeerKeys.containsKey(fromPeerId) && relayPeerKeys.size >= 32) return
@@ -680,7 +715,9 @@ class RemoteRelayTransport(
                     sigVerified = true
                 }
 
+                if (retiredRelayPubKeys[fromPeerId]?.contains(remotePub) == true) return
                 val existingPub = relayPeerPubKeys[fromPeerId]
+                if (existingPub != remotePub && retiredKeysFull(fromPeerId)) return
                 if (existingPub != null) {
                     if (existingPub == remotePub) {
                         // Duplicate identical kx (e.g., simultaneous handshake); keep existing key & replay window.
@@ -704,10 +741,18 @@ class RemoteRelayTransport(
                 }.getOrNull() ?: return
 
                 var queuedToFlush: List<ByteArray> = emptyList()
-                val becameConnected: Boolean
+                var becameConnected = false
+                synchronized(relayGenerationLock) {
                 synchronized(peerLock(fromPeerId)) {
+                    // The receiving connection was retired while the key was derived: its peers were
+                    // already dropped, so don't bring this one back on the next connection.
+                    if (closed.get() || relayGeneration.get() != gen) return
+                    // Re-checked under the lock: a concurrent key exchange may have filled the list.
+                    if (relayPeerPubKeys[fromPeerId] != remotePub && retiredKeysFull(fromPeerId)) return
                     relayPeerKeys[fromPeerId] = sharedKey
-                    relayPeerPubKeys[fromPeerId] = remotePub
+                    relayPeerPubKeys.put(fromPeerId, remotePub)?.let { old ->
+                        if (old != remotePub) retireRelayPubKey(fromPeerId, old)
+                    }
                     if (sigVerified) authenticatedRelayPeers.add(fromPeerId)
                     seenRelayMsgIds.remove(fromPeerId)
                     inboundChunkBuffers.keys.removeIf { it.startsWith("$fromPeerId:") }
@@ -727,11 +772,11 @@ class RemoteRelayTransport(
                         queuedToFlush = drained
                     }
                 }
+                    // Announced under the generation lock, so a retirement's "lost" can't come first.
+                    if (becameConnected) connListener?.invoke(fromPeerId, true)
+                }
                 if (sentKxToPeers.add(fromPeerId)) {
                     initiateKeyExchange(fromPeerId)
-                }
-                if (becameConnected) {
-                    connListener?.invoke(fromPeerId, true)
                 }
                 for (raw in queuedToFlush) {
                     sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
@@ -851,6 +896,8 @@ class RemoteRelayTransport(
         relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()
+        // Retired keys outlive a connection outage: a captured key exchange must not be replayable
+        // on the next connection. They are cleared only when the relay session closes.
         authenticatedRelayPeers.clear()
         seenRelayMsgIds.clear()
         peerSafetyCodes.clear()
@@ -942,6 +989,7 @@ class RemoteRelayTransport(
         relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()
+        retiredRelayPubKeys.clear()
         authenticatedRelayPeers.clear()
         seenRelayMsgIds.clear()
         peerSafetyCodes.clear()

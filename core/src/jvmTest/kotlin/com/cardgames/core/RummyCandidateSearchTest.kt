@@ -81,4 +81,15 @@ class RummyCandidateSearchTest {
         )
         assertEquals(0, RummyMeldingEngine.extractOptimalMelds(hand, rules).second)
     }
+
+    @Test
+    fun exitLayDownFindsTheJokerRunThatCoversTheHand() {
+        val rules = registry.getPreset("classic-rummy-500")!!.defaultRuleset
+        val hand = listOf(card("SPADES", 3), card("SPADES", 4), card("SPADES", 5), joker())
+        val cover = RummyMeldingEngine.fullCoverMelds(hand, rules)
+        assertNotNull(cover)
+        assertEquals(hand.map { it.id }.toSet(), cover!!.flatMap { it.cards }.map { it.id }.toSet())
+        // A Joker nothing can use leaves no cover, so it stays in the hand.
+        assertNull(RummyMeldingEngine.fullCoverMelds(listOf(card("SPADES", 3), card("HEARTS", 9), joker()), rules))
+    }
 }

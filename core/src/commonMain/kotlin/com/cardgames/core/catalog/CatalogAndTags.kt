@@ -307,7 +307,8 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
             null
         }
         val built = registry.allPresets().map { preset ->
-            val effectiveTags = preset.effectiveTags
+            val searchableTags = preset.effectiveTags
+            val effectiveTags = searchableTags + BalanceAxis.facetsFor(preset)
             val localized = localizedBundle?.presets?.get(preset.id)
             val primaryTitleNorm = normalizeForSearch(
                 buildString {
@@ -337,7 +338,7 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
                 append(preset.estimatedDurationLabel).append(' ')
                 append(preset.estimatedDurationShortLabel).append(' ')
                 append(preset.estimatedDurationShortLabel.replace('–', '-')).append(' ')
-                effectiveTags.values.flatten().forEach { append(it).append(' ') }
+                searchableTags.values.flatten().forEach { append(it).append(' ') }
             })
             IndexedPreset(
                 preset = preset,

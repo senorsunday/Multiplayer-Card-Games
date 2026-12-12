@@ -58,6 +58,12 @@ class LanSocketTransport(
 ) : PeerTransport {
 
     companion object {
+        /** Closes LAN sockets whose whole handshake runs past its deadline. Shared, daemon. */
+        private val handshakeWatchdog: java.util.concurrent.ScheduledExecutorService by lazy {
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+                Thread(r, "lan-handshake-watchdog").apply { isDaemon = true }
+            }
+        }
         const val SERVICE_TYPE = "_cardgames._tcp."
         const val DEFAULT_LAN_PORT = 41928
         private const val MAX_FRAME_BYTES = 2 * 1024 * 1024
@@ -164,9 +170,17 @@ class LanSocketTransport(
                         runCatching { server.close() }
                         return@execute
                     }
-                    serverSocket = server
+                    // Publish under the same lock stopAll() takes, so a Stop either comes first (and this
+                    // worker gives up) or sees this socket and closes it.
+                    val owned = synchronized(peerRegisterLock) {
+                        (running && hostStartGeneration.get() == gen).also { if (it) serverSocket = server }
+                    }
+                    if (!owned) {
+                        runCatching { server.close() }
+                        return@execute
+                    }
                     val boundPort = server.localPort
-                    registerNsdService(
+                    val registration = registerNsdService(
                         port = boundPort,
                         serviceLabel = serviceLabel,
                         onRegistered = {
@@ -182,6 +196,13 @@ class LanSocketTransport(
                             }
                         }
                     )
+                    if (!running || hostStartGeneration.get() != gen) {
+                        // A Stop ran while this registered: withdraw this worker's own advertisement and socket.
+                        runCatching { nsdManager.unregisterService(registration) }
+                        if (registrationListener === registration) registrationListener = null
+                        runCatching { server.close() }
+                        return@execute
+                    }
                     while (running && hostStartGeneration.get() == gen && !server.isClosed) {
                         val accepted = server.accept()
                         if (peerConnections.size >= MAX_PEERS) {
@@ -341,7 +362,7 @@ class LanSocketTransport(
         serviceLabel: String? = null,
         onRegistered: () -> Unit = {},
         onRegistrationError: (String) -> Unit = {}
-    ) {
+    ): NsdManager.RegistrationListener {
         val rawLabel = serviceLabel?.takeIf { it.isNotBlank() } ?: "MCG-$displayName"
         val safeServiceName = LobbyBeaconCodec.truncateUtf8Bytes(rawLabel, LobbyBeaconCodec.MAX_DNS_SD_BYTES)
             .ifBlank { "MCG-Host" }
@@ -366,6 +387,7 @@ class LanSocketTransport(
         }.onFailure { err ->
             onRegistrationError(err.message ?: "LAN service registration failed")
         }
+        return listener
     }
 
     private val peerRegisterLock = Any()
@@ -382,6 +404,12 @@ class LanSocketTransport(
             ioExecutor.execute {
                 var registeredConnection: LanConnection? = null
                 var handshakeDone = false
+                // One deadline for the whole handshake: a peer that keeps trickling bytes in can't hold
+                // this worker past it, since each read's own timeout restarts on every byte.
+                val handshakeFinished = java.util.concurrent.atomic.AtomicBoolean(false)
+                val deadline = handshakeWatchdog.schedule({
+                    if (!handshakeFinished.get()) runCatching { socket.close() }
+                }, HANDSHAKE_TIMEOUT_MS.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                 try {
                     // Enforce handshake timeout so slowloris LAN connections cannot hold threads open indefinitely
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -478,12 +506,16 @@ class LanSocketTransport(
                         connection.writer.shutdownNow()
                         return@execute
                     }
+                    // Own the cleanup first: if the watchdog closes the socket now, the timeout setter
+                    // below throws, and the finally block must still remove this peer.
+                    registeredConnection = connection
                     pendingSockets.remove(socket)
 
                     // Clear handshake timeout once authenticated peer loop starts
                     socket.soTimeout = 0
-                    registeredConnection = connection
                     handshakeDone = true
+                    handshakeFinished.set(true)
+                    deadline.cancel(false)
 
                     if (!isHostMode && running && lifecycleGeneration.get() == startGeneration) {
                         reconnectAttempt.set(0)
@@ -510,6 +542,7 @@ class LanSocketTransport(
                 } catch (_: Exception) {
                     // Socket closed or handshake failed
                 } finally {
+                    deadline.cancel(false)
                     pendingSockets.remove(socket)
                     val dropped = registeredConnection
                     if (dropped != null) {

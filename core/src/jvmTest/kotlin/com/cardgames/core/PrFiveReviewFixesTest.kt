@@ -75,6 +75,7 @@ class PrFiveReviewFixesTest {
     fun botPrefixStrippingIsSinglePassAndMatchesTheOldLoop() {
         assertEquals("Alice", BotIdentityCatalog.sanitizeHumanName("[BOT] bot: [ bot ]-Alice"))
         assertEquals("botany", BotIdentityCatalog.sanitizeHumanName("botany"))
+        assertEquals("bot\u0301Name", BotIdentityCatalog.sanitizeHumanName("bot\u0301Name"))
         val hostile = "BOT:".repeat(100_000) + "Eve"
         val start = System.nanoTime()
         assertEquals("Eve", BotIdentityCatalog.sanitizeHumanName(hostile))
@@ -105,5 +106,19 @@ class PrFiveReviewFixesTest {
         val deltas = BlackjackTableSubEngine.settleNetDeltas(state)
         assertEquals(1000L, deltas.getValue(0))
         assertEquals(-1000L, deltas.getValue(1))
+    }
+
+    @Test
+    fun everyWildJoinsAMeldWhenTheHandIsFullyMeldable() {
+        val rules = preset("classic-rummy-500").defaultRuleset.withHouseRule("deucesWild", "true")
+        val hand = listOf(card("HEARTS", 5)) + (0 until 5).map { card(listOf("SPADES", "CLUBS", "DIAMONDS", "HEARTS", "SPADES")[it], 2) }
+        val (melds, deadwood) = com.cardgames.core.families.RummyMeldingEngine.extractOptimalMelds(hand, rules)
+        assertEquals(melds.toString(), 0, deadwood)
+    }
+
+    @Test
+    fun sevensOffersOnlyOneDeck() {
+        val copies = AdventurousHouseRules.allowedDeckCopies(preset("sevens"))
+        assertTrue(copies.toString(), copies.filterNotNull().all { it == 1 })
     }
 }

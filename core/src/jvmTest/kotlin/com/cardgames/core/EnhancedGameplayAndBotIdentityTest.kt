@@ -431,8 +431,9 @@ class EnhancedGameplayAndBotIdentityTest {
             steps++
             val snap = hub.snapshot()
             assertTrue("Hub screen must only ever show a Local Seat's hand", snap.viewingSeatIndex in setOf(0, 1))
-            snap.awaitingPrivacyHandoffForSeat?.let {
-                assertTrue("Handoffs only between Local Seats", it in setOf(0, 1))
+            val handoffSeat = snap.awaitingPrivacyHandoffForSeat
+            if (handoffSeat != null) {
+                assertTrue("Handoffs only between Local Seats", handoffSeat in setOf(0, 1))
                 hub.confirmPassAndPlayHandoff()
                 handoffs++
                 continue
@@ -450,6 +451,27 @@ class EnhancedGameplayAndBotIdentityTest {
         }
         assertTrue(hub.isDealComplete())
         assertTrue("Ana and Ben still hand the screen to each other", handoffs > 0)
+    }
+
+    @Test
+    fun aSeatThatMovesOntoATableOnlyScreenWaitsForItsHandoff() {
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val seats = listOf(
+            Seat(0, "r0", "Ana (remote)", isAi = false),
+            Seat(1, "r1", "Ben (remote)", isAi = false),
+            Seat(2, "r2", "Cy (remote)", isAi = false),
+            Seat(3, "b3", "🤖 Atlas", isAi = true, aiDifficultyTier = 3)
+        )
+        val hub = TableMatchController("onto-screen", hearts, hearts.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, Random(11))
+        hub.screenSharingSeats = emptySet()
+        assertTrue(hub.snapshot().handCards.isEmpty())
+        // Ben switches to Pass-and-Play on this screen, which had no Local Seat.
+        hub.screenSharingSeats = setOf(1)
+        val waiting = hub.snapshot()
+        assertEquals("Ben confirms the handoff first", 1, waiting.awaitingPrivacyHandoffForSeat)
+        assertTrue("Ben's hand stays hidden until then", waiting.handCards.isEmpty())
+        hub.confirmPassAndPlayHandoff()
+        assertEquals(13, hub.snapshot().handCards.size)
     }
 
     @Test

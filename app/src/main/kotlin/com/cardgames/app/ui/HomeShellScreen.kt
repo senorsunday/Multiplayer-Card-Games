@@ -82,6 +82,8 @@ fun HomeShellScreen(
     onDeletePausedMatch: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onSelectPreset: (PresetMetadata, Ruleset, PlayMode?) -> Unit,
+    /** Opens a lobby with a starting seat count (Game Night's player count). */
+    onSelectPresetWithSeats: (PresetMetadata, Ruleset, Int) -> Unit = { preset, rs, _ -> onSelectPreset(preset, rs, null) },
     onOpenTutorial: (PresetMetadata, Ruleset) -> Unit,
     onOpenGlossary: () -> Unit,
     onOpenJoinLobby: () -> Unit,
@@ -111,6 +113,11 @@ fun HomeShellScreen(
 
     var showGameNightPicker by remember { mutableStateOf(false) }
     var quickStartMode by remember { mutableStateOf<PlayMode?>(null) }
+    // A Quick Start that continued to Browse All keeps its mode (e.g. Host Table) for the Browse pick.
+    var browseIntentMode by remember { mutableStateOf<PlayMode?>(null) }
+    LaunchedEffect(activeTab) {
+        if (activeTab != HomeTab.BROWSE) browseIntentMode = null
+    }
 
     val navItems = remember(strings) {
         listOf(
@@ -189,7 +196,11 @@ fun HomeShellScreen(
                         onUpdateFilter = onUpdateBrowseFilter,
                         onClearFilters = onClearBrowseFilters,
                         onToggleFavorite = onToggleFavorite,
-                        onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) }
+                        onSelectPreset = { preset, rs ->
+                            val mode = browseIntentMode
+                            browseIntentMode = null
+                            onSelectPreset(preset, rs, mode)
+                        }
                     )
 
                     HomeTab.LOBBIES -> LobbiesScreen(
@@ -363,7 +374,7 @@ fun HomeShellScreen(
             preferredSkin = uiPrefs.preferredSkin,
             initialPlayerCount = currentLobbySeatCount ?: 4,
             onToggleFavorite = onToggleFavorite,
-            onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) },
+            onSelectPreset = { preset, rs, players -> onSelectPresetWithSeats(preset, rs, players) },
             onDismiss = { showGameNightPicker = false }
         )
     }
@@ -379,7 +390,10 @@ fun HomeShellScreen(
             onSelectPreset = { preset, rs, playMode ->
                 onSelectPreset(preset, rs, playMode)
             },
-            onBrowseAll = { onSelectTab(HomeTab.BROWSE) },
+            onBrowseAll = {
+                browseIntentMode = mode
+                onSelectTab(HomeTab.BROWSE)
+            },
             onDismiss = { quickStartMode = null }
         )
     }

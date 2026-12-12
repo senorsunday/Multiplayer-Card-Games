@@ -57,14 +57,15 @@ class GoFishTest {
 
     @Test
     fun askingTransfersEveryCardAndBooksFour() {
-        // Seat 0 holds three 7s, seat 1 holds the fourth: one ask makes a book and seat 0 goes again.
+        // Each seat holds two 7s: one ask must move both cards to make the book, and seat 0 goes again.
         val cards = deck()
         val sevens = cards.filter { it.rank == 7 }
         val rest = cards.filter { it.rank != 7 }
-        val shuffled = listOf(sevens[0], sevens[3], sevens[1], rest[0], sevens[2], rest[1]) + rest.drop(2)
+        val shuffled = listOf(sevens[0], sevens[2], sevens[1], sevens[3], rest[0], rest[1]) + rest.drop(2)
         val ruleset = preset.defaultRuleset.withHouseRule("initialHandSize", "3")
         val st = GoFishSubEngine.createDeal(ruleset, 2, shuffled)
-        assertEquals(3, st.hands.getValue(0).count { it.rank == 7 })
+        assertEquals(2, st.hands.getValue(0).count { it.rank == 7 })
+        assertEquals(2, st.hands.getValue(1).count { it.rank == 7 })
         val after = GoFishSubEngine.chooseRank(st, 0, 7, ::name)
         assertEquals(listOf(7), after.books.getValue(0))
         assertEquals(0, after.activeSeatIndex)

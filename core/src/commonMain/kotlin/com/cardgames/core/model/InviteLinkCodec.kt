@@ -159,6 +159,11 @@ object InviteLinkCodec {
                 out += ' '.code.toByte()
             } else if (c.code <= 0x7F) {
                 out += c.code.toByte()
+            } else if (c.isHighSurrogate() && i + 1 < value.length && value[i + 1].isLowSurrogate()) {
+                // Encode a surrogate pair as one code point so literal emoji survive.
+                for (b in value.substring(i, i + 2).encodeToByteArray()) out += b
+                i += 2
+                continue
             } else {
                 for (b in c.toString().encodeToByteArray()) out += b
             }

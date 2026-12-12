@@ -282,6 +282,8 @@ object UhfAcousticModem {
             crcErrorsDetected = 0
         }
 
+        private val FEED_SLICE_SAMPLES = SAMPLE_RATE * 2
+
         fun feed(
             chunk: ShortArray,
             length: Int = chunk.size,
@@ -290,6 +292,17 @@ object UhfAcousticModem {
         ) {
             val safeLen = length.coerceIn(0, chunk.size)
             if (safeLen <= 0) return
+            // A long recording handed over at once is scanned in slices, so the buffer cap below never
+            // drops a burst before it has been scanned. The buffer and sample clock carry across slices.
+            if (safeLen > FEED_SLICE_SAMPLES) {
+                var offset = 0
+                while (offset < safeLen) {
+                    val n = minOf(FEED_SLICE_SAMPLES, safeLen - offset)
+                    feed(chunk.copyOfRange(offset, offset + n), n, onFrame, onPacket)
+                    offset += n
+                }
+                return
+            }
             totalSamplesProcessed += safeLen.toLong()
             val maxBufferSamples = SAMPLE_RATE * 16
             // Pre-bound buffer + incoming slice before allocating to prevent OOM or Int overflow on huge inputs

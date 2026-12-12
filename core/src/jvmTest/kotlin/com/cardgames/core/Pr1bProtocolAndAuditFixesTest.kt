@@ -63,7 +63,8 @@ class Pr1bProtocolAndAuditFixesTest {
         val hostProfile = Ed25519.createProfile("Host", random = rng)
         val guestProfile = Ed25519.createProfile("Guest", random = rng)
         val transport = RecordingTransport(guestProfile.publicKeyHex)
-        val guest = CardTableSession(guestProfile, transport, rng = rng)
+        // The guest learns the deck size from the rules; these test decks hold 4 cards.
+        val guest = CardTableSession(guestProfile, transport, rng = rng, deckSizeFor = { _, _ -> 4 })
         val rs = Ruleset(
             id = "rs-spades",
             familyId = "trick-taking",

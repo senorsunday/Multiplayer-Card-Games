@@ -100,11 +100,17 @@ object SeatViewCodec {
         return readBody(ProtoReader(body ?: throw IllegalArgumentException("Seat View has no table")), card)
     }
 
-    private val packCache = HashMap<String, List<Card>>()
+    /**
+     * One standard pack of every registered deck, built once and never changed afterwards, so
+     * threads encoding views at the same time only ever read it, and a deck name from a view that
+     * isn't registered adds nothing.
+     */
+    private val packs: Map<String, List<Card>> by lazy {
+        DeckSystems.all().associate { it.id to runCatching { it.buildSinglePack(0, 0) }.getOrDefault(emptyList()) }
+    }
 
-    /** One standard pack of [deck], which both sides can build. */
-    private fun packOf(deck: String): List<Card> = packCache[deck]
-        ?: runCatching { DeckSystems.get(deck).buildSinglePack(0, 0) }.getOrDefault(emptyList()).also { packCache[deck] = it }
+    /** One standard pack of [deck], which both sides can build; empty for a deck that isn't registered. */
+    private fun packOf(deck: String): List<Card> = packs[deck] ?: emptyList()
 
     /** Where [card] sits in its standard pack, if it's that card under another id or copy; else -1. */
     private fun templateIndex(card: Card): Int {
@@ -264,6 +270,7 @@ object SeatViewCodec {
             writeCards(3, seat.cards, ref)
             seat.statusNote?.let { writeString(4, it, writeDefault = true) }
             writeBool(5, seat.isViewer)
+            writeBool(6, seat.isOpenHand)
         }
         for ((label, card) in v.lastCompletedTrickCards) writeMessage(27) { writeString(1, label); writeInt32(2, ref(card), writeDefault = true) }
         v.lastCompletedTrickLabel?.let { writeString(28, it, writeDefault = true) }
@@ -284,7 +291,8 @@ object SeatViewCodec {
         v.matchTargetScore?.let { writeSInt32(38, it, writeDefault = true) }
         v.matchWinnerHeadline?.let { writeString(39, it, writeDefault = true) }
         v.cribbageTargetScore?.let { writeSInt32(40, it, writeDefault = true) }
-        for (e in v.dealScoreLedger) writeMessage(41) {
+        // The reader keeps 256 entries, so send the latest 256, as the resync format does.
+        for (e in v.dealScoreLedger.takeLast(256)) writeMessage(41) {
             writeInt32(1, e.dealNumber, writeDefault = true)
             writeIntMap(2, e.deltasBySeat)
             writeIntMap(3, e.totalsBySeat)
@@ -496,6 +504,7 @@ object SeatViewCodec {
                     var cards = emptyList<Card>()
                     var note: String? = null
                     var isViewer = false
+                    var isOpenHand = false
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
@@ -504,10 +513,11 @@ object SeatViewCodec {
                             3 -> cards = readCards(s, card)
                             4 -> note = s.readString()
                             5 -> isViewer = s.readBool()
+                            6 -> isOpenHand = s.readBool()
                             else -> s.skipField(t and 0x07)
                         }
                     }
-                    if (visible.size < MAX_ITEMS) visible += RevealedSeatCards(seat, name, cards, note, isViewer)
+                    if (visible.size < MAX_ITEMS) visible += RevealedSeatCards(seat, name, cards, note, isViewer, isOpenHand = isOpenHand)
                 }
                 27 -> {
                     val s = r.readSubReader()

@@ -116,13 +116,26 @@ class OfflineWebBuildTest {
             webBuildSource = webBuildSource
         )
         val latch = CountDownLatch(1)
-        var port = -1
-        server.start(preferredPort = 0, bindAddress = InetAddress.getByName("127.0.0.1"), onStarted = { p, _ ->
-            port = p
-            latch.countDown()
-        })
-        assertTrue(latch.await(5, TimeUnit.SECONDS))
-        return server to port
+        val portRef = java.util.concurrent.atomic.AtomicInteger(-1)
+        val startError = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        server.start(
+            preferredPort = 0,
+            bindAddress = InetAddress.getByName("127.0.0.1"),
+            onStarted = { p, _ ->
+                portRef.set(p)
+                latch.countDown()
+            },
+            onError = { err ->
+                startError.set(err)
+                latch.countDown()
+            }
+        )
+        // A failed or late start must not leave a loopback server behind.
+        if (!latch.await(5, TimeUnit.SECONDS) || startError.get() != null || portRef.get() < 0) {
+            server.stop()
+            throw AssertionError("Web host did not start: ${startError.get() ?: "timed out"}")
+        }
+        return server to portRef.get()
     }
 
     private fun get(port: Int, path: String): HttpURLConnection =
@@ -135,26 +148,29 @@ class OfflineWebBuildTest {
     @Test
     fun hostSendsGuestsToThePublishedSiteWhenNoCopyIsKept() {
         val dir = Files.createTempDirectory("mcg_offline_web").toFile()
-        val store = storeFor(dir) { emptyMap() }
-        val (server, port) = startServer(store)
         try {
-            get(port, "/play/join/?c=ABC123").let {
-                assertEquals(302, it.responseCode)
-                assertEquals(PUBLISHED_WEB_BUILD_URL + "join/?c=ABC123", it.getHeaderField("Location"))
+            val store = storeFor(dir) { emptyMap() }
+            val (server, port) = startServer(store)
+            try {
+                get(port, "/play/join/?c=ABC123").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals(PUBLISHED_WEB_BUILD_URL + "join/?c=ABC123", it.getHeaderField("Location"))
+                }
+                get(port, "/play/").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals(PUBLISHED_WEB_BUILD_URL, it.getHeaderField("Location"))
+                }
+                get(port, "/play").let {
+                    assertEquals(301, it.responseCode)
+                    assertEquals("/play/", it.getHeaderField("Location"))
+                }
+                assertEquals(404, get(port, "/play/%2e%2e/secret").responseCode)
+                // The lightweight page at "/" is unchanged.
+                assertEquals(200, get(port, "/").responseCode)
+            } finally {
+                server.stop()
             }
-            get(port, "/play/").let {
-                assertEquals(302, it.responseCode)
-                assertEquals(PUBLISHED_WEB_BUILD_URL, it.getHeaderField("Location"))
-            }
-            get(port, "/play").let {
-                assertEquals(301, it.responseCode)
-                assertEquals("/play/", it.getHeaderField("Location"))
-            }
-            assertEquals(404, get(port, "/play/%2e%2e/secret").responseCode)
-            // The lightweight page at "/" is unchanged.
-            assertEquals(200, get(port, "/").responseCode)
         } finally {
-            server.stop()
             dir.deleteRecursively()
         }
     }
@@ -162,25 +178,93 @@ class OfflineWebBuildTest {
     @Test
     fun hostServesTheKeptCopyWithNoInternet() {
         val dir = Files.createTempDirectory("mcg_offline_web").toFile()
-        val files = site(mapOf("index.html" to "<html>full</html>".toByteArray(), "cardgames.wasm" to ByteArray(200_000) { it.toByte() }))
-        val store = storeFor(dir) { files }
-        store.download()
-        val (server, port) = startServer(store)
         try {
-            get(port, "/play/").let {
-                assertEquals(200, it.responseCode)
-                assertTrue(it.contentType.startsWith("text/html"))
-                assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
+            val files = site(mapOf("index.html" to "<html>full</html>".toByteArray(), "cardgames.wasm" to ByteArray(200_000) { it.toByte() }))
+            val store = storeFor(dir) { files }
+            store.download()
+            val (server, port) = startServer(store)
+            try {
+                // The entry page is pinned to the kept copy's generation; the query comes along.
+                get(port, "/play/join/?c=ABC").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals("/play/g1/join/?c=ABC", it.getHeaderField("Location"))
+                }
+                get(port, "/play/g1/").let {
+                    assertEquals(200, it.responseCode)
+                    assertTrue(it.contentType.startsWith("text/html"))
+                    assertEquals("<html>full</html>", it.inputStream.readBytes().decodeToString())
+                }
+                get(port, "/play/g1/cardgames.wasm").let {
+                    assertEquals(200, it.responseCode)
+                    assertEquals("application/wasm", it.contentType)
+                    assertEquals(200_000, it.inputStream.readBytes().size)
+                }
+                assertEquals(404, get(port, "/play/g1/nope.js").responseCode)
+                assertNotNull(store.keptManifest())
+            } finally {
+                server.stop()
             }
-            get(port, "/play/cardgames.wasm").let {
-                assertEquals(200, it.responseCode)
-                assertEquals("application/wasm", it.contentType)
-                assertEquals(200_000, it.inputStream.readBytes().size)
-            }
-            assertEquals(404, get(port, "/play/nope.js").responseCode)
-            assertNotNull(store.keptManifest())
         } finally {
-            server.stop()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aPageLoadedBeforeAnUpdateKeepsGettingItsOwnReleasesScripts() {
+        val dir = Files.createTempDirectory("mcg_offline_web_gen").toFile()
+        try {
+            var files = site(mapOf("index.html" to "<html>1</html>".toByteArray(), "cardgames.js" to "one".toByteArray()), version = "v1")
+            val store = storeFor(dir) { files }
+            store.download()
+            val (server, port) = startServer(store)
+            try {
+                assertEquals("/play/g1/", get(port, "/play/").getHeaderField("Location"))
+                // An update lands while a browser is between its entry page and its scripts.
+                files = site(mapOf("index.html" to "<html>2</html>".toByteArray(), "cardgames.js" to "two".toByteArray()), version = "v2")
+                store.download()
+                assertEquals("the old page still gets its own script", "one", get(port, "/play/g1/cardgames.js").inputStream.readBytes().decodeToString())
+                assertEquals("/play/g2/", get(port, "/play/").getHeaderField("Location"))
+                assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
+                // Two updates on, the first release is gone: its page starts again on the current one,
+                // but its scripts are refused rather than mixed with another release's page.
+                files = site(mapOf("index.html" to "<html>3</html>".toByteArray(), "cardgames.js" to "three".toByteArray()), version = "v3")
+                store.download()
+                get(port, "/play/g1/").let {
+                    assertEquals(302, it.responseCode)
+                    assertEquals("/play/", it.getHeaderField("Location"))
+                }
+                assertEquals(410, get(port, "/play/g1/cardgames.js").responseCode)
+                assertEquals("two", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
+            } finally {
+                server.stop()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aDeletedCopysGenerationNumberIsNeverHandedOutAgain() {
+        val dir = Files.createTempDirectory("mcg_offline_web_regen").toFile()
+        try {
+            var files = site(mapOf("index.html" to "<html>A</html>".toByteArray(), "cardgames.js" to "A".toByteArray()), version = "vA")
+            val store = storeFor(dir) { files }
+            store.download()
+            assertEquals("1", store.currentGeneration())
+            assertTrue(store.delete())
+            files = site(mapOf("index.html" to "<html>B</html>".toByteArray(), "cardgames.js" to "B".toByteArray()), version = "vB")
+            // A new store over the same folder, as after an app restart.
+            val again = storeFor(dir) { files }
+            again.download()
+            assertEquals("2", again.currentGeneration())
+            val (server, port) = startServer(again)
+            try {
+                assertEquals("a page of the deleted release doesn't get B's script", 410, get(port, "/play/g1/cardgames.js").responseCode)
+                assertEquals("B", get(port, "/play/g2/cardgames.js").inputStream.readBytes().decodeToString())
+            } finally {
+                server.stop()
+            }
+        } finally {
             dir.deleteRecursively()
         }
     }
@@ -216,7 +300,9 @@ class OfflineWebBuildTest {
             worker.join(5_000)
             assertTrue(failure is IOException)
             assertNull(store.keptManifest())
-            assertTrue(dir.listFiles().orEmpty().all { it.isDirectory && it.listFiles().isNullOrEmpty() })
+            // Only the generation counter stays, so a later copy never reuses a number.
+            assertTrue(dir.listFiles().orEmpty().filter { it.name != "offline-web-generation.txt" }
+                .all { it.isDirectory && it.listFiles().isNullOrEmpty() })
         } finally {
             release.countDown()
             dir.deleteRecursively()

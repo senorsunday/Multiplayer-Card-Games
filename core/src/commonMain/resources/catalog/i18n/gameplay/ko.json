@@ -636,13 +636,24 @@
     "legendStandard": "기본 규칙",
     "tiltHeading": "밸런스 조정",
     "openHandsTitle": "오픈 핸드",
-    "openHandsSubtitle": "모두 손패를 공개하고 플레이합니다. 운은 줄고 전략은 늘며 블러핑은 없습니다.",
     "weakHandRedealTitle": "가망 없는 패 다시 돌리기",
     "weakHandRedealSubtitle": "에이스, 그림 카드, 조커가 하나도 없는 패가 있으면 플레이 전에 다시 섞습니다. 운이 줄어듭니다.",
     "timerHint": "턴 타이머는 속도를 더합니다. 시간이 짧을수록 더 중요해집니다.",
     "turnTimerFormat": "%1$d초 턴 타이머",
     "openHandNote": "공개된 패",
     "redealLogFormat": "가망 없는 패: 다시 섞음 (%1$d회)",
-    "slapPatternsFormat": "슬랩 패턴: %1$d"
+    "slapPatternsFormat": "슬랩 패턴: %1$d",
+    "filterHeading": "밸런스",
+    "shortValueFormat": "%1$s %2$d",
+    "summarySeparator": " · ",
+    "adjustedNote": "하우스 룰로 바뀜",
+    "showDetails": "자세히 보기",
+    "hideDetails": "자세히 숨기기",
+    "miniChartKey": "각 게임의 작은 차트는 위쪽이 운이고, 시계 방향으로 전략, 속도, 블러핑입니다.",
+    "rangeFormat": "%1$s %2$d–%3$d",
+    "rangeHint": "각 막대의 양 끝을 끌어 최솟값과 최댓값을 정하세요.",
+    "openHandsSubtitle_minor": "모든 손패가 공개됩니다. 이 게임은 손패 영향이 적어 거의 그대로입니다: 운이 조금 줄어듭니다.",
+    "openHandsSubtitle_major": "모든 손패가 공개되어 처음 하는 사람이 다른 사람의 플레이를 볼 수 있습니다. 운은 줄고 계획이 늘어납니다: 짐작할 것이 없습니다.",
+    "openHandsSubtitle_breaks": "모든 손패가 공개됩니다. 이 게임은 숨긴 카드가 핵심이라 게임이 성립하지 않습니다: 연습용으로만 쓰세요."
   }
 }

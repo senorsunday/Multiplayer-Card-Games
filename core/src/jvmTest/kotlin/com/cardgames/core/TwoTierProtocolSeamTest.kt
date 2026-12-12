@@ -74,13 +74,13 @@ class TwoTierProtocolSeamTest {
         sessions.forEach { assertEquals(communityCard, it.publicRevealedSlotToCard[2]) }
         assertEquals(communityCard, spectator.publicRevealedSlotToCard[2])
 
-        // Private Card Passing (Hearts pass): Seat 0 passes slot 0 to Seat 1
-        sessions[0].passSlotPrivately(0, profiles[1].publicKeyHex)
-        // Seats 2 & 3 also release slot 0 to Seat 1
-        sessions[2].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
-        sessions[3].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
-        assertEquals(card0, sessions[1].myPrivateHandSlotToCard[0])
-        assertNull(sessions[0].myPrivateHandSlotToCard[0])
+        // Private Card Passing is disabled with passSlotPrivately (see TwoTierSession); restore this
+        // check when it comes back with delivery confirmation.
+        // sessions[0].passSlotPrivately(0, profiles[1].publicKeyHex)
+        // sessions[2].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
+        // sessions[3].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
+        // assertEquals(card0, sessions[1].myPrivateHandSlotToCard[0])
+        // assertNull(sessions[0].myPrivateHandSlotToCard[0])
         assertTrue(spectator.myPrivateHandSlotToCard.isEmpty())
 
         // Unshown Folded Hand secrecy: Seat 0 folds slot 1 -> refuses public key release
@@ -114,14 +114,17 @@ class TwoTierProtocolSeamTest {
 
         // Star topology routed through Host (profiles[0]) for >10 players
         val hub = InMemoryTransportHub(starHostPeerId = profiles[0].publicKeyHex)
+        // Each device works out the deck size from the synced rules on its own, as an app would.
+        val fullPack: (Ruleset, List<Seat>) -> Int? = { _, _ -> 52 }
         val sessions = profiles.map { p ->
-            CardTableSession(p, hub.createTransport(p.publicKeyHex), isSpectator = false, rng = rng)
+            CardTableSession(p, hub.createTransport(p.publicKeyHex), isSpectator = false, rng = rng, deckSizeFor = fullPack)
         }
         val spectator = CardTableSession(
             spectatorProfile,
             hub.createTransport(spectatorProfile.publicKeyHex),
             isSpectator = true,
-            rng = rng
+            rng = rng,
+            deckSizeFor = fullPack
         )
 
         val seats = profiles.mapIndexed { idx, p -> Seat(idx, p.publicKeyHex, p.displayName) }
@@ -160,7 +163,7 @@ class TwoTierProtocolSeamTest {
         assertTrue(spectator.myPrivateHandSlotToCard.isEmpty())
         assertEquals(4, spectator.publicRevealedSlotToCard.size)
 
-        // Post-Deal signed audit passes on every Seat and Spectator
+        // Post-Deal signed audit passes on every Seat and Spectator that knows the table's deck
         sessions[0].hostPublishPostDealAudit()
         sessions.forEach { assertEquals(true, it.lastAuditPassed) }
         assertEquals(true, spectator.lastAuditPassed)
@@ -410,11 +413,10 @@ class TwoTierProtocolSeamTest {
         listOf(host, guest, eve).forEach { assertEquals("true", it.ruleset?.houseRules?.get("jokers")) }
 
         // 3. HostDealtAudit rejects a deck commitment containing duplicate card IDs
-        val (dupCommit, dupReveal) = HostDealtAudit.createCommitment(pHost, "deal-dup", listOf(0, 1, 1, 3), rng)
-        assertFalse(
-            "HostDealtAudit must reject duplicate card IDs in deckOrder",
-            HostDealtAudit.verifyPostDealAudit(dupCommit, dupReveal, mapOf(0 to 0))
-        )
+        // (the host can't even sign one; verification also rejects a duplicate deck it receives)
+        assertThrows(IllegalArgumentException::class.java) {
+            HostDealtAudit.createCommitment(pHost, "deal-dup", listOf(0, 1, 1, 3), rng)
+        }
 
         // 4. During a live private-shuffling deal, forged final LockSlotsPass messages must not replace the locked deck.
         assertEquals(FairPlayMode.PRIVATE_SHUFFLING, guest.fairPlayMode)

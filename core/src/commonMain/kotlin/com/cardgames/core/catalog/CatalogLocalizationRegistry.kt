@@ -89,15 +89,17 @@ object CatalogLocalizationRegistry {
         bundleCache[lang]?.let { return it }
         val text = readCoreResource("catalog/i18n/$lang.json")
             ?: if (lang != "en") return loadBundle("en") else null
-        val parsed = if (text != null) {
-            parseBundleJson(text, lang)
-        } else {
-            // Fallback synthesis directly from DefaultFamilyRegistry if resources are absent
-            buildEnglishBundle(DefaultFamilyRegistry.create())
+        if (text == null) {
+            // Synthesized from DefaultFamilyRegistry while the resource is absent. Kept apart from the
+            // cache, so the real catalog replaces it once it arrives (the browser fetches it late).
+            return synthesizedEnglish ?: buildEnglishBundle(DefaultFamilyRegistry.create()).also { synthesizedEnglish = it }
         }
+        val parsed = parseBundleJson(text, lang)
         bundleCache[lang] = parsed
         return parsed
     }
+
+    private var synthesizedEnglish: CatalogLocalizationBundle? = null
 
     fun resolvePreset(presetId: String, localeTag: String = "en"): LocalizedPresetText? {
         val base = loadBundle("en").presets[presetId]

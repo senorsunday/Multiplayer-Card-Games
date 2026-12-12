@@ -78,8 +78,7 @@ class Pr1bMultiplayerSyncFixesTest {
             matchId = "star-m1",
             preset = preset,
             ruleset = preset.defaultRuleset,
-            seats = seats,
-            initialDealSeed = 1234L
+            seats = seats
         )
 
         // 1. Host proposes a house rule, Guest 1 approves -> majority (2/3) reached and forwarded to Guest 2

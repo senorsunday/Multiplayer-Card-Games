@@ -128,7 +128,7 @@ abstract class TableSession(val profile: PlayerProfile) {
             timerKey = null
             return null
         }
-        val key = "${controller.dealNumber}:${controller.currentActionHistory().size}:${snap.activeSeatIndex}"
+        val key = "${controller.dealNumber}:${controller.currentActionCount()}:${snap.activeSeatIndex}"
         if (key != timerKey) {
             timerKey = key
             timerStartMs = nowMs
@@ -184,6 +184,8 @@ class HubSession(
     var relayRoomCode by mutableStateOf<String?>(null)
         private set
     var relayError by mutableStateOf<String?>(null)
+    /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
+    var joinNotice by mutableStateOf<String?>(null)
         private set
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
     val rtcOffers = linkedMapOf<Int, String>()
@@ -332,6 +334,9 @@ class HubSession(
     }
 
     fun requestSwitch(seat: Int, to: ConnectionKind): String? {
+        if (seat in unprovenOwners && needsProvenKey(to)) {
+            return "${seatName(seat)} joined by direct invite, which doesn't prove their key. Send them a new direct invite, or let someone else take this Seat first."
+        }
         val snap = controller.snapshot()
         val ev = switcher.requestSwitch(
             seat, to,
@@ -343,21 +348,63 @@ class HubSession(
         return (ev as? ConnectionEvent.SwitchRefused)?.reason?.message
     }
 
+    /** Seats whose Player's key came from a direct invite's greeting, which doesn't prove it. */
+    private val unprovenOwners = mutableSetOf<Int>()
+
+    /** Connections that hand a Seat to its Player by key: the room code's signed key exchange, or signed turn codes. */
+    private fun needsProvenKey(kind: ConnectionKind): Boolean =
+        kind == ConnectionKind.RELAY_ROOM_CODE || kind.cadence == com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN
+
+    /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
+    fun hasPlayer(seat: Int): Boolean = seat in seatOwner
+
+    /**
+     * Lets someone else take [seat]: the Player who had it is dropped from its connection and the
+     * next person to join it becomes its Player. Only the Hub decides this, never a connection change.
+     */
+    fun releaseSeat(seat: Int) {
+        seatOwner.remove(seat) ?: return
+        unprovenOwners -= seat
+        joinNotice = null
+        relay.linkFor(seat)?.let { key ->
+            // The Seat's link is going: count it as a disconnect (a hold, or the all-away pause) before
+            // the binding that lets the disconnect find its Seat is gone.
+            if (key in greeted) handle(switcher.onDisconnected(seat, Browser.nowMs()))
+            // Tell a room-code Guest its Seat is gone, so it leaves the room and frees its place there.
+            if (key.startsWith("relay:")) relayLink?.send(key.removePrefix("relay:"), TableMessage.SeatBotTakeover(controller.matchId, -1, false))
+            greeted -= key
+            relay.unbind(key)
+        }
+        rtcLinks.remove(seat)?.close()
+        rtcOffers.remove(seat)
+        val kind = switcher.currentConnections()[seat]
+        if (kind != null && !kind.isLocal) awaitingFirstJoin += seat
+        changed()
+    }
+
     fun letAiHold(seat: Int, holding: Boolean) {
+        // Holding is separate from joining: give the Seat back and it waits for its Player again.
         controller.setSeatBotTakeover(seat, holding)
-        if (holding) awaitingFirstJoin -= seat
         broadcastViews()
         changed()
     }
 
     private fun handle(events: List<ConnectionEvent>) {
+        // Every live Guest sees a switch's effects (a bot hold lifted, a Seat now local) right away.
+        if (events.any { it is ConnectionEvent.SwitchApplied || it is ConnectionEvent.SeatResumed }) {
+            try { handleEach(events) } finally { broadcastViews() }
+        } else handleEach(events)
+    }
+
+    private fun handleEach(events: List<ConnectionEvent>) {
         for (ev in events) when (ev) {
             is ConnectionEvent.SwitchApplied -> {
                 // The Seat's old link no longer speaks for it.
-                relay.linkFor(ev.seatIndex)?.let { relay.unbind(it) }
+                relay.linkFor(ev.seatIndex)?.let { greeted -= it; relay.unbind(it) }
                 rtcLinks.remove(ev.seatIndex)?.close()
                 rtcOffers.remove(ev.seatIndex)
-                seatOwner.remove(ev.seatIndex)
+                // The Seat keeps its Player: on the new connection only the same key gets its view.
+                // Giving the Seat to someone else is the Hub's own choice ([releaseSeat]).
                 // An AI that held the Seat on its old connection stops: the Seat waits for its Player.
                 controller.setSeatBotTakeover(ev.seatIndex, false)
                 if (ev.to.isLocal) {
@@ -416,6 +463,11 @@ class HubSession(
             val linkKey = linkKey(link, peerId)
             val seat = relay.seatFor(linkKey) ?: return
             handle(switcher.onDisconnected(seat, Browser.nowMs()))
+            // A Player who comes back greets again, and that greeting reports them connected (it keeps the
+            // Seat's owner). Until then the link sends no moves.
+            greeted -= linkKey
+            // A direct invite's channel can't be reused: retire it so Connections offers a fresh one.
+            if (link is RtcLink) retireRtcInvite(seat, link)
             changed()
         }
 
@@ -447,9 +499,10 @@ class HubSession(
 
     /**
      * Room size: the Hub plus every human Seat, since any of them may switch to the room code
-     * mid-match. Sizing for all of them up front means a switch never finds the room full.
+     * mid-match, plus one spare place: a Player the Hub let go leaves the room a moment after the
+     * notice, and whoever takes their Seat may join before that. Joining guests also retry a full room.
      */
-    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 1).coerceIn(2, 32)
+    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2).coerceIn(2, 32)
 
     fun relaySafetyCode(seat: Int): String? {
         val owner = seatOwner[seat] ?: return null
@@ -466,8 +519,23 @@ class HubSession(
             else relayError = "This browser couldn't create a WebRTC invite"
             changed()
         }
+        // ICE failed or the reply never opened a channel: let the Hub make a new invite.
+        link.onAttemptFailed = {
+            retireRtcInvite(seat, link)
+            relayError = "The direct invite couldn't connect. Create a new invite and try again."
+            changed()
+        }
         rtcLinks[seat] = link
         relay.bind(link.linkId, seat)
+    }
+
+    /** Drops [seat]'s direct invite [link] (if it is still the current one), so a new one can be made. */
+    private fun retireRtcInvite(seat: Int, link: RtcLink) {
+        greeted -= link.linkId
+        if (rtcLinks[seat] !== link) return
+        rtcLinks.remove(seat)
+        rtcOffers.remove(seat)
+        link.close()
     }
 
     fun completeRtcInvite(seat: Int, answer: String, onResult: (Boolean) -> Unit) {
@@ -483,16 +551,45 @@ class HubSession(
                     link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
                     return
                 }
-                if (link is RtcLink) link.remotePeerId = message.peerId
-                seatOwner.getOrPut(seat) { message.peerId }
+                if (key in greeted) {
+                    // A link names its Player once, when the Hub admits it; a later greeting can't
+                    // change who owns the Seat. It only asks for the view again.
+                    sendView(link, peerId, seat, force = true)
+                    return
+                }
+                if (link is RtcLink) {
+                    // A direct invite is the Hub's own choice of who plays the Seat: it made the invite
+                    // for this Seat and pasted this answer back. Whoever answered is now its Player.
+                    val previous = seatOwner[seat]
+                    // Said even when the claimed key matches: a greeting can claim any key.
+                    if (previous != null) {
+                        joinNotice = "${seatName(seat)}'s Seat is now played by whoever answered its direct invite."
+                    }
+                    link.remotePeerId = message.peerId
+                    seatOwner[seat] = message.peerId
+                    // That key is only claimed: nothing proved the answerer holds it. It labels the
+                    // Seat's views, but never lets anyone take the Seat on another connection.
+                    unprovenOwners += seat
+                    // A switch queued before this answer, to a connection that hands the Seat over by key,
+                    // can't go ahead on a claimed key: it is cancelled before it changes anything.
+                    switcher.pendingSwitchFor(seat)?.takeIf { needsProvenKey(it) }?.let { to ->
+                        switcher.cancelPending(seat, Browser.nowMs())
+                        joinNotice = "${seatName(seat)}'s switch to ${to.label} was cancelled: a direct invite doesn't prove who they are. Send them a new invite, or let someone else take this Seat first."
+                    }
+                } else {
+                    seatOwner.getOrPut(seat) { message.peerId }
+                }
+                greeted += key
                 renameSeat(seat, message.displayName)
                 awaitingFirstJoin -= seat
                 handle(switcher.onConnected(seat, Browser.nowMs()))
                 sendView(link, peerId, seat, force = true)
                 changed()
             }
-            is TableMessage.SeatMove -> acceptRemoteMove(key, link, peerId, message)
-            is TableMessage.ResyncRequest -> relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
+            // Moves and views only for a link that has greeted the Hub: a direct invite's channel is
+            // bound to its Seat when the invite is made, before anyone has answered it.
+            is TableMessage.SeatMove -> if (key in greeted) acceptRemoteMove(key, link, peerId, message)
+            is TableMessage.ResyncRequest -> if (key in greeted) relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
             else -> Unit
         }
     }
@@ -501,7 +598,7 @@ class HubSession(
     private fun claimSeatFor(link: PeerLink, transportPeer: String, helloPeerId: String): Int? {
         if (link !is RelayLink || transportPeer != helloPeerId) return null
         val relaySeats = switcher.currentConnections().filterValues { it == ConnectionKind.RELAY_ROOM_CODE }.keys.sorted()
-        val seat = relaySeats.firstOrNull { seatOwner[it] == helloPeerId }
+        val seat = relaySeats.firstOrNull { seatOwner[it] == helloPeerId && it !in unprovenOwners }
             ?: relaySeats.firstOrNull { it !in seatOwner && relay.linkFor(it) == null }
             ?: return null
         relay.bind(linkKey(link, transportPeer), seat)
@@ -515,8 +612,8 @@ class HubSession(
         // A guest may start the next Deal only once this one is over, and only from the position it
         // saw end, so a stale request can't skip a later Deal.
         when (RemoteMoveGate.check(controller, move.seatIndex, move.encodedAction, move.sequenceNumber)) {
-            RemoteMoveGate.Verdict.IGNORE -> return
-            RemoteMoveGate.Verdict.RESYNC -> {
+            // A refused move still answers with the current view, so the Guest's mirror stops waiting.
+            RemoteMoveGate.Verdict.IGNORE, RemoteMoveGate.Verdict.RESYNC -> {
                 relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
                 return
             }
@@ -524,9 +621,9 @@ class HubSession(
         }
         val before = controller.dealNumber
         // The Hub shuffles the next Deal itself: a Guest that chose the shuffle would know every hand.
-        val action = if (move.encodedAction.startsWith("ACT:${move.seatIndex}:NEXT_DEAL")) {
-            "ACT:${move.seatIndex}:NEXT_DEAL:${nonZeroSeed()}"
-        } else move.encodedAction
+        // The gate accepted this parse, so the engine runs exactly what was checked.
+        val parsed = RemoteMoveGate.parse(move.encodedAction) ?: return
+        val action = parsed.forHub(hubSeed = nonZeroSeed())
         val ok = controller.applySerializedAction(action)
         if (!ok) {
             // The Guest waits for an answer before it can move again.
@@ -544,12 +641,17 @@ class HubSession(
             broadcastViews()
             return
         }
-        broadcastViews()
+        // Switches that reached their Safe Point apply first, so the views sent show them.
         applyReachedSafePoints(Browser.nowMs())
+        broadcastViews()
     }
+
+    /** Links (by [linkKey]) whose Player has greeted the Hub; only they get views and send moves. */
+    private val greeted = mutableSetOf<String>()
 
     private fun forEachLinkedPeer(block: (PeerLink, String, Int) -> Unit) {
         for ((key, seat) in relay.linkedSeats()) {
+            if (key !in greeted) continue
             if (key.startsWith("relay:")) {
                 val link = relayLink ?: continue
                 val peer = key.removePrefix("relay:")
@@ -686,7 +788,7 @@ class GuestSession(
         if (seat != mySeat) return "You can only move for your own Seat."
         if (!connected) return "Reconnecting to the host…"
         val deal = controller.dealNumber
-        val before = controller.currentActionHistory().size
+        val before = controller.currentActionCount()
         val reason = apply()
         if (reason != null) return reason
         val history = controller.currentActionHistory()
@@ -707,14 +809,22 @@ class GuestSession(
                 changed()
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
-                banner = "The host has no free Seat for you."
+                // The Hub gave this Seat to someone else: leave, so the room has a place for them.
+                banner = "The host gave your Seat to someone else."
+                released = true
+                connected = false
+                link.close()
                 changed()
             }
             else -> Unit
         }
     }
 
+    /** The Hub gave this Seat to someone else; a later disconnect is that, not a lost connection. */
+    private var released = false
+
     fun onDisconnected() {
+        if (released) return
         connected = false
         banner = "Lost the connection to the host. Your Seat is held for a minute; rejoin with the same invite."
         changed()

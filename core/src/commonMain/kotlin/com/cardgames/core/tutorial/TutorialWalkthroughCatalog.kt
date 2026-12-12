@@ -142,7 +142,14 @@ object GameTutorialCatalog {
             estimatedMinutes = bp.estimatedMinutes,
             difficultyLabel = difficulty,
             deckAndSetupOverview = deckOverview,
-            steps = steps,
+            // For a stand-in, the rule steps describe the native game for reference; every later step repeats
+            // which game the practice table (and the guided deal) actually plays like.
+            steps = if (practiceNotice == null) steps else steps.map { st ->
+                if (st.stepNumber == 1) st else st.copy(
+                    coachTip = "$practiceNotice\n\n${st.coachTip}",
+                    practicePrompt = st.practicePrompt?.let { "$it\n$practiceNotice" }
+                )
+            },
             commonMistakes = bp.commonMistakes,
             recommendedLearnerOverlay = recommendedOverlayFor(preset)
         )
