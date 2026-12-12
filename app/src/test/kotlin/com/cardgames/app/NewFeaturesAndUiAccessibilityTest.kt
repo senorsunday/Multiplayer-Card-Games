@@ -81,6 +81,46 @@ class NewFeaturesAndUiAccessibilityTest {
     }
 
     @Test
+    fun aTakeoverTimerThatFiresDuringASeatReassignmentSeesTheNewOwner() {
+        val hub = InMemoryTransportHub()
+        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
+        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
+        var timer: (() -> Unit)? = null
+        hostCoord.scheduleAfter = { _, task -> timer = task; {} }
+        var takeovers = 0
+        hostCoord.onBotTakeoverReceived = { if (it.botHolding) takeovers++ }
+
+        val spades = registry.getPreset("spades")!!
+        val roomCode = hostCoord.hostRoom(spades, spades.defaultRuleset, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
+        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
+        val seats = listOf(
+            Seat(0, "host-key", "HostAlice"), Seat(1, "ai-1", "Bot1", isAi = true),
+            Seat(2, "guest-key", "GuestBob"), Seat(3, "ai-3", "Bot3", isAi = true)
+        )
+        hostCoord.broadcastLobbyStart("match-1", spades, spades.defaultRuleset, seats)
+        hub.simulateDisconnect("guest-key")
+        val fire = requireNotNull(timer) { "Bob's drop starts the reconnect grace" }
+
+        // The Hub moves Seat 2 to another connection while Bob's grace runs out on another thread.
+        val reassigning = java.util.concurrent.CountDownLatch(1)
+        val timerThread = Thread {
+            reassigning.await()
+            fire()
+        }
+        timerThread.start()
+        hostCoord.withTakeoverLock {
+            reassigning.countDown()
+            Thread.sleep(150) // the timer is now waiting for the lock, not deciding
+            hostCoord.updateActiveMatchContext("match-1", seats.map { if (it.seatIndex == 2) it.copy(peerId = "seat-2-waiting") else it })
+        }
+        timerThread.join(5_000)
+        assertEquals("the timer must see the Seat's new owner", 0, takeovers)
+        assertFalse(2 in hostCoord.roomState.value.botHeldSeats)
+    }
+
+    @Test
     fun endToEndP2pSpectatorReadyChecksDropInVotingResyncAndSwitchGame() {
         val hub = InMemoryTransportHub()
         val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")

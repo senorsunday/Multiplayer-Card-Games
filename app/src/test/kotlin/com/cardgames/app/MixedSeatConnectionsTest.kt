@@ -147,6 +147,23 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun anUnfitClaimDoesNotTakeAnotherGuestsClaimedSeat() {
+        val hub = MixedSeatHub(
+            mapOf(
+                0 to ConnectionKind.PASS_AND_PLAY,
+                1 to ConnectionKind.SAME_WIFI,
+                2 to ConnectionKind.SAME_WIFI
+            ),
+            PlayTempo.TURN_BASED
+        )
+        // Ann claimed the Local Seat 0, which a Wi-Fi device can't take; Ben claimed Seat 2.
+        assertNull("A claim that doesn't fit binds nothing", hub.bindLivePeer("ann", TransportChannelKind.LOCAL_LAN, preferredSeat = 0, fallback = false))
+        assertEquals(2, hub.bindLivePeer("ben", TransportChannelKind.LOCAL_LAN, preferredSeat = 2, fallback = false))
+        // Ann then takes what's left on her connection.
+        assertEquals(1, hub.bindLivePeer("ann", TransportChannelKind.LOCAL_LAN))
+    }
+
+    @Test
     fun browserPlayersFromTheLobbyDontLeaveTheirSeatsWaiting() {
         val hub = MixedSeatHub(
             mapOf(

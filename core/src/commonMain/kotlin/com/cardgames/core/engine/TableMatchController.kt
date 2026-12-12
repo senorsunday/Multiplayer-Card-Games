@@ -267,11 +267,13 @@ class TableMatchController(
             field = value
             lastHumanSeatViewed = screenSeatOr(viewedBefore)
             if (awaitingHandoffSeat?.let { !isScreenSeat(it) } == true) awaitingHandoffSeat = null
-            // The Seat on show left this screen and another Local Seat takes its place: that Player
-            // confirms the handoff before their hand appears, even while a remote Seat is on turn.
-            if (old != null && viewedBefore in old && lastHumanSeatViewed != viewedBefore &&
-                isScreenSeat(lastHumanSeatViewed) && playMode == PlayMode.PASS_AND_PLAY && !isDealComplete()
-            ) {
+            // The Seat on show left this screen and another Local Seat takes its place, or a screen
+            // that showed no Seat now shows one: that Player confirms the handoff before their hand
+            // appears, even while a remote Seat is on turn.
+            val newOnScreen = old != null && (
+                (viewedBefore in old && lastHumanSeatViewed != viewedBefore) || lastHumanSeatViewed !in old
+            )
+            if (newOnScreen && isScreenSeat(lastHumanSeatViewed) && playMode == PlayMode.PASS_AND_PLAY && !isDealComplete()) {
                 awaitingHandoffSeat = lastHumanSeatViewed
             }
             updatePrivacyHandoffIfNeeded()
@@ -379,6 +381,9 @@ class TableMatchController(
 
     /** How many moves [currentActionHistory] holds, without building it. */
     fun currentActionCount(): Int = mirror?.let { it.position + it.pending.size } ?: dealActionHistory.size
+
+    /** On a Guest's table, the moves sent to the Hub that its latest Seat View doesn't show yet. */
+    fun pendingMirrorMoves(): List<String> = mirror?.pending?.toList().orEmpty()
 
     /** On a Guest's table, the Hub position its latest Seat View showed; null on a table that runs the deal. */
     val seatViewPosition: Int? get() = mirror?.position
@@ -3553,6 +3558,21 @@ class TableMatchController(
     }
 
     companion object {
+        /**
+         * How many cards a Deal of [ruleset] at a [seatCount]-seat table uses, worked out the same way
+         * [startNewDeal] builds the deck. A Guest audits a Host-Dealt reveal against this rather than a
+         * size the Host claims. Null when the preset is unknown or no deck fits.
+         */
+        fun dealDeckSize(registry: com.cardgames.core.catalog.FamilyRegistry, ruleset: Ruleset, seatCount: Int): Int? {
+            val preset = registry.getPreset(ruleset.presetId) ?: return null
+            return runCatching {
+                val (perSeat, reserve, copies) = deckSizingFor(preset, ruleset, seatCount)
+                DeckScaler.buildScaledDeck(
+                    ruleset.deckSystemId, seatCount, perSeat, reserve, copies, AdventurousHouseRules.parseCustomSuits(ruleset)
+                ).cards.size
+            }.getOrNull()
+        }
+
         /**
          * Cards each seat needs, reserve cards, and any explicit deck-copy count for a [preset] / [ruleset]
          * table of [n] seats (the sizing [DeckScaler] must satisfy when a deal starts).

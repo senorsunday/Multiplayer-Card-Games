@@ -92,9 +92,6 @@ class SeatViewTest {
         // With two packs a hidden card's twin may have been played and named; then names prove nothing.
         val twinPacks = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
             .any { it.copyIndex > 0 }
-        // What's public comes from the Hub's own Spectator snapshot, not from the views under test.
-        val reference = hub.snapshot(defaultViewerSeat = 0, isSpectator = true, forceViewerSeat = true)
-        val referenceText = reference.allText()
         for (other in hub.seats.indices) {
             val otherView = hub.snapshot(defaultViewerSeat = other, forceViewerSeat = true)
             // A snapshot leaves its own viewing Seat out of the shown cards, so ask from another Seat.
@@ -116,14 +113,14 @@ class SeatViewTest {
                 assertTrue("$where: Seat $other's ${leaked.map { it.code }} shown to viewer $viewer", leaked.isEmpty())
                 // A hidden card's name in the text, unless a public card or the viewer's own has that name too.
                 val publicNames = (public + (if (viewer == 1) guest.handCards else emptyList())).map { it.displayName }.toSet() + everPublic
-                // A hidden card a view names must be named in the Hub's own public reference too
-                // (a card played earlier, say). Both the Guest's and the Spectator's text are checked.
+                // Only public card history and the Guest's own hand may name a hidden card: the Hub's
+                // Spectator text is not proof, since the views are built from it. Both views' text is checked.
                 val viewText = if (viewer == 1) guestText else spectatorText
                 fun names(text: String, name: String) = Regex("(?<!\\w)${Regex.escape(name)}(?!\\w)").containsMatchIn(text)
                 // Decks with twin cards (Pinochle, two packs) can name a played twin; only unique names count.
                 val named = if (twinPacks) emptyList() else hidden.filter {
                     it.copyIndex == 0 && it.displayName in uniqueNames(it.deckSystemId) &&
-                        it.displayName !in publicNames && names(viewText, it.displayName) && !names(referenceText, it.displayName)
+                        it.displayName !in publicNames && names(viewText, it.displayName)
                 }
                 assertTrue("$where: text names Seat $other's ${named.map { it.displayName }} to viewer $viewer", named.isEmpty())
             }
@@ -139,17 +136,29 @@ class SeatViewTest {
                 assertPrivate(hub, "${preset.id} seed $seed start")
                 // Cards that were ever face up (a Durak pick-up, say) may be named later on.
                 val everPublic = HashSet<String>()
-                fun remember() = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view).let { v ->
+                // Taken from the Hub's own state, never from a view under test: cards it shows face up,
+                // and cards played out of every hand outside a private pass (played and captured in one
+                // move, say, so they never sit on the table).
+                fun remember() = (0..1).forEach { from ->
+                    val v = hub.snapshot(defaultViewerSeat = from, isSpectator = true, forceViewerSeat = true)
                     everPublic += (v.allCards() + v.visibleSeatCards.flatMap { it.cards }).map { it.displayName }
                 }
+                fun allHands() = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
                 remember()
                 // Play the Deal on: Bots move themselves, the human Seats play the Turn Timer's move.
                 var moves = 0
                 while (!hub.isDealComplete() && moves < 80) {
-                    val before = hub.currentActionHistory().size
+                    val before = hub.currentActionCount()
+                    val handsBefore = allHands()
+                    val privatePass = hub.snapshot().phase == TablePhase.PASSING
                     if (!hub.stepAiTurnIfNeeded()) hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
-                    if (hub.currentActionHistory().size == before) break
+                    if (hub.currentActionCount() == before) break
                     moves++
+                    // A card that left the hands without landing in another hand was played out.
+                    if (!privatePass) {
+                        val stillHeld = allHands().map { it.id }.toSet()
+                        everPublic += handsBefore.filter { it.id !in stillHeld }.map { it.displayName }
+                    }
                     if (moves % 5 == 0) assertPrivate(hub, "${preset.id} seed $seed move $moves", everPublic)
                     remember()
                 }

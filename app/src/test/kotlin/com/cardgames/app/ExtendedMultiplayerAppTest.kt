@@ -109,6 +109,32 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
+    fun anOlderHostAttemptsReadySignalCannotCommitOverANewerOne() {
+        val (vm, dir) = newViewModel("Alice")
+        try {
+            val preset = vm.registry.getPreset("spades")!!
+            val seats = listOf(
+                Seat(0, vm.uiState.value.profile.publicKeyHex, "Alice"),
+                Seat(1, "ai-1", "Bot 1", isAi = true),
+                Seat(2, "ai-2", "Bot 2", isAi = true),
+                Seat(3, "ai-3", "Bot 3", isAi = true)
+            )
+            vm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
+            // Two host attempts overlap: LAN first, then Nearby. The LAN host's ready signal arrives late.
+            val lanReady = vm.syncModeCommitterFor(PlayMode.LAN_TCP_P2P)
+            val nearbyReady = vm.syncModeCommitterFor(PlayMode.NEARBY_P2P)
+            lanReady()
+            assertEquals("the older attempt must not commit", PlayMode.SMS_MMS_RCS, vm.uiState.value.activeSyncMode)
+            nearbyReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+            lanReady()
+            assertEquals(PlayMode.NEARBY_P2P, vm.uiState.value.activeSyncMode)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun midMatchSyncModeSwitchAndAsyncTurnExchangePreserveFullState() {
         val (aliceVm, aliceDir) = newViewModel("Alice")
         val (bobVm, bobDir) = newViewModel("Bob")

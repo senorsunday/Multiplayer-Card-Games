@@ -517,7 +517,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
             PageSection("Remote: browser direct invite") {
                 OutlinedTextField(value = offer, onValueChange = {
                     val next = it.trim()
-                    if (next != offer) { answerAttempt++; answerCode = null }
+                    if (next != offer) { answerAttempt++; answerCode = null; status = null }
                     offer = next
                 }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
@@ -662,7 +662,13 @@ fun CodeBlock(title: String, code: String, link: String? = null) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text("Copy") }
-                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { ok -> if (!ok) copied(false) } }) { Text("Share") }
+                OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { result ->
+                    when (result) {
+                        Browser.ShareResult.COPIED -> copied(true)
+                        Browser.ShareResult.FAILED -> copied(false)
+                        Browser.ShareResult.SHARED, Browser.ShareResult.CANCELLED -> Unit
+                    }
+                } }) { Text("Share") }
                 if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
             }
             copyNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
