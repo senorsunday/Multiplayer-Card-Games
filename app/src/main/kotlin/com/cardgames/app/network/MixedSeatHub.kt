@@ -44,6 +44,12 @@ class MixedSeatHub(
     private val browserJoined = mutableSetOf<Int>()
 
     /**
+     * Browser Seats whose Player lost their place when the Browser Host stopped. The table PIN still
+     * lets a browser take them, but a switch to another connection keeps them for their Player.
+     */
+    private val browserLeft = mutableSetOf<Int>()
+
+    /**
      * Seats whose browser Player switched them to another connection. Nobody's key is known to bind
      * them to, so nobody takes them until the Hub lets someone else take the Seat ([releaseSeat]).
      */
@@ -127,6 +133,7 @@ class MixedSeatHub(
     fun markBrowserJoined(seat: Int): Boolean {
         if (connectionOf(seat) != ConnectionKind.WIFI_BROWSER_HOST || seat in heldForItsPlayer) return false
         browserJoined += seat
+        browserLeft -= seat
         return awaiting.remove(seat)
     }
 
@@ -137,6 +144,7 @@ class MixedSeatHub(
     @Synchronized
     fun markBrowserSeatsWaiting(): Boolean {
         val browserSeats = connections().filterValues { it == ConnectionKind.WIFI_BROWSER_HOST }.keys
+        browserLeft += browserSeats.filter { it in browserJoined }
         browserJoined -= browserSeats
         return awaiting.addAll(browserSeats)
     }
@@ -202,9 +210,10 @@ class MixedSeatHub(
     private fun onApplied(ev: ConnectionEvent.SwitchApplied) {
         // A browser Player leaving the Browser Host keeps their Seat, but there is no key to keep it
         // by: it waits for the Hub to hand it on instead of going to whoever joins first.
-        if (ev.from == ConnectionKind.WIFI_BROWSER_HOST && browserJoined.remove(ev.seatIndex) &&
-            seatOwner[ev.seatIndex] == null
-        ) heldForItsPlayer += ev.seatIndex
+        if (ev.from == ConnectionKind.WIFI_BROWSER_HOST) {
+            val hadPlayer = browserJoined.remove(ev.seatIndex) or browserLeft.remove(ev.seatIndex)
+            if (hadPlayer && seatOwner[ev.seatIndex] == null) heldForItsPlayer += ev.seatIndex
+        }
         if (ev.to.cadence == ConnectionCadence.LIVE) {
             awaiting += ev.seatIndex
         } else {
