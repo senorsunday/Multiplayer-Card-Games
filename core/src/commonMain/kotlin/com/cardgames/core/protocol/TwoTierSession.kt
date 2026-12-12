@@ -474,17 +474,19 @@ class CardTableSession(
         transport.broadcast(msg)
     }
 
-    /**
-     * Private Shuffling: passes an owned slot privately to another Seat (Hearts pass / President tax).
-     */
-    fun passSlotPrivately(slotId: Int, recipientPeerId: String) {
-        if (isSpectator) return
-        val dealId = requireNotNull(activeDealId)
-        val peer = requireNotNull(privatePeer)
-        val keyHex = peer.releaseDecryptionKeyForSlot(slotId).toString(16)
-        transport.sendToPeer(recipientPeerId, TableMessage.PassCardKeyShare(dealId, slotId, recipientPeerId, keyHex))
-        myPrivateHandSlotToCard.remove(slotId)
-    }
+    // Private Shuffling pass (Hearts pass / President tax) is disabled: nothing calls it, and live
+    // tables pass cards through Seat Views. Before enabling it, keep the sender's card until the
+    // recipient confirms the slot, and make retries safe if that confirmation is lost (a send to a
+    // disconnected peer is dropped today, which would lose the card).
+    //
+    // fun passSlotPrivately(slotId: Int, recipientPeerId: String) {
+    //     if (isSpectator) return
+    //     val dealId = requireNotNull(activeDealId)
+    //     val peer = requireNotNull(privatePeer)
+    //     val keyHex = peer.releaseDecryptionKeyForSlot(slotId).toString(16)
+    //     transport.sendToPeer(recipientPeerId, TableMessage.PassCardKeyShare(dealId, slotId, recipientPeerId, keyHex))
+    //     myPrivateHandSlotToCard.remove(slotId)
+    // }
 
     /**
      * Marks a Poker/Vying slot as folded so its decryption key is never published.

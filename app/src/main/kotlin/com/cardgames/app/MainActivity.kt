@@ -1241,6 +1241,29 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    // A Player's turn code is signed by a new key (restored or reinstalled app): ask first.
+                    state.pendingKeyChange?.let { change ->
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { viewModel.declinePendingKeyChange() },
+                            title = { Text("${change.displayName} has a new key") },
+                            text = {
+                                Text(
+                                    "This turn code is signed by a key this table doesn't know for ${change.displayName}. " +
+                                        "That happens when their app was restored from a backup or reinstalled. " +
+                                        "Ask ${change.displayName} (by call or in person) to open Profile and read their device ID. " +
+                                        "Accept only if it starts with:\n\n${change.newKeyCode}"
+                                )
+                            },
+                            confirmButton = {
+                                Button(onClick = { viewModel.acceptPendingKeyChange() }) { Text("It matches, accept") }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
+                            }
+                        )
+                    }
+
                     val activeStorageNotice = state.storageNotice
                     if (activeStorageNotice != null) {
                         AlertDialog(

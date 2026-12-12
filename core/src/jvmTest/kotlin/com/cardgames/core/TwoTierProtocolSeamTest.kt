@@ -74,13 +74,13 @@ class TwoTierProtocolSeamTest {
         sessions.forEach { assertEquals(communityCard, it.publicRevealedSlotToCard[2]) }
         assertEquals(communityCard, spectator.publicRevealedSlotToCard[2])
 
-        // Private Card Passing (Hearts pass): Seat 0 passes slot 0 to Seat 1
-        sessions[0].passSlotPrivately(0, profiles[1].publicKeyHex)
-        // Seats 2 & 3 also release slot 0 to Seat 1
-        sessions[2].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
-        sessions[3].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
-        assertEquals(card0, sessions[1].myPrivateHandSlotToCard[0])
-        assertNull(sessions[0].myPrivateHandSlotToCard[0])
+        // Private Card Passing is disabled with passSlotPrivately (see TwoTierSession); restore this
+        // check when it comes back with delivery confirmation.
+        // sessions[0].passSlotPrivately(0, profiles[1].publicKeyHex)
+        // sessions[2].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
+        // sessions[3].releaseSlotPrivatelyTo(0, profiles[1].publicKeyHex)
+        // assertEquals(card0, sessions[1].myPrivateHandSlotToCard[0])
+        // assertNull(sessions[0].myPrivateHandSlotToCard[0])
         assertTrue(spectator.myPrivateHandSlotToCard.isEmpty())
 
         // Unshown Folded Hand secrecy: Seat 0 folds slot 1 -> refuses public key release
