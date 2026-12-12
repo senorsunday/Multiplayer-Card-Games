@@ -2281,6 +2281,8 @@ class AppViewModel(
     }
 
     companion object {
+        /** The longest payload [handleIncomingRawPayload] will look at, in characters. */
+        const val MAX_INCOMING_PAYLOAD_CHARS = 65_536
         const val MAX_PAUSED_MATCHES = 12
         const val MAX_SAVED_RULESETS = 200
     }
@@ -2948,7 +2950,7 @@ class AppViewModel(
         viaUhf: Boolean = false,
         asSpectator: Boolean = false
     ): String? {
-        if (raw.length > 65_536) return null
+        if (raw.length > MAX_INCOMING_PAYLOAD_CHARS) return null
         val text = raw.trim()
         if (text.isEmpty()) return null
 

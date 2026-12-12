@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_INTENT_CONSUMED = "com.cardgames.app.EXTRA_INTENT_CONSUMED"
+        private const val STATE_PENDING_EXTERNAL_TURN = "com.cardgames.app.STATE_PENDING_EXTERNAL_TURN"
         private const val USB_ACCESSORY_MANUFACTURER = "MultiplayerCardGames"
         private const val USB_ACCESSORY_MODEL = "DirectLink"
     }
@@ -75,6 +76,10 @@ class MainActivity : ComponentActivity() {
         syncSystemLocale(resources.configuration)
         if (savedInstanceState == null) {
             handleLaunchIntent(intent)
+        } else {
+            // A turn still waiting for the user's answer survives the Activity being recreated
+            // (rotation, process death); its intent was already marked consumed.
+            pendingExternalTurnConfirm.value = savedInstanceState.getString(STATE_PENDING_EXTERNAL_TURN)
         }
 
         setContent {
@@ -1445,6 +1450,11 @@ class MainActivity : ComponentActivity() {
      * A payload from outside the app (deep link, NFC tag, shared text). A turn can open or replace a
      * Match, so one waits for the user's say-so, whether it comes as a turn code or inside a join invite.
      */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingExternalTurnConfirm.value?.let { outState.putString(STATE_PENDING_EXTERNAL_TURN, it) }
+    }
+
     private fun queueExternalPayload(raw: String) {
         // Gate only what really carries a turn, so the prompt never stands in for joining a room.
         if (embeddedTurnCode(raw) != null) {
@@ -1459,6 +1469,8 @@ class MainActivity : ComponentActivity() {
         // Classify the text the import will see: the join fallback trims it, and padding could
         // otherwise push a turn past the classifier's length limit and around this prompt.
         val text = raw.trim()
+        // The import refuses anything longer, so never offer to import it.
+        if (text.length > AppViewModel.MAX_INCOMING_PAYLOAD_CHARS) return null
         if (MessageTurnCodec.extractCode(text) != null) return text
         if (JoinInviteCodec.extractCode(text) == null) return null
         return runCatching { JoinInviteCodec.decode(text).turnCode }.getOrNull()?.takeIf { it.isNotBlank() }
