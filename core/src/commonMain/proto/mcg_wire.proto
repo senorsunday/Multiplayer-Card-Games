@@ -202,12 +202,14 @@ message HouseRuleProposalProto {
   string key = 2;
   string value = 3;
   string proposed_by_peer_id = 4;
+  string signature_hex = 5;
 }
 
 message HouseRuleVoteProto {
   string proposal_id = 1;
   string voter_peer_id = 2;
   bool approve = 3;
+  string signature_hex = 4;
 }
 
 message PeerHelloProto {

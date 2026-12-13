@@ -235,10 +235,15 @@ class NearbyConnectionsTransport(
         }
     }
 
-    fun startAdvertising(endpointLabel: String? = null, onError: (String) -> Unit = {}) {
+    fun startAdvertising(
+        endpointLabel: String? = null,
+        onStarted: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
         val options = AdvertisingOptions.Builder().setStrategy(strategy).build()
         val label = endpointLabel?.takeIf { it.isNotBlank() } ?: displayName
         client.startAdvertising(label, SERVICE_ID, lifecycleCallback, options)
+            .addOnSuccessListener { onStarted() }
             .addOnFailureListener { onError(it.message ?: "Nearby advertising failed") }
     }
 

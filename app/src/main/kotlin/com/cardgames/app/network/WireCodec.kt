@@ -159,12 +159,14 @@ object WireCodec {
                 obj.put("key", message.key)
                 obj.put("val", message.value)
                 obj.put("by", message.proposedByPeerId)
+                if (message.signatureHex.isNotEmpty()) obj.put("sig", message.signatureHex)
             }
             is TableMessage.HouseRuleVote -> {
                 obj.put("t", "hr_vote")
                 obj.put("id", message.proposalId)
                 obj.put("by", message.voterPeerId)
                 obj.put("ok", message.approve)
+                if (message.signatureHex.isNotEmpty()) obj.put("sig", message.signatureHex)
             }
             is TableMessage.PeerHello -> {
                 obj.put("t", "peer_hello")
@@ -357,8 +359,8 @@ object WireCodec {
             }
             "race_claim" -> TableMessage.RaceClaimMessage(RaceClaim(obj.getString("dealId"), obj.getString("raceId"), obj.getString("peerId"), obj.getLong("ts"), obj.getString("sig")))
             "race_verdict" -> TableMessage.RaceVerdictBroadcast(RaceVerdict(obj.getString("dealId"), obj.getString("raceId"), obj.getString("winner"), obj.getLong("seq"), obj.getString("hostKey"), obj.getString("sig")))
-            "hr_prop" -> TableMessage.HouseRuleProposal(obj.getString("id"), obj.getString("key"), obj.getString("val"), obj.getString("by"))
-            "hr_vote" -> TableMessage.HouseRuleVote(obj.getString("id"), obj.getString("by"), obj.getBoolean("ok"))
+            "hr_prop" -> TableMessage.HouseRuleProposal(obj.getString("id"), obj.getString("key"), obj.getString("val"), obj.getString("by"), obj.optString("sig", ""))
+            "hr_vote" -> TableMessage.HouseRuleVote(obj.getString("id"), obj.getString("by"), obj.getBoolean("ok"), obj.optString("sig", ""))
             "peer_hello" -> TableMessage.PeerHello(obj.getString("room"), obj.getString("peerId"), obj.getString("name"), obj.optBoolean("spec", false))
             "seat_move" -> TableMessage.SeatMove(obj.getString("matchId"), obj.getInt("seq"), obj.getInt("seat"), obj.getString("act"))
             "peer_ready" -> TableMessage.PeerReady(obj.getString("room"), obj.getString("peerId"), obj.getBoolean("ready"), obj.optInt("seat", -1))

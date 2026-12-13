@@ -121,6 +121,21 @@ class Pr1bMultiplayerSyncFixesTest {
             g2Coord.tableSession?.ruleset?.houseRules?.get("burnOnFalseSlap")
         )
 
+        // 3b. Host cannot forge an unsigned HouseRuleProposal attributed to Guest 1
+        bus.endpointFor(hostProf.publicKeyHex).broadcast(
+            TableMessage.HouseRuleProposal("forged-star-prop", "slapDoubles", "false", guest1Prof.publicKeyHex, signatureHex = "")
+        )
+        assertTrue(
+            "Guest 2 coordinator must reject unsigned host-relayed guest proposal",
+            g2Coord.roomState.value.activeRuleProposals.none { it.proposalId == "forged-star-prop" }
+        )
+        g2Coord.voteHouseRule("forged-star-prop", approve = true)
+        assertNotEquals(
+            "Guest 2 CardTableSession must not apply unsigned host-relayed guest proposal",
+            "false",
+            g2Coord.tableSession?.ruleset?.houseRules?.get("slapDoubles")
+        )
+
         // 4. Send a valid SeatMove from Guest 1 -> Host receives it, and Guest 2 receives NO raw SeatMove
         //    at the transport boundary (recorded before endpoint listener dispatch).
         g1Coord.broadcastMove(matchId = "star-m1", seatIndex = 1, encodedAction = "PLAY:1:0")
@@ -196,6 +211,11 @@ class Pr1bMultiplayerSyncFixesTest {
         val tA = RemoteRelayTransport(guestAProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestAProf.privateKeyHex)
         val tB = RemoteRelayTransport(guestBProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestBProf.privateKeyHex)
         try {
+            val pendingTimeoutsA = mutableListOf<() -> Unit>()
+            val pendingTimeoutsB = mutableListOf<() -> Unit>()
+            tA.scheduleDeferredFlush = { _, task -> pendingTimeoutsA += task }
+            tB.scheduleDeferredFlush = { _, task -> pendingTimeoutsB += task }
+
             val transports = mapOf(guestAProf.publicKeyHex to tA, guestBProf.publicKeyHex to tB)
             val queuedEnvelopes = mutableListOf<Triple<String, String, JSONObject>>()
             tA.relayEnvelopeSenderForTests = { target, payload ->
@@ -248,12 +268,15 @@ class Pr1bMultiplayerSyncFixesTest {
             tA.disconnectAllRelayPeers()
             tB.disconnectAllRelayPeers()
             queuedEnvelopes.clear()
+            pendingTimeoutsA.clear()
+            pendingTimeoutsB.clear()
 
             // Both reconnect to the Mesh room with peers = [A, B] (Host H is absent).
-            // Envelopes are queued, NOT drained yet, so key exchange hasn't completed yet.
+            // Controllable scheduler holds the fallback timeout so this check never races wall clock.
             tA.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
             tB.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
 
+            assertEquals("Mesh reconnect with departed host must schedule a deferred fallback timeout", 1, pendingTimeoutsA.size)
             // Host departure must be deferred until surviving peer channel (A <-> B) finishes kx!
             assertFalse(
                 "Guest A must not elect host before surviving peer channel is ready",
@@ -272,12 +295,14 @@ class Pr1bMultiplayerSyncFixesTest {
                 coordB.roomState.value.hostPeerId
             )
 
-            // Now verify Star reconnect preserves designated host even when absent from peers list
+            // Now verify Star reconnect preserves designated host even after any deferred timeout runs
             val starGuestProf = Ed25519.createProfile("StarGuest")
             val starHostProf = Ed25519.createProfile("StarHost")
             val starT = RemoteRelayTransport(starGuestProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = starGuestProf.privateKeyHex)
             val starHostT = RemoteRelayTransport(starHostProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = starHostProf.privateKeyHex)
             try {
+                val starTimeouts = mutableListOf<() -> Unit>()
+                starT.scheduleDeferredFlush = { _, task -> starTimeouts += task }
                 val starQ = mutableListOf<Triple<String, String, JSONObject>>()
                 starT.relayEnvelopeSenderForTests = { target, payload ->
                     starQ += Triple(starGuestProf.publicKeyHex, target, JSONObject(payload.toString()))
@@ -302,7 +327,14 @@ class Pr1bMultiplayerSyncFixesTest {
                 // Outage + Star guest reconnects while Star host is absent (peers contains only guest)
                 starT.disconnectAllRelayPeers()
                 starQ.clear()
+                starTimeouts.clear()
                 starT.handleReconnectRoomReady(starHostProf.publicKeyHex, "star", listOf(starGuestProf.publicKeyHex))
+                // Execute any scheduled fallback timeouts while Star host stays absent
+                starTimeouts.forEach { it() }
+                assertTrue(
+                    "Star reconnect with only designated host absent must not schedule a host departure timeout",
+                    starTimeouts.isEmpty()
+                )
                 assertFalse(
                     "Star reconnect must keep designated host in membership rather than marking it departed",
                     starHostProf.publicKeyHex in starCoord.roomState.value.disconnectedPeerIds
@@ -323,10 +355,201 @@ class Pr1bMultiplayerSyncFixesTest {
     }
 
     @Test
+    fun meshFallbackTimeoutReplaysMigrationToLatePeerAndReconcilesReturningOriginalHost() {
+        val hostProf = Ed25519.createProfile("Host")
+        val p1 = Ed25519.createProfile("Guest1")
+        val p2 = Ed25519.createProfile("Guest2")
+        val (guestAProf, guestBProf) = if (p1.publicKeyHex < p2.publicKeyHex) p1 to p2 else p2 to p1
+
+        val hostT = RemoteRelayTransport(hostProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = hostProf.privateKeyHex)
+        val tA = RemoteRelayTransport(guestAProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestAProf.privateKeyHex)
+        val tB = RemoteRelayTransport(guestBProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestBProf.privateKeyHex)
+        try {
+            val timeoutsA = mutableListOf<() -> Unit>()
+            val timeoutsB = mutableListOf<() -> Unit>()
+            tA.scheduleDeferredFlush = { _, task -> timeoutsA += task }
+            tB.scheduleDeferredFlush = { _, task -> timeoutsB += task }
+
+            val allTransports = mapOf(
+                hostProf.publicKeyHex to hostT,
+                guestAProf.publicKeyHex to tA,
+                guestBProf.publicKeyHex to tB
+            )
+            val envelopes = mutableListOf<Triple<String, String, JSONObject>>()
+            for ((id, tr) in allTransports) {
+                tr.relayEnvelopeSenderForTests = { target, payload ->
+                    envelopes += Triple(id, target, JSONObject(payload.toString()))
+                    true
+                }
+            }
+            fun drainAll(targets: Set<String> = allTransports.keys) {
+                while (envelopes.isNotEmpty()) {
+                    val (from, to, payload) = envelopes.removeAt(0)
+                    if (to in targets) {
+                        allTransports[to]?.handleRelayPayload(from, payload)
+                    }
+                }
+            }
+
+            val preset = DefaultFamilyRegistry.create().getPreset("spades")!!
+            val hostCoord = MultiplayerSessionCoordinator(hostProf)
+            val coordA = MultiplayerSessionCoordinator(guestAProf)
+            val coordB = MultiplayerSessionCoordinator(guestBProf)
+            hostCoord.attachTransport(hostT, TransportChannelKind.INTERNET_WEBRTC)
+            coordA.attachTransport(tA, TransportChannelKind.INTERNET_WEBRTC)
+            coordB.attachTransport(tB, TransportChannelKind.INTERNET_WEBRTC)
+
+            val code = hostCoord.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 3, TransportChannelKind.INTERNET_WEBRTC)
+            coordA.joinRoom(code, hostPeerId = hostProf.publicKeyHex, TransportChannelKind.INTERNET_WEBRTC, sendHello = false)
+            coordB.joinRoom(code, hostPeerId = hostProf.publicKeyHex, TransportChannelKind.INTERNET_WEBRTC, sendHello = false)
+
+            val allIds = listOf(hostProf.publicKeyHex, guestAProf.publicKeyHex, guestBProf.publicKeyHex)
+            hostT.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            tA.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            tB.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            drainAll()
+            coordA.sendPeerHelloNow(hostProf.publicKeyHex)
+            coordB.sendPeerHelloNow(hostProf.publicKeyHex)
+            coordA.sendPeerHelloNow(guestBProf.publicKeyHex)
+            coordB.sendPeerHelloNow(guestAProf.publicKeyHex)
+            drainAll()
+
+            // Outage across all three peers; Guest A and Guest B reconnect without Host H
+            hostT.disconnectAllRelayPeers()
+            tA.disconnectAllRelayPeers()
+            tB.disconnectAllRelayPeers()
+            envelopes.clear()
+            timeoutsA.clear()
+            timeoutsB.clear()
+
+            tA.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            tB.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+
+            // 1. Trigger Guest A's fallback timeout BEFORE Guest B completes key exchange!
+            assertEquals(1, timeoutsA.size)
+            timeoutsA.removeAt(0).invoke()
+            assertTrue("Fallback timeout must allow Guest A to become host when survivor stalls", coordA.roomState.value.isHost)
+            assertFalse("Guest B has not completed kx yet so still sees original host", coordB.roomState.value.hostPeerId == guestAProf.publicKeyHex)
+
+            // 2. Now Guest B finishes key exchange with Guest A -> Guest A replays HostMigration to Guest B
+            drainAll(setOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            assertEquals(
+                "Late-connecting Mesh peer must receive replayed HostMigration upon channel completion",
+                guestAProf.publicKeyHex,
+                coordB.roomState.value.hostPeerId
+            )
+
+            // 3. Original Mesh host H now reconnects to the lobby after its outage -> reconciles to elected host A
+            tA.handlePeerJoined(hostProf.publicKeyHex)
+            tB.handlePeerJoined(hostProf.publicKeyHex)
+            hostT.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            drainAll()
+            assertFalse(
+                "Original Mesh lobby host returning after outage must yield to higher-term elected host",
+                hostCoord.roomState.value.isHost
+            )
+            assertEquals(
+                "Original Mesh lobby host must converge on elected host A",
+                guestAProf.publicKeyHex,
+                hostCoord.roomState.value.hostPeerId
+            )
+        } finally {
+            hostT.closeAll()
+            tA.closeAll()
+            tB.closeAll()
+        }
+    }
+
+    @Test
+    fun briefPeerRejoinAndLeaveBeforeKeyExchangeStillReportsDeparture() {
+        val localProf = Ed25519.createProfile("Local")
+        val survivorProf = Ed25519.createProfile("Survivor")
+        val flappyProf = Ed25519.createProfile("Flappy")
+
+        val tLocal = RemoteRelayTransport(localProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = localProf.privateKeyHex)
+        val tSurv = RemoteRelayTransport(survivorProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = survivorProf.privateKeyHex)
+        val tFlappy = RemoteRelayTransport(flappyProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = flappyProf.privateKeyHex)
+        try {
+            val scheduledTimeouts = mutableListOf<() -> Unit>()
+            tLocal.scheduleDeferredFlush = { _, task -> scheduledTimeouts += task }
+            val departures = mutableListOf<String>()
+            tLocal.setConnectionLifecycleListener(
+                onPeerDisconnected = { departures += it },
+                onReconnected = {}
+            )
+
+            val transports = mapOf(
+                localProf.publicKeyHex to tLocal,
+                survivorProf.publicKeyHex to tSurv,
+                flappyProf.publicKeyHex to tFlappy
+            )
+            val envelopes = mutableListOf<Triple<String, String, JSONObject>>()
+            for ((id, tr) in transports) {
+                tr.relayEnvelopeSenderForTests = { target, payload ->
+                    envelopes += Triple(id, target, JSONObject(payload.toString()))
+                    true
+                }
+            }
+            fun drain(targets: Set<String> = transports.keys) {
+                while (envelopes.isNotEmpty()) {
+                    val (from, to, payload) = envelopes.removeAt(0)
+                    if (to in targets) transports[to]?.handleRelayPayload(from, payload)
+                }
+            }
+
+            // Connect initially to both Survivor and Flappy
+            tLocal.handleReconnectRoomReady(
+                localProf.publicKeyHex,
+                "mesh",
+                listOf(localProf.publicKeyHex, survivorProf.publicKeyHex, flappyProf.publicKeyHex)
+            )
+            drain()
+            assertTrue(flappyProf.publicKeyHex in tLocal.connectedPeerIds())
+
+            // Local outage, then reconnect with only Survivor present (Flappy absent -> deferred departure)
+            tLocal.disconnectAllRelayPeers()
+            envelopes.clear()
+            scheduledTimeouts.clear()
+            departures.clear()
+
+            tLocal.handleReconnectRoomReady(
+                localProf.publicKeyHex,
+                "mesh",
+                listOf(localProf.publicKeyHex, survivorProf.publicKeyHex)
+            )
+
+            // Flappy briefly rejoins (peer_joined) BEFORE completing kx
+            tLocal.handlePeerJoined(flappyProf.publicKeyHex)
+
+            // Survivor completes kx AND fallback timeout fires while Flappy is back in the room negotiating kx:
+            // Flappy must NOT be falsely reported as departed while present in room!
+            drain(setOf(localProf.publicKeyHex, survivorProf.publicKeyHex))
+            scheduledTimeouts.forEach { it() }
+            assertFalse(
+                "Peer back in room negotiating kx must not trigger a stale timeout departure",
+                flappyProf.publicKeyHex in departures
+            )
+
+            // Now Flappy leaves BEFORE finishing kx -> departure MUST be reported!
+            tLocal.handlePeerLeft(flappyProf.publicKeyHex)
+            assertTrue(
+                "Peer that rejoined briefly and left before kx completed must still report departure",
+                flappyProf.publicKeyHex in departures
+            )
+        } finally {
+            tLocal.closeAll()
+            tSurv.closeAll()
+            tFlappy.closeAll()
+        }
+    }
+
+    @Test
     fun asyncStartupFailureClearsProvisionalRoomAndInMatchFailurePreservesTakeovers() {
         val dir = Files.createTempDirectory("mcg_pr1b_vm_test").toFile()
         val hub = InMemoryTransportHub()
-        val stopCalls = AtomicInteger(0)
+        val stopAllCalls = AtomicInteger(0)
+        val stoppedSpecific = mutableListOf<PeerTransport>()
+        var currentTransport: PeerTransport? = null
         val capturedOnReady = AtomicReference<((String?) -> Unit)?>(null)
         val capturedOnError = AtomicReference<((String) -> Unit)?>(null)
         var returnNullTransport = false
@@ -350,7 +573,9 @@ class Pr1bMultiplayerSyncFixesTest {
                     onError("USB port busy")
                     return null
                 }
-                return hub.createTransport(profile.publicKeyHex)
+                val t = hub.createTransport(profile.publicKeyHex)
+                currentTransport = t
+                return t
             }
 
             override fun joinTransport(
@@ -360,10 +585,23 @@ class Pr1bMultiplayerSyncFixesTest {
                 settings: NetworkSettings,
                 onJoined: (hostPeerId: String?) -> Unit,
                 onError: (String) -> Unit
-            ): PeerTransport? = null
+            ): PeerTransport? {
+                val t = hub.createTransport(profile.publicKeyHex)
+                currentTransport = t
+                onJoined("remote-host")
+                return t
+            }
 
             override fun stopActiveTransport() {
-                stopCalls.incrementAndGet()
+                stopAllCalls.incrementAndGet()
+                currentTransport = null
+            }
+
+            override fun stopTransportIfActive(transport: PeerTransport) {
+                if (currentTransport === transport) {
+                    stoppedSpecific += transport
+                    currentTransport = null
+                }
             }
         }
 
@@ -371,16 +609,39 @@ class Pr1bMultiplayerSyncFixesTest {
         try {
             val preset = vm.registry.getPreset("spades")!!
 
-            // 1. Async LAN NSD startup error (before onRoomReady) must clear provisional room and stop transport
-            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.LAN_TCP_P2P, expectedSeats = 4))
+            // 1. Async Nearby/LAN startup error (before onRoomReady) must clear provisional room and stop only that transport
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.NEARBY_P2P, expectedSeats = 4))
+            val firstTransport = currentTransport!!
             assertTrue(vm.uiState.value.roomState.isActive)
-            capturedOnError.get()!!.invoke("NSD registration failed")
+            capturedOnError.get()!!.invoke("Nearby advertising failed")
             assertFalse(
                 "Async startup error before onRoomReady must clear provisional room",
                 vm.uiState.value.roomState.isActive
             )
-            assertEquals("NSD registration failed", vm.uiState.value.roomState.lastError)
-            assertTrue("Failed async startup must stop transport", stopCalls.get() >= 1)
+            assertEquals("Nearby advertising failed", vm.uiState.value.roomState.lastError)
+            assertEquals(listOf(firstTransport), stoppedSpecific)
+
+            // 1b. Stale startup error after transitioning to joinDiscoveredLobby must NOT reset the join or stop its transport
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.LAN_TCP_P2P, expectedSeats = 4))
+            val staleErrorCb = capturedOnError.get()!!
+            val staleHostTransport = currentTransport!!
+            vm.joinDiscoveredLobby(
+                com.cardgames.app.network.DiscoveredLobby(
+                    id = "disc-lan-1",
+                    channel = TransportChannelKind.LOCAL_LAN,
+                    hostName = "RemoteHost",
+                    presetId = preset.id,
+                    roomCode = "JOIN01"
+                )
+            )
+            val joinTransport = currentTransport!!
+            assertNotSame(staleHostTransport, joinTransport)
+            val stopCountBeforeStale = stopAllCalls.get()
+            staleErrorCb.invoke("Late stale host failure")
+            assertTrue("Stale host error must not tear down active joined room", vm.uiState.value.roomState.isActive)
+            assertEquals("JOIN01", vm.uiState.value.roomState.roomCode)
+            assertSame("Stale host error must not stop the successor join transport", joinTransport, currentTransport)
+            assertEquals(stopCountBeforeStale, stopAllCalls.get())
 
             // 2. Error AFTER onRoomReady must NOT tear down the live room
             assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.LAN_TCP_P2P, expectedSeats = 4))
@@ -391,20 +652,26 @@ class Pr1bMultiplayerSyncFixesTest {
                 vm.uiState.value.roomState.isActive
             )
 
-            // 3. In-match synchronous host switch failure must preserve active match context & pending takeovers
+            // 3. In-match synchronous host switch failure by original Hub must preserve host authority &
+            //    allow pending reconnect-grace AI takeover timer to still complete locally.
             val seats = listOf(
                 Seat(0, vm.uiState.value.profile.publicKeyHex, "Host"),
                 Seat(1, "guest-1", "Guest1")
             )
             vm.startMatch(preset, preset.defaultRuleset, PlayMode.PASS_AND_PLAY, seats)
             var takeoverCancelled = false
-            vm.sessionCoordinator.scheduleAfter = { _, _ -> ({ takeoverCancelled = true }) }
+            val scheduledTakeover = AtomicReference<(() -> Unit)?>(null)
+            vm.sessionCoordinator.scheduleAfter = { _, task ->
+                scheduledTakeover.set(task)
+                ({ takeoverCancelled = true })
+            }
             val existingTransport = hub.createTransport(vm.uiState.value.profile.publicKeyHex)
             vm.sessionCoordinator.attachTransport(existingTransport, TransportChannelKind.LOCAL_LAN)
             vm.sessionCoordinator.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 2, TransportChannelKind.LOCAL_LAN)
             vm.sessionCoordinator.updateActiveMatchContext((vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId, seats)
             hub.simulateDisconnect("guest-1")
             assertTrue("guest-1" in vm.sessionCoordinator.roomState.value.disconnectedPeerIds)
+            assertNotNull("Disconnect must schedule reconnect-grace AI takeover", scheduledTakeover.get())
 
             vm.prepareLiveSyncSwitch()
             returnNullTransport = true
@@ -414,11 +681,31 @@ class Pr1bMultiplayerSyncFixesTest {
                 takeoverCancelled
             )
             assertFalse(vm.uiState.value.roomState.isActive)
+            assertTrue(
+                "Failed in-match switch by original Hub must preserve isHost so pending takeover can still complete",
+                vm.sessionCoordinator.roomState.value.isHost
+            )
             assertEquals("USB port busy", vm.uiState.value.roomState.lastError)
             assertTrue(
                 "Failed in-match host switch must restore disconnectedPeerIds recovery state",
                 "guest-1" in vm.sessionCoordinator.roomState.value.disconnectedPeerIds
             )
+            // Fire the pending grace timer now: original Hub must still assign AI to Seat 1 locally!
+            scheduledTakeover.get()!!.invoke()
+            assertTrue(
+                "Original Hub's pending reconnect-grace timer must still complete AI takeover after failed switch",
+                1 in vm.sessionCoordinator.roomState.value.botHeldSeats
+            )
+
+            // 4. Failed in-match host switch by a Guest must NOT grant host takeover authority
+            vm.sessionCoordinator.joinRoom("GUES01", hostPeerId = "remote-hub", TransportChannelKind.LOCAL_LAN, sendHello = false)
+            assertFalse(vm.sessionCoordinator.roomState.value.isHost)
+            assertFalse(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.USB_DIRECT_P2P, expectedSeats = 2))
+            assertFalse(
+                "Failed in-match host switch by a Guest must keep isHost = false",
+                vm.sessionCoordinator.roomState.value.isHost
+            )
+            assertEquals("remote-hub", vm.sessionCoordinator.roomState.value.hostPeerId)
         } finally {
             vm.leaveP2pRoom()
             dir.deleteRecursively()

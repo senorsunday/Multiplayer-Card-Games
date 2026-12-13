@@ -153,12 +153,23 @@ class MultiplayerSessionCoordinator(
 
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
+    @Volatile private var latestLocalHostMigration: TableMessage.HostMigration? = null
+    @Volatile private var lobbyReconnectedAfterOutage: Boolean = false
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
 
     init {
         transport?.let { attachTransport(it, _roomState.value.transportKind) }
+    }
+
+    /** Replays our latest self-elected [TableMessage.HostMigration] to a newly connected or returning peer. */
+    private fun replayPendingHostMigrationTo(peerId: String) {
+        if (peerId.isBlank() || peerId == localPeerId) return
+        val migration = latestLocalHostMigration ?: return
+        val cur = _roomState.value
+        if (!cur.isActive || !cur.isHost || cur.hostTerm < migration.term) return
+        transport?.sendToPeer(peerId, migration)
     }
 
     /** Updates the active local identity (e.g., rename, key rotation, or full local data wipe). */
@@ -200,6 +211,13 @@ class MultiplayerSessionCoordinator(
                 handleTransportReconnected()
             }
         )
+        if (newTransport is RemoteRelayTransport) {
+            newTransport.setConnectionListener { peerId, connected ->
+                if (transport === newTransport && connected) {
+                    replayPendingHostMigrationTo(peerId)
+                }
+            }
+        }
         _roomState.update { it.copy(transportKind = kind) }
     }
 
@@ -264,9 +282,14 @@ class MultiplayerSessionCoordinator(
             if (transport !== activeTransport) return@setMessageListener
             handleIncoming(fromPeerId, msg)
         }
-        val existingPeers = _roomState.value.connectedPeers.takeIf { _roomState.value.isActive }
+        latestLocalHostMigration = null
+        lobbyReconnectedAfterOutage = false
+        val prev = _roomState.value
+        val existingPeers = prev.connectedPeers.takeIf { prev.isActive }
             ?: mapOf(localPeerId to profile.displayName)
-        val existingSpectators = if (_roomState.value.isActive) _roomState.value.spectators else emptyList()
+        val existingSpectators = if (prev.isActive) prev.spectators else emptyList()
+        val preservedDisconnected = if (activeMatchId != null) prev.disconnectedPeerIds else emptySet()
+        val preservedBotHeld = if (activeMatchId != null) prev.botHeldSeats else emptySet()
         _roomState.value = MultiplayerRoomState(
             isActive = true,
             isHost = true,
@@ -280,6 +303,8 @@ class MultiplayerSessionCoordinator(
             spectators = existingSpectators,
             readyPeers = setOf(localPeerId),
             claimedSeats = mapOf(0 to localPeerId),
+            disconnectedPeerIds = preservedDisconnected,
+            botHeldSeats = preservedBotHeld,
             syncedRulesetCode = shareCode,
             previewPresetId = preset.id,
             previewSeatCount = expectedSeatCount,
@@ -297,6 +322,8 @@ class MultiplayerSessionCoordinator(
         sendHello: Boolean = true
     ) {
         val clean = roomCode.trim().uppercase()
+        latestLocalHostMigration = null
+        lobbyReconnectedAfterOutage = false
         val activeTransport = transport
         activeTransport?.setMessageListener { fromPeerId, msg ->
             if (transport !== activeTransport) return@setMessageListener
@@ -413,6 +440,8 @@ class MultiplayerSessionCoordinator(
         // The deal seed never goes out: Guests and Spectators see the table only through Seat Views.
         activeMatchId = matchId
         activeSeats = seats
+        latestLocalHostMigration = null
+        lobbyReconnectedAfterOutage = false
         val fairPlay = preset.fairPlayForSeatCount(seats.size)
         val shareCode = RulesetCodec.toShareCode(ruleset)
         val session = tableSession
@@ -517,7 +546,8 @@ class MultiplayerSessionCoordinator(
             proposalId = proposalId,
             key = key,
             value = value,
-            proposedByPeerId = localPeerId
+            proposedByPeerId = localPeerId,
+            signatureHex = HouseRuleAuth.signProposal(profile, proposalId, key, value)
         )
         registerProposal(msg)
         transport?.broadcast(msg)
@@ -533,7 +563,8 @@ class MultiplayerSessionCoordinator(
         val voteMsg = TableMessage.HouseRuleVote(
             proposalId = proposalId,
             voterPeerId = localPeerId,
-            approve = approve
+            approve = approve,
+            signatureHex = HouseRuleAuth.signVote(profile, proposalId, approve)
         )
         applyProposalVote(voteMsg)
         transport?.broadcast(voteMsg)
@@ -607,6 +638,8 @@ class MultiplayerSessionCoordinator(
         transport = null
         activeMatchId = null
         activeSeats = emptyList()
+        latestLocalHostMigration = null
+        lobbyReconnectedAfterOutage = false
         moveSeqCounter = 0
         _roomState.value = MultiplayerRoomState()
     }
@@ -614,9 +647,13 @@ class MultiplayerSessionCoordinator(
     /**
      * Tears down a failed provisional host room without wiping an active match's context or
      * pending AI seat takeovers (used when an in-match live sync switch fails to start).
+     * Restores the caller's prior host authority so an original Hub's pending reconnect-grace
+     * AI takeovers can still complete locally without granting takeover authority to a guest.
      */
     fun abortProvisionalHostRoom(
         errorMessage: String,
+        restoreIsHost: Boolean = false,
+        restoreHostPeerId: String = "",
         restoreDisconnected: Set<String> = emptySet(),
         restoreBotHeld: Set<Int> = emptySet()
     ) {
@@ -627,9 +664,13 @@ class MultiplayerSessionCoordinator(
         }
         tableSession = null
         transport = null
+        latestLocalHostMigration = null
+        lobbyReconnectedAfterOutage = false
         _roomState.update {
             MultiplayerRoomState(
                 isActive = false,
+                isHost = restoreIsHost,
+                hostPeerId = restoreHostPeerId,
                 disconnectedPeerIds = restoreDisconnected,
                 botHeldSeats = restoreBotHeld,
                 statusMessage = errorMessage,
@@ -682,6 +723,8 @@ class MultiplayerSessionCoordinator(
                     botHeldSeats = if (droppedSeatIndex != null) it.botHeldSeats + droppedSeatIndex else it.botHeldSeats,
                     statusMessage = "Host disconnected — You assumed Host authority (Term #$newTerm)"
                 ) }
+                latestLocalHostMigration = migration
+                lobbyReconnectedAfterOutage = false
                 tableSession?.dispatchMessage(localPeerId, migration)
                 transport?.broadcast(migration)
                 if (droppedSeatIndex != null && matchId != null) {
@@ -746,6 +789,8 @@ class MultiplayerSessionCoordinator(
             )
             requestResync(matchId)
             onAutoResyncNeeded(matchId)
+        } else if (matchId == null && cur.isHost && (transport as? RemoteRelayTransport)?.isStarTopology != true) {
+            lobbyReconnectedAfterOutage = true
         } else if (!cur.isHost && cur.roomCode.isNotBlank()) {
             _roomState.value = cur.copy(
                 disconnectedPeerIds = cur.disconnectedPeerIds - localPeerId,
@@ -812,8 +857,11 @@ class MultiplayerSessionCoordinator(
                         }
                     }
                 }
-                // Host automatically sends current rules preview to newly joined peers (#60)
+                // Host automatically sends current rules preview and any self-elected migration to newly joined peers (#60)
                 val latest = _roomState.value
+                if (latest.isHost) {
+                    replayPendingHostMigrationTo(msg.peerId)
+                }
                 if (latest.isHost && latest.previewPresetId != null && latest.syncedRulesetCode != null) {
                     transport?.sendToPeer(
                         msg.peerId,
@@ -928,18 +976,16 @@ class MultiplayerSessionCoordinator(
             is TableMessage.HouseRuleProposal -> {
                 val relayedByHost = fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && isRelayedByHost(fromPeerId)
                 if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !relayedByHost) return
-                if (relayedByHost && msg.proposedByPeerId.isBlank()) return
-                val effectiveSender = if (relayedByHost) msg.proposedByPeerId else fromPeerId
-                tableSession?.dispatchMessage(effectiveSender, msg)
+                if (relayedByHost && (msg.proposedByPeerId.isBlank() || !HouseRuleAuth.verifyProposal(msg))) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 registerProposal(msg)
                 relayFromGuest(fromPeerId, msg)
             }
             is TableMessage.HouseRuleVote -> {
                 val relayedByHost = fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && isRelayedByHost(fromPeerId)
                 if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !relayedByHost) return
-                if (relayedByHost && msg.voterPeerId.isBlank()) return
-                val effectiveSender = if (relayedByHost) msg.voterPeerId else fromPeerId
-                tableSession?.dispatchMessage(effectiveSender, msg)
+                if (relayedByHost && (msg.voterPeerId.isBlank() || !HouseRuleAuth.verifyVote(msg))) return
+                tableSession?.dispatchMessage(fromPeerId, msg)
                 applyProposalVote(msg)
                 relayFromGuest(fromPeerId, msg)
             }
@@ -1019,8 +1065,12 @@ class MultiplayerSessionCoordinator(
                 if (!targetIsEligibleSeat) return
 
                 val livePeers = transport?.connectedPeerIds()
+                val localHostReturningFromOutage = cur.hostPeerId == localPeerId &&
+                    lobbyReconnectedAfterOutage &&
+                    activeMatchId == null
                 val currentHostAlive = cur.hostPeerId.isNotBlank() &&
                     cur.hostPeerId !in cur.disconnectedPeerIds &&
+                    !localHostReturningFromOutage &&
                     (cur.hostPeerId == localPeerId || livePeers == null || cur.hostPeerId in livePeers)
                 val isVoluntaryHandoff = cur.hostPeerId.isNotBlank() && fromPeerId == cur.hostPeerId
                 val expectedSuccessor = if (cur.hostPeerId.isNotBlank()) {
@@ -1038,6 +1088,8 @@ class MultiplayerSessionCoordinator(
                     tableSession?.dispatchMessage(fromPeerId, msg)
                     val newHostName = cur.connectedPeers[msg.newHostPeerId] ?: msg.newHostPeerId.take(8)
                     val amNewHost = msg.newHostPeerId == localPeerId
+                    lobbyReconnectedAfterOutage = false
+                    if (!amNewHost) latestLocalHostMigration = null
                     _roomState.update { state ->
                         state.copy(
                             isHost = amNewHost,

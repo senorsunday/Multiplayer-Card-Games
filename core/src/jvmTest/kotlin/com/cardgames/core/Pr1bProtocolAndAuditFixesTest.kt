@@ -171,4 +171,161 @@ class Pr1bProtocolAndAuditFixesTest {
             guest.lastAuditPassed
         )
     }
+
+    @Test
+    fun concurrentConflictingHostGrantsAndRevealsAlwaysFailAudit() {
+        val rng = SecureRandom.getInstance("SHA1PRNG").apply { setSeed(23L) }
+        val hostProfile = Ed25519.createProfile("Host", random = rng)
+        val guestProfile = Ed25519.createProfile("Guest", random = rng)
+        val transport = RecordingTransport(guestProfile.publicKeyHex)
+        val guest = CardTableSession(guestProfile, transport, rng = rng, deckSizeFor = { _, _ -> 4 })
+        val rs = Ruleset(
+            id = "rs-spades",
+            familyId = "trick-taking",
+            presetId = "spades",
+            displayName = "Spades",
+            deckSystemId = DeckSystemIds.FRENCH_52
+        )
+        val seats = listOf(
+            Seat(0, hostProfile.publicKeyHex, "Host"),
+            Seat(1, guestProfile.publicKeyHex, "Guest")
+        )
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.LobbySync(
+                matchId = "m-race",
+                hostPeerId = hostProfile.publicKeyHex,
+                rulesetCode = RulesetCodec.toShareCode(rs),
+                playTempo = PlayTempo.REAL_TIME_REFLEX,
+                fairPlayMode = FairPlayMode.HOST_DEALT,
+                seats = seats,
+                spectators = emptyList()
+            )
+        )
+
+        val deckOrder = listOf(0, 1, 2, 3)
+        repeat(40) { idx ->
+            val dealId = "race-deal-$idx"
+            val (commitment, auditReveal) = HostDealtAudit.createCommitment(hostProfile, dealId, deckOrder, rng)
+            transport.deliver(hostProfile.publicKeyHex, TableMessage.HostCommitBroadcast(commitment))
+
+            val barrier = java.util.concurrent.CyclicBarrier(2)
+            val t1 = Thread {
+                barrier.await()
+                transport.deliver(
+                    hostProfile.publicKeyHex,
+                    TableMessage.HostPrivateHandGrant(dealId, guestProfile.publicKeyHex, mapOf(0 to 1))
+                )
+            }
+            val t2 = Thread {
+                barrier.await()
+                transport.deliver(
+                    hostProfile.publicKeyHex,
+                    TableMessage.HostPrivateHandGrant(dealId, guestProfile.publicKeyHex, mapOf(0 to 0))
+                )
+            }
+            t1.start()
+            t2.start()
+            t1.join(5_000)
+            t2.join(5_000)
+
+            transport.deliver(hostProfile.publicKeyHex, TableMessage.HostAuditBroadcast(auditReveal))
+            assertEquals(
+                "Concurrent conflicting grants on $dealId must never pass audit",
+                false,
+                guest.lastAuditPassed
+            )
+        }
+    }
+
+    @Test
+    fun hostRelayedHouseRulesRequireValidEd25519Signatures() {
+        val rng = SecureRandom.getInstance("SHA1PRNG").apply { setSeed(31L) }
+        val hostProf = Ed25519.createProfile("Host", random = rng)
+        val g1Prof = Ed25519.createProfile("Guest1", random = rng)
+        val g2Prof = Ed25519.createProfile("Guest2", random = rng)
+        val transport = RecordingTransport(g2Prof.publicKeyHex)
+        val g2Session = CardTableSession(g2Prof, transport, rng = rng)
+        val rs = Ruleset(
+            id = "rs-er",
+            familyId = "shedding-speed",
+            presetId = "egyptian-ratscrew",
+            displayName = "ERS",
+            deckSystemId = DeckSystemIds.FRENCH_52,
+            matchMode = MatchMode.DROP_IN,
+            ruleLockEnabled = false
+        )
+        val seats = listOf(
+            Seat(0, hostProf.publicKeyHex, "Host"),
+            Seat(1, g1Prof.publicKeyHex, "Guest1"),
+            Seat(2, g2Prof.publicKeyHex, "Guest2")
+        )
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.LobbySync(
+                matchId = "m-hr-auth",
+                hostPeerId = hostProf.publicKeyHex,
+                rulesetCode = RulesetCodec.toShareCode(rs),
+                playTempo = PlayTempo.REAL_TIME_REFLEX,
+                fairPlayMode = FairPlayMode.HOST_DEALT,
+                seats = seats,
+                spectators = emptyList()
+            )
+        )
+
+        // 1. Host cannot forge an unsigned Guest1 proposal (voting on it must never update ruleset)
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.HouseRuleProposal("forged-1", "slapSandwiches", "false", g1Prof.publicKeyHex, signatureHex = "")
+        )
+        transport.deliver(hostProf.publicKeyHex, TableMessage.HouseRuleVote("forged-1", hostProf.publicKeyHex, approve = true))
+        g2Session.voteOnHouseRule("forged-1", approve = true)
+        assertNull(
+            "Unsigned host-relayed guest proposal must not take effect",
+            g2Session.ruleset?.houseRules?.get("slapSandwiches")
+        )
+
+        // 2. Signed host-relayed Guest 1 proposal is accepted (Guest 1 auto-votes approve; Host + G2 complete unanimity)
+        val signedPropId = "signed-1"
+        val validPropSig = HouseRuleAuth.signProposal(g1Prof, signedPropId, "slapSandwiches", "false")
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.HouseRuleProposal(signedPropId, "slapSandwiches", "false", g1Prof.publicKeyHex, signatureHex = validPropSig)
+        )
+        transport.deliver(hostProf.publicKeyHex, TableMessage.HouseRuleVote(signedPropId, hostProf.publicKeyHex, approve = true))
+        g2Session.voteOnHouseRule(signedPropId, approve = true)
+        assertEquals(
+            "Validly signed host-relayed guest proposal must apply once unanimous",
+            "false",
+            g2Session.ruleset?.houseRules?.get("slapSandwiches")
+        )
+
+        // 3. On a Host-originated proposal, a forged/tampered host-relayed Guest 1 vote must be rejected
+        val votePropId = "host-prop-2"
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.HouseRuleProposal(votePropId, "burnOnFalseSlap", "false", hostProf.publicKeyHex)
+        )
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.HouseRuleVote(votePropId, g1Prof.publicKeyHex, approve = true, signatureHex = "00".repeat(64))
+        )
+        g2Session.voteOnHouseRule(votePropId, approve = true)
+        assertNull(
+            "Forged host-relayed guest vote must not reach unanimous approval",
+            g2Session.ruleset?.houseRules?.get("burnOnFalseSlap")
+        )
+
+        // Now deliver Guest 1's real Ed25519-signed vote via Host -> reaches unanimous approval!
+        val validVoteSig = HouseRuleAuth.signVote(g1Prof, votePropId, approve = true)
+        transport.deliver(
+            hostProf.publicKeyHex,
+            TableMessage.HouseRuleVote(votePropId, g1Prof.publicKeyHex, approve = true, signatureHex = validVoteSig)
+        )
+        assertEquals(
+            "Validly signed host-relayed guest vote must apply house rule",
+            "false",
+            g2Session.ruleset?.houseRules?.get("burnOnFalseSlap")
+        )
+    }
 }
