@@ -936,14 +936,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Confusing Ace for the highest card (Ace = 1 is the WORST card in the deck—swap it immediately!).", "Trying to swap with a neighbor who flips a King (Kings are immune to swaps!).")
     ),
     "dam-cameroon" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack (52 + 2 wild Jokers!) for 2–4 players: deal 10 cards each, stack the rest face-down as Stock, and play COUNTER-CLOCKWISE!",
-        turnExample = "You hold three 8s, three Kings, two 5s, a Joker, and 3♣. Seat 2 discards 8♦—you snatch it, drop 3♣, and now sit 1 card away from three full 4-of-a-kind quartets!",
+        setupDetail = "54-card pack (52 + 2 wild Jokers!) for 2 or 4 players: deal 10 cards each, stack the rest face-down as Stock, and play COUNTER-CLOCKWISE—grow your hand to 12 cards by declaring 'no discard' on Stock draws so you can hold three 4-of-a-kind quartets!",
+        turnExample = "Starting from 10 cards, you kept two Stock draws without discarding to reach 12 cards: four 8s, three Kings, three 5s, a Joker, and 3♣. Seat 2 discards K♦—you take K♦, drop 3♣, and complete all three 4-of-a-kind quartets (four 8s, four Kings, and three 5s + Joker)!",
         signatureRuleTitle = "Counter-Clockwise Exchange: Build Three 4-of-a-Kind Quartets with Wild Jokers!",
-        signatureRuleDetail = "On your turn (moving counter-clockwise!): take the previous player's fresh discard + discard 1 card, OR draw the top Stock card (keeping/discarding cleanly). Jokers substitute for ANY rank—first player to complete THREE 4-of-a-kind quartets wins the Deal (+1 pt)!",
-        signatureExample = "Drawing the second wild Joker from the Stock completes both your 2nd and 3rd quartets at once—locking in a clean +1 toward the 12-point Match!",
+        signatureRuleDetail = "On your turn (moving counter-clockwise!): either take the previous player's discard and discard 1 card (keeping your hand size), OR draw the top Stock card and either discard 1 card or declare 'not discarding' to grow your hand from 10 up to 12 cards. Jokers substitute for ANY rank—first player to hold THREE 4-of-a-kind quartets (12 cards) wins the Deal (+1 pt)!",
+        signatureExample = "Holding 11 cards (four 8s, four Kings, and three 5s), you draw the wild Joker from Stock and declare 'no discard'—reaching 12 cards and completing your 3rd quartet on the spot for +1 toward the 12-point Match!",
         scoringExample = "Winner of each Deal scores +1 point; first player to 12 points wins the Match!",
         strategyTip = "Track which ranks opponents pick up from the discard pile so you don't accidentally feed them the 4th card of their final quartet!",
-        commonMistakes = listOf("Trying to build suit runs (Dam scores ONLY three 4-of-a-kind sets—not sequences!).", "Discarding a card right after seeing your right-hand neighbor grab that exact rank!")
+        commonMistakes = listOf("Trying to build suit runs (Dam scores ONLY three 4-of-a-kind sets—not sequences!).", "Forgetting to declare 'not discarding' on at least two Stock draws to grow your 10-card hand to 12 cards!")
     ),
     "pishe-pasha" to PresetTutorialBlueprint(
         setupDetail = "52-card pack split evenly into two 26-card face-down Stock piles for 2 players—leave center space for four shared A→K Foundations!",

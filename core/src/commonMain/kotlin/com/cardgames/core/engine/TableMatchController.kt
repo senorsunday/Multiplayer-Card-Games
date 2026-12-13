@@ -246,7 +246,23 @@ class TableMatchController(
         private set
     private var dealStartChipStacks: Map<Int, Long> = seatChipStacks.toMap()
 
-    private val eventLog = mutableListOf<String>()
+    private sealed class LogArg {
+        data class Literal(val value: Any) : LogArg()
+        data class Seat(val seatIndex: Int) : LogArg()
+        data class Suit(val suitId: String) : LogArg()
+        data class Preset(val presetId: String, val fallback: String) : LogArg()
+        data class ActionKey(val key: String) : LogArg()
+    }
+
+    private sealed class LogEntry {
+        data class Keyed(val section: String, val key: String, val args: List<LogArg> = emptyList()) : LogEntry()
+        data class GoFish(val event: GoFishEvent) : LogEntry()
+        data class Truco(val seatIndex: Int?, val event: TrucoEvent) : LogEntry()
+        data class War(val seatIndex: Int, val event: WarEvent) : LogEntry()
+        data class Raw(val text: String) : LogEntry()
+    }
+
+    private val eventLog = mutableListOf<LogEntry>()
     private val dealActionHistory = mutableListOf<String>()
     private var currentDealSeed: Long = 0L
     private var currentDeckAuditHash: String? = null
@@ -307,6 +323,7 @@ class TableMatchController(
         return if (seatIndex in sharing) seatIndex else sharing.minOrNull() ?: seatIndex
     }
     private var lastDealSummary: DealSummary? = null
+    private var lastDealHeadlineLog: LogEntry? = null
     private var latestPopup: TableEventPopup? = null
     private var popupSeq: Long = 0L
     private var lastCompletedTrickCards: List<Pair<String, Card>> = emptyList()
@@ -322,9 +339,16 @@ class TableMatchController(
     private var matchingState: MatchingSheddingState? = null
     private var pendingWildCard: Pair<Int, Card>? = null
     private var pendingSevenSwap: Pair<Int, Card>? = null
+    private data class PendingFishingCapture(
+        val seatIndex: Int,
+        val handCard: Card,
+        val options: List<List<Card>>
+    )
+
     private var climbingState: ClimbingDealState? = null
     private var durakState: DurakDealState? = null
     private var fishingState: FishingDealState? = null
+    private var pendingFishingCapture: PendingFishingCapture? = null
     private var ratscrewState: RatscrewState? = null
     private var speedState: SpeedDealState? = null
     private var warState: WarDealState? = null
@@ -335,10 +359,12 @@ class TableMatchController(
     private var thirtyOneState: ThirtyOneDealState? = null
     private var cuckooState: CuckooDealState? = null
     private var ninetyNineState: NinetyNineDealState? = null
+    private var pendingNinetyNineChoice: Pair<Int, Card>? = null
     private var sevensState: SevensDealState? = null
     private var cribbageState: CribbageDealState? = null
     private var compendiumState: CompendiumMatchState? = null
     private var pendingCompendiumDeck: List<Card> = emptyList()
+    private var isExecutingAutomatedTurn: Boolean = false
     private val spadesBagsByTeam: MutableMap<Int, Int> = mutableMapOf(0 to 0, 1 to 0)
     private var dealStartSpadesBags: Map<Int, Int> = spadesBagsByTeam.toMap()
     /** Loans owed when this deal started (after any bust loans), for snapshots that replay the deal. */
@@ -461,11 +487,11 @@ class TableMatchController(
     fun setSeatBotTakeover(seatIndex: Int, holding: Boolean) {
         if (holding) {
             if (botHeldSeats.add(seatIndex)) {
-                log(locLog("botHoldingLogFormat", "${seatName(seatIndex)} is now held by a Bot", seatName(seatIndex)))
+                logKey("botHoldingLogFormat", LogArg.Seat(seatIndex))
             }
         } else {
             if (botHeldSeats.remove(seatIndex)) {
-                log(locLog("reclaimedSeatLogFormat", "${seatName(seatIndex)} reclaimed their seat", seatName(seatIndex)))
+                logKey("reclaimedSeatLogFormat", LogArg.Seat(seatIndex))
             }
         }
     }
@@ -479,7 +505,7 @@ class TableMatchController(
         val nextBet = (currentBet * 2L).coerceAtMost(maxOf(currentBet * 2L, ruleset.startingPlayChips.coerceAtLeast(1000L)))
         blindLevel += 1
         ruleset = ruleset.withHouseRule("startingBet", nextBet.toString())
-        log(locLog("blindsEscalatedLogFormat", "Blinds escalated to Level $blindLevel (base bet: $nextBet)", blindLevel, nextBet))
+        logKey("blindsEscalatedLogFormat", blindLevel, nextBet)
         emitPopup(
             locLog("blindsUpTitleFormat", "Blinds Up • Lv $blindLevel", blindLevel),
             locLog("blindsUpDetailFormat", "Starting bet increased to $nextBet Play-Chips.", nextBet)
@@ -507,7 +533,7 @@ class TableMatchController(
                 houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v }
             ) ?: updated
         }
-        log(locLog("rulesUpdatedLogFormat", "House rules updated for next deal (${updated.houseRules.size} active rules)", updated.houseRules.size))
+        logKey("rulesUpdatedLogFormat", updated.houseRules.size)
     }
 
     /**
@@ -544,7 +570,7 @@ class TableMatchController(
         eliminatedSeats.remove(seatIndex)
         matchChampionSeat = null
         val name = seatName(seatIndex)
-        log(locLog("bankLoanDetailFormat", "$name borrowed +$amount Play-Chips from the Bank (debt: ${totalDebtForSeat(seatIndex)})", name, amount))
+        logKey("bankLoanDetailFormat", LogArg.Seat(seatIndex), amount)
         emitPopup(
             locLog("bankLoanTitle", "Bank Loan"),
             locLog("bankLoanDetailFormat", "$name borrowed +$amount Play-Chips from the Bank.", name, amount)
@@ -571,7 +597,7 @@ class TableMatchController(
         matchChampionSeat = null
         val bName = seatName(borrowerSeat)
         val lName = seatName(lenderSeat)
-        log(locLog("playerLoanDetailFormat", "$bName borrowed +$amount Play-Chips from $lName", bName, amount, lName))
+        logKey("playerLoanDetailFormat", LogArg.Seat(borrowerSeat), amount, LogArg.Seat(lenderSeat))
         emitPopup(
             locLog("playerLoanTitle", "Player Loan"),
             locLog("playerLoanDetailFormat", "$bName borrowed +$amount Play-Chips from $lName.", bName, amount, lName)
@@ -621,7 +647,7 @@ class TableMatchController(
         seatChipStacks[seatIndex] = newStack
         cumulativeScores[seatIndex] = newStack.toInt()
         val name = seatName(seatIndex)
-        log(locLog("loanRepaidDetailFormat", "$name repaid $repaidTotal Play-Chips in loans (remaining debt: ${totalDebtForSeat(seatIndex)})", name, repaidTotal))
+        logKey("loanRepaidDetailFormat", LogArg.Seat(seatIndex), repaidTotal)
         emitPopup(
             locLog("loanRepaidTitle", "Loan Repaid"),
             locLog("loanRepaidDetailFormat", "$name repaid $repaidTotal Play-Chips.", name, repaidTotal)
@@ -670,7 +696,7 @@ class TableMatchController(
             applySerializedAction(entry, recordInHistory = false)
             dealActionHistory += entry
         }
-        log(locLog("moveUndoneTitle", "${seatName(0)} undid last move"))
+        logKey("moveUndoneTitle")
         emitPopup(
             locLog("moveUndoneTitle", "Move Undone"),
             locLog("moveUndoneDetail", "Rewound to before your last action.")
@@ -688,6 +714,7 @@ class TableMatchController(
         dealNumber = explicitDealNumber ?: (dealNumber + 1)
         dealScored = false
         lastDealSummary = null
+        lastDealHeadlineLog = null
         lastCompletedTrickCards = emptyList()
         lastCompletedTrickLabel = null
         dealActionHistory.clear()
@@ -723,9 +750,10 @@ class TableMatchController(
         fun dealHands(shuffled: List<Card>) {
         when (ruleset.familyId) {
             TrickTakingEngine.FAMILY_ID -> {
+                val presetArg = LogArg.Preset(preset.id, preset.displayName)
                 if (TrickBiddingSubEngine.requiresInteractiveBidding(preset.id, ruleset)) {
                     trickBiddingState = TrickBiddingSubEngine.createBiddingState(preset.id, ruleset, n, shuffled, dealerSeat)
-                    log("Deal #$dealNumber bidding opened (${preset.displayName})")
+                    logKey("dealBiddingOpenedFormat", dealNumber, presetArg)
                 } else if (HeartsPassSubEngine.requiresPassing(preset.id, ruleset, n, dealNumber) && shuffled.size >= 52) {
                     val (dirLabel, offset) = HeartsPassSubEngine.passDirectionForDeal(dealNumber)!!
                     val hands = (0 until 4).associateWith { s -> shuffled.subList(s * 13, (s + 1) * 13).toList() }
@@ -736,10 +764,11 @@ class TableMatchController(
                         offset = offset,
                         activeSeatIndex = 0
                     )
-                    log("Deal #$dealNumber started (Hearts — Pass 3 cards $dirLabel)")
+                    logKey("dealHeartsPassStartedFormat", dealNumber, presetArg, dirLabel)
                 } else {
                     trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
-                    log("Deal #$dealNumber started (${preset.displayName}, trump=${trickState?.trumpSuit ?: "None"})")
+                    val trumpArg: Any = trickState?.trumpSuit?.let { LogArg.Suit(it) } ?: LogArg.Suit("NONE")
+                    logKey("dealStartedTrumpFormat", dealNumber, presetArg, trumpArg)
                 }
             }
             PokerVyingEngine.FAMILY_ID -> {
@@ -762,7 +791,7 @@ class TableMatchController(
                                 "UNLIMITED_REBUY" -> {
                                     seatChipStacks[s.seatIndex] = ruleset.startingPlayChips
                                     eliminatedSeats.remove(s.seatIndex)
-                                    log("${s.displayName} rebought ${ruleset.startingPlayChips} Play-Chips")
+                                    logKey("reboughtChipsFormat", LogArg.Seat(s.seatIndex), ruleset.startingPlayChips)
                                 }
                                 "BANK_LOAN" -> {
                                     borrowFromBank(s.seatIndex)
@@ -796,6 +825,7 @@ class TableMatchController(
                     dealStartChipStacks = seatChipStacks.toMap()
                     dealStartLoans = currentLoans()
                     val effectiveDealer = if (dealerSeat in stacks.keys) dealerSeat else stacks.keys.min()
+                    val presetArg = LogArg.Preset(preset.id, preset.displayName)
                     when {
                         engine == TableEngine.BLACKJACK -> {
                             val bet = PokerVyingEngine.effectiveStartingBet(ruleset)
@@ -807,7 +837,7 @@ class TableMatchController(
                                 dealerSeatIndex = effectiveDealer,
                                 seatStacks = stacks
                             )
-                            log("Deal #$dealNumber started (${preset.displayName} • Wager: $bet)")
+                            logKey("dealStartedWagerFormat", dealNumber, presetArg, bet)
                         }
                         engine == TableEngine.TRUCO -> {
                             trucoState = TrucoTableSubEngine.createDeal(
@@ -816,11 +846,11 @@ class TableMatchController(
                                 shuffledCards = shuffled,
                                 dealerSeat = effectiveDealer
                             )
-                            log("Deal #$dealNumber started (${preset.displayName} • 3-trick Latin vying)")
+                            logKey("dealStartedTrucoFormat", dealNumber, presetArg)
                         }
                         else -> {
                             pokerState = PokerVyingEngine.createPokerDeal(ruleset, stacks, shuffled, dealerSeatIndex = effectiveDealer)
-                            log("Deal #$dealNumber started (${preset.displayName}, pot=${pokerState?.totalPot})")
+                            logKey("dealStartedPotFormat", dealNumber, presetArg, pokerState?.totalPot ?: 0L)
                         }
                     }
                 }
@@ -850,11 +880,11 @@ class TableMatchController(
                             matchingState = SheddingClimbingEngine.createMatchingDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
                         }
                     }
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 FishingEngine.FAMILY_ID -> {
                     fishingState = FishingEngine.createDeal(ruleset, n, shuffled)
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 RealTimeReflexEngine.FAMILY_ID -> {
                     when {
@@ -868,11 +898,11 @@ class TableMatchController(
                             ratscrewState = RealTimeReflexEngine.createRatscrewDeal(ruleset, n, dealRng, preShuffledCards = shuffled)
                         }
                     }
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 RummyMeldingEngine.FAMILY_ID -> {
                     rummyState = RummyMeldingEngine.createDeal(ruleset, n, shuffled)
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 BluffingSocialEngine.FAMILY_ID -> {
                     if (engine == TableEngine.GO_FISH) {
@@ -880,7 +910,7 @@ class TableMatchController(
                     } else {
                         cheatState = BluffingSocialEngine.createCheatDeal(ruleset, n, shuffled)
                     }
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 MemoryGridEngine.FAMILY_ID -> {
                     when {
@@ -894,7 +924,7 @@ class TableMatchController(
                             golfState = MemoryGridEngine.createGolfDeal(ruleset, n, shuffled)
                         }
                     }
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 LayoutAddingEngine.FAMILY_ID -> {
                     when {
@@ -914,7 +944,7 @@ class TableMatchController(
                             ninetyNineState = LayoutAddingEngine.createNinetyNineDeal(ruleset, n, shuffled)
                         }
                     }
-                    log("Deal #$dealNumber started (${preset.displayName})")
+                    logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
                 }
                 CompendiumEngine.FAMILY_ID -> {
                     val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
@@ -926,7 +956,7 @@ class TableMatchController(
                     if (!dealerChooses && avail.isNotEmpty()) {
                         startCompendiumContract(comp.activeDealerSeat, avail.first().id)
                     } else {
-                        log("Deal #$dealNumber: ${seatName(comp.activeDealerSeat)} to choose Compendium contract")
+                        logKey("compendiumChooseContractFormat", dealNumber, LogArg.Seat(comp.activeDealerSeat))
                     }
                 }
                 else -> {
@@ -950,8 +980,7 @@ class TableMatchController(
                 shuffled = scaled.cards.shuffled(dealRng)
                 dealHands(shuffled)
             }
-            // Stored as a marker and worded when shown, because the first deal runs before the table's language is set.
-            if (redeals > 0) log("$REDEAL_LOG_MARKER$redeals")
+            if (redeals > 0) logKey("redealLogFormat", redeals, section = "balance")
         }
         currentDeckAuditHash = sha256Hex(
             "$matchId|$auditDealNumber|$currentDealSeed|${shuffled.joinToString(",") { it.code }}"
@@ -990,7 +1019,7 @@ class TableMatchController(
             )
             trickState = TrickTakingEngine.createDeal(subRules, seats.size, pendingCompendiumDeck, dealerSeatIndex = dealerSeat)
         }
-        log("Deal #$dealNumber contract selected: ${chosen.label}")
+        logKey("contractSelectedFormat", dealNumber, chosen.label)
     }
 
     fun confirmPassAndPlayHandoff() {
@@ -1041,6 +1070,12 @@ class TableMatchController(
         if (pendingSevenSwap != null) {
             return PlayResult(false, GameplayLocalization.hint("chooseSwapOpponent", loc))
         }
+        if (pendingFishingCapture != null) {
+            return PlayResult(false, GameplayLocalization.hint("chooseCaptureOption", loc))
+        }
+        if (pendingNinetyNineChoice != null) {
+            return PlayResult(false, GameplayLocalization.hint("chooseNinetyNineValue", loc))
+        }
         if (cheatState?.pendingWinnerSeat != null) {
             return PlayResult(false, GameplayLocalization.hint("challengeOrAccept", loc))
         }
@@ -1065,11 +1100,11 @@ class TableMatchController(
                         return PlayResult(false, "Select exactly 3 cards to pass ${prevPass.directionLabel}.")
                     }
                     val nextPass = HeartsPassSubEngine.submitPass(prevPass, seatIndex, cards)
-                    log("${seatName(seatIndex)} selected 3 cards to pass ${prevPass.directionLabel}")
+                    logKey("heartsPassSelectedFormat", LogArg.Seat(seatIndex), prevPass.directionLabel)
                     if (nextPass.allSubmitted) {
                         trickState = HeartsPassSubEngine.executePassToTrickDeal(nextPass)
                         heartsPassState = null
-                        log("All Hearts passes exchanged (${prevPass.directionLabel})! ${seatName(trickState!!.activeSeatIndex)} leads 2♣.")
+                        logKey("heartsPassesExchangedFormat", prevPass.directionLabel, LogArg.Seat(trickState!!.activeSeatIndex))
                         emitPopup("Cards Passed ${prevPass.directionLabel}", "${seatName(trickState!!.activeSeatIndex)} holds 2♣ and leads Trick 1.")
                     } else {
                         heartsPassState = nextPass
@@ -1082,18 +1117,18 @@ class TableMatchController(
                         return PlayResult(false, "Select at most $maxD cards to discard and replace.")
                     }
                     pokerState = PokerVyingEngine.applyDrawDiscard(st, seatIndex, cards.map { it.id }.toSet())
-                    log("${seatName(seatIndex)} discarded & drew ${cards.size} card${if (cards.size == 1) "" else "s"}")
+                    logKey("discardedDrewFormat", LogArg.Seat(seatIndex), cards.size)
                 }
                 trucoState != null -> {
                     val prev = trucoState!!
                     val card = cards.first()
                     val next = TrucoTableSubEngine.playCard(prev, seatIndex, card)
                     trucoState = next
-                    log("${seatName(seatIndex)} played ${card.displayName}")
+                    logKey("playedCardFormat", LogArg.Seat(seatIndex), card.displayName)
                     if (next.trickWinners.size > prev.trickWinners.size) {
                         val completedPlays = prev.currentTrickPlays + (seatIndex to card)
                         lastCompletedTrickCards = completedPlays.map { seatName(it.first) to it.second }
-                        lastCompletedTrickLabel = next.lastNote
+                        lastCompletedTrickLabel = next.lastEvent?.let { formatTrucoEvent(null, it, loc) } ?: next.lastNote
                     }
                 }
                 trickState != null -> {
@@ -1113,7 +1148,7 @@ class TableMatchController(
                     }
                     val next = TrickTakingEngine.playCard(prev, seatIndex, card)
                     trickState = next
-                    log("${seatName(seatIndex)} played ${card.displayName}")
+                    logKey("playedCardFormat", LogArg.Seat(seatIndex), card.displayName)
                     if (next.completedTricks > prev.completedTricks) {
                         val winnerSeat = next.activeSeatIndex
                         val completedPlays = prev.currentTrick + TrickPlay(seatIndex, card)
@@ -1143,11 +1178,11 @@ class TableMatchController(
                     val isSevenSwap = ruleset.boolRule("sevenSwapHands", false) && card.rank == 7
                     val isHumanSeat = seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false
                     val hasOtherCards = st.hands.getValue(seatIndex).size > 1
-                    if (isWildPlay && isHumanSeat && hasOtherCards && !isReplaying) {
+                    if (isWildPlay && isHumanSeat && hasOtherCards && !isExecutingAutomatedTurn && !isReplaying) {
                         pendingWildCard = seatIndex to card
                         return PlayResult(true)
                     }
-                    if (isSevenSwap && isHumanSeat && hasOtherCards && seats.size > 1 && !isReplaying) {
+                    if (isSevenSwap && isHumanSeat && hasOtherCards && seats.size > 1 && !isExecutingAutomatedTurn && !isReplaying) {
                         pendingSevenSwap = seatIndex to card
                         return PlayResult(true)
                     }
@@ -1165,7 +1200,11 @@ class TableMatchController(
                         chosenWildSuitOrColor = bestSuit,
                         swapTargetSeat = swapTarget
                     )
-                    log("${seatName(seatIndex)} shed ${card.displayName}" + if (swapTarget != null) " (swapped hands with ${seatName(swapTarget)})" else "")
+                    if (swapTarget != null) {
+                        logKey("shedAndSwappedFormat", LogArg.Seat(seatIndex), card.displayName, LogArg.Seat(swapTarget))
+                    } else {
+                        logKey("shedCardFormat", LogArg.Seat(seatIndex), card.displayName)
+                    }
                 }
                 durakState != null -> {
                     val st = durakState!!
@@ -1182,13 +1221,13 @@ class TableMatchController(
                     val wasDefending = st.defendingPhase
                     val next = SheddingClimbingEngine.playDurakCard(st, seatIndex, card)
                     durakState = next
-                    log("${seatName(seatIndex)} ${if (wasDefending) "defended with" else "attacked with"} ${card.displayName}")
+                    logKey(if (wasDefending) "defendedWithFormat" else "attackedWithFormat", LogArg.Seat(seatIndex), card.displayName)
                 }
                 climbingState != null -> {
                     val prev = climbingState!!
                     val next = SheddingClimbingEngine.playClimbingCombo(prev, seatIndex, cards)
                     climbingState = next
-                    log("${seatName(seatIndex)} climbed with ${cards.joinToString(" ") { it.code }}")
+                    logKey("climbedWithFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.code })
                     if (next.revolutionActive != prev.revolutionActive) {
                         emitPopup(
                             title = if (next.revolutionActive) "Revolution!" else "Counter-Revolution!",
@@ -1199,21 +1238,14 @@ class TableMatchController(
                 fishingState != null -> {
                     val prev = fishingState!!
                     val card = cards.first()
-                    val next = FishingEngine.playTurn(prev, seatIndex, card)
-                    fishingState = next
-                    log("${seatName(seatIndex)} played ${card.displayName}")
-                    val gained = (next.captured[seatIndex]?.size ?: 0) - (prev.captured[seatIndex]?.size ?: 0)
-                    if (next.tablePool.isEmpty() && gained > 0 && !next.isDealComplete) {
-                        emitPopup(
-                            title = "Sweep by ${seatName(seatIndex)}!",
-                            detail = "Cleared the table and captured $gained cards."
-                        )
-                    } else if (next.awaitingKoiKoiDecisionForSeat == seatIndex) {
-                        emitPopup(
-                            title = "Yaku Completed!",
-                            detail = "${seatName(seatIndex)} can call Koi-Koi or Stop & Score."
-                        )
+                    val isHumanSeat = seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false
+                    val captureOptions = FishingEngine.legalCaptureOptions(prev, seatIndex, card)
+                    if (captureOptions.size > 1 && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
+                        pendingFishingCapture = PendingFishingCapture(seatIndex, card, captureOptions)
+                        return PlayResult(true)
                     }
+                    val chosenCapture = if (captureOptions.size == 1) captureOptions.single() else emptyList()
+                    applyFishingPlay(prev, seatIndex, card, chosenCapture)
                 }
                 speedState != null -> {
                     val card = cards.first()
@@ -1222,42 +1254,44 @@ class TableMatchController(
                         return PlayResult(false, "${card.displayName} is not ±1 rank from either center pile.")
                     }
                     speedState = SpeedSubEngine.playCard(speedState!!, seatIndex, card)
-                    log("${seatName(seatIndex)} raced ${card.displayName}")
+                    logKey("racedCardFormat", LogArg.Seat(seatIndex), card.displayName)
                 }
                 rummyState != null -> {
                     var st = rummyState!!
                     if (!st.hasDrawnThisTurn) st = RummyMeldingEngine.drawFromStock(st, seatIndex)
                     if (cards.size >= 3 && RummyMeldingEngine.supportsTableMelds(ruleset)) {
                         rummyState = RummyMeldingEngine.meldCards(st, seatIndex, cards)
-                        log("${seatName(seatIndex)} melded ${cards.joinToString(" ") { it.code }}")
+                        logKey("meldedCardsFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.code })
                         emitPopup("Table Meld!", "${seatName(seatIndex)} laid down ${cards.joinToString(" ") { it.code }}.")
                     } else {
                         rummyState = RummyMeldingEngine.discardCard(st, seatIndex, cards.first())
-                        log("${seatName(seatIndex)} discarded ${cards.first().displayName}")
+                        logKey("discardedCardFormat", LogArg.Seat(seatIndex), cards.first().displayName)
                     }
                 }
                 goFishState != null -> {
                     val ranks = cards.map { it.rank }.distinct()
                     if (ranks.size != 1) return PlayResult(false, "Pick cards of one rank to ask for.")
                     goFishState = GoFishSubEngine.chooseRank(goFishState!!, seatIndex, ranks.single(), ::seatName)
-                    goFishState!!.lastNote.takeIf { goFishState!!.pendingRank == null }?.let(::log)
+                    if (goFishState!!.pendingRank == null) {
+                        goFishState!!.lastEvent?.let { eventLog += LogEntry.GoFish(it) }
+                    }
                 }
                 cheatState != null -> {
                     val expected = cheatState!!.expectedRank
                     cheatState = BluffingSocialEngine.submitCheatClaim(cheatState!!, seatIndex, cards)
-                    log("${seatName(seatIndex)} claimed ${cards.size}× rank $expected")
+                    logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, expected)
                 }
                 golfState != null -> {
                     val st = golfState!!
                     val slot = st.grids.getValue(seatIndex).indexOf(cards.first()).coerceAtLeast(0)
                     golfState = MemoryGridEngine.swapGridSlot(st, seatIndex, slot, takeDiscard = false)
-                    log("${seatName(seatIndex)} swapped grid slot #${slot + 1}")
+                    logKey("swappedGridSlotFormat", LogArg.Seat(seatIndex), slot + 1)
                 }
                 thirtyOneState != null -> {
                     var st = thirtyOneState!!
                     if (!st.hasDrawnThisTurn) st = ThirtyOneSubEngine.drawCard(st, seatIndex, fromDiscard = false)
                     thirtyOneState = ThirtyOneSubEngine.discardCard(st, seatIndex, cards.first())
-                    log("${seatName(seatIndex)} discarded ${cards.first().displayName}")
+                    logKey("discardedCardFormat", LogArg.Seat(seatIndex), cards.first().displayName)
                 }
                 sevensState != null -> {
                     val card = cards.first()
@@ -1266,7 +1300,7 @@ class TableMatchController(
                         return PlayResult(false, "${card.displayName} does not connect adjacent to an open suit or anchor.")
                     }
                     sevensState = SevensSubEngine.playCard(sevensState!!, seatIndex, card)
-                    log("${seatName(seatIndex)} connected ${card.displayName}")
+                    logKey("connectedCardFormat", LogArg.Seat(seatIndex), card.displayName)
                 }
                 cribbageState != null -> {
                     val card = cards.first()
@@ -1276,15 +1310,22 @@ class TableMatchController(
                     }
                     val stageBefore = cribbageState!!.stage
                     cribbageState = CribbageSubEngine.playOrDiscardCard(cribbageState!!, seatIndex, card)
-                    log(
-                        if (stageBefore == CribbageStage.CRIB_DISCARD) "${seatName(seatIndex)} discarded to Crib"
-                        else "${seatName(seatIndex)} pegged ${card.displayName} (count=${cribbageState!!.pegTotal})"
-                    )
+                    if (stageBefore == CribbageStage.CRIB_DISCARD) {
+                        logKey("discardedToCribFormat", LogArg.Seat(seatIndex))
+                    } else {
+                        logKey("peggedCardFormat", LogArg.Seat(seatIndex), card.displayName, cribbageState!!.pegTotal)
+                    }
                 }
                 ninetyNineState != null -> {
+                    val st = ninetyNineState!!
                     val card = cards.first()
-                    ninetyNineState = LayoutAddingEngine.playNinetyNineCard(ninetyNineState!!, seatIndex, card)
-                    log("${seatName(seatIndex)} played ${card.displayName} (total=${ninetyNineState!!.runningTotal})")
+                    val isHumanSeat = seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false
+                    if (LayoutAddingEngine.hasNinetyNineValueChoice(card) && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
+                        pendingNinetyNineChoice = seatIndex to card
+                        return PlayResult(true)
+                    }
+                    ninetyNineState = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card)
+                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, ninetyNineState!!.runningTotal)
                 }
                 else -> return PlayResult(false, "Playing cards directly is not available in this phase.")
             }
@@ -1329,12 +1370,13 @@ class TableMatchController(
                 actionId.startsWith("BID_") && trickBiddingState != null -> {
                     val bid = actionId.removePrefix("BID_").toInt()
                     val next = TrickBiddingSubEngine.submitBid(trickBiddingState!!, seatIndex, bid)
-                    log("${seatName(seatIndex)} bid ${if (bid == 0) "Nil (0)" else "$bid"}")
+                    logKey("bidPlacedFormat", LogArg.Seat(seatIndex), if (bid == 0) LogArg.ActionKey("bidNil") else bid.toString())
                     if (next.readyToPlay) {
                         trickState = TrickBiddingSubEngine.toTrickTakingDeal(next)
                         trickBiddingState = null
-                        val trumpLabel = trickState?.trumpSuit ?: "No-Trump"
-                        log("Bidding complete! Trump: $trumpLabel")
+                        val trumpSuit = trickState?.trumpSuit
+                        val trumpLabel = trumpSuit ?: "No-Trump"
+                        logKey("biddingCompleteTrumpFormat", LogArg.Suit(trumpSuit ?: "NO_TRUMP"))
                         emitPopup("Bidding Complete", "Trump suit is $trumpLabel. ${seatName(trickState!!.activeSeatIndex)} leads.")
                     } else {
                         trickBiddingState = next
@@ -1345,8 +1387,9 @@ class TableMatchController(
                     val next = TrickBiddingSubEngine.chooseTrump(trickBiddingState!!, seatIndex, suit)
                     trickState = TrickBiddingSubEngine.toTrickTakingDeal(next)
                     trickBiddingState = null
-                    val trumpLabel = trickState?.trumpSuit ?: "No-Trump"
-                    log("${seatName(seatIndex)} called Trump: $trumpLabel")
+                    val trumpSuit = trickState?.trumpSuit
+                    val trumpLabel = trumpSuit ?: "No-Trump"
+                    logKey("calledTrumpFormat", LogArg.Seat(seatIndex), LogArg.Suit(trumpSuit ?: "NO_TRUMP"))
                     emitPopup("Trump Called: $trumpLabel", "${seatName(seatIndex)} named $trumpLabel as trump.")
                 }
 
@@ -1361,13 +1404,13 @@ class TableMatchController(
                 }
                 actionId == "DOUBLE_DEALER" && compendiumState != null && compendiumState!!.activeContract != null -> {
                     compendiumState = CompendiumEngine.applyDouble(compendiumState!!, seatIndex, compendiumState!!.activeDealerSeat)
-                    log("${seatName(seatIndex)} DOUBLED ${seatName(compendiumState!!.activeDealerSeat)}!")
+                    logKey("doubledDealerFormat", LogArg.Seat(seatIndex), LogArg.Seat(compendiumState!!.activeDealerSeat))
                     emitPopup("Doubled!", "${seatName(seatIndex)} doubled ${seatName(compendiumState!!.activeDealerSeat)}.")
                 }
 
                 // Poker & Vying
-                actionId == "CHECK" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Check).also { log("${seatName(seatIndex)} checks") }
-                actionId == "CALL" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Call).also { log("${seatName(seatIndex)} calls") }
+                actionId == "CHECK" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Check).also { logKey("checksFormat", LogArg.Seat(seatIndex)) }
+                actionId == "CALL" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Call).also { logKey("callsFormat", LogArg.Seat(seatIndex)) }
                 actionId == "RAISE" || actionId.startsWith("RAISE_TO:") -> {
                     val st = pokerState!!
                     val mySeat = st.seats.getValue(seatIndex)
@@ -1375,7 +1418,7 @@ class TableMatchController(
                     if (st.raisesThisStreet >= PokerVyingEngine.maxRaisesPerStreet(ruleset)) {
                         val fallback = if (toCall == 0L) PokerAction.Check else PokerAction.Call
                         pokerState = PokerVyingEngine.applyAction(st, seatIndex, fallback)
-                        log("${seatName(seatIndex)} ${if (toCall == 0L) "checks" else "calls"} (street raises capped)")
+                        logKey(if (toCall == 0L) "checksCappedFormat" else "callsCappedFormat", LogArg.Seat(seatIndex))
                     } else {
                         val requestedTo = if (actionId.startsWith("RAISE_TO:")) {
                             actionId.removePrefix("RAISE_TO:").toLongOrNull()
@@ -1388,59 +1431,59 @@ class TableMatchController(
                         val next = PokerVyingEngine.applyAction(st, seatIndex, PokerAction.BetOrRaise(paidAmount))
                         pokerState = next
                         val newTotalBet = next.seats[seatIndex]?.committedThisStreet ?: (mySeat.committedThisStreet + paidAmount)
-                        log("${seatName(seatIndex)} raises to $newTotalBet")
+                        logKey("raisesToFormat", LogArg.Seat(seatIndex), newTotalBet)
                     }
                 }
-                actionId == "FOLD" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Fold).also { log("${seatName(seatIndex)} folds") }
+                actionId == "FOLD" -> pokerState = PokerVyingEngine.applyAction(pokerState!!, seatIndex, PokerAction.Fold).also { logKey("foldsFormat", LogArg.Seat(seatIndex)) }
                 actionId == "STAND_PAT" && pokerState?.inDrawPhase == true -> {
                     pokerState = PokerVyingEngine.applyDrawDiscard(pokerState!!, seatIndex, emptySet())
-                    log("${seatName(seatIndex)} stands pat (keeps all cards)")
+                    logKey("standsPatFormat", LogArg.Seat(seatIndex))
                 }
 
                 // Blackjack (Hit / Stand / Double Down / Split / Surrender)
                 actionId == "BJ_HIT" && blackjackState != null -> {
                     blackjackState = BlackjackTableSubEngine.hit(blackjackState!!, seatIndex)
-                    log("${seatName(seatIndex)} hits")
+                    logKey("hitsFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "BJ_STAND" && blackjackState != null -> {
                     blackjackState = BlackjackTableSubEngine.stand(blackjackState!!, seatIndex)
-                    log("${seatName(seatIndex)} stands")
+                    logKey("standsFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "BJ_DOUBLE" && blackjackState != null -> {
                     blackjackState = BlackjackTableSubEngine.doubleDown(blackjackState!!, seatIndex)
-                    log("${seatName(seatIndex)} doubles down!")
+                    logKey("doublesDownFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "BJ_SPLIT" && blackjackState != null -> {
                     blackjackState = BlackjackTableSubEngine.split(blackjackState!!, seatIndex)
-                    log("${seatName(seatIndex)} splits pair!")
+                    logKey("splitsPairFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "BJ_SURRENDER" && blackjackState != null -> {
                     blackjackState = BlackjackTableSubEngine.surrender(blackjackState!!, seatIndex)
-                    log("${seatName(seatIndex)} surrenders (forfeits half wager)")
+                    logKey("surrendersFormat", LogArg.Seat(seatIndex))
                 }
 
                 // Truco (Envido / Truco / Retruco / Vale Cuatro / Quiero / No Quiero)
                 actionId == "TRUCO_ENVIDO" && trucoState != null -> {
                     val next = TrucoTableSubEngine.callEnvido(trucoState!!, seatIndex)
                     trucoState = next
-                    log("${seatName(seatIndex)}: ${next.lastNote}")
+                    next.lastEvent?.let { eventLog += LogEntry.Truco(seatIndex, it) }
                     emitPopup("Envido!", next.lastNote)
                 }
                 actionId == "TRUCO_RAISE" && trucoState != null -> {
                     val next = TrucoTableSubEngine.callTrucoRaise(trucoState!!, seatIndex)
                     trucoState = next
-                    log("${seatName(seatIndex)} calls ${next.lastNote}")
+                    next.lastEvent?.let { eventLog += LogEntry.Truco(seatIndex, it) }
                     emitPopup(next.lastNote, "${seatName(seatIndex)} raised the stakes!")
                 }
                 actionId == "TRUCO_ACCEPT" && trucoState != null -> {
                     val next = TrucoTableSubEngine.respondToTruco(trucoState!!, seatIndex, accept = true)
                     trucoState = next
-                    log("${seatName(seatIndex)}: ${next.lastNote}")
+                    next.lastEvent?.let { eventLog += LogEntry.Truco(seatIndex, it) }
                 }
                 actionId == "TRUCO_DECLINE" && trucoState != null -> {
                     val next = TrucoTableSubEngine.respondToTruco(trucoState!!, seatIndex, accept = false)
                     trucoState = next
-                    log("${seatName(seatIndex)}: ${next.lastNote}")
+                    next.lastEvent?.let { eventLog += LogEntry.Truco(seatIndex, it) }
                 }
 
                 // Crazy Eights / Color Shift / Whot! interactive wild suit/color choice & 7-Swap-Hands & Jump-In
@@ -1463,7 +1506,7 @@ class TableMatchController(
                     }
                     matchingState = SheddingClimbingEngine.playMatchingCard(st, seatIndex, wildCard, chosenWildSuitOrColor = chosen)
                     pendingWildCard = null
-                    log("${seatName(seatIndex)} played wild ${wildCard.displayName} → $chosen")
+                    logKey("playedWildSuitFormat", LogArg.Seat(seatIndex), wildCard.displayName, LogArg.Suit(chosen))
                 }
                 actionId.startsWith("SWAP_SEAT:") && matchingState != null -> {
                     val st = matchingState!!
@@ -1479,7 +1522,7 @@ class TableMatchController(
                         st, seatIndex, sevenCard, swapTargetSeat = targetSeat
                     )
                     pendingSevenSwap = null
-                    log("${seatName(seatIndex)} played ${sevenCard.displayName} and swapped hands with ${seatName(targetSeat)}!")
+                    logKey("shedAndSwappedFormat", LogArg.Seat(seatIndex), sevenCard.displayName, LogArg.Seat(targetSeat))
                     emitPopup("7-Swap Hands!", "${seatName(seatIndex)} swapped hands with ${seatName(targetSeat)}.")
                 }
                 actionId == "JUMP_IN" && matchingState != null -> {
@@ -1488,7 +1531,7 @@ class TableMatchController(
                         SheddingClimbingEngine.canJumpIn(st, it)
                     } ?: return false
                     matchingState = SheddingClimbingEngine.playMatchingCard(st, seatIndex, jumpCard, isJumpIn = true)
-                    log("${seatName(seatIndex)} JUMPED IN with ${jumpCard.displayName}!")
+                    logKey("jumpedInFormat", LogArg.Seat(seatIndex), jumpCard.displayName)
                     emitPopup("Jump-In!", "${seatName(seatIndex)} jumped in out of turn with ${jumpCard.displayName}.")
                 }
 
@@ -1499,7 +1542,7 @@ class TableMatchController(
                         "Cannot end bout right now"
                     }
                     durakState = SheddingClimbingEngine.finishDurakBout(st, defenderTook = false)
-                    log("${seatName(st.defenderSeat)} defended the bout (cards discarded)")
+                    logKey("defendedBoutFormat", LogArg.Seat(st.defenderSeat))
                 }
                 actionId == "DURAK_TAKE" && durakState != null -> {
                     val st = durakState!!
@@ -1507,7 +1550,7 @@ class TableMatchController(
                         "Only defending player may take cards"
                     }
                     durakState = SheddingClimbingEngine.finishDurakBout(st, defenderTook = true)
-                    log("${seatName(seatIndex)} picked up the table cards")
+                    logKey("pickedUpTableFormat", LogArg.Seat(seatIndex))
                 }
 
                 // Golf / Cambio Discard-Take, Stock-Discard & Snap Discard
@@ -1520,12 +1563,12 @@ class TableMatchController(
                         MemoryGridEngine.golfCardPoints(grid[it], ruleset)
                     } ?: grid.indices.firstOrNull { it !in rev } ?: 0
                     golfState = MemoryGridEngine.swapGridSlot(st, seatIndex, targetSlot, takeDiscard = true)
-                    log("${seatName(seatIndex)} took top discard into grid slot #${targetSlot + 1}")
+                    logKey("tookDiscardIntoSlotFormat", LogArg.Seat(seatIndex), targetSlot + 1)
                 }
                 actionId == "GOLF_DISCARD_STOCK" && golfState != null -> {
                     if (golfState!!.stock.isEmpty()) return false
                     golfState = MemoryGridEngine.drawStockAndDiscard(golfState!!, seatIndex)
-                    log("${seatName(seatIndex)} drew from stock and discarded it")
+                    logKey("drewDiscardedStockFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "SNAP_DISCARD" && golfState != null -> {
                     val st = golfState!!
@@ -1534,7 +1577,7 @@ class TableMatchController(
                     val rev = st.revealedSlots.getValue(seatIndex)
                     val matchSlot = grid.indices.firstOrNull { it in rev && grid[it].rank == top.rank } ?: return false
                     golfState = MemoryGridEngine.applySnapDiscard(st, seatIndex, matchSlot)
-                    log("${seatName(seatIndex)} snapped matching ${top.displayName} off their grid!")
+                    logKey("snappedDiscardFormat", LogArg.Seat(seatIndex), top.displayName)
                     emitPopup("Snap Discard!", "${seatName(seatIndex)} discarded a matching card.")
                 }
 
@@ -1543,30 +1586,30 @@ class TableMatchController(
                     val st = rummyState!!
                     val target = RummyMeldingEngine.findLayOffTargets(st, seatIndex).firstOrNull() ?: return false
                     rummyState = RummyMeldingEngine.layOffCard(st, seatIndex, target.first, target.second)
-                    log("${seatName(seatIndex)} laid off ${target.first.displayName} onto table meld")
+                    logKey("laidOffCardFormat", LogArg.Seat(seatIndex), target.first.displayName)
                 }
 
                 // Draw / Discard / Knock
                 actionId == "DRAW" -> when {
-                    matchingState != null -> matchingState = SheddingClimbingEngine.drawOrAcceptPenalty(matchingState!!, seatIndex).also { log("${seatName(seatIndex)} draws") }
-                    rummyState != null -> rummyState = RummyMeldingEngine.drawFromStock(rummyState!!, seatIndex).also { log("${seatName(seatIndex)} draws from stock") }
-                    thirtyOneState != null -> thirtyOneState = ThirtyOneSubEngine.drawCard(thirtyOneState!!, seatIndex, fromDiscard = false).also { log("${seatName(seatIndex)} draws from stock") }
+                    matchingState != null -> matchingState = SheddingClimbingEngine.drawOrAcceptPenalty(matchingState!!, seatIndex).also { logKey("drawsCardFormat", LogArg.Seat(seatIndex)) }
+                    rummyState != null -> rummyState = RummyMeldingEngine.drawFromStock(rummyState!!, seatIndex).also { logKey("drawsStockFormat", LogArg.Seat(seatIndex)) }
+                    thirtyOneState != null -> thirtyOneState = ThirtyOneSubEngine.drawCard(thirtyOneState!!, seatIndex, fromDiscard = false).also { logKey("drawsStockFormat", LogArg.Seat(seatIndex)) }
                     else -> return false
                 }
                 actionId == "DRAW_DISCARD" -> when {
-                    rummyState != null -> rummyState = RummyMeldingEngine.drawFromDiscard(rummyState!!, seatIndex).also { log("${seatName(seatIndex)} takes top discard") }
-                    thirtyOneState != null -> thirtyOneState = ThirtyOneSubEngine.drawCard(thirtyOneState!!, seatIndex, fromDiscard = true).also { log("${seatName(seatIndex)} takes top discard") }
+                    rummyState != null -> rummyState = RummyMeldingEngine.drawFromDiscard(rummyState!!, seatIndex).also { logKey("takesDiscardFormat", LogArg.Seat(seatIndex)) }
+                    thirtyOneState != null -> thirtyOneState = ThirtyOneSubEngine.drawCard(thirtyOneState!!, seatIndex, fromDiscard = true).also { logKey("takesDiscardFormat", LogArg.Seat(seatIndex)) }
                     else -> return false
                 }
                 actionId == "KNOCK" -> when {
                     rummyState != null -> {
                         rummyState = RummyMeldingEngine.knockDeal(rummyState!!, seatIndex)
-                        log("${seatName(seatIndex)} KNOCKS!")
+                        logKey("knocksFormat", LogArg.Seat(seatIndex))
                         emitPopup("${seatName(seatIndex)} Knocked!", "Showdown & deadwood scoring triggered.")
                     }
                     thirtyOneState != null -> {
                         thirtyOneState = ThirtyOneSubEngine.knock(thirtyOneState!!, seatIndex)
-                        log("${seatName(seatIndex)} KNOCKS for final lap!")
+                        logKey("knocksFinalLapFormat", LogArg.Seat(seatIndex))
                         emitPopup("${seatName(seatIndex)} Knocked!", "Everyone else gets one final turn.")
                     }
                     else -> return false
@@ -1574,53 +1617,110 @@ class TableMatchController(
 
                 // Pass / Go / Keep / Swap
                 actionId == "PASS" -> when {
-                    climbingState != null -> climbingState = SheddingClimbingEngine.passClimbingTurn(climbingState!!, seatIndex).also { log("${seatName(seatIndex)} passes") }
-                    sevensState != null -> sevensState = SevensSubEngine.passTurn(sevensState!!, seatIndex).also { log("${seatName(seatIndex)} passes (blocked)") }
-                    cribbageState != null -> cribbageState = CribbageSubEngine.sayGo(cribbageState!!, seatIndex).also { log("${seatName(seatIndex)} says Go!") }
+                    climbingState != null -> climbingState = SheddingClimbingEngine.passClimbingTurn(climbingState!!, seatIndex).also { logKey("passesFormat", LogArg.Seat(seatIndex)) }
+                    sevensState != null -> sevensState = SevensSubEngine.passTurn(sevensState!!, seatIndex).also { logKey("passesBlockedFormat", LogArg.Seat(seatIndex)) }
+                    cribbageState != null -> cribbageState = CribbageSubEngine.sayGo(cribbageState!!, seatIndex).also { logKey("saysGoFormat", LogArg.Seat(seatIndex)) }
                     else -> return false
                 }
                 actionId == "KEEP" && cuckooState != null -> {
                     cuckooState = CuckooSubEngine.applyDecision(cuckooState!!, seatIndex, swap = false)
-                    log("${seatName(seatIndex)} keeps their card")
+                    logKey("keepsCardFormat", LogArg.Seat(seatIndex))
                 }
                 actionId == "SWAP" && cuckooState != null -> {
                     cuckooState = CuckooSubEngine.applyDecision(cuckooState!!, seatIndex, swap = true)
-                    log("${seatName(seatIndex)} swaps card!")
+                    logKey("swapsCardFormat", LogArg.Seat(seatIndex))
                 }
 
                 // Hanafuda Koi-Koi
                 actionId == "KOI_KOI" -> fishingState?.let {
                     fishingState = FishingEngine.decideKoiKoi(it, seatIndex, continuePlaying = true)
-                    log("${seatName(seatIndex)} calls KOI-KOI!")
+                    logKey("calledKoiKoiFormat", LogArg.Seat(seatIndex))
                     emitPopup("Koi-Koi!", "${seatName(seatIndex)} pushes for a bigger Yaku.")
                 }
                 actionId == "STOP_YAKU" -> fishingState?.let {
                     fishingState = FishingEngine.decideKoiKoi(it, seatIndex, continuePlaying = false)
-                    log("${seatName(seatIndex)} banks Yaku & stops!")
+                    logKey("stoppedYakuFormat", LogArg.Seat(seatIndex))
                     emitPopup("Yaku Banked!", "${seatName(seatIndex)} ended the round to lock in their score.")
+                }
+
+                // Scopa / Fishing multi-capture choice
+                actionId == "FISHING_CAPTURE_CANCEL" && pendingFishingCapture != null -> {
+                    if (pendingFishingCapture?.seatIndex != seatIndex) return false
+                    pendingFishingCapture = null
+                    return true
+                }
+                actionId.startsWith("FISHING_CAPTURE:") && fishingState != null -> {
+                    val st = fishingState!!
+                    val rest = actionId.removePrefix("FISHING_CAPTURE:")
+                    val sep = rest.indexOf(':')
+                    if (sep <= 0) return false
+                    val cardId = rest.substring(0, sep).toIntOrNull() ?: return false
+                    val tableIds = rest.substring(sep + 1).split(',').mapNotNull { it.toIntOrNull() }.distinct()
+                    if (tableIds.isEmpty()) return false
+                    val handCard = st.hands[seatIndex]?.firstOrNull { it.id == cardId }
+                        ?: pendingFishingCapture?.takeIf { it.seatIndex == seatIndex && it.handCard.id == cardId }?.handCard
+                        ?: return false
+                    val legalOptions = FishingEngine.legalCaptureOptions(st, seatIndex, handCard)
+                    val chosenOption = legalOptions.firstOrNull { opt ->
+                        opt.size == tableIds.size && opt.map { it.id }.toSet() == tableIds.toSet()
+                    } ?: return false
+                    pendingFishingCapture = null
+                    applyFishingPlay(st, seatIndex, handCard, chosenOption)
+                }
+
+                // 99 interactive value choice (10: ±10, Ace: +1/+11)
+                actionId == "NN_VALUE_CANCEL" && pendingNinetyNineChoice != null -> {
+                    if (pendingNinetyNineChoice?.first != seatIndex) return false
+                    pendingNinetyNineChoice = null
+                    return true
+                }
+                actionId.startsWith("NN_VALUE:") && ninetyNineState != null -> {
+                    val st = ninetyNineState!!
+                    val rest = actionId.removePrefix("NN_VALUE:")
+                    val sep = rest.indexOf(':')
+                    if (sep <= 0) return false
+                    val cardId = rest.substring(0, sep).toIntOrNull() ?: return false
+                    val mode = rest.substring(sep + 1)
+                    val chooseHigh = when (mode) {
+                        "HIGH" -> true
+                        "LOW" -> false
+                        else -> return false
+                    }
+                    val card = st.hands[seatIndex]?.firstOrNull { it.id == cardId }
+                        ?: pendingNinetyNineChoice?.takeIf { it.first == seatIndex && it.second.id == cardId }?.second
+                        ?: return false
+                    if (!LayoutAddingEngine.hasNinetyNineValueChoice(card)) return false
+                    pendingNinetyNineChoice = null
+                    ninetyNineState = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card, chooseHighOption = chooseHigh)
+                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, ninetyNineState!!.runningTotal)
                 }
 
                 // Real-Time: Ratscrew, Speed, War
                 actionId == "FLIP" -> when {
                     ratscrewState != null -> {
                         ratscrewState = RealTimeReflexEngine.flipCard(ratscrewState!!, seatIndex)
-                        log("${seatName(seatIndex)} flips ${ratscrewState!!.centerPile.lastOrNull()?.code ?: ""}")
+                        logKey("flipsCardFormat", LogArg.Seat(seatIndex), ratscrewState!!.centerPile.lastOrNull()?.code ?: "")
                     }
                     warState != null -> {
                         warState = WarSubEngine.flipNext(warState!!, seatIndex)
-                        log(warState!!.lastOutcomeNote.ifBlank { "${seatName(seatIndex)} flipped!" })
+                        val evt = warState!!.lastEvent
+                        if (evt != null) {
+                            eventLog += LogEntry.War(seatIndex, evt)
+                        } else {
+                            logKey("flipsCardFormat", LogArg.Seat(seatIndex), "")
+                        }
                     }
                     speedState != null -> {
                         speedState = SpeedSubEngine.flipCenterPiles(speedState!!)
-                        log("Fresh Speed center piles flipped!")
+                        logKey("freshSpeedPiles")
                     }
                     else -> return false
                 }
                 actionId == "SLAP" -> ratscrewState?.let {
                     val (next, valid) = RealTimeReflexEngine.applySlap(it, seatIndex)
                     ratscrewState = next
+                    logKey(if (valid) "slappedWonPileFormat" else "falseSlapFormat", LogArg.Seat(seatIndex))
                     val msg = if (valid) "${seatName(seatIndex)} SLAPPED & WON the pile!" else "${seatName(seatIndex)} false-slapped (burned card)"
-                    log(msg)
                     emitPopup(
                         title = if (valid) "Pile Won!" else "False Slap!",
                         detail = msg
@@ -1629,12 +1729,16 @@ class TableMatchController(
                 actionId == "CHALLENGE" -> cheatState?.let {
                     val (next, outcome) = BluffingSocialEngine.challengeLastClaim(it, seatIndex)
                     cheatState = next
+                    logKey(
+                        if (outcome.wasBluff) "bluffCaughtFormat" else "claimTruthfulFormat",
+                        LogArg.Seat(outcome.penalizedSeat),
+                        outcome.cardsPickedUp
+                    )
                     val msg = if (outcome.wasBluff) {
                         "Bluff caught! ${seatName(outcome.penalizedSeat)} picks up ${outcome.cardsPickedUp}."
                     } else {
                         "Truthful! ${seatName(outcome.penalizedSeat)} picks up ${outcome.cardsPickedUp}."
                     }
-                    log(msg)
                     emitPopup(
                         title = if (outcome.wasBluff) "Bluff Caught!" else "Claim Was Truthful!",
                         detail = msg
@@ -1643,26 +1747,28 @@ class TableMatchController(
                 actionId.startsWith("GF_RANK:") && goFishState != null -> {
                     val rank = actionId.removePrefix("GF_RANK:").toIntOrNull() ?: return false
                     goFishState = GoFishSubEngine.chooseRank(goFishState!!, seatIndex, rank, ::seatName)
-                    goFishState!!.lastNote.takeIf { goFishState!!.pendingRank == null }?.let(::log)
+                    if (goFishState!!.pendingRank == null) {
+                        goFishState!!.lastEvent?.let { eventLog += LogEntry.GoFish(it) }
+                    }
                 }
                 actionId.startsWith("GF_ASK:") && goFishState != null -> {
                     val parts = actionId.removePrefix("GF_ASK:").split(':')
                     val target = parts.getOrNull(0)?.toIntOrNull() ?: return false
                     val rank = parts.getOrNull(1)?.toIntOrNull() ?: return false
                     goFishState = GoFishSubEngine.ask(goFishState!!, seatIndex, target, rank, ::seatName)
-                    log(goFishState!!.lastNote)
+                    goFishState!!.lastEvent?.let { eventLog += LogEntry.GoFish(it) }
                 }
                 actionId == "GF_CANCEL" && goFishState != null -> {
                     goFishState = GoFishSubEngine.cancelRank(goFishState!!, seatIndex)
                 }
                 actionId == "GF_FISH" && goFishState != null -> {
                     goFishState = GoFishSubEngine.fishWithoutAsking(goFishState!!, seatIndex, ::seatName)
-                    log(goFishState!!.lastNote)
+                    goFishState!!.lastEvent?.let { eventLog += LogEntry.GoFish(it) }
                 }
                 actionId == "ACCEPT_WIN" -> cheatState?.let {
                     val next = BluffingSocialEngine.acceptPendingWin(it, seatIndex)
                     cheatState = next
-                    log("${seatName(next.winnerSeat ?: 0)}'s final claim stood — deal won!")
+                    logKey("finalClaimStoodFormat", LogArg.Seat(next.winnerSeat ?: 0))
                 }
                 else -> return false
             }
@@ -1696,11 +1802,23 @@ class TableMatchController(
         if (mirror != null || isDealComplete()) return false
         if (activeSeatIndex() != seatIndex) return false
         val seat = seats.firstOrNull { it.seatIndex == seatIndex } ?: return false
-        log(locLog("timeoutAutoPlayFormat", "${seat.displayName} turn timer expired — auto-playing", seat.displayName))
+        logKey("timeoutAutoPlayFormat", LogArg.Seat(seatIndex))
         return executeAutomatedTurn(seatIndex, seat, preferSafeTimeout = true)
     }
 
     private fun executeAutomatedTurn(seatIdx: Int, seat: Seat, preferSafeTimeout: Boolean): Boolean {
+        val prevAuto = isExecutingAutomatedTurn
+        isExecutingAutomatedTurn = true
+        if (pendingFishingCapture?.seatIndex == seatIdx) pendingFishingCapture = null
+        if (pendingNinetyNineChoice?.first == seatIdx) pendingNinetyNineChoice = null
+        return try {
+            executeAutomatedTurnBody(seatIdx, seat, preferSafeTimeout)
+        } finally {
+            isExecutingAutomatedTurn = prevAuto
+        }
+    }
+
+    private fun executeAutomatedTurnBody(seatIdx: Int, seat: Seat, preferSafeTimeout: Boolean): Boolean {
         val tier = seat.aiDifficultyTier
 
         when {
@@ -1770,7 +1888,13 @@ class TableMatchController(
                     }
                     if (!triggerAction(seatIdx, actionId)) {
                         pokerState = PokerVyingEngine.applyAction(st, seatIdx, act)
-                        log("${seat.displayName} (${act::class.simpleName})")
+                        when (act) {
+                            is PokerAction.Check -> logKey("checksFormat", LogArg.Seat(seatIdx))
+                            is PokerAction.Call -> logKey("callsFormat", LogArg.Seat(seatIdx))
+                            is PokerAction.BetOrRaise, is PokerAction.AllIn ->
+                                logKey("raisesToFormat", LogArg.Seat(seatIdx), pokerState!!.currentBet)
+                            is PokerAction.Fold -> logKey("foldsFormat", LogArg.Seat(seatIdx))
+                        }
                         finalizeDealIfComplete()
                     }
                 }
@@ -2102,8 +2226,9 @@ class TableMatchController(
                 legalIds = if (active == viewer && !st.isDealComplete && !st.hasPendingCall) {
                     hand.map { it.id }.toSet()
                 } else emptySet()
+                val trucoNote = st.lastEvent?.let { formatTrucoEvent(null, it, loc) } ?: st.lastNote
                 banner = "$dealPrefix • ${GameplayLocalization.banner("trucoStatusFormat", loc, st.trucoLevel)}" +
-                    if (st.lastNote.isNotBlank()) " • ${st.lastNote}" else ""
+                    if (trucoNote.isNotBlank()) " • $trucoNote" else ""
                 if (active == viewer && !st.isDealComplete) {
                     if (st.hasPendingCall) {
                         val acceptLabel = if (st.pendingEnvidoCaller != null) {
@@ -2289,11 +2414,27 @@ class TableMatchController(
                 val st = fishingState!!
                 tableCards = st.tablePool
                 hand = st.hands[viewer].orEmpty()
-                legalIds = if (active == viewer && !st.isDealComplete && st.awaitingKoiKoiDecisionForSeat == null) hand.map { it.id }.toSet() else emptySet()
-                banner = "$dealPrefix • ${GameplayLocalization.banner("stockCapturedFormat", loc, st.stock.size, st.captured[viewer]?.size ?: 0)}"
-                if (st.awaitingKoiKoiDecisionForSeat == viewer) {
-                    buttons += TableActionButton("KOI_KOI", GameplayLocalization.action("koiKoiContinue", loc), emphasized = true)
-                    buttons += TableActionButton("STOP_YAKU", GameplayLocalization.action("stopAndScore", loc))
+                val capturePending = pendingFishingCapture
+                if (capturePending != null && capturePending.seatIndex == viewer) {
+                    legalIds = emptySet()
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseFishingCaptureFormat", loc, capturePending.handCard.displayName)}"
+                    for ((idx, opt) in capturePending.options.withIndex()) {
+                        val ids = opt.joinToString(",") { it.id.toString() }
+                        val cardsText = opt.joinToString(" + ") { it.displayName }
+                        buttons += TableActionButton(
+                            id = "FISHING_CAPTURE:${capturePending.handCard.id}:$ids",
+                            label = GameplayLocalization.action("captureCardsFormat", loc, cardsText),
+                            emphasized = idx == 0
+                        )
+                    }
+                    buttons += TableActionButton("FISHING_CAPTURE_CANCEL", GameplayLocalization.action("cancel", loc))
+                } else {
+                    legalIds = if (active == viewer && !st.isDealComplete && st.awaitingKoiKoiDecisionForSeat == null) hand.map { it.id }.toSet() else emptySet()
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("stockCapturedFormat", loc, st.stock.size, st.captured[viewer]?.size ?: 0)}"
+                    if (st.awaitingKoiKoiDecisionForSeat == viewer) {
+                        buttons += TableActionButton("KOI_KOI", GameplayLocalization.action("koiKoiContinue", loc), emphasized = true)
+                        buttons += TableActionButton("STOP_YAKU", GameplayLocalization.action("stopAndScore", loc))
+                    }
                 }
             }
             speedState != null -> {
@@ -2314,7 +2455,8 @@ class TableMatchController(
                 val bankInfo = if (st.bankCards.isNotEmpty()) {
                     " • ${GameplayLocalization.banner("bankFormat", loc, st.bankCards[viewer]?.size ?: 0)}"
                 } else ""
-                val noteText = st.lastOutcomeNote.ifBlank { GameplayLocalization.banner("flipToBattle", loc) }
+                val noteText = st.lastEvent?.let { formatWarEvent(st.activeSeatIndex, it, loc) }
+                    ?: st.lastOutcomeNote.ifBlank { GameplayLocalization.banner("flipToBattle", loc) }
                 banner = "$dealPrefix • $noteText • ${GameplayLocalization.banner("stackFormat", loc, st.stacks[viewer]?.size ?: 0)}$bankInfo"
                 if (!st.isDealComplete) {
                     buttons += TableActionButton("FLIP", GameplayLocalization.action("flipCardBang", loc), emphasized = true)
@@ -2366,7 +2508,8 @@ class TableMatchController(
             goFishState != null -> {
                 val st = goFishState!!
                 hand = st.hands[viewer].orEmpty()
-                val note = st.lastNote.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
+                val note = (st.lastEvent?.let { formatGoFishEvent(it, loc) } ?: st.lastNote)
+                    .takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
                 banner = "$dealPrefix • ${GameplayLocalization.banner("goFishStatusFormat", loc, st.bookCount(viewer), st.stock.size)}$note"
                 val myTurn = active == viewer && !st.isDealComplete
                 val pending = st.pendingRank
@@ -2494,8 +2637,31 @@ class TableMatchController(
                 val st = ninetyNineState!!
                 tableCards = st.discardPile.takeLast(3)
                 hand = st.hands[viewer].orEmpty()
-                legalIds = if (active == viewer && st.winnerSeat == null) hand.map { it.id }.toSet() else emptySet()
-                banner = "$dealPrefix • ${GameplayLocalization.banner("ninetyNineStatusFormat", loc, st.runningTotal, ruleset.intRule("bustCeiling", 99), st.lives[viewer] ?: 0)}"
+                val nnPending = pendingNinetyNineChoice
+                val ceiling = ruleset.intRule("bustCeiling", 99)
+                if (nnPending != null && nnPending.first == viewer) {
+                    val card = nnPending.second
+                    val highTotal = LayoutAddingEngine.nextNinetyNineTotal(st.runningTotal, card, ruleset, chooseHighOption = true)
+                    val lowTotal = LayoutAddingEngine.nextNinetyNineTotal(st.runningTotal, card, ruleset, chooseHighOption = false)
+                    val highDelta = if (card.rank == 10) "+10" else "+11"
+                    val lowDelta = if (card.rank == 10) "-10" else "+1"
+                    legalIds = emptySet()
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseNinetyNineValueFormat", loc, card.displayName, st.runningTotal, ceiling)}"
+                    buttons += TableActionButton(
+                        id = "NN_VALUE:${card.id}:HIGH",
+                        label = GameplayLocalization.action("ninetyNineOptionFormat", loc, highDelta, highTotal),
+                        emphasized = highTotal <= ceiling
+                    )
+                    buttons += TableActionButton(
+                        id = "NN_VALUE:${card.id}:LOW",
+                        label = GameplayLocalization.action("ninetyNineOptionFormat", loc, lowDelta, lowTotal),
+                        emphasized = highTotal > ceiling
+                    )
+                    buttons += TableActionButton("NN_VALUE_CANCEL", GameplayLocalization.action("cancel", loc))
+                } else {
+                    legalIds = if (active == viewer && st.winnerSeat == null) hand.map { it.id }.toSet() else emptySet()
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("ninetyNineStatusFormat", loc, st.runningTotal, ceiling, st.lives[viewer] ?: 0)}"
+                }
             }
         }
 
@@ -2540,6 +2706,16 @@ class TableMatchController(
                 canPlayCardsNow = false
                 playActionLabel = verbPlay
                 cardPlayDisabledHint = GameplayLocalization.hint("chooseSwapOpponent", loc)
+            }
+            pendingFishingCapture != null -> {
+                canPlayCardsNow = false
+                playActionLabel = verbPlay
+                cardPlayDisabledHint = GameplayLocalization.hint("chooseCaptureOption", loc)
+            }
+            pendingNinetyNineChoice != null -> {
+                canPlayCardsNow = false
+                playActionLabel = verbPlay
+                cardPlayDisabledHint = GameplayLocalization.hint("chooseNinetyNineValue", loc)
             }
             cheatState?.pendingWinnerSeat != null -> {
                 canPlayCardsNow = false
@@ -2650,7 +2826,8 @@ class TableMatchController(
                 else -> GameplayLocalization.action("startDealFormat", loc, dealNumber + 1)
             }
             buttons += TableActionButton("NEXT_DEAL", nextLabel, emphasized = true)
-            banner = matchTargetWinnerHeadline ?: lastDealSummary?.headline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
+            val localizedHeadline = lastDealHeadlineLog?.let { renderLogEntry(it, loc) } ?: lastDealSummary?.headline
+            banner = matchTargetWinnerHeadline ?: localizedHeadline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
         }
 
         val ruleRevealedSeatCards: List<RevealedSeatCards> = when {
@@ -2823,13 +3000,14 @@ class TableMatchController(
 
         val localizedSummary = lastDealSummary?.let { sum ->
             val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(loc).code
-            if (lang == "en") sum else {
+            val localizedHeadline = lastDealHeadlineLog?.let { renderLogEntry(it, loc) } ?: sum.headline
+            if (lang == "en") sum.copy(headline = localizedHeadline) else {
                 val localizedUnit = when (sum.unitLabel) {
                     "Play-Chips" -> GameplayLocalization.tableUi("unitChips", loc)
                     "pts" -> GameplayLocalization.tableUi("unitPoints", loc)
                     else -> sum.unitLabel
                 }
-                sum.copy(unitLabel = localizedUnit)
+                sum.copy(headline = localizedHeadline, unitLabel = localizedUnit)
             }
         }
 
@@ -3158,7 +3336,7 @@ class TableMatchController(
                             for (s in teamSeats) {
                                 baseScores[s] = (baseScores[s] ?: 0) - 50
                             }
-                            log("Sandbag Penalty! ${if (teamIdx == 0) "Team A" else "Team B"} hit 10 bags (-100 pts)!")
+                            logKey("sandbagPenaltyFormat", if (teamIdx == 0) "Team A" else "Team B")
                         }
                         spadesBagsByTeam[teamIdx] = remaining
                     }
@@ -3196,7 +3374,7 @@ class TableMatchController(
                             netMap[seat.seatIndex] = (newStack - startStack).toInt()
                             if (newStack <= 0L && mode == "ELIMINATE") {
                                 if (eliminatedSeats.add(seat.seatIndex)) {
-                                    log("${seat.displayName} busted out (eliminated)!")
+                                    logKey("bustedOutFormat", LogArg.Seat(seat.seatIndex))
                                 }
                             }
                         } else {
@@ -3317,18 +3495,42 @@ class TableMatchController(
             else -> winningDelta.toString()
         }
         val champion = matchChampionSeat
+        val headlineLogEntry: LogEntry
         val headline = when {
-            matchTargetWinnerHeadline != null -> matchTargetWinnerHeadline!!
-            champion != null -> locLog("wonTableFormat", "${seatName(champion)} won the table! (Last player standing)", seatName(champion))
+            matchTargetWinnerHeadline != null -> {
+                headlineLogEntry = LogEntry.Raw(matchTargetWinnerHeadline!!)
+                matchTargetWinnerHeadline!!
+            }
+            champion != null -> {
+                headlineLogEntry = LogEntry.Keyed("logs", "wonTableFormat", listOf(LogArg.Seat(champion)))
+                locLog("wonTableFormat", "${seatName(champion)} won the table! (Last player standing)", seatName(champion))
+            }
             winnerSeats.size == 1 -> {
                 val w = winnerSeats.first()
+                headlineLogEntry = LogEntry.Keyed(
+                    "logs",
+                    "wonDealFormat",
+                    listOf(LogArg.Seat(w.seatIndex), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
+                )
                 locLog("wonDealFormat", "${w.displayName} won Deal #$dealNumber ($signedWinDelta $unitLabel)", w.displayName, dealNumber, signedWinDelta, unitLabel)
             }
             winnerSeats.size in 2 until seats.size -> {
                 val names = winnerSeats.joinToString(" & ") { it.displayName }
+                headlineLogEntry = LogEntry.Keyed(
+                    "logs",
+                    "tiedDealFormat",
+                    listOf(LogArg.Literal(names), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
+                )
                 locLog("tiedDealFormat", "$names tied for Deal #$dealNumber ($signedWinDelta $unitLabel)", names, dealNumber, signedWinDelta, unitLabel)
             }
-            else -> locLog("finishedDealFormat", "Deal #$dealNumber finished ($signedWinDelta $unitLabel)", dealNumber, signedWinDelta, unitLabel)
+            else -> {
+                headlineLogEntry = LogEntry.Keyed(
+                    "logs",
+                    "finishedDealFormat",
+                    listOf(LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
+                )
+                locLog("finishedDealFormat", "Deal #$dealNumber finished ($signedWinDelta $unitLabel)", dealNumber, signedWinDelta, unitLabel)
+            }
         }
         val boardCards: List<Card> = when {
             pokerState != null -> pokerState!!.communityCards
@@ -3379,6 +3581,7 @@ class TableMatchController(
             if (lowerIsBetter) list.sortedWith(compareBy<DealSeatSummary> { it.dealDelta }.thenBy { it.newTotal })
             else list.sortedWith(compareByDescending<DealSeatSummary> { it.dealDelta }.thenByDescending { it.newTotal })
         }
+        lastDealHeadlineLog = headlineLogEntry
         lastDealSummary = DealSummary(
             dealNumber = dealNumber,
             headline = headline,
@@ -3396,7 +3599,7 @@ class TableMatchController(
                 totalsBySeat = cumulativeScores.toMap()
             )
         }
-        log(headline)
+        eventLog += headlineLogEntry
     }
 
     private fun revealedCardsAndNoteForSeat(seatIndex: Int): Pair<List<Card>, String?> = when {
@@ -3508,13 +3711,45 @@ class TableMatchController(
         }
     }
 
+    private fun applyFishingPlay(
+        prev: FishingDealState,
+        seatIndex: Int,
+        card: Card,
+        chosenTableCapture: List<Card>
+    ) {
+        val next = FishingEngine.playTurn(prev, seatIndex, card, chosenTableCapture = chosenTableCapture)
+        fishingState = next
+        if (chosenTableCapture.isNotEmpty()) {
+            logKey(
+                "capturedCardsFormat",
+                LogArg.Seat(seatIndex),
+                card.displayName,
+                chosenTableCapture.joinToString(" + ") { it.displayName }
+            )
+        } else {
+            logKey("playedCardFormat", LogArg.Seat(seatIndex), card.displayName)
+        }
+        val gained = (next.captured[seatIndex]?.size ?: 0) - (prev.captured[seatIndex]?.size ?: 0)
+        if (next.tablePool.isEmpty() && gained > 0 && !next.isDealComplete) {
+            emitPopup(
+                title = "Sweep by ${seatName(seatIndex)}!",
+                detail = "Cleared the table and captured $gained cards."
+            )
+        } else if (next.awaitingKoiKoiDecisionForSeat == seatIndex) {
+            emitPopup(
+                title = "Yaku Completed!",
+                detail = "${seatName(seatIndex)} can call Koi-Koi or Stop & Score."
+            )
+        }
+    }
+
     private fun clearStates() {
         trickBiddingState = null; heartsPassState = null; trickState = null; pokerState = null
         blackjackState = null; trucoState = null; matchingState = null; pendingWildCard = null
         pendingSevenSwap = null; durakState = null; climbingState = null; fishingState = null
-        ratscrewState = null; speedState = null; warState = null; rummyState = null
+        pendingFishingCapture = null; ratscrewState = null; speedState = null; warState = null; rummyState = null
         cheatState = null; goFishState = null; golfState = null; thirtyOneState = null; cuckooState = null
-        ninetyNineState = null; sevensState = null; cribbageState = null
+        ninetyNineState = null; pendingNinetyNineChoice = null; sevensState = null; cribbageState = null
         pendingCompendiumDeck = emptyList()
     }
 
@@ -3522,14 +3757,163 @@ class TableMatchController(
         seats.firstOrNull { it.seatIndex == seatIndex }?.displayName ?: "Seat $seatIndex"
 
     private fun log(entry: String) {
-        eventLog += entry
+        eventLog += LogEntry.Raw(entry)
     }
 
-    /** Words log entries that were stored as language-neutral markers. */
-    private fun renderLogEntry(entry: String, loc: String): String =
-        if (entry.startsWith(REDEAL_LOG_MARKER)) {
-            GameplayLocalization.balance("redealLogFormat", loc, entry.removePrefix(REDEAL_LOG_MARKER).toIntOrNull() ?: 1)
-        } else entry
+    private fun logKey(key: String, vararg args: Any, section: String = "logs") {
+        eventLog += LogEntry.Keyed(
+            section = section,
+            key = key,
+            args = args.map { arg -> if (arg is LogArg) arg else LogArg.Literal(arg) }
+        )
+    }
+
+    private fun resolveLogArg(arg: LogArg, loc: String): Any = when (arg) {
+        is LogArg.Literal -> arg.value
+        is LogArg.Seat -> seatName(arg.seatIndex)
+        is LogArg.Suit -> displaySuitInBanner(arg.suitId, loc)
+        is LogArg.Preset -> CatalogLocalizationRegistry.resolvePreset(arg.presetId, loc)?.displayName ?: arg.fallback
+        is LogArg.ActionKey -> GameplayLocalization.action(arg.key, loc)
+    }
+
+    private fun formatGoFishEvent(event: GoFishEvent, loc: String): String = when (event) {
+        is GoFishEvent.HandedCards -> {
+            var msg = GameplayLocalization.log(
+                "goFishHandedFormat",
+                loc,
+                seatName(event.targetSeat),
+                seatName(event.askerSeat),
+                event.count,
+                GoFishSubEngine.rankLabel(event.rank)
+            )
+            if (event.bookedRanks.isNotEmpty()) {
+                val booksText = event.bookedRanks.joinToString(", ") { GoFishSubEngine.rankLabel(it) }
+                msg = GameplayLocalization.log("goFishBooksSuffixFormat", loc, msg, booksText)
+            }
+            when {
+                event.asksAgain -> GameplayLocalization.log("goFishAsksAgainFormat", loc, msg, seatName(event.askerSeat))
+                event.nextSeat != null -> GameplayLocalization.log("goFishNextUpFormat", loc, msg, seatName(event.nextSeat))
+                else -> msg
+            }
+        }
+        is GoFishEvent.Fished -> {
+            val prefix = if (event.targetSeat != null && event.wantedRank != null) {
+                GameplayLocalization.log(
+                    "goFishSaysFormat",
+                    loc,
+                    seatName(event.targetSeat),
+                    GoFishSubEngine.rankLabel(event.wantedRank)
+                )
+            } else {
+                GameplayLocalization.log("goFishNoOneToAskFormat", loc, seatName(event.askerSeat))
+            }
+            if (event.stockEmpty) {
+                GameplayLocalization.log("goFishStockEmptyFormat", loc, prefix)
+            } else {
+                var msg = when {
+                    event.luckyDraw && event.goesAgain && event.drawnRank != null -> GameplayLocalization.log(
+                        "goFishFishesAgainFormat",
+                        loc,
+                        prefix,
+                        seatName(event.askerSeat),
+                        GoFishSubEngine.rankLabel(event.drawnRank)
+                    )
+                    event.luckyDraw && event.drawnRank != null -> GameplayLocalization.log(
+                        "goFishFishesWantedFormat",
+                        loc,
+                        prefix,
+                        seatName(event.askerSeat),
+                        GoFishSubEngine.rankLabel(event.drawnRank)
+                    )
+                    else -> GameplayLocalization.log("goFishFishesFormat", loc, prefix, seatName(event.askerSeat))
+                }
+                if (event.bookedRanks.isNotEmpty()) {
+                    val booksText = event.bookedRanks.joinToString(", ") { GoFishSubEngine.rankLabel(it) }
+                    msg = GameplayLocalization.log("goFishBooksSuffixFormat", loc, msg, booksText)
+                }
+                msg
+            }
+        }
+    }
+
+    private fun formatTrucoEvent(seatIndex: Int?, event: TrucoEvent, loc: String): String = when (event) {
+        is TrucoEvent.TrickWon ->
+            GameplayLocalization.log("trucoTrickWonFormat", loc, seatName(event.winnerSeat), event.trickNumber)
+        is TrucoEvent.TrickTied ->
+            GameplayLocalization.log("trucoTrickTiedFormat", loc, event.trickNumber)
+        is TrucoEvent.EnvidoCalled ->
+            GameplayLocalization.log("trucoEnvidoCalledFormat", loc, seatName(seatIndex ?: event.actorSeat))
+        is TrucoEvent.TrucoRaised -> GameplayLocalization.log(
+            "trucoRaiseCalledFormat",
+            loc,
+            seatName(seatIndex ?: event.actorSeat),
+            TrucoTableSubEngine.nextTrucoCallName(event.currentLevel)
+        )
+        is TrucoEvent.EnvidoAccepted -> GameplayLocalization.log(
+            "trucoEnvidoWonFormat",
+            loc,
+            seatName(seatIndex ?: event.actorSeat),
+            seatName(event.winnerSeat),
+            event.score
+        )
+        is TrucoEvent.EnvidoDeclined ->
+            GameplayLocalization.log("trucoEnvidoDeclinedFormat", loc, seatName(seatIndex ?: event.actorSeat))
+        is TrucoEvent.TrucoAccepted ->
+            GameplayLocalization.log("trucoAcceptedFormat", loc, seatName(seatIndex ?: event.actorSeat), event.newLevel)
+        is TrucoEvent.TrucoDeclined ->
+            GameplayLocalization.log("trucoDeclinedFormat", loc, seatName(seatIndex ?: event.actorSeat), event.points)
+    }
+
+    private fun formatWarEvent(@Suppress("UNUSED_PARAMETER") seatIndex: Int, event: WarEvent, loc: String): String =
+        when (event) {
+            is WarEvent.BankBoughtCenter -> GameplayLocalization.log(
+                "warBankBoughtCenterFormat",
+                loc,
+                seatName(event.seatIndex),
+                event.spentCode,
+                event.count
+            )
+            is WarEvent.BankBoughtOpponent -> GameplayLocalization.log(
+                "warBankBoughtPeerFormat",
+                loc,
+                seatName(event.seatIndex),
+                event.spentCode,
+                seatName(event.donorSeat),
+                event.count
+            )
+            is WarEvent.PlayedBanked -> GameplayLocalization.log(
+                "warPlayedBankedFormat",
+                loc,
+                seatName(event.seatIndex),
+                event.spentCode
+            )
+            is WarEvent.MatchedPile -> GameplayLocalization.log(
+                "warMatchSweptFormat",
+                loc,
+                event.cardCode,
+                event.sweptCount
+            )
+            is WarEvent.FlippedCard -> GameplayLocalization.log("warFlippedCardFormat", loc, event.cardCode)
+            is WarEvent.WarUnresolved -> GameplayLocalization.log("warUnresolved", loc)
+            is WarEvent.WarWon -> GameplayLocalization.log("warWonFormat", loc, seatName(event.winnerSeat), event.count)
+            is WarEvent.BattleWon -> GameplayLocalization.log("warBattleWonFormat", loc, seatName(event.winnerSeat), event.count)
+        }
+
+    /** Renders structured log entries dynamically into [loc]. */
+    private fun renderLogEntry(entry: LogEntry, loc: String): String = when (entry) {
+        is LogEntry.Keyed -> {
+            if (entry.args.isEmpty()) {
+                GameplayLocalization.text(entry.section, entry.key, loc)
+            } else {
+                val resolved = entry.args.map { resolveLogArg(it, loc) }.toTypedArray()
+                GameplayLocalization.format(entry.section, entry.key, loc, *resolved)
+            }
+        }
+        is LogEntry.GoFish -> formatGoFishEvent(entry.event, loc)
+        is LogEntry.Truco -> formatTrucoEvent(entry.seatIndex, entry.event, loc)
+        is LogEntry.War -> formatWarEvent(entry.seatIndex, entry.event, loc)
+        is LogEntry.Raw -> entry.text
+    }
 
     private fun emitPopup(title: String, detail: String) {
         if (isReplaying) return
@@ -3630,7 +4014,6 @@ class TableMatchController(
     companion object {
         /** Cap on automatic "Redeal hopeless hands" reshuffles per deal, so a sparse deck can never loop for long. */
         const val MAX_WEAK_HAND_REDEALS = 20
-        private const val REDEAL_LOG_MARKER = "\u0000redeal:"
 
         /**
          * How many cards a Deal of [ruleset] at a [seatCount]-seat table uses, worked out the same way

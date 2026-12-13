@@ -1,0 +1,488 @@
+package com.cardgames.core
+
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.deck.Card
+import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.*
+import com.cardgames.core.families.*
+import com.cardgames.core.model.*
+import com.cardgames.core.platform.MiniFormat
+import com.cardgames.core.tutorial.GameTutorialCatalog
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.random.Random
+
+class IssuesSixAndTwelveFixesTest {
+
+    private val registry = DefaultFamilyRegistry.create()
+
+    private fun card(
+        suit: String,
+        rank: Int,
+        id: Int,
+        deckSystemId: String = DeckSystemIds.FRENCH_52
+    ): Card {
+        val code = when (rank) {
+            14 -> "A"
+            13 -> "K"
+            12 -> "Q"
+            11 -> "J"
+            else -> rank.toString()
+        } + when (suit) {
+            "SPADES" -> "♠"
+            "HEARTS" -> "♥"
+            "DIAMONDS" -> "♦"
+            "CLUBS" -> "♣"
+            else -> suit.first()
+        }
+        return Card(id = id, deckSystemId = deckSystemId, copyIndex = 0, suit = suit, rank = rank, code = code, displayName = code)
+    }
+
+    private fun makeHumanVsAiSeats(count: Int): List<Seat> =
+        (0 until count).map { idx ->
+            Seat(
+                seatIndex = idx,
+                peerId = if (idx == 0) "human-0" else "ai-$idx",
+                displayName = if (idx == 0) "Alice" else "Bot $idx",
+                isAi = idx != 0,
+                aiDifficultyTier = 2
+            )
+        }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 1: Scopa capture choice
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun scopaPromptsHumanWhenMultipleLegalCapturesExistAndExecutesChosenCapture() {
+        val scopa = requireNotNull(registry.getPreset("scopa"))
+        val seats = makeHumanVsAiSeats(2)
+
+        // Find a deterministic seed where Seat 0 holds a card with >1 legal capture options on Turn 1.
+        var foundSeed: Long? = null
+        var multiCard: Card? = null
+        var singleCaptureCard: Card? = null
+        for (seed in 1L..2000L) {
+            val ctrl = TableMatchController("scopa-probe-$seed", scopa, scopa.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seed)
+            val snap = ctrl.snapshot(defaultViewerSeat = 0)
+            if (snap.activeSeatIndex != 0) continue
+            val tempState = FishingDealState(
+                ruleset = scopa.defaultRuleset,
+                seatCount = 2,
+                hands = mapOf(0 to snap.handCards, 1 to emptyList()),
+                tablePool = snap.tableCards,
+                stock = emptyList(),
+                captured = mapOf(0 to emptyList(), 1 to emptyList()),
+                sweeps = mapOf(0 to 0, 1 to 0),
+                activeSeatIndex = 0,
+                koiKoiCalls = mapOf(0 to 0, 1 to 0),
+                lastYakuPoints = mapOf(0 to 0, 1 to 0)
+            )
+            val multi = snap.handCards.firstOrNull { FishingEngine.legalCaptureOptions(tempState, 0, it).size > 1 }
+            if (multi != null) {
+                foundSeed = seed
+                multiCard = multi
+                break
+            }
+        }
+        assertNotNull("Expected a Scopa seed with a multi-capture choice on Turn 1", foundSeed)
+        val seed = foundSeed!!
+        val chosenHandCard = multiCard!!
+
+        val ctrl = TableMatchController("scopa-choice", scopa, scopa.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seed)
+        // Playing the ambiguous card enters pending capture choice instead of auto-capturing.
+        assertTrue(ctrl.playSelectedCards(0, listOf(chosenHandCard)))
+        val pendingSnap = ctrl.snapshot(defaultViewerSeat = 0)
+        assertEquals("Turn must remain on Seat 0 while choosing capture", 0, pendingSnap.activeSeatIndex)
+        assertTrue("Pending capture must not record history until confirmed", ctrl.currentActionHistory().isEmpty())
+        val captureButtons = pendingSnap.actionButtons.filter { it.id.startsWith("FISHING_CAPTURE:${chosenHandCard.id}:") }
+        assertTrue("Expected >= 2 capture option buttons, got ${pendingSnap.actionButtons}", captureButtons.size >= 2)
+        assertTrue(pendingSnap.actionButtons.any { it.id == "FISHING_CAPTURE_CANCEL" })
+
+        // Cancel returns cleanly without advancing turn or mutating hand.
+        assertTrue(ctrl.triggerAction(0, "FISHING_CAPTURE_CANCEL"))
+        val afterCancel = ctrl.snapshot(defaultViewerSeat = 0)
+        assertEquals(0, afterCancel.activeSeatIndex)
+        assertTrue(afterCancel.handCards.any { it.id == chosenHandCard.id })
+        assertTrue(afterCancel.actionButtons.none { it.id.startsWith("FISHING_CAPTURE:") })
+
+        // Play again and explicitly choose the SECOND capture option!
+        assertTrue(ctrl.playSelectedCards(0, listOf(chosenHandCard)))
+        val secondOptionBtn = ctrl.snapshot(defaultViewerSeat = 0).actionButtons
+            .filter { it.id.startsWith("FISHING_CAPTURE:${chosenHandCard.id}:") }[1]
+        val expectedCapturedTableIds = secondOptionBtn.id.substringAfterLast(":").split(",").map { it.toInt() }.toSet()
+
+        assertTrue(ctrl.triggerAction(0, secondOptionBtn.id))
+        val afterPick = ctrl.snapshot(defaultViewerSeat = 0)
+        assertEquals("Turn must advance after confirming capture", 1, afterPick.activeSeatIndex)
+        assertTrue("Chosen table cards must be removed from table", afterPick.tableCards.none { it.id in expectedCapturedTableIds })
+        assertTrue("Action history must record explicit FISHING_CAPTURE action", ctrl.currentActionHistory().any { it.contains("FISHING_CAPTURE:") })
+
+        // Pause & resume replays the exact chosen capture deterministically!
+        val paused = ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        val restored = TableMatchController.fromPausedSnapshot(paused, scopa, scopa.defaultRuleset)
+        assertEquals(afterPick.tableCards.map { it.id }, restored.snapshot(defaultViewerSeat = 0).tableCards.map { it.id })
+        assertEquals(afterPick.activeSeatIndex, restored.snapshot(defaultViewerSeat = 0).activeSeatIndex)
+
+        // Verify direct FishingEngine.legalCaptureOptions distinguishes two 7s (including 7 of Coins)
+        val sevenHand = card("SWORDS", 7, 1, DeckSystemIds.LATIN_40)
+        val sevenCoins = card("COINS", 7, 2, DeckSystemIds.LATIN_40)
+        val sevenCups = card("CUPS", 7, 3, DeckSystemIds.LATIN_40)
+        val threeBatons = card("BATONS", 3, 4, DeckSystemIds.LATIN_40)
+        val fourBatons = card("BATONS", 4, 5, DeckSystemIds.LATIN_40)
+        val directState = FishingDealState(
+            ruleset = scopa.defaultRuleset,
+            seatCount = 2,
+            hands = mapOf(0 to listOf(sevenHand), 1 to listOf(card("COINS", 2, 6, DeckSystemIds.LATIN_40))),
+            tablePool = listOf(sevenCoins, sevenCups, threeBatons, fourBatons),
+            stock = emptyList(),
+            captured = mapOf(0 to emptyList(), 1 to emptyList()),
+            sweeps = mapOf(0 to 0, 1 to 0),
+            activeSeatIndex = 0,
+            koiKoiCalls = mapOf(0 to 0, 1 to 0),
+            lastYakuPoints = mapOf(0 to 0, 1 to 0)
+        )
+        // Standard Scopa single-card priority: both 7 of Coins and 7 of Cups are legal options (not 3+4).
+        val options = FishingEngine.legalCaptureOptions(directState, 0, sevenHand)
+        assertEquals(2, options.size)
+        assertEquals(setOf(setOf(sevenCoins.id), setOf(sevenCups.id)), options.map { opt -> opt.map { it.id }.toSet() }.toSet())
+
+        // Single-option capture executes automatically without prompting
+        for (seedSingle in 1L..500L) {
+            val c2 = TableMatchController("scopa-single-$seedSingle", scopa, scopa.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seedSingle)
+            val s2 = c2.snapshot(defaultViewerSeat = 0)
+            val t2 = FishingDealState(
+                ruleset = scopa.defaultRuleset, seatCount = 2,
+                hands = mapOf(0 to s2.handCards, 1 to emptyList()), tablePool = s2.tableCards,
+                stock = emptyList(), captured = mapOf(0 to emptyList(), 1 to emptyList()),
+                sweeps = mapOf(0 to 0, 1 to 0), activeSeatIndex = 0,
+                koiKoiCalls = mapOf(0 to 0, 1 to 0), lastYakuPoints = mapOf(0 to 0, 1 to 0)
+            )
+            singleCaptureCard = s2.handCards.firstOrNull { FishingEngine.legalCaptureOptions(t2, 0, it).size == 1 }
+            if (singleCaptureCard != null) {
+                assertTrue(c2.playSelectedCards(0, listOf(singleCaptureCard)))
+                assertEquals("Single legal capture must execute automatically", 1, c2.snapshot(defaultViewerSeat = 0).activeSeatIndex)
+                break
+            }
+        }
+        assertNotNull("Expected a Scopa seed with a single-capture card", singleCaptureCard)
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 2: 99 value choice for 10 (±10) and Ace (+11/+1)
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun ninetyNinePromptsHumanForTenAndAceValueChoiceWhileAiAutoPlays() {
+        val nn = requireNotNull(registry.getPreset("ninety-nine"))
+        val seats = makeHumanVsAiSeats(3)
+
+        fun findSeedWithRank(targetRank: Int): Long {
+            for (seed in 1L..2000L) {
+                val ctrl = TableMatchController("nn-$targetRank-$seed", nn, nn.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seed)
+                val snap = ctrl.snapshot(defaultViewerSeat = 0)
+                if (snap.activeSeatIndex == 0 && snap.handCards.any { it.rank == targetRank }) return seed
+            }
+            error("No 99 seed found giving Seat 0 rank $targetRank")
+        }
+
+        // Test 10 (+10 / -10)
+        val tenSeed = findSeedWithRank(10)
+        val ctrlHigh = TableMatchController("nn-10-high", nn, nn.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = tenSeed)
+        val tenCard = ctrlHigh.snapshot(defaultViewerSeat = 0).handCards.first { it.rank == 10 }
+        assertTrue(LayoutAddingEngine.hasNinetyNineValueChoice(tenCard))
+
+        assertTrue(ctrlHigh.playSelectedCards(0, listOf(tenCard)))
+        val pending10 = ctrlHigh.snapshot(defaultViewerSeat = 0)
+        assertEquals(0, pending10.activeSeatIndex)
+        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE:${tenCard.id}:HIGH" })
+        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE:${tenCard.id}:LOW" })
+        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE_CANCEL" })
+        assertTrue("Pending 99 choice must not record history until confirmed", ctrlHigh.currentActionHistory().isEmpty())
+
+        // Cancel restores cleanly
+        assertTrue(ctrlHigh.triggerAction(0, "NN_VALUE_CANCEL"))
+        assertEquals(0, ctrlHigh.snapshot(defaultViewerSeat = 0).activeSeatIndex)
+        assertTrue(ctrlHigh.snapshot(defaultViewerSeat = 0).actionButtons.none { it.id.startsWith("NN_VALUE:") })
+
+        // Confirm HIGH (+10 -> total 10)
+        assertTrue(ctrlHigh.playSelectedCards(0, listOf(tenCard)))
+        assertTrue(ctrlHigh.triggerAction(0, "NN_VALUE:${tenCard.id}:HIGH"))
+        assertEquals(1, ctrlHigh.snapshot(defaultViewerSeat = 0).activeSeatIndex)
+        assertTrue("Expected total=10 in log for +10", ctrlHigh.snapshot(defaultViewerSeat = 0).recentLog.last().contains("10"))
+
+        // Confirm LOW (-10 clamped at floor 0 -> total 0) on identical seed
+        val ctrlLow = TableMatchController("nn-10-low", nn, nn.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = tenSeed)
+        assertTrue(ctrlLow.playSelectedCards(0, listOf(tenCard)))
+        assertTrue(ctrlLow.triggerAction(0, "NN_VALUE:${tenCard.id}:LOW"))
+        assertEquals(1, ctrlLow.snapshot(defaultViewerSeat = 0).activeSeatIndex)
+        assertTrue("Expected total=0 in log for -10 from 0", ctrlLow.snapshot(defaultViewerSeat = 0).recentLog.last().contains("total=0"))
+
+        // Verify mid-game running total math directly for both 10 (±10) and Ace (+11/+1)
+        assertEquals(60, LayoutAddingEngine.nextNinetyNineTotal(50, card("SPADES", 10, 100), nn.defaultRuleset, chooseHighOption = true))
+        assertEquals(40, LayoutAddingEngine.nextNinetyNineTotal(50, card("SPADES", 10, 100), nn.defaultRuleset, chooseHighOption = false))
+        assertEquals(61, LayoutAddingEngine.nextNinetyNineTotal(50, card("SPADES", 14, 101), nn.defaultRuleset, chooseHighOption = true))
+        assertEquals(51, LayoutAddingEngine.nextNinetyNineTotal(50, card("SPADES", 14, 101), nn.defaultRuleset, chooseHighOption = false))
+
+        // Test Ace (+11 / +1)
+        val aceSeed = findSeedWithRank(14)
+        val ctrlAce = TableMatchController("nn-ace", nn, nn.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = aceSeed)
+        val aceCard = ctrlAce.snapshot(defaultViewerSeat = 0).handCards.first { it.rank == 14 }
+        assertTrue(LayoutAddingEngine.hasNinetyNineValueChoice(aceCard))
+        assertTrue(ctrlAce.playSelectedCards(0, listOf(aceCard)))
+        val pendingAce = ctrlAce.snapshot(defaultViewerSeat = 0)
+        assertTrue(pendingAce.actionButtons.any { it.id == "NN_VALUE:${aceCard.id}:HIGH" })
+        assertTrue(pendingAce.actionButtons.any { it.id == "NN_VALUE:${aceCard.id}:LOW" })
+        assertTrue(ctrlAce.triggerAction(0, "NN_VALUE:${aceCard.id}:LOW"))
+        assertTrue("Expected total=1 in log for Ace LOW", ctrlAce.snapshot(defaultViewerSeat = 0).recentLog.last().contains("=1)"))
+
+        // AI-only 99 plays to completion without ever stalling on a pending choice
+        val allAi = (0 until 3).map { Seat(it, "ai-$it", "Bot $it", isAi = true, aiDifficultyTier = 2) }
+        val aiCtrl = TableMatchController("nn-ai", nn, nn.defaultRuleset, PlayMode.SOLO_AI, allAi, explicitInitialSeed = tenSeed)
+        var guard = 0
+        while (!aiCtrl.isDealComplete() && guard++ < 400) {
+            assertTrue("AI 99 turn stalled at $guard", aiCtrl.stepAiTurnIfNeeded())
+        }
+        assertTrue("AI 99 deal must finish cleanly", aiCtrl.isDealComplete())
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 3: Poker evaluators return exact selectedCards for Inspector
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun pokerEvaluatorsAndScoringInspectorHighlightExactWinningCardsIncludingOmahaTwoHoleRule() {
+        val omaha = requireNotNull(registry.getPreset("omaha"))
+        val board = listOf(
+            card("HEARTS", 14, 1), // A♥
+            card("HEARTS", 13, 2), // K♥
+            card("HEARTS", 9, 3),  // 9♥
+            card("HEARTS", 6, 4),  // 6♥
+            card("CLUBS", 2, 5)    // 2♣
+        )
+        val hole = listOf(
+            card("HEARTS", 12, 6),   // Q♥
+            card("HEARTS", 3, 7),    // 3♥
+            card("CLUBS", 11, 8),    // J♣
+            card("DIAMONDS", 8, 9)   // 8♦
+        )
+        val eval = PokerVyingEngine.evaluateHand(hole, board, omaha.defaultRuleset)
+        assertEquals(HandCategory.FLUSH, eval.category)
+        val expectedOmahaIds = setOf(1, 2, 3, 6, 7) // A♥ K♥ Q♥ 9♥ 3♥ (exact 2 hole cards: Q♥ & 3♥, NOT 6♥!)
+        assertEquals("Omaha evaluator must return exact 2 hole + 3 board winning cards", expectedOmahaIds, eval.selectedCards.map { it.id }.toSet())
+        assertEquals(5, eval.selectedCards.size)
+
+        val inspection = ScoringHandInspector.inspect(
+            heading = "Omaha Hand",
+            cards = hole,
+            extraContextCards = board,
+            preset = omaha,
+            ruleset = omaha.defaultRuleset
+        )
+        val bestEntry = inspection.entries.first { it.highlighted }
+        assertEquals(
+            "ScoringHandInspector must highlight exact Omaha winning cards (with 3♥, without 6♥)",
+            expectedOmahaIds,
+            bestEntry.cards.map { it.id }.toSet()
+        )
+        assertFalse("Board 6♥ must NOT be highlighted in Omaha 2-hole flush", bestEntry.cards.any { it.id == 4 })
+
+        // Standard Hold'em with 6 hearts across hole+board must highlight ONLY the best 5 hearts
+        val holdem = requireNotNull(registry.getPreset("texas-holdem"))
+        val holdemHole = listOf(card("HEARTS", 12, 10), card("HEARTS", 3, 11))
+        val holdemInspection = ScoringHandInspector.inspect(
+            heading = "Hold'em Hand",
+            cards = holdemHole,
+            extraContextCards = board,
+            preset = holdem,
+            ruleset = holdem.defaultRuleset
+        )
+        val holdemBest = holdemInspection.entries.first { it.highlighted }
+        assertEquals("Hold'em flush must highlight exact 5 highest hearts", setOf(1, 2, 3, 4, 10), holdemBest.cards.map { it.id }.toSet())
+
+        // Omaha Hi-Lo 8-or-Better low qualifier must populate exact 5 low cards (2 hole + 3 board)
+        val omahaHiLo = requireNotNull(registry.getPreset("omaha-hi-lo"))
+        val lowBoard = listOf(
+            card("SPADES", 14, 21),  // A♠
+            card("HEARTS", 2, 22),   // 2♥
+            card("DIAMONDS", 5, 23), // 5♦
+            card("CLUBS", 13, 24),   // K♣
+            card("SPADES", 12, 25)   // Q♠
+        )
+        val lowHole = listOf(
+            card("CLUBS", 3, 26),    // 3♣
+            card("DIAMONDS", 4, 27), // 4♦
+            card("HEARTS", 13, 28),  // K♥
+            card("SPADES", 11, 29)   // J♠
+        )
+        val hiLoInspection = ScoringHandInspector.inspect(
+            heading = "Omaha Hi-Lo",
+            cards = lowHole,
+            extraContextCards = lowBoard,
+            preset = omahaHiLo,
+            ruleset = omahaHiLo.defaultRuleset
+        )
+        val lowEntry = hiLoInspection.entries.firstOrNull { it.title.contains("8-or-Better", ignoreCase = true) }
+        assertNotNull("Expected 8-or-Better Low Qualifier entry", lowEntry)
+        assertEquals("Low qualifier must highlight exact 5 low cards (A-2-3-4-5)", setOf(21, 22, 23, 26, 27), lowEntry!!.cards.map { it.id }.toSet())
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 4: Translate game log lines across engines
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun gameLogsAndBannersLocalizeAcrossEnginesWithZeroEnglishLeaks() {
+        val presetsToCheck = listOf("go-fish", "truco", "war-battle", "spades", "texas-holdem", "scopa", "ninety-nine")
+        val targetLocales = listOf("de", "es", "ja", "ar")
+        val bannedEnglishSnippets = listOf(
+            "says Go Fish!",
+            " won trick #",
+            " played ",
+            " checks",
+            " folds",
+            " calls "
+        )
+
+        for (presetId in presetsToCheck) {
+            val preset = requireNotNull(registry.getPreset(presetId))
+            val seatCount = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
+            val seats = (0 until seatCount).map { idx ->
+                Seat(idx, "ai-$idx", "P${idx + 1}", isAi = true, aiDifficultyTier = 2)
+            }
+            val ctrl = TableMatchController("loc-log-$presetId", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 42L)
+            repeat(12) {
+                if (!ctrl.isDealComplete()) ctrl.stepAiTurnIfNeeded()
+            }
+            val enSnap = ctrl.snapshot(defaultViewerSeat = 0, localeTag = "en")
+            assertTrue("Expected log entries for $presetId", enSnap.recentLog.size >= 2)
+
+            for (lang in targetLocales) {
+                val locSnap = ctrl.snapshot(defaultViewerSeat = 0, localeTag = lang)
+                assertEquals("Log count mismatch for $presetId in $lang", enSnap.recentLog.size, locSnap.recentLog.size)
+                assertNotEquals("Recent logs stayed in English for $presetId in $lang", enSnap.recentLog, locSnap.recentLog)
+                assertNotEquals("Status banner stayed in English for $presetId in $lang", enSnap.statusBanner, locSnap.statusBanner)
+                for (line in locSnap.recentLog) {
+                    for (snippet in bannedEnglishSnippets) {
+                        assertFalse(
+                            "English log snippet '$snippet' leaked in $presetId ($lang): '$line'",
+                            line.contains(snippet)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 5: Dam (Cameroon) reconciles 10-card deal with 12-card quartets
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun damCameroonRulesAndTutorialReconcileTenCardDealWithTwelveCardThreeQuartetGoal() {
+        val dam = requireNotNull(registry.getPreset("dam-cameroon"))
+        val walkthrough = GameTutorialCatalog.forPreset(dam, "en")
+        val setup = walkthrough.steps.first().explanation
+        assertTrue("Dam setup must explain 10-card deal, got: $setup", setup.contains("10"))
+        assertTrue("Dam setup must explain growing hand to 12 cards for three 4-of-a-kind quartets, got: $setup", setup.contains("12"))
+        assertTrue("Dam quickRules.turnFlow must explain growing to 12 cards, got: ${dam.quickRules.turnFlow}", dam.quickRules.turnFlow.contains("12"))
+        assertTrue("Dam history must explain growing to 12 cards, got: ${dam.historyAndLore.history}", dam.historyAndLore.history.contains("12"))
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Item 6: Translate tutorial setup text across all 14 locales
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun tutorialSetupDetailsStayPresentAndLocalizedAcrossAllFourteenLocales() {
+        val cribbage = requireNotNull(registry.getPreset("cribbage"))
+        val deWalkthrough = GameTutorialCatalog.forPreset(cribbage, "de")
+        val deStep1 = deWalkthrough.steps.first().explanation
+        // German Cribbage must keep the 6-card deal and 2-card discard setup details (in German, not dropped!)
+        assertTrue("German Cribbage Step 1 must include 6-card deal setup, got:\n$deStep1", deStep1.contains("6"))
+        assertTrue("German Cribbage Step 1 must include 2-card discard setup, got:\n$deStep1", deStep1.contains("2"))
+        assertTrue("German Cribbage Step 1 must include 4-card Crib setup, got:\n$deStep1", deStep1.contains("4"))
+        assertFalse(
+            "German Cribbage Step 1 must not fall back to English setupDetail",
+            deStep1.contains("Deal 6 cards each")
+        )
+
+        val enBundle = CatalogLocalizationRegistry.loadBundle("en")
+        val allPresets = registry.allPresets()
+        for (loc in CatalogLocalizationRegistry.supportedLocales) {
+            val bundle = CatalogLocalizationRegistry.loadBundle(loc.code)
+            for (preset in allPresets) {
+                val entry = requireNotNull(bundle.presets[preset.id]) {
+                    "Missing preset ${preset.id} in catalog/i18n/${loc.code}.json"
+                }
+                assertTrue(
+                    "Blank setupDetail for ${preset.id} in catalog/i18n/${loc.code}.json",
+                    entry.setupDetail.isNotBlank()
+                )
+                if (loc.code != "en") {
+                    val enSetup = requireNotNull(enBundle.presets[preset.id]).setupDetail
+                    assertNotEquals(
+                        "Untranslated English setupDetail for ${preset.id} in ${loc.code}",
+                        enSetup,
+                        entry.setupDetail
+                    )
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #6 Comment Item 15: Unified QR encoder behind both matrix interfaces
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun qrCodeMatrixAndQrCodeEncoderProduceIdenticalSymbols() {
+        val samples = listOf(
+            "mcg://join?room=A7K9P2&preset=spades",
+            "MCG1:house-rules-test",
+            "ABCDEF1234567890",
+            "x".repeat(QrCodeMatrix.MAX_BYTE_CAPACITY)
+        )
+        for (payload in samples) {
+            val compact = QrCodeMatrix.encode(payload)
+            val full = QrCodeEncoder.encode(payload)
+            assertEquals("Version mismatch for $payload", full.version, compact.version)
+            assertEquals("Size mismatch for $payload", full.size, compact.size)
+            for (r in 0 until full.size) {
+                for (c in 0 until full.size) {
+                    assertEquals(
+                        "Module mismatch at ($r,$c) for $payload",
+                        full.isDark(c, r),
+                        compact.isDark(r, c)
+                    )
+                }
+            }
+            assertEquals(payload, QrCodeDecoder.decodeMatrix(compact))
+            assertEquals(payload, QrCodeDecoder.decodeMatrix(full))
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Issue #12: Balance range slider handle content descriptions across locales
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun balanceRangeHandleLabelsFormatCleanlyAcrossAllFourteenLocales() {
+        for (loc in CatalogLocalizationRegistry.supportedLocales) {
+            val lang = loc.code
+            val axis = GameplayLocalization.balance("axisSkill", lang)
+            val minPattern = GameplayLocalization.text("balance", "rangeMinHandleFormat", lang)
+            val maxPattern = GameplayLocalization.text("balance", "rangeMaxHandleFormat", lang)
+            val minLabel = GameplayLocalization.balance("rangeMinHandleFormat", lang, axis, 2, 5)
+            val maxLabel = GameplayLocalization.balance("rangeMaxHandleFormat", lang, axis, 4, 5)
+            assertTrue("Blank min handle label in $lang", minLabel.isNotBlank())
+            assertTrue("Blank max handle label in $lang", maxLabel.isNotBlank())
+            assertNotEquals("Min and max handle labels must differ in $lang", minLabel, maxLabel)
+            assertTrue("Min handle label must contain axis name in $lang", minLabel.contains(axis))
+            assertTrue("Max handle label must contain axis name in $lang", maxLabel.contains(axis))
+            assertFalse("Unresolved % in MiniFormat min handle for $lang", MiniFormat.format(minPattern, arrayOf<Any>(axis, 2, 5)).contains("%"))
+            assertFalse("Unresolved % in MiniFormat max handle for $lang", MiniFormat.format(maxPattern, arrayOf<Any>(axis, 4, 5)).contains("%"))
+        }
+    }
+}

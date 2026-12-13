@@ -1006,6 +1006,17 @@ object SpeedSubEngine {
 /**
  * 6. War / Pianytsia / Rang Milanti / Money (Floos) flip-battle sub-engine.
  */
+sealed class WarEvent {
+    data class BankBoughtCenter(val seatIndex: Int, val spentCode: String, val count: Int) : WarEvent()
+    data class BankBoughtOpponent(val seatIndex: Int, val spentCode: String, val donorSeat: Int, val count: Int) : WarEvent()
+    data class PlayedBanked(val seatIndex: Int, val spentCode: String) : WarEvent()
+    data class MatchedPile(val cardCode: String, val sweptCount: Int) : WarEvent()
+    data class FlippedCard(val cardCode: String) : WarEvent()
+    data object WarUnresolved : WarEvent()
+    data class WarWon(val winnerSeat: Int, val count: Int) : WarEvent()
+    data class BattleWon(val winnerSeat: Int, val count: Int) : WarEvent()
+}
+
 data class WarDealState(
     val ruleset: Ruleset,
     val seatCount: Int,
@@ -1016,6 +1027,7 @@ data class WarDealState(
     val activeSeatIndex: Int = 0,
     val roundsPlayed: Int = 0,
     val lastOutcomeNote: String = "",
+    val lastEvent: WarEvent? = null,
     val winnerSeat: Int? = null
 ) {
     val isDealComplete: Boolean get() = winnerSeat != null
@@ -1075,7 +1087,8 @@ object WarSubEngine {
                         bankCards = banks,
                         centerPile = listOf(spent) + state.centerPile.filterNot { it in boughtSet },
                         roundsPlayed = state.roundsPlayed + 1,
-                        lastOutcomeNote = "Seat ${seatIndex + 1} spent ${spent.code} from Bank to buy ${boughtFromCenter.size} cards!"
+                        lastOutcomeNote = "Seat ${seatIndex + 1} spent ${spent.code} from Bank to buy ${boughtFromCenter.size} cards!",
+                        lastEvent = WarEvent.BankBoughtCenter(seatIndex, spent.code, boughtFromCenter.size)
                     )
                 }
                 val donorSeat = (0 until state.seatCount)
@@ -1091,7 +1104,8 @@ object WarSubEngine {
                         stacks = stacks,
                         bankCards = banks,
                         roundsPlayed = state.roundsPlayed + 1,
-                        lastOutcomeNote = "Seat ${seatIndex + 1} paid ${spent.code} to Seat ${donorSeat + 1} for ${bought.size} cards!"
+                        lastOutcomeNote = "Seat ${seatIndex + 1} paid ${spent.code} to Seat ${donorSeat + 1} for ${bought.size} cards!",
+                        lastEvent = WarEvent.BankBoughtOpponent(seatIndex, spent.code, donorSeat, bought.size)
                     )
                 }
                 val nextSeat = (seatIndex + 1) % state.seatCount
@@ -1106,6 +1120,7 @@ object WarSubEngine {
                     activeSeatIndex = winner ?: nextSeat,
                     roundsPlayed = state.roundsPlayed + 1,
                     lastOutcomeNote = "Seat ${seatIndex + 1} played banked ${spent.code}",
+                    lastEvent = WarEvent.PlayedBanked(seatIndex, spent.code),
                     winnerSeat = winner
                 )
             }
@@ -1126,6 +1141,7 @@ object WarSubEngine {
             val finalPile: List<Card>
             val nextSeat: Int
             val note: String
+            val warEvt: WarEvent
             if (matched) {
                 nextCaptured[seatIndex] = (nextCaptured[seatIndex] ?: 0) + updatedPile.size
                 if (!matchSuitOnly) {
@@ -1137,10 +1153,12 @@ object WarSubEngine {
                 finalPile = emptyList()
                 nextSeat = if (matchSuitOnly && stacks.getValue(seatIndex).isNotEmpty()) seatIndex else (seatIndex + 1) % state.seatCount
                 note = "MATCH (${flipped.code})! Swept ${updatedPile.size} cards!"
+                warEvt = WarEvent.MatchedPile(flipped.code, updatedPile.size)
             } else {
                 finalPile = updatedPile
                 nextSeat = (seatIndex + 1) % state.seatCount
                 note = "Flipped ${flipped.code}"
+                warEvt = WarEvent.FlippedCard(flipped.code)
             }
             val anyBankCanBuy = isMoney && (0 until state.seatCount).any { s ->
                 banks[s].orEmpty().isNotEmpty() && (finalPile.isNotEmpty() || stacks.any { (k, v) -> k != s && v.isNotEmpty() })
@@ -1159,6 +1177,7 @@ object WarSubEngine {
                 activeSeatIndex = winner ?: nextSeat,
                 roundsPlayed = state.roundsPlayed + 1,
                 lastOutcomeNote = note,
+                lastEvent = warEvt,
                 winnerSeat = winner
             )
         }
@@ -1231,6 +1250,11 @@ object WarSubEngine {
                 battleWinner == null -> "WAR unresolved: every tied seat ran out of cards, so each took back its own cards"
                 warCount > 0 -> "WAR! Seat ${battleWinner + 1} won ${pot.size} cards!"
                 else -> "Seat ${battleWinner + 1} won battle (+${pot.size})"
+            },
+            lastEvent = when {
+                battleWinner == null -> WarEvent.WarUnresolved
+                warCount > 0 -> WarEvent.WarWon(battleWinner, pot.size)
+                else -> WarEvent.BattleWon(battleWinner, pot.size)
             },
             winnerSeat = matchWinner
         )

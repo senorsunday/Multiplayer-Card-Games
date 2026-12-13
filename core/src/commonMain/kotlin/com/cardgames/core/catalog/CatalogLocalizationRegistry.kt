@@ -28,7 +28,8 @@ data class LocalizedPresetText(
     val scoringSummary: String,
     val history: String,
     val funFact: String,
-    val tutorialStepTitles: List<String> = emptyList()
+    val tutorialStepTitles: List<String> = emptyList(),
+    val setupDetail: String = ""
 )
 
 data class CatalogLocalizationBundle(
@@ -115,7 +116,8 @@ object CatalogLocalizationRegistry {
             scoringSummary = overlay.scoringSummary.ifBlank { base.scoringSummary },
             history = overlay.history.ifBlank { base.history },
             funFact = overlay.funFact.ifBlank { base.funFact },
-            tutorialStepTitles = overlay.tutorialStepTitles.ifEmpty { base.tutorialStepTitles }
+            tutorialStepTitles = overlay.tutorialStepTitles.ifEmpty { base.tutorialStepTitles },
+            setupDetail = overlay.setupDetail.ifBlank { base.setupDetail }
         )
     }
 
@@ -150,7 +152,8 @@ object CatalogLocalizationRegistry {
                 scoringSummary = preset.quickRules.scoringSummary,
                 history = preset.historyAndLore.history,
                 funFact = preset.historyAndLore.funFacts.firstOrNull().orEmpty(),
-                tutorialStepTitles = walkthrough.steps.map { it.title }
+                tutorialStepTitles = walkthrough.steps.map { it.title },
+                setupDetail = GameTutorialCatalog.setupDetailFor(preset)
             )
         }
         return CatalogLocalizationBundle(
@@ -190,6 +193,7 @@ object CatalogLocalizationRegistry {
             append("      \"scoringSummary\": ").append(jsonString(txt.scoringSummary)).append(",\n")
             append("      \"history\": ").append(jsonString(txt.history)).append(",\n")
             append("      \"funFact\": ").append(jsonString(txt.funFact)).append(",\n")
+            append("      \"setupDetail\": ").append(jsonString(txt.setupDetail)).append(",\n")
             append("      \"tutorialStepTitles\": [")
             txt.tutorialStepTitles.forEachIndexed { ti, title ->
                 if (ti > 0) append(", ")
@@ -227,7 +231,8 @@ object CatalogLocalizationRegistry {
                 scoringSummary = m["scoringSummary"]?.toString().orEmpty(),
                 history = m["history"]?.toString().orEmpty(),
                 funFact = m["funFact"]?.toString().orEmpty(),
-                tutorialStepTitles = titles
+                tutorialStepTitles = titles,
+                setupDetail = m["setupDetail"]?.toString().orEmpty()
             )
         }
         return CatalogLocalizationBundle(

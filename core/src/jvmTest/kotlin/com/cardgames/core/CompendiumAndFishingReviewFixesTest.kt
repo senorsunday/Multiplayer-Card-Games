@@ -173,6 +173,13 @@ class CompendiumAndFishingReviewFixesTest {
 
         val godori = listOf(hana(2, 10, "ANIMAL", "WARBLER"), hana(4, 11, "ANIMAL", "CUCKOO"), hana(8, 12, "ANIMAL", "GEESE"))
         assertTrue(FishingEngine.evaluateGoStopYaku(godori).any { it.points == 5 })
+
+        // With Godori (5) already captured, completing the 5th ribbon (1) + Cheongdan (3) reaches 9 >= 7:
+        // Seat 0 must now be offered the Go / Stop decision.
+        val reachState = state.copy(captured = mapOf(0 to (fourRibbons + godori), 1 to emptyList()))
+        val reached = FishingEngine.playTurn(reachState, 0, play)
+        assertEquals(0, reached.awaitingKoiKoiDecisionForSeat)
+        assertNull(reached.dealEndedBySeat)
     }
 
     @Test

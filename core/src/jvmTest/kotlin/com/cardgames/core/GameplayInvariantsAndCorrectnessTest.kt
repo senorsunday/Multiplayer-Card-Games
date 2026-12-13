@@ -172,7 +172,7 @@ class GameplayInvariantsAndCorrectnessTest {
             val initialTotal = 4 * 500L
             val ctrl = TableMatchController("poker-inv-$presetId", preset, rules, PlayMode.SOLO_AI, seats, Random(202))
             val isStud = PokerVyingEngine.isStudRuleset(rules)
-            var studFoldsChecked = 0
+            var forcedFoldsChecked = 0
 
             repeat(3) { dealIdx ->
                 if (dealIdx > 0) {
@@ -181,6 +181,7 @@ class GameplayInvariantsAndCorrectnessTest {
                 }
                 var maxUpCardsSeen = 0
                 val publicUpCardIds = mutableMapOf<Int, Set<Int>>()
+                var forcedSeat0Fold = false
                 var guard = 0
                 while (!ctrl.isDealComplete() && guard < 250) {
                     val snap = ctrl.snapshot()
@@ -190,14 +191,19 @@ class GameplayInvariantsAndCorrectnessTest {
                         for (seatCards in snap.visibleSeatCards) {
                             publicUpCardIds[seatCards.seatIndex] = seatCards.cards.map { it.id }.toSet()
                         }
-                        // Fold the human seat once it shows two public up-cards, so a folded Stud row is checked.
-                        val myUpCards = publicUpCardIds[0].orEmpty()
-                        val activeSnap = ctrl.snapshot(defaultViewerSeat = 0)
-                        if (snap.activeSeatIndex == 0 && myUpCards.size >= 2 && activeSnap.actionButtons.any { it.id == "FOLD" }) {
-                            assertTrue(ctrl.triggerAction(0, "FOLD"))
-                            guard++
-                            continue
-                        }
+                    }
+                    // Force a fold for human Seat 0 (in Stud once 2 public up-cards show; otherwise on Deal 1)
+                    // so every poker variant checks folded hole-card redaction deterministically.
+                    val activeSnap = ctrl.snapshot(defaultViewerSeat = 0)
+                    val shouldForceFold = !forcedSeat0Fold &&
+                        snap.activeSeatIndex == 0 &&
+                        activeSnap.actionButtons.any { it.id == "FOLD" } &&
+                        (if (isStud) publicUpCardIds[0].orEmpty().size >= 2 else dealIdx == 0)
+                    if (shouldForceFold) {
+                        assertTrue(ctrl.triggerAction(0, "FOLD"))
+                        forcedSeat0Fold = true
+                        guard++
+                        continue
                     }
                     assertTrue("$presetId deal ${dealIdx + 1} stalled", driveOneTurn(ctrl))
                     guard++
@@ -211,6 +217,21 @@ class GameplayInvariantsAndCorrectnessTest {
                     stackSum
                 )
                 val summary = requireNotNull(endSnap.lastDealSummary)
+                if (forcedSeat0Fold) {
+                    val foldedRow = summary.rows.first { it.seatIndex == 0 }
+                    assertTrue(
+                        "$presetId: forced folded seat 0 must be marked Folded, got: ${foldedRow.handDescription}",
+                        foldedRow.handDescription?.contains("Folded", ignoreCase = true) == true
+                    )
+                    val expectedIds = if (isStud) publicUpCardIds[0].orEmpty() else emptySet()
+                    assertEquals(
+                        "$presetId: forced folded seat 0 must reveal exactly its public up-cards",
+                        expectedIds,
+                        foldedRow.revealedCards.map { it.id }.toSet()
+                    )
+                    assertEquals(expectedIds.size, foldedRow.revealedCards.size)
+                    forcedFoldsChecked++
+                }
                 for (row in summary.rows) {
                     if (row.handDescription?.contains("Folded", ignoreCase = true) == true) {
                         // Folded player's hole cards are never exposed: exactly the public up-cards in Stud, none otherwise
@@ -221,16 +242,13 @@ class GameplayInvariantsAndCorrectnessTest {
                             row.revealedCards.map { it.id }.toSet()
                         )
                         assertEquals(expectedIds.size, row.revealedCards.size)
-                        if (isStud && row.seatIndex == 0) studFoldsChecked++
                     }
                 }
                 if (isStud) {
                     assertTrue("$presetId should display face-up Stud cards during play", maxUpCardsSeen >= 1)
                 }
             }
-            if (isStud) {
-                assertTrue("$presetId must check a folded Stud seat's revealed cards", studFoldsChecked > 0)
-            }
+            assertTrue("$presetId must check a forced folded seat's revealed cards by seatIndex", forcedFoldsChecked > 0)
         }
     }
 

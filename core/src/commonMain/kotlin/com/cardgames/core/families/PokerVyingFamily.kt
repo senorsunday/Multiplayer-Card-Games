@@ -36,7 +36,8 @@ enum class HandCategory(val rankWeight: Int, val label: String) {
 data class EvaluatedHand(
     val category: HandCategory,
     val scoreVector: List<Int>,
-    val description: String = category.label
+    val description: String = category.label,
+    val selectedCards: List<Card> = emptyList()
 ) : Comparable<EvaluatedHand> {
     override fun compareTo(other: EvaluatedHand): Int {
         val len = maxOf(scoreVector.size, other.scoreVector.size)
@@ -184,7 +185,8 @@ object PokerVyingEngine {
                 val sortedDesc = lowRanks.sortedDescending()
                 // Invert ranks so standard compareTo picks the LOWEST high card as strongest
                 val score = sortedDesc.map { 15 - it }
-                val cand = EvaluatedHand(HandCategory.HIGH_CARD, score, "Low ${sortedDesc.first()}-high")
+                val ordered = five.sortedByDescending { if (it.rank == 14) 1 else it.rank }
+                val cand = EvaluatedHand(HandCategory.HIGH_CARD, score, "Low ${sortedDesc.first()}-high", selectedCards = ordered)
                 if (bestLow == null || cand > bestLow) bestLow = cand
             }
         }
@@ -219,11 +221,24 @@ object PokerVyingEngine {
         return if (pool.size <= 5) listOf(pool) else combinations(pool, 5)
     }
 
+    private fun orderFiveCards(five: List<Card>, straightHigh: Int?, shortDeck: Boolean): List<Card> {
+        if (straightHigh != null) {
+            val wheelAceLow = (!shortDeck && straightHigh == 5) || (shortDeck && straightHigh == 9)
+            return if (wheelAceLow) {
+                five.sortedByDescending { if (it.rank == 14) 1 else it.rank }
+            } else {
+                five.sortedByDescending { it.rank }
+            }
+        }
+        val counts = five.groupingBy { it.rank }.eachCount()
+        return five.sortedWith(compareByDescending<Card> { counts.getValue(it.rank) }.thenByDescending { it.rank })
+    }
+
     private fun evalExactFive(five: List<Card>, shortDeck: Boolean, ruleset: Ruleset): EvaluatedHand {
         val wildCount = five.count { isWildCard(it, ruleset) }
         val naturals = five.filterNot { isWildCard(it, ruleset) }
         if (wildCount > 0) {
-            return evalFiveWithWilds(naturals, wildCount, shortDeck)
+            return evalFiveWithWilds(five, naturals, wildCount, shortDeck)
         }
 
         val ranks = five.map { it.rank }.sortedDescending()
@@ -231,6 +246,7 @@ object PokerVyingEngine {
         val grouped = counts.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
         val isFlush = five.size >= 5 && five.map { it.suit }.toSet().size == 1
         val straightHigh = if (five.size >= 5) detectStraightHigh(ranks, shortDeck) else null
+        val ordered = orderFiveCards(five, straightHigh, shortDeck)
 
         val flushWeight = if (shortDeck) 6 else 5
         val fullHouseWeight = if (shortDeck) 5 else 6
@@ -239,38 +255,40 @@ object PokerVyingEngine {
         val g2 = grouped.getOrNull(2)
 
         return when {
-            isFlush && straightHigh != null -> EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(8, straightHigh))
-            g0 != null && g0.value == 4 -> EvaluatedHand(HandCategory.FOUR_OF_A_KIND, listOf(7, g0.key, g1?.key ?: 0))
+            isFlush && straightHigh != null -> EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(8, straightHigh), selectedCards = ordered)
+            g0 != null && g0.value == 4 -> EvaluatedHand(HandCategory.FOUR_OF_A_KIND, listOf(7, g0.key, g1?.key ?: 0), selectedCards = ordered)
             g0 != null && g0.value == 3 && g1 != null && g1.value == 2 ->
-                EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, g0.key, g1.key))
-            isFlush -> EvaluatedHand(HandCategory.FLUSH, listOf(flushWeight) + ranks)
-            straightHigh != null -> EvaluatedHand(HandCategory.STRAIGHT, listOf(4, straightHigh))
-            g0 != null && g0.value == 3 -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, g0.key) + grouped.drop(1).map { it.key })
+                EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, g0.key, g1.key), selectedCards = ordered)
+            isFlush -> EvaluatedHand(HandCategory.FLUSH, listOf(flushWeight) + ranks, selectedCards = ordered)
+            straightHigh != null -> EvaluatedHand(HandCategory.STRAIGHT, listOf(4, straightHigh), selectedCards = ordered)
+            g0 != null && g0.value == 3 -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, g0.key) + grouped.drop(1).map { it.key }, selectedCards = ordered)
             g0 != null && g0.value == 2 && g1 != null && g1.value == 2 ->
-                EvaluatedHand(HandCategory.TWO_PAIR, listOf(2, g0.key, g1.key, g2?.key ?: 0))
-            g0 != null && g0.value == 2 -> EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, g0.key) + grouped.drop(1).map { it.key })
-            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks)
+                EvaluatedHand(HandCategory.TWO_PAIR, listOf(2, g0.key, g1.key, g2?.key ?: 0), selectedCards = ordered)
+            g0 != null && g0.value == 2 -> EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, g0.key) + grouped.drop(1).map { it.key }, selectedCards = ordered)
+            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, selectedCards = ordered)
         }
     }
 
-    private fun evalFiveWithWilds(naturals: List<Card>, wildCount: Int, shortDeck: Boolean): EvaluatedHand {
+    private fun evalFiveWithWilds(five: List<Card>, naturals: List<Card>, wildCount: Int, shortDeck: Boolean): EvaluatedHand {
         val natRanks = naturals.map { it.rank }.sortedDescending()
         val counts = natRanks.groupingBy { it }.eachCount()
         val grouped = counts.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
         val maxSame = (grouped.firstOrNull()?.value ?: 0) + wildCount
         val topRank = grouped.firstOrNull()?.key ?: 14
         val sameSuit = naturals.map { it.suit }.toSet().size <= 1
+        val wilds = five.filter { it !in naturals }
+        val ordered = naturals.sortedWith(compareByDescending<Card> { counts.getValue(it.rank) }.thenByDescending { it.rank }) + wilds
 
-        if (maxSame >= 5) return EvaluatedHand(HandCategory.FIVE_OF_A_KIND, listOf(9, topRank))
+        if (maxSame >= 5) return EvaluatedHand(HandCategory.FIVE_OF_A_KIND, listOf(9, topRank), selectedCards = ordered)
 
         // Check straight flush with wilds
         if (sameSuit) {
             val sfHigh = bestWildStraightHigh(natRanks, wildCount, shortDeck)
-            if (sfHigh != null) return EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(8, sfHigh))
+            if (sfHigh != null) return EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(8, sfHigh), selectedCards = ordered)
         }
         if (maxSame == 4) {
             val kicker = grouped.drop(1).firstOrNull()?.key ?: 14
-            return EvaluatedHand(HandCategory.FOUR_OF_A_KIND, listOf(7, topRank, kicker))
+            return EvaluatedHand(HandCategory.FOUR_OF_A_KIND, listOf(7, topRank, kicker), selectedCards = ordered)
         }
         val flushWeight = if (shortDeck) 6 else 5
         val fullHouseWeight = if (shortDeck) 5 else 6
@@ -278,22 +296,22 @@ object PokerVyingEngine {
         val canFullHouse = grouped.size <= 2 && maxSame >= 3
         if (canFullHouse && !shortDeck) {
             val secondRank = grouped.getOrNull(1)?.key ?: 13
-            return EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, topRank, secondRank))
+            return EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, topRank, secondRank), selectedCards = ordered)
         }
         if (sameSuit) {
             val filled = (natRanks + List(wildCount) { 14 }).sortedDescending()
-            return EvaluatedHand(HandCategory.FLUSH, listOf(flushWeight) + filled)
+            return EvaluatedHand(HandCategory.FLUSH, listOf(flushWeight) + filled, selectedCards = ordered)
         }
         if (canFullHouse && shortDeck) {
             val secondRank = grouped.getOrNull(1)?.key ?: 13
-            return EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, topRank, secondRank))
+            return EvaluatedHand(HandCategory.FULL_HOUSE, listOf(fullHouseWeight, topRank, secondRank), selectedCards = ordered)
         }
         val stHigh = bestWildStraightHigh(natRanks, wildCount, shortDeck)
-        if (stHigh != null) return EvaluatedHand(HandCategory.STRAIGHT, listOf(4, stHigh))
+        if (stHigh != null) return EvaluatedHand(HandCategory.STRAIGHT, listOf(4, stHigh), selectedCards = ordered)
         if (maxSame == 3) {
-            return EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, topRank) + grouped.drop(1).map { it.key })
+            return EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, topRank) + grouped.drop(1).map { it.key }, selectedCards = ordered)
         }
-        return EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, topRank) + grouped.drop(1).map { it.key })
+        return EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, topRank) + grouped.drop(1).map { it.key }, selectedCards = ordered)
     }
 
     private fun detectStraightHigh(sortedDesc: List<Int>, shortDeck: Boolean): Int? {
@@ -327,11 +345,12 @@ object PokerVyingEngine {
     private fun evaluateBestThreeCard(cards: List<Card>): EvaluatedHand {
         if (cards.size == 3) return evaluateThreeCard(cards)
         if (cards.size < 3) {
-            val ranks = cards.map { it.rank }.sortedDescending()
+            val ordered = cards.sortedByDescending { it.rank }
+            val ranks = ordered.map { it.rank }
             return if (ranks.size == 2 && ranks[0] == ranks[1]) {
-                EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, ranks[0]), "Pair")
+                EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, ranks[0]), "Pair", selectedCards = ordered)
             } else {
-                EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, "High Card")
+                EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, "High Card", selectedCards = ordered)
             }
         }
         var best: EvaluatedHand? = null
@@ -345,7 +364,8 @@ object PokerVyingEngine {
     // Teen Patti / 3-Card Brag: Trail (Trips) > Pure Sequence (SF) > Sequence (Straight) > Color (Flush) > Pair > High
     private fun evaluateThreeCard(cards: List<Card>): EvaluatedHand {
         require(cards.size == 3) { "Teen Patti requires 3 cards" }
-        val ranks = cards.map { it.rank }.sortedDescending()
+        val ordered = cards.sortedByDescending { it.rank }
+        val ranks = ordered.map { it.rank }
         val sameSuit = cards.map { it.suit }.toSet().size == 1
         val isTrips = ranks.toSet().size == 1
         val isStraight = (ranks[0] - ranks[1] == 1 && ranks[1] - ranks[2] == 1) || ranks == listOf(14, 3, 2)
@@ -356,17 +376,18 @@ object PokerVyingEngine {
             else -> ranks[0]
         }
         val counts = ranks.groupingBy { it }.eachCount()
+        val pairOrdered = cards.sortedWith(compareByDescending<Card> { counts.getValue(it.rank) }.thenByDescending { it.rank })
         return when {
-            isTrips -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(5, ranks[0]), "Trail")
-            sameSuit && isStraight -> EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(4, straightKey), "Pure Sequence")
-            isStraight -> EvaluatedHand(HandCategory.STRAIGHT, listOf(3, straightKey), "Sequence")
-            sameSuit -> EvaluatedHand(HandCategory.FLUSH, listOf(2) + ranks, "Color")
+            isTrips -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(5, ranks[0]), "Trail", selectedCards = ordered)
+            sameSuit && isStraight -> EvaluatedHand(HandCategory.STRAIGHT_FLUSH, listOf(4, straightKey), "Pure Sequence", selectedCards = ordered)
+            isStraight -> EvaluatedHand(HandCategory.STRAIGHT, listOf(3, straightKey), "Sequence", selectedCards = ordered)
+            sameSuit -> EvaluatedHand(HandCategory.FLUSH, listOf(2) + ranks, "Color", selectedCards = ordered)
             counts.values.any { it == 2 } -> {
                 val pairRank = counts.entries.first { it.value == 2 }.key
                 val kicker = counts.entries.first { it.value == 1 }.key
-                EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, pairRank, kicker), "Pair")
+                EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, pairRank, kicker), "Pair", selectedCards = pairOrdered)
             }
-            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, "High Card")
+            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + ranks, "High Card", selectedCards = ordered)
         }
     }
 
@@ -374,6 +395,7 @@ object PokerVyingEngine {
     private fun evaluateBadugi(cards: List<Card>): EvaluatedHand {
         var bestCount = 0
         var bestRanksDesc = listOf(14, 14, 14, 14)
+        var bestSubset: List<Card> = emptyList()
         val n = cards.size
         for (mask in 1 until (1 shl n)) {
             val subset = (0 until n).filter { (mask and (1 shl it)) != 0 }.map { cards[it] }
@@ -383,11 +405,12 @@ object PokerVyingEngine {
                 if (subset.size > bestCount || (subset.size == bestCount && compareListsLex(desc, bestRanksDesc) < 0)) {
                     bestCount = subset.size
                     bestRanksDesc = desc
+                    bestSubset = subset.sortedByDescending { if (it.rank == 14) 1 else it.rank }
                 }
             }
         }
         val inverted = bestRanksDesc.map { 15 - it }
-        return EvaluatedHand(HandCategory.HIGH_CARD, listOf(bestCount) + inverted, "$bestCount-Card Badugi")
+        return EvaluatedHand(HandCategory.HIGH_CARD, listOf(bestCount) + inverted, "$bestCount-Card Badugi", selectedCards = bestSubset)
     }
 
     /**
@@ -416,8 +439,11 @@ object PokerVyingEngine {
             listOf(0) + five.map { it.rank }.sortedDescending()
         }
         val candidates = if (cards.size <= 5) listOf(cards) else fiveCardSubsets(cards)
-        val best = candidates.map { lowVector(it) }.minWithOrNull { a, b -> compareListsLex(a, b) } ?: listOf(0)
-        return EvaluatedHand(HandCategory.HIGH_CARD, best.map { 15 - it }, "Lowball")
+        val bestPair = candidates.map { it to lowVector(it) }
+            .minWithOrNull { a, b -> compareListsLex(a.second, b.second) }
+        val bestCards = bestPair?.first?.sortedByDescending { if (aceLow && it.rank == 14) 1 else it.rank }.orEmpty()
+        val best = bestPair?.second ?: listOf(0)
+        return EvaluatedHand(HandCategory.HIGH_CARD, best.map { 15 - it }, "Lowball", selectedCards = bestCards)
     }
 
     private fun fiveCardSubsets(cards: List<Card>): List<List<Card>> {
@@ -1209,10 +1235,11 @@ object PokerVyingEngine {
         if (backEval < midEval) return false
         val frontRanks = front3.map { it.rank }.sortedDescending()
         val frontCounts = frontRanks.groupingBy { it }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenByDescending { it.key })
+        val frontOrdered = front3.sortedByDescending { it.rank }
         val frontEval = when {
-            frontCounts[0].value == 3 -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, frontCounts[0].key))
-            frontCounts[0].value == 2 -> EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, frontCounts[0].key, frontCounts[1].key))
-            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + frontRanks)
+            frontCounts[0].value == 3 -> EvaluatedHand(HandCategory.THREE_OF_A_KIND, listOf(3, frontCounts[0].key), selectedCards = frontOrdered)
+            frontCounts[0].value == 2 -> EvaluatedHand(HandCategory.ONE_PAIR, listOf(1, frontCounts[0].key, frontCounts[1].key), selectedCards = frontOrdered)
+            else -> EvaluatedHand(HandCategory.HIGH_CARD, listOf(0) + frontRanks, selectedCards = frontOrdered)
         }
         return midEval >= frontEval
     }

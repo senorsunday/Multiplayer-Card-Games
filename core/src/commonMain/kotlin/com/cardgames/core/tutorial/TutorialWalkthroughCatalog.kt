@@ -41,6 +41,9 @@ object GameTutorialCatalog {
 
     fun registeredPresetIds(): Set<String> = blueprints.keys
 
+    internal fun setupDetailFor(preset: PresetMetadata): String =
+        (blueprints[preset.id] ?: fallbackBlueprint(preset)).setupDetail
+
     fun recommendedOverlayFor(preset: PresetMetadata): LearnerOverlayConfig {
         val deckId = preset.defaultRuleset.deckSystemId
         val isHanafuda = deckId == DeckSystemIds.HANAFUDA_48
@@ -70,6 +73,7 @@ object GameTutorialCatalog {
         val displayName = localized?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
         val localizedTitles = localized?.tutorialStepTitles.orEmpty()
         val localizedSummary = localized?.summary?.takeIf { it.isNotBlank() }
+        val localizedSetup = localized?.setupDetail?.takeIf { it.isNotBlank() } ?: bp.setupDetail
         val localizedTurnFlow = localized?.turnFlow?.takeIf { it.isNotBlank() } ?: preset.quickRules.turnFlow
         val localizedObjective = localized?.objective?.takeIf { it.isNotBlank() } ?: preset.quickRules.objective
         val localizedScoring = localized?.scoringSummary?.takeIf { it.isNotBlank() } ?: preset.quickRules.scoringSummary
@@ -89,7 +93,11 @@ object GameTutorialCatalog {
                 headline = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
                     ?: "How $displayName sets up before Turn 1",
                 explanation = (practiceNotice?.let { "$it\n\n" } ?: "") +
-                    if (localizedSummary != null) "$localizedSummary\n\n$deckOverview" else "$deckOverview.\n\n${bp.setupDetail}",
+                    if (localizedSummary != null) {
+                        "$localizedSummary\n\n$deckOverview.\n\n$localizedSetup"
+                    } else {
+                        "$deckOverview.\n\n$localizedSetup"
+                    },
                 exampleScenario = "Fair-Play Mode for $recSeats seats: ${fairPlay.title} — ${fairPlay.plainEnglishExplanation}",
                 coachTip = "Learner Overlays can be toggled anytime to show card points, suit badges, or month tiers while you learn."
             ),

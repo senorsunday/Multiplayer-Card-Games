@@ -326,6 +326,17 @@ object BlackjackTableSubEngine {
 /**
  * Interactive Latin-40 Truco sub-engine with 3-trick vying, Envido Quiero/No Quiero, and Truco/Retruco/Vale Cuatro escalation.
  */
+sealed class TrucoEvent {
+    data class TrickWon(val winnerSeat: Int, val trickNumber: Int) : TrucoEvent()
+    data class TrickTied(val trickNumber: Int) : TrucoEvent()
+    data class EnvidoCalled(val actorSeat: Int) : TrucoEvent()
+    data class TrucoRaised(val actorSeat: Int, val currentLevel: Int) : TrucoEvent()
+    data class EnvidoAccepted(val actorSeat: Int, val winnerSeat: Int, val score: Int) : TrucoEvent()
+    data class EnvidoDeclined(val actorSeat: Int) : TrucoEvent()
+    data class TrucoAccepted(val actorSeat: Int, val newLevel: Int) : TrucoEvent()
+    data class TrucoDeclined(val actorSeat: Int, val points: Int) : TrucoEvent()
+}
+
 data class TrucoTableDealState(
     val ruleset: Ruleset,
     val hands: Map<Int, List<Card>>,
@@ -338,6 +349,7 @@ data class TrucoTableDealState(
     val bonusPointsBySeat: Map<Int, Int> = emptyMap(),
     val winnerSeat: Int? = null,
     val lastNote: String = "",
+    val lastEvent: TrucoEvent? = null,
     val manoSeat: Int = 0,
     val lastTrucoCallerSeat: Int? = null,
     val pendingEnvidoCaller: Int? = null,
@@ -460,7 +472,8 @@ object TrucoTableSubEngine {
             trickWinners = nextWinners,
             activeSeatIndex = nextLeader,
             winnerSeat = overallWinner,
-            lastNote = if (trickWinner >= 0) "Seat ${trickWinner + 1} won trick #${nextWinners.size}" else "Trick #${nextWinners.size} tied (Parda)"
+            lastNote = if (trickWinner >= 0) "Seat ${trickWinner + 1} won trick #${nextWinners.size}" else "Trick #${nextWinners.size} tied (Parda)",
+            lastEvent = if (trickWinner >= 0) TrucoEvent.TrickWon(trickWinner, nextWinners.size) else TrucoEvent.TrickTied(nextWinners.size)
         )
     }
 
@@ -476,7 +489,8 @@ object TrucoTableSubEngine {
             pendingEnvidoCaller = seatIndex,
             resumeSeatAfterCall = state.activeSeatIndex,
             activeSeatIndex = responder,
-            lastNote = "Envido! (2 pts)"
+            lastNote = "Envido! (2 pts)",
+            lastEvent = TrucoEvent.EnvidoCalled(seatIndex)
         )
     }
 
@@ -488,7 +502,8 @@ object TrucoTableSubEngine {
             pendingTrucoCaller = callerSeat,
             resumeSeatAfterCall = state.activeSeatIndex,
             activeSeatIndex = responder,
-            lastNote = nextTrucoCallName(state.trucoLevel)
+            lastNote = nextTrucoCallName(state.trucoLevel),
+            lastEvent = TrucoEvent.TrucoRaised(callerSeat, state.trucoLevel)
         )
     }
 
@@ -518,7 +533,8 @@ object TrucoTableSubEngine {
                     resumeSeatAfterCall = null,
                     activeSeatIndex = resumeSeat,
                     bonusPointsBySeat = updatedBonus,
-                    lastNote = "Quiero Envido! Seat ${envidoWinner + 1} wins with $maxScore (+2 pts)"
+                    lastNote = "Quiero Envido! Seat ${envidoWinner + 1} wins with $maxScore (+2 pts)",
+                    lastEvent = TrucoEvent.EnvidoAccepted(responderSeat, envidoWinner, maxScore)
                 )
             } else {
                 updatedBonus[envidoCaller] = (updatedBonus[envidoCaller] ?: 0) + 1
@@ -528,7 +544,8 @@ object TrucoTableSubEngine {
                     resumeSeatAfterCall = null,
                     activeSeatIndex = resumeSeat,
                     bonusPointsBySeat = updatedBonus,
-                    lastNote = "No Quiero Envido! Caller wins +1 pt"
+                    lastNote = "No Quiero Envido! Caller wins +1 pt",
+                    lastEvent = TrucoEvent.EnvidoDeclined(responderSeat)
                 )
             }
         }
@@ -543,14 +560,16 @@ object TrucoTableSubEngine {
                 resumeSeatAfterCall = null,
                 lastTrucoCallerSeat = caller,
                 activeSeatIndex = resumeSeat,
-                lastNote = "Quiero! Stakes raised to ${state.trucoLevel + 1} pts"
+                lastNote = "Quiero! Stakes raised to ${state.trucoLevel + 1} pts",
+                lastEvent = TrucoEvent.TrucoAccepted(responderSeat, (state.trucoLevel + 1).coerceAtMost(4))
             )
         } else {
             state.copy(
                 pendingTrucoCaller = null,
                 resumeSeatAfterCall = null,
                 winnerSeat = caller,
-                lastNote = "No Quiero! Caller wins ${state.trucoLevel} pt(s)"
+                lastNote = "No Quiero! Caller wins ${state.trucoLevel} pt(s)",
+                lastEvent = TrucoEvent.TrucoDeclined(responderSeat, state.trucoLevel)
             )
         }
     }

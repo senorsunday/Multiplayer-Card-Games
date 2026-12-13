@@ -780,9 +780,15 @@ private fun CatalogFilterPanelContent(
                 val rangeText = GameplayLocalization.balance(
                     "rangeFormat", activeLocale.code, axisLabel, range.first, range.last
                 )
+                val startHandleDescription = GameplayLocalization.balance(
+                    "rangeMinHandleFormat", activeLocale.code, axisLabel, range.first, BalanceProfile.MAX
+                )
+                val endHandleDescription = GameplayLocalization.balance(
+                    "rangeMaxHandleFormat", activeLocale.code, axisLabel, range.last, BalanceProfile.MAX
+                )
                 Column {
                     Text(text = rangeText, style = MaterialTheme.typography.labelMedium)
-                    RangeSlider(
+                    BalanceRangeSlider(
                         value = range.first.toFloat()..range.last.toFloat(),
                         onValueChange = { v ->
                             val next = kotlin.math.round(v.start).toInt()..kotlin.math.round(v.endInclusive).toInt()
@@ -790,12 +796,11 @@ private fun CatalogFilterPanelContent(
                         },
                         valueRange = BalanceProfile.MIN.toFloat()..BalanceProfile.MAX.toFloat(),
                         steps = BalanceProfile.MAX - BalanceProfile.MIN - 1,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics {
-                                contentDescription = axisLabel
-                                stateDescription = rangeText
-                            }
+                        axisLabel = axisLabel,
+                        rangeText = rangeText,
+                        startHandleDescription = startHandleDescription,
+                        endHandleDescription = endHandleDescription,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

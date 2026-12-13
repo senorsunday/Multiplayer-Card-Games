@@ -431,13 +431,25 @@ class EnhancedGameplayAndBotIdentityTest {
             steps++
             val snap = hub.snapshot()
             assertTrue("Hub screen must only ever show a Local Seat's hand", snap.viewingSeatIndex in setOf(0, 1))
+            val remoteHandIds = hub.snapshot(defaultViewerSeat = 2, forceViewerSeat = true).handCards.map { it.id }.toSet()
             val handoffSeat = snap.awaitingPrivacyHandoffForSeat
             if (handoffSeat != null) {
                 assertTrue("Handoffs only between Local Seats", handoffSeat in setOf(0, 1))
+                assertTrue("Hub must redact handCards while awaiting privacy handoff", snap.handCards.isEmpty())
                 hub.confirmPassAndPlayHandoff()
                 handoffs++
                 continue
             }
+            val expectedLocalHand = hub.snapshot(defaultViewerSeat = snap.viewingSeatIndex, forceViewerSeat = true).handCards
+            assertEquals(
+                "Hub snapshot handCards must match the reported Local Seat ${snap.viewingSeatIndex}",
+                expectedLocalHand.map { it.id },
+                snap.handCards.map { it.id }
+            )
+            assertTrue(
+                "Hub snapshot must never expose remote Seat 2's cards",
+                snap.handCards.none { it.id in remoteHandIds }
+            )
             val active = snap.activeSeatIndex
             if (seats[active].isAi) {
                 assertTrue(hub.stepAiTurnIfNeeded())

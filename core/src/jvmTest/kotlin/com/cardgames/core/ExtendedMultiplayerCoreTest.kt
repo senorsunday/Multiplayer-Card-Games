@@ -230,6 +230,24 @@ class ExtendedMultiplayerCoreTest {
         val decodedLobby = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(lobbyMsg)) as TableMessage.LobbySync
         assertEquals(seed1, decodedLobby.initialDealSeed)
 
+        // Play and settle Deal #1 identically across both host and guest before advancing to Deal #2
+        var guard = 0
+        while (!host.isDealComplete() && guard++ < 200) {
+            val active = host.snapshot().activeSeatIndex
+            val snap = host.snapshot(defaultViewerSeat = active)
+            val action = if (snap.actionButtons.isNotEmpty()) {
+                "ACT:$active:${snap.actionButtons.first().id}"
+            } else {
+                val card = snap.handCards.first { snap.legalCardIds.isEmpty() || it.id in snap.legalCardIds }
+                "PLAY:$active:${card.id}"
+            }
+            assertTrue("Host rejected Deal 1 action $action", host.applySerializedAction(action))
+            assertTrue("Guest rejected Deal 1 action $action", guest.applySerializedAction(action))
+        }
+        assertTrue("Host must finish Deal #1 before NEXT_DEAL", host.isDealComplete())
+        assertTrue("Guest must finish Deal #1 before NEXT_DEAL", guest.isDealComplete())
+        assertEquals("Deal #1 cumulative scores must match across devices", host.cumulativeScores, guest.cumulativeScores)
+
         // Verify deterministic NEXT_DEAL:<seed> keeps Deal #2 identical across devices
         val seed2 = 1122334455667788L
         assertTrue(host.applySerializedAction("ACT:0:NEXT_DEAL:$seed2"))

@@ -207,7 +207,7 @@ object ScoringHandInspector {
                         "Current strongest ranked poker hand formed."
                     },
                     pointsLabel = eval.category.label,
-                    cards = bestHighlightingCards(combined, eval.category),
+                    cards = eval.selectedCards,
                     highlighted = eval.category != HandCategory.HIGH_CARD
                 )
             }
@@ -215,13 +215,14 @@ object ScoringHandInspector {
                 val low = PokerVyingEngine.evaluateHiLoLowQualifier(
                     holeCards = visible,
                     communityCards = board,
-                    exactHoleCards = ruleset.intRule("exactHoleCards", 0)
+                    exactHoleCards = PokerVyingEngine.effectiveExactHoleCards(ruleset)
                 )
                 out += if (low != null) {
                     ScoringHandEntry(
                         title = "8-or-Better Low Qualifier",
                         detail = "Qualifies to split the Low half of the pot (${low.description}).",
                         pointsLabel = "LOW",
+                        cards = low.selectedCards,
                         highlighted = true
                     )
                 } else {
@@ -696,39 +697,6 @@ object ScoringHandInspector {
         return out
     }
 
-    private fun bestHighlightingCards(cards: List<Card>, category: HandCategory): List<Card> = when (category) {
-        HandCategory.HIGH_CARD -> listOfNotNull(cards.maxByOrNull { it.rank })
-        HandCategory.ONE_PAIR, HandCategory.THREE_OF_A_KIND, HandCategory.FOUR_OF_A_KIND ->
-            cards.groupBy { it.rank }.values.maxByOrNull { it.size * 100 + it.first().rank }.orEmpty()
-        HandCategory.TWO_PAIR ->
-            cards.groupBy { it.rank }.values.filter { it.size >= 2 }.sortedByDescending { it.first().rank }.take(2).flatten()
-        HandCategory.FLUSH ->
-            cards.groupBy { it.suit }.values.maxByOrNull { it.size }.orEmpty().sortedByDescending { it.rank }.take(5)
-        HandCategory.STRAIGHT ->
-            bestStraightCards(cards) ?: cards.sortedByDescending { it.rank }.take(5)
-        HandCategory.STRAIGHT_FLUSH ->
-            cards.groupBy { it.suit }.values.mapNotNull { bestStraightCards(it) }
-                .maxByOrNull { run -> run.maxOf { it.rank } }
-                ?: cards.sortedByDescending { it.rank }.take(5)
-        HandCategory.FULL_HOUSE -> {
-            val groups = cards.groupBy { it.rank }.values.sortedByDescending { it.size * 100 + it.first().rank }
-            val trips = groups.firstOrNull { it.size >= 3 }.orEmpty().take(3)
-            val pair = groups.filter { it !== groups.firstOrNull { g -> g.size >= 3 } && it.size >= 2 }
-                .maxByOrNull { it.first().rank }.orEmpty().take(2)
-            (trips + pair).ifEmpty { cards.sortedByDescending { it.rank }.take(5) }
-        }
-        else -> cards.sortedByDescending { it.rank }.take(5)
-    }
-
-    /** One card per rank of the highest five-rank run in [cards] (Ace plays high or low), or null when none exists. */
-    private fun bestStraightCards(cards: List<Card>): List<Card>? {
-        val byRank = cards.groupBy { it.rank }
-        for (high in 14 downTo 5) {
-            val ranks = (high - 4..high).map { if (it == 1) 14 else it }
-            if (ranks.all { it in byRank }) return ranks.reversed().map { byRank.getValue(it).first() }
-        }
-        return null
-    }
 
     private fun cribbagePipValue(card: Card): Int = when {
         card.rank == 14 -> 1

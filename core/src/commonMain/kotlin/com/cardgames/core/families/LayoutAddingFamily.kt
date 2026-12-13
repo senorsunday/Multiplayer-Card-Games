@@ -132,6 +132,9 @@ object LayoutAddingEngine {
     fun sevensLayoutRank(card: Card, ruleset: Ruleset): Int =
         if (card.rank == 14 && !ruleset.boolRule("aceHighLayout", false)) 1 else card.rank
 
+    /** Whether playing [card] in 99 lets a human player choose between two values (10: ±10, Ace: +1/+11). */
+    fun hasNinetyNineValueChoice(card: Card): Boolean = card.rank == 10 || card.rank == 14
+
     /**
      * 99 adding game: computes next running total after playing [card] (with customizable special card rules).
      */

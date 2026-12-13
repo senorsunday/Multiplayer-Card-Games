@@ -2350,15 +2350,14 @@ class AppViewModel(
         val chosen = snap.handCards.filter { it.id in _uiState.value.selectedCardIds }
         val result = controller.playSelectedCardsWithResult(snap.viewingSeatIndex, chosen)
         if (result.accepted) {
-            val awaitingWildChoice = controller.snapshot(defaultViewerSeat = localSeat, localeTag = loc)
-                .actionButtons.any { it.id.startsWith("WILD_SUIT:") }
-            if (active.isNetworked && !awaitingWildChoice) {
+            val awaitingPendingChoice = isAwaitingPendingChoice(controller, localSeat, loc)
+            if (active.isNetworked && !awaitingPendingChoice) {
                 val encoded = "PLAY:${snap.viewingSeatIndex}:${chosen.joinToString(",") { it.id.toString() }}"
                 sendSeatMove(controller, snap.viewingSeatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
             val summary = "${_uiState.value.profile.displayName} played ${chosen.joinToString(" ") { it.displayName }}"
-            onLocalMoveCompleted(controller, summary, promptAsync = !awaitingWildChoice)
+            onLocalMoveCompleted(controller, summary, promptAsync = !awaitingPendingChoice)
         } else {
             _uiState.update {
                 it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("moveNotLegal", loc))
@@ -2366,6 +2365,14 @@ class AppViewModel(
         }
         return result.accepted
     }
+
+    private fun isAwaitingPendingChoice(controller: TableMatchController, seatIndex: Int, loc: String): Boolean =
+        controller.snapshot(defaultViewerSeat = seatIndex, localeTag = loc).actionButtons.any {
+            it.id.startsWith("WILD_SUIT:") ||
+                it.id.startsWith("SWAP_SEAT:") ||
+                it.id.startsWith("FISHING_CAPTURE:") ||
+                it.id.startsWith("NN_VALUE:")
+        }
 
     fun triggerTableAction(actionId: String): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
@@ -2388,13 +2395,14 @@ class AppViewModel(
         }
         val ok = controller.triggerAction(seatIndex, effectiveActionId)
         if (ok) {
-            if (active.isNetworked) {
+            val isLocalCancel = effectiveActionId == "FISHING_CAPTURE_CANCEL" || effectiveActionId == "NN_VALUE_CANCEL"
+            if (active.isNetworked && !isLocalCancel) {
                 val encoded = "ACT:$seatIndex:$effectiveActionId"
                 sendSeatMove(controller, seatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
             val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName}: $actionId"
-            onLocalMoveCompleted(controller, label, promptAsync = true)
+            onLocalMoveCompleted(controller, label, promptAsync = !isLocalCancel)
         }
         return ok
     }
@@ -2408,11 +2416,12 @@ class AppViewModel(
         controller.localeTag = loc
         val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
         if (result.accepted) {
-            if (active.isNetworked) {
+            val awaitingPendingChoice = isAwaitingPendingChoice(controller, seatIndex, loc)
+            if (active.isNetworked && !awaitingPendingChoice) {
                 sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${card.id}")
             }
             recordDealReplayIfComplete(controller)
-            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = true)
+            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = !awaitingPendingChoice)
         } else {
             _uiState.update {
                 it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("cardCannotPlay", loc))
