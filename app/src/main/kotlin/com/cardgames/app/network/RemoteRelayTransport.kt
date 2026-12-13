@@ -270,10 +270,19 @@ class RemoteRelayTransport(
     private val relayLock = Any()
     /** Peers dropped by a local relay outage; departures are only reported once membership is confirmed. */
     private val peersLostInOutage = ConcurrentHashMap.newKeySet<String>()
+    /** Guards deferred post-reconnect departure notifications and reconnect notification state. */
+    private val reconnectDepartureLock = Any()
+    /** Confirmed departures waiting for surviving peer channels to complete key exchange before firing. */
+    private val pendingDepartedAfterReconnect = ConcurrentHashMap.newKeySet<String>()
+    /** Surviving peers whose key exchange is awaited before firing deferred departures. */
+    private val reconnectAwaitPeers = ConcurrentHashMap.newKeySet<String>()
+    /** Bounded fallback wait before flushing deferred departures if a surviving peer never responds. */
+    internal var reconnectDepartureTimeoutMs: Long = 2_000L
     /** While a reconnect notification is pending, the peer whose key exchange must finish first (the host). */
     @Volatile private var reconnectNotifyPeerId: String? = null
     @Volatile private var serverSupportsRelayType: Boolean = false
     @Volatile private var activeTopology: String = "mesh"
+    internal val isStarTopology: Boolean get() = activeTopology == "star"
     @Volatile private var activeHostId: String = ""
     @Volatile private var hostReconnectToken: String = ""
     @Volatile private var lastRoomCode: String? = null
@@ -429,32 +438,7 @@ class RemoteRelayTransport(
                             }.toString())
                         },
                         onRoomReady = { _, hostId, topology, peers ->
-                            // Report only confirmed departures: peers lost in the outage that are no
-                            // longer in the room's active member list after rejoining (do not add
-                            // hostId unconditionally, since room_joined keeps hostId even after the
-                            // host has left a mesh room).
-                            val members = peers.toSet()
-                            val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
-                            peersLostInOutage.clear()
-                            for (peer in departed) {
-                                peerDisconnectListener?.invoke(peer)
-                            }
-                            val targets = (if (topology == "star") listOf(hostId) else peers)
-                                .filter { it.isNotBlank() && it != localPeerId }
-                            if (targets.isEmpty()) {
-                                pendingReconnectNotify = false
-                                reconnectedListener?.invoke()
-                            } else {
-                                // Wait until the E2E key exchange with the host completes (or with any
-                                // peer when the host is not among the targets) before firing
-                                // reconnectedListener, so ResyncRequest reaches the host over an
-                                // established encrypted channel in both star and mesh rooms.
-                                reconnectNotifyPeerId = hostId.takeIf { it in targets }
-                                pendingReconnectNotify = true
-                                for (remotePeer in targets) {
-                                    initiateKeyExchange(remotePeer)
-                                }
-                            }
+                            handleReconnectRoomReady(hostId, topology, peers)
                         },
                         onError = { err ->
                             val permanent = err.contains("not found", ignoreCase = true) ||
@@ -472,6 +456,112 @@ class RemoteRelayTransport(
                 delayMs,
                 TimeUnit.MILLISECONDS
             )
+        }
+    }
+
+    /**
+     * Reconciles post-reconnect room membership against [peersLostInOutage].
+     *
+     * In Star rooms the designated [hostId] is retained in membership even while absent (the
+     * signaling server routes guests solely through [hostId] and holds its seat for reclaim).
+     * In Mesh rooms departures are derived strictly from [peers], and departure notifications are
+     * deferred until surviving peer channels complete key exchange (with a bounded timeout fallback)
+     * so any triggered `HostMigration` broadcast is delivered over established encrypted channels.
+     */
+    internal fun handleReconnectRoomReady(
+        hostId: String,
+        topology: String,
+        peers: List<String>,
+        gen: Int = relayGeneration.get()
+    ) {
+        activeHostId = hostId
+        activeTopology = topology
+        val members = if (topology == "star") peers.toSet() + hostId else peers.toSet()
+        val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
+        peersLostInOutage.clear()
+        val targets = (if (topology == "star") listOf(hostId) else peers)
+            .filter { it.isNotBlank() && it != localPeerId }
+        if (targets.isEmpty()) {
+            synchronized(reconnectDepartureLock) {
+                pendingDepartedAfterReconnect.clear()
+                reconnectAwaitPeers.clear()
+                pendingReconnectNotify = false
+                reconnectNotifyPeerId = null
+            }
+            for (peer in departed) {
+                peerDisconnectListener?.invoke(peer)
+            }
+            reconnectedListener?.invoke()
+            return
+        }
+        synchronized(reconnectDepartureLock) {
+            pendingDepartedAfterReconnect.clear()
+            pendingDepartedAfterReconnect.addAll(departed)
+            reconnectAwaitPeers.clear()
+            reconnectAwaitPeers.addAll(targets)
+            // Wait until the E2E key exchange with the host completes (or with surviving peers
+            // when the host is not among the targets) before firing reconnectedListener, so
+            // ResyncRequest / HostMigration travel over established encrypted channels.
+            reconnectNotifyPeerId = hostId.takeIf { it in targets }
+            pendingReconnectNotify = true
+        }
+        for (remotePeer in targets) {
+            initiateKeyExchange(remotePeer)
+        }
+        if (departed.isNotEmpty()) {
+            runCatching {
+                reconnectScheduler.schedule(
+                    {
+                        if (!closed.get() && relayGeneration.get() == gen) {
+                            flushDeferredReconnectDepartures(force = true)
+                        }
+                    },
+                    reconnectDepartureTimeoutMs,
+                    TimeUnit.MILLISECONDS
+                )
+            }
+        }
+    }
+
+    private fun flushDeferredReconnectDepartures(
+        completedPeerId: String? = null,
+        departedAwaitPeerId: String? = null,
+        force: Boolean = false
+    ) {
+        var toNotifyDeparted: List<String> = emptyList()
+        var notifyReconnectedNow = false
+        synchronized(reconnectDepartureLock) {
+            if (completedPeerId != null) {
+                reconnectAwaitPeers.remove(completedPeerId)
+                // Peer returned and completed key exchange before deferred departure fired.
+                pendingDepartedAfterReconnect.remove(completedPeerId)
+            }
+            if (departedAwaitPeerId != null && !reconnectAwaitPeers.remove(departedAwaitPeerId)) {
+                return
+            }
+            val allSurvivingReady = force || reconnectAwaitPeers.isEmpty()
+            if (allSurvivingReady && pendingDepartedAfterReconnect.isNotEmpty()) {
+                toNotifyDeparted = pendingDepartedAfterReconnect.toList()
+                pendingDepartedAfterReconnect.clear()
+                reconnectAwaitPeers.clear()
+            }
+            val notifyAfter = reconnectNotifyPeerId
+            if (pendingReconnectNotify) {
+                val hostReady = notifyAfter != null && completedPeerId == notifyAfter
+                val meshNoHostReady = notifyAfter == null &&
+                    (allSurvivingReady || (completedPeerId != null && pendingDepartedAfterReconnect.isEmpty()))
+                if (hostReady || meshNoHostReady) {
+                    pendingReconnectNotify = false
+                    reconnectNotifyPeerId = null
+                    notifyReconnectedNow = true
+                }
+            }
+        }
+        for (peer in toNotifyDeparted) {
+            peerDisconnectListener?.invoke(peer)
+        }
+        if (notifyReconnectedNow) {
+            reconnectedListener?.invoke()
         }
     }
 
@@ -551,6 +641,9 @@ class RemoteRelayTransport(
                     "peer_joined" -> {
                         val joinedPeer = json.optString("peerId")
                         if (joinedPeer.isNotBlank() && joinedPeer != localPeerId) {
+                            synchronized(reconnectDepartureLock) {
+                                pendingDepartedAfterReconnect.remove(joinedPeer)
+                            }
                             if (activeTopology != "star" || localPeerId == activeHostId || joinedPeer == activeHostId) {
                                 initiateKeyExchange(joinedPeer)
                             }
@@ -575,6 +668,7 @@ class RemoteRelayTransport(
                                 connListener?.invoke(leftPeer, false)
                                 peerDisconnectListener?.invoke(leftPeer)
                             }
+                            flushDeferredReconnectDepartures(departedAwaitPeerId = leftPeer)
                         }
                     }
 
@@ -781,12 +875,7 @@ class RemoteRelayTransport(
                 for (raw in queuedToFlush) {
                     sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
                 }
-                val notifyAfter = reconnectNotifyPeerId
-                if (pendingReconnectNotify && (notifyAfter == null || fromPeerId == notifyAfter)) {
-                    pendingReconnectNotify = false
-                    reconnectNotifyPeerId = null
-                    reconnectedListener?.invoke()
-                }
+                flushDeferredReconnectDepartures(completedPeerId = fromPeerId)
             }
 
             "d" -> {
@@ -865,7 +954,11 @@ class RemoteRelayTransport(
         }
     }
 
+    /** Optional envelope loopback hook for unit tests without a live WebSocket server. */
+    internal var relayEnvelopeSenderForTests: ((targetPeerId: String, payload: JSONObject) -> Boolean)? = null
+
     private fun sendEnvelope(targetPeerId: String, payload: JSONObject): Boolean {
+        relayEnvelopeSenderForTests?.let { return it(targetPeerId, payload) }
         val (ws, gen) = synchronized(relayLock) { relaySocket to relaySocketGen }
         if (ws == null) return false
         val envelopeType = if (serverSupportsRelayType) "relay" else "ice"
@@ -890,9 +983,16 @@ class RemoteRelayTransport(
      * peers are not reported as departed (a dropped host must not trigger host election); the server's
      * `peer_left` events, or the member list after rejoining, report real departures.
      */
-    private fun disconnectAllRelayPeers() {
+    internal fun disconnectAllRelayPeers() {
         val peers = relayConnectedPeers.toList()
         peersLostInOutage.addAll(peers)
+        synchronized(reconnectDepartureLock) {
+            peersLostInOutage.addAll(pendingDepartedAfterReconnect)
+            pendingDepartedAfterReconnect.clear()
+            reconnectAwaitPeers.clear()
+            pendingReconnectNotify = false
+            reconnectNotifyPeerId = null
+        }
         relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()
@@ -904,8 +1004,6 @@ class RemoteRelayTransport(
         sentKxToPeers.clear()
         pendingOutbound.clear()
         inboundChunkBuffers.clear()
-        pendingReconnectNotify = false
-        reconnectNotifyPeerId = null
         for (peer in peers) {
             connListener?.invoke(peer, false)
         }
@@ -986,6 +1084,13 @@ class RemoteRelayTransport(
         runCatching { reconnectScheduler.shutdownNow() }
         relaySocket?.close(1000, "closed")
         relaySocket = null
+        synchronized(reconnectDepartureLock) {
+            pendingDepartedAfterReconnect.clear()
+            reconnectAwaitPeers.clear()
+            pendingReconnectNotify = false
+            reconnectNotifyPeerId = null
+        }
+        peersLostInOutage.clear()
         relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()

@@ -752,6 +752,7 @@ class AppViewModel(
     private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
     private var localWebHostServer: LocalWebHostServer? = null
     private var activeLobbySeatCount: Int = 4
+    private val hostP2pAttemptGen = AtomicLong(0L)
 
     val sessionCoordinator: MultiplayerSessionCoordinator = MultiplayerSessionCoordinator(
         profile = initialProfile,
@@ -1142,11 +1143,13 @@ class AppViewModel(
         activeLobbySeatCount = (initialSeatCount ?: preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
             .coerceIn(2, preset.maxPlayers.coerceAtLeast(2))
         _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode, initialSeatCount)) }
+        notifyWebStateChanged()
     }
 
     /** Keeps the configured lobby seat count synced with Browser Host seat admission. */
     fun setActiveLobbySeatCount(seatCount: Int) {
         activeLobbySeatCount = seatCount.coerceAtLeast(2)
+        notifyWebStateChanged()
     }
 
     fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
@@ -1452,8 +1455,17 @@ class AppViewModel(
         onFailed: ((String) -> Unit)? = null
     ): Boolean {
         cancelPendingJoin()
+        val attemptGen = hostP2pAttemptGen.incrementAndGet()
         activeLobbySeatCount = expectedSeats
         val kind = transportKindFor(playMode)
+        val requiresLiveTransport = kind in setOf(
+            TransportChannelKind.INTERNET_WEBRTC,
+            TransportChannelKind.LOCAL_LAN,
+            TransportChannelKind.OFFLINE_NEARBY,
+            TransportChannelKind.USB_DIRECT
+        )
+        val inActiveMatch = _uiState.value.screen is AppScreen.ActiveTable
+        val priorRoomState = sessionCoordinator.roomState.value
         val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
         val starTopology = fairPlay == FairPlayMode.HOST_DEALT
         val state = _uiState.value
@@ -1464,6 +1476,46 @@ class AppViewModel(
             transportKind = kind
         )
         val hostErr = AtomicReference<String?>(null)
+        val startupLock = Any()
+        var startupReady = false
+        var startupFailed = false
+
+        fun cleanupFailedStartup(errMsg: String, stopTransport: Boolean) {
+            val shouldCleanup = synchronized(startupLock) {
+                if (startupFailed) {
+                    false
+                } else {
+                    startupFailed = true
+                    if (inActiveMatch) {
+                        sessionCoordinator.abortProvisionalHostRoom(
+                            errorMessage = errMsg,
+                            restoreDisconnected = priorRoomState.disconnectedPeerIds,
+                            restoreBotHeld = priorRoomState.botHeldSeats
+                        )
+                    } else {
+                        sessionCoordinator.leaveRoom()
+                        sessionCoordinator.reportError(errMsg)
+                    }
+                    true
+                }
+            }
+            if (!shouldCleanup) return
+            if (stopTransport && hostP2pAttemptGen.get() == attemptGen) {
+                transportFactory?.stopActiveTransport()
+            }
+            _uiState.update {
+                it.copy(
+                    pendingInviteNotice = errMsg,
+                    activeLanHostDisplay = "",
+                    activeLanHostIp = "",
+                    activeLanHostPort = 0,
+                    usbDirectStatus = if (kind == TransportChannelKind.USB_DIRECT) errMsg else it.usbDirectStatus
+                )
+            }
+            syncRoomState()
+            notifyWebStateChanged()
+        }
+
         val liveTransport = transportFactory?.hostTransport(
             kind = kind,
             profile = state.profile,
@@ -1476,6 +1528,16 @@ class AppViewModel(
             presetId = preset.id,
             roomCode = code,
             onRoomReady = { serverRoomCode ->
+                if (hostP2pAttemptGen.get() != attemptGen) return@hostTransport
+                val accepted = synchronized(startupLock) {
+                    if (startupFailed) {
+                        false
+                    } else {
+                        startupReady = true
+                        true
+                    }
+                }
+                if (!accepted) return@hostTransport
                 if (!serverRoomCode.isNullOrBlank() && serverRoomCode.length == 6) {
                     sessionCoordinator.hostRoom(
                         preset = preset,
@@ -1512,39 +1574,51 @@ class AppViewModel(
             },
             onError = { err ->
                 hostErr.compareAndSet(null, err)
-                sessionCoordinator.reportError("Room $code local fallback: $err")
-                syncRoomState()
-                onFailed?.invoke(err)
+                if (hostP2pAttemptGen.get() != attemptGen) return@hostTransport
+                val isStartupError = synchronized(startupLock) {
+                    requiresLiveTransport && !startupReady
+                }
+                if (isStartupError) {
+                    // Startup failed before the transport became ready (e.g. LAN NSD registration
+                    // or initial relay connect failed): tear down provisional room state and stop
+                    // the transport while preserving active match recovery state if in-match.
+                    cleanupFailedStartup(err, stopTransport = true)
+                    onFailed?.invoke(err)
+                } else {
+                    sessionCoordinator.reportError("Room $code local fallback: $err")
+                    syncRoomState()
+                    onFailed?.invoke(err)
+                }
             }
         )
-        val requiresLiveTransport = kind in setOf(
-            TransportChannelKind.INTERNET_WEBRTC,
-            TransportChannelKind.LOCAL_LAN,
-            TransportChannelKind.OFFLINE_NEARBY,
-            TransportChannelKind.USB_DIRECT
-        )
-        if (liveTransport != null) {
-            sessionCoordinator.attachTransport(liveTransport, kind)
-        } else if (transportFactory != null && requiresLiveTransport) {
+        var attached = false
+        var needsStopAfterSyncFail = false
+        var needsCleanupSync = false
+        synchronized(startupLock) {
+            if (liveTransport != null && !startupFailed && hostP2pAttemptGen.get() == attemptGen) {
+                sessionCoordinator.attachTransport(liveTransport, kind)
+                attached = true
+            } else if (transportFactory != null && requiresLiveTransport) {
+                needsStopAfterSyncFail = liveTransport != null
+                needsCleanupSync = !startupFailed
+            }
+        }
+        if (needsCleanupSync) {
             // Do not advertise a live room code when transport startup failed (e.g. USB port busy).
-            sessionCoordinator.leaveRoom()
             val errMsg = hostErr.get() ?: "Unable to start ${kind.label} host"
-            sessionCoordinator.reportError(errMsg)
-            _uiState.update {
-                it.copy(
-                    pendingInviteNotice = errMsg,
-                    usbDirectStatus = if (kind == TransportChannelKind.USB_DIRECT) errMsg else it.usbDirectStatus
-                )
-            }
+            cleanupFailedStartup(errMsg, stopTransport = needsStopAfterSyncFail)
+        } else if (needsStopAfterSyncFail && hostP2pAttemptGen.get() == attemptGen) {
+            transportFactory?.stopActiveTransport()
         }
         if (transportFactory == null) onReady?.invoke()
         syncRoomState()
         notifyWebStateChanged()
-        return liveTransport != null || transportFactory == null || !requiresLiveTransport
+        return attached || transportFactory == null || !requiresLiveTransport
     }
 
     fun leaveP2pRoom() {
         cancelPendingJoin()
+        hostP2pAttemptGen.incrementAndGet()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
         mixedHub = null

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -39,7 +40,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial guest1: %v", err)
 	}
-	defer guest1.Close()
+	defer func() { _ = guest1.Close() }()
 	sendJSON(t, guest1, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "mesh-g1"})
 	_ = readJSON(t, guest1)
 	_ = readJSON(t, host) // peer_joined
@@ -56,7 +57,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial guest2: %v", err)
 	}
-	defer guest2.Close()
+	defer func() { _ = guest2.Close() }()
 	sendJSON(t, guest2, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "mesh-g2"})
 	rejected := readJSON(t, guest2)
 	if rejected.Type != "error" || !strings.Contains(rejected.Error, "room full") {
@@ -68,7 +69,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial host2: %v", err)
 	}
-	defer host2.Close()
+	defer func() { _ = host2.Close() }()
 	sendJSON(t, host2, SignalEnvelope{
 		Type:      "join_room",
 		Room:      created.Room,
@@ -84,11 +85,15 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	_ = guest1.Close()
 	_ = readJSON(t, host2) // peer_left
 
-	resp, err := http.Get(ts.URL + "/rooms")
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, ts.URL+"/rooms", nil)
+	if err != nil {
+		t.Fatalf("build GET /rooms request: %v", err)
+	}
+	resp, err := ts.Client().Do(req)
 	if err != nil {
 		t.Fatalf("GET /rooms: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var listed struct {
 		Rooms []PublicRoomInfo `json:"rooms"`
 	}

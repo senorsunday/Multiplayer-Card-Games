@@ -295,6 +295,8 @@ class CardTableSession(
     /** What this device sent on for [acceptedShuffleStep], so a resend gets it delivered again. */
     private var forwardedShuffleStep: Pair<String, TableMessage>? = null
     private var pendingHostAuditReveal: HostDealAuditReveal? = null
+    /** Sticky per-deal flag set if any private grant or public reveal disagrees with an earlier observation for the same slot. */
+    private var hasConflictingDealObservation: Boolean = false
     private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
     val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
     private var hostRaceSeq: Long = 0L
@@ -373,6 +375,7 @@ class CardTableSession(
         activeDealId = dealId
         myPrivateHandSlotToCard.clear()
         publicRevealedSlotToCard.clear()
+        hasConflictingDealObservation = false
         receivedPrivateKeys.clear()
         publicRevealedKeys.clear()
         lockedSlotCiphertexts = emptyMap()
@@ -760,6 +763,7 @@ class CardTableSession(
                     }
                     myPrivateHandSlotToCard.clear()
                     publicRevealedSlotToCard.clear()
+                    hasConflictingDealObservation = false
                     lastAuditPassed = null
                 }
             }
@@ -768,13 +772,25 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 if (activeDealId != null && msg.dealId != activeDealId) return
                 if (!isSpectator && msg.targetPeerId == localPeerId) {
-                    myPrivateHandSlotToCard.putAll(msg.slotToCardId)
+                    for ((slot, cardId) in msg.slotToCardId) {
+                        val priorPriv = myPrivateHandSlotToCard[slot]
+                        val priorPub = publicRevealedSlotToCard[slot]
+                        if ((priorPriv != null && priorPriv != cardId) || (priorPub != null && priorPub != cardId)) {
+                            hasConflictingDealObservation = true
+                        }
+                        myPrivateHandSlotToCard[slot] = cardId
+                    }
                 }
             }
 
             is TableMessage.HostPublicCardReveal -> {
                 if (!isFromCurrentHost) return
                 if (activeDealId != null && msg.dealId != activeDealId) return
+                val priorPub = publicRevealedSlotToCard[msg.slotId]
+                val priorPriv = myPrivateHandSlotToCard[msg.slotId]
+                if ((priorPub != null && priorPub != msg.cardId) || (priorPriv != null && priorPriv != msg.cardId)) {
+                    hasConflictingDealObservation = true
+                }
                 publicRevealedSlotToCard[msg.slotId] = msg.cardId
             }
 
@@ -787,12 +803,13 @@ class CardTableSession(
                     return
                 }
                 val expectedCards = (0 until deckSize).toSet()
-                // A host that showed a slot one card privately and another publicly fails the audit; the
-                // map merge below would otherwise hide the difference.
-                val hasConflictingObservation = myPrivateHandSlotToCard.any { (slot, privCard) ->
-                    val pubCard = publicRevealedSlotToCard[slot]
-                    pubCard != null && pubCard != privCard
-                }
+                // A host that ever showed a slot two different cards (privately or publicly) fails
+                // the audit even if a later grant or reveal overwrites the slot with the committed card.
+                val hasConflictingObservation = hasConflictingDealObservation ||
+                    myPrivateHandSlotToCard.any { (slot, privCard) ->
+                        val pubCard = publicRevealedSlotToCard[slot]
+                        pubCard != null && pubCard != privCard
+                    }
                 lastAuditPassed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
                     commit,
                     msg.auditReveal,

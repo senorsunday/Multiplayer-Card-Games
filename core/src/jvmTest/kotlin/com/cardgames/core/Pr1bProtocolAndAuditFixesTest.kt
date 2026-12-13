@@ -52,7 +52,12 @@ class Pr1bProtocolAndAuditFixesTest {
             "Single-human private shuffle must broadcast LockSlotsPass locally",
             transport.broadcasts.any { it is TableMessage.LockSlotsPass && it.dealId == "deal-1" && it.stepIndex == 1 }
         )
-        // Host now has locked slots + per-slot keys and can reveal slot 0 publicly without throwing.
+        // Host now has locked slots + per-slot keys and can draw privately without public revelation.
+        session.releaseSlotPrivatelyTo(1, hostProfile.publicKeyHex)
+        assertNotNull("Single-human host must decrypt its own private slot", session.myPrivateHandSlotToCard[1])
+        assertNull("Private draw must not reveal the slot publicly", session.publicRevealedSlotToCard[1])
+
+        // Host can also reveal another slot publicly without throwing.
         session.revealSlotPublicly(0)
         assertNotNull(session.publicRevealedSlotToCard[0])
     }
@@ -105,7 +110,8 @@ class Pr1bProtocolAndAuditFixesTest {
             guest.lastAuditPassed
         )
 
-        // 3. On a new deal, equivocation (private slot 0 = 0, public slot 0 = 1) must fail audit
+        // 3. On a new deal, equivocation (private slot 0 = 0, public slot 0 = 1) must remain sticky
+        // even if the host later overwrites the public reveal back to 0 and retransmits the commitment.
         val (commitment2, auditReveal2) = HostDealtAudit.createCommitment(hostProfile, "deal-2", deckOrder, rng)
         transport.deliver(hostProfile.publicKeyHex, TableMessage.HostCommitBroadcast(commitment2))
         transport.deliver(
@@ -116,10 +122,52 @@ class Pr1bProtocolAndAuditFixesTest {
             hostProfile.publicKeyHex,
             TableMessage.HostPublicCardReveal("deal-2", 0, 1)
         )
+        // Attempt to cover up the conflicting reveal with the honest card and a retransmitted commitment
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.HostPublicCardReveal("deal-2", 0, 0)
+        )
+        transport.deliver(hostProfile.publicKeyHex, TableMessage.HostCommitBroadcast(commitment2))
         transport.deliver(hostProfile.publicKeyHex, TableMessage.HostAuditBroadcast(auditReveal2))
         assertEquals(
-            "Conflicting private vs public observation at the same slot must fail audit",
+            "Sticky conflict must fail audit even after host overwrites reveal with honest card",
             false,
+            guest.lastAuditPassed
+        )
+
+        // 4. Conflicting private re-grant (forged then honest) must also fail audit
+        val (commitment3, auditReveal3) = HostDealtAudit.createCommitment(hostProfile, "deal-3", deckOrder, rng)
+        transport.deliver(hostProfile.publicKeyHex, TableMessage.HostCommitBroadcast(commitment3))
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.HostPrivateHandGrant("deal-3", guestProfile.publicKeyHex, mapOf(0 to 2))
+        )
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.HostPrivateHandGrant("deal-3", guestProfile.publicKeyHex, mapOf(0 to 0))
+        )
+        transport.deliver(hostProfile.publicKeyHex, TableMessage.HostAuditBroadcast(auditReveal3))
+        assertEquals(
+            "Conflicting private hand re-grant must fail audit",
+            false,
+            guest.lastAuditPassed
+        )
+
+        // 5. A fresh honest deal resets the sticky flag and passes audit
+        val (commitment4, auditReveal4) = HostDealtAudit.createCommitment(hostProfile, "deal-4", deckOrder, rng)
+        transport.deliver(hostProfile.publicKeyHex, TableMessage.HostCommitBroadcast(commitment4))
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.HostPrivateHandGrant("deal-4", guestProfile.publicKeyHex, mapOf(0 to 0))
+        )
+        transport.deliver(
+            hostProfile.publicKeyHex,
+            TableMessage.HostPublicCardReveal("deal-4", 0, 0)
+        )
+        transport.deliver(hostProfile.publicKeyHex, TableMessage.HostAuditBroadcast(auditReveal4))
+        assertEquals(
+            "Fresh honest deal must reset sticky conflict flag and pass audit",
+            true,
             guest.lastAuditPassed
         )
     }

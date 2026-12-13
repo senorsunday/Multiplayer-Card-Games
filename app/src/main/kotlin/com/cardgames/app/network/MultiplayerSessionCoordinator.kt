@@ -40,6 +40,7 @@ data class MultiplayerRoomState(
     val disconnectedPeerIds: Set<String> = emptySet(),
     val botHeldSeats: Set<Int> = emptySet(),
     val activeRuleProposals: List<ActiveRuleProposal> = emptyList(),
+    val resolvedRuleProposalIds: Set<String> = emptySet(),
     val syncedRulesetCode: String? = null,
     val previewPresetId: String? = null,
     val previewSeatCount: Int? = null,
@@ -152,7 +153,6 @@ class MultiplayerSessionCoordinator(
 
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
-    private val resolvedProposalIds = LinkedHashSet<String>()
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
@@ -611,6 +611,33 @@ class MultiplayerSessionCoordinator(
         _roomState.value = MultiplayerRoomState()
     }
 
+    /**
+     * Tears down a failed provisional host room without wiping an active match's context or
+     * pending AI seat takeovers (used when an in-match live sync switch fails to start).
+     */
+    fun abortProvisionalHostRoom(
+        errorMessage: String,
+        restoreDisconnected: Set<String> = emptySet(),
+        restoreBotHeld: Set<Int> = emptySet()
+    ) {
+        if (activeMatchId == null) {
+            leaveRoom()
+            reportError(errorMessage)
+            return
+        }
+        tableSession = null
+        transport = null
+        _roomState.update {
+            MultiplayerRoomState(
+                isActive = false,
+                disconnectedPeerIds = restoreDisconnected,
+                botHeldSeats = restoreBotHeld,
+                statusMessage = errorMessage,
+                lastError = errorMessage
+            )
+        }
+    }
+
     private fun handleTransportPeerDisconnected(droppedPeerId: String): Unit = synchronized(takeoverLock) {
         val cur = _roomState.value
         if (!cur.isActive || droppedPeerId == localPeerId) return
@@ -622,11 +649,18 @@ class MultiplayerSessionCoordinator(
         val matchId = activeMatchId
 
         val wasHost = cur.hostPeerId.isNotBlank() && droppedPeerId == cur.hostPeerId
-        if (wasHost && activeMatchId != null) {
-            // Only the Hub holds the deal (Guests see Seat Views), so no Guest can take over a Match.
+        val isFixedHubStarRelay = (transport as? RemoteRelayTransport)?.isStarTopology == true
+        if (wasHost && (activeMatchId != null || isFixedHubStarRelay)) {
+            // Mid-match only the Hub holds the deal, and on a Star relay the server routes guests
+            // solely through the original host (which can reclaim with its hostToken), so no Guest
+            // can assume Host authority here.
             _roomState.update { it.copy(
                 disconnectedPeerIds = it.disconnectedPeerIds + droppedPeerId,
-                statusMessage = "The Hub disconnected. The Match continues when they're back."
+                statusMessage = if (activeMatchId != null) {
+                    "The Hub disconnected. The Match continues when they're back."
+                } else {
+                    "The Hub disconnected. Waiting for them to return."
+                }
             ) }
             return
         }
@@ -892,14 +926,20 @@ class MultiplayerSessionCoordinator(
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {
-                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !isRelayedByHost(fromPeerId)) return
-                tableSession?.dispatchMessage(fromPeerId, msg)
+                val relayedByHost = fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && isRelayedByHost(fromPeerId)
+                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !relayedByHost) return
+                if (relayedByHost && msg.proposedByPeerId.isBlank()) return
+                val effectiveSender = if (relayedByHost) msg.proposedByPeerId else fromPeerId
+                tableSession?.dispatchMessage(effectiveSender, msg)
                 registerProposal(msg)
                 relayFromGuest(fromPeerId, msg)
             }
             is TableMessage.HouseRuleVote -> {
-                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !isRelayedByHost(fromPeerId)) return
-                tableSession?.dispatchMessage(fromPeerId, msg)
+                val relayedByHost = fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && isRelayedByHost(fromPeerId)
+                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !relayedByHost) return
+                if (relayedByHost && msg.voterPeerId.isBlank()) return
+                val effectiveSender = if (relayedByHost) msg.voterPeerId else fromPeerId
+                tableSession?.dispatchMessage(effectiveSender, msg)
                 applyProposalVote(msg)
                 relayFromGuest(fromPeerId, msg)
             }
@@ -1032,12 +1072,10 @@ class MultiplayerSessionCoordinator(
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
         _roomState.update { cur ->
             // A proposal resolved earlier stays closed even after it's trimmed from the list.
-            val alreadyResolved = synchronized(resolvedProposalIds) { msg.proposalId in resolvedProposalIds }
-            if (!isEligibleVoter(msg.proposedByPeerId, cur) ||
-                cur.activeRuleProposals.count { it.approved == null } >= MAX_ACTIVE_PROPOSALS ||
-                alreadyResolved ||
+            val duplicate = msg.proposalId in cur.resolvedRuleProposalIds ||
                 cur.activeRuleProposals.any { it.proposalId == msg.proposalId }
-            ) {
+            val pendingLimitReached = cur.activeRuleProposals.count { it.approved == null } >= MAX_ACTIVE_PROPOSALS
+            if (!isEligibleVoter(msg.proposedByPeerId, cur) || pendingLimitReached || duplicate) {
                 return@update cur
             }
             val proposerName = cur.connectedPeers[msg.proposedByPeerId]
@@ -1105,21 +1143,23 @@ class MultiplayerSessionCoordinator(
                 noCount >= majority -> false
                 else -> null
             }
-            if (resolved != null) {
-                synchronized(resolvedProposalIds) {
-                    resolvedProposalIds += existing.proposalId
-                    while (resolvedProposalIds.size > MAX_RESOLVED_PROPOSAL_IDS) {
-                        val it = resolvedProposalIds.iterator()
-                        if (it.hasNext()) { it.next(); it.remove() } else break
-                    }
+            val nextResolvedIds = if (resolved != null) {
+                val updated = cur.resolvedRuleProposalIds + existing.proposalId
+                if (updated.size > MAX_RESOLVED_PROPOSAL_IDS) {
+                    updated.drop(updated.size - MAX_RESOLVED_PROPOSAL_IDS).toSet()
+                } else {
+                    updated
                 }
+            } else {
+                cur.resolvedRuleProposalIds
             }
             if (resolved == true) approvedNow = existing
             val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
             cur.copy(
                 activeRuleProposals = cur.activeRuleProposals.map {
                     if (it.proposalId == msg.proposalId) nextProposal else it
-                }
+                },
+                resolvedRuleProposalIds = nextResolvedIds
             )
         }
         approvedNow?.let { onRuleProposalApproved(it.key, it.value) }
