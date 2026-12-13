@@ -135,7 +135,7 @@ object ScoringHandInspector {
             return out
         }
 
-        if (preset.id == "baccarat" || preset.id == "chemin-de-fer") {
+        if (preset.id == "baccarat" || preset.id == "baccarat-punto-banco" || preset.id == "chemin-de-fer") {
             val res = PokerVyingEngine.evaluateBaccaratHand(visible)
             out += ScoringHandEntry(
                 title = if (res.isNatural) "Natural ${res.total}" else "Baccarat Total: ${res.total}",

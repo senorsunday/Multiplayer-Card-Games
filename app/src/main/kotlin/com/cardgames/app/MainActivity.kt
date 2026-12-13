@@ -792,7 +792,15 @@ class MainActivity : ComponentActivity() {
                                         value = query,
                                         onValueChange = { query = it },
                                         singleLine = true,
-                                        label = { Text(appStrings.searchPlaceholder) },
+                                        label = {
+                                            Text(
+                                                GameplayLocalization.formatPattern(
+                                                    appStrings.searchPlaceholder,
+                                                    loc,
+                                                    allPresets.size
+                                                )
+                                            )
+                                        },
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     LazyColumn(
