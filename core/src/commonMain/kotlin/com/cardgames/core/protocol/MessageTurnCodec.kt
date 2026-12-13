@@ -18,7 +18,7 @@ import com.cardgames.core.platform.PureDeflate
  *  - SMS / MMS / RCS / any messaging app (copy-paste or share sheet)
  *  - QR Code turn display & camera scan
  *  - NFC phone-to-phone HCE tap or writable NFC tags
- *  - UHF / Audible / Narrowband Phone-Call acoustic modem bursts
+ *  - Ultrasonic / Audible / Narrowband Phone-Call acoustic modem bursts
  *
  * Turn codes always go between the Hub and one Guest. The Hub's code carries a Seat View of the
  * Guest's Seat ([TurnPacket.view]): their hand and what's face up, never the deal seed or other
@@ -261,7 +261,7 @@ object MessageTurnCodec {
         return packet
     }
 
-    /** Encodes [packet] into compact binary bytes (ideal for UHF acoustic & NFC). */
+    /** Encodes [packet] into compact binary bytes (ideal for ultrasonic acoustic & NFC). */
     fun encodeCompressedBytes(packet: TurnPacket): ByteArray = encodeCompactFrame(packet)
 
     /** Decodes binary bytes produced by [encodeCompressedBytes]. */

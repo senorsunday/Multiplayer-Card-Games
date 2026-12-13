@@ -104,7 +104,7 @@ object AppPermissions {
         TransportChannelKind.INTERNET_WEBRTC,
         TransportChannelKind.USB_DIRECT,
         TransportChannelKind.SMS_MMS_RCS,
-        TransportChannelKind.UHF_RADIO -> emptyList()
+        TransportChannelKind.ULTRASONIC_AUDIO -> emptyList()
     }
 
     /** Runtime permissions required when hosting or switching to a [PlayMode]. */
@@ -121,7 +121,7 @@ object AppPermissions {
         PlayMode.WEBRTC_P2P,
         PlayMode.USB_DIRECT_P2P,
         PlayMode.SMS_MMS_RCS,
-        PlayMode.UHF_RADIO -> emptyList()
+        PlayMode.ULTRASONIC_AUDIO -> emptyList()
     }
 
     /**

@@ -65,7 +65,7 @@ Every `<uses-permission>` in [AndroidManifest.xml](../app/src/main/AndroidManife
 | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` (`neverForLocation`) | Android 12+ | Yes | Requested **only** when the user taps Scan, enables the default-off Auto-Scan setting, or starts Offline Nearby multiplayer. |
 | `NEARBY_WIFI_DEVICES` (`neverForLocation`) | Android 13+ | Yes | Requested **only** when the user taps Scan, enables Auto-Scan, or starts LAN / Offline Nearby multiplayer. |
 | `CAMERA` | All | Yes | Requested **only** when the user opens the in-app QR scanner for join invites, rulesets, or turn codes. Frames are decoded in memory only. |
-| `RECORD_AUDIO` | All | Yes | Requested **only** when the user taps **Listen** in Audio/UHF Join or Turn Sync. Audio is demodulated in memory and never recorded or uploaded. |
+| `RECORD_AUDIO` | All | Yes | Requested **only** when the user taps **Listen** in Audio/Ultrasonic Join or Turn Sync. Audio is demodulated in memory and never recorded or uploaded. |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | All / Android 14+ | No (declared in Play Console) | Keeps `LocalWebHostService` alive while hosting a Local Wi-Fi Browser table. |
 | `POST_NOTIFICATIONS` | Android 13+ | Yes | Requested **only** when starting Local Wi-Fi Browser Host so Android displays the ongoing service notification with a **Stop Host** button. Zero background notification workers exist. |
 | `NFC` | All | No (normal) | Enables NFC HCE phone-to-phone tap and NDEF tag reads when the user activates NFC Join / Turn Sync. |

@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "كابل USB مباشر",
     "LOCAL_WEB_HOST": "متصفح Wi-Fi محلي",
     "SMS_MMS_RCS": "أدوار عبر SMS والرسائل",
-    "UHF_RADIO": "مودم صوتي / UHF"
+    "ULTRASONIC_AUDIO": "مودم صوتي / بالموجات فوق الصوتية"
   },
   "settings": {
     "themeSystem": "افتراضي النظام",

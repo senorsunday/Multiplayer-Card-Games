@@ -69,7 +69,7 @@ fun LobbiesScreen(
     onSpectateDiscoveredLobby: (DiscoveredLobby) -> Unit = {},
     onQrCodeScanned: (String) -> Unit = {},
     onOpenNfcJoin: () -> Unit = {},
-    onOpenUhfJoin: () -> Unit = {},
+    onOpenUltrasonicJoin: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
     autoScanWifiAndBluetooth: Boolean = false,
     onToggleAutoScan: (Boolean) -> Unit = {},
@@ -226,7 +226,7 @@ fun LobbiesScreen(
                             onSelectJoinTransport = onSelectJoinTransport,
                             onOpenQrScanner = { showQrScanner = true },
                             onOpenNfcJoin = onOpenNfcJoin,
-                            onOpenUhfJoin = onOpenUhfJoin,
+                            onOpenUltrasonicJoin = onOpenUltrasonicJoin,
                             onOpenImportTurn = onOpenImportTurn,
                             onSubmit = onSubmitJoinCode
                         )
@@ -343,7 +343,7 @@ fun LobbiesScreen(
                         onSelectJoinTransport = onSelectJoinTransport,
                         onOpenQrScanner = { showQrScanner = true },
                         onOpenNfcJoin = onOpenNfcJoin,
-                        onOpenUhfJoin = onOpenUhfJoin,
+                        onOpenUltrasonicJoin = onOpenUltrasonicJoin,
                         onOpenImportTurn = onOpenImportTurn,
                         onSubmit = onSubmitJoinCode
                     )
@@ -491,7 +491,7 @@ private fun InlineJoinByCodeCard(
     onSelectJoinTransport: (TransportChannelKind) -> Unit,
     onOpenQrScanner: () -> Unit,
     onOpenNfcJoin: () -> Unit = {},
-    onOpenUhfJoin: () -> Unit = {},
+    onOpenUltrasonicJoin: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
     onSubmit: () -> Unit
 ) {
@@ -556,7 +556,7 @@ private fun InlineJoinByCodeCard(
                 }
             }
 
-            // Quick join by NFC tap, Audio/UHF burst, or async Turn Code import
+            // Quick join by NFC tap, Audio/Ultrasonic burst, or async Turn Code import
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "quick-nfc") {
                     OutlinedButton(
@@ -569,15 +569,15 @@ private fun InlineJoinByCodeCard(
                         Text("NFC Tap", style = MaterialTheme.typography.labelMedium)
                     }
                 }
-                item(key = "quick-uhf") {
+                item(key = "quick-ultrasonic") {
                     OutlinedButton(
-                        onClick = onOpenUhfJoin,
+                        onClick = onOpenUltrasonicJoin,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier.defaultMinSize(minHeight = 40.dp)
                     ) {
                         Icon(AppIcons.SignalCellularAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Audio / UHF", style = MaterialTheme.typography.labelMedium)
+                        Text("Ultrasonic", style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 item(key = "quick-import-turn") {
@@ -1090,7 +1090,7 @@ private fun channelIcon(channel: TransportChannelKind): ImageVector = when (chan
     TransportChannelKind.USB_DIRECT -> AppIcons.Link
     TransportChannelKind.LOCAL_WEB_HOST -> AppIcons.OpenInNew
     TransportChannelKind.SMS_MMS_RCS -> AppIcons.Groups
-    TransportChannelKind.UHF_RADIO -> AppIcons.SignalCellularAlt
+    TransportChannelKind.ULTRASONIC_AUDIO -> AppIcons.SignalCellularAlt
 }
 
 private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings): String = when (channel) {
@@ -1100,5 +1100,5 @@ private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings
     TransportChannelKind.USB_DIRECT -> "USB Cable"
     TransportChannelKind.LOCAL_WEB_HOST -> "Web Host"
     TransportChannelKind.SMS_MMS_RCS -> "SMS / Chat"
-    TransportChannelKind.UHF_RADIO -> "Audio / UHF"
+    TransportChannelKind.ULTRASONIC_AUDIO -> "Ultrasonic"
 }

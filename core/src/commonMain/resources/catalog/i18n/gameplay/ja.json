@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "USBケーブル直結",
     "LOCAL_WEB_HOST": "ローカルWi-Fiブラウザ",
     "SMS_MMS_RCS": "SMS・メッセージ対戦",
-    "UHF_RADIO": "音声・UHFモデム"
+    "ULTRASONIC_AUDIO": "音声・超音波モデム"
   },
   "settings": {
     "themeSystem": "システムに従う",

@@ -86,7 +86,7 @@ fun LobbySetupScreen(
     onStartWebHost: () -> Unit = {},
     onStopWebHost: () -> Unit = {},
     onOpenNfcInvite: () -> Unit = {},
-    onOpenUhfInvite: () -> Unit = {},
+    onOpenUltrasonicInvite: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
     onBuildInviteDeepLink: (() -> String)? = null,
     /** Connections each human Seat can use when Players pick their own (empty hides the option). */
@@ -1777,12 +1777,12 @@ fun LobbySetupScreen(
                                             Text("NFC Tap")
                                         }
                                         OutlinedButton(
-                                            onClick = onOpenUhfInvite,
+                                            onClick = onOpenUltrasonicInvite,
                                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                                         ) {
                                             Icon(AppIcons.SignalCellularAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text("Audio / UHF")
+                                            Text("Ultrasonic")
                                         }
                                     }
                                 } else {
@@ -1896,12 +1896,12 @@ fun LobbySetupScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 SectionHeading(
-                                    text = if (selectedPlayMode == PlayMode.UHF_RADIO) "Audio / Phone-Call Turn Sync"
+                                    text = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) "Audio / Phone-Call Turn Sync"
                                     else "SMS / MMS / Messenger Turn Sync"
                                 )
                                 Text(
-                                    text = if (selectedPlayMode == PlayMode.UHF_RADIO) {
-                                        "Start the deal, play your turn, then transmit compact 4-FSK audio bursts over Silent UHF, Audible tones, or a live Phone Call."
+                                    text = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) {
+                                        "Start the deal, play your turn, then transmit compact 4-FSK audio bursts over Silent Ultrasonic, Audible tones, or a live Phone Call."
                                     } else {
                                         "Start the deal, play your turn, then send a compact signed turn link via SMS, MMS (with table snapshot), any messenger, QR code, or NFC tap."
                                     },
@@ -1918,7 +1918,7 @@ fun LobbySetupScreen(
                                         modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                                     ) { Text("NFC") }
                                     OutlinedButton(
-                                        onClick = onOpenUhfInvite,
+                                        onClick = onOpenUltrasonicInvite,
                                         modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                                     ) { Text("Audio") }
                                 }

@@ -132,7 +132,7 @@ data class PresetMetadata(
     /**
      * Full ordered list of play modes available in the lobby for this preset, automatically
      * enabling Direct USB Cable, Local Wi-Fi Browser Host, and (for non-reflex games)
-     * async SMS/MMS/RCS and UHF/Audio turn-by-turn sync alongside [supportedPlayModes].
+     * async SMS/MMS/RCS and Ultrasonic/Audio turn-by-turn sync alongside [supportedPlayModes].
      */
     fun allSupportedPlayModes(): List<PlayMode> {
         val result = linkedSetOf<PlayMode>()
@@ -143,7 +143,7 @@ data class PresetMetadata(
             result += PlayMode.LOCAL_WEB_HOST
             if (playTempo != PlayTempo.REAL_TIME_REFLEX) {
                 result += PlayMode.SMS_MMS_RCS
-                result += PlayMode.UHF_RADIO
+                result += PlayMode.ULTRASONIC_AUDIO
             }
         }
         return result.toList()

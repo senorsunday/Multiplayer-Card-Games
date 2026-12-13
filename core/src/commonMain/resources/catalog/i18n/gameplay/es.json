@@ -66,7 +66,7 @@
     "USB_DIRECT_P2P": "Cable USB directo",
     "LOCAL_WEB_HOST": "Navegador Wi-Fi local",
     "SMS_MMS_RCS": "Turnos por SMS / Chat",
-    "UHF_RADIO": "Módem de audio / UHF"
+    "ULTRASONIC_AUDIO": "Módem de audio / ultrasonido"
   },
   "settings": {
     "themeSystem": "Predeterminado del sistema",

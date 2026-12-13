@@ -290,11 +290,11 @@ class ExtendedMultiplayerAppTest {
             assertTrue(bobVm.triggerTableAction("BID_3"))
             assertTrue(bobVm.uiState.value.pendingTurnSyncPrompt)
 
-            // Switch Bob to UHF_RADIO and export compressed binary turn packet -> Alice imports bytes
-            bobVm.switchActiveMatchSyncMode(PlayMode.UHF_RADIO)
-            val uhfBytes = bobVm.exportCurrentTurnCompressedBytes("Bob bid 3")
-            assertNotNull(uhfBytes)
-            val aliceNotice = aliceVm.importTurnCompressedBytes(uhfBytes!!, PlayMode.UHF_RADIO)
+            // Switch Bob to ULTRASONIC_AUDIO and export compressed binary turn packet -> Alice imports bytes
+            bobVm.switchActiveMatchSyncMode(PlayMode.ULTRASONIC_AUDIO)
+            val ultrasonicBytes = bobVm.exportCurrentTurnCompressedBytes("Bob bid 3")
+            assertNotNull(ultrasonicBytes)
+            val aliceNotice = aliceVm.importTurnCompressedBytes(ultrasonicBytes!!, PlayMode.ULTRASONIC_AUDIO)
             assertNotNull(aliceNotice)
             assertEquals(
                 bobTable.controller.currentActionHistory(),

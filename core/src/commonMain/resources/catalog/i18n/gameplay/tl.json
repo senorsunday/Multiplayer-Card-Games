@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "Direktang USB Cable",
     "LOCAL_WEB_HOST": "Lokal na Wi-Fi Browser",
     "SMS_MMS_RCS": "SMS / Messenger Turns",
-    "UHF_RADIO": "Audio / UHF Modem"
+    "ULTRASONIC_AUDIO": "Audio / Ultrasonic Modem"
   },
   "settings": {
     "themeSystem": "Default ng Sistema",

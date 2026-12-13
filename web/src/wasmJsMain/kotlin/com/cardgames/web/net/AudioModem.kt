@@ -1,6 +1,6 @@
 package com.cardgames.web.net
 
-import com.cardgames.core.protocol.UhfAcousticModem
+import com.cardgames.core.protocol.UltrasonicAcousticModem
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -21,18 +21,18 @@ private external fun jsListen(onChunk: (String) -> Unit, onError: (String) -> Un
 private external fun jsStop()
 
 /**
- * The shared 4-FSK [UhfAcousticModem] over WebAudio: the same bursts, bands and ACKs the Android
+ * The shared 4-FSK [UltrasonicAcousticModem] over WebAudio: the same bursts, bands and ACKs the Android
  * app uses, so a turn can travel between a browser and a phone by sound, even down a phone call.
  */
 @OptIn(ExperimentalEncodingApi::class)
 object WebAudioModem {
     private var packetCounter = 1 + kotlin.random.Random.nextInt(254)
-    private var demod: UhfAcousticModem.StreamDemodulator? = null
+    private var demod: UltrasonicAcousticModem.StreamDemodulator? = null
 
     val isListening: Boolean get() = demod != null
 
-    private fun gapSamples(band: UhfAcousticModem.UhfBand): Int =
-        UhfAcousticModem.SAMPLE_RATE * (if (band == UhfAcousticModem.UhfBand.NARROWBAND_VOICE) 180 else 120) / 1000
+    private fun gapSamples(band: UltrasonicAcousticModem.AcousticBand): Int =
+        UltrasonicAcousticModem.SAMPLE_RATE * (if (band == UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) 180 else 120) / 1000
 
     private fun toBase64(samples: ShortArray): String {
         val bytes = ByteArray(samples.size * 2)
@@ -48,9 +48,9 @@ object WebAudioModem {
 
     /** Plays [payload] as one burst train. Returns the number of chunks, or null when it's too large. */
     /** [onDone] gets true once playback finished, false if the browser couldn't play it. */
-    fun send(type: UhfAcousticModem.PacketType, payload: ByteArray, band: UhfAcousticModem.UhfBand, onDone: (Boolean) -> Unit): Int? {
+    fun send(type: UltrasonicAcousticModem.PacketType, payload: ByteArray, band: UltrasonicAcousticModem.AcousticBand, onDone: (Boolean) -> Unit): Int? {
         val id = ((packetCounter++ - 1) and 0x7F) + 1
-        val bursts = runCatching { UhfAcousticModem.modulatePacket(type, payload, band, packetId = id) }.getOrNull() ?: return null
+        val bursts = runCatching { UltrasonicAcousticModem.modulatePacket(type, payload, band, packetId = id) }.getOrNull() ?: return null
         val gap = gapSamples(band)
         val total = bursts.sumOf { it.size } + gap * (bursts.size - 1)
         val all = ShortArray(total)
@@ -63,21 +63,21 @@ object WebAudioModem {
         return bursts.size
     }
 
-    fun ack(packetId: Int, band: UhfAcousticModem.UhfBand, onDone: (Boolean) -> Unit = {}) =
-        play(UhfAcousticModem.modulateAck(packetId, band), onDone)
+    fun ack(packetId: Int, band: UltrasonicAcousticModem.AcousticBand, onDone: (Boolean) -> Unit = {}) =
+        play(UltrasonicAcousticModem.modulateAck(packetId, band), onDone)
 
     /**
      * Listens on the microphone. [onProgress] reports chunks heard of chunks expected; [onPacket]
      * gets each whole packet. Call [stopListening] to release the microphone.
      */
     fun listen(
-        band: UhfAcousticModem.UhfBand,
+        band: UltrasonicAcousticModem.AcousticBand,
         onProgress: (Int, Int) -> Unit,
-        onPacket: (UhfAcousticModem.DecodedPacket) -> Unit,
+        onPacket: (UltrasonicAcousticModem.DecodedPacket) -> Unit,
         onError: (String) -> Unit
     ) {
         stopListening()
-        val d = UhfAcousticModem.StreamDemodulator(band)
+        val d = UltrasonicAcousticModem.StreamDemodulator(band)
         demod = d
         jsListen({ b64 ->
             if (demod !== d) return@jsListen

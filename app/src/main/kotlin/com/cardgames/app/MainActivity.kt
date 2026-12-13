@@ -101,8 +101,8 @@ class MainActivity : ComponentActivity() {
             var showImportTurnDialog by remember { mutableStateOf(false) }
             var showNfcDialog by remember { mutableStateOf(false) }
             var nfcInitialTab by remember { mutableIntStateOf(0) }
-            var showUhfJoinDialog by remember { mutableStateOf(false) }
-            var showUhfTurnDialog by remember { mutableStateOf(false) }
+            var showUltrasonicJoinDialog by remember { mutableStateOf(false) }
+            var showUltrasonicTurnDialog by remember { mutableStateOf(false) }
             var showQrTurnDisplayDialog by remember { mutableStateOf(false) }
             var showQrTurnScanDialog by remember { mutableStateOf(false) }
 
@@ -360,7 +360,7 @@ class MainActivity : ComponentActivity() {
                                         nfcInitialTab = 1
                                         showNfcDialog = true
                                     },
-                                    onOpenUhfJoin = { showUhfJoinDialog = true },
+                                    onOpenUltrasonicJoin = { showUltrasonicJoinDialog = true },
                                     onOpenImportTurn = { showImportTurnDialog = true },
                                     onToggleAutoScan = toggleAutoScan,
                                     onStopScanLobbies = { viewModel.stopLobbyDiscovery() },
@@ -522,7 +522,7 @@ class MainActivity : ComponentActivity() {
                                         nfcInitialTab = 0
                                         showNfcDialog = true
                                     },
-                                    onOpenUhfInvite = { showUhfJoinDialog = true },
+                                    onOpenUltrasonicInvite = { showUltrasonicJoinDialog = true },
                                     onOpenImportTurn = { showImportTurnDialog = true },
                                     onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() }
                                 )
@@ -748,15 +748,15 @@ class MainActivity : ComponentActivity() {
                                         { showSyncMethodDialog = true }
                                     } else null,
                                     onSendTurn = {
-                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.UHF_RADIO) {
-                                            showUhfTurnDialog = true
+                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.ULTRASONIC_AUDIO) {
+                                            showUltrasonicTurnDialog = true
                                         } else {
                                             showSendTurnDialog = true
                                         }
                                     },
                                     onImportTurn = {
-                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.UHF_RADIO) {
-                                            showUhfTurnDialog = true
+                                        if ((state.activeSyncMode ?: snap.playMode) == PlayMode.ULTRASONIC_AUDIO) {
+                                            showUltrasonicTurnDialog = true
                                         } else {
                                             showImportTurnDialog = true
                                         }
@@ -968,7 +968,7 @@ class MainActivity : ComponentActivity() {
                                         OutlinedButton(
                                             onClick = {
                                                 viewModel.dismissJoinDialog()
-                                                showUhfJoinDialog = true
+                                                showUltrasonicJoinDialog = true
                                             },
                                             modifier = Modifier.weight(1f)
                                         ) { Text("Audio") }
@@ -1035,9 +1035,9 @@ class MainActivity : ComponentActivity() {
                                 nfcInitialTab = 0
                                 showNfcDialog = true
                             },
-                            onOpenUhfTurn = {
+                            onOpenUltrasonicTurn = {
                                 showSyncMethodDialog = false
-                                showUhfTurnDialog = true
+                                showUltrasonicTurnDialog = true
                             },
                             onOpenQrTurnSend = {
                                 showSyncMethodDialog = false
@@ -1083,9 +1083,9 @@ class MainActivity : ComponentActivity() {
                                     nfcInitialTab = 0
                                     showNfcDialog = true
                                 },
-                                onOpenUhfTurn = {
+                                onOpenUltrasonicTurn = {
                                     showSendTurnDialog = false
-                                    showUhfTurnDialog = true
+                                    showUltrasonicTurnDialog = true
                                 },
                                 onDismiss = {
                                     showSendTurnDialog = false
@@ -1154,15 +1154,15 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // UHF / Audible / Phone-Call Join Dialog
-                    if (showUhfJoinDialog) {
+                    // Ultrasonic / Audible / Phone-Call Join Dialog
+                    if (showUltrasonicJoinDialog) {
                         val outboundInvite = remember(state.screen, state.roomState, state.webHostUrl, state.activeLanHostDisplay, state.usbDirectIp) {
                             viewModel.buildJoinInviteForCurrentLobby()
                         }
-                        UhfJoinDialog(
+                        UltrasonicJoinDialog(
                             outboundInvite = outboundInvite,
                             onInviteReceived = { invite ->
-                                showUhfJoinDialog = false
+                                showUltrasonicJoinDialog = false
                                 // Keep the Join dialog's Spectate choice, as the QR and NFC paths do.
                                 val asSpectator = state.joinAsSpectator
                                 val perms = AppPermissions.requiredPermissionsForJoinInvite(invite)
@@ -1178,23 +1178,23 @@ class MainActivity : ComponentActivity() {
                                     }
                                 )
                             },
-                            onDismiss = { showUhfJoinDialog = false }
+                            onDismiss = { showUltrasonicJoinDialog = false }
                         )
                     }
 
-                    // UHF / Audible / Phone-Call Turn Sync Dialog
-                    if (showUhfTurnDialog) {
+                    // Ultrasonic / Audible / Phone-Call Turn Sync Dialog
+                    if (showUltrasonicTurnDialog) {
                         val outboundBytes = remember(state.tableTick) {
                             viewModel.exportCurrentTurnCompressedBytes()
                         }
-                        UhfTurnDialog(
+                        UltrasonicTurnDialog(
                             outboundTurnBytes = outboundBytes,
                             onTurnBytesReceived = { bytes ->
-                                showUhfTurnDialog = false
-                                viewModel.importTurnCompressedBytes(bytes, targetMode = PlayMode.UHF_RADIO)
+                                showUltrasonicTurnDialog = false
+                                viewModel.importTurnCompressedBytes(bytes, targetMode = PlayMode.ULTRASONIC_AUDIO)
                             },
                             onDismiss = {
-                                showUhfTurnDialog = false
+                                showUltrasonicTurnDialog = false
                                 viewModel.dismissTurnSyncPrompt()
                             }
                         )

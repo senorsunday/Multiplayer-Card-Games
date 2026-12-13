@@ -3,7 +3,7 @@ package com.cardgames.core.protocol
 import com.cardgames.core.platform.RawDeflate
 
 /**
- * Pure-Kotlin lossless compression wrapper for compact SMS/MMS/RCS, QR, NFC, and UHF
+ * Pure-Kotlin lossless compression wrapper for compact SMS/MMS/RCS, QR, NFC, and ultrasonic
  * invite & turn-sync payloads.
  *
  * Uses a 1-byte algorithm tag followed by payload bytes:

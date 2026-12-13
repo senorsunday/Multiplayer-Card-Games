@@ -71,7 +71,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
   - **Privacy Policy** button opens the full in-app policy cleanly.
   - **Licenses, Copyrights & Trademarks** dialog opens and displays Fraunces/Plus Jakarta Sans SIL OFL 1.1 text, Apache 2.0 text, Google Play Services Nearby notice, and trademark non-affiliation notices.
 - [ ] Verify **Lobbies** tab does **not** prompt for Wi-Fi/Bluetooth/Location permissions on fresh install until the user taps **Scan** or enables Auto-Scan.
-- [ ] Verify **QR Scanner** (`CAMERA`), **Audio/UHF Listen** (`RECORD_AUDIO`), and **Local Wi-Fi Browser Host** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
+- [ ] Verify **QR Scanner** (`CAMERA`), **Audio/Ultrasonic Listen** (`RECORD_AUDIO`), and **Local Wi-Fi Browser Host** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
 - [ ] Run full verification suite:
   ```bash
   ./gradlew :core:allTests :app:testDebugUnitTest :app:assembleDebug --no-daemon

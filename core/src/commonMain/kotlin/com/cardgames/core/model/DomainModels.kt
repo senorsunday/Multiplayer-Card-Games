@@ -24,7 +24,7 @@ enum class PlayMode {
     USB_DIRECT_P2P,
     LOCAL_WEB_HOST,
     SMS_MMS_RCS,
-    UHF_RADIO;
+    ULTRASONIC_AUDIO;
 
     /** True for live multi-device transports (Internet Relay, LAN, Nearby, USB Cable, Local Web Host). */
     val isLiveNetworked: Boolean
@@ -34,13 +34,22 @@ enum class PlayMode {
             this == USB_DIRECT_P2P ||
             this == LOCAL_WEB_HOST
 
-    /** True for asynchronous turn-by-turn exchange modes (SMS/MMS/RCS/QR/NFC or UHF/Phone Audio). */
+    /** True for asynchronous turn-by-turn exchange modes (SMS/MMS/RCS/QR/NFC or Ultrasonic/Phone Audio). */
     val isAsyncTurnExchange: Boolean
-        get() = this == SMS_MMS_RCS || this == UHF_RADIO
+        get() = this == SMS_MMS_RCS || this == ULTRASONIC_AUDIO
 
     /** True for any multi-device multiplayer mode (live or turn-by-turn). */
     val isMultiDevice: Boolean
         get() = isLiveNetworked || isAsyncTurnExchange
+
+    companion object {
+        /** Parses a persisted [PlayMode] name, mapping the legacy `UHF_RADIO` name to [ULTRASONIC_AUDIO]. */
+        fun fromSerializedName(name: String, default: PlayMode = SOLO_AI): PlayMode =
+            when (name) {
+                "UHF_RADIO" -> ULTRASONIC_AUDIO
+                else -> runCatching { valueOf(name) }.getOrDefault(default)
+            }
+    }
 }
 
 enum class PlayTempo {

@@ -43,9 +43,9 @@ Solo AI, Pass-and-Play, Split-Table, and browsing the Lobbies tab make zero netw
 - Direct USB Cable Multiplayer:
   Exchanges framed game messages directly over a physical USB-C cable (USB Accessory / USB tethering). No data is sent to the internet.
 
-- Offline Turn-by-Turn Sync (QR Code, NFC, Audio/UHF Modem, SMS/Messaging Apps) & Clipboard:
+- Offline Turn-by-Turn Sync (QR Code, NFC, Audio/Ultrasonic Modem, SMS/Messaging Apps) & Clipboard:
   QR Codes & NFC Tap encode compressed join invites or turn packets directly between devices with zero internet traffic. Active NFC HCE payloads automatically expire after 2 minutes (or when closing the NFC sheet).
-  Audio / UHF / Phone-Call Modem modulates/demodulates compressed packets using your device's speaker and microphone in RAM only. Audio is never recorded, saved, or uploaded.
+  Audio / Ultrasonic / Phone-Call Modem modulates/demodulates compressed packets using your device's speaker and microphone in RAM only. Audio is never recorded, saved, or uploaded.
   SMS / Messaging Apps opens Android's standard share sheet so you choose which messaging app and recipient to send a turn code to. The app never reads your SMS inbox or contacts. Clipboard access happens strictly when you tap explicit Copy or Paste buttons and never uploads clipboard contents.
 
 - External Historical Reference Links:
@@ -57,7 +57,7 @@ Every sensitive permission is optional and requested only when you invoke the ma
 - Nearby Wi-Fi Devices / Bluetooth (NEARBY_WIFI_DEVICES, BLUETOOTH_SCAN, BLUETOOTH_ADVERTISE, BLUETOOTH_CONNECT, plus legacy BLUETOOTH / BLUETOOTH_ADMIN on Android 11 and below): Requested when you tap Scan, enable Auto-Scan, or host/join LAN or Nearby multiplayer. Flagged neverForLocation on Android 12+.
 - Location (ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, Android 12L / API 32 and below only): Required by older Android versions for Bluetooth/Wi-Fi Direct peer discovery. The app never reads, stores, or transmits your GPS coordinates and never requests location on Android 13+.
 - Camera (CAMERA): Requested only when you open the in-app QR scanner. Frames are decoded in memory and never saved or uploaded.
-- Microphone (RECORD_AUDIO): Requested only when you tap Listen in Audio/UHF Join or Turn Sync. Audio is demodulated in memory and never recorded, saved, or uploaded.
+- Microphone (RECORD_AUDIO): Requested only when you tap Listen in Audio/Ultrasonic Join or Turn Sync. Audio is demodulated in memory and never recorded, saved, or uploaded.
 - Notifications (POST_NOTIFICATIONS, Android 13+): Requested only when starting Local Wi-Fi Browser Host to show the ongoing status notification ("Multiplayer Card Games — Web Host", with a one-tap Stop Host button).
 - NFC & USB Accessory: Used only when tapping an NFC device/tag or connecting a peer USB cable.
 

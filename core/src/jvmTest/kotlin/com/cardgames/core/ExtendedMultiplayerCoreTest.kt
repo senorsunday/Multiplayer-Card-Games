@@ -26,7 +26,7 @@ class ExtendedMultiplayerCoreTest {
                 presetId = "spades",
                 rulesetCode = "MCG1:test",
                 turnCode = if (channel == JoinInviteCodec.JoinChannel.SMS_MMS_RCS) "MCGT2:sampletoken" else "",
-                uhfBandOrdinal = 2,
+                audioBandOrdinal = 2,
                 matchId = "mcg-12345678",
                 manualSdp = "CW2:manual"
             )
@@ -37,7 +37,7 @@ class ExtendedMultiplayerCoreTest {
             val decoded = JoinInviteCodec.decode(link)
             assertEquals(invite, decoded)
 
-            // Raw protobuf byte round-trip (used by NFC/UHF)
+            // Raw protobuf byte round-trip (used by NFC/Ultrasonic)
             val rawBytes = JoinInviteCodec.encodeBytes(invite)
             assertEquals(invite, JoinInviteCodec.decodeBytes(rawBytes))
         }
@@ -141,14 +141,14 @@ class ExtendedMultiplayerCoreTest {
         val tampered = decoded.copy(lastActionSummary = "TAMPERED")
         assertFalse("Tampered turn packet must fail signature check", tampered.verifySignature())
 
-        // Compressed binary round-trip (used by UHF acoustic modem)
+        // Compressed binary round-trip (used by ultrasonic acoustic modem)
         val compressedBytes = MessageTurnCodec.encodeCompressedBytes(packet)
         val fromCompressed = MessageTurnCodec.decodeCompressedBytes(compressedBytes)
         assertEquals(decoded, fromCompressed)
     }
 
     @Test
-    fun uhfAcousticModemRoundTripAcrossAllThreeBandsIncludingPhoneCallVoice() {
+    fun ultrasonicAcousticModemRoundTripAcrossAllThreeBandsIncludingPhoneCallVoice() {
         val invite = JoinInviteCodec.JoinInvite(
             channel = JoinInviteCodec.JoinChannel.USB_DIRECT,
             hostName = "HostPhone",
@@ -158,15 +158,15 @@ class ExtendedMultiplayerCoreTest {
         )
         val inviteBytes = JoinInviteCodec.encodeBytes(invite)
 
-        for (band in UhfAcousticModem.UhfBand.entries) {
-            val bursts = UhfAcousticModem.modulatePacket(
-                type = UhfAcousticModem.PacketType.JOIN_INVITE,
+        for (band in UltrasonicAcousticModem.AcousticBand.entries) {
+            val bursts = UltrasonicAcousticModem.modulatePacket(
+                type = UltrasonicAcousticModem.PacketType.JOIN_INVITE,
                 payload = inviteBytes,
                 band = band,
                 packetId = 7
             )
-            val demod = UhfAcousticModem.StreamDemodulator(band)
-            var received: UhfAcousticModem.DecodedPacket? = null
+            val demod = UltrasonicAcousticModem.StreamDemodulator(band)
+            var received: UltrasonicAcousticModem.DecodedPacket? = null
             for (b in bursts) {
                 demod.feed(b, onPacket = { received = it })
             }
@@ -174,15 +174,15 @@ class ExtendedMultiplayerCoreTest {
 
             val packet = received
             assertNotNull("Expected packet decode on band $band", packet)
-            assertEquals(UhfAcousticModem.PacketType.JOIN_INVITE, packet!!.type)
+            assertEquals(UltrasonicAcousticModem.PacketType.JOIN_INVITE, packet!!.type)
             assertEquals(invite, JoinInviteCodec.decodeBytes(packet.payload))
 
             // ACK round-trip on every band, acknowledging the packet ID that was actually received
             assertEquals("Received packet ID on $band", 7, packet.packetId)
-            val ackPcm = UhfAcousticModem.modulateAck(packet.packetId, band)
-            val ackFrames = UhfAcousticModem.demodulateBuffer(ackPcm, band)
+            val ackPcm = UltrasonicAcousticModem.modulateAck(packet.packetId, band)
+            val ackFrames = UltrasonicAcousticModem.demodulateBuffer(ackPcm, band)
             assertEquals("Expected ACK frame on $band", 1, ackFrames.size)
-            assertEquals(UhfAcousticModem.PacketType.ACK, ackFrames[0].type)
+            assertEquals(UltrasonicAcousticModem.PacketType.ACK, ackFrames[0].type)
             assertEquals(packet.packetId, ackFrames[0].packetId)
         }
     }
@@ -258,7 +258,7 @@ class ExtendedMultiplayerCoreTest {
                 assertTrue("${p.id} should support LOCAL_WEB_HOST", PlayMode.LOCAL_WEB_HOST in modes)
                 if (p.playTempo != PlayTempo.REAL_TIME_REFLEX) {
                     assertTrue("${p.id} should support SMS_MMS_RCS", PlayMode.SMS_MMS_RCS in modes)
-                    assertTrue("${p.id} should support UHF_RADIO", PlayMode.UHF_RADIO in modes)
+                    assertTrue("${p.id} should support ULTRASONIC_AUDIO", PlayMode.ULTRASONIC_AUDIO in modes)
                 }
             }
         }
@@ -300,30 +300,30 @@ class ExtendedMultiplayerCoreTest {
     }
 
     @Test
-    fun qrCodeDecoderRejectsOverflowDimensionsAndUhfDemodulatorBoundsMalformedChunks() {
+    fun qrCodeDecoderRejectsOverflowDimensionsAndUltrasonicDemodulatorBoundsMalformedChunks() {
         // 65536 * 65536 overflows 32-bit Int to 0; must return null instead of crashing
         assertNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(ByteArray(100), 65536, 65536))
         assertNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(ByteArray(100), 5000, 5000))
         assertNull(com.cardgames.core.model.QrCodeDecoder.decodeGrayscale(ByteArray(10), 21, 21))
 
-        // UhfAcousticModem.StreamDemodulator must safely clamp length > chunk.size and negative lengths
-        val demod = UhfAcousticModem.StreamDemodulator(UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK)
+        // UltrasonicAcousticModem.StreamDemodulator must safely clamp length > chunk.size and negative lengths
+        val demod = UltrasonicAcousticModem.StreamDemodulator(UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK)
         val tiny = ShortArray(128)
         demod.feed(tiny, length = 999_999)
         demod.feed(tiny, length = -50)
         // Must still decode a valid burst afterward
         val payload = "round18-ok".toByteArray(Charsets.UTF_8)
-        val bursts = UhfAcousticModem.modulatePacket(
-            UhfAcousticModem.PacketType.JOIN_INVITE,
+        val bursts = UltrasonicAcousticModem.modulatePacket(
+            UltrasonicAcousticModem.PacketType.JOIN_INVITE,
             payload,
-            UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK,
+            UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK,
             packetId = 7
         )
-        var decoded: UhfAcousticModem.DecodedPacket? = null
+        var decoded: UltrasonicAcousticModem.DecodedPacket? = null
         for (b in bursts) {
             demod.feed(b, onPacket = { decoded = it })
         }
-        demod.feed(ShortArray(UhfAcousticModem.SYMBOL_SAMPLES * 2), onPacket = { decoded = it })
+        demod.feed(ShortArray(UltrasonicAcousticModem.SYMBOL_SAMPLES * 2), onPacket = { decoded = it })
         assertNotNull("Demodulator should recover after out-of-bounds length call", decoded)
         assertArrayEquals(payload, decoded!!.payload)
     }
