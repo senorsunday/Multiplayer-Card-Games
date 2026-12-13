@@ -524,7 +524,7 @@ class RemoteRelayTransport(
         if (departed.isNotEmpty()) {
             scheduleDeferredFlush(reconnectDepartureTimeoutMs) {
                 if (!closed.get() && relayGeneration.get() == gen) {
-                    flushDeferredReconnectDepartures(force = true)
+                    flushDeferredReconnectDepartures(force = true, gen = gen)
                 }
             }
         }
@@ -533,11 +533,13 @@ class RemoteRelayTransport(
     private fun flushDeferredReconnectDepartures(
         completedPeerId: String? = null,
         departedAwaitPeerId: String? = null,
-        force: Boolean = false
+        force: Boolean = false,
+        gen: Int = relayGeneration.get()
     ) {
         var toNotifyDeparted: List<String> = emptyList()
         var notifyReconnectedNow = false
         synchronized(reconnectDepartureLock) {
+            if (closed.get() || relayGeneration.get() != gen) return
             if (completedPeerId != null) {
                 currentRoomMembers.add(completedPeerId)
                 reconnectAwaitPeers.remove(completedPeerId)
@@ -574,42 +576,53 @@ class RemoteRelayTransport(
             synchronized(disconnectDeliveryLock) {
                 for (peer in toNotifyDeparted) {
                     val stillAbsent = synchronized(reconnectDepartureLock) {
-                        peer !in currentRoomMembers && peer !in relayConnectedPeers
-                    }
-                    if (stillAbsent) {
-                        peerDisconnectListener?.invoke(peer)
-                    } else {
-                        synchronized(reconnectDepartureLock) {
+                        if (closed.get() || relayGeneration.get() != gen) {
+                            false
+                        } else if (peer !in currentRoomMembers && peer !in relayConnectedPeers) {
+                            true
+                        } else {
                             if (peer !in relayConnectedPeers) {
                                 pendingDepartedAfterReconnect.add(peer)
                             }
+                            false
                         }
+                    }
+                    if (stillAbsent) {
+                        peerDisconnectListener?.invoke(peer)
                     }
                 }
             }
         }
-        if (notifyReconnectedNow) {
+        if (notifyReconnectedNow && !closed.get() && relayGeneration.get() == gen) {
             reconnectedListener?.invoke()
         }
     }
 
-    internal fun handlePeerJoined(joinedPeer: String) {
+    internal fun handlePeerJoined(joinedPeer: String, gen: Int = relayGeneration.get()) {
         if (joinedPeer.isBlank() || joinedPeer == localPeerId) return
-        synchronized(disconnectDeliveryLock) {
+        val accepted = synchronized(disconnectDeliveryLock) {
             synchronized(reconnectDepartureLock) {
-                // Keep joinedPeer in pendingDepartedAfterReconnect until key exchange completes so a
-                // brief rejoin followed by peer_left before kx finishes still reports its departure.
-                currentRoomMembers.add(joinedPeer)
+                if (closed.get() || relayGeneration.get() != gen) {
+                    false
+                } else {
+                    // Keep joinedPeer in pendingDepartedAfterReconnect until key exchange completes so a
+                    // brief rejoin followed by peer_left before kx finishes still reports its departure.
+                    currentRoomMembers.add(joinedPeer)
+                    true
+                }
             }
         }
+        if (!accepted) return
         if (activeTopology != "star" || localPeerId == activeHostId || joinedPeer == activeHostId) {
             initiateKeyExchange(joinedPeer)
         }
     }
 
-    internal fun handlePeerLeft(leftPeer: String) {
+    internal fun handlePeerLeft(leftPeer: String, gen: Int = relayGeneration.get()) {
         if (leftPeer.isBlank()) return
+        if (closed.get() || relayGeneration.get() != gen) return
         synchronized(peerLock(leftPeer)) {
+            if (closed.get() || relayGeneration.get() != gen) return
             relayPeerKeys.remove(leftPeer)
             // A peer that rejoins makes a fresh key; its old one stays retired.
             relayPeerPubKeys.remove(leftPeer)?.let { old -> retireRelayPubKey(leftPeer, old) }
@@ -622,11 +635,14 @@ class RemoteRelayTransport(
         }
         val wasConnected = relayConnectedPeers.remove(leftPeer)
         var notifyDeferredNow = false
-        synchronized(reconnectDepartureLock) {
-            currentRoomMembers.remove(leftPeer)
-            if (!wasConnected && leftPeer in pendingDepartedAfterReconnect && reconnectAwaitPeers.isEmpty()) {
-                pendingDepartedAfterReconnect.remove(leftPeer)
-                notifyDeferredNow = true
+        synchronized(disconnectDeliveryLock) {
+            synchronized(reconnectDepartureLock) {
+                if (closed.get() || relayGeneration.get() != gen) return
+                currentRoomMembers.remove(leftPeer)
+                if (!wasConnected && leftPeer in pendingDepartedAfterReconnect && reconnectAwaitPeers.isEmpty()) {
+                    pendingDepartedAfterReconnect.remove(leftPeer)
+                    notifyDeferredNow = true
+                }
             }
         }
         if (wasConnected) {
@@ -635,7 +651,7 @@ class RemoteRelayTransport(
         } else if (notifyDeferredNow) {
             peerDisconnectListener?.invoke(leftPeer)
         }
-        flushDeferredReconnectDepartures(departedAwaitPeerId = leftPeer)
+        flushDeferredReconnectDepartures(departedAwaitPeerId = leftPeer, gen = gen)
     }
 
     private fun connectRelay(
@@ -718,11 +734,11 @@ class RemoteRelayTransport(
                     }
 
                     "peer_joined" -> {
-                        handlePeerJoined(json.optString("peerId"))
+                        handlePeerJoined(json.optString("peerId"), gen)
                     }
 
                     "peer_left" -> {
-                        handlePeerLeft(json.optString("peerId"))
+                        handlePeerLeft(json.optString("peerId"), gen)
                     }
 
                     "relay", "ice" -> {
@@ -930,7 +946,7 @@ class RemoteRelayTransport(
                 for (raw in queuedToFlush) {
                     sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
                 }
-                flushDeferredReconnectDepartures(completedPeerId = fromPeerId)
+                flushDeferredReconnectDepartures(completedPeerId = fromPeerId, gen = gen)
             }
 
             "d" -> {

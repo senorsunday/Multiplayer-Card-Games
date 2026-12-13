@@ -697,18 +697,163 @@ class Pr1bMultiplayerSyncFixesTest {
                 1 in vm.sessionCoordinator.roomState.value.botHeldSeats
             )
 
-            // 4. Failed in-match host switch by a Guest must NOT grant host takeover authority
+            // 3b. Reconnect-grace timer firing DURING startup (before failure rollback) must stay recorded in botHeldSeats
+            returnNullTransport = false
+            vm.sessionCoordinator.attachTransport(existingTransport, TransportChannelKind.LOCAL_LAN)
+            vm.sessionCoordinator.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 2, TransportChannelKind.LOCAL_LAN)
+            vm.sessionCoordinator.updateActiveMatchContext((vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId, seats)
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.NEARBY_P2P, expectedSeats = 2))
+            // Simulate a Seat 1 takeover completing while Nearby startup is still pending
+            vm.sessionCoordinator.markPeerDisconnected("guest-1", seatIndex = 1, matchId = (vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId)
+            assertTrue(1 in vm.sessionCoordinator.roomState.value.botHeldSeats)
+            capturedOnError.get()!!.invoke("Nearby start failed mid-match")
+            assertTrue(
+                "AI hold completed during startup must survive startup-failure rollback",
+                1 in vm.sessionCoordinator.roomState.value.botHeldSeats
+            )
+
+            // 4. Failed in-match host switch by a Guest (even with overlapping provisional host attempts!)
+            //    must NOT grant host takeover authority
             vm.sessionCoordinator.joinRoom("GUES01", hostPeerId = "remote-hub", TransportChannelKind.LOCAL_LAN, sendHello = false)
             assertFalse(vm.sessionCoordinator.roomState.value.isHost)
-            assertFalse(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.USB_DIRECT_P2P, expectedSeats = 2))
+            // First overlapping provisional host attempt (Internet) — never calls onRoomReady
+            returnNullTransport = false
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, expectedSeats = 2))
+            // Second overlapping provisional host attempt (Nearby) — fails before onRoomReady
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.NEARBY_P2P, expectedSeats = 2))
+            capturedOnError.get()!!.invoke("Nearby failed after overlapping Internet attempt")
             assertFalse(
-                "Failed in-match host switch by a Guest must keep isHost = false",
+                "Overlapping failed host attempts by a Guest must still restore isHost = false",
                 vm.sessionCoordinator.roomState.value.isHost
             )
             assertEquals("remote-hub", vm.sessionCoordinator.roomState.value.hostPeerId)
+
+            // 5. Late lobby Internet startup failure AFTER startMatch must preserve active Match context
+            vm.leaveP2pRoom()
+            vm.openLobby(preset, preset.defaultRuleset)
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, expectedSeats = 2))
+            val lateInternetError = capturedOnError.get()!!
+            vm.startMatch(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, seats)
+            assertTrue(vm.sessionCoordinator.hasActiveMatch())
+            lateInternetError.invoke("Signaling timeout after Match started")
+            assertTrue(
+                "Late lobby startup failure after startMatch must preserve active Match context",
+                vm.sessionCoordinator.hasActiveMatch()
+            )
+            assertTrue(
+                "Late lobby startup failure after startMatch must keep local Hub authority",
+                vm.sessionCoordinator.roomState.value.isHost
+            )
         } finally {
             vm.leaveP2pRoom()
             dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun electedMeshHubRemainsDiscoverableAfterMatchStartForLateSurvivor() {
+        val hostProf = Ed25519.createProfile("Host")
+        val p1 = Ed25519.createProfile("Guest1")
+        val p2 = Ed25519.createProfile("Guest2")
+        val (guestAProf, guestBProf) = if (p1.publicKeyHex < p2.publicKeyHex) p1 to p2 else p2 to p1
+
+        val hostT = RemoteRelayTransport(hostProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = hostProf.privateKeyHex)
+        val tA = RemoteRelayTransport(guestAProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestAProf.privateKeyHex)
+        val tB = RemoteRelayTransport(guestBProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = guestBProf.privateKeyHex)
+        try {
+            val timeoutsA = mutableListOf<() -> Unit>()
+            tA.scheduleDeferredFlush = { _, task -> timeoutsA += task }
+            tB.scheduleDeferredFlush = { _, _ -> }
+
+            val allTransports = mapOf(
+                hostProf.publicKeyHex to hostT,
+                guestAProf.publicKeyHex to tA,
+                guestBProf.publicKeyHex to tB
+            )
+            val envelopes = mutableListOf<Triple<String, String, JSONObject>>()
+            for ((id, tr) in allTransports) {
+                tr.relayEnvelopeSenderForTests = { target, payload ->
+                    envelopes += Triple(id, target, JSONObject(payload.toString()))
+                    true
+                }
+            }
+            fun drainAll(targets: Set<String> = allTransports.keys) {
+                while (envelopes.isNotEmpty()) {
+                    val (from, to, payload) = envelopes.removeAt(0)
+                    if (to in targets) allTransports[to]?.handleRelayPayload(from, payload)
+                }
+            }
+
+            val preset = DefaultFamilyRegistry.create().getPreset("spades")!!
+            val hostCoord = MultiplayerSessionCoordinator(hostProf)
+            val coordA = MultiplayerSessionCoordinator(guestAProf)
+            val coordB = MultiplayerSessionCoordinator(guestBProf)
+            val bSeatViews = mutableListOf<TableMessage.SeatView>()
+            coordB.onSeatViewReceived = { bSeatViews += it }
+
+            hostCoord.attachTransport(hostT, TransportChannelKind.INTERNET_WEBRTC)
+            coordA.attachTransport(tA, TransportChannelKind.INTERNET_WEBRTC)
+            coordB.attachTransport(tB, TransportChannelKind.INTERNET_WEBRTC)
+            val code = hostCoord.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 3, TransportChannelKind.INTERNET_WEBRTC)
+            coordA.joinRoom(code, hostPeerId = hostProf.publicKeyHex, TransportChannelKind.INTERNET_WEBRTC, sendHello = false)
+            coordB.joinRoom(code, hostPeerId = hostProf.publicKeyHex, TransportChannelKind.INTERNET_WEBRTC, sendHello = false)
+
+            val allIds = listOf(hostProf.publicKeyHex, guestAProf.publicKeyHex, guestBProf.publicKeyHex)
+            hostT.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            tA.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            tB.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
+            drainAll()
+            coordA.sendPeerHelloNow(guestBProf.publicKeyHex)
+            coordB.sendPeerHelloNow(guestAProf.publicKeyHex)
+            drainAll()
+
+            // Outage; Guest A & B reconnect without Host H. A wins lobby election on timeout.
+            hostT.disconnectAllRelayPeers()
+            tA.disconnectAllRelayPeers()
+            tB.disconnectAllRelayPeers()
+            envelopes.clear()
+            timeoutsA.clear()
+
+            tA.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            tB.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", listOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            timeoutsA.removeAt(0).invoke()
+            assertTrue(coordA.roomState.value.isHost)
+
+            // Elected Hub A starts the Match BEFORE Guest B finishes key exchange!
+            val seats = listOf(
+                Seat(0, guestAProf.publicKeyHex, "GuestA"),
+                Seat(1, guestBProf.publicKeyHex, "GuestB")
+            )
+            coordA.broadcastLobbyStart(
+                matchId = "match-after-failover",
+                preset = preset,
+                ruleset = preset.defaultRuleset,
+                seats = seats
+            )
+
+            // Now Guest B finishes key exchange with A -> must still receive replayed HostMigration!
+            drainAll(setOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            assertEquals(
+                "Late survivor finishing kx after Match start must still converge on elected Hub A",
+                guestAProf.publicKeyHex,
+                coordB.roomState.value.hostPeerId
+            )
+
+            // And Guest B must accept SeatView messages from elected Hub A!
+            coordA.sendSeatView(
+                guestBProf.publicKeyHex,
+                TableMessage.SeatView("match-after-failover", seatIndex = 1, dealNumber = 1, position = 0, view = byteArrayOf(1, 2, 3))
+            )
+            drainAll(setOf(guestAProf.publicKeyHex, guestBProf.publicKeyHex))
+            assertEquals(
+                "Late survivor must accept SeatViews from elected Hub A after replayed HostMigration",
+                1,
+                bSeatViews.size
+            )
+        } finally {
+            hostT.closeAll()
+            tA.closeAll()
+            tB.closeAll()
         }
     }
 }

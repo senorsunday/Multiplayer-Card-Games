@@ -154,7 +154,9 @@ class MultiplayerSessionCoordinator(
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
     @Volatile private var latestLocalHostMigration: TableMessage.HostMigration? = null
+    @Volatile private var delegatedHostMigration: TableMessage.HostMigration? = null
     @Volatile private var lobbyReconnectedAfterOutage: Boolean = false
+    private val localVoteRevisions = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private var moveSeqCounter = 0
     private val roomChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private val rng = SecureRandom()
@@ -163,13 +165,23 @@ class MultiplayerSessionCoordinator(
         transport?.let { attachTransport(it, _roomState.value.transportKind) }
     }
 
-    /** Replays our latest self-elected [TableMessage.HostMigration] to a newly connected or returning peer. */
+    /** True while this coordinator is bound to an in-progress Match. */
+    fun hasActiveMatch(): Boolean = activeMatchId != null
+
+    /** Replays our latest host migration (either self-elected or yielded voluntary handoff) to a peer. */
     private fun replayPendingHostMigrationTo(peerId: String) {
         if (peerId.isBlank() || peerId == localPeerId) return
-        val migration = latestLocalHostMigration ?: return
         val cur = _roomState.value
-        if (!cur.isActive || !cur.isHost || cur.hostTerm < migration.term) return
-        transport?.sendToPeer(peerId, migration)
+        if (!cur.isActive) return
+        val localMigration = latestLocalHostMigration
+        if (cur.isHost && localMigration != null && cur.hostTerm >= localMigration.term) {
+            transport?.sendToPeer(peerId, localMigration)
+            return
+        }
+        val delegated = delegatedHostMigration
+        if (!cur.isHost && delegated != null && peerId != delegated.newHostPeerId && cur.hostPeerId == delegated.newHostPeerId) {
+            transport?.sendToPeer(peerId, delegated)
+        }
     }
 
     /** Updates the active local identity (e.g., rename, key rotation, or full local data wipe). */
@@ -283,7 +295,9 @@ class MultiplayerSessionCoordinator(
             handleIncoming(fromPeerId, msg)
         }
         latestLocalHostMigration = null
+        delegatedHostMigration = null
         lobbyReconnectedAfterOutage = false
+        localVoteRevisions.clear()
         val prev = _roomState.value
         val existingPeers = prev.connectedPeers.takeIf { prev.isActive }
             ?: mapOf(localPeerId to profile.displayName)
@@ -323,7 +337,9 @@ class MultiplayerSessionCoordinator(
     ) {
         val clean = roomCode.trim().uppercase()
         latestLocalHostMigration = null
+        delegatedHostMigration = null
         lobbyReconnectedAfterOutage = false
+        localVoteRevisions.clear()
         val activeTransport = transport
         activeTransport?.setMessageListener { fromPeerId, msg ->
             if (transport !== activeTransport) return@setMessageListener
@@ -440,7 +456,8 @@ class MultiplayerSessionCoordinator(
         // The deal seed never goes out: Guests and Spectators see the table only through Seat Views.
         activeMatchId = matchId
         activeSeats = seats
-        latestLocalHostMigration = null
+        // Keep latestLocalHostMigration so any Mesh survivor finishing key exchange after Start
+        // still learns of the lobby election before receiving Match Seat Views.
         lobbyReconnectedAfterOutage = false
         val fairPlay = preset.fairPlayForSeatCount(seats.size)
         val shareCode = RulesetCodec.toShareCode(ruleset)
@@ -542,12 +559,14 @@ class MultiplayerSessionCoordinator(
     /** Proposes a between-deal Drop-In house-rule change and broadcasts it to all peers (Issue #55). */
     fun proposeHouseRule(key: String, value: String): String {
         val proposalId = "prop-${UUID.randomUUID().toString().take(8)}"
+        val effectiveMatchId = activeMatchId.orEmpty()
         val msg = TableMessage.HouseRuleProposal(
             proposalId = proposalId,
             key = key,
             value = value,
             proposedByPeerId = localPeerId,
-            signatureHex = HouseRuleAuth.signProposal(profile, proposalId, key, value)
+            signatureHex = HouseRuleAuth.signProposal(profile, proposalId, key, value, effectiveMatchId),
+            matchId = effectiveMatchId
         )
         registerProposal(msg)
         transport?.broadcast(msg)
@@ -560,13 +579,27 @@ class MultiplayerSessionCoordinator(
     fun voteHouseRule(proposalId: String, approve: Boolean) {
         val cur = _roomState.value
         if (cur.isSpectator) return
+        val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == proposalId }
+        val digestHex = existing?.digestHex?.takeIf { it.isNotBlank() }
+            ?: existing?.let {
+                HouseRuleAuth.proposalDigestHex(
+                    it.matchId.ifBlank { activeMatchId.orEmpty() },
+                    it.proposedByPeerId,
+                    it.proposalId,
+                    it.key,
+                    it.value
+                )
+            }.orEmpty()
+        val revision = localVoteRevisions.compute(proposalId) { _, prev -> (prev ?: 0) + 1 } ?: 1
         val voteMsg = TableMessage.HouseRuleVote(
             proposalId = proposalId,
             voterPeerId = localPeerId,
             approve = approve,
-            signatureHex = HouseRuleAuth.signVote(profile, proposalId, approve)
+            signatureHex = HouseRuleAuth.signVote(profile, proposalId, approve, digestHex, revision),
+            proposalDigestHex = digestHex,
+            revision = revision
         )
-        applyProposalVote(voteMsg)
+        applyProposalVote(voteMsg, requireMatchingDigest = digestHex.isNotBlank())
         transport?.broadcast(voteMsg)
     }
 
@@ -639,7 +672,9 @@ class MultiplayerSessionCoordinator(
         activeMatchId = null
         activeSeats = emptyList()
         latestLocalHostMigration = null
+        delegatedHostMigration = null
         lobbyReconnectedAfterOutage = false
+        localVoteRevisions.clear()
         moveSeqCounter = 0
         _roomState.value = MultiplayerRoomState()
     }
@@ -647,8 +682,8 @@ class MultiplayerSessionCoordinator(
     /**
      * Tears down a failed provisional host room without wiping an active match's context or
      * pending AI seat takeovers (used when an in-match live sync switch fails to start).
-     * Restores the caller's prior host authority so an original Hub's pending reconnect-grace
-     * AI takeovers can still complete locally without granting takeover authority to a guest.
+     * Restores the caller's prior committed host authority under [takeoverLock] while preserving
+     * any live `disconnectedPeerIds` and `botHeldSeats` updates that completed during startup.
      */
     fun abortProvisionalHostRoom(
         errorMessage: String,
@@ -662,20 +697,23 @@ class MultiplayerSessionCoordinator(
             reportError(errorMessage)
             return
         }
-        tableSession = null
-        transport = null
-        latestLocalHostMigration = null
-        lobbyReconnectedAfterOutage = false
-        _roomState.update {
-            MultiplayerRoomState(
-                isActive = false,
-                isHost = restoreIsHost,
-                hostPeerId = restoreHostPeerId,
-                disconnectedPeerIds = restoreDisconnected,
-                botHeldSeats = restoreBotHeld,
-                statusMessage = errorMessage,
-                lastError = errorMessage
-            )
+        synchronized(takeoverLock) {
+            tableSession = null
+            transport = null
+            latestLocalHostMigration = null
+            delegatedHostMigration = null
+            lobbyReconnectedAfterOutage = false
+            _roomState.update { cur ->
+                MultiplayerRoomState(
+                    isActive = false,
+                    isHost = restoreIsHost,
+                    hostPeerId = restoreHostPeerId,
+                    disconnectedPeerIds = cur.disconnectedPeerIds + restoreDisconnected,
+                    botHeldSeats = cur.botHeldSeats + restoreBotHeld,
+                    statusMessage = errorMessage,
+                    lastError = errorMessage
+                )
+            }
         }
     }
 
@@ -857,11 +895,9 @@ class MultiplayerSessionCoordinator(
                         }
                     }
                 }
-                // Host automatically sends current rules preview and any self-elected migration to newly joined peers (#60)
+                // Host (or a former Mesh host that yielded) sends any pending migration and rules preview to peers (#60)
                 val latest = _roomState.value
-                if (latest.isHost) {
-                    replayPendingHostMigrationTo(msg.peerId)
-                }
+                replayPendingHostMigrationTo(msg.peerId)
                 if (latest.isHost && latest.previewPresetId != null && latest.syncedRulesetCode != null) {
                     transport?.sendToPeer(
                         msg.peerId,
@@ -974,9 +1010,15 @@ class MultiplayerSessionCoordinator(
                 onRemoteSeatMove(msg.matchId, msg.seatIndex, msg.encodedAction)
             }
             is TableMessage.HouseRuleProposal -> {
+                val expectedMatchId = activeMatchId.orEmpty()
+                if (expectedMatchId.isNotEmpty() && msg.matchId.isNotEmpty() && msg.matchId != expectedMatchId) return
                 val relayedByHost = fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && isRelayedByHost(fromPeerId)
                 if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId && !relayedByHost) return
-                if (relayedByHost && (msg.proposedByPeerId.isBlank() || !HouseRuleAuth.verifyProposal(msg))) return
+                val starHubNeedsSig = cur.isHost && cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if ((relayedByHost || starHubNeedsSig || msg.signatureHex.isNotBlank()) &&
+                    !HouseRuleAuth.verifyProposal(msg, expectedMatchId)
+                ) return
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 registerProposal(msg)
                 relayFromGuest(fromPeerId, msg)
@@ -984,9 +1026,15 @@ class MultiplayerSessionCoordinator(
             is TableMessage.HouseRuleVote -> {
                 val relayedByHost = fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && isRelayedByHost(fromPeerId)
                 if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !relayedByHost) return
-                if (relayedByHost && (msg.voterPeerId.isBlank() || !HouseRuleAuth.verifyVote(msg))) return
+                val existingProposal = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
+                val expectedDigest = existingProposal?.digestHex.orEmpty()
+                val starHubNeedsSig = cur.isHost && cur.fairPlayMode == FairPlayMode.HOST_DEALT &&
+                    fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if (relayedByHost || starHubNeedsSig || msg.signatureHex.isNotBlank()) {
+                    if (expectedDigest.isBlank() || !HouseRuleAuth.verifyVote(msg, expectedDigest)) return
+                }
                 tableSession?.dispatchMessage(fromPeerId, msg)
-                applyProposalVote(msg)
+                applyProposalVote(msg, requireMatchingDigest = relayedByHost || starHubNeedsSig || msg.proposalDigestHex.isNotBlank())
                 relayFromGuest(fromPeerId, msg)
             }
             is TableMessage.ResyncRequest -> {
@@ -1089,7 +1137,14 @@ class MultiplayerSessionCoordinator(
                     val newHostName = cur.connectedPeers[msg.newHostPeerId] ?: msg.newHostPeerId.take(8)
                     val amNewHost = msg.newHostPeerId == localPeerId
                     lobbyReconnectedAfterOutage = false
-                    if (!amNewHost) latestLocalHostMigration = null
+                    if (!amNewHost) {
+                        latestLocalHostMigration = null
+                        if (cur.isHost) {
+                            delegatedHostMigration = msg
+                        }
+                    } else {
+                        delegatedHostMigration = null
+                    }
                     _roomState.update { state ->
                         state.copy(
                             isHost = amNewHost,
@@ -1101,6 +1156,9 @@ class MultiplayerSessionCoordinator(
                                 "Host migrated to $newHostName (Term #${msg.term})"
                             }
                         )
+                    }
+                    if (!amNewHost && activeMatchId == null && msg.newHostPeerId != cur.hostPeerId) {
+                        sendPeerHelloNow(msg.newHostPeerId)
                     }
                     onHostMigrated(msg.newHostPeerId, msg.term)
                 }
@@ -1122,6 +1180,14 @@ class MultiplayerSessionCoordinator(
     }
 
     private fun registerProposal(msg: TableMessage.HouseRuleProposal) {
+        val effectiveMatchId = msg.matchId.ifBlank { activeMatchId.orEmpty() }
+        val digestHex = HouseRuleAuth.proposalDigestHex(
+            effectiveMatchId,
+            msg.proposedByPeerId,
+            msg.proposalId,
+            msg.key,
+            msg.value
+        )
         _roomState.update { cur ->
             // A proposal resolved earlier stays closed even after it's trimmed from the list.
             val duplicate = msg.proposalId in cur.resolvedRuleProposalIds ||
@@ -1137,7 +1203,9 @@ class MultiplayerSessionCoordinator(
                 key = msg.key,
                 value = msg.value,
                 proposedByPeerId = msg.proposedByPeerId,
-                proposedByName = proposerName
+                proposedByName = proposerName,
+                matchId = effectiveMatchId,
+                digestHex = digestHex
             )
             // Resolved proposals stay for duplicate detection, but only the most recent of them.
             val kept = (cur.activeRuleProposals + item).let { all ->
@@ -1166,7 +1234,7 @@ class MultiplayerSessionCoordinator(
         if (cur.isHost && fromPeerId.isNotBlank() && fromPeerId != localPeerId) transport?.broadcast(msg)
     }
 
-    private fun applyProposalVote(msg: TableMessage.HouseRuleVote) {
+    private fun applyProposalVote(msg: TableMessage.HouseRuleVote, requireMatchingDigest: Boolean = false) {
         // Vote insertion and resolution are one atomic state transition (retried on conflict), so
         // concurrent votes are never lost; approval fires only for the transition that resolved it.
         var approvedNow: ActiveRuleProposal? = null
@@ -1178,7 +1246,17 @@ class MultiplayerSessionCoordinator(
             val existing = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
                 ?: return@update cur
             if (existing.approved != null) return@update cur
+            if (requireMatchingDigest && (existing.digestHex.isBlank() || msg.proposalDigestHex != existing.digestHex)) {
+                return@update cur
+            }
+            val prevRev = existing.voteRevisions[msg.voterPeerId] ?: 0
+            if (prevRev > 0 && msg.revision <= prevRev) return@update cur
             val updatedVotes = existing.votes + (msg.voterPeerId to msg.approve)
+            val updatedRevisions = if (msg.revision > 0) {
+                existing.voteRevisions + (msg.voterPeerId to msg.revision)
+            } else {
+                existing.voteRevisions
+            }
             val eligibleVoters = if (seats.isNotEmpty()) {
                 seats.count { !it.isAi && !it.sittingOut }.coerceAtLeast(1)
             } else {
@@ -1206,7 +1284,11 @@ class MultiplayerSessionCoordinator(
                 cur.resolvedRuleProposalIds
             }
             if (resolved == true) approvedNow = existing
-            val nextProposal = existing.copy(votes = updatedVotes, approved = resolved)
+            val nextProposal = existing.copy(
+                votes = updatedVotes,
+                approved = resolved,
+                voteRevisions = updatedRevisions
+            )
             cur.copy(
                 activeRuleProposals = cur.activeRuleProposals.map {
                     if (it.proposalId == msg.proposalId) nextProposal else it

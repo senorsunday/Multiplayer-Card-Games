@@ -203,6 +203,7 @@ message HouseRuleProposalProto {
   string value = 3;
   string proposed_by_peer_id = 4;
   string signature_hex = 5;
+  string match_id = 6;
 }
 
 message HouseRuleVoteProto {
@@ -210,6 +211,8 @@ message HouseRuleVoteProto {
   string voter_peer_id = 2;
   bool approve = 3;
   string signature_hex = 4;
+  string proposal_digest_hex = 5;
+  int32 revision = 6;
 }
 
 message PeerHelloProto {
