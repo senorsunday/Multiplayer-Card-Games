@@ -86,7 +86,7 @@ enum class ConnectionKind(
             PlayMode.USB_DIRECT_P2P -> USB_CABLE
             PlayMode.LOCAL_WEB_HOST -> WIFI_BROWSER_HOST
             PlayMode.SMS_MMS_RCS -> MESSENGER_TURN_CODES
-            PlayMode.UHF_RADIO -> AUDIO_MODEM
+            PlayMode.ULTRASONIC_AUDIO -> AUDIO_MODEM
         }
     }
 }

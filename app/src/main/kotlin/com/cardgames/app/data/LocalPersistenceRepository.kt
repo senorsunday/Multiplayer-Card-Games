@@ -544,7 +544,7 @@ class LocalPersistenceRepository(
                     dealNumber = o.getInt("dealNumber"),
                     seatScores = scores,
                     savedAtEpochMs = o.getLong("savedAtEpochMs"),
-                    playMode = runCatching { PlayMode.valueOf(o.optString("playMode", PlayMode.SOLO_AI.name)) }.getOrDefault(PlayMode.SOLO_AI),
+                    playMode = PlayMode.fromSerializedName(o.optString("playMode", PlayMode.SOLO_AI.name), PlayMode.SOLO_AI),
                     seats = seats,
                     cumulativeScoresBySeat = cumScores,
                     dealSeed = o.optLong("dealSeed", 0L),

@@ -20,9 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.NfcHcePayloadStore
 import com.cardgames.app.network.NfcJoinManager
-import com.cardgames.app.network.UhfTransceiver
+import com.cardgames.app.network.UltrasonicTransceiver
 import com.cardgames.core.model.JoinInviteCodec
-import com.cardgames.core.protocol.UhfAcousticModem
+import com.cardgames.core.protocol.UltrasonicAcousticModem
 import kotlinx.coroutines.launch
 
 private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
@@ -245,26 +245,26 @@ fun NfcJoinDialog(
 }
 
 /**
- * Interactive UHF / Audible / Phone-Call Acoustic Modem dialog for joining a table via sound.
+ * Interactive Ultrasonic / Audible / Phone-Call Acoustic Modem dialog for joining a table via sound.
  */
 @Composable
-fun UhfJoinDialog(
+fun UltrasonicJoinDialog(
     outboundInvite: JoinInviteCodec.JoinInvite,
     onInviteReceived: (JoinInviteCodec.JoinInvite) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val transceiver = remember(context) { UhfTransceiver(context.applicationContext, scope) }
+    val transceiver = remember(context) { UltrasonicTransceiver(context.applicationContext, scope) }
     val status by transceiver.status.collectAsState()
-    var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK) }
+    var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK) }
     var infoMessage by remember { mutableStateOf("Choose an audio band, then Send Invite or Listen.") }
     // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
     var receiveSession by remember { mutableIntStateOf(0) }
 
     // Reply with the ACK first and hand the invite over only after it has played: handing it over closes
     // this dialog, which would cancel the ACK and leave the sender without a reply.
-    val acknowledgeInvite: (UhfAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
+    val acknowledgeInvite: (UltrasonicAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
         transceiver.stopListening()
         infoMessage = "Invite received — replying…"
         val session = receiveSession
@@ -288,7 +288,7 @@ fun UhfJoinDialog(
     ) { granted ->
         if (granted) {
             transceiver.startListening(band) { packet ->
-                if (packet.type == UhfAcousticModem.PacketType.JOIN_INVITE) {
+                if (packet.type == UltrasonicAcousticModem.PacketType.JOIN_INVITE) {
                     val decoded = runCatching { JoinInviteCodec.decodeBytes(packet.payload) }.getOrNull()
                     if (decoded != null) {
                         acknowledgeInvite(packet, decoded)
@@ -321,26 +321,26 @@ fun UhfJoinDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Audio / UHF Join", fontWeight = FontWeight.Bold) },
+        title = { Text("Audio / Ultrasonic Join", fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                UhfBandSelector(selected = band, onSelect = {
+                AcousticBandSelector(selected = band, onSelect = {
                     band = it
                     if (status.isListening) {
                         transceiver.stopListening()
                     }
                 })
                 Text(infoMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                UhfSignalPanel(status = status)
+                AcousticSignalPanel(status = status)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = {
                             val bytes = JoinInviteCodec.encodeBytes(outboundInvite)
                             infoMessage = "Transmitting join invite (${bytes.size} bytes)…"
-                            transceiver.transmitPacket(UhfAcousticModem.PacketType.JOIN_INVITE, bytes, band) { ok ->
+                            transceiver.transmitPacket(UltrasonicAcousticModem.PacketType.JOIN_INVITE, bytes, band) { ok ->
                                 infoMessage = if (ok) "Join invite sent!" else "Transmit failed"
                             }
                         },
@@ -355,7 +355,7 @@ fun UhfJoinDialog(
                             } else if (transceiver.hasRecordAudioPermission()) {
                                 infoMessage = "Listening for audio invite…"
                                 transceiver.startListening(band) { packet ->
-                                    if (packet.type == UhfAcousticModem.PacketType.JOIN_INVITE) {
+                                    if (packet.type == UltrasonicAcousticModem.PacketType.JOIN_INVITE) {
                                         val decoded = runCatching { JoinInviteCodec.decodeBytes(packet.payload) }.getOrNull()
                                         if (decoded != null) {
                                             acknowledgeInvite(packet, decoded)
@@ -376,25 +376,25 @@ fun UhfJoinDialog(
 }
 
 /**
- * Interactive UHF / Audible / Narrowband Phone-Call Acoustic Modem dialog for sending & receiving turns.
+ * Interactive Ultrasonic / Audible / Narrowband Phone-Call Acoustic Modem dialog for sending & receiving turns.
  */
 @Composable
-fun UhfTurnDialog(
+fun UltrasonicTurnDialog(
     outboundTurnBytes: ByteArray?,
     onTurnBytesReceived: (ByteArray) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val transceiver = remember(context) { UhfTransceiver(context.applicationContext, scope) }
+    val transceiver = remember(context) { UltrasonicTransceiver(context.applicationContext, scope) }
     val status by transceiver.status.collectAsState()
-    var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
+    var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) }
     var infoMessage by remember { mutableStateOf("Send or listen for compressed turn bursts (even over a phone call!).") }
     // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
     var receiveSession by remember { mutableIntStateOf(0) }
 
     // Hand the turn over only after its ACK has played (handing it over closes this dialog).
-    val acknowledgeTurn: (UhfAcousticModem.DecodedPacket) -> Unit = { packet ->
+    val acknowledgeTurn: (UltrasonicAcousticModem.DecodedPacket) -> Unit = { packet ->
         transceiver.stopListening()
         infoMessage = "Turn received — replying…"
         val session = receiveSession
@@ -418,7 +418,7 @@ fun UhfTurnDialog(
     ) { granted ->
         if (granted) {
             transceiver.startListening(band) { packet ->
-                if (packet.type == UhfAcousticModem.PacketType.TURN_STATE) {
+                if (packet.type == UltrasonicAcousticModem.PacketType.TURN_STATE) {
                     val validTurn = runCatching {
                         com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
                     }.getOrNull() != null
@@ -461,18 +461,18 @@ fun UhfTurnDialog(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                UhfBandSelector(selected = band, onSelect = {
+                AcousticBandSelector(selected = band, onSelect = {
                     band = it
                     if (status.isListening) transceiver.stopListening()
                 })
                 Text(infoMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                UhfSignalPanel(status = status)
+                AcousticSignalPanel(status = status)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = {
                             val bytes = outboundTurnBytes ?: return@Button
                             infoMessage = "Transmitting turn (${bytes.size} bytes)…"
-                            transceiver.transmitPacket(UhfAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
+                            transceiver.transmitPacket(UltrasonicAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
                                 infoMessage = if (ok) "Turn burst transmitted! ✓" else "Transmit failed"
                             }
                         },
@@ -487,7 +487,7 @@ fun UhfTurnDialog(
                             } else if (transceiver.hasRecordAudioPermission()) {
                                 infoMessage = "Listening for opponent's turn burst…"
                                 transceiver.startListening(band) { packet ->
-                                    if (packet.type == UhfAcousticModem.PacketType.TURN_STATE) {
+                                    if (packet.type == UltrasonicAcousticModem.PacketType.TURN_STATE) {
                                         val validTurn = runCatching {
                                             com.cardgames.core.protocol.MessageTurnCodec.decodeCompressedBytes(packet.payload)
                                         }.getOrNull() != null
@@ -512,17 +512,17 @@ fun UhfTurnDialog(
 }
 
 @Composable
-private fun UhfBandSelector(
-    selected: UhfAcousticModem.UhfBand,
-    onSelect: (UhfAcousticModem.UhfBand) -> Unit
+private fun AcousticBandSelector(
+    selected: UltrasonicAcousticModem.AcousticBand,
+    onSelect: (UltrasonicAcousticModem.AcousticBand) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Audio Band", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             val items = listOf(
-                UhfAcousticModem.UhfBand.UHF_NEAR_ULTRASONIC to "Silent UHF",
-                UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK to "Audible",
-                UhfAcousticModem.UhfBand.NARROWBAND_VOICE to "Phone Call"
+                UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC to "Ultrasonic",
+                UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK to "Audible",
+                UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE to "Phone Call"
             )
             items.forEachIndexed { idx, (b, label) ->
                 SegmentedButton(
@@ -536,7 +536,7 @@ private fun UhfBandSelector(
 }
 
 @Composable
-private fun UhfSignalPanel(status: com.cardgames.app.network.UhfTransceiverStatus) {
+private fun AcousticSignalPanel(status: com.cardgames.app.network.UltrasonicTransceiverStatus) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,

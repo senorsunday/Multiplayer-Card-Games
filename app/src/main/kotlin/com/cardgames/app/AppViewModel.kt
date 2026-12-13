@@ -443,7 +443,7 @@ class AndroidLiveTransportFactory(
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
-                TransportChannelKind.UHF_RADIO -> {
+                TransportChannelKind.ULTRASONIC_AUDIO -> {
                     onRoomReady(null)
                     null
                 }
@@ -556,7 +556,7 @@ class AndroidLiveTransportFactory(
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
-                TransportChannelKind.UHF_RADIO -> null
+                TransportChannelKind.ULTRASONIC_AUDIO -> null
             }
         }.onFailure { err ->
             onError(err.message ?: "Unable to join via ${kind.label}")
@@ -694,7 +694,7 @@ class AndroidLiveTransportFactory(
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
-                TransportChannelKind.UHF_RADIO -> null
+                TransportChannelKind.ULTRASONIC_AUDIO -> null
             }
         }.onFailure { err ->
             onError(err.message ?: "Unable to connect to ${lobby.hostName}")
@@ -2952,13 +2952,13 @@ class AppViewModel(
     }
 
     /**
-     * Universal payload router for QR scans, NFC taps, UHF acoustic packets, deep links
+     * Universal payload router for QR scans, NFC taps, ultrasonic acoustic packets, deep links
      * (`mcg://join?...`, `mcg://turn?...`), Android `ACTION_SEND` shared text, or pasted codes.
      * Returns a user-facing status notice if handled, or null if unrecognized.
      */
     fun handleIncomingRawPayload(
         raw: String,
-        viaUhf: Boolean = false,
+        viaUltrasonic: Boolean = false,
         asSpectator: Boolean = false
     ): String? {
         if (raw.length > MAX_INCOMING_PAYLOAD_CHARS) return null
@@ -2967,7 +2967,7 @@ class AppViewModel(
 
         // 1. Async Turn Sync packet (`MCGT2:...` or `mcg://turn?data=MCGT2:...`)
         if (MessageTurnCodec.extractCode(text) != null) {
-            val targetMode = if (viaUhf) PlayMode.UHF_RADIO else PlayMode.SMS_MMS_RCS
+            val targetMode = if (viaUltrasonic) PlayMode.ULTRASONIC_AUDIO else PlayMode.SMS_MMS_RCS
             return importTurnCode(text, targetMode = targetMode)
         }
 
@@ -3035,7 +3035,7 @@ class AppViewModel(
             syncMode == PlayMode.LAN_TCP_P2P -> JoinInviteCodec.JoinChannel.LOCAL_LAN
             syncMode == PlayMode.NEARBY_P2P -> JoinInviteCodec.JoinChannel.OFFLINE_NEARBY
             syncMode == PlayMode.SMS_MMS_RCS -> JoinInviteCodec.JoinChannel.SMS_MMS_RCS
-            syncMode == PlayMode.UHF_RADIO -> JoinInviteCodec.JoinChannel.UHF_RADIO
+            syncMode == PlayMode.ULTRASONIC_AUDIO -> JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO
             else -> JoinInviteCodec.JoinChannel.INTERNET_WEBRTC
         }
 
@@ -3079,11 +3079,11 @@ class AppViewModel(
 
     fun buildJoinInviteDeepLink(): String = JoinInviteCodec.buildDeepLink(buildJoinInviteCode())
 
-    /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, UHF, deep link, or share sheet. */
+    /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, ultrasonic audio, deep link, or share sheet. */
     fun applyJoinInvite(invite: JoinInviteCodec.JoinInvite, asSpectator: Boolean = false): String? {
         // If invite carries an inline turn packet, apply it immediately!
         if (invite.turnCode.isNotBlank()) {
-            val target = if (invite.channel == JoinInviteCodec.JoinChannel.UHF_RADIO) PlayMode.UHF_RADIO else PlayMode.SMS_MMS_RCS
+            val target = if (invite.channel == JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO) PlayMode.ULTRASONIC_AUDIO else PlayMode.SMS_MMS_RCS
             return importTurnCode(invite.turnCode, targetMode = target)
         }
 
@@ -3178,14 +3178,14 @@ class AppViewModel(
                 }
                 "Opened ${preset.displayName} turn-by-turn lobby"
             }
-            JoinInviteCodec.JoinChannel.UHF_RADIO -> {
+            JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO -> {
                 _uiState.update {
                     it.copy(
-                        screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.UHF_RADIO),
-                        pendingInviteNotice = "Ready for Audio / UHF ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
+                        screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.ULTRASONIC_AUDIO),
+                        pendingInviteNotice = "Ready for Ultrasonic Audio ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
                     )
                 }
-                "Opened ${preset.displayName} Audio / UHF lobby"
+                "Opened ${preset.displayName} Ultrasonic Audio lobby"
             }
         }
     }
@@ -4064,7 +4064,7 @@ class AppViewModel(
         }
     }
 
-    // --- Asynchronous Turn-by-Turn Sync (SMS / MMS / RCS / QR / NFC / UHF Audio) ---
+    // --- Asynchronous Turn-by-Turn Sync (SMS / MMS / RCS / QR / NFC / Ultrasonic Audio) ---
 
     private val highestImportedTurnSequenceByMatch = ConcurrentHashMap<String, Int>()
 
@@ -4273,7 +4273,7 @@ class AppViewModel(
         return applyDecodedTurnPacket(packet, targetMode ?: PlayMode.SMS_MMS_RCS)
     }
 
-    fun importTurnCompressedBytes(bytes: ByteArray, targetMode: PlayMode = PlayMode.UHF_RADIO): String? {
+    fun importTurnCompressedBytes(bytes: ByteArray, targetMode: PlayMode = PlayMode.ULTRASONIC_AUDIO): String? {
         val packet = runCatching { MessageTurnCodec.decodeCompressedBytes(bytes) }.getOrNull() ?: return null
         return applyDecodedTurnPacket(packet, targetMode)
     }
@@ -4583,7 +4583,7 @@ class AppViewModel(
                     return
                 }
             }
-            PlayMode.SMS_MMS_RCS, PlayMode.UHF_RADIO -> {
+            PlayMode.SMS_MMS_RCS, PlayMode.ULTRASONIC_AUDIO -> {
                 refreshTurnSyncPacket(controller, lastActionSummary = "Switched to ${targetMode.name}", triggerPrompt = false)
             }
             PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.USB_DIRECT_P2P -> {
@@ -4932,7 +4932,7 @@ class AppViewModel(
         TransportChannelKind.USB_DIRECT -> PlayMode.USB_DIRECT_P2P
         TransportChannelKind.LOCAL_WEB_HOST -> PlayMode.LOCAL_WEB_HOST
         TransportChannelKind.SMS_MMS_RCS -> PlayMode.SMS_MMS_RCS
-        TransportChannelKind.UHF_RADIO -> PlayMode.UHF_RADIO
+        TransportChannelKind.ULTRASONIC_AUDIO -> PlayMode.ULTRASONIC_AUDIO
     }
 
     private fun transportKindFor(playMode: PlayMode): TransportChannelKind = when (playMode) {
@@ -4941,7 +4941,7 @@ class AppViewModel(
         PlayMode.USB_DIRECT_P2P -> TransportChannelKind.USB_DIRECT
         PlayMode.LOCAL_WEB_HOST -> TransportChannelKind.LOCAL_WEB_HOST
         PlayMode.SMS_MMS_RCS -> TransportChannelKind.SMS_MMS_RCS
-        PlayMode.UHF_RADIO -> TransportChannelKind.UHF_RADIO
+        PlayMode.ULTRASONIC_AUDIO -> TransportChannelKind.ULTRASONIC_AUDIO
         else -> TransportChannelKind.INTERNET_WEBRTC
     }
 

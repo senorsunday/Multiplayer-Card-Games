@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
  * scores, chips, or deal state:
  * - Live connections: Direct USB Cable, Home Wi-Fi (LAN), Nearby Offline, Local Wi-Fi Browser Host,
  *   and Internet P2P Room Code.
- * - Turn-by-turn transfers: SMS/MMS/RCS/Messenger, Audio/Phone-Call UHF Modem, QR Code, NFC Tap.
+ * - Turn-by-turn transfers: SMS/MMS/RCS/Messenger, Ultrasonic/Phone-Call Audio Modem, QR Code, NFC Tap.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -43,7 +43,7 @@ fun MatchSyncMethodDialog(
     onOpenSmsSend: () -> Unit,
     onOpenSmsImport: () -> Unit,
     onOpenNfc: () -> Unit,
-    onOpenUhfTurn: () -> Unit,
+    onOpenUltrasonicTurn: () -> Unit,
     onOpenQrTurnSend: () -> Unit,
     onOpenQrTurnScan: () -> Unit,
     onDismiss: () -> Unit
@@ -547,11 +547,11 @@ fun MatchSyncMethodDialog(
                         ) { Text("NFC Tap") }
                         FilledTonalButton(
                             onClick = {
-                                viewModel.prepareTurnTransfer(PlayMode.UHF_RADIO, context)
-                                onOpenUhfTurn()
+                                viewModel.prepareTurnTransfer(PlayMode.ULTRASONIC_AUDIO, context)
+                                onOpenUltrasonicTurn()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Audio / UHF") }
+                        ) { Text("Ultrasonic") }
                     }
                 }
             }

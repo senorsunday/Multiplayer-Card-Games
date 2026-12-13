@@ -10,14 +10,14 @@ import com.cardgames.core.protocol.ProtoWriter
  * Compact Protobuf-encoded universal multi-channel join invite (`MCGJ2:` + `mcg://join?data=MCGJ2:...`).
  *
  * Designed to fit inside a single NFC NDEF tag / HCE tap, a QR code, an SMS/messenger link, or a
- * short UHF acoustic burst, covering EVERY join channel in Multiplayer Card Games:
+ * short ultrasonic acoustic burst, covering EVERY join channel in Multiplayer Card Games:
  *  - Internet P2P Relay Room Code (6-char); a `manualSdp` field is carried but not yet joinable
  *  - Same Wi-Fi LAN direct IP + port
  *  - Direct USB Cable IP + port
  *  - Local Wi-Fi Browser Host HTTP URL
  *  - Offline Nearby Proximity
  *  - Async SMS/MMS/RCS turn exchange
- *  - UHF / Audible / Phone-Call Acoustic Modem
+ *  - Ultrasonic / Audible / Phone-Call Acoustic Modem
  *  - QR Code / NFC Tap handoff
  */
 object JoinInviteCodec {
@@ -38,7 +38,7 @@ object JoinInviteCodec {
         USB_DIRECT,
         LOCAL_WEB_HOST,
         SMS_MMS_RCS,
-        UHF_RADIO,
+        ULTRASONIC_AUDIO,
         QR_CODE,
         NFC_TAP
     }
@@ -53,7 +53,7 @@ object JoinInviteCodec {
         val presetId: String = "",
         val rulesetCode: String = "",
         val turnCode: String = "",
-        val uhfBandOrdinal: Int = 0,
+        val audioBandOrdinal: Int = 0,
         val matchId: String = "",
         val manualSdp: String = ""
     )
@@ -76,7 +76,7 @@ object JoinInviteCodec {
         w.writeString(7, invite.presetId)
         w.writeString(8, invite.rulesetCode)
         w.writeString(9, invite.turnCode)
-        w.writeInt32(10, invite.uhfBandOrdinal)
+        w.writeInt32(10, invite.audioBandOrdinal)
         w.writeString(11, invite.matchId)
         w.writeString(12, invite.manualSdp)
         return w.toByteArray()
@@ -93,7 +93,7 @@ object JoinInviteCodec {
         var presetId = ""
         var rulesetCode = ""
         var turnCode = ""
-        var uhfBandOrdinal = 0
+        var audioBandOrdinal = 0
         var matchId = ""
         var manualSdp = ""
 
@@ -124,7 +124,7 @@ object JoinInviteCodec {
                 7 -> presetId = r.readString()
                 8 -> rulesetCode = r.readString()
                 9 -> turnCode = r.readString()
-                10 -> uhfBandOrdinal = r.readInt32()
+                10 -> audioBandOrdinal = r.readInt32()
                 11 -> matchId = r.readString()
                 12 -> manualSdp = r.readString()
                 else -> r.skipField(wire)
@@ -140,7 +140,7 @@ object JoinInviteCodec {
             presetId = presetId,
             rulesetCode = rulesetCode,
             turnCode = turnCode,
-            uhfBandOrdinal = uhfBandOrdinal,
+            audioBandOrdinal = audioBandOrdinal,
             matchId = matchId,
             manualSdp = manualSdp
         )

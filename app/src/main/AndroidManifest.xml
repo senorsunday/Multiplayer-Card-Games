@@ -35,7 +35,7 @@
     <!-- NFC Tap-to-Join / Turn Handoff (HCE + ReaderMode + NDEF Tags) -->
     <uses-permission android:name="android.permission.NFC" />
 
-    <!-- UHF & Narrowband Phone-Call Acoustic Modem Listener (runtime permission requested only when listening) -->
+    <!-- Ultrasonic & Narrowband Phone-Call Acoustic Modem Listener (runtime permission requested only when listening) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />

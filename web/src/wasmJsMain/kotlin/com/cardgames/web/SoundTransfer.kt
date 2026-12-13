@@ -17,19 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.protocol.MessageTurnCodec
-import com.cardgames.core.protocol.UhfAcousticModem
+import com.cardgames.core.protocol.UltrasonicAcousticModem
 import com.cardgames.web.net.WebAudioModem
 import com.cardgames.web.net.audioInAvailable
 import com.cardgames.web.net.audioOutAvailable
 
 private val BANDS = listOf(
-    UhfAcousticModem.UhfBand.NARROWBAND_VOICE to "Phone call",
-    UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK to "Audible",
-    UhfAcousticModem.UhfBand.UHF_NEAR_ULTRASONIC to "Near-silent"
+    UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE to "Phone call",
+    UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK to "Audible",
+    UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC to "Near-silent"
 )
 
 @Composable
-private fun BandPicker(band: UhfAcousticModem.UhfBand, onPick: (UhfAcousticModem.UhfBand) -> Unit) {
+private fun BandPicker(band: UltrasonicAcousticModem.AcousticBand, onPick: (UltrasonicAcousticModem.AcousticBand) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((b, label) in BANDS) FilterChip(selected = b == band, onClick = { onPick(b) }, label = { Text(label) })
     }
@@ -43,7 +43,7 @@ fun SoundSend(code: String) {
         MessageTurnCodec.extractCode(code)?.let { runCatching { MessageTurnCodec.encodeCompressedBytes(MessageTurnCodec.decode(it)) }.getOrNull() }
     } ?: return
     var open by remember { mutableStateOf(false) }
-    var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
+    var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) }
     var status by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
     if (!open) {
@@ -56,7 +56,7 @@ fun SoundSend(code: String) {
         Button(enabled = !playing, onClick = {
             playing = true
             var finished = false
-            val chunks = WebAudioModem.send(UhfAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
+            val chunks = WebAudioModem.send(UltrasonicAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
                 finished = true
                 playing = false
                 status = if (ok) "Sent. If the other device didn't get it, play it again."
@@ -75,7 +75,7 @@ fun SoundSend(code: String) {
 @Composable
 fun SoundListen(onTurnCode: (String) -> Unit) {
     if (!audioInAvailable()) return
-    var band by remember { mutableStateOf(UhfAcousticModem.UhfBand.NARROWBAND_VOICE) }
+    var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) }
     var listening by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     // Bumped when the screen closes or listening stops, so a late ACK callback can't open a turn.
@@ -100,7 +100,7 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
             WebAudioModem.listen(band, onProgress = { got, of ->
                 if (of > 0) status = "Heard $got of $of bursts…"
             }, onPacket = { packet ->
-                if (packet.type != UhfAcousticModem.PacketType.TURN_STATE) return@listen
+                if (packet.type != UltrasonicAcousticModem.PacketType.TURN_STATE) return@listen
                 // Check the signature too before acknowledging: a turn that won't open keeps us listening.
                 val ok = runCatching { MessageTurnCodec.decodeCompressedBytes(packet.payload).verifySignature() }.getOrDefault(false)
                 if (!ok) {

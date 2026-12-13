@@ -193,7 +193,7 @@ fun SendTurnMessageDialog(
     turnCode: String,
     onOpenQrTurn: () -> Unit = {},
     onOpenNfcTurn: () -> Unit = {},
-    onOpenUhfTurn: () -> Unit = {},
+    onOpenUltrasonicTurn: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -287,7 +287,7 @@ fun SendTurnMessageDialog(
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                     ) { Text("NFC") }
                     FilledTonalButton(
-                        onClick = onOpenUhfTurn,
+                        onClick = onOpenUltrasonicTurn,
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                     ) { Text("Audio") }
                 }

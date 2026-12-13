@@ -66,7 +66,7 @@
     "USB_DIRECT_P2P": "Direktes USB-Kabel",
     "LOCAL_WEB_HOST": "Lokaler WLAN-Browser",
     "SMS_MMS_RCS": "SMS- / Chat-Züge",
-    "UHF_RADIO": "Audio- / UHF-Modem"
+    "ULTRASONIC_AUDIO": "Audio- / Ultraschall-Modem"
   },
   "settings": {
     "themeSystem": "Systemstandard",

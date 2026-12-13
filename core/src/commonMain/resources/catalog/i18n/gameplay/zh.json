@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "USB数据线直连",
     "LOCAL_WEB_HOST": "局域网浏览器主机",
     "SMS_MMS_RCS": "短信/聊天回合同步",
-    "UHF_RADIO": "音频/通话调制解调"
+    "ULTRASONIC_AUDIO": "音频/超声波调制解调"
   },
   "settings": {
     "themeSystem": "跟随系统",

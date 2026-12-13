@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "USB 케이블 직결",
     "LOCAL_WEB_HOST": "로컬 Wi-Fi 브라우저",
     "SMS_MMS_RCS": "SMS / 메신저 턴 공유",
-    "UHF_RADIO": "오디오 / UHF 모뎀"
+    "ULTRASONIC_AUDIO": "오디오 / 초음파 모뎀"
   },
   "settings": {
     "themeSystem": "시스템 기본값",

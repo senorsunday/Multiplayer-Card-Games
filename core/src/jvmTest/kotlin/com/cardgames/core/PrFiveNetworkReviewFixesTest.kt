@@ -11,7 +11,7 @@ import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.PausedMatchProtobufCodec
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
-import com.cardgames.core.protocol.UhfAcousticModem
+import com.cardgames.core.protocol.UltrasonicAcousticModem
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.random.Random
@@ -100,14 +100,14 @@ class PrFiveNetworkReviewFixesTest {
 
     @Test
     fun oneFeedCallWithEveryBurstStillDecodesThePacket() {
-        val band = UhfAcousticModem.UhfBand.AUDIBLE_FALLBACK
-        val payload = ByteArray(UhfAcousticModem.MAX_CHUNK_BYTES * 5) { (it * 7).toByte() }
-        val bursts = UhfAcousticModem.modulatePacket(UhfAcousticModem.PacketType.JOIN_INVITE, payload, band, packetId = 3)
+        val band = UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK
+        val payload = ByteArray(UltrasonicAcousticModem.MAX_CHUNK_BYTES * 5) { (it * 7).toByte() }
+        val bursts = UltrasonicAcousticModem.modulatePacket(UltrasonicAcousticModem.PacketType.JOIN_INVITE, payload, band, packetId = 3)
         val recording = ShortArray(bursts.sumOf { it.size } + band.symbolSamples * 2)
         var offset = 0
         for (b in bursts) { b.copyInto(recording, offset); offset += b.size }
-        var packet: UhfAcousticModem.DecodedPacket? = null
-        UhfAcousticModem.StreamDemodulator(band).feed(recording, onPacket = { packet = it })
+        var packet: UltrasonicAcousticModem.DecodedPacket? = null
+        UltrasonicAcousticModem.StreamDemodulator(band).feed(recording, onPacket = { packet = it })
         assertArrayEquals(payload, packet?.payload)
     }
 }

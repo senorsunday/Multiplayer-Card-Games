@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "Прямий USB-кабель",
     "LOCAL_WEB_HOST": "Локальний Wi-Fi браузер",
     "SMS_MMS_RCS": "Ходи через SMS / чат",
-    "UHF_RADIO": "Аудіо / UHF модем"
+    "ULTRASONIC_AUDIO": "Аудіо / ультразвуковий модем"
   },
   "settings": {
     "themeSystem": "Системна",

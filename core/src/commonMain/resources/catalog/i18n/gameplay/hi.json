@@ -67,7 +67,7 @@
     "USB_DIRECT_P2P": "सीधा USB केबल",
     "LOCAL_WEB_HOST": "लोकल Wi-Fi ब्राउज़र",
     "SMS_MMS_RCS": "SMS / मैसेंजर बारी",
-    "UHF_RADIO": "ऑडियो / UHF मॉडेम"
+    "ULTRASONIC_AUDIO": "ऑडियो / अल्ट्रासोनिक मॉडेम"
   },
   "settings": {
     "themeSystem": "सिस्टम डिफ़ॉल्ट",

@@ -7,18 +7,18 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Pure-Kotlin 4-FSK UHF Acoustic Modem & Multi-Chunk Packet Reassembler.
+ * Pure-Kotlin 4-FSK Ultrasonic Acoustic Modem & Multi-Chunk Packet Reassembler.
  *
  * Designed for zero-internet, zero-pairing phone-to-phone game joining and turn-by-turn
  * audio multiplayer over standard Android audio hardware (`44,100 Hz` PCM 16-bit):
- *  - [UhfBand.UHF_NEAR_ULTRASONIC]: `18.0 – 19.44 kHz` (inaudible to most adults, high-frequency acoustic link)
- *  - [UhfBand.AUDIBLE_FALLBACK]: `2.76 – 4.20 kHz` (audible fallback for devices whose low-pass filters attenuate >17 kHz)
- *  - [UhfBand.NARROWBAND_VOICE]: `780 – 2,400 Hz` (survives PSTN / VoLTE / AMR-NB phone calls!)
+ *  - [AcousticBand.NEAR_ULTRASONIC]: `18.0 – 19.44 kHz` (inaudible to most adults, near-ultrasonic acoustic link)
+ *  - [AcousticBand.AUDIBLE_FALLBACK]: `2.76 – 4.20 kHz` (audible fallback for devices whose low-pass filters attenuate >17 kHz)
+ *  - [AcousticBand.NARROWBAND_VOICE]: `780 – 2,400 Hz` (survives PSTN / VoLTE / AMR-NB phone calls!)
  *
  * Every tone sits on an exact integer DFT bin of [SYMBOL_SAMPLES] = 735 (`fs/N = 60 Hz`, 8 bins / 480 Hz apart),
  * guaranteeing zero inter-tone spectral leakage in the Goertzel detector.
  */
-object UhfAcousticModem {
+object UltrasonicAcousticModem {
     const val SAMPLE_RATE: Int = 44_100
     const val SYMBOL_SAMPLES: Int = 735 // Exact 16.67 ms at 44100 Hz -> 60 Hz DFT bin spacing
     const val MAX_CHUNK_BYTES: Int = 48
@@ -33,11 +33,11 @@ object UhfAcousticModem {
     private val PREAMBLE_SYMBOLS = intArrayOf(0, 3, 0, 3, 0, 3, 0, 3)
     private val SYNC_SYMBOLS = intArrayOf(1, 2, 3, 0, 2, 1, 0, 3)
 
-    enum class UhfBand(
+    enum class AcousticBand(
         val freqsHz: DoubleArray,
         val symbolSamples: Int = SYMBOL_SAMPLES
     ) {
-        UHF_NEAR_ULTRASONIC(doubleArrayOf(18_000.0, 18_480.0, 18_960.0, 19_440.0), SYMBOL_SAMPLES),
+        NEAR_ULTRASONIC(doubleArrayOf(18_000.0, 18_480.0, 18_960.0, 19_440.0), SYMBOL_SAMPLES),
         AUDIBLE_FALLBACK(doubleArrayOf(2_760.0, 3_240.0, 3_720.0, 4_200.0), SYMBOL_SAMPLES),
         /**
          * PSTN / VoLTE / AMR-NB phone-call voice band (300–3,400 Hz).
@@ -106,7 +106,7 @@ object UhfAcousticModem {
     fun modulatePacket(
         type: PacketType,
         payload: ByteArray,
-        band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC,
+        band: AcousticBand = AcousticBand.NEAR_ULTRASONIC,
         packetId: Int = 1
     ): List<ShortArray> {
         val id = ((packetId - 1) and 0x7F) + 1
@@ -125,7 +125,7 @@ object UhfAcousticModem {
         val totalChunks = ((payload.size + MAX_CHUNK_BYTES - 1) / MAX_CHUNK_BYTES)
             .coerceIn(1, MAX_TOTAL_CHUNKS)
         require(payload.size <= MAX_TOTAL_CHUNKS * MAX_CHUNK_BYTES) {
-            "UHF payload too large (${payload.size} bytes, max ${MAX_TOTAL_CHUNKS * MAX_CHUNK_BYTES})"
+            "Acoustic payload too large (${payload.size} bytes, max ${MAX_TOTAL_CHUNKS * MAX_CHUNK_BYTES})"
         }
         return (0 until totalChunks).map { idx ->
             val start = idx * MAX_CHUNK_BYTES
@@ -143,7 +143,7 @@ object UhfAcousticModem {
 
     fun modulateAck(
         packetId: Int,
-        band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC
+        band: AcousticBand = AcousticBand.NEAR_ULTRASONIC
     ): ShortArray = modulateSingleFrame(
         type = PacketType.ACK,
         packetId = ((packetId - 1) and 0x7F) + 1,
@@ -159,7 +159,7 @@ object UhfAcousticModem {
         chunkIndex: Int,
         totalChunks: Int,
         chunkPayload: ByteArray,
-        band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC
+        band: AcousticBand = AcousticBand.NEAR_ULTRASONIC
     ): ShortArray {
         require(chunkPayload.size <= MAX_CHUNK_BYTES) { "Chunk payload exceeds $MAX_CHUNK_BYTES bytes" }
         require(totalChunks in 1..MAX_TOTAL_CHUNKS) { "Invalid totalChunks: $totalChunks" }
@@ -230,7 +230,7 @@ object UhfAcousticModem {
         return crc and 0xFFFF
     }
 
-    fun demodulateBuffer(samples: ShortArray, band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC): List<DecodedFrame> {
+    fun demodulateBuffer(samples: ShortArray, band: AcousticBand = AcousticBand.NEAR_ULTRASONIC): List<DecodedFrame> {
         val demod = StreamDemodulator(band)
         val frames = mutableListOf<DecodedFrame>()
         // Feed one-second slices so the streaming buffer's retention cap never drops earlier audio.
@@ -245,7 +245,7 @@ object UhfAcousticModem {
     }
 
     class StreamDemodulator(
-        val band: UhfBand = UhfBand.UHF_NEAR_ULTRASONIC
+        val band: AcousticBand = AcousticBand.NEAR_ULTRASONIC
     ) {
         private val symSamples = band.symbolSamples
         private val coeffs = DoubleArray(4) { i ->

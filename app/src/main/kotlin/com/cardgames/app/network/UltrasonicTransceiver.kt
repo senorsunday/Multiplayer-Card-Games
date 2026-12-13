@@ -9,7 +9,7 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
-import com.cardgames.core.protocol.UhfAcousticModem
+import com.cardgames.core.protocol.UltrasonicAcousticModem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
-data class UhfTransceiverStatus(
+data class UltrasonicTransceiverStatus(
     val isListening: Boolean = false,
     val isTransmitting: Boolean = false,
     val signalLevel: Float = 0f,
@@ -39,21 +39,21 @@ data class UhfTransceiverStatus(
 )
 
 /**
- * Real Android audio transceiver for UHF near-ultrasonic (`18.0–19.44 kHz`), audible fallback
+ * Real Android audio transceiver for near-ultrasonic (`18.0–19.44 kHz`), audible fallback
  * (`2.76–4.20 kHz`), and narrowband phone-call voice (`780–2,400 Hz`) game joining and turn sync.
  */
-class UhfTransceiver(
+class UltrasonicTransceiver(
     private val context: Context,
     private val scope: CoroutineScope
 ) {
-    private val _status = MutableStateFlow(UhfTransceiverStatus())
-    val status: StateFlow<UhfTransceiverStatus> = _status.asStateFlow()
+    private val _status = MutableStateFlow(UltrasonicTransceiverStatus())
+    val status: StateFlow<UltrasonicTransceiverStatus> = _status.asStateFlow()
 
     private val packetCounter = AtomicInteger(1 + java.security.SecureRandom().nextInt(254))
     private val listenGeneration = AtomicInteger(0)
     @Volatile private var lastAckedPacketId: Int = -1
     @Volatile private var activeRecorder: AudioRecord? = null
-    /** Playbacks (packet or ACK) currently using the speaker; [UhfTransceiverStatus.isTransmitting] while > 0. */
+    /** Playbacks (packet or ACK) currently using the speaker; [UltrasonicTransceiverStatus.isTransmitting] while > 0. */
     private val activePlaybacks = AtomicInteger(0)
     private var listenJob: Job? = null
     private var transmitJob: Job? = null
@@ -86,8 +86,8 @@ class UhfTransceiver(
     }
 
     fun startListening(
-        band: UhfAcousticModem.UhfBand,
-        onPacketReceived: (UhfAcousticModem.DecodedPacket) -> Unit
+        band: UltrasonicAcousticModem.AcousticBand,
+        onPacketReceived: (UltrasonicAcousticModem.DecodedPacket) -> Unit
     ) {
         stopListening()
         if (!hasRecordAudioPermission()) {
@@ -95,7 +95,7 @@ class UhfTransceiver(
             return
         }
         val gen = listenGeneration.incrementAndGet()
-        val demod = UhfAcousticModem.StreamDemodulator(band)
+        val demod = UltrasonicAcousticModem.StreamDemodulator(band)
         _status.update {
             it.copy(
                 isListening = true,
@@ -110,7 +110,7 @@ class UhfTransceiver(
             // Packet deliveries are children of this listen job, so stopListening() cancels queued ones.
             val listenScope: CoroutineScope = this
             val minBuf = AudioRecord.getMinBufferSize(
-                UhfAcousticModem.SAMPLE_RATE,
+                UltrasonicAcousticModem.SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT
             ).coerceAtLeast(4096)
@@ -146,7 +146,7 @@ class UhfTransceiver(
                             length = n,
                             onPacket = { packet ->
                                 if (listenGeneration.get() != gen) return@feed
-                                if (packet.type == UhfAcousticModem.PacketType.ACK) {
+                                if (packet.type == UltrasonicAcousticModem.PacketType.ACK) {
                                     lastAckedPacketId = packet.packetId
                                 }
                                 listenScope.launch(Dispatchers.Main) {
@@ -224,10 +224,10 @@ class UhfTransceiver(
      * while this transceiver is listening; with capture off the send is explicitly unacknowledged.
      */
     fun transmitPacket(
-        type: UhfAcousticModem.PacketType,
+        type: UltrasonicAcousticModem.PacketType,
         payload: ByteArray,
-        band: UhfAcousticModem.UhfBand,
-        maxAttempts: Int = if (band == UhfAcousticModem.UhfBand.NARROWBAND_VOICE) 2 else 1,
+        band: UltrasonicAcousticModem.AcousticBand,
+        maxAttempts: Int = if (band == UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) 2 else 1,
         onComplete: (Boolean) -> Unit = {}
     ) {
         transmitJob?.cancel()
@@ -237,7 +237,7 @@ class UhfTransceiver(
         val canObserveAck = _status.value.isListening
         transmitJob = scope.launch(Dispatchers.Default) {
             val bursts = runCatching {
-                UhfAcousticModem.modulatePacket(type, payload, band, packetId = id)
+                UltrasonicAcousticModem.modulatePacket(type, payload, band, packetId = id)
             }.getOrNull()
             if (bursts == null) {
                 _status.update { it.copy(lastError = "Payload too large for acoustic transfer") }
@@ -267,7 +267,7 @@ class UhfTransceiver(
                             _status.update { it.copy(transmitChunkIndex = idx + 1) }
                             playPcmBurst(burst)
                             if (idx < bursts.lastIndex) {
-                                delay(if (band == UhfAcousticModem.UhfBand.NARROWBAND_VOICE) 180L else 120L)
+                                delay(if (band == UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) 180L else 120L)
                             }
                         }
                     } finally {
@@ -296,9 +296,9 @@ class UhfTransceiver(
     }
 
     /** Receive window after playback: the peer's full ACK burst plus turnaround time. */
-    private fun ackWindowMs(packetId: Int, band: UhfAcousticModem.UhfBand): Long {
-        val ackSamples = runCatching { UhfAcousticModem.modulateAck(packetId, band).size }.getOrDefault(0)
-        val ackDurationMs = ackSamples.toLong() * 1000L / UhfAcousticModem.SAMPLE_RATE
+    private fun ackWindowMs(packetId: Int, band: UltrasonicAcousticModem.AcousticBand): Long {
+        val ackSamples = runCatching { UltrasonicAcousticModem.modulateAck(packetId, band).size }.getOrDefault(0)
+        val ackDurationMs = ackSamples.toLong() * 1000L / UltrasonicAcousticModem.SAMPLE_RATE
         return ackDurationMs + ACK_TURNAROUND_MS
     }
 
@@ -317,7 +317,7 @@ class UhfTransceiver(
      */
     private val ACK_WAIT_FOR_SPEAKER_MS = 10_000L
 
-    fun transmitAck(packetId: Int, band: UhfAcousticModem.UhfBand, onComplete: (played: Boolean) -> Unit = {}) {
+    fun transmitAck(packetId: Int, band: UltrasonicAcousticModem.AcousticBand, onComplete: (played: Boolean) -> Unit = {}) {
         ackJob?.cancel()
         ackJob = scope.launch(Dispatchers.Default) {
             var played = false
@@ -332,7 +332,7 @@ class UhfTransceiver(
                     _status.update { it.copy(lastError = "Couldn't reply: the speaker is busy") }
                     return@launch
                 }
-                val burst = UhfAcousticModem.modulateAck(packetId, band)
+                val burst = UltrasonicAcousticModem.modulateAck(packetId, band)
                 beginPlayback()
                 try {
                     playPcmBurst(burst)
@@ -358,7 +358,7 @@ class UhfTransceiver(
         ackJob = null
         // A cancelled burst still holds the speaker until its track is released (endPlayback runs
         // then), so keep the speaker marked busy while any playback is still winding down.
-        synchronized(playbackLock) { _status.value = UhfTransceiverStatus(isTransmitting = activePlaybacks.get() > 0) }
+        synchronized(playbackLock) { _status.value = UltrasonicTransceiverStatus(isTransmitting = activePlaybacks.get() > 0) }
     }
 
     private fun createBestAudioRecord(bufferBytes: Int): AudioRecord? {
@@ -373,7 +373,7 @@ class UhfTransceiver(
                 @Suppress("MissingPermission")
                 AudioRecord(
                     source,
-                    UhfAcousticModem.SAMPLE_RATE,
+                    UltrasonicAcousticModem.SAMPLE_RATE,
                     AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT,
                     bufferBytes
@@ -388,7 +388,7 @@ class UhfTransceiver(
     private suspend fun playPcmBurst(samples: ShortArray) {
         val byteLen = samples.size * 2
         val minBuf = AudioTrack.getMinBufferSize(
-            UhfAcousticModem.SAMPLE_RATE,
+            UltrasonicAcousticModem.SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
         ).coerceAtLeast(4096)
@@ -403,7 +403,7 @@ class UhfTransceiver(
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(UhfAcousticModem.SAMPLE_RATE)
+                    .setSampleRate(UltrasonicAcousticModem.SAMPLE_RATE)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
             )
@@ -438,7 +438,7 @@ class UhfTransceiver(
                     }
                 }
             }
-            val durationMs = (byteLen.toLong() * 1000L) / (UhfAcousticModem.SAMPLE_RATE * 2L)
+            val durationMs = (byteLen.toLong() * 1000L) / (UltrasonicAcousticModem.SAMPLE_RATE * 2L)
             delay(minOf(250L, durationMs.coerceAtLeast(40L)))
         } finally {
             runCatching { track.stop() }
