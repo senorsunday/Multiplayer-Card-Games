@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d أوراق",
     "goFishBooksTitle": "الكتب",
     "unitPtsShort": "نقطة",
-    "unitWins": "انتصارات"
+    "unitWins": "انتصارات",
+    "passDirectionLeft": "إلى اليسار",
+    "passDirectionRight": "إلى اليمين",
+    "passDirectionAcross": "إلى المقابل",
+    "contractNoTricks": "بلا أكلات",
+    "contractNoHearts": "بلا قلوب",
+    "contractNoDiamonds": "بلا ديناري",
+    "contractNoQueens": "بلا بنات",
+    "contractNoMen": "بلا أولاد وشيوخ",
+    "contractNoKingHearts": "بلا شيخ الكبة",
+    "contractNoLastTwo": "بلا آخر أكلتين",
+    "contractTrumps": "الحكم",
+    "contractTrumpsRoundFormat": "جولة الحكم %d",
+    "contractDominoSevens": "الدومينو / السبعات",
+    "contractTrix": "تريكس"
   },
   "ui": {
     "adventurousTitle": "الرزم المغامِرة وقواعد الفوضى",

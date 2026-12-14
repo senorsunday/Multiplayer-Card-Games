@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d 枚",
     "goFishBooksTitle": "ブック",
     "unitPtsShort": "点",
-    "unitWins": "勝"
+    "unitWins": "勝",
+    "passDirectionLeft": "左",
+    "passDirectionRight": "右",
+    "passDirectionAcross": "対面",
+    "contractNoTricks": "ノートリック",
+    "contractNoHearts": "ノーハート",
+    "contractNoDiamonds": "ノーダイヤ",
+    "contractNoQueens": "ノークイーン",
+    "contractNoMen": "ノージャック＆キング",
+    "contractNoKingHearts": "ノーハートキング",
+    "contractNoLastTwo": "ノーラスト2トリック",
+    "contractTrumps": "切り札",
+    "contractTrumpsRoundFormat": "切り札ラウンド %d",
+    "contractDominoSevens": "七並べ / ドミノ",
+    "contractTrix": "トリックス"
   },
   "ui": {
     "adventurousTitle": "実験デック・カオスルール",

@@ -264,6 +264,8 @@ class TableMatchController(
         data class Preset(val presetId: String, val fallback: String) : LogArg()
         data class ActionKey(val key: String) : LogArg()
         data class ResultUnit(val canonicalUnit: String) : LogArg()
+        data class PassDirection(val canonicalDirection: String) : LogArg()
+        data class CompendiumContractName(val contractId: String, val fallback: String) : LogArg()
     }
 
     private sealed class LogEntry {
@@ -949,7 +951,7 @@ class TableMatchController(
                         offset = offset,
                         activeSeatIndex = 0
                     )
-                    logKey("dealHeartsPassStartedFormat", dealNumber, presetArg, dirLabel)
+                    logKey("dealHeartsPassStartedFormat", dealNumber, presetArg, LogArg.PassDirection(dirLabel))
                 } else {
                     trickState = TrickTakingEngine.createDeal(ruleset, n, shuffled, dealerSeatIndex = dealerSeat)
                     val trumpArg: Any = trickState?.trumpSuit?.let { LogArg.Suit(it) } ?: LogArg.Suit("NONE")
@@ -1204,7 +1206,7 @@ class TableMatchController(
             )
             trickState = TrickTakingEngine.createDeal(subRules, seats.size, pendingCompendiumDeck, dealerSeatIndex = dealerSeat)
         }
-        logKey("contractSelectedFormat", dealNumber, chosen.label)
+        logKey("contractSelectedFormat", dealNumber, LogArg.CompendiumContractName(chosen.id, chosen.label))
     }
 
     fun confirmPassAndPlayHandoff() {
@@ -1285,11 +1287,11 @@ class TableMatchController(
                         return PlayResult(false, "Select exactly 3 cards to pass ${prevPass.directionLabel}.")
                     }
                     val nextPass = HeartsPassSubEngine.submitPass(prevPass, seatIndex, cards)
-                    logKey("heartsPassSelectedFormat", LogArg.Seat(seatIndex), prevPass.directionLabel)
+                    logKey("heartsPassSelectedFormat", LogArg.Seat(seatIndex), LogArg.PassDirection(prevPass.directionLabel))
                     if (nextPass.allSubmitted) {
                         trickState = HeartsPassSubEngine.executePassToTrickDeal(nextPass)
                         heartsPassState = null
-                        logKey("heartsPassesExchangedFormat", prevPass.directionLabel, LogArg.Seat(trickState!!.activeSeatIndex))
+                        logKey("heartsPassesExchangedFormat", LogArg.PassDirection(prevPass.directionLabel), LogArg.Seat(trickState!!.activeSeatIndex))
                         emitPopup("Cards Passed ${prevPass.directionLabel}", "${seatName(trickState!!.activeSeatIndex)} holds 2♣ and leads Trick 1.")
                     } else {
                         heartsPassState = nextPass
@@ -4096,6 +4098,31 @@ class TableMatchController(
         else -> GameplayLocalization.action("trucoCallValeCuatroMax", loc)
     }
 
+    private fun resolvePassDirection(canonicalDirection: String, loc: String): String = when (canonicalDirection) {
+        "Left" -> GameplayLocalization.tableUi("passDirectionLeft", loc)
+        "Right" -> GameplayLocalization.tableUi("passDirectionRight", loc)
+        "Across" -> GameplayLocalization.tableUi("passDirectionAcross", loc)
+        else -> canonicalDirection
+    }
+
+    private fun resolveCompendiumContract(contractId: String, fallback: String, loc: String): String = when {
+        contractId == "no-tricks" -> GameplayLocalization.tableUi("contractNoTricks", loc)
+        contractId == "no-hearts" -> GameplayLocalization.tableUi("contractNoHearts", loc)
+        contractId == "no-diamonds" -> GameplayLocalization.tableUi("contractNoDiamonds", loc)
+        contractId == "no-queens" -> GameplayLocalization.tableUi("contractNoQueens", loc)
+        contractId == "no-men" -> GameplayLocalization.tableUi("contractNoMen", loc)
+        contractId == "no-king-hearts" -> GameplayLocalization.tableUi("contractNoKingHearts", loc)
+        contractId == "no-last-two" -> GameplayLocalization.tableUi("contractNoLastTwo", loc)
+        contractId == "trumps" -> GameplayLocalization.tableUi("contractTrumps", loc)
+        contractId.startsWith("trumps-") -> {
+            val round = contractId.removePrefix("trumps-").toIntOrNull()
+            if (round != null) GameplayLocalization.tableUi("contractTrumpsRoundFormat", loc, round) else fallback
+        }
+        contractId == "domino-sevens" -> GameplayLocalization.tableUi("contractDominoSevens", loc)
+        contractId == "trix" -> GameplayLocalization.tableUi("contractTrix", loc)
+        else -> fallback
+    }
+
     private fun resolveLogArg(arg: LogArg, loc: String): Any = when (arg) {
         is LogArg.Literal -> arg.value
         is LogArg.Seat -> seatName(arg.seatIndex)
@@ -4103,6 +4130,8 @@ class TableMatchController(
         is LogArg.Preset -> CatalogLocalizationRegistry.resolvePreset(arg.presetId, loc)?.displayName ?: arg.fallback
         is LogArg.ActionKey -> GameplayLocalization.action(arg.key, loc)
         is LogArg.ResultUnit -> resolveResultUnit(arg.canonicalUnit, loc)
+        is LogArg.PassDirection -> resolvePassDirection(arg.canonicalDirection, loc)
+        is LogArg.CompendiumContractName -> resolveCompendiumContract(arg.contractId, arg.fallback, loc)
     }
 
     private fun formatGoFishEvent(event: GoFishEvent, loc: String): String = when (event) {

@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d carte",
     "goFishBooksTitle": "Libri",
     "unitPtsShort": "pt",
-    "unitWins": "vittorie"
+    "unitWins": "vittorie",
+    "passDirectionLeft": "A sinistra",
+    "passDirectionRight": "A destra",
+    "passDirectionAcross": "Di fronte",
+    "contractNoTricks": "Senza prese",
+    "contractNoHearts": "Senza cuori",
+    "contractNoDiamonds": "Senza quadri",
+    "contractNoQueens": "Senza donne",
+    "contractNoMen": "Senza fanti e re",
+    "contractNoKingHearts": "Senza re di cuori",
+    "contractNoLastTwo": "Senza le ultime due prese",
+    "contractTrumps": "Briscola",
+    "contractTrumpsRoundFormat": "Mano di briscola %d",
+    "contractDominoSevens": "Domino / Sette",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Mazzi avanzati e regole caos",

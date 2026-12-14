@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d cartes",
     "goFishBooksTitle": "Familles",
     "unitPtsShort": "pts",
-    "unitWins": "victoires"
+    "unitWins": "victoires",
+    "passDirectionLeft": "À gauche",
+    "passDirectionRight": "À droite",
+    "passDirectionAcross": "En face",
+    "contractNoTricks": "Sans plis",
+    "contractNoHearts": "Sans cœurs",
+    "contractNoDiamonds": "Sans carreaux",
+    "contractNoQueens": "Sans dames",
+    "contractNoMen": "Sans valets ni rois",
+    "contractNoKingHearts": "Sans roi de cœur",
+    "contractNoLastTwo": "Sans les deux derniers plis",
+    "contractTrumps": "Atout",
+    "contractTrumpsRoundFormat": "Atout manche %d",
+    "contractDominoSevens": "Réussite / Sept",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Paquets avancés et chaos",

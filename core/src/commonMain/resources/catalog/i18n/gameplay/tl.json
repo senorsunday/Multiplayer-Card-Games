@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d baraha",
     "goFishBooksTitle": "Mga libro",
     "unitPtsShort": "pts",
-    "unitWins": "panalo"
+    "unitWins": "panalo",
+    "passDirectionLeft": "Kaliwa",
+    "passDirectionRight": "Kanan",
+    "passDirectionAcross": "Kaharap",
+    "contractNoTricks": "Walang Trick",
+    "contractNoHearts": "Walang Puso",
+    "contractNoDiamonds": "Walang Diyamante",
+    "contractNoQueens": "Walang Reyna",
+    "contractNoMen": "Walang Jack at Hari",
+    "contractNoKingHearts": "Walang Hari ng Puso",
+    "contractNoLastTwo": "Walang Huling Dalawang Trick",
+    "contractTrumps": "Trump",
+    "contractTrumpsRoundFormat": "Trump Round %d",
+    "contractDominoSevens": "Domino / Sevens",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Kakaibang Deck at Chaos Rules",

@@ -1188,4 +1188,42 @@ class IssuesSixAndTwelveFixesTest {
         assertTrue("Trash tutorial must mention final turn before reveal", allTutorialText.contains("one final turn", ignoreCase = true))
         assertTrue("Trash tutorial must mention matching column cancellation", allTutorialText.contains("cancels to 0", ignoreCase = true))
     }
+
+    @Test
+    fun heartsPassDirectionAndCompendiumContractLogsLocalizePerSnapshotLocale() {
+        // 1. Hearts pass direction translates in deal-start, selection, and exchange logs
+        val hearts = requireNotNull(registry.getPreset("hearts"))
+        val heartsSeats = (0 until 4).map { idx -> Seat(idx, "h-$idx", if (idx == 0) "Alice" else "Bot $idx", isAi = idx > 0) }
+        val heartsCtrl = TableMatchController("hearts-pass-i18n", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, heartsSeats, explicitInitialSeed = 5L)
+        val frDealStartLogs = heartsCtrl.snapshot(0, localeTag = "fr").recentLog
+        assertTrue("French Hearts deal-start log must translate Left -> À gauche: $frDealStartLogs", frDealStartLogs.any { it.contains("À gauche") })
+        assertFalse("French Hearts deal-start log must not contain English 'Left': $frDealStartLogs", frDealStartLogs.any { it.contains("Left") })
+        val hand0 = heartsCtrl.snapshot(0, localeTag = "fr").handCards.take(3)
+        assertTrue(heartsCtrl.playSelectedCards(0, hand0))
+        val frSelectedLogs = heartsCtrl.snapshot(0, localeTag = "fr").recentLog
+        assertTrue("French Hearts pass-selected log must translate Left -> À gauche: $frSelectedLogs", frSelectedLogs.count { it.contains("À gauche") } >= 2)
+        assertFalse("French Hearts pass-selected log must not contain English 'Left': $frSelectedLogs", frSelectedLogs.any { it.contains("Left") })
+        var guard = 0
+        while (heartsCtrl.currentPhase() == TablePhase.PASSING && guard++ < 10) {
+            heartsCtrl.stepAiTurnIfNeeded()
+        }
+        assertEquals(TablePhase.PLAYING, heartsCtrl.currentPhase())
+        val frExchangedLogs = heartsCtrl.snapshot(0, localeTag = "fr").recentLog
+        assertTrue("French Hearts exchange logs must translate Left -> À gauche: $frExchangedLogs", frExchangedLogs.count { it.contains("À gauche") } >= 5)
+        assertFalse("French Hearts logs must not contain English 'Left': $frExchangedLogs", frExchangedLogs.any { it.contains("Left") })
+        val enExchangedLogs = heartsCtrl.snapshot(0, localeTag = "en").recentLog
+        assertTrue("English Hearts logs must render 'Left': $enExchangedLogs", enExchangedLogs.any { it.contains("Left") })
+
+        // 2. Barbu Compendium selected contract translates in log while keeping canonical ID for selection
+        val barbu = requireNotNull(registry.getPreset("barbu"))
+        val barbuSeats = (0 until 4).map { idx -> Seat(idx, "b-$idx", if (idx == 0) "Alice" else "Bot $idx", isAi = false) }
+        val barbuCtrl = TableMatchController("barbu-contract-i18n", barbu, barbu.defaultRuleset, PlayMode.PASS_AND_PLAY, barbuSeats, explicitInitialSeed = 9L)
+        val chooser = barbuCtrl.snapshot().activeSeatIndex
+        assertTrue(barbuCtrl.triggerAction(chooser, "CONTRACT_no-hearts"))
+        val frBarbuLogs = barbuCtrl.snapshot(chooser, localeTag = "fr").recentLog
+        assertTrue("French Barbu contract log must contain 'Sans cœurs': $frBarbuLogs", frBarbuLogs.any { it.contains("Sans cœurs") })
+        assertFalse("French Barbu contract log must not contain English 'No Hearts': $frBarbuLogs", frBarbuLogs.any { it.contains("No Hearts") })
+        val enBarbuLogs = barbuCtrl.snapshot(chooser, localeTag = "en").recentLog
+        assertTrue("English Barbu contract log must contain 'No Hearts': $enBarbuLogs", enBarbuLogs.any { it.contains("No Hearts") })
+    }
 }

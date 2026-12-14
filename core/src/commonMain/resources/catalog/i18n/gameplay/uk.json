@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d карт",
     "goFishBooksTitle": "Книжки",
     "unitPtsShort": "очок",
-    "unitWins": "перемог"
+    "unitWins": "перемог",
+    "passDirectionLeft": "Ліворуч",
+    "passDirectionRight": "Праворуч",
+    "passDirectionAcross": "Навпроти",
+    "contractNoTricks": "Без взяток",
+    "contractNoHearts": "Без чирв",
+    "contractNoDiamonds": "Без бубен",
+    "contractNoQueens": "Без дам",
+    "contractNoMen": "Без валетів і королів",
+    "contractNoKingHearts": "Без чирвового короля",
+    "contractNoLastTwo": "Без останніх двох взяток",
+    "contractTrumps": "Козирі",
+    "contractTrumpsRoundFormat": "Козирний раунд %d",
+    "contractDominoSevens": "Доміно / Сімки",
+    "contractTrix": "Трікс"
   },
   "ui": {
     "adventurousTitle": "Експериментальні колоди та хаос-правила",

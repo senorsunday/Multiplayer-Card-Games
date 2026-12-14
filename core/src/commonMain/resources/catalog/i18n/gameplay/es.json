@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d cartas",
     "goFishBooksTitle": "Libros",
     "unitPtsShort": "pts",
-    "unitWins": "victorias"
+    "unitWins": "victorias",
+    "passDirectionLeft": "Izquierda",
+    "passDirectionRight": "Derecha",
+    "passDirectionAcross": "Al frente",
+    "contractNoTricks": "Sin bazas",
+    "contractNoHearts": "Sin corazones",
+    "contractNoDiamonds": "Sin diamantes",
+    "contractNoQueens": "Sin reinas",
+    "contractNoMen": "Sin jotas y reyes",
+    "contractNoKingHearts": "Sin rey de corazones",
+    "contractNoLastTwo": "Sin las dos últimas bazas",
+    "contractTrumps": "Triunfos",
+    "contractTrumpsRoundFormat": "Ronda de triunfos %d",
+    "contractDominoSevens": "Dominó / Sietes",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Barajas avanzadas y caos",

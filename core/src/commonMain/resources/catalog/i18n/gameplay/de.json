@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d Karten",
     "goFishBooksTitle": "Quartette",
     "unitPtsShort": "Pkt.",
-    "unitWins": "Siege"
+    "unitWins": "Siege",
+    "passDirectionLeft": "Links",
+    "passDirectionRight": "Rechts",
+    "passDirectionAcross": "Gegenüber",
+    "contractNoTricks": "Keine Stiche",
+    "contractNoHearts": "Keine Herzen",
+    "contractNoDiamonds": "Keine Karos",
+    "contractNoQueens": "Keine Damen",
+    "contractNoMen": "Keine Buben & Könige",
+    "contractNoKingHearts": "Kein Herzkönig",
+    "contractNoLastTwo": "Keine letzten zwei Stiche",
+    "contractTrumps": "Trumpf",
+    "contractTrumpsRoundFormat": "Trumpfrunde %d",
+    "contractDominoSevens": "Domino / Siebener",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Experimentelle Decks & Chaos-Regeln",

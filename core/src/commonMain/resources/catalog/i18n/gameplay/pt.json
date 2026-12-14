@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d cartas",
     "goFishBooksTitle": "Livros",
     "unitPtsShort": "pts",
-    "unitWins": "vitórias"
+    "unitWins": "vitórias",
+    "passDirectionLeft": "Esquerda",
+    "passDirectionRight": "Direita",
+    "passDirectionAcross": "À frente",
+    "contractNoTricks": "Sem vazas",
+    "contractNoHearts": "Sem copas",
+    "contractNoDiamonds": "Sem ouros",
+    "contractNoQueens": "Sem damas",
+    "contractNoMen": "Sem valetes e reis",
+    "contractNoKingHearts": "Sem rei de copas",
+    "contractNoLastTwo": "Sem as duas últimas vazas",
+    "contractTrumps": "Trunfos",
+    "contractTrumpsRoundFormat": "Rodada de trunfos %d",
+    "contractDominoSevens": "Dominó / Setes",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Baralhos avançados e caos",

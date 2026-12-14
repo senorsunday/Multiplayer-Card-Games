@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d पत्ते",
     "goFishBooksTitle": "बुक",
     "unitPtsShort": "अंक",
-    "unitWins": "जीत"
+    "unitWins": "जीत",
+    "passDirectionLeft": "बाईं ओर",
+    "passDirectionRight": "दाईं ओर",
+    "passDirectionAcross": "सामने",
+    "contractNoTricks": "कोई ट्रिक नहीं",
+    "contractNoHearts": "कोई पान नहीं",
+    "contractNoDiamonds": "कोई ईंट नहीं",
+    "contractNoQueens": "कोई बेगम नहीं",
+    "contractNoMen": "कोई गुलाम और बादशाह नहीं",
+    "contractNoKingHearts": "पान का बादशाह नहीं",
+    "contractNoLastTwo": "अंतिम दो ट्रिक नहीं",
+    "contractTrumps": "तुरुप",
+    "contractTrumpsRoundFormat": "तुरुप दौर %d",
+    "contractDominoSevens": "डोमिनो / सत्ते",
+    "contractTrix": "ट्रिक्स"
   },
   "ui": {
     "adventurousTitle": "रोमांचक गड्डी और विशेष नियम",

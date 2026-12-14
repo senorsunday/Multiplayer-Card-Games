@@ -396,7 +396,21 @@
     "seatCardCountFormat": "%d 張牌",
     "goFishBooksTitle": "成套",
     "unitPtsShort": "分",
-    "unitWins": "勝"
+    "unitWins": "勝",
+    "passDirectionLeft": "左邊",
+    "passDirectionRight": "右邊",
+    "passDirectionAcross": "對面",
+    "contractNoTricks": "唔要墩",
+    "contractNoHearts": "唔要紅心",
+    "contractNoDiamonds": "唔要階磚",
+    "contractNoQueens": "唔要皇后",
+    "contractNoMen": "唔要積同傾",
+    "contractNoKingHearts": "唔要紅心 K",
+    "contractNoLastTwo": "唔要最後兩墩",
+    "contractTrumps": "皇牌",
+    "contractTrumpsRoundFormat": "皇牌第 %d 回合",
+    "contractDominoSevens": "排七 / 骨牌",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "特別牌副同混亂玩法",

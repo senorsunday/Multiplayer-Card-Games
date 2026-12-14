@@ -396,7 +396,21 @@
     "seatCardCountFormat": "카드 %d장",
     "goFishBooksTitle": "북",
     "unitPtsShort": "점",
-    "unitWins": "승"
+    "unitWins": "승",
+    "passDirectionLeft": "왼쪽",
+    "passDirectionRight": "오른쪽",
+    "passDirectionAcross": "맞은편",
+    "contractNoTricks": "노 트릭",
+    "contractNoHearts": "노 하트",
+    "contractNoDiamonds": "노 다이아몬드",
+    "contractNoQueens": "노 퀸",
+    "contractNoMen": "노 잭 & 킹",
+    "contractNoKingHearts": "노 하트 킹",
+    "contractNoLastTwo": "노 마지막 2트릭",
+    "contractTrumps": "으뜸패",
+    "contractTrumpsRoundFormat": "으뜸패 라운드 %d",
+    "contractDominoSevens": "도미노 / 세븐스",
+    "contractTrix": "트릭스"
   },
   "ui": {
     "adventurousTitle": "변형 덱 및 카오스 규칙",

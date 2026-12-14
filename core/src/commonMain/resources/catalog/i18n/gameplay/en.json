@@ -395,7 +395,21 @@
     "seatCardCountFormat": "%d cards",
     "goFishBooksTitle": "Books",
     "unitPtsShort": "pts",
-    "unitWins": "wins"
+    "unitWins": "wins",
+    "passDirectionLeft": "Left",
+    "passDirectionRight": "Right",
+    "passDirectionAcross": "Across",
+    "contractNoTricks": "No Tricks",
+    "contractNoHearts": "No Hearts",
+    "contractNoDiamonds": "No Diamonds",
+    "contractNoQueens": "No Queens",
+    "contractNoMen": "No Jacks & Kings",
+    "contractNoKingHearts": "No King of Hearts",
+    "contractNoLastTwo": "No Last Two Tricks",
+    "contractTrumps": "Trumps",
+    "contractTrumpsRoundFormat": "Trumps Round %d",
+    "contractDominoSevens": "Domino / Sevens",
+    "contractTrix": "Trix"
   },
   "ui": {
     "adventurousTitle": "Adventurous Deck & Chaos Rules",
