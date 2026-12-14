@@ -142,12 +142,10 @@ internal object LanSignedHandshake {
         if (pipeIdx <= 0) return null
         val remotePubEncoded = remotePubWire.substring(0, pipeIdx)
         val remoteSigHex = remotePubWire.substring(pipeIdx + 1)
-        if (remotePubEncoded.isBlank() ||
-            remotePubEncoded != remotePubEncoded.trim() ||
-            remotePubEncoded == connPubEncoded ||
-            remoteSigHex != remoteSigHex.trim() ||
-            remoteSigHex.length != 128
-        ) {
+        if (remotePubEncoded.isBlank() || remotePubEncoded != remotePubEncoded.trim() || remotePubEncoded == connPubEncoded) {
+            return null
+        }
+        if (remoteSigHex != remoteSigHex.trim() || remoteSigHex.length != 128) {
             return null
         }
 
@@ -258,7 +256,8 @@ class LanSocketTransport(
         val peerId: String,
         val socket: Socket,
         val output: DataOutputStream,
-        val key: SecretKey
+        val key: SecretKey,
+        val safetyCode: String
     ) {
         /** Next outbound frame sequence (0 is the key confirmation); only touched by [writer]. */
         var nextSendSeq = 1L
@@ -273,7 +272,6 @@ class LanSocketTransport(
     }
 
     private val peerConnections = ConcurrentHashMap<String, LanConnection>()
-    private val peerSafetyCodes = ConcurrentHashMap<String, String>()
     /** Sockets still in the handshake, so [stopAll] can close them too. */
     private val pendingSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
     /** Bumped by [stopAll]; handshakes that started in an older lifecycle never register. */
@@ -293,7 +291,7 @@ class LanSocketTransport(
         get() = serverSocket?.localPort ?: 0
 
     /** Returns the 6-digit Short Authentication String (`XXX-XXX`) for an authenticated LAN peer, if connected. */
-    fun safetyCodeForPeer(peerId: String): String? = peerSafetyCodes[peerId]
+    fun safetyCodeForPeer(peerId: String): String? = peerConnections[peerId]?.safetyCode
 
     @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
@@ -599,7 +597,7 @@ class LanSocketTransport(
 
                     // Atomically enforce max peers ceiling, prevent hijacking an already-connected live peerId,
                     // and refuse registration once stopAll() has ended this lifecycle.
-                    val connection = LanConnection(peerId, socket, output, sharedKey)
+                    val connection = LanConnection(peerId, socket, output, sharedKey, handshake.safetyCode)
                     val registered = synchronized(peerRegisterLock) {
                         val existing = peerConnections[peerId]
                         if (!running || lifecycleGeneration.get() != startGeneration) {
@@ -610,7 +608,6 @@ class LanSocketTransport(
                             false
                         } else {
                             peerConnections[peerId] = connection
-                            peerSafetyCodes[peerId] = handshake.safetyCode
                             true
                         }
                     }
@@ -661,11 +658,8 @@ class LanSocketTransport(
                     val dropped = registeredConnection
                     if (dropped != null) {
                         dropped.writer.shutdownNow()
-                        if (peerConnections.remove(dropped.peerId, dropped)) {
-                            peerSafetyCodes.remove(dropped.peerId)
-                            if (running) {
-                                disconnectListener?.invoke(dropped.peerId)
-                            }
+                        if (peerConnections.remove(dropped.peerId, dropped) && running) {
+                            disconnectListener?.invoke(dropped.peerId)
                         }
                     }
                     runCatching { socket.close() }
@@ -745,7 +739,6 @@ class LanSocketTransport(
             running = false
             val current = peerConnections.values.toList()
             peerConnections.clear()
-            peerSafetyCodes.clear()
             current
         }
         lastHostAddress = null

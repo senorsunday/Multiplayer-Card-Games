@@ -57,7 +57,7 @@ class LanSignedHandshakeTest {
             val hPubLen = inp.readInt()
             if (hPubLen in 1..1024) inp.readFully(ByteArray(hPubLen))
             // Block until server closes the connection after rejecting the handshake.
-            while (inp.read() != -1) {}
+            inp.readBytes()
         }
     }
 
@@ -277,7 +277,7 @@ class LanSignedHandshakeTest {
                 out.writeInt(bogusConfirm.size)
                 out.write(bogusConfirm)
                 out.flush()
-                runCatching { while (inp.read() != -1) {} }
+                runCatching { inp.readBytes() }
                 null
             }
         )
@@ -305,7 +305,7 @@ class LanSignedHandshakeTest {
                 out.writeInt(hPub.size)
                 out.write(hPub)
                 out.flush()
-                runCatching { while (inp.read() != -1) {} }
+                runCatching { inp.readBytes() }
                 null
             }
         )
