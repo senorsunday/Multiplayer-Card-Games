@@ -500,8 +500,6 @@ class RemoteRelayTransport(
         peers: List<String>,
         gen: Int = relayGeneration.get()
     ) {
-        activeHostId = hostId
-        activeTopology = topology
         val members = if (topology == "star") peers.toSet() + hostId else peers.toSet()
         val presentPeers = peers.filter { it.isNotBlank() && it != localPeerId }
         val targets = (if (topology == "star") listOf(hostId) else peers)
@@ -512,6 +510,9 @@ class RemoteRelayTransport(
         var departed: List<String> = emptyList()
         synchronized(reconnectDepartureLock) {
             if (closed.get() || relayGeneration.get() != gen) return
+            // Set only for the current socket, so a stale callback can't change the room's Hub or topology.
+            activeHostId = hostId
+            activeTopology = topology
             val lost = peersLostInOutage.filter { it.isNotBlank() && it != localPeerId }
             peersLostInOutage.clear()
             departed = lost.filter { it !in members }
