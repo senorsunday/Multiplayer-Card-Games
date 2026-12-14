@@ -327,6 +327,10 @@ class Pr1bMultiplayerSyncFixesTest {
             // A's link drops; on rejoining, B is listed again but leaves before its key exchange finishes.
             tA.disconnectAllRelayPeers()
             queue.clear()
+            // A room-ready callback from a socket already retired must change nothing: B stays in the
+            // outage history for the real reconciliation below.
+            tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", listOf(aProf.publicKeyHex), gen = -1)
+            assertTrue(departedAtA.isEmpty())
             tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", members)
             assertTrue(departedAtA.isEmpty())
             tA.handlePeerLeft(bProf.publicKeyHex)

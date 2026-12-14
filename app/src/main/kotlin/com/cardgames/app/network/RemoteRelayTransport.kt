@@ -385,7 +385,7 @@ class RemoteRelayTransport(
                     }
                 }.toString())
             },
-            onRoomReady = { code, _, _, _ ->
+            onRoomReady = { code, _, _, _, _ ->
                 lastRoomCode = code
                 onRoomCreated(code)
             },
@@ -414,7 +414,7 @@ class RemoteRelayTransport(
                     put("peerId", localPeerId)
                 }.toString())
             },
-            onRoomReady = { code, hostId, topology, peers ->
+            onRoomReady = { code, hostId, topology, peers, _ ->
                 lastRoomCode = code
                 onJoined(code, hostId, peers)
                 val targets = if (topology == "star") listOf(hostId) else peers
@@ -453,8 +453,10 @@ class RemoteRelayTransport(
                                 }
                             }.toString())
                         },
-                        onRoomReady = { _, hostId, topology, peers ->
-                            handleReconnectRoomReady(hostId, topology, peers)
+                        onRoomReady = { _, hostId, topology, peers, socketGen ->
+                            // The socket's own generation: a callback from a socket retired meanwhile
+                            // must not reconcile state for its replacement.
+                            handleReconnectRoomReady(hostId, topology, peers, socketGen)
                         },
                         onError = { err ->
                             val permanent = err.contains("not found", ignoreCase = true) ||
@@ -687,7 +689,7 @@ class RemoteRelayTransport(
     private fun connectRelay(
         isReconnect: Boolean,
         onOpen: (WebSocket) -> Unit,
-        onRoomReady: (code: String, hostId: String, topology: String, peers: List<String>) -> Unit,
+        onRoomReady: (code: String, hostId: String, topology: String, peers: List<String>, gen: Int) -> Unit,
         onError: (String) -> Unit
     ) {
         val url = settings.signalingServerUrl.trim()
@@ -760,7 +762,7 @@ class RemoteRelayTransport(
                                 currentRoomMembers.addAll(peers.filter { it.isNotBlank() && it != localPeerId })
                             }
                         }
-                        onRoomReady(code, hostId, topology, peers)
+                        onRoomReady(code, hostId, topology, peers, gen)
                     }
 
                     "peer_joined" -> {
