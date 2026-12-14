@@ -908,6 +908,7 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                 }
                 refusal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 hub.joinNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                hub.turnReplyNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
                     Text("Connection log", fontWeight = FontWeight.Bold)

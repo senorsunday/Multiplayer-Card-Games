@@ -259,6 +259,20 @@ message ResyncStateProto {
   repeated DealScoreEntryProto deal_score_ledger = 11; // the most recent 256 deals
   map<int32, int32> spades_bags_by_team = 12; // bags carried into this deal; replay adds its own
   repeated LoanProto loans = 13;              // loans owed at the start of this deal
+  map<int32, sint32> deal_start_scores = 14;  // cumulative scores at the start of this deal
+  CompendiumRestoreStateProto compendium_state = 15; // pre-deal Compendium dealer & contract pools
+}
+
+// Pre-deal Compendium state carried in snapshots and resyncs.
+message CompendiumRestoreStateProto {
+  int32 active_dealer_seat = 1;
+  int32 completed_deals = 2;
+  repeated CompendiumDealerPoolProto dealer_pools = 3;
+}
+
+message CompendiumDealerPoolProto {
+  int32 seat_index = 1;
+  repeated string contract_ids = 2;
 }
 
 // A Play-Chip loan still owed.
@@ -308,8 +322,10 @@ message PausedMatchSnapshotProto {
   sint64 deal_seed = 12;
   repeated string deal_action_history = 13;
   repeated string recent_events = 14;
-  map<int32, int32> spades_bags_by_team = 15; // bags carried into the paused deal
-  repeated LoanProto loans = 16;               // loans owed at the start of the paused deal
+  map<int32, int32> spades_bags_by_team = 15;       // bags carried into the paused deal
+  repeated LoanProto loans = 16;                    // loans owed at the start of the paused deal
+  map<int32, sint32> deal_start_scores_by_seat = 17; // cumulative scores at the start of the paused deal
+  CompendiumRestoreStateProto compendium_state = 18; // pre-deal Compendium dealer & contract pools
 }
 
 message PausedMatchStoreProto {

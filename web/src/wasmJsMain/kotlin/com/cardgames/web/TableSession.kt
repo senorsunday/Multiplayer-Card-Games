@@ -187,6 +187,8 @@ class HubSession(
     /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
     var joinNotice by mutableStateOf<String?>(null)
         private set
+    var turnReplyNotice by mutableStateOf<String?>(null)
+        private set
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
     val rtcOffers = linkedMapOf<Int, String>()
 
@@ -734,11 +736,12 @@ class HubSession(
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
         turnSequence = maxOf(turnSequence + 1, packet.turnSequence + 1)
-        when {
+        turnReplyNotice = when {
             result.awaitingChoice ->
-                joinNotice = "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
+                "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
             !result.turnCompleted ->
-                joinNotice = "${seatName(seat)} still has a move to make — send them a fresh turn code."
+                "${seatName(seat)} still has a move to make — send them a fresh turn code."
+            else -> null
         }
         afterChange(dealChanged = false)
         changed()

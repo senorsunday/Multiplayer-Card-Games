@@ -1370,6 +1370,21 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    val activeRestoreError = state.pausedMatchRestoreError
+                    if (activeRestoreError != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.PLAY)) {
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { viewModel.clearPausedMatchRestoreError() },
+                            title = { Text("Could Not Resume Match") },
+                            text = { Text(activeRestoreError) },
+                            confirmButton = {
+                                Button(onClick = { viewModel.clearPausedMatchRestoreError() }) {
+                                    Text("OK")
+                                }
+                            }
+                        )
+                    }
+
                     val activePermissionNotice = state.permissionNotice
                     if (activePermissionNotice != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.LOBBIES)) {
                         AlertDialog(
