@@ -2839,13 +2839,18 @@ class AppViewModel(
         if (!(controller.dealNumber > 1 || controller.isDealComplete())) return
         if (_uiState.value.roomState.isSpectator) return
         val myPeerId = _uiState.value.profile.publicKeyHex
-        val localSeat = controller.seats.firstOrNull { !it.isAi && it.peerId == myPeerId }
-            ?: if (!controller.playMode.isLiveNetworked) {
-                controller.seats.firstOrNull { it.seatIndex == 0 && !it.isAi }
-            } else {
-                null
-            }
-            ?: return
+        val localSeat = if (controller.isSeatViewMirror) {
+            val snap = controller.snapshot()
+            if (snap.isSpectatorView) return
+            controller.seats.firstOrNull { !it.isAi && it.seatIndex == snap.viewingSeatIndex }
+        } else {
+            controller.seats.firstOrNull { !it.isAi && it.peerId == myPeerId }
+                ?: if (!controller.playMode.isLiveNetworked) {
+                    controller.seats.firstOrNull { it.seatIndex == 0 && !it.isAi }
+                } else {
+                    null
+                }
+        } ?: return
         val localIdx = localSeat.seatIndex
         val myScore = controller.cumulativeScores[localIdx] ?: 0
         val otherScores = controller.cumulativeScores.filterKeys { it != localIdx }.values

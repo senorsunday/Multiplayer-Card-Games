@@ -4,11 +4,14 @@ import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.LocalWebHostServer
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.SeatViews
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.nio.file.Files
+import kotlin.random.Random
 
 class Pr1cdUiAndWebHostFixesTest {
 
@@ -79,6 +82,70 @@ class Pr1cdUiAndWebHostFixesTest {
             val afterLoss = repo.loadStats().byPreset[hearts.id]!!
             assertEquals("Highest score in Hearts must count as a loss", 1, afterLoss.matchesWon)
             assertEquals(1, afterLoss.matchesLost)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun seatViewMirrorResolvesLocalSeatFromViewingSeatIndexForStats() {
+        val dir = Files.createTempDirectory("mcg-pr1cd-mirror-stats").toFile()
+        try {
+            val repo = LocalPersistenceRepository(dir)
+            val vm = AppViewModel(repository = repo)
+            val hearts = vm.registry.getPreset("hearts")!!
+            val hubSeats = listOf(
+                Seat(0, "0".repeat(64), "Host"),
+                Seat(1, "1".repeat(64), "Seat 2"),
+                Seat(2, "a".repeat(64), "Guest Seat 3"),
+                Seat(3, "3".repeat(64), "Seat 4")
+            )
+
+            // Turn-code Seat View strips 64-char keys (shareKeys = false), leaving guest at seat 2.
+            val hubLoss = TableMatchController("m-mirror-loss", hearts, hearts.defaultRuleset, PlayMode.SMS_MMS_RCS, hubSeats, Random(7))
+            hubLoss.startNewDeal(explicitDealNumber = 2)
+            hubLoss.cumulativeScores[0] = 0
+            hubLoss.cumulativeScores[1] = 5
+            hubLoss.cumulativeScores[2] = 20
+            hubLoss.cumulativeScores[3] = 1
+            val guestLossMsg = SeatViews.forSeat(hubLoss, seatIndex = 2, shareKeys = false)
+            val guestLossMirror = SeatViews.guestTable(null, guestLossMsg, PlayMode.SMS_MMS_RCS)
+
+            val screenField = AppViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            val stateFlow = screenField.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<AppUiState>
+            stateFlow.value = stateFlow.value.copy(screen = AppScreen.ActiveTable(guestLossMirror, isNetworked = false))
+            vm.pauseAndExitTable()
+
+            val afterMirrorLoss = repo.loadStats().byPreset[hearts.id]!!
+            assertEquals("Losing guest at seat 2 must NOT be credited with host seat 0's win", 0, afterMirrorLoss.matchesWon)
+            assertEquals(1, afterMirrorLoss.matchesLost)
+
+            // Winning guest at seat 2 should record a WIN.
+            val hubWin = TableMatchController("m-mirror-win", hearts, hearts.defaultRuleset, PlayMode.SMS_MMS_RCS, hubSeats, Random(8))
+            hubWin.startNewDeal(explicitDealNumber = 2)
+            hubWin.cumulativeScores[0] = 20
+            hubWin.cumulativeScores[1] = 5
+            hubWin.cumulativeScores[2] = 0
+            hubWin.cumulativeScores[3] = 1
+            val guestWinMsg = SeatViews.forSeat(hubWin, seatIndex = 2, shareKeys = false)
+            val guestWinMirror = SeatViews.guestTable(null, guestWinMsg, PlayMode.SMS_MMS_RCS)
+            stateFlow.value = stateFlow.value.copy(screen = AppScreen.ActiveTable(guestWinMirror, isNetworked = false))
+            vm.pauseAndExitTable()
+
+            val afterMirrorWin = repo.loadStats().byPreset[hearts.id]!!
+            assertEquals("Winning guest at seat 2 should record a win", 1, afterMirrorWin.matchesWon)
+            assertEquals(1, afterMirrorWin.matchesLost)
+
+            // Spectator mirror must not record any win or loss.
+            val spectatorMsg = SeatViews.forSeat(hubWin, seatIndex = SeatViews.SPECTATOR, shareKeys = false)
+            val spectatorMirror = SeatViews.guestTable(null, spectatorMsg, PlayMode.SMS_MMS_RCS)
+            stateFlow.value = stateFlow.value.copy(screen = AppScreen.ActiveTable(spectatorMirror, isNetworked = false))
+            vm.pauseAndExitTable()
+
+            val afterSpectator = repo.loadStats().byPreset[hearts.id]!!
+            assertEquals("Spectator mirror must not alter wins", 1, afterSpectator.matchesWon)
+            assertEquals("Spectator mirror must not alter losses", 1, afterSpectator.matchesLost)
         } finally {
             dir.deleteRecursively()
         }
