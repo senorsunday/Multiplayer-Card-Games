@@ -713,22 +713,6 @@ class LocalWebHostServer(
         return root
     }
 
-    /**
-     * The short rank the browser prints on a card face. Action cards and Hanafuda tiers keep the part
-     * that tells them apart (Wild vs Wild +4, a month's Bright vs Chaff), which the plain rank loses.
-     */
-    private fun browserRankLabel(c: Card): String {
-        when (c.attr("action")) {
-            "WILD" -> return "W"
-            "WILD_DRAW_4" -> return "W+4"
-            "SKIP" -> return "⊘"
-            "REVERSE" -> return "⇄"
-            "DRAW_2" -> return "+2"
-        }
-        if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48) return c.code.removePrefix("M")
-        return c.code.takeWhile { it.isLetterOrDigit() }.ifBlank { c.rank.toString() }
-    }
-
     private fun cardsToJson(cards: List<Card>): JSONArray = JSONArray().apply {
         for (c in cards) {
             put(
@@ -933,6 +917,68 @@ class LocalWebHostServer(
         /** Long enough for the ~16 MB browser version over slow Wi-Fi, short enough to free a stuck worker. */
         private const val STATIC_WRITE_DEADLINE_MS = 120_000L
         private const val MAX_STATIC_DOWNLOADS = 8
+
+        /**
+         * The short rank the browser prints on a card face. Returns only the rank or special token
+         * (without repeating the suit letter, which the browser renders separately as a suit glyph).
+         */
+        internal fun browserRankLabel(c: Card): String {
+            when (c.attr("action")) {
+                "WILD" -> return "W"
+                "WILD_DRAW_4" -> return "W+4"
+                "SKIP" -> return "⊘"
+                "REVERSE" -> return "⇄"
+                "DRAW_2" -> return "+2"
+            }
+            when (c.attr("special")) {
+                "START_ONE" -> return "1"
+                "RELAY" -> return "H"
+                "WILD_HALF" -> return "Ph"
+                "DRAGON" -> return "Dr"
+            }
+            if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48) return c.code.removePrefix("M")
+            if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.MAHJONG_CARD_136) {
+                return c.attr("honor")?.take(2) ?: c.rank.toString()
+            }
+            if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.MICRO_COURT_15) return c.code
+            if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.MICRO_COURIER_16 ||
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.KABUFUDA_40 ||
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.FOUR_COLOR_ACTION_108 ||
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.FIVE_SYMBOL_54
+            ) {
+                return c.rank.toString()
+            }
+            if (c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.FOUR_SUIT_ROOK_57) {
+                return if (c.suit == "CROWN") "★" else c.rank.toString()
+            }
+            return when {
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.TAROCK_54 && c.suit == "EXCUSE" -> "Sküs"
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.TAROCK_54 && c.suit == "TRUMP" -> when (c.rank) {
+                    1 -> "I"; 21 -> "XXI"; else -> "T${c.rank}"
+                }
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.TAROCK_54 -> when (c.rank) {
+                    1 -> "A"; 11 -> "J"; 12 -> "Kn"; 13 -> "Q"; 14 -> "K"; else -> c.rank.toString()
+                }
+                c.suit == "TRUMP" -> "T${c.rank}"
+                c.suit == "EXCUSE" -> "★0"
+                c.suit == "JOKER" -> c.code.ifBlank { "JK" }
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.TAROT_78 -> when (c.rank) {
+                    1 -> "A"; 11 -> "J"; 12 -> "Cv"; 13 -> "Q"; 14 -> "K"; else -> c.rank.toString()
+                }
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.LATIN_40 -> when (c.rank) {
+                    1 -> "A"; 8 -> "Kn"; 9 -> "Cv"; 10 -> "K"; else -> c.rank.toString()
+                }
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.LATIN_48 -> when (c.rank) {
+                    1 -> "A"; 10 -> "Kn"; 11 -> "Cv"; 12 -> "K"; else -> c.rank.toString()
+                }
+                c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.SWISS_36 -> when (c.rank) {
+                    11 -> "U"; 12 -> "O"; 13 -> "K"; 14 -> "A"; else -> c.rank.toString()
+                }
+                else -> when (c.rank) {
+                    11 -> "J"; 12 -> "Q"; 13 -> "K"; 14 -> "A"; else -> c.rank.toString()
+                }
+            }
+        }
 
         internal fun isStrictLocalIpOrLoopback(rawHost: String): Boolean {
             val trimmed = rawHost.trim().lowercase()
