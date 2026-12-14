@@ -961,7 +961,7 @@ class LocalWebHostServer(
                 }
                 c.suit == "TRUMP" -> "T${c.rank}"
                 c.suit == "EXCUSE" -> "★0"
-                c.suit == "JOKER" -> "JK"
+                c.suit == "JOKER" -> c.code.ifBlank { "JK" }
                 c.deckSystemId == com.cardgames.core.deck.DeckSystemIds.TAROT_78 -> when (c.rank) {
                     1 -> "A"; 11 -> "J"; 12 -> "Cv"; 13 -> "Q"; 14 -> "K"; else -> c.rank.toString()
                 }

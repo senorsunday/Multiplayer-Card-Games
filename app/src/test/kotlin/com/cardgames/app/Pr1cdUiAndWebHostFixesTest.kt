@@ -22,6 +22,8 @@ class Pr1cdUiAndWebHostFixesTest {
         val dragon = Card(6, DeckSystemIds.SPECIAL_CLIMBING_56, 0, "SPECIAL", 16, "SP-D", "High Dragon", mapOf("special" to "DRAGON"))
         val hanafuda = Card(7, DeckSystemIds.HANAFUDA_48, 0, "MONTH_1", 1, "M1-B", "Pine with Crane")
         val whotFourteen = Card(8, DeckSystemIds.FIVE_SYMBOL_54, 0, "CIRCLES", 14, "C14", "Circles 14")
+        val redJoker = Card(9, DeckSystemIds.FRENCH_54_JOKERS, 0, "JOKER", 15, "JK1", "RED Joker", mapOf("joker" to "true", "color" to "RED"))
+        val blackJoker = Card(10, DeckSystemIds.FRENCH_54_JOKERS, 0, "JOKER", 16, "JK2", "BLACK Joker", mapOf("joker" to "true", "color" to "BLACK"))
 
         assertEquals("A", LocalWebHostServer.browserRankLabel(aceHearts))
         assertEquals("10", LocalWebHostServer.browserRankLabel(tenSpades))
@@ -31,6 +33,8 @@ class Pr1cdUiAndWebHostFixesTest {
         assertEquals("Dr", LocalWebHostServer.browserRankLabel(dragon))
         assertEquals("1-B", LocalWebHostServer.browserRankLabel(hanafuda))
         assertEquals("14", LocalWebHostServer.browserRankLabel(whotFourteen))
+        assertEquals("JK1", LocalWebHostServer.browserRankLabel(redJoker))
+        assertEquals("JK2", LocalWebHostServer.browserRankLabel(blackJoker))
     }
 
     @Test
