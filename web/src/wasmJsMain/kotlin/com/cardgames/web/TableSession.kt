@@ -733,7 +733,7 @@ class HubSession(
         result.error?.let { return it }
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
-        turnSequence++
+        turnSequence = maxOf(turnSequence + 1, packet.turnSequence + 1)
         when {
             result.awaitingChoice ->
                 joinNotice = "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
@@ -866,16 +866,22 @@ class TurnGuestSession(
 
     val turnFinished: Boolean get() = SeatViews.pendingMoves(controller).isNotEmpty()
 
-    /** True when the queued reply needs another turn-code round-trip from the Hub (e.g., pending choice or cancel). */
-    val replyAwaitsFollowUp: Boolean get() = controller.pendingMirrorMoveAwaitsFollowUp()
+    /** Classification of whether the queued reply needs another turn-code round-trip from the Hub. */
+    val replyStatus: TableMatchController.MirrorReplyStatus get() = controller.pendingMirrorReplyStatus()
+
+    /** True when the queued reply definitely needs another turn-code round-trip from the Hub (e.g., pending choice or cancel). */
+    val replyAwaitsFollowUp: Boolean get() = replyStatus == TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP
 
     override fun submitLocal(seat: Int, apply: () -> String?): String? {
         if (seat != mySeat) return "You can only move for your own Seat."
         if (turnFinished) {
-            return if (replyAwaitsFollowUp) {
-                "Send this reply code back and open the host's next code to finish your turn."
-            } else {
-                "Your turn is done. Send the reply code back."
+            return when (replyStatus) {
+                TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP ->
+                    "Send this reply code back and open the host's next code to finish your turn."
+                TableMatchController.MirrorReplyStatus.UNKNOWN ->
+                    "Reply ready. Send the reply code back to the host."
+                TableMatchController.MirrorReplyStatus.TURN_DONE ->
+                    "Your turn is done. Send the reply code back."
             }
         }
         return apply()

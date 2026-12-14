@@ -103,6 +103,8 @@ fun HomeShellScreen(
     onStopScanLobbies: () -> Unit = {},
     permissionNotice: String? = null,
     onDismissPermissionNotice: () -> Unit = {},
+    pausedMatchRestoreError: String? = null,
+    onDismissPausedMatchRestoreError: () -> Unit = {},
     onRotateIdentityKey: () -> Boolean = { false },
     onEraseAllLocalData: () -> Boolean = { false }
 ) {
@@ -149,6 +151,8 @@ fun HomeShellScreen(
                         profile = profile,
                         favoritePresetIds = favoritePresetIds,
                         pausedMatches = pausedMatches,
+                        pausedMatchRestoreError = pausedMatchRestoreError,
+                        onDismissPausedMatchRestoreError = onDismissPausedMatchRestoreError,
                         recentPresetIds = recentPresetIds,
                         customGameNames = customGameNames,
                         currentLobbySeatCount = currentLobbySeatCount,

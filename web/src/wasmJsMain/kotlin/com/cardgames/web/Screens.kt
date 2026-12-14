@@ -757,10 +757,13 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
-            val heading = if (turnGuest.replyAwaitsFollowUp) {
-                "Send this reply to ${turnGuest.packet.senderName}, then open their next code to finish your turn"
-            } else {
-                "Your turn is done. Send this reply to ${turnGuest.packet.senderName}"
+            val heading = when (turnGuest.replyStatus) {
+                TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP ->
+                    "Send this reply to ${turnGuest.packet.senderName}, then open their next code to finish your turn"
+                TableMatchController.MirrorReplyStatus.UNKNOWN ->
+                    "Reply ready — send this reply to ${turnGuest.packet.senderName} and open their next code if a follow-up choice is needed"
+                TableMatchController.MirrorReplyStatus.TURN_DONE ->
+                    "Your turn is done. Send this reply to ${turnGuest.packet.senderName}"
             }
             CodeBlock(heading, remember(session.tick) { turnGuest.replyCode() })
         }

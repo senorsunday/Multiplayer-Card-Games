@@ -23,7 +23,21 @@ data class PausedMatchSnapshot(
     /** Spades sandbags each team carried into the paused deal (team index -> bags). */
     val spadesBagsByTeam: Map<Int, Int> = emptyMap(),
     /** Play-Chip loans owed at the start of the paused deal; the replay re-adds the deal's own. */
-    val loans: LoanBalances = LoanBalances()
+    val loans: LoanBalances = LoanBalances(),
+    /** Cumulative scores at the start of the paused deal (seatIndex -> score), so replay uses exact pre-deal scores. */
+    val dealStartScoresBySeat: Map<Int, Int> = emptyMap(),
+    /** Pre-deal Compendium dealer and remaining contract pools so replay restores Seat 1+ dealer deals cleanly. */
+    val compendiumState: CompendiumRestoreState? = null
+)
+
+/**
+ * Pre-deal Compendium state carried in snapshots and resyncs so replaying a deal starts from the
+ * exact active dealer, completed-deal count, and remaining contract pools.
+ */
+data class CompendiumRestoreState(
+    val activeDealerSeat: Int = 0,
+    val completedDeals: Int = 0,
+    val availableContractIdsPerDealer: Map<Int, List<String>> = emptyMap()
 )
 
 /**

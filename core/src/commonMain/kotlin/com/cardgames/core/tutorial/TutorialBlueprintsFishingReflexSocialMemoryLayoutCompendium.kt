@@ -380,13 +380,13 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     ),
     "trash-garbage" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
-        turnExample = "Draw a low card from the stock or take the top discard, then tap any slot in your 2×5 grid to swap it in and discard the replaced card.",
+        turnExample = "Tap any slot in your 2×5 grid to swap it with the top stock card, take the top discard (which automatically replaces your highest-valued revealed card), or draw and discard the top stock card.",
         signatureRuleTitle = "2×5 Ten-Card Hidden Grid Swaps",
-        signatureRuleDetail = "This simplified table plays Golf-style grid rules across 10 slots: start with 2 cards revealed, swap drawn cards into any slot, and keep your grid total as low as possible.",
-        signatureExample = "Take a King (0 pts) from the discard pile and swap it over a face-up Queen (10 pts) to cut 10 points from your grid in one turn!",
-        scoringExample = "When a player reveals all 10 grid slots, everyone flips their remaining cards; the lowest total wins (K=0, A=1, 2–10=face, J/Q=10).",
-        strategyTip = "Prioritize replacing high face-up cards (10s, Jacks, Queens) with Kings, Aces, and low numbers before flipping unknown slots!",
-        commonMistakes = listOf("Discarding a King or Ace when opponents can immediately grab it off the discard pile.", "Flipping your final hidden card while still holding high face-up cards.")
+        signatureRuleDetail = "This simplified table plays Golf-style grid rules across 10 slots: start with 2 cards revealed, swap stock cards into any slot (or take the top discard onto your highest revealed card), and pair matching ranks vertically to cancel columns to 0.",
+        signatureExample = "Take a King (0 pts) from the discard pile to replace an unpaired face-up Queen (10 pts), cutting 10 points from your grid in one turn without breaking a zero-point matching column!",
+        scoringExample = "When a player reveals all 10 grid slots, each other player gets one final turn before everyone flips their remaining hidden cards and scores are compared; lowest total wins (K=0, A=1, 2–10=face, J/Q=10) and any vertical column of matching ranks cancels to 0 points.",
+        strategyTip = "Prioritize replacing unpaired high face-up cards (10s, Jacks, Queens) with Kings, Aces, and low numbers—or pair a high card vertically to cancel the entire column to 0!",
+        commonMistakes = listOf("Discarding a King or Ace when opponents can immediately grab it off the discard pile.", "Breaking a vertical matching pair that already scores 0 points.")
     ),
 
     // --- Layout, Connecting & Adding (7) ---

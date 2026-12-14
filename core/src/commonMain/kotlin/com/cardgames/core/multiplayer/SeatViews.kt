@@ -133,12 +133,17 @@ object SeatViews {
             return fail("That reply doesn't continue this table's moves. Send the latest turn again.")
         }
         if (reply.seatIndex != seatIndex) return fail("That reply is for another Seat.")
+        if (controller.isStaleTurnReply(seatIndex, reply.turnSequence)) {
+            return fail("That reply is from an older turn view. Send the latest turn again.")
+        }
         // Parsed the way the engine reads them: a reply never starts a Deal (the Hub shuffles).
         val parsed = reply.actions.map { RemoteMoveGate.parse(it) }
         if (parsed.any { it == null || it.seat != seatIndex }) return fail("That reply contains moves for other Seats.")
         if (parsed.any { it!!.isNextDeal }) return fail("A reply can't start the next Deal.")
+        val positionBefore = controller.currentActionCount()
         val result = TableMatchController.applyAllOrNothing(controller, reply.actions)
         if (!result.applied) return ReplyResult(result.controller, "A move in that reply isn't legal here.", awaitingChoice = false, turnCompleted = false)
+        result.controller.recordAcceptedTurnReply(seatIndex, positionBefore, reply.turnSequence)
         val awaitingChoice = result.controller.pendingChoiceSeatIndex() == seatIndex
         val turnCompleted = !awaitingChoice &&
             (result.controller.isDealComplete() || result.controller.snapshot().activeSeatIndex != seatIndex)

@@ -587,17 +587,82 @@ class IssuesSixAndTwelveFixesTest {
         assertFalse("Turn is not completed after cancelling choice", cancelOutcome.turnCompleted)
         assertNull(hub.pendingChoiceSeatIndex())
 
+        // Delayed opening reply (turnSequence = 1) must NOT reopen the canceled choice after cancel (turnSequence = 2)
+        assertNotNull("Delayed opening reply must not reopen canceled choice", SeatViews.applyReply(hub, playReply, 0).error)
+        assertNull("Pending choice must stay closed after stale opening reply", hub.pendingChoiceSeatIndex())
+
         // Delayed resolution reply from canceled prompt #1 must be rejected when no prompt is open
         assertNotNull("Stale resolution after cancel must be rejected", SeatViews.applyReply(hub, staleResolveReply, 0).error)
         assertNotNull("Stray cancel with no pending choice must be rejected", SeatViews.applyReply(hub, cancelReply, 0).error)
 
-        // Re-opening a new choice (#2) gets a fresh token; delayed Cancel and resolution from #1 must NOT affect #2
-        val reopenOutcome = SeatViews.applyReply(hub, playReply, 0)
+        // Pre-pause prompt #1 token must also be rejected if the Hub pauses, resumes, and the guest opens the same Ace again
+        val prePausePaused = hub.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        val resumedHub = TableMatchController.fromPausedSnapshot(prePausePaused, ninetyNine, ninetyNine.defaultRuleset, seats)
+        val resumedOpenReply = MessageTurnCodec.createReplyPacket(
+            matchId = resumedHub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = resumedHub.dealNumber,
+            position = resumedHub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("PLAY:0:${choiceCard.id}"),
+            profile = guestProfile,
+            turnSequence = 3
+        )
+        assertNull(SeatViews.applyReply(resumedHub, resumedOpenReply, 0).error)
+        assertEquals(0, resumedHub.pendingChoiceSeatIndex())
+        val prePauseResolveWithFreshSeq = MessageTurnCodec.createReplyPacket(
+            matchId = resumedHub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = resumedHub.dealNumber,
+            position = resumedHub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("ACT:0:${firstHighBtn.id}"),
+            profile = guestProfile,
+            turnSequence = 4
+        )
+        assertNotNull(
+            "Pre-pause signed resolution token must be rejected after pause/resume",
+            SeatViews.applyReply(resumedHub, prePauseResolveWithFreshSeq, 0).error
+        )
+        assertEquals("Resumed prompt must remain open after stale pre-pause token", 0, resumedHub.pendingChoiceSeatIndex())
+
+        // Re-opening a new choice (#2) with a fresh turnSequence gets a fresh token; delayed Cancel and resolution from #1 must NOT affect #2
+        val freshReopenReply = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("PLAY:0:${choiceCard.id}"),
+            profile = guestProfile,
+            turnSequence = 3
+        )
+        val reopenOutcome = SeatViews.applyReply(hub, freshReopenReply, 0)
         assertNull(reopenOutcome.error)
         assertEquals(0, hub.pendingChoiceSeatIndex())
-        assertNotNull("Delayed duplicate cancel from prompt #1 must not clear prompt #2", SeatViews.applyReply(hub, cancelReply, 0).error)
+        val staleCancelFreshSeq = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("ACT:0:${firstCancelBtn.id}"),
+            profile = guestProfile,
+            turnSequence = 4
+        )
+        val staleResolveFreshSeq = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("ACT:0:${firstHighBtn.id}"),
+            profile = guestProfile,
+            turnSequence = 4
+        )
+        assertNotNull("Delayed duplicate cancel from prompt #1 must not clear prompt #2", SeatViews.applyReply(hub, staleCancelFreshSeq, 0).error)
         assertEquals("Prompt #2 must stay open after stale cancel", 0, hub.pendingChoiceSeatIndex())
-        assertNotNull("Delayed resolution from prompt #1 must not resolve prompt #2", SeatViews.applyReply(hub, staleResolveReply, 0).error)
+        assertNotNull("Delayed resolution from prompt #1 must not resolve prompt #2", SeatViews.applyReply(hub, staleResolveFreshSeq, 0).error)
         assertEquals("Prompt #2 must stay open after stale resolution", 0, hub.pendingChoiceSeatIndex())
 
         // Resolving prompt #2 with its own token commits cleanly and records canonical token-free history
@@ -614,7 +679,7 @@ class IssuesSixAndTwelveFixesTest {
             seatIndex = 0,
             actions = SeatViews.pendingMoves(mirror),
             profile = guestProfile,
-            turnSequence = 3
+            turnSequence = 4
         )
         val resolvedOutcome = SeatViews.applyReply(hub, secondResolveReply, 0)
         assertNull("Prompt #2 resolution must succeed", resolvedOutcome.error)
@@ -740,6 +805,21 @@ class IssuesSixAndTwelveFixesTest {
             Seat(0, "ai-0", "Bot 1", isAi = true, aiDifficultyTier = 2),
             Seat(1, "ai-1", "Bot 2", isAi = true, aiDifficultyTier = 2)
         )
+        fun assertCribbageRestoreMatches(label: String, orig: TableMatchController, restored: TableMatchController) {
+            assertEquals("$label cumulativeScores must match", orig.cumulativeScores, restored.cumulativeScores)
+            assertTrue("$label deal must stay complete", restored.isDealComplete())
+            assertNotNull("$label victory headline must remain set", restored.matchTargetWinnerHeadline)
+            val origSnap = orig.snapshot(0)
+            val restSnap = restored.snapshot(0)
+            val origEntry = origSnap.dealScoreLedger.last { it.dealNumber == orig.dealNumber }
+            val restEntry = restSnap.dealScoreLedger.last { it.dealNumber == orig.dealNumber }
+            assertEquals("$label current-deal ledger deltas must match", origEntry.deltasBySeat, restEntry.deltasBySeat)
+            assertEquals("$label current-deal ledger totals must match", origEntry.totalsBySeat, restEntry.totalsBySeat)
+            val origRows = requireNotNull(origSnap.lastDealSummary).rows.map { Triple(it.seatIndex, it.dealDelta, it.newTotal) }
+            val restRows = requireNotNull(restSnap.lastDealSummary).rows.map { Triple(it.seatIndex, it.dealDelta, it.newTotal) }
+            assertEquals("$label lastDealSummary rows must match", origRows, restRows)
+        }
+
         // Play individual 2-player Cribbage across multiple seeds until reaching >= 121 (both peg-out and show victories).
         var checkedMatches = 0
         for (seed in listOf(101L, 202L, 303L, 404L)) {
@@ -756,25 +836,28 @@ class IssuesSixAndTwelveFixesTest {
             assertNotNull("Expected Cribbage match seed=$seed to reach 121", ctrl.matchTargetWinnerHeadline)
             checkedMatches++
 
-            val paused = ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+            val paused = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(
+                com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(
+                    listOf(ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L))
+                )
+            ).single()
+            assertTrue("Paused snapshot must persist dealStartScoresBySeat", paused.dealStartScoresBySeat.isNotEmpty())
             val fromPaused = TableMatchController.fromPausedSnapshot(paused, cribbage, cribbage.defaultRuleset, seats)
-            assertEquals("Restored Cribbage scores must match (seed=$seed)", ctrl.cumulativeScores, fromPaused.cumulativeScores)
-            assertTrue("Restored Cribbage deal must stay complete (seed=$seed)", fromPaused.isDealComplete())
-            assertNotNull("Restored Cribbage match victory headline must remain set (seed=$seed)", fromPaused.matchTargetWinnerHeadline)
+            assertCribbageRestoreMatches("Paused(seed=$seed)", ctrl, fromPaused)
 
-            val resync = ctrl.exportResyncState()
+            val resync = com.cardgames.core.protocol.TableMessageProtobufCodec.decode(
+                com.cardgames.core.protocol.TableMessageProtobufCodec.encode(ctrl.exportResyncState())
+            ) as com.cardgames.core.protocol.TableMessage.ResyncState
+            assertTrue("ResyncState must persist dealStartScoresBySeat", resync.dealStartScoresBySeat.isNotEmpty())
             val fromResync = TableMatchController.fromResyncState(resync, cribbage, PlayMode.SOLO_AI)
-            assertEquals("Resynced Cribbage scores must match (seed=$seed)", ctrl.cumulativeScores, fromResync.cumulativeScores)
-            assertTrue("Resynced Cribbage deal must stay complete (seed=$seed)", fromResync.isDealComplete())
-            assertNotNull("Resynced Cribbage match victory headline must remain set (seed=$seed)", fromResync.matchTargetWinnerHeadline)
+            assertCribbageRestoreMatches("Resync(seed=$seed)", ctrl, fromResync)
 
-            // Also verify resync without the current deal's ledger entry still reconstructs exact pre-deal scores
+            // Ledgerless resync still carries dealStartScoresBySeat and restores exact deal deltas and summary rows
             val resyncWithoutCurrentLedger = resync.copy(
                 dealScoreLedger = resync.dealScoreLedger.filter { it.dealNumber != resync.dealNumber }
             )
             val fromResyncNoLedger = TableMatchController.fromResyncState(resyncWithoutCurrentLedger, cribbage, PlayMode.SOLO_AI)
-            assertEquals(ctrl.cumulativeScores, fromResyncNoLedger.cumulativeScores)
-            assertTrue(fromResyncNoLedger.isDealComplete())
+            assertCribbageRestoreMatches("ResyncNoLedger(seed=$seed)", ctrl, fromResyncNoLedger)
 
             // Genuinely unsupported action in completed Cribbage history must still fail closed!
             val badPaused = paused.copy(dealActionHistory = paused.dealActionHistory + "ACT:0:FUTURE_UNSUPPORTED")
@@ -784,6 +867,286 @@ class IssuesSixAndTwelveFixesTest {
             )
         }
         assertEquals(4, checkedMatches)
+
+        // Deterministic peg-out cutoff fixture: start a Cribbage match near 121 where a player pegs out
+        // before Show/crib so Show is skipped. Restoring from paused/resync MUST preserve the peg-out
+        // deltas & summary rows (never counting the crib), and a legacy save without pre-deal scores
+        // fails closed if peg-out vs crib totals are ambiguous.
+        var foundPegOut = false
+        for (seed in 1L..300L) {
+            // Probe a normal deal first to find one where pegging awards points AND Show/crib would award more
+            val probe = TableMatchController("crib-probe-$seed", cribbage, cribbage.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seed)
+            var g = 0
+            while (!probe.isDealComplete() && g++ < 400) probe.stepAiTurnIfNeeded()
+            val fullEntry = probe.snapshot(0).dealScoreLedger.single()
+            val target = LayoutAddingEngine.cribbageTargetScore(cribbage.defaultRuleset)
+            val seat0Delta = fullEntry.deltasBySeat[0] ?: 0
+            // Start seat 0 close enough to 121 that pegging crosses 121 before Show
+            val pre0 = target - 1
+            val preScores = mapOf(0 to pre0, 1 to 50)
+            val nearWin = com.cardgames.core.storage.PausedMatchSnapshot(
+                matchId = "crib-pegout-$seed",
+                rulesetCode = RulesetCodec.toShareCode(cribbage.defaultRuleset),
+                familyId = cribbage.familyId,
+                presetId = cribbage.id,
+                fairPlayMode = FairPlayMode.PRIVATE_SHUFFLING,
+                dealNumber = 1,
+                seatScores = mapOf("ai-0" to pre0, "ai-1" to 50),
+                savedAtEpochMs = 1_700_000_000_000L,
+                playMode = PlayMode.SOLO_AI,
+                seats = seats,
+                cumulativeScoresBySeat = preScores,
+                dealSeed = seed,
+                dealActionHistory = emptyList(),
+                dealStartScoresBySeat = preScores
+            )
+            val live = TableMatchController.fromPausedSnapshot(nearWin, cribbage, cribbage.defaultRuleset, seats)
+            var stepGuard = 0
+            while (!live.isDealComplete() && stepGuard++ < 400) live.stepAiTurnIfNeeded()
+            val liveEntry = live.snapshot(0).dealScoreLedger.single()
+            val liveSummary = requireNotNull(live.snapshot(0).lastDealSummary)
+            val liveShowPts = liveSummary.rows.first { it.seatIndex == 0 }.handDescription
+            if (liveShowPts == "Show: 0 pts" && (liveEntry.deltasBySeat[0] ?: 0) in 1 until seat0Delta && (live.cumulativeScores[0] ?: 0) >= target) {
+                foundPegOut = true
+                val pausedPegOut = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(
+                    com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(listOf(live.exportPausedSnapshot(1_700_000_000_000L)))
+                ).single()
+                val restoredPaused = TableMatchController.fromPausedSnapshot(pausedPegOut, cribbage, cribbage.defaultRuleset, seats)
+                assertCribbageRestoreMatches("PegOutPaused(seed=$seed)", live, restoredPaused)
+
+                val resyncPegOut = live.exportResyncState().copy(dealScoreLedger = emptyList())
+                val restoredResync = TableMatchController.fromResyncState(resyncPegOut, cribbage, PlayMode.SOLO_AI)
+                assertCribbageRestoreMatches("PegOutResyncNoLedger(seed=$seed)", live, restoredResync)
+                assertEquals("Peg-out restore must not count Show", "Show: 0 pts", requireNotNull(restoredPaused.snapshot(0).lastDealSummary).rows.first { it.seatIndex == 0 }.handDescription)
+                break
+            }
+        }
+        assertTrue("Expected to exercise at least one deterministic Cribbage peg-out cutoff fixture", foundPegOut)
+    }
+
+    @Test
+    fun compendiumSeatOneDealerRestoresCleanlyFromPausedAndResyncState() {
+        val barbu = requireNotNull(registry.getPreset("barbu"))
+        val seats = (0 until 4).map { idx ->
+            Seat(idx, "p-$idx", "Player ${idx + 1}", isAi = false)
+        }
+        val ctrl = TableMatchController("barbu-restore", barbu, barbu.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = 77L)
+
+        // Complete all 7 contracts for Seat 0 so Seat 1 becomes the active Compendium dealer on Deal 8
+        for (dealIdx in 1..7) {
+            val snap = ctrl.snapshot(0, forceViewerSeat = true)
+            assertEquals(TablePhase.CONTRACT_SELECTION, snap.phase)
+            assertEquals("Expected Seat 0 as dealer on deal $dealIdx", 0, snap.activeSeatIndex)
+            val contractBtn = snap.actionButtons.first { it.id.startsWith("CONTRACT_") }
+            assertTrue(ctrl.triggerAction(0, contractBtn.id))
+            var guard = 0
+            while (!ctrl.isDealComplete() && guard++ < 400) {
+                val cur = ctrl.snapshot(defaultViewerSeat = ctrl.snapshot().activeSeatIndex, forceViewerSeat = true)
+                val actor = cur.activeSeatIndex
+                val card = cur.handCards.firstOrNull { it.id in cur.legalCardIds }
+                if (card != null) {
+                    assertTrue(ctrl.playSelectedCards(actor, listOf(card)))
+                } else {
+                    val passBtn = cur.actionButtons.firstOrNull { it.id == "PASS" }
+                    assertNotNull("Expected legal card or PASS for seat $actor", passBtn)
+                    assertTrue(ctrl.triggerAction(actor, passBtn!!.id))
+                }
+            }
+            assertTrue(ctrl.isDealComplete())
+            assertTrue(ctrl.triggerAction(0, "NEXT_DEAL"))
+        }
+
+        // Now Deal 8: Seat 1 must be the active dealer and pick a contract
+        val deal8Snap = ctrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+        assertEquals(TablePhase.CONTRACT_SELECTION, deal8Snap.phase)
+        assertEquals("Seat 1 must become dealer after Seat 0 finishes all 7 contracts", 1, deal8Snap.activeSeatIndex)
+        val seat1Contract = deal8Snap.actionButtons.first { it.id.startsWith("CONTRACT_") }
+        assertTrue(ctrl.triggerAction(1, seat1Contract.id))
+        // Play 2 legal cards into Seat 1's contract
+        repeat(2) {
+            val actor = ctrl.snapshot().activeSeatIndex
+            val s = ctrl.snapshot(defaultViewerSeat = actor, forceViewerSeat = true)
+            val card = s.handCards.firstOrNull { it.id in s.legalCardIds }
+            if (card != null) assertTrue(ctrl.playSelectedCards(actor, listOf(card)))
+            else assertTrue(ctrl.triggerAction(actor, "PASS"))
+        }
+
+        // Round-trip BOTH PausedMatchSnapshot and ResyncState through Protobuf and restore cleanly
+        val pausedBytes = com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(
+            listOf(ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L))
+        )
+        val decodedPaused = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(pausedBytes).single()
+        assertNotNull("Paused snapshot must persist CompendiumRestoreState", decodedPaused.compendiumState)
+        assertEquals(1, decodedPaused.compendiumState!!.activeDealerSeat)
+        val fromPaused = TableMatchController.fromPausedSnapshot(decodedPaused, barbu, barbu.defaultRuleset, seats)
+        assertEquals(ctrl.cumulativeScores, fromPaused.cumulativeScores)
+        assertEquals(ctrl.snapshot().activeSeatIndex, fromPaused.snapshot().activeSeatIndex)
+        assertEquals(ctrl.currentActionHistory(), fromPaused.currentActionHistory())
+
+        val resyncBytes = com.cardgames.core.protocol.TableMessageProtobufCodec.encode(ctrl.exportResyncState())
+        val decodedResync = com.cardgames.core.protocol.TableMessageProtobufCodec.decode(resyncBytes) as com.cardgames.core.protocol.TableMessage.ResyncState
+        assertNotNull("ResyncState must persist CompendiumRestoreState", decodedResync.compendiumState)
+        assertEquals(1, decodedResync.compendiumState!!.activeDealerSeat)
+        val fromResync = TableMatchController.fromResyncState(decodedResync, barbu, PlayMode.PASS_AND_PLAY)
+        assertEquals(ctrl.cumulativeScores, fromResync.cumulativeScores)
+        assertEquals(ctrl.snapshot().activeSeatIndex, fromResync.snapshot().activeSeatIndex)
+
+        // applyAllOrNothing (used by turn-code replies) must also succeed on Seat 1's contract
+        val nextActor = ctrl.snapshot().activeSeatIndex
+        val nextSnap = ctrl.snapshot(defaultViewerSeat = nextActor, forceViewerSeat = true)
+        val nextMove = nextSnap.handCards.firstOrNull { it.id in nextSnap.legalCardIds }
+            ?.let { "PLAY:$nextActor:${it.id}" } ?: "ACT:$nextActor:PASS"
+        val atomic = TableMatchController.applyAllOrNothing(ctrl, listOf(nextMove))
+        assertTrue("applyAllOrNothing must succeed during Seat 1's Compendium deal", atomic.applied)
+
+        // Genuinely illegal action in Compendium snapshot must still be rejected
+        val badPaused = decodedPaused.copy(dealActionHistory = decodedPaused.dealActionHistory + "ACT:1:FUTURE_UNSUPPORTED")
+        assertNotNull(
+            "Unsupported action in Compendium restore must still fail closed",
+            runCatching { TableMatchController.fromPausedSnapshot(badPaused, barbu, barbu.defaultRuleset, seats) }.exceptionOrNull()
+        )
+    }
+
+    @Test
+    fun totitMirrorReportsUnknownAndLargeCapturePromptPaginatesWithinSeatViewLimit() {
+        val totit = requireNotNull(registry.getPreset("totit"))
+        val seats = listOf(
+            Seat(0, "p0", "Alice", isAi = false),
+            Seat(1, "p1", "Bob", isAi = false)
+        )
+        // 1. Mirror classification on Totit: playing 7♠ against 7♥ and 7♦ has 0 opening-round captures
+        //    but 2 post-opening-round captures, so the mirror must report UNKNOWN (not TURN_DONE).
+        val handSeven = Card(101, DeckSystemIds.FRENCH_52, 0, "SPADES", 7, "7S", "7♠")
+        val tableSevens = listOf(
+            Card(102, DeckSystemIds.FRENCH_52, 0, "HEARTS", 7, "7H", "7♥"),
+            Card(103, DeckSystemIds.FRENCH_52, 0, "DIAMONDS", 7, "7D", "7♦")
+        )
+        val totitView = TableUiSnapshot(
+            matchId = "totit-mirror-test",
+            preset = totit,
+            ruleset = totit.defaultRuleset,
+            playMode = PlayMode.SMS_MMS_RCS,
+            fairPlayMode = FairPlayMode.PRIVATE_SHUFFLING,
+            dealNumber = 1,
+            seats = seats,
+            viewingSeatIndex = 0,
+            activeSeatIndex = 0,
+            awaitingPrivacyHandoffForSeat = null,
+            statusBanner = "Deal #1",
+            tableCards = tableSevens,
+            handCards = listOf(handSeven),
+            legalCardIds = setOf(handSeven.id),
+            faceDownHandIndices = emptySet(),
+            actionButtons = emptyList(),
+            cumulativeScores = mapOf(0 to 0, 1 to 0),
+            dealComplete = false,
+            recentLog = emptyList()
+        )
+        val mirror = TableMatchController.mirrorOf(totitView, position = 2, playMode = PlayMode.SMS_MMS_RCS)
+        assertTrue(mirror.playSelectedCards(0, listOf(handSeven)))
+        assertEquals(
+            "Totit mirror must report UNKNOWN instead of TURN_DONE when turnsTaken affects capture choices",
+            TableMatchController.MirrorReplyStatus.UNKNOWN,
+            mirror.pendingMirrorReplyStatus()
+        )
+
+        // 2. Large capture prompt (>1,024 options): two-deck Totit after opening round with eight 2s & eight 3s
+        //    and an Ace (rank 14) gives >1,960 sum-capture subsets. Verify pagination keeps Cancel accessible
+        //    through SeatViewCodec (1,024-button limit) and page navigation works!
+        val ctrl = TableMatchController("totit-large", totit, totit.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = 5L)
+        val twoCards = (0 until 8).map { i -> Card(200 + i, DeckSystemIds.FRENCH_52, i / 4, "HEARTS", 2, "2H", "2♥") }
+        val threeCards = (0 until 8).map { i -> Card(300 + i, DeckSystemIds.FRENCH_52, i / 4, "CLUBS", 3, "3C", "3♣") }
+        val aceCard = Card(401, DeckSystemIds.FRENCH_52, 0, "SPADES", 14, "AS", "A♠")
+        val hugeState = FishingDealState(
+            ruleset = totit.defaultRuleset,
+            seatCount = 2,
+            hands = mapOf(0 to listOf(aceCard), 1 to listOf(Card(402, DeckSystemIds.FRENCH_52, 0, "DIAMONDS", 5, "5D", "5♦"))),
+            tablePool = twoCards + threeCards,
+            stock = emptyList(),
+            captured = mapOf(0 to emptyList(), 1 to emptyList()),
+            sweeps = mapOf(0 to 0, 1 to 0),
+            activeSeatIndex = 0,
+            koiKoiCalls = emptyMap(),
+            lastYakuPoints = emptyMap(),
+            turnsTaken = 4
+        )
+        val allOptions = FishingEngine.legalCaptureOptions(hugeState, 0, aceCard)
+        assertTrue("Expected >1,024 capture options in two-deck Totit setup, got ${allOptions.size}", allOptions.size > 1024)
+        // Inject hugeState via reflection on JVM test so we exercise the exact TableMatchController prompt & SeatViewCodec path
+        val field = TableMatchController::class.java.getDeclaredField("fishingState")
+        field.isAccessible = true
+        field.set(ctrl, hugeState)
+
+        assertTrue(ctrl.playSelectedCards(0, listOf(aceCard)))
+        assertEquals(0, ctrl.pendingChoiceSeatIndex())
+        val encodedView = SeatViews.forSeat(ctrl, 0)
+        val decodedSnap = com.cardgames.core.protocol.SeatViewCodec.decode(encodedView.view)
+        assertTrue(
+            "Paginated prompt must emit <= MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE + 3 buttons, got ${decodedSnap.actionButtons.size}",
+            decodedSnap.actionButtons.size <= TableMatchController.MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE + 3
+        )
+        val cancelBtn = decodedSnap.actionButtons.firstOrNull { it.id.startsWith("FISHING_CAPTURE_CANCEL:") }
+        val nextBtn = decodedSnap.actionButtons.firstOrNull { it.id.startsWith("FISHING_CAPTURE_PAGE:1:") }
+        assertNotNull("Cancel button must survive SeatViewCodec round-trip even with >1,024 options", cancelBtn)
+        assertNotNull("Next-page button must be present on page 0", nextBtn)
+
+        // Advance to page 1 and verify Prev button appears without recording to dealActionHistory
+        val historyBefore = ctrl.currentActionHistory().size
+        assertTrue(ctrl.triggerAction(0, nextBtn!!.id))
+        assertEquals("Paging must not record into dealActionHistory", historyBefore, ctrl.currentActionHistory().size)
+        val page1Snap = com.cardgames.core.protocol.SeatViewCodec.decode(SeatViews.forSeat(ctrl, 0).view)
+        assertNotNull("Prev-page button must appear on page 1", page1Snap.actionButtons.firstOrNull { it.id.startsWith("FISHING_CAPTURE_PAGE:0:") })
+        assertNotNull("Cancel button must still appear on page 1", page1Snap.actionButtons.firstOrNull { it.id.startsWith("FISHING_CAPTURE_CANCEL:") })
+        assertTrue(ctrl.triggerAction(0, cancelBtn!!.id))
+        assertNull("Cancel must clear pending capture choice", ctrl.pendingChoiceSeatIndex())
+    }
+
+    @Test
+    fun trucoLastTrickRendersInSnapshotLocaleAndNilBidLogAvoidsDoubleBid() {
+        // 1. Truco lastCompletedTrickLabel re-renders when switching snapshot locale, even after a later Truco call
+        val truco = requireNotNull(registry.getPreset("truco"))
+        val seats = listOf(
+            Seat(0, "p0", "Alice", isAi = false),
+            Seat(1, "p1", "Bob", isAi = false)
+        )
+        val trucoCtrl = TableMatchController("truco-trick-loc", truco, truco.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = 19L)
+        trucoCtrl.localeTag = "de"
+        // Play 2 cards to finish Trick #1 in German
+        repeat(2) {
+            val actor = trucoCtrl.snapshot().activeSeatIndex
+            val card = trucoCtrl.snapshot(defaultViewerSeat = actor, forceViewerSeat = true).handCards.first()
+            assertTrue(trucoCtrl.playSelectedCards(actor, listOf(card)))
+        }
+        val deHeading = requireNotNull(trucoCtrl.snapshot(0, localeTag = "de").lastCompletedTrickLabel)
+        // Trigger a Truco raise call so st.lastEvent is overwritten by TrucoRaised
+        val caller = trucoCtrl.snapshot().activeSeatIndex
+        val raiseBtn = trucoCtrl.snapshot(defaultViewerSeat = caller, forceViewerSeat = true).actionButtons.firstOrNull { it.id == "TRUCO_RAISE" }
+        if (raiseBtn != null) {
+            assertTrue(trucoCtrl.triggerAction(caller, raiseBtn.id))
+        }
+        val jaHeading = requireNotNull(trucoCtrl.snapshot(0, localeTag = "ja").lastCompletedTrickLabel)
+        assertNotEquals("Truco last-trick heading must re-render in the requested snapshot locale", deHeading, jaHeading)
+        assertFalse("Japanese last-trick heading must not stay in German: $jaHeading", jaHeading.contains("Stich"))
+
+        // 2. Spades nil bid log must not repeat "bid Bid Nil"
+        val spades = requireNotNull(registry.getPreset("spades"))
+        val spadesSeats = (0 until 4).map { idx -> Seat(idx, "s-$idx", if (idx == 0) "Alice" else "Bot $idx", isAi = idx > 0) }
+        val spadesCtrl = TableMatchController("spades-nil-log", spades, spades.defaultRuleset, PlayMode.SOLO_AI, spadesSeats, explicitInitialSeed = 11L)
+        var guard = 0
+        while (spadesCtrl.snapshot(0).activeSeatIndex != 0 && guard++ < 10) {
+            spadesCtrl.stepAiTurnIfNeeded()
+        }
+        val bidSnap = spadesCtrl.snapshot(0, localeTag = "en")
+        assertTrue(
+            "Bid Nil button must retain its full action label",
+            bidSnap.actionButtons.any { it.id == "BID_0" && it.label == "Bid Nil" }
+        )
+        assertTrue(spadesCtrl.triggerAction(0, "BID_0"))
+        val enLogs = spadesCtrl.snapshot(0, localeTag = "en").recentLog
+        assertTrue("English nil-bid log should read 'Alice bid Nil', got: $enLogs", enLogs.any { it == "Alice bid Nil" })
+        assertFalse("English nil-bid log must not say 'bid Bid Nil'", enLogs.any { it.contains("bid Bid Nil") })
+        val deLogs = spadesCtrl.snapshot(0, localeTag = "de").recentLog
+        assertTrue("German nil-bid log should read 'Alice sagt Null an', got: $deLogs", deLogs.any { it == "Alice sagt Null an" })
     }
 
     @Test
@@ -798,5 +1161,15 @@ class IssuesSixAndTwelveFixesTest {
             val trashSetup = requireNotNull(bundle.presets["trash-garbage"]).setupDetail
             assertFalse("Trash setupDetail in $lang must not promise A-to-10 slots: $trashSetup", trashSetup.contains("A through 10") || trashSetup.contains("da A a 10"))
         }
+        val trashEn = requireNotNull(CatalogLocalizationRegistry.loadBundle("en").presets["trash-garbage"])
+        assertTrue("English Trash scoringSummary must mention column cancellation", trashEn.scoringSummary.contains("cancel", ignoreCase = true))
+        assertTrue("English Trash turnFlow must mention final turn", trashEn.turnFlow.contains("final turn", ignoreCase = true))
+        val trashPreset = requireNotNull(registry.getPreset("trash-garbage"))
+        val trashTutorial = com.cardgames.core.tutorial.GameTutorialCatalog.forPreset(trashPreset)
+        val allTutorialText = trashTutorial.steps.joinToString("\n") { "${it.explanation} ${it.exampleScenario}" }
+        assertTrue("Trash tutorial must explain automatic discard replacement", allTutorialText.contains("automatically replaces", ignoreCase = true))
+        assertTrue("Trash tutorial must specify an unpaired Queen", allTutorialText.contains("unpaired", ignoreCase = true))
+        assertTrue("Trash tutorial must mention final turn before reveal", allTutorialText.contains("one final turn", ignoreCase = true))
+        assertTrue("Trash tutorial must mention matching column cancellation", allTutorialText.contains("cancels to 0", ignoreCase = true))
     }
 }

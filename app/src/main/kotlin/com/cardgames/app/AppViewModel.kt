@@ -158,6 +158,7 @@ data class AppUiState(
     val lastCallout: String? = null,
     val tableValidationMessage: String? = null,
     val pendingPauseEviction: PausedMatchSnapshot? = null,
+    val pausedMatchRestoreError: String? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
     val pendingInviteNotice: String? = null,
     val pendingKeyChange: PendingKeyChange? = null,
@@ -1426,7 +1427,7 @@ class AppViewModel(
             TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs, fallbackSeats)
         }.getOrElse {
             _uiState.update { st ->
-                st.copy(pendingInviteNotice = "Could not restore saved match: its move history isn't supported by this version.")
+                st.copy(pausedMatchRestoreError = "Could not restore saved match: its move history isn't supported by this version.")
             }
             return
         }.also { it.localeTag = _uiState.value.effectiveLocale.code }
@@ -1436,9 +1437,14 @@ class AppViewModel(
                 activeSyncMode = controller.playMode,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                lastCallout = null
+                lastCallout = null,
+                pausedMatchRestoreError = null
             )
         }
+    }
+
+    fun clearPausedMatchRestoreError() {
+        _uiState.update { it.copy(pausedMatchRestoreError = null) }
     }
 
     fun hostP2pRoom(
@@ -2196,7 +2202,12 @@ class AppViewModel(
         val turnSeat = mixedTurnCodeSeatOnTurn()
         if (turnSeat != null) {
             val name = controller.seats.firstOrNull { it.seatIndex == turnSeat }?.displayName ?: "Seat ${turnSeat + 1}"
-            refreshTurnSyncPacket(controller, lastActionSummary = "Your turn: $name", triggerPrompt = true)
+            val summary = if (controller.pendingChoiceSeatIndex() == turnSeat) {
+                "Finish your choice: $name"
+            } else {
+                "Your turn: $name"
+            }
+            refreshTurnSyncPacket(controller, lastActionSummary = summary, triggerPrompt = true)
         } else if (_uiState.value.pendingTurnSyncPrompt) {
             _uiState.update { it.copy(pendingTurnSyncPrompt = false) }
         }
@@ -2248,6 +2259,10 @@ class AppViewModel(
             }
         }
         result.error?.let { return reject(it) }
+        highestAcceptedReplySequenceByMatch[controller.matchId] = maxOf(
+            highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0,
+            packet.turnSequence
+        )
         for (entry in fresh) sendSeatMove(controller, seat, entry)
         recordDealReplayIfComplete(controller)
         if (known == null && hub.bindTurnCodeSigner(seat, packet.senderPeerId)) {
@@ -2406,18 +2421,19 @@ class AppViewModel(
         }
         val ok = controller.triggerAction(seatIndex, effectiveActionId)
         if (ok) {
-            val isCancelAction = effectiveActionId == "FISHING_CAPTURE_CANCEL" ||
+            val isChoiceControlAction = effectiveActionId == "FISHING_CAPTURE_CANCEL" ||
                 effectiveActionId.startsWith("FISHING_CAPTURE_CANCEL:") ||
+                effectiveActionId.startsWith("FISHING_CAPTURE_PAGE:") ||
                 effectiveActionId == "NN_VALUE_CANCEL" ||
                 effectiveActionId.startsWith("NN_VALUE_CANCEL:")
-            val isLocalCancel = !controller.isSeatViewMirror && isCancelAction
-            if (active.isNetworked && !isLocalCancel) {
+            val isLocalChoiceControl = !controller.isSeatViewMirror && isChoiceControlAction
+            if (active.isNetworked && !isLocalChoiceControl) {
                 val encoded = "ACT:$seatIndex:$effectiveActionId"
                 sendSeatMove(controller, seatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
             val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName}: $actionId"
-            onLocalMoveCompleted(controller, label, promptAsync = !isLocalCancel)
+            onLocalMoveCompleted(controller, label, promptAsync = !isLocalChoiceControl)
         }
         return ok
     }
@@ -4091,6 +4107,7 @@ class AppViewModel(
     // --- Asynchronous Turn-by-Turn Sync (SMS / MMS / RCS / QR / NFC / Ultrasonic Audio) ---
 
     private val highestImportedTurnSequenceByMatch = ConcurrentHashMap<String, Int>()
+    private val highestAcceptedReplySequenceByMatch = ConcurrentHashMap<String, Int>()
 
     /** Key of the Hub whose turn codes this device follows, by Match. */
     private val turnHubSigners = ConcurrentHashMap<String, String>()
@@ -4135,10 +4152,11 @@ class AppViewModel(
     /** Throws when the code can't be built so a receiver accepts it (see [MessageTurnCodec]). */
     private fun buildTurnPacket(controller: TableMatchController, summary: String): MessageTurnCodec.TurnPacket? {
         val profile = _uiState.value.profile
-        val sequence = computeTurnSequence(controller.dealNumber, controller.currentActionCount())
+        val baseSequence = computeTurnSequence(controller.dealNumber, controller.currentActionCount())
         if (controller.isSeatViewMirror) {
             val moves = SeatViews.pendingMoves(controller)
             if (moves.isEmpty()) return null
+            val sequence = maxOf(baseSequence, (highestImportedTurnSequenceByMatch[controller.matchId] ?: 0) + 1)
             return MessageTurnCodec.createReplyPacket(
                 matchId = controller.matchId,
                 presetId = controller.preset.id,
@@ -4152,6 +4170,7 @@ class AppViewModel(
             )
         }
         val seat = turnCodeRecipientSeat(controller) ?: return null
+        val sequence = maxOf(baseSequence, (highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0) + 1)
         val view = SeatViews.forSeat(
             controller, seat, _uiState.value.effectiveLocale.code,
             logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false
@@ -4504,6 +4523,10 @@ class AppViewModel(
             }
         }
         result.error?.let { return reject(it) }
+        highestAcceptedReplySequenceByMatch[controller.matchId] = maxOf(
+            highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0,
+            packet.turnSequence
+        )
         if (bound == null && verified) turnReplySigners[key] = packet.senderPeerId
         recordDealReplayIfComplete(result.controller)
         val notice = when {

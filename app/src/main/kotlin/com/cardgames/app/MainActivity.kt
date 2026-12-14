@@ -338,6 +338,8 @@ class MainActivity : ComponentActivity() {
                                     onSubmitJoinCode = submitJoinWithPermission,
                                     onLeaveActiveRoom = { viewModel.leaveP2pRoom() },
                                     onResumePausedMatch = { viewModel.resumePausedMatch(it) },
+                                    pausedMatchRestoreError = state.pausedMatchRestoreError,
+                                    onDismissPausedMatchRestoreError = { viewModel.clearPausedMatchRestoreError() },
                                     onDeletePausedMatch = { viewModel.deletePausedMatch(it) },
                                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                                     onSelectPreset = { preset, rs, mode -> viewModel.openLobby(preset, rs, mode) },
