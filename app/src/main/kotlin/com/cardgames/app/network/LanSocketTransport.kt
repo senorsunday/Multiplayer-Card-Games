@@ -3,6 +3,9 @@ package com.cardgames.app.network
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.crypto.hexToBytes
+import com.cardgames.core.crypto.toHex
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import java.io.DataInputStream
@@ -47,14 +50,161 @@ internal object LanFrameCrypto {
 }
 
 /**
- * Local Wi-Fi P2P Transport using Android NSD (mDNS) + E2E-encrypted length-prefixed TCP sockets.
+ * Pure-JVM Ed25519-authenticated ephemeral ECDH P-256 handshake for [LanSocketTransport].
+ *
+ * Every LAN peer MUST present a canonical 64-hex Ed25519 public key as its peer ID and a valid
+ * Ed25519 signature over its fresh ephemeral ECDH P-256 public key, followed by mutual AES-256-GCM
+ * key confirmation. Unsigned peers, non-Ed25519 peer IDs, mismatched pinned host keys, forged
+ * signatures, and replayed greetings are unconditionally rejected.
+ */
+internal object LanSignedHandshake {
+    private val LAN_KEY_CONFIRM = "MCG-LAN-KEY-CONFIRM-V1".toByteArray(Charsets.UTF_8)
+
+    data class Result(
+        val remotePeerId: String,
+        val sharedKey: SecretKey,
+        val safetyCode: String
+    )
+
+    fun isCanonicalEd25519Hex(hex: String): Boolean =
+        hex.length == 64 && hex.all { it in '0'..'9' || it in 'a'..'f' }
+
+    /**
+     * Verifies that [localPeerId] is a canonical 64-hex Ed25519 public key matching the Ed25519
+     * private seed [localPrivateKeyHex].
+     */
+    fun validateLocalIdentity(localPeerId: String, localPrivateKeyHex: String): Boolean {
+        if (!isCanonicalEd25519Hex(localPeerId) || !PeerChannelCrypto.isValidEd25519Hex(localPrivateKeyHex)) {
+            return false
+        }
+        return runCatching {
+            val seed = localPrivateKeyHex.hexToBytes()
+            val derived = try {
+                Ed25519.derivePublicKey(seed).toHex()
+            } finally {
+                seed.fill(0)
+            }
+            derived == localPeerId
+        }.getOrDefault(false)
+    }
+
+    /**
+     * Runs the 2-step mutually authenticated LAN handshake on [input]/[output].
+     * Returns `null` if local identity validation, remote Ed25519 verification, optional
+     * [expectedRemotePeerId] pinning, ECDH derivation, or key confirmation fails.
+     */
+    fun perform(
+        input: DataInputStream,
+        output: DataOutputStream,
+        localPeerId: String,
+        localPrivateKeyHex: String,
+        expectedRemotePeerId: String? = null
+    ): Result? {
+        if (!validateLocalIdentity(localPeerId, localPrivateKeyHex)) return null
+        val normalizedExpected = expectedRemotePeerId?.trim()?.takeIf { it.isNotEmpty() }
+        if (normalizedExpected != null && !isCanonicalEd25519Hex(normalizedExpected)) return null
+
+        // Fresh ephemeral ECDH P-256 key per connection, so every connection derives a new frame key.
+        val connKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
+        val connPubEncoded = PeerChannelCrypto.encodePublicKey(connKeyPair)
+
+        // 1. Exchange canonical Ed25519 peerId + mandatory Ed25519 signature over ephemeral ECDH public key.
+        val lanSig = PeerChannelCrypto.signKeyExchange(
+            roomCode = "LAN",
+            senderPeerId = localPeerId,
+            targetPeerId = "LAN",
+            senderEphemeralPubEncoded = connPubEncoded,
+            senderPrivateKeyHex = localPrivateKeyHex
+        ) ?: return null
+        val pubWire = "$connPubEncoded|$lanSig"
+        val idBytes = localPeerId.toByteArray(Charsets.UTF_8)
+        val pubBytes = pubWire.toByteArray(Charsets.UTF_8)
+        output.writeInt(idBytes.size)
+        output.write(idBytes)
+        output.writeInt(pubBytes.size)
+        output.write(pubBytes)
+        output.flush()
+
+        val remoteIdLen = input.readInt()
+        if (remoteIdLen !in 1..512) return null
+        val remoteIdBytes = ByteArray(remoteIdLen)
+        input.readFully(remoteIdBytes)
+        val peerId = remoteIdBytes.toString(Charsets.UTF_8)
+        if (!isCanonicalEd25519Hex(peerId) || peerId == localPeerId) return null
+        if (normalizedExpected != null && peerId != normalizedExpected) return null
+
+        val remotePubLen = input.readInt()
+        if (remotePubLen !in 1..1024) return null
+        val remotePubBytes = ByteArray(remotePubLen)
+        input.readFully(remotePubBytes)
+        val remotePubWire = remotePubBytes.toString(Charsets.UTF_8)
+        val pipeIdx = remotePubWire.indexOf('|')
+        if (pipeIdx <= 0) return null
+        val remotePubEncoded = remotePubWire.substring(0, pipeIdx)
+        val remoteSigHex = remotePubWire.substring(pipeIdx + 1)
+        if (remotePubEncoded.isBlank() ||
+            remotePubEncoded != remotePubEncoded.trim() ||
+            remotePubEncoded == connPubEncoded ||
+            remoteSigHex != remoteSigHex.trim() ||
+            remoteSigHex.length != 128
+        ) {
+            return null
+        }
+
+        // Unconditionally verify the remote peer's Ed25519 signature (no unsigned fallback).
+        val verified = PeerChannelCrypto.verifyKeyExchange(
+            roomCode = "LAN",
+            senderPeerId = peerId,
+            targetPeerId = "LAN",
+            senderEphemeralPubEncoded = remotePubEncoded,
+            signatureHex = remoteSigHex
+        )
+        if (!verified) return null
+
+        val sharedKey = runCatching {
+            PeerChannelCrypto.deriveSharedAesKey(
+                localPrivateKey = connKeyPair.private,
+                remotePublicKeyEncoded = remotePubEncoded,
+                peerIdA = localPeerId,
+                peerIdB = peerId
+            )
+        }.getOrNull() ?: return null
+
+        // 2. Key confirmation: a replayed greeting cannot produce this frame, because only the
+        // holder of the advertised ephemeral private key can derive this connection's key.
+        val confirmOut = LanFrameCrypto.sealFrame(sharedKey, localPeerId, 0L, LAN_KEY_CONFIRM)
+        output.writeInt(confirmOut.size)
+        output.write(confirmOut)
+        output.flush()
+        val confirmLen = input.readInt()
+        if (confirmLen !in 1..1024) return null
+        val confirmIn = ByteArray(confirmLen)
+        input.readFully(confirmIn)
+        val confirmPlain = runCatching {
+            LanFrameCrypto.openFrame(sharedKey, peerId, 0L, confirmIn)
+        }.getOrNull()
+        if (confirmPlain == null || !confirmPlain.contentEquals(LAN_KEY_CONFIRM)) return null
+
+        val safetyCode = PeerChannelCrypto.computeSafetyCode(
+            peerIdA = localPeerId,
+            pubKeyA = connPubEncoded,
+            peerIdB = peerId,
+            pubKeyB = remotePubEncoded
+        )
+        return Result(remotePeerId = peerId, sharedKey = sharedKey, safetyCode = safetyCode)
+    }
+}
+
+/**
+ * Local Wi-Fi P2P Transport using Android NSD (mDNS) + Ed25519-authenticated E2E-encrypted
+ * length-prefixed TCP sockets.
  * Scales cleanly to 24-32+ peers on the same Wi-Fi without requiring Google Play Services.
  */
 class LanSocketTransport(
     context: Context,
     override val localPeerId: String,
     private val displayName: String,
-    private val localPrivateKeyHex: String? = null
+    private val localPrivateKeyHex: String
 ) : PeerTransport {
 
     companion object {
@@ -70,7 +220,6 @@ class LanSocketTransport(
         private const val HANDSHAKE_TIMEOUT_MS = 10_000
         private const val MAX_PEERS = 32
         private const val MAX_QUEUED_FRAMES_PER_PEER = 256
-        private val LAN_KEY_CONFIRM = "MCG-LAN-KEY-CONFIRM-V1".toByteArray(Charsets.UTF_8)
         private val RECONNECT_BACKOFF_MS = longArrayOf(1_000L, 2_000L, 4_000L)
 
         fun resolveLocalIpv4Address(): String? = runCatching {
@@ -124,6 +273,7 @@ class LanSocketTransport(
     }
 
     private val peerConnections = ConcurrentHashMap<String, LanConnection>()
+    private val peerSafetyCodes = ConcurrentHashMap<String, String>()
     /** Sockets still in the handshake, so [stopAll] can close them too. */
     private val pendingSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
     /** Bumped by [stopAll]; handshakes that started in an older lifecycle never register. */
@@ -134,12 +284,16 @@ class LanSocketTransport(
     @Volatile private var isHostMode = false
     @Volatile private var lastHostAddress: String? = null
     @Volatile private var lastHostPort: Int = -1
+    @Volatile private var pinnedHostPeerId: String? = null
     @Volatile private var lastConnectErrorCallback: ((String) -> Unit)? = null
     private val reconnectAttempt = AtomicInteger(0)
     private val hostStartGeneration = AtomicInteger(0)
 
     val localBoundPort: Int
         get() = serverSocket?.localPort ?: 0
+
+    /** Returns the 6-digit Short Authentication String (`XXX-XXX`) for an authenticated LAN peer, if connected. */
+    fun safetyCodeForPeer(peerId: String): String? = peerSafetyCodes[peerId]
 
     @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
@@ -156,9 +310,14 @@ class LanSocketTransport(
         onStarted: (port: Int) -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
+        if (!LanSignedHandshake.validateLocalIdentity(localPeerId, localPrivateKeyHex)) {
+            onError("Invalid local Ed25519 identity key for LAN hosting")
+            return
+        }
         val gen = hostStartGeneration.incrementAndGet()
         running = true
         isHostMode = true
+        pinnedHostPeerId = null
         try {
             ioExecutor.execute {
                 var ss: ServerSocket? = null
@@ -279,18 +438,29 @@ class LanSocketTransport(
     fun connectToHost(
         host: String,
         port: Int,
+        expectedHostPeerId: String? = null,
         onConnected: (hostPeerId: String) -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
+        if (!LanSignedHandshake.validateLocalIdentity(localPeerId, localPrivateKeyHex)) {
+            onError("Invalid local Ed25519 identity key for LAN connection")
+            return
+        }
         val cleanHost = host.trim()
         if (port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(cleanHost)) {
             onError("Refusing non-local LAN host or invalid port")
+            return
+        }
+        val cleanExpected = expectedHostPeerId?.trim()?.takeIf { it.isNotEmpty() }
+        if (cleanExpected != null && !LanSignedHandshake.isCanonicalEd25519Hex(cleanExpected)) {
+            onError("Invalid expected LAN host Ed25519 key")
             return
         }
         running = true
         isHostMode = false
         lastHostAddress = cleanHost
         lastHostPort = port
+        pinnedHostPeerId = cleanExpected
         lastConnectErrorCallback = onError
         reconnectAttempt.set(0)
         dialHost(cleanHost, port, isReconnect = false, onConnected = onConnected, onError = onError)
@@ -315,6 +485,7 @@ class LanSocketTransport(
                     handleAcceptedSocket(
                         socket = socket,
                         isReconnect = isReconnect,
+                        expectedRemotePeerId = pinnedHostPeerId,
                         onHandshakeSucceeded = onConnected,
                         onHandshakeFailed = { reason ->
                             if (!isReconnect) onError(reason)
@@ -395,6 +566,7 @@ class LanSocketTransport(
     private fun handleAcceptedSocket(
         socket: Socket,
         isReconnect: Boolean,
+        expectedRemotePeerId: String? = null,
         onHandshakeSucceeded: (String) -> Unit = {},
         onHandshakeFailed: (String) -> Unit = {}
     ) {
@@ -415,76 +587,15 @@ class LanSocketTransport(
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
                     val input = DataInputStream(socket.getInputStream())
                     val output = DataOutputStream(socket.getOutputStream())
-                    // Fresh ephemeral ECDH key per connection, so every connection derives a new frame key.
-                    val connKeyPair = PeerChannelCrypto.generateEphemeralKeyPair()
-                    val connPubEncoded = PeerChannelCrypto.encodePublicKey(connKeyPair)
-                    // 1. Exchange Ed25519 peerId greeting + Ed25519-authenticated ephemeral ECDH P-256 public key
-                    val lanSig = localPrivateKeyHex?.let { priv ->
-                        PeerChannelCrypto.signKeyExchange(
-                            roomCode = "LAN",
-                            senderPeerId = localPeerId,
-                            targetPeerId = "LAN",
-                            senderEphemeralPubEncoded = connPubEncoded,
-                            senderPrivateKeyHex = priv
-                        )
-                    }
-                    val pubWire = if (!lanSig.isNullOrBlank()) "$connPubEncoded|$lanSig" else connPubEncoded
-                    val idBytes = localPeerId.toByteArray(Charsets.UTF_8)
-                    val pubBytes = pubWire.toByteArray(Charsets.UTF_8)
-                    output.writeInt(idBytes.size)
-                    output.write(idBytes)
-                    output.writeInt(pubBytes.size)
-                    output.write(pubBytes)
-                    output.flush()
-
-                    val remoteIdLen = input.readInt()
-                    if (remoteIdLen !in 1..512) return@execute
-                    val remoteIdBytes = ByteArray(remoteIdLen)
-                    input.readFully(remoteIdBytes)
-                    val peerId = remoteIdBytes.toString(Charsets.UTF_8).trim()
-                    if (peerId.isEmpty() || peerId == localPeerId || peerId.any { it.isISOControl() }) return@execute
-
-                    val remotePubLen = input.readInt()
-                    if (remotePubLen !in 1..1024) return@execute
-                    val remotePubBytes = ByteArray(remotePubLen)
-                    input.readFully(remotePubBytes)
-                    val remotePubWire = remotePubBytes.toString(Charsets.UTF_8)
-                    val pipeIdx = remotePubWire.indexOf('|')
-                    val remotePubEncoded = if (pipeIdx > 0) remotePubWire.substring(0, pipeIdx) else remotePubWire
-                    val remoteSigHex = if (pipeIdx > 0) remotePubWire.substring(pipeIdx + 1).trim() else ""
-                    if (remotePubEncoded.isBlank() || remotePubEncoded == connPubEncoded) return@execute
-
-                    val requireAuth = !localPrivateKeyHex.isNullOrBlank() && PeerChannelCrypto.isValidEd25519Hex(peerId)
-                    if (remoteSigHex.isNotBlank() || requireAuth) {
-                        val ok = PeerChannelCrypto.verifyKeyExchange(
-                            roomCode = "LAN",
-                            senderPeerId = peerId,
-                            targetPeerId = "LAN",
-                            senderEphemeralPubEncoded = remotePubEncoded,
-                            signatureHex = remoteSigHex
-                        )
-                        if (!ok) return@execute
-                    }
-
-                    val sharedKey = PeerChannelCrypto.deriveSharedAesKey(
-                        localPrivateKey = connKeyPair.private,
-                        remotePublicKeyEncoded = remotePubEncoded,
-                        peerIdA = localPeerId,
-                        peerIdB = peerId
-                    )
-
-                    // 2. Key confirmation: a replayed greeting cannot produce this frame, because only the
-                    // holder of the advertised ephemeral private key can derive this connection's key.
-                    val confirmOut = LanFrameCrypto.sealFrame(sharedKey, localPeerId, 0L, LAN_KEY_CONFIRM)
-                    output.writeInt(confirmOut.size)
-                    output.write(confirmOut)
-                    output.flush()
-                    val confirmLen = input.readInt()
-                    if (confirmLen !in 1..1024) return@execute
-                    val confirmIn = ByteArray(confirmLen)
-                    input.readFully(confirmIn)
-                    val confirmPlain = runCatching { LanFrameCrypto.openFrame(sharedKey, peerId, 0L, confirmIn) }.getOrNull()
-                    if (confirmPlain == null || !confirmPlain.contentEquals(LAN_KEY_CONFIRM)) return@execute
+                    val handshake = LanSignedHandshake.perform(
+                        input = input,
+                        output = output,
+                        localPeerId = localPeerId,
+                        localPrivateKeyHex = localPrivateKeyHex,
+                        expectedRemotePeerId = expectedRemotePeerId
+                    ) ?: return@execute
+                    val peerId = handshake.remotePeerId
+                    val sharedKey = handshake.sharedKey
 
                     // Atomically enforce max peers ceiling, prevent hijacking an already-connected live peerId,
                     // and refuse registration once stopAll() has ended this lifecycle.
@@ -499,6 +610,7 @@ class LanSocketTransport(
                             false
                         } else {
                             peerConnections[peerId] = connection
+                            peerSafetyCodes[peerId] = handshake.safetyCode
                             true
                         }
                     }
@@ -518,6 +630,8 @@ class LanSocketTransport(
                     deadline.cancel(false)
 
                     if (!isHostMode && running && lifecycleGeneration.get() == startGeneration) {
+                        // Pin the authenticated host Ed25519 identity across any subsequent reconnects.
+                        pinnedHostPeerId = peerId
                         reconnectAttempt.set(0)
                         if (isReconnect) {
                             reconnectListener?.invoke()
@@ -547,8 +661,11 @@ class LanSocketTransport(
                     val dropped = registeredConnection
                     if (dropped != null) {
                         dropped.writer.shutdownNow()
-                        if (peerConnections.remove(dropped.peerId, dropped) && running) {
-                            disconnectListener?.invoke(dropped.peerId)
+                        if (peerConnections.remove(dropped.peerId, dropped)) {
+                            peerSafetyCodes.remove(dropped.peerId)
+                            if (running) {
+                                disconnectListener?.invoke(dropped.peerId)
+                            }
                         }
                     }
                     runCatching { socket.close() }
@@ -628,10 +745,12 @@ class LanSocketTransport(
             running = false
             val current = peerConnections.values.toList()
             peerConnections.clear()
+            peerSafetyCodes.clear()
             current
         }
         lastHostAddress = null
         lastHostPort = -1
+        pinnedHostPeerId = null
         lastConnectErrorCallback = null
         registrationListener?.let { runCatching { nsdManager.unregisterService(it) } }
         registrationListener = null
