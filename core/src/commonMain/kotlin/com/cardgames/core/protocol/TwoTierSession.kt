@@ -409,6 +409,8 @@ class CardTableSession(
     private var pendingHostAuditReveal: HostDealAuditReveal? = null
     /** Sticky per-deal flag set if any private grant or public reveal disagrees with an earlier observation for the same slot. */
     private var hasConflictingDealObservation: Boolean = false
+    /** The deck order of the last passing audit for the active deal; later observations must match it. */
+    private var auditedDeckOrder: List<Int>? = null
     private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
     val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
     private var hostRaceSeq: Long = 0L
@@ -436,6 +438,7 @@ class CardTableSession(
         private const val MAX_DECK_CARDS = 1024
         private const val MAX_PENDING_PROPOSALS = 32
         private const val MAX_EARLY_VOTE_PROPOSALS = 64
+        private const val MAX_EARLY_VOTES_PER_PROPOSAL = 64
     }
 
     init {
@@ -499,6 +502,7 @@ class CardTableSession(
         myPrivateHandSlotToCard.clear()
         publicRevealedSlotToCard.clear()
         hasConflictingDealObservation = false
+        auditedDeckOrder = null
         receivedPrivateKeys.clear()
         publicRevealedKeys.clear()
         lockedSlotCiphertexts = emptyMap()
@@ -507,6 +511,9 @@ class CardTableSession(
     }
 
     private fun hasSlotConflict(slot: Int, cardId: Int): Boolean {
+        // After a passing audit, every later observation must match the deck order the Host revealed.
+        val audited = auditedDeckOrder
+        if (audited != null && (slot !in audited.indices || audited[slot] != cardId)) return true
         val priorPriv = myPrivateHandSlotToCard[slot]
         if (priorPriv != null && priorPriv != cardId) return true
         val priorPub = publicRevealedSlotToCard[slot]
@@ -536,6 +543,7 @@ class CardTableSession(
         myPrivateHandSlotToCard.clear()
         publicRevealedSlotToCard.clear()
         hasConflictingDealObservation = false
+        auditedDeckOrder = null
         lastAuditPassed = null
     }
 
@@ -565,6 +573,11 @@ class CardTableSession(
     @Synchronized
     private fun verifyHostAudit(auditReveal: HostDealAuditReveal) {
         val commit = hostCommitment ?: return
+        // A recorded conflict fails the deal whether or not the deck size is known yet.
+        if (hasConflictingDealObservation) {
+            lastAuditPassed = false
+            return
+        }
         val deckSize = expectedDeckSize
         if (deckSize == null) {
             lastAuditPassed = null
@@ -578,12 +591,14 @@ class CardTableSession(
                 val pubCard = publicRevealedSlotToCard[slot]
                 pubCard != null && pubCard != privCard
             }
-        lastAuditPassed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
+        val passed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
             commit,
             auditReveal,
             publicRevealedSlotToCard + myPrivateHandSlotToCard,
             expectedCardIds = expectedCards
         )
+        lastAuditPassed = passed
+        if (passed) auditedDeckOrder = auditReveal.deckOrder
     }
 
     /** Commit/reveal results are per deal: drop the previous deal's so they cannot show under a reused phase ID. */
@@ -1102,6 +1117,12 @@ class CardTableSession(
     private fun applyLobbySync(sync: TableMessage.LobbySync) {
         // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
         val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
+        if (sync.matchId != matchId) {
+            // Ballots belong to one Match: a new Match starts with none open.
+            pendingProposals.clear()
+            earlyVotes.clear()
+            localVoteRevisions.clear()
+        }
         matchId = sync.matchId
         hostPeerId = sync.hostPeerId
         ruleset = syncedRuleset
@@ -1173,16 +1194,21 @@ class CardTableSession(
         val prop = pendingProposals[vote.proposalId]
         if (prop == null) {
             // Keep it until the proposal arrives; bound the buffer so unknown IDs cannot grow it without limit.
+            // Revisions compete only within one proposal digest, so a vote for another digest can't
+            // displace the voter's vote for the real proposal.
+            val bufferKey = "${vote.voterPeerId}|${vote.proposalDigestHex}"
             val buffered = earlyVotes[vote.proposalId]
-            val existing = buffered?.get(vote.voterPeerId)
+            val existing = buffered?.get(bufferKey)
             val supersedes = existing == null ||
                 (existing.first.revision == 0 && vote.revision == 0) ||
                 vote.revision > existing.first.revision
             if (!supersedes) return
             if (buffered != null) {
-                buffered[vote.voterPeerId] = vote to isRelayedByHost
+                if (buffered.size < MAX_EARLY_VOTES_PER_PROPOSAL || bufferKey in buffered) {
+                    buffered[bufferKey] = vote to isRelayedByHost
+                }
             } else if (earlyVotes.size < MAX_EARLY_VOTE_PROPOSALS) {
-                earlyVotes[vote.proposalId] = mutableMapOf(vote.voterPeerId to (vote to isRelayedByHost))
+                earlyVotes[vote.proposalId] = mutableMapOf(bufferKey to (vote to isRelayedByHost))
             }
             return
         }
@@ -1208,11 +1234,12 @@ class CardTableSession(
     private fun recordProposal(proposalId: String, proposal: PendingProposal) {
         pendingProposals[proposalId] = proposal
         val early = earlyVotes.remove(proposalId) ?: return
-        early.forEach { (voter, entry) ->
-            if (voter !in proposal.votes) {
-                applyVerifiedVoteToProposal(proposal, entry.first, entry.second)
-            }
-        }
+        // Only votes for this proposal's digest count; oldest revision first so the newest stands.
+        early.values
+            .filter { (vote, _) -> vote.proposalDigestHex.isBlank() || vote.proposalDigestHex == proposal.digestHex }
+            .filter { (vote, _) -> vote.voterPeerId !in proposal.votes }
+            .sortedBy { (vote, _) -> vote.revision }
+            .forEach { (vote, relayed) -> applyVerifiedVoteToProposal(proposal, vote, relayed) }
         completeProposalIfDecided(proposalId)
     }
 

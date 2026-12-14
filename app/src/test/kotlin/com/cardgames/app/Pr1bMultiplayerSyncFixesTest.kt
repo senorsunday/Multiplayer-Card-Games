@@ -60,6 +60,61 @@ class Pr1bMultiplayerSyncFixesTest {
     }
 
     @Test
+    fun ballotsAreSignedHeldUntilTheirProposalAndScopedToOneMatch() {
+        val hostProf = Ed25519.createProfile("Host")
+        val aProf = Ed25519.createProfile("A")
+        val bProf = Ed25519.createProfile("B")
+        val hub = InMemoryTransportHub()
+        val hostCoord = MultiplayerSessionCoordinator(hostProf, hub.createTransport(hostProf.publicKeyHex))
+        val aT = hub.createTransport(aProf.publicKeyHex)
+        val bT = hub.createTransport(bProf.publicKeyHex)
+        val preset = DefaultFamilyRegistry.create().getPreset("egyptian-ratscrew")!!
+        val rules = preset.defaultRuleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false)
+        hostCoord.hostRoom(preset, rules, expectedSeatCount = 3, TransportChannelKind.INTERNET_WEBRTC)
+        val seats = listOf(
+            Seat(0, hostProf.publicKeyHex, "Host"),
+            Seat(1, aProf.publicKeyHex, "A"),
+            Seat(2, bProf.publicKeyHex, "B")
+        )
+        hostCoord.broadcastLobbyStart("ballot-m1", preset, rules, seats)
+        fun proposal(id: String, matchId: String) = TableMessage.HouseRuleProposal(
+            id, "slapSandwiches", "false", aProf.publicKeyHex,
+            signatureHex = com.cardgames.core.protocol.HouseRuleAuth.signProposal(aProf, id, "slapSandwiches", "false", matchId),
+            matchId = matchId
+        )
+        fun vote(id: String, matchId: String) = com.cardgames.core.protocol.HouseRuleAuth
+            .proposalDigestHex(matchId, aProf.publicKeyHex, id, "slapSandwiches", "false").let { digest ->
+                TableMessage.HouseRuleVote(
+                    id, bProf.publicKeyHex, approve = false,
+                    signatureHex = com.cardgames.core.protocol.HouseRuleAuth.signVote(bProf, id, false, digest, 1),
+                    proposalDigestHex = digest, revision = 1
+                )
+            }
+        fun votesOn(id: String) = hostCoord.roomState.value.activeRuleProposals.firstOrNull { it.proposalId == id }?.votes
+
+        // A signed vote that outruns its proposal is held, then counted once the proposal arrives.
+        bT.broadcast(vote("early", "ballot-m1"))
+        assertNull(votesOn("early"))
+        aT.broadcast(proposal("early", "ballot-m1"))
+        assertEquals(false, votesOn("early")?.get(bProf.publicKeyHex))
+
+        // An unsigned ballot from another device is refused, whatever the deal mode.
+        aT.broadcast(proposal("unsigned", "ballot-m1"))
+        bT.broadcast(TableMessage.HouseRuleVote("unsigned", bProf.publicKeyHex, approve = false))
+        assertNull(votesOn("unsigned")?.get(bProf.publicKeyHex))
+        aT.broadcast(TableMessage.HouseRuleProposal("unsigned-prop", "slapSandwiches", "true", aProf.publicKeyHex, matchId = "ballot-m1"))
+        assertNull(hostCoord.roomState.value.activeRuleProposals.firstOrNull { it.proposalId == "unsigned-prop" })
+
+        // A ballot still open when the next Match starts closes with the old Match.
+        aT.broadcast(proposal("carry", "ballot-m1"))
+        assertNotNull(votesOn("carry"))
+        hostCoord.broadcastLobbyStart("ballot-m2", preset, rules, seats)
+        assertNull("An open ballot from the previous Match must be dropped", votesOn("carry"))
+        bT.broadcast(vote("carry", "ballot-m1"))
+        assertNull(votesOn("carry"))
+    }
+
+    @Test
     fun starRoomForwardsRuleVotesAndPreservesSeatMovePrivacyAtTransportBoundary() {
         val hostProf = Ed25519.createProfile("Host")
         val guest1Prof = Ed25519.createProfile("Guest1")
@@ -75,8 +130,8 @@ class Pr1bMultiplayerSyncFixesTest {
         val hostApproved = mutableListOf<Pair<String, String>>()
 
         hostCoord.onRemoteSeatMove = { m, s, a -> hostMoves += Triple(m, s, a) }
-        hostCoord.onRuleProposalApproved = { k, v -> hostApproved += k to v }
-        g2Coord.onRuleProposalApproved = { k, v -> g2Approved += k to v }
+        hostCoord.onRuleProposalApproved = { _, k, v -> hostApproved += k to v }
+        g2Coord.onRuleProposalApproved = { _, k, v -> g2Approved += k to v }
 
         val preset = DefaultFamilyRegistry.create().getPreset("egyptian-ratscrew")!!
         val dropInRuleset = preset.defaultRuleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false)
@@ -702,11 +757,19 @@ class Pr1bMultiplayerSyncFixesTest {
             vm.sessionCoordinator.attachTransport(existingTransport, TransportChannelKind.LOCAL_LAN)
             vm.sessionCoordinator.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 2, TransportChannelKind.LOCAL_LAN)
             vm.sessionCoordinator.updateActiveMatchContext((vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId, seats)
+            val activeMatchId = (vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId
+            // Start without the earlier hold, so the rollback below can only keep one made during startup.
+            vm.sessionCoordinator.broadcastBotTakeover(activeMatchId, 1, false)
+            assertFalse(1 in vm.sessionCoordinator.roomState.value.botHeldSeats)
             assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.NEARBY_P2P, expectedSeats = 2))
+            assertTrue(vm.sessionCoordinator.roomState.value.isActive)
+            assertFalse(1 in vm.sessionCoordinator.roomState.value.botHeldSeats)
             // Simulate a Seat 1 takeover completing while Nearby startup is still pending
-            vm.sessionCoordinator.markPeerDisconnected("guest-1", seatIndex = 1, matchId = (vm.uiState.value.screen as AppScreen.ActiveTable).controller.matchId)
+            vm.sessionCoordinator.markPeerDisconnected("guest-1", seatIndex = 1, matchId = activeMatchId)
             assertTrue(1 in vm.sessionCoordinator.roomState.value.botHeldSeats)
             capturedOnError.get()!!.invoke("Nearby start failed mid-match")
+            assertFalse("The failed Nearby attempt must have rolled back", vm.sessionCoordinator.roomState.value.isActive)
+            assertEquals("Nearby start failed mid-match", vm.sessionCoordinator.roomState.value.lastError)
             assertTrue(
                 "AI hold completed during startup must survive startup-failure rollback",
                 1 in vm.sessionCoordinator.roomState.value.botHeldSeats
@@ -736,6 +799,8 @@ class Pr1bMultiplayerSyncFixesTest {
             vm.startMatch(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, seats)
             assertTrue(vm.sessionCoordinator.hasActiveMatch())
             lateInternetError.invoke("Signaling timeout after Match started")
+            assertFalse("The late Internet failure must have rolled back", vm.sessionCoordinator.roomState.value.isActive)
+            assertEquals("Signaling timeout after Match started", vm.sessionCoordinator.roomState.value.lastError)
             assertTrue(
                 "Late lobby startup failure after startMatch must preserve active Match context",
                 vm.sessionCoordinator.hasActiveMatch()
@@ -744,6 +809,22 @@ class Pr1bMultiplayerSyncFixesTest {
                 "Late lobby startup failure after startMatch must keep local Hub authority",
                 vm.sessionCoordinator.roomState.value.isHost
             )
+
+            // 6. A Match started during a pending Internet attempt, then a replacement Nearby attempt
+            //    that fails: the locally created Match keeps this device as its Hub.
+            vm.leaveP2pRoom()
+            vm.openLobby(preset, preset.defaultRuleset)
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, expectedSeats = 2))
+            vm.startMatch(preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, seats)
+            assertTrue(vm.hostP2pRoom(preset, preset.defaultRuleset, PlayMode.NEARBY_P2P, expectedSeats = 2))
+            capturedOnError.get()!!.invoke("Nearby advertising failed")
+            assertFalse(vm.sessionCoordinator.roomState.value.isActive)
+            assertEquals("Nearby advertising failed", vm.sessionCoordinator.roomState.value.lastError)
+            assertTrue(
+                "A replacement attempt's failure must keep the locally created Match's Hub identity",
+                vm.sessionCoordinator.roomState.value.isHost
+            )
+            assertEquals(vm.uiState.value.profile.publicKeyHex, vm.sessionCoordinator.roomState.value.hostPeerId)
         } finally {
             vm.leaveP2pRoom()
             dir.deleteRecursively()

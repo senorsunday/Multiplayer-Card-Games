@@ -827,7 +827,7 @@ class AppViewModel(
         sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
         sessionCoordinator.onSeatViewReceived = { view -> handleIncomingSeatView(view) }
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
-        sessionCoordinator.onRuleProposalApproved = { key, value -> handleApprovedHouseRuleProposal(key, value) }
+        sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
         sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
         sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
@@ -1771,6 +1771,14 @@ class AppViewModel(
             explicitInitialSeed = initialSeed
         ).also { it.localeTag = _uiState.value.effectiveLocale.code }
         sessionCoordinator.updateActiveMatchContext(matchId, finalSeats)
+        val ownKey = _uiState.value.profile.publicKeyHex
+        if (isNetworked && sessionCoordinator.roomState.value.let { it.isHost && it.hostPeerId == ownKey }) {
+            // This device created the Match as its Hub: a later failed host attempt must roll back to that.
+            synchronized(roomOwnershipLock) {
+                lastCommittedIsHost = true
+                lastCommittedHostPeerId = ownKey
+            }
+        }
         if (isNetworked && sessionCoordinator.roomState.value.isActive) {
             sessionCoordinator.broadcastLobbyStart(
                 matchId = matchId,
@@ -5000,11 +5008,13 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
-    private fun handleApprovedHouseRuleProposal(key: String, value: String) {
+    private fun handleApprovedHouseRuleProposal(matchId: String, key: String, value: String) {
         // Under the table locks, so a mixed-table rebuild finishes first and the change lands on the
         // table it installed, not on the one being replaced.
         val applied = withTableMoveLocks {
             val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return@withTableMoveLocks false
+            // A ballot from an earlier Match never changes the rules of the one now on the table.
+            if (matchId.isNotEmpty() && active.controller.matchId != matchId) return@withTableMoveLocks false
             val updated = active.controller.ruleset.withHouseRule(key, value)
             active.controller.applyUpdatedRulesetForNextDeal(updated)
             true
