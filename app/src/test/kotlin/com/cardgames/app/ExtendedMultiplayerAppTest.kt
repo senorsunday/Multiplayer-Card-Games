@@ -1609,18 +1609,27 @@ class ExtendedMultiplayerAppTest {
             // Votes follow the current Seat assignment: when Bob's Seat goes to Carol, his earlier vote
             // stops counting, so one Seat never casts two votes on the same proposal.
             val pid = hostVm.sessionCoordinator.proposeHouseRule("nilPoints", "150")
-            guest1Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest1Id, approve = false))
-            val carolId = "carol-peer-16"
+            val pidDigest = hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.digestHex
+            // Every ballot from another device is signed, as a real client's is.
+            fun signedVote(voter: com.cardgames.core.model.PlayerProfile, approve: Boolean) =
+                com.cardgames.core.protocol.TableMessage.HouseRuleVote(
+                    pid, voter.publicKeyHex, approve = approve,
+                    signatureHex = com.cardgames.core.protocol.HouseRuleAuth.signVote(voter, pid, approve, pidDigest, 1),
+                    proposalDigestHex = pidDigest, revision = 1
+                )
+            guest1Transport.broadcast(signedVote(guest1Vm.uiState.value.profile, approve = false))
+            val carolProfile = com.cardgames.core.crypto.Ed25519.createProfile("Carol")
+            val carolId = carolProfile.publicKeyHex
             val carolTransport = hub.createTransport(carolId)
             hostVm.sessionCoordinator.updateActiveMatchContext(
                 matchId, listOf(Seat(0, hostId, "Alice"), Seat(1, carolId, "Carol"), Seat(2, guest2Id, "Eve"))
             )
-            carolTransport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, carolId, approve = false))
+            carolTransport.broadcast(signedVote(carolProfile, approve = false))
             assertNull(
                 "Bob's vote no longer counts once his Seat is Carol's",
                 hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved
             )
-            guest2Transport.broadcast(com.cardgames.core.protocol.TableMessage.HouseRuleVote(pid, guest2Id, approve = false))
+            guest2Transport.broadcast(signedVote(guest2Vm.uiState.value.profile, approve = false))
             assertEquals(false, hostVm.sessionCoordinator.roomState.value.activeRuleProposals.first { it.proposalId == pid }.approved)
             hostVm.sessionCoordinator.updateActiveMatchContext(matchId, seats)
 

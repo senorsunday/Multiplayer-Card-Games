@@ -323,11 +323,16 @@ object TableMessageProtobufCodec {
                 writeString(2, message.key)
                 writeString(3, message.value)
                 writeString(4, message.proposedByPeerId)
+                writeString(5, message.signatureHex)
+                writeString(6, message.matchId)
             }
             is TableMessage.HouseRuleVote -> writeMessage(17) {
                 writeString(1, message.proposalId)
                 writeString(2, message.voterPeerId)
                 writeBool(3, message.approve)
+                writeString(4, message.signatureHex)
+                writeString(5, message.proposalDigestHex)
+                writeInt32(6, message.revision)
             }
             is TableMessage.PeerHello -> writeMessage(18) {
                 writeString(1, message.roomCode)
@@ -923,6 +928,8 @@ object TableMessageProtobufCodec {
         var key = ""
         var value = ""
         var by = ""
+        var sig = ""
+        var matchId = ""
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
@@ -930,26 +937,34 @@ object TableMessageProtobufCodec {
                 2 -> key = r.readString()
                 3 -> value = r.readString()
                 4 -> by = r.readString()
+                5 -> sig = r.readString()
+                6 -> matchId = r.readString()
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.HouseRuleProposal(id, key, value, by)
+        return TableMessage.HouseRuleProposal(id, key, value, by, sig, matchId)
     }
 
     private fun readHouseRuleVote(r: ProtoReader): TableMessage.HouseRuleVote {
         var id = ""
         var by = ""
         var approve = false
+        var sig = ""
+        var digestHex = ""
+        var revision = 0
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> id = r.readString()
                 2 -> by = r.readString()
                 3 -> approve = r.readBool()
+                4 -> sig = r.readString()
+                5 -> digestHex = r.readString()
+                6 -> revision = r.readInt32()
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.HouseRuleVote(id, by, approve)
+        return TableMessage.HouseRuleVote(id, by, approve, sig, digestHex, revision)
     }
 
     private fun readPeerHello(r: ProtoReader): TableMessage.PeerHello {

@@ -55,6 +55,30 @@ class ProtobufCodecTest {
     }
 
     @Test
+    fun signedHouseRuleMessagesRoundTripThroughProtobuf() {
+        val signedProposal = TableMessage.HouseRuleProposal(
+            proposalId = "prop-signed-1",
+            key = "reverseRankOrder",
+            value = "true",
+            proposedByPeerId = "peer-1",
+            signatureHex = "ab".repeat(64),
+            matchId = "match-spades-01"
+        )
+        val signedVote = TableMessage.HouseRuleVote(
+            proposalId = "prop-signed-1",
+            voterPeerId = "peer-2",
+            approve = true,
+            signatureHex = "cd".repeat(64),
+            proposalDigestHex = "ef".repeat(32),
+            revision = 3
+        )
+        for (msg in listOf<TableMessage>(signedProposal, signedVote)) {
+            val decoded = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(msg))
+            assertEquals("Signed round-trip mismatch for ${msg::class.simpleName}", msg, decoded)
+        }
+    }
+
+    @Test
     fun protobufDecoderSkipsUnknownFutureFieldsCleanly() {
         val original = TableMessage.SeatMove("match-99", 7, 1, "PASS:1")
         val baseBytes = TableMessageProtobufCodec.encode(original)

@@ -1,5 +1,6 @@
 package com.cardgames.core.protocol
 
+import com.cardgames.core.platform.Synchronized
 import com.cardgames.core.platform.shuffledWith
 import com.cardgames.core.platform.SecureRandom
 import com.cardgames.core.platform.BigInteger
@@ -61,13 +62,18 @@ sealed class TableMessage {
         val proposalId: String,
         val key: String,
         val value: String,
-        val proposedByPeerId: String
+        val proposedByPeerId: String,
+        val signatureHex: String = "",
+        val matchId: String = ""
     ) : TableMessage()
 
     data class HouseRuleVote(
         val proposalId: String,
         val voterPeerId: String,
-        val approve: Boolean
+        val approve: Boolean,
+        val signatureHex: String = "",
+        val proposalDigestHex: String = "",
+        val revision: Int = 0
     ) : TableMessage()
 
     // Live Lobby Presence & Deterministic Seat Moves (Issues #15, #55, #59, #60)
@@ -160,6 +166,112 @@ sealed class TableMessage {
         val newHostPeerId: String,
         val term: Int
     ) : TableMessage()
+}
+
+/**
+ * End-to-end Ed25519 authentication for house-rule proposals and votes so a Hub relaying a
+ * guest's proposal or vote on a Star/mixed table cannot forge another seated player's consent,
+ * substitute a different proposal body under the same ID, replay consent from another session,
+ * or roll back a voter's newer decision by replaying an older signed vote.
+ */
+object HouseRuleAuth {
+    fun proposalDigestHex(
+        matchId: String,
+        proposerPeerId: String,
+        proposalId: String,
+        key: String,
+        value: String
+    ): String = sha256Hex(
+        "MCG-HR-PROP-DIGEST-V1|${matchId.length}:$matchId|${proposerPeerId.length}:$proposerPeerId|" +
+            "${proposalId.length}:$proposalId|${key.length}:$key|${value.length}:$value"
+    )
+
+    private fun proposalBytes(
+        matchId: String,
+        proposerPeerId: String,
+        proposalId: String,
+        key: String,
+        value: String
+    ): ByteArray = "MCG-HR-PROP-V2|${proposalDigestHex(matchId, proposerPeerId, proposalId, key, value)}"
+        .encodeToByteArray()
+
+    private fun voteBytes(
+        proposalId: String,
+        voterPeerId: String,
+        approve: Boolean,
+        proposalDigestHex: String,
+        revision: Int
+    ): ByteArray = (
+        "MCG-HR-VOTE-V2|${proposalId.length}:$proposalId|${voterPeerId.length}:$voterPeerId|" +
+            "$approve|${proposalDigestHex.length}:$proposalDigestHex|$revision"
+        ).encodeToByteArray()
+
+    private fun signOrEmpty(payload: ByteArray, privateKeyHex: String): String {
+        val seed = runCatching { privateKeyHex.hexToBytes() }.getOrNull() ?: return ""
+        if (seed.size != 32) return ""
+        return try {
+            Ed25519.sign(payload, seed).toHex()
+        } catch (_: Exception) {
+            ""
+        } finally {
+            seed.fill(0)
+        }
+    }
+
+    fun signProposal(
+        profile: PlayerProfile,
+        proposalId: String,
+        key: String,
+        value: String,
+        matchId: String = ""
+    ): String = signOrEmpty(
+        proposalBytes(matchId, profile.publicKeyHex, proposalId, key, value),
+        profile.privateKeyHex
+    )
+
+    fun verifyProposal(msg: TableMessage.HouseRuleProposal, expectedMatchId: String = ""): Boolean = runCatching {
+        if (msg.signatureHex.isBlank() || msg.proposedByPeerId.isBlank()) return false
+        if (expectedMatchId.isNotBlank() && msg.matchId != expectedMatchId) return false
+        val pub = msg.proposedByPeerId.hexToBytes()
+        val sig = msg.signatureHex.hexToBytes()
+        if (pub.size != 32 || sig.size != 64) return false
+        Ed25519.verify(
+            proposalBytes(msg.matchId, msg.proposedByPeerId, msg.proposalId, msg.key, msg.value),
+            sig,
+            pub
+        )
+    }.getOrDefault(false)
+
+    fun signVote(
+        profile: PlayerProfile,
+        proposalId: String,
+        approve: Boolean,
+        proposalDigestHex: String,
+        revision: Int
+    ): String {
+        if (proposalDigestHex.isBlank() || revision < 1) return ""
+        return signOrEmpty(
+            voteBytes(proposalId, profile.publicKeyHex, approve, proposalDigestHex, revision),
+            profile.privateKeyHex
+        )
+    }
+
+    fun verifyVote(msg: TableMessage.HouseRuleVote, expectedProposalDigestHex: String = ""): Boolean = runCatching {
+        if (msg.signatureHex.isBlank() || msg.voterPeerId.isBlank() || msg.proposalDigestHex.isBlank() || msg.revision < 1) {
+            return false
+        }
+        if (expectedProposalDigestHex.isNotBlank() && msg.proposalDigestHex != expectedProposalDigestHex) {
+            return false
+        }
+        val pub = msg.voterPeerId.hexToBytes()
+        val sig = msg.signatureHex.hexToBytes()
+        if (pub.size != 32 || sig.size != 64) return false
+        Ed25519.verify(
+            voteBytes(msg.proposalId, msg.voterPeerId, msg.approve, msg.proposalDigestHex, msg.revision),
+            sig,
+            pub
+        )
+    }.getOrDefault(false)
 }
 
 /**
@@ -295,16 +407,35 @@ class CardTableSession(
     /** What this device sent on for [acceptedShuffleStep], so a resend gets it delivered again. */
     private var forwardedShuffleStep: Pair<String, TableMessage>? = null
     private var pendingHostAuditReveal: HostDealAuditReveal? = null
+    /** Sticky per-deal flag set if any private grant or public reveal disagrees with an earlier observation for the same slot. */
+    private var hasConflictingDealObservation: Boolean = false
+    /** The deck order of the last passing audit for the active deal; later observations must match it. */
+    private var auditedDeckOrder: List<Int>? = null
     private val hostRaceClaims: MutableMap<String, MutableList<RaceClaim>> = HashMap()
     val verifiedRaceVerdicts: MutableMap<String, RaceVerdict> = linkedMapOf()
     private var hostRaceSeq: Long = 0L
     private var hostTerm: Int = 0
 
     // Between-Deal House-Rule proposals
-    private data class PendingProposal(val key: String, val value: String, val votes: MutableMap<String, Boolean>)
+    private data class PendingProposal(
+        val key: String,
+        val value: String,
+        val proposedByPeerId: String,
+        val matchId: String,
+        val digestHex: String,
+        val votes: MutableMap<String, Boolean>,
+        val voteRevisions: MutableMap<String, Int> = HashMap()
+    )
     private val pendingProposals: MutableMap<String, PendingProposal> = HashMap()
     /** Votes that arrived before their proposal (no cross-sender ordering), applied once it is recorded. */
-    private val earlyVotes: MutableMap<String, MutableMap<String, Boolean>> = LinkedHashMap()
+    private val earlyVotes: MutableMap<String, MutableMap<String, Pair<TableMessage.HouseRuleVote, Boolean>>> = LinkedHashMap()
+    /** Monotonic per-proposal vote revision emitted by this device so older relayed votes cannot overwrite newer ones. */
+    private val localVoteRevisions: MutableMap<String, Int> = HashMap()
+    /**
+     * Proposals this Match already decided, ID to digest (oldest first, bounded): a decided ballot is
+     * final and can't be reopened. The digest tells a late vote for it from one for a reused ID.
+     */
+    private val decidedProposals = LinkedHashMap<String, String>()
     var lastRejectedReason: String? = null
         private set
 
@@ -312,6 +443,9 @@ class CardTableSession(
         private const val MAX_DECK_CARDS = 1024
         private const val MAX_PENDING_PROPOSALS = 32
         private const val MAX_EARLY_VOTE_PROPOSALS = 64
+        private const val MAX_EARLY_VOTES_PER_PROPOSAL = 64
+        private const val MAX_EARLY_DIGESTS_PER_VOTER = 4
+        private const val MAX_DECIDED_PROPOSAL_IDS = 256
     }
 
     init {
@@ -369,15 +503,109 @@ class CardTableSession(
         }
     }
 
+    @Synchronized
     private fun resetDealStateForNewDeal(dealId: String) {
         activeDealId = dealId
         myPrivateHandSlotToCard.clear()
         publicRevealedSlotToCard.clear()
+        hasConflictingDealObservation = false
+        auditedDeckOrder = null
         receivedPrivateKeys.clear()
         publicRevealedKeys.clear()
         lockedSlotCiphertexts = emptyMap()
         lastAuditPassed = null
         clearPhaseResults()
+    }
+
+    private fun hasSlotConflict(slot: Int, cardId: Int): Boolean {
+        // After a passing audit, every later observation must match the deck order the Host revealed.
+        val audited = auditedDeckOrder
+        if (audited != null && (slot !in audited.indices || audited[slot] != cardId)) return true
+        val priorPriv = myPrivateHandSlotToCard[slot]
+        if (priorPriv != null && priorPriv != cardId) return true
+        val priorPub = publicRevealedSlotToCard[slot]
+        return priorPub != null && priorPub != cardId
+    }
+
+    @Synchronized
+    private fun applyHostCommit(commitment: HostDealCommitment) {
+        // Keep the first verified commitment and its recorded observations for this deal
+        // so a duplicate or retransmitted HostCommitBroadcast cannot erase prior evidence.
+        if (hostCommitment != null && activeDealId == commitment.dealId) {
+            // If the commitment originally arrived before LobbySync, allow an identical retry
+            // to populate expectedDeckSize from the now-synced rules without resetting observations.
+            if (commitment == hostCommitment && expectedDeckSize == null && localPeerId != hostPeerId) {
+                val rules = ruleset
+                if (deckSizeFor != null && rules != null) expectedDeckSize = deckSizeFor.invoke(rules, seats)
+            }
+            return
+        }
+        if (activeDealId != commitment.dealId) clearPhaseResults()
+        activeDealId = commitment.dealId
+        hostCommitment = commitment
+        if (localPeerId != hostPeerId) {
+            val rules = ruleset
+            if (deckSizeFor != null && rules != null) expectedDeckSize = deckSizeFor.invoke(rules, seats)
+        }
+        myPrivateHandSlotToCard.clear()
+        publicRevealedSlotToCard.clear()
+        hasConflictingDealObservation = false
+        auditedDeckOrder = null
+        lastAuditPassed = null
+    }
+
+    @Synchronized
+    private fun recordHostPrivateGrant(dealId: String, targetPeerId: String, slotToCardId: Map<Int, Int>) {
+        if (activeDealId != null && dealId != activeDealId) return
+        if (isSpectator || targetPeerId != localPeerId) return
+        for ((slot, cardId) in slotToCardId) {
+            if (hasSlotConflict(slot, cardId)) {
+                hasConflictingDealObservation = true
+                lastAuditPassed = false
+            }
+            myPrivateHandSlotToCard[slot] = cardId
+        }
+    }
+
+    @Synchronized
+    private fun recordHostPublicReveal(dealId: String, slotId: Int, cardId: Int) {
+        if (activeDealId != null && dealId != activeDealId) return
+        if (hasSlotConflict(slotId, cardId)) {
+            hasConflictingDealObservation = true
+            lastAuditPassed = false
+        }
+        publicRevealedSlotToCard[slotId] = cardId
+    }
+
+    @Synchronized
+    private fun verifyHostAudit(auditReveal: HostDealAuditReveal) {
+        val commit = hostCommitment ?: return
+        // A recorded conflict fails the deal whether or not the deck size is known yet.
+        if (hasConflictingDealObservation) {
+            lastAuditPassed = false
+            return
+        }
+        val deckSize = expectedDeckSize
+        if (deckSize == null) {
+            lastAuditPassed = null
+            return
+        }
+        val expectedCards = (0 until deckSize).toSet()
+        // A host that ever showed a slot two different cards (privately or publicly) fails
+        // the audit even if a later grant or reveal overwrites the slot with the committed card.
+        val hasConflictingObservation = hasConflictingDealObservation ||
+            myPrivateHandSlotToCard.any { (slot, privCard) ->
+                val pubCard = publicRevealedSlotToCard[slot]
+                pubCard != null && pubCard != privCard
+            }
+        val passed = !hasConflictingObservation && HostDealtAudit.verifyPostDealAudit(
+            commit,
+            auditReveal,
+            publicRevealedSlotToCard + myPrivateHandSlotToCard,
+            expectedCardIds = expectedCards
+        )
+        lastAuditPassed = passed
+        if (passed) auditedDeckOrder = auditReveal.deckOrder
     }
 
     /** Commit/reveal results are per deal: drop the previous deal's so they cannot show under a reused phase ID. */
@@ -567,7 +795,7 @@ class CardTableSession(
             lastRejectedReason = "Rule Lock is enabled for this Structured Match"
             return false
         }
-        if (pendingProposals.containsKey(proposalId)) {
+        if (pendingProposals.containsKey(proposalId) || decidedProposals.containsKey(proposalId)) {
             // Peers ignore a repeated ID, so replacing it locally would let the two sides apply different values.
             lastRejectedReason = "A proposal with this ID is already pending"
             return false
@@ -582,16 +810,46 @@ class CardTableSession(
             lastRejectedReason = "A proposal for this rule is already pending"
             return false
         }
-        val prop = TableMessage.HouseRuleProposal(proposalId, key, value, localPeerId)
-        recordProposal(proposalId, PendingProposal(key, value, mutableMapOf(localPeerId to true)))
+        val effectiveMatchId = matchId
+        val digestHex = HouseRuleAuth.proposalDigestHex(effectiveMatchId, localPeerId, proposalId, key, value)
+        val prop = TableMessage.HouseRuleProposal(
+            proposalId = proposalId,
+            key = key,
+            value = value,
+            proposedByPeerId = localPeerId,
+            signatureHex = HouseRuleAuth.signProposal(profile, proposalId, key, value, effectiveMatchId),
+            matchId = effectiveMatchId
+        )
+        recordProposal(
+            proposalId,
+            PendingProposal(
+                key = key,
+                value = value,
+                proposedByPeerId = localPeerId,
+                matchId = effectiveMatchId,
+                digestHex = digestHex,
+                votes = mutableMapOf(localPeerId to true)
+            )
+        )
         transport.broadcast(prop)
         return true
     }
 
     fun voteOnHouseRule(proposalId: String, approve: Boolean) {
         if (isSpectator) return
-        val vote = TableMessage.HouseRuleVote(proposalId, localPeerId, approve)
-        applyHouseRuleVote(vote)
+        val prop = pendingProposals[proposalId]
+        val digestHex = prop?.digestHex.orEmpty()
+        val revision = (localVoteRevisions[proposalId] ?: 0) + 1
+        localVoteRevisions[proposalId] = revision
+        val vote = TableMessage.HouseRuleVote(
+            proposalId = proposalId,
+            voterPeerId = localPeerId,
+            approve = approve,
+            signatureHex = HouseRuleAuth.signVote(profile, proposalId, approve, digestHex, revision),
+            proposalDigestHex = digestHex,
+            revision = revision
+        )
+        applyHouseRuleVote(vote, isRelayedByHost = false)
         transport.broadcast(vote)
     }
 
@@ -748,48 +1006,23 @@ class CardTableSession(
                 if (!isFromCurrentHost) return
                 if (hostPeerId.isNotEmpty() && msg.commitment.hostPublicKeyHex != hostPeerId) return
                 if (HostDealtAudit.verifyCommitment(msg.commitment)) {
-                    if (activeDealId != msg.commitment.dealId) clearPhaseResults()
-                    activeDealId = msg.commitment.dealId
-                    hostCommitment = msg.commitment
-                    if (localPeerId != hostPeerId) {
-                        val rules = ruleset
-                        if (deckSizeFor != null && rules != null) expectedDeckSize = deckSizeFor.invoke(rules, seats)
-                    }
-                    myPrivateHandSlotToCard.clear()
-                    publicRevealedSlotToCard.clear()
-                    lastAuditPassed = null
+                    applyHostCommit(msg.commitment)
                 }
             }
 
             is TableMessage.HostPrivateHandGrant -> {
                 if (!isFromCurrentHost) return
-                if (activeDealId != null && msg.dealId != activeDealId) return
-                if (!isSpectator && msg.targetPeerId == localPeerId) {
-                    myPrivateHandSlotToCard.putAll(msg.slotToCardId)
-                }
+                recordHostPrivateGrant(msg.dealId, msg.targetPeerId, msg.slotToCardId)
             }
 
             is TableMessage.HostPublicCardReveal -> {
                 if (!isFromCurrentHost) return
-                if (activeDealId != null && msg.dealId != activeDealId) return
-                publicRevealedSlotToCard[msg.slotId] = msg.cardId
+                recordHostPublicReveal(msg.dealId, msg.slotId, msg.cardId)
             }
 
             is TableMessage.HostAuditBroadcast -> {
                 if (!isFromCurrentHost) return
-                val commit = hostCommitment ?: return
-                val deckSize = expectedDeckSize
-                if (deckSize == null) {
-                    lastAuditPassed = null
-                    return
-                }
-                val expectedCards = (0 until deckSize).toSet()
-                lastAuditPassed = HostDealtAudit.verifyPostDealAudit(
-                    commit,
-                    msg.auditReveal,
-                    publicRevealedSlotToCard + myPrivateHandSlotToCard,
-                    expectedCardIds = expectedCards
-                )
+                verifyHostAudit(msg.auditReveal)
             }
 
             is TableMessage.RaceClaimMessage -> {
@@ -809,7 +1042,16 @@ class CardTableSession(
             }
 
             is TableMessage.HouseRuleProposal -> {
-                if (fromPeerId.isNotBlank() && msg.proposedByPeerId != fromPeerId) return
+                val senderMatches = fromPeerId.isBlank() || msg.proposedByPeerId == fromPeerId
+                if (matchId.isNotEmpty() && msg.matchId.isNotEmpty() && msg.matchId != matchId) return
+                val authenticatedHostRelay = !senderMatches && isFromCurrentHost &&
+                    HouseRuleAuth.verifyProposal(msg, expectedMatchId = matchId)
+                if (!senderMatches && !authenticatedHostRelay) return
+                // Every ballot from another device must be signed; only a local one may be unsigned.
+                val remote = fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if (senderMatches && (remote || msg.signatureHex.isNotBlank()) &&
+                    !HouseRuleAuth.verifyProposal(msg, expectedMatchId = matchId)
+                ) return
                 val rs = ruleset ?: return
                 if (rs.ruleLockEnabled) {
                     lastRejectedReason = "Rejected proposal: Rule Lock is active"
@@ -817,7 +1059,7 @@ class CardTableSession(
                 }
                 val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
                 if (activeHumanPeers.isNotEmpty() && msg.proposedByPeerId !in activeHumanPeers) return
-                if (pendingProposals.containsKey(msg.proposalId)) return
+                if (pendingProposals.containsKey(msg.proposalId) || decidedProposals.containsKey(msg.proposalId)) return
                 // Concurrent proposals for one key: every peer keeps the one with the smaller proposal ID.
                 val rival = pendingProposals.entries.firstOrNull { it.value.key == msg.key }
                 if (rival != null) {
@@ -826,12 +1068,35 @@ class CardTableSession(
                     lastRejectedReason = "Proposal ${rival.key} superseded by concurrent proposal ${msg.proposalId}"
                 }
                 if (pendingProposals.size >= MAX_PENDING_PROPOSALS) return
-                recordProposal(msg.proposalId, PendingProposal(msg.key, msg.value, mutableMapOf(msg.proposedByPeerId to true)))
+                val effectiveMatchId = msg.matchId.ifBlank { matchId }
+                val digestHex = HouseRuleAuth.proposalDigestHex(
+                    effectiveMatchId,
+                    msg.proposedByPeerId,
+                    msg.proposalId,
+                    msg.key,
+                    msg.value
+                )
+                recordProposal(
+                    msg.proposalId,
+                    PendingProposal(
+                        key = msg.key,
+                        value = msg.value,
+                        proposedByPeerId = msg.proposedByPeerId,
+                        matchId = effectiveMatchId,
+                        digestHex = digestHex,
+                        votes = mutableMapOf(msg.proposedByPeerId to true)
+                    )
+                )
             }
 
             is TableMessage.HouseRuleVote -> {
-                if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId) return
-                applyHouseRuleVote(msg)
+                val senderMatches = fromPeerId.isBlank() || msg.voterPeerId == fromPeerId
+                val relayedByHost = !senderMatches && isFromCurrentHost
+                if (!senderMatches && !relayedByHost) return
+                // Every ballot from another device must be signed; only a local one may be unsigned.
+                val remote = fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if ((remote || msg.signatureHex.isNotBlank()) && !HouseRuleAuth.verifyVote(msg)) return
+                applyHouseRuleVote(msg, isRelayedByHost = relayedByHost)
             }
             is TableMessage.HostMigration -> {
                 if (msg.term <= hostTerm) return
@@ -862,6 +1127,17 @@ class CardTableSession(
     private fun applyLobbySync(sync: TableMessage.LobbySync) {
         // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
         val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
+        if (sync.matchId != matchId) {
+            // Ballots belong to one Match: a new Match starts with none open, and may reuse an ID.
+            pendingProposals.clear()
+            localVoteRevisions.clear()
+            decidedProposals.clear()
+            // A held vote with a digest names its Match, so it stays: one for the old Match never
+            // counts and one for the new Match may still be waiting for its proposal. A blank-digest
+            // vote names no Match, so it goes.
+            earlyVotes.values.forEach { bucket -> bucket.values.removeAll { (vote, _) -> vote.proposalDigestHex.isBlank() } }
+            earlyVotes.values.removeAll { it.isEmpty() }
+        }
         matchId = sync.matchId
         hostPeerId = sync.hostPeerId
         ruleset = syncedRuleset
@@ -925,30 +1201,90 @@ class CardTableSession(
         }
     }
 
-    private fun applyHouseRuleVote(vote: TableMessage.HouseRuleVote) {
+    private fun applyHouseRuleVote(vote: TableMessage.HouseRuleVote, isRelayedByHost: Boolean = false) {
         val rs = ruleset ?: return
         if (rs.ruleLockEnabled) return
         val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
         if (activeHumanPeers.isNotEmpty() && vote.voterPeerId !in activeHumanPeers) return
         val prop = pendingProposals[vote.proposalId]
         if (prop == null) {
+            // A late vote for a decided ballot has nothing to wait for. A signed vote for another
+            // digest may be for the next Match reusing the ID, so it is held.
+            val decidedDigest = decidedProposals[vote.proposalId]
+            if (decidedDigest != null &&
+                (vote.proposalDigestHex.isBlank() || vote.proposalDigestHex == decidedDigest)
+            ) return
             // Keep it until the proposal arrives; bound the buffer so unknown IDs cannot grow it without limit.
+            // Revisions compete only within one proposal digest, so a vote for another digest can't
+            // displace the voter's vote for the real proposal.
+            val bufferKey = "${vote.voterPeerId}|${vote.proposalDigestHex}"
             val buffered = earlyVotes[vote.proposalId]
+            val existing = buffered?.get(bufferKey)
+            val supersedes = existing == null ||
+                (existing.first.revision == 0 && vote.revision == 0) ||
+                vote.revision > existing.first.revision
+            if (!supersedes) return
             if (buffered != null) {
-                buffered[vote.voterPeerId] = vote.approve
-            } else if (earlyVotes.size < MAX_EARLY_VOTE_PROPOSALS) {
-                earlyVotes[vote.proposalId] = mutableMapOf(vote.voterPeerId to vote.approve)
+                // Each voter holds only a few digests per proposal, so one signer can't fill the
+                // bucket and crowd out another Player's real early ballot.
+                val fromVoter = buffered.keys.count { it.startsWith("${vote.voterPeerId}|") }
+                if (bufferKey !in buffered && fromVoter >= MAX_EARLY_DIGESTS_PER_VOTER) return
+                if (buffered.size < MAX_EARLY_VOTES_PER_PROPOSAL || bufferKey in buffered) {
+                    buffered[bufferKey] = vote to isRelayedByHost
+                }
+            } else {
+                // Full: make room, so proposals that never arrive can't block new ones.
+                while (earlyVotes.size >= MAX_EARLY_VOTE_PROPOSALS) evictHeaviestVotersOldestEarlyVote()
+                earlyVotes[vote.proposalId] = mutableMapOf(bufferKey to (vote to isRelayedByHost))
             }
             return
         }
+        if (applyVerifiedVoteToProposal(prop, vote, isRelayedByHost)) {
+            completeProposalIfDecided(vote.proposalId)
+        }
+    }
+
+    /**
+     * Drops the oldest held vote of whichever voter holds the most, so one signer filling the buffer
+     * with IDs that never arrive displaces only their own votes before anyone else's.
+     */
+    private fun evictHeaviestVotersOldestEarlyVote() {
+        val held = HashMap<String, Int>()
+        earlyVotes.values.forEach { bucket -> bucket.values.forEach { (v, _) -> held[v.voterPeerId] = (held[v.voterPeerId] ?: 0) + 1 } }
+        val heaviest = held.maxByOrNull { it.value }?.key ?: run { earlyVotes.clear(); return }
+        val iterator = earlyVotes.entries.iterator()
+        while (iterator.hasNext()) {
+            val bucket = iterator.next().value
+            val key = bucket.entries.firstOrNull { it.value.first.voterPeerId == heaviest }?.key ?: continue
+            bucket.remove(key)
+            if (bucket.isEmpty()) iterator.remove()
+            return
+        }
+    }
+
+    private fun applyVerifiedVoteToProposal(
+        prop: PendingProposal,
+        vote: TableMessage.HouseRuleVote,
+        isRelayedByHost: Boolean
+    ): Boolean {
+        if (isRelayedByHost && !HouseRuleAuth.verifyVote(vote, prop.digestHex)) return false
+        if (vote.proposalDigestHex.isNotBlank() && vote.proposalDigestHex != prop.digestHex) return false
+        val prevRev = prop.voteRevisions[vote.voterPeerId] ?: 0
+        if (prevRev > 0 && vote.revision <= prevRev) return false
         prop.votes[vote.voterPeerId] = vote.approve
-        completeProposalIfDecided(vote.proposalId)
+        if (vote.revision > 0) prop.voteRevisions[vote.voterPeerId] = vote.revision
+        return true
     }
 
     private fun recordProposal(proposalId: String, proposal: PendingProposal) {
         pendingProposals[proposalId] = proposal
         val early = earlyVotes.remove(proposalId) ?: return
-        early.forEach { (voter, approve) -> if (voter !in proposal.votes) proposal.votes[voter] = approve }
+        // Only votes for this proposal's digest count; oldest revision first so the newest stands.
+        early.values
+            .filter { (vote, _) -> vote.proposalDigestHex.isBlank() || vote.proposalDigestHex == proposal.digestHex }
+            .filter { (vote, _) -> vote.voterPeerId !in proposal.votes }
+            .sortedBy { (vote, _) -> vote.revision }
+            .forEach { (vote, relayed) -> applyVerifiedVoteToProposal(proposal, vote, relayed) }
         completeProposalIfDecided(proposalId)
     }
 
@@ -961,6 +1297,9 @@ class CardTableSession(
                 ruleset = rs.withHouseRule(prop.key, prop.value)
             }
             pendingProposals.remove(proposalId)
+            earlyVotes.remove(proposalId)
+            decidedProposals[proposalId] = prop.digestHex
+            while (decidedProposals.size > MAX_DECIDED_PROPOSAL_IDS) decidedProposals.remove(decidedProposals.keys.first())
         }
     }
 }

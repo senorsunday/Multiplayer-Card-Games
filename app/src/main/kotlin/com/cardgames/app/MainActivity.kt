@@ -509,6 +509,7 @@ class MainActivity : ComponentActivity() {
                                     onToggleReady = { viewModel.toggleLobbyReady() },
                                     onClaimSeat = { sIdx -> viewModel.claimLobbySeat(sIdx) },
                                     onBroadcastPreview = { pid, rs, sc -> viewModel.broadcastLobbyPreview(pid, rs, sc) },
+                                    onSeatCountChanged = { sc -> viewModel.setActiveLobbySeatCount(sc) },
                                     webHostRunning = state.webHostRunning,
                                     webHostUrl = state.webHostUrl,
                                     webHostPlayers = state.webHostPlayers,

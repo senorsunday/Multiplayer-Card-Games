@@ -280,6 +280,11 @@ interface LiveTransportFactory {
 
     fun stopActiveTransport()
 
+    /** Stops [transport] only if it is still the factory's active transport. */
+    fun stopTransportIfActive(transport: PeerTransport) {
+        stopActiveTransport()
+    }
+
     /**
      * Hosts one more live transport next to the ones already running, for a table where Players use
      * different connections. Returns null where a transport can't run alongside others.
@@ -307,10 +312,10 @@ class AndroidLiveTransportFactory(
     private val appContext: Context,
     private val permissionChecker: LocalDiscoveryPermissionChecker = AndroidPermissionChecker(appContext)
 ) : LiveTransportFactory {
-    private var activeRelay: RemoteRelayTransport? = null
-    private var activeLan: LanSocketTransport? = null
-    private var activeNearby: NearbyConnectionsTransport? = null
-    private var activeUsb: UsbDirectTransport? = null
+    private val activeRelay = AtomicReference<RemoteRelayTransport?>(null)
+    private val activeLan = AtomicReference<LanSocketTransport?>(null)
+    private val activeNearby = AtomicReference<NearbyConnectionsTransport?>(null)
+    private val activeUsb = AtomicReference<UsbDirectTransport?>(null)
 
     /** True while [hostAdditionalTransport] runs, so hosting keeps the other transports alive. */
     @Volatile private var hostingAdditional = false
@@ -346,17 +351,17 @@ class AndroidLiveTransportFactory(
 
     override fun stopTransport(kind: TransportChannelKind) {
         when (kind) {
-            TransportChannelKind.INTERNET_WEBRTC -> { runCatching { activeRelay?.closeAll() }; activeRelay = null }
-            TransportChannelKind.LOCAL_LAN -> { runCatching { activeLan?.stopAll() }; activeLan = null }
-            TransportChannelKind.OFFLINE_NEARBY -> { runCatching { activeNearby?.stopAll() }; activeNearby = null }
-            TransportChannelKind.USB_DIRECT -> { runCatching { activeUsb?.stop() }; activeUsb = null }
+            TransportChannelKind.INTERNET_WEBRTC -> activeRelay.getAndSet(null)?.let { runCatching { it.closeAll() } }
+            TransportChannelKind.LOCAL_LAN -> activeLan.getAndSet(null)?.let { runCatching { it.stopAll() } }
+            TransportChannelKind.OFFLINE_NEARBY -> activeNearby.getAndSet(null)?.let { runCatching { it.stopAll() } }
+            TransportChannelKind.USB_DIRECT -> activeUsb.getAndSet(null)?.let { runCatching { it.stop() } }
             else -> Unit
         }
     }
 
-    override fun activeLanBoundPort(): Int = activeLan?.localBoundPort ?: 0
+    override fun activeLanBoundPort(): Int = activeLan.get()?.localBoundPort ?: 0
 
-    override fun activeUsbBoundIp(): String? = activeUsb?.boundIp
+    override fun activeUsbBoundIp(): String? = activeUsb.get()?.boundIp
 
     override fun hostTransport(
         kind: TransportChannelKind,
@@ -380,7 +385,7 @@ class AndroidLiveTransportFactory(
                         settings = settings,
                         localPrivateKeyHex = profile.privateKeyHex
                     )
-                    activeRelay = relay
+                    activeRelay.set(relay)
                     relay.createRoomViaSignaling(
                         starTopology = starTopology,
                         maxPeers = maxPeers,
@@ -398,7 +403,7 @@ class AndroidLiveTransportFactory(
                         return null
                     }
                     val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
-                    activeLan = lan
+                    activeLan.set(lan)
                     lan.startHosting(serviceLabel = beaconLabel, onStarted = { onRoomReady(null) }, onError = onError)
                     lan
                 }
@@ -414,9 +419,12 @@ class AndroidLiveTransportFactory(
                         useStarStrategy = starTopology,
                         localPrivateKeyHex = profile.privateKeyHex
                     )
-                    activeNearby = nearby
-                    nearby.startAdvertising(endpointLabel = beaconLabel, onError = onError)
-                    onRoomReady(null)
+                    activeNearby.set(nearby)
+                    nearby.startAdvertising(
+                        endpointLabel = beaconLabel,
+                        onStarted = { onRoomReady(null) },
+                        onError = onError
+                    )
                     nearby
                 }
                 TransportChannelKind.USB_DIRECT -> {
@@ -426,7 +434,7 @@ class AndroidLiveTransportFactory(
                         displayName = profile.displayName,
                         roomCode = roomCode?.takeIf { it.isNotBlank() } ?: "USBDIR"
                     )
-                    activeUsb = usb
+                    activeUsb.set(usb)
                     // Lobby guests dial the default port, so never fall back to an unadvertised one here.
                     // Ready only once the other phone can reach this host (USB address bound or accessory open).
                     val bound = usb.startHost(
@@ -436,7 +444,7 @@ class AndroidLiveTransportFactory(
                         onReady = { onRoomReady(null) }
                     )
                     if (bound <= 0) {
-                        activeUsb = null
+                        activeUsb.compareAndSet(usb, null)
                         return null
                     }
                     usb
@@ -470,7 +478,7 @@ class AndroidLiveTransportFactory(
                         settings = settings,
                         localPrivateKeyHex = profile.privateKeyHex
                     )
-                    activeRelay = relay
+                    activeRelay.set(relay)
                     relay.joinRoomViaSignaling(
                         roomCode = roomCode,
                         onJoined = { _, hostId, _ -> onJoined(hostId.ifBlank { null }) },
@@ -489,7 +497,7 @@ class AndroidLiveTransportFactory(
                         return null
                     }
                     val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
-                    activeLan = lan
+                    activeLan.set(lan)
                     val matched = AtomicBoolean(false)
                     lan.startDiscovery(
                         onLobbyFound = { lobby ->
@@ -527,7 +535,7 @@ class AndroidLiveTransportFactory(
                         displayName = profile.displayName,
                         localPrivateKeyHex = profile.privateKeyHex
                     )
-                    activeNearby = nearby
+                    activeNearby.set(nearby)
                     val matched = AtomicBoolean(false)
                     nearby.startDiscovery(
                         onEndpointFound = { endpointId, name ->
@@ -549,7 +557,7 @@ class AndroidLiveTransportFactory(
                 }
                 TransportChannelKind.USB_DIRECT -> {
                     val usb = UsbDirectTransport(appContext, profile.publicKeyHex, profile.displayName, roomCode = roomCode)
-                    activeUsb = usb
+                    activeUsb.set(usb)
                     val hostIp = UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1"
                     usb.connectToHost(hostIp, UsbDirectTransport.DEFAULT_USB_TCP_PORT, onConnected = onJoined, onError = onError)
                     usb
@@ -573,7 +581,7 @@ class AndroidLiveTransportFactory(
         stopActiveTransport()
         return runCatching {
             val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
-            activeLan = lan
+            activeLan.set(lan)
             lan.connectToHost(
                 host = hostIp.trim(),
                 port = port,
@@ -602,10 +610,10 @@ class AndroidLiveTransportFactory(
                 roomCode = roomCode,
                 onStatusUpdate = onStatus
             )
-            activeUsb = usb
+            activeUsb.set(usb)
             val bound = usb.startHost(port, onError = onError)
             if (bound <= 0) {
-                activeUsb = null
+                activeUsb.compareAndSet(usb, null)
                 return null
             }
             usb to bound
@@ -632,7 +640,7 @@ class AndroidLiveTransportFactory(
                 roomCode = roomCode,
                 onStatusUpdate = onStatus
             )
-            activeUsb = usb
+            activeUsb.set(usb)
             usb.connectToHost(hostIp.trim(), port, onConnected = onJoined, onError = onError)
             usb
         }.onFailure { err ->
@@ -658,7 +666,7 @@ class AndroidLiveTransportFactory(
                     val host = lobby.lanHost ?: return null
                     val port = lobby.lanPort ?: return null
                     val lan = LanSocketTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
-                    activeLan = lan
+                    activeLan.set(lan)
                     lan.connectToHost(
                         host = host,
                         port = port,
@@ -679,7 +687,7 @@ class AndroidLiveTransportFactory(
                         displayName = profile.displayName,
                         localPrivateKeyHex = profile.privateKeyHex
                     )
-                    activeNearby = nearby
+                    activeNearby.set(nearby)
                     nearby.requestConnection(
                         endpointId = endpointId,
                         onConnected = { verifiedPeerId -> onJoined(verifiedPeerId) },
@@ -702,14 +710,19 @@ class AndroidLiveTransportFactory(
     }
 
     override fun stopActiveTransport() {
-        runCatching { activeRelay?.closeAll() }
-        runCatching { activeLan?.stopAll() }
-        runCatching { activeNearby?.stopAll() }
-        runCatching { activeUsb?.stop() }
-        activeRelay = null
-        activeLan = null
-        activeNearby = null
-        activeUsb = null
+        activeRelay.getAndSet(null)?.let { runCatching { it.closeAll() } }
+        activeLan.getAndSet(null)?.let { runCatching { it.stopAll() } }
+        activeNearby.getAndSet(null)?.let { runCatching { it.stopAll() } }
+        activeUsb.getAndSet(null)?.let { runCatching { it.stop() } }
+    }
+
+    override fun stopTransportIfActive(transport: PeerTransport) {
+        when (transport) {
+            is RemoteRelayTransport -> if (activeRelay.compareAndSet(transport, null)) runCatching { transport.closeAll() }
+            is LanSocketTransport -> if (activeLan.compareAndSet(transport, null)) runCatching { transport.stopAll() }
+            is NearbyConnectionsTransport -> if (activeNearby.compareAndSet(transport, null)) runCatching { transport.stopAll() }
+            is UsbDirectTransport -> if (activeUsb.compareAndSet(transport, null)) runCatching { transport.stop() }
+        }
     }
 }
 
@@ -733,15 +746,27 @@ class AppViewModel(
     private val webStateVersion = AtomicLong(1L)
     private val browserHostSessionGen = AtomicLong(0L)
     private val pendingJoinGen = AtomicLong(0L)
+    private val roomOwnershipLock = Any()
+    /** True while a live host attempt has published provisional host state before onRoomReady commits it. */
+    private var provisionalHostInFlight: Boolean = false
+    private var lastCommittedIsHost: Boolean = false
+    private var lastCommittedHostPeerId: String = ""
 
     /** The join attempt the latest call started; a dialog waits for [AppUiState.joinOutcome] of this one. */
     fun latestJoinAttempt(): Long = pendingJoinGen.get()
+
+    /** Advances host-attempt ownership under [roomOwnershipLock] so stale startup callbacks become no-ops. */
+    private fun invalidatePendingHostAttempt(clearProvisionalHost: Boolean = true): Long = synchronized(roomOwnershipLock) {
+        if (clearProvisionalHost) provisionalHostInFlight = false
+        hostP2pAttemptGen.incrementAndGet()
+    }
 
     /**
      * Stops waiting on the join in progress: its callbacks no longer report, so report its end here,
      * or a dialog waiting on that attempt would show "Connecting" forever.
      */
-    private fun cancelPendingJoin() {
+    private fun cancelPendingJoin(clearProvisionalHost: Boolean = true) {
+        invalidatePendingHostAttempt(clearProvisionalHost = clearProvisionalHost)
         val superseded = pendingJoinGen.getAndIncrement()
         _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true)) }
     }
@@ -752,6 +777,7 @@ class AppViewModel(
     private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
     private var localWebHostServer: LocalWebHostServer? = null
     private var activeLobbySeatCount: Int = 4
+    private val hostP2pAttemptGen = AtomicLong(0L)
 
     val sessionCoordinator: MultiplayerSessionCoordinator = MultiplayerSessionCoordinator(
         profile = initialProfile,
@@ -801,7 +827,7 @@ class AppViewModel(
         sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
         sessionCoordinator.onSeatViewReceived = { view -> handleIncomingSeatView(view) }
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
-        sessionCoordinator.onRuleProposalApproved = { key, value -> handleApprovedHouseRuleProposal(key, value) }
+        sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
         sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
         sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
@@ -1007,6 +1033,7 @@ class AppViewModel(
         val playMode = playModeFor(lobby.channel)
         val loc = state.effectiveLocale.code
         val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
+        invalidatePendingHostAttempt()
         val gen = pendingJoinGen.incrementAndGet()
 
         // First commit wins: the transport callback and the caller can both see the other's flag.
@@ -1139,7 +1166,16 @@ class AppViewModel(
     }
 
     fun openLobby(preset: PresetMetadata, ruleset: Ruleset, initialPlayMode: PlayMode? = null, initialSeatCount: Int? = null) {
+        activeLobbySeatCount = (initialSeatCount ?: preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers)
+            .coerceIn(2, preset.maxPlayers.coerceAtLeast(2))
         _uiState.update { it.copy(screen = AppScreen.Lobby(preset, ruleset, initialPlayMode, initialSeatCount)) }
+        notifyWebStateChanged()
+    }
+
+    /** Keeps the configured lobby seat count synced with Browser Host seat admission. */
+    fun setActiveLobbySeatCount(seatCount: Int) {
+        activeLobbySeatCount = seatCount.coerceAtLeast(2)
+        notifyWebStateChanged()
     }
 
     fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
@@ -1229,6 +1265,7 @@ class AppViewModel(
                 return false
             }
         }
+        invalidatePendingHostAttempt()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.updateProfile(rotated, resetSession = true)
         _uiState.update {
@@ -1444,18 +1481,90 @@ class AppViewModel(
         onReady: (() -> Unit)? = null,
         onFailed: ((String) -> Unit)? = null
     ): Boolean {
-        cancelPendingJoin()
-        activeLobbySeatCount = expectedSeats
+        cancelPendingJoin(clearProvisionalHost = false)
         val kind = transportKindFor(playMode)
+        val requiresLiveTransport = kind in setOf(
+            TransportChannelKind.INTERNET_WEBRTC,
+            TransportChannelKind.LOCAL_LAN,
+            TransportChannelKind.OFFLINE_NEARBY,
+            TransportChannelKind.USB_DIRECT
+        )
         val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
         val starTopology = fairPlay == FairPlayMode.HOST_DEALT
-        val state = _uiState.value
-        val code = sessionCoordinator.hostRoom(
-            preset = preset,
-            ruleset = ruleset,
-            expectedSeatCount = expectedSeats,
-            transportKind = kind
-        )
+        val attemptGen: Long
+        val inActiveMatch: Boolean
+        val state: AppUiState
+        val code: String
+        synchronized(roomOwnershipLock) {
+            attemptGen = hostP2pAttemptGen.incrementAndGet()
+            activeLobbySeatCount = expectedSeats
+            state = _uiState.value
+            inActiveMatch = state.screen is AppScreen.ActiveTable || sessionCoordinator.hasActiveMatch()
+            val priorRoomState = sessionCoordinator.roomState.value
+            if (!provisionalHostInFlight) {
+                lastCommittedIsHost = priorRoomState.isHost
+                lastCommittedHostPeerId = priorRoomState.hostPeerId
+            }
+            provisionalHostInFlight = requiresLiveTransport && transportFactory != null
+            code = sessionCoordinator.hostRoom(
+                preset = preset,
+                ruleset = ruleset,
+                expectedSeatCount = expectedSeats,
+                transportKind = kind
+            )
+        }
+        val hostErr = AtomicReference<String?>(null)
+        val createdTransportRef = AtomicReference<PeerTransport?>(null)
+        var startupReady = false
+        var startupFailed = false
+
+        fun cleanupFailedStartup(errMsg: String, stopTransport: Boolean): Boolean {
+            var transportToStop: PeerTransport? = null
+            val shouldCleanup = synchronized(roomOwnershipLock) {
+                if (hostP2pAttemptGen.get() != attemptGen || startupFailed || startupReady) {
+                    false
+                } else {
+                    startupFailed = true
+                    provisionalHostInFlight = false
+                    val matchActiveNow = inActiveMatch ||
+                        _uiState.value.screen is AppScreen.ActiveTable ||
+                        sessionCoordinator.hasActiveMatch()
+                    if (matchActiveNow) {
+                        // If a Match began after this lobby host attempt started, this device is its Hub;
+                        // otherwise restore the last committed Hub identity before any provisional attempts.
+                        val restoreHost = if (!inActiveMatch) true else lastCommittedIsHost
+                        val restoreHostId = if (!inActiveMatch) state.profile.publicKeyHex else lastCommittedHostPeerId
+                        sessionCoordinator.abortProvisionalHostRoom(
+                            errorMessage = errMsg,
+                            restoreIsHost = restoreHost,
+                            restoreHostPeerId = restoreHostId
+                        )
+                    } else {
+                        sessionCoordinator.leaveRoom()
+                        sessionCoordinator.reportError(errMsg)
+                    }
+                    _uiState.update {
+                        it.copy(
+                            pendingInviteNotice = errMsg,
+                            activeLanHostDisplay = "",
+                            activeLanHostIp = "",
+                            activeLanHostPort = 0,
+                            usbDirectStatus = if (kind == TransportChannelKind.USB_DIRECT) errMsg else it.usbDirectStatus
+                        )
+                    }
+                    syncRoomState()
+                    transportToStop = createdTransportRef.get()
+                    true
+                }
+            }
+            if (!shouldCleanup) return false
+            if (stopTransport) {
+                transportToStop?.let { transportFactory?.stopTransportIfActive(it) }
+            }
+            notifyWebStateChanged()
+            return true
+        }
+
         val liveTransport = transportFactory?.hostTransport(
             kind = kind,
             profile = state.profile,
@@ -1468,72 +1577,128 @@ class AppViewModel(
             presetId = preset.id,
             roomCode = code,
             onRoomReady = { serverRoomCode ->
-                if (!serverRoomCode.isNullOrBlank() && serverRoomCode.length == 6) {
-                    sessionCoordinator.hostRoom(
-                        preset = preset,
-                        ruleset = ruleset,
-                        expectedSeatCount = expectedSeats,
-                        transportKind = kind,
-                        explicitRoomCode = serverRoomCode
-                    )
-                    syncRoomState()
-                }
-                if (kind == TransportChannelKind.LOCAL_LAN) {
-                    val ip = LanSocketTransport.resolveLocalIpv4Address().orEmpty()
-                    val port = transportFactory.activeLanBoundPort()
-                    _uiState.update {
-                        it.copy(
-                            activeLanHostIp = ip,
-                            activeLanHostPort = port,
-                            activeLanHostDisplay = if (ip.isNotBlank() && port > 0) "$ip:$port" else ""
-                        )
+                val accepted = synchronized(roomOwnershipLock) {
+                    if (hostP2pAttemptGen.get() != attemptGen || startupFailed) {
+                        false
+                    } else {
+                        startupReady = true
+                        provisionalHostInFlight = false
+                        lastCommittedIsHost = true
+                        lastCommittedHostPeerId = state.profile.publicKeyHex
+                        if (!serverRoomCode.isNullOrBlank() && serverRoomCode.length == 6) {
+                            sessionCoordinator.hostRoom(
+                                preset = preset,
+                                ruleset = ruleset,
+                                expectedSeatCount = expectedSeats,
+                                transportKind = kind,
+                                explicitRoomCode = serverRoomCode
+                            )
+                            syncRoomState()
+                        }
+                        if (kind == TransportChannelKind.LOCAL_LAN) {
+                            val ip = LanSocketTransport.resolveLocalIpv4Address().orEmpty()
+                            val port = transportFactory.activeLanBoundPort()
+                            _uiState.update {
+                                it.copy(
+                                    activeLanHostIp = ip,
+                                    activeLanHostPort = port,
+                                    activeLanHostDisplay = if (ip.isNotBlank() && port > 0) "$ip:$port" else ""
+                                )
+                            }
+                        } else if (kind == TransportChannelKind.USB_DIRECT) {
+                            val ip = transportFactory.activeUsbBoundIp()
+                                ?: UsbDirectTransport.detectUsbOnlyInterfaceIp()
+                                ?: "127.0.0.1"
+                            _uiState.update {
+                                it.copy(
+                                    usbDirectIp = ip,
+                                    usbDirectPort = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
+                                    usbDirectStatus = "USB Direct hosting on $ip:${UsbDirectTransport.DEFAULT_USB_TCP_PORT}"
+                                )
+                            }
+                        }
+                        true
                     }
-                } else if (kind == TransportChannelKind.USB_DIRECT) {
-                    val ip = transportFactory.activeUsbBoundIp()
-                        ?: UsbDirectTransport.detectUsbOnlyInterfaceIp()
-                        ?: "127.0.0.1"
-                    _uiState.update {
-                        it.copy(
-                            usbDirectIp = ip,
-                            usbDirectPort = UsbDirectTransport.DEFAULT_USB_TCP_PORT,
-                            usbDirectStatus = "USB Direct hosting on $ip:${UsbDirectTransport.DEFAULT_USB_TCP_PORT}"
-                        )
-                    }
                 }
+                if (!accepted) return@hostTransport
                 onReady?.invoke()
             },
             onError = { err ->
-                sessionCoordinator.reportError("Room $code local fallback: $err")
-                syncRoomState()
-                onFailed?.invoke(err)
+                hostErr.compareAndSet(null, err)
+                var handleAsStartup = false
+                var handlePostStartup = false
+                synchronized(roomOwnershipLock) {
+                    if (hostP2pAttemptGen.get() != attemptGen) return@synchronized
+                    if (requiresLiveTransport && !startupReady) {
+                        handleAsStartup = true
+                    } else {
+                        handlePostStartup = true
+                        sessionCoordinator.reportError("Room $code local fallback: $err")
+                        syncRoomState()
+                    }
+                }
+                if (handleAsStartup) {
+                    // Startup failed before the transport became ready (e.g. LAN NSD registration,
+                    // Nearby advertising, or initial relay connect failed): tear down provisional
+                    // room state and stop only this attempt's transport while preserving active
+                    // match recovery state if in-match.
+                    if (cleanupFailedStartup(err, stopTransport = true)) {
+                        onFailed?.invoke(err)
+                    }
+                } else if (handlePostStartup) {
+                    onFailed?.invoke(err)
+                }
             }
         )
-        if (liveTransport != null) {
-            sessionCoordinator.attachTransport(liveTransport, kind)
+        var attached = false
+        var needsStopAfterSyncFail = false
+        var needsCleanupSync = false
+        synchronized(roomOwnershipLock) {
+            createdTransportRef.set(liveTransport)
+            if (liveTransport != null && !startupFailed && hostP2pAttemptGen.get() == attemptGen) {
+                sessionCoordinator.attachTransport(liveTransport, kind)
+                attached = true
+            } else if (transportFactory != null && requiresLiveTransport) {
+                needsStopAfterSyncFail = liveTransport != null
+                needsCleanupSync = !startupFailed && hostP2pAttemptGen.get() == attemptGen
+            }
+        }
+        if (needsCleanupSync) {
+            // Do not advertise a live room code when transport startup failed (e.g. USB port busy).
+            val errMsg = hostErr.get() ?: "Unable to start ${kind.label} host"
+            cleanupFailedStartup(errMsg, stopTransport = needsStopAfterSyncFail)
+        } else if (needsStopAfterSyncFail && liveTransport != null) {
+            transportFactory.stopTransportIfActive(liveTransport)
         }
         if (transportFactory == null) onReady?.invoke()
         syncRoomState()
         notifyWebStateChanged()
-        return liveTransport != null || transportFactory == null
+        return attached || transportFactory == null || !requiresLiveTransport
     }
 
     fun leaveP2pRoom() {
         cancelPendingJoin()
-        transportFactory?.stopActiveTransport()
-        sessionCoordinator.leaveRoom()
-        mixedHub = null
-        mixedJoinInfo.clear()
-        failedSeatTransports.clear()
-        _uiState.update {
-            it.copy(
-                seatConnections = null,
-                activeLanHostDisplay = "",
-                activeLanHostIp = "",
-                activeLanHostPort = 0,
-                usbDirectStatus = ""
-            )
+        synchronized(roomOwnershipLock) {
+            provisionalHostInFlight = false
+            lastCommittedIsHost = false
+            lastCommittedHostPeerId = ""
+            hostP2pAttemptGen.incrementAndGet()
+            sessionCoordinator.leaveRoom()
+            mixedHub = null
+            mixedJoinInfo.clear()
+            failedSeatTransports.clear()
+            _uiState.update {
+                it.copy(
+                    seatConnections = null,
+                    activeLanHostDisplay = "",
+                    activeLanHostIp = "",
+                    activeLanHostPort = 0,
+                    usbDirectStatus = ""
+                )
+            }
+            syncRoomState()
         }
-        syncRoomState()
+        transportFactory?.stopActiveTransport()
         notifyWebStateChanged()
     }
 
@@ -1606,6 +1771,14 @@ class AppViewModel(
             explicitInitialSeed = initialSeed
         ).also { it.localeTag = _uiState.value.effectiveLocale.code }
         sessionCoordinator.updateActiveMatchContext(matchId, finalSeats)
+        val ownKey = _uiState.value.profile.publicKeyHex
+        if (isNetworked && sessionCoordinator.roomState.value.let { it.isHost && it.hostPeerId == ownKey }) {
+            // This device created the Match as its Hub: a later failed host attempt must roll back to that.
+            synchronized(roomOwnershipLock) {
+                lastCommittedIsHost = true
+                lastCommittedHostPeerId = ownKey
+            }
+        }
         if (isNetworked && sessionCoordinator.roomState.value.isActive) {
             sessionCoordinator.broadcastLobbyStart(
                 matchId = matchId,
@@ -3261,6 +3434,7 @@ class AppViewModel(
         val activeTable = st.screen as? AppScreen.ActiveTable
         val roomCode = inviteRoomCode?.trim()?.takeIf { it.isNotBlank() }
             ?: st.roomState.roomCode.ifBlank { "USBDIR" }
+        invalidatePendingHostAttempt()
         val gen = pendingJoinGen.incrementAndGet()
 
         // First commit wins: the transport callback and the caller can both see the other's flag.
@@ -3461,6 +3635,7 @@ class AppViewModel(
         val st = _uiState.value
         val activeTable = st.screen as? AppScreen.ActiveTable
         val roomCode = st.roomState.roomCode.ifBlank { "LAN001" }
+        invalidatePendingHostAttempt()
         val gen = pendingJoinGen.incrementAndGet()
 
         // First commit wins: the transport callback and the caller can both see the other's flag.
@@ -4614,6 +4789,7 @@ class AppViewModel(
         val playMode = playModeFor(transportKind)
         val loc = state.effectiveLocale.code
         val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
+        invalidatePendingHostAttempt()
         val gen = pendingJoinGen.incrementAndGet()
 
         // First commit wins: the transport callback and the caller can both see the other's flag.
@@ -4832,11 +5008,14 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
-    private fun handleApprovedHouseRuleProposal(key: String, value: String) {
+    private fun handleApprovedHouseRuleProposal(matchId: String, key: String, value: String) {
         // Under the table locks, so a mixed-table rebuild finishes first and the change lands on the
         // table it installed, not on the one being replaced.
         val applied = withTableMoveLocks {
             val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return@withTableMoveLocks false
+            // Only a ballot opened for the Match now on the table changes its rules: not one from an
+            // earlier Match, nor one opened in the lobby before any Match.
+            if (active.controller.matchId != matchId) return@withTableMoveLocks false
             val updated = active.controller.ruleset.withHouseRule(key, value)
             active.controller.applyUpdatedRulesetForNextDeal(updated)
             true
@@ -4995,6 +5174,7 @@ class AppViewModel(
         roomStateMirrorScope.cancel()
         offlineWebBuildCancel.set(true)
         offlineWebBuildScope.cancel()
+        invalidatePendingHostAttempt()
         pendingJoinGen.incrementAndGet()
         stopLocalWebHost(appContext)
         NfcHcePayloadStore.clear()
