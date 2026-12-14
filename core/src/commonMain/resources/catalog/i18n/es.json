@@ -863,7 +863,7 @@
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Mediterráneo) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
+      "summary": "Clásico juego de Rummy y Combinaciones (Mediterráneo) para 2–6 jugadores con latin_40, con reglas tradicionales de mesa.",
       "objective": "Agrupar tu mano en tríos y escaleras válidas en Chinchón (Conga) reduciendo tus puntos muertos al mínimo.",
       "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
       "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Asia Oriental y adaptada para partidas locales y en línea.",
       "funFact": "En Mao (Secret-Rule Shedding) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 3–6 jugadores (combina dos barajas para 7–10 jugadores), 7 cartas repartidas a cada uno. El juego base sigue las coincidencias de Mau-Mau / Ocho Loco, ¡MÁS reglas secretas de la casa!",
+      "setupDetail": "Baraja de 52 cartas para 3–6 jugadores (combina dos barajas para 7–10 jugadores), 7 cartas repartidas a cada uno; voltea 1 carta inicial. El juego sigue las coincidencias de Mau-Mau / Ocho Loco con Jotas comodín.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Cuando termina la ronda se revelan todas las cuadrículas y gana la puntuación total más baja.",
       "history": "Variante tradicional de Memoria y Cuadrícula arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Trash / Garbage (10-Card Flip Race) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 2–4 jugadores (combina dos barajas para 5–6 jugadores). Reparte 10 cartas boca abajo en dos filas de 5 (posiciones del As al 10) a cada jugador.",
+      "setupDetail": "Baraja de 52 cartas para 2–4 jugadores (combina dos barajas para 5–6 jugadores). Reparte una cuadrícula de 10 cartas en dos filas de 5 a cada jugador, con 2 cartas iniciales boca arriba y el resto boca abajo.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",

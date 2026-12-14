@@ -863,7 +863,7 @@
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Mediteraneo) para sa 2–6 manlalaro gamit ang french_54_jokers.",
+      "summary": "Tradisyonal na larong Rummy at Meld (Mediteraneo) para sa 2–6 manlalaro gamit ang latin_40.",
       "objective": "Ayusin ang kamay sa wastong set at run sa Chinchón (Conga) upang mapababa nang husto ang natirang deadwood.",
       "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
       "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Silangang Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Mao (Secret-Rule Shedding), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 3–6 manlalaro (pagsamahin ang dalawang deck para sa 7–10 manlalaro), tig-7 baraha bawat isa. Ang pangunahing laro ay sumusunod sa pagtutugma ng Mau-Mau/Crazy Eights, PLUS mga lihim na House Rules!",
+      "setupDetail": "Deck na may 52 baraha para sa 3–6 manlalaro (pagsamahin ang dalawang deck para sa 7–10 manlalaro), tig-7 baraha bawat isa; itihaya ang 1 panimulang baraha. Sumusunod ang laro sa pagtutugma ng Mau-Mau/Crazy Eights na may mga wild na Jack.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Sa dulo ng round, ibubunyag lahat ng grid at panalo ang may pinakamababang kabuuang puntos.",
       "history": "Klasikong bersyon ng Memorya at Grid mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Trash / Garbage (10-Card Flip Race), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 2–4 manlalaro (pagsamahin ang dalawang deck para sa 5–6 manlalaro). Magbigay ng 10 nakataob na baraha sa dalawang hanay ng 5 (puwestong A hanggang 10) sa bawat manlalaro!",
+      "setupDetail": "Deck na may 52 baraha para sa 2–4 manlalaro (pagsamahin ang dalawang deck para sa 5–6 manlalaro). Magbigay ng 10-barahang grid sa dalawang hanay ng 5 sa bawat manlalaro, na may 2 panimulang barahang nakatihaya at nakataob ang iba.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",

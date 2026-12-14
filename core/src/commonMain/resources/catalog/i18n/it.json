@@ -863,7 +863,7 @@
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
-      "summary": "Classico gioco di Ramino e combinazioni (Mediterraneo) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
+      "summary": "Classico gioco di Ramino e combinazioni (Mediterraneo) per 2–6 giocatori con latin_40, fedele alle regole tradizionali.",
       "objective": "Organizzare la mano in tris e scale in Chinchón (Conga) riducendo al minimo le carte sciolte.",
       "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
       "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
       "history": "Variante tradizionale di Scarto e scalata originaria di Asia Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Mao (Secret-Rule Shedding) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 3–6 giocatori (unisci due mazzi per 7–10 giocatori), 7 carte distribuite a testa. Il gioco base segue gli abbinamenti di Mau-Mau/Otto Matto, PIÙ Regole della Casa segrete!",
+      "setupDetail": "Mazzo da 52 carte per 3–6 giocatori (unisci due mazzi per 7–10 giocatori), 7 carte distribuite a testa; scopri 1 carta iniziale. Il gioco segue gli abbinamenti di Mau-Mau/Otto Matto con i Fanti jolly.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "A fine mano tutte le griglie si scoprono e vince chi totalizza il punteggio più basso.",
       "history": "Variante tradizionale di Memoria e griglia originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Trash / Garbage (10-Card Flip Race) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 2–4 giocatori (unisci due mazzi per 5–6 giocatori). Distribuisci 10 carte coperte in due file da 5 (posizioni da A a 10) a ogni giocatore!",
+      "setupDetail": "Mazzo da 52 carte per 2–4 giocatori (unisci due mazzi per 5–6 giocatori). Distribuisci a ogni giocatore una griglia da 10 carte in due file da 5, con 2 carte iniziali scoperte e le altre coperte.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",

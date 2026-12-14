@@ -379,14 +379,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Flipping two unknown cards when you already saw a match on the previous turn.", "Losing track of cards flipped on opponents' turns.")
     ),
     "trash-garbage" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
-        turnExample = "Draw a 4♠ → place it face-up in Slot 4 and flip that slot's hidden card → it's a 9♥ → place in Slot 9 and flip → King (Wild!) → keep chaining until you hit a Queen or duplicate ('Trash!')!",
-        signatureRuleTitle = "Domino Chain-Flips & Progressive 10→1 Shrink",
-        signatureRuleDetail = "Kings are WILD (fit any empty slot!), Jacks/Queens end your chain. Winning a Deal shrinks your next Deal's layout by 1 slot (10 → 9 → 8 ... → 1)!",
-        signatureExample = "Starting on Deal 10 with only Slot 1 (Ace), drawing ANY Ace or King wins the entire Match on Turn 1!",
-        scoringExample = "First player to complete their final 1-card Deal wins the Match!",
-        strategyTip = "Keep track of which numbers your opponent still needs—don't discard an Ace or 2 when they're down to their final 2 slots!",
-        commonMistakes = listOf("Forgetting you can move a Wild King later if you draw the real card for that slot!", "Forgetting Aces fill Slot 1.")
+        setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
+        turnExample = "Draw a low card from the stock or take the top discard, then tap any slot in your 2×5 grid to swap it in and discard the replaced card.",
+        signatureRuleTitle = "2×5 Ten-Card Hidden Grid Swaps",
+        signatureRuleDetail = "This simplified table plays Golf-style grid rules across 10 slots: start with 2 cards revealed, swap drawn cards into any slot, and keep your grid total as low as possible.",
+        signatureExample = "Take a King (0 pts) from the discard pile and swap it over a face-up Queen (10 pts) to cut 10 points from your grid in one turn!",
+        scoringExample = "When a player reveals all 10 grid slots, everyone flips their remaining cards; the lowest total wins (K=0, A=1, 2–10=face, J/Q=10).",
+        strategyTip = "Prioritize replacing high face-up cards (10s, Jacks, Queens) with Kings, Aces, and low numbers before flipping unknown slots!",
+        commonMistakes = listOf("Discarding a King or Ace when opponents can immediately grab it off the discard pile.", "Flipping your final hidden card while still holding high face-up cards.")
     ),
 
     // --- Layout, Connecting & Adding (7) ---

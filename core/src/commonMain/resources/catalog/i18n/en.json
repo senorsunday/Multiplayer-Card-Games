@@ -1782,13 +1782,13 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Cult-favorite party shedding game where each round adds a secret House Rule that players must deduce through penalty cards!",
-      "objective": "Empty your Hand first without breaking the Dealer's hidden rules!",
-      "turnFlow": "Match suit or rank cleanly; breaking an unspoken rule earns a penalty card with a one-line clue.",
-      "scoringSummary": "Round winner invents one new secret House Rule for the next Deal!",
+      "summary": "Fast-paced 3–10 player matching-shedding table (simplified rules: plays Crazy Eights / Mau-Mau suit-or-rank matching with wild Jacks).",
+      "objective": "Empty your Hand first by matching suit or rank, or playing a wild Jack!",
+      "turnFlow": "Play a card matching the top suit or rank (or a wild Jack to pick the suit), or draw from the stock.",
+      "scoringSummary": "First player to empty their Hand wins the Deal.",
       "history": "Mao is a cult-classic metagame variant of Mau-Mau popularized across European and North American universities in the 1960s–1980s: newcomers are told 'the only rule I can tell you is this one' and must deduce hidden rules solely from penalty cards.",
       "funFact": "Mao is a famous underground campus cult game that spread across European and American universities in the 1970s and 1980s, where new players must deduce secret rules strictly by trial and penalty.",
-      "setupDetail": "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each. Core play follows Mau-Mau/Crazy Eights matching, PLUS secret House Rules!",
+      "setupDetail": "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each; flip 1 starter card. Core play follows Mau-Mau/Crazy Eights matching with wild Jacks.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Secret Rules & Inductive Discovery", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "marjapussi": {
@@ -3190,13 +3190,13 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Addictive 2–6 player face-down 10-to-1 chain-flipping sequence race where Jacks/Kings are wild and each win shrinks your grid by 1!",
-      "objective": "Fill slots Ace through 10 face-up first—then win progressive 9, 8, ... down to 1-card Deals!",
-      "turnFlow": "Draw from stock or discard; place A–10 in its matching slot and chain-flip the replaced face-down card until hitting Q/trash!",
-      "scoringSummary": "Winning a Deal shrinks your next Deal's layout by 1 slot; first player to clear their 1-card Deal wins!",
+      "summary": "2–6 player 10-card hidden-grid memory race (simplified rules: plays Golf-style 2×5 grid swaps with 2 starting cards revealed).",
+      "objective": "Reveal and optimize your 2×5 ten-card grid for the lowest total score!",
+      "turnFlow": "Start with 2 cards face-up; each turn draw from stock or discard to swap into any grid slot until a player's grid is all face-up.",
+      "scoringSummary": "Lowest 10-card grid total wins the Deal (A=1, 2–10=face, J/Q=10, K=0).",
       "history": "Trash (also called Garbage) became an immensely popular North American family and camp card race in the late 20th century, pairing a satisfying domino-like chain-flipping mechanic across 10 face-down slots with a shrinking progressive hand count (10 → 1).",
       "funFact": "Trash (also called Garbage) became a generational favorite in American households and elementary schools during the late 20th century as a joyful way to teach kids number sequencing from 1 to 10.",
-      "setupDetail": "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
+      "setupDetail": "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Domino Chain-Flips & Progressive 10→1 Shrink", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tressette": {

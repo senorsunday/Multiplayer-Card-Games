@@ -863,7 +863,7 @@
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
-      "summary": "Jogo tradicional de Rummy e Combinações (Mediterrâneo) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
+      "summary": "Jogo tradicional de Rummy e Combinações (Mediterrâneo) para 2–6 jogadores com latin_40, seguindo regras clássicas de mesa.",
       "objective": "Organizar sua mão em trincas e sequências válidas em Chinchón (Conga) reduzindo cartas soltas ao mínimo.",
       "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
       "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
       "history": "Variante tradicional de Descarte e Escalada ligada a Ásia Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Mao (Secret-Rule Shedding), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 3–6 jogadores (combine dois baralhos para 7–10 jogadores), 7 cartas distribuídas para cada um. A base segue combinações de Mau-Mau/Oito Maluco, MAIS Regras da Casa secretas!",
+      "setupDetail": "Baralho de 52 cartas para 3–6 jogadores (combine dois baralhos para 7–10 jogadores), 7 cartas distribuídas para cada um; vire 1 carta inicial. O jogo segue combinações de Mau-Mau/Oito Maluco com Valetes curinga.",
       "tutorialStepTitles": [
         "Baralho e distribuição",
         "Fluxo do turno",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Ao final da rodada todas as cartas são reveladas e vence quem somar menos pontos.",
       "history": "Variante tradicional de Memória e Grade ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Trash / Garbage (10-Card Flip Race), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 2–4 jogadores (combine dois baralhos para 5–6 jogadores). Distribua 10 cartas fechadas em duas fileiras de 5 (posições de A até 10) para cada jogador!",
+      "setupDetail": "Baralho de 52 cartas para 2–4 jogadores (combine dois baralhos para 5–6 jogadores). Distribua uma grade de 10 cartas em duas fileiras de 5 para cada jogador, com 2 cartas iniciais reveladas e o restante virado para baixo.",
       "tutorialStepTitles": [
         "Baralho e distribuição",
         "Fluxo do turno",

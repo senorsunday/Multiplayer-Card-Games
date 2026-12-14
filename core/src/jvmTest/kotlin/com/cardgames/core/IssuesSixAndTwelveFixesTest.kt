@@ -100,10 +100,11 @@ class IssuesSixAndTwelveFixesTest {
         assertTrue("Pending capture must not record history until confirmed", ctrl.currentActionHistory().isEmpty())
         val captureButtons = pendingSnap.actionButtons.filter { it.id.startsWith("FISHING_CAPTURE:${chosenHandCard.id}:") }
         assertTrue("Expected >= 2 capture option buttons, got ${pendingSnap.actionButtons}", captureButtons.size >= 2)
-        assertTrue(pendingSnap.actionButtons.any { it.id == "FISHING_CAPTURE_CANCEL" })
+        val cancelBtn = pendingSnap.actionButtons.firstOrNull { it.id.startsWith("FISHING_CAPTURE_CANCEL:") }
+        assertNotNull("Expected token-bound FISHING_CAPTURE_CANCEL button", cancelBtn)
 
         // Cancel returns cleanly without advancing turn or mutating hand.
-        assertTrue(ctrl.triggerAction(0, "FISHING_CAPTURE_CANCEL"))
+        assertTrue(ctrl.triggerAction(0, cancelBtn!!.id))
         val afterCancel = ctrl.snapshot(defaultViewerSeat = 0)
         assertEquals(0, afterCancel.activeSeatIndex)
         assertTrue(afterCancel.handCards.any { it.id == chosenHandCard.id })
@@ -113,13 +114,13 @@ class IssuesSixAndTwelveFixesTest {
         assertTrue(ctrl.playSelectedCards(0, listOf(chosenHandCard)))
         val secondOptionBtn = ctrl.snapshot(defaultViewerSeat = 0).actionButtons
             .filter { it.id.startsWith("FISHING_CAPTURE:${chosenHandCard.id}:") }[1]
-        val expectedCapturedTableIds = secondOptionBtn.id.substringAfterLast(":").split(",").map { it.toInt() }.toSet()
+        val expectedCapturedTableIds = secondOptionBtn.id.split(":")[2].split(",").map { it.toInt() }.toSet()
 
         assertTrue(ctrl.triggerAction(0, secondOptionBtn.id))
         val afterPick = ctrl.snapshot(defaultViewerSeat = 0)
         assertEquals("Turn must advance after confirming capture", 1, afterPick.activeSeatIndex)
         assertTrue("Chosen table cards must be removed from table", afterPick.tableCards.none { it.id in expectedCapturedTableIds })
-        assertTrue("Action history must record explicit FISHING_CAPTURE action", ctrl.currentActionHistory().any { it.contains("FISHING_CAPTURE:") })
+        assertTrue("Action history must record canonical token-free FISHING_CAPTURE action", ctrl.currentActionHistory().any { it.contains("FISHING_CAPTURE:") && it.split(":").size == 5 })
 
         // Pause & resume replays the exact chosen capture deterministically!
         val paused = ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
@@ -198,26 +199,29 @@ class IssuesSixAndTwelveFixesTest {
         assertTrue(ctrlHigh.playSelectedCards(0, listOf(tenCard)))
         val pending10 = ctrlHigh.snapshot(defaultViewerSeat = 0)
         assertEquals(0, pending10.activeSeatIndex)
-        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE:${tenCard.id}:HIGH" })
-        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE:${tenCard.id}:LOW" })
-        assertTrue(pending10.actionButtons.any { it.id == "NN_VALUE_CANCEL" })
+        assertTrue(pending10.actionButtons.any { it.id.startsWith("NN_VALUE:${tenCard.id}:HIGH:") })
+        assertTrue(pending10.actionButtons.any { it.id.startsWith("NN_VALUE:${tenCard.id}:LOW:") })
+        val nnCancelBtn = pending10.actionButtons.firstOrNull { it.id.startsWith("NN_VALUE_CANCEL:") }
+        assertNotNull("Expected token-bound NN_VALUE_CANCEL button", nnCancelBtn)
         assertTrue("Pending 99 choice must not record history until confirmed", ctrlHigh.currentActionHistory().isEmpty())
 
         // Cancel restores cleanly
-        assertTrue(ctrlHigh.triggerAction(0, "NN_VALUE_CANCEL"))
+        assertTrue(ctrlHigh.triggerAction(0, nnCancelBtn!!.id))
         assertEquals(0, ctrlHigh.snapshot(defaultViewerSeat = 0).activeSeatIndex)
         assertTrue(ctrlHigh.snapshot(defaultViewerSeat = 0).actionButtons.none { it.id.startsWith("NN_VALUE:") })
 
         // Confirm HIGH (+10 -> total 10)
         assertTrue(ctrlHigh.playSelectedCards(0, listOf(tenCard)))
-        assertTrue(ctrlHigh.triggerAction(0, "NN_VALUE:${tenCard.id}:HIGH"))
+        val highBtn = ctrlHigh.snapshot(defaultViewerSeat = 0).actionButtons.first { it.id.startsWith("NN_VALUE:${tenCard.id}:HIGH:") }
+        assertTrue(ctrlHigh.triggerAction(0, highBtn.id))
         assertEquals(1, ctrlHigh.snapshot(defaultViewerSeat = 0).activeSeatIndex)
         assertTrue("Expected total=10 in log for +10", ctrlHigh.snapshot(defaultViewerSeat = 0).recentLog.last().contains("10"))
 
         // Confirm LOW (-10 clamped at floor 0 -> total 0) on identical seed
         val ctrlLow = TableMatchController("nn-10-low", nn, nn.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = tenSeed)
         assertTrue(ctrlLow.playSelectedCards(0, listOf(tenCard)))
-        assertTrue(ctrlLow.triggerAction(0, "NN_VALUE:${tenCard.id}:LOW"))
+        val lowBtn = ctrlLow.snapshot(defaultViewerSeat = 0).actionButtons.first { it.id.startsWith("NN_VALUE:${tenCard.id}:LOW:") }
+        assertTrue(ctrlLow.triggerAction(0, lowBtn.id))
         assertEquals(1, ctrlLow.snapshot(defaultViewerSeat = 0).activeSeatIndex)
         assertTrue("Expected total=0 in log for -10 from 0", ctrlLow.snapshot(defaultViewerSeat = 0).recentLog.last().contains("total=0"))
 
@@ -234,9 +238,9 @@ class IssuesSixAndTwelveFixesTest {
         assertTrue(LayoutAddingEngine.hasNinetyNineValueChoice(aceCard))
         assertTrue(ctrlAce.playSelectedCards(0, listOf(aceCard)))
         val pendingAce = ctrlAce.snapshot(defaultViewerSeat = 0)
-        assertTrue(pendingAce.actionButtons.any { it.id == "NN_VALUE:${aceCard.id}:HIGH" })
-        assertTrue(pendingAce.actionButtons.any { it.id == "NN_VALUE:${aceCard.id}:LOW" })
-        assertTrue(ctrlAce.triggerAction(0, "NN_VALUE:${aceCard.id}:LOW"))
+        assertTrue(pendingAce.actionButtons.any { it.id.startsWith("NN_VALUE:${aceCard.id}:HIGH:") })
+        val aceLowBtn = pendingAce.actionButtons.first { it.id.startsWith("NN_VALUE:${aceCard.id}:LOW:") }
+        assertTrue(ctrlAce.triggerAction(0, aceLowBtn.id))
         assertTrue("Expected total=1 in log for Ace LOW", ctrlAce.snapshot(defaultViewerSeat = 0).recentLog.last().contains("=1)"))
 
         // AI-only 99 plays to completion without ever stalling on a pending choice
@@ -546,10 +550,26 @@ class IssuesSixAndTwelveFixesTest {
         assertFalse("Out-of-turn PLAY must be rejected", hub.playSelectedCards(1, listOf(seat1Card)))
         assertEquals("Seat 0's pending choice must remain intact after out-of-turn refusal", 0, hub.pendingChoiceSeatIndex())
 
-        // Guest receives refreshed SeatView with Cancel button and sends NN_VALUE_CANCEL via turn-code reply
+        // Guest receives refreshed SeatView with token-bound choice & cancel buttons
         val choiceView = SeatViews.forSeat(hub, 0)
         SeatViews.guestTable(mirror, choiceView, PlayMode.SMS_MMS_RCS)
-        assertTrue(mirror.triggerAction(0, "NN_VALUE_CANCEL"))
+        val firstPromptSnap = mirror.snapshot(defaultViewerSeat = 0)
+        val firstHighBtn = firstPromptSnap.actionButtons.first { it.id.startsWith("NN_VALUE:${choiceCard.id}:HIGH:") }
+        val firstCancelBtn = firstPromptSnap.actionButtons.first { it.id.startsWith("NN_VALUE_CANCEL:") }
+
+        // Save a delayed resolution reply from prompt #1 before cancelling it
+        val staleResolveReply = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = listOf("ACT:0:${firstHighBtn.id}"),
+            profile = guestProfile,
+            turnSequence = 2
+        )
+
+        assertTrue(mirror.triggerAction(0, firstCancelBtn.id))
         assertTrue("Cancel reply must also flag follow-up needed", mirror.pendingMirrorMoveAwaitsFollowUp())
         val cancelReply = MessageTurnCodec.createReplyPacket(
             matchId = hub.matchId,
@@ -567,9 +587,45 @@ class IssuesSixAndTwelveFixesTest {
         assertFalse("Turn is not completed after cancelling choice", cancelOutcome.turnCompleted)
         assertNull(hub.pendingChoiceSeatIndex())
 
-        // A second cancel when nothing is pending must still be rejected
-        val strayCancel = SeatViews.applyReply(hub, cancelReply, 0)
-        assertNotNull("Stray cancel with no pending choice must be rejected", strayCancel.error)
+        // Delayed resolution reply from canceled prompt #1 must be rejected when no prompt is open
+        assertNotNull("Stale resolution after cancel must be rejected", SeatViews.applyReply(hub, staleResolveReply, 0).error)
+        assertNotNull("Stray cancel with no pending choice must be rejected", SeatViews.applyReply(hub, cancelReply, 0).error)
+
+        // Re-opening a new choice (#2) gets a fresh token; delayed Cancel and resolution from #1 must NOT affect #2
+        val reopenOutcome = SeatViews.applyReply(hub, playReply, 0)
+        assertNull(reopenOutcome.error)
+        assertEquals(0, hub.pendingChoiceSeatIndex())
+        assertNotNull("Delayed duplicate cancel from prompt #1 must not clear prompt #2", SeatViews.applyReply(hub, cancelReply, 0).error)
+        assertEquals("Prompt #2 must stay open after stale cancel", 0, hub.pendingChoiceSeatIndex())
+        assertNotNull("Delayed resolution from prompt #1 must not resolve prompt #2", SeatViews.applyReply(hub, staleResolveReply, 0).error)
+        assertEquals("Prompt #2 must stay open after stale resolution", 0, hub.pendingChoiceSeatIndex())
+
+        // Resolving prompt #2 with its own token commits cleanly and records canonical token-free history
+        val secondView = SeatViews.forSeat(hub, 0)
+        SeatViews.guestTable(mirror, secondView, PlayMode.SMS_MMS_RCS)
+        val secondHighBtn = mirror.snapshot(defaultViewerSeat = 0).actionButtons.first { it.id.startsWith("NN_VALUE:${choiceCard.id}:HIGH:") }
+        assertNotEquals("Reopened prompt must carry a new token", firstHighBtn.id, secondHighBtn.id)
+        assertTrue(mirror.triggerAction(0, secondHighBtn.id))
+        val secondResolveReply = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = SeatViews.pendingMoves(mirror),
+            profile = guestProfile,
+            turnSequence = 3
+        )
+        val resolvedOutcome = SeatViews.applyReply(hub, secondResolveReply, 0)
+        assertNull("Prompt #2 resolution must succeed", resolvedOutcome.error)
+        assertTrue("Turn must complete after confirming choice #2", resolvedOutcome.turnCompleted)
+        assertTrue(
+            "Committed history must store canonical token-free NN_VALUE action",
+            hub.currentActionHistory().last() == "ACT:0:NN_VALUE:${choiceCard.id}:HIGH"
+        )
+        val paused = hub.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        val restored = TableMatchController.fromPausedSnapshot(paused, ninetyNine, ninetyNine.defaultRuleset, seats)
+        assertEquals(hub.snapshot(0, forceViewerSeat = true).activeSeatIndex, restored.snapshot(0, forceViewerSeat = true).activeSeatIndex)
     }
 
     @Test
@@ -675,5 +731,72 @@ class IssuesSixAndTwelveFixesTest {
         // 4. Ukrainian SNAP_DISCARD log describes one matching card, not a pair
         val ukSnap = GameplayLocalization.log("snappedDiscardFormat", "uk", "Олена", "7♠")
         assertFalse("Ukrainian snappedDiscardFormat must not say 'пару', got: $ukSnap", ukSnap.contains("пару"))
+    }
+
+    @Test
+    fun completedCribbageMatchRestoresCleanlyFromPausedSnapshotAndResyncState() {
+        val cribbage = requireNotNull(registry.getPreset("cribbage"))
+        val seats = listOf(
+            Seat(0, "ai-0", "Bot 1", isAi = true, aiDifficultyTier = 2),
+            Seat(1, "ai-1", "Bot 2", isAi = true, aiDifficultyTier = 2)
+        )
+        // Play individual 2-player Cribbage across multiple seeds until reaching >= 121 (both peg-out and show victories).
+        var checkedMatches = 0
+        for (seed in listOf(101L, 202L, 303L, 404L)) {
+            val ctrl = TableMatchController("crib-win-$seed", cribbage, cribbage.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = seed)
+            var deals = 0
+            while (ctrl.matchTargetWinnerHeadline == null && deals++ < 40) {
+                var guard = 0
+                while (!ctrl.isDealComplete() && guard++ < 400) {
+                    assertTrue(ctrl.stepAiTurnIfNeeded())
+                }
+                if (ctrl.matchTargetWinnerHeadline != null) break
+                assertTrue(ctrl.triggerAction(0, "NEXT_DEAL"))
+            }
+            assertNotNull("Expected Cribbage match seed=$seed to reach 121", ctrl.matchTargetWinnerHeadline)
+            checkedMatches++
+
+            val paused = ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+            val fromPaused = TableMatchController.fromPausedSnapshot(paused, cribbage, cribbage.defaultRuleset, seats)
+            assertEquals("Restored Cribbage scores must match (seed=$seed)", ctrl.cumulativeScores, fromPaused.cumulativeScores)
+            assertTrue("Restored Cribbage deal must stay complete (seed=$seed)", fromPaused.isDealComplete())
+            assertNotNull("Restored Cribbage match victory headline must remain set (seed=$seed)", fromPaused.matchTargetWinnerHeadline)
+
+            val resync = ctrl.exportResyncState()
+            val fromResync = TableMatchController.fromResyncState(resync, cribbage, PlayMode.SOLO_AI)
+            assertEquals("Resynced Cribbage scores must match (seed=$seed)", ctrl.cumulativeScores, fromResync.cumulativeScores)
+            assertTrue("Resynced Cribbage deal must stay complete (seed=$seed)", fromResync.isDealComplete())
+            assertNotNull("Resynced Cribbage match victory headline must remain set (seed=$seed)", fromResync.matchTargetWinnerHeadline)
+
+            // Also verify resync without the current deal's ledger entry still reconstructs exact pre-deal scores
+            val resyncWithoutCurrentLedger = resync.copy(
+                dealScoreLedger = resync.dealScoreLedger.filter { it.dealNumber != resync.dealNumber }
+            )
+            val fromResyncNoLedger = TableMatchController.fromResyncState(resyncWithoutCurrentLedger, cribbage, PlayMode.SOLO_AI)
+            assertEquals(ctrl.cumulativeScores, fromResyncNoLedger.cumulativeScores)
+            assertTrue(fromResyncNoLedger.isDealComplete())
+
+            // Genuinely unsupported action in completed Cribbage history must still fail closed!
+            val badPaused = paused.copy(dealActionHistory = paused.dealActionHistory + "ACT:0:FUTURE_UNSUPPORTED")
+            assertNotNull(
+                "Unsupported action in Cribbage snapshot must still be rejected",
+                runCatching { TableMatchController.fromPausedSnapshot(badPaused, cribbage, cribbage.defaultRuleset, seats) }.exceptionOrNull()
+            )
+        }
+        assertEquals(4, checkedMatches)
+    }
+
+    @Test
+    fun chinchonMaoAndTrashCatalogMetadataStayConsistent() {
+        for (loc in CatalogLocalizationRegistry.supportedLocales) {
+            val lang = loc.code
+            val bundle = CatalogLocalizationRegistry.loadBundle(lang)
+            val chinchonSummary = requireNotNull(bundle.presets["chinchon"]).summary
+            assertFalse("Chinchón summary in $lang must not claim french_54_jokers: $chinchonSummary", chinchonSummary.contains("french_54_jokers"))
+            val maoSetup = requireNotNull(bundle.presets["mao"]).setupDetail
+            assertFalse("Mao setupDetail in $lang must not promise secret House Rules: $maoSetup", maoSetup.contains("House Rules", ignoreCase = true) || maoSetup.contains("Regole della Casa", ignoreCase = true))
+            val trashSetup = requireNotNull(bundle.presets["trash-garbage"]).setupDetail
+            assertFalse("Trash setupDetail in $lang must not promise A-to-10 slots: $trashSetup", trashSetup.contains("A through 10") || trashSetup.contains("da A a 10"))
+        }
     }
 }

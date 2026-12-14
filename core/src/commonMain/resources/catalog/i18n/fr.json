@@ -863,7 +863,7 @@
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Méditerranée) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
+      "summary": "Jeu traditionnel de Rami et combinaisons (Méditerranée) pour 2 à 6 joueurs avec latin_40, fidèle aux règles de table.",
       "objective": "Organiser sa main en brelans et suites dans Chinchón (Conga) afin de réduire ses points morts au minimum.",
       "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
       "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
       "history": "Variante classique de Défausse et escalade issue de Asie de l'Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Mao (Secret-Rule Shedding), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 3 à 6 joueurs (combine deux jeux pour 7 à 10 joueurs), 7 cartes distribuées à chacun. Le jeu de base suit les correspondances du Mau-Mau / 8 américain, PLUS des règles secrètes maison !",
+      "setupDetail": "Jeu de 52 cartes pour 3 à 6 joueurs (combine deux jeux pour 7 à 10 joueurs), 7 cartes distribuées à chacun ; retournez 1 carte de départ. Le jeu suit les correspondances du Mau-Mau / 8 américain avec les Valets jokers.",
       "tutorialStepTitles": [
         "Jeu et distribution",
         "Déroulement d'un tour",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "En fin de manche, toutes les cartes sont révélées et le total le plus bas l'emporte.",
       "history": "Variante classique de Mémoire et grille issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Trash / Garbage (10-Card Flip Race), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 2 à 4 joueurs (combine deux jeux pour 5 à 6 joueurs). Distribuez 10 cartes face cachée en deux rangées de 5 (emplacements de l'As au 10) devant chaque joueur !",
+      "setupDetail": "Jeu de 52 cartes pour 2 à 4 joueurs (combine deux jeux pour 5 à 6 joueurs). Distribuez à chaque joueur une grille de 10 cartes en deux rangées de 5, avec 2 cartes de départ révélées et les autres face cachée.",
       "tutorialStepTitles": [
         "Jeu et distribution",
         "Déroulement d'un tour",

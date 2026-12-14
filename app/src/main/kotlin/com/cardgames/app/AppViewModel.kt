@@ -2406,8 +2406,11 @@ class AppViewModel(
         }
         val ok = controller.triggerAction(seatIndex, effectiveActionId)
         if (ok) {
-            val isLocalCancel = !controller.isSeatViewMirror &&
-                (effectiveActionId == "FISHING_CAPTURE_CANCEL" || effectiveActionId == "NN_VALUE_CANCEL")
+            val isCancelAction = effectiveActionId == "FISHING_CAPTURE_CANCEL" ||
+                effectiveActionId.startsWith("FISHING_CAPTURE_CANCEL:") ||
+                effectiveActionId == "NN_VALUE_CANCEL" ||
+                effectiveActionId.startsWith("NN_VALUE_CANCEL:")
+            val isLocalCancel = !controller.isSeatViewMirror && isCancelAction
             if (active.isNetworked && !isLocalCancel) {
                 val encoded = "ACT:$seatIndex:$effectiveActionId"
                 sendSeatMove(controller, seatIndex, encoded)
