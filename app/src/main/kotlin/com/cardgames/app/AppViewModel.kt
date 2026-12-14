@@ -1431,6 +1431,12 @@ class AppViewModel(
             }
             return
         }.also { it.localeTag = _uiState.value.effectiveLocale.code }
+        if (controller.turnSequenceHighWaterMark > 0) {
+            highestAcceptedReplySequenceByMatch[controller.matchId] = maxOf(
+                highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0,
+                controller.turnSequenceHighWaterMark
+            )
+        }
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = false),
@@ -4171,6 +4177,7 @@ class AppViewModel(
         }
         val seat = turnCodeRecipientSeat(controller) ?: return null
         val sequence = maxOf(baseSequence, (highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0) + 1)
+        controller.noteTurnSequence(sequence)
         val view = SeatViews.forSeat(
             controller, seat, _uiState.value.effectiveLocale.code,
             logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false

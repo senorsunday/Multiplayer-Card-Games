@@ -385,6 +385,13 @@ class TableMatchController(
     private var nextChoiceToken: Int = 0
     private var lastAcceptedReplyKey: Triple<Int, Int, Int>? = null
     private var lastAcceptedReplySeq: Int = Int.MIN_VALUE
+    /** Highest turn-code sequence sent or accepted by this Hub, carried across pause/resume. */
+    var turnSequenceHighWaterMark: Int = 0
+        private set
+
+    fun noteTurnSequence(sequence: Int) {
+        if (sequence > turnSequenceHighWaterMark) turnSequenceHighWaterMark = sequence
+    }
     private var sevensState: SevensDealState? = null
     private var cribbageState: CribbageDealState? = null
     private var compendiumState: CompendiumMatchState? = null
@@ -529,6 +536,7 @@ class TableMatchController(
 
     /** Records an accepted turn-code reply so delayed older replies at the same position cannot reopen canceled choices. */
     fun recordAcceptedTurnReply(seatIndex: Int, positionBefore: Int, turnSequence: Int) {
+        noteTurnSequence(turnSequence)
         if (currentActionCount() == positionBefore) {
             val key = Triple(dealNumber, positionBefore, seatIndex)
             lastAcceptedReplySeq = if (lastAcceptedReplyKey == key) maxOf(lastAcceptedReplySeq, turnSequence) else turnSequence
@@ -556,6 +564,7 @@ class TableMatchController(
         nextChoiceToken = other.nextChoiceToken
         lastAcceptedReplyKey = other.lastAcceptedReplyKey
         lastAcceptedReplySeq = other.lastAcceptedReplySeq
+        turnSequenceHighWaterMark = maxOf(turnSequenceHighWaterMark, other.turnSequenceHighWaterMark)
     }
 
     /**
@@ -3455,7 +3464,8 @@ class TableMatchController(
         spadesBagsByTeam = dealStartSpadesBags,
         loans = if (usesPersistentChips()) dealStartLoans else LoanBalances(),
         dealStartScoresBySeat = exportDealStartScores(),
-        compendiumState = exportCompendiumRestoreState()
+        compendiumState = exportCompendiumRestoreState(),
+        turnSequenceHighWaterMark = turnSequenceHighWaterMark
     )
 
     fun exportReplayRecord(nowMs: Long = currentTimeMillis()): DealReplayRecord {
@@ -4599,6 +4609,7 @@ class TableMatchController(
                 controller.cumulativeScores[seat.seatIndex] = score
             }
             controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
+            controller.turnSequenceHighWaterMark = snapshot.turnSequenceHighWaterMark.coerceAtLeast(0)
             for ((team, bags) in snapshot.spadesBagsByTeam) controller.spadesBagsByTeam[team] = bags
             controller.restoreLoans(snapshot.loans, restoredSeats.indices)
             snapshot.compendiumState?.let { savedComp ->
@@ -4654,6 +4665,7 @@ class TableMatchController(
             val prevToken = current.nextChoiceToken
             val prevReplyKey = current.lastAcceptedReplyKey
             val prevReplySeq = current.lastAcceptedReplySeq
+            val prevHighWater = current.turnSequenceHighWaterMark
             if (entries.all { current.applySerializedAction(it) }) return AtomicApplyResult(current, applied = true)
             val restored = fromResyncState(before, current.preset, current.playMode)
             restored.localeTag = current.localeTag
@@ -4668,6 +4680,7 @@ class TableMatchController(
             restored.nextChoiceToken = prevToken
             restored.lastAcceptedReplyKey = prevReplyKey
             restored.lastAcceptedReplySeq = prevReplySeq
+            restored.turnSequenceHighWaterMark = prevHighWater
             return AtomicApplyResult(restored, applied = false)
         }
 

@@ -27,7 +27,9 @@ data class PausedMatchSnapshot(
     /** Cumulative scores at the start of the paused deal (seatIndex -> score), so replay uses exact pre-deal scores. */
     val dealStartScoresBySeat: Map<Int, Int> = emptyMap(),
     /** Pre-deal Compendium dealer and remaining contract pools so replay restores Seat 1+ dealer deals cleanly. */
-    val compendiumState: CompendiumRestoreState? = null
+    val compendiumState: CompendiumRestoreState? = null,
+    /** Highest turn-code sequence number sent or accepted by this Hub, preserved across restarts. */
+    val turnSequenceHighWaterMark: Int = 0
 )
 
 /**

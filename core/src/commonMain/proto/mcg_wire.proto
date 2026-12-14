@@ -326,6 +326,7 @@ message PausedMatchSnapshotProto {
   repeated LoanProto loans = 16;                    // loans owed at the start of the paused deal
   map<int32, sint32> deal_start_scores_by_seat = 17; // cumulative scores at the start of the paused deal
   CompendiumRestoreStateProto compendium_state = 18; // pre-deal Compendium dealer & contract pools
+  int32 turn_sequence_high_water_mark = 19;          // highest turn-code sequence sent/accepted by this Hub
 }
 
 message PausedMatchStoreProto {

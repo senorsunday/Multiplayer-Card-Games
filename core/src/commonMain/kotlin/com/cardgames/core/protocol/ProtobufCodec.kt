@@ -1406,6 +1406,7 @@ object PausedMatchProtobufCodec {
                     }
                     m.compendiumState?.let { writeCompendiumState(18, it) }
                 }
+                writeInt32(19, m.turnSequenceHighWaterMark)
             }
         }
     }.toByteArray()
@@ -1448,6 +1449,7 @@ object PausedMatchProtobufCodec {
         val loans = TableMessageProtobufCodec.LoanReader()
         val dealStartScores = linkedMapOf<Int, Int>()
         var compendiumState: CompendiumRestoreState? = null
+        var turnSeqHighWater = 0
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1534,6 +1536,7 @@ object PausedMatchProtobufCodec {
                     if (dealStartScores.size < MAX_PAUSED_SEATS || dealStartScores.containsKey(k)) dealStartScores[k] = v
                 }
                 18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
+                19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -1555,7 +1558,8 @@ object PausedMatchProtobufCodec {
             spadesBagsByTeam = spadesBags,
             loans = loans.build(),
             dealStartScoresBySeat = dealStartScores,
-            compendiumState = compendiumState
+            compendiumState = compendiumState,
+            turnSequenceHighWaterMark = turnSeqHighWater
         )
     }
 }

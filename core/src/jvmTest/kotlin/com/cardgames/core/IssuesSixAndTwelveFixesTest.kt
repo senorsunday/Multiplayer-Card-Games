@@ -595,9 +595,17 @@ class IssuesSixAndTwelveFixesTest {
         assertNotNull("Stale resolution after cancel must be rejected", SeatViews.applyReply(hub, staleResolveReply, 0).error)
         assertNotNull("Stray cancel with no pending choice must be rejected", SeatViews.applyReply(hub, cancelReply, 0).error)
 
-        // Pre-pause prompt #1 token must also be rejected if the Hub pauses, resumes, and the guest opens the same Ace again
-        val prePausePaused = hub.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+        // Pre-pause prompt #1 token must also be rejected if the Hub pauses, resumes, and the guest opens the same Ace again,
+        // while the Hub's turn-sequence high-water mark is preserved across the pause/resume boundary.
+        hub.noteTurnSequence(100_003)
+        val prePausePaused = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(
+            com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(
+                listOf(hub.exportPausedSnapshot(nowMs = 1_700_000_000_000L))
+            )
+        ).single()
+        assertEquals("Paused snapshot must persist turnSequenceHighWaterMark", 100_003, prePausePaused.turnSequenceHighWaterMark)
         val resumedHub = TableMatchController.fromPausedSnapshot(prePausePaused, ninetyNine, ninetyNine.defaultRuleset, seats)
+        assertEquals("Resumed controller must preserve turnSequenceHighWaterMark", 100_003, resumedHub.turnSequenceHighWaterMark)
         val resumedOpenReply = MessageTurnCodec.createReplyPacket(
             matchId = resumedHub.matchId,
             presetId = ninetyNine.id,
