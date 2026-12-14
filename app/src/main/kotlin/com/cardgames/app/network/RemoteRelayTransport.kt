@@ -286,6 +286,14 @@ class RemoteRelayTransport(
      * Guarded by [reconnectDepartureLock].
      */
     private val departuresInFlight = HashMap<String, Int>()
+
+    /**
+     * Peers lost in an outage and listed again on reconnect, whose key exchange hasn't completed. Kept
+     * apart from [pendingDepartedAfterReconnect], which gates reconnect readiness, so a slow relisted
+     * peer doesn't hold that up; if one leaves before its key exchange, its departure moves to pending
+     * and is still reported. Guarded by [reconnectDepartureLock].
+     */
+    private val relistedAwaitingKx = HashSet<String>()
     /** Surviving peers whose key exchange is awaited before firing deferred departures. */
     private val reconnectAwaitPeers = ConcurrentHashMap.newKeySet<String>()
     /** Bounded fallback wait before flushing deferred departures if a surviving peer never responds. */
@@ -510,10 +518,12 @@ class RemoteRelayTransport(
             currentRoomMembers.clear()
             currentRoomMembers.addAll(presentPeers)
             pendingDepartedAfterReconnect.clear()
+            relistedAwaitingKx.clear()
             if (targets.isNotEmpty()) {
-                // A lost peer that is listed again stays pending until its key exchange completes, as for
-                // a join: if it leaves first, its departure is still reported.
-                pendingDepartedAfterReconnect.addAll(lost)
+                pendingDepartedAfterReconnect.addAll(departed)
+                // A lost peer that is listed again is tracked until its key exchange completes: if it
+                // leaves first, its departure is still reported.
+                relistedAwaitingKx.addAll(lost.filter { it in members })
             }
         }
         if (targets.isEmpty()) {
@@ -564,6 +574,7 @@ class RemoteRelayTransport(
                 reconnectAwaitPeers.remove(completedPeerId)
                 // Peer returned and completed key exchange before deferred departure fired.
                 pendingDepartedAfterReconnect.remove(completedPeerId)
+                relistedAwaitingKx.remove(completedPeerId)
             }
             if (departedAwaitPeerId != null && !reconnectAwaitPeers.remove(departedAwaitPeerId)) {
                 return
@@ -664,6 +675,7 @@ class RemoteRelayTransport(
         }
         var wasConnected = false
         var notifyDeferredNow = false
+        var relistedLeft = false
         synchronized(disconnectDeliveryLock) {
             synchronized(reconnectDepartureLock) {
                 // Taken off the connected set under the same lock as the outage snapshot, so a
@@ -671,6 +683,12 @@ class RemoteRelayTransport(
                 if (closed.get() || relayGeneration.get() != gen) return
                 wasConnected = relayConnectedPeers.remove(leftPeer)
                 currentRoomMembers.remove(leftPeer)
+                if (!wasConnected && relistedAwaitingKx.remove(leftPeer)) {
+                    // Relisted after an outage but gone before its key exchange: a real departure,
+                    // deferred like the others until surviving channels are ready.
+                    pendingDepartedAfterReconnect.add(leftPeer)
+                    relistedLeft = true
+                }
                 if (!wasConnected && leftPeer in pendingDepartedAfterReconnect && reconnectAwaitPeers.isEmpty()) {
                     pendingDepartedAfterReconnect.remove(leftPeer)
                     notifyDeferredNow = true
@@ -682,6 +700,13 @@ class RemoteRelayTransport(
             peerDisconnectListener?.invoke(leftPeer)
         } else if (notifyDeferredNow) {
             peerDisconnectListener?.invoke(leftPeer)
+        }
+        if (relistedLeft) {
+            scheduleDeferredFlush(reconnectDepartureTimeoutMs) {
+                if (!closed.get() && relayGeneration.get() == gen) {
+                    flushDeferredReconnectDepartures(force = true, gen = gen)
+                }
+            }
         }
         flushDeferredReconnectDepartures(departedAwaitPeerId = leftPeer, gen = gen)
     }
@@ -1093,6 +1118,8 @@ class RemoteRelayTransport(
             relayConnectedPeers.clear()
             peersLostInOutage.addAll(peers)
             peersLostInOutage.addAll(pendingDepartedAfterReconnect)
+            peersLostInOutage.addAll(relistedAwaitingKx)
+            relistedAwaitingKx.clear()
             peersLostInOutage.addAll(departuresInFlight.keys)
             departuresInFlight.clear()
             currentRoomMembers.clear()
@@ -1194,6 +1221,7 @@ class RemoteRelayTransport(
         synchronized(reconnectDepartureLock) {
             currentRoomMembers.clear()
             pendingDepartedAfterReconnect.clear()
+            relistedAwaitingKx.clear()
             reconnectAwaitPeers.clear()
             pendingReconnectNotify = false
             reconnectNotifyPeerId = null

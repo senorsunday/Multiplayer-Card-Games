@@ -431,6 +431,8 @@ class CardTableSession(
     private val earlyVotes: MutableMap<String, MutableMap<String, Pair<TableMessage.HouseRuleVote, Boolean>>> = LinkedHashMap()
     /** Monotonic per-proposal vote revision emitted by this device so older relayed votes cannot overwrite newer ones. */
     private val localVoteRevisions: MutableMap<String, Int> = HashMap()
+    /** Proposals already decided (oldest first, bounded): a decided ballot is final and can't be reopened. */
+    private val decidedProposalIds = LinkedHashSet<String>()
     var lastRejectedReason: String? = null
         private set
 
@@ -440,6 +442,7 @@ class CardTableSession(
         private const val MAX_EARLY_VOTE_PROPOSALS = 64
         private const val MAX_EARLY_VOTES_PER_PROPOSAL = 64
         private const val MAX_EARLY_DIGESTS_PER_VOTER = 4
+        private const val MAX_DECIDED_PROPOSAL_IDS = 256
     }
 
     init {
@@ -789,7 +792,7 @@ class CardTableSession(
             lastRejectedReason = "Rule Lock is enabled for this Structured Match"
             return false
         }
-        if (pendingProposals.containsKey(proposalId)) {
+        if (pendingProposals.containsKey(proposalId) || proposalId in decidedProposalIds) {
             // Peers ignore a repeated ID, so replacing it locally would let the two sides apply different values.
             lastRejectedReason = "A proposal with this ID is already pending"
             return false
@@ -1053,7 +1056,7 @@ class CardTableSession(
                 }
                 val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
                 if (activeHumanPeers.isNotEmpty() && msg.proposedByPeerId !in activeHumanPeers) return
-                if (pendingProposals.containsKey(msg.proposalId)) return
+                if (pendingProposals.containsKey(msg.proposalId) || msg.proposalId in decidedProposalIds) return
                 // Concurrent proposals for one key: every peer keeps the one with the smaller proposal ID.
                 val rival = pendingProposals.entries.firstOrNull { it.value.key == msg.key }
                 if (rival != null) {
@@ -1122,9 +1125,10 @@ class CardTableSession(
         // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
         val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
         if (sync.matchId != matchId) {
-            // Ballots belong to one Match: a new Match starts with none open.
+            // Ballots belong to one Match: a new Match starts with none open. Held early votes stay:
+            // each is checked against its proposal's digest, which names the Match, so one for the
+            // old Match never counts and one for the new Match may still be waiting for its proposal.
             pendingProposals.clear()
-            earlyVotes.clear()
             localVoteRevisions.clear()
         }
         matchId = sync.matchId
@@ -1260,6 +1264,9 @@ class CardTableSession(
                 ruleset = rs.withHouseRule(prop.key, prop.value)
             }
             pendingProposals.remove(proposalId)
+            earlyVotes.remove(proposalId)
+            decidedProposalIds.add(proposalId)
+            while (decidedProposalIds.size > MAX_DECIDED_PROPOSAL_IDS) decidedProposalIds.remove(decidedProposalIds.first())
         }
     }
 }

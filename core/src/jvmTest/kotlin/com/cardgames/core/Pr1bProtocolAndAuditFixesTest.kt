@@ -487,5 +487,42 @@ class Pr1bProtocolAndAuditFixesTest {
         )
         g2Session.voteOnHouseRule(carryId, approve = true)
         assertEquals("The old Match's ballot must not change the new Match's rules", "true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+
+        fun hostProposal(id: String, key: String, value: String, mid: String) = TableMessage.HouseRuleProposal(
+            id, key, value, hostProf.publicKeyHex,
+            signatureHex = HouseRuleAuth.signProposal(hostProf, id, key, value, matchId = mid), matchId = mid
+        )
+        fun sync(mid: String) = TableMessage.LobbySync(
+            matchId = mid,
+            hostPeerId = hostProf.publicKeyHex,
+            rulesetCode = RulesetCodec.toShareCode(g2Session.ruleset!!),
+            playTempo = PlayTempo.REAL_TIME_REFLEX,
+            fairPlayMode = FairPlayMode.HOST_DEALT,
+            seats = seats,
+            spectators = emptyList()
+        )
+        val nextMatch = "m-hr-auth-next"
+
+        // 9. A decided ballot is final: replaying it after a later decision on the same rule can't reopen it.
+        transport.deliver(hostProf.publicKeyHex, hostProposal("final-1", "burnOnFalseSlap", "false", nextMatch))
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, nextMatch, hostProf.publicKeyHex, "final-1", "burnOnFalseSlap", "false"))
+        g2Session.voteOnHouseRule("final-1", approve = true)
+        assertEquals("false", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("final-2", "burnOnFalseSlap", "true", nextMatch))
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, nextMatch, hostProf.publicKeyHex, "final-2", "burnOnFalseSlap", "true"))
+        g2Session.voteOnHouseRule("final-2", approve = true)
+        assertEquals("true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("final-1", "burnOnFalseSlap", "false", nextMatch))
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, nextMatch, hostProf.publicKeyHex, "final-1", "burnOnFalseSlap", "false"))
+        g2Session.voteOnHouseRule("final-1", approve = true)
+        assertEquals("A replayed decided ballot must not reopen", "true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+
+        // 10. A vote for the next Match that arrives before that Match's sync is still held for its proposal.
+        val thirdMatch = "m-hr-auth-third"
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, thirdMatch, hostProf.publicKeyHex, "early-third", "slapSandwiches", "true"))
+        transport.deliver(hostProf.publicKeyHex, sync(thirdMatch))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("early-third", "slapSandwiches", "true", thirdMatch))
+        g2Session.voteOnHouseRule("early-third", approve = true)
+        assertEquals("The early vote must survive the Match change", "true", g2Session.ruleset?.houseRules?.get("slapSandwiches"))
     }
 }
