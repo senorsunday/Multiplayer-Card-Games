@@ -524,5 +524,30 @@ class Pr1bProtocolAndAuditFixesTest {
         transport.deliver(hostProf.publicKeyHex, hostProposal("early-third", "slapSandwiches", "true", thirdMatch))
         g2Session.voteOnHouseRule("early-third", approve = true)
         assertEquals("The early vote must survive the Match change", "true", g2Session.ruleset?.houseRules?.get("slapSandwiches"))
+
+        // 11. A blank-digest vote names no Match, so a new Match's proposal with the same ID can't count it.
+        val fourthMatch = "m-hr-auth-fourth"
+        g2Session.voteOnHouseRule("blank-id", approve = true)
+        transport.deliver(hostProf.publicKeyHex, sync(fourthMatch))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("blank-id", "slapSandwiches", "false", fourthMatch))
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fourthMatch, hostProf.publicKeyHex, "blank-id", "slapSandwiches", "false"))
+        assertEquals("A blank-digest vote from the last Match must not count", "true", g2Session.ruleset?.houseRules?.get("slapSandwiches"))
+        g2Session.voteOnHouseRule("blank-id", approve = true)
+        assertEquals("false", g2Session.ruleset?.houseRules?.get("slapSandwiches"))
+
+        // 12. A new Match may reuse an ID that an earlier Match decided.
+        transport.deliver(hostProf.publicKeyHex, hostProposal("final-1", "burnOnFalseSlap", "false", fourthMatch))
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fourthMatch, hostProf.publicKeyHex, "final-1", "burnOnFalseSlap", "false"))
+        g2Session.voteOnHouseRule("final-1", approve = true)
+        assertEquals("A decided ID from an earlier Match must be usable again", "false", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+
+        // 13. Proposals that never arrive can't fill the early-vote buffer and block a real one.
+        repeat(80) { i ->
+            transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fourthMatch, hostProf.publicKeyHex, "orphan-$i", "slapSandwiches", "true"))
+        }
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fourthMatch, hostProf.publicKeyHex, "after-orphans", "burnOnFalseSlap", "true"))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("after-orphans", "burnOnFalseSlap", "true", fourthMatch))
+        g2Session.voteOnHouseRule("after-orphans", approve = true)
+        assertEquals("An early vote after many orphans must still count", "true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
     }
 }

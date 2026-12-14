@@ -1125,11 +1125,15 @@ class CardTableSession(
         // Decode first: a sync with bad rules changes nothing, not just the lobby's identity.
         val syncedRuleset = RulesetCodec.fromShareCode(sync.rulesetCode)
         if (sync.matchId != matchId) {
-            // Ballots belong to one Match: a new Match starts with none open. Held early votes stay:
-            // each is checked against its proposal's digest, which names the Match, so one for the
-            // old Match never counts and one for the new Match may still be waiting for its proposal.
+            // Ballots belong to one Match: a new Match starts with none open, and may reuse an ID.
             pendingProposals.clear()
             localVoteRevisions.clear()
+            decidedProposalIds.clear()
+            // A held vote with a digest names its Match, so it stays: one for the old Match never
+            // counts and one for the new Match may still be waiting for its proposal. A blank-digest
+            // vote names no Match, so it goes.
+            earlyVotes.values.forEach { bucket -> bucket.values.removeAll { (vote, _) -> vote.proposalDigestHex.isBlank() } }
+            earlyVotes.values.removeAll { it.isEmpty() }
         }
         matchId = sync.matchId
         hostPeerId = sync.hostPeerId
@@ -1201,6 +1205,8 @@ class CardTableSession(
         if (activeHumanPeers.isNotEmpty() && vote.voterPeerId !in activeHumanPeers) return
         val prop = pendingProposals[vote.proposalId]
         if (prop == null) {
+            // A decided ballot is final, so a late vote for it has nothing to wait for.
+            if (vote.proposalId in decidedProposalIds) return
             // Keep it until the proposal arrives; bound the buffer so unknown IDs cannot grow it without limit.
             // Revisions compete only within one proposal digest, so a vote for another digest can't
             // displace the voter's vote for the real proposal.
@@ -1219,7 +1225,9 @@ class CardTableSession(
                 if (buffered.size < MAX_EARLY_VOTES_PER_PROPOSAL || bufferKey in buffered) {
                     buffered[bufferKey] = vote to isRelayedByHost
                 }
-            } else if (earlyVotes.size < MAX_EARLY_VOTE_PROPOSALS) {
+            } else {
+                // Full: drop the oldest held ID, so proposals that never arrive can't block new ones.
+                while (earlyVotes.size >= MAX_EARLY_VOTE_PROPOSALS) earlyVotes.remove(earlyVotes.keys.first())
                 earlyVotes[vote.proposalId] = mutableMapOf(bufferKey to (vote to isRelayedByHost))
             }
             return
