@@ -774,16 +774,20 @@ class RemoteRelayTransport(
                         if (token.isNotBlank()) {
                             hostReconnectToken = token
                         }
-                        activeHostId = hostId
-                        activeTopology = topology
                         val arr = json.optJSONArray("peers")
                         val peers = buildList {
                             if (arr != null) {
                                 for (i in 0 until arr.length()) add(arr.getString(i))
                             }
                         }
+                        // A reconnect sets the room's Hub and topology in its generation-checked
+                        // reconciliation. A first join sets them here, under the same lock and check, so a
+                        // callback from a socket retired meanwhile can't overwrite the current room.
                         if (!isReconnect) {
                             synchronized(reconnectDepartureLock) {
+                                if (closed.get() || relayGeneration.get() != gen) return
+                                activeHostId = hostId
+                                activeTopology = topology
                                 currentRoomMembers.clear()
                                 currentRoomMembers.addAll(peers.filter { it.isNotBlank() && it != localPeerId })
                             }

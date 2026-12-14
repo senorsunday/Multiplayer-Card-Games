@@ -329,8 +329,11 @@ class Pr1bMultiplayerSyncFixesTest {
             queue.clear()
             // A room-ready callback from a socket already retired must change nothing: B stays in the
             // outage history for the real reconciliation below.
-            tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", listOf(aProf.publicKeyHex), gen = -1)
+            tA.handleReconnectRoomReady(aProf.publicKeyHex, "star", listOf(aProf.publicKeyHex), gen = -1)
             assertTrue(departedAtA.isEmpty())
+            fun field(name: String) = RemoteRelayTransport::class.java.getDeclaredField(name).apply { isAccessible = true }.get(tA)
+            assertEquals("A stale callback must not change the Hub", bProf.publicKeyHex, field("activeHostId"))
+            assertEquals("A stale callback must not change the topology", "mesh", field("activeTopology"))
             tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", members)
             assertTrue(departedAtA.isEmpty())
             tA.handlePeerLeft(bProf.publicKeyHex)
