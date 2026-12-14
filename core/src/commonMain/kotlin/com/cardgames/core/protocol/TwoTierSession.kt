@@ -431,8 +431,11 @@ class CardTableSession(
     private val earlyVotes: MutableMap<String, MutableMap<String, Pair<TableMessage.HouseRuleVote, Boolean>>> = LinkedHashMap()
     /** Monotonic per-proposal vote revision emitted by this device so older relayed votes cannot overwrite newer ones. */
     private val localVoteRevisions: MutableMap<String, Int> = HashMap()
-    /** Proposals already decided (oldest first, bounded): a decided ballot is final and can't be reopened. */
-    private val decidedProposalIds = LinkedHashSet<String>()
+    /**
+     * Proposals this Match already decided, ID to digest (oldest first, bounded): a decided ballot is
+     * final and can't be reopened. The digest tells a late vote for it from one for a reused ID.
+     */
+    private val decidedProposals = LinkedHashMap<String, String>()
     var lastRejectedReason: String? = null
         private set
 
@@ -792,7 +795,7 @@ class CardTableSession(
             lastRejectedReason = "Rule Lock is enabled for this Structured Match"
             return false
         }
-        if (pendingProposals.containsKey(proposalId) || proposalId in decidedProposalIds) {
+        if (pendingProposals.containsKey(proposalId) || decidedProposals.containsKey(proposalId)) {
             // Peers ignore a repeated ID, so replacing it locally would let the two sides apply different values.
             lastRejectedReason = "A proposal with this ID is already pending"
             return false
@@ -1056,7 +1059,7 @@ class CardTableSession(
                 }
                 val activeHumanPeers = seats.filter { !it.isAi && !it.sittingOut }.map { it.peerId }.toSet()
                 if (activeHumanPeers.isNotEmpty() && msg.proposedByPeerId !in activeHumanPeers) return
-                if (pendingProposals.containsKey(msg.proposalId) || msg.proposalId in decidedProposalIds) return
+                if (pendingProposals.containsKey(msg.proposalId) || decidedProposals.containsKey(msg.proposalId)) return
                 // Concurrent proposals for one key: every peer keeps the one with the smaller proposal ID.
                 val rival = pendingProposals.entries.firstOrNull { it.value.key == msg.key }
                 if (rival != null) {
@@ -1128,7 +1131,7 @@ class CardTableSession(
             // Ballots belong to one Match: a new Match starts with none open, and may reuse an ID.
             pendingProposals.clear()
             localVoteRevisions.clear()
-            decidedProposalIds.clear()
+            decidedProposals.clear()
             // A held vote with a digest names its Match, so it stays: one for the old Match never
             // counts and one for the new Match may still be waiting for its proposal. A blank-digest
             // vote names no Match, so it goes.
@@ -1205,8 +1208,12 @@ class CardTableSession(
         if (activeHumanPeers.isNotEmpty() && vote.voterPeerId !in activeHumanPeers) return
         val prop = pendingProposals[vote.proposalId]
         if (prop == null) {
-            // A decided ballot is final, so a late vote for it has nothing to wait for.
-            if (vote.proposalId in decidedProposalIds) return
+            // A late vote for a decided ballot has nothing to wait for. A signed vote for another
+            // digest may be for the next Match reusing the ID, so it is held.
+            val decidedDigest = decidedProposals[vote.proposalId]
+            if (decidedDigest != null &&
+                (vote.proposalDigestHex.isBlank() || vote.proposalDigestHex == decidedDigest)
+            ) return
             // Keep it until the proposal arrives; bound the buffer so unknown IDs cannot grow it without limit.
             // Revisions compete only within one proposal digest, so a vote for another digest can't
             // displace the voter's vote for the real proposal.
@@ -1226,14 +1233,32 @@ class CardTableSession(
                     buffered[bufferKey] = vote to isRelayedByHost
                 }
             } else {
-                // Full: drop the oldest held ID, so proposals that never arrive can't block new ones.
-                while (earlyVotes.size >= MAX_EARLY_VOTE_PROPOSALS) earlyVotes.remove(earlyVotes.keys.first())
+                // Full: make room, so proposals that never arrive can't block new ones.
+                while (earlyVotes.size >= MAX_EARLY_VOTE_PROPOSALS) evictHeaviestVotersOldestEarlyVote()
                 earlyVotes[vote.proposalId] = mutableMapOf(bufferKey to (vote to isRelayedByHost))
             }
             return
         }
         if (applyVerifiedVoteToProposal(prop, vote, isRelayedByHost)) {
             completeProposalIfDecided(vote.proposalId)
+        }
+    }
+
+    /**
+     * Drops the oldest held vote of whichever voter holds the most, so one signer filling the buffer
+     * with IDs that never arrive displaces only their own votes before anyone else's.
+     */
+    private fun evictHeaviestVotersOldestEarlyVote() {
+        val held = HashMap<String, Int>()
+        earlyVotes.values.forEach { bucket -> bucket.values.forEach { (v, _) -> held[v.voterPeerId] = (held[v.voterPeerId] ?: 0) + 1 } }
+        val heaviest = held.maxByOrNull { it.value }?.key ?: run { earlyVotes.clear(); return }
+        val iterator = earlyVotes.entries.iterator()
+        while (iterator.hasNext()) {
+            val bucket = iterator.next().value
+            val key = bucket.entries.firstOrNull { it.value.first.voterPeerId == heaviest }?.key ?: continue
+            bucket.remove(key)
+            if (bucket.isEmpty()) iterator.remove()
+            return
         }
     }
 
@@ -1273,8 +1298,8 @@ class CardTableSession(
             }
             pendingProposals.remove(proposalId)
             earlyVotes.remove(proposalId)
-            decidedProposalIds.add(proposalId)
-            while (decidedProposalIds.size > MAX_DECIDED_PROPOSAL_IDS) decidedProposalIds.remove(decidedProposalIds.first())
+            decidedProposals[proposalId] = prop.digestHex
+            while (decidedProposals.size > MAX_DECIDED_PROPOSAL_IDS) decidedProposals.remove(decidedProposals.keys.first())
         }
     }
 }

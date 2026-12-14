@@ -549,5 +549,23 @@ class Pr1bProtocolAndAuditFixesTest {
         transport.deliver(hostProf.publicKeyHex, hostProposal("after-orphans", "burnOnFalseSlap", "true", fourthMatch))
         g2Session.voteOnHouseRule("after-orphans", approve = true)
         assertEquals("An early vote after many orphans must still count", "true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
+
+        // 14. A next-Match vote that reuses a decided ID and arrives before that Match's sync is still held.
+        val fifthMatch = "m-hr-auth-fifth"
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fifthMatch, hostProf.publicKeyHex, "after-orphans", "slapSandwiches", "true"))
+        transport.deliver(hostProf.publicKeyHex, sync(fifthMatch))
+        transport.deliver(hostProf.publicKeyHex, hostProposal("after-orphans", "slapSandwiches", "true", fifthMatch))
+        g2Session.voteOnHouseRule("after-orphans", approve = true)
+        assertEquals("A reused ID's early vote must survive", "true", g2Session.ruleset?.houseRules?.get("slapSandwiches"))
+
+        // 15. When the buffer is full, the signer holding the most votes loses theirs first, so one
+        //     signer's flood can't push out another Player's held vote.
+        transport.deliver(hostProf.publicKeyHex, signedVote(g1Prof, fifthMatch, hostProf.publicKeyHex, "before-flood", "burnOnFalseSlap", "false"))
+        repeat(80) { i ->
+            transport.deliver(hostProf.publicKeyHex, signedVote(hostProf, fifthMatch, hostProf.publicKeyHex, "flood-$i", "slapSandwiches", "true"))
+        }
+        transport.deliver(hostProf.publicKeyHex, hostProposal("before-flood", "burnOnFalseSlap", "false", fifthMatch))
+        g2Session.voteOnHouseRule("before-flood", approve = true)
+        assertEquals("Another signer's flood must not evict this Player's held vote", "false", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
     }
 }
