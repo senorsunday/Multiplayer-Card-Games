@@ -304,6 +304,40 @@ class Pr1bMultiplayerSyncFixesTest {
     }
 
     @Test
+    fun aPeerListedAgainAfterAnOutageIsReportedIfItLeavesBeforeItsKeyExchange() {
+        val aProf = Ed25519.createProfile("A")
+        val bProf = Ed25519.createProfile("B")
+        val tA = RemoteRelayTransport(aProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = aProf.privateKeyHex)
+        val tB = RemoteRelayTransport(bProf.publicKeyHex, NetworkSettings(), localPrivateKeyHex = bProf.privateKeyHex)
+        try {
+            tA.scheduleDeferredFlush = { _, _ -> }
+            tB.scheduleDeferredFlush = { _, _ -> }
+            val queue = mutableListOf<Triple<String, String, JSONObject>>()
+            tA.relayEnvelopeSenderForTests = { target, payload -> queue += Triple(aProf.publicKeyHex, target, JSONObject(payload.toString())); true }
+            tB.relayEnvelopeSenderForTests = { target, payload -> queue += Triple(bProf.publicKeyHex, target, JSONObject(payload.toString())); true }
+            val byId = mapOf(aProf.publicKeyHex to tA, bProf.publicKeyHex to tB)
+            val departedAtA = mutableListOf<String>()
+            tA.setConnectionLifecycleListener(onPeerDisconnected = { departedAtA += it }, onReconnected = {})
+            val members = listOf(aProf.publicKeyHex, bProf.publicKeyHex)
+            tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", members)
+            tB.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", members)
+            while (queue.isNotEmpty()) queue.removeAt(0).let { (from, to, payload) -> byId[to]?.handleRelayPayload(from, payload) }
+            assertTrue(bProf.publicKeyHex in tA.connectedPeerIds())
+
+            // A's link drops; on rejoining, B is listed again but leaves before its key exchange finishes.
+            tA.disconnectAllRelayPeers()
+            queue.clear()
+            tA.handleReconnectRoomReady(bProf.publicKeyHex, "mesh", members)
+            assertTrue(departedAtA.isEmpty())
+            tA.handlePeerLeft(bProf.publicKeyHex)
+            assertEquals("B's departure must still be reported", listOf(bProf.publicKeyHex), departedAtA)
+        } finally {
+            tA.closeAll()
+            tB.closeAll()
+        }
+    }
+
+    @Test
     fun meshReconnectDefersHostMigrationUntilSurvivingChannelsReadyAndStarPreservesDesignatedHost() {
         val hostProf = Ed25519.createProfile("Host")
         // Ensure lexicographically ordered peer IDs so guestA < guestB deterministically

@@ -439,6 +439,7 @@ class CardTableSession(
         private const val MAX_PENDING_PROPOSALS = 32
         private const val MAX_EARLY_VOTE_PROPOSALS = 64
         private const val MAX_EARLY_VOTES_PER_PROPOSAL = 64
+        private const val MAX_EARLY_DIGESTS_PER_VOTER = 4
     }
 
     init {
@@ -1207,6 +1208,10 @@ class CardTableSession(
                 vote.revision > existing.first.revision
             if (!supersedes) return
             if (buffered != null) {
+                // Each voter holds only a few digests per proposal, so one signer can't fill the
+                // bucket and crowd out another Player's real early ballot.
+                val fromVoter = buffered.keys.count { it.startsWith("${vote.voterPeerId}|") }
+                if (bufferKey !in buffered && fromVoter >= MAX_EARLY_DIGESTS_PER_VOTER) return
                 if (buffered.size < MAX_EARLY_VOTES_PER_PROPOSAL || bufferKey in buffered) {
                     buffered[bufferKey] = vote to isRelayedByHost
                 }

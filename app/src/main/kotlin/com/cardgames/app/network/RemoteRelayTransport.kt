@@ -493,17 +493,29 @@ class RemoteRelayTransport(
         activeHostId = hostId
         activeTopology = topology
         val members = if (topology == "star") peers.toSet() + hostId else peers.toSet()
-        val departed = synchronized(reconnectDepartureLock) {
-            peersLostInOutage.filter { it !in members && it != localPeerId }.also { peersLostInOutage.clear() }
-        }
         val presentPeers = peers.filter { it.isNotBlank() && it != localPeerId }
         val targets = (if (topology == "star") listOf(hostId) else peers)
             .filter { it.isNotBlank() && it != localPeerId }
+        // Outage history moves into pending state in the same critical section that checks the
+        // generation, so a retirement sees each lost peer either before the move (in the outage set)
+        // or after it (in the pending set, which the retirement carries forward).
+        var departed: List<String> = emptyList()
+        synchronized(reconnectDepartureLock) {
+            if (closed.get() || relayGeneration.get() != gen) return
+            val lost = peersLostInOutage.filter { it.isNotBlank() && it != localPeerId }
+            peersLostInOutage.clear()
+            departed = lost.filter { it !in members }
+            currentRoomMembers.clear()
+            currentRoomMembers.addAll(presentPeers)
+            pendingDepartedAfterReconnect.clear()
+            if (targets.isNotEmpty()) {
+                // A lost peer that is listed again stays pending until its key exchange completes, as for
+                // a join: if it leaves first, its departure is still reported.
+                pendingDepartedAfterReconnect.addAll(lost)
+            }
+        }
         if (targets.isEmpty()) {
             synchronized(reconnectDepartureLock) {
-                currentRoomMembers.clear()
-                currentRoomMembers.addAll(presentPeers)
-                pendingDepartedAfterReconnect.clear()
                 reconnectAwaitPeers.clear()
                 pendingReconnectNotify = false
                 reconnectNotifyPeerId = null
@@ -515,10 +527,6 @@ class RemoteRelayTransport(
             return
         }
         synchronized(reconnectDepartureLock) {
-            currentRoomMembers.clear()
-            currentRoomMembers.addAll(presentPeers)
-            pendingDepartedAfterReconnect.clear()
-            pendingDepartedAfterReconnect.addAll(departed)
             reconnectAwaitPeers.clear()
             reconnectAwaitPeers.addAll(targets)
             // Wait until the E2E key exchange with the host completes (or with surviving peers

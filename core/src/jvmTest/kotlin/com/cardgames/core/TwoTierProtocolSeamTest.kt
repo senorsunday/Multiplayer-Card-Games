@@ -399,7 +399,14 @@ class TwoTierProtocolSeamTest {
 
         // 2. Spectator CANNOT inject a HouseRuleProposal
         // Every seated player approves, so the rule would change if the spectator's proposal were accepted.
-        specTransport.broadcast(TableMessage.HouseRuleProposal("spec-prop", "jokers", "true", pSpec.publicKeyHex))
+        // Signed, so it is refused for the spectator's eligibility and not for a missing signature.
+        specTransport.broadcast(
+            TableMessage.HouseRuleProposal(
+                "spec-prop", "jokers", "true", pSpec.publicKeyHex,
+                signatureHex = HouseRuleAuth.signProposal(pSpec, "spec-prop", "jokers", "true", matchId = "m-r16"),
+                matchId = "m-r16"
+            )
+        )
         host.voteOnHouseRule("spec-prop", true)
         guest.voteOnHouseRule("spec-prop", true)
         eve.voteOnHouseRule("spec-prop", true)

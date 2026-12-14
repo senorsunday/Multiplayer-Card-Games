@@ -32,7 +32,8 @@ class SessionAndTurnCodecReviewFixesTest {
         // Full mesh: Eve's vote reaches both peers directly, ahead of the proposal it answers.
         val hub = InMemoryTransportHub()
         val host = CardTableSession(pHost, hub.createTransport(pHost.publicKeyHex), rng = rng)
-        val guest = CardTableSession(pGuest, hub.createTransport(pGuest.publicKeyHex), rng = rng)
+        val guestTransport = hub.createTransport(pGuest.publicKeyHex)
+        val guest = CardTableSession(pGuest, guestTransport, rng = rng)
         val eveTransport = hub.createTransport(pEve.publicKeyHex)
         val seats = listOf(
             Seat(0, pHost.publicKeyHex, "Host"),
@@ -41,7 +42,11 @@ class SessionAndTurnCodecReviewFixesTest {
         )
         host.hostSetupLobby("m-early", dropIn, PlayTempo.REAL_TIME_REFLEX, seats)
 
-        // Eve's approval overtakes the proposal it answers.
+        // Guest fills the early buffer with signed votes for digests the proposal won't have...
+        repeat(80) { i ->
+            guestTransport.broadcast(signedVote(pGuest, "m-early", pHost.publicKeyHex, "p-early", "slapTens", "v$i"))
+        }
+        // ...and Eve's real approval still overtakes the proposal it answers and counts.
         eveTransport.broadcast(signedVote(pEve, "m-early", pHost.publicKeyHex, "p-early", "slapTens", "true"))
         assertTrue(host.proposeBetweenDealHouseRule("p-early", "slapTens", "true"))
         guest.voteOnHouseRule("p-early", approve = true)
