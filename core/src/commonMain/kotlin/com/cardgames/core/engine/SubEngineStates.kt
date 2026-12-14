@@ -419,6 +419,8 @@ data class CribbageDealState(
     val activeSeatIndex: Int = (dealerSeat + 1) % seatCount,
     val passedSeatsInPegRun: Set<Int> = emptySet(),
     val lastPegPlayerSeat: Int? = null,
+    /** Seat that received the +1 last-card pegging point, if awarded on the final card of pegging. */
+    val lastCardPointSeat: Int? = null,
     /** Match totals before this deal; with [matchTarget] they end the deal as soon as a seat counts out. */
     val matchScoresBefore: Map<Int, Int> = emptyMap(),
     val matchTarget: Int? = null
@@ -559,8 +561,16 @@ object CribbageSubEngine {
                 if (allEmpty) {
                     // A play that already counts out ends the game before the last-card point is added.
                     val countedOut = nextPegScores.any { (seat, pts) -> reachesTarget(state, seat, pts) }
-                    val lastBonus = if (!resetPeg && !countedOut) nextPegScores + (seatIndex to (nextPegScores.getValue(seatIndex) + 1)) else nextPegScores
-                    val pegged = state.copy(hands = nextHands, pegPile = nextPile, pegTotal = nextTotal, pegScores = lastBonus)
+                    val awardedLastCard = !resetPeg && !countedOut
+                    val lastBonus = if (awardedLastCard) nextPegScores + (seatIndex to (nextPegScores.getValue(seatIndex) + 1)) else nextPegScores
+                    val pegged = state.copy(
+                        hands = nextHands,
+                        pegPile = nextPile,
+                        pegTotal = nextTotal,
+                        pegScores = lastBonus,
+                        lastPegPlayerSeat = seatIndex,
+                        lastCardPointSeat = if (awardedLastCard) seatIndex else null
+                    )
                     if (lastBonus.any { (seat, pts) -> reachesTarget(state, seat, pts) }) pegged else finishShow(pegged)
                 } else if (resetPeg) {
                     val nextSeat = nextSeatWithCards(nextHands, seatIndex, state.seatCount)

@@ -1830,13 +1830,13 @@ class TableMatchController(
                 }
 
                 // Hanafuda Koi-Koi
-                actionId == "KOI_KOI" -> fishingState?.let {
-                    fishingState = FishingEngine.decideKoiKoi(it, seatIndex, continuePlaying = true)
+                actionId == "KOI_KOI" && fishingState != null -> {
+                    fishingState = FishingEngine.decideKoiKoi(fishingState!!, seatIndex, continuePlaying = true)
                     logKey("calledKoiKoiFormat", LogArg.Seat(seatIndex))
                     emitPopup("Koi-Koi!", "${seatName(seatIndex)} pushes for a bigger Yaku.")
                 }
-                actionId == "STOP_YAKU" -> fishingState?.let {
-                    fishingState = FishingEngine.decideKoiKoi(it, seatIndex, continuePlaying = false)
+                actionId == "STOP_YAKU" && fishingState != null -> {
+                    fishingState = FishingEngine.decideKoiKoi(fishingState!!, seatIndex, continuePlaying = false)
                     logKey("stoppedYakuFormat", LogArg.Seat(seatIndex))
                     emitPopup("Yaku Banked!", "${seatName(seatIndex)} ended the round to lock in their score.")
                 }
@@ -1955,8 +1955,8 @@ class TableMatchController(
                     }
                     else -> return false
                 }
-                actionId == "SLAP" -> ratscrewState?.let {
-                    val (next, valid) = RealTimeReflexEngine.applySlap(it, seatIndex)
+                actionId == "SLAP" && ratscrewState != null -> {
+                    val (next, valid) = RealTimeReflexEngine.applySlap(ratscrewState!!, seatIndex)
                     ratscrewState = next
                     logKey(if (valid) "slappedWonPileFormat" else "falseSlapFormat", LogArg.Seat(seatIndex))
                     val msg = if (valid) "${seatName(seatIndex)} SLAPPED & WON the pile!" else "${seatName(seatIndex)} false-slapped (burned card)"
@@ -1965,8 +1965,8 @@ class TableMatchController(
                         detail = msg
                     )
                 }
-                actionId == "CHALLENGE" -> cheatState?.let {
-                    val (next, outcome) = BluffingSocialEngine.challengeLastClaim(it, seatIndex)
+                actionId == "CHALLENGE" && cheatState != null -> {
+                    val (next, outcome) = BluffingSocialEngine.challengeLastClaim(cheatState!!, seatIndex)
                     cheatState = next
                     logKey(
                         if (outcome.wasBluff) "bluffCaughtFormat" else "claimTruthfulFormat",
@@ -2004,8 +2004,8 @@ class TableMatchController(
                     goFishState = GoFishSubEngine.fishWithoutAsking(goFishState!!, seatIndex, ::seatName)
                     goFishState!!.lastEvent?.let { eventLog += LogEntry.GoFish(it) }
                 }
-                actionId == "ACCEPT_WIN" -> cheatState?.let {
-                    val next = BluffingSocialEngine.acceptPendingWin(it, seatIndex)
+                actionId == "ACCEPT_WIN" && cheatState != null -> {
+                    val next = BluffingSocialEngine.acceptPendingWin(cheatState!!, seatIndex)
                     cheatState = next
                     logKey("finalClaimStoodFormat", LogArg.Seat(next.winnerSeat ?: 0))
                 }
@@ -4320,9 +4320,9 @@ class TableMatchController(
                 }
             }
             addSubtracting(st.pegScores)
-            val lastPegger = st.lastPegPlayerSeat
-            if (lastPegger != null && (st.pegScores[lastPegger] ?: 0) > 0) {
-                addSubtracting(st.pegScores + (lastPegger to (st.pegScores.getValue(lastPegger) - 1)))
+            val lastCardSeat = st.lastCardPointSeat
+            if (lastCardSeat != null && (st.pegScores[lastCardSeat] ?: 0) > 0) {
+                addSubtracting(st.pegScores + (lastCardSeat to (st.pegScores.getValue(lastCardSeat) - 1)))
             }
         } else {
             addSubtracting(st.pegScores)

@@ -1117,16 +1117,24 @@ class IssuesSixAndTwelveFixesTest {
             val card = trucoCtrl.snapshot(defaultViewerSeat = actor, forceViewerSeat = true).handCards.first()
             assertTrue(trucoCtrl.playSelectedCards(actor, listOf(card)))
         }
-        val deHeading = requireNotNull(trucoCtrl.snapshot(0, localeTag = "de").lastCompletedTrickLabel)
-        // Trigger a Truco raise call so st.lastEvent is overwritten by TrucoRaised
+        val deHeadingBefore = requireNotNull(trucoCtrl.snapshot(0, localeTag = "de").lastCompletedTrickLabel)
+        val jaHeadingBefore = requireNotNull(trucoCtrl.snapshot(0, localeTag = "ja").lastCompletedTrickLabel)
+        assertNotEquals("Truco last-trick heading must re-render in the requested snapshot locale", deHeadingBefore, jaHeadingBefore)
+        assertFalse("Japanese last-trick heading must not stay in German: $jaHeadingBefore", jaHeadingBefore.contains("Stich"))
+        // Require a Truco raise call so st.lastEvent is overwritten by TrucoRaised, then verify same-locale trick heading is preserved
         val caller = trucoCtrl.snapshot().activeSeatIndex
-        val raiseBtn = trucoCtrl.snapshot(defaultViewerSeat = caller, forceViewerSeat = true).actionButtons.firstOrNull { it.id == "TRUCO_RAISE" }
-        if (raiseBtn != null) {
-            assertTrue(trucoCtrl.triggerAction(caller, raiseBtn.id))
-        }
-        val jaHeading = requireNotNull(trucoCtrl.snapshot(0, localeTag = "ja").lastCompletedTrickLabel)
-        assertNotEquals("Truco last-trick heading must re-render in the requested snapshot locale", deHeading, jaHeading)
-        assertFalse("Japanese last-trick heading must not stay in German: $jaHeading", jaHeading.contains("Stich"))
+        val raiseBtn = requireNotNull(
+            trucoCtrl.snapshot(defaultViewerSeat = caller, forceViewerSeat = true).actionButtons.firstOrNull { it.id == "TRUCO_RAISE" },
+            { "Expected TRUCO_RAISE button to be available after Trick #1" }
+        )
+        assertTrue(trucoCtrl.triggerAction(caller, raiseBtn.id))
+        val jaHeadingAfter = requireNotNull(trucoCtrl.snapshot(0, localeTag = "ja").lastCompletedTrickLabel)
+        assertEquals("Completed-trick heading must remain preserved after a later Truco call", jaHeadingBefore, jaHeadingAfter)
+        // Wrong-game action (e.g., STOP_YAKU on Truco) must be rejected instead of returning true on nullable state
+        assertFalse("Wrong-game STOP_YAKU action must be rejected on Truco", trucoCtrl.triggerAction(0, "STOP_YAKU"))
+        assertFalse("Wrong-game SLAP action must be rejected on Truco", trucoCtrl.triggerAction(0, "SLAP"))
+        assertFalse("Wrong-game CHALLENGE action must be rejected on Truco", trucoCtrl.triggerAction(0, "CHALLENGE"))
+        assertFalse("Wrong-game ACCEPT_WIN action must be rejected on Truco", trucoCtrl.triggerAction(0, "ACCEPT_WIN"))
 
         // 2. Spades nil bid log must not repeat "bid Bid Nil"
         val spades = requireNotNull(registry.getPreset("spades"))
