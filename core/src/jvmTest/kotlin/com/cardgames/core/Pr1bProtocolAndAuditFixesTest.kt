@@ -336,7 +336,7 @@ class Pr1bProtocolAndAuditFixesTest {
             hostProf.publicKeyHex,
             TableMessage.HouseRuleProposal("replayed-other-match", "slapSandwiches", "false", g1Prof.publicKeyHex, signatureHex = wrongMatchSig, matchId = "other-match")
         )
-        transport.deliver(hostProf.publicKeyHex, TableMessage.HouseRuleVote("forged-1", hostProf.publicKeyHex, approve = true))
+        transport.deliver(hostProf.publicKeyHex, signedVote(hostProf, matchId, g1Prof.publicKeyHex, "forged-1", "slapSandwiches", "false"))
         g2Session.voteOnHouseRule("forged-1", approve = true)
         assertNull(
             "Unsigned or cross-match host-relayed guest proposal must not take effect",
@@ -350,7 +350,7 @@ class Pr1bProtocolAndAuditFixesTest {
             hostProf.publicKeyHex,
             TableMessage.HouseRuleProposal(signedPropId, "slapSandwiches", "false", g1Prof.publicKeyHex, signatureHex = validPropSig, matchId = matchId)
         )
-        transport.deliver(hostProf.publicKeyHex, TableMessage.HouseRuleVote(signedPropId, hostProf.publicKeyHex, approve = true))
+        transport.deliver(hostProf.publicKeyHex, signedVote(hostProf, matchId, g1Prof.publicKeyHex, signedPropId, "slapSandwiches", "false"))
         g2Session.voteOnHouseRule(signedPropId, approve = true)
         assertEquals(
             "Validly signed host-relayed guest proposal must apply once unanimous",
@@ -362,7 +362,7 @@ class Pr1bProtocolAndAuditFixesTest {
         val votePropId = "host-prop-2"
         transport.deliver(
             hostProf.publicKeyHex,
-            TableMessage.HouseRuleProposal(votePropId, "burnOnFalseSlap", "false", hostProf.publicKeyHex, matchId = matchId)
+            TableMessage.HouseRuleProposal(votePropId, "burnOnFalseSlap", "false", hostProf.publicKeyHex, signatureHex = HouseRuleAuth.signProposal(hostProf, votePropId, "burnOnFalseSlap", "false", matchId = matchId), matchId = matchId)
         )
         val actualDigest = HouseRuleAuth.proposalDigestHex(matchId, hostProf.publicKeyHex, votePropId, "burnOnFalseSlap", "false")
         // 4. Vote revision rollback protection: Guest 1 votes approve (rev=1) then changes to reject (rev=2);
@@ -386,7 +386,7 @@ class Pr1bProtocolAndAuditFixesTest {
         val votePropId3 = "host-prop-3"
         transport.deliver(
             hostProf.publicKeyHex,
-            TableMessage.HouseRuleProposal(votePropId3, "burnOnFalseSlap", "false", hostProf.publicKeyHex, matchId = matchId)
+            TableMessage.HouseRuleProposal(votePropId3, "burnOnFalseSlap", "false", hostProf.publicKeyHex, signatureHex = HouseRuleAuth.signProposal(hostProf, votePropId3, "burnOnFalseSlap", "false", matchId = matchId), matchId = matchId)
         )
         val digest3 = HouseRuleAuth.proposalDigestHex(matchId, hostProf.publicKeyHex, votePropId3, "burnOnFalseSlap", "false")
         val validVoteSig3 = HouseRuleAuth.signVote(g1Prof, votePropId3, approve = true, digest3, revision = 1)
@@ -406,7 +406,7 @@ class Pr1bProtocolAndAuditFixesTest {
         fun badApprovalIsRefused(propId: String, value: String, badVote: (digest: String) -> TableMessage.HouseRuleVote) {
             transport.deliver(
                 hostProf.publicKeyHex,
-                TableMessage.HouseRuleProposal(propId, "slapSandwiches", value, hostProf.publicKeyHex, matchId = matchId)
+                TableMessage.HouseRuleProposal(propId, "slapSandwiches", value, hostProf.publicKeyHex, signatureHex = HouseRuleAuth.signProposal(hostProf, propId, "slapSandwiches", value, matchId = matchId), matchId = matchId)
             )
             val digest = HouseRuleAuth.proposalDigestHex(matchId, hostProf.publicKeyHex, propId, "slapSandwiches", value)
             g2Session.voteOnHouseRule(propId, approve = true)
@@ -452,7 +452,7 @@ class Pr1bProtocolAndAuditFixesTest {
         )
         transport.deliver(
             hostProf.publicKeyHex,
-            TableMessage.HouseRuleProposal(earlyId, "burnOnFalseSlap", "true", hostProf.publicKeyHex, matchId = matchId)
+            TableMessage.HouseRuleProposal(earlyId, "burnOnFalseSlap", "true", hostProf.publicKeyHex, signatureHex = HouseRuleAuth.signProposal(hostProf, earlyId, "burnOnFalseSlap", "true", matchId = matchId), matchId = matchId)
         )
         g2Session.voteOnHouseRule(earlyId, approve = true)
         assertEquals("The early vote for the real digest must still count", "true", g2Session.ruleset?.houseRules?.get("burnOnFalseSlap"))
@@ -461,7 +461,7 @@ class Pr1bProtocolAndAuditFixesTest {
         val carryId = "host-prop-carry"
         transport.deliver(
             hostProf.publicKeyHex,
-            TableMessage.HouseRuleProposal(carryId, "burnOnFalseSlap", "false", hostProf.publicKeyHex, matchId = matchId)
+            TableMessage.HouseRuleProposal(carryId, "burnOnFalseSlap", "false", hostProf.publicKeyHex, signatureHex = HouseRuleAuth.signProposal(hostProf, carryId, "burnOnFalseSlap", "false", matchId = matchId), matchId = matchId)
         )
         val carryDigest = HouseRuleAuth.proposalDigestHex(matchId, hostProf.publicKeyHex, carryId, "burnOnFalseSlap", "false")
         transport.deliver(

@@ -1040,7 +1040,9 @@ class CardTableSession(
                 val authenticatedHostRelay = !senderMatches && isFromCurrentHost &&
                     HouseRuleAuth.verifyProposal(msg, expectedMatchId = matchId)
                 if (!senderMatches && !authenticatedHostRelay) return
-                if (senderMatches && msg.signatureHex.isNotBlank() &&
+                // Every ballot from another device must be signed; only a local one may be unsigned.
+                val remote = fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if (senderMatches && (remote || msg.signatureHex.isNotBlank()) &&
                     !HouseRuleAuth.verifyProposal(msg, expectedMatchId = matchId)
                 ) return
                 val rs = ruleset ?: return
@@ -1084,8 +1086,9 @@ class CardTableSession(
                 val senderMatches = fromPeerId.isBlank() || msg.voterPeerId == fromPeerId
                 val relayedByHost = !senderMatches && isFromCurrentHost
                 if (!senderMatches && !relayedByHost) return
-                if (relayedByHost && !HouseRuleAuth.verifyVote(msg)) return
-                if (senderMatches && msg.signatureHex.isNotBlank() && !HouseRuleAuth.verifyVote(msg)) return
+                // Every ballot from another device must be signed; only a local one may be unsigned.
+                val remote = fromPeerId.isNotBlank() && fromPeerId != localPeerId
+                if ((remote || msg.signatureHex.isNotBlank()) && !HouseRuleAuth.verifyVote(msg)) return
                 applyHouseRuleVote(msg, isRelayedByHost = relayedByHost)
             }
             is TableMessage.HostMigration -> {

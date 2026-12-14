@@ -5013,8 +5013,9 @@ class AppViewModel(
         // table it installed, not on the one being replaced.
         val applied = withTableMoveLocks {
             val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return@withTableMoveLocks false
-            // A ballot from an earlier Match never changes the rules of the one now on the table.
-            if (matchId.isNotEmpty() && active.controller.matchId != matchId) return@withTableMoveLocks false
+            // Only a ballot opened for the Match now on the table changes its rules: not one from an
+            // earlier Match, nor one opened in the lobby before any Match.
+            if (active.controller.matchId != matchId) return@withTableMoveLocks false
             val updated = active.controller.ruleset.withHouseRule(key, value)
             active.controller.applyUpdatedRulesetForNextDeal(updated)
             true

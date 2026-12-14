@@ -42,7 +42,7 @@ class SessionAndTurnCodecReviewFixesTest {
         host.hostSetupLobby("m-early", dropIn, PlayTempo.REAL_TIME_REFLEX, seats)
 
         // Eve's approval overtakes the proposal it answers.
-        eveTransport.broadcast(TableMessage.HouseRuleVote("p-early", pEve.publicKeyHex, true))
+        eveTransport.broadcast(signedVote(pEve, "m-early", pHost.publicKeyHex, "p-early", "slapTens", "true"))
         assertTrue(host.proposeBetweenDealHouseRule("p-early", "slapTens", "true"))
         guest.voteOnHouseRule("p-early", approve = true)
         assertEquals("true", host.ruleset?.houseRules?.get("slapTens"))

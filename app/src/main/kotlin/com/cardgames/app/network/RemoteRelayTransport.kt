@@ -280,11 +280,12 @@ class RemoteRelayTransport(
     private val pendingDepartedAfterReconnect = ConcurrentHashMap.newKeySet<String>()
 
     /**
-     * Departures a flush has taken from [pendingDepartedAfterReconnect] but not yet delivered. A
-     * connection retired meanwhile carries them into the next reconciliation, so none is lost.
+     * Departures a flush has taken from [pendingDepartedAfterReconnect] but not yet delivered, each with
+     * the connection generation that took it. A connection retired meanwhile carries them into the next
+     * reconciliation, so none is lost, and a stale flush only ever settles its own generation's entry.
      * Guarded by [reconnectDepartureLock].
      */
-    private val departuresInFlight = HashSet<String>()
+    private val departuresInFlight = HashMap<String, Int>()
     /** Surviving peers whose key exchange is awaited before firing deferred departures. */
     private val reconnectAwaitPeers = ConcurrentHashMap.newKeySet<String>()
     /** Bounded fallback wait before flushing deferred departures if a surviving peer never responds. */
@@ -492,8 +493,9 @@ class RemoteRelayTransport(
         activeHostId = hostId
         activeTopology = topology
         val members = if (topology == "star") peers.toSet() + hostId else peers.toSet()
-        val departed = peersLostInOutage.filter { it !in members && it != localPeerId }
-        peersLostInOutage.clear()
+        val departed = synchronized(reconnectDepartureLock) {
+            peersLostInOutage.filter { it !in members && it != localPeerId }.also { peersLostInOutage.clear() }
+        }
         val presentPeers = peers.filter { it.isNotBlank() && it != localPeerId }
         val targets = (if (topology == "star") listOf(hostId) else peers)
             .filter { it.isNotBlank() && it != localPeerId }
@@ -563,7 +565,7 @@ class RemoteRelayTransport(
                 }
                 toNotifyDeparted = readyToNotify
                 pendingDepartedAfterReconnect.removeAll(readyToNotify.toSet())
-                departuresInFlight.addAll(readyToNotify)
+                for (peer in readyToNotify) departuresInFlight[peer] = gen
                 reconnectAwaitPeers.clear()
             } else if (force) {
                 reconnectAwaitPeers.clear()
@@ -584,13 +586,18 @@ class RemoteRelayTransport(
             synchronized(disconnectDeliveryLock) {
                 for (peer in toNotifyDeparted) {
                     val stillAbsent = synchronized(reconnectDepartureLock) {
-                        // Not in flight any more: the retirement that changed the generation already
-                        // carried it into the next reconciliation.
-                        if (!departuresInFlight.remove(peer)) {
+                        // Not this flush's any more: the retirement that changed the generation already
+                        // carried it into the next reconciliation, or a later connection now owns it.
+                        if (departuresInFlight[peer] != gen) {
                             false
                         } else if (closed.get() || relayGeneration.get() != gen) {
+                            // Retired, but before the retirement's snapshot: carry it forward here.
+                            departuresInFlight.remove(peer)
+                            if (!closed.get()) peersLostInOutage.add(peer)
                             false
-                        } else if (peer !in currentRoomMembers && peer !in relayConnectedPeers) {
+                        } else if (departuresInFlight.remove(peer) != null &&
+                            peer !in currentRoomMembers && peer !in relayConnectedPeers
+                        ) {
                             true
                         } else {
                             if (peer !in relayConnectedPeers) {
@@ -645,17 +652,14 @@ class RemoteRelayTransport(
             pendingOutbound.remove(leftPeer)
             inboundChunkBuffers.keys.removeIf { it.startsWith("$leftPeer:") }
         }
-        val wasConnected = relayConnectedPeers.remove(leftPeer)
+        var wasConnected = false
         var notifyDeferredNow = false
         synchronized(disconnectDeliveryLock) {
             synchronized(reconnectDepartureLock) {
-                if (closed.get()) return
-                if (relayGeneration.get() != gen) {
-                    // The connection retired after this peer was taken off the connected set, so the
-                    // outage snapshot missed them: carry the departure into the next reconciliation.
-                    if (wasConnected) peersLostInOutage.add(leftPeer)
-                    return
-                }
+                // Taken off the connected set under the same lock as the outage snapshot, so a
+                // retirement either sees this peer (and carries it forward) or this sees the retirement.
+                if (closed.get() || relayGeneration.get() != gen) return
+                wasConnected = relayConnectedPeers.remove(leftPeer)
                 currentRoomMembers.remove(leftPeer)
                 if (!wasConnected && leftPeer in pendingDepartedAfterReconnect && reconnectAwaitPeers.isEmpty()) {
                     pendingDepartedAfterReconnect.remove(leftPeer)
@@ -1073,11 +1077,13 @@ class RemoteRelayTransport(
      * `peer_left` events, or the member list after rejoining, report real departures.
      */
     internal fun disconnectAllRelayPeers() {
-        val peers = relayConnectedPeers.toList()
-        peersLostInOutage.addAll(peers)
+        val peers: List<String>
         synchronized(reconnectDepartureLock) {
+            peers = relayConnectedPeers.toList()
+            relayConnectedPeers.clear()
+            peersLostInOutage.addAll(peers)
             peersLostInOutage.addAll(pendingDepartedAfterReconnect)
-            peersLostInOutage.addAll(departuresInFlight)
+            peersLostInOutage.addAll(departuresInFlight.keys)
             departuresInFlight.clear()
             currentRoomMembers.clear()
             pendingDepartedAfterReconnect.clear()
@@ -1085,7 +1091,6 @@ class RemoteRelayTransport(
             pendingReconnectNotify = false
             reconnectNotifyPeerId = null
         }
-        relayConnectedPeers.clear()
         relayPeerKeys.clear()
         relayPeerPubKeys.clear()
         // Retired keys outlive a connection outage: a captured key exchange must not be replayable

@@ -115,6 +115,54 @@ class Pr1bMultiplayerSyncFixesTest {
     }
 
     @Test
+    fun earlyVotesOutliveTheFirstMatchSyncAndLobbyBallotsCloseWhenItStarts() {
+        val hostProf = Ed25519.createProfile("Host")
+        val aProf = Ed25519.createProfile("A")
+        val bProf = Ed25519.createProfile("B")
+        val hub = InMemoryTransportHub()
+        val hostCoord = MultiplayerSessionCoordinator(hostProf, hub.createTransport(hostProf.publicKeyHex))
+        val aT = hub.createTransport(aProf.publicKeyHex)
+        val bT = hub.createTransport(bProf.publicKeyHex)
+        val preset = DefaultFamilyRegistry.create().getPreset("egyptian-ratscrew")!!
+        val rules = preset.defaultRuleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false)
+        val code = hostCoord.hostRoom(preset, rules, expectedSeatCount = 3, TransportChannelKind.INTERNET_WEBRTC)
+        // A second Player in the lobby, so a lobby ballot stays open until they vote.
+        val cProf = Ed25519.createProfile("C")
+        MultiplayerSessionCoordinator(cProf, hub.createTransport(cProf.publicKeyHex))
+            .joinRoom(code, hostProf.publicKeyHex, TransportChannelKind.INTERNET_WEBRTC, sendHello = true)
+        val auth = com.cardgames.core.protocol.HouseRuleAuth
+        fun votesOn(id: String) = hostCoord.roomState.value.activeRuleProposals.firstOrNull { it.proposalId == id }?.votes
+
+        // A ballot opened in the lobby, before any Match.
+        val lobbyId = hostCoord.proposeHouseRule("burnOnFalseSlap", "false")
+        assertNull(hostCoord.roomState.value.activeRuleProposals.single { it.proposalId == lobbyId }.approved)
+        // B's signed vote for the first Match's proposal arrives before this device learns that Match.
+        val digest = auth.proposalDigestHex("first-m", aProf.publicKeyHex, "first", "slapSandwiches", "false")
+        bT.broadcast(
+            TableMessage.HouseRuleVote(
+                "first", bProf.publicKeyHex, approve = false,
+                signatureHex = auth.signVote(bProf, "first", false, digest, 1),
+                proposalDigestHex = digest, revision = 1
+            )
+        )
+        val seats = listOf(
+            Seat(0, hostProf.publicKeyHex, "Host"),
+            Seat(1, aProf.publicKeyHex, "A"),
+            Seat(2, bProf.publicKeyHex, "B")
+        )
+        hostCoord.broadcastLobbyStart("first-m", preset, rules, seats)
+        assertNull("A lobby ballot must close when the Match starts", votesOn(lobbyId))
+        aT.broadcast(
+            TableMessage.HouseRuleProposal(
+                "first", "slapSandwiches", "false", aProf.publicKeyHex,
+                signatureHex = auth.signProposal(aProf, "first", "slapSandwiches", "false", "first-m"),
+                matchId = "first-m"
+            )
+        )
+        assertEquals("The held vote must survive the first sync and count", false, votesOn("first")?.get(bProf.publicKeyHex))
+    }
+
+    @Test
     fun starRoomForwardsRuleVotesAndPreservesSeatMovePrivacyAtTransportBoundary() {
         val hostProf = Ed25519.createProfile("Host")
         val guest1Prof = Ed25519.createProfile("Guest1")

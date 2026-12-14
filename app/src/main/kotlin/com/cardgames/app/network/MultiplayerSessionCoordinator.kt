@@ -498,18 +498,19 @@ class MultiplayerSessionCoordinator(
     }
 
     /**
-     * Sets the Match this device follows. A ballot opened for another Match closes with it: its votes
-     * can't change the new Match's rules. A same-Match resync keeps open ballots.
+     * Sets the Match this device follows. A ballot opened for another Match, or in the lobby before any
+     * Match, closes with it: its votes can't change the new Match's rules. A same-Match resync keeps
+     * open ballots. Held early votes stay: each is checked against its proposal's digest, which names
+     * the Match, so one for another Match never counts, and one for this Match may still be waiting.
      */
     private fun setActiveMatchId(matchId: String) {
         val previous = activeMatchId
         activeMatchId = matchId
         if (previous == matchId || matchId.isBlank()) return
         _roomState.update { cur ->
-            val kept = cur.activeRuleProposals.filter { it.approved != null || it.matchId.isBlank() || it.matchId == matchId }
+            val kept = cur.activeRuleProposals.filter { it.approved != null || it.matchId == matchId }
             if (kept.size == cur.activeRuleProposals.size) cur else cur.copy(activeRuleProposals = kept)
         }
-        synchronized(earlyVotes) { earlyVotes.clear() }
     }
 
     /** Records active match metadata so mid-match sync-method handoffs can immediately resync peers. */
@@ -1189,26 +1190,49 @@ class MultiplayerSessionCoordinator(
         if (fromPeerId.isNotBlank() && msg.voterPeerId != fromPeerId && !relayedByHost) return
         val remote = fromPeerId.isNotBlank() && fromPeerId != localPeerId
         val needsSig = remote || msg.signatureHex.isNotBlank()
-        val existingProposal = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
+        var existingProposal = cur.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
         if (needsSig) {
             if (existingProposal == null) {
-                // On a mesh table a vote can outrun its proposal. Its signature covers the proposal
-                // digest, so hold it (bounded) and check it once the proposal arrives.
-                if (msg.signatureHex.isNotBlank() && msg.proposalDigestHex.isNotBlank() &&
-                    msg.proposalId !in cur.resolvedRuleProposalIds
-                ) {
-                    synchronized(earlyVotes) {
-                        earlyVotes.add(fromPeerId to msg)
-                        while (earlyVotes.size > MAX_EARLY_VOTES) earlyVotes.removeAt(0)
-                    }
+                // On a mesh table a vote can outrun its proposal. Hold it (bounded) and check it against
+                // the proposal's digest once that arrives. Looked up again under the buffer's lock, which
+                // the proposal's drain also takes after registering it, so the vote is either seen here
+                // or drained there.
+                val held = synchronized(earlyVotes) {
+                    existingProposal = _roomState.value.activeRuleProposals.firstOrNull { it.proposalId == msg.proposalId }
+                    if (existingProposal == null) holdEarlyVote(fromPeerId, msg)
+                    existingProposal == null
                 }
-                return
+                if (held) return
             }
-            if (existingProposal.digestHex.isBlank() || !HouseRuleAuth.verifyVote(msg, existingProposal.digestHex)) return
+            val proposal = existingProposal ?: return
+            if (proposal.digestHex.isBlank() || !HouseRuleAuth.verifyVote(msg, proposal.digestHex)) return
         }
         tableSession?.dispatchMessage(fromPeerId, msg)
         applyProposalVote(msg, requireMatchingDigest = needsSig || msg.proposalDigestHex.isNotBlank())
         relayFromGuest(fromPeerId, msg)
+    }
+
+    /**
+     * Holds a vote whose proposal hasn't arrived. Only a vote its voter really signed is held (over the
+     * digest it names; [drainEarlyVotes] checks that digest against the proposal), and each voter keeps at
+     * most [MAX_EARLY_VOTES_PER_VOTER], so one device can't push other Players' votes out. A newer
+     * revision for the same proposal and digest replaces an older one. Called under the buffer's lock.
+     */
+    private fun holdEarlyVote(fromPeerId: String, msg: TableMessage.HouseRuleVote) {
+        val cur = _roomState.value
+        if (msg.proposalId in cur.resolvedRuleProposalIds || !HouseRuleAuth.verifyVote(msg)) return
+        if (activeSeats.isNotEmpty() && !isEligibleVoter(msg.voterPeerId, cur)) return
+        val same = earlyVotes.firstOrNull { (_, v) ->
+            v.proposalId == msg.proposalId && v.voterPeerId == msg.voterPeerId && v.proposalDigestHex == msg.proposalDigestHex
+        }
+        if (same != null) {
+            if (same.second.revision >= msg.revision) return
+            earlyVotes.remove(same)
+        }
+        val fromVoter = earlyVotes.filter { it.second.voterPeerId == msg.voterPeerId }
+        if (fromVoter.size >= MAX_EARLY_VOTES_PER_VOTER) earlyVotes.remove(fromVoter.first())
+        earlyVotes.add(fromPeerId to msg)
+        while (earlyVotes.size > MAX_EARLY_VOTES) earlyVotes.removeAt(0)
     }
 
     /** Replays votes that arrived before [proposalId]; each is checked against the proposal now known. */
@@ -1359,6 +1383,7 @@ class MultiplayerSessionCoordinator(
         private const val MAX_PEERS_OR_SPECTATORS = 64
         private const val MAX_ACTIVE_PROPOSALS = 32
         private const val MAX_EARLY_VOTES = 64
+        private const val MAX_EARLY_VOTES_PER_VOTER = 8
         private const val MAX_RESOLVED_PROPOSAL_IDS = 256
     }
 }
