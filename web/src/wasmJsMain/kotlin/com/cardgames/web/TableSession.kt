@@ -445,6 +445,7 @@ class HubSession(
     private fun rebuildController(state: TableMessage.ResyncState, mode: PlayMode) {
         val rebuilt = runCatching { TableMatchController.fromResyncState(state, preset, mode) }.getOrNull() ?: return
         rebuilt.localeTag = controller.localeTag
+        rebuilt.copyPendingChoicesFrom(controller)
         // Replaying the moves can't know a handoff was already confirmed on this screen; carry it over.
         rebuilt.continueScreenViewFrom(controller, localSeats())
         controller = rebuilt
@@ -695,12 +696,17 @@ class HubSession(
      */
     fun buildTurnCode(): String? {
         val seat = turnCodeSeatOnTurn() ?: return null
+        val summary = if (controller.pendingChoiceSeatIndex() == seat) {
+            "Finish your choice: ${seatName(seat)}"
+        } else {
+            "Your turn: ${seatName(seat)}"
+        }
         val packet = MessageTurnCodec.createViewPacket(
             view = SeatViews.forSeat(controller, seat, localeTag, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false),
             presetId = controller.preset.id,
             profile = profile,
             turnSequence = turnSequence,
-            lastActionSummary = "Your turn: ${seatName(seat)}"
+            lastActionSummary = summary
         )
         return MessageTurnCodec.encode(packet)
     }
@@ -728,6 +734,12 @@ class HubSession(
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
         turnSequence++
+        when {
+            result.awaitingChoice ->
+                joinNotice = "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
+            !result.turnCompleted ->
+                joinNotice = "${seatName(seat)} still has a move to make — send them a fresh turn code."
+        }
         afterChange(dealChanged = false)
         changed()
         return null
@@ -854,13 +866,27 @@ class TurnGuestSession(
 
     val turnFinished: Boolean get() = SeatViews.pendingMoves(controller).isNotEmpty()
 
+    /** True when the queued reply needs another turn-code round-trip from the Hub (e.g., pending choice or cancel). */
+    val replyAwaitsFollowUp: Boolean get() = controller.pendingMirrorMoveAwaitsFollowUp()
+
     override fun submitLocal(seat: Int, apply: () -> String?): String? {
         if (seat != mySeat) return "You can only move for your own Seat."
-        if (turnFinished) return "Your turn is done. Send the reply code back."
+        if (turnFinished) {
+            return if (replyAwaitsFollowUp) {
+                "Send this reply code back and open the host's next code to finish your turn."
+            } else {
+                "Your turn is done. Send the reply code back."
+            }
+        }
         return apply()
     }
 
     fun replyCode(): String {
+        val summary = if (replyAwaitsFollowUp) {
+            "${profile.displayName} sent a choice step"
+        } else {
+            "${profile.displayName} played"
+        }
         val reply = MessageTurnCodec.createReplyPacket(
             matchId = packet.matchId,
             presetId = packet.presetId,
@@ -870,7 +896,7 @@ class TurnGuestSession(
             actions = SeatViews.pendingMoves(controller),
             profile = profile,
             turnSequence = packet.turnSequence + 1,
-            lastActionSummary = "${profile.displayName} played"
+            lastActionSummary = summary
         )
         return MessageTurnCodec.encode(reply)
     }

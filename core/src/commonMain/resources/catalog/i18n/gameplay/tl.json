@@ -227,7 +227,11 @@
     "verbAskFor": "Humingi",
     "cancel": "Kanselahin",
     "captureCardsFormat": "Kunin ang %1$s",
-    "ninetyNineOptionFormat": "%1$s (kabuuan %2$d)"
+    "ninetyNineOptionFormat": "%1$s (kabuuan %2$d)",
+    "trucoCallTruco": "Truco! (2 pts)",
+    "trucoCallRetruco": "Retruco! (3 pts)",
+    "trucoCallValeCuatro": "Vale Cuatro! (4 pts)",
+    "trucoCallValeCuatroMax": "Vale Cuatro!"
   },
   "hints": {
     "dealComplete": "Tapos na ang Deal",
@@ -388,7 +392,9 @@
     "hideCards": "Itago",
     "goFishSeatSummaryFormat": "%1$d baraha • %2$d libro",
     "seatCardCountFormat": "%d baraha",
-    "goFishBooksTitle": "Mga libro"
+    "goFishBooksTitle": "Mga libro",
+    "unitPtsShort": "pts",
+    "unitWins": "panalo"
   },
   "ui": {
     "adventurousTitle": "Kakaibang Deck at Chaos Rules",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s Nabunot ni %2$s ang %3$s na hinihingi at uulit",
     "goFishBooksSuffixFormat": "%1$s at nakabuo ng %2$s",
     "goFishAsksAgainFormat": "%1$s. Magtatanong ulit si %2$s.",
-    "goFishNextUpFormat": "%1$s. Turno na ni %2$s."
+    "goFishNextUpFormat": "%1$s. Turno na ni %2$s.",
+    "matchVictoryFormat": "Panalo sa Laban: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Skunk (2×)!",
+    "matchVictoryDoubleSkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Double-Skunk (4×)!"
   },
   "balance": {
     "axis_luck": "Suwerte",

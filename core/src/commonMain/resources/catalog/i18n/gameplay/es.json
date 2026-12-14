@@ -226,7 +226,11 @@
     "verbAskFor": "Pedir",
     "cancel": "Cancelar",
     "captureCardsFormat": "Tomar %1$s",
-    "ninetyNineOptionFormat": "%1$s (total %2$d)"
+    "ninetyNineOptionFormat": "%1$s (total %2$d)",
+    "trucoCallTruco": "¡Truco! (2 pts)",
+    "trucoCallRetruco": "¡Retruco! (3 pts)",
+    "trucoCallValeCuatro": "¡Vale Cuatro! (4 pts)",
+    "trucoCallValeCuatroMax": "¡Vale Cuatro!"
   },
   "hints": {
     "dealComplete": "Mano completada",
@@ -387,7 +391,9 @@
     "hideCards": "Ocultar",
     "goFishSeatSummaryFormat": "%1$d cartas • %2$d libros",
     "seatCardCountFormat": "%d cartas",
-    "goFishBooksTitle": "Libros"
+    "goFishBooksTitle": "Libros",
+    "unitPtsShort": "pts",
+    "unitWins": "victorias"
   },
   "ui": {
     "adventurousTitle": "Barajas avanzadas y caos",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s pesca el %3$s que pidió y repite turno",
     "goFishBooksSuffixFormat": "%1$s y completa %2$s",
     "goFishAsksAgainFormat": "%1$s. %2$s pide de nuevo.",
-    "goFishNextUpFormat": "%1$s. Turno de %2$s."
+    "goFishNextUpFormat": "%1$s. Turno de %2$s.",
+    "matchVictoryFormat": "¡Victoria de partida: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Skunk (2×)!",
+    "matchVictoryDoubleSkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Doble Skunk (4×)!"
   },
   "balance": {
     "axis_luck": "Suerte",

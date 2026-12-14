@@ -226,7 +226,11 @@
     "verbAskFor": "Fragen",
     "cancel": "Abbrechen",
     "captureCardsFormat": "%1$s nehmen",
-    "ninetyNineOptionFormat": "%1$s (Summe %2$d)"
+    "ninetyNineOptionFormat": "%1$s (Summe %2$d)",
+    "trucoCallTruco": "Truco! (2 Pkt.)",
+    "trucoCallRetruco": "Retruco! (3 Pkt.)",
+    "trucoCallValeCuatro": "Vale Cuatro! (4 Pkt.)",
+    "trucoCallValeCuatroMax": "Vale Cuatro!"
   },
   "hints": {
     "dealComplete": "Runde beendet",
@@ -387,7 +391,9 @@
     "hideCards": "Verdecken",
     "goFishSeatSummaryFormat": "%1$d Karten • %2$d Quartette",
     "seatCardCountFormat": "%d Karten",
-    "goFishBooksTitle": "Quartette"
+    "goFishBooksTitle": "Quartette",
+    "unitPtsShort": "Pkt.",
+    "unitWins": "Siege"
   },
   "ui": {
     "adventurousTitle": "Experimentelle Decks & Chaos-Regeln",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s angelt die gefragte %3$s und ist nochmal dran",
     "goFishBooksSuffixFormat": "%1$s und legt %2$s ab",
     "goFishAsksAgainFormat": "%1$s. %2$s fragt nochmal.",
-    "goFishNextUpFormat": "%1$s. %2$s ist dran."
+    "goFishNextUpFormat": "%1$s. %2$s ist dran.",
+    "matchVictoryFormat": "Matchsieg: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Skunk (2×)!",
+    "matchVictoryDoubleSkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Doppel-Skunk (4×)!"
   },
   "balance": {
     "axis_luck": "Glück",

@@ -227,7 +227,11 @@
     "verbAskFor": "Попросити",
     "cancel": "Скасувати",
     "captureCardsFormat": "Взяти %1$s",
-    "ninetyNineOptionFormat": "%1$s (сума %2$d)"
+    "ninetyNineOptionFormat": "%1$s (сума %2$d)",
+    "trucoCallTruco": "Труко! (2 очки)",
+    "trucoCallRetruco": "Ретруко! (3 очки)",
+    "trucoCallValeCuatro": "Вале Куатро! (4 очки)",
+    "trucoCallValeCuatroMax": "Вале Куатро!"
   },
   "hints": {
     "dealComplete": "Роздачу завершено",
@@ -388,7 +392,9 @@
     "hideCards": "Сховати",
     "goFishSeatSummaryFormat": "%1$d карт • %2$d книжок",
     "seatCardCountFormat": "%d карт",
-    "goFishBooksTitle": "Книжки"
+    "goFishBooksTitle": "Книжки",
+    "unitPtsShort": "очок",
+    "unitWins": "перемог"
   },
   "ui": {
     "adventurousTitle": "Експериментальні колоди та хаос-правила",
@@ -684,7 +690,7 @@
     "swappedGridSlotFormat": "%1$s замінив клітинку #%2$d",
     "tookDiscardIntoSlotFormat": "%1$s поклав скид у клітинку #%2$d",
     "drewDiscardedStockFormat": "%1$s взяв із колоди й скинув",
-    "snappedDiscardFormat": "%1$s скинув пару %2$s зі своєї сітки!",
+    "snappedDiscardFormat": "%1$s скинув відповідну карту %2$s зі своєї сітки!",
     "keepsCardFormat": "%1$s залишає карту",
     "swapsCardFormat": "%1$s міняє карту!",
     "connectedCardFormat": "%1$s додав %2$s",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s витягує замовлену %3$s і ходить знову",
     "goFishBooksSuffixFormat": "%1$s і складає %2$s",
     "goFishAsksAgainFormat": "%1$s. %2$s питає знову.",
-    "goFishNextUpFormat": "%1$s. Хід %2$s."
+    "goFishNextUpFormat": "%1$s. Хід %2$s.",
+    "matchVictoryFormat": "Перемога в матчі: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "Перемога в матчі: %1$s (%2$d %3$s) — Сканк (2×)!",
+    "matchVictoryDoubleSkunkFormat": "Перемога в матчі: %1$s (%2$d %3$s) — Подвійний сканк (4×)!"
   },
   "balance": {
     "axis_luck": "Удача",

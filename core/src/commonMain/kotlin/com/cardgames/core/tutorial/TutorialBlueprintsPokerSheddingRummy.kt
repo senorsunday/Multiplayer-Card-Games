@@ -325,7 +325,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting to tap 'Last Card' when playing down to 1 card.", "Finishing on a power card when your group's House Rule forbids it.")
     ),
     "mau-mau" to PresetTutorialBlueprint(
-        setupDetail = "32-card pack (7–A) dealt 5 or 6 cards each to 2–8 players; flip 1 starter card.",
+        setupDetail = "32-card pack (7–A) for 2–4 players (combine extra packs for 5–8 players), dealt 7 cards each; flip 1 starter card.",
         turnExample = "Top card is 9♠. Play any Spade, any 9, or a Wild Jack to switch the suit to Hearts!",
         signatureRuleTitle = "Classic 32-Card Action Triad (7, 8, Jack)",
         signatureRuleDetail = "Three crisp power cards define Mau-Mau: 7s force +2 cards (stackable!), 8s skip the next seat, and Jacks are wild (can't be played on another Jack in strict German rules!).",
@@ -335,7 +335,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting to declare 'Mau!' on your penultimate card.", "Holding onto 20-point Jacks when someone else is about to go out.")
     ),
     "mao" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 7 cards each to 3–10 players. Core play follows Mau-Mau/Crazy Eights matching, PLUS secret House Rules!",
+        setupDetail = "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each. Core play follows Mau-Mau/Crazy Eights matching, PLUS secret House Rules!",
         turnExample = "Play a matching suit or rank cleanly—if you accidentally violate an unspoken rule (like playing a 7 without tapping the phrase button), you receive 1 penalty card with a subtle clue!",
         signatureRuleTitle = "Secret Rules & Inductive Discovery",
         signatureRuleDetail = "Every round winner secretly adds one new rule to the Ruleset (hidden from other players until deduced or revealed post-Deal)!",
@@ -467,7 +467,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to make a Chow (run) out of Winds or Dragons (Honor cards can ONLY form Pungs, Kongs, or Pairs!).", "Exposing too many melds early and revealing your exact winning wait.")
     ),
     "chinchon" to PresetTutorialBlueprint(
-        setupDetail = "40-card Latin pack (Coins, Cups, Swords, Batons) dealt 7 cards each to 2–6 players.",
+        setupDetail = "40-card Latin pack (Coins, Cups, Swords, Batons) for 2–4 players (combine two packs for 5–6 players), dealt 7 cards each.",
         turnExample = "Draw from stock or discard, form sets and same-suit runs privately, discard 1—and when your deadwood is ≤5, close the Deal face-down!",
         signatureRuleTitle = "The 7-Card Chinchón Instant Win & -10 Bonus",
         signatureRuleDetail = "Arranging ALL 7 cards into one unbroken same-suit straight ('Chinchón') wins the ENTIRE Match immediately! Closing with 0 deadwood subtracts -10 points from your running total!",

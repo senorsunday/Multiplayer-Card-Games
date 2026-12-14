@@ -869,7 +869,7 @@
       "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Mediterráneo y adaptada para partidas locales y en línea.",
       "funFact": "En Chinchón (Conga) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja latina de 40 cartas (Oros, Copas, Espadas, Bastos), 7 cartas repartidas a cada uno de 2–6 jugadores.",
+      "setupDetail": "Baraja latina de 40 cartas (Oros, Copas, Espadas, Bastos) para 2–4 jugadores (combina dos barajas para 5–6 jugadores), repartiendo 7 cartas a cada uno.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Asia Oriental y adaptada para partidas locales y en línea.",
       "funFact": "En Mao (Secret-Rule Shedding) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 7 cartas repartidas a cada uno de 3–10 jugadores. El juego base sigue las coincidencias de Mau-Mau / Ocho Loco, ¡MÁS reglas secretas de la casa!",
+      "setupDetail": "Baraja de 52 cartas para 3–6 jugadores (combina dos barajas para 7–10 jugadores), 7 cartas repartidas a cada uno. El juego base sigue las coincidencias de Mau-Mau / Ocho Loco, ¡MÁS reglas secretas de la casa!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
@@ -2875,7 +2875,7 @@
       "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
-      "setupDetail": "Baraja de 32 cartas (7–A), 5 o 6 cartas repartidas a cada uno de 2–8 jugadores; voltea 1 carta inicial.",
+      "setupDetail": "Baraja de 32 cartas (7–A) para 2–4 jugadores (combina barajas adicionales para 5–8 jugadores), 7 cartas repartidas a cada uno; voltea 1 carta inicial.",
       "tutorialStepTitles": [
         "Reparto inicial",
         "Jugadas legales",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Cuando termina la ronda se revelan todas las cuadrículas y gana la puntuación total más baja.",
       "history": "Variante tradicional de Memoria y Cuadrícula arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Trash / Garbage (10-Card Flip Race) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 2–6 jugadores. Reparte 10 cartas boca abajo en dos filas de 5 (posiciones del As al 10) a cada jugador.",
+      "setupDetail": "Baraja de 52 cartas para 2–4 jugadores (combina dos barajas para 5–6 jugadores). Reparte 10 cartas boca abajo en dos filas de 5 (posiciones del As al 10) a cada jugador.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",

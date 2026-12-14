@@ -869,7 +869,7 @@
       "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
       "history": "Traditionelle Rommé & Melden-Variante aus Mittelmeer, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Chinchón (Conga) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "40-Karten-Deck mit lateinischen Farben (Münzen, Kelche, Schwerter, Stäbe), je 7 Karten an 2–6 Spieler ausgeteilt.",
+      "setupDetail": "40-Karten-Deck mit lateinischen Farben (Münzen, Kelche, Schwerter, Stäbe) für 2–4 Spieler (zwei Decks für 5–6 Spieler kombinieren), je 7 Karten ausgeteilt.",
       "tutorialStepTitles": [
         "Blatt & Austeilen",
         "Zugablauf",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Ostasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Mao (Secret-Rule Shedding) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 7 Karten an 3–10 Spieler ausgeteilt. Das Grundspiel folgt Mau-Mau/Crazy-Eights-Regeln, PLUS geheimer Hausregeln!",
+      "setupDetail": "52-Karten-Deck für 3–6 Spieler (zwei Decks für 7–10 Spieler kombinieren), je 7 Karten ausgeteilt. Das Grundspiel folgt Mau-Mau/Crazy-Eights-Regeln, PLUS geheimer Hausregeln!",
       "tutorialStepTitles": [
         "Blatt & Austeilen",
         "Zugablauf",
@@ -2875,7 +2875,7 @@
       "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
-      "setupDetail": "32-Karten-Deck (7–A), je 5 oder 6 Karten an 2–8 Spieler ausgeteilt; 1 Startkarte offen aufdecken.",
+      "setupDetail": "32-Karten-Deck (7–A) für 2–4 Spieler (weitere Decks für 5–8 Spieler kombinieren), je 7 Karten ausgeteilt; 1 Startkarte offen aufdecken.",
       "tutorialStepTitles": [
         "Startkarten",
         "Erlaubte Züge",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Am Rundenende werden alle Raster aufgedeckt; die niedrigste Gesamtpunktzahl gewinnt.",
       "history": "Traditionelle Gedächtnis & Raster-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Trash / Garbage (10-Card Flip Race) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 2–6 Spieler. Jedem Spieler 10 verdeckte Karten in zwei 5er-Reihen (Plätze A bis 10) austeilen!",
+      "setupDetail": "52-Karten-Deck für 2–4 Spieler (zwei Decks für 5–6 Spieler kombinieren). Jedem Spieler 10 verdeckte Karten in zwei 5er-Reihen (Plätze A bis 10) austeilen!",
       "tutorialStepTitles": [
         "Blatt & Austeilen",
         "Zugablauf",

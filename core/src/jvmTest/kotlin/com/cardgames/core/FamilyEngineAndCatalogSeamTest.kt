@@ -483,7 +483,10 @@ class FamilyEngineAndCatalogSeamTest {
         assertEquals(maxLenBytes, QrCodeDecoder.decodeMatrix(maxLenQr))
         val maxLenAlnum = "X".repeat(QrCodeMatrix.MAX_BYTE_CAPACITY)
         val alnumQr = QrCodeMatrix.encode(maxLenAlnum)
-        assertTrue(alnumQr.version in 1..6)
+        assertTrue(
+            "Expected uppercase alphanumeric payload to use a smaller QR version than byte mode (${alnumQr.version} vs ${maxLenQr.version})",
+            alnumQr.version < maxLenQr.version
+        )
         assertEquals(maxLenAlnum, QrCodeDecoder.decodeMatrix(alnumQr))
     }
 

@@ -242,8 +242,18 @@ class TableMatchController(
     val peerDebtLedger: MutableMap<Pair<Int, Int>, Long> = linkedMapOf()
     var matchChampionSeat: Int? = null
         private set
-    var matchTargetWinnerHeadline: String? = null
-        private set
+
+    private data class MatchVictoryRecord(
+        val winnerSeatIndex: Int? = null,
+        val winnerTeamName: String? = null,
+        val score: Int,
+        val unitKey: String,
+        val skunkMultiplier: Int = 1
+    )
+
+    private var matchVictory: MatchVictoryRecord? = null
+    val matchTargetWinnerHeadline: String?
+        get() = matchVictory?.let { formatMatchVictory(it, localeTag) }
     private var dealStartChipStacks: Map<Int, Long> = seatChipStacks.toMap()
 
     private sealed class LogArg {
@@ -252,6 +262,7 @@ class TableMatchController(
         data class Suit(val suitId: String) : LogArg()
         data class Preset(val presetId: String, val fallback: String) : LogArg()
         data class ActionKey(val key: String) : LogArg()
+        data class ResultUnit(val canonicalUnit: String) : LogArg()
     }
 
     private sealed class LogEntry {
@@ -259,6 +270,7 @@ class TableMatchController(
         data class GoFish(val event: GoFishEvent) : LogEntry()
         data class Truco(val seatIndex: Int?, val event: TrucoEvent) : LogEntry()
         data class War(val seatIndex: Int, val event: WarEvent) : LogEntry()
+        data class MatchVictory(val record: MatchVictoryRecord) : LogEntry()
         data class Raw(val text: String) : LogEntry()
     }
 
@@ -478,6 +490,70 @@ class TableMatchController(
         if (m.pending.isNotEmpty()) return PlayResult(false, "Waiting for the host…")
         m.pending += entry
         return PlayResult(true)
+    }
+
+    /** Seat currently mid-choice (wild suit, 7-swap, fishing capture, or 99 value), or null if none. */
+    fun pendingChoiceSeatIndex(): Int? =
+        pendingWildCard?.first
+            ?: pendingSevenSwap?.first
+            ?: pendingFishingCapture?.seatIndex
+            ?: pendingNinetyNineChoice?.first
+
+    /** Copies transient uncommitted interactive choices from [other] onto this controller. */
+    fun copyPendingChoicesFrom(other: TableMatchController) {
+        pendingWildCard = other.pendingWildCard
+        pendingSevenSwap = other.pendingSevenSwap
+        pendingFishingCapture = other.pendingFishingCapture
+        pendingNinetyNineChoice = other.pendingNinetyNineChoice
+    }
+
+    /**
+     * True on a [isSeatViewMirror] when the queued move will require another round-trip with the
+     * Hub before the Seat's turn is complete (for example cancelling a choice, or playing a card
+     * that opens a Fishing capture, 99 value, wild-suit, or 7-swap decision).
+     */
+    fun pendingMirrorMoveAwaitsFollowUp(): Boolean {
+        val m = mirror ?: return false
+        val entry = m.pending.lastOrNull() ?: return false
+        val parts = entry.split(":", limit = 3)
+        if (parts.size < 3) return false
+        val kind = parts[0]
+        val seatIdx = parts[1].toIntOrNull() ?: return false
+        val payload = parts[2]
+        if (kind == "ACT") {
+            return payload == "FISHING_CAPTURE_CANCEL" || payload == "NN_VALUE_CANCEL"
+        }
+        if (kind != "PLAY") return false
+        val cardId = payload.split(",").firstOrNull()?.toIntOrNull() ?: return false
+        val card = m.view.handCards.firstOrNull { it.id == cardId } ?: return false
+        val rs = m.view.ruleset
+        val engine = TableEngineRouting.engineFor(m.view.preset, rs)
+        return when {
+            rs.familyId == LayoutAddingEngine.FAMILY_ID && engine == TableEngine.NINETY_NINE ->
+                LayoutAddingEngine.hasNinetyNineValueChoice(card)
+            rs.familyId == FishingEngine.FAMILY_ID -> {
+                val probe = FishingDealState(
+                    ruleset = rs,
+                    seatCount = m.view.seats.size,
+                    hands = mapOf(seatIdx to m.view.handCards),
+                    tablePool = m.view.tableCards,
+                    stock = emptyList(),
+                    captured = emptyMap(),
+                    sweeps = emptyMap(),
+                    activeSeatIndex = seatIdx,
+                    koiKoiCalls = emptyMap(),
+                    lastYakuPoints = emptyMap()
+                )
+                FishingEngine.legalCaptureOptions(probe, seatIdx, card).size > 1
+            }
+            rs.familyId == SheddingClimbingEngine.FAMILY_ID && engine == TableEngine.MATCHING -> {
+                val hasOtherCards = m.view.handCards.size > 1
+                val isWild = SheddingClimbingEngine.isWildMatchingCard(card, rs)
+                val isSevenSwap = rs.boolRule("sevenSwapHands", false) && card.rank == 7 && m.view.seats.size > 1
+                hasOtherCards && (isWild || isSevenSwap)
+            }
+            else -> false
+        }
     }
 
     private fun locLog(key: String, englishFallback: String, vararg args: Any?): String =
@@ -737,11 +813,11 @@ class TableMatchController(
         var shuffled = scaled.cards.shuffled(dealRng)
         val auditDealNumber = dealNumber
         val dealerSeat = (dealNumber - 1) % n
-        if (matchTargetWinnerHeadline != null) {
+        if (matchVictory != null) {
             for (s in seats) cumulativeScores[s.seatIndex] = 0
             spadesBagsByTeam[0] = 0
             spadesBagsByTeam[1] = 0
-            matchTargetWinnerHeadline = null
+            matchVictory = null
             dealNumber = explicitDealNumber ?: 1
         }
         dealStartSpadesBags = spadesBagsByTeam.toMap()
@@ -1239,10 +1315,17 @@ class TableMatchController(
                     val prev = fishingState!!
                     val card = cards.first()
                     val isHumanSeat = seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false
-                    val captureOptions = FishingEngine.legalCaptureOptions(prev, seatIndex, card)
-                    if (captureOptions.size > 1 && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
+                    val isLegalTurn = !prev.isDealComplete &&
+                        prev.activeSeatIndex == seatIndex &&
+                        prev.awaitingKoiKoiDecisionForSeat == null &&
+                        card in prev.hands[seatIndex].orEmpty()
+                    val captureOptions = if (isLegalTurn) FishingEngine.legalCaptureOptions(prev, seatIndex, card) else emptyList()
+                    if (isLegalTurn && pendingFishingCapture == null && captureOptions.size > 1 && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
                         pendingFishingCapture = PendingFishingCapture(seatIndex, card, captureOptions)
                         return PlayResult(true)
+                    }
+                    if (pendingFishingCapture != null) {
+                        return PlayResult(false, "Resolve or cancel the pending capture choice first.")
                     }
                     val chosenCapture = if (captureOptions.size == 1) captureOptions.single() else emptyList()
                     applyFishingPlay(prev, seatIndex, card, chosenCapture)
@@ -1320,9 +1403,15 @@ class TableMatchController(
                     val st = ninetyNineState!!
                     val card = cards.first()
                     val isHumanSeat = seats.firstOrNull { it.seatIndex == seatIndex }?.isAi == false
-                    if (LayoutAddingEngine.hasNinetyNineValueChoice(card) && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
+                    val isLegalTurn = st.winnerSeat == null &&
+                        st.activeSeatIndex == seatIndex &&
+                        card in st.hands[seatIndex].orEmpty()
+                    if (isLegalTurn && pendingNinetyNineChoice == null && LayoutAddingEngine.hasNinetyNineValueChoice(card) && isHumanSeat && !isExecutingAutomatedTurn && !isReplaying) {
                         pendingNinetyNineChoice = seatIndex to card
                         return PlayResult(true)
+                    }
+                    if (pendingNinetyNineChoice != null) {
+                        return PlayResult(false, "Resolve or cancel the pending card value choice first.")
                     }
                     ninetyNineState = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card)
                     logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, ninetyNineState!!.runningTotal)
@@ -1651,6 +1740,8 @@ class TableMatchController(
                 }
                 actionId.startsWith("FISHING_CAPTURE:") && fishingState != null -> {
                     val st = fishingState!!
+                    if (st.isDealComplete || st.activeSeatIndex != seatIndex || st.awaitingKoiKoiDecisionForSeat != null) return false
+                    if (pendingFishingCapture != null && pendingFishingCapture!!.seatIndex != seatIndex) return false
                     val rest = actionId.removePrefix("FISHING_CAPTURE:")
                     val sep = rest.indexOf(':')
                     if (sep <= 0) return false
@@ -1664,8 +1755,8 @@ class TableMatchController(
                     val chosenOption = legalOptions.firstOrNull { opt ->
                         opt.size == tableIds.size && opt.map { it.id }.toSet() == tableIds.toSet()
                     } ?: return false
-                    pendingFishingCapture = null
                     applyFishingPlay(st, seatIndex, handCard, chosenOption)
+                    pendingFishingCapture = null
                 }
 
                 // 99 interactive value choice (10: ±10, Ace: +1/+11)
@@ -1676,6 +1767,8 @@ class TableMatchController(
                 }
                 actionId.startsWith("NN_VALUE:") && ninetyNineState != null -> {
                     val st = ninetyNineState!!
+                    if (st.winnerSeat != null || st.activeSeatIndex != seatIndex) return false
+                    if (pendingNinetyNineChoice != null && pendingNinetyNineChoice!!.first != seatIndex) return false
                     val rest = actionId.removePrefix("NN_VALUE:")
                     val sep = rest.indexOf(':')
                     if (sep <= 0) return false
@@ -1690,9 +1783,10 @@ class TableMatchController(
                         ?: pendingNinetyNineChoice?.takeIf { it.first == seatIndex && it.second.id == cardId }?.second
                         ?: return false
                     if (!LayoutAddingEngine.hasNinetyNineValueChoice(card)) return false
+                    val next = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card, chooseHighOption = chooseHigh)
+                    ninetyNineState = next
                     pendingNinetyNineChoice = null
-                    ninetyNineState = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card, chooseHighOption = chooseHigh)
-                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, ninetyNineState!!.runningTotal)
+                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, next.runningTotal)
                 }
 
                 // Real-Time: Ratscrew, Speed, War
@@ -2248,7 +2342,7 @@ class TableMatchController(
                             buttons += TableActionButton("TRUCO_ENVIDO", GameplayLocalization.action("envido", loc))
                         }
                         if (TrucoTableSubEngine.canCallTrucoRaise(st, viewer)) {
-                            buttons += TableActionButton("TRUCO_RAISE", TrucoTableSubEngine.nextTrucoCallName(st.trucoLevel))
+                            buttons += TableActionButton("TRUCO_RAISE", formatTrucoCallName(st.trucoLevel, loc))
                         }
                     }
                 }
@@ -2822,12 +2916,13 @@ class TableMatchController(
             }
             val nextLabel = when {
                 matchChampionSeat != null -> GameplayLocalization.action("newTableResetChips", loc)
-                matchTargetWinnerHeadline != null -> GameplayLocalization.action("newMatchResetScores", loc)
+                matchVictory != null -> GameplayLocalization.action("newMatchResetScores", loc)
                 else -> GameplayLocalization.action("startDealFormat", loc, dealNumber + 1)
             }
             buttons += TableActionButton("NEXT_DEAL", nextLabel, emphasized = true)
+            val localizedVictory = matchVictory?.let { formatMatchVictory(it, loc) }
             val localizedHeadline = lastDealHeadlineLog?.let { renderLogEntry(it, loc) } ?: lastDealSummary?.headline
-            banner = matchTargetWinnerHeadline ?: localizedHeadline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
+            banner = localizedVictory ?: localizedHeadline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
         }
 
         val ruleRevealedSeatCards: List<RevealedSeatCards> = when {
@@ -3005,6 +3100,7 @@ class TableMatchController(
                 val localizedUnit = when (sum.unitLabel) {
                     "Play-Chips" -> GameplayLocalization.tableUi("unitChips", loc)
                     "pts" -> GameplayLocalization.tableUi("unitPoints", loc)
+                    "wins" -> GameplayLocalization.tableUi("unitWins", loc)
                     else -> sum.unitLabel
                 }
                 sum.copy(headline = localizedHeadline, unitLabel = localizedUnit)
@@ -3074,7 +3170,7 @@ class TableMatchController(
             canUndo = if (spectating) false else canUndoLastHumanMove(),
             partnershipScores = partnershipScoreList,
             matchTargetScore = targetScore,
-            matchWinnerHeadline = matchTargetWinnerHeadline,
+            matchWinnerHeadline = matchVictory?.let { formatMatchVictory(it, loc) },
             cribbageTargetScore = cribTarget,
             dealScoreLedger = dealScoreLedger.toList(),
             activeTrumpSuit = activeTrumpSuit,
@@ -3443,13 +3539,17 @@ class TableMatchController(
 
         // Check Target-Score Match Victory (Cribbage 121, Spades 500, Hearts 100, Euchre 10, Gin 100, Truco 15)
         val target = computeTargetMatchScore()
-        if (target != null && matchTargetWinnerHeadline == null) {
+        if (target != null && matchVictory == null) {
             if (isPartnershipTable()) {
                 val teams = computePartnershipScores()
                 val hitTeam = teams.firstOrNull { it.second >= target }
                 if (hitTeam != null) {
                     val winningTeam = if (lowerIsBetter) teams.minBy { it.second } else teams.maxBy { it.second }
-                    matchTargetWinnerHeadline = "Match Victory: ${winningTeam.first} (${winningTeam.second} $unitLabel)!"
+                    matchVictory = MatchVictoryRecord(
+                        winnerTeamName = winningTeam.first,
+                        score = winningTeam.second,
+                        unitKey = unitLabel
+                    )
                 }
             } else {
                 val anyHitTarget = cumulativeScores.values.any { it >= target }
@@ -3460,26 +3560,31 @@ class TableMatchController(
                         cumulativeScores.entries.maxByOrNull { it.value }
                     }
                     if (winnerEntry != null) {
-                        val skunkSuffix = if (cribbageState != null) {
+                        val skunkMult = if (cribbageState != null) {
                             val loserScore = cumulativeScores.filterKeys { it != winnerEntry.key }.values.maxOrNull() ?: 0
-                            when (LayoutAddingEngine.cribbageSkunkMultiplier(winnerEntry.value, loserScore, ruleset)) {
-                                4 -> " — Double-Skunk (4×)"
-                                2 -> " — Skunk (2×)"
-                                else -> ""
-                            }
-                        } else ""
-                        matchTargetWinnerHeadline = "Match Victory: ${seatName(winnerEntry.key)} (${winnerEntry.value} $unitLabel)$skunkSuffix!"
+                            LayoutAddingEngine.cribbageSkunkMultiplier(winnerEntry.value, loserScore, ruleset)
+                        } else 1
+                        matchVictory = MatchVictoryRecord(
+                            winnerSeatIndex = winnerEntry.key,
+                            score = winnerEntry.value,
+                            unitKey = unitLabel,
+                            skunkMultiplier = skunkMult
+                        )
                     }
                 }
             }
         }
 
         // Golf rounds are played over nine Deals ("holes"): the lowest cumulative score after the ninth wins the match.
-        if (matchTargetWinnerHeadline == null && golfState != null && preset.id in MemoryGridEngine.NINE_HOLE_PRESET_IDS &&
+        if (matchVictory == null && golfState != null && preset.id in MemoryGridEngine.NINE_HOLE_PRESET_IDS &&
             dealNumber >= ruleset.intRule("matchDeals", 9)
         ) {
             cumulativeScores.entries.minByOrNull { it.value }?.let { best ->
-                matchTargetWinnerHeadline = "Match Victory: ${seatName(best.key)} (${best.value} $unitLabel)!"
+                matchVictory = MatchVictoryRecord(
+                    winnerSeatIndex = best.key,
+                    score = best.value,
+                    unitKey = unitLabel
+                )
             }
         }
 
@@ -3495,43 +3600,34 @@ class TableMatchController(
             else -> winningDelta.toString()
         }
         val champion = matchChampionSeat
-        val headlineLogEntry: LogEntry
-        val headline = when {
-            matchTargetWinnerHeadline != null -> {
-                headlineLogEntry = LogEntry.Raw(matchTargetWinnerHeadline!!)
-                matchTargetWinnerHeadline!!
-            }
-            champion != null -> {
-                headlineLogEntry = LogEntry.Keyed("logs", "wonTableFormat", listOf(LogArg.Seat(champion)))
-                locLog("wonTableFormat", "${seatName(champion)} won the table! (Last player standing)", seatName(champion))
-            }
+        val victory = matchVictory
+        val unitArg = LogArg.ResultUnit(unitLabel)
+        val headlineLogEntry: LogEntry = when {
+            victory != null -> LogEntry.MatchVictory(victory)
+            champion != null -> LogEntry.Keyed("logs", "wonTableFormat", listOf(LogArg.Seat(champion)))
             winnerSeats.size == 1 -> {
                 val w = winnerSeats.first()
-                headlineLogEntry = LogEntry.Keyed(
+                LogEntry.Keyed(
                     "logs",
                     "wonDealFormat",
-                    listOf(LogArg.Seat(w.seatIndex), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
+                    listOf(LogArg.Seat(w.seatIndex), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), unitArg)
                 )
-                locLog("wonDealFormat", "${w.displayName} won Deal #$dealNumber ($signedWinDelta $unitLabel)", w.displayName, dealNumber, signedWinDelta, unitLabel)
             }
             winnerSeats.size in 2 until seats.size -> {
                 val names = winnerSeats.joinToString(" & ") { it.displayName }
-                headlineLogEntry = LogEntry.Keyed(
+                LogEntry.Keyed(
                     "logs",
                     "tiedDealFormat",
-                    listOf(LogArg.Literal(names), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
+                    listOf(LogArg.Literal(names), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), unitArg)
                 )
-                locLog("tiedDealFormat", "$names tied for Deal #$dealNumber ($signedWinDelta $unitLabel)", names, dealNumber, signedWinDelta, unitLabel)
             }
-            else -> {
-                headlineLogEntry = LogEntry.Keyed(
-                    "logs",
-                    "finishedDealFormat",
-                    listOf(LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), LogArg.Literal(unitLabel))
-                )
-                locLog("finishedDealFormat", "Deal #$dealNumber finished ($signedWinDelta $unitLabel)", dealNumber, signedWinDelta, unitLabel)
-            }
+            else -> LogEntry.Keyed(
+                "logs",
+                "finishedDealFormat",
+                listOf(LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), unitArg)
+            )
         }
+        val headline = renderLogEntry(headlineLogEntry, localeTag)
         val boardCards: List<Card> = when {
             pokerState != null -> pokerState!!.communityCards
             blackjackState != null -> blackjackState!!.dealerCards
@@ -3768,12 +3864,38 @@ class TableMatchController(
         )
     }
 
+    private fun resolveResultUnit(canonicalUnit: String, loc: String): String = when (canonicalUnit) {
+        "Play-Chips" -> GameplayLocalization.tableUi("unitChips", loc)
+        "wins" -> GameplayLocalization.tableUi("unitWins", loc)
+        "pts" -> GameplayLocalization.tableUi("unitPtsShort", loc)
+        else -> canonicalUnit
+    }
+
+    private fun formatMatchVictory(record: MatchVictoryRecord, loc: String): String {
+        val winnerLabel = record.winnerTeamName ?: record.winnerSeatIndex?.let(::seatName) ?: ""
+        val unitText = resolveResultUnit(record.unitKey, loc)
+        val key = when (record.skunkMultiplier) {
+            4 -> "matchVictoryDoubleSkunkFormat"
+            2 -> "matchVictorySkunkFormat"
+            else -> "matchVictoryFormat"
+        }
+        return GameplayLocalization.log(key, loc, winnerLabel, record.score, unitText)
+    }
+
+    private fun formatTrucoCallName(currentLevel: Int, loc: String): String = when (currentLevel) {
+        1 -> GameplayLocalization.action("trucoCallTruco", loc)
+        2 -> GameplayLocalization.action("trucoCallRetruco", loc)
+        3 -> GameplayLocalization.action("trucoCallValeCuatro", loc)
+        else -> GameplayLocalization.action("trucoCallValeCuatroMax", loc)
+    }
+
     private fun resolveLogArg(arg: LogArg, loc: String): Any = when (arg) {
         is LogArg.Literal -> arg.value
         is LogArg.Seat -> seatName(arg.seatIndex)
         is LogArg.Suit -> displaySuitInBanner(arg.suitId, loc)
         is LogArg.Preset -> CatalogLocalizationRegistry.resolvePreset(arg.presetId, loc)?.displayName ?: arg.fallback
         is LogArg.ActionKey -> GameplayLocalization.action(arg.key, loc)
+        is LogArg.ResultUnit -> resolveResultUnit(arg.canonicalUnit, loc)
     }
 
     private fun formatGoFishEvent(event: GoFishEvent, loc: String): String = when (event) {
@@ -3847,7 +3969,7 @@ class TableMatchController(
             "trucoRaiseCalledFormat",
             loc,
             seatName(seatIndex ?: event.actorSeat),
-            TrucoTableSubEngine.nextTrucoCallName(event.currentLevel)
+            formatTrucoCallName(event.currentLevel, loc)
         )
         is TrucoEvent.EnvidoAccepted -> GameplayLocalization.log(
             "trucoEnvidoWonFormat",
@@ -3912,6 +4034,7 @@ class TableMatchController(
         is LogEntry.GoFish -> formatGoFishEvent(entry.event, loc)
         is LogEntry.Truco -> formatTrucoEvent(entry.seatIndex, entry.event, loc)
         is LogEntry.War -> formatWarEvent(entry.seatIndex, entry.event, loc)
+        is LogEntry.MatchVictory -> formatMatchVictory(entry.record, loc)
         is LogEntry.Raw -> entry.text
     }
 
@@ -4161,8 +4284,10 @@ class TableMatchController(
             controller.restoreLoans(snapshot.loans, restoredSeats.indices)
             val seed = if (snapshot.dealSeed != 0L) snapshot.dealSeed else snapshot.savedAtEpochMs
             controller.startNewDeal(explicitSeed = seed, explicitDealNumber = snapshot.dealNumber.coerceAtLeast(1))
-            for (entry in snapshot.dealActionHistory) {
-                controller.applySerializedAction(entry, recordInHistory = false)
+            for ((idx, entry) in snapshot.dealActionHistory.withIndex()) {
+                require(controller.applySerializedAction(entry, recordInHistory = false)) {
+                    "Unsupported or illegal saved action at index $idx: $entry"
+                }
                 controller.dealActionHistory += entry
             }
             // Ensure restored cumulative scores match snapshot exactly even if deal was already scored before pausing
@@ -4189,15 +4314,24 @@ class TableMatchController(
             val before = current.exportResyncState()
             val trial = runCatching { fromResyncState(before, current.preset, current.playMode) }.getOrNull()
                 ?: return AtomicApplyResult(current, applied = false)
+            trial.copyPendingChoicesFrom(current)
             if (!entries.all { trial.applySerializedAction(it) }) return AtomicApplyResult(current, applied = false)
             val viewed = current.lastHumanSeatViewed
             val owedHandoff = current.awaitingHandoffSeat
+            val prevWild = current.pendingWildCard
+            val prevSwap = current.pendingSevenSwap
+            val prevCapture = current.pendingFishingCapture
+            val prevNn = current.pendingNinetyNineChoice
             if (entries.all { current.applySerializedAction(it) }) return AtomicApplyResult(current, applied = true)
             val restored = fromResyncState(before, current.preset, current.playMode)
             restored.localeTag = current.localeTag
             restored.screenSharingSeats = current.screenSharingSeats
             restored.lastHumanSeatViewed = viewed
             restored.awaitingHandoffSeat = owedHandoff
+            restored.pendingWildCard = prevWild
+            restored.pendingSevenSwap = prevSwap
+            restored.pendingFishingCapture = prevCapture
+            restored.pendingNinetyNineChoice = prevNn
             return AtomicApplyResult(restored, applied = false)
         }
 
@@ -4275,8 +4409,10 @@ class TableMatchController(
             controller.restoreLoans(resync.loans, restoredSeats.indices)
             controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
             // Replay the whole accepted history (the decoder already caps it at MAX_PROTO_ACTIONS).
-            for (entry in resync.actionHistory.take(com.cardgames.core.protocol.TableMessageProtobufCodec.MAX_PROTO_ACTIONS)) {
-                controller.applySerializedAction(entry, recordInHistory = false)
+            for ((idx, entry) in resync.actionHistory.take(com.cardgames.core.protocol.TableMessageProtobufCodec.MAX_PROTO_ACTIONS).withIndex()) {
+                require(controller.applySerializedAction(entry, recordInHistory = false)) {
+                    "Unsupported or illegal resync action at index $idx: $entry"
+                }
                 controller.dealActionHistory += entry
             }
             if (resync.cumulativeScores.isNotEmpty()) {

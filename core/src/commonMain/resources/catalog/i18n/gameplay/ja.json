@@ -227,7 +227,11 @@
     "verbAskFor": "聞く",
     "cancel": "キャンセル",
     "captureCardsFormat": "%1$s を取る",
-    "ninetyNineOptionFormat": "%1$s (合計 %2$d)"
+    "ninetyNineOptionFormat": "%1$s (合計 %2$d)",
+    "trucoCallTruco": "トルコ！ (2点)",
+    "trucoCallRetruco": "レトルコ！ (3点)",
+    "trucoCallValeCuatro": "バレ・クアトロ！ (4点)",
+    "trucoCallValeCuatroMax": "バレ・クアトロ！"
   },
   "hints": {
     "dealComplete": "ディール終了",
@@ -388,7 +392,9 @@
     "hideCards": "隠す",
     "goFishSeatSummaryFormat": "%1$d 枚 • ブック %2$d",
     "seatCardCountFormat": "%d 枚",
-    "goFishBooksTitle": "ブック"
+    "goFishBooksTitle": "ブック",
+    "unitPtsShort": "点",
+    "unitWins": "勝"
   },
   "ui": {
     "adventurousTitle": "実験デック・カオスルール",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s が探していた %3$s を引き続けて手番",
     "goFishBooksSuffixFormat": "%1$s (%2$s のブック完成)",
     "goFishAsksAgainFormat": "%1$s。%2$s が続けて質問。",
-    "goFishNextUpFormat": "%1$s。次は %2$s の番。"
+    "goFishNextUpFormat": "%1$s。次は %2$s の番。",
+    "matchVictoryFormat": "マッチ勝利: %1$s (%2$d %3$s)！",
+    "matchVictorySkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — スカンク (2×)！",
+    "matchVictoryDoubleSkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — ダブルスカンク (4×)！"
   },
   "balance": {
     "axis_luck": "運",

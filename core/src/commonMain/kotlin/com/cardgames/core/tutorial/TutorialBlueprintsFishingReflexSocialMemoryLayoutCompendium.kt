@@ -379,7 +379,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Flipping two unknown cards when you already saw a match on the previous turn.", "Losing track of cards flipped on opponents' turns.")
     ),
     "trash-garbage" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–6 players. Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
+        setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
         turnExample = "Draw a 4♠ → place it face-up in Slot 4 and flip that slot's hidden card → it's a 9♥ → place in Slot 9 and flip → King (Wild!) → keep chaining until you hit a Queen or duplicate ('Trash!')!",
         signatureRuleTitle = "Domino Chain-Flips & Progressive 10→1 Shrink",
         signatureRuleDetail = "Kings are WILD (fit any empty slot!), Jacks/Queens end your chain. Winning a Deal shrinks your next Deal's layout by 1 slot (10 → 9 → 8 ... → 1)!",

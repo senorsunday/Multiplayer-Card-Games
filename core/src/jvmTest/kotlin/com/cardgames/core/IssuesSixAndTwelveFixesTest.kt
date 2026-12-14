@@ -7,7 +7,9 @@ import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.platform.MiniFormat
+import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.tutorial.GameTutorialCatalog
 import org.junit.Assert.*
 import org.junit.Test
@@ -484,5 +486,194 @@ class IssuesSixAndTwelveFixesTest {
             assertFalse("Unresolved % in MiniFormat min handle for $lang", MiniFormat.format(minPattern, arrayOf<Any>(axis, 2, 5)).contains("%"))
             assertFalse("Unresolved % in MiniFormat max handle for $lang", MiniFormat.format(maxPattern, arrayOf<Any>(axis, 4, 5)).contains("%"))
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // PR #24 review regressions: pending choice ownership, turn-code replies,
+    // strict snapshot restore, and full localization of victory/units/Truco
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun outOfTurnActionPreservesPendingChoiceAndTurnCodeCancelAndFollowUpWork() {
+        val ninetyNine = requireNotNull(registry.getPreset("ninety-nine"))
+        val seats = listOf(
+            Seat(0, "human-0", "Alice", isAi = false),
+            Seat(1, "human-1", "Bob", isAi = false)
+        )
+        // Find a seed where Seat 0 holds a 10 or Ace on turn 1
+        var foundSeed: Long? = null
+        var choiceCard: Card? = null
+        for (seed in 1L..500L) {
+            val probe = TableMatchController("nn-probe-$seed", ninetyNine, ninetyNine.defaultRuleset, PlayMode.PASS_AND_PLAY, seats, explicitInitialSeed = seed)
+            val snap = probe.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
+            val c = snap.handCards.firstOrNull { LayoutAddingEngine.hasNinetyNineValueChoice(it) }
+            if (c != null) {
+                foundSeed = seed
+                choiceCard = c
+                break
+            }
+        }
+        assertNotNull(foundSeed)
+        val hub = TableMatchController("nn-hub", ninetyNine, ninetyNine.defaultRuleset, PlayMode.SMS_MMS_RCS, seats, explicitInitialSeed = foundSeed!!)
+        val guestProfile = com.cardgames.core.crypto.Ed25519.createProfile("Alice")
+
+        // Guest plays the ambiguous card on a SeatView mirror: mirror flags follow-up needed
+        val initialView = SeatViews.forSeat(hub, 0)
+        val mirror = SeatViews.guestTable(null, initialView, PlayMode.SMS_MMS_RCS)
+        assertTrue(mirror.playSelectedCards(0, listOf(choiceCard!!)))
+        assertTrue("Mirror must flag follow-up choice for 99 10/Ace play", mirror.pendingMirrorMoveAwaitsFollowUp())
+
+        // Hub imports the initial PLAY reply: accepted, awaitingChoice=true, turnCompleted=false
+        val playReply = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = SeatViews.pendingMoves(mirror),
+            profile = guestProfile,
+            turnSequence = 1
+        )
+        val playOutcome = SeatViews.applyReply(hub, playReply, 0)
+        assertNull("Initial PLAY reply should succeed", playOutcome.error)
+        assertTrue("Hub reply result must report awaitingChoice", playOutcome.awaitingChoice)
+        assertFalse("Hub reply result must not report turnCompleted while choice is pending", playOutcome.turnCompleted)
+        assertEquals(0, hub.pendingChoiceSeatIndex())
+
+        // Seat 1 (out of turn) attempting NN_VALUE or PLAY must be rejected AND must NOT clear Seat 0's pending choice
+        val seat1Card = hub.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards.first()
+        assertFalse("Out-of-turn NN_VALUE must be rejected", hub.triggerAction(1, "NN_VALUE:${seat1Card.id}:HIGH"))
+        assertFalse("Out-of-turn PLAY must be rejected", hub.playSelectedCards(1, listOf(seat1Card)))
+        assertEquals("Seat 0's pending choice must remain intact after out-of-turn refusal", 0, hub.pendingChoiceSeatIndex())
+
+        // Guest receives refreshed SeatView with Cancel button and sends NN_VALUE_CANCEL via turn-code reply
+        val choiceView = SeatViews.forSeat(hub, 0)
+        SeatViews.guestTable(mirror, choiceView, PlayMode.SMS_MMS_RCS)
+        assertTrue(mirror.triggerAction(0, "NN_VALUE_CANCEL"))
+        assertTrue("Cancel reply must also flag follow-up needed", mirror.pendingMirrorMoveAwaitsFollowUp())
+        val cancelReply = MessageTurnCodec.createReplyPacket(
+            matchId = hub.matchId,
+            presetId = ninetyNine.id,
+            dealNumber = hub.dealNumber,
+            position = hub.currentActionCount(),
+            seatIndex = 0,
+            actions = SeatViews.pendingMoves(mirror),
+            profile = guestProfile,
+            turnSequence = 2
+        )
+        val cancelOutcome = SeatViews.applyReply(hub, cancelReply, 0)
+        assertNull("Turn-code cancel reply must succeed via applyAllOrNothing", cancelOutcome.error)
+        assertFalse("Pending choice should be cleared after cancel", cancelOutcome.awaitingChoice)
+        assertFalse("Turn is not completed after cancelling choice", cancelOutcome.turnCompleted)
+        assertNull(hub.pendingChoiceSeatIndex())
+
+        // A second cancel when nothing is pending must still be rejected
+        val strayCancel = SeatViews.applyReply(hub, cancelReply, 0)
+        assertNotNull("Stray cancel with no pending choice must be rejected", strayCancel.error)
+    }
+
+    @Test
+    fun savedMatchRestoreRejectsUnsupportedActionHistory() {
+        val scopa = requireNotNull(registry.getPreset("scopa"))
+        val seats = makeHumanVsAiSeats(2)
+        val ctrl = TableMatchController("restore-strict", scopa, scopa.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 42L)
+        val paused = ctrl.exportPausedSnapshot(nowMs = 1_700_000_000_000L)
+            .copy(dealActionHistory = listOf("ACT:0:FUTURE_UNSUPPORTED_ACTION"))
+
+        val failedPaused = runCatching {
+            TableMatchController.fromPausedSnapshot(paused, scopa, scopa.defaultRuleset, seats)
+        }.exceptionOrNull()
+        assertNotNull("fromPausedSnapshot must reject unrecognized actions instead of silently skipping them", failedPaused)
+
+        val resync = ctrl.exportResyncState().copy(actionHistory = listOf("ACT:0:FUTURE_UNSUPPORTED_ACTION"))
+        val failedResync = runCatching {
+            TableMatchController.fromResyncState(resync, scopa, PlayMode.SOLO_AI)
+        }.exceptionOrNull()
+        assertNotNull("fromResyncState must reject unrecognized actions instead of silently skipping them", failedResync)
+    }
+
+    @Test
+    fun matchVictoryDealUnitsAndTrucoRaiseLabelsLocalizeDynamically() {
+        // 1. Truco raise label and button localize in Spanish & German (no English "(2 pts)" leaked in German/Japanese)
+        val truco = requireNotNull(registry.getPreset("truco"))
+        val seats = makeHumanVsAiSeats(2)
+        val trucoCtrl = TableMatchController("truco-loc", truco, truco.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 77L)
+        val activeSeat = trucoCtrl.snapshot(defaultViewerSeat = 0, forceViewerSeat = true).activeSeatIndex
+        val deBefore = trucoCtrl.snapshot(defaultViewerSeat = activeSeat, localeTag = "de", forceViewerSeat = true)
+        val raiseBtnDe = deBefore.actionButtons.firstOrNull { it.id == "TRUCO_RAISE" }
+        assertNotNull("Expected TRUCO_RAISE button on active seat $activeSeat", raiseBtnDe)
+        assertTrue("German TRUCO_RAISE button should use Pkt., got: ${raiseBtnDe!!.label}", raiseBtnDe.label.contains("Pkt."))
+        assertFalse("German TRUCO_RAISE button must not leak English 'pts'", raiseBtnDe.label.contains("pts"))
+
+        assertTrue(trucoCtrl.triggerAction(activeSeat, "TRUCO_RAISE"))
+        val deAfter = trucoCtrl.snapshot(defaultViewerSeat = 0, localeTag = "de")
+        val jaAfter = trucoCtrl.snapshot(defaultViewerSeat = 0, localeTag = "ja")
+        assertTrue("German Truco log should contain Pkt.: ${deAfter.recentLog}", deAfter.recentLog.any { it.contains("Pkt.") })
+        assertTrue("Japanese Truco log should contain トルコ: ${jaAfter.recentLog}", jaAfter.recentLog.any { it.contains("トルコ") && it.contains("点") })
+        assertFalse("German Truco log must not contain English '(2 pts)': ${deAfter.recentLog}", deAfter.recentLog.any { it.contains("(2 pts)") })
+
+        // 2. Match victory headline & deal result units localize dynamically in German & Spanish
+        var deals = 0
+        while (trucoCtrl.snapshot(0, localeTag = "en").matchWinnerHeadline == null && deals < 40) {
+            var guard = 0
+            while (!trucoCtrl.isDealComplete() && guard++ < 400) {
+                val active = trucoCtrl.snapshot(0).activeSeatIndex
+                if (active == 0) {
+                    val s = trucoCtrl.snapshot(0)
+                    val btn = s.actionButtons.firstOrNull { it.id in setOf("TRUCO_ACCEPT", "TRUCO_DECLINE") }
+                    if (btn != null) trucoCtrl.triggerAction(0, btn.id)
+                    else {
+                        val card = s.handCards.first { it.id in s.legalCardIds }
+                        trucoCtrl.playSelectedCards(0, listOf(card))
+                    }
+                } else {
+                    trucoCtrl.stepAiTurnIfNeeded()
+                }
+            }
+            deals++
+            if (trucoCtrl.snapshot(0).matchWinnerHeadline != null) break
+            trucoCtrl.triggerAction(0, "NEXT_DEAL")
+        }
+        val enWin = trucoCtrl.snapshot(0, localeTag = "en")
+        val deWin = trucoCtrl.snapshot(0, localeTag = "de")
+        val esWin = trucoCtrl.snapshot(0, localeTag = "es")
+        assertNotNull(enWin.matchWinnerHeadline)
+        assertTrue("English victory should contain 'Match Victory'", enWin.matchWinnerHeadline!!.contains("Match Victory"))
+        val deVictory = requireNotNull(deWin.matchWinnerHeadline)
+        assertTrue("German victory should contain 'Matchsieg' and 'Pkt.', got: $deVictory", deVictory.contains("Matchsieg") && deVictory.contains("Pkt."))
+        assertTrue("German banner should be localized, got: ${deWin.statusBanner}", deWin.statusBanner.contains("Matchsieg"))
+        assertTrue("German log should contain localized victory, got: ${deWin.recentLog}", deWin.recentLog.any { it.contains("Matchsieg") })
+        val esVictory = requireNotNull(esWin.matchWinnerHeadline)
+        assertTrue("Spanish victory should contain 'Victoria de partida', got: $esVictory", esVictory.contains("Victoria de partida"))
+        assertFalse("German deal summary headline must not leak English 'Match Victory'", requireNotNull(deWin.lastDealSummary).headline.contains("Match Victory"))
+
+        // 3. Deal result unit ("wins") localizes in deal headline for shedding games
+        val uno = requireNotNull(registry.getPreset("crazy-eights"))
+        val shedCtrl = TableMatchController("shed-loc", uno, uno.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 11L)
+        var guard = 0
+        while (!shedCtrl.isDealComplete() && guard++ < 500) {
+            val s = shedCtrl.snapshot(0)
+            if (s.activeSeatIndex == 0) {
+                val wildBtn = s.actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") || it.id.startsWith("SWAP_SEAT:") }
+                if (wildBtn != null) {
+                    shedCtrl.triggerAction(0, wildBtn.id)
+                } else {
+                    val legalCard = s.handCards.firstOrNull { it.id in s.legalCardIds }
+                    if (legalCard != null) shedCtrl.playSelectedCards(0, listOf(legalCard))
+                    else shedCtrl.triggerAction(0, "DRAW")
+                }
+            } else {
+                shedCtrl.stepAiTurnIfNeeded()
+            }
+        }
+        assertTrue("Expected shedding deal to finish", shedCtrl.isDealComplete())
+        val deShedSummary = requireNotNull(shedCtrl.snapshot(0, localeTag = "de").lastDealSummary)
+        assertTrue("German shedding summary headline should use 'Siege', got: ${deShedSummary.headline}", deShedSummary.headline.contains("Siege"))
+        assertFalse("German shedding summary headline must not leak English 'wins'", deShedSummary.headline.contains("wins"))
+        assertEquals("Siege", deShedSummary.unitLabel)
+
+        // 4. Ukrainian SNAP_DISCARD log describes one matching card, not a pair
+        val ukSnap = GameplayLocalization.log("snappedDiscardFormat", "uk", "Олена", "7♠")
+        assertFalse("Ukrainian snappedDiscardFormat must not say 'пару', got: $ukSnap", ukSnap.contains("пару"))
     }
 }

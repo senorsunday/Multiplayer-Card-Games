@@ -869,7 +869,7 @@
       "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Mediteraneo, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Chinchón (Conga), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "40-barahang deck na Latin (Oros, Kopas, Espada, Bastos) na binibigay nang tig-7 baraha sa 2–6 manlalaro.",
+      "setupDetail": "40-barahang deck na Latin (Oros, Kopas, Espada, Bastos) para sa 2–4 manlalaro (pagsamahin ang dalawang deck para sa 5–6 manlalaro), tig-7 baraha bawat isa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
@@ -2790,7 +2790,7 @@
       "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Silangang Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Mao (Secret-Rule Shedding), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-7 baraha sa 3–10 manlalaro. Ang pangunahing laro ay sumusunod sa pagtutugma ng Mau-Mau/Crazy Eights, PLUS mga lihim na House Rules!",
+      "setupDetail": "Deck na may 52 baraha para sa 3–6 manlalaro (pagsamahin ang dalawang deck para sa 7–10 manlalaro), tig-7 baraha bawat isa. Ang pangunahing laro ay sumusunod sa pagtutugma ng Mau-Mau/Crazy Eights, PLUS mga lihim na House Rules!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
@@ -2875,7 +2875,7 @@
       "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
-      "setupDetail": "Deck na may 32 baraha (7–A) na binibigay nang tig-5 o 6 baraha sa 2–8 manlalaro; itihaya ang 1 panimulang baraha.",
+      "setupDetail": "Deck na may 32 baraha (7–A) para sa 2–4 manlalaro (pagsamahin ang dagdag na deck para sa 5–8 manlalaro), tig-7 baraha bawat isa; itihaya ang 1 panimulang baraha.",
       "tutorialStepTitles": [
         "Pagbibigay ng baraha",
         "Legal na tira",
@@ -4966,7 +4966,7 @@
       "scoringSummary": "Sa dulo ng round, ibubunyag lahat ng grid at panalo ang may pinakamababang kabuuang puntos.",
       "history": "Klasikong bersyon ng Memorya at Grid mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Trash / Garbage (10-Card Flip Race), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 2–6 manlalaro. Magbigay ng 10 nakataob na baraha sa dalawang hanay ng 5 (puwestong A hanggang 10) sa bawat manlalaro!",
+      "setupDetail": "Deck na may 52 baraha para sa 2–4 manlalaro (pagsamahin ang dalawang deck para sa 5–6 manlalaro). Magbigay ng 10 nakataob na baraha sa dalawang hanay ng 5 (puwestong A hanggang 10) sa bawat manlalaro!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",

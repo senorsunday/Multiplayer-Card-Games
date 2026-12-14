@@ -227,7 +227,11 @@
     "verbAskFor": "요청",
     "cancel": "취소",
     "captureCardsFormat": "%1$s 가져오기",
-    "ninetyNineOptionFormat": "%1$s (합계 %2$d)"
+    "ninetyNineOptionFormat": "%1$s (합계 %2$d)",
+    "trucoCallTruco": "트루코! (2점)",
+    "trucoCallRetruco": "레트루코! (3점)",
+    "trucoCallValeCuatro": "발레 콰트로! (4점)",
+    "trucoCallValeCuatroMax": "발레 콰트로!"
   },
   "hints": {
     "dealComplete": "딜 완료",
@@ -388,7 +392,9 @@
     "hideCards": "숨기기",
     "goFishSeatSummaryFormat": "카드 %1$d장 • 북 %2$d",
     "seatCardCountFormat": "카드 %d장",
-    "goFishBooksTitle": "북"
+    "goFishBooksTitle": "북",
+    "unitPtsShort": "점",
+    "unitWins": "승"
   },
   "ui": {
     "adventurousTitle": "변형 덱 및 카오스 규칙",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s이(가) 요청한 %3$s을(를) 뽑고 한 번 더 진행",
     "goFishBooksSuffixFormat": "%1$s (%2$s 세트 완성)",
     "goFishAsksAgainFormat": "%1$s. %2$s이(가) 다시 질문합니다.",
-    "goFishNextUpFormat": "%1$s. 다음은 %2$s 차례."
+    "goFishNextUpFormat": "%1$s. 다음은 %2$s 차례.",
+    "matchVictoryFormat": "매치 승리: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "매치 승리: %1$s (%2$d %3$s) — 스컹크 (2×)!",
+    "matchVictoryDoubleSkunkFormat": "매치 승리: %1$s (%2$d %3$s) — 더블 스컹크 (4×)!"
   },
   "balance": {
     "axis_luck": "운",

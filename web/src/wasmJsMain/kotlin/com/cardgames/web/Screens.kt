@@ -757,7 +757,12 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
-            CodeBlock("Your turn is done. Send this reply to ${turnGuest.packet.senderName}", remember(session.tick) { turnGuest.replyCode() })
+            val heading = if (turnGuest.replyAwaitsFollowUp) {
+                "Send this reply to ${turnGuest.packet.senderName}, then open their next code to finish your turn"
+            } else {
+                "Your turn is done. Send this reply to ${turnGuest.packet.senderName}"
+            }
+            CodeBlock(heading, remember(session.tick) { turnGuest.replyCode() })
         }
         Box(Modifier.weight(1f)) {
             AdaptiveTableScreen(

@@ -1422,8 +1422,14 @@ class AppViewModel(
         } else {
             paused
         }
-        val controller = TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs, fallbackSeats)
-            .also { it.localeTag = _uiState.value.effectiveLocale.code }
+        val controller = runCatching {
+            TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs, fallbackSeats)
+        }.getOrElse {
+            _uiState.update { st ->
+                st.copy(pendingInviteNotice = "Could not restore saved match: its move history isn't supported by this version.")
+            }
+            return
+        }.also { it.localeTag = _uiState.value.effectiveLocale.code }
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = false),
@@ -2064,6 +2070,7 @@ class AppViewModel(
         rebuilt.localeTag = current.localeTag
         // An approved rule change waiting for the next deal isn't in the resync state: keep it.
         rebuilt.carryPendingRulesetFrom(current)
+        rebuilt.copyPendingChoicesFrom(current)
         if (hub != null) {
             // Keep the hand on show and any owed handoff, so a Seat that just left the screen triggers one.
             rebuilt.continueScreenViewFrom(current, hub.localSeats())
@@ -2250,7 +2257,11 @@ class AppViewModel(
             }
             publishSeatViews(resendAll = true)
         }
-        val notice = "Imported $name's turn ✓"
+        val notice = when {
+            result.awaitingChoice -> "$name needs a follow-up choice — send them a new turn code."
+            !result.turnCompleted -> "$name still has a move to make — send them a new turn code."
+            else -> "Imported $name's turn ✓"
+        }
         _uiState.update {
             it.copy(
                 selectedCardIds = emptySet(),
@@ -2395,7 +2406,8 @@ class AppViewModel(
         }
         val ok = controller.triggerAction(seatIndex, effectiveActionId)
         if (ok) {
-            val isLocalCancel = effectiveActionId == "FISHING_CAPTURE_CANCEL" || effectiveActionId == "NN_VALUE_CANCEL"
+            val isLocalCancel = !controller.isSeatViewMirror &&
+                (effectiveActionId == "FISHING_CAPTURE_CANCEL" || effectiveActionId == "NN_VALUE_CANCEL")
             if (active.isNetworked && !isLocalCancel) {
                 val encoded = "ACT:$seatIndex:$effectiveActionId"
                 sendSeatMove(controller, seatIndex, encoded)
@@ -4141,7 +4153,13 @@ class AppViewModel(
             controller, seat, _uiState.value.effectiveLocale.code,
             logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false
         )
-        return MessageTurnCodec.createViewPacket(view, controller.preset.id, profile, sequence, summary)
+        val effectiveSummary = if (controller.pendingChoiceSeatIndex() == seat && summary.isBlank()) {
+            val seatLabel = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
+            "Finish your choice: $seatLabel"
+        } else {
+            summary
+        }
+        return MessageTurnCodec.createViewPacket(view, controller.preset.id, profile, sequence, effectiveSummary)
     }
 
     fun exportCurrentTurnCode(lastActionSummary: String = ""): String? =
@@ -4485,11 +4503,16 @@ class AppViewModel(
         result.error?.let { return reject(it) }
         if (bound == null && verified) turnReplySigners[key] = packet.senderPeerId
         recordDealReplayIfComplete(result.controller)
-        val notice = "Imported ${seat.displayName}'s turn ✓"
+        val notice = when {
+            result.awaitingChoice -> "${seat.displayName} needs a follow-up choice — send them a new turn code."
+            !result.turnCompleted -> "${seat.displayName} still has a move to make — send them a new turn code."
+            else -> "Imported ${seat.displayName}'s turn ✓"
+        }
         _uiState.update { it.copy(selectedCardIds = emptySet(), tableTick = it.tableTick + 1, pendingInviteNotice = notice) }
         val next = result.controller.snapshot().activeSeatIndex
         val nextName = result.controller.seats.firstOrNull { it.seatIndex == next }?.displayName ?: "Seat ${next + 1}"
-        refreshTurnSyncPacket(result.controller, lastActionSummary = "Your turn: $nextName", triggerPrompt = true)
+        val summary = if (result.awaitingChoice) "Finish your choice: ${seat.displayName}" else "Your turn: $nextName"
+        refreshTurnSyncPacket(result.controller, lastActionSummary = summary, triggerPrompt = true)
         notifyWebStateChanged()
         return notice
     }

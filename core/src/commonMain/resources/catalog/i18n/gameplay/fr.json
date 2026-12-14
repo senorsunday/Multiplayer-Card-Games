@@ -226,7 +226,11 @@
     "verbAskFor": "Demander",
     "cancel": "Annuler",
     "captureCardsFormat": "Prendre %1$s",
-    "ninetyNineOptionFormat": "%1$s (total %2$d)"
+    "ninetyNineOptionFormat": "%1$s (total %2$d)",
+    "trucoCallTruco": "Truco ! (2 pts)",
+    "trucoCallRetruco": "Retruco ! (3 pts)",
+    "trucoCallValeCuatro": "Vale Cuatro ! (4 pts)",
+    "trucoCallValeCuatroMax": "Vale Cuatro !"
   },
   "hints": {
     "dealComplete": "Donne terminée",
@@ -387,7 +391,9 @@
     "hideCards": "Masquer",
     "goFishSeatSummaryFormat": "%1$d cartes • %2$d familles",
     "seatCardCountFormat": "%d cartes",
-    "goFishBooksTitle": "Familles"
+    "goFishBooksTitle": "Familles",
+    "unitPtsShort": "pts",
+    "unitWins": "victoires"
   },
   "ui": {
     "adventurousTitle": "Paquets avancés et chaos",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s pioche le %3$s demandé et rejoue",
     "goFishBooksSuffixFormat": "%1$s et pose %2$s",
     "goFishAsksAgainFormat": "%1$s. %2$s rejoue.",
-    "goFishNextUpFormat": "%1$s. Au tour de %2$s."
+    "goFishNextUpFormat": "%1$s. Au tour de %2$s.",
+    "matchVictoryFormat": "Victoire du match : %1$s (%2$d %3$s) !",
+    "matchVictorySkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Skunk (2×) !",
+    "matchVictoryDoubleSkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Double Skunk (4×) !"
   },
   "balance": {
     "axis_luck": "Chance",

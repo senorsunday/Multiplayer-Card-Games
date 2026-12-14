@@ -227,7 +227,11 @@
     "verbAskFor": "माँगें",
     "cancel": "रद्द करें",
     "captureCardsFormat": "%1$s उठाएँ",
-    "ninetyNineOptionFormat": "%1$s (कुल %2$d)"
+    "ninetyNineOptionFormat": "%1$s (कुल %2$d)",
+    "trucoCallTruco": "ट्रूको! (2 अंक)",
+    "trucoCallRetruco": "रेट्रूको! (3 अंक)",
+    "trucoCallValeCuatro": "वाले क्वात्रो! (4 अंक)",
+    "trucoCallValeCuatroMax": "वाले क्वात्रो!"
   },
   "hints": {
     "dealComplete": "डील पूरा हुआ",
@@ -388,7 +392,9 @@
     "hideCards": "छिपाएँ",
     "goFishSeatSummaryFormat": "%1$d पत्ते • %2$d बुक",
     "seatCardCountFormat": "%d पत्ते",
-    "goFishBooksTitle": "बुक"
+    "goFishBooksTitle": "बुक",
+    "unitPtsShort": "अंक",
+    "unitWins": "जीत"
   },
   "ui": {
     "adventurousTitle": "रोमांचक गड्डी और विशेष नियम",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s को माँगा गया %3$s मिला और फिर बारी मिली",
     "goFishBooksSuffixFormat": "%1$s और %2$s का सेट पूरा किया",
     "goFishAsksAgainFormat": "%1$s। %2$s फिर पूछेंगे।",
-    "goFishNextUpFormat": "%1$s। अब %2$s की बारी।"
+    "goFishNextUpFormat": "%1$s। अब %2$s की बारी।",
+    "matchVictoryFormat": "मैच जीत: %1$s (%2$d %3$s)!",
+    "matchVictorySkunkFormat": "मैच जीत: %1$s (%2$d %3$s) — स्कंक (2×)!",
+    "matchVictoryDoubleSkunkFormat": "मैच जीत: %1$s (%2$d %3$s) — डबल-स्कंक (4×)!"
   },
   "balance": {
     "axis_luck": "किस्मत",

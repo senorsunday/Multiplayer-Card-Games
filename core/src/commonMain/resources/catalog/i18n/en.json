@@ -545,7 +545,7 @@
       "scoringSummary": "Chinchón wins outright; closing with 0 deadwood scores -10; exceeding 100 eliminates.",
       "history": "Chinchón (known as Conga in Uruguay and La Conga in parts of Argentina) is the beloved Spanish-deck 7-card cousin of Gin Rummy, played across Spain and the River Plate region with 40- or 48-card Latin-suited packs.",
       "funFact": "Melding all 7 cards in a single unbroken same-suit straight is called a 'Chinchón'—which in most traditional tables wins the ENTIRE Match on the spot regardless of points!",
-      "setupDetail": "40-card Latin pack (Coins, Cups, Swords, Batons) dealt 7 cards each to 2–6 players.",
+      "setupDetail": "40-card Latin pack (Coins, Cups, Swords, Batons) for 2–4 players (combine two packs for 5–6 players), dealt 7 cards each.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The 7-Card Chinchón Instant Win & -10 Bonus", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "chinese-poker": {
@@ -1788,7 +1788,7 @@
       "scoringSummary": "Round winner invents one new secret House Rule for the next Deal!",
       "history": "Mao is a cult-classic metagame variant of Mau-Mau popularized across European and North American universities in the 1960s–1980s: newcomers are told 'the only rule I can tell you is this one' and must deduce hidden rules solely from penalty cards.",
       "funFact": "Mao is a famous underground campus cult game that spread across European and American universities in the 1970s and 1980s, where new players must deduce secret rules strictly by trial and penalty.",
-      "setupDetail": "52-card pack dealt 7 cards each to 3–10 players. Core play follows Mau-Mau/Crazy Eights matching, PLUS secret House Rules!",
+      "setupDetail": "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each. Core play follows Mau-Mau/Crazy Eights matching, PLUS secret House Rules!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Secret Rules & Inductive Discovery", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "marjapussi": {
@@ -1843,7 +1843,7 @@
       "scoringSummary": "Leftover cards score penalty points (Jack = 20 pts).",
       "history": "Germany's most ubiquitous family shedding game, Mau-Mau emerged in the 1930s alongside American Crazy Eights and spread across Poland (Makao), Czechia (Prší), Hungary (Makaó), and the Netherlands (Pesten) using a 32-card Skat pack.",
       "funFact": "In traditional German rules, forgetting to say 'Mau' when playing your second-to-last card costs two penalty cards—and finishing with a Wild Jack lets you shout 'Mau-Mau!' for double points.",
-      "setupDetail": "32-card pack (7–A) dealt 5 or 6 cards each to 2–8 players; flip 1 starter card.",
+      "setupDetail": "32-card pack (7–A) for 2–4 players (combine extra packs for 5–8 players), dealt 7 cards each; flip 1 starter card.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Classic 32-Card Action Triad (7, 8, Jack)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "mendikot": {
@@ -3196,7 +3196,7 @@
       "scoringSummary": "Winning a Deal shrinks your next Deal's layout by 1 slot; first player to clear their 1-card Deal wins!",
       "history": "Trash (also called Garbage) became an immensely popular North American family and camp card race in the late 20th century, pairing a satisfying domino-like chain-flipping mechanic across 10 face-down slots with a shrinking progressive hand count (10 → 1).",
       "funFact": "Trash (also called Garbage) became a generational favorite in American households and elementary schools during the late 20th century as a joyful way to teach kids number sequencing from 1 to 10.",
-      "setupDetail": "52-card pack for 2–6 players. Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
+      "setupDetail": "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Domino Chain-Flips & Progressive 10→1 Shrink", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tressette": {

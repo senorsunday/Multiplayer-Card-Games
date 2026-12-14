@@ -227,7 +227,11 @@
     "verbAskFor": "要牌",
     "cancel": "取消",
     "captureCardsFormat": "吃进 %1$s",
-    "ninetyNineOptionFormat": "%1$s（总计 %2$d）"
+    "ninetyNineOptionFormat": "%1$s（总计 %2$d）",
+    "trucoCallTruco": "Truco！（2 分）",
+    "trucoCallRetruco": "Retruco！（3 分）",
+    "trucoCallValeCuatro": "Vale Cuatro！（4 分）",
+    "trucoCallValeCuatroMax": "Vale Cuatro！"
   },
   "hints": {
     "dealComplete": "本局已结束",
@@ -388,7 +392,9 @@
     "hideCards": "盖牌",
     "goFishSeatSummaryFormat": "%1$d 张牌 • %2$d 套",
     "seatCardCountFormat": "%d 张牌",
-    "goFishBooksTitle": "成套"
+    "goFishBooksTitle": "成套",
+    "unitPtsShort": "分",
+    "unitWins": "胜"
   },
   "ui": {
     "adventurousTitle": "进阶牌副与趣味混乱规则",
@@ -719,7 +725,10 @@
     "goFishFishesAgainFormat": "%1$s %2$s 摸到了想要的 %3$s 并继续回合",
     "goFishBooksSuffixFormat": "%1$s 并凑齐 %2$s",
     "goFishAsksAgainFormat": "%1$s。%2$s 继续提问。",
-    "goFishNextUpFormat": "%1$s。轮到 %2$s。"
+    "goFishNextUpFormat": "%1$s。轮到 %2$s。",
+    "matchVictoryFormat": "整局胜利：%1$s（%2$d %3$s）！",
+    "matchVictorySkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Skunk（2×）！",
+    "matchVictoryDoubleSkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Double-Skunk（4×）！"
   },
   "balance": {
     "axis_luck": "运气",

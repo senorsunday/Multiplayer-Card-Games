@@ -111,14 +111,21 @@ object SeatViews {
     fun pendingMoves(table: TableMatchController): List<String> = table.pendingMirrorMoves()
 
     /** What the Hub made of a Guest's turn-code reply. */
-    class ReplyResult(val controller: TableMatchController, val error: String?)
+    class ReplyResult(
+        val controller: TableMatchController,
+        val error: String?,
+        /** True when the reply opened a follow-up choice for the same Seat and needs another turn-code exchange. */
+        val awaitingChoice: Boolean = false,
+        /** True when the reply succeeded and passed the turn or ended the deal. */
+        val turnCompleted: Boolean = error == null && !awaitingChoice
+    )
 
     /**
      * Plays a Guest's turn-code [reply] for [seatIndex] on the Hub's [controller], all or nothing.
      * The reply must answer this exact Deal and position and hold only that Seat's moves.
      */
     fun applyReply(controller: TableMatchController, reply: MessageTurnCodec.TurnPacket, seatIndex: Int): ReplyResult {
-        fun fail(why: String) = ReplyResult(controller, why)
+        fun fail(why: String) = ReplyResult(controller, why, awaitingChoice = false, turnCompleted = false)
         if (reply.view != null) return fail("That's a turn code for a Guest, not a reply.")
         if (reply.matchId != controller.matchId) return fail("That turn code is for a different Match.")
         if (reply.dealNumber != controller.dealNumber) return fail("That turn code is for a different Deal.")
@@ -131,6 +138,10 @@ object SeatViews {
         if (parsed.any { it == null || it.seat != seatIndex }) return fail("That reply contains moves for other Seats.")
         if (parsed.any { it!!.isNextDeal }) return fail("A reply can't start the next Deal.")
         val result = TableMatchController.applyAllOrNothing(controller, reply.actions)
-        return ReplyResult(result.controller, if (result.applied) null else "A move in that reply isn't legal here.")
+        if (!result.applied) return ReplyResult(result.controller, "A move in that reply isn't legal here.", awaitingChoice = false, turnCompleted = false)
+        val awaitingChoice = result.controller.pendingChoiceSeatIndex() == seatIndex
+        val turnCompleted = !awaitingChoice &&
+            (result.controller.isDealComplete() || result.controller.snapshot().activeSeatIndex != seatIndex)
+        return ReplyResult(result.controller, error = null, awaitingChoice = awaitingChoice, turnCompleted = turnCompleted)
     }
 }
