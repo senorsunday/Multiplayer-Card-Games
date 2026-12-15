@@ -244,7 +244,6 @@ class TableMatchController(
     val peerDebtLedger: MutableMap<Pair<Int, Int>, Long> = linkedMapOf()
     var matchChampionSeat: Int? = null
         private set
-
     private data class MatchVictoryRecord(
         val winnerSeatIndex: Int? = null,
         val winnerTeamName: String? = null,
@@ -256,6 +255,22 @@ class TableMatchController(
     private var matchVictory: MatchVictoryRecord? = null
     val matchTargetWinnerHeadline: String?
         get() = matchVictory?.let { formatMatchVictory(it, localeTag) }
+
+    /** True when lower cumulative scores win (e.g. Hearts penalty avoidance and Golf). */
+    val isLowerScoreBetter: Boolean
+        get() {
+            if (heartsPassState != null || trickState != null || trickBiddingState != null) {
+                return ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
+            }
+            if (golfState != null) return true
+            if (!isSeatViewMirror) return false
+            val engine = TableEngineRouting.engineFor(preset, ruleset)
+            return (ruleset.familyId == TrickTakingEngine.FAMILY_ID &&
+                ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name) ||
+                (ruleset.familyId == MemoryGridEngine.FAMILY_ID &&
+                    engine != TableEngine.THIRTY_ONE &&
+                    engine != TableEngine.CUCKOO)
+        }
     private var dealStartChipStacks: Map<Int, Long> = seatChipStacks.toMap()
 
     private sealed class LogArg {
@@ -3752,8 +3767,7 @@ class TableMatchController(
                 warState != null || ratscrewState != null || cheatState != null || ninetyNineState != null -> "wins"
             else -> "pts"
         }
-        val lowerIsBetter = (trickState != null && ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name) ||
-            golfState != null
+        val lowerIsBetter = isLowerScoreBetter
 
         // Check Target-Score Match Victory (Cribbage 121, Spades 500, Hearts 100, Euchre 10, Gin 100, Truco 15)
         val target = computeTargetMatchScore()

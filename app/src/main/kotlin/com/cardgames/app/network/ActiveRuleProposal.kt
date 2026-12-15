@@ -10,5 +10,8 @@ data class ActiveRuleProposal(
     val proposedByPeerId: String,
     val proposedByName: String,
     val votes: Map<String, Boolean> = emptyMap(),
-    val approved: Boolean? = null
+    val approved: Boolean? = null,
+    val matchId: String = "",
+    val digestHex: String = "",
+    val voteRevisions: Map<String, Int> = emptyMap()
 )

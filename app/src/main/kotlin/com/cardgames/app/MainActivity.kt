@@ -511,6 +511,7 @@ class MainActivity : ComponentActivity() {
                                     onToggleReady = { viewModel.toggleLobbyReady() },
                                     onClaimSeat = { sIdx -> viewModel.claimLobbySeat(sIdx) },
                                     onBroadcastPreview = { pid, rs, sc -> viewModel.broadcastLobbyPreview(pid, rs, sc) },
+                                    onSeatCountChanged = { sc -> viewModel.setActiveLobbySeatCount(sc) },
                                     webHostRunning = state.webHostRunning,
                                     webHostUrl = state.webHostUrl,
                                     webHostPlayers = state.webHostPlayers,
@@ -793,7 +794,15 @@ class MainActivity : ComponentActivity() {
                                         value = query,
                                         onValueChange = { query = it },
                                         singleLine = true,
-                                        label = { Text(appStrings.searchPlaceholder) },
+                                        label = {
+                                            Text(
+                                                GameplayLocalization.formatPattern(
+                                                    appStrings.searchPlaceholder,
+                                                    loc,
+                                                    allPresets.size
+                                                )
+                                            )
+                                        },
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     LazyColumn(

@@ -190,21 +190,24 @@ class NewFeaturesAndUiAccessibilityTest {
     @Test
     fun endToEndP2pSpectatorReadyChecksDropInVotingResyncAndSwitchGame() {
         val hub = InMemoryTransportHub()
-        val hostProfile = PlayerProfile("HostAlice", 0xFF1B4332L, "host-key", "host-priv")
-        val guestProfile = PlayerProfile("GuestBob", 0xFF1E3A8AL, "guest-key", "guest-priv")
-        val specProfile = PlayerProfile("SpecEve", 0xFF7C2D12L, "spec-key", "spec-priv")
+        val hostProfile = com.cardgames.core.crypto.Ed25519.createProfile("HostAlice")
+        val hostKey = hostProfile.publicKeyHex
+        val guestProfile = com.cardgames.core.crypto.Ed25519.createProfile("GuestBob")
+        val guestKey = guestProfile.publicKeyHex
+        val specProfile = com.cardgames.core.crypto.Ed25519.createProfile("SpecEve")
+        val specKey = specProfile.publicKeyHex
 
-        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport("host-key"))
-        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport("guest-key"))
-        val specCoord = MultiplayerSessionCoordinator(specProfile, hub.createTransport("spec-key"))
+        val hostCoord = MultiplayerSessionCoordinator(hostProfile, hub.createTransport(hostKey))
+        val guestCoord = MultiplayerSessionCoordinator(guestProfile, hub.createTransport(guestKey))
+        val specCoord = MultiplayerSessionCoordinator(specProfile, hub.createTransport(specKey))
 
         val spades = registry.getPreset("spades")!!
         val dropInRules = spades.defaultRuleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false)
 
         // 1. Host opens room & guest + spectator join (#55, #60)
         val roomCode = hostCoord.hostRoom(spades, dropInRules, expectedSeatCount = 4, transportKind = TransportChannelKind.INTERNET_WEBRTC)
-        guestCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = false)
-        specCoord.joinRoom(roomCode, hostPeerId = "host-key", asSpectator = true)
+        guestCoord.joinRoom(roomCode, hostPeerId = hostKey, asSpectator = false)
+        specCoord.joinRoom(roomCode, hostPeerId = hostKey, asSpectator = true)
 
         assertEquals(2, hostCoord.roomState.value.connectedPeers.size)
         assertEquals(1, hostCoord.roomState.value.spectators.size)
@@ -212,8 +215,8 @@ class NewFeaturesAndUiAccessibilityTest {
 
         // 2. Interactive pre-game Ready Check & Seat Claim (#60)
         guestCoord.setLocalReady(ready = true, claimedSeatIndex = 2)
-        assertTrue("guest-key" in hostCoord.roomState.value.readyPeers)
-        assertEquals("guest-key", hostCoord.roomState.value.claimedSeats[2])
+        assertTrue(guestKey in hostCoord.roomState.value.readyPeers)
+        assertEquals(guestKey, hostCoord.roomState.value.claimedSeats[2])
 
         // 3. Start match & verify Spectator sees spectators list without taking a seat (#55)
         var guestSynced: TableMessage.LobbySync? = null
@@ -221,9 +224,9 @@ class NewFeaturesAndUiAccessibilityTest {
         guestCoord.onLobbySynced = { guestSynced = it }
         specCoord.onLobbySynced = { specSynced = it }
         val seats = listOf(
-            Seat(0, "host-key", "HostAlice", isAi = false),
+            Seat(0, hostKey, "HostAlice", isAi = false),
             Seat(1, "ai-1", "Bot1", isAi = true),
-            Seat(2, "guest-key", "GuestBob", isAi = false),
+            Seat(2, guestKey, "GuestBob", isAi = false),
             Seat(3, "ai-3", "Bot3", isAi = true)
         )
         hostCoord.broadcastLobbyStart("match-1", spades, dropInRules, seats)
@@ -234,15 +237,15 @@ class NewFeaturesAndUiAccessibilityTest {
 
         // 4. Drop-In Between-Deal House Rule Proposal & Majority Vote (#55)
         var approvedRule: Pair<String, String>? = null
-        hostCoord.onRuleProposalApproved = { k, v -> approvedRule = k to v }
+        hostCoord.onRuleProposalApproved = { _, k, v -> approvedRule = k to v }
         val propId = hostCoord.proposeHouseRule("targetScore", "300")
         guestCoord.voteHouseRule(propId, approve = true)
         assertEquals("targetScore" to "300", approvedRule)
 
         // 5. Mid-game Disconnect, Temporary Bot Hold & ResyncState Recovery (#59)
         val controller = TableMatchController("match-1", spades, dropInRules, PlayMode.WEBRTC_P2P, seats)
-        hostCoord.markPeerDisconnected("guest-key", seatIndex = 2, matchId = "match-1")
-        assertTrue("guest-key" in hostCoord.roomState.value.disconnectedPeerIds)
+        hostCoord.markPeerDisconnected(guestKey, seatIndex = 2, matchId = "match-1")
+        assertTrue(guestKey in hostCoord.roomState.value.disconnectedPeerIds)
         assertTrue(2 in guestCoord.roomState.value.botHeldSeats)
 
         var receivedResync: TableMessage.ResyncState? = null
