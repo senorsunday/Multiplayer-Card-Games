@@ -35,7 +35,7 @@ val sharedAppUiFiles = listOf(
     "BrowseFilterState.kt",
 )
 
-val syncSharedAppUi by tasks.registering(Sync::class) {
+val syncSharedAppUi = tasks.register<Sync>("syncSharedAppUi") {
     from(rootProject.file("app/src/main/kotlin/com/cardgames/app")) {
         sharedAppUiFiles.forEach { include(it) }
     }
@@ -46,7 +46,7 @@ val syncSharedAppUi by tasks.registering(Sync::class) {
  * Files the page fetches at run time, copied from where the Android build keeps them so both
  * builds ship the very same catalog text, fonts and license texts.
  */
-val syncWebStaticAssets by tasks.registering(Sync::class) {
+val syncWebStaticAssets = tasks.register<Sync>("syncWebStaticAssets") {
     into(layout.buildDirectory.dir("generated/webStatic"))
     from(rootProject.file("core/src/commonMain/resources/catalog")) { into("catalog") }
     from(rootProject.file("app/src/main/res/font")) {
@@ -111,7 +111,7 @@ kotlin {
  * app can download a checked copy and serve it to browser guests with no internet. Source maps are
  * left out because the Pages workflow deletes them before publishing.
  */
-val writeOfflineManifest by tasks.registering {
+val writeOfflineManifest = tasks.register("writeOfflineManifest") {
     val distDir = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
     doLast {
         val root = distDir.get().asFile
