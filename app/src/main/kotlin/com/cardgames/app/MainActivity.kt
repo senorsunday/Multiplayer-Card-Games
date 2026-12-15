@@ -338,6 +338,8 @@ class MainActivity : ComponentActivity() {
                                     onSubmitJoinCode = submitJoinWithPermission,
                                     onLeaveActiveRoom = { viewModel.leaveP2pRoom() },
                                     onResumePausedMatch = { viewModel.resumePausedMatch(it) },
+                                    pausedMatchRestoreError = state.pausedMatchRestoreError,
+                                    onDismissPausedMatchRestoreError = { viewModel.clearPausedMatchRestoreError() },
                                     onDeletePausedMatch = { viewModel.deletePausedMatch(it) },
                                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                                     onSelectPreset = { preset, rs, mode -> viewModel.openLobby(preset, rs, mode) },
@@ -1371,6 +1373,21 @@ class MainActivity : ComponentActivity() {
                             text = { Text(activeStorageNotice) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearStorageNotice() }) {
+                                    Text("OK")
+                                }
+                            }
+                        )
+                    }
+
+                    val activeRestoreError = state.pausedMatchRestoreError
+                    if (activeRestoreError != null && !(state.screen == AppScreen.Home && state.activeTab == HomeTab.PLAY)) {
+                        AlertDialog(
+                            modifier = Modifier.keyboardFocusRing(),
+                            onDismissRequest = { viewModel.clearPausedMatchRestoreError() },
+                            title = { Text("Could Not Resume Match") },
+                            text = { Text(activeRestoreError) },
+                            confirmButton = {
+                                Button(onClick = { viewModel.clearPausedMatchRestoreError() }) {
                                     Text("OK")
                                 }
                             }

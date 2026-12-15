@@ -293,6 +293,61 @@ object FishingEngine {
         return res
     }
 
+    /**
+     * Returns every distinct legal table-capture subset for playing [handCard] in the current [state].
+     * Returns an empty list when no capture is possible or the capture is automatic/deterministic
+     * (such as Pişti, Basra sweepers, Ace sweeps, Ronda chains, or Hanafuda 3-of-a-month sweeps).
+     */
+    fun legalCaptureOptions(state: FishingDealState, seatIndex: Int, handCard: Card): List<List<Card>> {
+        val pool = state.tablePool
+        if (pool.isEmpty()) return emptyList()
+        val isHanafuda = state.ruleset.deckSystemId == DeckSystemIds.HANAFUDA_48
+        if (isHanafuda) {
+            val handMatches = pool.filter { it.rank == handCard.rank }
+            return when {
+                handMatches.size >= 3 -> listOf(handMatches)
+                handMatches.isNotEmpty() -> handMatches.map { listOf(it) }
+                else -> emptyList()
+            }
+        }
+        val presetId = state.ruleset.presetId
+        val targetSum = state.ruleset.intRule("captureTargetSum", 0)
+        val aceSweeps = state.ruleset.boolRule("aceSweepsTable", false)
+        if (presetId == "pisti") return emptyList()
+        if (presetId == "basra" && isBasraUniversalSweeper(handCard)) return emptyList()
+        if (aceSweeps && (handCard.rank == 1 || handCard.rank == 14)) return emptyList()
+        if (presetId == "ronda") return emptyList()
+        if (presetId == "casita-robada") {
+            val hasRivalBundle = state.ruleset.boolRule("stealOpponentBundle", true) &&
+                (1 until state.seatCount).any { off ->
+                    val other = (seatIndex + off) % state.seatCount
+                    state.captured[other]?.lastOrNull()?.rank == handCard.rank
+                }
+            if (hasRivalBundle) return emptyList()
+            return pool.filter { it.rank == handCard.rank }.map { listOf(it) }
+        }
+        if (handCard.suit == "JOKER" &&
+            ((presetId == "elewenjewe" && state.ruleset.boolRule("ipalemoJokerSweep", true)) ||
+                (presetId == "zwickern" && state.ruleset.boolRule("jokersWildCapture", true)))
+        ) {
+            return if (presetId == "elewenjewe") listOf(pool.toList()) else pool.map { listOf(it) }
+        }
+        val raw = when {
+            presetId == "escoba" || targetSum == 15 -> findEscobaSum15Captures(handCard, pool)
+            presetId == "pasur" || targetSum == 11 -> findPasurCaptures(handCard, pool)
+            presetId == "tablanette" -> findValuedCaptureOptions(handCard, pool, ::tablanetteCaptureValues)
+            presetId == "royal-casino" -> findValuedCaptureOptions(handCard, pool, ::royalCasinoCaptureValues)
+            presetId == "totit" && state.turnsTaken < state.seatCount ->
+                pool.filter { it.rank == handCard.rank && it.suit == handCard.suit }.map { listOf(it) }
+            else -> findScopaCaptureOptions(handCard, pool)
+        }
+        val unique = LinkedHashMap<Set<Int>, List<Card>>()
+        for (opt in raw) {
+            unique.getOrPut(opt.map { it.id }.toSet()) { opt }
+        }
+        return unique.values.toList()
+    }
+
     fun playTurn(
         state: FishingDealState,
         seatIndex: Int,

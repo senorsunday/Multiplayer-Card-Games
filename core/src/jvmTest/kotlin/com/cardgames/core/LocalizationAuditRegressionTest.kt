@@ -226,6 +226,17 @@ class LocalizationAuditRegressionTest {
                             "Unresolved % specifier in $lang:$sectionName.$key -> '$formatted'",
                             specRegex.containsMatchIn(formatted)
                         )
+                        val portable = com.cardgames.core.platform.MiniFormat.format(value, args)
+                        assertFalse(
+                            "Unresolved % specifier via MiniFormat in $lang:$sectionName.$key -> '$portable'",
+                            specRegex.containsMatchIn(portable)
+                        )
+                    } else {
+                        val portable = com.cardgames.core.platform.MiniFormat.format(value, emptyArray())
+                        assertFalse(
+                            "Unexpected % specifier via MiniFormat in $lang:$sectionName.$key -> '$portable'",
+                            specRegex.containsMatchIn(portable)
+                        )
                     }
                 }
             }
@@ -255,18 +266,29 @@ class LocalizationAuditRegressionTest {
         for (loc in allLocales) {
             val lang = loc.code
             val bundle = CatalogLocalizationRegistry.loadBundle(lang)
+            assertEquals("Loaded wrong locale bundle for $lang", lang, bundle.locale)
             assertTrue("Missing facet maps in catalog/i18n/$lang.json", bundle.facets.keys.containsAll(requiredFacets))
 
-            // Every sessionLength bucket must have a distinct localized label (no duplicate Spanish "Larga")
-            val sessionLabels = EstimatedDuration.entries.map {
-                CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.SESSION_LENGTH, it.label, lang)
+            // Read directly from bundle.facets (before resolveFacetValue's English fallback applies)
+            val sessionFacet = requireNotNull(bundle.facets[CatalogFacets.SESSION_LENGTH]) {
+                "Missing sessionLength facet map in catalog/i18n/$lang.json"
+            }
+            val sessionLabels = EstimatedDuration.entries.map { entry ->
+                val raw = sessionFacet[entry.label]
+                assertTrue(
+                    "Missing or blank sessionLength label '${entry.label}' in catalog/i18n/$lang.json",
+                    !raw.isNullOrBlank()
+                )
+                raw!!
             }
             assertEquals("Duplicate sessionLength facet labels in $lang: $sessionLabels", sessionLabels.size, sessionLabels.toSet().size)
 
-            // Every minAge tier resolves cleanly
+            val minAgeFacet = requireNotNull(bundle.facets[CatalogFacets.MIN_AGE]) {
+                "Missing minAge facet map in catalog/i18n/$lang.json"
+            }
             for (age in SuggestedMinAge.orderedLabels) {
-                val resolved = CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.MIN_AGE, age, lang)
-                assertTrue("Blank minAge $age in $lang", resolved.isNotBlank())
+                val raw = minAgeFacet[age]
+                assertTrue("Missing or blank minAge '$age' in catalog/i18n/$lang.json", !raw.isNullOrBlank())
             }
         }
 

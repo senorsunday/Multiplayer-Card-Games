@@ -1275,10 +1275,10 @@ object SheddingClimbingFamily : GameFamilyEngine {
             setOf("crazy-eights", "switch-last-card", "color-shift")
         ),
         sheddingPreset(
-            "mao", "Mao (Secret-Rule Shedding)", "Cult-favorite party shedding game where each round adds a secret House Rule that players must deduce through penalty cards!",
-            DeckSystemIds.FRENCH_52, 3, 10, setOf(5, 6), "Global", setOf("Free-for-All"), setOf("Wild Cards", "Bluffing"),
-            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11", "secretRuleMode" to "true"),
-            "Empty your Hand first without breaking the Dealer's hidden rules!", "Match suit or rank cleanly; breaking an unspoken rule earns a penalty card with a one-line clue.", "Round winner invents one new secret House Rule for the next Deal!",
+            "mao", "Mao (Secret-Rule Shedding)", "Fast-paced 3–10 player matching-shedding table (simplified rules: plays Crazy Eights / Mau-Mau suit-or-rank matching with wild Jacks).",
+            DeckSystemIds.FRENCH_52, 3, 10, setOf(5, 6), "Global", setOf("Free-for-All"), setOf("Wild Cards"),
+            mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11"),
+            "Empty your Hand first by matching suit or rank, or playing a wild Jack!", "Play a card matching the top suit or rank (or a wild Jack to pick the suit), or draw from the stock.", "First player to empty their Hand wins the Deal.",
             setOf("crazy-eights", "mau-mau")
         ),
         sheddingPreset(

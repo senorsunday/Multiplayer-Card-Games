@@ -937,7 +937,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumHistories(): Map<String, G
     "dam-cameroon" to GameHistoryAndLore(
         originPeriod = "20th century (traditional Cameroonian social quartet-exchange card game)",
         originRegion = "Cameroon (Central & West Africa)",
-        history = "Dam is a cherished Cameroonian draw-and-discard exchange game documented on Pagat.com's national Cameroon archive—played counter-clockwise with a 54-card pack (two Jokers wild!) as players sculpt 10-card hands into three complete 4-of-a-kind sets!",
+        history = "Dam is a cherished Cameroonian draw-and-discard exchange game documented on Pagat.com's national Cameroon archive—played counter-clockwise with a 54-card pack (two Jokers wild!) as players grow 10-card starting hands to 12 cards via optional no-discard stock draws to form three complete 4-of-a-kind sets!",
         funFacts = listOf(
                 "Dam is a vibrant contemporary card game from Cameroon and Central Africa, played energetically in neighborhood courtyards and university lounges.",
                 "Like Ghanaian Spar and Kenyan Kadi, it shows how African players transformed the classic 52-card deck into fast, expressive regional traditions."

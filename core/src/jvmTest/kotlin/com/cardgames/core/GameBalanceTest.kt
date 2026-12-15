@@ -332,11 +332,16 @@ class GameBalanceTest {
         }
         val ctrl = TableMatchController("r$seed", whist, ruled, PlayMode.SOLO_AI, seats, Random(seed), explicitInitialSeed = seed)
         ctrl.localeTag = "fr"
-        val log = ctrl.snapshot(defaultViewerSeat = 0).recentLog
-        val starts = log.filter { it.startsWith("Deal #1 started") }
-        assertEquals(1, starts.size)
-        val trump = ctrl.snapshot(defaultViewerSeat = 0).activeTrumpSuit ?: "None"
-        assertTrue("${starts.single()} should name trump $trump", starts.single().contains("trump=$trump"))
+        val frSnap = ctrl.snapshot(defaultViewerSeat = 0)
+        val log = frSnap.recentLog
+        val enLog = ctrl.snapshot(defaultViewerSeat = 0, localeTag = "en").recentLog
+        val enStarts = enLog.filter { it.startsWith("Deal #1 started") }
+        assertEquals(1, enStarts.size)
+        val trump = frSnap.activeTrumpSuit ?: "None"
+        val frTrump = GameplayLocalization.suitName(trump, "fr")
+        val frStart = log.first()
+        assertNotEquals("Deal start log must localize to French", enStarts.single(), frStart)
+        assertTrue("$frStart should name French trump $frTrump", frStart.contains(frTrump))
         val redealLine = log.last { it.contains("×") }
         assertTrue(redealLine, redealLine.startsWith("Main sans espoir"))
         assertFalse(log.any { it.contains('\u0000') })

@@ -76,7 +76,9 @@ fun PlayHomeScreen(
     onSelectPreset: (PresetMetadata, Ruleset) -> Unit,
     onOpenTutorial: (PresetMetadata, Ruleset) -> Unit,
     onOpenGlossary: () -> Unit,
-    onToggleFavorite: (String) -> Unit
+    onToggleFavorite: (String) -> Unit,
+    pausedMatchRestoreError: String? = null,
+    onDismissPausedMatchRestoreError: () -> Unit = {}
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -148,6 +150,14 @@ fun PlayHomeScreen(
                             activeLocaleLabel = activeLocale.nativeLabel,
                             onOpenLanguagePicker = onOpenLanguagePicker
                         )
+                    }
+                    if (pausedMatchRestoreError != null) {
+                        item(key = "restore-error") {
+                            PausedMatchRestoreErrorBanner(
+                                message = pausedMatchRestoreError,
+                                onDismiss = onDismissPausedMatchRestoreError
+                            )
+                        }
                     }
                     item(key = "hero") {
                         if (sortedPaused.isNotEmpty()) {
@@ -263,6 +273,15 @@ fun PlayHomeScreen(
                         activeLocaleLabel = activeLocale.nativeLabel,
                         onOpenLanguagePicker = onOpenLanguagePicker
                     )
+                }
+
+                if (pausedMatchRestoreError != null) {
+                    item(key = "restore-error") {
+                        PausedMatchRestoreErrorBanner(
+                            message = pausedMatchRestoreError,
+                            onDismiss = onDismissPausedMatchRestoreError
+                        )
+                    }
                 }
 
                 item(key = "hero") {
@@ -495,6 +514,45 @@ private fun GreetingRow(
                 label = { Text(activeLocaleLabel) },
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun PausedMatchRestoreErrorBanner(
+    message: String,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            ) {
+                Text(
+                    text = strings.close,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

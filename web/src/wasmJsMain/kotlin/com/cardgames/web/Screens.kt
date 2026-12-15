@@ -757,7 +757,15 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
             }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
-            CodeBlock("Your turn is done. Send this reply to ${turnGuest.packet.senderName}", remember(session.tick) { turnGuest.replyCode() })
+            val heading = when (turnGuest.replyStatus) {
+                TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP ->
+                    "Send this reply to ${turnGuest.packet.senderName}, then open their next code to finish your turn"
+                TableMatchController.MirrorReplyStatus.UNKNOWN ->
+                    "Reply ready — send this reply to ${turnGuest.packet.senderName} and open their next code if a follow-up choice is needed"
+                TableMatchController.MirrorReplyStatus.TURN_DONE ->
+                    "Your turn is done. Send this reply to ${turnGuest.packet.senderName}"
+            }
+            CodeBlock(heading, remember(session.tick) { turnGuest.replyCode() })
         }
         Box(Modifier.weight(1f)) {
             AdaptiveTableScreen(
@@ -900,6 +908,7 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                 }
                 refusal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 hub.joinNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                hub.turnReplyNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
                     Text("Connection log", fontWeight = FontWeight.Bold)

@@ -23,7 +23,36 @@ data class PausedMatchSnapshot(
     /** Spades sandbags each team carried into the paused deal (team index -> bags). */
     val spadesBagsByTeam: Map<Int, Int> = emptyMap(),
     /** Play-Chip loans owed at the start of the paused deal; the replay re-adds the deal's own. */
-    val loans: LoanBalances = LoanBalances()
+    val loans: LoanBalances = LoanBalances(),
+    /** Cumulative scores at the start of the paused deal (seatIndex -> score), so replay uses exact pre-deal scores. */
+    val dealStartScoresBySeat: Map<Int, Int> = emptyMap(),
+    /** Pre-deal Compendium dealer and remaining contract pools so replay restores Seat 1+ dealer deals cleanly. */
+    val compendiumState: CompendiumRestoreState? = null,
+    /** Highest turn-code sequence number sent or accepted by this Hub, preserved across restarts. */
+    val turnSequenceHighWaterMark: Int = 0,
+    /** Last accepted non-committing turn-code reply guard at the paused position, preserved across restarts. */
+    val acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
+)
+
+/**
+ * Guard for the latest accepted non-committing turn-code reply at a deal/position/seat,
+ * persisted across pause/resume so delayed older replies cannot reopen canceled choices.
+ */
+data class AcceptedTurnReplyGuard(
+    val dealNumber: Int,
+    val actionCount: Int,
+    val seatIndex: Int,
+    val turnSequence: Int
+)
+
+/**
+ * Pre-deal Compendium state carried in snapshots and resyncs so replaying a deal starts from the
+ * exact active dealer, completed-deal count, and remaining contract pools.
+ */
+data class CompendiumRestoreState(
+    val activeDealerSeat: Int = 0,
+    val completedDeals: Int = 0,
+    val availableContractIdsPerDealer: Map<Int, List<String>> = emptyMap()
 )
 
 /**

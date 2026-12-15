@@ -4,6 +4,8 @@ import com.cardgames.core.platform.ByteArrayOutputStream
 import com.cardgames.core.crypto.*
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
+import com.cardgames.core.storage.AcceptedTurnReplyGuard
+import com.cardgames.core.storage.CompendiumRestoreState
 import com.cardgames.core.storage.PausedMatchSnapshot
 
 /**
@@ -416,6 +418,13 @@ object TableMessageProtobufCodec {
                     }
                 }
                 writeLoans(13, message.loans)
+                for ((k, v) in message.dealStartScoresBySeat) {
+                    writeMessage(14) {
+                        writeInt32(1, k, writeDefault = true)
+                        writeSInt32(2, v, writeDefault = true)
+                    }
+                }
+                message.compendiumState?.let { writeCompendiumState(15, it) }
             }
             is TableMessage.SeatBotTakeover -> writeMessage(24) {
                 writeString(1, message.matchId)
@@ -1089,6 +1098,8 @@ object TableMessageProtobufCodec {
         val ledger = mutableListOf<DealScoreEntry>()
         val bags = linkedMapOf<Int, Int>()
         val loans = LoanReader()
+        val dealStartScores = linkedMapOf<Int, Int>()
+        var compendiumState: CompendiumRestoreState? = null
         while (r.hasMore()) {
             val tag = r.readTag()
             val wire = tag and 0x07
@@ -1203,6 +1214,21 @@ object TableMessageProtobufCodec {
                     if (k in 0..1) bags[k] = v.coerceIn(0, 9)
                 }
                 13 -> loans.read(r.readSubReader())
+                14 -> {
+                    val sub = r.readSubReader()
+                    var k = 0
+                    var v = 0
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> k = sub.readInt32()
+                            2 -> v = sub.readSInt32()
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    if (dealStartScores.size < MAX_PROTO_SEATS || dealStartScores.containsKey(k)) dealStartScores[k] = v
+                }
+                15 -> compendiumState = readCompendiumState(r.readSubReader())
                 else -> r.skipField(wire)
             }
         }
@@ -1219,7 +1245,60 @@ object TableMessageProtobufCodec {
             botHeldSeats = botHeld.toSet(),
             dealScoreLedger = ledger,
             spadesBagsByTeam = bags,
-            loans = loans.build()
+            loans = loans.build(),
+            dealStartScoresBySeat = dealStartScores,
+            compendiumState = compendiumState
+        )
+    }
+
+    internal fun ProtoWriter.writeCompendiumState(fieldNumber: Int, state: CompendiumRestoreState) {
+        writeMessage(fieldNumber) {
+            writeInt32(1, state.activeDealerSeat, writeDefault = true)
+            writeInt32(2, state.completedDeals, writeDefault = true)
+            for ((seat, contracts) in state.availableContractIdsPerDealer) {
+                writeMessage(3) {
+                    writeInt32(1, seat, writeDefault = true)
+                    for (id in contracts) writeString(2, id, writeDefault = true)
+                }
+            }
+        }
+    }
+
+    private const val MAX_COMPENDIUM_CONTRACTS_PER_SEAT = 32
+
+    internal fun readCompendiumState(r: ProtoReader): CompendiumRestoreState {
+        var activeDealerSeat = 0
+        var completedDeals = 0
+        val pools = linkedMapOf<Int, List<String>>()
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> activeDealerSeat = r.readInt32()
+                2 -> completedDeals = r.readInt32()
+                3 -> {
+                    val sub = r.readSubReader()
+                    var seat = 0
+                    val contracts = mutableListOf<String>()
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> seat = sub.readInt32()
+                            2 -> {
+                                val id = sub.readString()
+                                if (contracts.size < MAX_COMPENDIUM_CONTRACTS_PER_SEAT) contracts += id
+                            }
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    if (pools.size < MAX_PROTO_SEATS || pools.containsKey(seat)) pools[seat] = contracts
+                }
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return CompendiumRestoreState(
+            activeDealerSeat = activeDealerSeat,
+            completedDeals = completedDeals,
+            availableContractIdsPerDealer = pools
         )
     }
 
@@ -1333,7 +1412,25 @@ object PausedMatchProtobufCodec {
                         writeInt32(2, bags, writeDefault = true)
                     }
                 }
-                with(TableMessageProtobufCodec) { writeLoans(16, m.loans) }
+                with(TableMessageProtobufCodec) {
+                    writeLoans(16, m.loans)
+                    for ((seatIdx, score) in m.dealStartScoresBySeat) {
+                        writeMessage(17) {
+                            writeInt32(1, seatIdx, writeDefault = true)
+                            writeSInt32(2, score, writeDefault = true)
+                        }
+                    }
+                    m.compendiumState?.let { writeCompendiumState(18, it) }
+                }
+                writeInt32(19, m.turnSequenceHighWaterMark)
+                m.acceptedTurnReplyGuard?.let { guard ->
+                    writeMessage(20) {
+                        writeInt32(1, guard.dealNumber, writeDefault = true)
+                        writeInt32(2, guard.actionCount, writeDefault = true)
+                        writeInt32(3, guard.seatIndex, writeDefault = true)
+                        writeSInt32(4, guard.turnSequence, writeDefault = true)
+                    }
+                }
             }
         }
     }.toByteArray()
@@ -1374,6 +1471,10 @@ object PausedMatchProtobufCodec {
         val recentEvents = mutableListOf<String>()
         val spadesBags = linkedMapOf<Int, Int>()
         val loans = TableMessageProtobufCodec.LoanReader()
+        val dealStartScores = linkedMapOf<Int, Int>()
+        var compendiumState: CompendiumRestoreState? = null
+        var turnSeqHighWater = 0
+        var acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1445,6 +1546,45 @@ object PausedMatchProtobufCodec {
                     if (k in 0..1) spadesBags[k] = v.coerceIn(0, 9)
                 }
                 16 -> loans.read(r.readSubReader())
+                17 -> {
+                    val entry = r.readSubReader()
+                    var k = 0
+                    var v = 0
+                    while (entry.hasMore()) {
+                        val et = entry.readTag()
+                        when (et ushr 3) {
+                            1 -> k = entry.readInt32()
+                            2 -> v = entry.readSInt32()
+                            else -> entry.skipField(et and 0x07)
+                        }
+                    }
+                    if (dealStartScores.size < MAX_PAUSED_SEATS || dealStartScores.containsKey(k)) dealStartScores[k] = v
+                }
+                18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
+                19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
+                20 -> {
+                    val sub = r.readSubReader()
+                    var dealNum = 0
+                    var actCount = 0
+                    var seatIdx = 0
+                    var turnSeq = 0
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> dealNum = sub.readInt32()
+                            2 -> actCount = sub.readInt32()
+                            3 -> seatIdx = sub.readInt32()
+                            4 -> turnSeq = sub.readSInt32()
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    acceptedTurnReplyGuard = AcceptedTurnReplyGuard(
+                        dealNumber = dealNum,
+                        actionCount = actCount,
+                        seatIndex = seatIdx,
+                        turnSequence = turnSeq
+                    )
+                }
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -1464,7 +1604,11 @@ object PausedMatchProtobufCodec {
             dealActionHistory = actionHistory,
             recentEvents = recentEvents,
             spadesBagsByTeam = spadesBags,
-            loans = loans.build()
+            loans = loans.build(),
+            dealStartScoresBySeat = dealStartScores,
+            compendiumState = compendiumState,
+            turnSequenceHighWaterMark = turnSeqHighWater,
+            acceptedTurnReplyGuard = acceptedTurnReplyGuard
         )
     }
 }

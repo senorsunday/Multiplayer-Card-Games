@@ -246,9 +246,13 @@ class NewFeaturesCoreTest {
         assertTrue(controller.isDealComplete())
         assertEquals(1, controller.snapshot().dealScoreLedger.size)
 
-        // Start Deal 2, take 4 actions, then export ResyncState & round-trip via TableMessageProtobufCodec
+        // Start Deal 2, complete passing and play 2 cards into Trick 1, then export ResyncState & round-trip
         controller.startNewDeal(explicitSeed = 456L)
-        repeat(4) { controller.stepAiTurnIfNeeded() }
+        repeat(6) { assertTrue("Expected AI turn to succeed on Deal 2", controller.stepAiTurnIfNeeded()) }
+        val preResyncSnap = controller.snapshot()
+        assertEquals(TablePhase.PLAYING, preResyncSnap.phase)
+        assertTrue("Deal 2 must have cards in play before resync", preResyncSnap.tableCards.isNotEmpty())
+        assertTrue("Deal 2 must have non-empty action history", controller.currentActionHistory().size >= 6)
 
         val resyncMsg = controller.exportResyncState(spectators = listOf(Spectator("spec-1", "Watcher")))
         val wireBytes = TableMessageProtobufCodec.encode(resyncMsg)
@@ -256,6 +260,7 @@ class NewFeaturesCoreTest {
         assertEquals(resyncMsg.matchId, decoded.matchId)
         assertEquals(resyncMsg.dealNumber, decoded.dealNumber)
         assertEquals(resyncMsg.dealSeed, decoded.dealSeed)
+        assertTrue("Decoded resync actionHistory must be non-empty", decoded.actionHistory.size >= 6)
         assertEquals(resyncMsg.actionHistory, decoded.actionHistory)
         assertEquals(1, decoded.spectators.size)
 
@@ -264,8 +269,10 @@ class NewFeaturesCoreTest {
         assertEquals(controller.cumulativeScores, restored.cumulativeScores)
         assertEquals(controller.snapshot().dealScoreLedger, restored.snapshot().dealScoreLedger)
         assertEquals(1, restored.snapshot().dealScoreLedger.size)
-        assertEquals(controller.snapshot().tableCards.map { it.id }, restored.snapshot().tableCards.map { it.id })
-        assertEquals(controller.snapshot().activeSeatIndex, restored.snapshot().activeSeatIndex)
+        assertEquals(TablePhase.PLAYING, restored.snapshot().phase)
+        assertEquals(decoded.actionHistory, restored.currentActionHistory())
+        assertEquals(preResyncSnap.tableCards.map { it.id }, restored.snapshot().tableCards.map { it.id })
+        assertEquals(preResyncSnap.activeSeatIndex, restored.snapshot().activeSeatIndex)
     }
 
     @Test

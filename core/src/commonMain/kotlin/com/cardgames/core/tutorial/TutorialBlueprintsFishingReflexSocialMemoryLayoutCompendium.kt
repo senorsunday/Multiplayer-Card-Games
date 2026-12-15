@@ -379,14 +379,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Flipping two unknown cards when you already saw a match on the previous turn.", "Losing track of cards flipped on opponents' turns.")
     ),
     "trash-garbage" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–6 players. Deal 10 face-down cards in two rows of 5 (slots A through 10) to each player!",
-        turnExample = "Draw a 4♠ → place it face-up in Slot 4 and flip that slot's hidden card → it's a 9♥ → place in Slot 9 and flip → King (Wild!) → keep chaining until you hit a Queen or duplicate ('Trash!')!",
-        signatureRuleTitle = "Domino Chain-Flips & Progressive 10→1 Shrink",
-        signatureRuleDetail = "Kings are WILD (fit any empty slot!), Jacks/Queens end your chain. Winning a Deal shrinks your next Deal's layout by 1 slot (10 → 9 → 8 ... → 1)!",
-        signatureExample = "Starting on Deal 10 with only Slot 1 (Ace), drawing ANY Ace or King wins the entire Match on Turn 1!",
-        scoringExample = "First player to complete their final 1-card Deal wins the Match!",
-        strategyTip = "Keep track of which numbers your opponent still needs—don't discard an Ace or 2 when they're down to their final 2 slots!",
-        commonMistakes = listOf("Forgetting you can move a Wild King later if you draw the real card for that slot!", "Forgetting Aces fill Slot 1.")
+        setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
+        turnExample = "Tap any slot in your 2×5 grid to swap it with the top stock card, take the top discard (which automatically replaces your highest-valued revealed card), or draw and discard the top stock card.",
+        signatureRuleTitle = "2×5 Ten-Card Hidden Grid Swaps",
+        signatureRuleDetail = "This simplified table plays Golf-style grid rules across 10 slots: start with 2 cards revealed, swap stock cards into any slot (or take the top discard onto your highest revealed card), and pair matching ranks vertically to cancel columns to 0.",
+        signatureExample = "Take a King (0 pts) from the discard pile to replace an unpaired face-up Queen (10 pts), cutting 10 points from your grid in one turn without breaking a zero-point matching column!",
+        scoringExample = "When a player reveals all 10 grid slots, each other player gets one final turn before everyone flips their remaining hidden cards and scores are compared; lowest total wins (K=0, A=1, 2–10=face, J/Q=10) and any vertical column of matching ranks cancels to 0 points.",
+        strategyTip = "Prioritize replacing unpaired high face-up cards (10s, Jacks, Queens) with Kings, Aces, and low numbers—or pair a high card vertically to cancel the entire column to 0!",
+        commonMistakes = listOf("Discarding a King or Ace when opponents can immediately grab it off the discard pile.", "Breaking a vertical matching pair that already scores 0 points.")
     ),
 
     // --- Layout, Connecting & Adding (7) ---
@@ -936,14 +936,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Confusing Ace for the highest card (Ace = 1 is the WORST card in the deck—swap it immediately!).", "Trying to swap with a neighbor who flips a King (Kings are immune to swaps!).")
     ),
     "dam-cameroon" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack (52 + 2 wild Jokers!) for 2–4 players: deal 10 cards each, stack the rest face-down as Stock, and play COUNTER-CLOCKWISE!",
-        turnExample = "You hold three 8s, three Kings, two 5s, a Joker, and 3♣. Seat 2 discards 8♦—you snatch it, drop 3♣, and now sit 1 card away from three full 4-of-a-kind quartets!",
+        setupDetail = "54-card pack (52 + 2 wild Jokers!) for 2 or 4 players: deal 10 cards each, stack the rest face-down as Stock, and play COUNTER-CLOCKWISE—grow your hand to 12 cards by declaring 'no discard' on Stock draws so you can hold three 4-of-a-kind quartets!",
+        turnExample = "Starting from 10 cards, you kept two Stock draws without discarding to reach 12 cards: four 8s, three Kings, three 5s, a Joker, and 3♣. Seat 2 discards K♦—you take K♦, drop 3♣, and complete all three 4-of-a-kind quartets (four 8s, four Kings, and three 5s + Joker)!",
         signatureRuleTitle = "Counter-Clockwise Exchange: Build Three 4-of-a-Kind Quartets with Wild Jokers!",
-        signatureRuleDetail = "On your turn (moving counter-clockwise!): take the previous player's fresh discard + discard 1 card, OR draw the top Stock card (keeping/discarding cleanly). Jokers substitute for ANY rank—first player to complete THREE 4-of-a-kind quartets wins the Deal (+1 pt)!",
-        signatureExample = "Drawing the second wild Joker from the Stock completes both your 2nd and 3rd quartets at once—locking in a clean +1 toward the 12-point Match!",
+        signatureRuleDetail = "On your turn (moving counter-clockwise!): either take the previous player's discard and discard 1 card (keeping your hand size), OR draw the top Stock card and either discard 1 card or declare 'not discarding' to grow your hand from 10 up to 12 cards. Jokers substitute for ANY rank—first player to hold THREE 4-of-a-kind quartets (12 cards) wins the Deal (+1 pt)!",
+        signatureExample = "Holding 11 cards (four 8s, four Kings, and three 5s), you draw the wild Joker from Stock and declare 'no discard'—reaching 12 cards and completing your 3rd quartet on the spot for +1 toward the 12-point Match!",
         scoringExample = "Winner of each Deal scores +1 point; first player to 12 points wins the Match!",
         strategyTip = "Track which ranks opponents pick up from the discard pile so you don't accidentally feed them the 4th card of their final quartet!",
-        commonMistakes = listOf("Trying to build suit runs (Dam scores ONLY three 4-of-a-kind sets—not sequences!).", "Discarding a card right after seeing your right-hand neighbor grab that exact rank!")
+        commonMistakes = listOf("Trying to build suit runs (Dam scores ONLY three 4-of-a-kind sets—not sequences!).", "Forgetting to declare 'not discarding' on at least two Stock draws to grow your 10-card hand to 12 cards!")
     ),
     "pishe-pasha" to PresetTutorialBlueprint(
         setupDetail = "52-card pack split evenly into two 26-card face-down Stock piles for 2 players—leave center space for four shared A→K Foundations!",

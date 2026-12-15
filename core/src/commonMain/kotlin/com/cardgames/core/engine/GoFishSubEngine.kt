@@ -10,6 +10,33 @@ import com.cardgames.core.model.Ruleset
  * that asked for it out loud, which every player heard; the AI uses it the way a person would.
  * [pendingRank] is set between choosing a rank and choosing whom to ask, at tables of 3 or more.
  */
+/**
+ * Structured outcome of the last Go Fish action, used by UI and log formatters to render
+ * localized messages instead of parsing English strings.
+ */
+sealed class GoFishEvent {
+    data class HandedCards(
+        val targetSeat: Int,
+        val askerSeat: Int,
+        val count: Int,
+        val rank: Int,
+        val bookedRanks: List<Int>,
+        val nextSeat: Int?,
+        val asksAgain: Boolean
+    ) : GoFishEvent()
+
+    data class Fished(
+        val askerSeat: Int,
+        val targetSeat: Int?,
+        val wantedRank: Int?,
+        val drawnRank: Int?,
+        val stockEmpty: Boolean,
+        val luckyDraw: Boolean,
+        val goesAgain: Boolean,
+        val bookedRanks: List<Int>
+    ) : GoFishEvent()
+}
+
 data class GoFishDealState(
     val seatCount: Int,
     val hands: Map<Int, List<Card>>,
@@ -22,7 +49,8 @@ data class GoFishDealState(
     val deckRankCounts: Map<Int, Int>,
     val pendingRank: Int? = null,
     val askedBy: Map<Int, Int> = emptyMap(),
-    val lastNote: String = ""
+    val lastNote: String = "",
+    val lastEvent: GoFishEvent? = null
 ) {
     val isDealComplete: Boolean
         // With the stock gone, a lone seat holding cards has no one left to ask, and once no rank
@@ -128,7 +156,7 @@ object GoFishSubEngine {
     fun fishWithoutAsking(st: GoFishDealState, seat: Int, seatName: (Int) -> String): GoFishDealState {
         require(!st.isDealComplete && seat == st.activeSeatIndex) { "Not your turn" }
         require(askableSeats(st, seat).isEmpty()) { "Ask someone first" }
-        return fish(st, seat, wantedRank = null, prefix = "${seatName(seat)} has no one to ask", seatName = seatName)
+        return fish(st, seat, targetSeat = null, wantedRank = null, prefix = "${seatName(seat)} has no one to ask", seatName = seatName)
     }
 
     fun ask(st: GoFishDealState, seat: Int, target: Int, rank: Int, seatName: (Int) -> String): GoFishDealState {
@@ -141,7 +169,7 @@ object GoFishSubEngine {
         val asked = st.copy(pendingRank = null, askedBy = st.askedBy + (rank to seat))
         val given = asked.hands.getValue(target).filter { it.rank == rank }
         if (given.isEmpty()) {
-            return fish(asked, seat, rank, "${seatName(target)} says Go Fish! (no ${label}s)", seatName)
+            return fish(asked, seat, targetSeat = target, wantedRank = rank, prefix = "${seatName(target)} says Go Fish! (no ${label}s)", seatName = seatName)
         }
         val moved = asked.copy(
             hands = asked.hands +
@@ -149,6 +177,7 @@ object GoFishSubEngine {
                 (seat to asked.hands.getValue(seat) + given)
         )
         val booked = layDownBooks(moved, seat)
+        val addedBooks = booked.books.getValue(seat).drop(moved.books.getValue(seat).size)
         val note = "${seatName(target)} hands ${seatName(seat)} ${given.size}× $label" +
             bookNote(moved, booked, seat, seatName) + "."
         // A seat that runs dry mid-turn refills from the stock, or its turn ends.
@@ -159,16 +188,43 @@ object GoFishSubEngine {
             resolved.activeSeatIndex == seat -> " ${seatName(seat)} asks again."
             else -> " ${seatName(resolved.activeSeatIndex)} is up."
         }
-        return resolved.copy(lastNote = note + turnNote)
+        val event = GoFishEvent.HandedCards(
+            targetSeat = target,
+            askerSeat = seat,
+            count = given.size,
+            rank = rank,
+            bookedRanks = addedBooks,
+            nextSeat = if (resolved.isDealComplete) null else resolved.activeSeatIndex,
+            asksAgain = !resolved.isDealComplete && resolved.activeSeatIndex == seat
+        )
+        return resolved.copy(lastNote = note + turnNote, lastEvent = event)
     }
 
-    private fun fish(st: GoFishDealState, seat: Int, wantedRank: Int?, prefix: String, seatName: (Int) -> String): GoFishDealState {
+    private fun fish(
+        st: GoFishDealState,
+        seat: Int,
+        targetSeat: Int?,
+        wantedRank: Int?,
+        prefix: String,
+        seatName: (Int) -> String
+    ): GoFishDealState {
         if (st.stock.isEmpty()) {
-            return startTurn(st.copy(lastNote = "$prefix. The stock is empty."), next(st, seat))
+            val event = GoFishEvent.Fished(
+                askerSeat = seat,
+                targetSeat = targetSeat,
+                wantedRank = wantedRank,
+                drawnRank = null,
+                stockEmpty = true,
+                luckyDraw = false,
+                goesAgain = false,
+                bookedRanks = emptyList()
+            )
+            return startTurn(st.copy(lastNote = "$prefix. The stock is empty.", lastEvent = event), next(st, seat))
         }
         val drawn = st.stock.first()
         val drew = st.copy(stock = st.stock.drop(1), hands = st.hands + (seat to st.hands.getValue(seat) + drawn))
         val booked = layDownBooks(drew, seat)
+        val addedBooks = booked.books.getValue(seat).drop(drew.books.getValue(seat).size)
         val luck = wantedRank != null && drawn.rank == wantedRank
         val resolved = if (luck && booked.hands.getValue(seat).isNotEmpty()) booked
         else if (luck) startTurn(booked, seat)
@@ -178,7 +234,17 @@ object GoFishSubEngine {
         val note = "$prefix ${seatName(seat)} fishes" +
             (if (luck) " the ${rankLabel(drawn.rank)} they asked for" + (if (goesAgain) " and goes again" else "") else "") +
             bookNote(drew, booked, seat, seatName) + "."
-        return resolved.copy(lastNote = note)
+        val event = GoFishEvent.Fished(
+            askerSeat = seat,
+            targetSeat = targetSeat,
+            wantedRank = wantedRank,
+            drawnRank = drawn.rank,
+            stockEmpty = false,
+            luckyDraw = luck,
+            goesAgain = goesAgain,
+            bookedRanks = addedBooks
+        )
+        return resolved.copy(lastNote = note, lastEvent = event)
     }
 
     private fun next(st: GoFishDealState, seat: Int): Int = (seat + 1) % st.seatCount

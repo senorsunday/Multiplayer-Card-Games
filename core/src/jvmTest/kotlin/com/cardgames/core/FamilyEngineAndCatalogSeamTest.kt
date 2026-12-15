@@ -475,9 +475,19 @@ class FamilyEngineAndCatalogSeamTest {
         assertTrue(qr.isDark(3, 3))
         assertFalse(qr.isDark(1, 1))
 
-        val maxLenQr = QrCodeMatrix.encode("X".repeat(QrCodeMatrix.MAX_BYTE_CAPACITY))
+        // 134 byte-mode characters fill Version 6-L (41×41); uppercase alphanumeric fits even more compactly.
+        val maxLenBytes = "x".repeat(QrCodeMatrix.MAX_BYTE_CAPACITY)
+        val maxLenQr = QrCodeMatrix.encode(maxLenBytes)
         assertEquals(6, maxLenQr.version)
         assertEquals(41, maxLenQr.size)
+        assertEquals(maxLenBytes, QrCodeDecoder.decodeMatrix(maxLenQr))
+        val maxLenAlnum = "X".repeat(QrCodeMatrix.MAX_BYTE_CAPACITY)
+        val alnumQr = QrCodeMatrix.encode(maxLenAlnum)
+        assertTrue(
+            "Expected uppercase alphanumeric payload to use a smaller QR version than byte mode (${alnumQr.version} vs ${maxLenQr.version})",
+            alnumQr.version < maxLenQr.version
+        )
+        assertEquals(maxLenAlnum, QrCodeDecoder.decodeMatrix(alnumQr))
     }
 
     @Test

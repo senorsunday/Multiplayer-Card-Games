@@ -2090,8 +2090,8 @@ private fun SplitTablePlayerZone(
                 }
             }
             if (seatSnapshot.actionButtons.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (btn in seatSnapshot.actionButtons.take(2)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(seatSnapshot.actionButtons, key = { "split-${seatSnapshot.viewingSeatIndex}-${it.id}" }) { btn ->
                         FilledTonalButton(
                             onClick = { onAction(btn.id) },
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
@@ -3041,7 +3041,7 @@ private fun TabletFourSideSplitTableScreen(
                 }
                 if (seatSnap.actionButtons.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(seatSnap.actionButtons.take(4), key = { "ts-$seatIdx-${it.id}" }) { btn ->
+                        items(seatSnap.actionButtons, key = { "ts-$seatIdx-${it.id}" }) { btn ->
                             FilledTonalButton(
                                 onClick = { onTriggerSeatAction(seatIdx, btn.id) },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),

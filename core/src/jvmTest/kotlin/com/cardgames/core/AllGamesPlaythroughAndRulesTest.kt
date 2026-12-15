@@ -350,8 +350,9 @@ class AllGamesPlaythroughAndRulesTest {
                 var steps = 0
                 while (!original.isDealComplete() && steps < 1500) {
                     assertTrue("${preset.id} original stalled at step $steps", original.stepAiTurnIfNeeded())
-                    val history = original.exportPausedSnapshot(nowMs = 1_700_000_001_000L).dealActionHistory
-                    for (entry in history.drop(applied)) {
+                    val history = original.currentActionHistory()
+                    for (idx in applied until history.size) {
+                        val entry = history[idx]
                         assertTrue("${preset.id} restored rejected $entry at step $steps", restored.applySerializedAction(entry))
                     }
                     applied = history.size

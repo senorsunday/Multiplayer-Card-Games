@@ -59,7 +59,7 @@ abstract class TableSession(val profile: PlayerProfile) {
         return controller.snapshot(defaultViewerSeat = viewerSeat(), localeTag = localeTag, forceViewerSeat = forceViewer)
     }
 
-    protected fun changed() {
+    protected open fun changed() {
         tick++
     }
 
@@ -187,6 +187,39 @@ class HubSession(
     /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
     var joinNotice by mutableStateOf<String?>(null)
         private set
+    var turnReplyNotice by mutableStateOf<String?>(null)
+        private set
+    private data class PendingTurnReplyNotice(
+        val seat: Int,
+        val dealNumber: Int,
+        val actionCount: Int,
+        val awaitingChoice: Boolean,
+        val message: String
+    )
+    private var pendingTurnReplyNotice: PendingTurnReplyNotice? = null
+
+    private fun syncTurnReplyNotice() {
+        val pending = pendingTurnReplyNotice
+        if (pending == null) {
+            turnReplyNotice = null
+            return
+        }
+        val stillValid = turnCodeSeatOnTurn() == pending.seat &&
+            controller.dealNumber == pending.dealNumber &&
+            controller.currentActionCount() == pending.actionCount &&
+            (!pending.awaitingChoice || controller.pendingChoiceSeatIndex() == pending.seat)
+        if (!stillValid) {
+            pendingTurnReplyNotice = null
+            turnReplyNotice = null
+        } else {
+            turnReplyNotice = pending.message
+        }
+    }
+
+    override fun changed() {
+        syncTurnReplyNotice()
+        super.changed()
+    }
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
     val rtcOffers = linkedMapOf<Int, String>()
 
@@ -366,6 +399,7 @@ class HubSession(
         seatOwner.remove(seat) ?: return
         unprovenOwners -= seat
         joinNotice = null
+        if (pendingTurnReplyNotice?.seat == seat) pendingTurnReplyNotice = null
         relay.linkFor(seat)?.let { key ->
             // The Seat's link is going: count it as a disconnect (a hold, or the all-away pause) before
             // the binding that lets the disconnect find its Seat is gone.
@@ -445,6 +479,7 @@ class HubSession(
     private fun rebuildController(state: TableMessage.ResyncState, mode: PlayMode) {
         val rebuilt = runCatching { TableMatchController.fromResyncState(state, preset, mode) }.getOrNull() ?: return
         rebuilt.localeTag = controller.localeTag
+        rebuilt.copyPendingChoicesFrom(controller)
         // Replaying the moves can't know a handoff was already confirmed on this screen; carry it over.
         rebuilt.continueScreenViewFrom(controller, localSeats())
         controller = rebuilt
@@ -638,11 +673,13 @@ class HubSession(
         if (dealChanged || controller.dealNumber != lastDeal) {
             lastDeal = controller.dealNumber
             handle(switcher.onDealBoundary(Browser.nowMs()))
+            syncTurnReplyNotice()
             broadcastViews()
             return
         }
         // Switches that reached their Safe Point apply first, so the views sent show them.
         applyReachedSafePoints(Browser.nowMs())
+        syncTurnReplyNotice()
         broadcastViews()
     }
 
@@ -695,12 +732,17 @@ class HubSession(
      */
     fun buildTurnCode(): String? {
         val seat = turnCodeSeatOnTurn() ?: return null
+        val summary = if (controller.pendingChoiceSeatIndex() == seat) {
+            "Finish your choice: ${seatName(seat)}"
+        } else {
+            "Your turn: ${seatName(seat)}"
+        }
         val packet = MessageTurnCodec.createViewPacket(
             view = SeatViews.forSeat(controller, seat, localeTag, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false),
             presetId = controller.preset.id,
             profile = profile,
             turnSequence = turnSequence,
-            lastActionSummary = "Your turn: ${seatName(seat)}"
+            lastActionSummary = summary
         )
         return MessageTurnCodec.encode(packet)
     }
@@ -727,7 +769,25 @@ class HubSession(
         result.error?.let { return it }
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
-        turnSequence++
+        turnSequence = maxOf(turnSequence + 1, packet.turnSequence + 1)
+        pendingTurnReplyNotice = when {
+            result.awaitingChoice -> PendingTurnReplyNotice(
+                seat = seat,
+                dealNumber = controller.dealNumber,
+                actionCount = controller.currentActionCount(),
+                awaitingChoice = true,
+                message = "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
+            )
+            !result.turnCompleted -> PendingTurnReplyNotice(
+                seat = seat,
+                dealNumber = controller.dealNumber,
+                actionCount = controller.currentActionCount(),
+                awaitingChoice = false,
+                message = "${seatName(seat)} still has a move to make — send them a fresh turn code."
+            )
+            else -> null
+        }
+        syncTurnReplyNotice()
         afterChange(dealChanged = false)
         changed()
         return null
@@ -854,13 +914,33 @@ class TurnGuestSession(
 
     val turnFinished: Boolean get() = SeatViews.pendingMoves(controller).isNotEmpty()
 
+    /** Classification of whether the queued reply needs another turn-code round-trip from the Hub. */
+    val replyStatus: TableMatchController.MirrorReplyStatus get() = controller.pendingMirrorReplyStatus()
+
+    /** True when the queued reply definitely needs another turn-code round-trip from the Hub (e.g., pending choice or cancel). */
+    val replyAwaitsFollowUp: Boolean get() = replyStatus == TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP
+
     override fun submitLocal(seat: Int, apply: () -> String?): String? {
         if (seat != mySeat) return "You can only move for your own Seat."
-        if (turnFinished) return "Your turn is done. Send the reply code back."
+        if (turnFinished) {
+            return when (replyStatus) {
+                TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP ->
+                    "Send this reply code back and open the host's next code to finish your turn."
+                TableMatchController.MirrorReplyStatus.UNKNOWN ->
+                    "Reply ready. Send the reply code back to the host."
+                TableMatchController.MirrorReplyStatus.TURN_DONE ->
+                    "Your turn is done. Send the reply code back."
+            }
+        }
         return apply()
     }
 
     fun replyCode(): String {
+        val summary = if (replyAwaitsFollowUp) {
+            "${profile.displayName} sent a choice step"
+        } else {
+            "${profile.displayName} played"
+        }
         val reply = MessageTurnCodec.createReplyPacket(
             matchId = packet.matchId,
             presetId = packet.presetId,
@@ -870,7 +950,7 @@ class TurnGuestSession(
             actions = SeatViews.pendingMoves(controller),
             profile = profile,
             turnSequence = packet.turnSequence + 1,
-            lastActionSummary = "${profile.displayName} played"
+            lastActionSummary = summary
         )
         return MessageTurnCodec.encode(reply)
     }
