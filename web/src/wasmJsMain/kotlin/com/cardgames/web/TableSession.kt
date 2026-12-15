@@ -59,7 +59,7 @@ abstract class TableSession(val profile: PlayerProfile) {
         return controller.snapshot(defaultViewerSeat = viewerSeat(), localeTag = localeTag, forceViewerSeat = forceViewer)
     }
 
-    protected fun changed() {
+    protected open fun changed() {
         tick++
     }
 
@@ -189,6 +189,37 @@ class HubSession(
         private set
     var turnReplyNotice by mutableStateOf<String?>(null)
         private set
+    private data class PendingTurnReplyNotice(
+        val seat: Int,
+        val dealNumber: Int,
+        val actionCount: Int,
+        val awaitingChoice: Boolean,
+        val message: String
+    )
+    private var pendingTurnReplyNotice: PendingTurnReplyNotice? = null
+
+    private fun syncTurnReplyNotice() {
+        val pending = pendingTurnReplyNotice
+        if (pending == null) {
+            turnReplyNotice = null
+            return
+        }
+        val stillValid = turnCodeSeatOnTurn() == pending.seat &&
+            controller.dealNumber == pending.dealNumber &&
+            controller.currentActionCount() == pending.actionCount &&
+            (!pending.awaitingChoice || controller.pendingChoiceSeatIndex() == pending.seat)
+        if (!stillValid) {
+            pendingTurnReplyNotice = null
+            turnReplyNotice = null
+        } else {
+            turnReplyNotice = pending.message
+        }
+    }
+
+    override fun changed() {
+        syncTurnReplyNotice()
+        super.changed()
+    }
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
     val rtcOffers = linkedMapOf<Int, String>()
 
@@ -368,6 +399,7 @@ class HubSession(
         seatOwner.remove(seat) ?: return
         unprovenOwners -= seat
         joinNotice = null
+        if (pendingTurnReplyNotice?.seat == seat) pendingTurnReplyNotice = null
         relay.linkFor(seat)?.let { key ->
             // The Seat's link is going: count it as a disconnect (a hold, or the all-away pause) before
             // the binding that lets the disconnect find its Seat is gone.
@@ -641,11 +673,13 @@ class HubSession(
         if (dealChanged || controller.dealNumber != lastDeal) {
             lastDeal = controller.dealNumber
             handle(switcher.onDealBoundary(Browser.nowMs()))
+            syncTurnReplyNotice()
             broadcastViews()
             return
         }
         // Switches that reached their Safe Point apply first, so the views sent show them.
         applyReachedSafePoints(Browser.nowMs())
+        syncTurnReplyNotice()
         broadcastViews()
     }
 
@@ -736,13 +770,24 @@ class HubSession(
         seatOwner.getOrPut(seat) { packet.senderPeerId }
         renameSeat(seat, packet.senderName)
         turnSequence = maxOf(turnSequence + 1, packet.turnSequence + 1)
-        turnReplyNotice = when {
-            result.awaitingChoice ->
-                "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
-            !result.turnCompleted ->
-                "${seatName(seat)} still has a move to make — send them a fresh turn code."
+        pendingTurnReplyNotice = when {
+            result.awaitingChoice -> PendingTurnReplyNotice(
+                seat = seat,
+                dealNumber = controller.dealNumber,
+                actionCount = controller.currentActionCount(),
+                awaitingChoice = true,
+                message = "${seatName(seat)} needs a follow-up choice — send them a fresh turn code."
+            )
+            !result.turnCompleted -> PendingTurnReplyNotice(
+                seat = seat,
+                dealNumber = controller.dealNumber,
+                actionCount = controller.currentActionCount(),
+                awaitingChoice = false,
+                message = "${seatName(seat)} still has a move to make — send them a fresh turn code."
+            )
             else -> null
         }
+        syncTurnReplyNotice()
         afterChange(dealChanged = false)
         changed()
         return null
