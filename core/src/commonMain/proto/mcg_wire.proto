@@ -327,6 +327,14 @@ message PausedMatchSnapshotProto {
   map<int32, sint32> deal_start_scores_by_seat = 17; // cumulative scores at the start of the paused deal
   CompendiumRestoreStateProto compendium_state = 18; // pre-deal Compendium dealer & contract pools
   int32 turn_sequence_high_water_mark = 19;          // highest turn-code sequence sent/accepted by this Hub
+  AcceptedTurnReplyGuardProto accepted_turn_reply_guard = 20; // last accepted non-committing reply guard
+}
+
+message AcceptedTurnReplyGuardProto {
+  int32 deal_number = 1;
+  int32 action_count = 2;
+  int32 seat_index = 3;
+  sint32 turn_sequence = 4;
 }
 
 message PausedMatchStoreProto {

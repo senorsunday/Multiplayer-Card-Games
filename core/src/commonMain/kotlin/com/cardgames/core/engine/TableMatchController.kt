@@ -11,6 +11,7 @@ import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.storage.AcceptedTurnReplyGuard
 import com.cardgames.core.storage.CompendiumRestoreState
 import com.cardgames.core.storage.LoanBalances
 import com.cardgames.core.storage.DealReplayRecord
@@ -3467,7 +3468,15 @@ class TableMatchController(
         loans = if (usesPersistentChips()) dealStartLoans else LoanBalances(),
         dealStartScoresBySeat = exportDealStartScores(),
         compendiumState = exportCompendiumRestoreState(),
-        turnSequenceHighWaterMark = turnSequenceHighWaterMark
+        turnSequenceHighWaterMark = turnSequenceHighWaterMark,
+        acceptedTurnReplyGuard = lastAcceptedReplyKey?.let { (d, pos, seat) ->
+            AcceptedTurnReplyGuard(
+                dealNumber = d,
+                actionCount = pos,
+                seatIndex = seat,
+                turnSequence = lastAcceptedReplySeq
+            )
+        }
     )
 
     fun exportReplayRecord(nowMs: Long = currentTimeMillis()): DealReplayRecord {
@@ -4661,6 +4670,13 @@ class TableMatchController(
             // Ensure restored cumulative scores match snapshot exactly even if deal was already scored before pausing
             if (snapshot.cumulativeScoresBySeat.isNotEmpty()) {
                 for ((k, v) in snapshot.cumulativeScoresBySeat) controller.cumulativeScores[k] = v
+            }
+            snapshot.acceptedTurnReplyGuard?.let { guard ->
+                if (guard.dealNumber == controller.dealNumber && guard.actionCount == controller.currentActionCount()) {
+                    controller.lastAcceptedReplyKey = Triple(guard.dealNumber, guard.actionCount, guard.seatIndex)
+                    controller.lastAcceptedReplySeq = guard.turnSequence
+                    controller.noteTurnSequence(guard.turnSequence)
+                }
             }
             return controller
         }

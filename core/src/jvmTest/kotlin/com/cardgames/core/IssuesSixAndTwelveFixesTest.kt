@@ -604,8 +604,19 @@ class IssuesSixAndTwelveFixesTest {
             )
         ).single()
         assertEquals("Paused snapshot must persist turnSequenceHighWaterMark", 100_003, prePausePaused.turnSequenceHighWaterMark)
+        assertNotNull("Paused snapshot must persist acceptedTurnReplyGuard", prePausePaused.acceptedTurnReplyGuard)
         val resumedHub = TableMatchController.fromPausedSnapshot(prePausePaused, ninetyNine, ninetyNine.defaultRuleset, seats)
         assertEquals("Resumed controller must preserve turnSequenceHighWaterMark", 100_003, resumedHub.turnSequenceHighWaterMark)
+        // Reimporting the original opening reply (seq 1) or cancel reply (seq 2) after resume must still be rejected
+        assertNotNull(
+            "Delayed pre-pause opening reply must not reopen canceled choice after resume",
+            SeatViews.applyReply(resumedHub, playReply, 0).error
+        )
+        assertNull("Canceled choice must stay closed after reimporting stale opening reply on resumed hub", resumedHub.pendingChoiceSeatIndex())
+        assertNotNull(
+            "Delayed pre-pause cancel reply must still be rejected after resume",
+            SeatViews.applyReply(resumedHub, cancelReply, 0).error
+        )
         val resumedOpenReply = MessageTurnCodec.createReplyPacket(
             matchId = resumedHub.matchId,
             presetId = ninetyNine.id,

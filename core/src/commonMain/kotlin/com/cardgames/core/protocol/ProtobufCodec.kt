@@ -4,6 +4,7 @@ import com.cardgames.core.platform.ByteArrayOutputStream
 import com.cardgames.core.crypto.*
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
+import com.cardgames.core.storage.AcceptedTurnReplyGuard
 import com.cardgames.core.storage.CompendiumRestoreState
 import com.cardgames.core.storage.PausedMatchSnapshot
 
@@ -1407,6 +1408,14 @@ object PausedMatchProtobufCodec {
                     m.compendiumState?.let { writeCompendiumState(18, it) }
                 }
                 writeInt32(19, m.turnSequenceHighWaterMark)
+                m.acceptedTurnReplyGuard?.let { guard ->
+                    writeMessage(20) {
+                        writeInt32(1, guard.dealNumber, writeDefault = true)
+                        writeInt32(2, guard.actionCount, writeDefault = true)
+                        writeInt32(3, guard.seatIndex, writeDefault = true)
+                        writeSInt32(4, guard.turnSequence, writeDefault = true)
+                    }
+                }
             }
         }
     }.toByteArray()
@@ -1450,6 +1459,7 @@ object PausedMatchProtobufCodec {
         val dealStartScores = linkedMapOf<Int, Int>()
         var compendiumState: CompendiumRestoreState? = null
         var turnSeqHighWater = 0
+        var acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1537,6 +1547,29 @@ object PausedMatchProtobufCodec {
                 }
                 18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
                 19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
+                20 -> {
+                    val sub = r.readSubReader()
+                    var dealNum = 0
+                    var actCount = 0
+                    var seatIdx = 0
+                    var turnSeq = 0
+                    while (sub.hasMore()) {
+                        val st = sub.readTag()
+                        when (st ushr 3) {
+                            1 -> dealNum = sub.readInt32()
+                            2 -> actCount = sub.readInt32()
+                            3 -> seatIdx = sub.readInt32()
+                            4 -> turnSeq = sub.readSInt32()
+                            else -> sub.skipField(st and 0x07)
+                        }
+                    }
+                    acceptedTurnReplyGuard = AcceptedTurnReplyGuard(
+                        dealNumber = dealNum,
+                        actionCount = actCount,
+                        seatIndex = seatIdx,
+                        turnSequence = turnSeq
+                    )
+                }
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -1559,7 +1592,8 @@ object PausedMatchProtobufCodec {
             loans = loans.build(),
             dealStartScoresBySeat = dealStartScores,
             compendiumState = compendiumState,
-            turnSequenceHighWaterMark = turnSeqHighWater
+            turnSequenceHighWaterMark = turnSeqHighWater,
+            acceptedTurnReplyGuard = acceptedTurnReplyGuard
         )
     }
 }
