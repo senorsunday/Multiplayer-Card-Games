@@ -164,6 +164,34 @@ sealed class TableMessage {
         override fun toString(): String = "SeatView(matchId=$matchId, seat=$seatIndex, deal=$dealNumber, position=$position, ${view.size} bytes)"
     }
 
+    /**
+     * Phone to TV in party mode ([com.cardgames.core.multiplayer.TvParty]): who is playing on this
+     * phone and, from the host's phone only, the room code of the table it has open.
+     */
+    data class PartyUpdate(
+        val displayName: String,
+        val tableRoomCode: String = "",
+        val presetId: String = "",
+        val leaving: Boolean = false
+    ) : TableMessage()
+
+    /** TV to one phone in party mode: who is here, who is host, and the table to join, if one is open. */
+    data class PartyState(
+        val playerNames: List<String>,
+        val hostIndex: Int,
+        val yourIndex: Int,
+        val tableRoomCode: String = "",
+        val presetId: String = "",
+        /**
+         * Beside [playerNames], and sent to the host only, whose tables keep a Seat for each phone by its
+         * key. Blank for a player who is away.
+         */
+        val playerIds: List<String> = emptyList()
+    ) : TableMessage() {
+        val youAreHost: Boolean get() = yourIndex >= 0 && yourIndex == hostIndex
+        val hostName: String? get() = playerNames.getOrNull(hostIndex)
+    }
+
     /** Broadcast when a backup peer assumes Host authority after the previous Host drops mid-match. */
     data class HostMigration(
         val matchId: String,
@@ -1124,6 +1152,9 @@ class CardTableSession(
             is TableMessage.ResyncRequest,
             is TableMessage.ResyncState,
             is TableMessage.SeatView,
+            // A party room carries no table; see TvParty.
+            is TableMessage.PartyUpdate,
+            is TableMessage.PartyState,
             is TableMessage.SeatBotTakeover -> Unit
         }
     }

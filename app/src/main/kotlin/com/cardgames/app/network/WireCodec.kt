@@ -272,6 +272,8 @@ object WireCodec {
                 obj.put("newHost", message.newHostPeerId)
                 obj.put("term", message.term)
             }
+            // Newer than the JSON form, which exists only for apps from before protobuf.
+            is TableMessage.PartyUpdate, is TableMessage.PartyState -> error("Party messages have no JSON form")
         }
         return obj.toString().toByteArray(Charsets.UTF_8)
     }

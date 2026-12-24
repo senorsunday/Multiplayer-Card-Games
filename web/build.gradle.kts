@@ -29,6 +29,7 @@ val sharedAppUiFiles = listOf(
     "ui/TutorialWalkthroughScreen.kt",
     "ui/DealReplayViewerDialog.kt",
     "ui/PlayHomeScreen.kt",
+    "ui/TvScreens.kt",
     "ui/theme/ThemeTokens.kt",
     "data/UiPreferenceTypes.kt",
     "network/ActiveRuleProposal.kt",

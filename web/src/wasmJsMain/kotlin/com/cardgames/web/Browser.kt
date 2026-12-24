@@ -98,6 +98,16 @@ object Browser {
 
     fun openUrl(url: String) = jsOpen(url)
 
+    /** Puts [fragment] after `#` in the address, so a reload comes back to it. */
+    fun setHash(fragment: String) = jsSetHash(fragment)
+
+    /** Keeps the screen on, where the browser can: a TV mustn't dim, and a sleeping phone drops its table. */
+    fun keepAwake(on: Boolean) = jsKeepAwake(on)
+
+    fun canGoFullScreen(): Boolean = jsCanFullScreen()
+
+    fun toggleFullScreen() = jsToggleFullScreen()
+
     /**
      * The fold of a dual-screen or foldable device, from the Viewport Segments and Device Posture APIs
      * where the browser has them (Chromium-based browsers on foldables). Other browsers report no fold.
@@ -233,6 +243,37 @@ private external fun jsMatches(query: String): Boolean
 
 @JsFun("(u) => { window.open(u, '_blank', 'noopener'); }")
 private external fun jsOpen(url: String)
+
+@JsFun("(f) => { history.replaceState(history.state, '', location.pathname + location.search + '#' + f); }")
+private external fun jsSetHash(fragment: String)
+
+// The browser drops the lock whenever the page is hidden, so ask again each time it returns.
+@JsFun("""(on) => {
+    if (!navigator.wakeLock) return;
+    const s = window.mcgAwake = window.mcgAwake || { on: false, lock: null };
+    const ask = () => {
+        if (!s.on || document.visibilityState !== 'visible') return;
+        navigator.wakeLock.request('screen').then(l => {
+            if (!s.on) { l.release(); return; }
+            if (s.lock && s.lock !== l) s.lock.release();
+            s.lock = l;
+        }).catch(() => {});
+    };
+    if (!s.listening) { s.listening = true; document.addEventListener('visibilitychange', ask); }
+    if (on === s.on) return;
+    s.on = on;
+    if (on) ask(); else if (s.lock) { s.lock.release(); s.lock = null; }
+}""")
+private external fun jsKeepAwake(on: Boolean)
+
+@JsFun("() => !!document.fullscreenEnabled")
+private external fun jsCanFullScreen(): Boolean
+
+@JsFun("""() => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => {});
+}""")
+private external fun jsToggleFullScreen()
 
 // "left,top,right,bottom,isVertical,0,0,0,folded" of the gap between two viewport segments, in CSS px.
 @JsFun("""() => {

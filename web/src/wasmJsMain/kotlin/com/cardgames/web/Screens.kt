@@ -218,6 +218,8 @@ private class LobbySeat(name: String, isAi: Boolean, kind: ConnectionKind?) {
     var name by mutableStateOf(name)
     var isAi by mutableStateOf(isAi)
     var kind by mutableStateOf(kind)
+    /** The party member this Seat is kept for, in TV party mode. */
+    var playerId: String? = null
 }
 
 @Composable
@@ -234,6 +236,30 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         seats += if (i == 0) LobbySeat(myName, false, ConnectionKind.PASS_AND_PLAY) else LobbySeat(BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()), true, null)
     }
     while (seats.size > seatCount) seats.removeAt(seats.lastIndex)
+
+    // Hosting a TV party: everyone in it gets a Seat, and people who join meanwhile are added.
+    val guests = app.party?.takeIf { it.isHost }?.guests
+    LaunchedEffect(guests) {
+        if (guests == null) return@LaunchedEffect
+        val seated = guests.take(preset.maxPlayers - 1)
+        if (seatCount <= seated.size) seatCount = seated.size + 1
+        while (seats.size < seatCount) seats += LobbySeat("", true, null)
+        for (i in 1 until seats.size) {
+            val seat = seats[i]
+            val guest = seated.getOrNull(i - 1)
+            if (guest != null) {
+                seat.isAi = false
+                seat.kind = ConnectionKind.RELAY_ROOM_CODE
+                seat.name = guest.name
+                seat.playerId = guest.playerId
+            } else if (seat.playerId != null || seat.name.isEmpty()) {
+                seat.isAi = true
+                seat.kind = null
+                seat.name = BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet())
+                seat.playerId = null
+            }
+        }
+    }
 
     val connections = seats.withIndex().filter { !it.value.isAi && it.value.kind != null }.associate { it.index to it.value.kind!! }
     val problems = SeatConnectionPolicy.validate(
@@ -255,6 +281,12 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
 
     Page(preset.displayName, onBack = { app.goBack() }) {
         Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
+        guests?.drop(minOf(seatCount, preset.maxPlayers) - 1)?.takeIf { it.isNotEmpty() }?.let { left ->
+            Text(
+                com.cardgames.core.catalog.GameplayLocalization.party("sittingOutFormat", localeCode, left.joinToString { it.name }),
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
         if (simplifiedNotice != null) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -436,7 +468,11 @@ private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Trip
     val session = HubSession(app.profile, app.registry, screen.preset, controller, connections)
     session.learnerOverlay = screen.overlay
     app.open(WebScreen.Table(session))
-    if (connections.values.any { !it.isLocal }) session.showConnections = true
+    val party = app.party?.takeIf { it.isHost }
+    if (party != null) {
+        seats.forEach { (i, s, kind) -> if (kind == ConnectionKind.RELAY_ROOM_CODE) s.playerId?.let { session.reserveSeat(i, it) } }
+        party.hostTable(session)
+    } else if (connections.values.any { !it.isLocal }) session.showConnections = true
 }
 
 @Composable
@@ -550,6 +586,8 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 SoundListen { saveName(); app.openTurnCode(it) }
             }
 
+            UseAsTvCard(app)
+
             PageSection("Same Wi-Fi") {
                 Text(
                     "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
@@ -566,6 +604,7 @@ fun WebAppState.handleScanned(text: String) {
     when {
         MessageTurnCodec.extractCode(text) != null -> openTurnCode(text)
         text.contains("#join=") -> open(WebScreen.Join(roomCode = text.substringAfter("#join=").take(8).uppercase()))
+        text.contains("#party=") -> open(WebScreen.Party(text.substringAfter("#party=").take(8).uppercase()))
         text.contains("#rtc=") -> open(WebScreen.Join(rtcOffer = text.substringAfter("#rtc=")))
         text.startsWith(RtcLink.OFFER_PREFIX) -> open(WebScreen.Join(rtcOffer = text))
         text.length in 4..8 -> open(WebScreen.Join(roomCode = text.uppercase()))
@@ -574,7 +613,7 @@ fun WebAppState.handleScanned(text: String) {
 }
 
 /** Wires a live link to a [GuestSession] once the Hub's first resync arrives. */
-private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) : LinkListener {
+private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val onStatus: (String) -> Unit) : LinkListener {
     var session: GuestSession? = null
     var hubPeer: String = ""
 
@@ -616,7 +655,10 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
                 // Leave the room, so a place stays free for the Player the Seat is waiting for.
                 link.close()
                 onStatus("The host has no free room-code Seat for you.")
+                onNoSeat()
             }
+            // The code was a TV's party code, not a table's.
+            is TableMessage.PartyState -> (link as? RelayLink)?.roomCode?.let { app.joinParty(it) }
             else -> Unit
         }
     }
@@ -626,33 +668,52 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
     }
 }
 
-private fun joinRelay(app: WebAppState, room: String, attempt: Int = 0, onStatus: (String) -> Unit) {
-    val wiring = GuestWiring(app, onStatus)
+/**
+ * Joins the table in [room]. A guest table whose own connection drops (the phone slept, or changed
+ * network) comes back through here with itself as [rejoining], until it is back or the room is gone.
+ */
+internal fun joinRelay(
+    app: WebAppState,
+    room: String,
+    attempt: Int = 0,
+    rejoining: GuestSession? = null,
+    onNoSeat: () -> Unit = {},
+    onStatus: (String) -> Unit
+) {
+    val wiring = GuestWiring(app, onNoSeat, onStatus)
     val link = RelayLink(WebPrefs.relayUrl, app.profile, wiring)
     app.replacePendingGuestLink(link)
     link.join(
         room,
         onJoined = { if (wiring.isCurrent(link)) onStatus("In room $it. Securing the connection…") },
         onError = { err ->
+            val dropped = wiring.session ?: rejoining
+            if (dropped != null && !link.isOpen) {
+                if (!dropped.released && !RelayLink.isRoomGone(err)) retryLater(REJOIN_RETRY_MS) {
+                    if (app.isShowing(dropped)) joinRelay(app, room, rejoining = dropped, onNoSeat = onNoSeat, onStatus = onStatus)
+                }
+                return@join
+            }
             if (!wiring.isCurrent(link)) return@join
             // A Player the Hub just let go may still be leaving the room: try again shortly, a few times,
             // unless a newer join attempt has replaced this one meanwhile.
             if (err.startsWith("room full") && attempt < ROOM_FULL_RETRIES) {
                 onStatus("The room is full right now. Trying again…")
-                retryLater(ROOM_FULL_RETRY_MS) { if (wiring.isCurrent(link)) joinRelay(app, room, attempt + 1, onStatus) }
+                retryLater(ROOM_FULL_RETRY_MS) { if (wiring.isCurrent(link)) joinRelay(app, room, attempt + 1, onNoSeat = onNoSeat, onStatus = onStatus) }
             } else onStatus(err)
         }
     )
 }
 
+private const val REJOIN_RETRY_MS = 3000
 private const val ROOM_FULL_RETRIES = 5
 private const val ROOM_FULL_RETRY_MS = 2000
 
 @JsFun("(ms, cb) => { setTimeout(() => cb(), ms); }")
-private external fun retryLater(ms: Int, cb: () -> Unit)
+internal external fun retryLater(ms: Int, cb: () -> Unit)
 
 private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit, onStatus: (String) -> Unit) {
-    val wiring = GuestWiring(app, onStatus)
+    val wiring = GuestWiring(app, onNoSeat = {}, onStatus)
     val link = RtcLink.acceptOffer(offer, wiring) { answeredLink, answer ->
         // An answer for an attempt the player has left behind is dropped with it.
         if (wiring.isCurrent(answeredLink)) onAnswer(answer)
@@ -793,7 +854,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 onEmitCallout = {},
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },
-                onPauseAndExit = { app.open(WebScreen.Home) },
+                onPauseAndExit = { app.open(if (app.party != null) WebScreen.Party() else WebScreen.Home) },
                 turnSecondsRemaining = secondsLeft,
                 turnTimerTotalSeconds = if (timer.enabled) timer.secondsPerTurn else null,
                 onToggleAfkBot = null,

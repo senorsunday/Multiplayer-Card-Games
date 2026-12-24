@@ -56,6 +56,10 @@ sealed class WebScreen {
     data class Lobby(val preset: PresetMetadata, val ruleset: Ruleset, val overlay: LearnerOverlayConfig = LearnerOverlayConfig()) : WebScreen()
     data class Join(val roomCode: String? = null, val rtcOffer: String? = null) : WebScreen()
     data class Table(val session: TableSession) : WebScreen()
+    /** This phone's place in a TV party; [code] is one it was invited to and hasn't joined yet. */
+    data class Party(val code: String? = null) : WebScreen()
+    /** This screen is the TV; [tableCode] is an open table to show straight away. */
+    data class Tv(val tableCode: String? = null) : WebScreen()
     data object About : WebScreen()
 }
 
@@ -136,6 +140,25 @@ class WebAppState {
         pendingGuestLink?.takeIf { it !== link }?.close()
         pendingGuestLink = link
     }
+
+    /** The TV party this phone is in, whatever screen it shows. */
+    var party by mutableStateOf<PartyMember?>(null)
+        private set
+
+    fun joinParty(code: String) {
+        party?.leave()
+        party = PartyMember(this, code)
+        open(WebScreen.Party())
+    }
+
+    fun leaveParty() {
+        party?.leave()
+        party = null
+        Browser.clearHash()
+        open(WebScreen.Home)
+    }
+
+    fun isShowing(session: TableSession): Boolean = (screen as? WebScreen.Table)?.session === session
 
     fun open(screen: WebScreen) {
         if (screen == this.screen) return
@@ -263,6 +286,8 @@ class WebAppState {
         val value = hash.substringAfter('=', "")
         when (key) {
             "join" -> open(WebScreen.Join(roomCode = value.uppercase()))
+            "party" -> open(WebScreen.Party(value.take(16).uppercase()))
+            "tv" -> open(WebScreen.Tv(value.take(16).uppercase().ifBlank { null }))
             "rtc" -> open(WebScreen.Join(rtcOffer = value))
             "turn" -> openTurnCode(value)
         }
@@ -307,6 +332,7 @@ fun WebScreen.pageTitle(): String? = when (this) {
     is WebScreen.Lobby -> "${preset.displayName} lobby"
     is WebScreen.Join -> "Join a table"
     is WebScreen.Table -> "At the table"
+    is WebScreen.Party, is WebScreen.Tv -> com.cardgames.core.catalog.GameplayLocalization.party("title")
     WebScreen.About -> "Settings"
 }
 
@@ -336,6 +362,10 @@ fun WebApp() {
     val strings = remember(locale.code, catalogReady) { AppStringsCatalog.forLocale(locale.code) }
     var showLanguagePicker by remember { mutableStateOf(false) }
 
+    LaunchedEffect(app.screen, app.party) {
+        Browser.keepAwake(app.screen is WebScreen.Tv || (app.party != null && app.screen is WebScreen.Table))
+    }
+
     val density = LocalDensity.current
     val display = app.display
     CompositionLocalProvider(
@@ -347,7 +377,8 @@ fun WebApp() {
         LocalDensity provides Density(density.density, density.fontScale * display.textScale)
     ) {
         CardGamesTheme(
-            themeMode = display.themeMode,
+            // A TV is watched in a dim room, so it is always dark.
+            themeMode = if (app.screen is WebScreen.Tv) com.cardgames.app.data.AppThemeMode.DARK else display.themeMode,
             highContrast = display.highContrast ?: Browser.prefersMoreContrast(),
             reduceMotion = display.reduceMotion,
             feltTheme = display.felt,
@@ -443,6 +474,8 @@ fun WebApp() {
                             is WebScreen.Lobby -> LobbyScreen(app, screen, locale.code)
                             is WebScreen.Join -> JoinScreen(app, screen, wide)
                             is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
+                            is WebScreen.Party -> PartyScreen(app, screen.code)
+                            is WebScreen.Tv -> TvModeScreen(app, screen.tableCode)
                             WebScreen.About -> SettingsScreen(app, wide, onLanguage = { showLanguagePicker = true })
                         }
                         app.notice?.let { msg ->

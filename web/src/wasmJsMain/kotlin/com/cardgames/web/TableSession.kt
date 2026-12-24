@@ -189,6 +189,16 @@ class HubSession(
         private set
     var turnReplyNotice by mutableStateOf<String?>(null)
         private set
+    /** Hears the relay room's code whenever the room opens, and again if a new room replaces it. */
+    var onRelayRoom: ((String) -> Unit)? = null
+    var onClosed: (() -> Unit)? = null
+    /** The room this table opened, kept to take it back if this device's connection drops. */
+    private var relayClaim: RelayLink.RoomClaim? = null
+    private var relayReclaims = 0
+    private var relayRetryAtMs: Long? = null
+    /** Relay peers watching without a Seat, such as a TV. They get a Spectator's view and can't move. */
+    private val spectators = linkedSetOf<String>()
+
     private data class PendingTurnReplyNotice(
         val seat: Int,
         val dealNumber: Int,
@@ -331,6 +341,7 @@ class HubSession(
         handle(switcher.tick(now))
         applyReachedSafePoints(now)
         enforceTurnTimer(now)
+        relayRetryAtMs?.takeIf { now >= it }?.let { ensureRelayRoom() }
         banner = when {
             switcher.isPaused -> "Paused: no human Player is connected. Play resumes when someone reconnects."
             else -> waitingBanner()
@@ -387,6 +398,11 @@ class HubSession(
     /** Connections that hand a Seat to its Player by key: the room code's signed key exchange, or signed turn codes. */
     private fun needsProvenKey(kind: ConnectionKind): Boolean =
         kind == ConnectionKind.RELAY_ROOM_CODE || kind.cadence == com.cardgames.core.multiplayer.ConnectionCadence.TURN_BY_TURN
+
+    /** Keeps [seat] for the Player whose key is [playerId], before they have joined. */
+    fun reserveSeat(seat: Int, playerId: String) {
+        seatOwner[seat] = playerId
+    }
 
     /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
     fun hasPlayer(seat: Int): Boolean = seat in seatOwner
@@ -496,6 +512,7 @@ class HubSession(
 
         override fun onPeerDisconnected(link: PeerLink, peerId: String) {
             val linkKey = linkKey(link, peerId)
+            if (link is RelayLink) spectators -= peerId
             val seat = relay.seatFor(linkKey) ?: return
             handle(switcher.onDisconnected(seat, Browser.nowMs()))
             // A Player who comes back greets again, and that greeting reports them connected (it keeps the
@@ -521,23 +538,40 @@ class HubSession(
     fun ensureRelayRoom() {
         if (relayLink?.isOpen == true || relayLink != null && relayRoomCode == null && relayError == null) return
         relayError = null
+        relayRetryAtMs = null
         val link = RelayLink(WebPrefs.relayUrl, profile, listener)
         relayLink = link
-        link.host(maxPeers = relayRoomCapacity(), onRoom = { relayRoomCode = it; changed() }, onError = {
+        link.host(maxPeers = relayRoomCapacity(), onRoom = {
+            relayRoomCode = it
+            relayReclaims = 0
+            relayClaim = link.claim
+            onRelayRoom?.invoke(it)
+            changed()
+        }, onError = {
             relayError = it
             relayRoomCode = null
             // A link that failed to open a room is closed, not just dropped.
-            if (relayLink === link) { link.close(); relayLink = null }
+            if (relayLink === link) {
+                link.close()
+                relayLink = null
+                // The phone slept or changed network: take the same room back, so nobody needs a new code.
+                // A relay that hasn't noticed the drop refuses for a while; then a new room replaces it.
+                if (relayClaim != null) {
+                    if (RelayLink.isRoomGone(it) || ++relayReclaims > MAX_RECLAIMS) relayClaim = null
+                    relayRetryAtMs = Browser.nowMs() + RECLAIM_RETRY_MS
+                }
+            }
             changed()
-        })
+        }, reclaim = relayClaim)
     }
 
     /**
      * Room size: the Hub plus every human Seat, since any of them may switch to the room code
-     * mid-match, plus one spare place: a Player the Hub let go leaves the room a moment after the
-     * notice, and whoever takes their Seat may join before that. Joining guests also retry a full room.
+     * mid-match, plus places for [MAX_SPECTATORS], plus one spare: a Player the Hub let go leaves the
+     * room a moment after the notice, and whoever takes their Seat may join before that. Joining guests
+     * also retry a full room.
      */
-    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2).coerceIn(2, 32)
+    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2 + MAX_SPECTATORS).coerceIn(2, 32)
 
     fun relaySafetyCode(seat: Int): String? {
         val owner = seatOwner[seat] ?: return null
@@ -582,6 +616,15 @@ class HubSession(
         val key = linkKey(link, peerId)
         when (message) {
             is TableMessage.PeerHello -> {
+                if (message.isSpectator && link is RelayLink && relay.seatFor(key) == null) {
+                    if (peerId !in spectators && spectators.size >= MAX_SPECTATORS) {
+                        link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
+                        return
+                    }
+                    spectators += peerId
+                    sendView(link, peerId, SeatViews.SPECTATOR, force = true)
+                    return
+                }
                 val seat = relay.seatFor(key) ?: claimSeatFor(link, peerId, message.peerId) ?: run {
                     link.send(peerId, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
                     return
@@ -701,7 +744,10 @@ class HubSession(
     }
 
     /** Every linked Guest gets a fresh Seat View of its own Seat, if it changed. */
-    private fun broadcastViews() = forEachLinkedPeer { link, peer, seat -> sendView(link, peer, seat) }
+    private fun broadcastViews() {
+        forEachLinkedPeer { link, peer, seat -> sendView(link, peer, seat) }
+        relayLink?.let { link -> spectators.forEach { sendView(link, it, SeatViews.SPECTATOR) } }
+    }
 
     /** Hash of the last Seat View sent on each link, so an unchanged view isn't sent again. */
     private val lastViews = mutableMapOf<String, Int>()
@@ -715,8 +761,8 @@ class HubSession(
         SeatViews.forSeat(controller, seat, localeTag, ownerKey)
 
     private fun sendView(link: PeerLink, peer: String, seat: Int, force: Boolean = false) {
-        val owner = seatOwner[seat] ?: (if (link is RtcLink) link.remotePeerId else peer)
-        val view = viewFor(seat, owner)
+        val view = if (seat == SeatViews.SPECTATOR) SeatViews.forSeat(controller, seat, localeTag)
+        else viewFor(seat, seatOwner[seat] ?: (if (link is RtcLink) link.remotePeerId else peer))
         val key = (view.view.contentHashCode() * 31 + view.position) * 31 + view.dealNumber
         val linkKey = "${link.linkId}:$peer"
         if (!force && lastViews[linkKey] == key) return
@@ -806,11 +852,17 @@ class HubSession(
     }
 
     override fun close() {
+        onClosed?.invoke()
         relayLink?.close()
         rtcLinks.values.forEach { it.close() }
     }
 
     companion object {
+        private const val MAX_SPECTATORS = 2
+        /** Tries to take a dropped room back, [RECLAIM_RETRY_MS] apart, before opening a new one. */
+        private const val MAX_RECLAIMS = 5
+        private const val RECLAIM_RETRY_MS = 3_000L
+
         fun playModeFor(connections: Map<Int, ConnectionKind>): PlayMode {
             val local = connections.values.filter { it.isLocal }
             return when {
@@ -866,6 +918,11 @@ class GuestSession(
                 if (next !== current) selectedCardIds = emptySet()
                 controller = next
                 mySeat = message.seatIndex
+                // The host's phone is back in the same room, and the Seat is still ours.
+                if (!connected) {
+                    connected = true
+                    banner = null
+                }
                 changed()
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
@@ -881,7 +938,8 @@ class GuestSession(
     }
 
     /** The Hub gave this Seat to someone else; a later disconnect is that, not a lost connection. */
-    private var released = false
+    var released = false
+        private set
 
     fun onDisconnected() {
         if (released) return

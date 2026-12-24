@@ -115,7 +115,9 @@ fun AdaptiveTableScreen(
     onImportTurn: (() -> Unit)? = null,
     pendingTurnSyncPrompt: Boolean = false,
     /** The sync mode the table currently uses (may differ from [TableUiSnapshot.playMode] after a switch). */
-    activeSyncMode: PlayMode? = null
+    activeSyncMode: PlayMode? = null,
+    /** A TV showing the table to the room: nothing on it can be pressed, so it has no controls. */
+    tableOnly: Boolean = false
 ) {
     val haptics = LocalHapticFeedback.current
     val reduceMotion = LocalReduceMotion.current
@@ -300,7 +302,7 @@ fun AdaptiveTableScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(
+                    if (!tableOnly) IconButton(
                         onClick = onPauseAndExit,
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
@@ -311,6 +313,7 @@ fun AdaptiveTableScreen(
                     }
                 },
                 actions = {
+                    if (tableOnly) return@TopAppBar
                     if (snapshot.playMode == PlayMode.SOLO_AI && !snapshot.dealComplete && onRequestSoloHint != null) {
                         IconButton(
                             onClick = {
@@ -451,7 +454,9 @@ fun AdaptiveTableScreen(
         // Cards grow with the window (and fit the lower half when a foldable stands in tabletop posture).
         val windowLayout = LocalWindowLayout.current
         val tabletopHinge = windowLayout.tabletopHinge
-        CompositionLocalProvider(LocalCardSize provides windowLayout.tableCardSize) {
+        // With no hand to leave room for, the cards on the table can be bigger.
+        val cardGrowth = if (!tableOnly) 1f else if (snapshot.visibleSeatCards.isEmpty()) 1.5f else 1.15f
+        CompositionLocalProvider(LocalCardSize provides windowLayout.tableCardSize * cardGrowth) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -944,7 +949,7 @@ fun AdaptiveTableScreen(
                 }
 
                 // Read-Only Spectator Banner (Issue #55)
-                if (snapshot.isSpectatorView) {
+                if (snapshot.isSpectatorView && !tableOnly) {
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -1263,7 +1268,7 @@ fun AdaptiveTableScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
-                                        if (snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
+                                        if (!tableOnly && snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
                                             Text(
                                                 text = GameplayLocalization.tableUi("tapCardsForHands", loc),
                                                 style = MaterialTheme.typography.labelSmall,
@@ -1386,7 +1391,7 @@ fun AdaptiveTableScreen(
                                                 )
                                             }
                                         }
-                                        Text(
+                                        if (!tableOnly) Text(
                                             text = GameplayLocalization.tableUi("tapTableCardsForHands", loc),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1429,7 +1434,7 @@ fun AdaptiveTableScreen(
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        Text(
+                                        if (!tableOnly) Text(
                                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
@@ -1550,7 +1555,7 @@ fun AdaptiveTableScreen(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Text(
+                                if (!tableOnly) Text(
                                     text = GameplayLocalization.tableUi("logCountFormat", loc, snapshot.recentLog.size),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
@@ -1563,7 +1568,7 @@ fun AdaptiveTableScreen(
                     val relevantCallouts = remember(snapshot.preset.id, snapshot.playMode) {
                         com.cardgames.core.engine.TableCalloutCatalog.calloutsFor(snapshot.preset, snapshot.playMode)
                     }
-                    if (relevantCallouts.isNotEmpty()) {
+                    if (relevantCallouts.isNotEmpty() && !tableOnly) {
                         Spacer(Modifier.height(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(relevantCallouts) { label ->
@@ -1622,7 +1627,7 @@ fun AdaptiveTableScreen(
                                             color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.88f)
                                         )
                                     }
-                                    Text(
+                                    if (!tableOnly) Text(
                                         text = GameplayLocalization.tableUi("tapToDismiss", loc),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.65f)
