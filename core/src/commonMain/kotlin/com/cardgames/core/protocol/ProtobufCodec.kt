@@ -368,72 +368,7 @@ object TableMessageProtobufCodec {
                 writeString(2, message.peerId)
                 writeString(3, message.displayName)
             }
-<<<<<<< HEAD
-            is TableMessage.ResyncState -> writeMessage(23) {
-                // The reader refuses a longer history, and replay needs all of it: fail here, at the sender.
-                require(message.actionHistory.size <= MAX_PROTO_ACTIONS) {
-                    "ResyncState action history exceeds maximum of $MAX_PROTO_ACTIONS actions"
-                }
-                writeString(1, message.matchId)
-                writeString(2, message.presetId)
-                writeString(3, message.rulesetCode)
-                writeInt32(4, message.dealNumber)
-                writeSInt64(5, message.dealSeed, writeDefault = true)
-                for (act in message.actionHistory) writeString(6, act, writeDefault = true)
-                for ((k, v) in message.cumulativeScores) {
-                    writeMessage(7) {
-                        writeInt32(1, k, writeDefault = true)
-                        writeSInt32(2, v, writeDefault = true)
-                    }
-                }
-                for (seat in message.seats) writeMessage(8) { writeSeat(seat) }
-                for (spec in message.spectators) {
-                    writeMessage(9) {
-                        writeString(1, spec.peerId)
-                        writeString(2, spec.displayName)
-                    }
-                }
-                if (message.botHeldSeats.isNotEmpty()) {
-                    writePackedInt32(10, message.botHeldSeats.sorted())
-                }
-                // A long Match keeps going past the cap: send the most recent deals, which is what a
-                // rejoining table shows. The scores and this deal's moves are always sent whole.
-                for (entry in message.dealScoreLedger.takeLast(MAX_PROTO_LEDGER_ENTRIES)) {
-                    writeMessage(11) {
-                        writeInt32(1, entry.dealNumber, writeDefault = true)
-                        for ((k, v) in entry.deltasBySeat) {
-                            writeMessage(2) {
-                                writeInt32(1, k, writeDefault = true)
-                                writeSInt32(2, v, writeDefault = true)
-                            }
-                        }
-                        for ((k, v) in entry.totalsBySeat) {
-                            writeMessage(3) {
-                                writeInt32(1, k, writeDefault = true)
-                                writeSInt32(2, v, writeDefault = true)
-                            }
-                        }
-                    }
-                }
-                for ((team, bags) in message.spadesBagsByTeam) {
-                    writeMessage(12) {
-                        writeInt32(1, team, writeDefault = true)
-                        writeInt32(2, bags, writeDefault = true)
-                    }
-                }
-                writeLoans(13, message.loans)
-                for ((k, v) in message.dealStartScoresBySeat) {
-                    writeMessage(14) {
-                        writeInt32(1, k, writeDefault = true)
-                        writeSInt32(2, v, writeDefault = true)
-                    }
-                }
-                message.compendiumState?.let { writeCompendiumState(15, it) }
-                writeString(16, message.gameCarry)
-            }
-=======
             is TableMessage.ResyncState -> writeMessage(23) { writeResyncState(message) }
->>>>>>> origin/main
             is TableMessage.SeatBotTakeover -> writeMessage(24) {
                 writeString(1, message.matchId)
                 writeInt32(2, message.seatIndex, writeDefault = true)
@@ -564,6 +499,7 @@ object TableMessageProtobufCodec {
             }
         }
         message.compendiumState?.let { writeCompendiumState(15, it) }
+        writeString(16, message.gameCarry)
     }
 
     private fun ProtoWriter.writeHostMigration(message: TableMessage.HostMigration) {
