@@ -14,6 +14,8 @@ class GameSpec(
     val keeps: Set<String> = emptySet(),
     /** Catalog rule keys left over from the stand-in rules. */
     val drops: Set<String> = emptySet(),
+    /** Settled in the Play-Chips each Seat carries from Deal to Deal. */
+    val chips: Boolean = false,
     val create: (GameSetup) -> TableGame
 )
 
@@ -23,6 +25,8 @@ object GameRegistry {
         buildMap {
             putAll(bluffingGames)
             putAll(raceGames)
+            putAll(memoryGames)
+            putAll(layoutGames)
         }
     }
 

@@ -27,6 +27,7 @@ internal fun PresetMetadata.withOwnRules(): PresetMetadata {
     return copy(
         houseRuleSpecs = specs,
         defaultRuleset = defaultRuleset.copy(
+            startingPlayChips = if (spec.chips) defaultRuleset.startingPlayChips else 0L,
             houseRules = defaultRuleset.houseRules - spec.drops + spec.houseRules.associate { it.key to it.defaultValue }
         )
     )
