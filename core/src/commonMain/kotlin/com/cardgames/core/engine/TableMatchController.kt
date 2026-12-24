@@ -959,7 +959,7 @@ class TableMatchController(
         dealStartGameCarry = gameCarry
         dealStartScores = seats.associate { it.seatIndex to (cumulativeScores[it.seatIndex] ?: 0) }
         val engine = TableEngineRouting.engineFor(preset, ruleset)
-        if (ruleset.familyId == CompendiumEngine.FAMILY_ID) {
+        if (ruleset.familyId == CompendiumEngine.FAMILY_ID && engine != TableEngine.GAME) {
             val baseComp = compendiumState ?: CompendiumEngine.createMatch(ruleset, n)
             val preDealComp = if (baseComp.isMatchComplete) CompendiumEngine.createMatch(ruleset, n) else baseComp
             compendiumState = preDealComp
