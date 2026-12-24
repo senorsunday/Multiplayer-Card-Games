@@ -52,7 +52,7 @@ class PrFiveNetworkReviewFixesTest {
     fun resyncKeepsTheSpadesBagsCarriedIntoTheDeal() {
         val spades = requireNotNull(registry.getPreset("spades"))
         val all = (0 until 4).map { Seat(it, "ai-$it", "Bot ${it + 1}", isAi = true) }
-        val rules = spades.defaultRuleset.withHouseRule("targetScore", "5000")
+        val rules = spades.defaultRuleset.withHouseRule("matchTarget", "0")
         val original = TableMatchController("bags-resync", spades, rules, PlayMode.SOLO_AI, all, Random(909))
         var sawCarried = false
         for (deal in 1..12) {
@@ -60,10 +60,10 @@ class PrFiveNetworkReviewFixesTest {
             repeat(2) { assertTrue(original.stepAiTurnIfNeeded()) }
             val state = original.exportResyncState()
             val decoded = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(state)) as TableMessage.ResyncState
-            assertEquals(state.spadesBagsByTeam, decoded.spadesBagsByTeam)
-            if (decoded.spadesBagsByTeam.values.any { it > 0 }) sawCarried = true
+            assertEquals(state.gameCarry, decoded.gameCarry)
+            if (decoded.gameCarry.split(",").any { (it.toIntOrNull() ?: 0) > 0 }) sawCarried = true
             val rebuilt = TableMatchController.fromResyncState(decoded, spades, PlayMode.SOLO_AI)
-            assertEquals("deal $deal bags after resync", original.exportPausedSnapshot().spadesBagsByTeam, rebuilt.exportPausedSnapshot().spadesBagsByTeam)
+            assertEquals("deal $deal bags after resync", original.exportPausedSnapshot().gameCarry, rebuilt.exportPausedSnapshot().gameCarry)
             var guard = 0
             while (!original.isDealComplete() && guard++ < 400) assertTrue(original.stepAiTurnIfNeeded())
             if (sawCarried) break

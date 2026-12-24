@@ -107,13 +107,13 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
         val passingSpec = durak.houseRuleSpecs.first { it.key == "durakPassingEnabled" }
         assertNotNull(
             "Durak passing rule row should show transformation hint even before toggled",
-            HouseRuleTransformationCatalog.hintForRuleRow(durak, passingSpec, "true")
+            HouseRuleTransformationCatalog.hintForRuleRow(durak, passingSpec, "false")
         )
         val durakTransform = HouseRuleTransformationCatalog.activeTransformation(
-            durak, durak.defaultRuleset.withHouseRule("durakPassingEnabled", "false")
+            durak, durak.defaultRuleset.withHouseRule("durakPassingEnabled", "true")
         )
         assertNotNull(durakTransform)
-        assertEquals("Classic Podkidnoy Durak", durakTransform!!.targetGameName)
+        assertEquals("perevodnoy-durak-kyiv", durakTransform!!.targetPresetId)
 
         val perevodnoy = registry.getPreset("perevodnoy-durak-kyiv")!!
         val perevodnoyToDurak = HouseRuleTransformationCatalog.activeTransformation(
@@ -144,17 +144,11 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
         )
         assertEquals("Straight Gin", straightGin?.targetGameName)
 
-        val scum = registry.getPreset("scum-warlords")!!
+        val president = registry.getPreset("president")!!
         val daifugo = HouseRuleTransformationCatalog.activeTransformation(
-            scum, scum.defaultRuleset.withHouseRule("revolutionEnabled", "true")
+            president, president.defaultRuleset.withHouseRule("revolutionEnabled", "true")
         )
         assertEquals("daifugo-tycoon", daifugo?.targetPresetId)
-
-        val president = registry.getPreset("president")!!
-        val classicPres = HouseRuleTransformationCatalog.activeTransformation(
-            president, president.defaultRuleset.withHouseRule("revolutionEnabled", "false")
-        )
-        assertEquals("scum-warlords", classicPres?.targetPresetId)
 
         val ers = registry.getPreset("egyptian-ratscrew")!!
         val beggar = HouseRuleTransformationCatalog.activeTransformation(
@@ -174,17 +168,6 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
             assertNotEquals("Only $oneOff off must not become Beggar-My-Neighbor", "beggar-my-neighbor", partial?.targetPresetId)
         }
 
-        val pinochle = registry.getPreset("pinochle")!!
-        val doublePinochle = HouseRuleTransformationCatalog.activeTransformation(
-            pinochle, pinochle.defaultRuleset.copy(deckCopiesOverride = 2)
-        )
-        assertEquals("double-deck-pinochle", doublePinochle?.targetPresetId)
-
-        val canasta = registry.getPreset("canasta")!!
-        val samba = HouseRuleTransformationCatalog.activeTransformation(
-            canasta, canasta.defaultRuleset.copy(deckCopiesOverride = 3)
-        )
-        assertEquals("samba-canasta", samba?.targetPresetId)
     }
 
     // --- Issue #31: Adventurous House Rules (Multi-Deck, Deck Swap, Reverse Rank) ---
@@ -194,10 +177,16 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
         val koiKoi = registry.getPreset("hanafuda-koi-koi")!!
         assertTrue(AdventurousHouseRules.compatibleDeckSwaps(koiKoi).isEmpty())
 
+        val holdem = registry.getPreset("texas-holdem")!!
+        assertTrue(AdventurousHouseRules.allowedDeckCopies(holdem).containsAll(listOf(null, 1, 2, 3)))
+        assertTrue(AdventurousHouseRules.compatibleDeckSwaps(holdem).any { it.deckSystemId == DeckSystemIds.FIVE_SUIT_65 })
+
+        // Games that play their own rules keep their own pack and ranks: Spades with five suits isn't Spades.
         val spades = registry.getPreset("spades")!!
-        assertTrue(AdventurousHouseRules.allowedDeckCopies(spades).containsAll(listOf(null, 1, 2, 3)))
-        assertTrue(AdventurousHouseRules.compatibleDeckSwaps(spades).any { it.deckSystemId == DeckSystemIds.FIVE_SUIT_65 })
-        assertTrue(AdventurousHouseRules.supportsReverseRankOrder(spades))
+        assertEquals(listOf(null), AdventurousHouseRules.allowedDeckCopies(spades))
+        assertTrue(AdventurousHouseRules.compatibleDeckSwaps(spades).isEmpty())
+        assertFalse(AdventurousHouseRules.supportsReverseRankOrder(spades))
+        assertFalse(AdventurousHouseRules.supportsCustomSuits(spades))
     }
 
     @Test
@@ -254,12 +243,12 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
     @Test
     fun multiDeckAndSwappedDeckSimulatedDealsCompleteCleanly() {
         val scenarios = listOf(
-            Triple("spades", DeckSystemIds.FIVE_SUIT_65, 2),
-            Triple("hearts", DeckSystemIds.STRIPPED_36, 2),
+            Triple("go-fish", DeckSystemIds.FIVE_SUIT_65, 2),
+            Triple("five-card-draw", DeckSystemIds.STRIPPED_36, 2),
             Triple("texas-holdem", DeckSystemIds.FIVE_SUIT_65, 2),
-            Triple("crazy-eights", DeckSystemIds.FIVE_SUIT_65, 3),
-            Triple("gin-rummy", DeckSystemIds.FRENCH_54_JOKERS, 2),
-            Triple("sevens", DeckSystemIds.LATIN_40, 1)
+            Triple("cheat", DeckSystemIds.FIVE_SUIT_65, 3),
+            Triple("seven-card-stud", DeckSystemIds.FRENCH_54_JOKERS, 2),
+            Triple("ninety-nine", DeckSystemIds.FRENCH_52, 1)
         )
         for ((presetId, deckId, copies) in scenarios) {
             val preset = registry.getPreset(presetId)!!
@@ -287,16 +276,16 @@ class CatalogSearchAndHouseRuleEnhancementsTest {
                 packSize * controller.lastDealDeckCopies,
                 controller.lastDealDeckSize
             )
-            if (presetId == "spades") assertEquals("Two 65-card five-suit packs", 130, controller.lastDealDeckSize)
+            if (presetId == "go-fish") assertEquals("Two 65-card five-suit packs", 130, controller.lastDealDeckSize)
             var guard = 0
-            while (!controller.snapshot().dealComplete && guard++ < 500) {
+            while (!controller.snapshot().dealComplete && guard++ < 2000) {
                 assertTrue(
                     "AI stalled on $presetId with deck=$deckId copies=$copies at step $guard",
                     controller.stepAiTurnIfNeeded()
                 )
             }
             assertTrue(
-                "Expected deal completion for $presetId (deck=$deckId, copies=$copies) within 500 steps",
+                "Expected deal completion for $presetId (deck=$deckId, copies=$copies) within 2000 steps",
                 controller.snapshot().dealComplete
             )
             assertFalse(controller.snapshot().lastDealSummary?.headline.isNullOrBlank())

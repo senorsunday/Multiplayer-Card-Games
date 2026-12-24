@@ -18,6 +18,8 @@ abstract class AuctionGame(s: GameSetup) : TrickGame(s) {
     /** Bids above the current one, as option ids after `BID:`. */
     protected abstract fun raises(seat: Int): List<String>
     protected abstract fun bidName(id: String): Msg
+    /** [bidName] inside a sentence, where a plain number needs no "Bid" in front. */
+    protected fun said(id: String): Any = bidName(id).let { if (it.key == "bidPoints") it.args[0] else it }
     /** The best possible bid ends the auction. */
     protected open fun closes(id: String) = false
     protected open fun canPass(seat: Int) = true
@@ -31,12 +33,12 @@ abstract class AuctionGame(s: GameSetup) : TrickGame(s) {
 
     protected fun speak(seat: Int, opt: Opt) {
         spoken++
-        if (opt.id == "PASS") { passed[seat] = true; log("passes", SeatRef(seat)) } else { bid = opt.id.substringAfter(':'); man = seat; log("bidsGame", SeatRef(seat), bidName(bid)) }
+        if (opt.id == "PASS") { passed[seat] = true; log("passes", SeatRef(seat)) } else { bid = opt.id.substringAfter(':'); man = seat; log("bidsGame", SeatRef(seat), said(bid)) }
         val left = (0 until n).filter { !passed[it] && it != man && inPlay(it) }
         val done = if (oneRound) spoken >= liveSeats.size else left.isEmpty()
         if (man >= 0 && closes(bid) || done) {
             if (man < 0) return nobodyBid()
-            log("winsAuction", SeatRef(man), bidName(bid))
+            log("winsAuction", SeatRef(man), said(bid))
             turn = man
             auctionWon()
         } else turn = nextSeat(seat) { inPlay(it) && !passed[it] }
@@ -59,8 +61,8 @@ abstract class AuctionGame(s: GameSetup) : TrickGame(s) {
     protected fun side(x: Int): List<Int> = teams?.first { x in it } ?: listOf(x)
     protected fun give(t: List<Int>, k: Int) { for (x in t) points[x] += k }
     override fun status(viewer: Int) = when (stage) {
-        "BID" -> Msg("auctionStatus", SeatRef(turn), if (man < 0) Msg("noBidYet") else bidName(bid))
-        "PLAY" -> Msg("contractGameStatus", SeatRef(turn), SeatRef(man), bidName(bid))
+        "BID" -> Msg("auctionStatus", SeatRef(turn), if (man < 0) Msg("noBidYet") else said(bid))
+        "PLAY" -> Msg("contractGameStatus", SeatRef(turn), SeatRef(man), said(bid))
         "TRUMP" -> Msg("choosesTrumps", SeatRef(turn))
         else -> Msg("exchangeStatus", SeatRef(turn))
     }
@@ -738,7 +740,7 @@ class BridgeGame(s: GameSetup) : AuctionGame(s) {
             "PASS" -> { quiet++; log("passes", SeatRef(seat)) }
             "DOUBLE" -> { times = 2; quiet = 0; log("doubles", SeatRef(seat)) }
             "REDOUBLE" -> { times = 4; quiet = 0; log("redoubles", SeatRef(seat)) }
-            else -> { times = 1; quiet = 0; bid = opt.id.substringAfter(':'); man = seat; calls += seat to bid; log("bidsGame", SeatRef(seat), bidName(bid)) }
+            else -> { times = 1; quiet = 0; bid = opt.id.substringAfter(':'); man = seat; calls += seat to bid; log("bidsGame", SeatRef(seat), said(bid)) }
         }
         turn = nextSeat(seat)
         if (man < 0 && quiet == 4) { log("allPassed"); over = true; return }
@@ -746,7 +748,7 @@ class BridgeGame(s: GameSetup) : AuctionGame(s) {
         // The declarer is whoever on the winning side first named the strain.
         man = calls.first { it.first % 2 == man % 2 && strain(it.second) == strain(bid) }.first
         trumps = strain(bid).takeIf { it != "NONE" }
-        log("winsAuction", SeatRef(man), bidName(bid))
+        log("winsAuction", SeatRef(man), said(bid))
         stage = "PLAY"
         turn = nextSeat(man)
         onPlay = turn
@@ -756,7 +758,7 @@ class BridgeGame(s: GameSetup) : AuctionGame(s) {
     override fun handView(viewer: Int): List<Card> = if (stage == "PLAY" && viewer == man && onPlay == dummy && !over) sorted(dummy) else sorted(viewer)
     private fun sorted(x: Int) = super.handView(x)
     override fun rows(viewer: Int) = super.rows(viewer).map { r -> if (over) r else if (shown && r.seat == dummy && !(viewer == man && onPlay == dummy) && viewer != dummy) SeatRow(r.seat, r.cards + sorted(dummy), Msg("dummyNote")) else if (viewer == man && r.seat == man && onPlay == dummy) SeatRow(r.seat, r.cards + sorted(man), r.note) else r }
-    override fun status(viewer: Int) = if (stage == "PLAY" && onPlay == dummy) Msg("dummyStatus", SeatRef(man), SeatRef(dummy), bidName(bid)) else super.status(viewer)
+    override fun status(viewer: Int) = if (stage == "PLAY" && onPlay == dummy) Msg("dummyStatus", SeatRef(man), SeatRef(dummy), said(bid)) else super.status(viewer)
 
     override fun trickDone(winner: Int, cards: List<Pair<Int, Card>>) {
         if (hands.any { it.isNotEmpty() }) return

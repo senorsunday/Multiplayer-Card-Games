@@ -794,6 +794,7 @@ class ShengJiGame(s: GameSetup) : TrickGame(s) {
         val w = plays[bestPlay()].first
         val k = plays.sumOf { p -> p.second.sumOf { pip(it) } }
         last = plays.toList()
+        finishTrick(last.flatMap { p -> p.second.map { p.first to it } }, w)
         plays.clear()
         tricks[w]++
         log("winsTrick", SeatRef(w))

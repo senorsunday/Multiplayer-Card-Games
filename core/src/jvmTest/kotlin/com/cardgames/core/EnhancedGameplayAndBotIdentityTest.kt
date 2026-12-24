@@ -214,15 +214,15 @@ class EnhancedGameplayAndBotIdentityTest {
         val ctrl = TableMatchController("hearts-pass", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats, Random(21))
 
         // Deal 1: Pass Left
+        assertTrue("Seat 0 is told who gets its cards", ctrl.snapshot(1).statusBanner.contains("Nova to pass 3 cards to 🤖 Orion"))
+        repeat(3) { assertTrue(ctrl.stepAiTurnIfNeeded()) }
         val initSnap = ctrl.snapshot(0)
         assertEquals(TablePhase.PASSING, initSnap.phase)
-        assertTrue(initSnap.statusBanner.contains("Left"))
+        assertTrue(initSnap.statusBanner, initSnap.statusBanner.contains("Alice to pass 3 cards to 🤖 Nova"))
         assertFalse("Passing 2 cards must be rejected", ctrl.playSelectedCards(0, initSnap.handCards.take(2)))
 
         val passedBySeat0 = initSnap.handCards.take(3)
         assertTrue("Passing 3 cards must succeed", ctrl.playSelectedCards(0, passedBySeat0))
-        // The three AI seats pass once each; a rejected pass must fail the assertion below, not loop forever.
-        repeat(3) { if (ctrl.currentPhase() == TablePhase.PASSING) assertTrue(ctrl.stepAiTurnIfNeeded()) }
         assertEquals("After all 4 seats pass, Hearts enters PLAYING phase", TablePhase.PLAYING, ctrl.currentPhase())
 
         // Seat 1 (Left of seat 0) must now hold all 3 cards passed by seat 0
@@ -250,29 +250,31 @@ class EnhancedGameplayAndBotIdentityTest {
             Seat(0, "h0", "Alice", isAi = false),
             Seat(1, "b1", "🤖 Echo", isAi = true)
         )
-        // Find a seed where seat 0 starts with an 8 (wild card)
+        // Find a seed where seat 0 is on turn with an 8 (wild card) that isn't its last card
         var chosenSeed = 1L
         for (s in 1L..200L) {
             val probe = TableMatchController("probe", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, Random(s))
-            if (probe.snapshot(0).handCards.any { it.rank == 8 }) {
+            probe.stepAllPendingAiTurns()
+            if (!probe.isDealComplete() && probe.snapshot(0).let { v -> v.handCards.any { it.rank == 8 && it.id in v.legalCardIds } }) {
                 chosenSeed = s
                 break
             }
         }
         val ctrl = TableMatchController("c8-wild", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, Random(chosenSeed))
+        ctrl.stepAllPendingAiTurns()
         val eight = ctrl.snapshot(0).handCards.first { it.rank == 8 }
         assertTrue("Playing an 8 should open wild suit picker", ctrl.playSelectedCards(0, listOf(eight)))
 
         val pickerSnap = ctrl.snapshot(0)
-        val heartsBtn = pickerSnap.actionButtons.firstOrNull { it.id == "WILD_SUIT:${eight.id}:HEARTS" }
-        assertNotNull("Expected deterministic WILD_SUIT:<cardId>:HEARTS button", heartsBtn)
+        val heartsBtn = pickerSnap.actionButtons.firstOrNull { it.id == "SUIT:HEARTS" }
+        assertNotNull("Expected a button that names Hearts", heartsBtn)
         assertTrue(ctrl.triggerAction(0, heartsBtn!!.id))
         assertTrue(
             "Active suit should update to HEARTS",
-            ctrl.snapshot(0).statusBanner.contains("HEARTS")
+            ctrl.snapshot(0).statusBanner.contains("Hearts")
         )
 
-        // Pause & Resume must replay the WILD_SUIT action deterministically with identical hand & banner
+        // Pause & Resume must replay the named suit deterministically with identical hand & banner
         val paused = ctrl.exportPausedSnapshot()
         val restored = TableMatchController.fromPausedSnapshot(paused, preset, preset.defaultRuleset, seats)
         assertEquals(ctrl.snapshot(0).handCards.map { it.id }, restored.snapshot(0).handCards.map { it.id })
@@ -350,12 +352,12 @@ class EnhancedGameplayAndBotIdentityTest {
         assertEquals("Cribbage DealSummary must reveal all 4 Crib cards", 4, cribSummary.extraCards.size)
         assertTrue("extraCardsLabel must identify the Crib", cribSummary.extraCardsLabel?.contains("Crib") == true)
 
-        // 3. Target-score Match Victory & reset on NEXT_DEAL (Truco target = 15)
+        // 3. Target-score Match Victory & reset on NEXT_DEAL (Truco target = 30)
         val truco = requireNotNull(registry.getPreset("truco"))
         val trucoSeats = (0 until 2).map { Seat(it, "t$it", "🤖 T$it", isAi = true) }
         val trucoCtrl = TableMatchController("truco-match", truco, truco.defaultRuleset, PlayMode.SOLO_AI, trucoSeats, Random(33))
         var deals = 0
-        while (trucoCtrl.snapshot(0).matchWinnerHeadline == null && deals < 30) {
+        while (trucoCtrl.snapshot(0).matchWinnerHeadline == null && deals < 120) {
             var guard = 0
             while (!trucoCtrl.isDealComplete() && guard++ < 100) {
                 assertTrue(trucoCtrl.stepAiTurnIfNeeded())
@@ -365,7 +367,7 @@ class EnhancedGameplayAndBotIdentityTest {
             deals++
         }
         val winSnap = trucoCtrl.snapshot(0)
-        assertNotNull("Truco must declare Match Victory when reaching 15 pts", winSnap.matchWinnerHeadline)
+        assertNotNull("Truco must declare Match Victory when reaching 30 points", winSnap.matchWinnerHeadline)
         assertTrue(winSnap.matchWinnerHeadline!!.contains("Match Victory"))
         assertTrue("NEXT_DEAL after Match Victory resets scores for fresh match", trucoCtrl.triggerAction(0, "NEXT_DEAL"))
         assertNull(trucoCtrl.snapshot(0).matchWinnerHeadline)
@@ -506,9 +508,12 @@ class EnhancedGameplayAndBotIdentityTest {
                 tableView.statusBanner.contains(card.displayName)
             )
         }
-        // The Player's own view still names their card.
-        val own = hub.snapshot(defaultViewerSeat = 0, forceViewerSeat = true)
-        assertTrue(own.statusBanner.contains(own.handCards.single().displayName))
+        // The Player on turn still sees which card they keep or swap.
+        val onTurn = hub.snapshot().activeSeatIndex
+        val own = hub.snapshot(defaultViewerSeat = onTurn, forceViewerSeat = true)
+        val label = com.cardgames.core.games.GameText.cardLabel(own.handCards.single())
+        assertTrue(own.actionButtons.any { it.label.contains(label) })
+        assertTrue(tableView.actionButtons.none { it.label.contains(label) })
     }
 
     @Test

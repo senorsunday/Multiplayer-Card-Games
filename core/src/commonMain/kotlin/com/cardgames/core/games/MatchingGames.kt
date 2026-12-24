@@ -538,7 +538,7 @@ private fun matching(kind: MatchKind, vararg rules: HouseRuleSpec): GameSpec = G
 internal val matchingGames: Map<String, GameSpec> = mapOf(
     "crazy-eights" to matching(MatchKind.EIGHTS, untilRule, GameRules.flag("twosDrawTwo", false, "Twos Draw Two", "A Two makes the next Player pick up two cards."),
         GameRules.flag("queensSkip", false, "Queens Skip", "A Queen makes the next Player miss a turn."),
-        GameRules.flag("acesReverse", false, "Aces Reverse", "An Ace turns the direction of play."), stackRule, GameRules.target(100, 0, 100, 200, 500)),
+        GameRules.flag("acesReverse", false, "Aces Reverse", "An Ace turns the direction of play."), stackRule.copy(defaultValue = "false"), GameRules.target(100, 0, 100, 200, 500)),
     "hollywood-eights" to matching(MatchKind.HOLLYWOOD, untilRule, GameRules.pick("matchTarget", 100, listOf(50, 100, 200), "Column Target", "Points that close each of the three columns.")),
     "ocho-loco" to matching(MatchKind.OCHO, stackRule, oneRule, GameRules.target(200, 100, 200, 500)),
     "color-shift" to matching(MatchKind.SHIFT, stackRule.copy(defaultValue = "false"),

@@ -172,7 +172,7 @@ class CoincheGame(s: GameSetup) : JassGame(s) {
             "PASS" -> { quiet++; log("passes", SeatRef(seat)) }
             "DOUBLE" -> { times = 2; quiet = 0; log("coinches", SeatRef(seat)) }
             "REDOUBLE" -> { times = 4; log("surcoinches", SeatRef(seat)); return begin() }
-            else -> { bid = opt.id.substringAfter(':'); man = seat; quiet = 0; log("bidsGame", SeatRef(seat), bidName(bid)) }
+            else -> { bid = opt.id.substringAfter(':'); man = seat; quiet = 0; log("bidsGame", SeatRef(seat), said(bid)) }
         }
         turn = nextSeat(seat)
         if (man < 0 && quiet == 4) { log("allPassed"); over = true } else if (man >= 0 && quiet == 3) begin()
@@ -181,7 +181,7 @@ class CoincheGame(s: GameSetup) : JassGame(s) {
     private fun begin() {
         allTrumps = kind(bid) == "ALL"
         trumps = kind(bid).takeIf { it in plainSuits }
-        log("winsAuction", SeatRef(man), bidName(bid))
+        log("winsAuction", SeatRef(man), said(bid))
         findPair()
         stage = "PLAY"
         turn = nextSeat(dealer)
@@ -203,7 +203,7 @@ class CoincheGame(s: GameSetup) : JassGame(s) {
         log(if (made) "makesContract" else "failsContract", SeatRef(man), got, level(bid))
     }
 
-    override fun status(viewer: Int) = if (stage == "PLAY") Msg("contractGameStatus", SeatRef(turn), SeatRef(man), bidName(bid)) else Msg("auctionStatus", SeatRef(turn), if (man < 0) Msg("noBidYet") else bidName(bid))
+    override fun status(viewer: Int) = if (stage == "PLAY") Msg("contractGameStatus", SeatRef(turn), SeatRef(man), said(bid)) else Msg("auctionStatus", SeatRef(turn), if (man < 0) Msg("noBidYet") else said(bid))
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val h = hands[seat]
         fun est(k: String) = when (k) { "NONE" -> h.count { it.rank == 14 } * 30.0 + h.count { it.rank == 10 } * 9 - 20; "ALL" -> h.count { it.rank == 11 } * 26.0 + h.count { it.rank == 9 } * 12 - 10; else -> jassHope(h, k) + if (h.any { it.suit == k && it.rank == 11 }) 5 else -15 }
@@ -713,7 +713,7 @@ class TwentyNineGame(s: GameSetup) : JassGame(s) {
     override fun bidName(id: String) = Msg("bidPoints", id.toInt())
     override fun closes(id: String) = id == "28"
     // Somebody has to play: after four passes the dealer's neighbour takes sixteen.
-    override fun nobodyBid() { man = nextSeat(dealer); bid = "16"; turn = man; log("winsAuction", SeatRef(man), bidName(bid)); stage = "TRUMP" }
+    override fun nobodyBid() { man = nextSeat(dealer); bid = "16"; turn = man; log("winsAuction", SeatRef(man), said(bid)); stage = "TRUMP" }
     override fun auctionWon() { stage = "TRUMP" }
 
     override fun options(seat: Int): List<Opt> = when (stage) {

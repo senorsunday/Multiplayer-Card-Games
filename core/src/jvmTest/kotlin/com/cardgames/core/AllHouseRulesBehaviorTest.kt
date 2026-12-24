@@ -125,7 +125,7 @@ class AllHouseRulesBehaviorTest {
         assertTrue(TrickTakingEngine.isBidLegalForDealer(base.withHouseRule("screwTheDealer", "false"), existingBidsSum = 4, candidateBid = 3, totalTricks = 7))
 
         // 7. shootTheMoonMode: ADD_OTHERS vs SUBTRACT_SELF
-        val hearts = registry.getPreset("hearts")!!.defaultRuleset
+        val hearts = familyEngineRules(registry.getPreset("hearts")!!)
         val moonCards = (2..14).map { card("HEARTS", it) } + card("SPADES", 12)
         val moonState = TrickTakingDealState(
             ruleset = hearts.withHouseRule("shootTheMoonMode", "ADD_OTHERS"),
@@ -727,18 +727,16 @@ class AllHouseRulesBehaviorTest {
         val barbu = registry.getPreset("barbu")!!
         val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
 
-        // 1. dealerChoosesContract: true vs false
-        val chooseCtrl = TableMatchController(
-            "comp-choose", barbu, barbu.defaultRuleset.withHouseRule("dealerChoosesContract", "true"),
-            PlayMode.SOLO_AI, seats, Random(11)
-        )
-        assertEquals(TablePhase.CONTRACT_SELECTION, chooseCtrl.currentPhase())
-
-        val fixedCtrl = TableMatchController(
-            "comp-fixed", barbu, barbu.defaultRuleset.withHouseRule("dealerChoosesContract", "false"),
-            PlayMode.SOLO_AI, seats, Random(11)
-        )
-        assertEquals(TablePhase.PLAYING, fixedCtrl.currentPhase())
+        // 1. Barbu at the table: doubling is offered once the contract is picked, unless it is switched off
+        for (doubling in listOf(true, false)) {
+            val ctrl = TableMatchController(
+                "barbu-$doubling", barbu, barbu.defaultRuleset.withHouseRule("doublingEnabled", doubling.toString()),
+                PlayMode.SOLO_AI, seats, Random(11)
+            )
+            assertEquals(TablePhase.BIDDING, ctrl.currentPhase())
+            assertTrue(ctrl.triggerAction(1, "PICK:0"))
+            assertEquals(if (doubling) TablePhase.BIDDING else TablePhase.PLAYING, ctrl.currentPhase())
+        }
 
         // 2. doublingEnabled: true vs false
         val dblMatch = CompendiumEngine.selectContract(

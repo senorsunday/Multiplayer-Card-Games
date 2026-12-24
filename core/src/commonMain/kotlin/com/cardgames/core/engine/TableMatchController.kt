@@ -363,6 +363,7 @@ class TableMatchController(
     private var lastCompletedTrickCards: List<Pair<String, Card>> = emptyList()
     private var lastCompletedTrickLabel: String? = null
     private var lastCompletedTrickTrucoEvent: TrucoEvent? = null
+    private var lastCompletedTrickNote: Msg? = null
 
     // Per-family & sub-engine active Deal states
     private var trickBiddingState: TrickBiddingState? = null
@@ -609,6 +610,10 @@ class TableMatchController(
         val kind = parts[0]
         val seatIdx = parts[1].toIntOrNull() ?: return MirrorReplyStatus.TURN_DONE
         val payload = parts[2]
+        // Whether a move ends the turn, or a selection fits several options, is only known to the Hub.
+        if (TableEngineRouting.engineFor(m.view.preset, m.view.ruleset) == TableEngine.GAME) {
+            return if (kind == "ACT" && payload == GAME_PICK_CANCEL) MirrorReplyStatus.AWAITS_FOLLOW_UP else MirrorReplyStatus.UNKNOWN
+        }
         if (kind == "ACT") {
             val needsFollowUp = payload == "FISHING_CAPTURE_CANCEL" ||
                 payload.startsWith("FISHING_CAPTURE_CANCEL:") ||
@@ -623,8 +628,6 @@ class TableMatchController(
         val rs = m.view.ruleset
         val engine = TableEngineRouting.engineFor(m.view.preset, rs)
         return when {
-            // Whether a selection fits several options is only known to the Hub.
-            engine == TableEngine.GAME -> MirrorReplyStatus.UNKNOWN
             rs.familyId == LayoutAddingEngine.FAMILY_ID && engine == TableEngine.NINETY_NINE ->
                 if (LayoutAddingEngine.hasNinetyNineValueChoice(card)) MirrorReplyStatus.AWAITS_FOLLOW_UP else MirrorReplyStatus.TURN_DONE
             rs.familyId == FishingEngine.FAMILY_ID -> classifyFishingMirrorPlay(m.view, seatIdx, card)
@@ -924,6 +927,7 @@ class TableMatchController(
         lastCompletedTrickCards = emptyList()
         lastCompletedTrickLabel = null
         lastCompletedTrickTrucoEvent = null
+        lastCompletedTrickNote = null
         lastAcceptedReplyKey = null
         lastAcceptedReplySeq = Int.MIN_VALUE
         dealActionHistory.clear()
@@ -939,7 +943,7 @@ class TableMatchController(
             cardsPerSeat = requiredPerSeat,
             reserveCards = reserveCards,
             explicitCopies = explicitCopies,
-            customSuits = AdventurousHouseRules.parseCustomSuits(ruleset)
+            customSuits = customSuitsFor(preset, ruleset)
         )
         lastDealDeckCopies = scaled.copies
         lastDealDeckSize = scaled.cards.size
@@ -1243,6 +1247,20 @@ class TableMatchController(
         for (m in game?.drainLog().orEmpty()) eventLog += LogEntry.Game(m)
     }
 
+    /**
+     * What lies in front of each Seat for a view that sits nowhere. Most of the other Seats see the same rows; one whose
+     * view differs knows something the rest don't, or (a Bridge declarer playing the dummy) sees those cards elsewhere.
+     */
+    private fun publicRows(g: TableGame): List<SeatRow> {
+        g.publicRows()?.let { return it }
+        val seen = seats.indices.map { g.rows(it) }
+        return seats.indices.flatMap { x ->
+            seen.filterIndexed { viewer, _ -> viewer != x }.map { rows -> rows.filter { it.seat == x } }
+                .groupBy { rows -> rows.flatMap { row -> row.cards.map { it.id } } }.values
+                .maxWithOrNull(compareBy({ it.size }, { group -> -group[0].sumOf { it.cards.size } }))?.first().orEmpty()
+        }
+    }
+
     private fun gameText(loc: String) = GameText(loc, ::seatName)
 
     /** The options [seat] can take now: all of them, or those fitting the cards it just picked. */
@@ -1254,8 +1272,13 @@ class TableMatchController(
     /** Performs a listed option. Nothing changes when the game refuses the move. */
     private fun runGameOption(g: TableGame, seat: Int, opt: Opt) {
         gamePick = null
+        val tricksBefore = g.finishedTricks
         g.apply(seat, opt)
         drainGameLog()
+        if (g.finishedTricks != tricksBefore) {
+            lastCompletedTrickCards = g.finishedTrick.map { seatName(it.first) to it.second }
+            lastCompletedTrickNote = g.finishedTrickWinner?.let { Msg("winsTrick", SeatRef(it)) } ?: Msg("trickSpoiled")
+        }
     }
 
     private fun startCompendiumContract(dealerSeat: Int, contractId: String) {
@@ -1364,7 +1387,7 @@ class TableMatchController(
                     val g = game!!
                     val fits = g.match(seatIndex, cards)
                     when (fits.size) {
-                        0 -> return PlayResult(false, GameplayLocalization.hint("cardCannotPlay", loc))
+                        0 -> return PlayResult(false, GameplayLocalization.hint(if (g.phase == GamePhase.BIDDING) "chooseBidOrTrump" else "cardCannotPlay", loc))
                         1 -> runGameOption(g, seatIndex, fits.single())
                         else -> gamePick = seatIndex to cards
                     }
@@ -3258,8 +3281,9 @@ class TableMatchController(
             banner = localizedVictory ?: localizedHeadline ?: GameplayLocalization.banner("dealCompleteUpdatedFormat", loc, dealNumber)
         }
 
+        val tableOnlyView = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
         val ruleRevealedSeatCards: List<RevealedSeatCards> = when {
-            game != null -> game!!.rows(viewer).map { row ->
+            game != null -> (if (tableOnlyView) publicRows(game!!) else game!!.rows(viewer)).map { row ->
                 RevealedSeatCards(
                     seatIndex = row.seat,
                     displayName = seatName(row.seat),
@@ -3362,7 +3386,6 @@ class TableMatchController(
         }
         // "Open Hands" house rule: every other Player's hand is shown face up beside the table. A table-only
         // view (spectator, or no Local Seat) has no hand of its own, so it shows every hand, the viewer's too.
-        val tableOnlyView = isSpectator || (!forceViewerSeat && hasNoScreenSeat)
         val visibleSeatCards: List<RevealedSeatCards> = if (BalanceHouseRules.openHands(preset, ruleset) && !isDealComplete()) {
             ruleRevealedSeatCards + seats.filter { tableOnlyView || it.seatIndex != viewer }.mapNotNull { seat ->
                 // Open Hands shows what each player knows of their own cards. In a memory grid that is only
@@ -3370,7 +3393,7 @@ class TableMatchController(
                 val cards = golfState?.let { st ->
                     val rev = st.revealedSlots[seat.seatIndex].orEmpty()
                     st.grids[seat.seatIndex].orEmpty().filterIndexed { idx, _ -> idx in rev }
-                } ?: rawHandForSeat(seat.seatIndex)
+                } ?: rawHandForSeat(seat.seatIndex).filterNot { TableGame.isFaceDown(it) }
                 if (cards.isEmpty()) null else RevealedSeatCards(
                     seatIndex = seat.seatIndex,
                     displayName = seat.displayName,
@@ -3501,7 +3524,9 @@ class TableMatchController(
             latestPopup = latestPopup,
             visibleSeatCards = visibleSeatCards,
             lastCompletedTrickCards = lastCompletedTrickCards,
-            lastCompletedTrickLabel = lastCompletedTrickTrucoEvent?.let { formatTrucoEvent(null, it, loc) } ?: lastCompletedTrickLabel,
+            lastCompletedTrickLabel = lastCompletedTrickTrucoEvent?.let { formatTrucoEvent(null, it, loc) }
+                ?: lastCompletedTrickNote?.let { gameText(loc).render(it) }
+                ?: lastCompletedTrickLabel,
             seatChipStacks = liveStacks,
             eliminatedSeats = eliminatedSeats.toSet(),
             totalDebtBySeat = liveDebt,
@@ -4670,7 +4695,7 @@ class TableMatchController(
             return runCatching {
                 val (perSeat, reserve, copies) = deckSizingFor(preset, ruleset, seatCount)
                 DeckScaler.buildScaledDeck(
-                    deckSystemFor(preset, ruleset, seatCount), seatCount, perSeat, reserve, copies, AdventurousHouseRules.parseCustomSuits(ruleset)
+                    deckSystemFor(preset, ruleset, seatCount), seatCount, perSeat, reserve, copies, customSuitsFor(preset, ruleset)
                 ).cards.size
             }.getOrNull()
         }
@@ -4681,14 +4706,17 @@ class TableMatchController(
          */
         /** The deck a Deal uses: the ruleset's, unless the preset's own rules change it with the table size. */
         private fun deckSystemFor(preset: PresetMetadata, ruleset: Ruleset, n: Int): String =
-            if (ruleset.deckSystemId != preset.defaultRuleset.deckSystemId) ruleset.deckSystemId
-            else GameRegistry.spec(preset.id)?.deck?.invoke(ruleset, n) ?: ruleset.deckSystemId
+            GameRegistry.spec(preset.id)?.let { it.deck?.invoke(ruleset, n) ?: preset.defaultRuleset.deckSystemId } ?: ruleset.deckSystemId
+
+        /** Suits swapped in by the lobby; a preset with its own rules always plays its own suits. */
+        private fun customSuitsFor(preset: PresetMetadata, ruleset: Ruleset): List<String> =
+            if (GameRegistry.has(preset.id)) emptyList() else AdventurousHouseRules.parseCustomSuits(ruleset)
 
         fun deckSizingFor(preset: PresetMetadata, ruleset: Ruleset, n: Int): Triple<Int, Int, Int?> {
             val explicitCopies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull()
             val engine = TableEngineRouting.engineFor(preset, ruleset)
             if (engine == TableEngine.GAME) {
-                return Triple(1, 0, ruleset.deckCopiesOverride ?: GameRegistry.spec(preset.id)!!.packs(ruleset, n))
+                return Triple(1, 0, GameRegistry.spec(preset.id)!!.packs(ruleset, n))
             }
             val isHana = ruleset.deckSystemId == com.cardgames.core.deck.DeckSystemIds.HANAFUDA_48
             val (perSeat, reserve) = when (ruleset.familyId) {

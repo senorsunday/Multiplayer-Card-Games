@@ -463,7 +463,7 @@ private val ginRules = arrayOf(
     GameRules.pick("ginBonus", 25, listOf(20, 25), "Gin Bonus", "Extra points for a hand with no deadwood."),
     GameRules.pick("undercutBonus", 25, listOf(10, 20, 25), "Undercut Bonus", "Extra points for beating or tying the Player who knocked."),
     GameRules.flag("bigGin", true, "Big Gin", "All eleven cards melded may be shown at once for 31 extra points."))
-private val knockRule = GameRules.pick("knockThreshold", 10, listOf(5, 7, 10), "Knock Limit", "Most deadwood a hand may hold to end the Deal.")
+private val knockRule = GameRules.pick("knockThreshold", 10, listOf(0, 5, 7, 10), "Knock Limit", "Most deadwood a hand may hold to end the Deal. 0 means only gin ends it.")
 private val closeRule = GameRules.pick("knockThreshold", 5, listOf(0, 3, 5), "Closing Limit", "Most deadwood a hand may hold to close.")
 
 internal val closedRummyGames: Map<String, GameSpec> = mapOf(

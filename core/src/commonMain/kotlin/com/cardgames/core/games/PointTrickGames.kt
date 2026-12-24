@@ -81,7 +81,7 @@ class HeartsGame(s: GameSetup, private val leekha: Boolean) : TrickGame(s) {
     override val target: Int? get() = if (leekha) null else super.target
     override fun trickNote(x: Int) = Msg("pointsNote", pipsOf(x))
     override fun allies(a: Int, b: Int) = a == b || leekha && a % 2 == b % 2
-    override fun status(viewer: Int) = if (stage == "PASS") Msg("exchangeStatus", SeatRef(turn)) else super.status(viewer)
+    override fun status(viewer: Int) = if (stage == "PASS") Msg("passToStatus", SeatRef(turn), count, SeatRef((turn + step) % n)) else super.status(viewer)
     override fun appetite(seat: Int) = -1.0
     override val trickBase get() = 0.5
     override fun value(seat: Int, opt: Opt, rng: Random) = if (stage == "PASS") 0.0 else super.value(seat, opt, rng).let { v -> val c = opt.cards.single(); if (trick.isEmpty() && (c.suit == "SPADES" && c.rank >= 12 || leekha && c.suit == "DIAMONDS" && c.rank >= 10)) v - 8 else v }
@@ -564,6 +564,7 @@ class PackLeadGame(s: GameSetup, private val kozel: Boolean) : TableGame(s) {
         won[w]++
         log("winsTrick", SeatRef(w))
         last = plays.toList()
+        finishTrick(last.flatMap { p -> p.second.map { p.first to it } }, w)
         plays.clear()
         while (stock.isNotEmpty() && hands.any { it.size < size }) for (i in 0 until n) { val x = (w + i) % n; if (stock.isNotEmpty() && hands[x].size < size) hands[x] += stock.removeAt(stock.size - 1) }
         lead(w)

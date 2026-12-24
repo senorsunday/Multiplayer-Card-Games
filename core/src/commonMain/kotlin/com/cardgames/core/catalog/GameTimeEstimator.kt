@@ -207,6 +207,16 @@ object GameTimeEstimator {
                         factors += GameplayLocalization.time("ptTargetFormat", localeTag, c.roundToInt())
                     }
                 }
+                // Matches played to a total, a number of Deals, or until the lives run out. 0 plays on until the
+                // Players stop, so it has no length of its own to compare.
+                "matchTarget", "lives", "dealsPerMatch", "roundsPerMatch" -> {
+                    val b = baseVal.toDoubleOrNull() ?: 0.0
+                    val c = curVal.toDoubleOrNull() ?: 0.0
+                    if (b > 0 && c > 0) {
+                        multiplier *= (0.15 + 0.85 * (c / b)).coerceIn(0.45, 1.80)
+                        factors += GameplayLocalization.time("targetFormat", localeTag, c.roundToInt())
+                    }
+                }
                 "bustCeiling" -> {
                     val b = baseVal.toDoubleOrNull() ?: 21.0
                     val c = curVal.toDoubleOrNull() ?: b

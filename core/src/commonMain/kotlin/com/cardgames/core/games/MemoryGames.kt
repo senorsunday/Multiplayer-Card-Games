@@ -258,6 +258,8 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
         else -> Msg("usingPower", SeatRef(turn))
     }
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { x -> SeatRow(x, slots(x).map { view(viewer, x, it) }) }
+    /** What a Player peeked at stays theirs: only cards everybody has seen lie open. */
+    override fun publicRows() = (0 until n).map { x -> SeatRow(x, slots(x).map { i -> if ((0 until n).all { row[x][i]!!.id in seen[it] }) row[x][i]!! else faceDown(x * 10 + i, row[x][i]!!) }) }
 
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val p = opt.id.split(":")

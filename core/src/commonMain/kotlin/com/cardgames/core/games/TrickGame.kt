@@ -77,6 +77,7 @@ abstract class TrickGame(s: GameSetup) : TableGame(s) {
         val w = trick[winningIndex(trick)].first
         val cards = trick.toList()
         lastTrick = cards
+        finishTrick(cards, w)
         trick.clear()
         tricks[w]++
         tricksPlayed++

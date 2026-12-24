@@ -571,6 +571,7 @@ class TrucoGame(s: GameSetup) : TableGame(s) {
         turn = best[0].first
         if (sides.size == 1) log("winsTrick", SeatRef(turn)) else log("trickSpoiled")
         last = trick.toList()
+        finishTrick(last, if (sides.size == 1) turn else null)
         trick.clear()
         val first = results.firstOrNull { it >= 0 }
         val w = results.filter { it >= 0 }.groupingBy { it }.eachCount().entries.firstOrNull { it.value >= 2 }?.key

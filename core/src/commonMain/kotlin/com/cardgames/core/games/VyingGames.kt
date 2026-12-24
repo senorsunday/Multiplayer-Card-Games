@@ -311,6 +311,7 @@ class LeTrucGame(s: GameSetup) : TableGame(s) {
             won[sides[0]]++
             log("winsTrick", SeatRef(leader), best[0].second)
         } else { results += -1; log("trickSpoiled") }
+        finishTrick(trick.toList(), if (sides.size == 1) leader else null)
         trick.clear()
         val w = won.indexOfFirst { it >= 2 }
         if (w >= 0) return finish(w)

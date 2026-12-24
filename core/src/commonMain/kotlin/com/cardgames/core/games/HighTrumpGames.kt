@@ -116,7 +116,7 @@ class SkatGame(s: GameSetup) : CourtTrumpGame(s) {
         if (man < 0) { speaker = w; listener = -1; turn = w; return }
         won(w)
     }
-    private fun won(w: Int) { man = w; for (x in 0..2) passed[x] = x != w; log("winsAuction", SeatRef(w), Msg("bidPoints", ladder[step])); turn = w; stage = "SKAT" }
+    private fun won(w: Int) { man = w; for (x in 0..2) passed[x] = x != w; log("winsAuction", SeatRef(w), ladder[step]); turn = w; stage = "SKAT" }
 
     /** Unbroken top trumps held, or missing, from the Jack of Clubs down. */
     private fun matadors(cards: List<Card>, g: String): Int {
@@ -986,7 +986,7 @@ class PinochleGame(s: GameSetup, private val double: Boolean) : AuctionGame(s) {
     override val mustOvertrump get() = true
     override fun raises(seat: Int): List<String> { val from = bid.toIntOrNull()?.plus(stepUp) ?: floor; val best = plainSuits.maxOf { hope(seat, it) }.toInt() / stepUp * stepUp; return listOf(from, from + stepUp, from + stepUp * 5, best).filter { it >= from }.distinct().sorted().map { "$it" } }
     override fun bidName(id: String) = Msg("bidPoints", id.toInt())
-    override fun nobodyBid() { man = dealer; bid = "$floor"; turn = man; log("winsAuction", SeatRef(man), bidName(bid)); auctionWon() }
+    override fun nobodyBid() { man = dealer; bid = "$floor"; turn = man; log("winsAuction", SeatRef(man), said(bid)); auctionWon() }
     override fun auctionWon() { if (widow.isNotEmpty()) log("showsTalon", widow.toList()); hands[man] += widow; stage = "TRUMP" }
     override val buryCount get() = widow.size
     override fun buryPlan(seat: Int) = hands[seat].sortedBy { c -> (if (isTrump(c)) 60 else 0) + (if (c.rank == 14) 40 else 0) + (if (meldCards(hands[seat]).contains(c)) 25 else 0) + power(c) }.take(buryCount)
@@ -1254,7 +1254,7 @@ class CrownGame(s: GameSetup) : AuctionGame(s) {
     override fun raises(seat: Int) = ((bid.toIntOrNull()?.plus(5) ?: 70)..most step 5).map { "$it" }
     override fun bidName(id: String) = Msg("bidPoints", id.toInt())
     override fun closes(id: String) = id.toInt() == most
-    override fun nobodyBid() { man = dealer; bid = "70"; turn = man; log("winsAuction", SeatRef(man), bidName(bid)); auctionWon() }
+    override fun nobodyBid() { man = dealer; bid = "70"; turn = man; log("winsAuction", SeatRef(man), said(bid)); auctionWon() }
     override fun auctionWon() { hands[man] += nest; nest.clear(); stage = "BURY" }
     override val buryCount get() = 5
     private fun best(x: Int) = colours.maxBy { t -> hands[x].filter { it.suit == t }.sumOf { 6.0 + power(it) * 0.4 } }

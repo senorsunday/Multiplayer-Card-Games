@@ -13,7 +13,7 @@ class RummyReviewFixesTest {
     private fun card(suit: String, rank: Int, id: Int, deckId: String = DeckSystemIds.FRENCH_52) =
         Card(id = id, deckSystemId = deckId, copyIndex = 0, suit = suit, rank = rank, code = "${suit.first()}$rank", displayName = "$rank of $suit")
 
-    private fun rules(presetId: String) = registry.getPreset(presetId)!!.defaultRuleset
+    private fun rules(presetId: String) = familyEngineRules(registry.getPreset(presetId)!!)
 
     @Test
     fun tonkDealtFortyNineWinsImmediately() {

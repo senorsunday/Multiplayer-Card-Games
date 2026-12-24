@@ -259,7 +259,7 @@ class GameplayInvariantsAndCorrectnessTest {
             val preset = requireNotNull(registry.getPreset(presetId))
             val count = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
             val seats = makeSeats(count, humanCount = 1, chips = 0L)
-            val highTargetRules = preset.defaultRuleset.withHouseRule("targetScore", "500")
+            val highTargetRules = preset.defaultRuleset.withHouseRule("matchTarget", "0").withHouseRule("lives", "7")
             val ctrl = TableMatchController("multi-$presetId", preset, highTargetRules, PlayMode.SOLO_AI, seats, Random(303))
             val expectedTotals = seats.associate { it.seatIndex to 0 }.toMutableMap()
 
@@ -341,22 +341,25 @@ class GameplayInvariantsAndCorrectnessTest {
         assertEquals(beforeSnap.cumulativeScores, afterSnap.cumulativeScores)
     }
 
+    /** Spades hands each Seat's running bag count to the next Deal. */
+    private fun carriesBags(carry: String) = carry.split(",").any { (it.toIntOrNull() ?: 0) > 0 }
+
     @Test
     fun pausedSpadesMatchKeepsTheSandbagsCarriedIntoTheDeal() {
         val spades = requireNotNull(registry.getPreset("spades"))
         val seats = makeSeats(4, humanCount = 0, chips = 0L)
-        val rules = spades.defaultRuleset.withHouseRule("targetScore", "5000")
+        val rules = spades.defaultRuleset.withHouseRule("matchTarget", "0")
         val original = TableMatchController("bags-spades", spades, rules, PlayMode.SOLO_AI, seats, Random(909))
         var sawCarriedBags = false
         var sawPenalty = false
 
-        for (dealNum in 1..12) {
+        for (dealNum in 1..60) {
             if (dealNum > 1) assertTrue(original.triggerAction(0, "NEXT_DEAL"))
             repeat(2) { assertTrue(original.stepAiTurnIfNeeded()) }
             val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L + dealNum)
-            if (paused.spadesBagsByTeam.values.any { it > 0 }) sawCarriedBags = true
+            if (carriesBags(paused.gameCarry)) sawCarriedBags = true
             val restored = TableMatchController.fromPausedSnapshot(paused, spades, rules, seats)
-            assertEquals("deal $dealNum carried bags", paused.spadesBagsByTeam, restored.exportPausedSnapshot().spadesBagsByTeam)
+            assertEquals("deal $dealNum carried bags", paused.gameCarry, restored.exportPausedSnapshot().gameCarry)
 
             // Finish both tables with the same actions and compare the scored deal.
             var applied = paused.dealActionHistory.size
@@ -371,7 +374,7 @@ class GameplayInvariantsAndCorrectnessTest {
             assertTrue(restored.isDealComplete())
             assertEquals("deal $dealNum totals after resume", original.cumulativeScores, restored.cumulativeScores)
             assertEquals("deal $dealNum summary after resume", original.snapshot().lastDealSummary, restored.snapshot().lastDealSummary)
-            if (original.snapshot().recentLog.any { it.contains("Sandbag Penalty") }) sawPenalty = true
+            if (original.snapshot().recentLog.any { it.contains("ten bags", ignoreCase = true) }) sawPenalty = true
             if (sawCarriedBags && sawPenalty) break
         }
         assertTrue("The match must carry bags into a later deal", sawCarriedBags)

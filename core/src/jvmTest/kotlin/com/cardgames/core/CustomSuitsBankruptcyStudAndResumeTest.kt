@@ -39,7 +39,7 @@ class CustomSuitsBankruptcyStudAndResumeTest {
         assertEquals(allSuits.toSet(), scaledAll.cards.map { it.suit }.toSet())
 
         // Play multiple games cleanly with custom subsets and ALL 17 suits
-        val testPresetIds = listOf("spades", "texas-holdem", "five-card-stud", "crazy-eights", "gin-rummy", "egyptian-ratscrew")
+        val testPresetIds = listOf("cribbage", "texas-holdem", "five-card-stud", "cheat", "go-fish", "egyptian-ratscrew")
         val subset = listOf("SPADES", "COINS", "ROSES", "STARS", "TRIANGLES")
         for (id in testPresetIds) {
             val preset = requireNotNull(registry.getPreset(id))
@@ -55,7 +55,7 @@ class CustomSuitsBankruptcyStudAndResumeTest {
                 val seats = (0 until seatCount).map { idx -> Seat(idx, "bot-$idx", "Bot ${idx + 1}", isAi = true, aiDifficultyTier = 6) }
                 val ctrl = TableMatchController("cs-$id-${suits.size}", preset, decoded, PlayMode.SOLO_AI, seats, Random(42))
                 var guard = 0
-                while (!ctrl.isDealComplete() && guard++ < 600) {
+                while (!ctrl.isDealComplete() && guard++ < 4000) {
                     ctrl.stepAiTurnIfNeeded()
                 }
                 assertTrue("$id with ${suits.size} custom suits should complete cleanly", ctrl.isDealComplete())

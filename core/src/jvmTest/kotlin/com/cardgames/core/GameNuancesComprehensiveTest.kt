@@ -40,7 +40,7 @@ class GameNuancesComprehensiveTest {
 
     @Test
     fun trickTakingEuchreRightAndLeftBowerEffectiveSuitAndRankDominance() {
-        val euchreRules = registry.getPreset("euchre")!!.defaultRuleset
+        val euchreRules = familyEngineRules(registry.getPreset("euchre")!!)
         val rightBower = c("SPADES", 11) // J♠
         val leftBower = c("CLUBS", 11)   // J♣ (same color as Spades!)
         val aceOfSpades = c("SPADES", 14)
@@ -57,7 +57,7 @@ class GameNuancesComprehensiveTest {
 
     @Test
     fun trickTakingHeartsShootTheMoonModesAndBreakingHeartsRestriction() {
-        val heartsBase = registry.getPreset("hearts")!!.defaultRuleset
+        val heartsBase = familyEngineRules(registry.getPreset("hearts")!!)
         val allHeartsPlusQS = (2..14).map { c("HEARTS", it) } + c("SPADES", 12)
         val stateAddOthers = TrickTakingDealState(
             ruleset = heartsBase.withHouseRule("shootTheMoonMode", "ADD_OTHERS"),

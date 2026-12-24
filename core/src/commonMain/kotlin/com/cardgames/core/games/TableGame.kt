@@ -80,6 +80,20 @@ abstract class TableGame(val s: GameSetup) {
     /** Set when the whole Match is decided (last life lost, target reached under the game's own rule). */
     var champion: Int? = null
 
+    /** The latest finished trick with who played what, for the table to show; null [finishedTrickWinner] means nobody won it. */
+    var finishedTrick: List<Pair<Int, Card>> = emptyList()
+        private set
+    var finishedTrickWinner: Int? = null
+        private set
+    var finishedTricks = 0
+        private set
+
+    protected fun finishTrick(cards: List<Pair<Int, Card>>, winner: Int?) {
+        finishedTrick = cards
+        finishedTrickWinner = winner
+        finishedTricks++
+    }
+
     private val pendingLog = mutableListOf<Msg>()
 
     fun log(key: String, vararg args: Any) {
@@ -107,6 +121,8 @@ abstract class TableGame(val s: GameSetup) {
     open fun table(viewer: Int): List<Card> = emptyList()
     open fun status(viewer: Int): Msg = Msg("turnOf", SeatRef(turn))
     open fun rows(viewer: Int): List<SeatRow> = emptyList()
+    /** [rows] for somebody without a Seat, where they differ from what the Players see. */
+    open fun publicRows(): List<SeatRow>? = null
 
     /** The cards [viewer] holds, as they may see them: unknown cards are [faceDown] placeholders. */
     open fun handView(viewer: Int): List<Card> = hands[viewer]

@@ -253,7 +253,7 @@ class SpadesGame(s: GameSetup, private val jokers: Boolean) : TrickCallGame(s) {
         stage == "DRAW" -> listOf(Opt("KEEP", Msg("keepCard", look!!)), Opt("NEXT", Msg("takeNextInstead")))
         !calling -> cardOpts(seat)
         !looked[seat] -> listOf(Opt("LOOK", Msg("lookFirst"), strong = true), Opt("BLIND", Msg("blindNil")))
-        else -> bidOpts((if (nil) 0 else 1)..hands[seat].size)
+        else -> (if (nil) listOf(Opt("BID:0", Msg("nilBid"))) else emptyList()) + bidOpts(1..hands[seat].size)
     }
 
     override fun apply(seat: Int, opt: Opt) {

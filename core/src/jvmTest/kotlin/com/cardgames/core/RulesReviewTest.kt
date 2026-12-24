@@ -48,19 +48,19 @@ class RulesReviewTest {
     @Test
     fun crazyEightsDefaultsToEightsWildOnly() {
         val rules = preset("crazy-eights").defaultRuleset
-        assertEquals("8", rules.houseRules["wildRank"])
+        for (extra in listOf("queensSkip", "acesReverse")) assertFalse(extra, rules.boolRule(extra, true))
         assertFalse(rules.boolRule("twosDrawTwo", true))
         assertFalse(rules.boolRule("stackDrawPenalties", true))
     }
 
     @Test
     fun deckTooSmallForTheTableIsBlocked() {
-        val p = preset("machiavelli-rummy")
-        val oneSuit = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES"))
-        val issue = HouseRuleAdvisor.blockingIssue(p, oneSuit, 5)
+        val p = preset("cribbage-three-hand")
+        val oneSuit = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES")).copy(deckCopiesOverride = 1)
+        val issue = HouseRuleAdvisor.blockingIssue(p, oneSuit, 3)
         assertEquals("notEnoughCards", issue?.id)
-        assertTrue(issue!!.message.contains("5"))
-        assertNull(HouseRuleAdvisor.blockingIssue(p, p.defaultRuleset, 5))
+        assertTrue(issue!!.message.contains("3"))
+        assertNull(HouseRuleAdvisor.blockingIssue(p, p.defaultRuleset, 3))
     }
 
     @Test

@@ -300,7 +300,7 @@ class FamilyEngineAndCatalogSeamTest {
         // 2. Briscola (Latin 40): free-play (mustFollowSuit=false), Ace=11 & Three=10, total 120 points
         val latin40 = DeckSystems.get(DeckSystemIds.LATIN_40).buildSinglePack(0, 0)
         assertEquals(120, latin40.sumOf { TrickTakingEngine.briscolaCardPoints(it) })
-        val briscolaRules = TrickTakingFamily.presets.first { it.id == "briscola" }.defaultRuleset
+        val briscolaRules = familyEngineRules(TrickTakingFamily.presets.first { it.id == "briscola" })
         var briscolaState = TrickTakingEngine.createDeal(briscolaRules, seatCount = 2, shuffledCards = latin40.shuffled(rng), cardsPerSeatOverride = 19)
         var briscolaTurns = 0
         while (!briscolaState.isDealComplete && briscolaTurns++ < 40) {
@@ -314,7 +314,7 @@ class FamilyEngineAndCatalogSeamTest {
         assertTrue(briscolaScores.values.sum() in 100..120)
 
         // 3. Euchre (Stripped 24): Right Bower (J♠) > Left Bower (J♣) > A♠ when Spades are trump
-        val euchreRules = TrickTakingFamily.presets.first { it.id == "euchre" }.defaultRuleset
+        val euchreRules = familyEngineRules(TrickTakingFamily.presets.first { it.id == "euchre" })
         val pack24 = DeckSystems.get(DeckSystemIds.STRIPPED_24).buildSinglePack(0, 0)
         val rightBower = pack24.first { it.suit == "SPADES" && it.rank == 11 }
         val leftBower = pack24.first { it.suit == "CLUBS" && it.rank == 11 }

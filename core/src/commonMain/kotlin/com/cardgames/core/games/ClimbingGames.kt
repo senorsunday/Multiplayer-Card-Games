@@ -260,7 +260,7 @@ class BigTwoGame(s: GameSetup, private val kind: Kind) : ClimbGame(s) {
 
     init {
         dealFrom(s.deck.toMutableList(), 13)
-        val low = hands.flatten().minBy { order(it) }
+        val low = hands.flatten().minBy { fine(it) }
         turn = (0 until n).first { low in hands[it] }
         if (s.dealNumber == 1 || rule("lowCardOpens", true)) opener = low else turn = nextSeat(dealer)
     }
