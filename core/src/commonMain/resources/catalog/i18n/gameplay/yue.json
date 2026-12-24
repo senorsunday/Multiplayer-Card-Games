@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "用呢啲規則開唔到局",
     "warningsHeading": "呢啲規則會改變遊戲平衡",
-    "simplifiedBadge": "簡化規則",
-    "simplifiedRulesFormat": "呢個遊戲仲未有自己嘅規則引擎，所以暫時會跟%1$s嘅規則玩。",
     "notEnoughCards": "用呢副牌同呢啲花色，張數唔夠%1$d個玩家用。加多副牌、揀多啲花色或者減少玩家啦。",
     "cannotDeal": "呢啲規則冇辦法幫%1$d個玩家派牌。換副牌、花色或者屋企規則啦。",
     "goFishFourSuits": "Go Fish 嘅一組牌要每個點數有齊 4 種花色（2 種花色就係一對）。有鬼牌或者花色數係單數嘅話，有啲牌永遠湊唔到成組，牌局會早啲完，運氣影響更大。",

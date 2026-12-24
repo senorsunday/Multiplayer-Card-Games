@@ -1744,7 +1744,7 @@ object PokerVyingFamily : GameFamilyEngine {
             houseRules = mapOf("holeCardsPerSeat" to "3", "communitySchedule" to "", "svaraSplitTie" to "true", "ante" to "5"),
             objective = "Hold the highest same-suit point total (or three-of-a-kind) and win the Play-Chips pot!",
             turnFlow = "Ante in; raise blind ('in the dark') or seen around the table until Showdown (ties trigger a Svara showdown!).",
-            scoring = "A=11, K/Q/J/10=10, 6–9=face; best single-suit sum (up to 31), two Aces=22, triple Aces=33!",
+            scoring = "Ace 11, court cards and Tens 10, the rest at face value, added up in one suit; two Aces 22 and three Aces 33. Level hands go on to a Svara, which players who had folded may buy into.",
             related = setOf("teen-patti", "schwimmen-blitz")
         ),
         pokerPreset(
@@ -1847,7 +1847,7 @@ object PokerVyingFamily : GameFamilyEngine {
             houseRules = mapOf("holeCardsPerSeat" to "1", "ante" to "5", "alternatingMatchDeal" to "true"),
             objective = "Predict whether the matching rank of the center 'Joker' card will land on the Andar (Inside) or Bahar (Outside) pile first!",
             turnFlow = "Flip 1 center card face-up, place Play-Chips wagers on Andar or Bahar, then deal alternating left and right until a matching rank lands!",
-            scoring = "Correct side wins 1:1 (or 0.9:1 on first-card side); rounds resolve in seconds with crisp group suspense!",
+            scoring = "The winning side pays even money, or nine tenths if it was dealt to first. A black middle card starts with Andar, a red one with Bahar.",
             related = setOf("red-dog-acey-deucey", "in-between-yablon", "teen-patti")
         ),
         pokerPreset(

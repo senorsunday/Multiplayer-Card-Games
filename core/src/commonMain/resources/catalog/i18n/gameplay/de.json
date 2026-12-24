@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "Mit diesen Regeln kann nicht gestartet werden",
     "warningsHeading": "Diese Regeln verändern die Balance",
-    "simplifiedBadge": "Vereinfachte Regeln",
-    "simplifiedRulesFormat": "Dieses Spiel hat noch keine eigene Regel-Engine und wird vorerst wie %1$s gespielt.",
     "notEnoughCards": "Mit diesem Deck und diesen Farben gibt es nicht genug Karten für %1$d Spieler. Füge ein Deck hinzu, wähle mehr Farben oder weniger Spieler.",
     "cannotDeal": "Mit diesen Regeln kann für %1$d Spieler nicht ausgeteilt werden. Ändere Deck, Farben oder Hausregeln.",
     "goFishFourSuits": "Go-Fish-Bücher brauchen jeden Rang in 4 Farben (oder Paare bei 2 Farben). Mit Jokern oder einer ungeraden Farbanzahl können manche Karten nie ein Buch bilden, die Runde endet früher und Glück entscheidet mehr.",

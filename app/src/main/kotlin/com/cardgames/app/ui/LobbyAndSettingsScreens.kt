@@ -230,11 +230,6 @@ fun LobbySetupScreen(
         HouseRuleAdvisor.review(preset, ruleset, seatCount, activeLocale.code)
     }
     val rulesBlocked = ruleAdvice.any { it.blocking }
-    val simplifiedNotice = remember(preset.id, activeLocale.code) {
-        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, activeLocale.code) { targetId ->
-            CatalogLocalizationRegistry.resolvePreset(targetId, activeLocale.code)?.displayName ?: targetId
-        }
-    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -515,11 +510,10 @@ fun LobbySetupScreen(
                     }
                 }
 
-                // Rules review notices: simplified-rules notice, blocking problems and balance warnings.
-                if (simplifiedNotice != null || ruleAdvice.isNotEmpty()) {
+                // Rules review notices: blocking problems and balance warnings.
+                if (ruleAdvice.isNotEmpty()) {
                     item(key = "rule-advice-banner") {
                         RuleAdviceBanner(
-                            simplifiedNotice = simplifiedNotice,
                             advice = ruleAdvice,
                             localeCode = activeLocale.code
                         )
@@ -2415,10 +2409,9 @@ fun SeatConnectionPicker(
 }
 
 
-/** Lobby card for the rules review: a simplified-rules notice, then blocking problems, then balance warnings. */
+/** Lobby card for the rules review: blocking problems, then balance warnings. */
 @Composable
 private fun RuleAdviceBanner(
-    simplifiedNotice: String?,
     advice: List<RuleAdvice>,
     localeCode: String
 ) {
@@ -2435,15 +2428,6 @@ private fun RuleAdviceBanner(
         border = cardBorderStroke(emphasized = blocked.isNotEmpty())
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (simplifiedNotice != null) {
-                Text(
-                    text = GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = onContainer
-                )
-                Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall, color = onContainer)
-            }
             if (blocked.isNotEmpty()) {
                 Text(
                     text = GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode),

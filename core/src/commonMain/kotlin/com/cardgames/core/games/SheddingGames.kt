@@ -170,7 +170,8 @@ class MaoGame(s: GameSetup) : TableGame(s) {
                 val c = card!!
                 val want = due(c)
                 if (said != Speech.NONE) log("maoSpoke", SeatRef(seat), Msg("maoSay$v"))
-                for (w in want) if (w != said) penalty(seat, Msg("maoFailed", Msg("maoSay${w.name}")))
+                // One phrase is enough when a card calls for several.
+                if (said !in want) for (w in want) penalty(seat, Msg("maoFailed", Msg("maoSay${w.name}")))
                 if (said != Speech.NONE && said !in want) penalty(seat, Msg("maoTalking"))
                 if (hands[seat].isEmpty()) {
                     points[seat] = 1

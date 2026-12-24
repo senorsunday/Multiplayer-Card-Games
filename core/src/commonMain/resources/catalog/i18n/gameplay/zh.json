@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "无法用这些规则开始",
     "warningsHeading": "这些规则会改变游戏平衡",
-    "simplifiedBadge": "简化规则",
-    "simplifiedRulesFormat": "这个游戏还没有自己的规则引擎，所以目前按%1$s的规则进行。",
     "notEnoughCards": "用这副牌和这些花色，牌不够%1$d名玩家使用。请加一副牌、选择更多花色或减少玩家。",
     "cannotDeal": "这些规则无法为%1$d名玩家发牌。请更换牌组、花色或房规。",
     "goFishFourSuits": "Go Fish 的牌组需要每个点数都有 4 种花色（2 种花色时为对子）。有王牌或花色数为奇数时，有些牌永远凑不成组，牌局会提前结束，运气影响更大。",

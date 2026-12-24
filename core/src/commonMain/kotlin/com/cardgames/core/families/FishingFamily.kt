@@ -1026,7 +1026,7 @@ object FishingFamily : GameFamilyEngine {
             quickRules = QuickRules(
                 objective = "Capture cards by exact rank or summing table cards, earning Sweeps (Scopa) and category points.",
                 turnFlow = "Play 1 card from Hand to capture matching rank or sum; clearing the table earns a Scopa Sweep!",
-                scoringSummary = "1 pt each for Most Cards, Most Coins, Settebello (7 of Coins), plus 1 pt per Scopa Sweep."
+                scoringSummary = "One point each for most cards, most Coins, the 7 of Coins and the best Primiera, and one for each Scopa."
             ),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
@@ -1051,7 +1051,7 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-scopone", familyId, "scopone", "Scopone", DeckSystemIds.LATIN_40, houseRules = mapOf("initialHandSize" to "9", "initialTableSize" to "4", "scopaSweepBonus" to "1")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.LATIN_40), CatalogFacets.REGION to setOf("Mediterranean"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("scopa", "briscola")),
-            quickRules = QuickRules("Outscore the opposing Partnership across Sweeps, Most Cards, Most Coins, Settebello, and Primiera.", "All 36 cards are dealt 9 per player (4 on table) so card counting drives every capture.", "Standard Scopa category scoring plus Scopa Sweep bonuses."),
+            quickRules = QuickRules("Outscore the opposing Partnership across Sweeps, Most Cards, Most Coins, Settebello, and Primiera.", "Nine cards each are dealt at once, four lie on the table, and nothing is left to draw, so you can count every card.", "One point each for most cards, most Coins, the 7 of Coins and the best Primiera, and one for each Scopa."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1075,7 +1075,7 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-basra", familyId, "basra", "Basra", DeckSystemIds.FRENCH_52, houseRules = mapOf("initialHandSize" to "4", "initialTableSize" to "4", "scopaSweepBonus" to "10")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All", "Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Middle East"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("scopa", "casino")),
-            quickRules = QuickRules("Score big Basra sweeps (+10 pts) and capture the majority of the deck.", "Match single or summed cards; Jacks and 7♦ collect every card on the table!", "Basra sweep = +10 pts (Jack Basra = +20/+30), Most Cards = +30 pts."),
+            quickRules = QuickRules("Be first to 101 points with Basras, scoring cards and the larger pile.", "Match single or summed cards; Jacks and 7♦ collect every card on the table!", "Most cards 30, 10 of Diamonds 3, 2 of Clubs 2, each Ace and Jack 1, and 10 for each Basra."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1095,7 +1095,7 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-sakura", familyId, "sakura-hanafuda", "Sakura (Hawaiian Hanafuda)", DeckSystemIds.HANAFUDA_48, houseRules = mapOf("initialHandSize" to "7", "initialTableSize" to "6", "viewingYakuEnabled" to "false")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.HANAFUDA_48), CatalogFacets.REGION to setOf("North America", "East Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Melding"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("hanafuda-koi-koi", "go-stop-hwatu")),
-            quickRules = QuickRules("Score the highest total from captured card point values plus 50-point Yaku bonuses!", "Match month cards from Hand and stock; play continues until all cards are played (no stop).", "Brights = 20, Animals = 10, Ribbons = 5, plus 50 pts per completed 3-card Yaku."),
+            quickRules = QuickRules("Score the highest total from captured card point values plus 50-point Yaku bonuses!", "Match month cards from Hand and stock; play continues until all cards are played (no stop).", "Brights 20, animals 10 and ribbons 5. Each yaku you complete takes 50 points from every opponent."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1170,12 +1170,12 @@ object FishingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "zwickern", familyId = familyId, displayName = "Zwickern (North German Joker Fishing)",
-            summary = "Schleswig-Holstein's lively 54-card Joker-powered fishing game where sweeping the board scores a 'Zwicker' and Jokers capture wildly!",
+            summary = "North German fishing game with Jokers worth 15, 20 and 25, cards that count high or low, and piles built up or down.",
             minPlayers = 2, maxPlayers = 6, recommendedPlayers = setOf(2, 4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-zwickern", familyId, "zwickern", "Zwickern (North German Joker Fishing)", DeckSystemIds.FRENCH_54_JOKERS, houseRules = mapOf("initialHandSize" to "4", "initialTableSize" to "4", "jokersWildCapture" to "true", "scopaSweepBonus" to "1")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All", "Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_54_JOKERS), CatalogFacets.REGION to setOf("Western Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building", "Wild Cards"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("casino", "tablanette", "scopa")),
-            quickRules = QuickRules("Capture Aces, 10♦ (+3), 2♣ (+2), Jacks, Kings, and Zwickers (table sweeps!) using wild Jokers to rack up the top score!", "Capture single cards or sums equal to your card (J=11, Q=12, K=13, A=1 or 11); Jokers substitute for ANY capture value!", "10♦ = +3, 2♣ = +2, each Ace/Joker = +1 (plus bonus Zwickers when clearing the entire table!)."),
+            quickRules = QuickRules("Reach 50 points first by capturing scoring cards and clearing the table.", "Take cards that add up to a value of your card, build a pile up or down to a value you hold, or lay your card down. Clearing the table is a Zwick.", "Zwick 1, most cards 3, 10 of Diamonds 3, 10 of Spades, 2 of Spades and each Ace 1. The Jokers score 5, 6 and 7; with six Jokers they score 5 to 20."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1200,12 +1200,12 @@ object FishingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "casino-south-africa", familyId = familyId, displayName = "South African Casino (Big Build)",
-            summary = "South Africa's lively 52-card 2v2 partnership Casino celebrated for daring compound builds, Ace/Ten capture duels, and crisp 21-point matches!",
+            summary = "The South African way to fish: ten cards at once, no picture cards, and big builds that partners and rivals fight over.",
             minPlayers = 2, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-casino-sa", familyId, "casino-south-africa", "South African Casino (Big Build)", DeckSystemIds.FRENCH_52, houseRules = mapOf("initialHandSize" to "4", "initialTableSize" to "4", "compoundBuildsEnabled" to "true", "scopaSweepBonus" to "1")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships", "Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Africa"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("casino", "sweep-seep", "klawerjas-sa")),
-            quickRules = QuickRules("Outscore rivals to 21 points by constructing fortified multi-card builds and securing Most Cards (3), Big 10♦ (2), Little 2♠ (1), Aces, and Spades!", "Build single or double stacks matching a card in hand (partners can reinforce each other's builds before capturing!).", "Most Cards = +3, Big 10♦ = +2, Little 2♠ = +1, Most Spades = +1, each Ace = +1, plus Sweeps (+1)."),
+            quickRules = QuickRules("Reach 21 points before the other side.", "Capture cards of the same rank or groups that add up to your card, build a total you hold the card for, or leave a card on the table. Builds may be raised until they are doubled.", "Most cards 2, most Spades 1, 10 of Diamonds 2, 2 of Spades 1 and each Ace 1. Equal piles share the two points for cards."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1215,17 +1215,17 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-cuarenta", familyId, "cuarenta-ecuador", "Cuarenta (Ecuadorian National 40-Card)", DeckSystemIds.LATIN_40, houseRules = mapOf("initialHandSize" to "5", "initialTableSize" to "0", "scopaSweepBonus" to "2")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships", "Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.LATIN_40), CatalogFacets.REGION to setOf("Latin America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("ronda", "escoba", "scopa")),
-            quickRules = QuickRules("Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!", "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!", "Caída (capturing the card just played) = +2, Limpia (table sweep) = +2, Ronda (3-of-a-kind in hand) = +2, Card Count above 19 = +6 to +10!"),
+            quickRules = QuickRules("Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!", "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!", "Caída 2, Limpia 2, Ronda (three of a kind in your hand) 4. The side with more cards scores 6 for 20 cards and 2 more for every two after that, or just 2 when nobody has 20."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
             id = "totit", familyId = familyId, displayName = "Totit (Javanese Identical-Pair Fishing)",
-            summary = "Featured in Sid Sackson's Card Games Around the World: charming Indonesian double-deck fishing game where matching ranks capture (and all Aces/Faces match each other!)—yet ONLY exact rank-and-suit pairs score!",
+            summary = "Javanese fishing game in which only pairs of truly identical cards score.",
             minPlayers = 2, maxPlayers = 6, recommendedPlayers = setOf(2, 4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-totit", familyId, "totit", "Totit (Javanese Identical-Pair Fishing)", DeckSystemIds.FRENCH_52, deckCopiesOverride = 2, houseRules = mapOf("initialHandSize" to "7", "initialTableSize" to "18", "identicalPairScoringOnly" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("East Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building", "Memory"), CatalogFacets.SESSION_LENGTH to setOf("Short (10–20 min)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("kowah", "sampen", "scopa")),
-            quickRules = QuickRules("Score the most identical rank-AND-suit pairs in your captured pile after everyone plays out their hands!", "Deal 18 cards face-up to the table and 7 cards each (11 for 2 players); Turn 1 requires exact rank+suit match, thereafter ANY matching rank captures (all Aces & Face cards match each other!)—or trail 1 card!", "1 point for every pair of identical rank-AND-suit cards inside your captured stack (even if captured on separate turns!)."),
+            quickRules = QuickRules("Collect the most identical pairs. When everyone has dealt once, the best total wins.", "Play a card and take one card of the same rank from the table, or leave your card there. On your first turn only the very same card, rank and suit, may be taken.", "One point for every two identical cards among those you won."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1235,7 +1235,7 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-elewenjewe", familyId, "elewenjewe", "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)", DeckSystemIds.FRENCH_54_JOKERS, houseRules = mapOf("initialHandSize" to "4", "initialTableSize" to "4", "esunBuildsEnabled" to "true", "ipalemoJokerSweep" to "true", "isiwoPeekOwnPile" to "false")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_54_JOKERS), CatalogFacets.REGION to setOf("Africa"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building", "Wild Cards", "Memory"), CatalogFacets.SESSION_LENGTH to setOf("Medium (20–30 min)"), CatalogFacets.COMPLEXITY to setOf("Hard"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("casino-south-africa", "casino", "scopa")),
-            quickRules = QuickRules("Scoop the highest cumulative card count across 3 professional (or 4 amateur) rounds!", "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!", "1 point per captured card; most total cards scooped across all rounds wins!"),
+            quickRules = QuickRules("Scoop more cards than anybody else over three rounds.", "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!", "1 point per captured card; most total cards scooped across all rounds wins!"),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(

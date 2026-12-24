@@ -185,6 +185,75 @@ object CompendiumFamily : GameFamilyEngine {
 
     private val modes = setOf(PlayMode.SOLO_AI, PlayMode.PASS_AND_PLAY, PlayMode.NEARBY_P2P, PlayMode.LAN_TCP_P2P, PlayMode.WEBRTC_P2P)
 
+    /** Every evening of contracts has its own menu, order and scoring. */
+    private val eveningRules: Map<String, QuickRules> = mapOf(
+        "barbu" to QuickRules(
+            "Finish the 28 Deals with the highest total. Penalties count against you, Trumps and Dominoes count for you.",
+            "The declarer names one contract they have not played yet, the others may double, and then the trick game or the Domino layout is played. Aces are high, and a player who cannot follow must trump if there are trumps.",
+            "No Tricks -2 each; No Hearts -2 each and -6 for the Ace; No Queens -6 each; No King of Hearts -20; No Last Two -10 and -20; Trumps +5 a trick; Dominoes +45, +20, +5 and -5."
+        ),
+        "king" to QuickRules(
+            "Have the highest total after ten Deals.",
+            "The contract is fixed by the Deal. In the first six Deals you follow suit and try not to win what it penalises. In the last four each player in turn names a trump suit, or No Trump, and every trick is good.",
+            "No Tricks -20 each; No Hearts -20 each; No Men -30 for each Jack and King; No Queens -50 each; No Last Two -90 each; No King of Hearts -160; Trumps +25 a trick."
+        ),
+        "king-rifki-turkish" to QuickRules(
+            "Finish the 20 Deals above zero, or at least with the highest total.",
+            "The declarer names a contract and everyone plays 13 tricks. In a penalty Deal you must throw a penalty card as soon as you cannot follow suit, and slip one under a higher card when you can. In a trump Deal you must trump when you cannot follow.",
+            "No Tricks -50 each; No Hearts -30 each; No Men -60 for each Jack and King; No Queens -100 each; No Last Two -180 each; Rıfkı -320; Trumps +50 a trick."
+        ),
+        "trix" to QuickRules(
+            "Have the highest total after 20 Deals.",
+            "The king of the kingdom names one of the contracts they have left. Holders of the King of Hearts or of Queens may expose them before the first lead. Follow suit; there are no trumps. In Trix, cards are laid out in suits from the Jacks.",
+            "King of Hearts -75; Diamonds -10 each; Queens -25 each; Collections -15 a trick; Trix +200, +150, +100 and +50 in the order players finish."
+        ),
+        "herzeln" to QuickRules(
+            "Have the highest total after eight Deals.",
+            "The contract is fixed by the Deal. Follow suit, no trumps. The Ten ranks between the Ace and the King.",
+            "Hearts cost their card values (Ace 11, Ten 10, King 4, Queen 3, Jack 2, others 1); Tricks +10 each; No Tricks -10 each; No Queens -20 each; No King of Hearts -40; Last Trick +40; No Last Trick -40; Dominoes 0, -10, -20 and -30."
+        ),
+        "lora-balkan" to QuickRules(
+            "Have the lowest total after 28 Deals.",
+            "The dealer names one of their contracts and you follow suit without trumps. In Lora the first card sets the starting rank, and each suit is then built upwards, passing from the Ace to the 7.",
+            "No Tricks 1 each; Most Tricks takes 1 off for each; No Queens 2 each; No Hearts 1 each, but 8 off for taking all of them; No Jack of Clubs 8; King of Hearts 4 and last trick 4; Lora takes 8 off for the winner and adds 1 for each card left in the other hands."
+        ),
+        "rentz-romanian" to QuickRules(
+            "Have the highest total when every player has declared all eight contracts.",
+            "The declarer names a contract they have not played. Follow suit, no trumps. In Rentz, suits are laid out from a middle rank, an Ace lets you play again and the lowest card makes the next player miss a turn.",
+            "King of Hearts -200; Queens -40 each; Diamonds -30 each; Tricks -50 each; Totals counts all four at once; Ten of Clubs +200; Whist +50 a trick; Rentz +400, +200, +100 and nothing for the rest."
+        ),
+        "bismarck-swedish" to QuickRules(
+            "Beat your quota of tricks by more than your rivals over all the Deals.",
+            "The dealer picks up the four table cards and gets rid of four. Then the Deal is played in the contract named, following suit, without having to trump.",
+            "For three, one point for each trick above your quota and minus one for each below: 8 for the dealer, 4 for the others. In Misère the quota is 4 for the dealer and 6 for the others, and each trick below it is a point. For four, partners need 8 tricks against 5, or in Misère at most 5 against 8."
+        ),
+        "canadian-salad" to QuickRules(
+            "Have the lowest total after six Deals.",
+            "Follow suit, no trumps, and avoid whatever the Deal penalises.",
+            "Tricks 10 each; Hearts 10 each; Queens 25 each; King of Spades 100; last trick 100. The sixth Deal, the Salad, counts all five together."
+        ),
+        "custom-medley" to QuickRules(
+            "Have the highest total when every player has dealt all seven dishes.",
+            "The dealer picks a dish they have not served yet and names trumps if it is Trumps. Follow suit; in Dominoes add cards beside those laid out, starting from the Eights.",
+            "No Tricks -2 each; No Hearts -2 each and -6 for the Ace; No Queens -6 each; No King of Hearts -20; No Last Two -10 and -20; Trumps +5 a trick; Dominoes +45, +20, +5 and -5 for the last."
+        ),
+        "coiffeur-jass" to QuickRules(
+            "Have the higher total once both sides have filled all ten lines.",
+            "The first player names a contract their side still has open or leaves it to the next. Then nine tricks are played by the rules of that contract. Trumping is always allowed, but not below a trump already played.",
+            "The side that chose counts its card points out of 157, or 257 for all nine tricks, drops the last digit and multiplies by the line: Roses 1, Shields 2, Acorns 3, Bells 4, Tops-Down 5, Bottoms-Up 6, Slalom 7, Gusti 8, Misère 9, Joker 10."
+        ),
+        "loba-carioca" to QuickRules(
+            "Have the lowest total of leftover cards after seven Deals.",
+            "Draw a card, lay down the whole contract of the Deal once you have it, add to melds on the table and throw one card.",
+            "Whoever goes out scores nothing. The others count what is left in their hands: face value, 10 for court cards, 20 for an Ace and 50 for a Joker."
+        ),
+        "telefunken" to QuickRules(
+            "Have the lowest total after seven Deals.",
+            "Draw a card, lay down the contract when you hold it, add to other melds and throw one card. Out of turn you may buy the discard, which costs a token and an extra card.",
+            "The first out scores nothing, the others count the cards left in their hands."
+        )
+    )
+
     private fun compPreset(
         id: String,
         name: String,
@@ -216,28 +285,24 @@ object CompendiumFamily : GameFamilyEngine {
                 CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"),
                 CatalogFacets.RELATED_GAMES to setOf("hearts", "spades", "sevens", "swiss-jass")
             ),
-            quickRules = QuickRules(
-                objective = "Achieve the highest net score across all positive and negative sub-contracts.",
-                turnFlow = "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-                scoringSummary = "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle."
-            ),
+            quickRules = eveningRules.getValue(id),
             houseRuleSpecs = familyHouseRuleSpecs
         )
 
     override val presets: List<PresetMetadata> = listOf(
-        compPreset("barbu", "Barbu", "French 28-deal 4-player compendium blending 5 avoidance contracts, Trumps, Domino/Sevens, and strategic doubling.", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
-        compPreset("king", "King", "Eastern European multi-contract marathon rotating through 6 negative contracts followed by 4 positive trump rounds.", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false")),
-        compPreset("trix", "Trix (Trex)", "Beloved Middle Eastern / Levantine 20-deal compendium choosing 4 avoidance contracts (King of Hearts, Diamonds, Queens, Collections) plus the positive Trix/Sevens layout!", "Middle East", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
-        compPreset("coiffeur-jass", "Coiffeur Jass", "Switzerland's celebrated 10-contract weighted-multiplier 2v2 Jass compendium (4 Trumps, Obenabe, Undeufe, Slalom, Gusti, Misère)!", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false"), deckId = DeckSystemIds.SWISS_36),
-        compPreset("herzeln", "Herzeln (Austrian Compendium)", "Austria & Alpine Europe's lively 32-card 8-contract compendium rotating through No Tricks, No Hearts, No Obers, No King of Hearts, Trumps, and Domino/Sevens!", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false"), deckId = DeckSystemIds.STRIPPED_32),
-        compPreset("loba-carioca", "Carioca (Chilean Multi-Contract Rummy)", "Chile & South America's iconic 108-card 10-Deal progressive contract compendium advancing from 2 Trios all the way to the dazzling 13-card Royal Scale!", "Latin America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "jokersWild" to "true"), deckId = DeckSystemIds.FRENCH_54_JOKERS),
-        compPreset("telefunken", "Telefunken (Ecuadorian 7-Contract Compendium)", "Ecuador & Andean South America's beloved 108-card 7-Deal progressive Rummy compendium featuring 7 limited 'Buy' tokens and escalating Trios/Quartets/Scales!", "Latin America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "jokersWild" to "true", "buyTokensPerMatch" to "7"), deckId = DeckSystemIds.FRENCH_54_JOKERS),
-        compPreset("king-rifki-turkish", "Rıfkı / Turkish King (20-Deal Compendium)", "Turkey's celebrated 20-Deal 4-player compendium balancing 6 negative avoidance rounds (led by the -320 King of Hearts 'Rıfkı'!) against 8 positive Trump rounds!", "Middle East", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false")),
-        compPreset("custom-medley", "Custom Medley", "A dealer's-choice contract night: each deal the dealer picks a contract from the Barbu set (custom playlists are planned).", "Global", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
+        compPreset("barbu", "Barbu", "French compendium for four: every player deals seven times and plays five avoidance contracts, Trumps and Dominoes once each, with doubling between players.", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
+        compPreset("king", "King", "Ten-Deal contract game for four: six Deals of avoiding tricks, Hearts, Jacks and Kings, Queens, the last two tricks and the King of Hearts, then four trump Deals to win it all back.", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false")),
+        compPreset("trix", "Trix (Trex)", "Favourite of the Levant and the Gulf: four kingdoms of five Deals in which the king plays King of Hearts, Diamonds, Queens, Collections and Trix once each.", "Middle East", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
+        compPreset("coiffeur-jass", "Coiffeur Jass", "The long Jass of Switzerland: two partnerships play the same ten contracts, each once, and every contract multiplies its points by one to ten.", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false"), deckId = DeckSystemIds.SWISS_36),
+        compPreset("herzeln", "Herzeln (Austrian Compendium)", "Austrian compendium of eight fixed Deals with the 32-card pack: avoid Hearts, tricks, Queens and the King of Hearts, fight over the last trick, and finish with a Domino layout.", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false"), deckId = DeckSystemIds.STRIPPED_32),
+        compPreset("loba-carioca", "Carioca (Chilean Multi-Contract Rummy)", "Chile's contract rummy: seven Deals that ask for more and more, from two trios to three runs, with Jokers wild.", "Latin America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "jokersWild" to "true"), deckId = DeckSystemIds.FRENCH_54_JOKERS),
+        compPreset("telefunken", "Telefunken (Ecuadorian 7-Contract Compendium)", "Seven-Deal contract rummy from Ecuador with a purse of seven buying tokens for the whole match.", "Latin America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "jokersWild" to "true", "buyTokensPerMatch" to "7"), deckId = DeckSystemIds.FRENCH_54_JOKERS),
+        compPreset("king-rifki-turkish", "Rıfkı / Turkish King (20-Deal Compendium)", "Turkey's 20-Deal King for four: every player declares five times, three penalty contracts and two trump contracts, and the King of Hearts is the dreaded Rıfkı.", "Middle East", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false")),
+        compPreset("custom-medley", "Custom Medley", "A menu for your own card night: each dealer picks one of seven dishes, five of them avoidance Deals, one with trumps and one Domino layout, and plays each dish once.", "Global", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "true")),
         // Batch 11 Low-Count Tag Boosters (Compendium + Extended + Expert + Africa/Europe/7+P)
-        compPreset("lora-balkan", "Lora (Balkan & Libyan 32-Card Compendium)", "Serbia, Croatia, Bosnia & Libya's celebrated 32-card 24-to-28-Deal compendium blending Hearts, Queens, King of Hearts, Jack of Clubs, Tricks, and the iconic variable-anchor Lora domino layout!", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "7"), deckId = DeckSystemIds.STRIPPED_32, extraRegions = setOf("Africa", "Mediterranean")),
-        compPreset("rentz-romanian", "Rentz (Romanian 8-Contract Compendium)", "Romania's national 8-contract café compendium (8 cards per player, up to 48 Deals!) combining King of Hearts, Queens, Diamonds, Tricks, 10♣, Whist, all-in Totale, and the domino Rentz layout!", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "8"), deckId = DeckSystemIds.STRIPPED_32, minP = 3, maxP = 6, rec = setOf(4)),
-        compPreset("canadian-salad", "Canadian Salad (6-Hand Avoidance Compendium)", "North America's beloved 3–8 player progressive avoidance compendium: No Tricks, No Hearts, No Queens, No King of Spades, No Last Trick, and the explosive 560-point 'Salad' finale combining all five!", "North America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "contractCount" to "6"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 8, rec = setOf(4, 6)),
-        compPreset("bismarck-swedish", "Bismarck (Nordic Trick-Quota Compendium)", "Sweden & Finland's storied 3–4 player 16-to-24-Deal trick compendium rotating Trumps (with Kitty exchange), No-Trump, Misère, and Dealer's Choice against asymmetric trick quotas!", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "4"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 4, rec = setOf(3, 4), extraRegions = setOf("Central/Eastern Europe"))
+        compPreset("lora-balkan", "Lora (Balkan & Libyan 32-Card Compendium)", "Balkan and Libyan compendium with 32 cards: each dealer has seven contracts, from No Tricks to the Lora layout, and every point is a bad point.", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "7"), deckId = DeckSystemIds.STRIPPED_32, extraRegions = setOf("Africa", "Mediterranean")),
+        compPreset("rentz-romanian", "Rentz (Romanian 8-Contract Compendium)", "Romania's contract evening for three to six players: each player declares eight contracts once, from King of Hearts to Totals, the Ten of Clubs and Rentz.", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "8"), deckId = DeckSystemIds.STRIPPED_32, minP = 3, maxP = 6, rec = setOf(4)),
+        compPreset("canadian-salad", "Canadian Salad (6-Hand Avoidance Compendium)", "Canadian avoidance evening in six Deals: no tricks, no Hearts, no Queens, no King of Spades, no last trick, and finally all of them at once.", "North America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "contractCount" to "6"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 8, rec = setOf(4, 6)),
+        compPreset("bismarck-swedish", "Bismarck (Nordic Trick-Quota Compendium)", "Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, Spades and a trump suit of their choice.", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "4"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 4, rec = setOf(3, 4), extraRegions = setOf("Central/Eastern Europe"))
     ).map { it.withOwnRules() }
 }

@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "Não é possível começar com estas regras",
     "warningsHeading": "Estas regras mudam o equilíbrio",
-    "simplifiedBadge": "Regras simplificadas",
-    "simplifiedRulesFormat": "Este jogo ainda não tem um motor de regras próprio, então por enquanto ele é jogado como %1$s.",
     "notEnoughCards": "Não há cartas suficientes para %1$d jogadores com este baralho e estes naipes. Adicione um baralho, escolha mais naipes ou coloque menos jogadores.",
     "cannotDeal": "Não é possível distribuir estas regras para %1$d jogadores. Mude o baralho, os naipes ou as regras da casa.",
     "goFishFourSuits": "Os livros do Go Fish precisam de cada valor em 4 naipes (ou pares com 2 naipes). Com Coringas ou um número ímpar de naipes, algumas cartas nunca formam livro, então a mão acaba antes e a sorte decide mais.",

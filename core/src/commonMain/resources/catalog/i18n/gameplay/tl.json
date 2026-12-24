@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "Hindi makakapagsimula sa mga patakarang ito",
     "warningsHeading": "Binabago ng mga patakarang ito ang balanse",
-    "simplifiedBadge": "Pinasimpleng patakaran",
-    "simplifiedRulesFormat": "Wala pang sariling rules engine ang larong ito, kaya sa ngayon nilalaro ito na parang %1$s.",
     "notEnoughCards": "Kulang ang baraha para sa %1$d manlalaro gamit ang deck at mga suit na ito. Magdagdag ng deck, pumili ng mas maraming suit o bawasan ang manlalaro.",
     "cannotDeal": "Hindi maibibigay ang baraha para sa %1$d manlalaro sa mga patakarang ito. Palitan ang deck, mga suit o ang house rules.",
     "goFishFourSuits": "Kailangan ng mga book sa Go Fish na may 4 na suit ang bawat ranggo (o pares kung 2 suit). Kapag may Joker o gansal ang bilang ng suit, may mga barahang hindi kailanman makakabuo ng book, kaya mas maagang natatapos ang deal at mas nagpapasya ang suwerte.",

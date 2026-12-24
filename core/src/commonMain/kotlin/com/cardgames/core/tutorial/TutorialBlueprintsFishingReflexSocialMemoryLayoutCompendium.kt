@@ -33,12 +33,12 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Calling 'Go' when an opponent is 1 card away from stopping you ('Go-bak' penalty!).", "Missing Double-Chaff cards (worth 2 Pi each!).")
     ),
     "scopone" to PresetTutorialBlueprint(
-        setupDetail = "40-card Latin pack dealt ALL AT ONCE—10 cards each to 4 players in 2 across-the-table partnerships (zero cards on the table in Scopone Scientifico!).",
-        turnExample = "Player 1 trails a card onto the empty table; Player 2 matches it—SCOPA on Turn 2! Track all 40 cards across 10 strategic rounds.",
+        setupDetail = "40-card Latin pack: nine cards each to 4 players in partnerships and four on the table. By house rule (Scopone Scientifico) all ten are dealt and the table starts empty.",
+        turnExample = "Four cards lie on the table and you hold nine. Play the 7 of Coins on a 3 and a 4 before somebody else takes them.",
         signatureRuleTitle = "Full-Information Partnership Counting",
         signatureRuleDetail = "With zero hidden stock, all 40 cards are in play from Turn 1! Partners coordinate to control the 4th card of each rank and protect the 7 of Coins & Sevens for Primiera.",
         signatureExample = "You know three 7s have been captured and your partner hasn't played the 4th—hold your capture to leave the 7 of Coins safe for your team!",
-        scoringExample = "Same 4 base points as Scopa (Cards, Coins, Settebello, Primiera) + 1 pt per Scopa sweep; first team to 21 wins!",
+        scoringExample = "You take 22 cards, 6 Coins, the 7 of Coins and sweep once: 1 + 1 + 1 + 1 = 4 points, and maybe the Primiera. First to 11 wins.",
         strategyTip = "Count all four Sevens and all ten Coins—controlling the final trick scoops any leftover table cards toward the 21-card majority.",
         commonMistakes = listOf("Leaving a single card of rank 1–10 on the table when you don't know where its matching twin is.", "Forgetting your partner's captures combine with yours.")
     ),
@@ -56,9 +56,9 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "52-card pack dealt 4 cards each to 2–4 players + 4 face-up table cards (never starting with a Jack on the table).",
         turnExample = "Only a single 9♣ sits on the table. You drop 9♥ onto it—BASRA (+10 bonus points!)—and sweep it clean!",
         signatureRuleTitle = "Universal Sweepers (Jacks & 7♦) + +10/+20 Basras",
-        signatureRuleDetail = "Any Jack OR the 7 of Diamonds ('El-Komi') scoops EVERY card on the table! Matching a single lone card (or matching the table sum to clear it cleanly) scores a huge +10 Basra (+20/+30 for Jack-on-Jack Basra)!",
+        signatureRuleDetail = "A Jack takes every card on the table, and so does the 7 of Diamonds, but a sweep with a Jack is no Basra. The 7 of Diamonds scores a Basra only when the cards it takes are number cards adding up to ten or less.",
         signatureExample = "Table has 4♠ and 5♥. Drop 9♦ to clear both cards—BASRA (+10 pts)!",
-        scoringExample = "Most Cards = +30 pts, each Basra = +10 pts (Jack Basra = +20/30). First to 100 wins!",
+        scoringExample = "You take 28 of the 52 cards, two Aces and one Basra: 30 + 2 + 10 = 42 points.",
         strategyTip = "Whenever the table is empty, trail a Face card (Q/K) or a rank you already hold a twin of—never hand an opponent an easy sum-Basra!",
         commonMistakes = listOf("Forgetting the 7 of Diamonds acts just like a Jack!", "Wasting a Jack on a 1-card table when you could save it to scoop a 6-card pile.")
     ),
@@ -73,7 +73,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Trying to match 7 onto 7 (7 + 7 = 14, NOT 15!).", "Forgetting Knave=8, Knight=9, King=10.")
     ),
     "sakura-hanafuda" to PresetTutorialBlueprint(
-        setupDetail = "48-card Hanafuda pack for 2–4 players. Deal 7 cards each (for 3p) or 8 (2p) + 6 face-up table cards.",
+        setupDetail = "48-card Hanafuda pack for 2 to 4 players: 8 cards each for two, 7 for three and 5 for four, with some cards face up on the table.",
         turnExample = "Match a Month card from hand, flip 1 stock card, and keep playing until all hands are exhausted (no early Stop/Koi-Koi!).",
         signatureRuleTitle = "Direct Card Values + 50-Point Yaku Deductions",
         signatureRuleDetail = "Every Bright (20), Animal (10), and Ribbon (5) scores directly—AND each completed 3-card Sakura Yaku subtracts 50 points from EVERY opponent! The November Lightning card ('Gaji') is wild!",
@@ -379,14 +379,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Flipping two unknown cards when you already saw a match on the previous turn.", "Losing track of cards flipped on opponents' turns.")
     ),
     "trash-garbage" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
-        turnExample = "Tap any slot in your 2×5 grid to swap it with the top stock card, take the top discard (which automatically replaces your highest-valued revealed card), or draw and discard the top stock card.",
-        signatureRuleTitle = "2×5 Ten-Card Hidden Grid Swaps",
-        signatureRuleDetail = "This simplified table plays Golf-style grid rules across 10 slots: start with 2 cards revealed, swap stock cards into any slot (or take the top discard onto your highest revealed card), and pair matching ranks vertically to cancel columns to 0.",
-        signatureExample = "Take a King (0 pts) from the discard pile to replace an unpaired face-up Queen (10 pts), cutting 10 points from your grid in one turn without breaking a zero-point matching column!",
-        scoringExample = "When a player reveals all 10 grid slots, each other player gets one final turn before everyone flips their remaining hidden cards and scores are compared; lowest total wins (K=0, A=1, 2–10=face, J/Q=10) and any vertical column of matching ranks cancels to 0 points.",
-        strategyTip = "Prioritize replacing unpaired high face-up cards (10s, Jacks, Queens) with Kings, Aces, and low numbers—or pair a high card vertically to cancel the entire column to 0!",
-        commonMistakes = listOf("Discarding a King or Ace when opponents can immediately grab it off the discard pile.", "Breaking a vertical matching pair that already scores 0 points.")
+        setupDetail = "52-card pack for 2, one more pack for every two players after that. Ten cards face down each, in two rows of five.",
+        turnExample = "You draw a 4 and put it in place four. A 9 lay there, so it goes to place nine, and so on until a card does not fit.",
+        signatureRuleTitle = "Jacks Are Wild",
+        signatureRuleDetail = "A Jack may stand in any place. When the real card turns up you put it there and move the Jack somewhere else. Queens and Kings fit nowhere and end your turn.",
+        signatureExample = "A Jack stands in for your 6. You draw a 6, put it in and use the Jack for place eight.",
+        scoringExample = "You need only four more places and turn up 2, 5, 7 and Ace one after another: your row is full in a single turn.",
+        strategyTip = "Put a Jack where most copies of the real card are already gone.",
+        commonMistakes = listOf("Leaving a usable card on the discard pile and drawing blindly.", "Using a Jack in a place whose card is likely to turn up soon.")
     ),
 
     // --- Layout, Connecting & Adding (7) ---
@@ -441,14 +441,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Burying a low card (like a 2 or 3) underneath a Queen in your Side piles.", "Playing cards that help your opponent's visible Payoff card instead of blocking them.")
     ),
     "pope-joan-stops" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (with 8♦ removed!) dealt to 3–8 players PLUS one face-down 'Dead/Stops' hand. Ante Play-Chips onto the 5 mat pots (Pope 9♦, A♥, K♣, Q♦, J♠).",
-        turnExample = "Lead your lowest card of any suit (e.g., 3♠) and keep chaining 4♠, 5♠, 6♠... until hitting a King or a hidden dead 'Stop' card!",
-        signatureRuleTitle = "The Nine of Diamonds ('Pope') & Dead Stops",
-        signatureRuleDetail = "With 8♦ removed AND one entire hand face-down, hidden Stop cards halt runs and grant fresh leads! Playing 9♦ ('Pope'), A♥, K♣, Q♦, or J♠ sweeps its shared chip pot!",
-        signatureExample = "You chain 6♦ → 7♦ (8♦ is removed, so 7♦ is a guaranteed Stop!)—you immediately start a brand-new run in Hearts!",
-        scoringExample = "First player out collects 1 chip per remaining card in every opponent's hand!",
-        strategyTip = "Remember 7♦ is ALWAYS a guaranteed Stop because 8♦ was removed—save 7♦ to guarantee yourself control of the next lead!",
-        commonMistakes = listOf("Forgetting 8♦ is removed from the pack!", "Leading a suit where you only hold 1 card instead of a long connected run.")
+        setupDetail = "52-card pack without the 8 of Diamonds, dealt to 3 to 8 players and one dead hand. The last card of the dead hand is turned up for trumps. The dealer dresses the board: 6 on Pope, 2 each on Matrimony and Intrigue and 1 on the others.",
+        turnExample = "You lead the 5 of Clubs. The next player has the 6, you have the 7, and the 8 lies in the dead hand: the run stops and you lead again.",
+        signatureRuleTitle = "Pools Roll Over",
+        signatureRuleDetail = "A pool nobody wins stays on the board and grows with each Deal. The Pope and Matrimony can become the biggest prizes of the evening. If the card turned up for trumps is itself a pool card, the dealer wins that pool at once.",
+        signatureExample = "Hearts are trumps and you hold King and Queen: play them in one run and you win King, Queen and Matrimony together.",
+        scoringExample = "You go out while your rivals hold 9 cards: 9 chips and the Game pool.",
+        strategyTip = "The 7 of Diamonds is always a stop, because the 8 is missing. Leading it keeps the lead with you.",
+        commonMistakes = listOf("Thinking the Ace is high: it is the lowest card here.", "Holding the 9 of Diamonds too long. It can only be led when it is your lowest Diamond.")
     ),
     "russian-bank-crapette" to PresetTutorialBlueprint(
         setupDetail = "Two 52-card packs (104 cards) for 2 players. Each player has a 12-card Reserve, a Stock, a Waste pile, and 4 tableau spaces flanking 8 shared Ace-to-King center foundations!",
@@ -463,67 +463,64 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
 
     // --- Compendium / Multi-Contract (6) ---
     "barbu" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 13 cards each to 4 players across 28 Deals (each player deals 7 times, choosing all 7 contracts once!).",
-        turnExample = "As Dealer, look at your 13 cards: lots of high Spades and Hearts? Choose 'Trumps' (+5/trick) instead of 'No Hearts' (-2/Heart)!",
-        signatureRuleTitle = "7 Distinct Contracts + Pre-Deal Pairwise Doubling",
-        signatureRuleDetail = "Each Dealer picks each contract once: No Tricks (-2/trick), No Hearts (-2/♥, -6/A♥), No Queens (-6/Q), No King of Hearts (-20), No Last Two (-10/-20), Trumps (+5/trick), and Domino/Sevens (+45/+20/+5/-5)!",
-        signatureExample = "You hold a void in Hearts and Q♠—before Trick 1 of Dealer's 'No King of Hearts', DOUBLE the Dealer to swing +20/-20!",
-        scoringExample = "Total points across all 28 Deals balance out zero-sum; highest net score after Deal 28 wins!",
-        strategyTip = "Save your positive contracts (Trumps & Domino) for strong hands, and pick 'No King of Hearts' whenever you hold safe low Hearts (or K♥ with 5+ guards!).",
-        commonMistakes = listOf("Picking Trumps early with a weak hand and getting stuck forced into 'No Tricks' later with a hand full of Aces!", "Forgetting pairwise doubles only affect the two seats involved.")
+        setupDetail = "52-card pack dealt 13 cards each to 4 players. The declarer stays for seven Deals in a row and has to play all seven contracts.",
+        turnExample = "You are declarer with a long run of Clubs headed by the Ace and King, so you name Trumps and choose Clubs: every trick you win is worth 5 points.",
+        signatureRuleTitle = "Doubling the Declarer",
+        signatureRuleDetail = "After the contract is named, each player in turn may double. In the avoidance contracts you may double anyone, in Trumps and Dominoes only the declarer, and the declarer may double back. Every player must double each declarer at least twice in that declarer's seven Deals.",
+        signatureExample = "You doubled the declarer in No Queens. You lose 6 points and they lose 18: the difference of 12 is paid once more, so you gain 12 and they lose 12 on top.",
+        scoringExample = "In No Last Two you win trick 12 and trick 13: -10 and -20, so -30 for the Deal.",
+        strategyTip = "Play your risky contracts while the hand suits them. Leaving Trumps or Dominoes for the last Deal means playing it with whatever you are dealt.",
+        commonMistakes = listOf("Leading Hearts in No Hearts or No King of Hearts while you still hold another suit: it is not allowed.", "Forgetting your two compulsory doubles until the declarer's last Deals.")
     ),
     "king" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 13 cards each to 4 players across a fixed 10-contract cycle (6 negative avoidance contracts + 4 positive trump contracts).",
-        turnExample = "Deal 1 = No Tricks; Deal 2 = No Hearts; Deal 3 = No Boys (J/K); Deal 4 = No Queens; Deal 5 = No King of Hearts; Deal 6 = No Last Two; Deals 7–10 = Positive Trumps!",
-        signatureRuleTitle = "6 Negative Avoidance Deals → 4 Positive Trump Deals",
-        signatureRuleDetail = "Unlike Barbu's Dealer-choice menu, King rotates smoothly through all 6 avoidance games before unleashing 4 positive Trump rounds where every trick scores +8!",
-        signatureExample = "In 'No Boys', every Jack and King costs -8 points—suddenly Queens and 10s are safer leads than Kings!",
-        scoringExample = "Zero-sum balance across the 10-Deal cycle; highest net cumulative score wins.",
-        strategyTip = "In 'No King of Hearts' (Rıfkı), players are usually FORCED to dump K♥ the very first chance they are void in the led suit—use that to trap the holder!",
-        commonMistakes = listOf("Forgetting which avoidance contract is active on the current Deal.", "Leading a suit you're short in during No Last Two.")
+        setupDetail = "52-card pack dealt 13 cards each to 4 players. The match always lasts ten Deals.",
+        turnExample = "Deal 3 is No Men: King of Spades is led and you hold the Queen and the 4. Either is safe from winning, but throw the Queen while you can.",
+        signatureRuleTitle = "Six to Lose, Four to Win",
+        signatureRuleDetail = "The six negative Deals take away exactly 1,300 points and the four trump Deals give back exactly 1,300, so the whole match adds up to zero.",
+        signatureExample = "You are at -380 after the six bad Deals. Eight tricks in your own trump Deal are worth 200 of that back.",
+        scoringExample = "Taking the King of Hearts costs 160 points, as much as eight tricks in No Tricks. The Deal stops as soon as it falls.",
+        strategyTip = "In No King of Hearts, get rid of the Ace of Hearts and keep small Hearts with the King so that you can duck.",
+        commonMistakes = listOf("Leading a Heart in No Hearts or No King of Hearts while you still hold another suit: it is not allowed.", "Naming your longest suit as trumps when it has no top cards.")
     ),
     "trix" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 13 cards each to 4 players across four 5-Deal 'Kingdoms' (20 Deals total).",
-        turnExample = "As King of your Kingdom, examine your hand and pick one of your 5 remaining contracts: King of Hearts (-75), Diamonds (-10 each), Queens (-25 each), Collections (-15/trick), or positive Trix!",
-        signatureRuleTitle = "4 Kingdoms + Jack-Anchored Positive Trix",
-        signatureRuleDetail = "In the positive 'Trix' contract, play switches to a Sevens-style connecting layout anchored on the FOUR JACKS (building up J→A and down J→2)—scoring +200 / +150 / +100 / +50 by finish order!",
-        signatureExample = "You hold three Jacks and several 10s/Queens: call 'Trix!' immediately to race out 1st for +200 points!",
-        scoringExample = "Balance massive +200 Trix finishes against -75 King of Hearts & -25 Queen penalties across all 4 Kingdoms.",
-        strategyTip = "If you hold the dreaded King of Hearts unprotected, call 'King of Hearts' ONLY if you can double it safely—otherwise pick 'Trix' or 'Diamonds'!",
-        commonMistakes = listOf("Forgetting Trix starts on JACKS (not 7s!).", "Doubling the King of Hearts without enough Heart protection.")
+        setupDetail = "52-card pack dealt 13 cards each to 4 players. The first kingdom belongs to the holder of the 7 of Hearts, and each king stays for five Deals.",
+        turnExample = "In Trix the 10 of Clubs is already out. You may add the 9 of Clubs, any Jack, or the Queen if the Jack of that suit lies there.",
+        signatureRuleTitle = "Exposed Cards Count Double",
+        signatureRuleDetail = "A Queen or the King of Hearts laid open before play costs whoever takes it twice as much, and its owner earns the single value. An owner who takes their own exposed card after leading it just loses the normal value.",
+        signatureExample = "You expose the Queen of Spades and a rival has to take it: they lose 50 and you gain 25.",
+        scoringExample = "All five contracts of a kingdom add up to zero: -75, -130, -100 and -195 against +500.",
+        strategyTip = "Name Trix when you hold two or more Jacks, or an Ace and a Two whose way out you control.",
+        commonMistakes = listOf("Exposing a Queen from a short suit and having to win it back yourself.", "Playing Trix cards that free your rivals while you hold the blockers.")
     ),
     "coiffeur-jass" to PresetTutorialBlueprint(
-        setupDetail = "36-card Swiss Jass pack (6–A) dealt 9 cards each to 4 players in 2 partnerships across 10 weighted-multiplier rows (×1 through ×10)!",
-        turnExample = "Your team holds 6♠ 7♠ 8♠ 6♥ 7♥: assign this Deal to your high-multiplier 'Undeufe' (6-high, low cards win!) row to score 157 × 6 = 942 points!",
-        signatureRuleTitle = "10 Weighted Multiplier Contracts (Incl. Obenabe, Undeufe & Slalom!)",
-        signatureRuleDetail = "Each team must fill all 10 rows once: 4 Trump suits, Obenabe (Ace-high no-trump), Undeufe (6-high no-trump, 6=11 pts!), Slalom (alternating Ace-high / 6-high every trick!), Gusti, and Misère!",
-        signatureExample = "In 'Slalom', Trick 1 is Ace-high, Trick 2 flips to 6-high, Trick 3 flips back to Ace-high—requiring wild planning!",
-        scoringExample = "Deal points (out of 157) × row multiplier (1–10). Highest total after all 10 contracts wins!",
-        strategyTip = "Save your ×8, ×9, and ×10 rows for powerhouse hands—scoring 130+ on a ×10 row is worth 1,300 points in one Deal!",
-        commonMistakes = listOf("Forgetting 8s are worth 8 points in Obenabe/Undeufe (making 152 + 5 = 157!).", "Losing track of high vs. low tricks during Slalom!")
+        setupDetail = "36-card Swiss pack dealt 9 cards each to 4 players in partnerships. A match is twenty Deals, ten for each side.",
+        turnExample = "You hold three Aces and long suits: choose Tops-Down on line 5, where there are no trumps and Aces win.",
+        signatureRuleTitle = "Ten Lines, Ten Multipliers",
+        signatureRuleDetail = "In a trump line the Under is worth 20 and the Nine 14. Tops-Down and Bottoms-Up have no trumps and Eights count 8. Slalom changes direction every trick, Gusti after five tricks and Misère gives you points for what you do not take. The Joker line is any contract you like.",
+        signatureExample = "You take 124 points in Slalom: the 4 is dropped, 12 times 7 makes 84 for your side.",
+        scoringExample = "A match in Roses, all nine tricks, is 25 times 1 = 25. The same in Misère, without a single trick, is 25 times 9 = 225.",
+        strategyTip = "Spend weak hands on the low lines. Eighty points on line 1 cost you little, on line 10 they cost a lot.",
+        commonMistakes = listOf("Forgetting which way the current Slalom trick runs.", "Using up the Joker line on a hand that would do as well elsewhere.")
     ),
     "herzeln" to PresetTutorialBlueprint(
-        setupDetail = "32-card pack (7–A) dealt 8 cards each to 4 players across an 8-Deal Alpine compendium cycle.",
-        turnExample = "Play 8 fast tricks per Deal through No Tricks, No Hearts, No Obers/Queens, No King of Hearts, No Last Trick, Positive Trumps, and Domino/Sevens!",
-        signatureRuleTitle = "Fast 32-Card 8-Contract Alpine Rotation",
-        signatureRuleDetail = "With only 8 cards per player (instead of 13), every Herzeln contract plays in under 2 minutes while keeping all the variety and tension of full Barbu!",
-        signatureExample = "In 'No Obers' (Queens), avoiding all four Queens across 8 fast tricks turns every medium suit lead into a cliffhanger!",
-        scoringExample = "Combine negative avoidance rounds and positive Trump/Domino rounds across all 8 Deals; highest net total wins.",
-        strategyTip = "Because 32-card packs run out of suits fast, count all 8 cards of a suit—one short void lets you dump the King of Hearts immediately!",
-        commonMistakes = listOf("Forgetting 2s–6s are absent (7 is the lowest card!).", "Leading high Hearts during the No Hearts Deal.")
+        setupDetail = "32-card pack (7 to Ace) dealt 8 cards each to 4 players. One match is eight Deals.",
+        turnExample = "In Deal 1 the 9 of Hearts is led. The 8 costs you nothing if somebody else wins; the Ten could cost you 10 points and more.",
+        signatureRuleTitle = "Eight Deals, Eight Different Games",
+        signatureRuleDetail = "The Deals come in this order: No Hearts, Tricks, No Tricks, No Queens, No King of Hearts, Last Trick, No Last Trick and Dominoes. What was good in one Deal is bad in the next.",
+        signatureExample = "In Deal 6 you keep the Ace of a suit nobody has left to win the last trick and 40 points. In Deal 7 the same Ace costs you 40.",
+        scoringExample = "You take the Ace, the Ten and the 7 of Hearts in Deal 1: 11 + 10 + 1 = 22 points lost.",
+        strategyTip = "Count suits from the first trick on: two of the eight Deals depend on who wins the very last trick.",
+        commonMistakes = listOf("Forgetting that a Ten beats a King.", "Playing Deal 7 as if it were Deal 6.")
     ),
     "custom-medley" to PresetTutorialBlueprint(
-        setupDetail = "Choose any compatible Deck System and compose your group's own rotating card-night playlist from registered contracts and House Rules!",
-        turnExample = "Rotate Dealers each Deal, picking your next contract from the active playlist and toggling optional Doubling before Trick 1.",
-        signatureRuleTitle = "Build & Share Your Own Card-Night Playlist",
-        signatureRuleDetail = "Mix positive trick contracts, avoidance Deals, and layout rounds into one reusable Ruleset—then share it with friends via a single portable MCG1 share code!",
-        signatureExample = "Build a 5-Deal 'Speed Medley' (No Hearts → No Queens → Trumps → Sevens → Big Finale) and save it to your favorites!",
-        scoringExample = "Cumulative net score across all selected Medley Deals crowns the evening's all-around champion.",
-        strategyTip = "Balance equal numbers of positive and avoidance Deals so every play style gets a chance to shine!",
-        commonMistakes = listOf(
-            "Forgetting to save your Custom Medley Ruleset before exiting the Lobby.",
-            "Picking an unbalanced playlist (all avoidance or all trumps) without checking the Deck System size."
-        )
+        setupDetail = "52-card pack dealt out evenly.",
+        turnExample = "You have three Eights and cards on both sides of them: serve Dominoes.",
+        signatureRuleTitle = "Dealer's Choice From One Menu",
+        signatureRuleDetail = "The menu is the same for everyone, but the order is yours. Match each dish to the hand you hold, because at the end you have to serve the ones that are left.",
+        signatureExample = "Your last dish is No King of Hearts and you are dealt that very King with one small Heart. That is the price of leaving it so late.",
+        scoringExample = "Winning 8 tricks in your Trumps Deal scores 40.",
+        strategyTip = "Serve the dish that suits your hand least badly first when nothing suits it well: small penalties are easier to win back early.",
+        commonMistakes = listOf("Taking the last two tricks by accident with a lone Ace.", "Holding on to Eights in Dominoes when nobody else can use them.")
     ),
     "scopa-d-assi" to PresetTutorialBlueprint(
         setupDetail = "40-card Latin pack (A–7, Knave=8, Cavalier=9, King=10) dealt 3 cards each to 2–4 players with 4 cards placed face-up on the table.",
@@ -616,14 +613,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Opening a suit's 7 too early when you hold zero neighbors in that suit (helping rivals more than yourself!).", "Accidentally passing with a playable 7 in hand and eating the 5-chip penalty.")
     ),
     "loba-carioca" to PresetTutorialBlueprint(
-        setupDetail = "Two 54-card packs (108 cards with 4 Jokers) dealt 12 cards each to 2–6 players across 10 escalating Rummy contracts!",
-        turnExample = "Deal 1 requires '2 Trios' (two 3-of-a-kind sets). You lay down 7♣-7♦-7♠ and Q♥-Q♠-Joker, then shed remaining cards onto any open table melds!",
-        signatureRuleTitle = "10 Escalating Chilean Contracts → The 13-Card Royal Scale",
-        signatureRuleDetail = "Advance from 2 Trios → 1 Trio + 1 Scale → 2 Scales → 3 Trios → 2 Trios + 1 Scale → 1 Trio + 2 Scales → 3 Scales → 4 Trios → Dirty Scale → Royal Scale (A–K single suit)!",
-        signatureExample = "A rival discards a 9♥ you desperately need for your Scale—call 'Buy!' out of turn to claim 9♥ plus 1 penalty card from Stock!",
-        scoringExample = "First player out scores 0; rivals score leftover card penalties (Joker=30, A=20, face=10, 2–10=face). Lowest total after all 10 Deals wins!",
-        strategyTip = "Save your Jokers for the brutal late Deals (3 Scales and 4 Trios)—and don't over-buy discards early or you'll get caught with 16+ cards of penalty points!",
-        commonMistakes = listOf("Trying to meld before completing the ENTIRE required contract for the current Deal.", "Forgetting you cannot 'Buy' discards once you've already laid down your contract!")
+        setupDetail = "Two packs with four Jokers for 2 to 4 players. Eleven cards each, twelve in the last Deal.",
+        turnExample = "Deal 2 asks for a trio and a run of four. You hold three 9s and 4-5-6 of Hearts: a 7 or a 3 of Hearts, or a Joker, completes it.",
+        signatureRuleTitle = "Seven Contracts",
+        signatureRuleDetail = "Two trios; a trio and a run; two runs; three trios; two trios and a run; a trio and two runs; three runs. A trio is three cards of a rank, a run is four or more cards of one suit in order.",
+        signatureExample = "In Deal 7 you need three runs of four, which is your whole hand, so you lay everything down and go out in one go.",
+        scoringExample = "Caught with a Joker, an Ace and a King: 50 + 20 + 10 = 80 points.",
+        strategyTip = "Lay the contract down as soon as you have it. Once it lies there you can shed cards on every meld on the table.",
+        commonMistakes = listOf("Collecting trios in a Deal that asks for runs.", "Keeping a Joker one turn too long.")
     ),
     "cassino-build" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 4 cards each per wave to 2–4 players, placing 4 starter cards face-up on the table.",
@@ -636,14 +633,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Trailing low Spades (like 3♠ or 4♠) thinking they're worthless—EVERY Spade is worth a full point!", "Forgetting to check your opponent's live score when they're sitting at 57–60.")
     ),
     "zwickern" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack (with 2 Jokers) dealt 4 cards each per wave to 2–6 players with 4 starter cards face-up on the table.",
-        turnExample = "Table holds 10♦, 6♥, and 4♣. Drop a Joker (acting as 10!) to capture BOTH 10♦ AND 6+4=10—sweeping the entire board for a Zwicker bonus!",
-        signatureRuleTitle = "Wild Joker Captures & 'Zwicker' Board Sweeps",
-        signatureRuleDetail = "Match cards or sums (J=11, Q=12, K=13, A=1 or 11), and unleash Jokers as wild capture values to scoop high-value combinations and clear the board for a Zwicker!",
-        signatureExample = "Capturing 10♦ (+3), 2♣ (+2), and clearing the table (+1 Zwicker) swings 6 full points in a single turn!",
-        scoringExample = "10♦ = +3, 2♣ = +2, Aces & Jokers = +1 each, plus Zwicker table sweeps; highest total wins!",
-        strategyTip = "Hold your Joker until a big point card (10♦, 2♣, or an Ace) lands on the table alongside a clean sweep opportunity!",
-        commonMistakes = listOf("Spending a wild Joker to capture a single low card with no Zwicker sweep.", "Forgetting Aces can count as either 1 or 11 when summing table captures.")
+        setupDetail = "52-card pack and three Jokers for up to 4 players, six Jokers for more. Four cards at a time, and a few cards on the table to start.",
+        turnExample = "A 9 and a 6 lie there: the small Joker is worth 15 and takes both.",
+        signatureRuleTitle = "High or Low",
+        signatureRuleDetail = "An Ace counts 1 or 11, a Jack 2 or 12, a Queen 3 or 13 and a King 4 or 14. A pile can be built up by adding or down by subtracting, as long as you hold the card that takes the new value.",
+        signatureExample = "On a King worth 14 you lay a 5 and call nine, because you hold a 9.",
+        scoringExample = "A Zwick with the Joker worth 25: 1 point for the Zwick and 7 for the Joker.",
+        strategyTip = "A loose Joker is too high for any other card. Build it down to a value you hold and it is yours.",
+        commonMistakes = listOf("Overlooking that a court card also has a low value.", "Building a pile and then playing the card that should take it.")
     ),
     "chkobba-tunisian" to PresetTutorialBlueprint(
         setupDetail = "40-card Latin/Tunisian pack (A–7, Q=8, J=9, K=10) dealt 3 cards each per wave to 2–4 players with 4 cards face-up on the table.",
@@ -716,14 +713,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Knocking late with 22 points when everyone has been drawing the same suit for four turns (risking the 2-life penalty!).", "Forgetting three-of-a-kind (even three 2s!) beats every hand except 31 at 30.5 points!")
     ),
     "clockwork-race" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack arranged around a 12-hour clock dial (A=1 o'clock through Q=12 o'clock) with a central King hub for 2–4 players.",
-        turnExample = "You flip 7♠ → slot it face-up into the 7 o'clock pile (+1 pt!), pick up the hidden card underneath (J♦), and chain-place it into 11 o'clock (+1 pt!)!",
-        signatureRuleTitle = "12-Hour Chain Placement vs. The 4-King Midnight Lock",
-        signatureRuleDetail = "Every A–Q placed into its matching clock hour scores +1 point (and +5 bonus when you place the 4th card completing an hour!). Every King moves to the center hub—when the 4th King drops, the clock strikes midnight and the round ends!",
-        signatureExample = "Three Kings are already sitting in the center hub—you chain 4 clean placements across 3, 9, 5, and 12 o'clock to lock in the lead right before the 4th King ends the round!",
-        scoringExample = "+1 pt per placed hour card + 5 pts per completed 4-card hour; highest total across 3 rounds wins!",
-        strategyTip = "Track how many Kings are already in the center hub—once 3 Kings are out, prioritize finishing nearly-complete 3-card hours for the +5 completion bonus!",
-        commonMistakes = listOf("Forgetting Q = 12 o'clock and J = 11 o'clock on the dial.", "Ignoring the center King counter when 3 Kings are already revealed.")
+        setupDetail = "52-card pack laid out in 13 piles of four around a clock: Ace at one, Jack at eleven, Queen at twelve, Kings in the middle.",
+        turnExample = "You turn a 5 at two o'clock, go on to five o'clock and turn a Jack there, and so on until a King stops you.",
+        signatureRuleTitle = "The Fourth King",
+        signatureRuleDetail = "Each King locks one place in the middle and passes the turn. When the fourth appears the Deal is over at once, no matter how many cards are still face down.",
+        signatureExample = "Three Kings are out and you turn a long chain of nine cards. The tenth is the last King: you keep nine points and the Deal ends.",
+        scoringExample = "Seven cards and the fourth 9 among them: 7 + 5 = 12 points.",
+        strategyTip = "Start at hours of which three cards already lie open: the chance of the bonus is best there.",
+        commonMistakes = listOf("Starting in the middle without need: a King is likeliest where nothing has gone yet.", "Starting at an hour with a single face-down card, which can end the chain early.")
     ),
     "cribbage-three-hand" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 3 cutthroat players. Deal 5 cards each PLUS 1 face-down mystery card straight into the Dealer's Crib; each player discards 1 card to complete the 4-card Crib!",
@@ -736,14 +733,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Forgetting the Dealer's Crib contains 1 totally random blind card from the deck!", "Discarding a 5 into an opponent's Crib to keep a marginal hand.")
     ),
     "telefunken" to PresetTutorialBlueprint(
-        setupDetail = "Two 54-card packs (108 cards with Jokers) dealt 9 cards each (11 on Deal 7) to 2–6 players across 7 fixed Ecuadorian contracts—each player receives exactly 7 'Buy' tokens for the whole Match!",
-        turnExample = "Deal 2 requires '2 Trios'. A rival discards the 8♠ you need: spend 1 of your 7 Buy tokens out of turn to grab 8♠ + 1 penalty Stock card, then lay down both Trios!",
-        signatureRuleTitle = "7 Escalating Ecuadorian Contracts & Budgeted 'Buy' Tokens",
-        signatureRuleDetail = "Progress through Deal 1 (1/3 Trio) → Deal 2 (2 Trios) → Deal 3 (1 Quartet) → Deal 4 (2 Quartets) → Deal 5 (1 Quintet) → Deal 6 (1 Sextet) → Deal 7 (7-card Escalera)! Once your 7 Buy tokens are gone, you can never buy another discard!",
-        signatureExample = "Saving 3 Buy tokens for Deals 6 & 7 lets you assemble the 7-card Escalera quickly while rivals who burned all their Buys on Deals 1–3 get stranded!",
-        scoringExample = "First player out scores 0; rivals score leftover card penalties (Joker=20, A=15, 8–K=10, 2–7=5). Lowest 7-Deal total wins!",
-        strategyTip = "Hoard your 7 Buy tokens for the hard late contracts (Deals 5, 6, and 7)—and always swap real cards for table Jokers once you've laid down your contract!",
-        commonMistakes = listOf("Burning 4+ Buy tokens in Deals 1 and 2 and having zero Buys left for the 7-card Escalera!", "Forgetting you cannot add cards to opponents' melds until AFTER laying down your own contract.")
+        setupDetail = "Two packs with four Jokers for 2 to 4 players, eleven cards each.",
+        turnExample = "Deal 3 asks for four of a kind. You hold three Tens and a rival throws the fourth: spend a token and buy it.",
+        signatureRuleTitle = "Seven Contracts, Seven Tokens",
+        signatureRuleDetail = "Three of a kind without a wild card; two threes; one four; two fours; one five; two fives; and at last a three with a run of seven, which has to be laid down in one go. Every buy uses one of your seven tokens, and they are never refilled.",
+        signatureExample = "You used five tokens in the first four Deals. Two are left for the two fives and the long run.",
+        scoringExample = "You are caught with two Kings and a 4 after somebody goes out: 24 points.",
+        strategyTip = "Keep at least three tokens for the last three Deals. Five of a kind is hard to draw on your own.",
+        commonMistakes = listOf("Buying cards that do not finish anything: each one is also an extra card in your hand.", "Using a Joker in the first contract, which has to be pure.")
     ),
     "sweep-seep" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2 or 4 players (2v2). First player receives 4 cards + 4 table cards and bids a starting 'House' value from 9 to 13 (J=11, Q=12, K=13)—then everyone receives the rest of their 12 cards!",
@@ -756,14 +753,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Trying to build a House lower than 9 (Seep Houses MUST be 9, 10, 11, 12, or 13!).", "Forgetting that high Spades (K♠=13, Q♠=12, J♠=11, 10♠=10) are worth massive points—protect them!")
     ),
     "casino-south-africa" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 4 cards each per wave to 4 players (2v2 partnerships) with 4 starter cards face-up on the table.",
-        turnExample = "Table has 7♥ and 3♠. You hold 10♣ and 10♦—drop 10♣ to build a Double-Ten (7+3 and 10) that opponents can't easily alter, so your team scoops all 3 cards next turn!",
-        signatureRuleTitle = "2v2 Partnership Compound Builds & 21-Point Match Race",
-        signatureRuleDetail = "Capture matching ranks or exact sums (A=1 or 14 in builds), or construct single/compound builds matching a card you hold in hand so you or your partner can sweep big piles of Spades, Aces, and Tens!",
-        signatureExample = "Your team captures Most Cards (+3), Big 10♦ (+2), Little 2♠ (+1), Most Spades (+1), and 3 Aces (+3) = 10 points in one Deal toward 21!",
-        scoringExample = "Most Cards (+3), Big 10♦ (+2), Little 2♠ (+1), Most Spades (+1), 4 Aces (+1 each), plus Sweeps (+1). First team to 21 wins!",
-        strategyTip = "Coordinate builds with your partner—if your partner builds a 9, don't break it unless you're capturing it safely away from an opponent!",
-        commonMistakes = listOf("Building a stack without holding the matching capture card in your hand (illegal!).", "Trailing an Ace or 10♦ onto an open table.")
+        setupDetail = "40 cards without Jacks, Queens and Kings. Ten each for 4 players in partnerships or for 2 players, who play two rounds; 13 each for 3 players and one card on the table.",
+        turnExample = "A 6 lies on the table and you hold a 3 and a 9: put the 3 on it and say nine.",
+        signatureRuleTitle = "Big Builds",
+        signatureRuleDetail = "With ten cards in hand you can plan several turns ahead. A build of several groups with the same total cannot be raised any more, and partners may add to each other's builds.",
+        signatureExample = "Your partner built 8. Lay your 5 with a loose 3 on it: the build now holds two groups and nobody can turn it into 9.",
+        scoringExample = "You take 24 cards, 6 Spades and two Aces: 2 + 1 + 2 = 5 points.",
+        strategyTip = "With all cards dealt from the start you can count: after a few turns you know which totals nobody can take any more.",
+        commonMistakes = listOf("Building a total for which you hold no second card and then having to take it at once.", "Leaving the Two of Spades or an Ace loose on the table.")
     ),
     "cuarenta-ecuador" to PresetTutorialBlueprint(
         setupDetail = "40-card Spanish/Ecuadorian pack (8s, 9s, 10s removed; sequence jumps directly from 7 → J → Q → K!) dealt 5 cards each per wave to 4 players (2v2) onto an EMPTY table!",
@@ -771,7 +768,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleTitle = "Caída (+2), Limpia (+2), Consecutive Chain Sweeps & The 38-Point Lock",
         signatureRuleDetail = "Match a card (or sum) AND automatically scoop every consecutive ascending card sitting on the table above it (7→J→Q→K)! Instant-matching the previous player's card scores +2 'Caída', clearing the board scores +2 'Limpia', and past 38 points ONLY a live Caída/Limpia can reach 40!",
         signatureExample = "Your team sits at 38 points ('Dos por Cuarenta!'): on Wave 2 you hit a 2-point Caída on Seat 2's 6♣ → 40 points ('¡Cuarenta!') Victory!",
-        scoringExample = "Caída = +2, Limpia = +2, Ronda (3-of-a-kind in hand) = +2, Card Count above 19 = +6/+8/+10; first to 40 wins!",
+        scoringExample = "Three Jacks in your hand score 4 at once, a Caída and a Limpia 2 each, and 24 captured cards 10. First to 40 wins.",
         strategyTip = "Remember 7 connects directly to Jack (J=8, Q=9, K=10 in sequence!)—and never trail a card matching a rank you suspect the next Seat holds, or you'll eat a -2 Caída!",
         commonMistakes = listOf("Forgetting that 8, 9, and 10 are absent so a 7 chains directly into J-Q-K!", "Thinking end-of-Deal card count can carry you from 38 to 40 (past 38 you MUST score live on the table!).")
     ),
@@ -786,14 +783,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Eagerly dropping every 7 in your hand on Turn 2 when you hold zero cards in those suits (freeing your opponents!).", "Holding onto an Ace or King too long and getting blocked from ever playing it.")
     ),
     "king-rifki-turkish" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 13 cards each to 4 solo players across a 20-Deal Compendium! Every player chooses 3 Penalty contracts and 2 positive Trump contracts over the Match.",
-        turnExample = "Dealer calls 'Rıfkı!' (Avoid the King of Hearts = -320!). Seat 2 leads A♣; you are void in Clubs and hold K♥—drop Rıfkı straight onto Seat 2's trick for a shocking -320 swing!",
-        signatureRuleTitle = "The -320 'Rıfkı' (K♥) & 6 Avoidance vs. 8 Trump Deals",
-        signatureRuleDetail = "Six Penalty contracts—No Tricks (-50 each), No Hearts (-30 each), No Men/J&K (-60 each), No Girls/Q (-100 each), No Last Two (-180 each), and Rıfkı/K♥ (-320!)—are balanced by 8 positive Trump Deals (+50 per trick)!",
-        signatureExample = "You score +400 on your two strong Trump calls and dodge Rıfkı completely—finishing the 20-Deal Match in positive territory (+220) to win!",
-        scoringExample = "Total points across all 20 Deals sum to zero across the 4 players; highest cumulative score wins!",
-        strategyTip = "Save your 2 positive Trump calls for Deals where you hold 5+ cards in one suit and side Aces—and pick 'No Girls' or 'Rıfkı' whenever you're completely safe from Queens or K♥!",
-        commonMistakes = listOf("Calling 'Rıfkı' while holding a bare Ace or King of Hearts yourself!", "Forgetting each specific Penalty contract can only be selected TWICE across the entire 20-Deal Match.")
+        setupDetail = "52-card pack dealt 13 cards each to 4 players. Whoever holds the 2 of Diamonds declares first, and the declaration then passes round.",
+        turnExample = "You are void in the Clubs that were led during No Queens. If you hold a Queen you have to throw it now.",
+        signatureRuleTitle = "Three Penalties and Two Trumps Each",
+        signatureRuleDetail = "Each player declares exactly three penalty contracts and two trump contracts, and no penalty contract may be played more than twice at the table, so the last declarers take what is left.",
+        signatureExample = "Rıfkı and No Queens have both been played twice. With a hand full of Hearts you have to choose from the four penalties that remain.",
+        scoringExample = "Winning trick 12 and trick 13 in No Last Two costs 360 points, more than the King of Hearts itself.",
+        strategyTip = "Hold small cards in every suit for the penalty Deals, and keep your two trump declarations for hands with six trumps or several Aces.",
+        commonMistakes = listOf("Leading Hearts before one has been thrown.", "Saving both trump declarations for the end and then being dealt nothing to use them on.")
     ),
     "play-or-pay" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt completely around the table to 3–8 players after everyone antes 1 chip into the pot (players dealt 1 fewer card ante 1 extra chip).",
@@ -856,14 +853,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Swapping your entire 5-card hand without noticing you're handing a near-complete Flush straight to the next player!", "Knocking on the exact turn you swap (Knocking uses your entire turn—you can't swap AND knock together!).")
     ),
     "totit" to PresetTutorialBlueprint(
-        setupDetail = "104-card double pack (two identical 52-card decks!) for 2–6 players: deal 7 cards to each seat and lay 18 cards face-up across the center table!",
-        turnExample = "You spot 10♠ sitting on the 18-card table and drop your exact twin 10♠ to capture the pair—then flip the top Stock card (A♥!), which ALSO matches A♥ on the table for a double-capture turn!",
-        signatureRuleTitle = "18-Card Table, Exact-Twin Captures & Bonus Stock Flip Every Turn!",
-        signatureRuleDetail = "On your turn: (1) Play 1 card from your hand—if its EXACT twin (same rank AND same suit!) sits on the table, scoop BOTH into your capture stack; otherwise leave it face-up! (2) Flip the top Stock card—if its exact twin sits on the table, capture that pair too!",
-        signatureExample = "By clearing high-value Face cards and Aces early while opponents chase small pips, you finish the 104-card Deal with 28 captured cards and sweep the scoreboard!",
-        scoringExample = "Count captured pairs/card points (or total cards captured + high-card bonuses); highest score after the Stock and hands empty wins!",
-        strategyTip = "Whenever you have TWO playable exact twins in hand, capture the higher-scoring Face/Ace pair first—another player can't steal an exact twin you hold, ONLY the Stock flip can!",
-        commonMistakes = listOf("Trying to capture a card of the same rank in a DIFFERENT suit (Totit is a 104-card exact-twin fishing game: 8♣ ONLY captures 8♣!).", "Forgetting to flip the mandatory bonus Stock card after your hand play!")
+        setupDetail = "Two packs cut down to 60 cards: Ace to 9 in three suits and the Jack, Queen and King of Spades. Eighteen cards on the table, 7 each, or 11 each for two players.",
+        turnExample = "You play a red 4 and both a red and a black 4 lie there. You have to take the one that differs from yours.",
+        signatureRuleTitle = "Ace, Jack, Queen and King Are One Rank",
+        signatureRuleDetail = "The Ace and the three court cards all match each other, so an Ace takes a King. For the count at the end, though, only the same card twice makes a pair.",
+        signatureExample = "You took the King of Spades with an Ace earlier and now capture the second King with a Jack: that pair scores a point.",
+        scoringExample = "Among your cards are both 6s of Hearts and both Queens of Spades: two points.",
+        strategyTip = "Remember what you have won. The twin of a card in your pile is worth more than any other capture.",
+        commonMistakes = listOf("Leaving a card on the table whose twin a rival already owns.", "Hoping for a capture by rank on your first turn.")
     ),
     "haggle-sackson" to PresetTutorialBlueprint(
         setupDetail = "54-card pack (with 2 Jokers; add a 2nd pack for 9–12 players!) dealt evenly to 6–12 players—PLUS each seat receives ONE SECRET SCORING RULE slip that nobody else starts out knowing!",
@@ -876,44 +873,44 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Hoarding your secret rule all game and ending up blind to 5 other rules that penalize the suit you collected!", "Making lopsided card trades in the first minute before you even know which suits score positive vs. negative!")
     ),
     "lora-balkan" to PresetTutorialBlueprint(
-        setupDetail = "32-card Skat pack (7–A) dealt 8 cards each to 4 players across 24–28 rotating Deals (6–7 contracts per Dealer)—LOWEST total penalty score wins!",
-        turnExample = "On the 'Queens' Deal you duck two early tricks so Seat 3 absorbs Q♠ and Q♥ (+4 pts), then during the 'Lora' domino Deal you anchor on 10s to strand opponents' 7s!",
-        signatureRuleTitle = "32-Card Balkan & Libyan Contracts + Variable-Anchor 'Lora' Dominoes!",
-        signatureRuleDetail = "Each Dealer cycles through avoidance contracts (No Tricks, No Hearts, No Queens, King of Hearts, Jack of Clubs / 6th Trick) PLUS the signature 'Lora' layout where the opener picks ANY rank as anchor and suits wrap Ace→7!",
-        signatureExample = "Holding all 4 Queens in the 'Queens' Deal? Instead of dodging, capture ALL FOUR to trigger the heroic Shoot-the-Moon reversal (-8 points!)!",
-        scoringExample = "Avoidance penalties (+1 per Heart/Trick, +2 per Queen, +8 for K♥/J♣); lowest cumulative score after all Dealers finish wins!",
-        strategyTip = "When choosing your starting card in the 'Lora' domino contract, pick a rank right below your longest suit gaps so rivals pass repeatedly while you empty out!",
-        commonMistakes = listOf("Forgetting that the 'Lora' domino layout wraps around from Ace right back to 7 in a 32-card pack!", "Dumping a lone Heart when one opponent is clearly attempting an 8-Heart Shoot-the-Moon sweep!")
+        setupDetail = "32-card pack (7 to Ace) dealt 8 cards each to 4 players. Everyone deals seven times.",
+        turnExample = "Lora has been opened with a 10. Each suit starts at its 10 and goes Jack, Queen, King, Ace, 7, 8, 9.",
+        signatureRuleTitle = "The Lora Layout",
+        signatureRuleDetail = "Whoever opens the layout chooses the rank from which all four suits begin. Suits only grow upwards and run round from the Ace to the 7, so the starting rank decides which of your cards will be stuck.",
+        signatureExample = "You hold a Queen and the King and Ace above it. Open with the Queen and three of your cards can follow each other.",
+        scoringExample = "You go out in Lora while your rivals hold 2, 3 and 5 cards: you lose 8 bad points, they add 2, 3 and 5.",
+        strategyTip = "Name No Hearts when you could take all eight of them: it turns a disaster into 8 points off.",
+        commonMistakes = listOf("Remembering only at the end that low totals win here.", "Opening Lora with a rank that leaves your long suit blocked.")
     ),
     "rentz-romanian" to PresetTutorialBlueprint(
-        setupDetail = "32-card pack (8 cards per player for 4 players; scale 24–48 cards for 3–6 players) across 8 contrasting contracts chosen by each Dealer!",
-        turnExample = "With a rock-solid high-card hand you call 'Whist' (+20 per trick!)—saving 'Totale' (ALL penalties combined!) for when you hold low cards and safe voids!",
-        signatureRuleTitle = "8 Contrasting Contracts—From +200 Ten of Clubs to All-In 'Totale'!",
-        signatureRuleDetail = "Each Dealer selects each of the 8 contracts once: No King of Hearts, No Queens, No Diamonds, No Tricks, 10 of Clubs (+200!), Whist (+tricks), Rentz (Domino layout), and the dreaded 'Totale' where ALL four negative contracts score at once!",
-        signatureExample = "In 'Totale', dodging K♥ (-150), all four Queens (-40 each), and Diamonds (-30 each) turns a scary Deal into a decisive +250 swing over the table!",
-        scoringExample = "Positive contracts (Whist, 10♣, Rentz) add points; negative contracts subtract them; highest net score after all 8×N Deals wins!",
-        strategyTip = "Save 'Totale' for a hand packed with low cards and short suits—calling Totale with unprotected Aces and Queens is a fast track to last place!",
-        commonMistakes = listOf("Calling '10 of Clubs' without strong Club protection (letting an opponent snatch your +200 prize!).", "Forgetting that in 'Rentz' dominoes, whoever finishes first scores a huge bonus while last place scores zero!")
+        setupDetail = "Eight cards each. The pack is cut to fit: 24 cards for 3 players, 32 for 4, 40 for 5 and 48 for 6.",
+        turnExample = "The declarer calls Totals and wins a trick with the King of Hearts, a Queen and a Diamond: -200, -40, -30 and -50 in one go.",
+        signatureRuleTitle = "Totals",
+        signatureRuleDetail = "Totals puts the four penalty contracts into one Deal: the King of Hearts, every Queen, every Diamond and every trick count at the same time. It is usually worth more than everything won in Rentz.",
+        signatureExample = "Holding low cards in all suits, you name Totals while the others hold the Queens. Everybody else pays.",
+        scoringExample = "Finishing first in Rentz pays 400 points, enough to wipe out the King of Hearts twice.",
+        strategyTip = "Name Totals early with a harmless hand. Kept until your last declaration, it lands on whatever you are dealt.",
+        commonMistakes = listOf("Leading the Ten of Clubs into a higher Club when it is worth 200.", "In Rentz, playing an Ace at once instead of when the extra turn helps you.")
     ),
     "canadian-salad" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 4 players (13 cards each; trim 2♣/2♦ for 3 or 5 players, or shuffle TWO decks for 6–8 players!) played over 6 fixed No-Trump Deals—LOWEST score wins!",
-        turnExample = "Hand 4 is 'No King of Spades' (-100!). You lead low Spades early to flush out K♠ while you're still safe under the Ace!",
-        signatureRuleTitle = "Five Escalating Hazards—Then Hand 6 Throws ALL FIVE in the Salad!",
-        signatureRuleDetail = "Play 6 fixed No-Trump Deals strictly following suit: (1) No Tricks (+10 each), (2) No Hearts (+10 each), (3) No Queens (+25 each), (4) No King of Spades (+100), (5) No Last Trick (+100), and (6) SALAD—every single penalty active at once (560 total pts)!",
-        signatureExample = "Trailing by 85 points entering Hand 6 ('Salad'), you dodge K♠, all four Queens, and Trick 13—vaulting from 3rd to 1st place on the final Deal!",
-        scoringExample = "1,120 total penalty points across all 6 Hands (130+130+100+100+100+560); lowest cumulative penalty total wins!",
-        strategyTip = "On Hand 5 ('No Last Trick') and Hand 6 ('Salad'), protect a tiny 2 or 3 in every suit so you can duck Trick 13 cleanly!",
-        commonMistakes = listOf("Forgetting there is NO trump suit in Canadian Salad—an off-suit Spade can NEVER ruff a led Heart!", "Burning your lowest cards early on Hand 5 and getting forced to win the +100 Last Trick!")
+        setupDetail = "52-card pack dealt out evenly to 3 to 8 players; a few low cards are left out when it does not divide.",
+        turnExample = "Deal 3 is No Queens. You hold the Ace, King and 5 of Clubs: play the high ones early, before somebody is ready to drop a Queen on them.",
+        signatureRuleTitle = "The Salad",
+        signatureRuleDetail = "In the last Deal every penalty counts at once: each trick 10, each Heart 10, each Queen 25, the King of Spades 100 and the last trick 100. A quiet lead can disappear in a single Deal.",
+        signatureExample = "With four players the Salad hands out 560 points, as much as the first five Deals together.",
+        scoringExample = "You win a trick with the Queen of Hearts in the Salad: 10 for the trick, 10 for the Heart and 25 for the Queen make 45.",
+        strategyTip = "Empty a short suit early. It gives you somewhere to throw the King of Spades and the Queens.",
+        commonMistakes = listOf("Holding Spades higher than the King with nothing small beside them in Deal 4.", "Saving Aces for the last trick.")
     ),
     "bismarck-swedish" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3 players (16 cards each + 4-card Kitty) or 4 players (13 cards each) across rotating Trump, No-Trump, Misère, and Choice rounds!",
-        turnExample = "As 3-player Dealer on the Trumps round, you absorb the 4-card Kitty, bury 4 weak off-suit cards, and capture 10 tricks (+2 above your 8-trick quota!)!",
-        signatureRuleTitle = "Rotating Contracts + Asymmetric Quotas (8–4–4 in 3P)!",
-        signatureRuleDetail = "Each Dealer plays through Trumps (absorbing the 4-card Kitty to name Trump), No-Trump, Misère (win as FEW tricks as possible!), and Dealer's Choice—scoring +1 for every trick ABOVE your seat's quota and -1 for every trick short!",
-        signatureExample = "In Misère, the Dealer's target is 0–2 tricks while opponents aim low too—ducking every single trick banks a clean +4 jump on the scoreboard!",
-        scoringExample = "Score (tricks won - seat quota) in positive rounds, reversed in Misère; highest net score after the full cycle wins!",
-        strategyTip = "Use the 4-card Kitty on Trump rounds to create a clean 1-suit void—turning small trumps into instant ruffing winners!",
-        commonMistakes = listOf("Misreading your seat's quota (as Dealer in 3P you need 8 tricks, whereas non-dealers only need 4!).", "Saving high Aces into a Misère round where you're trying NOT to win tricks!")
+        setupDetail = "52-card pack. Three players get 16 cards each and four cards are left for the dealer; four players sit in partnerships with 12 cards each. Everyone deals four times.",
+        turnExample = "You are the dealer with three players and win 10 tricks in No Trumps: that is 2 above your quota of 8, so you score 2.",
+        signatureRuleTitle = "The Same Four Contracts for Everyone",
+        signatureRuleDetail = "Every dealer plays No Trumps, Misère, Spades as trumps and Trumps of their choice once each. With four players the dealer hands four cards on: three to the partner, two of which travel to one opponent and one of those to the other, and the turned card decides trumps instead of Spades.",
+        signatureExample = "In Misère you want to stay below the quota of 4: a dealer who wins only one trick scores 3.",
+        scoringExample = "Dealer 9 tricks, others 4 and 3: the scores are +1, 0 and -1.",
+        strategyTip = "Throw away a whole short suit rather than four scattered low cards, so that you can trump early.",
+        commonMistakes = listOf("Keeping middling cards in Misère.", "Forgetting that the others only need four tricks each.")
     ),
     "fifty-one-commerce" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 5 cards to each of 2–8 players PLUS 5 cards face-up in a shared center row!",
@@ -998,15 +995,15 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     "aluette-signals" to PresetTutorialBlueprint(
         setupDetail = "48-card Spanish-suited pack (Coins, Cups, Swords, Batons) for 4 players in 2v2 partnerships: deal 9 cards each (12 cards left unseen)—NO trumps and NO need to follow suit!",
         turnExample = "You hold 'Monsieur' (3 of Coins, the #1 card!) and secretly flash your partner the eyebrow cue—your partner leads junk to lure out 'Madame' (3 of Cups), letting you crush the trick!",
-        signatureRuleTitle = "4 Legendary Luettes, Legal Secret Partner Signals & Daring Signal Bluffs!",
-        signatureRuleDetail = "Cards rank by pure Aluette hierarchy led by the 4 Luettes (3♣/Coins > 3♥/Cups > 2♣/Coins > 2♥/Cups), then the 4 Doubles (9s/Aces). Suits NEVER force you to follow! Partners legally flash silent facial signals to coordinate—or fake signals to trick opponents—to win 5 of the 9 tricks!",
-        signatureExample = "Trailing 3 tricks to 4, you boldly call 'Mordre!' (doubling the Deal to 2 points) after reading your partner's wink for Madame—and sweep Tricks 8 and 9!",
-        scoringExample = "Winning 5+ of the 9 tricks scores +1 Deal point (+2 on an accepted 'Mordre' challenge!); first team to 5 points wins!",
+        signatureRuleTitle = "The Luettes and Their Signals",
+        signatureRuleDetail = "The four Luettes and the four Doubles outrank every Ace. A signal shows your partner which of them you hold, but it may be a bluff, and an opponent sometimes catches it.",
+        signatureExample = "You have 3 tricks and an opponent has 3 as well, but you had yours first. The rest are shared out, so the Deal is yours.",
+        scoringExample = "Most tricks: 1 point for your side. A Mordienne: 2. First to 5 wins.",
         strategyTip = "Watch your OPPONENTS' faces just as closely as your partner's—intercepting a rival's cue lets you save your Luette for the decisive trick!",
         commonMistakes = listOf("Thinking you must follow suit (in Aluette, you may play ANY card on ANY trick!).", "Forgetting that 3s and 2s ('Luettes') outrank Kings, Cavaliers, and Aces!")
     ),
     "elewenjewe" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (plus 2 wild 'Ipalemo' Jokers in amateur games!) for 2–6 players: deal 4 cards each per wave and 4 face-up cards onto the center 'palette'!",
+        setupDetail = "54-card pack with two Joker \"Ipalemo\" cards for 2 to 6 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
         turnExample = "The palette holds 3♠, 7♥, and Q♦. You drop 10♣ to scoop 3+7 cleanly—then next turn drop a Joker ('Ipalemo!') to sweep EVERY remaining card on the table!",
         signatureRuleTitle = "Strict Distinct-Rank Scoops, Protected 'Esun' Builds & 'Ipalemo' Joker Sweeps!",
         signatureRuleDetail = "Play 1 card to scoop an equal rank OR a distinct-rank sum (A=1..10; K/Q/J match rank only!). Under strict Yorùbá rules, you can't include duplicate ranks in a multi-card scoop (e.g., 7+3=10 is legal, 4+4+2=10 is illegal 'Dodo'!). Optionally lock protected 'Esun' builds you're committed to scoop before the wave ends!",

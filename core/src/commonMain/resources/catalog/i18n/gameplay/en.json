@@ -611,8 +611,6 @@
   "ruleAdvice": {
     "blockedHeading": "Can't start with these rules",
     "warningsHeading": "These rules change the balance",
-    "simplifiedBadge": "Simplified rules",
-    "simplifiedRulesFormat": "This game doesn't have its own rules engine yet, so for now it plays like %1$s.",
     "notEnoughCards": "There aren't enough cards for %1$d players with this deck and these suits. Add a deck, pick more suits or seat fewer players.",
     "cannotDeal": "These rules can't be dealt for %1$d players. Change the deck, the suits or the house rules.",
     "goFishFourSuits": "Go Fish books need every rank in 4 suits (or pairs with 2 suits). With Jokers or an odd number of suits some cards can never make a book, so the deal ends early and luck decides more.",
