@@ -26,12 +26,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -190,6 +193,7 @@ private fun TvLobby(
 
     if (askCode) {
         var typed by remember { mutableStateOf("") }
+        val field = remember { FocusRequester() }
         val submit = {
             if (typed.length >= 4) {
                 askCode = false
@@ -202,6 +206,8 @@ private fun TvLobby(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("showTableHelp"))
+                    // Ready to type: with a TV remote, getting to the field takes several presses.
+                    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
                     OutlinedTextField(
                         value = typed,
                         onValueChange = { raw -> typed = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8) },
@@ -209,7 +215,7 @@ private fun TvLobby(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { submit() }),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().focusRequester(field)
                     )
                 }
             },
