@@ -905,8 +905,8 @@ object SpeedSubEngine {
         val wrap = ruleset.boolRule("speedWrapAround", true)
         val left = listOf(shuffledCards[0])
         val right = listOf(shuffledCards[1])
-        val side = shuffledCards.subList(2, 10).toList()
-        val remaining = shuffledCards.drop(10)
+        val side = shuffledCards.subList(2, 12).toList()
+        val remaining = shuffledCards.drop(12)
         val perSeat = remaining.size / seatCount
         val hands = linkedMapOf<Int, List<Card>>()
         val stacks = linkedMapOf<Int, List<Card>>()
