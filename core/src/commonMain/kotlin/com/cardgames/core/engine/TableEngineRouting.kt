@@ -2,12 +2,15 @@ package com.cardgames.core.engine
 
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.families.*
+import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.model.Ruleset
 
 /** The rules engine a table runs. Several catalog presets can share one engine, configured by their rulesets. */
 enum class TableEngine {
     TRICK, POKER, BLACKJACK, TRUCO, MATCHING, CLIMBING, DURAK, FISHING, RATSCREW, SPEED, WAR,
-    RUMMY, CHEAT, GO_FISH, GOLF, THIRTY_ONE, CUCKOO, CRIBBAGE, SEVENS, NINETY_NINE, COMPENDIUM
+    RUMMY, CHEAT, GO_FISH, GOLF, THIRTY_ONE, CUCKOO, CRIBBAGE, SEVENS, NINETY_NINE, COMPENDIUM,
+    /** The preset's own [com.cardgames.core.games.TableGame]. */
+    GAME
 }
 
 /**
@@ -19,6 +22,7 @@ object TableEngineRouting {
 
     fun engineFor(preset: PresetMetadata, ruleset: Ruleset = preset.defaultRuleset): TableEngine {
         val id = preset.id
+        if (GameRegistry.has(id)) return TableEngine.GAME
         return when (ruleset.familyId) {
             PokerVyingEngine.FAMILY_ID -> when {
                 BlackjackTableSubEngine.isBlackjackPreset(id) -> TableEngine.BLACKJACK

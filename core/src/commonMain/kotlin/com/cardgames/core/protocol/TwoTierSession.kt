@@ -134,7 +134,9 @@ sealed class TableMessage {
         /** Cumulative scores at the start of this deal (seatIndex -> score), so replay uses exact pre-deal scores. */
         val dealStartScoresBySeat: Map<Int, Int> = emptyMap(),
         /** Pre-deal Compendium dealer and remaining contract pools so replay restores Seat 1+ dealer deals cleanly. */
-        val compendiumState: com.cardgames.core.storage.CompendiumRestoreState? = null
+        val compendiumState: com.cardgames.core.storage.CompendiumRestoreState? = null,
+        /** Lives, levels or pots this deal started from, for presets with their own rules. */
+        val gameCarry: String = ""
     ) : TableMessage()
 
     /** Broadcast when an AFK / disconnected seat is temporarily held or reclaimed from AI (Issues #54, #59). */

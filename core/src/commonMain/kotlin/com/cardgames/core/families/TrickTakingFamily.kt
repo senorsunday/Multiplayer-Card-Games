@@ -6,6 +6,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1928,5 +1929,5 @@ object TrickTakingFamily : GameFamilyEngine {
             quickRules = QuickRules("Cross 1,000 points first by winning the 3-card Prykup auction, declaring trump-switching Marriages, and conquering Lviv's strict 900-point Barrel!", "24-card pack (9–A): deal 7 each + 3 face-down Prykup. Bid from 100 upward; winner absorbs the Prykup, gifts 1 card to each rival, and leads tricks—leading K or Q of a Marriage switches Trump live!", "A=11, 10=10, K=4, Q=3, J=2 (120 pts) + Marriages (♥=100, ♦=80, ♣=60, ♠=40). At 900+ ('On the Barrel'), players may stay indefinitely, CANNOT score Marriages, and must make 100+ raw card points to finish past 1,000!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    )
+    ).map { it.withOwnRules() }
 }

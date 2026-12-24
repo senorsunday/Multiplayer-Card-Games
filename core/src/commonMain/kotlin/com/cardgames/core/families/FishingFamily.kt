@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.GameFamilyEngine
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1247,5 +1248,5 @@ object FishingFamily : GameFamilyEngine {
             quickRules = QuickRules("Build the tallest face-up Bundle by capturing matching ranks from the center AND stealing opponents' entire stacks!", "Deal 4 cards each per wave + 4 center cards; match a center card to add to your face-up Bundle, OR match the top rank of a rival's Bundle to steal their WHOLE pile!", "Player holding the most cards in their Bundle after the final wave wins!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    )
+    ).map { it.withOwnRules() }
 }

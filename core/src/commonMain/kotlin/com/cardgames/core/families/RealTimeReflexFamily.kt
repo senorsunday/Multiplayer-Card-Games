@@ -6,6 +6,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -595,5 +596,5 @@ object RealTimeReflexFamily : GameFamilyEngine {
             quickRules = QuickRules("Capture all 36 cards from your opponents' stacks by winning rapid-fire card flips and tie-breaker 'Spory' (Wars)!", "Split a 36-card pack (6–A) equally; everyone flips their top card simultaneously—higher card takes the pile, EXCEPT a 6 slays an Ace! Ties trigger a 1-down, 1-up battle for the entire stake!", "Last player holding cards (or first to collect all 36!) wins the Match!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    )
+    ).map { it.withOwnRules() }
 }

@@ -1,0 +1,266 @@
+package com.cardgames.core.games
+
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.deck.Card
+import com.cardgames.core.model.AdventurousHouseRules
+import com.cardgames.core.model.Ruleset
+import kotlin.random.Random
+
+/**
+ * Localizable table text: a key in the `games` section of the gameplay bundles plus its arguments.
+ * Arguments may be [SeatRef], [SuitRef], [Card], a list of cards, another [Msg], a number or plain text.
+ */
+class Msg(val key: String, vararg val args: Any)
+
+/** Rendered as the display name of the Player in that Seat. */
+data class SeatRef(val seat: Int)
+
+/** Rendered as the suit's localized name. */
+data class SuitRef(val suit: String)
+
+/** Rendered as a rank index (A, K, 10, ...). */
+data class RankRef(val rank: Int)
+
+/**
+ * One thing a Seat may do now. With [cards], selecting exactly those cards from the hand performs it;
+ * a [button] is also shown for options that are not simply "play this card".
+ */
+class Opt(
+    val id: String,
+    val label: Msg,
+    val cards: List<Card> = emptyList(),
+    val button: Boolean = cards.isEmpty(),
+    val strong: Boolean = false
+)
+
+/** Cards and a note shown beside a Seat for everyone (melds, piles, lives, tricks). */
+class SeatRow(val seat: Int, val cards: List<Card>, val note: Msg? = null)
+
+/** Everything a Deal starts from. The same setup always replays to the same Deal. */
+class GameSetup(
+    val presetId: String,
+    val rules: Ruleset,
+    val seatCount: Int,
+    /** The shuffled deck. */
+    val deck: List<Card>,
+    val dealer: Int,
+    val dealNumber: Int,
+    /** Match totals before this Deal. */
+    val scores: List<Int>,
+    /** What the previous Deal's [TableGame.carryOut] returned; empty on the first Deal of a Match. */
+    val carry: String,
+    /** Play-Chips in front of each Seat, for games settled in chips. */
+    val stacks: List<Long>,
+    /** Seats not in this Deal (busted out of a chip game). */
+    val sittingOut: Set<Int>,
+    /** Seats an AI plays. Only races use it, to keep the clock on the AIs while people react. */
+    val ai: Set<Int>,
+    /** For shuffles and coin flips the rules call for. AI choices never draw from it. */
+    val rng: Random
+)
+
+/**
+ * A Deal of one card game played by its own rules, hosted by [com.cardgames.core.engine.TableMatchController].
+ *
+ * A game lists what a Seat may do ([options]) and carries one of those out ([apply]). The table UI, AI
+ * Players, timeouts, pause/resume and Seat Views all work from that list, so a move that is not listed
+ * can never be made. Implementations are mutable but must not change anything outside [apply].
+ */
+abstract class TableGame(val s: GameSetup) {
+    val n: Int = s.seatCount
+    val rules: Ruleset get() = s.rules
+    val dealer: Int get() = s.dealer
+    val hands: List<MutableList<Card>> = List(n) { mutableListOf() }
+
+    /** Points (or Play-Chips) each Seat has gained or lost in this Deal. */
+    val points = IntArray(n)
+    var turn: Int = 0
+    var over: Boolean = false
+
+    /** Set when the whole Match is decided (last life lost, target reached under the game's own rule). */
+    var champion: Int? = null
+
+    private val pendingLog = mutableListOf<Msg>()
+
+    fun log(key: String, vararg args: Any) {
+        pendingLog += Msg(key, *args)
+    }
+
+    fun drainLog(): List<Msg> = pendingLog.toList().also { pendingLog.clear() }
+
+    /** Legal options for [seat], assuming [mayAct]. Must not be empty while it is that Seat's turn. */
+    abstract fun options(seat: Int): List<Opt>
+
+    abstract fun apply(seat: Int, opt: Opt)
+
+    /** Whether [seat] may act now. Races let anyone act; [turn] is then the Seat the AI clock is on. */
+    open fun mayAct(seat: Int): Boolean = seat == turn
+
+    /** Options performed by selecting [cards]; games with free-form melds or combinations override it. */
+    open fun match(seat: Int, cards: List<Card>): List<Opt> {
+        val ids = cards.mapTo(HashSet()) { it.id }
+        return options(seat).filter { o -> o.cards.size == ids.size && o.cards.all { it.id in ids } }
+    }
+
+    open fun selectable(seat: Int): Set<Int> = options(seat).flatMapTo(HashSet()) { o -> o.cards.map { it.id } }
+
+    open fun table(viewer: Int): List<Card> = emptyList()
+    open fun status(viewer: Int): Msg = Msg("turnOf", SeatRef(turn))
+    open fun rows(viewer: Int): List<SeatRow> = emptyList()
+
+    /** The cards [viewer] holds, as they may see them: unknown cards are [faceDown] placeholders. */
+    open fun handView(viewer: Int): List<Card> = hands[viewer]
+
+    /** Cards shown for [seat] once the Deal is over. */
+    open fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat] to null
+
+    open val trump: String? get() = null
+    open val phase: GamePhase get() = GamePhase.PLAYING
+
+    /** How the AI rates an option; higher is better. */
+    open fun value(seat: Int, opt: Opt, rng: Random): Double = 0.0
+
+    /** The option an AI of [tier] (1..10) picks. */
+    open fun choose(seat: Int, tier: Int, rng: Random): Opt {
+        val opts = options(seat)
+        val noise = (10 - tier).coerceAtLeast(0) * 0.35
+        return opts.maxBy { value(seat, it, rng) + rng.nextDouble() * (0.01 + noise) }
+    }
+
+    /** The option taken when a Player's turn timer runs out. */
+    open fun timeoutChoice(seat: Int, rng: Random): Opt = choose(seat, 10, rng)
+
+    /** `chips` settles in Play-Chips, `wins` counts Deals won, anything else is points. */
+    open val unit: String get() = "pts"
+    open val lowerWins: Boolean get() = false
+
+    /** Match ends when a Seat's total reaches this; null for open-ended play. */
+    open val target: Int? get() = rules.houseRules["matchTarget"]?.toIntOrNull()?.takeIf { it > 0 }
+
+    /** Fixed or Deal-long sides that share one Match score. Every member scores the same points. */
+    open val teams: List<List<Int>>? get() = null
+
+    /** State the next Deal needs (lives, levels, pots); stored with paused Matches. */
+    open fun carryOut(): String = ""
+
+    // ---- Helpers shared by games ----
+
+    fun rule(key: String, default: Boolean): Boolean = rules.boolRule(key, default)
+    fun rule(key: String, default: Int): Int = rules.intRule(key, default)
+    fun rule(key: String, default: String): String = rules.stringRule(key, default)
+
+    open fun inPlay(seat: Int): Boolean = seat !in s.sittingOut
+
+    /** The next Seat after [from] that satisfies [ok] (or [from] itself if none does). */
+    inline fun nextSeat(from: Int, step: Int = 1, ok: (Int) -> Boolean = { inPlay(it) }): Int {
+        var x = from
+        repeat(n) {
+            x = (x + step + n) % n
+            if (ok(x)) return x
+        }
+        return from
+    }
+
+    val liveSeats: List<Int> get() = (0 until n).filter { inPlay(it) }
+
+    /** Deals [count] cards to every live Seat from [from], starting left of the dealer. */
+    fun dealFrom(from: MutableList<Card>, count: Int) {
+        repeat(count) {
+            for (i in 1..n) {
+                val seat = (dealer + i) % n
+                if (inPlay(seat) && from.isNotEmpty()) hands[seat] += from.removeAt(from.size - 1)
+            }
+        }
+    }
+
+    fun dealAll(from: MutableList<Card>) {
+        var seat = nextSeat(dealer)
+        while (from.isNotEmpty()) {
+            hands[seat] += from.removeAt(from.size - 1)
+            seat = nextSeat(seat)
+        }
+    }
+
+    protected fun take(seat: Int, cards: List<Card>) {
+        for (c in cards) check(hands[seat].remove(c)) { "Card not in hand" }
+    }
+
+    companion object {
+        /** Placeholder for a card its viewer may not see. The id names the position, never the card. */
+        fun faceDown(slot: Int, like: Card): Card =
+            Card(FACE_DOWN_BASE + slot, like.deckSystemId, 0, "HIDDEN", 0, "??", "?", mapOf("hidden" to "true"))
+
+        const val FACE_DOWN_BASE = 1_000_000
+        fun isFaceDown(card: Card): Boolean = card.id >= FACE_DOWN_BASE
+    }
+}
+
+/** Lives (or other per-Seat counters) carried from Deal to Deal; a Seat at zero is out of the Match. */
+class Lives(s: GameSetup, start: Int) {
+    val left: IntArray = s.carry.substringBefore("|").split(",").mapNotNull { it.toIntOrNull() }
+        .takeIf { it.size == s.seatCount }?.toIntArray() ?: IntArray(s.seatCount) { start }
+
+    fun alive(seat: Int): Boolean = left[seat] > 0
+    val survivor: Int? get() = left.indices.filter { left[it] > 0 }.singleOrNull()
+    fun encode(): String = left.joinToString(",")
+}
+
+/** A one-Deal Match-of-lives game: Seats without a life left are dealt out, the last one standing wins the Match. */
+abstract class LivesGame(s: GameSetup, lives: Int) : TableGame(s) {
+    val lives = Lives(s, lives)
+    override fun inPlay(seat: Int): Boolean = seat !in s.sittingOut && lives.alive(seat)
+    override fun carryOut(): String = lives.encode()
+
+    /** Takes [count] lives and ends the Deal, deciding the Match when one Seat is left. */
+    protected fun loseLives(seats: List<Int>, count: Int = 1) {
+        // If everyone left would go out together, the round is replayed instead.
+        val out = (0 until n).filter { lives.alive(it) }
+        if (out.all { it in seats && lives.left[it] <= count }) log("everyoneTied") else for (x in seats) {
+            lives.left[x] = (lives.left[x] - count).coerceAtLeast(0)
+            points[x] -= count
+            log(if (lives.alive(x)) "losesLife" else "isOut", SeatRef(x))
+        }
+        champion = lives.survivor
+        over = true
+    }
+
+    protected fun livesRow(seat: Int, cards: List<Card> = emptyList()): SeatRow = SeatRow(seat, cards, Msg("livesLeft", lives.left[seat]))
+}
+
+enum class GamePhase { BIDDING, PASSING, PLAYING }
+
+/** Renders [Msg] text for a locale. */
+class GameText(private val locale: String, private val seatName: (Int) -> String) {
+    fun render(m: Msg): String =
+        if (m.args.isEmpty()) GameplayLocalization.text("games", m.key, locale)
+        else GameplayLocalization.format("games", m.key, locale, *m.args.map { arg(it) }.toTypedArray())
+
+    private fun arg(a: Any): Any = when (a) {
+        is SeatRef -> seatName(a.seat)
+        is SuitRef -> GameplayLocalization.suitName(a.suit, locale)
+        is RankRef -> rankLabel(a.rank)
+        is Card -> cardLabel(a)
+        is Msg -> render(a)
+        is List<*> -> a.joinToString(" ") { if (it == null) "" else arg(it).toString() }
+        is Int, is Long, is String -> a
+        else -> a.toString()
+    }
+
+    companion object {
+        private val glyphs = AdventurousHouseRules.ALL_SUIT_OPTIONS.associate { it.id to it.glyph }
+
+        fun rankLabel(rank: Int): String = when (rank) {
+            1, 14 -> "A"
+            11 -> "J"
+            12 -> "Q"
+            13 -> "K"
+            else -> rank.toString()
+        }
+
+        /** Short index such as `10♠`; packs with their own names (roles, flowers, trumps) keep them. */
+        fun cardLabel(card: Card): String {
+            val glyph = glyphs[card.suit] ?: return card.displayName
+            return card.code.drop(1).ifEmpty { rankLabel(card.rank) } + glyph
+        }
+    }
+}

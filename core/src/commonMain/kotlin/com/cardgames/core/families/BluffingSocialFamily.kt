@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.GameFamilyEngine
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 
 data class CheatClaim(
@@ -241,5 +242,5 @@ object BluffingSocialFamily : GameFamilyEngine {
         // Batch 11 Low-Count Tag Boosters (Bluffing + 4+/Quick/7+P + Expert/Extended + Central Europe/Med)
         bluffPreset("csapd-le-csacsi", "Csapd le Csacsi (Drop It, Donkey!)", "Hungary & Transylvania's exuberant 3–8 player simultaneous suit-passing & fake-out party classic: build an all-one-suit hand and slap down shouting 'Csapd le!' before rivals notice!", DeckSystemIds.FRENCH_52, 3, 8, setOf(4, 6), setOf("Free-for-All"), "Pure Symbols", mapOf("handSize" to "4", "suitFlushWin" to "true"), "Collect a full hand of a single suit, drop your cards shouting 'Csapd le!', and never be the last Seat stuck as the Donkey!", "Simultaneously pass 1 unwanted card right on every beat; fake-outs keep neighbors guessing until someone completes a flush and slaps their cards down!", "Last player to slap down takes a Donkey penalty mark; lowest marks after the session wins!", setOf("pig-race", "spoons", "kemps"), regions = setOf("Central/Eastern Europe")),
         bluffPreset("aluette-signals", "Aluette (48-Card Secret-Signal Partnership)", "16th-century Western France & Atlantic coast's legendary 48-card Spanish-deck 2v2 partnership game where partners legally flash secret facial signals—and bluff fake ones—across 9-card tricks!", DeckSystemIds.LATIN_48, 4, 4, setOf(4), setOf("Fixed Partnerships"), "Pure Symbols", mapOf("secretSignalsAllowed" to "true", "matchTargetPoints" to "5"), "Win 5 tricks out of 9 (or sweep the Match to 5 game points) using secret partner cues for the 4 legendary Luettes (3♣, 3♦, 2♣, 2♦)!", "Deal 9 cards each from a 48-card Spanish pack; no trumps and NO need to follow suit—coordinate with secret signals (and cunning bluffs!) to capture decisive high-rank cards!", "First partnership to win 5 Deals (with optional 'Mordre' double challenges!) claims the Match!", setOf("kemps", "mus", "truco"), regions = setOf("Western Europe", "Mediterranean"))
-    )
+    ).map { it.withOwnRules() }
 }

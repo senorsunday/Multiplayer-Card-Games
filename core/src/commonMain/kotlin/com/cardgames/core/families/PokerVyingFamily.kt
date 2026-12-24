@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.GameFamilyEngine
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1909,5 +1910,5 @@ object PokerVyingFamily : GameFamilyEngine {
             scoring = "Two Aces ('Zolote Ochko') wins immediately over everything! Otherwise closest total ≤ 21 beats the Banker (Banker wins ties in classic rules, or push); busting over 21 forfeits your stake!",
             related = setOf("blackjack", "baccarat-punto-banco", "seka-three-card")
         )
-    )
+    ).map { it.withOwnRules() }
 }

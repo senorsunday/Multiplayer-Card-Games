@@ -266,6 +266,7 @@ message ResyncStateProto {
   repeated LoanProto loans = 13;              // loans owed at the start of this deal
   map<int32, sint32> deal_start_scores = 14;  // cumulative scores at the start of this deal
   CompendiumRestoreStateProto compendium_state = 15; // pre-deal Compendium dealer & contract pools
+  string game_carry = 16;                     // lives, levels or pots this deal started from
 }
 
 // Pre-deal Compendium state carried in snapshots and resyncs.
@@ -333,6 +334,7 @@ message PausedMatchSnapshotProto {
   CompendiumRestoreStateProto compendium_state = 18; // pre-deal Compendium dealer & contract pools
   int32 turn_sequence_high_water_mark = 19;          // highest turn-code sequence sent/accepted by this Hub
   AcceptedTurnReplyGuardProto accepted_turn_reply_guard = 20; // last accepted non-committing reply guard
+  string game_carry = 21;                                     // lives, levels or pots the paused deal started from
 }
 
 message AcceptedTurnReplyGuardProto {

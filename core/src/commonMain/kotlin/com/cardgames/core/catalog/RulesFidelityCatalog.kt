@@ -79,7 +79,7 @@ object RulesFidelityCatalog {
             "rolling-stone", "linger-longer", "mate-capellen", "polish-bezique", "rubicon-bezique",
             "booray-bourre", "california-jack", "shasta-sam", "toepen", "sheng-ji", "preferans", "ombre", "mighty"
         ).forEach { put(it, "whist") }
-    }
+    }.filterKeys { !com.cardgames.core.games.GameRegistry.has(it) }
 
     fun forPreset(presetId: String): RulesFidelityInfo =
         STAND_INS[presetId]?.let { RulesFidelityInfo(RulesFidelity.SIMPLIFIED, it) }

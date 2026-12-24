@@ -4,6 +4,7 @@ import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.GameFamilyEngine
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 
 data class CompendiumContract(
@@ -238,5 +239,5 @@ object CompendiumFamily : GameFamilyEngine {
         compPreset("rentz-romanian", "Rentz (Romanian 8-Contract Compendium)", "Romania's national 8-contract café compendium (8 cards per player, up to 48 Deals!) combining King of Hearts, Queens, Diamonds, Tricks, 10♣, Whist, all-in Totale, and the domino Rentz layout!", "Central/Eastern Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "8"), deckId = DeckSystemIds.STRIPPED_32, minP = 3, maxP = 6, rec = setOf(4)),
         compPreset("canadian-salad", "Canadian Salad (6-Hand Avoidance Compendium)", "North America's beloved 3–8 player progressive avoidance compendium: No Tricks, No Hearts, No Queens, No King of Spades, No Last Trick, and the explosive 560-point 'Salad' finale combining all five!", "North America", mapOf("dealerChoosesContract" to "false", "doublingEnabled" to "false", "contractCount" to "6"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 8, rec = setOf(4, 6)),
         compPreset("bismarck-swedish", "Bismarck (Nordic Trick-Quota Compendium)", "Sweden & Finland's storied 3–4 player 16-to-24-Deal trick compendium rotating Trumps (with Kitty exchange), No-Trump, Misère, and Dealer's Choice against asymmetric trick quotas!", "Western Europe", mapOf("dealerChoosesContract" to "true", "doublingEnabled" to "false", "contractCount" to "4"), deckId = DeckSystemIds.FRENCH_52, minP = 3, maxP = 4, rec = setOf(3, 4), extraRegions = setOf("Central/Eastern Europe"))
-    )
+    ).map { it.withOwnRules() }
 }

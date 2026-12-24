@@ -6,6 +6,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1461,5 +1462,5 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "Leftover cards score penalty points (6–10=face/0–10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
             setOf("mau-mau", "macau-polish", "crazy-eights", "perevodnoy-durak-kyiv")
         )
-    )
+    ).map { it.withOwnRules() }
 }

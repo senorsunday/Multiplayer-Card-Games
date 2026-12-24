@@ -1,0 +1,31 @@
+package com.cardgames.core.games
+
+import com.cardgames.core.model.HouseRuleSpec
+import com.cardgames.core.model.Ruleset
+
+/** How a preset with its own rules is dealt: [packs] copies of its deck, and the factory for a Deal. */
+class GameSpec(
+    val packs: (Ruleset, Int) -> Int = { _, _ -> 1 },
+    /** Deck the rules need when it differs from the catalog's; null uses the ruleset's deck. */
+    val deck: ((Ruleset, Int) -> String)? = null,
+    /** House rules the game reads, shown in the lobby in this order. */
+    val houseRules: List<HouseRuleSpec> = emptyList(),
+    /** Family house rules that still apply (bankroll rules at chip games). */
+    val keeps: Set<String> = emptySet(),
+    /** Catalog rule keys left over from the stand-in rules. */
+    val drops: Set<String> = emptySet(),
+    val create: (GameSetup) -> TableGame
+)
+
+/** Presets that play their own [TableGame], keyed by preset id. */
+object GameRegistry {
+    private val specs: Map<String, GameSpec> by lazy {
+        buildMap {
+            putAll(bluffingGames)
+        }
+    }
+
+    fun spec(presetId: String): GameSpec? = specs[presetId]
+    fun has(presetId: String): Boolean = presetId in specs
+    val presetIds: Set<String> get() = specs.keys
+}

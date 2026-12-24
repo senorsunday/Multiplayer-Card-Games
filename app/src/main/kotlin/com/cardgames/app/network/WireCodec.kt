@@ -213,7 +213,8 @@ object WireCodec {
                         message.spadesBagsByTeam.values.all { it == 0 } &&
                         message.loans.isEmpty &&
                         message.dealStartScoresBySeat.isEmpty() &&
-                        message.compendiumState == null
+                        message.compendiumState == null &&
+                        message.gameCarry.isEmpty()
                 ) {
                     "This table state needs the binary wire format"
                 }

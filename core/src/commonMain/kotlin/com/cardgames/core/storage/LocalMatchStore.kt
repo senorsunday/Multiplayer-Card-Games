@@ -31,7 +31,9 @@ data class PausedMatchSnapshot(
     /** Highest turn-code sequence number sent or accepted by this Hub, preserved across restarts. */
     val turnSequenceHighWaterMark: Int = 0,
     /** Last accepted non-committing turn-code reply guard at the paused position, preserved across restarts. */
-    val acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
+    val acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null,
+    /** Lives, levels or pots the paused Deal of a preset with its own rules started from. */
+    val gameCarry: String = ""
 )
 
 /**
