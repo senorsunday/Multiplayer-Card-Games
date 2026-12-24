@@ -27,11 +27,12 @@ fun OfflineWebBuildToggle(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AccessibleSwitchRow(
             title = "Keep the full web version on this phone",
-            subtitle = when {
+            subtitle = "Off: guests who open the full version are sent to the website, which needs internet. " +
+                "Turn on to download it once.",
+            status = when {
                 status.downloading -> "Downloading…"
                 status.kept -> "Guests load it from this phone, no internet needed (${formatMegabytes(status.keptBytes)})."
-                else -> "Off: guests who open the full version are sent to the website, which needs internet. " +
-                    "Turn on to download it once."
+                else -> null
             },
             checked = status.kept || status.downloading,
             onCheckedChange = onSetKeep

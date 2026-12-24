@@ -27,8 +27,16 @@ data class UiPreferences(
     val feltTheme: TableFeltTheme = TableFeltTheme.EMERALD_FELT,
     val cardBackPattern: CardBackPattern = CardBackPattern.CLASSIC_LATTICE,
     val defaultAiTier: Int = 6,
-    val screenPrivacyEnabled: Boolean = false
-)
+    val screenPrivacyEnabled: Boolean = false,
+    /** Explanations are written out under every setting instead of waiting behind an info button. */
+    val showDescriptions: Boolean = false
+) {
+    /** "Maximum accessibility": high contrast, reduced motion and written descriptions, all on. */
+    val maxAccessibility: Boolean get() = highContrast && reduceMotion && showDescriptions
+
+    fun withMaxAccessibility(on: Boolean): UiPreferences =
+        copy(highContrast = on, reduceMotion = on, showDescriptions = on)
+}
 
 /**
  * Persistence contract implemented by [LocalPersistenceRepository] and fakeable in pure JVM unit tests (Issues #14, #20).
@@ -848,7 +856,8 @@ class LocalPersistenceRepository(
                 feltTheme = parsedFelt,
                 cardBackPattern = parsedBack,
                 defaultAiTier = o.optInt("defaultAiTier", 6).coerceIn(1, 10),
-                screenPrivacyEnabled = o.optBoolean("screenPrivacyEnabled", false)
+                screenPrivacyEnabled = o.optBoolean("screenPrivacyEnabled", false),
+                showDescriptions = o.optBoolean("showDescriptions", false)
             )
         }.getOrDefault(UiPreferences())
     }
@@ -872,6 +881,7 @@ class LocalPersistenceRepository(
             put("cardBackPattern", prefs.cardBackPattern.name)
             put("defaultAiTier", prefs.defaultAiTier.coerceIn(1, 10))
             put("screenPrivacyEnabled", prefs.screenPrivacyEnabled)
+            put("showDescriptions", prefs.showDescriptions)
         }
         writeAtomically(prefsFile, o.toString())
     }

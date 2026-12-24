@@ -52,8 +52,9 @@ fun SectionHeading(
 }
 
 /**
- * Full-row accessible Switch control: merges label, optional supporting description, and switch state
- * into a single >= 56dp touch target with `Role.Switch` semantics (WCAG 2.5.8 & Android a11y).
+ * Full-row accessible Switch control: merges label and switch state into a single >= 56dp touch target
+ * with `Role.Switch` semantics (WCAG 2.5.8 & Android a11y). [subtitle] explains the setting and is a
+ * hint (see [HintLabel]); [status] says what is happening now, so it always shows.
  */
 @Composable
 fun AccessibleSwitchRow(
@@ -61,7 +62,8 @@ fun AccessibleSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    subtitle: String? = null
+    subtitle: String? = null,
+    status: String? = null
 ) {
     Row(
         modifier = modifier
@@ -72,23 +74,15 @@ fun AccessibleSwitchRow(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
-            .padding(vertical = 6.dp),
+            .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (subtitle != null) {
+        Column(modifier = Modifier.weight(1f)) {
+            HintLabel(label = title, description = subtitle)
+            if (status != null) {
                 Text(
-                    text = subtitle,
+                    text = status,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

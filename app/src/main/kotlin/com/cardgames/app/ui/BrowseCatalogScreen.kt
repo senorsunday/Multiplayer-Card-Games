@@ -1,7 +1,6 @@
 package com.cardgames.app.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -55,7 +54,6 @@ fun BrowseCatalogScreen(
     val activeLocale = LocalAppLocale.current
     val browser = remember(registry) { CatalogBrowser(registry) }
     var showFilterSheet by remember { mutableStateOf(false) }
-    var showSortMenu by remember { mutableStateOf(false) }
     var debouncedQuery by remember { mutableStateOf(filterState.searchQuery) }
 
     LaunchedEffect(filterState.searchQuery) {
@@ -143,13 +141,6 @@ fun BrowseCatalogScreen(
             .flatMap { it.effectiveTags[CatalogFacets.REGION].orEmpty() }
             .toSet()
         preferredOrder.filter { it in present } + (present - preferredOrder.toSet()).sorted()
-    }
-
-    val sortLabel = when (filterState.sortOrder) {
-        CatalogSortOrder.POPULAR -> strings.sortPopular
-        CatalogSortOrder.A_TO_Z -> strings.sortAZ
-        CatalogSortOrder.SHORTEST -> strings.sortShortest
-        CatalogSortOrder.EASIEST -> strings.sortEasiest
     }
 
     val activeFacetCount = filterState.facetFilterCount
@@ -418,48 +409,22 @@ fun BrowseCatalogScreen(
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
 
-                Box {
-                    TextButton(
-                        onClick = { showSortMenu = true },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Sort,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text("${strings.sortLabel}: $sortLabel")
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false }
-                    ) {
-                        val options = listOf(
-                            CatalogSortOrder.POPULAR to strings.sortPopular,
-                            CatalogSortOrder.A_TO_Z to strings.sortAZ,
-                            CatalogSortOrder.SHORTEST to strings.sortShortest,
-                            CatalogSortOrder.EASIEST to strings.sortEasiest
-                        )
-                        for ((order, label) in options) {
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                trailingIcon = if (filterState.sortOrder == order) {
-                                    { Icon(Icons.Rounded.Check, contentDescription = null) }
-                                } else null,
-                                onClick = {
-                                    onUpdateFilter { it.copy(sortOrder = order) }
-                                    showSortMenu = false
-                                }
-                            )
+                CompactChoice(
+                    label = strings.sortLabel,
+                    options = CatalogSortOrder.entries,
+                    selected = filterState.sortOrder,
+                    optionLabel = { order ->
+                        when (order) {
+                            CatalogSortOrder.POPULAR -> strings.sortPopular
+                            CatalogSortOrder.A_TO_Z -> strings.sortAZ
+                            CatalogSortOrder.SHORTEST -> strings.sortShortest
+                            CatalogSortOrder.EASIEST -> strings.sortEasiest
                         }
-                    }
-                }
+                    },
+                    onSelect = { order -> onUpdateFilter { it.copy(sortOrder = order) } },
+                    icon = AppIcons.Sort,
+                    showLabel = true
+                )
             }
 
             // Catalog list
@@ -642,137 +607,104 @@ private fun CatalogFilterPanelContent(
             }
         }
 
+        FacetMenu(
+            label = strings.gameFamilies,
+            values = visibleFamilies.map { it.familyId },
+            selected = filterState.selectedFamilyId,
+            allLabel = "${strings.allLabel} (${browseResult.totalMatchingWithoutFamilyFilter})",
+            valueLabel = { id ->
+                val name = GameplayLocalization.familyName(id, activeLocale.code, registry.getFamily(id)?.displayName ?: id)
+                "$name (${browseResult.countsByFamily[id] ?: 0})"
+            },
+            onSelect = { id -> onUpdateFilter { it.copy(selectedFamilyId = id) } }
+        )
+        FacetMenu(
+            label = strings.playersFilter,
+            values = visiblePlayerCounts.map { it.label },
+            selected = filterState.selectedPlayerCount,
+            allLabel = strings.allLabel,
+            valueLabel = { value ->
+                val short = visiblePlayerCounts.firstOrNull { it.label == value }?.shortLabel ?: value
+                "$short (${playerCountCounts[value] ?: 0})"
+            },
+            onSelect = { value ->
+                onUpdateFilter {
+                    it.copy(selectedPlayerCount = value, fitLobbyOnly = if (value != null) false else it.fitLobbyOnly)
+                }
+            }
+        )
+        FacetMenu(
+            label = strings.durationFilter,
+            values = visibleDurations.map { it.label },
+            selected = filterState.selectedDuration,
+            allLabel = strings.allLabel,
+            valueLabel = { value ->
+                val short = visibleDurations.firstOrNull { it.label == value }
+                    ?.let { GameplayLocalization.shortDuration(it, activeLocale.code) } ?: value
+                "$short (${durationCounts[value] ?: 0})"
+            },
+            onSelect = { value -> onUpdateFilter { it.copy(selectedDuration = value) } }
+        )
+        FacetMenu(
+            label = strings.difficultyFilter,
+            values = visibleDifficulties,
+            selected = filterState.selectedDifficulty,
+            allLabel = strings.allLabel,
+            valueLabel = { value ->
+                val name = CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.DIFFICULTY, value, activeLocale.code)
+                "$name (${difficultyCounts[value] ?: 0})"
+            },
+            onSelect = { value -> onUpdateFilter { it.copy(selectedDifficulty = value) } }
+        )
+        FacetMenu(
+            label = GameplayLocalization.ui("regionLabel", activeLocale.code),
+            values = visibleRegions,
+            selected = filterState.selectedRegion,
+            allLabel = strings.allLabel,
+            valueLabel = { value ->
+                val name = CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.REGION, value, activeLocale.code)
+                "$name (${regionCounts[value] ?: 0})"
+            },
+            onSelect = { value -> onUpdateFilter { it.copy(selectedRegion = value) } }
+        )
+        FacetMenu(
+            label = GameplayLocalization.ui("suggestedMinAge", activeLocale.code),
+            values = visibleMinAges,
+            selected = filterState.selectedMinAge,
+            allLabel = strings.allLabel,
+            valueLabel = { value ->
+                val name = CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.MIN_AGE, value, activeLocale.code)
+                "$name (${minAgeCounts[value] ?: 0})"
+            },
+            onSelect = { value -> onUpdateFilter { it.copy(selectedMinAge = value) } }
+        )
+
         if (favoriteCount > 0 || filterState.favoritesOnly) {
-            FilterChip(
-                selected = filterState.favoritesOnly,
-                onClick = { onUpdateFilter { it.copy(favoritesOnly = !it.favoritesOnly) } },
-                leadingIcon = {
-                    Icon(
-                        imageVector = if (filterState.favoritesOnly) Icons.Rounded.Star else AppIcons.StarBorder,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                label = { Text("${strings.yourFavorites} ($favoriteCount)") },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            AccessibleSwitchRow(
+                title = "${strings.yourFavorites} ($favoriteCount)",
+                checked = filterState.favoritesOnly,
+                onCheckedChange = { on -> onUpdateFilter { it.copy(favoritesOnly = on) } }
             )
         }
-
-        // Players
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = strings.playersFilter,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (currentLobbySeatCount != null) {
-                    run {
-                        FilterChip(
-                            selected = filterState.fitLobbyOnly,
-                            onClick = {
-                                onUpdateFilter {
-                                    val next = !it.fitLobbyOnly
-                                    it.copy(
-                                        fitLobbyOnly = next,
-                                        selectedPlayerCount = if (next) null else it.selectedPlayerCount
-                                    )
-                                }
-                            },
-                            leadingIcon = { Icon(AppIcons.Groups, null, Modifier.size(16.dp)) },
-                            label = { Text(GameplayLocalization.ui("fitsLobbyFormat", activeLocale.code, currentLobbySeatCount)) },
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        )
+        if (currentLobbySeatCount != null) {
+            AccessibleSwitchRow(
+                title = GameplayLocalization.ui("fitsLobbyFormat", activeLocale.code, currentLobbySeatCount),
+                checked = filterState.fitLobbyOnly,
+                onCheckedChange = { on ->
+                    onUpdateFilter {
+                        it.copy(fitLobbyOnly = on, selectedPlayerCount = if (on) null else it.selectedPlayerCount)
                     }
                 }
-                visiblePlayerCounts.forEach { option ->
-                    val count = playerCountCounts[option.label] ?: 0
-                    FilterChip(
-                        selected = filterState.selectedPlayerCount == option.label,
-                        onClick = {
-                            onUpdateFilter {
-                                val next = if (it.selectedPlayerCount == option.label) null else option.label
-                                it.copy(
-                                    selectedPlayerCount = next,
-                                    fitLobbyOnly = if (next != null) false else it.fitLobbyOnly
-                                )
-                            }
-                        },
-                        label = { Text("${option.shortLabel} ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
-        }
-
-        // Duration
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = strings.durationFilter,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                visibleDurations.forEach { duration ->
-                    val count = durationCounts[duration.label] ?: 0
-                    FilterChip(
-                        selected = filterState.selectedDuration == duration.label,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedDuration = if (it.selectedDuration == duration.label) null else duration.label)
-                            }
-                        },
-                        leadingIcon = { Icon(AppIcons.Schedule, null, Modifier.size(16.dp)) },
-                        label = { Text("${GameplayLocalization.shortDuration(duration, activeLocale.code)} ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
-        }
-
-        // Difficulty
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = strings.difficultyFilter,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                visibleDifficulties.forEach { level ->
-                    val count = difficultyCounts[level] ?: 0
-                    val localized = CatalogLocalizationRegistry.resolveFacetValue(
-                        CatalogFacets.DIFFICULTY, level, activeLocale.code
-                    )
-                    FilterChip(
-                        selected = filterState.selectedDifficulty == level,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedDifficulty = if (it.selectedDifficulty == level) null else level)
-                            }
-                        },
-                        label = { Text("$localized ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
         }
 
         // Balance (from each game's Luck / Strategy / Speed / Bluffing chart): a min/max range per axis.
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = GameplayLocalization.balance("filterHeading", activeLocale.code),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            Text(
-                text = GameplayLocalization.balance("rangeHint", activeLocale.code) + " " +
+            HintLabel(
+                label = GameplayLocalization.balance("filterHeading", activeLocale.code),
+                description = GameplayLocalization.balance("rangeHint", activeLocale.code) + " " +
                     GameplayLocalization.balance("miniChartKey", activeLocale.code),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                isHeading = true
             )
             BalanceAxis.entries.forEach { axis ->
                 val range = filterState.balanceRanges[axis.key] ?: BalanceProfile.MIN..BalanceProfile.MAX
@@ -806,97 +738,6 @@ private fun CatalogFilterPanelContent(
             }
         }
 
-        // Game Families
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "${strings.gameFamilies} (${browseResult.matchingFamilyCount})",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                run {
-                    FilterChip(
-                        selected = filterState.selectedFamilyId == null,
-                        onClick = { onUpdateFilter { it.copy(selectedFamilyId = null) } },
-                        label = { Text("${strings.allLabel} (${browseResult.totalMatchingWithoutFamilyFilter})") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-                visibleFamilies.forEach { family ->
-                    val count = browseResult.countsByFamily[family.familyId] ?: 0
-                    val famName = GameplayLocalization.familyName(family.familyId, activeLocale.code, family.displayName)
-                    FilterChip(
-                        selected = filterState.selectedFamilyId == family.familyId,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedFamilyId = if (it.selectedFamilyId == family.familyId) null else family.familyId)
-                            }
-                        },
-                        label = { Text("$famName ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
-        }
-
-        // Region
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = GameplayLocalization.ui("regionLabel", activeLocale.code),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                visibleRegions.forEach { region ->
-                    val count = regionCounts[region] ?: 0
-                    val localizedRegion = CatalogLocalizationRegistry.resolveFacetValue(
-                        CatalogFacets.REGION, region, activeLocale.code
-                    )
-                    FilterChip(
-                        selected = filterState.selectedRegion == region,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedRegion = if (it.selectedRegion == region) null else region)
-                            }
-                        },
-                        label = { Text("$localizedRegion ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
-        }
-
-        // Minimum Age
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = GameplayLocalization.ui("suggestedMinAge", activeLocale.code),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { heading() }
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                visibleMinAges.forEach { age ->
-                    val count = minAgeCounts[age] ?: 0
-                    val localizedAge = CatalogLocalizationRegistry.resolveFacetValue(
-                        CatalogFacets.MIN_AGE, age, activeLocale.code
-                    )
-                    FilterChip(
-                        selected = filterState.selectedMinAge == age,
-                        onClick = {
-                            onUpdateFilter {
-                                it.copy(selectedMinAge = if (it.selectedMinAge == age) null else age)
-                            }
-                        },
-                        leadingIcon = { Icon(Icons.Rounded.Face, null, Modifier.size(16.dp)) },
-                        label = { Text("$localizedAge ($count)") },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
-        }
-
         if (onDone != null) {
             Button(
                 onClick = onDone,
@@ -909,4 +750,23 @@ private fun CatalogFilterPanelContent(
             }
         }
     }
+}
+
+/** One catalog filter as a menu: "All", then every value that still has games. */
+@Composable
+private fun FacetMenu(
+    label: String,
+    values: List<String>,
+    selected: String?,
+    allLabel: String,
+    valueLabel: (String) -> String,
+    onSelect: (String?) -> Unit
+) {
+    ChoiceField(
+        label = label,
+        options = listOf<String?>(null) + values,
+        selected = selected,
+        optionLabel = { value -> if (value == null) allLabel else valueLabel(value) },
+        onSelect = onSelect
+    )
 }
