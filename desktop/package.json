@@ -1,0 +1,21 @@
+{
+  "name": "multiplayer-card-games",
+  "productName": "Multiplayer Card Games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hundreds of card games to play on one screen, in the same room, or remotely, with or without AI Players.",
+  "homepage": "https://senorsunday.github.io/multiplayer-card-games/",
+  "author": "Multiplayer Card Games Contributors",
+  "license": "MIT",
+  "main": "main.js",
+  "desktopName": "multiplayer-card-games.desktop",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
