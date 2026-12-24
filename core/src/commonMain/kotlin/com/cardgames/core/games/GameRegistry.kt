@@ -32,6 +32,7 @@ object GameRegistry {
             putAll(vyingGames)
             putAll(sheddingGames)
             putAll(fishingGames)
+            putAll(rummyGames)
         }
     }
 
