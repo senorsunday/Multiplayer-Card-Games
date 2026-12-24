@@ -20,8 +20,30 @@ abstract class PotGame(s: GameSetup) : TableGame(s) {
     protected var betting = false
         private set
 
-    protected fun stack(x: Int) = (s.stacks[x] - paid[x]).toInt()
-    protected val pot get() = paid.sum()
+    /** Chips left in the pot by an earlier round of this Deal; everyone still in plays for them. */
+    protected var dead = 0
+        private set
+    /** The smallest opening bet. */
+    protected open val betUnit get() = ante * 2
+    /** Whether anyone has bet or raised in this round. */
+    protected val raised get() = raises > 0
+
+    protected fun stack(x: Int) = (s.stacks[x] + points[x] - paid[x]).toInt()
+    protected val pot get() = dead + paid.sum()
+
+    /** Leaves the whole pot on the table for a new round between the Players still in. */
+    protected fun bankPot() {
+        for (x in 0 until n) { points[x] -= paid[x]; dead += paid[x]; paid[x] = 0 }
+    }
+
+    /** A forced or blind bet that opens the round; [counts] is what it is worth towards calling. */
+    protected fun post(x: Int, amount: Int, counts: Int = amount) {
+        val k = pay(x, amount)
+        street[x] += counts - amount
+        toCall = maxOf(toCall, counts)
+        minRaise = maxOf(minRaise, amount)
+        log("postsBlind", SeatRef(x), k)
+    }
     protected fun standing() = (0 until n).filter { !folded[it] }
 
     protected fun pay(x: Int, amount: Int): Int {
@@ -46,7 +68,7 @@ abstract class PotGame(s: GameSetup) : TableGame(s) {
         acted.fill(false)
         toCall = 0
         raises = 0
-        minRaise = ante * 2
+        minRaise = betUnit
         if ((0 until n).count { open(it) } < 2) return false
         betting = true
         turn = if (open(first)) first else nextSeat(first) { open(it) }
@@ -105,7 +127,7 @@ abstract class PotGame(s: GameSetup) : TableGame(s) {
         for ((i, level) in levels.withIndex()) {
             // Folded chips above the last standing level belong to the last pot.
             val upTo = if (i == levels.size - 1) Int.MAX_VALUE else level
-            val amount = paid.sumOf { (minOf(it, upTo) - below).coerceAtLeast(0) }
+            val amount = paid.sumOf { (minOf(it, upTo) - below).coerceAtLeast(0) } + if (i == 0) dead else 0
             below = level
             val rivals = standing().filter { paid[it] >= level }
             val winners = scores.map { score -> best(rivals, score) }.filter { it.isNotEmpty() }
@@ -162,9 +184,11 @@ sealed interface Beat {
     data class Order(val keep: Int) : Beat
     data object Roll : Beat
     data object Draw : Beat
+    /** Everybody throws away one hole card. */
+    data object Shed : Beat
 }
 
-enum class PokerKind { ANACONDA, BULL, FOLLOW_QUEEN, BASEBALL, IRON_CROSS, CINCINNATI, SVITEN }
+enum class PokerKind { ANACONDA, BULL, FOLLOW_QUEEN, BASEBALL, IRON_CROSS, CINCINNATI, SVITEN, MANILA, PINEAPPLE, COURCHEVEL }
 
 /** Poker games with their own streets: passing, rolling, wild ranks that change, crossed boards and split pots. */
 class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
@@ -185,6 +209,10 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
     private var wildRanks = setOf<Int>()
     private var lastUpWasQueen = false
     private val hiLo = rule("hiLoSplit", kind == PokerKind.BULL)
+    private val blinds get() = kind == PokerKind.PINEAPPLE || kind == PokerKind.COURCHEVEL
+    private val eightLow get() = blinds
+    private var beforeFirstBet = true
+    override val betUnit get() = if (blinds) rule("bigBlind", 10) else super.betUnit
 
     init {
         script = when (kind) {
@@ -195,9 +223,18 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
             PokerKind.IRON_CROSS -> listOf(Beat.Deal(rule("holeCardsPerSeat", 4)), Beat.Bet) + (0..4).flatMap { listOf(Beat.Board(listOf(it)), Beat.Bet) }
             PokerKind.CINCINNATI -> listOf(Beat.Deal(5), Beat.Bet) + (0..4).flatMap { listOf(Beat.Board(listOf(it)), Beat.Bet) }
             PokerKind.SVITEN -> listOf(Beat.Deal(5), Beat.Bet, Beat.Board(listOf(0, 1, 2)), Beat.Bet, Beat.Draw, Beat.Bet, Beat.Board(listOf(3)), Beat.Bet, Beat.Board(listOf(4)), Beat.Bet)
+            PokerKind.MANILA -> listOf(Beat.Deal(2)) + (0..4).flatMap { listOf(Beat.Board(listOf(it)), Beat.Bet) }
+            PokerKind.PINEAPPLE -> {
+                val shed = rule("pineappleDiscard", "AFTER_FLOP")
+                listOf(Beat.Deal(3)) + (if (shed == "BEFORE_FLOP") listOf(Beat.Shed) else emptyList()) + Beat.Bet + Beat.Board(listOf(0, 1, 2)) + Beat.Bet +
+                    (if (shed == "AFTER_FLOP") listOf(Beat.Shed) else emptyList()) + listOf(Beat.Board(listOf(3)), Beat.Bet, Beat.Board(listOf(4)), Beat.Bet)
+            }
+            // Courchevel turns up the first card of the flop before anybody bets.
+            PokerKind.COURCHEVEL -> (if (rule("courchevelSpitCard", true)) listOf(Beat.Deal(5), Beat.Board(listOf(0)), Beat.Bet, Beat.Board(listOf(1, 2))) else listOf(Beat.Deal(5), Beat.Bet, Beat.Board(listOf(0, 1, 2)))) +
+                listOf(Beat.Bet, Beat.Board(listOf(3)), Beat.Bet, Beat.Board(listOf(4)), Beat.Bet)
         }
-        takeAntes()
-        if (kind in setOf(PokerKind.IRON_CROSS, PokerKind.CINCINNATI, PokerKind.SVITEN)) repeat(5) { board += stock.removeAt(stock.size - 1) }
+        if (!blinds) takeAntes()
+        if (kind in setOf(PokerKind.IRON_CROSS, PokerKind.CINCINNATI, PokerKind.SVITEN, PokerKind.MANILA, PokerKind.PINEAPPLE, PokerKind.COURCHEVEL)) repeat(5) { board += stock.removeAt(stock.size - 1) }
         if (kind == PokerKind.BASEBALL) wildRanks = setOf(3, 9)
         if (kind == PokerKind.FOLLOW_QUEEN) wildRanks = setOf(12)
         advance()
@@ -216,7 +253,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
                     for (i in b.places) log("boardCard", board[i])
                     setBoardWilds()
                 }
-                Beat.Bet -> if (startBetting(leader())) return
+                Beat.Bet -> if (blinds && beforeFirstBet) { beforeFirstBet = false; if (openWithBlinds()) return } else if (startBetting(leader())) return
                 Beat.Roll -> for (x in standing()) order[x].firstOrNull { it.id !in up }?.let { up += it.id; log("turnsUp", SeatRef(x), it) }
                 else -> {
                     pending.clear()
@@ -226,6 +263,17 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
                 }
             }
         }
+    }
+
+    /** Small and big blind left of the dealer; with two Players the dealer posts the small one. */
+    private fun openWithBlinds(): Boolean {
+        val small = if (standing().size == 2) nextSeat(dealer - 1 + n) { !folded[it] } else first()
+        val big = nextSeat(small) { !folded[it] }
+        val go = startBetting(nextSeat(big) { !folded[it] })
+        post(small, betUnit / 2)
+        post(big, betUnit)
+        if (go && stack(turn) == 0) turn = nextSeat(turn) { !folded[it] && stack(it) > 0 }
+        return go
     }
 
     private fun setBoardWilds() {
@@ -283,6 +331,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
         if (price.isNotEmpty()) return listOf(Opt("MATCH", Msg("matchPot", minOf(pot, stack(seat))), strong = true), Opt("QUIT", Msg("fold")))
         return when (val b = beat) {
             is Beat.Pass -> hands[seat].filter { it !in passing[seat] }.map { Opt("GIVE:${it.id}", Msg("passCard", it), listOf(it), button = false) }
+            is Beat.Shed -> hands[seat].map { Opt("SHED:${it.id}", Msg("discardCard", it), listOf(it), button = false) }
             is Beat.Order -> hands[seat].filter { it !in order[seat] }.map { Opt("NEXT:${it.id}", Msg("turnUpNth", it, order[seat].size + 1), listOf(it), button = false) }
             else -> offer?.let { listOf(Opt("ACCEPT", Msg("keepCard", it), strong = true), Opt("REFUSE", Msg("refuseCard", it))) }
                 ?: (listOf(Opt("STAND", Msg("standPat"), strong = true)) + hands[seat].map { exchange(listOf(it)) })
@@ -324,6 +373,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
                     nextPending { }
                 }
             }
+            is Beat.Shed -> { take(seat, opt.cards); thrown += opt.cards; log("throwsOne", SeatRef(seat)); nextPending { } }
             else -> when (opt.id) {
                 "DRAW" -> {
                     take(seat, opt.cards)
@@ -360,6 +410,9 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
     private fun highOf(x: Int): EvaluatedHand = when (kind) {
         PokerKind.IRON_CROSS -> maxOf(high(hands[x] + board[0] + board[4] + board[1]), high(hands[x] + board[2] + board[4] + board[3]))
         PokerKind.CINCINNATI -> high(hands[x] + board)
+        PokerKind.MANILA -> pokerRank(hands[x], board, mapOf("exactHoleCards" to "2", "rankingSystem" to "SHORT_DECK_6_PLUS"))
+        PokerKind.PINEAPPLE -> twos(x).maxOf { pokerRank(it, board) }
+        PokerKind.COURCHEVEL -> omaha(x)
         else -> high(hands[x])
     }
 
@@ -376,6 +429,12 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
         else -> Low(PokerVyingEngine.evaluateAceToFiveLow(hands[x] + board))
     }
 
+    /** Tahoe keeps all three hole cards but plays at most two of them. */
+    private fun twos(x: Int) = if (hands[x].size <= 2) listOf(hands[x].toList()) else hands[x].map { hands[x] - it }
+
+    private fun lowEight(x: Int): EvaluatedHand? = if (kind == PokerKind.COURCHEVEL) PokerVyingEngine.evaluateHiLoLowQualifier(hands[x], board, 2)
+        else twos(x).mapNotNull { PokerVyingEngine.evaluateHiLoLowQualifier(it, board) }.maxOrNull()
+
     private fun omaha(x: Int) = pokerRank(hands[x], board, mapOf("exactHoleCards" to "2"))
 
     private fun showdown() {
@@ -384,6 +443,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
         setBoardWilds()
         settlePots(when {
             kind == PokerKind.SVITEN -> listOf({ x: Int -> pokerRank(hands[x]) }, { x: Int -> omaha(x) })
+            hiLo && eightLow -> listOf({ x: Int -> highOf(x) }, { x: Int -> lowEight(x) })
             hiLo -> listOf({ x: Int -> highOf(x) }, { x: Int -> lowOf(x) })
             else -> listOf { x: Int -> highOf(x) }
         })
@@ -399,6 +459,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
             else -> when (val b = script[at.coerceIn(script.indices)]) {
                 is Beat.Pass -> Msg("passStatus", SeatRef(turn), b.count - (if (turn == viewer) passing[viewer].size else 0))
                 is Beat.Order -> Msg("orderStatus", SeatRef(turn))
+                is Beat.Shed -> Msg("shedStatus", SeatRef(turn))
                 else -> Msg("drawStatus", SeatRef(turn))
             }
         }
@@ -415,10 +476,10 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
     /** Rough chance of a good showdown from what this Seat can see. */
     private fun strength(x: Int): Double {
         val cards = hands[x] + open()
-        val e = if (cards.size >= 5) high(cards) else null
+        val e = if (cards.size < 5) null else if (kind == PokerKind.COURCHEVEL && open().size >= 3) pokerRank(hands[x], open(), mapOf("exactHoleCards" to "2")) else high(cards)
         val pairs = cards.groupBy { it.rank }.values.maxOf { it.size }
         val wilds = cards.count { it.rank in wildRanks }
-        val par = when (kind) { PokerKind.ANACONDA -> 5.0; PokerKind.BASEBALL -> 6.0; PokerKind.CINCINNATI -> 5.5; PokerKind.FOLLOW_QUEEN -> 4.0; PokerKind.SVITEN -> 2.2; else -> 2.6 }
+        val par = when (kind) { PokerKind.ANACONDA -> 5.0; PokerKind.BASEBALL -> 6.0; PokerKind.CINCINNATI -> 5.5; PokerKind.FOLLOW_QUEEN -> 4.0; PokerKind.SVITEN, PokerKind.COURCHEVEL -> 2.2; PokerKind.PINEAPPLE -> 1.4; else -> 2.6 }
         val seen = cards.size / 7.0
         val v = if (e != null) e.category.ordinal + (e.scoreVector.getOrNull(1) ?: 0) / 16.0 else pairs - 1 + wilds * 1.5 + cards.maxOf { it.rank } / 20.0
         val p = 1 / (1 + kotlin.math.exp(-(v - par * minOf(1.0, seen)) * 0.9))
@@ -438,6 +499,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
         return when (opt.id.substringBefore(':')) {
             "MATCH" -> strength(seat) - 0.35
             "QUIT" -> 0.0
+            "SHED" -> (hands[seat] - opt.cards[0]).let { k -> if (open().isEmpty()) keepValue(k) else high(k + open()).let { e -> e.category.ordinal * 20.0 + (e.scoreVector.getOrNull(1) ?: 0) } + keepValue(k + open()) * 0.1 }
             "GIVE" -> keepValue(hands[seat] - passing[seat].toSet() - opt.cards[0])
             "NEXT" -> {
                 if (kind == PokerKind.BULL) return -opt.cards[0].rank.toDouble()
@@ -618,6 +680,9 @@ private val limitRule = GameRules.pick("bettingLimit", "NO_LIMIT", listOf("NO_LI
 private fun anteRule(vararg values: Int) = GameRules.pick("ante", values[0], values.toList().sorted(), "Ante", "Play-Chips each Player pays in before the Deal.")
 private fun poker(kind: PokerKind, vararg extra: com.cardgames.core.model.HouseRuleSpec, drops: Set<String> = emptySet()) =
     GameSpec(chips = true, keeps = chipKeeps, drops = drops, houseRules = listOf(limitRule, anteRule(5, 1, 10, 25)) + extra) { StreetPokerGame(it, kind) }
+private fun blindPoker(kind: PokerKind, limit: String, extra: com.cardgames.core.model.HouseRuleSpec) = GameSpec(chips = true, keeps = chipKeeps,
+    drops = setOf("holeCardsPerSeat", "communitySchedule", "exactHoleCards", "discardAfterFlop", "ante"),
+    houseRules = listOf(limitRule.copy(defaultValue = limit), GameRules.pick("bigBlind", 10, listOf(2, 10, 20, 50), "Big Blind", "The forced bet two places left of the dealer. The small blind is half."), extra, hiLoRule)) { StreetPokerGame(it, kind) }
 private val hiLoRule = GameRules.flag("hiLoSplit", false, "High-Low Split", "The best low hand takes half the pot.")
 
 internal val potGames: Map<String, GameSpec> = mapOf(
@@ -628,6 +693,9 @@ internal val potGames: Map<String, GameSpec> = mapOf(
     "iron-cross-poker" to poker(PokerKind.IRON_CROSS, GameRules.pick("holeCardsPerSeat", 4, listOf(4, 5), "Hole Cards", "Private cards dealt to each Player."), GameRules.flag("wildCenter", false, "Wild Centre", "The centre card and its rank are wild."), hiLoRule, drops = setOf("crossBoardLines", "communityCards")),
     "cincinnati-liz" to poker(PokerKind.CINCINNATI, GameRules.pick("cincinnatiWild", "MIDDLE", listOf("MIDDLE", "LOWEST"), "Wild Table Card", "Which table card makes its rank wild: the middle one, or the lowest one showing."), drops = setOf("middleCommunityWild", "communityCards")),
     "sviten-special" to poker(PokerKind.SVITEN, drops = setOf("postFlopDraw", "splitDrawAndOmaha", "communityCards")),
+    "manila-holdem" to poker(PokerKind.MANILA, drops = setOf("holeCardsPerSeat", "communityCards", "mustUseTwoHoleCards", "flushBeatsFullHouse")),
+    "crazy-pineapple" to blindPoker(PokerKind.PINEAPPLE, "NO_LIMIT", GameRules.pick("pineappleDiscard", "AFTER_FLOP", listOf("AFTER_FLOP", "BEFORE_FLOP", "NEVER"), "Discard", "When the third hole card goes. Never: keep all three and play at most two of them (Tahoe).")),
+    "plo5-courchevel" to blindPoker(PokerKind.COURCHEVEL, "POT_LIMIT", GameRules.flag("courchevelSpitCard", true, "Courchevel Card", "The first card of the flop is turned up before the first bets. Off: plain five-card Omaha.")),
     "guts-poker" to GameSpec(chips = true, keeps = chipKeeps, drops = setOf("simultaneousHoldDrop"), houseRules = listOf(anteRule(5, 1, 10, 25), GameRules.pick("holeCardsPerSeat", 2, listOf(2, 3), "Hole Cards", "Private cards dealt to each Player."))) { GutsGame(it) },
     "in-between-yablon" to GameSpec(chips = true, keeps = chipKeeps, houseRules = listOf(anteRule(5, 1, 10, 25),
         GameRules.flag("postHitDoublePenalty", true, "Posts Cost Double", "Matching a post pays twice the bet into the pot."),
