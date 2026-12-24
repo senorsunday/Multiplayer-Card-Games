@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -486,6 +487,17 @@ private fun DrawScope.drawCardBack(pattern: CardBackPattern) {
     }
 }
 
+/** How far a selected card, or stack of cards, rises out of the hand. */
+@Composable
+internal fun selectedCardLift(selected: Boolean): State<Dp> {
+    val reduceMotion = LocalReduceMotion.current
+    return animateDpAsState(
+        targetValue = if (selected && !reduceMotion) (-10).dp else 0.dp,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 150),
+        label = "cardLift"
+    )
+}
+
 /**
  * Procedural MIT-licensed Jetpack Compose Card Surface (Issues #52 & #57) with WCAG 2.2 accessibility:
  * - Bespoke SVG vector suit icons for every suit across all 22 Deck Systems
@@ -507,7 +519,9 @@ fun ProceduralCardView(
     onClick: (() -> Unit)? = null,
     onSwipeUpToPlay: (() -> Unit)? = null,
     /** Runs when the player taps a face-up card that can't be played, e.g. to explain why. */
-    onExplainNotPlayable: (() -> Unit)? = null
+    onExplainNotPlayable: (() -> Unit)? = null,
+    /** Off when the caller lifts the card itself, as part of a stack. */
+    liftWhenSelected: Boolean = true
 ) {
     // Corner indices grow with the card, and partly with the user's text size, but always fit the card.
     val density = LocalDensity.current
@@ -516,15 +530,10 @@ fun ProceduralCardView(
     val cornerIconSize = (13.dp * cornerScale).coerceIn(11.dp, 24.dp)
     val visual = CardVisualMapper.resolve(card, skin, learnerOverlay)
     val accent = Color(visual.accentColorHex)
-    val reduceMotion = LocalReduceMotion.current
     val highContrast = LocalHighContrast.current
     val cardBackPattern = LocalCardBackPattern.current
 
-    val liftDp by animateDpAsState(
-        targetValue = if (selected && !reduceMotion) (-10).dp else 0.dp,
-        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 150),
-        label = "cardLift"
-    )
+    val liftDp by selectedCardLift(selected && liftWhenSelected)
 
     val cardDescription = if (faceDown) {
         "Face-down card"

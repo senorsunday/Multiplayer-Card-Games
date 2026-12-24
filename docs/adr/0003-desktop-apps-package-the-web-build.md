@@ -1,0 +1,18 @@
+# Desktop apps package the web build in Electron
+
+The Windows, Mac and Linux apps are the `:web` build inside Electron (`desktop/`). The browser version already has every game, the lobby, the relay, WebRTC invites and turn codes, so the desktop apps get all of it, and every later change to it, without a second user interface.
+
+The app serves its packaged files under the published address, `https://senorsunday.github.io/multiplayer-card-games/`, and answers every other `https` request with an error. Invite and turn links made in the app therefore open for anyone, the relay sees the origin it already accepts, and no code is loaded from the network. The page runs sandboxed, without access to Node.js, and other links open in the user's browser.
+
+## Considered Options
+
+- **Compose for Desktop on the JVM.** The downloads would be smaller, but the relay client, encryption, WebRTC, sound and storage in `:web` are browser code and would be written and maintained twice. The JVM has no WebRTC of its own.
+- **Tauri, which uses the system's web view.** Much smaller downloads, but the game needs WebAssembly garbage collection and WebRTC, which the web views on older Macs and many Linux distributions lack.
+- **An installable web app (PWA).** This needs no installer, but gives no files to download and doesn't work in every browser.
+
+## Consequences
+
+- Each download is over 100 MB, because it includes Chromium.
+- Chromium security fixes reach players only through a new release, since the apps don't update themselves. Keep Electron current and publish after its security releases.
+- Moving the site to another address means changing it in `desktop/site.js` too.
+- The app and the browser keep separate saved games and Player IDs.

@@ -85,8 +85,17 @@ data class WebDisplayPrefs(
     val textScale: Float = 1f,
     val skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
     val felt: TableFeltTheme = TableFeltTheme.EMERALD_FELT,
-    val cardBack: CardBackPattern = CardBackPattern.CLASSIC_LATTICE
+    val cardBack: CardBackPattern = CardBackPattern.CLASSIC_LATTICE,
+    /** Explanations are written out under every setting instead of waiting behind an info button. */
+    val showDescriptions: Boolean = false
 ) {
+    /**
+     * "Maximum accessibility": high contrast, reduced motion and written descriptions, all on.
+     * Turning it off hands contrast back to the browser's own setting.
+     */
+    fun withMaxAccessibility(on: Boolean): WebDisplayPrefs =
+        copy(highContrast = if (on) true else null, reduceMotion = on, showDescriptions = on)
+
     fun encode(): String = listOf(
         "theme=${themeMode.name}",
         "contrast=${highContrast?.toString() ?: ""}",
@@ -94,7 +103,8 @@ data class WebDisplayPrefs(
         "text=$textScale",
         "skin=${skin.name}",
         "felt=${felt.name}",
-        "back=${cardBack.name}"
+        "back=${cardBack.name}",
+        "descriptions=$showDescriptions"
     ).joinToString(";")
 
     companion object {
@@ -113,7 +123,8 @@ data class WebDisplayPrefs(
                 textScale = map["text"]?.toFloatOrNull()?.takeIf { it in TEXT_SCALES } ?: d.textScale,
                 skin = RegionalSuitSkin.entries.firstOrNull { it.name == map["skin"] } ?: d.skin,
                 felt = TableFeltTheme.entries.firstOrNull { it.name == map["felt"] } ?: d.felt,
-                cardBack = CardBackPattern.entries.firstOrNull { it.name == map["back"] } ?: d.cardBack
+                cardBack = CardBackPattern.entries.firstOrNull { it.name == map["back"] } ?: d.cardBack,
+                showDescriptions = map["descriptions"]?.toBooleanStrictOrNull() ?: d.showDescriptions
             )
         }
     }

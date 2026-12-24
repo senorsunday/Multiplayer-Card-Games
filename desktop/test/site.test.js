@@ -1,0 +1,51 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { SITE_URL, isSiteUrl, siteFile, mimeType, isExternalUrl } = require('../site');
+
+const root = path.resolve('packaged-site');
+
+test('site addresses map to packaged files', () => {
+  assert.strictEqual(siteFile(root, SITE_URL), path.join(root, 'index.html'));
+  assert.strictEqual(siteFile(root, `${SITE_URL}?x=1#join=ABC234`), path.join(root, 'index.html'));
+  assert.strictEqual(siteFile(root, `${SITE_URL}join/`), path.join(root, 'join', 'index.html'));
+  assert.strictEqual(siteFile(root, `${SITE_URL}catalog/i18n/en.json`), path.join(root, 'catalog', 'i18n', 'en.json'));
+});
+
+test('nothing outside the packaged site is served', () => {
+  for (const address of [
+    'https://example.com/multiplayer-card-games/index.html',
+    'https://senorsunday.github.io/another-project/',
+    'http://senorsunday.github.io/multiplayer-card-games/',
+    `${SITE_URL}../secret.txt`,
+    `${SITE_URL}%2e%2e/secret.txt`,
+    `${SITE_URL}..%2fsecret.txt`,
+    `${SITE_URL}..%5csecret.txt`,
+    `${SITE_URL}%2fetc/passwd`,
+    `${SITE_URL}%00`,
+    `${SITE_URL}%zz`,
+    'not a url',
+  ]) {
+    assert.strictEqual(siteFile(root, address), null, address);
+  }
+});
+
+test('only the game counts as the site', () => {
+  assert.ok(isSiteUrl(`${SITE_URL}#turn=x`));
+  assert.ok(!isSiteUrl('https://senorsunday.github.io.example.com/multiplayer-card-games/'));
+  assert.ok(!isSiteUrl('https://senorsunday.github.io/'));
+});
+
+test('only web links leave the app', () => {
+  assert.ok(isExternalUrl('https://www.pagat.com/'));
+  for (const address of ['file:///etc/passwd', 'javascript:alert(1)', 'smb://host/share', 'nonsense']) {
+    assert.ok(!isExternalUrl(address), address);
+  }
+});
+
+test('WebAssembly gets the type that lets it compile while loading', () => {
+  assert.strictEqual(mimeType('skiko.wasm'), 'application/wasm');
+  assert.strictEqual(mimeType('file.unknown'), 'application/octet-stream');
+});
