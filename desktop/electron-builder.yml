@@ -21,7 +21,6 @@ extraResources:
     to: licenses/LICENSE.txt
   - from: ../THIRD_PARTY_LICENSES.md
     to: licenses/THIRD_PARTY_LICENSES.md
-afterPack: ./scripts/copy-mac-licenses.js
 toolsets:
   # Its runtime is self-contained, so the AppImage doesn't need the FUSE 2 library that new distributions dropped.
   appimage: 1.0.3
