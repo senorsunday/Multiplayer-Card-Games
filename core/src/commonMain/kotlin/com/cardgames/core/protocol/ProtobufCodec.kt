@@ -341,6 +341,9 @@ object TableMessageProtobufCodec {
                 writeString(2, message.peerId)
                 writeString(3, message.displayName)
                 writeBool(4, message.isSpectator)
+                writeBool(5, message.signsBallots)
+                writeBool(6, message.isBrowserGuest)
+                writeBool(7, message.followsHandover)
             }
             is TableMessage.SeatMove -> writeMessage(19) {
                 writeString(1, message.matchId)
@@ -365,6 +368,7 @@ object TableMessageProtobufCodec {
                 writeString(2, message.peerId)
                 writeString(3, message.displayName)
             }
+<<<<<<< HEAD
             is TableMessage.ResyncState -> writeMessage(23) {
                 // The reader refuses a longer history, and replay needs all of it: fail here, at the sender.
                 require(message.actionHistory.size <= MAX_PROTO_ACTIONS) {
@@ -427,22 +431,29 @@ object TableMessageProtobufCodec {
                 message.compendiumState?.let { writeCompendiumState(15, it) }
                 writeString(16, message.gameCarry)
             }
+=======
+            is TableMessage.ResyncState -> writeMessage(23) { writeResyncState(message) }
+>>>>>>> origin/main
             is TableMessage.SeatBotTakeover -> writeMessage(24) {
                 writeString(1, message.matchId)
                 writeInt32(2, message.seatIndex, writeDefault = true)
                 writeBool(3, message.botHolding)
             }
-            is TableMessage.HostMigration -> writeMessage(25) {
-                writeString(1, message.matchId)
-                writeString(2, message.newHostPeerId)
-                writeInt32(3, message.term, writeDefault = true)
-            }
+            is TableMessage.HostMigration -> writeMessage(25) { writeHostMigration(message) }
             is TableMessage.SeatView -> writeMessage(26) {
                 writeString(1, message.matchId)
                 writeSInt32(2, message.seatIndex, writeDefault = true)
                 writeInt32(3, message.dealNumber, writeDefault = true)
                 writeInt32(4, message.position, writeDefault = true)
                 writeBytes(5, message.view, writeDefault = true)
+            }
+            is TableMessage.TableHandover -> writeMessage(28) {
+                writeString(1, message.matchId)
+                writeString(2, message.handoverId)
+                message.state?.let { writeMessage(3) { writeResyncState(it) } }
+                writeString(4, message.pendingRulesetCode)
+                writeString(5, message.fingerprint)
+                message.handoff?.let { writeMessage(6) { writeHostMigration(it) } }
             }
         }
     }.toByteArray()
@@ -486,10 +497,82 @@ object TableMessageProtobufCodec {
                 24 -> readSeatBotTakeover(sub)
                 25 -> readHostMigration(sub)
                 26 -> readSeatView(sub)
+                28 -> readTableHandover(sub)
                 else -> result
             }
         }
         return result ?: throw IllegalArgumentException("Empty or unknown TableMessageEnvelope protobuf")
+    }
+
+    private fun ProtoWriter.writeResyncState(message: TableMessage.ResyncState) {
+        // The reader refuses a longer history, and replay needs all of it: fail here, at the sender.
+        require(message.actionHistory.size <= MAX_PROTO_ACTIONS) {
+            "ResyncState action history exceeds maximum of $MAX_PROTO_ACTIONS actions"
+        }
+        writeString(1, message.matchId)
+        writeString(2, message.presetId)
+        writeString(3, message.rulesetCode)
+        writeInt32(4, message.dealNumber)
+        writeSInt64(5, message.dealSeed, writeDefault = true)
+        for (act in message.actionHistory) writeString(6, act, writeDefault = true)
+        for ((k, v) in message.cumulativeScores) {
+            writeMessage(7) {
+                writeInt32(1, k, writeDefault = true)
+                writeSInt32(2, v, writeDefault = true)
+            }
+        }
+        for (seat in message.seats) writeMessage(8) { writeSeat(seat) }
+        for (spec in message.spectators) {
+            writeMessage(9) {
+                writeString(1, spec.peerId)
+                writeString(2, spec.displayName)
+            }
+        }
+        if (message.botHeldSeats.isNotEmpty()) {
+            writePackedInt32(10, message.botHeldSeats.sorted())
+        }
+        // A long Match keeps going past the cap: send the most recent deals, which is what a
+        // rejoining table shows. The scores and this deal's moves are always sent whole.
+        for (entry in message.dealScoreLedger.takeLast(MAX_PROTO_LEDGER_ENTRIES)) {
+            writeMessage(11) {
+                writeInt32(1, entry.dealNumber, writeDefault = true)
+                for ((k, v) in entry.deltasBySeat) {
+                    writeMessage(2) {
+                        writeInt32(1, k, writeDefault = true)
+                        writeSInt32(2, v, writeDefault = true)
+                    }
+                }
+                for ((k, v) in entry.totalsBySeat) {
+                    writeMessage(3) {
+                        writeInt32(1, k, writeDefault = true)
+                        writeSInt32(2, v, writeDefault = true)
+                    }
+                }
+            }
+        }
+        for ((team, bags) in message.spadesBagsByTeam) {
+            writeMessage(12) {
+                writeInt32(1, team, writeDefault = true)
+                writeInt32(2, bags, writeDefault = true)
+            }
+        }
+        writeLoans(13, message.loans)
+        for ((k, v) in message.dealStartScoresBySeat) {
+            writeMessage(14) {
+                writeInt32(1, k, writeDefault = true)
+                writeSInt32(2, v, writeDefault = true)
+            }
+        }
+        message.compendiumState?.let { writeCompendiumState(15, it) }
+    }
+
+    private fun ProtoWriter.writeHostMigration(message: TableMessage.HostMigration) {
+        writeString(1, message.matchId)
+        writeString(2, message.newHostPeerId)
+        writeInt32(3, message.term, writeDefault = true)
+        writeString(4, message.grantedByPeerId)
+        writeString(5, message.signatureHex)
+        message.replacedHostPeerIds.take(HostHandoffAuth.MAX_REPLACED_HOSTS).forEach { writeString(6, it, writeDefault = true) }
     }
 
     internal fun ProtoWriter.writeSeat(seat: Seat) {
@@ -982,6 +1065,10 @@ object TableMessageProtobufCodec {
         var peerId = ""
         var name = ""
         var isSpectator = false
+        // An app from before these fields signs no ballots and is not a browser.
+        var signsBallots = false
+        var isBrowserGuest = false
+        var followsHandover = false
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
@@ -989,10 +1076,35 @@ object TableMessageProtobufCodec {
                 2 -> peerId = r.readString()
                 3 -> name = r.readString()
                 4 -> isSpectator = r.readBool()
+                5 -> signsBallots = r.readBool()
+                6 -> isBrowserGuest = r.readBool()
+                7 -> followsHandover = r.readBool()
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.PeerHello(room, peerId, name, isSpectator)
+        return TableMessage.PeerHello(room, peerId, name, isSpectator, signsBallots, isBrowserGuest, followsHandover)
+    }
+
+    private fun readTableHandover(r: ProtoReader): TableMessage.TableHandover {
+        var matchId = ""
+        var handoverId = ""
+        var state: TableMessage.ResyncState? = null
+        var pendingRulesetCode = ""
+        var fingerprint = ""
+        var handoff: TableMessage.HostMigration? = null
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> matchId = r.readString()
+                2 -> handoverId = r.readString()
+                3 -> state = readResyncState(r.readSubReader())
+                4 -> pendingRulesetCode = r.readString()
+                5 -> fingerprint = r.readString()
+                6 -> handoff = readHostMigration(r.readSubReader())
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return TableMessage.TableHandover(matchId, handoverId, state, pendingRulesetCode, fingerprint, handoff)
     }
 
     private fun readSeatView(r: ProtoReader): TableMessage.SeatView {
@@ -1329,16 +1441,22 @@ object TableMessageProtobufCodec {
         var matchId = ""
         var newHostPeerId = ""
         var term = 0
+        var grantedBy = ""
+        var signature = ""
+        val replaced = ArrayList<String>()
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> matchId = r.readString()
                 2 -> newHostPeerId = r.readString()
                 3 -> term = r.readInt32()
+                4 -> grantedBy = r.readString()
+                5 -> signature = r.readString()
+                6 -> r.readString().let { if (replaced.size < HostHandoffAuth.MAX_REPLACED_HOSTS) replaced += it }
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.HostMigration(matchId, newHostPeerId, term)
+        return TableMessage.HostMigration(matchId, newHostPeerId, term, grantedBy, signature, replaced)
     }
 }
 
