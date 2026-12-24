@@ -112,6 +112,8 @@ jobs:
       - name: Build the ${{ matrix.system }} files
         env:
           VERSION: ${{ needs.site.outputs.version }}
+          # The free ad-hoc Mac signature needs no secrets, so pull requests can make and check it too.
+          CSC_FOR_PULL_REQUEST: true
         run: npm run dist -- ${VERSION:+-c.extraMetadata.version="$VERSION"}
 
       - name: Install the .deb
