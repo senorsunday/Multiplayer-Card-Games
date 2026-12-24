@@ -70,6 +70,12 @@
     "ULTRASONIC_AUDIO": "مودم صوتي / بالموجات فوق الصوتية"
   },
   "settings": {
+    "maxAccessibility": "أقصى إمكانية وصول",
+    "maxAccessibilitySub": "يفعّل التباين العالي وتقليل الحركة والأوصاف المكتوبة معًا.",
+    "showDescriptions": "إظهار الأوصاف دائمًا",
+    "showDescriptionsSub": "يكتب الشرح أسفل كل إعداد بدلًا من إبقائه خلف زر المعلومات.",
+    "appearanceGroup": "المظهر",
+    "atTheTable": "على الطاولة",
     "themeSystem": "افتراضي النظام",
     "themeDark": "جوخ داكن",
     "themeLight": "كتّان فاتح",
@@ -413,6 +419,16 @@
     "contractTrix": "تريكس"
   },
   "ui": {
+    "connectionLabel": "الاتصال",
+    "suitsLabel": "الفصائل",
+    "hintForFormat": "مساعدة: %s",
+    "aboutThisGame": "حول هذه اللعبة",
+    "moreOptions": "خيارات أخرى",
+    "changedCountFormat": "التغييرات: %d",
+    "matchModeLabel": "الانضمام والقواعد",
+    "fewerPlayers": "لاعبون أقل",
+    "morePlayers": "لاعبون أكثر",
+    "tableOptions": "خيارات الطاولة",
     "adventurousTitle": "الرزم المغامِرة وقواعد الفوضى",
     "adventurousSubtitle": "جدّد أجواء الطاولة برزم إضافية أو مجموعات أوراق بديلة أو أي مزيج من الفصائل (حتى 17!) أو ترتيب مقلوب.",
     "numberOfDecks": "عدد الرزم",
@@ -494,7 +510,7 @@
     "regionLabel": "المنطقة",
     "suggestedMinAge": "العمر الأدنى المقترح",
     "agesFormat": "الأعمار %s",
-    "vibeStepLabel": "3. الأجواء",
+    "vibeStepLabel": "الأجواء",
     "topPicksFormat": "أفضل الاختيارات (%d)",
     "noVibeMatch": "لا توجد ألعاب تطابق هذا المزيج — جرّب وقتًا أطول أو أجواء مختلفة.",
     "anyDuration": "أي مدة",

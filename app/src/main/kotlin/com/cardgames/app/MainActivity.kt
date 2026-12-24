@@ -236,6 +236,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalAppLocale provides effectiveLocale,
                 LocalAppStrings provides appStrings,
+                LocalShowDescriptions provides state.uiPrefs.showDescriptions,
                 LocalLayoutDirection provides layoutDirection
             ) {
                 CardGamesTheme(

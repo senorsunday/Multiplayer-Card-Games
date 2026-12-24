@@ -70,6 +70,12 @@
     "ULTRASONIC_AUDIO": "音频/超声波调制解调"
   },
   "settings": {
+    "maxAccessibility": "最大无障碍",
+    "maxAccessibilitySub": "同时开启高对比度、减弱动态效果和文字说明。",
+    "showDescriptions": "始终显示说明",
+    "showDescriptionsSub": "将说明直接写在每项设置下方，而不是收在信息按钮里。",
+    "appearanceGroup": "外观",
+    "atTheTable": "牌桌上",
     "themeSystem": "跟随系统",
     "themeDark": "深色牌桌绒布",
     "themeLight": "浅色亚麻",
@@ -413,6 +419,16 @@
     "contractTrix": "Trix"
   },
   "ui": {
+    "connectionLabel": "连接",
+    "suitsLabel": "花色",
+    "hintForFormat": "帮助：%s",
+    "aboutThisGame": "关于此游戏",
+    "moreOptions": "更多选项",
+    "changedCountFormat": "已更改：%d",
+    "matchModeLabel": "加入与规则",
+    "fewerPlayers": "减少玩家",
+    "morePlayers": "增加玩家",
+    "tableOptions": "牌桌选项",
     "adventurousTitle": "进阶牌副与趣味混乱规则",
     "adventurousSubtitle": "可自由叠加多副牌、替换牌型包、混搭任意花色（最多全部 17 种！）或反转牌面大小顺序。",
     "numberOfDecks": "牌副数量",
@@ -494,7 +510,7 @@
     "regionLabel": "地区",
     "suggestedMinAge": "建议最低年龄",
     "agesFormat": "%s 岁",
-    "vibeStepLabel": "3. 风格",
+    "vibeStepLabel": "风格",
     "topPicksFormat": "精选推荐 (%d)",
     "noVibeMatch": "暂无完全匹配的游戏——试试放宽时长或换一种风格。",
     "anyDuration": "不限",

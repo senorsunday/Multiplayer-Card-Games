@@ -70,6 +70,12 @@
     "ULTRASONIC_AUDIO": "Audio / Ultrasonic Modem"
   },
   "settings": {
+    "maxAccessibility": "Pinakamataas na accessibility",
+    "maxAccessibilitySub": "Sabay na binubuksan ang mataas na contrast, bawas na galaw, at nakasulat na paglalarawan.",
+    "showDescriptions": "Laging ipakita ang mga paglalarawan",
+    "showDescriptionsSub": "Isinusulat ang paliwanag sa ilalim ng bawat setting sa halip na itago sa likod ng button ng impormasyon.",
+    "appearanceGroup": "Hitsura",
+    "atTheTable": "Sa mesa",
     "themeSystem": "Default ng Sistema",
     "themeDark": "Madilim na Tela",
     "themeLight": "Maliwanag na Lino",
@@ -413,6 +419,16 @@
     "contractTrix": "Trix"
   },
   "ui": {
+    "connectionLabel": "Koneksyon",
+    "suitsLabel": "Mga suit",
+    "hintForFormat": "Tulong: %s",
+    "aboutThisGame": "Tungkol sa larong ito",
+    "moreOptions": "Iba pang opsyon",
+    "changedCountFormat": "Binago: %d",
+    "matchModeLabel": "Pagsali at mga patakaran",
+    "fewerPlayers": "Bawasan ang manlalaro",
+    "morePlayers": "Dagdagan ang manlalaro",
+    "tableOptions": "Mga opsyon ng mesa",
     "adventurousTitle": "Kakaibang Deck at Chaos Rules",
     "adventurousSubtitle": "Pasiglahin ang mesa gamit ang dagdag na deck, ibang pack ng baraha, anumang kombinasyon ng suit (hanggang 17!), o baligtad na lakas ng baraha.",
     "numberOfDecks": "Bilang ng Deck",
@@ -494,7 +510,7 @@
     "regionLabel": "Rehiyon",
     "suggestedMinAge": "Inirerekomendang Edad",
     "agesFormat": "Edad %s",
-    "vibeStepLabel": "3. Pakiramdam",
+    "vibeStepLabel": "Pakiramdam",
     "topPicksFormat": "Mga Pinakamagandang Pili (%d)",
     "noVibeMatch": "Walang tugmang laro sa kombinasyong iyan—subukan ang mas mahabang oras o ibang tema.",
     "anyDuration": "Kahit ano",

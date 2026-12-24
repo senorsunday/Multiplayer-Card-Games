@@ -14,14 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.cardgames.app.data.AppThemeMode
-import com.cardgames.app.data.CardBackPattern
-import com.cardgames.app.data.TableFeltTheme
 import com.cardgames.app.data.UiPreferences
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.MultiplayerRoomState
@@ -239,16 +235,6 @@ fun LobbySetupScreen(
             CatalogLocalizationRegistry.resolvePreset(targetId, activeLocale.code)?.displayName ?: targetId
         }
     }
-    val groupedRules = remember(preset.id) {
-        // Only house rules that change play for this preset (family-wide rules for other engines are hidden).
-        val visible = HouseRuleAdvisor.visibleSpecs(preset)
-        val specs = if (preset.familyId == com.cardgames.core.families.PokerVyingEngine.FAMILY_ID) {
-            visible.filterNot { it.key == "bankruptcyMode" }
-        } else {
-            visible
-        }
-        HouseRuleGrouper.group(specs)
-    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -293,20 +279,81 @@ fun LobbySetupScreen(
                         )
                     }
                     IconButton(
-                        onClick = { showHistoryDialog = true },
+                        onClick = { onOpenTutorial(preset, ruleset) },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
-                        Icon(AppIcons.HistoryEdu, contentDescription = strings.historyAndFacts)
+                        Icon(AppIcons.School, contentDescription = strings.tutorial)
                     }
-                    TextButton(
-                        onClick = { onOpenTutorial(preset, ruleset) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    ) {
-                        Icon(AppIcons.School, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(strings.tutorial)
-                    }
+                    OverflowMenu(
+                        listOf(
+                            MenuAction(strings.historyAndFacts, AppIcons.HistoryEdu) { showHistoryDialog = true },
+                            MenuAction(strings.glossary, AppIcons.MenuBook) {
+                                if (onOpenGlossary != null) onOpenGlossary() else showGlossaryDialog = true
+                            },
+                            MenuAction(GameplayLocalization.ui("rename", activeLocale.code), Icons.Rounded.Edit) {
+                                showRenameDialog = true
+                            }
+                        )
+                    )
                 }
+            )
+        },
+        bottomBar = {
+            val canStartTable = (!roomState.isActive || roomState.isHost) && !rulesBlocked
+            LobbyStartBar(
+                label = if (canStartTable) {
+                    "${strings.startTable} • ${timeEstimate.formattedRange(activeLocale.code)}"
+                } else if (rulesBlocked) {
+                    strings.startTable
+                } else if (roomState.isSpectator) {
+                    "Spectating room — waiting for host to start"
+                } else {
+                    "Waiting for host to start table…"
+                },
+                enabled = canStartTable,
+                problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking }?.message, mixedStartError),
+                onStart = {
+                    if (!canStartTable) return@LobbyStartBar
+                    val usedBotNames = mutableSetOf<String>()
+                    val builtSeats = (0 until seatCount).map { idx ->
+                        val seatAi = isSeatAi(idx)
+                        if (!seatAi) {
+                            val fallbackPlayer = GameplayLocalization.ui("playerNumberFormat", activeLocale.code, idx + 1)
+                            val rawHuman = humanSeatNames[idx] ?: if (idx == 0) localProfile.displayName else fallbackPlayer
+                            val cleanHuman = BotIdentityCatalog.sanitizeHumanName(rawHuman, fallback = fallbackPlayer)
+                            Seat(
+                                seatIndex = idx,
+                                peerId = if (idx == 0) localProfile.publicKeyHex else "local-human-$idx",
+                                displayName = cleanHuman,
+                                isAi = false,
+                                playChips = ruleset.startingPlayChips
+                            )
+                        } else {
+                            val botName = botSeatNames[idx]
+                                ?.takeIf { BotIdentityCatalog.isBotDisplayName(it) && usedBotNames.add(it) }
+                                ?: BotIdentityCatalog.nextRandomBotName(excludeNames = usedBotNames).also { usedBotNames += it }
+                            Seat(
+                                seatIndex = idx,
+                                peerId = "ai-$idx",
+                                displayName = botName,
+                                isAi = true,
+                                aiDifficultyTier = aiTier,
+                                aiRunnerPeerId = localProfile.publicKeyHex,
+                                playChips = ruleset.startingPlayChips
+                            )
+                        }
+                    }
+                    val mixedStart = onStartMixedMatch
+                    if (usePerPlayer && mixedStart != null) {
+                        val kinds = builtSeats.filter { !it.isAi && it.seatIndex > 0 }.associate { s ->
+                            s.seatIndex to (seatKinds[s.seatIndex] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY)
+                        }
+                        mixedStartError = mixedStart(ruleset, builtSeats, kinds)
+                    } else {
+                        onStartMatch(ruleset, selectedPlayMode, builtSeats)
+                    }
+                },
+                modifier = Modifier.navigationBarsPadding()
             )
         }
     ) { padding ->
@@ -403,8 +450,7 @@ fun LobbySetupScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 720.dp)
-                    .navigationBarsPadding(),
+                    .widthIn(max = 720.dp),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -533,455 +579,483 @@ fun LobbySetupScreen(
                     }
                 }
 
-                // Quick Guide Strip inside each game's page: Tutorial, History & Facts, Glossary, and Rename
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item(key = "game-tutorial") {
-                            FilledTonalButton(
-                                onClick = { onOpenTutorial(preset, ruleset) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(AppIcons.School, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.tutorial)
-                            }
-                        }
-                        item(key = "game-history") {
-                            OutlinedButton(
-                                onClick = { showHistoryDialog = true },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(AppIcons.HistoryEdu, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.historyAndFacts)
-                            }
-                        }
-                        item(key = "game-glossary") {
-                            OutlinedButton(
-                                onClick = {
-                                    if (onOpenGlossary != null) onOpenGlossary() else showGlossaryDialog = true
-                                },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(AppIcons.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.glossary)
-                            }
-                        }
-                        item(key = "game-rename") {
-                            OutlinedButton(
-                                onClick = { showRenameDialog = true },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    if (customName.isNullOrBlank()) {
-                                        GameplayLocalization.ui("rename", activeLocale.code)
-                                    } else {
-                                        GameplayLocalization.ui("namePrefixFormat", activeLocale.code, customName)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Plain-language Fair-Play Mode Card (zero jargon)
-                item {
-                    val isPrivate = fairPlay == FairPlayMode.PRIVATE_SHUFFLING
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        border = cardBorderStroke()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Icon(
-                                imageVector = if (isPrivate) AppIcons.VerifiedUser else AppIcons.Bolt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = GameplayLocalization.fairPlayTitle(fairPlay.name, activeLocale.code, fairPlay.title),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                                Text(
-                                    text = GameplayLocalization.fairPlayExplanation(fairPlay.name, activeLocale.code, fairPlay.plainEnglishExplanation),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Live Estimated Time Card (adjusts dynamically with House Rules, Deck, Suits & Seats)
-                item(key = "estimated-game-time") {
-                    EstimatedTimeCard(estimate = timeEstimate)
-                }
-
-                // Game Balance chart (Luck / Strategy / Speed / Bluffing), live with the table's house rules
-                item(key = "game-balance") {
-                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
-                }
-
-                // Play Mode Selector
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeading(text = strings.playMode)
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(allModes) { mode ->
-                                val label = GameplayLocalization.playModeLabel(mode.name, activeLocale.code, mode.name)
-                                FilterChip(
-                                    selected = selectedPlayMode == mode && !usePerPlayer,
-                                    onClick = {
-                                        selectedPlayMode = mode
-                                        perPlayerConnections = false
-                                    },
-                                    label = { Text(label) },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                )
-                            }
-                        }
+                // How the Players connect, with the chosen connection's own settings right below it
+                item(key = "play-mode") {
+                    SettingsGroup(title = strings.playMode, icon = AppIcons.Link) {
+                        ChoiceField(
+                            label = GameplayLocalization.ui("connectionLabel", activeLocale.code),
+                            options = allModes,
+                            selected = selectedPlayMode,
+                            optionLabel = { GameplayLocalization.playModeLabel(it.name, activeLocale.code, it.name) },
+                            onSelect = {
+                                selectedPlayMode = it
+                                perPlayerConnections = false
+                            },
+                            enabled = !usePerPlayer
+                        )
                         if (canPickPerPlayer) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Each player picks their connection", style = MaterialTheme.typography.titleSmall)
-                                    Text(
-                                        "Mix this screen, same-room and remote players at one table, and switch mid-match.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                            AccessibleSwitchRow(
+                                title = "Each player picks their connection",
+                                subtitle = "Mix this screen, same-room and remote players at one table, and switch mid-match.",
+                                checked = usePerPlayer,
+                                onCheckedChange = { on ->
+                                    perPlayerConnections = on
+                                    mixedStartError = null
+                                    if (on && selectedPlayMode == PlayMode.SPLIT_TABLE) {
+                                        selectedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
+                                    }
                                 }
-                                Switch(
-                                    checked = usePerPlayer,
-                                    onCheckedChange = { on ->
-                                        perPlayerConnections = on
-                                        mixedStartError = null
-                                        if (on && selectedPlayMode == PlayMode.SPLIT_TABLE) {
-                                            selectedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
-                                        }
-                                    },
-                                    modifier = Modifier.semantics { contentDescription = "Each player picks their connection" }
-                                )
-                            }
+                            )
                         }
                     }
                 }
 
-                // Seat Count, Match Mode (Structured vs Drop-In), Turn Timer & AI Difficulty Tier
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                // Live P2P Room, Interactive Ready Checks, Seat Claiming, Spectators & QR Invite (Issues #15, #16, #55, #60)
+                if (isP2pMode) {
+                    item {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = cardBorderStroke(emphasized = roomState.isActive)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Column {
-                                    Text(strings.tableSeats, style = MaterialTheme.typography.titleSmall)
-                                    Text(
-                                        text = if (selectedPlayMode == PlayMode.SPLIT_TABLE && isExpandedWidth) {
-                                            "$seatCount (${preset.minPlayers}–$maxSeatsForMode • ${GameplayLocalization.ui("tabletSplitMode", activeLocale.code)})"
-                                        } else {
-                                            "$seatCount (${preset.minPlayers}–$maxSeatsForMode)"
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilledTonalIconButton(
-                                        onClick = { if (seatCount > preset.minPlayers) seatCount-- },
-                                        enabled = seatCount > preset.minPlayers,
-                                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                    ) {
-                                        Icon(AppIcons.Remove, contentDescription = "-")
-                                    }
-                                    FilledTonalIconButton(
-                                        onClick = { if (seatCount < maxSeatsForMode) seatCount++ },
-                                        enabled = seatCount < maxSeatsForMode,
-                                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                    ) {
-                                        Icon(Icons.Rounded.Add, contentDescription = "+")
-                                    }
-                                }
-                            }
-
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item {
-                                    FilterChip(
-                                        selected = ruleset.matchMode == MatchMode.STRUCTURED,
-                                        onClick = { ruleset = ruleset.copy(matchMode = MatchMode.STRUCTURED, ruleLockEnabled = true) },
-                                        label = { Text(GameplayLocalization.playModeLabel(MatchMode.STRUCTURED.name, activeLocale.code)) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                                item {
-                                    FilterChip(
-                                        selected = ruleset.matchMode == MatchMode.DROP_IN,
-                                        onClick = { ruleset = ruleset.copy(matchMode = MatchMode.DROP_IN, ruleLockEnabled = false) },
-                                        label = { Text(GameplayLocalization.playModeLabel(MatchMode.DROP_IN.name, activeLocale.code)) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-
-                            // Turn Timer & Blind Escalation Picker (Issue #54)
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = GameplayLocalization.ui("turnTimerLabel", activeLocale.code),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                val timerOptions = com.cardgames.core.catalog.BalanceHouseRules.TURN_TIMER_CHOICES
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(timerOptions) { secs ->
-                                        val selected = if (secs == 0) !ruleset.turnTimer.enabled
-                                            else ruleset.turnTimer.enabled && ruleset.turnTimer.secondsPerTurn == secs
-                                        FilterChip(
-                                            selected = selected,
-                                            onClick = {
-                                                ruleset = ruleset.copy(
-                                                    turnTimer = ruleset.turnTimer.copy(
-                                                        enabled = secs > 0,
-                                                        secondsPerTurn = if (secs > 0) secs else 30
-                                                    )
-                                                )
-                                            },
-                                            label = {
-                                                Text(
-                                                    if (secs == 0) GameplayLocalization.ui("timerOff", activeLocale.code)
-                                                    else "${secs}s"
-                                                )
-                                            },
-                                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                        )
-                                    }
-                                }
-                                if (preset.familyId == com.cardgames.core.families.PokerVyingEngine.FAMILY_ID) {
-                                    Text(
-                                        text = GameplayLocalization.ui("blindEscalationLabel", activeLocale.code),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    val blindOptions = listOf<Int?>(null, 5, 10, 15)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        items(blindOptions) { mins ->
-                                            FilterChip(
-                                                selected = ruleset.turnTimer.blindEscalationMinutes == mins,
-                                                onClick = {
-                                                    ruleset = ruleset.copy(
-                                                        turnTimer = ruleset.turnTimer.copy(blindEscalationMinutes = mins)
-                                                    )
-                                                },
-                                                label = {
-                                                    Text(
-                                                        if (mins == null) GameplayLocalization.ui("timerOff", activeLocale.code)
-                                                        else GameplayLocalization.ui("everyMinutesFormat", activeLocale.code, mins)
-                                                    )
-                                                },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                            // Interactive Table Roster: Mixed Human + AI Seats, Editable Human Names & Monospace Emoji Bots
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    SectionHeading(text = strings.liveP2pTable)
+                                    if (roomState.isActive && roomState.roomCode.isNotBlank()) {
+                                        AssistChip(
+                                            onClick = { onShareInviteText(roomState.inviteUri ?: roomState.roomCode) },
+                                            label = { Text(GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)) },
+                                            leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = roomState.statusMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                )
+                                if (roomState.connectedPeers.isNotEmpty()) {
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(roomState.connectedPeers.entries.toList()) { (peerId, peerName) ->
+                                            val isReady = peerId in roomState.readyPeers
+                                            val claimedIdx = roomState.claimedSeats.entries.firstOrNull { it.value == peerId }?.key
+                                            val suffix = buildString {
+                                                if (claimedIdx != null) append(" (S${claimedIdx + 1})")
+                                                if (isReady) append(" ✓")
+                                            }
+                                            MetadataPill(
+                                                text = "$peerName$suffix",
+                                                icon = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Person
+                                            )
+                                        }
+                                    }
+                                }
+                                if (roomState.isActive) {
+                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
+                                    val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values
+                                    if (cannotVote.isNotEmpty()) {
+                                        Text(
+                                            text = GameplayLocalization.ui("cannotVoteHouseRulesFormat", activeLocale.code, cannotVote.joinToString(", ")),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                if (roomState.spectators.isNotEmpty()) {
                                     Text(
-                                        text = GameplayLocalization.ui("tableRoster", activeLocale.code),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    val humanTotal = (0 until seatCount).count { !isSeatAi(it) }
-                                    val botTotal = seatCount - humanTotal
-                                    Text(
-                                        text = GameplayLocalization.ui("humansBotsFormat", activeLocale.code, humanTotal, botTotal),
+                                        text = GameplayLocalization.ui(
+                                            "spectatorsListFormat",
+                                            activeLocale.code,
+                                            roomState.spectators.joinToString(", ") { it.displayName }
+                                        ),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Text(
-                                    text = GameplayLocalization.ui("botReservedNotice", activeLocale.code, BotIdentityCatalog.BOT_EMOJI),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                for (idx in 0 until seatCount) {
-                                    val seatAi = isSeatAi(idx)
-                                    val currentBotName = botSeatNames[idx] ?: BotIdentityCatalog.nextRandomBotName(
-                                        excludeNames = botSeatNames.values.toSet()
-                                    ).also { botSeatNames = botSeatNames + (idx to it) }
-                                    val fallbackPlayerName = GameplayLocalization.ui("playerNumberFormat", activeLocale.code, idx + 1)
-                                    val currentHumanName = humanSeatNames[idx] ?: if (idx == 0) {
-                                        BotIdentityCatalog.sanitizeHumanName(localProfile.displayName, fallbackPlayerName)
-                                    } else {
-                                        fallbackPlayerName
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
+                                if (roomState.isActive) {
+                                    // Guest interactive Ready Check & Seat Claiming (#60)
+                                    if (!roomState.isHost && !roomState.isSpectator) {
+                                        val isLocalReady = localProfile.publicKeyHex in roomState.readyPeers
+                                        val previewSeats = (roomState.previewSeatCount ?: seatCount).coerceIn(2, 8)
+                                        Text(
+                                            text = GameplayLocalization.ui("claimSeatLabel", activeLocale.code),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            items((0 until previewSeats).toList()) { sIdx ->
+                                                val ownerPeer = roomState.claimedSeats[sIdx]
+                                                val claimedByMe = ownerPeer == localProfile.publicKeyHex
+                                                val takenByOther = ownerPeer != null && !claimedByMe
+                                                FilterChip(
+                                                    selected = claimedByMe,
+                                                    enabled = !takenByOther,
+                                                    onClick = { onClaimSeat(sIdx) },
+                                                    label = { Text("S${sIdx + 1}") },
+                                                    modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                                                )
+                                            }
+                                        }
+                                        Button(
+                                            onClick = onToggleReady,
+                                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isLocalReady) Icons.Rounded.CheckCircle else AppIcons.Schedule,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                if (isLocalReady) GameplayLocalization.ui("readyChecked", activeLocale.code)
+                                                else GameplayLocalization.ui("markReady", activeLocale.code)
+                                            )
+                                        }
+                                    } else if (roomState.isSpectator) {
                                         Surface(
+                                            color = MaterialTheme.colorScheme.tertiaryContainer,
                                             shape = MaterialTheme.shapes.small,
-                                            color = if (idx == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+                                            modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Text(
-                                                text = "S${idx + 1}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (idx == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        if (seatAi) {
-                                            Surface(
-                                                shape = MaterialTheme.shapes.small,
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                border = cardBorderStroke(),
-                                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.SpaceBetween
-                                                ) {
-                                                    Text(
-                                                        text = currentBotName,
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontFamily = FontFamily.Monospace,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                        modifier = Modifier.weight(1f)
-                                                    )
-                                                    IconButton(
-                                                        onClick = {
-                                                            val nextName = BotIdentityCatalog.nextRandomBotName(
-                                                                excludeNames = botSeatNames.values.toSet()
-                                                            )
-                                                            botSeatNames = botSeatNames + (idx to nextName)
-                                                        },
-                                                        modifier = Modifier.size(36.dp)
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = AppIcons.Shuffle,
-                                                            contentDescription = currentBotName,
-                                                            modifier = Modifier.size(18.dp)
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            OutlinedTextField(
-                                                value = currentHumanName,
-                                                onValueChange = { raw ->
-                                                    humanSeatNames = humanSeatNames + (idx to raw.take(28))
-                                                },
-                                                placeholder = {
-                                                    Text(
-                                                        if (idx == 0) {
-                                                            GameplayLocalization.ui("yourNamePlaceholder", activeLocale.code)
-                                                        } else {
-                                                            fallbackPlayerName
-                                                        }
-                                                    )
-                                                },
-                                                singleLine = true,
-                                                textStyle = MaterialTheme.typography.bodyMedium,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                        if (idx > 0 && selectedPlayMode != PlayMode.SPLIT_TABLE) {
-                                            FilterChip(
-                                                selected = seatAi,
-                                                onClick = {
-                                                    seatIsAiOverrides = seatIsAiOverrides + (idx to !seatAi)
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = if (seatAi) {
-                                                            GameplayLocalization.ui("botLabel", activeLocale.code)
-                                                        } else {
-                                                            GameplayLocalization.ui("humanLabel", activeLocale.code)
-                                                        },
-                                                        fontFamily = if (seatAi) FontFamily.Monospace else FontFamily.Default
-                                                    )
-                                                },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        } else if (idx == 0) {
-                                            Text(
-                                                text = GameplayLocalization.ui("hostLabel", activeLocale.code),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary
+                                                text = GameplayLocalization.ui("spectatorWaitingNotice", activeLocale.code),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                modifier = Modifier.padding(10.dp)
                                             )
                                         }
                                     }
-                                    if (usePerPlayer && idx > 0 && !seatAi) {
+
+                                    roomState.inviteUri?.let { uri ->
+                                        if (uri.encodeToByteArray().size <= QrCodeMatrix.MAX_BYTE_CAPACITY) {
+                                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                                QrCodeView(
+                                                    payload = uri,
+                                                    caption = GameplayLocalization.ui("roomScanCaptionFormat", activeLocale.code, roomState.roomCode),
+                                                    sizeDp = 168.dp
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (activeLanHostDisplay.isNotBlank() && selectedPlayMode == PlayMode.LAN_TCP_P2P) {
+                                        Text(
+                                            text = "LAN Direct IP: $activeLanHostDisplay",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    if (usbDirectStatus.isNotBlank() && selectedPlayMode == PlayMode.USB_DIRECT_P2P) {
+                                        Text(
+                                            text = usbDirectStatus,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        FilledTonalButton(
+                                            onClick = {
+                                                val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
+                                                    ?: runCatching {
+                                                        InviteLinkCodec.encode(
+                                                            InviteLinkPayload(
+                                                                roomCode = roomState.roomCode,
+                                                                presetId = preset.id,
+                                                                rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                            )
+                                                        )
+                                                    }.getOrElse {
+                                                        InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
+                                                    }
+                                                onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$sharePayload")
+                                            },
+                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(strings.shareInvite)
+                                        }
+                                        OutlinedButton(
+                                            onClick = onLeaveP2pRoom,
+                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                        ) {
+                                            Text(strings.leaveRoom)
+                                        }
+                                        Spacer(Modifier.weight(1f))
+                                        OverflowMenu(
+                                            listOf(
+                                                MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcInvite),
+                                                MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
+                                            )
+                                        )
+                                    }
+                                } else {
+                                    var listPublicly by remember(preset.id, selectedPlayMode) { mutableStateOf(false) }
+                                    if (selectedPlayMode == PlayMode.WEBRTC_P2P) {
+                                        AccessibleSwitchRow(
+                                            title = strings.listPublicly,
+                                            subtitle = strings.listPubliclySubtitle,
+                                            checked = listPublicly,
+                                            onCheckedChange = { listPublicly = it }
+                                        )
+                                    }
+                                    Button(
+                                        onClick = { onHostP2pRoom(ruleset, selectedPlayMode, seatCount, listPublicly) },
+                                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.openLiveRoomQr)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Local Wi-Fi Browser Host card (zero-install browser guests on same Wi-Fi)
+                if (selectedPlayMode == PlayMode.LOCAL_WEB_HOST) {
+                    item(key = "local-web-host-card") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = cardBorderStroke(emphasized = webHostRunning)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                HintLabel(
+                                    label = "Local Wi-Fi Browser Host",
+                                    description = "Guests on Android, iOS, or laptops on the same Wi-Fi scan the QR code or open the URL in any browser. No app install needed.",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    isHeading = true
+                                )
+                                if (webHostRunning && webHostUrl.isNotBlank()) {
+                                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        QrCodeView(
+                                            payload = webHostUrl,
+                                            caption = webHostUrl,
+                                            sizeDp = 180.dp
+                                        )
+                                    }
+                                    if (webHostPlayers.isNotEmpty()) {
+                                        Text(
+                                            text = "Browser players joined: " + webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FilledTonalButton(
+                                            onClick = { onShareInviteText("Join $localizedPresetName in your browser:\n$webHostUrl") },
+                                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
+                                        ) { Text("Share URL") }
+                                        OutlinedButton(
+                                            onClick = onOpenNfcInvite,
+                                            modifier = Modifier.defaultMinSize(minHeight = 46.dp)
+                                        ) { Text("NFC") }
+                                        OutlinedButton(
+                                            onClick = onStopWebHost,
+                                            modifier = Modifier.defaultMinSize(minHeight = 46.dp)
+                                        ) { Text("Stop") }
+                                    }
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = webHostUrl,
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
+                                } else {
+                                    OfflineWebBuildToggle(
+                                        status = offlineWebBuild,
+                                        webHostUrl = "",
+                                        onSetKeep = onSetKeepOfflineWebBuild
+                                    )
+                                    Button(
+                                        onClick = onStartWebHost,
+                                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        Icon(AppIcons.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Start Browser Host Server")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Async Turn-by-Turn Sync card (SMS / MMS / RCS / QR / NFC / Audio Modem)
+                if (selectedPlayMode.isAsyncTurnExchange) {
+                    item(key = "async-turn-sync-card") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = cardBorderStroke(emphasized = true)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                HintLabel(
+                                    label = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) "Audio / Phone-Call Turn Sync"
+                                    else "SMS / MMS / Messenger Turn Sync",
+                                    description = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) {
+                                        "Start the deal, play your turn, then transmit compact 4-FSK audio bursts over Silent Ultrasonic, Audible tones, or a live Phone Call."
+                                    } else {
+                                        "Start the deal, play your turn, then send a compact signed turn link via SMS, MMS (with table snapshot), any messenger, QR code, or NFC tap."
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    isHeading = true
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(
+                                        onClick = onOpenImportTurn,
+                                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
+                                    ) { Text("Import Turn Code") }
+                                    OverflowMenu(
+                                        listOf(
+                                            MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcInvite),
+                                            MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Who sits at the table: how many Seats, their names, Human or Bot, and how strong the Bots play
+                item(key = "players") {
+                    val humanTotal = (0 until seatCount).count { !isSeatAi(it) }
+                    SettingsGroup(
+                        title = strings.playersFilter,
+                        icon = AppIcons.Groups,
+                        description = GameplayLocalization.ui("botReservedNotice", activeLocale.code, BotIdentityCatalog.BOT_EMOJI)
+                    ) {
+                        NumberStepper(
+                            label = strings.tableSeats,
+                            value = seatCount,
+                            range = preset.minPlayers..maxSeatsForMode,
+                            onChange = { seatCount = it },
+                            decreaseLabel = GameplayLocalization.ui("fewerPlayers", activeLocale.code),
+                            increaseLabel = GameplayLocalization.ui("morePlayers", activeLocale.code)
+                        )
+                        Text(
+                            text = "${preset.minPlayers}–$maxSeatsForMode • " +
+                                GameplayLocalization.ui("humansBotsFormat", activeLocale.code, humanTotal, seatCount - humanTotal) +
+                                if (selectedPlayMode == PlayMode.SPLIT_TABLE && isExpandedWidth) {
+                                    " • ${GameplayLocalization.ui("tabletSplitMode", activeLocale.code)}"
+                                } else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        for (idx in 0 until seatCount) {
+                            val seatAi = isSeatAi(idx)
+                            val botName = botSeatNames[idx] ?: BotIdentityCatalog.nextRandomBotName(
+                                excludeNames = botSeatNames.values.toSet()
+                            ).also { botSeatNames = botSeatNames + (idx to it) }
+                            val fallbackPlayerName = GameplayLocalization.ui("playerNumberFormat", activeLocale.code, idx + 1)
+                            val humanName = humanSeatNames[idx] ?: if (idx == 0) {
+                                BotIdentityCatalog.sanitizeHumanName(localProfile.displayName, fallbackPlayerName)
+                            } else {
+                                fallbackPlayerName
+                            }
+                            SeatRosterRow(
+                                seatIndex = idx,
+                                name = if (seatAi) botName else humanName,
+                                isAi = seatAi,
+                                isHost = idx == 0,
+                                onNameChange = { humanSeatNames = humanSeatNames + (idx to it.take(28)) },
+                                onShuffleBotName = {
+                                    botSeatNames = botSeatNames + (idx to BotIdentityCatalog.nextRandomBotName(
+                                        excludeNames = botSeatNames.values.toSet()
+                                    ))
+                                },
+                                onSetAi = if (idx > 0 && selectedPlayMode != PlayMode.SPLIT_TABLE) {
+                                    { ai -> seatIsAiOverrides = seatIsAiOverrides + (idx to ai) }
+                                } else null,
+                                below = if (usePerPlayer && idx > 0 && !seatAi) {
+                                    {
                                         SeatConnectionPicker(
-                                            seatLabel = "S${idx + 1}",
+                                            seatLabel = fallbackPlayerName,
                                             selected = seatKinds[idx] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY,
                                             choices = seatConnectionChoices,
                                             onSelect = { kind ->
                                                 seatKinds = seatKinds + (idx to kind)
                                                 mixedStartError = null
                                             },
-                                            modifier = Modifier.fillMaxWidth().padding(start = 40.dp)
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
-                                }
+                                } else null
+                            )
+                        }
+                        if (anyAiSeat) {
+                            val aiDiffLabel = GameplayLocalization.ui("aiDifficultyFormat", activeLocale.code, aiTier, localProfile.displayName)
+                            Column {
+                                Text(text = aiDiffLabel, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Slider(
+                                    value = aiTier.toFloat(),
+                                    onValueChange = {
+                                        val next = kotlin.math.round(it).toInt().coerceIn(1, 10)
+                                        aiTier = next
+                                        onAiTierChanged(next)
+                                    },
+                                    valueRange = 1f..10f,
+                                    steps = 8,
+                                    modifier = Modifier.semantics { contentDescription = aiDiffLabel }
+                                )
                             }
+                        }
+                    }
+                }
 
-                            if (anyAiSeat) {
-                                val aiDiffLabel = GameplayLocalization.ui("aiDifficultyFormat", activeLocale.code, aiTier, localProfile.displayName)
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        text = aiDiffLabel,
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                    Slider(
-                                        value = aiTier.toFloat(),
-                                        onValueChange = {
-                                            val next = it.toInt().coerceIn(1, 10)
-                                            aiTier = next
-                                            onAiTierChanged(next)
-                                        },
-                                        valueRange = 1f..10f,
-                                        steps = 8,
-                                        modifier = Modifier.semantics {
-                                            contentDescription = aiDiffLabel
-                                        }
-                                    )
+                // Joining mid-match, the Turn Timer and (poker) blinds
+                item(key = "table-options") {
+                    SettingsGroup(title = GameplayLocalization.ui("tableOptions", activeLocale.code), icon = AppIcons.Schedule) {
+                        ChoiceField(
+                            label = GameplayLocalization.ui("matchModeLabel", activeLocale.code),
+                            options = listOf(MatchMode.STRUCTURED, MatchMode.DROP_IN),
+                            selected = ruleset.matchMode,
+                            optionLabel = { GameplayLocalization.playModeLabel(it.name, activeLocale.code) },
+                            onSelect = { ruleset = ruleset.copy(matchMode = it, ruleLockEnabled = it == MatchMode.STRUCTURED) }
+                        )
+                        TurnTimerField(
+                            ruleset = ruleset,
+                            onRulesetChange = { ruleset = it },
+                            description = GameplayLocalization.balance("timerHint", activeLocale.code)
+                        )
+                        if (preset.familyId == com.cardgames.core.families.PokerVyingEngine.FAMILY_ID) {
+                            ChoiceField(
+                                label = GameplayLocalization.ui("blindEscalationLabel", activeLocale.code),
+                                options = listOf<Int?>(null, 5, 10, 15),
+                                selected = ruleset.turnTimer.blindEscalationMinutes,
+                                optionLabel = { mins ->
+                                    if (mins == null) GameplayLocalization.ui("timerOff", activeLocale.code)
+                                    else GameplayLocalization.ui("everyMinutesFormat", activeLocale.code, mins)
+                                },
+                                onSelect = {
+                                    ruleset = ruleset.copy(turnTimer = ruleset.turnTimer.copy(blindEscalationMinutes = it))
                                 }
-                            }
+                            )
                         }
                     }
                 }
@@ -1142,11 +1216,6 @@ fun LobbySetupScreen(
                                 // Single bankruptcy rule selector (deduplicated from grouped house rules below)
                                 if (ruleset.startingPlayChips > 0L) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                    Text(
-                                        text = GameplayLocalization.ui("whenOutOfChips", activeLocale.code),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
                                     val bankruptcySpec = remember(preset.id) {
                                         preset.houseRuleSpecs.firstOrNull { it.key == "bankruptcyMode" }
                                             ?: HouseRuleSpec(
@@ -1158,215 +1227,24 @@ fun LobbySetupScreen(
                                             )
                                     }
                                     val modeKeys = listOf("ELIMINATE", "BANK_LOAN", "PEER_OR_BANK_LOAN", "UNLIMITED_REBUY")
-                                    @OptIn(ExperimentalLayoutApi::class)
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        for (modeKey in modeKeys) {
-                                            FilterChip(
-                                                selected = activeBankruptcy == modeKey,
-                                                onClick = { ruleset = ruleset.withHouseRule("bankruptcyMode", modeKey) },
-                                                label = { Text(HouseRuleFormatter.formatOptionLabel(bankruptcySpec, modeKey, activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                    }
+                                    ChoiceField(
+                                        label = GameplayLocalization.ui("whenOutOfChips", activeLocale.code),
+                                        options = modeKeys,
+                                        selected = activeBankruptcy,
+                                        optionLabel = { HouseRuleFormatter.formatOptionLabel(bankruptcySpec, it, activeLocale.code) },
+                                        optionDescription = { HouseRuleFormatter.explainSelection(bankruptcySpec, it, activeLocale.code) },
+                                        onSelect = { ruleset = ruleset.withHouseRule("bankruptcyMode", it) }
+                                    )
                                 }
                             }
                         }
                     }
                 }
 
-                // Grouped House Rules with named toggle buttons where appropriate (Issues #30, #38)
-                if (groupedRules.isNotEmpty()) {
-                    item {
-                        val localizedRange = timeEstimate.formattedRange(activeLocale.code)
-                        val localizedDelta = timeEstimate.deltaSummary(activeLocale.code)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SectionHeading(text = strings.houseRules)
-                            MetadataPill(
-                                text = localizedDelta?.let { "$localizedRange ($it)" } ?: localizedRange,
-                                icon = AppIcons.Schedule
-                            )
-                        }
-                    }
-                    items(groupedRules, key = { "hr-group-${it.id}" }) { group ->
-                        val hasActiveGroupTransform = group.specs.any { spec ->
-                            val cur = ruleset.stringRule(spec.key, spec.defaultValue)
-                            HouseRuleTransformationCatalog.ruleSubtextForValue(preset, spec.key, cur) != null
-                        }
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            border = cardBorderStroke(emphasized = hasActiveGroupTransform)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = HouseRuleFormatter.formatGroupTitle(group, activeLocale.code),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.semantics { heading() }
-                                    )
-                                    Text(
-                                        text = HouseRuleFormatter.formatGroupSubtitle(group, activeLocale.code),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-
-                                if (group.useNamedToggleButtons && group.specs.all { HouseRuleGrouper.isBooleanSpec(it) }) {
-                                    // Compact named toggle buttons (e.g., Wild Card names, Slap Patterns, Action Twists)
-                                    @OptIn(ExperimentalLayoutApi::class)
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        for (spec in group.specs) {
-                                            val current = ruleset.stringRule(spec.key, spec.defaultValue)
-                                            val enabled = current == "true"
-                                            FilterChip(
-                                                selected = enabled,
-                                                onClick = {
-                                                    ruleset = ruleset.withHouseRule(spec.key, (!enabled).toString())
-                                                },
-                                                leadingIcon = if (enabled) {
-                                                    {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.Check,
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(16.dp)
-                                                        )
-                                                    }
-                                                } else null,
-                                                label = { Text(HouseRuleFormatter.formatShortButtonLabel(spec, activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                    }
-
-                                    // Concise summary of active toggles in this button group + any transformation subtexts
-                                    val enabledNames = group.specs.filter {
-                                        ruleset.stringRule(it.key, it.defaultValue) == "true"
-                                    }.map { HouseRuleFormatter.formatShortButtonLabel(it, activeLocale.code) }
-                                    Surface(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = MaterialTheme.shapes.small,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    ) {
-                                        Text(
-                                            text = if (enabledNames.isEmpty()) {
-                                                GameplayLocalization.ui("noneActiveTap", activeLocale.code)
-                                            } else {
-                                                GameplayLocalization.ui("activePrefixFormat", activeLocale.code, enabledNames.joinToString(" • "))
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                        )
-                                    }
-
-                                    for (spec in group.specs) {
-                                        val current = ruleset.stringRule(spec.key, spec.defaultValue)
-                                        val ruleHint = HouseRuleTransformationCatalog.hintForRuleRow(preset, spec, current)
-                                        val isTransformActive = HouseRuleTransformationCatalog.ruleSubtextForValue(preset, spec.key, current) != null
-                                        if (ruleHint != null) {
-                                            Text(
-                                                text = if (isTransformActive) {
-                                                    GameplayLocalization.ui("activeVariantFormat", activeLocale.code, ruleHint.reason)
-                                                } else {
-                                                    GameplayLocalization.ui("variantNoteFormat", activeLocale.code, ruleHint.reason)
-                                                },
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = if (isTransformActive) FontWeight.SemiBold else FontWeight.Normal,
-                                                color = if (isTransformActive) {
-                                                    MaterialTheme.colorScheme.tertiary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                }
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    group.specs.forEachIndexed { idx, spec ->
-                                        if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                        val current = ruleset.stringRule(spec.key, spec.defaultValue)
-                                        val localizedTitle = HouseRuleFormatter.formatRuleTitle(spec, activeLocale.code)
-                                        val localizedDesc = HouseRuleFormatter.formatRuleDescription(spec, activeLocale.code)
-                                        val selectionExplanation = HouseRuleFormatter.explainSelection(spec, current, activeLocale.code)
-                                        val ruleHint = HouseRuleTransformationCatalog.hintForRuleRow(preset, spec, current)
-                                        val isTransformActive = HouseRuleTransformationCatalog.ruleSubtextForValue(preset, spec.key, current) != null
-
-                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            if (HouseRuleGrouper.isBooleanSpec(spec)) {
-                                                AccessibleSwitchRow(
-                                                    title = localizedTitle,
-                                                    subtitle = localizedDesc,
-                                                    checked = current == "true",
-                                                    onCheckedChange = { ruleset = ruleset.withHouseRule(spec.key, it.toString()) }
-                                                )
-                                            } else {
-                                                Text(localizedTitle, style = MaterialTheme.typography.titleSmall)
-                                                Text(
-                                                    text = localizedDesc,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                                if (spec.allowedValues.isNotEmpty()) {
-                                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                        items(spec.allowedValues) { value ->
-                                                            FilterChip(
-                                                                selected = current == value,
-                                                                onClick = { ruleset = ruleset.withHouseRule(spec.key, value) },
-                                                                label = { Text(HouseRuleFormatter.formatOptionLabel(spec, value, activeLocale.code)) },
-                                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            Surface(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                shape = MaterialTheme.shapes.small,
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                            ) {
-                                                Text(
-                                                    text = selectionExplanation,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                                )
-                                            }
-                                            if (ruleHint != null) {
-                                                Text(
-                                                    text = if (isTransformActive) {
-                                                        GameplayLocalization.ui("activeVariantFormat", activeLocale.code, ruleHint.reason)
-                                                    } else {
-                                                        GameplayLocalization.ui("variantNoteFormat", activeLocale.code, ruleHint.reason)
-                                                    },
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = if (isTransformActive) FontWeight.SemiBold else FontWeight.Normal,
-                                                    color = if (isTransformActive) {
-                                                        MaterialTheme.colorScheme.tertiary
-                                                    } else {
-                                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                // House rules, folded until opened so the Players stay in view (Issues #30, #38)
+                if (lobbyHouseRules(preset).isNotEmpty()) {
+                    item(key = "house-rules") {
+                        HouseRulesGroup(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
                     }
                 }
 
@@ -1382,579 +1260,98 @@ fun LobbySetupScreen(
                             )
                         }
                         val selectedSuits = AdventurousHouseRules.parseCustomSuits(ruleset)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            border = cardBorderStroke(
-                                emphasized = deckTransform != null || copiesTransform != null || selectedSuits.isNotEmpty()
-                            )
+                        val deckChanges = listOf(
+                            ruleset.deckCopiesOverride != preset.defaultRuleset.deckCopiesOverride,
+                            ruleset.deckSystemId != preset.defaultRuleset.deckSystemId,
+                            selectedSuits.isNotEmpty(),
+                            ruleset.boolRule("reverseRankOrder", false)
+                        ).count { it }
+                        ExpandableSettingsGroup(
+                            title = GameplayLocalization.ui("adventurousTitle", activeLocale.code),
+                            icon = AppIcons.Shuffle,
+                            summary = if (deckChanges == 0) {
+                                GameplayLocalization.balance("legendStandard", activeLocale.code)
+                            } else {
+                                GameplayLocalization.ui("changedCountFormat", activeLocale.code, deckChanges)
+                            },
+                            description = GameplayLocalization.ui("adventurousSubtitle", activeLocale.code),
+                            emphasized = deckChanges > 0
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = AppIcons.Shuffle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = GameplayLocalization.ui("adventurousTitle", activeLocale.code),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                                Text(
-                                    text = GameplayLocalization.ui("adventurousSubtitle", activeLocale.code),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
-                                if (allowedCopies.size > 1) {
-                                    Text(GameplayLocalization.ui("numberOfDecks", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        items(allowedCopies) { copies ->
-                                            val label = when (copies) {
-                                                null -> GameplayLocalization.ui("autoLabel", activeLocale.code)
-                                                1 -> GameplayLocalization.time("oneDeck", activeLocale.code)
-                                                else -> GameplayLocalization.time("multiDecksFormat", activeLocale.code, copies)
-                                            }
-                                            FilterChip(
-                                                selected = ruleset.deckCopiesOverride == copies,
-                                                onClick = { ruleset = ruleset.copy(deckCopiesOverride = copies) },
-                                                label = { Text(label) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
+                            if (allowedCopies.size > 1) {
+                                ChoiceField(
+                                    label = GameplayLocalization.ui("numberOfDecks", activeLocale.code),
+                                    options = allowedCopies,
+                                    selected = ruleset.deckCopiesOverride,
+                                    optionLabel = { copies ->
+                                        when (copies) {
+                                            null -> GameplayLocalization.ui("autoLabel", activeLocale.code)
+                                            1 -> GameplayLocalization.time("oneDeck", activeLocale.code)
+                                            else -> GameplayLocalization.time("multiDecksFormat", activeLocale.code, copies)
                                         }
-                                    }
-                                    if (copiesTransform != null) {
-                                        Text(
-                                            text = GameplayLocalization.ui("activeVariantFormat", activeLocale.code, copiesTransform.reason),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.tertiary
-                                        )
-                                    }
-                                }
-
-                                if (compatibleDecks.size > 1) {
-                                    Text(GameplayLocalization.ui("deckType", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                                    val defaultSuffix = GameplayLocalization.ui("defaultSuffix", activeLocale.code)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        items(compatibleDecks, key = { it.deckSystemId }) { option ->
-                                            val isNative = option.deckSystemId == preset.defaultRuleset.deckSystemId
-                                            val deckLabel = GameplayLocalization.deckSwapLabel(option.deckSystemId, activeLocale.code, option.label)
-                                            FilterChip(
-                                                selected = ruleset.deckSystemId == option.deckSystemId,
-                                                onClick = { ruleset = ruleset.copy(deckSystemId = option.deckSystemId) },
-                                                label = {
-                                                    Text(if (isNative) "$deckLabel ($defaultSuffix)" else deckLabel)
-                                                },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                    }
-                                    compatibleDecks.firstOrNull { it.deckSystemId == ruleset.deckSystemId }?.let { activeDeck ->
-                                        Text(
-                                            text = activeDeck.shortNote,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (deckTransform != null) {
-                                        Text(
-                                            text = GameplayLocalization.ui("activeVariantFormat", activeLocale.code, deckTransform.reason),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.tertiary
-                                        )
-                                    }
-                                }
-
-                                if (supportsCustomSuits) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                    val allSuitIds = remember { AdventurousHouseRules.ALL_SUIT_OPTIONS.map { it.id } }
-                                    val frenchIds = AdventurousHouseRules.FRENCH_SUIT_IDS
-                                    val latinIds = AdventurousHouseRules.LATIN_SUIT_IDS
-                                    val swissIds = AdventurousHouseRules.SWISS_SUIT_IDS
-                                    val symbolIds = AdventurousHouseRules.SYMBOL_SUIT_IDS
-                                    val effectiveSuits = remember(ruleset) { AdventurousHouseRules.effectiveSuits(ruleset) }
-                                    val effectiveSuitSet = remember(effectiveSuits) { effectiveSuits.toSet() }
-
-                                    Text(
-                                        text = if (selectedSuits.isEmpty()) {
-                                            if (effectiveSuits.isNotEmpty()) {
-                                                GameplayLocalization.ui("customSuitsDefaultFormat", activeLocale.code, effectiveSuits.size)
-                                            } else {
-                                                GameplayLocalization.ui("customSuitsUsingDefault", activeLocale.code)
-                                            }
-                                        } else {
-                                            GameplayLocalization.ui("customSuitsSelectedFormat", activeLocale.code, selectedSuits.size, allSuitIds.size)
-                                        },
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        item(key = "suits-default") {
-                                            FilterChip(
-                                                selected = selectedSuits.isEmpty(),
-                                                onClick = { ruleset = AdventurousHouseRules.withCustomSuits(ruleset, emptyList()) },
-                                                label = { Text(GameplayLocalization.suitGroup("default", activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                        item(key = "suits-french") {
-                                            FilterChip(
-                                                selected = frenchIds.all { it in effectiveSuitSet },
-                                                onClick = { ruleset = AdventurousHouseRules.toggleSuitGroup(ruleset, frenchIds) },
-                                                label = { Text(GameplayLocalization.suitGroup("french", activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                        item(key = "suits-latin") {
-                                            FilterChip(
-                                                selected = latinIds.all { it in effectiveSuitSet },
-                                                onClick = { ruleset = AdventurousHouseRules.toggleSuitGroup(ruleset, latinIds) },
-                                                label = { Text(GameplayLocalization.suitGroup("latin", activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                        item(key = "suits-swiss") {
-                                            FilterChip(
-                                                selected = swissIds.all { it in effectiveSuitSet },
-                                                onClick = { ruleset = AdventurousHouseRules.toggleSuitGroup(ruleset, swissIds) },
-                                                label = { Text(GameplayLocalization.suitGroup("swiss", activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                        item(key = "suits-symbols") {
-                                            FilterChip(
-                                                selected = symbolIds.all { it in effectiveSuitSet },
-                                                onClick = { ruleset = AdventurousHouseRules.toggleSuitGroup(ruleset, symbolIds) },
-                                                label = { Text(GameplayLocalization.suitGroup("symbols", activeLocale.code)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                        item(key = "suits-all") {
-                                            val allSelected = effectiveSuitSet.size == allSuitIds.size
-                                            FilterChip(
-                                                selected = allSelected,
-                                                onClick = {
-                                                    ruleset = AdventurousHouseRules.withCustomSuits(
-                                                        ruleset,
-                                                        if (allSelected) emptyList() else allSuitIds
-                                                    )
-                                                },
-                                                label = { Text(GameplayLocalization.suitGroup("allFormat", activeLocale.code, allSuitIds.size)) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                            )
-                                        }
-                                    }
-                                    @OptIn(ExperimentalLayoutApi::class)
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        for (suitOpt in AdventurousHouseRules.ALL_SUIT_OPTIONS) {
-                                            val isSelected = suitOpt.id in effectiveSuitSet
-                                            val localizedSuit = GameplayLocalization.suitName(suitOpt.id, activeLocale.code)
-                                            val iconKey = SuitVectorIcons.iconKeyForSuit(suitOpt.id, preferredSkin)
-                                            FilterChip(
-                                                selected = isSelected,
-                                                onClick = {
-                                                    ruleset = AdventurousHouseRules.toggleSuit(ruleset, suitOpt.id)
-                                                },
-                                                leadingIcon = {
-                                                    SuitEmblemIcon(
-                                                        iconKey = iconKey,
-                                                        tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary,
-                                                        size = 16.dp
-                                                    )
-                                                },
-                                                label = { Text(localizedSuit) },
-                                                modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (supportsReverseRank) {
-                                    AccessibleSwitchRow(
-                                        title = GameplayLocalization.ui("reverseRankTitle", activeLocale.code),
-                                        subtitle = GameplayLocalization.ui("reverseRankSubtitle", activeLocale.code),
-                                        checked = ruleset.boolRule("reverseRankOrder", false),
-                                        onCheckedChange = {
-                                            ruleset = ruleset.withHouseRule("reverseRankOrder", it.toString())
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Live P2P Room, Interactive Ready Checks, Seat Claiming, Spectators & QR Invite (Issues #15, #16, #55, #60)
-                if (isP2pMode) {
-                    item {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = cardBorderStroke(emphasized = roomState.isActive)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    SectionHeading(text = strings.liveP2pTable)
-                                    if (roomState.isActive && roomState.roomCode.isNotBlank()) {
-                                        AssistChip(
-                                            onClick = { onShareInviteText(roomState.inviteUri ?: roomState.roomCode) },
-                                            label = { Text(GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)) },
-                                            leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = roomState.statusMessage,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                                )
-                                if (roomState.connectedPeers.isNotEmpty()) {
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        items(roomState.connectedPeers.entries.toList()) { (peerId, peerName) ->
-                                            val isReady = peerId in roomState.readyPeers
-                                            val claimedIdx = roomState.claimedSeats.entries.firstOrNull { it.value == peerId }?.key
-                                            val suffix = buildString {
-                                                if (claimedIdx != null) append(" (S${claimedIdx + 1})")
-                                                if (isReady) append(" ✓")
-                                            }
-                                            AssistChip(
-                                                onClick = {},
-                                                label = { Text("$peerName$suffix") },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        imageVector = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Person,
-                                                        contentDescription = null,
-                                                        tint = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.size(16.dp)
-                                                    )
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                                if (roomState.isActive) {
-                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
-                                    val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values
-                                    if (cannotVote.isNotEmpty()) {
-                                        Text(
-                                            text = GameplayLocalization.ui("cannotVoteHouseRulesFormat", activeLocale.code, cannotVote.joinToString(", ")),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                                if (roomState.spectators.isNotEmpty()) {
-                                    Text(
-                                        text = GameplayLocalization.ui(
-                                            "spectatorsListFormat",
-                                            activeLocale.code,
-                                            roomState.spectators.joinToString(", ") { it.displayName }
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (roomState.isActive) {
-                                    // Guest interactive Ready Check & Seat Claiming (#60)
-                                    if (!roomState.isHost && !roomState.isSpectator) {
-                                        val isLocalReady = localProfile.publicKeyHex in roomState.readyPeers
-                                        val previewSeats = (roomState.previewSeatCount ?: seatCount).coerceIn(2, 8)
-                                        Text(
-                                            text = GameplayLocalization.ui("claimSeatLabel", activeLocale.code),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            items((0 until previewSeats).toList()) { sIdx ->
-                                                val ownerPeer = roomState.claimedSeats[sIdx]
-                                                val claimedByMe = ownerPeer == localProfile.publicKeyHex
-                                                val takenByOther = ownerPeer != null && !claimedByMe
-                                                FilterChip(
-                                                    selected = claimedByMe,
-                                                    enabled = !takenByOther,
-                                                    onClick = { onClaimSeat(sIdx) },
-                                                    label = { Text("S${sIdx + 1}") },
-                                                    modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                                                )
-                                            }
-                                        }
-                                        Button(
-                                            onClick = onToggleReady,
-                                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isLocalReady) Icons.Rounded.CheckCircle else AppIcons.Schedule,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(
-                                                if (isLocalReady) GameplayLocalization.ui("readyChecked", activeLocale.code)
-                                                else GameplayLocalization.ui("markReady", activeLocale.code)
-                                            )
-                                        }
-                                    } else if (roomState.isSpectator) {
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                                            shape = MaterialTheme.shapes.small,
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Text(
-                                                text = GameplayLocalization.ui("spectatorWaitingNotice", activeLocale.code),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                modifier = Modifier.padding(10.dp)
-                                            )
-                                        }
-                                    }
-
-                                    roomState.inviteUri?.let { uri ->
-                                        if (uri.encodeToByteArray().size <= QrCodeMatrix.MAX_BYTE_CAPACITY) {
-                                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                                QrCodeView(
-                                                    payload = uri,
-                                                    caption = GameplayLocalization.ui("roomScanCaptionFormat", activeLocale.code, roomState.roomCode),
-                                                    sizeDp = 168.dp
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (activeLanHostDisplay.isNotBlank() && selectedPlayMode == PlayMode.LAN_TCP_P2P) {
-                                        Text(
-                                            text = "LAN Direct IP: $activeLanHostDisplay",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    if (usbDirectStatus.isNotBlank() && selectedPlayMode == PlayMode.USB_DIRECT_P2P) {
-                                        Text(
-                                            text = usbDirectStatus,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilledTonalButton(
-                                            onClick = {
-                                                val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
-                                                    ?: runCatching {
-                                                        InviteLinkCodec.encode(
-                                                            InviteLinkPayload(
-                                                                roomCode = roomState.roomCode,
-                                                                presetId = preset.id,
-                                                                rulesetCode = RulesetCodec.toShareCode(ruleset)
-                                                            )
-                                                        )
-                                                    }.getOrElse {
-                                                        InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
-                                                    }
-                                                onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$sharePayload")
-                                            },
-                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(strings.shareInvite)
-                                        }
-                                        OutlinedButton(
-                                            onClick = onLeaveP2pRoom,
-                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                        ) {
-                                            Text(strings.leaveRoom)
-                                        }
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(
-                                            onClick = onOpenNfcInvite,
-                                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                                        ) {
-                                            Icon(AppIcons.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text("NFC Tap")
-                                        }
-                                        OutlinedButton(
-                                            onClick = onOpenUltrasonicInvite,
-                                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                                        ) {
-                                            Icon(AppIcons.SignalCellularAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text("Ultrasonic")
-                                        }
-                                    }
-                                } else {
-                                    var listPublicly by remember(preset.id, selectedPlayMode) { mutableStateOf(false) }
-                                    if (selectedPlayMode == PlayMode.WEBRTC_P2P) {
-                                        AccessibleSwitchRow(
-                                            title = strings.listPublicly,
-                                            subtitle = strings.listPubliclySubtitle,
-                                            checked = listPublicly,
-                                            onCheckedChange = { listPublicly = it }
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { onHostP2pRoom(ruleset, selectedPlayMode, seatCount, listPublicly) },
-                                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                                    ) {
-                                        Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(strings.openLiveRoomQr)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Local Wi-Fi Browser Host card (zero-install browser guests on same Wi-Fi)
-                if (selectedPlayMode == PlayMode.LOCAL_WEB_HOST) {
-                    item(key = "local-web-host-card") {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = cardBorderStroke(emphasized = webHostRunning)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                SectionHeading(text = "Local Wi-Fi Browser Host")
-                                Text(
-                                    text = "Guests on Android, iOS, or laptops on the same Wi-Fi scan the QR code or open the URL in any browser — no app install needed.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (webHostRunning && webHostUrl.isNotBlank()) {
-                                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        QrCodeView(
-                                            payload = webHostUrl,
-                                            caption = webHostUrl,
-                                            sizeDp = 180.dp
-                                        )
-                                    }
-                                    if (webHostPlayers.isNotEmpty()) {
-                                        Text(
-                                            text = "Browser players joined: " + webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" },
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilledTonalButton(
-                                            onClick = { onShareInviteText("Join $localizedPresetName in your browser:\n$webHostUrl") },
-                                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                                        ) { Text("Share URL") }
-                                        OutlinedButton(
-                                            onClick = onOpenNfcInvite,
-                                            modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-                                        ) { Text("NFC") }
-                                        OutlinedButton(
-                                            onClick = onStopWebHost,
-                                            modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-                                        ) { Text("Stop") }
-                                    }
-                                    OfflineWebBuildToggle(
-                                        status = offlineWebBuild,
-                                        webHostUrl = webHostUrl,
-                                        onSetKeep = onSetKeepOfflineWebBuild
-                                    )
-                                } else {
-                                    OfflineWebBuildToggle(
-                                        status = offlineWebBuild,
-                                        webHostUrl = "",
-                                        onSetKeep = onSetKeepOfflineWebBuild
-                                    )
-                                    Button(
-                                        onClick = onStartWebHost,
-                                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                                    ) {
-                                        Icon(AppIcons.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("Start Browser Host Server")
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Async Turn-by-Turn Sync card (SMS / MMS / RCS / QR / NFC / Audio Modem)
-                if (selectedPlayMode.isAsyncTurnExchange) {
-                    item(key = "async-turn-sync-card") {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = cardBorderStroke(emphasized = true)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                SectionHeading(
-                                    text = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) "Audio / Phone-Call Turn Sync"
-                                    else "SMS / MMS / Messenger Turn Sync"
-                                )
-                                Text(
-                                    text = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) {
-                                        "Start the deal, play your turn, then transmit compact 4-FSK audio bursts over Silent Ultrasonic, Audible tones, or a live Phone Call."
-                                    } else {
-                                        "Start the deal, play your turn, then send a compact signed turn link via SMS, MMS (with table snapshot), any messenger, QR code, or NFC tap."
                                     },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    onSelect = { ruleset = ruleset.copy(deckCopiesOverride = it) }
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = onOpenImportTurn,
-                                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                                    ) { Text("Import Turn Code") }
-                                    OutlinedButton(
-                                        onClick = onOpenNfcInvite,
-                                        modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-                                    ) { Text("NFC") }
-                                    OutlinedButton(
-                                        onClick = onOpenUltrasonicInvite,
-                                        modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-                                    ) { Text("Audio") }
-                                }
+                                if (copiesTransform != null) ActiveVariantNote(copiesTransform.reason)
+                            }
+
+                            if (compatibleDecks.size > 1) {
+                                val defaultSuffix = GameplayLocalization.ui("defaultSuffix", activeLocale.code)
+                                ChoiceField(
+                                    label = GameplayLocalization.ui("deckType", activeLocale.code),
+                                    options = compatibleDecks.map { it.deckSystemId },
+                                    selected = ruleset.deckSystemId,
+                                    optionLabel = { id ->
+                                        val label = GameplayLocalization.deckSwapLabel(
+                                            id, activeLocale.code, compatibleDecks.firstOrNull { it.deckSystemId == id }?.label ?: id
+                                        )
+                                        if (id == preset.defaultRuleset.deckSystemId) "$label ($defaultSuffix)" else label
+                                    },
+                                    optionDescription = { id -> compatibleDecks.firstOrNull { it.deckSystemId == id }?.shortNote },
+                                    onSelect = { ruleset = ruleset.copy(deckSystemId = it) },
+                                    description = compatibleDecks.firstOrNull { it.deckSystemId == ruleset.deckSystemId }?.shortNote
+                                )
+                                if (deckTransform != null) ActiveVariantNote(deckTransform.reason)
+                            }
+
+                            if (supportsCustomSuits) {
+                                CustomSuitsPicker(ruleset = ruleset, preferredSkin = preferredSkin, onRulesetChange = { ruleset = it })
+                            }
+
+                            if (supportsReverseRank) {
+                                AccessibleSwitchRow(
+                                    title = GameplayLocalization.ui("reverseRankTitle", activeLocale.code),
+                                    subtitle = GameplayLocalization.ui("reverseRankSubtitle", activeLocale.code),
+                                    checked = ruleset.boolRule("reverseRankOrder", false),
+                                    onCheckedChange = {
+                                        ruleset = ruleset.withHouseRule("reverseRankOrder", it.toString())
+                                    }
+                                )
                             }
                         }
+                    }
+                }
+
+                // Game Balance chart (Luck / Strategy / Speed / Bluffing), live with the table's house rules
+                item(key = "game-balance") {
+                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+                }
+
+                // Fair play and the estimated time, which follows House Rules, Deck, Suits & Seats
+                item(key = "about-game") {
+                    SettingsGroup(title = GameplayLocalization.ui("aboutThisGame", activeLocale.code), icon = AppIcons.Lightbulb) {
+                        HintLabel(
+                            label = GameplayLocalization.fairPlayTitle(fairPlay.name, activeLocale.code, fairPlay.title),
+                            description = GameplayLocalization.fairPlayExplanation(fairPlay.name, activeLocale.code, fairPlay.plainEnglishExplanation),
+                            icon = if (fairPlay == FairPlayMode.PRIVATE_SHUFFLING) AppIcons.VerifiedUser else AppIcons.Bolt
+                        )
+                        EstimatedTimeContent(estimate = timeEstimate)
                     }
                 }
 
                 // Portable Share Code Export / Import with inline validation (WCAG 3.3.1) & In-App QR Scanner (#53)
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = strings.customRulesetPortability)
+                item(key = "share-rules") {
+                    ExpandableSettingsGroup(title = strings.customRulesetPortability, icon = Icons.Rounded.Share) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = {
@@ -2040,83 +1437,6 @@ fun LobbySetupScreen(
                         }
                     }
                 }
-
-                item {
-                    val canStartTable = (!roomState.isActive || roomState.isHost) && !rulesBlocked
-                    ruleAdvice.firstOrNull { it.blocking }?.let { block ->
-                        Text(
-                            text = block.message,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
-                        )
-                    }
-                    mixedStartError?.let { err ->
-                        Text(
-                            text = err,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
-                        )
-                    }
-                    Button(
-                        enabled = canStartTable,
-                        onClick = {
-                            if (!canStartTable) return@Button
-                            val usedBotNames = mutableSetOf<String>()
-                            val builtSeats = (0 until seatCount).map { idx ->
-                                val seatAi = isSeatAi(idx)
-                                if (!seatAi) {
-                                    val fallbackPlayer = GameplayLocalization.ui("playerNumberFormat", activeLocale.code, idx + 1)
-                                    val rawHuman = humanSeatNames[idx] ?: if (idx == 0) localProfile.displayName else fallbackPlayer
-                                    val cleanHuman = BotIdentityCatalog.sanitizeHumanName(rawHuman, fallback = fallbackPlayer)
-                                    Seat(
-                                        seatIndex = idx,
-                                        peerId = if (idx == 0) localProfile.publicKeyHex else "local-human-$idx",
-                                        displayName = cleanHuman,
-                                        isAi = false,
-                                        playChips = ruleset.startingPlayChips
-                                    )
-                                } else {
-                                    val botName = botSeatNames[idx]
-                                        ?.takeIf { BotIdentityCatalog.isBotDisplayName(it) && usedBotNames.add(it) }
-                                        ?: BotIdentityCatalog.nextRandomBotName(excludeNames = usedBotNames).also { usedBotNames += it }
-                                    Seat(
-                                        seatIndex = idx,
-                                        peerId = "ai-$idx",
-                                        displayName = botName,
-                                        isAi = true,
-                                        aiDifficultyTier = aiTier,
-                                        aiRunnerPeerId = localProfile.publicKeyHex,
-                                        playChips = ruleset.startingPlayChips
-                                    )
-                                }
-                            }
-                            val mixedStart = onStartMixedMatch
-                            if (usePerPlayer && mixedStart != null) {
-                                val kinds = builtSeats.filter { !it.isAi && it.seatIndex > 0 }.associate { s ->
-                                    s.seatIndex to (seatKinds[s.seatIndex] ?: com.cardgames.core.multiplayer.ConnectionKind.PASS_AND_PLAY)
-                                }
-                                mixedStartError = mixedStart(ruleset, builtSeats, kinds)
-                            } else {
-                                onStartMatch(ruleset, selectedPlayMode, builtSeats)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 54.dp)
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            if (canStartTable) {
-                                "${strings.startTable} • ${timeEstimate.formattedRange(activeLocale.code)} (${fairPlay.shortBadge})"
-                            } else if (roomState.isSpectator) {
-                                "Spectating room — waiting for host to start"
-                            } else {
-                                "Waiting for host to start table…"
-                            }
-                        )
-                    }
-                }
             }
         }
     }
@@ -2138,69 +1458,154 @@ fun EstimatedTimeCard(
         color = if (estimate.isAdjusted) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
         border = cardBorderStroke(emphasized = estimate.isAdjusted)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        EstimatedTimeContent(estimate, Modifier.padding(14.dp))
+    }
+}
+
+/** The estimate with what moved it away from the game's usual length, for use inside another card. */
+@Composable
+fun EstimatedTimeContent(
+    estimate: com.cardgames.core.catalog.AdjustedTimeEstimate,
+    modifier: Modifier = Modifier
+) {
+    val activeLocale = LocalAppLocale.current
+    val localizedRange = estimate.formattedRange(activeLocale.code)
+    val localizedDelta = estimate.deltaSummary(activeLocale.code)
+    Column(
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = AppIcons.Schedule,
-                        contentDescription = null,
-                        tint = if (estimate.isAdjusted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = GameplayLocalization.time("estimatedTimeFormat", activeLocale.code, localizedRange),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                localizedDelta?.let { delta ->
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.tertiaryContainer
-                    ) {
-                        Text(
-                            text = delta,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                }
-            }
-            if (estimate.isAdjusted) {
-                Text(
-                    text = GameplayLocalization.time(
-                        "adjustedFromDefaultFormat",
-                        activeLocale.code,
-                        GameplayLocalization.shortDuration(estimate.baseDuration, activeLocale.code)
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(
+                    imageVector = AppIcons.Schedule,
+                    contentDescription = null,
+                    tint = if (estimate.isAdjusted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
                 )
-                if (estimate.factors.isNotEmpty()) {
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        for (factor in estimate.factors) {
-                            MetadataPill(text = factor)
-                        }
+                Text(
+                    text = GameplayLocalization.time("estimatedTimeFormat", activeLocale.code, localizedRange),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            localizedDelta?.let { delta ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.tertiaryContainer
+                ) {
+                    Text(
+                        text = delta,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+        }
+        if (estimate.isAdjusted) {
+            Text(
+                text = GameplayLocalization.time(
+                    "adjustedFromDefaultFormat",
+                    activeLocale.code,
+                    GameplayLocalization.shortDuration(estimate.baseDuration, activeLocale.code)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (estimate.factors.isNotEmpty()) {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    for (factor in estimate.factors) {
+                        MetadataPill(text = factor)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ActiveVariantNote(reason: String) {
+    Text(
+        text = GameplayLocalization.ui("activeVariantFormat", LocalAppLocale.current.code, reason),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.tertiary
+    )
+}
+
+/** Which suits are in play: start from a ready-made set, then add or remove single suits. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CustomSuitsPicker(
+    ruleset: Ruleset,
+    preferredSkin: RegionalSuitSkin,
+    onRulesetChange: (Ruleset) -> Unit
+) {
+    val loc = LocalAppLocale.current.code
+    val allSuitIds = remember { AdventurousHouseRules.ALL_SUIT_OPTIONS.map { it.id } }
+    val effectiveSuits = remember(ruleset) { AdventurousHouseRules.effectiveSuits(ruleset).toSet() }
+    val sets = remember(ruleset) {
+        listOf(
+            "default" to emptyList(),
+            "french" to AdventurousHouseRules.FRENCH_SUIT_IDS,
+            "latin" to AdventurousHouseRules.LATIN_SUIT_IDS,
+            "swiss" to AdventurousHouseRules.SWISS_SUIT_IDS,
+            "symbols" to AdventurousHouseRules.SYMBOL_SUIT_IDS,
+            "allFormat" to allSuitIds
+        ).associate { (key, ids) -> key to AdventurousHouseRules.withSuitSet(ruleset, ids) }
+    }
+    // A set counts as chosen when picking it would change nothing; a mix of single suits matches none.
+    val chosen = if (AdventurousHouseRules.parseCustomSuits(ruleset).isEmpty()) {
+        "default"
+    } else {
+        sets.entries.firstOrNull { AdventurousHouseRules.effectiveSuits(it.value).toSet() == effectiveSuits }?.key ?: ""
+    }
+    ChoiceField(
+        label = GameplayLocalization.ui("suitsLabel", loc),
+        options = sets.keys.toList(),
+        selected = chosen,
+        optionLabel = { key ->
+            when (key) {
+                "" -> GameplayLocalization.ui("customSuitsSelectedFormat", loc, effectiveSuits.size, allSuitIds.size)
+                "allFormat" -> GameplayLocalization.suitGroup("allFormat", loc, allSuitIds.size)
+                else -> GameplayLocalization.suitGroup(key, loc)
+            }
+        },
+        onSelect = { key -> sets[key]?.let(onRulesetChange) }
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        for (suitOpt in AdventurousHouseRules.ALL_SUIT_OPTIONS) {
+            val isSelected = suitOpt.id in effectiveSuits
+            FilterChip(
+                selected = isSelected,
+                onClick = { onRulesetChange(AdventurousHouseRules.toggleSuit(ruleset, suitOpt.id)) },
+                leadingIcon = {
+                    SuitEmblemIcon(
+                        iconKey = SuitVectorIcons.iconKeyForSuit(suitOpt.id, preferredSkin),
+                        tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary,
+                        size = 16.dp
+                    )
+                },
+                label = { Text(GameplayLocalization.suitName(suitOpt.id, loc)) },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            )
         }
     }
 }
@@ -2290,231 +1695,6 @@ fun ProfileStatsAndSettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Language & System Auto-Detection Selector (Issue #10)
-                item {
-                    val isSystemSelected = uiPrefs.languageTag.equals(
-                        CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG,
-                        ignoreCase = true
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = cardBorderStroke(emphasized = true)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = AppIcons.Language,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                SectionHeading(text = strings.language)
-                            }
-                            Text(
-                                text = if (isSystemSelected) {
-                                    "${strings.systemDefault} (${detectedSystemLocale.nativeLabel}) • ${strings.followSystemSubtitle}"
-                                } else {
-                                    strings.followSystemSubtitle
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item(key = "lang-system") {
-                                    FilterChip(
-                                        selected = isSystemSelected,
-                                        onClick = { onSelectLanguageTag(CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG) },
-                                        label = { Text("${strings.systemDefault} (${detectedSystemLocale.nativeLabel})") },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                                items(CatalogLocalizationRegistry.supportedLocales, key = { "lang-${it.code}" }) { option ->
-                                    val chosen = !isSystemSelected && uiPrefs.languageTag.equals(option.code, ignoreCase = true)
-                                    FilterChip(
-                                        selected = chosen,
-                                        onClick = { onSelectLanguageTag(option.code) },
-                                        label = { Text(if (option.isRtl) "${option.nativeLabel} (RTL)" else option.nativeLabel) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Accessibility & Display Settings (WCAG AAA High Contrast, Theme, Reduce Motion, Colorblind Deck, Overlays)
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke(emphasized = true)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = AppIcons.AccessibilityNew,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                SectionHeading(text = strings.accessibilityAndDisplay)
-                            }
-
-                            Text(strings.themeAppearance, style = MaterialTheme.typography.labelLarge)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(AppThemeMode.entries) { mode ->
-                                    val label = when (mode) {
-                                        AppThemeMode.SYSTEM -> GameplayLocalization.settings("themeSystem", activeLocale.code)
-                                        AppThemeMode.DARK -> GameplayLocalization.settings("themeDark", activeLocale.code)
-                                        AppThemeMode.LIGHT -> GameplayLocalization.settings("themeLight", activeLocale.code)
-                                    }
-                                    FilterChip(
-                                        selected = uiPrefs.themeMode == mode,
-                                        onClick = { onUpdateUiPrefs(uiPrefs.copy(themeMode = mode)) },
-                                        label = { Text(label) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-
-                            AccessibleSwitchRow(
-                                title = strings.highContrastMode,
-                                subtitle = GameplayLocalization.settings("highContrastSub", activeLocale.code),
-                                checked = uiPrefs.highContrast,
-                                onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(highContrast = it)) }
-                            )
-                            HorizontalDivider()
-                            AccessibleSwitchRow(
-                                title = strings.reduceMotion,
-                                subtitle = GameplayLocalization.settings("reduceMotionSub", activeLocale.code),
-                                checked = uiPrefs.reduceMotion,
-                                onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(reduceMotion = it)) }
-                            )
-                            HorizontalDivider()
-                            val isColorblindDeck = uiPrefs.preferredSkin == RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST ||
-                                uiPrefs.preferredSkin == RegionalSuitSkin.FOUR_COLOR_TOURNAMENT
-                            AccessibleSwitchRow(
-                                title = strings.colorblindSuits,
-                                subtitle = GameplayLocalization.settings("colorblindSub", activeLocale.code),
-                                checked = isColorblindDeck,
-                                onCheckedChange = { enabled ->
-                                    onUpdateUiPrefs(
-                                        uiPrefs.copy(
-                                            preferredSkin = if (enabled) RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST
-                                            else RegionalSuitSkin.FRENCH_CLASSIC
-                                        )
-                                    )
-                                }
-                            )
-
-                            Text(GameplayLocalization.settings("regionalSuitSkin", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(RegionalSuitSkin.entries) { skin ->
-                                    val fallbackLabel = skin.name.lowercase()
-                                        .split("_")
-                                        .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
-                                    val skinLabel = GameplayLocalization.skinName(skin.name, activeLocale.code, fallbackLabel)
-                                    FilterChip(
-                                        selected = uiPrefs.preferredSkin == skin,
-                                        onClick = { onUpdateUiPrefs(uiPrefs.copy(preferredSkin = skin)) },
-                                        label = { Text(skinLabel) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-
-                            Text(GameplayLocalization.settings("tableFeltTheme", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(TableFeltTheme.entries) { felt ->
-                                    val feltLabel = GameplayLocalization.feltThemeName(felt.name, activeLocale.code, felt.defaultLabel)
-                                    FilterChip(
-                                        selected = uiPrefs.feltTheme == felt,
-                                        onClick = { onUpdateUiPrefs(uiPrefs.copy(feltTheme = felt)) },
-                                        label = { Text(feltLabel) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-
-                            Text(GameplayLocalization.settings("cardBackPattern", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(CardBackPattern.entries) { back ->
-                                    val backLabel = GameplayLocalization.cardBackName(back.name, activeLocale.code, back.defaultLabel)
-                                    FilterChip(
-                                        selected = uiPrefs.cardBackPattern == back,
-                                        onClick = { onUpdateUiPrefs(uiPrefs.copy(cardBackPattern = back)) },
-                                        label = { Text(backLabel) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                    )
-                                }
-                            }
-
-                            HorizontalDivider()
-                            AccessibleSwitchRow(
-                                title = GameplayLocalization.settings("cardPointOverlay", activeLocale.code),
-                                subtitle = GameplayLocalization.settings("cardPointOverlaySub", activeLocale.code),
-                                checked = uiPrefs.learnerOverlay.showCardPointValues,
-                                onCheckedChange = {
-                                    onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showCardPointValues = it)))
-                                }
-                            )
-                            AccessibleSwitchRow(
-                                title = GameplayLocalization.settings("hanafudaOverlay", activeLocale.code),
-                                subtitle = GameplayLocalization.settings("hanafudaOverlaySub", activeLocale.code),
-                                checked = uiPrefs.learnerOverlay.showHanafudaMonthAndTier,
-                                onCheckedChange = {
-                                    onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showHanafudaMonthAndTier = it)))
-                                }
-                            )
-                            AccessibleSwitchRow(
-                                title = GameplayLocalization.settings("liveHandPreview", activeLocale.code),
-                                subtitle = GameplayLocalization.settings("liveHandPreviewSub", activeLocale.code),
-                                checked = uiPrefs.learnerOverlay.showHandRankHelper,
-                                onCheckedChange = {
-                                    onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showHandRankHelper = it)))
-                                }
-                            )
-                            HorizontalDivider()
-                            Text(GameplayLocalization.settings("paceLabel", activeLocale.code), style = MaterialTheme.typography.labelLarge)
-                            val paceChoices = listOf(
-                                750L to GameplayLocalization.settings("paceRelaxed", activeLocale.code),
-                                380L to GameplayLocalization.settings("paceNormal", activeLocale.code),
-                                120L to GameplayLocalization.settings("paceFast", activeLocale.code)
-                            )
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(paceChoices) { (ms, label) ->
-                                    FilterChip(
-                                        selected = uiPrefs.aiPaceMs == ms,
-                                        onClick = { onUpdateUiPrefs(uiPrefs.copy(aiPaceMs = ms)) },
-                                        label = { Text(label) },
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    )
-                                }
-                            }
-                            HorizontalDivider()
-                            AccessibleSwitchRow(
-                                title = strings.tableSoundEffects,
-                                subtitle = GameplayLocalization.settings("soundSub", activeLocale.code),
-                                checked = uiPrefs.soundEnabled,
-                                onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(soundEnabled = it)) }
-                            )
-                            AccessibleSwitchRow(
-                                title = strings.hapticFeedback,
-                                subtitle = GameplayLocalization.settings("hapticSub", activeLocale.code),
-                                checked = uiPrefs.hapticsEnabled,
-                                onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(hapticsEnabled = it)) }
-                            )
-                        }
-                    }
-                }
-
                 // Local Profile Card
                 item {
                     Surface(
@@ -2524,11 +1704,13 @@ fun ProfileStatsAndSettingsScreen(
                         border = cardBorderStroke()
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = strings.localPlayerProfile)
-                            Text(
-                                text = GameplayLocalization.settings("deviceIdentityFormat", activeLocale.code, profile.publicKeyHex.take(16)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            HintLabel(
+                                label = strings.localPlayerProfile,
+                                description = GameplayLocalization.settings("deviceIdentityFormat", activeLocale.code, profile.publicKeyHex.take(16)),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                isHeading = true,
+                                icon = Icons.Rounded.Person
                             )
                             OutlinedTextField(
                                 value = displayName,
@@ -2596,6 +1778,248 @@ fun ProfileStatsAndSettingsScreen(
                                     onClick = { onResumePausedMatch(paused) },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) { Text(strings.resume) }
+                            }
+                        }
+                    }
+                }
+
+                // Language & System Auto-Detection Selector (Issue #10)
+                item(key = "language") {
+                    LanguageSettings(uiPrefs.languageTag, detectedSystemLocale, onSelectLanguageTag)
+                }
+
+                // Reading and motion needs. "Maximum accessibility" is the three switches below it at once.
+                item(key = "accessibility") {
+                    SettingsGroup(title = strings.accessibilityAndDisplay, icon = AppIcons.AccessibilityNew) {
+                        AccessibleSwitchRow(
+                            title = GameplayLocalization.settings("maxAccessibility", activeLocale.code),
+                            subtitle = GameplayLocalization.settings("maxAccessibilitySub", activeLocale.code),
+                            checked = uiPrefs.maxAccessibility,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.withMaxAccessibility(it)) }
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccessibleSwitchRow(
+                            title = GameplayLocalization.settings("showDescriptions", activeLocale.code),
+                            subtitle = GameplayLocalization.settings("showDescriptionsSub", activeLocale.code),
+                            checked = uiPrefs.showDescriptions,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(showDescriptions = it)) }
+                        )
+                        AccessibleSwitchRow(
+                            title = strings.highContrastMode,
+                            subtitle = GameplayLocalization.settings("highContrastSub", activeLocale.code),
+                            checked = uiPrefs.highContrast,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(highContrast = it)) }
+                        )
+                        AccessibleSwitchRow(
+                            title = strings.reduceMotion,
+                            subtitle = GameplayLocalization.settings("reduceMotionSub", activeLocale.code),
+                            checked = uiPrefs.reduceMotion,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(reduceMotion = it)) }
+                        )
+                    }
+                }
+
+                // How the app and its cards look
+                item(key = "appearance") {
+                    SettingsGroup(
+                        title = GameplayLocalization.settings("appearanceGroup", activeLocale.code),
+                        icon = AppIcons.Palette
+                    ) {
+                        AppearanceSettings(
+                            themeMode = uiPrefs.themeMode,
+                            skin = uiPrefs.preferredSkin,
+                            felt = uiPrefs.feltTheme,
+                            cardBack = uiPrefs.cardBackPattern,
+                            onThemeMode = { onUpdateUiPrefs(uiPrefs.copy(themeMode = it)) },
+                            onSkin = { onUpdateUiPrefs(uiPrefs.copy(preferredSkin = it)) },
+                            onFelt = { onUpdateUiPrefs(uiPrefs.copy(feltTheme = it)) },
+                            onCardBack = { onUpdateUiPrefs(uiPrefs.copy(cardBackPattern = it)) }
+                        )
+                    }
+                }
+
+                // Pace, help and feedback while a game is on
+                item(key = "at-the-table") {
+                    SettingsGroup(
+                        title = GameplayLocalization.settings("atTheTable", activeLocale.code),
+                        icon = AppIcons.GridView
+                    ) {
+                        AiPaceField(paceMs = uiPrefs.aiPaceMs, onSelect = { onUpdateUiPrefs(uiPrefs.copy(aiPaceMs = it)) })
+                        AccessibleSwitchRow(
+                            title = GameplayLocalization.settings("cardPointOverlay", activeLocale.code),
+                            subtitle = GameplayLocalization.settings("cardPointOverlaySub", activeLocale.code),
+                            checked = uiPrefs.learnerOverlay.showCardPointValues,
+                            onCheckedChange = {
+                                onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showCardPointValues = it)))
+                            }
+                        )
+                        AccessibleSwitchRow(
+                            title = GameplayLocalization.settings("hanafudaOverlay", activeLocale.code),
+                            subtitle = GameplayLocalization.settings("hanafudaOverlaySub", activeLocale.code),
+                            checked = uiPrefs.learnerOverlay.showHanafudaMonthAndTier,
+                            onCheckedChange = {
+                                onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showHanafudaMonthAndTier = it)))
+                            }
+                        )
+                        AccessibleSwitchRow(
+                            title = GameplayLocalization.settings("liveHandPreview", activeLocale.code),
+                            subtitle = GameplayLocalization.settings("liveHandPreviewSub", activeLocale.code),
+                            checked = uiPrefs.learnerOverlay.showHandRankHelper,
+                            onCheckedChange = {
+                                onUpdateUiPrefs(uiPrefs.copy(learnerOverlay = uiPrefs.learnerOverlay.copy(showHandRankHelper = it)))
+                            }
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccessibleSwitchRow(
+                            title = strings.tableSoundEffects,
+                            subtitle = GameplayLocalization.settings("soundSub", activeLocale.code),
+                            checked = uiPrefs.soundEnabled,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(soundEnabled = it)) }
+                        )
+                        AccessibleSwitchRow(
+                            title = strings.hapticFeedback,
+                            subtitle = GameplayLocalization.settings("hapticSub", activeLocale.code),
+                            checked = uiPrefs.hapticsEnabled,
+                            onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(hapticsEnabled = it)) }
+                        )
+                    }
+                }
+
+                // Privacy, Security & Discovery Settings (off by default)
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = cardBorderStroke()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SectionHeading(text = "Privacy, Security & Discovery")
+                            AccessibleSwitchRow(
+                                title = "Auto-scan Wi-Fi & Bluetooth",
+                                subtitle = "Automatically scan local Wi-Fi and Bluetooth for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
+                                checked = networkSettings.autoScanWifiAndBluetooth,
+                                onCheckedChange = { enable ->
+                                    if (!enable) {
+                                        discoveryPermissionNotice = null
+                                        onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
+                                    } else {
+                                        permissionGate.runWithPermissions(
+                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(),
+                                            onDenied = { missing ->
+                                                val desc = AppPermissions.describeMissingPermissions(missing)
+                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning Wi-Fi & Bluetooth."
+                                                onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
+                                            },
+                                            onGranted = {
+                                                discoveryPermissionNotice = null
+                                                onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = true))
+                                            }
+                                        )
+                                    }
+                                }
+                            )
+                            AccessibleSwitchRow(
+                                title = "Auto-refresh online public rooms",
+                                subtitle = "Automatically query the relay server for public rooms when opening Lobbies. Off by default for strict zero-network privacy.",
+                                checked = networkSettings.autoRefreshOnlineRooms,
+                                onCheckedChange = { enable ->
+                                    onUpdateNetworkSettings(networkSettings.copy(autoRefreshOnlineRooms = enable))
+                                }
+                            )
+                            AccessibleSwitchRow(
+                                title = "Screen privacy (block screenshots & Recents)",
+                                subtitle = "Prevents Android screenshots, screen recording, and app-switcher thumbnails — ideal for Pass-and-Play and Split-Table.",
+                                checked = uiPrefs.screenPrivacyEnabled,
+                                onCheckedChange = { enable ->
+                                    onUpdateUiPrefs(uiPrefs.copy(screenPrivacyEnabled = enable))
+                                }
+                            )
+                            discoveryPermissionNotice?.let { notice ->
+                                Text(
+                                    text = notice,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                )
+                            }
+                            HorizontalDivider()
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = { showRotateKeyConfirm = true },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) {
+                                    Text("Rotate Local Identity Key")
+                                }
+                                OutlinedButton(
+                                    onClick = { showEraseDataConfirm = true },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) {
+                                    Text("Erase All Local Data", color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                            privacyActionNotice?.let { notice ->
+                                Text(
+                                    text = notice,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Custom Signaling & TURN Server Settings
+                item {
+                    ExpandableSettingsGroup(title = strings.signalingAndTurn, icon = AppIcons.Wifi) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedTextField(
+                                value = signalingUrl,
+                                onValueChange = {
+                                    signalingUrl = it
+                                    networkSavedNotice = null
+                                },
+                                label = { Text(GameplayLocalization.settings("signalingUrlLabel", activeLocale.code)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (NetworkSettings.isInsecureRemoteRelayUrl(signalingUrl)) {
+                                Text(
+                                    text = "Warning: Unencrypted ws:// / http:// URLs to remote internet hosts are blocked by Android Network Security Config and expose room metadata. Use wss:// instead.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            OutlinedTextField(
+                                value = turnUrl,
+                                onValueChange = {
+                                    turnUrl = it
+                                    networkSavedNotice = null
+                                },
+                                label = { Text(GameplayLocalization.settings("turnRelayUrlLabel", activeLocale.code)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Button(
+                                    onClick = {
+                                        onUpdateNetworkSettings(networkSettings.copy(signalingServerUrl = signalingUrl, turnUrl = turnUrl))
+                                        networkSavedNotice = GameplayLocalization.settings("networkSaved", activeLocale.code)
+                                    },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) { Text(strings.saveSettings) }
+                                networkSavedNotice?.let { notice ->
+                                    Text(
+                                        text = notice,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                    )
+                                }
                             }
                         }
                     }
@@ -2725,10 +2149,7 @@ fun ProfileStatsAndSettingsScreen(
                                         reg.id,
                                         activeLocale.code
                                     )
-                                    AssistChip(
-                                        onClick = {},
-                                        label = { Text("$label ${reg.playedCount}/${reg.totalCount}") }
-                                    )
+                                    MetadataPill(text = "$label ${reg.playedCount}/${reg.totalCount}")
                                 }
                             }
 
@@ -2828,152 +2249,6 @@ fun ProfileStatsAndSettingsScreen(
                                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                         ) { Text(strings.replay) }
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Privacy, Security & Discovery Settings (off by default)
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = "Privacy, Security & Discovery")
-                            AccessibleSwitchRow(
-                                title = "Auto-scan Wi-Fi & Bluetooth",
-                                subtitle = "Automatically scan local Wi-Fi and Bluetooth for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
-                                checked = networkSettings.autoScanWifiAndBluetooth,
-                                onCheckedChange = { enable ->
-                                    if (!enable) {
-                                        discoveryPermissionNotice = null
-                                        onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
-                                    } else {
-                                        permissionGate.runWithPermissions(
-                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(),
-                                            onDenied = { missing ->
-                                                val desc = AppPermissions.describeMissingPermissions(missing)
-                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning Wi-Fi & Bluetooth."
-                                                onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
-                                            },
-                                            onGranted = {
-                                                discoveryPermissionNotice = null
-                                                onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = true))
-                                            }
-                                        )
-                                    }
-                                }
-                            )
-                            AccessibleSwitchRow(
-                                title = "Auto-refresh online public rooms",
-                                subtitle = "Automatically query the relay server for public rooms when opening Lobbies. Off by default for strict zero-network privacy.",
-                                checked = networkSettings.autoRefreshOnlineRooms,
-                                onCheckedChange = { enable ->
-                                    onUpdateNetworkSettings(networkSettings.copy(autoRefreshOnlineRooms = enable))
-                                }
-                            )
-                            AccessibleSwitchRow(
-                                title = "Screen privacy (block screenshots & Recents)",
-                                subtitle = "Prevents Android screenshots, screen recording, and app-switcher thumbnails — ideal for Pass-and-Play and Split-Table.",
-                                checked = uiPrefs.screenPrivacyEnabled,
-                                onCheckedChange = { enable ->
-                                    onUpdateUiPrefs(uiPrefs.copy(screenPrivacyEnabled = enable))
-                                }
-                            )
-                            discoveryPermissionNotice?.let { notice ->
-                                Text(
-                                    text = notice,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                                )
-                            }
-                            HorizontalDivider()
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = { showRotateKeyConfirm = true },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                ) {
-                                    Text("Rotate Local Identity Key")
-                                }
-                                OutlinedButton(
-                                    onClick = { showEraseDataConfirm = true },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                ) {
-                                    Text("Erase All Local Data", color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                            privacyActionNotice?.let { notice ->
-                                Text(
-                                    text = notice,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Custom Signaling & TURN Server Settings
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = strings.signalingAndTurn)
-                            OutlinedTextField(
-                                value = signalingUrl,
-                                onValueChange = {
-                                    signalingUrl = it
-                                    networkSavedNotice = null
-                                },
-                                label = { Text(GameplayLocalization.settings("signalingUrlLabel", activeLocale.code)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            if (NetworkSettings.isInsecureRemoteRelayUrl(signalingUrl)) {
-                                Text(
-                                    text = "Warning: Unencrypted ws:// / http:// URLs to remote internet hosts are blocked by Android Network Security Config and expose room metadata. Use wss:// instead.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                            OutlinedTextField(
-                                value = turnUrl,
-                                onValueChange = {
-                                    turnUrl = it
-                                    networkSavedNotice = null
-                                },
-                                label = { Text(GameplayLocalization.settings("turnRelayUrlLabel", activeLocale.code)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Button(
-                                    onClick = {
-                                        onUpdateNetworkSettings(networkSettings.copy(signalingServerUrl = signalingUrl, turnUrl = turnUrl))
-                                        networkSavedNotice = GameplayLocalization.settings("networkSaved", activeLocale.code)
-                                    },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                ) { Text(strings.saveSettings) }
-                                networkSavedNotice?.let { notice ->
-                                    Text(
-                                        text = notice,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                                    )
                                 }
                             }
                         }

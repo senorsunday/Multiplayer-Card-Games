@@ -69,6 +69,12 @@
     "ULTRASONIC_AUDIO": "Módem de audio / ultrasonido"
   },
   "settings": {
+    "maxAccessibility": "Accesibilidad máxima",
+    "maxAccessibilitySub": "Activa a la vez el alto contraste, la reducción de movimiento y las descripciones escritas.",
+    "showDescriptions": "Mostrar siempre las descripciones",
+    "showDescriptionsSub": "Escribe la explicación debajo de cada ajuste en lugar de dejarla tras un botón de información.",
+    "appearanceGroup": "Apariencia",
+    "atTheTable": "En la mesa",
     "themeSystem": "Predeterminado del sistema",
     "themeDark": "Tapete oscuro",
     "themeLight": "Lino claro",
@@ -412,6 +418,16 @@
     "contractTrix": "Trix"
   },
   "ui": {
+    "connectionLabel": "Conexión",
+    "suitsLabel": "Palos",
+    "hintForFormat": "Ayuda: %s",
+    "aboutThisGame": "Sobre este juego",
+    "moreOptions": "Más opciones",
+    "changedCountFormat": "Cambios: %d",
+    "matchModeLabel": "Acceso y reglas",
+    "fewerPlayers": "Menos jugadores",
+    "morePlayers": "Más jugadores",
+    "tableOptions": "Opciones de la mesa",
     "adventurousTitle": "Barajas avanzadas y caos",
     "adventurousSubtitle": "Mezcla la mesa con barajas extra, otros mazos, cualquier combinación de palos (¡hasta los 17!) o jerarquía invertida.",
     "numberOfDecks": "Número de barajas",
@@ -493,7 +509,7 @@
     "regionLabel": "Región",
     "suggestedMinAge": "Edad mínima sugerida",
     "agesFormat": "Desde %s",
-    "vibeStepLabel": "3. Estilo",
+    "vibeStepLabel": "Estilo",
     "topPicksFormat": "Recomendados (%d)",
     "noVibeMatch": "Ningún juego coincide con esa combinación; prueba con más tiempo u otro estilo.",
     "anyDuration": "Cualquiera",

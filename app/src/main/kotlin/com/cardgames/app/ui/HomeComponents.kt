@@ -2,13 +2,10 @@ package com.cardgames.app.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -658,85 +655,39 @@ fun GameNightPickerSheet(
                 }
             }
 
-            item(key = "gn-steps") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    StepBadge(number = "1", label = strings.playersFilter, active = true)
-                    StepBadge(number = "2", label = strings.durationFilter, active = true)
-                    StepBadge(number = "3", label = pickerVibe.label, active = true)
-                }
-            }
-
             item(key = "gn-players") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "1. ${strings.playersFilter}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(2, 3, 4, 5, 6, 7, 8), key = { "gn-p-$it" }) { count ->
-                            FilterChip(
-                                selected = pickerPlayers == count,
-                                onClick = { pickerPlayers = count },
-                                label = { Text("$count") },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            )
-                        }
-                    }
-                }
+                NumberStepper(
+                    label = strings.playersFilter,
+                    value = pickerPlayers,
+                    range = 2..8,
+                    onChange = { pickerPlayers = it },
+                    decreaseLabel = GameplayLocalization.ui("fewerPlayers", activeLocale.code),
+                    increaseLabel = GameplayLocalization.ui("morePlayers", activeLocale.code)
+                )
             }
 
             item(key = "gn-time") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "2. ${strings.durationFilter}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    val anyLabel = GameplayLocalization.ui("anyDuration", activeLocale.code)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(
-                            listOf(10 to "<10m", 20 to "≤20m", 30 to "≤30m", 60 to "≤60m", 120 to anyLabel),
-                            key = { "gn-t-${it.first}" }
-                        ) { (mins, lbl) ->
-                            FilterChip(
-                                selected = pickerMaxMinutes == mins,
-                                onClick = { pickerMaxMinutes = mins },
-                                label = { Text(lbl) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            )
-                        }
-                    }
-                }
+                val anyLabel = GameplayLocalization.ui("anyDuration", activeLocale.code)
+                val limits = listOf(10 to "<10m", 20 to "≤20m", 30 to "≤30m", 60 to "≤60m", 120 to anyLabel)
+                ChoiceField(
+                    label = strings.durationFilter,
+                    options = limits.map { it.first },
+                    selected = pickerMaxMinutes,
+                    optionLabel = { mins -> limits.first { it.first == mins }.second },
+                    onSelect = { pickerMaxMinutes = it }
+                )
             }
 
             item(key = "gn-vibe") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = GameplayLocalization.ui("vibeStepLabel", activeLocale.code),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(GameNightVibe.entries, key = { "gn-v-${it.name}" }) { vibe ->
-                            FilterChip(
-                                selected = pickerVibe == vibe,
-                                onClick = { pickerVibe = vibe },
-                                label = { Text(GameplayLocalization.vibeTitle(vibe.name, activeLocale.code, vibe.label)) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            )
-                        }
-                    }
-                    Text(
-                        text = GameplayLocalization.vibeSubtitle(pickerVibe.name, activeLocale.code, pickerVibe.subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ChoiceField(
+                    label = GameplayLocalization.ui("vibeStepLabel", activeLocale.code),
+                    options = GameNightVibe.entries,
+                    selected = pickerVibe,
+                    optionLabel = { GameplayLocalization.vibeTitle(it.name, activeLocale.code, it.label) },
+                    optionDescription = { GameplayLocalization.vibeSubtitle(it.name, activeLocale.code, it.subtitle) },
+                    onSelect = { pickerVibe = it },
+                    description = GameplayLocalization.vibeSubtitle(pickerVibe.name, activeLocale.code, pickerVibe.subtitle)
+                )
             }
 
             item(key = "gn-divider") {
@@ -779,41 +730,6 @@ fun GameNightPickerSheet(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun StepBadge(number: String, label: String, active: Boolean) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(16.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = number,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    fontSize = 10.sp
-                )
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

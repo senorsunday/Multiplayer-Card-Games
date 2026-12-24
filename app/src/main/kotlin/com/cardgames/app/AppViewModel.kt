@@ -30,6 +30,7 @@ import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
+import com.cardgames.core.table.TableControls
 import com.cardgames.core.tutorial.TutorialSessionController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -2591,6 +2592,8 @@ class AppViewModel(
 
     fun toggleCardSelection(card: Card) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable
+        var controls = TableControls()
+        var hand = emptyList<Card>()
         if (active != null) {
             val loc = _uiState.value.effectiveLocale.code
             val localSeat = localSeatIndexFor(active.controller)
@@ -2605,10 +2608,11 @@ class AppViewModel(
                 }
                 return
             }
+            controls = TableControls.forGame(snap.preset, snap.ruleset)
+            hand = snap.handCards
         }
         _uiState.update { st ->
-            val next = if (card.id in st.selectedCardIds) st.selectedCardIds - card.id else st.selectedCardIds + card.id
-            st.copy(selectedCardIds = next, tableValidationMessage = null)
+            st.copy(selectedCardIds = controls.toggleSelection(st.selectedCardIds, card, hand), tableValidationMessage = null)
         }
     }
 

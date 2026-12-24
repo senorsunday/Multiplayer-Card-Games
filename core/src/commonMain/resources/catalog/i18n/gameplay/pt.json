@@ -69,6 +69,12 @@
     "ULTRASONIC_AUDIO": "Modem de áudio / ultrassom"
   },
   "settings": {
+    "maxAccessibility": "Acessibilidade máxima",
+    "maxAccessibilitySub": "Ativa em conjunto o alto contraste, a redução de movimento e as descrições escritas.",
+    "showDescriptions": "Mostrar sempre as descrições",
+    "showDescriptionsSub": "Escreve a explicação abaixo de cada configuração em vez de deixá-la atrás de um botão de informação.",
+    "appearanceGroup": "Aparência",
+    "atTheTable": "Na mesa",
     "themeSystem": "Padrão do sistema",
     "themeDark": "Feltro escuro",
     "themeLight": "Linho claro",
@@ -412,6 +418,16 @@
     "contractTrix": "Trix"
   },
   "ui": {
+    "connectionLabel": "Conexão",
+    "suitsLabel": "Naipes",
+    "hintForFormat": "Ajuda: %s",
+    "aboutThisGame": "Sobre este jogo",
+    "moreOptions": "Mais opções",
+    "changedCountFormat": "Alterações: %d",
+    "matchModeLabel": "Entrada e regras",
+    "fewerPlayers": "Menos jogadores",
+    "morePlayers": "Mais jogadores",
+    "tableOptions": "Opções da mesa",
     "adventurousTitle": "Baralhos avançados e caos",
     "adventurousSubtitle": "Misture baralhos extras, outros conjuntos, qualquer combinação de naipes (até os 17!) ou ordem invertida.",
     "numberOfDecks": "Número de baralhos",
@@ -493,7 +509,7 @@
     "regionLabel": "Região",
     "suggestedMinAge": "Idade mínima sugerida",
     "agesFormat": "A partir de %s",
-    "vibeStepLabel": "3. Clima",
+    "vibeStepLabel": "Clima",
     "topPicksFormat": "Principais escolhas (%d)",
     "noVibeMatch": "Nenhum jogo para essa combinação — tente mais tempo ou outro clima.",
     "anyDuration": "Qualquer",

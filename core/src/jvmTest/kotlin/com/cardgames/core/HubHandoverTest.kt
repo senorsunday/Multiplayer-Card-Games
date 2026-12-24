@@ -1,9 +1,10 @@
-package com.cardgames.core.multiplayer
+package com.cardgames.core
 
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
 import kotlin.test.Test
