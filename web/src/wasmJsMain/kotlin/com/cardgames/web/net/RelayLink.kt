@@ -7,6 +7,7 @@ import com.cardgames.core.model.PlayerProfile
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.platform.Digests
+import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
 import com.cardgames.web.Browser
@@ -37,6 +38,12 @@ class RelayLink(
     var hostPeerId: String = ""
         private set
     private var topology = "star"
+    /** How many times the room has changed Host, as far as this guest knows. */
+    private var hostTerm = 0
+    /** Everyone else in the room, whether or not a secure channel to them is ready. */
+    private val members = HashSet<String>()
+    /** Set once the Host sends a table: from then on the Match waits for its Hub. */
+    private var matchStarted = false
 
     private val peerKeys = HashMap<String, String>()
     private val peerPubs = HashMap<String, String>()
@@ -133,7 +140,8 @@ class RelayLink(
         if (keyPairId.isNotEmpty()) forgetKey(keyPairId)
         keyPairId = ""
         chunkBuffers.clear()
-        for (p in lost) listener.onPeerDisconnected(this, p)
+        members.clear()
+        for (p in lost) if (speaksForTable(p)) listener.onPeerDisconnected(this, p)
         if (!closed) {
             onError(if (code == 0) "Couldn't reach the relay" else "Relay connection closed ($code)")
             listener.onStatus(this, "Relay disconnected")
@@ -149,6 +157,7 @@ class RelayLink(
                 hostPeerId = JsonText.string(text, "hostId") ?: localPeerId
                 topology = JsonText.string(text, "topology") ?: "mesh"
                 val peers = JsonText.strings(text, "peers")
+                members += peers - localPeerId
                 roomReady(roomCode)
                 listener.onStatus(this, "Room $roomCode open")
                 val targets = if (topology == "star") listOf(hostPeerId) else peers
@@ -156,26 +165,34 @@ class RelayLink(
             }
             "peer_joined" -> {
                 val joined = JsonText.string(text, "peerId").orEmpty()
+                if (joined.isNotBlank() && joined != localPeerId) members += joined
                 if (joined.isNotBlank() && joined != localPeerId &&
                     (topology != "star" || localPeerId == hostPeerId || joined == hostPeerId)
                 ) initiateKeyExchange(joined)
             }
+            // The relay moved a star room's host seat: guests can reach only the new Host now.
+            "host_changed" -> {
+                val host = JsonText.string(text, "hostId").orEmpty()
+                members += JsonText.strings(text, "peers") - localPeerId
+                if (topology == "star" && host.isNotBlank() && host != localPeerId) {
+                    // During a Match the relay's word isn't enough: open the channel, then wait for the Hub's signed handoff.
+                    if (!matchStarted) followHost(host, hostTerm) else if (host !in connected) initiateKeyExchange(host)
+                }
+            }
             "peer_left" -> {
                 val left = JsonText.string(text, "peerId").orEmpty()
+                members -= left
                 peerEpoch[left] = (peerEpoch[left] ?: 0) + 1
                 peerKeys.remove(left)?.let { forgetKey(it) }; peerPubs.remove(left); sentKx.remove(left)
                 dropFragmentsFrom(left)
                 seenIds.remove(left); highestId.remove(left); safetyCodes.remove(left)
                 recvQueues.remove(left); recvBusy -= left
                 deriving.forget(left)
-                if (connected.remove(left)) listener.onPeerDisconnected(this, left)
+                if (connected.remove(left) && speaksForTable(left)) listener.onPeerDisconnected(this, left)
             }
             "relay", "ice" -> {
                 val from = JsonText.string(text, "peerId").orEmpty()
                 if (from.isBlank() || from == localPeerId) return
-                // A guest takes the table only from the host, whatever the room's topology: the relay lets
-                // mesh-room members reach each other, but no other member speaks for the table.
-                if (hostPeerId.isNotBlank() && localPeerId != hostPeerId && from != hostPeerId) return
                 val payload = JsonText.objectAt(text, "payload") ?: return
                 if (!JsonText.bool(payload, "mcg_relay")) return
                 when (JsonText.string(payload, "k")) {
@@ -237,7 +254,7 @@ class RelayLink(
             seenIds.remove(from); highestId.remove(from)
             safetyCodes[from] = safetyCode(localPeerId, localPub, from, remotePub)
             if (from !in sentKx) initiateKeyExchange(from)
-            if (connected.add(from)) listener.onPeerConnected(this, from)
+            if (connected.add(from) && speaksForTable(from)) listener.onPeerConnected(this, from)
             pendingOutbound.remove(from)?.forEach { enqueueSend(from, it) }
             // Frames that beat the key here (the peer finished deriving first) are authenticated now.
             held.forEach { onData(from, it) }
@@ -305,7 +322,7 @@ class RelayLink(
             recvBusy -= from
             if (plainStd.isNotEmpty() && recordId(from, msgId)) {
                 val bytes = kotlin.io.encoding.Base64.Default.decode(plainStd)
-                runCatching { TableMessageProtobufCodec.decode(bytes) }.getOrNull()?.let { listener.onMessage(this, from, it) }
+                runCatching { TableMessageProtobufCodec.decode(bytes) }.getOrNull()?.let { onTableMessage(from, it) }
             }
             pumpReceive(from)
         }
@@ -386,6 +403,40 @@ class RelayLink(
         chunkBuffers.entries.removeAll { now - it.value.startedMs > FRAGMENT_TTL_MS }
     }
 
+    /**
+     * A guest takes the table only from the host, whatever the room's topology: the relay lets mesh-room
+     * members reach each other, but no other member speaks for the table.
+     */
+    private fun speaksForTable(peer: String): Boolean =
+        hostPeerId.isBlank() || localPeerId == hostPeerId || peer == hostPeerId
+
+    private fun onTableMessage(from: String, message: TableMessage) {
+        if (message is TableMessage.HostMigration && localPeerId != hostPeerId) {
+            if (acceptsHost(from, message)) followHost(message.newHostPeerId, message.term)
+            return
+        }
+        if (!speaksForTable(from)) return
+        if (message is TableMessage.SeatView) matchStarted = true
+        listener.onMessage(this, from, message)
+    }
+
+    /** The Host's own word, its signed handoff, or (once the Host has left) whoever the others elected. */
+    private fun acceptsHost(from: String, message: TableMessage.HostMigration): Boolean {
+        if (message.newHostPeerId == localPeerId || message.newHostPeerId !in members) return false
+        if (message.term <= hostTerm || message.term > hostTerm.toLong() + MAX_HOST_TERM_JUMP) return false
+        if (message.grantedByPeerId == hostPeerId && HostHandoffAuth.verify(message, roomCode)) return true
+        // Once a Match has started, only its Hub's signed handoff moves the table.
+        return !matchStarted && (from == hostPeerId ||
+            (from == message.newHostPeerId && hostPeerId !in members))
+    }
+
+    private fun followHost(host: String, term: Int) {
+        hostTerm = term
+        if (host == hostPeerId) return
+        hostPeerId = host
+        if (host in connected) listener.onPeerConnected(this, host) else initiateKeyExchange(host)
+    }
+
     private fun toStd(bytes: ByteArray): String = kotlin.io.encoding.Base64.Default.encode(bytes)
 
     companion object {
@@ -393,6 +444,7 @@ class RelayLink(
         private const val CHUNK = 24 * 1024
         private const val MAX_FRAGMENTS = (2 * 1024 * 1024 + 4096 + CHUNK - 1) / CHUNK
         private const val REPLAY_WINDOW = 4096
+        private const val MAX_HOST_TERM_JUMP = 1024
         private const val MAX_PENDING_PER_PEER = 4
         private const val MAX_PENDING_BYTES = 6 * 1024 * 1024
         private const val FRAGMENT_TTL_MS = 30_000.0

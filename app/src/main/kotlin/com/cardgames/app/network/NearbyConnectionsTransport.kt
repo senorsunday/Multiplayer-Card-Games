@@ -340,5 +340,7 @@ class NearbyConnectionsTransport(
         disconnectListener = onPeerDisconnected
     }
 
+    override val guestsReachOnlyHost: Boolean get() = true
+
     override fun connectedPeerIds(): Set<String> = peerIdToEndpoint.keys.toSet()
 }

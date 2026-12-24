@@ -107,7 +107,24 @@ While a Seat is held, its turn timer stops and no AI moves for it. Every change 
 | A guest with a live connection | Their Seat is held for 60 seconds. After that an AI plays for them until the Seat is given back. |
 | Every human Player | The Match pauses. It never carries on with AI Players alone. |
 | The Hub, during a Match | The Match waits for the Hub to return. Only the Hub has the deal, so no guest can take over. |
-| The Hub, before a Match | On a table where all devices can reach each other, another Player's device becomes host. In a room where guests reach only the host, everyone waits for the host. |
+| The host, before a Match | In a room for a turn-based game with up to 10 Seats, another Player in the Android app becomes host. The first host gets the lobby back on returning, unless a Match has started. In every other lobby, everyone waits for the host. |
+
+### Changing the host
+
+A host who is still connected can pass the table to another Player. This works between Android apps in a room-code room. Browser Players can follow the table to its new host, but can't become host themselves.
+
+| When | How | What happens |
+| :--- | :--- | :--- |
+| Before a Match | Press **Change host** in the lobby | The chosen Player becomes host and you stay as a guest. Leaving the lobby also passes it on. |
+| During a Match | Open **Sync & Join Methods** and press **Change host** | The chosen Player's device takes over the Match and you keep your Seat. Leaving doesn't pass a Match on. |
+
+**Passing on a Match gives the new host's device everyone's cards.** The app warns you before it does this.
+
+You won't see the button when the table can't move:
+
+- The table uses Wi-Fi, Nearby or USB, or mixes several connections.
+- During a Match, someone at the table has an app too old to follow the change.
+- The game is real-time or has more than 10 Seats, and the relay hasn't been updated to support changing hosts. The public relay may not support it yet.
 
 ## Privacy and fair play
 

@@ -73,7 +73,7 @@ Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest`
 | [`android.yml`](../.github/workflows/android.yml) | Tests `core` and `app`, and builds a debug APK you can download from the run | The same |
 | [`pages.yml`](../.github/workflows/pages.yml) | Builds the website and checks that its files are there | Also publishes it to GitHub Pages |
 | [`desktop.yml`](../.github/workflows/desktop.yml) | Builds and opens the desktop apps, if `desktop/` changed | Nothing. Releases are started by hand or by a `v` tag. |
-| [`signaling-server.yml`](../.github/workflows/signaling-server.yml) | Tests and builds the relay, if it changed | Also publishes a Docker image |
+| [`signaling-server.yml`](../.github/workflows/signaling-server.yml) | Tests and builds the relay, if it changed | Also publishes a Docker image. GitHub currently refuses the upload, so this step fails. |
 
 ## Releasing the Android app
 

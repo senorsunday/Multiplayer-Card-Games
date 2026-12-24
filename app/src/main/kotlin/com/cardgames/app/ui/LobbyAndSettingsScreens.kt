@@ -56,6 +56,9 @@ fun LobbySetupScreen(
     roomState: MultiplayerRoomState = MultiplayerRoomState(),
     onHostP2pRoom: (Ruleset, PlayMode, Int, Boolean) -> Unit = { _, _, _, _ -> },
     onLeaveP2pRoom: () -> Unit = {},
+    /** Players the Host can hand the lobby to, as peer ID to name (empty hides the control). */
+    hostTransferTargets: Map<String, String> = emptyMap(),
+    onTransferHost: (String) -> Unit = {},
     onShareInviteText: (String) -> Unit = {},
     onSwitchPreset: ((String) -> Unit)? = null,
     onToggleFavorite: () -> Unit = {},
@@ -654,6 +657,17 @@ fun LobbySetupScreen(
                                                 icon = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Person
                                             )
                                         }
+                                    }
+                                }
+                                if (roomState.isActive) {
+                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
+                                    val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values
+                                    if (cannotVote.isNotEmpty()) {
+                                        Text(
+                                            text = GameplayLocalization.ui("cannotVoteHouseRulesFormat", activeLocale.code, cannotVote.joinToString(", ")),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                                 if (roomState.spectators.isNotEmpty()) {

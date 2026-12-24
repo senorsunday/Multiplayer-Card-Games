@@ -63,7 +63,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         }
         member.setConnectionLifecycleListener(
             onPeerDisconnected = { peer ->
-                if (members[kind] !== member) return@setConnectionLifecycleListener
+                if (members[kind] !== member || !member.confirmDeparture(peer)) return@setConnectionLifecycleListener
                 // Route changes and this decision happen under one lock, so a message that just moved the
                 // peer to another member can't be undone by the old link closing.
                 val gone = synchronized(routeLock) {
@@ -162,6 +162,10 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
     override fun setMessageListener(listener: (fromPeerId: String, message: TableMessage) -> Unit) {
         messageListener = listener
     }
+
+    override val guestsReachOnlyHost: Boolean get() = true
+
+    override fun roomMemberIds(): Set<String> = members.values.flatMapTo(linkedSetOf()) { it.roomMemberIds() }
 
     override fun connectedPeerIds(): Set<String> = members.values.flatMapTo(linkedSetOf()) { it.connectedPeerIds() }
 
