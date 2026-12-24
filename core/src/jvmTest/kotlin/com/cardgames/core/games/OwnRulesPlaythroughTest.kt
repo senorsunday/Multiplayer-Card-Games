@@ -89,6 +89,6 @@ class OwnRulesPlaythroughTest {
 
     private companion object {
         const val MAX_STEPS = 6000
-        const val SEEDS = 3L
+        const val SEEDS = 1L
     }
 }

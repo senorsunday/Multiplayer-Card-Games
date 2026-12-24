@@ -945,7 +945,6 @@ class TableMatchController(
         lastDealDeckSize = scaled.cards.size
         var shuffled = scaled.cards.shuffled(dealRng)
         val auditDealNumber = dealNumber
-        val dealerSeat = (dealNumber - 1) % n
         if (matchVictory != null) {
             for (s in seats) cumulativeScores[s.seatIndex] = 0
             spadesBagsByTeam[0] = 0
@@ -954,6 +953,8 @@ class TableMatchController(
             matchVictory = null
             dealNumber = explicitDealNumber ?: 1
         }
+        // After the reset above, so a rematch restored from a pause seats the same dealer.
+        val dealerSeat = (dealNumber - 1) % n
         dealStartSpadesBags = spadesBagsByTeam.toMap()
         dealStartGameCarry = gameCarry
         dealStartScores = seats.associate { it.seatIndex to (cumulativeScores[it.seatIndex] ?: 0) }

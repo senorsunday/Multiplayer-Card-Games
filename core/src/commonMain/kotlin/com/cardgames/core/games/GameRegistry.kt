@@ -27,6 +27,9 @@ object GameRegistry {
             putAll(raceGames)
             putAll(memoryGames)
             putAll(layoutGames)
+            putAll(potGames)
+            putAll(bankingGames)
+            putAll(vyingGames)
         }
     }
 
