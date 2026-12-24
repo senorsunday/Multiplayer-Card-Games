@@ -1,15 +1,35 @@
 name: Android & Core CI
 
+# Skips changes that can't affect the Android app or :core. Later patterns win, and a new folder
+# counts as a change until it's excluded here. GitHub ignores paths for tags, so releases always build.
 on:
   push:
     branches: [ main, 'feat/**' ]
     tags: [ 'v*' ]
+    paths: &android-paths
+      - '**'
+      - '!*.md'
+      - '!docs/**'
+      - 'docs/assets/suits/**'
+      - '!desktop/**'
+      - '!scripts/**'
+      - '!signaling-server/**'
+      - '!web/**'
+      - 'web/build.gradle.kts'
+      - '!.github/**'
+      - '.github/workflows/android.yml'
   pull_request:
     branches: [ main, 'feat/**' ]
+    paths: *android-paths
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A newer push to a pull request replaces its older run. Pushes to branches and tags always finish.
+concurrency:
+  group: android-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
