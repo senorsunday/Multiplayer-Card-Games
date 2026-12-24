@@ -116,11 +116,20 @@ jobs:
           CSC_FOR_PULL_REQUEST: true
         run: npm run dist -- ${VERSION:+-c.extraMetadata.version="$VERSION"}
 
-      - name: Install the .deb
+      - name: Install the .deb from an apt repository made with a throwaway key
         if: matrix.system == 'linux'
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb ./dist/Multiplayer-Card-Games-linux-x64.deb
+          sudo apt-get install -y xvfb apt-utils
+          repo=$(mktemp -d); keys=$(mktemp -d)
+          cp dist/Multiplayer-Card-Games-linux-x64.deb "$repo/"
+          GNUPGHOME=$keys gpg --batch --passphrase '' --quick-generate-key "CI test" ed25519 sign never
+          APT_SIGNING_KEY="$(GNUPGHOME=$keys gpg --armor --export-secret-keys)" scripts/make-apt-repository.sh "$repo"
+          chmod -R a+rX "$repo"
+          echo "deb [arch=amd64 signed-by=$repo/multiplayer-card-games.asc] file://$repo /" | sudo tee /etc/apt/sources.list.d/multiplayer-card-games.list
+          sudo apt-get update
+          sudo apt-get install -y multiplayer-card-games
 
       - name: Open the app and check the game loads
         env:
@@ -148,18 +157,92 @@ jobs:
           path: desktop/dist/screenshot.png
           if-no-files-found: error
 
+  snap:
+    needs: site
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci
+
+      - name: Set up snapcraft and LXD
+        run: |
+          set -euo pipefail
+          sudo snap install snapcraft --classic
+          snap list lxd >/dev/null 2>&1 || sudo snap install lxd
+          sudo lxd init --auto
+          sudo chmod a+rw /var/snap/lxd/common/lxd/unix.socket
+          # Docker's firewall rules on the runner cut LXD containers off from the network.
+          sudo iptables -P FORWARD ACCEPT
+
+      - name: Build the snap
+        env:
+          VERSION: ${{ needs.site.outputs.version }}
+        run: npm run dist -- --linux snap ${VERSION:+-c.extraMetadata.version="$VERSION"}
+
+      - name: Install the snap and check the game loads
+        run: |
+          set -euo pipefail
+          sudo snap install --dangerous dist/Multiplayer-Card-Games-linux-x64.snap
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          # A snap can't read the access file xvfb-run makes in /tmp, so start an open display.
+          Xvfb :99 -ac -screen 0 1280x960x24 &
+          sleep 2
+          DISPLAY=:99 node scripts/smoke-test.js /snap/bin/multiplayer-card-games
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap
+          path: desktop/dist/Multiplayer-Card-Games-linux-x64.snap
+          if-no-files-found: error
+
   release:
     if: needs.site.outputs.version != ''
-    needs: [ site, package ]
+    needs: [ site, package, snap ]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           pattern: desktop-*
           path: files
           merge-multiple: true
+
+      # Lets Ubuntu and Debian update the game with apt. Without the key the release has only the plain .deb.
+      - name: Make the apt repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir apt
+          if [ -z "$APT_SIGNING_KEY" ]; then
+            echo "::warning::No APT_SIGNING_KEY secret, so this release can't be installed or updated through apt."
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y apt-utils
+          cp files/Multiplayer-Card-Games-linux-x64.deb apt/
+          desktop/scripts/make-apt-repository.sh apt
+          rm apt/*.deb
 
       - name: Create the GitHub release
         env:
@@ -174,5 +257,27 @@ jobs:
             test -s "Multiplayer-Card-Games-$f" || { echo "::error::missing $f"; exit 1; }
           done
           sha256sum Multiplayer-Card-Games-* > SHA256SUMS.txt
-          gh release create "v$VERSION" Multiplayer-Card-Games-* SHA256SUMS.txt \
+          shopt -s nullglob
+          gh release create "v$VERSION" Multiplayer-Card-Games-* SHA256SUMS.txt ../apt/* \
             --target "$GITHUB_SHA" --title "Multiplayer Card Games $VERSION" --generate-notes
+
+  snap-store:
+    if: needs.site.outputs.version != ''
+    needs: [ site, release ]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: snap
+
+      - name: Publish to the Snap Store
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::warning::No SNAPCRAFT_STORE_CREDENTIALS secret, so this version isn't in the Snap Store."
+            exit 0
+          fi
+          sudo snap install snapcraft --classic
+          snapcraft upload --release=stable Multiplayer-Card-Games-linux-x64.snap
