@@ -3,7 +3,7 @@
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, mimeType, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('./site');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
@@ -23,7 +23,8 @@ async function serveSite(request) {
   const file = siteFile(SITE_ROOT, request.url);
   if (!file) return new Response('Not part of the game', { status: 403 });
   try {
-    return new Response(await fs.readFile(file), { headers: { 'content-type': mimeType(file) } });
+    const body = await fs.readFile(file);
+    return new Response(isGamePage(request.url) ? withDrawingRecovery(body.toString('utf8')) : body, { headers: { 'content-type': mimeType(file) } });
   } catch {
     return new Response('Not found', { status: 404 });
   }
@@ -81,12 +82,6 @@ if (!app.requestSingleInstanceLock()) {
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
-  });
-
-  // When the graphics process stops (a driver crash, or Chromium switching to software drawing just
-  // after start), the page loses its canvas for good and stays blank. Loading it again brings it back.
-  app.on('child-process-gone', (_event, details) => {
-    if (details.type === 'GPU' && details.reason !== 'clean-exit' && mainWindow) mainWindow.webContents.reload();
   });
 
   app.on('web-contents-created', (_event, contents) => {
