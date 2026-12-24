@@ -170,7 +170,7 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
             val sum = (0 until n).filter { it != w }.sumOf { load(it) }
             points[w] = sum
             points[by] = -sum
-            log("winsHand", listOf(SeatRef(w)), sum)
+            log("winsHandFor", listOf(SeatRef(w)), sum)
             over = true
         } else finish(if (by >= 0) by else (0 until n).minBy { load(it) }, 1)
     }
@@ -193,7 +193,7 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
             for (x in 0 until n) points[x] -= if (s.dealNumber == 1) 2 else 1
             if (streak >= 2) { points[w] += jack; log("winsPot", SeatRef(w), jack); jack = 0 }
             pot = listOf(jack, w, if (jack == 0) 0 else streak)
-            log("winsHand", listOf(SeatRef(w)), base)
+            log("winsHandFor", listOf(SeatRef(w)), base)
             return
         }
         for (x in 0 until n) if (x != w) {
@@ -204,7 +204,7 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
             points[w] += pay
             if (kind == OpenKind.HOOLA) points[x] -= pay
         }
-        log("winsHand", listOf(SeatRef(w)), points[w])
+        log("winsHandFor", listOf(SeatRef(w)), points[w])
     }
 
     override fun carryOut() = if (tong) pot.joinToString(",") else ""

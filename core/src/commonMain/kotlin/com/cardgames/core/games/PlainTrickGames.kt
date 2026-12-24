@@ -186,7 +186,7 @@ class QuotaGame(s: GameSetup, private val indian: Boolean) : TrickGame(s) {
     override fun options(seat: Int): List<Opt> = when (stage) {
         "TRUMP" -> plainSuits.map { Opt("TRUMP:$it", Msg("trumpsAre", SuitRef(it))) } + if (!indian) listOf(Opt("TRUMP:NONE", Msg("noTrump"))) else emptyList()
         "TAX" -> debt.indices.filter { debt[it] < 0 }.flatMap { x -> if (indian) listOf(Opt("PULL:$x", Msg("pullFrom", SeatRef(x)))) else hands[seat].map { c -> Opt("SWAP:$x:${c.id}", Msg("giveCardTo", c, SeatRef(x)), listOf(c), button = false) } }
-        "RETURN" -> hands[seat].map { Opt("GIVE:${it.id}", Msg("giveCard", it), listOf(it), button = false) }
+        "RETURN" -> hands[seat].map { Opt("GIVE:${it.id}", Msg("giveAway", it), listOf(it), button = false) }
         "BURY" -> listOf(bury(hands[seat].sortedBy { it.rank + if (it.suit == trumps) 20 else 0 }.take(4), true))
         else -> cardOpts(seat)
     }
@@ -492,7 +492,7 @@ class EcarteGame(s: GameSetup) : TrickGame(s) {
         val w = if (tricks[0] >= 3) 0 else 1
         val k = if (tricks[w] == 5) 2 else if (bold == 1 - w) 2 else 1
         points[w] += k
-        log("scoresFor", SeatRef(w), k, Msg(if (tricks[w] == 5) "vole" else if (k == 2) "refusedExchange" else "mostTricks"))
+        log("scoresFor", SeatRef(w), k, Msg(if (tricks[w] == 5) "voleWhy" else if (k == 2) "refusedWhy" else "mostTricksWhy"))
     }
 
     override fun status(viewer: Int) = if (stage == "PLAY") Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!)) else Msg("exchangeStatus", SeatRef(turn))
@@ -691,7 +691,7 @@ class NapGame(s: GameSetup, private val kind: Kind) : TrickGame(s) {
         val pay = when (ladder[level]) { "M" -> 3; "5" -> if (lost) 5 else 10; "W" -> 10; "B" -> if (lost) 20 else 10; else -> need } * if (garnet && lost) 2 else 1
         for (x in 0 until n) if (x != man) { points[x] += if (lost) pay else -pay; points[man] += if (lost) -pay else pay }
         log(if (lost) "failsContract" else "makesContract", SeatRef(man), got, need)
-        if (kind == Kind.PEEP && need == 5) if (lost) { points[man] -= pool; pool *= 2 } else { points[man] += pool; log("winsPool", SeatRef(man), pool); pool = 0 }
+        if (kind == Kind.PEEP && need == 5) if (lost) { points[man] -= pool; pool *= 2 } else { points[man] += pool; log("winsPot", SeatRef(man), pool); pool = 0 }
     }
 
     override fun carryOut() = "$pool"

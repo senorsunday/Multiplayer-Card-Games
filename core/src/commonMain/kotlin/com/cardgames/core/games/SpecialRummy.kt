@@ -322,7 +322,7 @@ class MarriageGame(s: GameSetup) : RummyBase(s) {
         }
         return buildList {
             if (!seen[seat]) {
-                if (entry(h) != null) add(Opt("SHOW", Msg("showThree"), strong = true))
+                if (entry(h) != null) add(Opt("SHOW", Msg("showPure"), strong = true))
                 if (doubles(h) >= 7) add(Opt("SEVEN", Msg("showSeven"), strong = true))
             }
             for (c in h) {

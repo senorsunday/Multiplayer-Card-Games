@@ -72,7 +72,7 @@ class MarjapussiGame(s: GameSetup) : TrickGame(s) {
             "GIVE" -> {
                 take(seat, opt.cards)
                 hands[mate(seat)] += opt.cards
-                log("passesCards", SeatRef(seat), opt.cards.size)
+                log("passesOn", SeatRef(seat), opt.cards.size)
                 if (stage == "GIVE") { stage = "RAISE"; turn = bidder } else { stage = "PLAY"; turn = bidder }
             }
             "CALL" -> { bid = arg.toInt(); log("contractIsPoints", SeatRef(seat), bid); stage = "RETURN" }

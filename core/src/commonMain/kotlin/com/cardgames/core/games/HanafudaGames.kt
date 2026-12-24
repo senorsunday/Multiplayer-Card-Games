@@ -295,7 +295,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
 
     private fun settle(x: Int) {
         over = true
-        if (koi) { points[x] = worthNow(x); log("winsHand", listOf(SeatRef(x)), points[x]); return finishMatch() }
+        if (koi) { points[x] = worthNow(x); log("winsHandFor", listOf(SeatRef(x)), points[x]); return finishMatch() }
         val base = score(x) + minOf(called[x], 2)
         var times = factor
         repeat(shakes[x]) { times *= 2 }
@@ -315,7 +315,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
         val rash = (0 until n).filter { it != x && called[it] > 0 }
         if (n > 2 && rash.size == 1) { val all = due.sum(); due.fill(0); due[rash[0]] = all; log("goPenalty", SeatRef(rash[0])) }
         for (y in 0 until n) { points[y] -= due[y]; points[x] += due[y] }
-        log("winsHand", listOf(SeatRef(x)), due.sum())
+        log("winsHandFor", listOf(SeatRef(x)), due.sum())
         finishMatch()
     }
 

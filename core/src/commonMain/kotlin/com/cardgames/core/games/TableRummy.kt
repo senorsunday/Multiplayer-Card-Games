@@ -283,7 +283,7 @@ class TonkGame(s: GameSetup) : RummyBase(s) {
     }
     /** Every card gone without a discard. */
     private fun tonk(x: Int) { log("tonk", SeatRef(x)); pay(x, 2) }
-    private fun pay(w: Int, k: Int) { for (x in 0 until n) if (x != w) { points[x] -= k; points[w] += k }; log("winsHand", listOf(SeatRef(w)), k); over = true }
+    private fun pay(w: Int, k: Int) { for (x in 0 until n) if (x != w) { points[x] -= k; points[w] += k }; log("winsHandFor", listOf(SeatRef(w)), k); over = true }
 
     override fun status(viewer: Int) = Msg("handTotalStatus", SeatRef(turn), load(viewer))
     override fun rows(viewer: Int) = spreads.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }

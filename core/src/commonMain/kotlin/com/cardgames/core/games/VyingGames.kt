@@ -324,7 +324,7 @@ class LeTrucGame(s: GameSetup) : TableGame(s) {
         // The whole-game stake is only worth what the winner still needs.
         val k = minOf(worth, need - score(sd))
         for (x in 0 until n) if (side[x] == sd) points[x] = k
-        log("winsHand", (0 until n).filter { side[it] == sd }.map { SeatRef(it) }, k)
+        log("winsHandFor", (0 until n).filter { side[it] == sd }.map { SeatRef(it) }, k)
         over = true
     }
 

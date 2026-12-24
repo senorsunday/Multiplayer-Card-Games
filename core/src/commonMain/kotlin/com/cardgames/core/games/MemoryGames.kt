@@ -91,9 +91,9 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
                 add(Opt("SKIP", Msg("skip")))
             }
             Step.KING_SWAP -> { own("MINE", "swapAway"); add(Opt("SKIP", Msg("skip"))) }
-            Step.GIVE -> own("GIVE", "giveCard")
+            Step.GIVE -> own("GIVE", "giveAway")
         }
-        if (step == Step.GIVE && seat == turn && seat != mover) own("GIVE", "giveCard")
+        if (step == Step.GIVE && seat == turn && seat != mover) own("GIVE", "giveAway")
         if (step == Step.DRAW && snapOpen && seat != caller) {
             own("SNAP", "snapCard")
             for (x in 0 until n) if (x != seat && x != caller) for (i in slots(x)) if (row[x][i]!!.id in seen[seat]) add(Opt("STEAL:$x:$i", Msg("snapTheirs", SeatRef(x), i + 1)))

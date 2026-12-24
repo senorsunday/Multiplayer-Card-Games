@@ -122,7 +122,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
         choice = i
         val t = menu[i]
         terms = t
-        log("contractIs", SeatRef(declarer), Msg("term_${t.id}"))
+        log("contractNamed", SeatRef(declarer), Msg("term_${t.id}"))
         start = if (kind == CycleKind.RENTZ) when (n) { 3 -> 12; 4 -> 11; 5 -> 10; else -> 9 } else 11
         turn = declarer
         step = when {

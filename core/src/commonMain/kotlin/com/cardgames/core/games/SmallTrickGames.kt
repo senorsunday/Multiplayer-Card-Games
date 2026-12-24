@@ -447,7 +447,7 @@ class ToepenGame(s: GameSetup) : TrickGame(s) {
                     trick.removeAll { it.first == seat && trick.size > 1 && trick[0].first != seat }
                 }
                 val up = (0 until n).filter { !folded[it] }
-                if (up.size == 1) { log("winsHand", listOf(SeatRef(up[0])), 0); return settle() }
+                if (up.size == 1) { log("winsHand", listOf(SeatRef(up[0]))); return settle() }
                 if (answering.isNotEmpty()) { turn = answering[0]; return }
                 turn = if (folded[back]) nextSeat(back) { plays(it) } else back
                 // Nobody left to play to this trick after the folds.
@@ -476,7 +476,7 @@ class ToepenGame(s: GameSetup) : TrickGame(s) {
         turn = w
         if (hands[w].isNotEmpty()) return
         for (x in 0 until n) if (!folded[x] && x != w) points[x] += stake
-        log("winsHand", listOf(SeatRef(w)), stake)
+        log("winsHandFor", listOf(SeatRef(w)), stake)
         settle()
     }
 
@@ -538,7 +538,7 @@ class StockAllFoursGame(s: GameSetup, private val open: Boolean) : TrickGame(s) 
         val goal = target
         for ((x, key) in awards) {
             points[x]++
-            log("scoresFor", SeatRef(x), Msg(key))
+            log("scoresFor", SeatRef(x), 1, Msg(key))
             if (goal != null && champion == null && s.scores[x] + points[x] >= goal) champion = x
         }
         over = true

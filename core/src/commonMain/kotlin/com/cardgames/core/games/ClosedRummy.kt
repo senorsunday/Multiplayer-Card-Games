@@ -143,7 +143,7 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
                 points[seat] = if (played[seat] == 0) 20 else 40
                 log("drops", SeatRef(seat), points[seat])
                 val left = liveSeats.filter { !dropped[it] }
-                if (left.size == 1) { over = true; log("winsHand", listOf(SeatRef(left[0])), 0) } else turn = nextSeat(seat) { inPlay(it) && !dropped[it] }
+                if (left.size == 1) { over = true; log("winsHand", listOf(SeatRef(left[0]))) } else turn = nextSeat(seat) { inPlay(it) && !dropped[it] }
             }
             "BIG" -> { log("showsAll", SeatRef(seat)); knocker = seat; settle(null) }
             "CLOSE" -> { val c = opt.cards[0]; take(seat, listOf(c)); knocker = seat; log("closes", SeatRef(seat), layout(hands[seat]).dead); settle(c) }
@@ -220,9 +220,9 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
                 // The winner is paid the worth of their own hand by everybody.
                 val v = hands[k].sumOf { if (it.rank == 14) 1 else cost(it) }
                 for (x in others) { points[x] -= v; points[k] += v }
-                log("winsHand", listOf(SeatRef(k)), points[k])
+                log("winsHandFor", listOf(SeatRef(k)), points[k])
             }
-            ClosedKind.INDIAN -> { for (x in others) points[x] = layout(hands[x]).dead; log("winsHand", listOf(SeatRef(k)), 0) }
+            ClosedKind.INDIAN -> { for (x in others) points[x] = layout(hands[x]).dead; log("winsHand", listOf(SeatRef(k))) }
             ClosedKind.HAND -> {
                 val joker = thrown?.suit == "JOKER"
                 val colour = hands[k].filter { it.suit != "JOKER" }.map { isRed(it) }.distinct().size == 1

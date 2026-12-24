@@ -241,7 +241,7 @@ class GameText(private val locale: String, private val seatName: (Int) -> String
         is RankRef -> rankLabel(a.rank)
         is Card -> cardLabel(a)
         is Msg -> render(a)
-        is List<*> -> a.joinToString(" ") { if (it == null) "" else arg(it).toString() }
+        is List<*> -> a.joinToString(if (a.all { it is Card || it is String }) " " else ", ") { if (it == null) "" else arg(it).toString() }
         is Int, is Long, is String -> a
         else -> a.toString()
     }

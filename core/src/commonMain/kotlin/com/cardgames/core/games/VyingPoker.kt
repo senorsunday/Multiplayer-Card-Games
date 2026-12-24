@@ -582,7 +582,7 @@ class TrucoGame(s: GameSetup) : TableGame(s) {
         }
     }
 
-    private fun endHand(sd: Int, k: Int) { if (!score(sd, k, "winsHand")) nextDuel() }
+    private fun endHand(sd: Int, k: Int) { if (!score(sd, k, "winsHandFor")) nextDuel() }
 
     override val target: Int? get() = need
     override fun mayAct(seat: Int) = seat == turn

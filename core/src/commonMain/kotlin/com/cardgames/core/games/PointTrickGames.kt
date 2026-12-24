@@ -680,7 +680,7 @@ class PiquetGame(s: GameSetup) : TrickGame(s) {
         mark(winner, 1)
         over = true
         val w = if (tricks[0] > tricks[1]) 0 else if (tricks[1] > tricks[0]) 1 else -1
-        if (w >= 0) { val k = if (tricks[w] == 12) 40 else 10; points[w] += k; log("scoresFor", SeatRef(w), k, Msg(if (k == 40) "capot" else "mostTricks")) }
+        if (w >= 0) { val k = if (tricks[w] == 12) 40 else 10; points[w] += k; log("scoresFor", SeatRef(w), k, Msg(if (k == 40) "capot" else "mostTricksWhy")) }
         val deals = rule("dealsPerMatch", 6)
         if (deals > 0 && s.dealNumber >= deals) { val t = (0..1).map { s.scores[it] + points[it] }; champion = if (t[0] >= t[1]) 0 else 1 }
     }
