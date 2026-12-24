@@ -303,6 +303,34 @@ class AppViewModelAndMultiplayerTest {
     }
 
     @Test
+    fun goFishSelectsOneWholeRankAndAsksForIt() {
+        val tmpDir = Files.createTempDirectory("mcg_go_fish_select_test").toFile()
+        try {
+            val vm = AppViewModel(repository = LocalPersistenceRepository(tmpDir))
+            val goFish = vm.registry.getPreset("go-fish")!!
+            val seats = listOf(
+                Seat(0, vm.uiState.value.profile.publicKeyHex, "You", isAi = false),
+                Seat(1, "ai-1", "Bot 1", isAi = true),
+                Seat(2, "ai-2", "Bot 2", isAi = true)
+            )
+            vm.startMatch(goFish, goFish.defaultRuleset, PlayMode.SOLO_AI, seats)
+            val controller = (vm.uiState.value.screen as AppScreen.ActiveTable).controller
+            val hand = controller.snapshot(0).handCards
+            val byRank = hand.groupBy({ it.rank }, { it.id }).mapValues { it.value.toSet() }
+            for (card in hand) {
+                vm.toggleCardSelection(card)
+                val expected = byRank.getValue(card.rank)
+                if (vm.uiState.value.selectedCardIds.isEmpty()) vm.toggleCardSelection(card)
+                assertEquals("only the tapped rank is selected", expected, vm.uiState.value.selectedCardIds)
+            }
+            assertTrue(vm.playSelectedCards())
+            assertTrue(controller.snapshot(0).actionButtons.any { it.id.endsWith(":${hand.last().rank}") })
+        } finally {
+            tmpDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun appViewModelSurfacesValidationMessageAndPauseEvictionWarning() {
         val tmpDir = Files.createTempDirectory("mcg_val_evict_test").toFile()
         try {
