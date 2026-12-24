@@ -38,6 +38,8 @@ object GameRegistry {
             putAll(bidGames)
             putAll(nightGames)
             putAll(plainTrickGames)
+            putAll(exactBidGames)
+            putAll(auctionGames)
         }
     }
 
