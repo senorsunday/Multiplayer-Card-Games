@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -12,15 +11,10 @@ import (
 
 func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, srv)
 
 	// 1. Create a 2-seat PUBLIC Mesh room
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{
 		Type:     "create_room",
 		PeerID:   "mesh-host",
@@ -36,11 +30,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	}
 
 	// 2. First guest joins (room now has 2/2 peers)
-	guest1, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest1: %v", err)
-	}
-	defer func() { _ = guest1.Close() }()
+	guest1 := dial(t, addr)
 	sendJSON(t, guest1, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "mesh-g1"})
 	_ = readJSON(t, guest1)
 	_ = readJSON(t, host) // peer_joined
@@ -53,11 +43,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	}
 
 	// 4. A second guest trying to take the absent Mesh host's seat must be rejected as room full
-	guest2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest2: %v", err)
-	}
-	defer func() { _ = guest2.Close() }()
+	guest2 := dial(t, addr)
 	sendJSON(t, guest2, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "mesh-g2"})
 	rejected := readJSON(t, guest2)
 	if rejected.Type != "error" || !strings.Contains(rejected.Error, "room full") {
@@ -65,11 +51,7 @@ func TestMeshRoomReservesHostSlotAndReclaimRestoresPublicListing(t *testing.T) {
 	}
 
 	// 5. Authenticated host reclaims the Mesh room -> succeeds AND restores public listing in GET /rooms
-	host2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host2: %v", err)
-	}
-	defer func() { _ = host2.Close() }()
+	host2 := dial(t, addr)
 	sendJSON(t, host2, SignalEnvelope{
 		Type:      "join_room",
 		Room:      created.Room,

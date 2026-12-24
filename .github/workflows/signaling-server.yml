@@ -30,7 +30,9 @@ jobs:
 
       - name: Run Go race & WebSocket integration tests
         working-directory: signaling-server
-        run: go test -race -v ./...
+        run: |
+          go test -race -v -coverprofile=coverage.out ./...
+          { echo "### Signaling server test coverage"; go tool cover -func=coverage.out | tail -1; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build static Linux binary
         working-directory: signaling-server

@@ -16,6 +16,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 
 class SeatViewTest {
@@ -51,7 +53,7 @@ class SeatViewTest {
         assertTrue("checked $checked games", checked > 50)
     }
 
-    private val uniqueNamesCache = HashMap<String, Set<String>>()
+    private val uniqueNamesCache = ConcurrentHashMap<String, Set<String>>()
 
     /** Card names that only one card of a single [deck] pack has. */
     private fun uniqueNames(deck: String): Set<String> = uniqueNamesCache.getOrPut(deck) {
@@ -80,22 +82,24 @@ class SeatViewTest {
         val spectator = SeatViewCodec.decode(SeatViews.forSeat(hub, SeatViews.SPECTATOR).view)
         assertTrue(where, spectator.handCards.isEmpty())
         assertTrue(where, spectator.isSpectatorView)
+        // A snapshot leaves its own viewing Seat out of the shown cards, so ask from another Seat.
+        val references = hub.seats.indices.map {
+            hub.snapshot(defaultViewerSeat = (it + 1) % hub.seats.size, isSpectator = true, forceViewerSeat = true)
+        }
+        val ownViews = hub.seats.indices.map { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true) }
         // A Spectator sees every card any Seat has shown, Seat 0's included.
         for (seat in hub.seats.indices) {
-            val shownBySeat = hub.snapshot(defaultViewerSeat = (seat + 1) % hub.seats.size, isSpectator = true, forceViewerSeat = true)
-                .visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards }
+            val shownBySeat = references[seat].visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards }
             assertEquals("$where: Seat $seat's shown cards for a Spectator", shownBySeat,
                 spectator.visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards })
         }
         val guestText = guest.allText()
         val spectatorText = spectator.allText()
         // With two packs a hidden card's twin may have been played and named; then names prove nothing.
-        val twinPacks = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
-            .any { it.copyIndex > 0 }
+        val twinPacks = ownViews.any { v -> v.handCards.any { it.copyIndex > 0 } }
         for (other in hub.seats.indices) {
-            val otherView = hub.snapshot(defaultViewerSeat = other, forceViewerSeat = true)
-            // A snapshot leaves its own viewing Seat out of the shown cards, so ask from another Seat.
-            val reference = hub.snapshot(defaultViewerSeat = (other + 1) % hub.seats.size, isSpectator = true, forceViewerSeat = true)
+            val otherView = ownViews[other]
+            val reference = references[other]
             // Cards a Seat has shown (face up in its hand) or put on the table are public.
             // So are hands the rules show when a Deal ends (a showdown; folded hands stay hidden).
             val shown = (reference.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards } +
@@ -116,7 +120,8 @@ class SeatViewTest {
                 // Only public card history and the Guest's own hand may name a hidden card: the Hub's
                 // Spectator text is not proof, since the views are built from it. Both views' text is checked.
                 val viewText = if (viewer == 1) guestText else spectatorText
-                fun names(text: String, name: String) = Regex("(?<!\\w)${Regex.escape(name)}(?!\\w)").containsMatchIn(text)
+                fun names(text: String, name: String) =
+                    name in text && Regex("(?<!\\w)${Regex.escape(name)}(?!\\w)").containsMatchIn(text)
                 // Decks with twin cards (Pinochle, two packs) can name a played twin; only unique names count.
                 val named = if (twinPacks) emptyList() else hidden.filter {
                     it.copyIndex == 0 && it.displayName in uniqueNames(it.deckSystemId) &&
@@ -129,8 +134,9 @@ class SeatViewTest {
 
     @Test
     fun aGuestsViewHoldsNoOtherSeatsHiddenCardsThroughoutADeal() {
-        var checked = 0
-        for (preset in registry.allPresets()) {
+        val checked = AtomicInteger()
+        // Every game's Deals stand alone, so the games are shared out over the machine's cores.
+        registry.allPresets().parallelStream().forEach { preset ->
             for (seed in 1..3) {
                 val hub = requireNotNull(hubFor(preset.id, seed)) { preset.id }
                 assertPrivate(hub, "${preset.id} seed $seed start")
@@ -145,28 +151,30 @@ class SeatViewTest {
                 }
                 fun allHands() = hub.seats.indices.flatMap { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true).handCards }
                 remember()
+                var hands = allHands()
                 // Play the Deal on: Bots move themselves, the human Seats play the Turn Timer's move.
                 var moves = 0
                 while (!hub.isDealComplete() && moves < 80) {
                     val before = hub.currentActionCount()
-                    val handsBefore = allHands()
                     val privatePass = hub.snapshot().phase == TablePhase.PASSING
                     if (!hub.stepAiTurnIfNeeded()) hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
                     if (hub.currentActionCount() == before) break
                     moves++
                     // A card that left the hands without landing in another hand was played out.
+                    val handsBefore = hands
+                    hands = allHands()
                     if (!privatePass) {
-                        val stillHeld = allHands().map { it.id }.toSet()
+                        val stillHeld = hands.map { it.id }.toSet()
                         everPublic += handsBefore.filter { it.id !in stillHeld }.map { it.displayName }
                     }
                     if (moves % 5 == 0) assertPrivate(hub, "${preset.id} seed $seed move $moves", everPublic)
                     remember()
                 }
                 assertPrivate(hub, "${preset.id} seed $seed after $moves moves", everPublic)
-                checked++
+                checked.incrementAndGet()
             }
         }
-        assertEquals("every game, three deals each", registry.allPresets().size * 3, checked)
+        assertEquals("every game, three deals each", registry.allPresets().size * 3, checked.get())
     }
 
     @Test

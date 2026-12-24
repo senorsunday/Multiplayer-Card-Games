@@ -59,6 +59,13 @@ go test -race -v ./...
 gradle :app:testDebugUnitTest :app:assembleDebug
 ```
 
+### Coverage
+```bash
+gradle koverHtmlReport   # :core and :app together, in build/reports/kover/html
+(cd signaling-server && go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out)
+```
+CI shows the totals on each run's summary page and attaches the full `:core` and `:app` report.
+
 ## Licenses, Attributions & Trademarks
 
 - **Source Code & Original Artwork:** Licensed under the [MIT License](./LICENSE).

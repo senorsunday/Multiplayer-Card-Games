@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kover)
 }
 
 val keystorePropsFile = rootProject.file("keystore.properties")
@@ -107,4 +108,13 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303")
+}
+
+kover {
+    currentProject {
+        instrumentation {
+            // Coverage comes from the debug unit tests; the release variant would run the same tests again.
+            disabledForTestTasks.add("testReleaseUnitTest")
+        }
+    }
 }
