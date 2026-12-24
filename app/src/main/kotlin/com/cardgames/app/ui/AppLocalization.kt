@@ -141,6 +141,8 @@ data class AppStrings(
     val hostedByFormat: String = "Hosted by %s",
     val noOpenTablesTitle: String = "No open tables found yet",
     val noOpenTablesSubtitle: String = "Scan across Wi-Fi, Nearby Bluetooth/Wi-Fi Direct, and open Internet rooms, or host a table for friends to join.",
+    /** [noOpenTablesSubtitle] for devices that can't use Nearby. */
+    val noOpenTablesSubtitleWithoutNearby: String = "Scan across Wi-Fi and open Internet rooms, or host a table for friends to join.",
     val listPublicly: String = "List in Public Lobbies",
     val listPubliclySubtitle: String = "Allow other players on the same signaling server to discover and join this room."
 )
@@ -255,6 +257,7 @@ object AppStringsCatalog {
         hostedByFormat = "Hosted by %s",
         noOpenTablesTitle = "No open tables found yet",
         noOpenTablesSubtitle = "Scan across Wi-Fi, Nearby Bluetooth/Wi-Fi Direct, and open Internet rooms, or host a table for friends to join.",
+        noOpenTablesSubtitleWithoutNearby = "Scan across Wi-Fi and open Internet rooms, or host a table for friends to join.",
         listPublicly = "List in Public Lobbies",
         listPubliclySubtitle = "Allow other players on the same signaling server to discover and join this room."
     )
@@ -368,6 +371,7 @@ object AppStringsCatalog {
         hostedByFormat = "Anfitrión: %s",
         noOpenTablesTitle = "Aún no se encontraron mesas abiertas",
         noOpenTablesSubtitle = "Busca por Wi-Fi, Bluetooth/Wi-Fi Direct cercano y salas públicas en Internet, o crea una mesa para jugar.",
+        noOpenTablesSubtitleWithoutNearby = "Busca por Wi-Fi y salas públicas en Internet, o crea una mesa para jugar.",
         listPublicly = "Mostrar en salas públicas",
         listPubliclySubtitle = "Permite que otros jugadores del servidor descubran y se unan a esta sala."
     )
@@ -481,6 +485,7 @@ object AppStringsCatalog {
         hostedByFormat = "Hôte : %s",
         noOpenTablesTitle = "Aucune table ouverte trouvée",
         noOpenTablesSubtitle = "Scannez le Wi-Fi local, le Bluetooth/Wi-Fi Direct à proximité et les salons Internet, ou créez une table.",
+        noOpenTablesSubtitleWithoutNearby = "Scannez le Wi-Fi local et les salons Internet, ou créez une table.",
         listPublicly = "Afficher dans les salons publics",
         listPubliclySubtitle = "Permet aux autres joueurs sur le serveur de découvrir et rejoindre ce salon."
     )
@@ -594,6 +599,7 @@ object AppStringsCatalog {
         hostedByFormat = "Host: %s",
         noOpenTablesTitle = "Noch keine offenen Tische gefunden",
         noOpenTablesSubtitle = "Suche im WLAN, per Bluetooth/Wi-Fi Direct in der Nähe und nach offenen Internet-Räumen, oder öffne selbst einen Tisch.",
+        noOpenTablesSubtitleWithoutNearby = "Suche im WLAN und nach offenen Internet-Räumen, oder öffne selbst einen Tisch.",
         listPublicly = "In öffentlichen Lobbys anzeigen",
         listPubliclySubtitle = "Erlaubt anderen Spielern auf dem Server, diesen Raum zu entdecken und beizutreten."
     )
@@ -707,6 +713,7 @@ object AppStringsCatalog {
         hostedByFormat = "Anfitrião: %s",
         noOpenTablesTitle = "Nenhuma mesa aberta encontrada",
         noOpenTablesSubtitle = "Busque no Wi-Fi local, Bluetooth/Wi-Fi Direct por perto e salas públicas na Internet, ou crie uma mesa.",
+        noOpenTablesSubtitleWithoutNearby = "Busque no Wi-Fi local e em salas públicas na Internet, ou crie uma mesa.",
         listPublicly = "Listar em salas públicas",
         listPubliclySubtitle = "Permite que outros jogadores no mesmo servidor encontrem e entrem nesta sala."
     )
@@ -820,6 +827,7 @@ object AppStringsCatalog {
         hostedByFormat = "Host: %s",
         noOpenTablesTitle = "Nessun tavolo aperto trovato",
         noOpenTablesSubtitle = "Cerca su Wi-Fi locale, Bluetooth/Wi-Fi Direct nelle vicinanze e stanze Internet aperte, oppure crea un tavolo.",
+        noOpenTablesSubtitleWithoutNearby = "Cerca su Wi-Fi locale e stanze Internet aperte, oppure crea un tavolo.",
         listPublicly = "Mostra nelle lobby pubbliche",
         listPubliclySubtitle = "Consente ad altri giocatori sullo stesso server di scoprire e unirsi a questa stanza."
     )
@@ -933,6 +941,7 @@ object AppStringsCatalog {
         hostedByFormat = "المضيف: %s",
         noOpenTablesTitle = "لم يتم العثور على طاولات مفتوحة بعد",
         noOpenTablesSubtitle = "ابحث عبر Wi-Fi أو القرب دون إنترنت أو الغرف العامة عبر الإنترنت، أو أنشئ طاولة جديدة.",
+        noOpenTablesSubtitleWithoutNearby = "ابحث عبر Wi-Fi أو الغرف العامة عبر الإنترنت، أو أنشئ طاولة جديدة.",
         listPublicly = "عرض في الغرف العامة",
         listPubliclySubtitle = "السماح للاعبين الآخرين على نفس الخادم باكتشاف هذه الغرفة والانضمام إليها."
     )
@@ -1046,6 +1055,7 @@ object AppStringsCatalog {
         hostedByFormat = "ホスト: %s",
         noOpenTablesTitle = "募集中の卓がまだ見つかりません",
         noOpenTablesSubtitle = "Wi-Fi、近くのオフライン接続、公開オンラインルームを検索するか、新しく卓を作成しましょう。",
+        noOpenTablesSubtitleWithoutNearby = "Wi-Fi、公開オンラインルームを検索するか、新しく卓を作成しましょう。",
         listPublicly = "公開ロビーに掲載",
         listPubliclySubtitle = "同じサーバー上の他のプレイヤーがこの部屋を見つけて参加できるようにします。"
     )
@@ -1159,6 +1169,7 @@ object AppStringsCatalog {
         hostedByFormat = "호스트: %s",
         noOpenTablesTitle = "열린 테이블을 아직 찾지 못했습니다",
         noOpenTablesSubtitle = "같은 Wi-Fi, 근거리 Bluetooth/Wi-Fi Direct, 공개 인터넷 방을 스캔하거나 새 테이블을 만들어 보세요.",
+        noOpenTablesSubtitleWithoutNearby = "같은 Wi-Fi와 공개 인터넷 방을 스캔하거나 새 테이블을 만들어 보세요.",
         listPublicly = "공개 로비에 표시",
         listPubliclySubtitle = "같은 서버의 다른 플레이어가 이 방을 찾아 참가할 수 있도록 허용합니다."
     )
@@ -1272,6 +1283,7 @@ object AppStringsCatalog {
         hostedByFormat = "房主：%s",
         noOpenTablesTitle = "暂未发现开放的牌桌",
         noOpenTablesSubtitle = "可扫描局域网 Wi-Fi、附近离线直连和公开联网房间，或直接创建一个新牌桌。",
+        noOpenTablesSubtitleWithoutNearby = "可扫描局域网 Wi-Fi 和公开联网房间，或直接创建一个新牌桌。",
         listPublicly = "在公开大厅展示",
         listPubliclySubtitle = "允许同一服务器上的其他玩家发现并加入此房间。"
     )
@@ -1385,6 +1397,7 @@ object AppStringsCatalog {
         hostedByFormat = "Хост: %s",
         noOpenTablesTitle = "Відкритих столів поки не знайдено",
         noOpenTablesSubtitle = "Шукайте у локальному Wi-Fi, поруч офлайн та серед відкритих онлайн-кімнат або створіть власний стіл.",
+        noOpenTablesSubtitleWithoutNearby = "Шукайте у локальному Wi-Fi та серед відкритих онлайн-кімнат або створіть власний стіл.",
         listPublicly = "Показати в публічних лобі",
         listPubliclySubtitle = "Дозволяє іншим гравцям на сервері знаходити цю кімнату та приєднуватися."
     )
@@ -1498,6 +1511,7 @@ object AppStringsCatalog {
         hostedByFormat = "房主：%s",
         noOpenTablesTitle = "暫時未搵到開放牌枱",
         noOpenTablesSubtitle = "可以掃描同一 Wi-Fi、附近離線直連同網上公開房間，或者自己開張新枱。",
+        noOpenTablesSubtitleWithoutNearby = "可以掃描同一 Wi-Fi 同網上公開房間，或者自己開張新枱。",
         listPublicly = "喺公開大堂顯示",
         listPubliclySubtitle = "容許同一個伺服器嘅其他玩家搵到並加入呢間房。"
     )
@@ -1611,6 +1625,7 @@ object AppStringsCatalog {
         hostedByFormat = "Host: %s",
         noOpenTablesTitle = "Wala pang nakitang bukas na mesa",
         noOpenTablesSubtitle = "Mag-scan sa Wi-Fi, malapit na Bluetooth/Wi-Fi Direct, at mga pampublikong lobby sa Internet, o mag-host ng mesa.",
+        noOpenTablesSubtitleWithoutNearby = "Mag-scan sa Wi-Fi at mga pampublikong lobby sa Internet, o mag-host ng mesa.",
         listPublicly = "Ipakita sa Pampublikong Lobby",
         listPubliclySubtitle = "Payagan ang ibang manlalaro sa parehong server na mahanap at masamahan ang lobby na ito."
     )
@@ -1724,6 +1739,7 @@ object AppStringsCatalog {
         hostedByFormat = "होस्ट: %s",
         noOpenTablesTitle = "अभी कोई खुली टेबल नहीं मिली",
         noOpenTablesSubtitle = "Wi-Fi, नज़दीकी ऑफ़लाइन कनेक्शन और खुले इंटरनेट रूम में स्कैन करें, या नई टेबल होस्ट करें।",
+        noOpenTablesSubtitleWithoutNearby = "Wi-Fi और खुले इंटरनेट रूम में स्कैन करें, या नई टेबल होस्ट करें।",
         listPublicly = "पब्लिक लॉबी में दिखाएँ",
         listPubliclySubtitle = "उसी सर्वर पर मौजूद अन्य खिलाड़ियों को इस रूम को खोजने और जुड़ने दें।"
     )

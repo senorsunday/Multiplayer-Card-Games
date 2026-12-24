@@ -475,14 +475,7 @@ private fun InlineJoinByCodeCard(
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
-    val joinableChannels = remember {
-        listOf(
-            TransportChannelKind.INTERNET_WEBRTC,
-            TransportChannelKind.LOCAL_LAN,
-            TransportChannelKind.OFFLINE_NEARBY,
-            TransportChannelKind.USB_DIRECT
-        )
-    }
+    val joinableChannels = joinableChannels(LocalNearbyAvailable.current)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -623,12 +616,7 @@ private fun ConnectionChannelFilterMenu(
     val strings = LocalAppStrings.current
     CompactChoice(
         label = strings.openTables,
-        options = listOf(
-            null,
-            TransportChannelKind.LOCAL_LAN,
-            TransportChannelKind.OFFLINE_NEARBY,
-            TransportChannelKind.INTERNET_WEBRTC
-        ),
+        options = listOf(null) + discoveryChannels(LocalNearbyAvailable.current),
         selected = selectedChannel,
         optionLabel = { channel ->
             when (channel) {
@@ -656,6 +644,7 @@ private fun ConnectionChannelsStatusCard(
     onStopScan: () -> Unit
 ) {
     val strings = LocalAppStrings.current
+    val nearbyAvailable = LocalNearbyAvailable.current
     val activeLocale = LocalAppLocale.current
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -667,12 +656,13 @@ private fun ConnectionChannelsStatusCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val rows = listOf(
-                Triple(TransportChannelKind.LOCAL_LAN, strings.sameWifi, lanCount),
-                Triple(TransportChannelKind.OFFLINE_NEARBY, strings.nearbyOffline, nearbyCount),
-                Triple(TransportChannelKind.INTERNET_WEBRTC, strings.internetRooms, internetCount)
-            )
-            for ((channel, label, count) in rows) {
+            for (channel in discoveryChannels(nearbyAvailable)) {
+                val label = channelShortLabel(channel, strings)
+                val count = when (channel) {
+                    TransportChannelKind.LOCAL_LAN -> lanCount
+                    TransportChannelKind.OFFLINE_NEARBY -> nearbyCount
+                    else -> internetCount
+                }
                 val statusText = GameplayLocalization.discoveryStatus(
                     rawStatus = channelStatuses[channel],
                     isScanning = isScanning,
@@ -724,7 +714,7 @@ private fun ConnectionChannelsStatusCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
             AccessibleSwitchRow(
-                title = "Auto-scan Wi-Fi & Bluetooth",
+                title = "Auto-scan ${scannedRadios(nearbyAvailable)}",
                 subtitle = "Scans nearby automatically when Lobbies opens. Off by default: tap Scan when you want to search nearby.",
                 checked = autoScanWifiAndBluetooth,
                 onCheckedChange = onToggleAutoScan
@@ -740,7 +730,7 @@ private fun ConnectionChannelsStatusCard(
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isScanning) "Rescan Nearby" else "Scan Wi-Fi & Bluetooth")
+                    Text(if (isScanning) if (nearbyAvailable) "Rescan Nearby" else "Rescan Wi-Fi" else "Scan ${scannedRadios(nearbyAvailable)}")
                 }
                 if (isScanning) {
                     OutlinedButton(
@@ -953,11 +943,13 @@ private fun EmptyLobbiesCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
+            val nearbyAvailable = LocalNearbyAvailable.current
+            val subtitle = if (nearbyAvailable) strings.noOpenTablesSubtitle else strings.noOpenTablesSubtitleWithoutNearby
             Text(
                 text = if (!isScanning && !autoScanWifiAndBluetooth) {
-                    "${strings.noOpenTablesSubtitle}\n\nWi-Fi & Bluetooth auto-scan is off by default. Tap \"${strings.scanForTables}\" to request permission and search nearby."
+                    "$subtitle\n\n${scannedRadios(nearbyAvailable)} auto-scan is off by default. Tap \"${strings.scanForTables}\" to request permission and search nearby."
                 } else {
-                    strings.noOpenTablesSubtitle
+                    subtitle
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

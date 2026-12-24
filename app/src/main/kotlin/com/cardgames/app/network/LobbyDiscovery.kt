@@ -199,8 +199,11 @@ class AndroidLobbyDiscoveryCoordinator(
             }
         }
 
-        // 2. Offline Proximity (Google Nearby Connections: Bluetooth + Wi-Fi Direct) — strictly gated by runtime permission
-        if (!permissionChecker.hasNearbyPermission()) {
+        // 2. Offline Proximity (Google Nearby Connections: Bluetooth + Wi-Fi Direct) — strictly gated by runtime permission,
+        // and skipped on devices without Google Play services
+        if (!permissionChecker.isNearbyAvailable()) {
+            listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Not available on this device")
+        } else if (!permissionChecker.hasNearbyPermission()) {
             listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Permission required")
         } else {
             runCatching {

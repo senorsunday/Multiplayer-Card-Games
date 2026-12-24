@@ -47,12 +47,13 @@ class RuntimePermissionGate internal constructor(
      * are now permitted (handling partial grants cleanly on Android 12).
      */
     fun requestLobbyScanPermissions(
+        nearbyAvailable: Boolean,
         onComplete: (wifiGranted: Boolean, nearbyGranted: Boolean, missing: List<String>) -> Unit
     ) {
-        val required = AppPermissions.lobbyScanPermissionsForSdk()
+        val required = AppPermissions.lobbyScanPermissionsForSdk(nearbyAvailable = nearbyAvailable)
         val missing = AppPermissions.missingPermissions(context, required)
         if (missing.isEmpty()) {
-            onComplete(true, true, emptyList())
+            onComplete(true, nearbyAvailable, emptyList())
             return
         }
         launchRequest(AppPermissions.runtimeRequestFor(missing)) { results ->
@@ -60,7 +61,7 @@ class RuntimePermissionGate internal constructor(
                 results[perm] == true || AppPermissions.hasPermission(context, perm)
 
             val wifiGranted = AppPermissions.wifiDiscoveryPermissionsForSdk().all(::isGranted)
-            val nearbyGranted = AppPermissions.nearbyPermissionsForSdk().all(::isGranted)
+            val nearbyGranted = nearbyAvailable && AppPermissions.nearbyPermissionsForSdk().all(::isGranted)
             val stillMissing = required.filterNot(::isGranted)
             onComplete(wifiGranted, nearbyGranted, stillMissing)
         }

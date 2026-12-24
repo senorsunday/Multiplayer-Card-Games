@@ -191,6 +191,8 @@ data class AppUiState(
     /** Set while this device hosts a table where each Player has their own connection. */
     val seatConnections: SeatConnectionsView? = null,
     val permissionNotice: String? = null,
+    /** False on devices without Google Play services: every Nearby option is hidden. */
+    val nearbyAvailable: Boolean = true,
     /** A failed local save or erase that the player must know about (shown as a dialog). */
     val storageNotice: String? = null,
     /** How the latest finished join attempt ended (see [AppViewModel.latestJoinAttempt]). */
@@ -307,6 +309,10 @@ interface LiveTransportFactory {
     fun stopTransport(kind: TransportChannelKind) = Unit
 }
 
+/** Shown when an invite or saved choice needs Nearby on a device without Google Play services. */
+internal const val NEARBY_UNAVAILABLE_NOTICE =
+    "Nearby needs Google Play services, which this device doesn't have. Ask the host for a room code or a Wi-Fi invite."
+
 /**
  * Android-backed [LiveTransportFactory] wiring [RemoteRelayTransport], [LanSocketTransport],
  * [NearbyConnectionsTransport], and [UsbDirectTransport] into [MultiplayerSessionCoordinator].
@@ -411,6 +417,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to host Offline Nearby.")
                         return null
@@ -523,6 +533,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to scan Nearby Offline.")
                         return null
@@ -679,6 +693,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to join Nearby Offline.")
                         return null
@@ -798,7 +816,8 @@ class AppViewModel(
             stats = repository.loadStats(),
             uiPrefs = repository.loadUiPreferences(),
             networkSettings = repository.loadNetworkSettings(),
-            offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())
+            offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest()),
+            nearbyAvailable = permissionChecker?.isNearbyAvailable() ?: true
         )
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -918,7 +937,25 @@ class AppViewModel(
 
     private fun hasAnyLocalScanPermission(): Boolean {
         val checker = permissionChecker ?: return true
-        return checker.hasWifiDiscoveryPermission() || checker.hasNearbyPermission()
+        return checker.hasWifiDiscoveryPermission() || (checker.isNearbyAvailable() && checker.hasNearbyPermission())
+    }
+
+    /** Checks again whether Nearby can work: Google Play services can be turned on or off while the app is open. */
+    fun refreshNearbyAvailability() {
+        val available = permissionChecker?.isNearbyAvailable() ?: true
+        _uiState.update { st ->
+            if (st.nearbyAvailable == available) return@update st
+            // A hidden choice must not stay selected.
+            st.copy(
+                nearbyAvailable = available,
+                lobbyChannelFilter = st.lobbyChannelFilter.takeIf { available || it != TransportChannelKind.OFFLINE_NEARBY },
+                joinTransportKind = if (!available && st.joinTransportKind == TransportChannelKind.OFFLINE_NEARBY) {
+                    TransportChannelKind.INTERNET_WEBRTC
+                } else {
+                    st.joinTransportKind
+                }
+            )
+        }
     }
 
     private fun onLobbiesTabEntered() {
@@ -1919,7 +1956,10 @@ class AppViewModel(
 
     /** Connections the lobby offers each human Seat for [preset] on Android. */
     fun seatConnectionChoices(preset: PresetMetadata): List<com.cardgames.core.multiplayer.ConnectionKind> =
-        MixedSeatHub.androidChoices(preset.playTempo).filter { it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE }
+        MixedSeatHub.androidChoices(preset.playTempo).filter {
+            it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE &&
+                (_uiState.value.nearbyAvailable || it != com.cardgames.core.multiplayer.ConnectionKind.NEARBY)
+        }
 
     /** Why this per-player table can't start (no human, a connection too slow for the game, ...), or null. */
     fun validateSeatConnections(
@@ -3452,6 +3492,10 @@ class AppViewModel(
                 if (ok) "Connecting over USB to $hostIp:$port" else null
             }
             JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> {
+                if (!_uiState.value.nearbyAvailable) {
+                    _uiState.update { it.copy(pendingInviteNotice = NEARBY_UNAVAILABLE_NOTICE) }
+                    return null
+                }
                 if (invite.roomCode.isNotBlank()) {
                     val ok = joinRoomByPayload(
                         InviteLinkPayload(roomCode = invite.roomCode, presetId = preset.id),
