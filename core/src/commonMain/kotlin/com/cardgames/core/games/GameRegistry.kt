@@ -39,6 +39,7 @@ object GameRegistry {
             putAll(rummyGames)
             putAll(closedRummyGames)
             putAll(canastaGames)
+            putAll(tableRummyGames)
             putAll(smallTrickGames)
             putAll(marriageGames)
             putAll(bidGames)
