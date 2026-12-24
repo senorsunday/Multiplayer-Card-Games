@@ -37,6 +37,10 @@ data class MultiplayerRoomState(
     val spectators: List<Spectator> = emptyList(),
     val readyPeers: Set<String> = emptySet(),
     val claimedSeats: Map<Int, String> = emptyMap(), // seatIndex -> peerId
+    /** Players whose app can't sign house-rule ballots, so they can play but not propose or vote. */
+    val peersWithoutBallots: Set<String> = emptySet(),
+    /** Players in a browser, who can't take over as Host. */
+    val browserPeers: Set<String> = emptySet(),
     val disconnectedPeerIds: Set<String> = emptySet(),
     val botHeldSeats: Set<Int> = emptySet(),
     val activeRuleProposals: List<ActiveRuleProposal> = emptyList(),
@@ -154,8 +158,28 @@ class MultiplayerSessionCoordinator(
     @Volatile private var activeMatchId: String? = null
     @Volatile private var activeSeats: List<Seat> = emptyList()
     private val earlyVotes = ArrayList<Pair<String, TableMessage.HouseRuleVote>>()
-    @Volatile private var latestLocalHostMigration: TableMessage.HostMigration? = null
-    @Volatile private var delegatedHostMigration: TableMessage.HostMigration? = null
+    /**
+     * The handoffs that led from the room's first Host (the one the relay names to newcomers) to the
+     * current one, oldest first. A newcomer who can't reach that first Host follows these signatures.
+     */
+    @Volatile private var handoffChain: List<TableMessage.HostMigration> = emptyList()
+    /**
+     * Hosts who dropped and were replaced by election, oldest first, on the way to the current Host. Any
+     * of them takes the lobby back on return: they never agreed to give it up. Empty for a Host who
+     * opened the room or was handed it.
+     */
+    @Volatile private var replacedHosts: List<String> = emptyList()
+    /** An election result this device refused because it still saw the old Host. Used if that Host then drops. */
+    @Volatile private var refusedClaim: TableMessage.HostMigration? = null
+    /**
+     * While this device hosts by election: who signed handoffs show the replaced Host had really chosen, so the
+     * election was a mistake (this device missed the handoff during its own outage).
+     */
+    @Volatile private var provenHost: String? = null
+    /** Whether this device has heard from the room's Host at all since joining. */
+    @Volatile private var hostEverReached: Boolean = false
+    /** Who told this returning Host that the room started a Match under somebody else, by what they said. */
+    private val matchWitnesses = HashMap<TableMessage.HostMigration, MutableSet<String>>()
     @Volatile private var lobbyReconnectedAfterOutage: Boolean = false
     private val localVoteRevisions = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private var moveSeqCounter = 0
@@ -168,22 +192,6 @@ class MultiplayerSessionCoordinator(
 
     /** True while this coordinator is bound to an in-progress Match. */
     fun hasActiveMatch(): Boolean = activeMatchId != null
-
-    /** Replays our latest host migration (either self-elected or yielded voluntary handoff) to a peer. */
-    private fun replayPendingHostMigrationTo(peerId: String) {
-        if (peerId.isBlank() || peerId == localPeerId) return
-        val cur = _roomState.value
-        if (!cur.isActive) return
-        val localMigration = latestLocalHostMigration
-        if (cur.isHost && localMigration != null && cur.hostTerm >= localMigration.term) {
-            transport?.sendToPeer(peerId, localMigration)
-            return
-        }
-        val delegated = delegatedHostMigration
-        if (!cur.isHost && delegated != null && peerId != delegated.newHostPeerId && cur.hostPeerId == delegated.newHostPeerId) {
-            transport?.sendToPeer(peerId, delegated)
-        }
-    }
 
     /** Updates the active local identity (e.g., rename, key rotation, or full local data wipe). */
     fun updateProfile(newProfile: PlayerProfile, resetSession: Boolean = false) {
@@ -227,7 +235,18 @@ class MultiplayerSessionCoordinator(
         if (newTransport is RemoteRelayTransport) {
             newTransport.setConnectionListener { peerId, connected ->
                 if (transport === newTransport && connected) {
-                    replayPendingHostMigrationTo(peerId)
+                    if (peerId == _roomState.value.hostPeerId) {
+                        hostEverReached = true
+                        // A Host greets nobody, so its secure channel coming up is what says it's back.
+                        _roomState.update { it.copy(disconnectedPeerIds = it.disconnectedPeerIds - peerId) }
+                    }
+                    tellAboutHost(peerId)
+                    // Guests of a Mesh room greet each other too: an election needs everyone to know the
+                    // same Players. The Host is greeted when this device joins.
+                    val room = _roomState.value
+                    if (!newTransport.isStarTopology && room.hostPeerId.isNotBlank() && peerId != room.hostPeerId) {
+                        sendPeerHelloNow(peerId)
+                    }
                 }
             }
         }
@@ -235,7 +254,7 @@ class MultiplayerSessionCoordinator(
     }
 
     /**
-     * Deterministically elects the backup Host when the active Host drops mid-match:
+     * Deterministically elects the backup Host when the lobby's Host drops:
      * chooses the lowest [Seat.seatIndex] non-AI human seat with a valid P2P peer ID that is still connected.
      * Falls back to lexicographically lowest connected peer ID only if the seat roster is not yet finalized;
      * a finalized roster with no eligible seat yields no successor.
@@ -259,8 +278,9 @@ class MultiplayerSessionCoordinator(
         if (candidateFromSeats != null) return candidateFromSeats
         // Receivers only accept a migration from an eligible seat, so never elect someone else here.
         if (seats.isNotEmpty()) return null
-        return _roomState.value.connectedPeers.keys
-            .filter { it.isNotBlank() && !isSeatPlaceholder(it) && it != oldHostPeerId && it !in disconnectedPeerIds }
+        return (hostCandidates() + localPeerId.takeIf { it in _roomState.value.connectedPeers })
+            .filterNotNull()
+            .filter { it != oldHostPeerId && it !in disconnectedPeerIds }
             .minOrNull()
     }
 
@@ -295,9 +315,7 @@ class MultiplayerSessionCoordinator(
             if (transport !== activeTransport) return@setMessageListener
             handleIncoming(fromPeerId, msg)
         }
-        latestLocalHostMigration = null
-        delegatedHostMigration = null
-        lobbyReconnectedAfterOutage = false
+        resetHostAuthority()
         localVoteRevisions.clear()
         val prev = _roomState.value
         val existingPeers = prev.connectedPeers.takeIf { prev.isActive }
@@ -337,9 +355,7 @@ class MultiplayerSessionCoordinator(
         sendHello: Boolean = true
     ) {
         val clean = roomCode.trim().uppercase()
-        latestLocalHostMigration = null
-        delegatedHostMigration = null
-        lobbyReconnectedAfterOutage = false
+        resetHostAuthority()
         localVoteRevisions.clear()
         val activeTransport = transport
         activeTransport?.setMessageListener { fromPeerId, msg ->
@@ -457,9 +473,10 @@ class MultiplayerSessionCoordinator(
         // The deal seed never goes out: Guests and Spectators see the table only through Seat Views.
         setActiveMatchId(matchId)
         activeSeats = seats
-        // Keep latestLocalHostMigration so any Mesh survivor finishing key exchange after Start
+        // Keep replacedHosts so any Mesh survivor finishing key exchange after Start
         // still learns of the lobby election before receiving Match Seat Views.
         lobbyReconnectedAfterOutage = false
+        refusedClaim = null
         val fairPlay = preset.fairPlayForSeatCount(seats.size)
         val shareCode = RulesetCodec.toShareCode(ruleset)
         val session = tableSession
@@ -689,9 +706,7 @@ class MultiplayerSessionCoordinator(
         activeMatchId = null
         activeSeats = emptyList()
         synchronized(earlyVotes) { earlyVotes.clear() }
-        latestLocalHostMigration = null
-        delegatedHostMigration = null
-        lobbyReconnectedAfterOutage = false
+        resetHostAuthority()
         localVoteRevisions.clear()
         moveSeqCounter = 0
         _roomState.value = MultiplayerRoomState()
@@ -718,9 +733,7 @@ class MultiplayerSessionCoordinator(
         synchronized(takeoverLock) {
             tableSession = null
             transport = null
-            latestLocalHostMigration = null
-            delegatedHostMigration = null
-            lobbyReconnectedAfterOutage = false
+            resetHostAuthority()
             _roomState.update { cur ->
                 MultiplayerRoomState(
                     isActive = false,
@@ -738,19 +751,18 @@ class MultiplayerSessionCoordinator(
     private fun handleTransportPeerDisconnected(droppedPeerId: String): Unit = synchronized(takeoverLock) {
         val cur = _roomState.value
         if (!cur.isActive || droppedPeerId == localPeerId) return
-        // A newer link for this Player may already have greeted us; then this close is old news.
-        if (stillReaches(droppedPeerId)) return
+        // A newer link for this Player may already have greeted us; then this close is old news. So is
+        // one for a Player who is back in the room but still exchanging keys.
+        if (stillReaches(droppedPeerId) || transport?.confirmDeparture(droppedPeerId) == false) return
 
         val droppedSeatIndex = activeSeats.firstOrNull { !it.isAi && it.peerId == droppedPeerId }?.seatIndex
         val nextDisc = cur.disconnectedPeerIds + droppedPeerId
         val matchId = activeMatchId
 
         val wasHost = cur.hostPeerId.isNotBlank() && droppedPeerId == cur.hostPeerId
-        val isFixedHubStarRelay = (transport as? RemoteRelayTransport)?.isStarTopology == true
-        if (wasHost && (activeMatchId != null || isFixedHubStarRelay)) {
-            // Mid-match only the Hub holds the deal, and on a Star relay the server routes guests
-            // solely through the original host (which can reclaim with its hostToken), so no Guest
-            // can assume Host authority here.
+        if (wasHost && (activeMatchId != null || transport?.guestsReachOnlyHost == true)) {
+            // Mid-match only the Hub holds the deal, and on a star connection (a Star relay room, LAN,
+            // Nearby, USB) guests reach only the Host, so no Guest can assume Host authority here.
             _roomState.update { it.copy(
                 disconnectedPeerIds = it.disconnectedPeerIds + droppedPeerId,
                 statusMessage = if (activeMatchId != null) {
@@ -762,32 +774,33 @@ class MultiplayerSessionCoordinator(
             return
         }
         if (wasHost) {
+            val claim = refusedClaim
+            if (claim != null && claim.term > cur.hostTerm && claim.newHostPeerId != droppedPeerId && stillReaches(claim.newHostPeerId)) {
+                // Somebody was already elected while this device still saw the old Host: follow them
+                // instead of electing a second Host.
+                _roomState.update { it.copy(disconnectedPeerIds = it.disconnectedPeerIds + droppedPeerId) }
+                followNewHost(claim)
+                return
+            }
             val electedHost = electBackupHost(activeSeats, nextDisc, oldHostPeerId = droppedPeerId)
             if (electedHost == localPeerId) {
                 val newTerm = cur.hostTerm + 1
-                val effectiveMatchId = matchId ?: cur.roomCode
-                val migration = TableMessage.HostMigration(
-                    matchId = effectiveMatchId,
-                    newHostPeerId = localPeerId,
-                    term = newTerm
-                )
+                replacedHosts = (replacedHosts - droppedPeerId + droppedPeerId).takeLast(HostHandoffAuth.MAX_REPLACED_HOSTS)
+                handoffChain = emptyList()
+                refusedClaim = null
+                provenHost = null
                 _roomState.update { it.copy(
                     isHost = true,
                     hostPeerId = localPeerId,
                     hostTerm = newTerm,
                     disconnectedPeerIds = it.disconnectedPeerIds + droppedPeerId,
-                    botHeldSeats = if (droppedSeatIndex != null) it.botHeldSeats + droppedSeatIndex else it.botHeldSeats,
+                    readyPeers = it.readyPeers + localPeerId,
+                    claimedSeats = seatsUnderNewHost(it.claimedSeats, droppedPeerId, localPeerId, oldHostGone = true),
                     statusMessage = "Host disconnected — You assumed Host authority (Term #$newTerm)"
                 ) }
-                latestLocalHostMigration = migration
                 lobbyReconnectedAfterOutage = false
-                tableSession?.dispatchMessage(localPeerId, migration)
-                transport?.broadcast(migration)
-                if (droppedSeatIndex != null && matchId != null) {
-                    val takeover = TableMessage.SeatBotTakeover(matchId, droppedSeatIndex, botHolding = true)
-                    onBotTakeoverReceived(takeover)
-                    transport?.broadcast(takeover)
-                }
+                tableSession?.followHost(localPeerId, newTerm)
+                transport?.broadcast(currentHostClaim())
                 onHostMigrated(localPeerId, newTerm)
                 return
             }
@@ -846,7 +859,11 @@ class MultiplayerSessionCoordinator(
             requestResync(matchId)
             onAutoResyncNeeded(matchId)
         } else if (matchId == null && cur.isHost && (transport as? RemoteRelayTransport)?.isStarTopology != true) {
-            lobbyReconnectedAfterOutage = true
+            synchronized(takeoverLock) {
+                lobbyReconnectedAfterOutage = true
+                // The others may have spoken before this device finished reconnecting.
+                followMatchIfWitnessed()
+            }
         } else if (!cur.isHost && cur.roomCode.isNotBlank()) {
             _roomState.value = cur.copy(
                 disconnectedPeerIds = cur.disconnectedPeerIds - localPeerId,
@@ -867,6 +884,7 @@ class MultiplayerSessionCoordinator(
         // A Seat's placeholder names no Player: nothing sent under one is trusted, whatever the link.
         if (MixedSeatHub.isPlaceholderPeerId(fromPeerId)) return
         val cur = _roomState.value
+        if (fromPeerId.isNotBlank() && fromPeerId == cur.hostPeerId) hostEverReached = true
         when (msg) {
             is TableMessage.PeerHello -> {
                 if (fromPeerId.isNotBlank() && msg.peerId != fromPeerId) return
@@ -874,6 +892,12 @@ class MultiplayerSessionCoordinator(
                 val cleanName = BotIdentityCatalog.sanitizeHumanName(msg.displayName, fallback = "Player")
                 // Only a Player's return ends their drop's grace (below); a Spectator greeting leaves it running.
                 var greetingReachesNow = false
+                _roomState.update { state ->
+                    state.copy(
+                        peersWithoutBallots = if (msg.signsBallots || msg.isSpectator) state.peersWithoutBallots - msg.peerId else state.peersWithoutBallots + msg.peerId,
+                        browserPeers = if (msg.isBrowserGuest) state.browserPeers + msg.peerId else state.browserPeers - msg.peerId
+                    )
+                }
                 // Under the takeover lock too, so a Seat bind's check can't read the role mid-change.
                 if (msg.isSpectator) synchronized(takeoverLock) {
                     _roomState.update { state ->
@@ -915,7 +939,7 @@ class MultiplayerSessionCoordinator(
                 }
                 // Host (or a former Mesh host that yielded) sends any pending migration and rules preview to peers (#60)
                 val latest = _roomState.value
-                replayPendingHostMigrationTo(msg.peerId)
+                tellAboutHost(msg.peerId)
                 if (latest.isHost && latest.previewPresetId != null && latest.syncedRulesetCode != null) {
                     transport?.sendToPeer(
                         msg.peerId,
@@ -1110,68 +1134,323 @@ class MultiplayerSessionCoordinator(
                 }
                 onBotTakeoverReceived(msg)
             }
-            is TableMessage.HostMigration -> {
-                if (msg.term <= cur.hostTerm) return
-                if (activeMatchId != null && msg.matchId != activeMatchId) return
-                val targetIsEligibleSeat = activeSeats.isEmpty() ||
-                    activeSeats.any { !it.isAi && !it.sittingOut && it.peerId == msg.newHostPeerId }
-                if (!targetIsEligibleSeat) return
-
-                val livePeers = transport?.connectedPeerIds()
-                val localHostReturningFromOutage = cur.hostPeerId == localPeerId &&
-                    lobbyReconnectedAfterOutage &&
-                    activeMatchId == null
-                val currentHostAlive = cur.hostPeerId.isNotBlank() &&
-                    cur.hostPeerId !in cur.disconnectedPeerIds &&
-                    !localHostReturningFromOutage &&
-                    (cur.hostPeerId == localPeerId || livePeers == null || cur.hostPeerId in livePeers)
-                val isVoluntaryHandoff = cur.hostPeerId.isNotBlank() && fromPeerId == cur.hostPeerId
-                val expectedSuccessor = if (cur.hostPeerId.isNotBlank()) {
-                    electBackupHost(activeSeats, cur.disconnectedPeerIds + cur.hostPeerId, oldHostPeerId = cur.hostPeerId)
-                } else {
-                    msg.newHostPeerId
-                }
-                // Mid-match only the Hub holds the deal (Guests see Seat Views), so no Guest can take
-                // over by failover: the Match waits for its Hub. A handoff the Hub itself sends still counts.
-                val isAuthorizedFailover = activeMatchId == null && !currentHostAlive &&
-                    (fromPeerId.isBlank() || fromPeerId == msg.newHostPeerId) &&
-                    (expectedSuccessor == null || expectedSuccessor == msg.newHostPeerId)
-
-                if (isVoluntaryHandoff || isAuthorizedFailover) {
-                    tableSession?.dispatchMessage(fromPeerId, msg)
-                    val newHostName = cur.connectedPeers[msg.newHostPeerId] ?: msg.newHostPeerId.take(8)
-                    val amNewHost = msg.newHostPeerId == localPeerId
-                    lobbyReconnectedAfterOutage = false
-                    if (!amNewHost) {
-                        latestLocalHostMigration = null
-                        if (cur.isHost) {
-                            delegatedHostMigration = msg
-                        }
-                    } else {
-                        delegatedHostMigration = null
-                    }
-                    _roomState.update { state ->
-                        state.copy(
-                            isHost = amNewHost,
-                            hostPeerId = msg.newHostPeerId,
-                            hostTerm = msg.term,
-                            statusMessage = if (amNewHost) {
-                                "You are now the Table Host (Term #${msg.term})"
-                            } else {
-                                "Host migrated to $newHostName (Term #${msg.term})"
-                            }
-                        )
-                    }
-                    if (!amNewHost && activeMatchId == null && msg.newHostPeerId != cur.hostPeerId) {
-                        sendPeerHelloNow(msg.newHostPeerId)
-                    }
-                    onHostMigrated(msg.newHostPeerId, msg.term)
-                }
-            }
+            is TableMessage.HostMigration -> handleHostMigration(fromPeerId, msg)
             else -> {
                 tableSession?.dispatchMessage(fromPeerId, msg)
             }
         }
+    }
+
+    private fun resetHostAuthority() {
+        handoffChain = emptyList()
+        replacedHosts = emptyList()
+        refusedClaim = null
+        provenHost = null
+        hostEverReached = false
+        lobbyReconnectedAfterOutage = false
+        synchronized(matchWitnesses) { matchWitnesses.clear() }
+    }
+
+    /** Players (other than this one) who could host this room now: here, seated, and in the app. */
+    private fun hostCandidates(): Set<String> {
+        val room = _roomState.value
+        val members = transport?.roomMemberIds() ?: return room.connectedPeers.keys - localPeerId
+        return room.connectedPeers.keys.filterTo(linkedSetOf()) { id ->
+            id.isNotBlank() && id != localPeerId && id in members && !isSeatPlaceholder(id) &&
+                id !in room.disconnectedPeerIds && id !in room.browserPeers &&
+                room.spectators.none { it.peerId == id }
+        }
+    }
+
+    /**
+     * Players the Host can hand this lobby to, as peer ID to name. Empty once a Match starts (only the Hub
+     * holds the deal, docs/adr/0001) and where guests reach only the Host, unless the relay can move the
+     * room's host seat.
+     */
+    fun hostTransferTargets(): Map<String, String> {
+        val room = _roomState.value
+        val live = transport ?: return emptyMap()
+        if (!room.isActive || !room.isHost || activeMatchId != null) return emptyMap()
+        if (live.guestsReachOnlyHost && (live as? RemoteRelayTransport)?.supportsHostTransfer != true) return emptyMap()
+        val reachable = live.connectedPeerIds()
+        return hostCandidates().filter { it in reachable }.associateWith { room.connectedPeers[it].orEmpty() }
+    }
+
+    /** Hands the lobby to [peerId]. Returns false if they can't host it now. */
+    fun transferHostTo(peerId: String): Boolean {
+        val name = hostTransferTargets()[peerId] ?: return false
+        val relay = transport as? RemoteRelayTransport
+        if (relay != null && relay.isStarTopology) {
+            // Guests reach only whoever the relay calls host, so the relay moves first. The new Host then
+            // shows each guest the signed handoff.
+            relay.requestHostTransfer(peerId, name) { moved ->
+                if (transport !== relay) return@requestHostTransfer
+                if (moved) handOver(peerId) else reportError("Couldn't make $name the host. Try again.")
+            }
+            return true
+        }
+        if (!handOver(peerId)) return false
+        // Keeps the relay's room listing and host seat in step. An older relay can't, and doesn't need to.
+        if (relay?.supportsHostTransfer == true) relay.requestHostTransfer(peerId, name) {}
+        return true
+    }
+
+    private fun handOver(peerId: String): Boolean = synchronized(takeoverLock) {
+        val room = _roomState.value
+        if (!room.isActive || !room.isHost || activeMatchId != null) return false
+        val handoff = HostHandoffAuth.grant(profile, room.roomCode, peerId, room.hostTerm + 1, replacedHosts)
+        transport?.sendToPeer(peerId, handoff)
+        transport?.broadcast(handoff)
+        followNewHost(handoff)
+        true
+    }
+
+    /**
+     * Called as this device leaves the room: a Host hands its lobby to another Player first, so the
+     * others aren't left waiting for a Host who isn't coming back.
+     */
+    fun handOffBeforeLeaving() {
+        val targets = hostTransferTargets()
+        val successor = targets.keys.minOrNull() ?: return
+        val relay = transport as? RemoteRelayTransport
+        // No answer to wait for: the relay handles this before the handoff that follows on the same link.
+        if (relay?.supportsHostTransfer == true) relay.requestHostTransfer(successor, targets[successor].orEmpty()) {}
+        handOver(successor)
+    }
+
+    /** This Host's statement of its own authority. */
+    private fun currentHostClaim(): TableMessage.HostMigration {
+        val room = _roomState.value
+        return TableMessage.HostMigration(
+            matchId = activeMatchId ?: room.roomCode,
+            newHostPeerId = room.hostPeerId,
+            term = room.hostTerm,
+            replacedHostPeerIds = replacedHosts
+        )
+    }
+
+    /** Tells [peerId], who just connected or greeted us, who hosts the room if that has changed since it opened. */
+    private fun tellAboutHost(peerId: String) {
+        if (peerId.isBlank() || peerId == localPeerId) return
+        val room = _roomState.value
+        if (!room.isActive || room.hostTerm == 0) return
+        val chain = handoffChain
+        when {
+            room.isHost -> {
+                chain.forEach { transport?.sendToPeer(peerId, it) }
+                transport?.sendToPeer(peerId, currentHostClaim())
+            }
+            // A replaced Host is back and the Match has started: say so, since they need more than the
+            // new Host's word for it.
+            activeMatchId != null -> if (peerId in replacedHosts) transport?.sendToPeer(peerId, currentHostClaim())
+            // A newcomer greets the Host the relay names, who may be this device, having handed over.
+            chain.any { it.grantedByPeerId == localPeerId } -> if (peerId != room.hostPeerId) {
+                chain.forEach { transport?.sendToPeer(peerId, it) }
+            }
+        }
+    }
+
+    /**
+     * The new Host takes the first Seat, as a Host always does. The old one takes the Seat they had claimed,
+     * unless they've gone.
+     */
+    private fun seatsUnderNewHost(claims: Map<Int, String>, oldHost: String, newHost: String, oldHostGone: Boolean): Map<Int, String> {
+        val vacated = claims.entries.firstOrNull { it.value == newHost }?.key
+        val next = claims.filterValues { it != newHost && it != oldHost }.toMutableMap()
+        next[0] = newHost
+        if (!oldHostGone && oldHost.isNotBlank() && vacated != null && vacated != 0) next[vacated] = oldHost
+        return next
+    }
+
+    /** Applies an accepted change of Host. Call it under [takeoverLock]. */
+    private fun followNewHost(msg: TableMessage.HostMigration) {
+        val before = _roomState.value
+        val newHost = msg.newHostPeerId
+        val amNewHost = newHost == localPeerId
+        val inLobby = activeMatchId == null
+        tableSession?.followHost(newHost, msg.term)
+        lobbyReconnectedAfterOutage = false
+        refusedClaim = null
+        provenHost = null
+        synchronized(matchWitnesses) { matchWitnesses.clear() }
+        replacedHosts = msg.replacedHostPeerIds.filter { it != newHost }
+        handoffChain = if (msg.grantedByPeerId.isBlank()) emptyList() else extendChain(handoffChain, msg)
+        // A Host who is here speaks for the room; an absent one is only a name the relay gave.
+        hostEverReached = amNewHost || stillReaches(newHost)
+        val newHostName = before.connectedPeers[newHost] ?: newHost.take(8)
+        _roomState.update { state ->
+            state.copy(
+                isHost = amNewHost,
+                hostPeerId = newHost,
+                hostTerm = msg.term,
+                connectedPeers = if (newHost in state.connectedPeers) state.connectedPeers else state.connectedPeers + (newHost to "Host"),
+                disconnectedPeerIds = if (hostEverReached) state.disconnectedPeerIds - newHost else state.disconnectedPeerIds,
+                readyPeers = state.readyPeers + newHost,
+                claimedSeats = if (inLobby && newHost != before.hostPeerId) {
+                    seatsUnderNewHost(state.claimedSeats, before.hostPeerId, newHost, before.hostPeerId in state.disconnectedPeerIds)
+                } else {
+                    state.claimedSeats
+                },
+                statusMessage = if (amNewHost) "You are now the Table Host (Term #${msg.term})" else "Host migrated to $newHostName (Term #${msg.term})"
+            )
+        }
+        if (inLobby) {
+            when {
+                amNewHost -> transport?.connectedPeerIds().orEmpty().forEach { tellAboutHost(it) }
+                // A Host greets nobody, so its guests meet it as a Player only now.
+                before.isHost -> (transport?.connectedPeerIds().orEmpty() + newHost).forEach { sendPeerHelloNow(it) }
+                newHost != before.hostPeerId -> sendPeerHelloNow(newHost)
+            }
+        }
+        onHostMigrated(newHost, msg.term)
+    }
+
+    /**
+     * [chain] followed by [handoff], without the detour when the lobby comes back to an earlier Host. The
+     * handoff that brought it back stays: its higher term stops anyone in the detour from replaying theirs.
+     */
+    private fun extendChain(chain: List<TableMessage.HostMigration>, handoff: TableMessage.HostMigration): List<TableMessage.HostMigration> {
+        val earlier = chain.indexOfFirst { it.grantedByPeerId == handoff.newHostPeerId }
+        return (if (earlier >= 0) chain.take(earlier) else chain) + handoff
+    }
+
+    /**
+     * Who hosts the lobby, by these rules (none applies once this device's Match has started, except the
+     * Hub's own word):
+     * - A Host hands over by a signed message, which counts even when it arrives through someone else.
+     * - A Host who drops is replaced by election, and takes the lobby back on return: the elected Host
+     *   steps down for them. So a returning Host never loses the lobby on its own say-so or a guest's.
+     * - Only a Match started meanwhile outranks a returning Host, and only when most of the room says so.
+     */
+    private fun handleHostMigration(fromPeerId: String, msg: TableMessage.HostMigration): Unit = synchronized(takeoverLock) {
+        val cur = _roomState.value
+        val newHost = msg.newHostPeerId
+        if (newHost.isBlank() || isSeatPlaceholder(newHost)) return
+        // A term far ahead is no real handoff; accepting it could use up the terms.
+        if (msg.term > cur.hostTerm.toLong() + MAX_HOST_TERM_JUMP) return
+        if (cur.isHost) return handleHostMigrationAsHost(fromPeerId, msg)
+        if (activeMatchId != null && msg.matchId != activeMatchId) return
+        val fromHost = cur.hostPeerId.isNotBlank() && fromPeerId == cur.hostPeerId
+        if (fromHost && newHost == cur.hostPeerId) {
+            // The Host restating its own authority: nothing changes but the term and its history.
+            if (msg.term < cur.hostTerm) return
+            if (msg.grantedByPeerId.isBlank()) replacedHosts = msg.replacedHostPeerIds
+            tableSession?.followHost(newHost, msg.term)
+            _roomState.update { it.copy(hostTerm = msg.term) }
+            return
+        }
+        if (msg.term <= cur.hostTerm) return
+        val targetIsEligibleSeat = activeSeats.isEmpty() ||
+            activeSeats.any { !it.isAi && !it.sittingOut && it.peerId == newHost }
+        if (!targetIsEligibleSeat) return
+        val signedByHost = activeMatchId == null && cur.hostPeerId.isNotBlank() &&
+            msg.grantedByPeerId == cur.hostPeerId && HostHandoffAuth.verify(msg, cur.roomCode)
+        if (fromHost || signedByHost) return followNewHost(msg)
+
+        // What's left is a peer saying it was elected. Mid-match only the Hub holds the deal (Guests see
+        // Seat Views), so there the Match waits for its Hub instead.
+        if (activeMatchId != null || (fromPeerId.isNotBlank() && fromPeerId != newHost)) return
+        if (cur.spectators.any { it.peerId == newHost } || newHost in cur.browserPeers) return
+        val members = transport?.roomMemberIds()
+        val hostIsHere = cur.hostPeerId.isNotBlank() && cur.hostPeerId !in cur.disconnectedPeerIds &&
+            (members == null || cur.hostPeerId in members)
+        val expected = if (cur.hostPeerId.isBlank() || !hostEverReached) {
+            // Joined after the election, so this device can't judge it: the room has already settled.
+            newHost
+        } else {
+            electBackupHost(activeSeats, cur.disconnectedPeerIds + cur.hostPeerId, oldHostPeerId = cur.hostPeerId)
+        }
+        if (!hostIsHere && (expected == null || expected == newHost)) return followNewHost(msg)
+        refusedClaim = msg
+        if (!hostIsHere) {
+            // Whoever this device expected may be following the claimant already. Give them a moment.
+            scheduleAfter(ELECTION_SETTLE_MS) {
+                synchronized(takeoverLock) {
+                    val now = _roomState.value
+                    if (refusedClaim === msg && activeMatchId == null && !now.isHost &&
+                        now.hostPeerId == cur.hostPeerId && !stillReaches(now.hostPeerId) && stillReaches(newHost)
+                    ) followNewHost(msg)
+                }
+            }
+        }
+    }
+
+    /** [handleHostMigration] on the device that hosts, as far as it knows. Runs under [takeoverLock]. */
+    private fun handleHostMigrationAsHost(fromPeerId: String, msg: TableMessage.HostMigration) {
+        val cur = _roomState.value
+        val newHost = msg.newHostPeerId
+        if (newHost == localPeerId) {
+            // Someone who stood in for this Host stepped down, or an old handoff to it was repeated.
+            if (msg.term > cur.hostTerm) {
+                tableSession?.followHost(localPeerId, msg.term)
+                _roomState.update { it.copy(hostTerm = msg.term) }
+            }
+            return
+        }
+        val claimed = fromPeerId == newHost && msg.grantedByPeerId.isBlank()
+        val aboutLobby = msg.matchId == cur.roomCode
+        if (activeMatchId != null) {
+            // Too late to step down: this device holds the deal.
+            if (claimed && aboutLobby && newHost in replacedHosts) transport?.sendToPeer(fromPeerId, currentHostClaim())
+            return
+        }
+        if (!aboutLobby) {
+            if (localPeerId in msg.replacedHostPeerIds) hearMatchWitness(fromPeerId, msg)
+            return
+        }
+        val grantor = msg.grantedByPeerId
+        if (grantor.isNotBlank() && (grantor in replacedHosts || grantor == provenHost) && HostHandoffAuth.verify(msg, cur.roomCode)) {
+            provenHost = newHost
+            return
+        }
+        if (!claimed || cur.spectators.any { it.peerId == newHost }) return
+        when {
+            // They were elected while this Host was away. It's back, so it says so and they step down.
+            localPeerId in msg.replacedHostPeerIds -> transport?.sendToPeer(fromPeerId, currentHostClaim())
+            newHost == provenHost -> stepDownFor(msg, msg.replacedHostPeerIds)
+            newHost in replacedHosts -> stepDownFor(msg, replacedHosts.takeWhile { it != newHost })
+            // Two elections in one outage: the one nearer the original Host stands, then the lower ID.
+            replacedHosts.isNotEmpty() && msg.replacedHostPeerIds.isNotEmpty() ->
+                if (msg.term < cur.hostTerm || (msg.term == cur.hostTerm && newHost < localPeerId)) {
+                    stepDownFor(msg, msg.replacedHostPeerIds)
+                } else {
+                    transport?.sendToPeer(fromPeerId, currentHostClaim())
+                }
+        }
+    }
+
+    /** Hands the lobby to the Host [claim] names, whose claim outranks this elected Host's. */
+    private fun stepDownFor(claim: TableMessage.HostMigration, replaced: List<String>) {
+        val room = _roomState.value
+        val handoff = HostHandoffAuth.grant(
+            profile, room.roomCode, claim.newHostPeerId, maxOf(room.hostTerm, claim.term) + 1, replaced
+        )
+        transport?.sendToPeer(claim.newHostPeerId, handoff)
+        transport?.broadcast(handoff)
+        followNewHost(handoff)
+    }
+
+    /**
+     * Counts [witness]'s word that the room started a Match without this returning Host. It gives way once
+     * more than half of the others in the room say the same.
+     */
+    private fun hearMatchWitness(witness: String, msg: TableMessage.HostMigration) {
+        if (witness.isBlank()) return
+        synchronized(matchWitnesses) {
+            if (msg !in matchWitnesses && matchWitnesses.size >= MAX_PEERS_OR_SPECTATORS) return
+            matchWitnesses.getOrPut(msg) { mutableSetOf() } += witness
+        }
+        followMatchIfWitnessed()
+    }
+
+    /** Only a Host who has been away gives way: one who never lost its link knows who hosts. */
+    private fun followMatchIfWitnessed() {
+        if (!lobbyReconnectedAfterOutage || activeMatchId != null) return
+        val others = transport?.roomMemberIds().orEmpty() - localPeerId
+        val agreed = synchronized(matchWitnesses) {
+            matchWitnesses.entries.firstOrNull { (msg, who) -> who.count { it in others } * 2 > others.size && stillReaches(msg.newHostPeerId) }?.key
+        }
+        if (agreed != null) followNewHost(agreed)
     }
 
     /** [seats] is one read of the Seat roster, so a whole tally judges every voter by the same roster. */
@@ -1374,6 +1653,8 @@ class MultiplayerSessionCoordinator(
 
     companion object {
         const val DEFAULT_TAKEOVER_GRACE_MS = 60_000L
+        private const val ELECTION_SETTLE_MS = 5_000L
+        private const val MAX_HOST_TERM_JUMP = 1024
         /** One daemon thread for every coordinator's takeover timers. */
         private val takeoverTimer: java.util.concurrent.ScheduledExecutorService by lazy {
             java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->

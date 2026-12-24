@@ -38,12 +38,12 @@ const (
 )
 
 type SignalEnvelope struct {
-	Type         string          `json:"type"`                   // create_room | join_room | relay | offer | answer | ice | room_created | room_joined | peer_joined | peer_left | error
+	Type         string          `json:"type"`                   // create_room | join_room | transfer_host | relay | offer | answer | ice | room_created | room_joined | peer_joined | peer_left | host_changed | error
 	Room         string          `json:"room,omitempty"`         // 6-char Room Code
 	PeerID       string          `json:"peerId,omitempty"`       // Sender's peer ID
 	HostID       string          `json:"hostId,omitempty"`       // Room creator's peer ID
 	HostToken    string          `json:"hostToken,omitempty"`    // Secret token issued to room creator to authenticate Star host reclaim
-	Target       string          `json:"target,omitempty"`       // Destination peer ID for relay/SDP/ICE
+	Target       string          `json:"target,omitempty"`       // Destination peer ID for relay/SDP/ICE, or the new host for transfer_host
 	Topology     string          `json:"topology,omitempty"`     // mesh | star
 	MaxPeers     int             `json:"maxPeers,omitempty"`     // Optional room capacity (2..32)
 	Payload      json.RawMessage `json:"payload,omitempty"`      // Opaque E2E-encrypted relay payload or legacy SDP/ICE JSON
@@ -684,6 +684,16 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 			preJoinErrors = 0
 			conn.SetReadTimeout(s.roomTTL + 5*time.Minute)
 
+		case "transfer_host":
+			if currentRoom == "" || currentPeerID == "" {
+				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Error: "must join a room first"})
+				preJoinErrors++
+				continue
+			}
+			if transferErr := s.transferHost(currentRoom, currentPeerID, strings.TrimSpace(env.Target), env.HostName, conn); transferErr != "" {
+				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: currentRoom, Error: transferErr})
+			}
+
 		case "relay", "offer", "answer", "ice":
 			if currentRoom == "" || currentPeerID == "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Error: "must join a room first"})
@@ -782,7 +792,7 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 				Topology:     topology,
 				MaxPeers:     maxPeers,
 				Peers:        []string{peerID},
-				Capabilities: []string{"relay", "rooms"},
+				Capabilities: []string{"relay", "rooms", "host_transfer"},
 			}); err != nil {
 				return "", "connection closed"
 			}
@@ -901,7 +911,7 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		Topology:     rm.topology,
 		MaxPeers:     rm.maxPeers,
 		Peers:        peerIDs,
-		Capabilities: []string{"relay"},
+		Capabilities: []string{"relay", "host_transfer"},
 	}); err != nil {
 		return "connection closed"
 	}
@@ -923,6 +933,42 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 			HostID:   rm.hostID,
 			Topology: rm.topology,
 		})
+	}
+	return ""
+}
+
+// transferHost moves the room's host seat from peerID, which must hold it on conn, to target, which must
+// be in the room. The new host gets a fresh token, so the old one can no longer reclaim the seat.
+// Errors start with "host transfer" so a client can tell them from other relay errors.
+func (s *SignalingServer) transferHost(code, peerID, target, hostName string, conn *wsConn) string {
+	token, err := generateHostToken()
+	if err != nil {
+		return "host transfer failed: unable to allocate host token"
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rm, exists := s.rooms[code]
+	if !exists || rm.hostID != peerID || rm.peers[peerID] != conn {
+		return "host transfer refused: only the host can transfer the room"
+	}
+	if _, present := rm.peers[target]; !present || target == peerID {
+		return "host transfer refused: that player is not in the room"
+	}
+	rm.hostID = target
+	rm.hostToken = token
+	rm.hostName = trimField(hostName, 36)
+	rm.lastActive = s.nowFunc()
+	peerIDs := make([]string, 0, len(rm.peers))
+	for id := range rm.peers {
+		peerIDs = append(peerIDs, id)
+	}
+	sort.Strings(peerIDs)
+	for id, c := range rm.peers {
+		env := SignalEnvelope{Type: "host_changed", Room: code, HostID: target, Topology: rm.topology, Peers: peerIDs}
+		if id == target {
+			env.HostToken = token
+		}
+		s.sendEnvelope(c, env)
 	}
 	return ""
 }

@@ -2,6 +2,7 @@ package com.cardgames.app.network
 
 import com.cardgames.core.crypto.*
 import com.cardgames.core.model.*
+import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
 import org.json.JSONArray
@@ -177,6 +178,8 @@ object WireCodec {
                 obj.put("peerId", message.peerId)
                 obj.put("name", message.displayName)
                 obj.put("spec", message.isSpectator)
+                obj.put("ballots", message.signsBallots)
+                obj.put("browser", message.isBrowserGuest)
             }
             is TableMessage.SeatMove -> {
                 obj.put("t", "seat_move")
@@ -271,6 +274,9 @@ object WireCodec {
                 obj.put("matchId", message.matchId)
                 obj.put("newHost", message.newHostPeerId)
                 obj.put("term", message.term)
+                obj.put("grantedBy", message.grantedByPeerId)
+                obj.put("sig", message.signatureHex)
+                obj.put("replaced", JSONArray(message.replacedHostPeerIds))
             }
         }
         return obj.toString().toByteArray(Charsets.UTF_8)
@@ -384,7 +390,8 @@ object WireCodec {
                 obj.optString("d", ""),
                 obj.optInt("rev", 0)
             )
-            "peer_hello" -> TableMessage.PeerHello(obj.getString("room"), obj.getString("peerId"), obj.getString("name"), obj.optBoolean("spec", false))
+            "peer_hello" -> TableMessage.PeerHello(obj.getString("room"), obj.getString("peerId"), obj.getString("name"), obj.optBoolean("spec", false),
+                obj.optBoolean("ballots", false), obj.optBoolean("browser", false))
             "seat_move" -> TableMessage.SeatMove(obj.getString("matchId"), obj.getInt("seq"), obj.getInt("seat"), obj.getString("act"))
             "peer_ready" -> TableMessage.PeerReady(obj.getString("room"), obj.getString("peerId"), obj.getBoolean("ready"), obj.optInt("seat", -1))
             "lobby_preview" -> TableMessage.LobbyRulesPreview(obj.getString("room"), obj.getString("presetId"), obj.getString("rulesetCode"), obj.getInt("seatCount"))
@@ -429,7 +436,11 @@ object WireCodec {
                 obj.getInt("position"),
                 java.util.Base64.getDecoder().decode(obj.getString("view"))
             )
-            "host_migration" -> TableMessage.HostMigration(obj.getString("matchId"), obj.getString("newHost"), obj.getInt("term"))
+            "host_migration" -> TableMessage.HostMigration(obj.getString("matchId"), obj.getString("newHost"), obj.getInt("term"),
+                obj.optString("grantedBy", ""), obj.optString("sig", ""),
+                obj.optJSONArray("replaced")?.let { arr ->
+                    (0 until minOf(arr.length(), HostHandoffAuth.MAX_REPLACED_HOSTS)).map { arr.getString(it) }
+                }.orEmpty())
             else -> throw IllegalArgumentException("Unknown wire message type: $t")
         }
     }

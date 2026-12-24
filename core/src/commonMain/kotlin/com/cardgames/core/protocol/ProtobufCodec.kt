@@ -341,6 +341,8 @@ object TableMessageProtobufCodec {
                 writeString(2, message.peerId)
                 writeString(3, message.displayName)
                 writeBool(4, message.isSpectator)
+                writeBool(5, message.signsBallots)
+                writeBool(6, message.isBrowserGuest)
             }
             is TableMessage.SeatMove -> writeMessage(19) {
                 writeString(1, message.matchId)
@@ -435,6 +437,9 @@ object TableMessageProtobufCodec {
                 writeString(1, message.matchId)
                 writeString(2, message.newHostPeerId)
                 writeInt32(3, message.term, writeDefault = true)
+                writeString(4, message.grantedByPeerId)
+                writeString(5, message.signatureHex)
+                message.replacedHostPeerIds.take(HostHandoffAuth.MAX_REPLACED_HOSTS).forEach { writeString(6, it, writeDefault = true) }
             }
             is TableMessage.SeatView -> writeMessage(26) {
                 writeString(1, message.matchId)
@@ -981,6 +986,9 @@ object TableMessageProtobufCodec {
         var peerId = ""
         var name = ""
         var isSpectator = false
+        // An app from before these fields signs no ballots and is not a browser.
+        var signsBallots = false
+        var isBrowserGuest = false
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
@@ -988,10 +996,12 @@ object TableMessageProtobufCodec {
                 2 -> peerId = r.readString()
                 3 -> name = r.readString()
                 4 -> isSpectator = r.readBool()
+                5 -> signsBallots = r.readBool()
+                6 -> isBrowserGuest = r.readBool()
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.PeerHello(room, peerId, name, isSpectator)
+        return TableMessage.PeerHello(room, peerId, name, isSpectator, signsBallots, isBrowserGuest)
     }
 
     private fun readSeatView(r: ProtoReader): TableMessage.SeatView {
@@ -1322,16 +1332,22 @@ object TableMessageProtobufCodec {
         var matchId = ""
         var newHostPeerId = ""
         var term = 0
+        var grantedBy = ""
+        var signature = ""
+        val replaced = ArrayList<String>()
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> matchId = r.readString()
                 2 -> newHostPeerId = r.readString()
                 3 -> term = r.readInt32()
+                4 -> grantedBy = r.readString()
+                5 -> signature = r.readString()
+                6 -> r.readString().let { if (replaced.size < HostHandoffAuth.MAX_REPLACED_HOSTS) replaced += it }
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.HostMigration(matchId, newHostPeerId, term)
+        return TableMessage.HostMigration(matchId, newHostPeerId, term, grantedBy, signature, replaced)
     }
 }
 

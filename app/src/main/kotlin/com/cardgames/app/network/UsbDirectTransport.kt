@@ -570,6 +570,8 @@ class UsbDirectTransport(
         reconnectListener = onReconnected
     }
 
+    override val guestsReachOnlyHost: Boolean get() = true
+
     override fun connectedPeerIds(): Set<String> = peerLinks.keys.toSet()
 
     fun stop() {

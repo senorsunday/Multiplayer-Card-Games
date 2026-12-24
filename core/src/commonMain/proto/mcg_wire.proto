@@ -220,6 +220,8 @@ message PeerHelloProto {
   string peer_id = 2;
   string display_name = 3;
   bool is_spectator = 4;
+  bool signs_ballots = 5;
+  bool is_browser_guest = 6;
 }
 
 message SeatMoveProto {
@@ -303,6 +305,9 @@ message HostMigrationProto {
   string match_id = 1;
   string new_host_peer_id = 2;
   int32 term = 3;
+  string granted_by_peer_id = 4;
+  string signature_hex = 5;
+  repeated string replaced_host_peer_ids = 6;
 }
 
 message InviteLinkProto {

@@ -23,6 +23,18 @@ interface PeerTransport {
         onPeerDisconnected: (peerId: String) -> Unit = {},
         onReconnected: () -> Unit = {}
     ) = Unit
+
+    /** True when a guest on this transport reaches only the Host, so no guest can take the room over. */
+    val guestsReachOnlyHost: Boolean get() = false
+
+    /** Every peer known to be in the room, including one whose secure channel isn't ready yet. */
+    fun roomMemberIds(): Set<String> = connectedPeerIds()
+
+    /**
+     * Asked by whoever receives a disconnect, just before acting on it: false when [peerId] is back
+     * already. A transport that answers false reports the peer again if it leaves again.
+     */
+    fun confirmDeparture(peerId: String): Boolean = true
 }
 
 sealed class TableMessage {
@@ -81,7 +93,11 @@ sealed class TableMessage {
         val roomCode: String,
         val peerId: String,
         val displayName: String,
-        val isSpectator: Boolean = false
+        val isSpectator: Boolean = false,
+        /** Whether this device signs its house-rule ballots. Older apps don't say, which reads as false. */
+        val signsBallots: Boolean = true,
+        /** A browser guest: it can play at the table but can't host the room. */
+        val isBrowserGuest: Boolean = false
     ) : TableMessage()
 
     data class SeatMove(
@@ -164,12 +180,65 @@ sealed class TableMessage {
         override fun toString(): String = "SeatView(matchId=$matchId, seat=$seatIndex, deal=$dealNumber, position=$position, ${view.size} bytes)"
     }
 
-    /** Broadcast when a backup peer assumes Host authority after the previous Host drops mid-match. */
+    /**
+     * Names the room's Host. Sent by a Host handing the lobby on ([grantedByPeerId] and
+     * [signatureHex] prove it, see [HostHandoffAuth]), or by a Host stating its own authority.
+     * [matchId] is the room code while the room is in its lobby.
+     */
     data class HostMigration(
         val matchId: String,
         val newHostPeerId: String,
-        val term: Int
+        val term: Int,
+        val grantedByPeerId: String = "",
+        val signatureHex: String = "",
+        /** Hosts who dropped and were replaced without handing over, oldest first. Each may reclaim the lobby. */
+        val replacedHostPeerIds: List<String> = emptyList()
     ) : TableMessage()
+}
+
+/**
+ * Signs and checks a Host's handoff of its lobby, so a peer that joins after the old Host has left
+ * can still tell that the new one was really chosen.
+ */
+object HostHandoffAuth {
+    /** Most replaced hosts a message may name; older ones are dropped. */
+    const val MAX_REPLACED_HOSTS = 32
+
+    private fun bytes(msg: TableMessage.HostMigration): ByteArray = (
+        listOf(msg.matchId, msg.grantedByPeerId, msg.newHostPeerId).plus(msg.replacedHostPeerIds)
+            .joinToString("|", prefix = "MCG-HOST-HANDOFF-V1|${msg.term}|") { "${it.length}:$it" }
+        ).encodeToByteArray()
+
+    /** A handoff from [profile] to [newHostPeerId]. Unsigned if the profile has no usable key. */
+    fun grant(
+        profile: PlayerProfile,
+        roomCode: String,
+        newHostPeerId: String,
+        term: Int,
+        replacedHostPeerIds: List<String> = emptyList()
+    ): TableMessage.HostMigration {
+        val unsigned = TableMessage.HostMigration(
+            roomCode, newHostPeerId, term,
+            grantedByPeerId = profile.publicKeyHex,
+            replacedHostPeerIds = replacedHostPeerIds
+        )
+        val seed = runCatching { profile.privateKeyHex.hexToBytes() }.getOrNull()?.takeIf { it.size == 32 } ?: return unsigned
+        return try {
+            unsigned.copy(signatureHex = Ed25519.sign(bytes(unsigned), seed).toHex())
+        } catch (_: Exception) {
+            unsigned
+        } finally {
+            seed.fill(0)
+        }
+    }
+
+    /** Whether [msg] was signed by the Host it says it came from, for the room [roomCode]. */
+    fun verify(msg: TableMessage.HostMigration, roomCode: String): Boolean = runCatching {
+        if (msg.matchId != roomCode || msg.signatureHex.isBlank()) return false
+        val pub = msg.grantedByPeerId.hexToBytes()
+        val sig = msg.signatureHex.hexToBytes()
+        pub.size == 32 && sig.size == 64 && Ed25519.verify(bytes(msg), sig, pub)
+    }.getOrDefault(false)
 }
 
 /**
@@ -1126,6 +1195,12 @@ class CardTableSession(
             is TableMessage.SeatView,
             is TableMessage.SeatBotTakeover -> Unit
         }
+    }
+
+    /** Follows the lobby Host the app settled on (it checks who may host before calling this). */
+    fun followHost(newHostPeerId: String, term: Int) {
+        hostPeerId = newHostPeerId
+        hostTerm = term
     }
 
     private fun applyLobbySync(sync: TableMessage.LobbySync) {

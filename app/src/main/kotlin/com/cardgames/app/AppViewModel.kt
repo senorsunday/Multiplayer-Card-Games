@@ -1694,8 +1694,18 @@ class AppViewModel(
         return attached || transportFactory == null || !requiresLiveTransport
     }
 
+    /** Players this Host can hand the lobby to, as peer ID to name (empty when it can't be handed on). */
+    fun hostTransferTargets(): Map<String, String> = sessionCoordinator.hostTransferTargets()
+
+    /** Makes the Player [peerId] the lobby's Host. */
+    fun transferLobbyHost(peerId: String) {
+        sessionCoordinator.transferHostTo(peerId)
+        syncRoomState()
+    }
+
     fun leaveP2pRoom() {
         cancelPendingJoin()
+        sessionCoordinator.handOffBeforeLeaving()
         synchronized(roomOwnershipLock) {
             provisionalHostInFlight = false
             lastCommittedIsHost = false
@@ -1745,7 +1755,8 @@ class AppViewModel(
         }
 
         val connectedPeers = if (isNetworked) {
-            sessionCoordinator.roomState.value.connectedPeers
+            // Someone who dropped out of the lobby (a replaced Host, say) gets no Seat they aren't here to play.
+            sessionCoordinator.roomState.value.let { it.connectedPeers - it.disconnectedPeerIds }
         } else {
             emptyMap()
         }
@@ -5256,6 +5267,7 @@ class AppViewModel(
         stopLocalWebHost(appContext)
         NfcHcePayloadStore.clear()
         discoveryCoordinator?.stopDiscovery()
+        sessionCoordinator.handOffBeforeLeaving()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
     }

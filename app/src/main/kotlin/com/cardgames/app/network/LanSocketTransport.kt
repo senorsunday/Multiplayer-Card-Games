@@ -729,6 +729,8 @@ class LanSocketTransport(
         reconnectListener = onReconnected
     }
 
+    override val guestsReachOnlyHost: Boolean get() = true
+
     override fun connectedPeerIds(): Set<String> = peerConnections.keys.toSet()
 
     fun stopAll() {

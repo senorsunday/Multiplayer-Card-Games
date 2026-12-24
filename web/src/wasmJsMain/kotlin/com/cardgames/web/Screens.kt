@@ -585,7 +585,7 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
         if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
         onStatus("Connected. Waiting for the host to seat you…")
-        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName))
+        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName, signsBallots = false, isBrowserGuest = true))
     }
 
     override fun onPeerDisconnected(link: PeerLink, peerId: String) {

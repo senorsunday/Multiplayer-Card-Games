@@ -17,6 +17,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.SecretKey
 
 data class NetworkSettings(
@@ -84,6 +85,7 @@ class RemoteRelayTransport(
 ) : PeerTransport {
 
     companion object {
+        private const val HOST_TRANSFER_TIMEOUT_MS = 5_000L
         private const val MAX_RETIRED_KEYS_PER_PEER = 64
         private const val RELAY_CHUNK_RAW_BYTES = 24 * 1024
         private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
@@ -307,6 +309,14 @@ class RemoteRelayTransport(
     @Volatile private var serverSupportsRelayType: Boolean = false
     @Volatile private var activeTopology: String = "mesh"
     internal val isStarTopology: Boolean get() = activeTopology == "star"
+    override val guestsReachOnlyHost: Boolean get() = isStarTopology
+    /** Set while this device's own relay link is down, when nobody's membership is known. Guarded by [reconnectDepartureLock]. */
+    private var linkDown = false
+    /** Whether the relay can move the room's host seat ("host_transfer"). Relays from before it can't. */
+    @Volatile internal var supportsHostTransfer: Boolean = false
+        private set
+    private class HostTransfer(val targetPeerId: String, val onResult: (Boolean) -> Unit)
+    private val pendingHostTransfer = AtomicReference<HostTransfer?>(null)
     @Volatile private var activeHostId: String = ""
     @Volatile private var hostReconnectToken: String = ""
     @Volatile private var lastRoomCode: String? = null
@@ -335,6 +345,101 @@ class RemoteRelayTransport(
         },
         onMessage = { remotePeerId, msg -> msgListener?.invoke(remotePeerId, msg) }
     )
+
+    override fun roomMemberIds(): Set<String> = connectedPeerIds() + currentRoomMembers
+
+    /**
+     * The receiving half of a departure: the report is delivered with no lock held, so the peer may have
+     * come back, or this device's link may have dropped, since it was decided. A peer that is back is
+     * watched until its key exchange completes, so leaving again before that is still reported. While the
+     * link is down the departure waits for the next member list.
+     */
+    override fun confirmDeparture(peerId: String): Boolean = synchronized(reconnectDepartureLock) {
+        when {
+            closed.get() -> false
+            linkDown -> {
+                peersLostInOutage.add(peerId)
+                false
+            }
+            peerId in relayConnectedPeers -> false
+            peerId in currentRoomMembers -> {
+                relistedAwaitingKx.add(peerId)
+                false
+            }
+            else -> true
+        }
+    }
+
+    /**
+     * Asks the relay to make [targetPeerId] the room's host, so it can be listed, reclaimed and (in a
+     * Star room) routed through them. [onResult] gets false if the relay refuses or doesn't answer; a
+     * late answer still reports true. Only call it when [supportsHostTransfer].
+     */
+    internal fun requestHostTransfer(targetPeerId: String, targetName: String, onResult: (Boolean) -> Unit) {
+        val request = HostTransfer(targetPeerId, onResult)
+        pendingHostTransfer.set(request)
+        val sent = relaySocket?.send(JSONObject().apply {
+            put("type", "transfer_host")
+            put("target", targetPeerId)
+            put("hostName", targetName)
+        }.toString()) == true
+        if (!sent) {
+            if (pendingHostTransfer.compareAndSet(request, null)) onResult(false)
+            return
+        }
+        runCatching {
+            reconnectScheduler.schedule({
+                if (pendingHostTransfer.get() === request) onResult(false)
+            }, HOST_TRANSFER_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private fun completeHostTransfer(hostId: String) {
+        val request = pendingHostTransfer.get()?.takeIf { it.targetPeerId == hostId } ?: return
+        if (pendingHostTransfer.compareAndSet(request, null)) request.onResult(true)
+    }
+
+    /** The relay moved the room's host seat to [hostId]; [token] is set only on the new host's own copy. */
+    internal fun handleHostChanged(hostId: String, token: String, members: List<String>, gen: Int = relayGeneration.get()) {
+        if (hostId.isBlank()) return
+        val toDrop: List<String>
+        val toReach: List<String>
+        synchronized(reconnectDepartureLock) {
+            if (closed.get() || relayGeneration.get() != gen) return
+            activeHostId = hostId
+            lastWasHost = hostId == localPeerId
+            hostReconnectToken = if (lastWasHost) token else ""
+            currentRoomMembers.addAll(members.filter { it.isNotBlank() && it != localPeerId })
+            // In a Star room guests reach only the host, so channels to anyone else end here. Nobody left.
+            toDrop = if (isStarTopology && !lastWasHost) relayConnectedPeers.filter { it != hostId } else emptyList()
+            relayConnectedPeers.removeAll(toDrop.toSet())
+            toReach = when {
+                !isStarTopology -> emptyList()
+                lastWasHost -> currentRoomMembers.filter { it !in relayConnectedPeers }
+                hostId in relayConnectedPeers -> emptyList()
+                else -> listOf(hostId)
+            }
+        }
+        for (peer in toDrop) {
+            synchronized(peerLock(peer)) { forgetPeerChannel(peer) }
+            connListener?.invoke(peer, false)
+        }
+        for (peer in toReach) initiateKeyExchange(peer)
+        completeHostTransfer(hostId)
+    }
+
+    /** Clears [peerId]'s channel keys and queues. Must be called with that peer's lock held. */
+    private fun forgetPeerChannel(peerId: String) {
+        relayPeerKeys.remove(peerId)
+        // A peer that rejoins makes a fresh key; its old one stays retired.
+        relayPeerPubKeys.remove(peerId)?.let { old -> retireRelayPubKey(peerId, old) }
+        authenticatedRelayPeers.remove(peerId)
+        seenRelayMsgIds.remove(peerId)
+        peerSafetyCodes.remove(peerId)
+        sentKxToPeers.remove(peerId)
+        pendingOutbound.remove(peerId)
+        inboundChunkBuffers.keys.removeIf { it.startsWith("$peerId:") }
+    }
 
     fun iceServersEndpointUrl(): String = settings.iceServersEndpointUrl()
 
@@ -513,6 +618,7 @@ class RemoteRelayTransport(
             // Set only for the current socket, so a stale callback can't change the room's Hub or topology.
             activeHostId = hostId
             activeTopology = topology
+            linkDown = false
             val lost = peersLostInOutage.filter { it.isNotBlank() && it != localPeerId }
             peersLostInOutage.clear()
             departed = lost.filter { it !in members }
@@ -527,6 +633,8 @@ class RemoteRelayTransport(
                 relistedAwaitingKx.addAll(lost.filter { it in members })
             }
         }
+        // The link may have dropped after the relay moved the host seat but before it said so.
+        completeHostTransfer(hostId)
         if (targets.isEmpty()) {
             synchronized(reconnectDepartureLock) {
                 reconnectAwaitPeers.clear()
@@ -664,15 +772,7 @@ class RemoteRelayTransport(
         if (closed.get() || relayGeneration.get() != gen) return
         synchronized(peerLock(leftPeer)) {
             if (closed.get() || relayGeneration.get() != gen) return
-            relayPeerKeys.remove(leftPeer)
-            // A peer that rejoins makes a fresh key; its old one stays retired.
-            relayPeerPubKeys.remove(leftPeer)?.let { old -> retireRelayPubKey(leftPeer, old) }
-            authenticatedRelayPeers.remove(leftPeer)
-            seenRelayMsgIds.remove(leftPeer)
-            peerSafetyCodes.remove(leftPeer)
-            sentKxToPeers.remove(leftPeer)
-            pendingOutbound.remove(leftPeer)
-            inboundChunkBuffers.keys.removeIf { it.startsWith("$leftPeer:") }
+            forgetPeerChannel(leftPeer)
         }
         var wasConnected = false
         var notifyDeferredNow = false
@@ -712,6 +812,10 @@ class RemoteRelayTransport(
         flushDeferredReconnectDepartures(departedAwaitPeerId = leftPeer, gen = gen)
     }
 
+    internal fun rotateRelayKey() {
+        relayKeyState = newEphemeralKeyState()
+    }
+
     private fun connectRelay(
         isReconnect: Boolean,
         onOpen: (WebSocket) -> Unit,
@@ -736,12 +840,11 @@ class RemoteRelayTransport(
 
         // Rotate ephemeral ECDH keypair on every new relay session/reconnect so cleared replay
         // windows can never be paired with a previously derived AES-GCM key.
-        if (isReconnect || relaySocket != null) {
-            relayKeyState = newEphemeralKeyState()
-        }
+        if (isReconnect || relaySocket != null) rotateRelayKey()
 
         val previousSocket = relaySocket
         serverSupportsRelayType = false
+        supportsHostTransfer = false
         val gen = relayGeneration.incrementAndGet()
 
         val listener = object : WebSocketListener() {
@@ -765,6 +868,7 @@ class RemoteRelayTransport(
                                 if (capsArr.optString(i) == "relay") {
                                     serverSupportsRelayType = true
                                 }
+                                if (capsArr.optString(i) == "host_transfer") supportsHostTransfer = true
                             }
                         }
                         val code = json.getString("room")
@@ -788,6 +892,7 @@ class RemoteRelayTransport(
                                 if (closed.get() || relayGeneration.get() != gen) return
                                 activeHostId = hostId
                                 activeTopology = topology
+                                linkDown = false
                                 currentRoomMembers.clear()
                                 currentRoomMembers.addAll(peers.filter { it.isNotBlank() && it != localPeerId })
                             }
@@ -803,6 +908,16 @@ class RemoteRelayTransport(
                         handlePeerLeft(json.optString("peerId"), gen)
                     }
 
+                    "host_changed" -> {
+                        val arr = json.optJSONArray("peers")
+                        handleHostChanged(
+                            hostId = json.optString("hostId"),
+                            token = json.optString("hostToken", "").trim(),
+                            members = (0 until (arr?.length() ?: 0)).map { arr!!.optString(it) },
+                            gen = gen
+                        )
+                    }
+
                     "relay", "ice" -> {
                         val from = json.optString("peerId")
                         if (from.isBlank() || from == localPeerId) return
@@ -815,7 +930,9 @@ class RemoteRelayTransport(
                     }
 
                     "error" -> {
-                        onError(json.optString("error", "Signaling error"))
+                        val error = json.optString("error", "Signaling error")
+                        val refused = if (error.startsWith("host transfer")) pendingHostTransfer.getAndSet(null) else null
+                        if (refused != null) refused.onResult(false) else onError(error)
                     }
                 }
             }
@@ -1119,6 +1236,7 @@ class RemoteRelayTransport(
     internal fun disconnectAllRelayPeers() {
         val peers: List<String>
         synchronized(reconnectDepartureLock) {
+            linkDown = true
             peers = relayConnectedPeers.toList()
             relayConnectedPeers.clear()
             peersLostInOutage.addAll(peers)
