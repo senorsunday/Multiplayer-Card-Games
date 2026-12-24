@@ -125,6 +125,7 @@ class CourtIntrigueGame(s: GameSetup) : TableGame(s) {
 
     /** After a proven claim the target may still block, but not challenge again. */
     private var onlyBlock = false
+    private var turnsTaken = 0
 
     override fun match(seat: Int, cards: List<Card>) = options(seat).filter { it.cards == cards }
 
@@ -201,6 +202,7 @@ class CourtIntrigueGame(s: GameSetup) : TableGame(s) {
 
     private fun endTurn() {
         if (checkEnd()) return
+        turnsTaken++
         onlyBlock = false
         actor = nextSeat(actor) { alive(it) }
         turn = actor
@@ -246,7 +248,8 @@ class CourtIntrigueGame(s: GameSetup) : TableGame(s) {
                     Act.STEAL -> 1.4
                     Act.EXCHANGE -> 0.4
                     Act.FOREIGN_AID -> 1.1
-                    Act.INCOME -> 0.8
+                    // The longer it drags on, the more an unblockable token is worth.
+                    Act.INCOME -> 0.8 + turnsTaken * 0.03
                 } + threat + (if (a.role != null) claimWorth(a.role) - 0.6 else 0.0)
             }
         }

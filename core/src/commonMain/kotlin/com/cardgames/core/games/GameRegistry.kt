@@ -22,6 +22,7 @@ object GameRegistry {
     private val specs: Map<String, GameSpec> by lazy {
         buildMap {
             putAll(bluffingGames)
+            putAll(raceGames)
         }
     }
 

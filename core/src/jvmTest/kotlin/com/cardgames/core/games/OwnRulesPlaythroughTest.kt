@@ -32,7 +32,7 @@ class OwnRulesPlaythroughTest {
 
     @Test
     fun everyTableSizePlaysThroughSeveralDeals() {
-        val only = System.getProperty("games")?.split(",")
+        val only = System.getenv("GAMES")?.split(",")
         val problems = GameRegistry.presetIds.filter { only == null || it in only }.toList().parallelStream().map { id ->
             val p = registry.getPreset(id) ?: return@map "no preset $id"
             for (n in p.minPlayers.coerceAtLeast(2)..p.maxPlayers) for (seed in 1L..SEEDS) {

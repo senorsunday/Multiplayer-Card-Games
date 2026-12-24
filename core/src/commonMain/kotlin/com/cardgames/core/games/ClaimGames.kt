@@ -170,6 +170,8 @@ class PileBluffGame(s: GameSetup, private val oneCardTest: Boolean) : TableGame(
                 }
                 pile.clear()
                 lastSeat = -1
+                // A Player whose last cards survived the test is out before anything is burnt.
+                if (checkWin()) return
                 if (taker >= 0) burnQuads(taker)
                 if (checkWin()) return
                 // Whoever judged right leads; a Player who took the pile loses the lead.
