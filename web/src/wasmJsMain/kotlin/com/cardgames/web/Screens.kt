@@ -1128,6 +1128,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
                         )
                     }
                 }
+                TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}download/") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Download for Windows, Mac and Linux")
+                    Spacer(Modifier.width(6.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = "(opens in a new tab)", modifier = Modifier.size(16.dp))
+                }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}privacy-policy.html") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Privacy policy")
                     Spacer(Modifier.width(6.dp))

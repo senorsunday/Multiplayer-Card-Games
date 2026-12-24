@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download · Multiplayer Card Games</title>
+  <meta name="description" content="Download Multiplayer Card Games for Windows, Mac and Linux. Free, no ads, no accounts.">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: Fraunces; src: url(../fonts/fraunces.ttf); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Plus Jakarta Sans"; src: url(../fonts/plus_jakarta_sans.ttf); font-weight: 200 800; font-display: swap; }
+    :root { color-scheme: dark; --felt: #0f3d2e; --panel: #164a39; --line: #3f7563; --cream: #f4efe3; --soft: #cfdcd2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--felt); color: var(--cream); font: 1rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; }
+    main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 .5rem; text-wrap: balance; }
+    h2 { font-size: 1.4rem; margin: 0; }
+    p { margin: .5rem 0; }
+    a { color: var(--cream); text-underline-offset: .2em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; border-radius: 6px; }
+    .soft { color: var(--soft); }
+    #status { margin: 1rem 0 2rem; }
+    section { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+    .files { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; padding: 0; list-style: none; }
+    .files a { display: block; min-height: 48px; padding: .7rem 1.1rem; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); text-decoration: none; font-weight: 600; }
+    .files a:hover { border-color: var(--cream); }
+    .files small { display: block; font-weight: 400; color: var(--soft); }
+    .yours .files li:first-child a { background: var(--cream); color: var(--felt); border-color: var(--cream); }
+    .yours .files li:first-child small { color: var(--felt); }
+    summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+    code { background: var(--panel); padding: .1em .4em; border-radius: 4px; overflow-wrap: anywhere; }
+    .unreleased .files, .unreleased details { display: none; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Download the game</h1>
+    <p>The same game as <a href="../">the browser version</a>, in its own window. It works offline, with AI Players or friends around one screen.</p>
+    <p id="status" class="soft" role="status">These links always point to the latest version.</p>
+
+    <section id="windows">
+      <h2>Windows</h2>
+      <p class="soft">Windows 10 or newer.</p>
+      <ul class="files">
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-windows-x64.exe">Download the installer</a></li>
+      </ul>
+      <details>
+        <summary>If Windows warns you about the installer</summary>
+        <p>The installer isn't signed yet, so Windows says it protected your PC from an unrecognized app. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      </details>
+    </section>
+
+    <section id="mac">
+      <h2>Mac</h2>
+      <p class="soft">macOS 13 or newer. To check your chip, open the Apple menu and choose About This Mac.</p>
+      <ul class="files">
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-arm64.dmg">Apple chip (M1 or newer)</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-x64.dmg">Intel chip</a></li>
+      </ul>
+      <details>
+        <summary>If your Mac won't open the game</summary>
+        <p>The app isn't registered with Apple yet, so macOS blocks it the first time. Drag the game to Applications and try to open it once. Then open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and choose <strong>Open Anyway</strong>. The button stays there for about an hour after you try to open the game.</p>
+      </details>
+    </section>
+
+    <section id="linux">
+      <h2>Linux</h2>
+      <p class="soft">For 64-bit Intel and AMD computers.</p>
+      <ul class="files">
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.deb">.deb for Ubuntu, Debian, Mint</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.rpm">.rpm for Fedora, openSUSE</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.AppImage">AppImage for the rest</a></li>
+      </ul>
+      <details>
+        <summary>How to install these</summary>
+        <p>Install the .deb with <code>sudo apt install ./Multiplayer-Card-Games-linux-x64.deb</code>, or the .rpm with <code>sudo dnf install ./Multiplayer-Card-Games-linux-x64.rpm</code>.</p>
+        <p>The AppImage needs no installation: run <code>chmod +x Multiplayer-Card-Games-linux-x64.AppImage</code>, then open it.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Good to know</h2>
+      <p>The app doesn't update itself. Come back here for a new version; your saved games stay in place when you install it over the old one.</p>
+      <p>Saved games and your Player ID are kept separately in the app and in your browser.</p>
+      <p><a href="https://github.com/senorsunday/multiplayer-card-games/releases">All versions and checksums</a> · <a href="../privacy-policy.html">Privacy policy</a> · <a href="../licenses/THIRD_PARTY_LICENSES.md">Licenses</a></p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var status = document.getElementById('status');
+
+      // Put the visitor's own system first. Phones match none of these and keep the page order.
+      var agent = navigator.userAgent;
+      var system = /Android|iPhone|iPad/.test(agent) ? '' : /Windows/.test(agent) ? 'windows' : /Macintosh/.test(agent) ? 'mac' : /Linux/.test(agent) ? 'linux' : '';
+      var mine = system && document.getElementById(system);
+      if (mine) {
+        mine.classList.add('yours');
+        status.after(mine);
+      }
+
+      // Without this answer (offline, or GitHub's hourly limit) the plain links above still work.
+      fetch('https://api.github.com/repos/senorsunday/multiplayer-card-games/releases/latest').then(function (response) {
+        if (response.status === 404) {
+          document.body.classList.add('unreleased');
+          status.innerHTML = "The first version isn't out yet. Until then, <a href=\"../\">play in the browser</a>.";
+          return null;
+        }
+        return response.ok ? response.json() : null;
+      }).then(function (release) {
+        if (!release) return;
+        var published = new Date(release.published_at).toLocaleDateString(undefined, { dateStyle: 'long' });
+        status.textContent = 'Version ' + release.tag_name.replace(/^v/, '') + ', released ' + published + '.';
+        document.querySelectorAll('.files a').forEach(function (link) {
+          var name = link.href.split('/').pop();
+          var asset = release.assets.find(function (a) { return a.name === name; });
+          if (!asset) { link.parentElement.hidden = true; return; }
+          link.href = asset.browser_download_url;
+          var size = document.createElement('small');
+          size.textContent = Math.round(asset.size / 1e6) + ' MB';
+          link.append(size);
+        });
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

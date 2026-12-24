@@ -1,0 +1,176 @@
+name: Desktop apps
+
+# Builds the unsigned Windows, Mac and Linux apps. To publish a version, run this workflow by hand
+# from main with a version number, or push a tag such as v0.1.0: either creates the GitHub release
+# that the download page links to.
+on:
+  push:
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'desktop/**', '.github/workflows/desktop.yml' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, such as 0.1.0. Leave empty to only build.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version to publish
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version=""
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          elif [ -n "$INPUT_VERSION" ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Publish from main."; exit 1; }
+            version="${INPUT_VERSION#v}"
+          fi
+          if [ -n "$version" ] && ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$version isn't a version number like 0.1.0"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the game
+        run: ./gradlew :web:wasmJsBrowserDistribution --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: |
+            web/build/dist/wasmJs/productionExecutable
+            !web/build/dist/wasmJs/productionExecutable/**/*.map
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    needs: site
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: windows
+            runner: windows-latest
+            program: dist/win-unpacked/Multiplayer Card Games.exe
+          - system: mac
+            runner: macos-latest
+            program: dist/mac-arm64/Multiplayer Card Games.app/Contents/MacOS/Multiplayer Card Games
+          - system: linux
+            runner: ubuntu-latest
+            program: /opt/Multiplayer Card Games/multiplayer-card-games
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build the ${{ matrix.system }} files
+        env:
+          VERSION: ${{ needs.site.outputs.version }}
+        run: npm run dist -- ${VERSION:+-c.extraMetadata.version="$VERSION"}
+
+      - name: Install the .deb
+        if: matrix.system == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ./dist/Multiplayer-Card-Games-linux-x64.deb
+
+      - name: Open the app and check the game loads
+        env:
+          PROGRAM: ${{ matrix.program }}
+        run: ${{ matrix.system == 'linux' && 'xvfb-run -a' || '' }} node scripts/smoke-test.js "$PROGRAM" dist/screenshot.png
+
+      - name: Open the AppImage and check the game loads
+        if: matrix.system == 'linux'
+        run: xvfb-run -a node scripts/smoke-test.js dist/Multiplayer-Card-Games-linux-x64.AppImage
+
+      - name: Check the Mac signatures
+        if: matrix.system == 'mac'
+        run: |
+          for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.system }}
+          path: desktop/dist/Multiplayer-Card-Games-*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-${{ matrix.system }}
+          path: desktop/dist/screenshot.png
+          if-no-files-found: error
+
+  release:
+    if: needs.site.outputs.version != ''
+    needs: [ site, package ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: files
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.site.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd files
+          rm -f ./*.blockmap
+          for f in windows-x64.exe mac-arm64.dmg mac-x64.dmg linux-x64.deb linux-x64.rpm linux-x64.AppImage; do
+            test -s "Multiplayer-Card-Games-$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          sha256sum Multiplayer-Card-Games-* > SHA256SUMS.txt
+          gh release create "v$VERSION" Multiplayer-Card-Games-* SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Multiplayer Card Games $VERSION" --generate-notes
