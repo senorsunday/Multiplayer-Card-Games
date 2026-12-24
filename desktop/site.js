@@ -9,8 +9,9 @@ const path = require('node:path');
  * The game is served inside the app under its published address, so invite and turn links made in
  * the app open for anyone, and the relay sees the origin it already accepts (docs/adr/0003).
  */
+// GitHub Pages matches capitals in the path, unlike github.com, so keep the repository's own spelling.
 const SITE_ORIGIN = 'https://senorsunday.github.io';
-const SITE_PATH = '/multiplayer-card-games/';
+const SITE_PATH = '/Multiplayer-Card-Games/';
 const SITE_URL = SITE_ORIGIN + SITE_PATH;
 const DOWNLOAD_URL = `${SITE_URL}download/`;
 

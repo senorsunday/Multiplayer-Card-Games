@@ -17,9 +17,9 @@ test('site addresses map to packaged files', () => {
 
 test('nothing outside the packaged site is served', () => {
   for (const address of [
-    'https://example.com/multiplayer-card-games/index.html',
+    'https://example.com/Multiplayer-Card-Games/index.html',
     'https://senorsunday.github.io/another-project/',
-    'http://senorsunday.github.io/multiplayer-card-games/',
+    'http://senorsunday.github.io/Multiplayer-Card-Games/',
     `${SITE_URL}../secret.txt`,
     `${SITE_URL}%2e%2e/secret.txt`,
     `${SITE_URL}..%2fsecret.txt`,
@@ -34,8 +34,9 @@ test('nothing outside the packaged site is served', () => {
 });
 
 test('only the game counts as the site', () => {
+  assert.strictEqual(SITE_URL, 'https://senorsunday.github.io/Multiplayer-Card-Games/');
   assert.ok(isSiteUrl(`${SITE_URL}#turn=x`));
-  assert.ok(!isSiteUrl('https://senorsunday.github.io.example.com/multiplayer-card-games/'));
+  assert.ok(!isSiteUrl('https://senorsunday.github.io.example.com/Multiplayer-Card-Games/'));
   assert.ok(!isSiteUrl('https://senorsunday.github.io/'));
 });
 

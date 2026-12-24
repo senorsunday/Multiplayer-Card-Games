@@ -21,7 +21,7 @@ To check that a packaged app opens the game: `node scripts/smoke-test.js <progra
 
 ## Publish a version
 
-On GitHub, open **Actions → Desktop apps → Run workflow**, stay on `main`, and enter a version such as `0.1.0`. The workflow builds and opens the app on all three systems, then creates the release `v0.1.0`. The [download page](https://senorsunday.github.io/multiplayer-card-games/download/) picks it up by itself.
+On GitHub, open **Actions → Desktop apps → Run workflow**, stay on `main`, and enter a version such as `0.1.0`. The workflow builds and opens the app on all three systems, then creates the release `v0.1.0`. The [download page](https://senorsunday.github.io/Multiplayer-Card-Games/download/) picks it up by itself.
 
 Pushing a tag such as `v0.1.0` does the same, but also starts the Android release build, which fails without its signing secrets.
 
