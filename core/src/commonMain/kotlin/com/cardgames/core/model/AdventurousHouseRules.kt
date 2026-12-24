@@ -312,6 +312,10 @@ object AdventurousHouseRules {
         return normalizeCustomSuits(ruleset, next)
     }
 
+    /** Replaces the suits in play with [suitIds], plus any suit the preset scores. Empty means the deck's own suits. */
+    fun withSuitSet(ruleset: Ruleset, suitIds: List<String>): Ruleset =
+        normalizeCustomSuits(ruleset, suitIds.map { it.trim().uppercase() }.distinct())
+
     private fun normalizeCustomSuits(ruleset: Ruleset, requested: List<String>): Ruleset {
         val defaults = defaultSuitsForDeck(ruleset.deckSystemId)
         // Never drop the suits the preset scores (Hearts and Spades for Hearts-avoidance games).

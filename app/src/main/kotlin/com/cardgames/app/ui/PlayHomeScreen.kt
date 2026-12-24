@@ -187,11 +187,8 @@ fun PlayHomeScreen(
                             onGameNightPicker = onOpenGameNightPicker
                         )
                     }
-                    item(key = "surprise-me") {
-                        SurpriseMeCard(onClick = onSurpriseMe)
-                    }
-                    item(key = "glossary-shortcut") {
-                        GlossaryShortcutCard(onClick = onOpenGlossary)
+                    item(key = "shortcuts") {
+                        HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGlossary = onOpenGlossary)
                     }
                 }
                 },
@@ -372,11 +369,8 @@ fun PlayHomeScreen(
                     }
                 }
 
-                item(key = "surprise-me") {
-                    SurpriseMeCard(onClick = onSurpriseMe)
-                }
-                item(key = "glossary-shortcut") {
-                    GlossaryShortcutCard(onClick = onOpenGlossary)
+                item(key = "shortcuts") {
+                    HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGlossary = onOpenGlossary)
                 }
             }
         }
@@ -1033,95 +1027,49 @@ private fun HorizontalPresetSection(
     }
 }
 
+/** Smaller ways in, as rows of one card so they don't compete with the main actions above. */
 @Composable
-private fun SurpriseMeCard(onClick: () -> Unit) {
+private fun HomeShortcutsCard(onSurpriseMe: () -> Unit, onOpenGlossary: () -> Unit) {
     val strings = LocalAppStrings.current
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = AppIcons.Shuffle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = strings.surpriseMe,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = strings.surpriseMeSubtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Column {
+            ShortcutRow(AppIcons.Shuffle, strings.surpriseMe, strings.surpriseMeSubtitle, onSurpriseMe)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ShortcutRow(
+                AppIcons.MenuBook,
+                strings.cardGameGlossary,
+                GameplayLocalization.ui("glossaryCardSubtitleFormat", LocalAppLocale.current.code, CardGameGlossary.entries.size),
+                onOpenGlossary
+            )
         }
     }
 }
 
 @Composable
-private fun GlossaryShortcutCard(onClick: () -> Unit) {
-    val strings = LocalAppStrings.current
-    val activeLocale = LocalAppLocale.current
-    Surface(
+private fun ShortcutRow(icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .clickable(role = Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = AppIcons.MenuBook,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            // The title says enough on its own; the rest is for players who want everything written out.
+            if (LocalShowDescriptions.current) {
                 Text(
-                    text = strings.cardGameGlossary,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = GameplayLocalization.ui("glossaryCardSubtitleFormat", activeLocale.code, CardGameGlossary.entries.size),
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

@@ -5,8 +5,8 @@ Every human Player at a table chooses how they connect. Two people can share the
 ## Quick start: a room code in the browser
 
 1. Open [the browser version](https://senorsunday.github.io/Multiplayer-Card-Games/) and choose a game.
-2. In the lobby, switch **Seat 2** to a human Player. Press its connection button and choose **Relay room code**.
-3. Press **Start Match**. The Connections window shows a six-character code, a QR code and a link.
+2. In the lobby, change the second Seat from **Bot** to **Human**. Open its **Connection** menu and choose **Remote: Relay room code**.
+3. Press **Start Table**. The Connections window shows a six-character code, a QR code and a link.
 4. The other Player opens the link, scans the QR code, or enters the code on the **Join** screen.
 
 | Choose a connection for each Seat | Then share the room code |
@@ -131,7 +131,7 @@ The [privacy policy](PRIVACY_POLICY.md) covers what data leaves your device.
 
 A room code connects devices through a small server that keeps rooms in memory and stores nothing. A room holds up to 32 devices and ends after an hour without activity, or two minutes after the last device leaves.
 
-You can use your own relay. Change its address in **Settings** in either app, and see the [relay server guide](../signaling-server/README.md) for how to run one. Everyone at the table must use the same relay.
+You can use your own relay. Change its address in **Settings** (under **Connection** in the browser version), and see the [relay server guide](../signaling-server/README.md) for how to run one. Everyone at the table must use the same relay.
 
 ## In the code
 

@@ -4,7 +4,7 @@
 
 ### [▶ Play in your browser](https://senorsunday.github.io/Multiplayer-Card-Games/)
 
-Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 18.2 or newer.
+Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 18.2 or newer. Released Windows, Mac and Linux apps are on the [download page](https://senorsunday.github.io/Multiplayer-Card-Games/download/).
 
 ![A Hearts table: two clubs have been played, and the player's legal cards are highlighted](docs/assets/screenshots/hearts-table.png)
 
@@ -56,9 +56,11 @@ flowchart LR
     core["<b>:core</b><br/>rules, AI, catalog, wire formats<br/>(Kotlin Multiplatform)"]
     app["<b>:app</b><br/>Android app"]
     web["<b>:web</b><br/>browser app<br/>(Kotlin/Wasm)"]
+    desktop["<b>desktop</b><br/>Windows, Mac and Linux<br/>(Electron)"]
     relay["<b>signaling-server</b><br/>room-code relay (Go)"]
     core --> app
     core --> web
+    web -- "packaged as" --> desktop
     app -. "shares Compose screens" .-> web
     app <-. "encrypted moves" .-> relay
     web <-. "encrypted moves" .-> relay
@@ -73,9 +75,10 @@ The rules live in one place, so a game behaves the same on a phone and in a brow
 | Set up a table, or understand connections and privacy | [Multiplayer guide](docs/multiplayer.md) |
 | Find your way around the code, or add a game | [Architecture](docs/architecture.md) |
 | Build, test or release | [Development guide](docs/development.md) |
+| Build or publish the Windows, Mac and Linux apps | [Desktop apps](desktop/README.md) |
 | Run your own relay | [Relay server](signaling-server/README.md) |
 | Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
-| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md) |
+| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md) |
 | Read about the games | [Catalog and house rules](docs/catalog-and-house-rules.md), [tutorials](docs/game-tutorials.md), [histories and sources](docs/game-histories-and-sources.md) |
 | Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |
 

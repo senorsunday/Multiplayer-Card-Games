@@ -42,6 +42,7 @@ flowchart TB
 | [`core/`](../core) | Everything about the games: rules, AI Players, catalog, translations, scoring, wire formats and signing. No user interface and no network access. | Kotlin standard library only |
 | [`app/`](../app) | The Android app (Android 8.0 and newer). | Jetpack Compose, OkHttp, Google Play services Nearby |
 | [`web/`](../web) | The browser app, compiled to WebAssembly and published to GitHub Pages. | Compose Multiplatform |
+| [`desktop/`](../desktop) | Windows, Mac and Linux apps that package the `:web` build, so they have no game code of their own. [ADR 3](adr/0003-desktop-apps-package-the-web-build.md) explains why. | Electron |
 | [`signaling-server/`](../signaling-server) | The relay behind room codes. It never sees rules or cards. | Go standard library only |
 
 ### How the web build shares the Android screens

@@ -8,6 +8,7 @@ How to set up, build, test and release the project. For how the code is organize
 | :--- | :--- |
 | Game rules (`core`) and the browser version (`web`) | JDK 21 |
 | The Android app (`app`) | JDK 21, and the Android SDK with platform 35. Android Studio includes both. |
+| The Windows, Mac and Linux apps (`desktop`) | JDK 21, and Node.js 22.12 or newer |
 | The relay (`signaling-server`) | Go 1.24 or newer |
 
 Use the included `./gradlew` (`gradlew.bat` on Windows), which downloads the right version of Gradle. The first build also downloads Kotlin, Node.js and WebAssembly tools, so it needs internet and takes several minutes.
@@ -26,6 +27,7 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | Run one test class | `./gradlew :core:jvmTest --tests 'com.cardgames.core.GoFishTest'` |
 | Test the engine on the JVM and WebAssembly | `./gradlew :core:allTests` |
 | Test the Android app, with no device needed | `./gradlew :app:testDebugUnitTest` |
+| Build or run the desktop apps | See the [desktop guide](../desktop/README.md) |
 | Test the relay | `cd signaling-server && go test -race -v ./...` |
 
 ### Try a table with two players locally
@@ -39,7 +41,7 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
    ```
 
 3. Open the game in a normal window and in a private one, so that each gets its own Player identity.
-4. In both, go to **Settings**, set the relay address to `ws://localhost:8090/ws`, and save.
+4. In both, go to **Settings → Connection**, set the relay address to `ws://localhost:8090/ws`, and save.
 5. Host a game with a **Relay room code** Seat in one window, and join it from the other.
 
 ## Which tests to run
@@ -70,6 +72,7 @@ Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest`
 | :--- | :--- | :--- |
 | [`android.yml`](../.github/workflows/android.yml) | Tests `core` and `app`, and builds a debug APK you can download from the run | The same |
 | [`pages.yml`](../.github/workflows/pages.yml) | Builds the website and checks that its files are there | Also publishes it to GitHub Pages |
+| [`desktop.yml`](../.github/workflows/desktop.yml) | Builds and opens the desktop apps, if `desktop/` changed | Nothing. Releases are started by hand or by a `v` tag. |
 | [`signaling-server.yml`](../.github/workflows/signaling-server.yml) | Tests and builds the relay, if it changed | Also publishes a Docker image |
 
 ## Releasing the Android app
@@ -80,6 +83,8 @@ Pushing a tag that starts with `v` builds a signed APK and an app bundle, which 
 - `RELEASE_KEYSTORE_PASSWORD`
 - `RELEASE_KEY_ALIAS`
 - `RELEASE_KEY_PASSWORD`
+
+The same tag also publishes the desktop apps as a GitHub release. To release only those, follow the [desktop guide](../desktop/README.md#publish-a-version).
 
 Before you tag, raise `versionCode` and `versionName` in [`app/build.gradle.kts`](../app/build.gradle.kts).
 
