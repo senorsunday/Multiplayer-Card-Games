@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -157,7 +158,7 @@ private fun TvLobby(
                     }
                 } else {
                     QrCodeView(payload = joinUrl(code), caption = t("scanToJoin"), sizeDp = 220.dp)
-                    Text(t("orOpen", ltr(siteLabel)), style = MaterialTheme.typography.bodyMedium)
+                    Text(t("orOpen", ltr(siteLabel)), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     Text(t("enterCode"), style = MaterialTheme.typography.bodyMedium)
                     TvCode(code)
                 }

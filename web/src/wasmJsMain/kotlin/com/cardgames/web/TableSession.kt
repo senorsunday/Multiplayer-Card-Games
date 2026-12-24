@@ -20,6 +20,7 @@ import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.table.TableControls
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
 import com.cardgames.web.net.RelayLink
@@ -72,7 +73,7 @@ abstract class TableSession(val profile: PlayerProfile) {
             validationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", localeTag)
             return
         }
-        selectedCardIds = if (card.id in selectedCardIds) selectedCardIds - card.id else selectedCardIds + card.id
+        selectedCardIds = TableControls.forGame(snap.preset, snap.ruleset).toggleSelection(selectedCardIds, card, snap.handCards)
         validationMessage = null
     }
 

@@ -23,7 +23,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.ui.AppStringsCatalog
@@ -40,6 +39,7 @@ import com.cardgames.app.ui.PlayHomeScreen
 import com.cardgames.app.ui.TutorialWalkthroughScreen
 import com.cardgames.app.ui.theme.CardGamesTheme
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GlossaryCategory
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.LearnerOverlayConfig
@@ -72,6 +72,9 @@ class WebAppState {
     var favorites by mutableStateOf(WebPrefs.favorites())
     var recents by mutableStateOf(WebPrefs.recents())
     var filter by mutableStateOf(BrowseFilterState())
+    /** Glossary search and category, kept here so Back from an entry finds the same list. */
+    var glossaryQuery by mutableStateOf("")
+    var glossaryCategory by mutableStateOf<GlossaryCategory?>(null)
     var display by mutableStateOf(WebPrefs.display)
     var skin: RegionalSuitSkin
         get() = display.skin
@@ -272,6 +275,13 @@ class WebAppState {
         WebPrefs.saveFavorites(favorites)
     }
 
+    /** Opens the glossary afresh, without the last visit's search. */
+    fun openGlossary() {
+        glossaryQuery = ""
+        glossaryCategory = null
+        open(WebScreen.Glossary)
+    }
+
     fun openLobby(preset: PresetMetadata, ruleset: Ruleset) {
         WebPrefs.pushRecent(preset.id)
         recents = WebPrefs.recents()
@@ -371,6 +381,7 @@ fun WebApp() {
     CompositionLocalProvider(
         LocalAppLocale provides locale,
         LocalAppStrings provides strings,
+        com.cardgames.app.ui.LocalShowDescriptions provides display.showDescriptions,
         com.cardgames.app.ui.LocalCatalogRevision provides catalogReady,
         LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         // Browsers have no app-wide font size setting, so text size is chosen in Settings (WCAG 1.4.4).
@@ -429,7 +440,7 @@ fun WebApp() {
                                     onOpenLanguagePicker = { showLanguagePicker = true },
                                     onSelectPreset = { p, r -> app.openLobby(p, r) },
                                     onOpenTutorial = { p, r -> app.open(WebScreen.Tutorial(p, r)) },
-                                    onOpenGlossary = { app.open(WebScreen.Glossary) },
+                                    onOpenGlossary = { app.openGlossary() },
                                     onToggleFavorite = { app.toggleFavorite(it) }
                                 )
                             }
@@ -451,19 +462,28 @@ fun WebApp() {
                                     onSelectPreset = { p, r -> app.openLobby(p, r) }
                                 )
                             } }
-                            WebScreen.Glossary -> GlossaryIndexScreen(
-                                registry = app.registry,
-                                onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
-                                onBack = { app.open(WebScreen.Home) }
-                            )
-                            is WebScreen.GlossaryEntry -> GlossaryDetailScreen(
-                                entryId = screen.id,
-                                registry = app.registry,
-                                preferredSkin = app.skin,
-                                onSelectPreset = { p, r -> app.openLobby(p, r) },
-                                onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
-                                onBack = { app.goBack() }
-                            )
+                            // The glossary caches its text by locale too, so it's rebuilt the same way.
+                            WebScreen.Glossary -> androidx.compose.runtime.key(catalogReady) {
+                                GlossaryIndexScreen(
+                                    registry = app.registry,
+                                    onOpenEntry = { app.open(WebScreen.GlossaryEntry(it)) },
+                                    onBack = { app.open(WebScreen.Home) },
+                                    query = app.glossaryQuery,
+                                    onQueryChange = { app.glossaryQuery = it },
+                                    selectedCategory = app.glossaryCategory,
+                                    onCategoryChange = { app.glossaryCategory = it }
+                                )
+                            }
+                            is WebScreen.GlossaryEntry -> androidx.compose.runtime.key(catalogReady) {
+                                GlossaryDetailScreen(
+                                    entryId = screen.id,
+                                    registry = app.registry,
+                                    preferredSkin = app.skin,
+                                    onSelectPreset = { p, r -> app.openLobby(p, r) },
+                                    onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
+                                    onBack = { app.goBack() }
+                                )
+                            }
                             is WebScreen.Tutorial -> TutorialWalkthroughScreen(
                                 preset = screen.preset,
                                 ruleset = screen.ruleset,
@@ -476,7 +496,7 @@ fun WebApp() {
                             is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
                             is WebScreen.Party -> PartyScreen(app, screen.code)
                             is WebScreen.Tv -> TvModeScreen(app, screen.tableCode)
-                            WebScreen.About -> SettingsScreen(app, wide, onLanguage = { showLanguagePicker = true })
+                            WebScreen.About -> SettingsScreen(app, wide)
                         }
                         app.notice?.let { msg ->
                             AlertDialog(

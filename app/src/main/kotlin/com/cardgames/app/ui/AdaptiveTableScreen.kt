@@ -28,6 +28,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.ActiveRuleProposal
 import com.cardgames.app.ui.theme.LocalHighContrast
@@ -49,12 +51,14 @@ import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.engine.DealSummary
+import com.cardgames.core.engine.GoFishSubEngine
 import com.cardgames.core.engine.PokerRaiseBounds
 import com.cardgames.core.engine.ScoringHandInspection
 import com.cardgames.core.engine.ScoringHandInspector
 import com.cardgames.core.engine.TableEventPopup
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.model.*
+import com.cardgames.core.table.TableControls
 import kotlinx.coroutines.delay
 
 /**
@@ -123,6 +127,7 @@ fun AdaptiveTableScreen(
     val reduceMotion = LocalReduceMotion.current
     val strings = LocalAppStrings.current
     val loc = LocalAppLocale.current.code
+    val controls = remember(snapshot.preset.id, snapshot.ruleset) { TableControls.forGame(snapshot.preset, snapshot.ruleset) }
     var showQuickRules by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
     var showGlossaryDialog by remember { mutableStateOf(false) }
@@ -141,7 +146,7 @@ fun AdaptiveTableScreen(
     }
 
     fun inspectCardGroup(heading: String, cards: List<Card>, extraContext: List<Card> = emptyList()) {
-        if (cards.isEmpty()) return
+        if (cards.isEmpty() || !controls.showsScoringHands) return
         inspectedHand = ScoringHandInspector.inspect(
             heading = heading,
             cards = cards,
@@ -271,10 +276,10 @@ fun AdaptiveTableScreen(
         return
     }
 
-    val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.faceDownHandIndices) {
+    val sortedHand = remember(snapshot.handCards, sortByRank, controls, snapshot.faceDownHandIndices) {
         if (snapshot.faceDownHandIndices.isNotEmpty()) {
             snapshot.handCards
-        } else if (sortByRank) {
+        } else if (sortByRank || controls.playsByRank) {
             snapshot.handCards.sortedWith(compareByDescending<Card> { it.rank }.thenBy { it.suit })
         } else {
             snapshot.handCards.sortedWith(compareBy<Card> { it.suit }.thenBy { it.rank })
@@ -413,30 +418,32 @@ fun AdaptiveTableScreen(
                             }
                         )
                     }
-                    IconButton(
-                        onClick = {
-                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (snapshot.faceDownHandIndices.isNotEmpty()) {
-                                toolbarFeedback = "Fixed card positions — hand cannot be re-sorted in this game"
-                            } else {
-                                val nextSortByRank = !sortByRank
-                                sortByRank = nextSortByRank
-                                onSortByRankChanged(nextSortByRank)
-                                val modeName = if (nextSortByRank) "Rank (High → Low)" else "Suit"
-                                toolbarFeedback = if (snapshot.handCards.size <= 1) {
-                                    "Hand sort set to $modeName (applies with 2+ cards)"
+                    if (!controls.playsByRank) {
+                        IconButton(
+                            onClick = {
+                                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (snapshot.faceDownHandIndices.isNotEmpty()) {
+                                    toolbarFeedback = "Fixed card positions — hand cannot be re-sorted in this game"
                                 } else {
-                                    "Hand sorted by $modeName"
+                                    val nextSortByRank = !sortByRank
+                                    sortByRank = nextSortByRank
+                                    onSortByRankChanged(nextSortByRank)
+                                    val modeName = if (nextSortByRank) "Rank (High → Low)" else "Suit"
+                                    toolbarFeedback = if (snapshot.handCards.size <= 1) {
+                                        "Hand sort set to $modeName (applies with 2+ cards)"
+                                    } else {
+                                        "Hand sorted by $modeName"
+                                    }
                                 }
-                            }
-                        },
-                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Sort,
-                            contentDescription = if (sortByRank) "Sort hand by suit" else "Sort hand by rank",
-                            tint = if (sortByRank) MaterialTheme.colorScheme.primary else LocalContentColor.current
-                        )
+                            },
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Sort,
+                                contentDescription = if (sortByRank) "Sort hand by suit" else "Sort hand by rank",
+                                tint = if (sortByRank) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            )
+                        }
                     }
                     IconButton(
                         onClick = { showQuickRules = true },
@@ -1165,6 +1172,7 @@ fun AdaptiveTableScreen(
                             viewingSeatIndex = snapshot.viewingSeatIndex,
                             skin = skin,
                             learnerOverlay = learnerOverlay,
+                            showsScoringHands = controls.showsScoringHands,
                             onInspectCards = { title, cards, board ->
                                 inspectCardGroup(title, cards, board)
                             }
@@ -1268,7 +1276,7 @@ fun AdaptiveTableScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
-                                        if (!tableOnly && snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
+                                        if (!tableOnly && controls.showsScoringHands && snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
                                             Text(
                                                 text = GameplayLocalization.tableUi("tapCardsForHands", loc),
                                                 style = MaterialTheme.typography.labelSmall,
@@ -1294,7 +1302,7 @@ fun AdaptiveTableScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable(
-                                                    enabled = viewerCombined.isNotEmpty(),
+                                                    enabled = controls.showsScoringHands && viewerCombined.isNotEmpty(),
                                                     role = Role.Button,
                                                     onClickLabel = rowHeading
                                                 ) {
@@ -1331,9 +1339,9 @@ fun AdaptiveTableScreen(
                                                             learnerOverlay = learnerOverlay,
                                                             width = 56.dp,
                                                             height = 80.dp,
-                                                            onClick = {
-                                                                inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards)
-                                                            }
+                                                            onClick = if (controls.showsScoringHands) {
+                                                                { inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards) }
+                                                            } else null
                                                         )
                                                     }
                                                 }
@@ -1672,7 +1680,7 @@ fun AdaptiveTableScreen(
                             snapshot.ruleset,
                             learnerOverlay.showHandRankHelper
                         ) {
-                            if (learnerOverlay.showHandRankHelper && inspectableOwnCards.isNotEmpty()) {
+                            if (controls.showsScoringHands && learnerOverlay.showHandRankHelper && inspectableOwnCards.isNotEmpty()) {
                                 ScoringHandInspector.quickSummaryBadge(
                                     cards = inspectableOwnCards,
                                     extraContextCards = snapshot.tableCards,
@@ -1682,7 +1690,7 @@ fun AdaptiveTableScreen(
                             } else null
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            val sortLabel = if (snapshot.faceDownHandIndices.isEmpty() && sortedHand.size > 1) {
+                            val sortLabel = if (!controls.playsByRank && snapshot.faceDownHandIndices.isEmpty() && sortedHand.size > 1) {
                                 if (sortByRank) " • By Rank" else " • By Suit"
                             } else ""
                             Text(
@@ -1704,7 +1712,7 @@ fun AdaptiveTableScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (inspectableOwnCards.isNotEmpty()) {
+                            if (controls.showsScoringHands && inspectableOwnCards.isNotEmpty()) {
                                 val handsWord = GameplayLocalization.tableUi("handsLabel", loc)
                                 val handsChipLabel = if (liveHandPreviewBadge != null) {
                                     "$handsWord • $liveHandPreviewBadge"
@@ -1720,6 +1728,9 @@ fun AdaptiveTableScreen(
                                 )
                             }
                             if (snapshot.canPlayCardsNow) {
+                                val selectedRank = if (controls.playsByRank) {
+                                    sortedHand.firstOrNull { it.id in selectedCardIds }?.rank
+                                } else null
                                 Button(
                                     onClick = {
                                         if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -1730,8 +1741,12 @@ fun AdaptiveTableScreen(
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
                                     Text(
-                                        if (selectedCardIds.isNotEmpty()) "${snapshot.playActionLabel} (${selectedCardIds.size})"
-                                        else snapshot.playActionLabel
+                                        when {
+                                            selectedRank != null ->
+                                                GameplayLocalization.action("askForRankFormat", loc, GoFishSubEngine.rankLabel(selectedRank))
+                                            selectedCardIds.isNotEmpty() -> "${snapshot.playActionLabel} (${selectedCardIds.size})"
+                                            else -> snapshot.playActionLabel
+                                        }
                                     )
                                 }
                             }
@@ -1743,39 +1758,69 @@ fun AdaptiveTableScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
                     ) {
-                        itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card ->
-                            val isFaceDown = idx in snapshot.faceDownHandIndices
-                            val isLegal = snapshot.canPlayCardsNow &&
-                                (snapshot.legalCardIds.isEmpty() || card.id in snapshot.legalCardIds)
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
-                                highlightedLegal = isLegal,
-                                faceDown = isFaceDown,
-                                onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.heartsPassDirection == null) {
-                                    {
-                                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                                        onPlaySeatCard(snapshot.viewingSeatIndex, card)
+                        if (controls.playsByRank && snapshot.faceDownHandIndices.isEmpty()) {
+                            items(rankStacks(sortedHand), key = { "rank-${it.first().rank}" }) { stack ->
+                                val isLegal = snapshot.canPlayCardsNow &&
+                                    (snapshot.legalCardIds.isEmpty() || stack.first().id in snapshot.legalCardIds)
+                                RankStack(
+                                    cards = stack,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    selected = snapshot.canPlayCardsNow && stack.any { it.id in selectedCardIds },
+                                    highlightedLegal = isLegal,
+                                    onSwipeUpToPlay = if (isLegal) {
+                                        {
+                                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                            onPlaySeatCard(snapshot.viewingSeatIndex, stack.first())
+                                        }
+                                    } else null,
+                                    onClick = {
+                                        if (isLegal) {
+                                            onToggleCardSelection(stack.first())
+                                        } else {
+                                            onExplainIllegalCard(
+                                                snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                            )
+                                        }
                                     }
-                                } else null,
-                                onClick = {
-                                    if (isLegal) {
-                                        onToggleCardSelection(card)
-                                    } else {
-                                        val hint = snapshot.cardPlayDisabledHint
-                                            ?: GameplayLocalization.hint("cardCannotPlay", loc)
-                                        onExplainIllegalCard(hint)
+                                )
+                            }
+                        } else {
+                            itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card ->
+                                val isFaceDown = idx in snapshot.faceDownHandIndices
+                                val isLegal = snapshot.canPlayCardsNow &&
+                                    (snapshot.legalCardIds.isEmpty() || card.id in snapshot.legalCardIds)
+                                ProceduralCardView(
+                                    card = card,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
+                                    highlightedLegal = isLegal,
+                                    faceDown = isFaceDown,
+                                    onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.heartsPassDirection == null) {
+                                        {
+                                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                            onPlaySeatCard(snapshot.viewingSeatIndex, card)
+                                        }
+                                    } else null,
+                                    onClick = {
+                                        if (isLegal) {
+                                            onToggleCardSelection(card)
+                                        } else {
+                                            val hint = snapshot.cardPlayDisabledHint
+                                                ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                            onExplainIllegalCard(hint)
+                                        }
+                                    },
+                                    onExplainNotPlayable = {
+                                        onExplainIllegalCard(
+                                            snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                        )
                                     }
-                                },
-                                onExplainNotPlayable = {
-                                    onExplainIllegalCard(
-                                        snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
-                                    )
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
@@ -1970,6 +2015,66 @@ fun AdaptiveTableScreen(
     }
 }
 
+/** [hand] grouped into one stack per rank, highest rank first. */
+private fun rankStacks(hand: List<Card>): List<List<Card>> =
+    hand.groupBy { it.rank }.toList().sortedByDescending { it.first }.map { (_, cards) -> cards.sortedBy { it.suit } }
+
+/**
+ * Cards of one rank fanned as a single control, for games played by rank. The corner of every card
+ * stays visible, and screen readers hear one button that names all the cards.
+ */
+@Composable
+private fun RankStack(
+    cards: List<Card>,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+    highlightedLegal: Boolean = true,
+    width: Dp = LocalCardSize.current.width,
+    height: Dp = LocalCardSize.current.height,
+    onSwipeUpToPlay: (() -> Unit)? = null
+) {
+    val step = width * 0.36f
+    val lift by selectedCardLift(selected)
+    val description = cards.joinToString(", ") {
+        CardVisualMapper.resolve(it, skin, learnerOverlay).spokenLabel.ifBlank { it.displayName }
+    }
+    Box(
+        modifier = Modifier
+            .offset(y = lift)
+            // Fades the stack as one, so covered cards don't show through the ones on top.
+            .alpha(if (highlightedLegal) 1f else 0.58f)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                stateDescription = when {
+                    selected -> "Selected"
+                    highlightedLegal -> "Playable"
+                    else -> "Not playable this turn"
+                }
+                this.selected = selected
+            }
+    ) {
+        Box(Modifier.width(width + step * (cards.size - 1)).height(height).clearAndSetSemantics {}) {
+            cards.forEachIndexed { i, card ->
+                Box(Modifier.offset(x = step * i)) {
+                    ProceduralCardView(
+                        card = card,
+                        skin = skin,
+                        learnerOverlay = learnerOverlay,
+                        selected = selected,
+                        width = width,
+                        height = height,
+                        onSwipeUpToPlay = onSwipeUpToPlay,
+                        liftWhenSelected = false
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SplitTableRealTimeScreen(
     snapshot: TableUiSnapshot,
@@ -2068,6 +2173,7 @@ private fun SplitTablePlayerZone(
     onPlayCard: (Card) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val controls = remember(seatSnapshot.preset.id, seatSnapshot.ruleset) { TableControls.forGame(seatSnapshot.preset, seatSnapshot.ruleset) }
     val loc = LocalAppLocale.current.code
     Column(
         modifier = modifier,
@@ -2081,17 +2187,29 @@ private fun SplitTablePlayerZone(
         )
         if (hasSpeedHands && seatSnapshot.handCards.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                itemsIndexed(seatSnapshot.handCards, key = { _, card -> card.id }) { idx, card ->
-                    val isFaceDown = idx in seatSnapshot.faceDownHandIndices
-                    val isLegal = !isFaceDown && (seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds)
-                    ProceduralCardView(
-                        card = card,
-                        skin = skin,
-                        learnerOverlay = learnerOverlay,
-                        highlightedLegal = isLegal,
-                        faceDown = isFaceDown,
-                        onClick = if (isFaceDown) null else ({ onPlayCard(card) })
-                    )
+                if (controls.playsByRank && seatSnapshot.faceDownHandIndices.isEmpty()) {
+                    items(rankStacks(seatSnapshot.handCards), key = { "rank-${it.first().rank}" }) { stack ->
+                        RankStack(
+                            cards = stack,
+                            skin = skin,
+                            learnerOverlay = learnerOverlay,
+                            highlightedLegal = seatSnapshot.legalCardIds.isEmpty() || stack.first().id in seatSnapshot.legalCardIds,
+                            onClick = { onPlayCard(stack.first()) }
+                        )
+                    }
+                } else {
+                    itemsIndexed(seatSnapshot.handCards, key = { _, card -> card.id }) { idx, card ->
+                        val isFaceDown = idx in seatSnapshot.faceDownHandIndices
+                        val isLegal = !isFaceDown && (seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds)
+                        ProceduralCardView(
+                            card = card,
+                            skin = skin,
+                            learnerOverlay = learnerOverlay,
+                            highlightedLegal = isLegal,
+                            faceDown = isFaceDown,
+                            onClick = if (isFaceDown) null else ({ onPlayCard(card) })
+                        )
+                    }
                 }
             }
             if (seatSnapshot.actionButtons.isNotEmpty()) {
@@ -2137,6 +2255,7 @@ private fun DealSummaryCard(
     viewingSeatIndex: Int = 0,
     skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
     learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
+    showsScoringHands: Boolean = true,
     onInspectCards: (heading: String, cards: List<Card>, board: List<Card>) -> Unit = { _, _, _ -> }
 ) {
     val loc = LocalAppLocale.current.code
@@ -2345,7 +2464,7 @@ private fun DealSummaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(
-                            enabled = row.revealedCards.isNotEmpty(),
+                            enabled = showsScoringHands && row.revealedCards.isNotEmpty(),
                             role = Role.Button,
                             onClickLabel = inspectTitle
                         ) {
@@ -2456,21 +2575,23 @@ private fun DealSummaryCard(
                                             learnerOverlay = learnerOverlay,
                                             width = 48.dp,
                                             height = 68.dp,
-                                            onClick = {
-                                                onInspectCards(inspectTitle, row.revealedCards, summary.boardCards)
-                                            }
+                                            onClick = if (showsScoringHands) {
+                                                { onInspectCards(inspectTitle, row.revealedCards, summary.boardCards) }
+                                            } else null
                                         )
                                     }
                                 }
-                                Text(
-                                    text = if (isLocalPlayer) {
-                                        GameplayLocalization.tableUi("yourHandTapBreakdown", loc)
-                                    } else {
-                                        GameplayLocalization.tableUi("tapCardsBreakdown", loc)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isLocalPlayer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                if (showsScoringHands) {
+                                    Text(
+                                        text = if (isLocalPlayer) {
+                                            GameplayLocalization.tableUi("yourHandTapBreakdown", loc)
+                                        } else {
+                                            GameplayLocalization.tableUi("tapCardsBreakdown", loc)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isLocalPlayer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -2992,6 +3113,7 @@ private fun TabletFourSideSplitTableScreen(
     onPlaySeatCard: (Int, Card) -> Unit,
     onExit: () -> Unit
 ) {
+    val controls = remember(snapshot.preset.id, snapshot.ruleset) { TableControls.forGame(snapshot.preset, snapshot.ruleset) }
     val loc = LocalAppLocale.current.code
     var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
 
@@ -3059,26 +3181,43 @@ private fun TabletFourSideSplitTableScreen(
                 }
                 if (seatSnap.handCards.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        itemsIndexed(seatSnap.handCards, key = { _, card -> "ts-card-$seatIdx-${card.id}" }) { idx, card ->
-                            val isLegal = isTurn && seatSnap.canPlayCardsNow &&
-                                (seatSnap.legalCardIds.isEmpty() || card.id in seatSnap.legalCardIds)
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                highlightedLegal = isPeeking && isLegal,
-                                // Rule-hidden cards (e.g. War, Egyptian Ratscrew) stay face-down even while peeking.
-                                faceDown = !isPeeking || idx in seatSnap.faceDownHandIndices,
-                                width = 46.dp,
-                                height = 64.dp,
-                                onClick = {
-                                    if (!isPeeking) {
-                                        togglePeek(seatIdx)
-                                    } else if (isLegal) {
-                                        onPlaySeatCard(seatIdx, card)
+                        // Only while peeking: stacks of face-down cards would give away the pairs in a hand.
+                        if (isPeeking && controls.playsByRank && seatSnap.faceDownHandIndices.isEmpty()) {
+                            items(rankStacks(seatSnap.handCards), key = { "ts-rank-$seatIdx-${it.first().rank}" }) { stack ->
+                                val isLegal = isTurn && seatSnap.canPlayCardsNow &&
+                                    (seatSnap.legalCardIds.isEmpty() || stack.first().id in seatSnap.legalCardIds)
+                                RankStack(
+                                    cards = stack,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    highlightedLegal = isLegal,
+                                    width = 46.dp,
+                                    height = 64.dp,
+                                    onClick = { if (isLegal) onPlaySeatCard(seatIdx, stack.first()) }
+                                )
+                            }
+                        } else {
+                            itemsIndexed(seatSnap.handCards, key = { _, card -> "ts-card-$seatIdx-${card.id}" }) { idx, card ->
+                                val isLegal = isTurn && seatSnap.canPlayCardsNow &&
+                                    (seatSnap.legalCardIds.isEmpty() || card.id in seatSnap.legalCardIds)
+                                ProceduralCardView(
+                                    card = card,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    highlightedLegal = isPeeking && isLegal,
+                                    // Rule-hidden cards (e.g. War, Egyptian Ratscrew) stay face-down even while peeking.
+                                    faceDown = !isPeeking || idx in seatSnap.faceDownHandIndices,
+                                    width = 46.dp,
+                                    height = 64.dp,
+                                    onClick = {
+                                        if (!isPeeking) {
+                                            togglePeek(seatIdx)
+                                        } else if (isLegal) {
+                                            onPlaySeatCard(seatIdx, card)
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }

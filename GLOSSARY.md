@@ -130,6 +130,10 @@ _Avoid_: Online, internet play, cloud
 The device holding the authoritative table for a Match (normally the Host's device), which every Same-room and Remote Seat Connection reaches and which relays each accepted move to every other Seat.
 _Avoid_: Server, master, owner
 
+**Party Room**:
+The room a TV opens for Players' phones to meet in before and between Matches. The first Player to join is the Host, and the TV follows each table they open as a Spectator.
+_Avoid_: Party lobby, TV room
+
 **Seat Connection**:
 The single way one human Player's Seat currently reaches the Hub, chosen per Player so one Match can mix Local, Same-room, and Remote Players.
 _Avoid_: Play mode, room transport, sync method (as a table-wide setting)

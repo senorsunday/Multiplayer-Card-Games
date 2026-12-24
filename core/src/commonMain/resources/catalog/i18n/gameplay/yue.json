@@ -70,6 +70,12 @@
     "ULTRASONIC_AUDIO": "音頻/超聲波調製解調"
   },
   "settings": {
+    "maxAccessibility": "最高無障礙",
+    "maxAccessibilitySub": "一次過開啟高對比度、減少動態效果同文字說明。",
+    "showDescriptions": "永遠顯示說明",
+    "showDescriptionsSub": "將說明直接寫喺每項設定下面，唔會收埋喺資訊按鈕入面。",
+    "appearanceGroup": "外觀",
+    "atTheTable": "牌枱上",
     "themeSystem": "跟隨系統",
     "themeDark": "深色絨布",
     "themeLight": "淺色麻布",
@@ -413,6 +419,16 @@
     "contractTrix": "Trix"
   },
   "ui": {
+    "connectionLabel": "連線",
+    "suitsLabel": "花色",
+    "hintForFormat": "說明：%s",
+    "aboutThisGame": "關於呢個遊戲",
+    "moreOptions": "更多選項",
+    "changedCountFormat": "已更改：%d",
+    "matchModeLabel": "加入同規則",
+    "fewerPlayers": "減少玩家",
+    "morePlayers": "增加玩家",
+    "tableOptions": "牌枱選項",
     "adventurousTitle": "特別牌副同混亂玩法",
     "adventurousSubtitle": "可以加多幾副牌、換唔同牌包、自由配搭任何花色（最多全部 17 種！）或者反轉牌面大細。",
     "numberOfDecks": "牌副數量",
@@ -494,7 +510,7 @@
     "regionLabel": "地區",
     "suggestedMinAge": "建議最低年齡",
     "agesFormat": "%s 歲",
-    "vibeStepLabel": "3. 氣氛",
+    "vibeStepLabel": "氣氛",
     "topPicksFormat": "精選推介 (%d)",
     "noVibeMatch": "冇遊戲完全啱呢個配搭——試吓揀長少少時間或者換個氣氛。",
     "anyDuration": "唔拘",

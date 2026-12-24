@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -252,25 +251,15 @@ fun LobbiesScreen(
                     contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item(key = "channel-filters") {
-                        ConnectionChannelFilterRow(
+                    item(key = "open-tables-heading") {
+                        OpenTablesHeading(
+                            shownCount = filteredLobbies.size,
                             selectedChannel = selectedChannel,
                             totalCount = discoveredLobbies.size,
                             lanCount = lanCount,
                             nearbyCount = nearbyCount,
                             internetCount = internetCount,
                             onSelectChannel = onSelectChannel
-                        )
-                    }
-                    item(key = "open-tables-heading") {
-                        Text(
-                            text = "${strings.openTables} (${filteredLobbies.size})",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.semantics {
-                                heading()
-                                liveRegion = LiveRegionMode.Polite
-                            }
                         )
                     }
                     if (filteredLobbies.isEmpty()) {
@@ -349,17 +338,6 @@ fun LobbiesScreen(
                     )
                 }
 
-                item(key = "channel-filters") {
-                    ConnectionChannelFilterRow(
-                        selectedChannel = selectedChannel,
-                        totalCount = discoveredLobbies.size,
-                        lanCount = lanCount,
-                        nearbyCount = nearbyCount,
-                        internetCount = internetCount,
-                        onSelectChannel = onSelectChannel
-                    )
-                }
-
                 item(key = "channel-status") {
                     ConnectionChannelsStatusCard(
                         channelStatuses = channelStatuses,
@@ -375,14 +353,14 @@ fun LobbiesScreen(
                 }
 
                 item(key = "open-tables-heading") {
-                    Text(
-                        text = "${strings.openTables} (${filteredLobbies.size})",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.semantics {
-                            heading()
-                            liveRegion = LiveRegionMode.Polite
-                        }
+                    OpenTablesHeading(
+                        shownCount = filteredLobbies.size,
+                        selectedChannel = selectedChannel,
+                        totalCount = discoveredLobbies.size,
+                        lanCount = lanCount,
+                        nearbyCount = nearbyCount,
+                        internetCount = internetCount,
+                        onSelectChannel = onSelectChannel
                     )
                 }
 
@@ -536,88 +514,37 @@ private fun InlineJoinByCodeCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                FilledTonalButton(
-                    onClick = onOpenQrScanner,
-                    shape = RoundedCornerShape(999.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                ) {
-                    Icon(
-                        imageVector = AppIcons.QrCode2,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = GameplayLocalization.ui("scanQrButton", activeLocale.code),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onOpenQrScanner, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            imageVector = AppIcons.QrCode2,
+                            contentDescription = GameplayLocalization.ui("scanQrButton", activeLocale.code),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    // Joining by NFC tap, by sound, or from a turn code
+                    OverflowMenu(
+                        listOf(
+                            MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcJoin),
+                            MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicJoin),
+                            MenuAction("Import Turn", AppIcons.Link, onOpenImportTurn)
+                        )
                     )
                 }
             }
 
-            // Quick join by NFC tap, Audio/Ultrasonic burst, or async Turn Code import
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(key = "quick-nfc") {
-                    OutlinedButton(
-                        onClick = onOpenNfcJoin,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                    ) {
-                        Icon(AppIcons.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("NFC Tap", style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-                item(key = "quick-ultrasonic") {
-                    OutlinedButton(
-                        onClick = onOpenUltrasonicJoin,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                    ) {
-                        Icon(AppIcons.SignalCellularAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Ultrasonic", style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-                item(key = "quick-import-turn") {
-                    OutlinedButton(
-                        onClick = onOpenImportTurn,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                    ) {
-                        Icon(AppIcons.Link, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Import Turn", style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(joinableChannels, key = { "join-ch-${it.name}" }) { kind ->
-                    FilterChip(
-                        selected = joinTransportKind == kind,
-                        onClick = { onSelectJoinTransport(kind) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = channelIcon(kind),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        },
-                        label = { Text(channelShortLabel(kind, strings)) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-                item(key = "join-as-spectator") {
-                    FilterChip(
-                        selected = joinAsSpectator,
-                        onClick = { onSetJoinAsSpectator(!joinAsSpectator) },
-                        label = { Text(GameplayLocalization.ui("joinAsSpectator", activeLocale.code)) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    )
-                }
-            }
+            ChoiceField(
+                label = GameplayLocalization.ui("connectionLabel", activeLocale.code),
+                options = joinableChannels,
+                selected = joinTransportKind,
+                optionLabel = { channelShortLabel(it, strings) },
+                onSelect = onSelectJoinTransport
+            )
+            AccessibleSwitchRow(
+                title = GameplayLocalization.ui("joinAsSpectator", activeLocale.code),
+                checked = joinAsSpectator,
+                onCheckedChange = onSetJoinAsSpectator
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -659,8 +586,33 @@ private fun InlineJoinByCodeCard(
     }
 }
 
+/** "Open tables" with the connection filter for the list right below it. */
 @Composable
-private fun ConnectionChannelFilterRow(
+private fun OpenTablesHeading(
+    shownCount: Int,
+    selectedChannel: TransportChannelKind?,
+    totalCount: Int,
+    lanCount: Int,
+    nearbyCount: Int,
+    internetCount: Int,
+    onSelectChannel: (TransportChannelKind?) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "${LocalAppStrings.current.openTables} ($shownCount)",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f).semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            }
+        )
+        ConnectionChannelFilterMenu(selectedChannel, totalCount, lanCount, nearbyCount, internetCount, onSelectChannel)
+    }
+}
+
+@Composable
+private fun ConnectionChannelFilterMenu(
     selectedChannel: TransportChannelKind?,
     totalCount: Int,
     lanCount: Int,
@@ -669,55 +621,26 @@ private fun ConnectionChannelFilterRow(
     onSelectChannel: (TransportChannelKind?) -> Unit
 ) {
     val strings = LocalAppStrings.current
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item(key = "ch-all") {
-            FilterChip(
-                selected = selectedChannel == null,
-                onClick = { onSelectChannel(null) },
-                label = { Text("${strings.allConnections} ($totalCount)") },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-            )
-        }
-        item(key = "ch-lan") {
-            FilterChip(
-                selected = selectedChannel == TransportChannelKind.LOCAL_LAN,
-                onClick = {
-                    onSelectChannel(
-                        if (selectedChannel == TransportChannelKind.LOCAL_LAN) null else TransportChannelKind.LOCAL_LAN
-                    )
-                },
-                leadingIcon = { Icon(AppIcons.Wifi, null, Modifier.size(16.dp)) },
-                label = { Text("${strings.sameWifi} ($lanCount)") },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-            )
-        }
-        item(key = "ch-nearby") {
-            FilterChip(
-                selected = selectedChannel == TransportChannelKind.OFFLINE_NEARBY,
-                onClick = {
-                    onSelectChannel(
-                        if (selectedChannel == TransportChannelKind.OFFLINE_NEARBY) null else TransportChannelKind.OFFLINE_NEARBY
-                    )
-                },
-                leadingIcon = { Icon(AppIcons.Sensors, null, Modifier.size(16.dp)) },
-                label = { Text("${strings.nearbyOffline} ($nearbyCount)") },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-            )
-        }
-        item(key = "ch-internet") {
-            FilterChip(
-                selected = selectedChannel == TransportChannelKind.INTERNET_WEBRTC,
-                onClick = {
-                    onSelectChannel(
-                        if (selectedChannel == TransportChannelKind.INTERNET_WEBRTC) null else TransportChannelKind.INTERNET_WEBRTC
-                    )
-                },
-                leadingIcon = { Icon(AppIcons.Language, null, Modifier.size(16.dp)) },
-                label = { Text("${strings.internetRooms} ($internetCount)") },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-            )
-        }
-    }
+    CompactChoice(
+        label = strings.openTables,
+        options = listOf(
+            null,
+            TransportChannelKind.LOCAL_LAN,
+            TransportChannelKind.OFFLINE_NEARBY,
+            TransportChannelKind.INTERNET_WEBRTC
+        ),
+        selected = selectedChannel,
+        optionLabel = { channel ->
+            when (channel) {
+                null -> "${strings.allConnections} ($totalCount)"
+                TransportChannelKind.LOCAL_LAN -> "${strings.sameWifi} ($lanCount)"
+                TransportChannelKind.OFFLINE_NEARBY -> "${strings.nearbyOffline} ($nearbyCount)"
+                else -> "${strings.internetRooms} ($internetCount)"
+            }
+        },
+        onSelect = onSelectChannel,
+        icon = AppIcons.Tune
+    )
 }
 
 @Composable
@@ -800,32 +723,12 @@ private fun ConnectionChannelsStatusCard(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text(
-                        text = "Auto-scan Wi-Fi & Bluetooth",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = if (autoScanWifiAndBluetooth) {
-                            "Scans nearby automatically when Lobbies opens"
-                        } else {
-                            "Off by default — tap Scan when you want to search nearby"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = autoScanWifiAndBluetooth,
-                    onCheckedChange = onToggleAutoScan
-                )
-            }
+            AccessibleSwitchRow(
+                title = "Auto-scan Wi-Fi & Bluetooth",
+                subtitle = "Scans nearby automatically when Lobbies opens. Off by default: tap Scan when you want to search nearby.",
+                checked = autoScanWifiAndBluetooth,
+                onCheckedChange = onToggleAutoScan
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -969,11 +872,9 @@ private fun DiscoveredLobbyCard(
                 ) {
                     Text(strings.joinTable, fontWeight = FontWeight.Bold)
                 }
-                OutlinedButton(
+                TextButton(
                     onClick = onSpectate,
-                    shape = RoundedCornerShape(999.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                 ) {
                     Text(
                         text = GameplayLocalization.ui("spectateButton", activeLocale.code),
