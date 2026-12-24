@@ -108,7 +108,7 @@ class TarneebGame(s: GameSetup) : AuctionGame(s) {
 /** Kaiser: eight tricks, a good Five of Hearts, a bad Three of Spades, and one round of bids. */
 class KaiserGame(s: GameSetup) : AuctionGame(s) {
     override val teams = listOf(listOf(0, 2), listOf(1, 3))
-    private val least = rule("minimumBid", 7)
+    private val least = rule("minimumBid", 6)
     init { dealAll(s.deck.toMutableList()); turn = opener }
     override val oneRound get() = true
     override fun pip(c: Card) = if (c.suit == "HEARTS" && c.rank == 5) 5 else if (c.suit == "SPADES" && c.rank == 3) -3 else 0
@@ -142,7 +142,7 @@ class KaiserGame(s: GameSetup) : AuctionGame(s) {
     override fun trickNote(x: Int) = Msg(if (x == man) "declarerNote" else "pointsNote", tricks[x] + pipsOf(x))
     override fun gain(c: Card) = pip(c) * 2.0
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
-        fun est(t: String?) = trickHope(hands[seat], t) + (if (t != null) hands[seat].count { it.suit == t } * 0.2 else 0.0) + 2.4
+        fun est(t: String?) = trickHope(hands[seat], t) + (if (t != null) hands[seat].count { it.suit == t } * 0.15 else 0.0) + 1.2
         return when (opt.id.substringBefore(':')) {
             "PASS" -> 0.0
             "BID" -> opt.id.substringAfter(':').let { b -> (if (no(b)) est(null) - 1.0 else plainSuits.maxOf { est(it) }) - level(b) }
@@ -847,7 +847,7 @@ class BridgeGame(s: GameSetup) : AuctionGame(s) {
 internal val auctionGames: Map<String, GameSpec> = mapOf(
     "contract-bridge" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.pick("bridgeScoring", "DUPLICATE", listOf("DUPLICATE", "RUBBER"), "Scoring", "Duplicate scores each Deal with a game bonus. Rubber plays for the best of three games."))) { BridgeGame(it) },
     "tarneeb" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(31, 31, 41, 61, 0), GameRules.flag("noTrumpAllowed", false, "No Trump Allowed", "The winning bidder may choose to play without trumps."))) { TarneebGame(it) },
-    "kaiser" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(52, 52, 62, 0), GameRules.pick("minimumBid", 7, listOf(6, 7), "Minimum Bid", "The lowest bid allowed."),
+    "kaiser" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(52, 52, 62, 0), GameRules.pick("minimumBid", 6, listOf(6, 7), "Minimum Bid", "The lowest bid allowed."),
         GameRules.pick("biddersOnlyFrom", 45, listOf(45, 47, 999), "Bid to Finish From", "From this score a side can only gain points on its own bids."))) { KaiserGame(it) },
     "bid-whist" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(7, 7, 21, 0), GameRules.pick("minimumBid", 4, listOf(3, 4), "Minimum Bid", "The lowest bid allowed."))) { BidWhistGame(it) },
     "shelem-persian" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(1165, 505, 1165, 0), GameRules.flag("doublePenalty", true, "Double Penalty", "A failed bidder who takes fewer points than the defenders loses twice the bid."))) { ShelemGame(it) },
