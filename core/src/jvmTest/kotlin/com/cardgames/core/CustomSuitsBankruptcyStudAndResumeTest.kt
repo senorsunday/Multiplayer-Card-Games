@@ -305,7 +305,8 @@ class CustomSuitsBankruptcyStudAndResumeTest {
             seatStacks = mapOf(0 to 500L, 1 to 500L, 2 to 500L),
             shuffledCards = deck
         )
-        assertEquals(20L, studState.minRaise)
+        // The first raise completes the bring-in of 10 to a full bet of 20.
+        assertEquals(10L, studState.minRaise)
         assertEquals(10L, studState.currentBet) // bring-in = startingBet / 2
     }
 
