@@ -23,7 +23,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.ui.AppStringsCatalog
@@ -341,6 +340,7 @@ fun WebApp() {
     CompositionLocalProvider(
         LocalAppLocale provides locale,
         LocalAppStrings provides strings,
+        com.cardgames.app.ui.LocalShowDescriptions provides display.showDescriptions,
         com.cardgames.app.ui.LocalCatalogRevision provides catalogReady,
         LocalLayoutDirection provides if (locale.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         // Browsers have no app-wide font size setting, so text size is chosen in Settings (WCAG 1.4.4).
@@ -443,7 +443,7 @@ fun WebApp() {
                             is WebScreen.Lobby -> LobbyScreen(app, screen, locale.code)
                             is WebScreen.Join -> JoinScreen(app, screen, wide)
                             is WebScreen.Table -> TableScreen(app, screen.session, locale.code)
-                            WebScreen.About -> SettingsScreen(app, wide, onLanguage = { showLanguagePicker = true })
+                            WebScreen.About -> SettingsScreen(app, wide)
                         }
                         app.notice?.let { msg ->
                             AlertDialog(

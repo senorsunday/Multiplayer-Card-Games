@@ -70,6 +70,12 @@
     "ULTRASONIC_AUDIO": "오디오 / 초음파 모뎀"
   },
   "settings": {
+    "maxAccessibility": "최대 접근성",
+    "maxAccessibilitySub": "고대비, 동작 줄이기, 설명 표시를 한꺼번에 켭니다.",
+    "showDescriptions": "설명 항상 표시",
+    "showDescriptionsSub": "설명을 정보 버튼 뒤에 숨기지 않고 각 설정 아래에 표시합니다.",
+    "appearanceGroup": "모양",
+    "atTheTable": "테이블에서",
     "themeSystem": "시스템 기본값",
     "themeDark": "다크 펠트",
     "themeLight": "라이트 리넨",
@@ -413,6 +419,16 @@
     "contractTrix": "트릭스"
   },
   "ui": {
+    "connectionLabel": "연결",
+    "suitsLabel": "무늬",
+    "hintForFormat": "도움말: %s",
+    "aboutThisGame": "이 게임 정보",
+    "moreOptions": "추가 옵션",
+    "changedCountFormat": "변경됨: %d",
+    "matchModeLabel": "참가 및 규칙",
+    "fewerPlayers": "플레이어 줄이기",
+    "morePlayers": "플레이어 늘리기",
+    "tableOptions": "테이블 옵션",
     "adventurousTitle": "변형 덱 및 카오스 규칙",
     "adventurousSubtitle": "추가 덱, 다른 카드 팩, 최대 17가지 무늬 조합, 카드 순위 역전으로 색다른 테이블을 만들어 보세요.",
     "numberOfDecks": "덱 개수",
@@ -494,7 +510,7 @@
     "regionLabel": "지역",
     "suggestedMinAge": "권장 최소 연령",
     "agesFormat": "연령 %s",
-    "vibeStepLabel": "3. 분위기",
+    "vibeStepLabel": "분위기",
     "topPicksFormat": "추천 게임 (%d)",
     "noVibeMatch": "해당 조합에 맞는 게임이 없습니다. 시간을 늘리거나 다른 분위기를 골라보세요.",
     "anyDuration": "무관",
