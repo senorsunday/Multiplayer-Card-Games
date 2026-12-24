@@ -1,5 +1,6 @@
 package com.cardgames.app
 
+import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.multiplayer.RemoteMoveGate
 import com.cardgames.core.multiplayer.SeatViews
 import android.content.Context
@@ -830,7 +831,11 @@ class AppViewModel(
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
         sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
-        sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
+        sessionCoordinator.onHostMigrated = { _, _ ->
+            syncRoomState()
+            // The new Hub of a Match in progress: everyone at the table waits for its first Seat View.
+            publishSeatViews(resendAll = true)
+        }
         sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
     }
 
@@ -1694,13 +1699,71 @@ class AppViewModel(
         return attached || transportFactory == null || !requiresLiveTransport
     }
 
-    /** Players this Host can hand the lobby to, as peer ID to name (empty when it can't be handed on). */
+    /** Players this Host can hand the lobby or Match to, as peer ID to name (empty when it can't be handed on). */
     fun hostTransferTargets(): Map<String, String> = sessionCoordinator.hostTransferTargets()
 
-    /** Makes the Player [peerId] the lobby's Host. */
-    fun transferLobbyHost(peerId: String) {
+    /** Makes the Player [peerId] the Host. During a Match their device receives the whole table, cards included. */
+    fun transferHost(peerId: String) {
+        sessionCoordinator.clearError()
         sessionCoordinator.transferHostTo(peerId)
         syncRoomState()
+    }
+
+    /** This device's table, for passing a Match in progress to another Hub. */
+    private val tableHandoverPort = object : TableHandoverPort {
+        private fun table(): AppScreen.ActiveTable? = _uiState.value.screen as? AppScreen.ActiveTable
+
+        override fun <T> underTableLocks(block: () -> T): T = withTableMoveLocks(block)
+
+        // A per-player table and Wi-Fi browser guests depend on connections only this device has.
+        override fun canMove(): Boolean = table()?.let { it.isNetworked && !it.controller.isSeatViewMirror } == true &&
+            activeMixedHub == null && !_uiState.value.webHostRunning && localWebHostServer == null
+
+        override fun pack(newHubPeerId: String): HubHandover.PackedTable? =
+            table()?.takeIf { canMove() }?.let { HubHandover.pack(it.controller, newHubPeerId, sessionCoordinator.roomState.value.spectators) }
+
+        private fun unpack(message: TableMessage.TableHandover): TableMatchController? {
+            val shown = table()?.controller?.takeIf { it.isSeatViewMirror && it.matchId == message.matchId } ?: return null
+            return HubHandover.unpack(message, registry, shown.playMode)?.takeIf { it.matchId == shown.matchId }
+        }
+
+        override fun fingerprintOf(message: TableMessage.TableHandover): String? =
+            unpack(message)?.let { table -> runCatching { HubHandover.fingerprint(table) }.getOrNull() }
+
+        override fun becomeHub(message: TableMessage.TableHandover): Boolean {
+            replaceHandedTable(unpack(message) ?: return false)
+            return true
+        }
+
+        override fun becomeGuest() {
+            val hosted = table()?.controller ?: return
+            val mySeat = hosted.seats.firstOrNull { !it.isAi && it.peerId == _uiState.value.profile.publicKeyHex }?.seatIndex ?: SeatViews.SPECTATOR
+            replaceHandedTable(SeatViews.guestTable(null, SeatViews.forSeat(hosted, mySeat), hosted.playMode))
+            // Its saved copy could start a second version of a Match that goes on elsewhere.
+            if (_uiState.value.pausedMatches.any { it.matchId == hosted.matchId }) deletePausedMatch(hosted.matchId)
+        }
+
+        override fun tell(message: String) = showTableValidationMessage(message)
+    }
+
+    init {
+        sessionCoordinator.tableHandover = tableHandoverPort
+    }
+
+    /** Shows [table] in place of this Match's table, which is moving to or from this device. */
+    private fun replaceHandedTable(table: TableMatchController) {
+        table.localeTag = _uiState.value.effectiveLocale.code
+        lastSentSeatViews.clear()
+        sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+        _uiState.update {
+            val screen = it.screen as? AppScreen.ActiveTable ?: return@update it
+            it.copy(
+                screen = screen.copy(controller = table),
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                tableValidationMessage = null
+            )
+        }
     }
 
     fun leaveP2pRoom() {

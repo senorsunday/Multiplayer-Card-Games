@@ -538,6 +538,7 @@
     "spectatorWaitingNotice": "You joined as a Spectator. You will see public table cards once the host starts.",
     "changeHost": "Change host",
     "makeHostFormat": "Make %s the host",
+    "changeHostSendsCardsFormat": "%s's device will receive everyone's cards, including hands you can't see, and will run the match from here. You keep your seat.",
     "cannotVoteHouseRulesFormat": "Can play, but can't vote on house rules from their version of the app: %s",
     "claimSeatLabel": "Claim your seat",
     "markReady": "Ready Up",

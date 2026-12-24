@@ -1,13 +1,9 @@
 package com.cardgames.app
 
-import com.cardgames.app.network.MultiplayerSessionCoordinator
-import com.cardgames.app.network.NetworkSettings
-import com.cardgames.app.network.RemoteRelayTransport
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.network.WireCodec
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.families.DefaultFamilyRegistry
-import com.cardgames.core.model.PlayerProfile
 import com.cardgames.core.model.Seat
 import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
@@ -20,91 +16,19 @@ import org.junit.Test
 class LobbyHostTransferTest {
     private val preset = DefaultFamilyRegistry.create().getPreset("spades")!!
 
-    private inner class Peer(val profile: PlayerProfile) {
-        val id: String = profile.publicKeyHex
-        val transport = RemoteRelayTransport(id, NetworkSettings(), localPrivateKeyHex = profile.privateKeyHex)
-        val coordinator = MultiplayerSessionCoordinator(profile)
-        val timers = mutableListOf<() -> Unit>()
-        val state get() = coordinator.roomState.value
-    }
-
-    /** A relay room: it carries envelopes between the peers present and announces who comes and goes. */
-    private inner class Room(size: Int, val topology: String = "mesh") {
-        /** The host first, then guests in ID order, so the first guest is the one an election picks. */
-        val peers: List<Peer> = List(size) { Ed25519.createProfile("Player$it") }
-            .let { all -> listOf(all[0]) + all.drop(1).sortedBy { it.publicKeyHex } }
-            .map { Peer(it) }
-        var hostId = peers[0].id
-        val present = linkedSetOf<Peer>()
-        private val envelopes = ArrayDeque<Triple<String, String, JSONObject>>()
-        val code: String
-
-        init {
-            rooms += this
-            for (p in peers) {
-                p.transport.scheduleDeferredFlush = { _, task -> p.timers += task }
-                p.coordinator.scheduleAfter = { _, task -> p.timers += task; { p.timers -= task } }
-                p.transport.relayEnvelopeSenderForTests = { to, payload ->
-                    if (p in present) envelopes += Triple(p.id, to, JSONObject(payload.toString()))
-                    p in present
-                }
-                p.coordinator.attachTransport(p.transport, TransportChannelKind.INTERNET_WEBRTC)
-            }
-            code = peers[0].coordinator.hostRoom(preset, preset.defaultRuleset, expectedSeatCount = 4)
-        }
-
-        fun ids() = present.map { it.id }
-
-        fun deliver() {
-            while (envelopes.isNotEmpty()) {
-                val (from, to, payload) = envelopes.removeFirst()
-                present.firstOrNull { it.id == to }?.transport?.handleRelayPayload(from, payload)
-            }
-        }
-
-        fun enter(p: Peer) {
-            val others = present.toList()
-            present += p
-            p.transport.rotateRelayKey() // as every new relay connection does
-            p.transport.handleReconnectRoomReady(hostId, topology, ids())
-            others.forEach { it.transport.handlePeerJoined(p.id) }
-        }
-
-        fun join(p: Peer, asSpectator: Boolean = false) {
-            if (p !== peers[0]) p.coordinator.joinRoom(code, hostPeerId = hostId, asSpectator = asSpectator)
-            enter(p)
-            deliver()
-        }
-
-        /** [p] loses its link; the relay tells whoever is still here. */
-        fun drop(p: Peer) {
-            present -= p
-            p.transport.disconnectAllRelayPeers()
-            envelopes.removeAll { it.first == p.id || it.second == p.id }
-            present.toList().forEach { it.transport.handlePeerLeft(p.id) }
-            deliver()
-        }
-
-        fun runTimers() {
-            for (p in peers) p.timers.toList().also { p.timers.clear() }.forEach { it() }
-            deliver()
-        }
-
-        fun assertHost(expected: Peer, among: Collection<Peer> = present) {
-            for (p in among) {
-                assertEquals("${p.profile.displayName} follows the wrong host", expected.id, p.state.hostPeerId)
-                assertEquals(p === expected, p.state.isHost)
-            }
-        }
-    }
-
-    private val rooms = mutableListOf<Room>()
+    private val rooms = mutableListOf<RelayRoom>()
 
     @After
     fun closeTransports() = rooms.forEach { r -> r.peers.forEach { it.transport.closeAll() } }
 
-    private fun openRoom(size: Int, joined: Int = size): Room =
-        Room(size).also { room -> room.peers.take(joined).forEach { room.join(it) } }
+    /** The host first, then guests in ID order, so the first guest is the one an election picks. */
+    private fun room(size: Int, topology: String = "mesh"): RelayRoom = List(size) { Ed25519.createProfile("Player$it") }
+        .let { all -> listOf(all[0]) + all.drop(1).sortedBy { it.publicKeyHex } }
+        .let { profiles -> RelayRoom(profiles.map { RelayPeer(it) }, topology) }
+        .also { rooms += it }
+
+    private fun openRoom(size: Int, joined: Int = size): RelayRoom =
+        room(size).also { room -> room.peers.take(joined).forEach { room.join(it) } }
 
     @Test
     fun hostHandsLobbyToChosenPlayerAndLaterJoinersFollow() {
@@ -343,7 +267,7 @@ class LobbyHostTransferTest {
 
     @Test
     fun spectatorsAndBrowserGuestsNeverBecomeHost() {
-        val room = Room(4)
+        val room = room(4)
         val (host, a, b, c) = room.peers
         room.join(host)
         room.join(a, asSpectator = true)
@@ -359,7 +283,7 @@ class LobbyHostTransferTest {
 
     @Test
     fun starRoomMovesOnlyThroughARelayThatCan() {
-        val room = Room(3, topology = "star")
+        val room = room(3, topology = "star")
         val (host, a, b) = room.peers
         room.peers.forEach { room.join(it) }
         assertTrue("Today's relay can't move a star room", host.coordinator.hostTransferTargets().isEmpty())
@@ -369,9 +293,8 @@ class LobbyHostTransferTest {
         room.deliver()
 
         // What a newer relay does: move the seat, then carry the Host's handoff.
-        room.hostId = a.id
         val handoff = HostHandoffAuth.grant(host.profile, room.code, a.id, host.state.hostTerm + 1)
-        for (p in room.peers) p.transport.handleHostChanged(a.id, if (p === a) "token" else "", room.ids())
+        room.moveHostSeat(a.id)
         host.transport.sendToPeer(a.id, handoff)
         room.deliver()
         assertTrue(a.state.isHost)

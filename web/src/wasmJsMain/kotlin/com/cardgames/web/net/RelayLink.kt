@@ -174,7 +174,10 @@ class RelayLink(
             "host_changed" -> {
                 val host = JsonText.string(text, "hostId").orEmpty()
                 members += JsonText.strings(text, "peers") - localPeerId
-                if (topology == "star" && host.isNotBlank()) followHost(host, hostTerm)
+                if (topology == "star" && host.isNotBlank() && host != localPeerId) {
+                    // During a Match the relay's word isn't enough: open the channel, then wait for the Hub's signed handoff.
+                    if (!matchStarted) followHost(host, hostTerm) else if (host !in connected) initiateKeyExchange(host)
+                }
             }
             "peer_left" -> {
                 val left = JsonText.string(text, "peerId").orEmpty()
@@ -409,7 +412,7 @@ class RelayLink(
 
     private fun onTableMessage(from: String, message: TableMessage) {
         if (message is TableMessage.HostMigration && localPeerId != hostPeerId) {
-            if (!matchStarted && acceptsHost(from, message)) followHost(message.newHostPeerId, message.term)
+            if (acceptsHost(from, message)) followHost(message.newHostPeerId, message.term)
             return
         }
         if (!speaksForTable(from)) return
@@ -421,9 +424,10 @@ class RelayLink(
     private fun acceptsHost(from: String, message: TableMessage.HostMigration): Boolean {
         if (message.newHostPeerId == localPeerId || message.newHostPeerId !in members) return false
         if (message.term <= hostTerm || message.term > hostTerm.toLong() + MAX_HOST_TERM_JUMP) return false
-        return from == hostPeerId ||
-            (message.grantedByPeerId == hostPeerId && HostHandoffAuth.verify(message, roomCode)) ||
-            (from == message.newHostPeerId && hostPeerId !in members)
+        if (message.grantedByPeerId == hostPeerId && HostHandoffAuth.verify(message, roomCode)) return true
+        // Once a Match has started, only its Hub's signed handoff moves the table.
+        return !matchStarted && (from == hostPeerId ||
+            (from == message.newHostPeerId && hostPeerId !in members))
     }
 
     private fun followHost(host: String, term: Int) {

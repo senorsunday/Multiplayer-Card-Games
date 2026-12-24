@@ -189,6 +189,12 @@ fun MatchSyncMethodDialog(
                     }
                 }
 
+                val hostTargets = remember(uiState.roomState, uiState.tableTick) { viewModel.hostTransferTargets() }
+                HostTransferMenu(hostTargets, loc, sendsTable = true) { peerId ->
+                    onDismiss()
+                    viewModel.transferHost(peerId)
+                }
+
                 // Quick Handoff QR row
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -314,7 +314,6 @@ class RemoteRelayTransport(
     private var linkDown = false
     /** Whether the relay can move the room's host seat ("host_transfer"). Relays from before it can't. */
     @Volatile internal var supportsHostTransfer: Boolean = false
-        private set
     private class HostTransfer(val targetPeerId: String, val onResult: (Boolean) -> Unit)
     private val pendingHostTransfer = AtomicReference<HostTransfer?>(null)
     @Volatile private var activeHostId: String = ""
@@ -378,11 +377,12 @@ class RemoteRelayTransport(
     internal fun requestHostTransfer(targetPeerId: String, targetName: String, onResult: (Boolean) -> Unit) {
         val request = HostTransfer(targetPeerId, onResult)
         pendingHostTransfer.set(request)
-        val sent = relaySocket?.send(JSONObject().apply {
+        val command = JSONObject().apply {
             put("type", "transfer_host")
             put("target", targetPeerId)
             put("hostName", targetName)
-        }.toString()) == true
+        }
+        val sent = relayCommandSenderForTests?.invoke(command) ?: (relaySocket?.send(command.toString()) == true)
         if (!sent) {
             if (pendingHostTransfer.compareAndSet(request, null)) onResult(false)
             return
@@ -410,7 +410,8 @@ class RemoteRelayTransport(
             lastWasHost = hostId == localPeerId
             hostReconnectToken = if (lastWasHost) token else ""
             currentRoomMembers.addAll(members.filter { it.isNotBlank() && it != localPeerId })
-            // In a Star room guests reach only the host, so channels to anyone else end here. Nobody left.
+            // In a Star room guests reach only the host, so channels to anyone else go quiet here. Nobody
+            // left: their keys stay, for when one of the two hosts again on this same connection.
             toDrop = if (isStarTopology && !lastWasHost) relayConnectedPeers.filter { it != hostId } else emptyList()
             relayConnectedPeers.removeAll(toDrop.toSet())
             toReach = when {
@@ -421,10 +422,18 @@ class RemoteRelayTransport(
             }
         }
         for (peer in toDrop) {
-            synchronized(peerLock(peer)) { forgetPeerChannel(peer) }
+            sentKxToPeers.remove(peer) // so an exchange they start later is answered
             connListener?.invoke(peer, false)
         }
-        for (peer in toReach) initiateKeyExchange(peer)
+        for (peer in toReach) {
+            synchronized(relayGenerationLock) {
+                if (closed.get() || relayGeneration.get() != gen) return
+                val resumed = synchronized(peerLock(peer)) { relayPeerKeys.containsKey(peer) && relayConnectedPeers.add(peer) }
+                if (resumed) connListener?.invoke(peer, true)
+            }
+            // Even for a kept channel, in case the other side has lost its key.
+            initiateKeyExchange(peer)
+        }
         completeHostTransfer(hostId)
     }
 
@@ -1206,6 +1215,9 @@ class RemoteRelayTransport(
 
     /** Optional envelope loopback hook for unit tests without a live WebSocket server. */
     internal var relayEnvelopeSenderForTests: ((targetPeerId: String, payload: JSONObject) -> Boolean)? = null
+
+    /** The same for commands to the relay itself. */
+    internal var relayCommandSenderForTests: ((command: JSONObject) -> Boolean)? = null
 
     private fun sendEnvelope(targetPeerId: String, payload: JSONObject): Boolean {
         relayEnvelopeSenderForTests?.let { return it(targetPeerId, payload) }

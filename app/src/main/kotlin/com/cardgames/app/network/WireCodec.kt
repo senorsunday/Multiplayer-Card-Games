@@ -180,6 +180,7 @@ object WireCodec {
                 obj.put("spec", message.isSpectator)
                 obj.put("ballots", message.signsBallots)
                 obj.put("browser", message.isBrowserGuest)
+                obj.put("handover", message.followsHandover)
             }
             is TableMessage.SeatMove -> {
                 obj.put("t", "seat_move")
@@ -269,6 +270,8 @@ object WireCodec {
                 obj.put("position", message.position)
                 obj.put("view", java.util.Base64.getEncoder().encodeToString(message.view))
             }
+            is TableMessage.TableHandover ->
+                throw IllegalArgumentException("A table handover needs the binary wire format")
             is TableMessage.HostMigration -> {
                 obj.put("t", "host_migration")
                 obj.put("matchId", message.matchId)
@@ -391,7 +394,7 @@ object WireCodec {
                 obj.optInt("rev", 0)
             )
             "peer_hello" -> TableMessage.PeerHello(obj.getString("room"), obj.getString("peerId"), obj.getString("name"), obj.optBoolean("spec", false),
-                obj.optBoolean("ballots", false), obj.optBoolean("browser", false))
+                obj.optBoolean("ballots", false), obj.optBoolean("browser", false), obj.optBoolean("handover", false))
             "seat_move" -> TableMessage.SeatMove(obj.getString("matchId"), obj.getInt("seq"), obj.getInt("seat"), obj.getString("act"))
             "peer_ready" -> TableMessage.PeerReady(obj.getString("room"), obj.getString("peerId"), obj.getBoolean("ready"), obj.optInt("seat", -1))
             "lobby_preview" -> TableMessage.LobbyRulesPreview(obj.getString("room"), obj.getString("presetId"), obj.getString("rulesetCode"), obj.getInt("seatCount"))

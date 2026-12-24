@@ -538,6 +538,7 @@
     "spectatorWaitingNotice": "Du bist als Zuschauer beigetreten. Öffentliche Tischkarten erscheinen beim Start.",
     "changeHost": "Gastgeber wechseln",
     "makeHostFormat": "%s zum Gastgeber machen",
+    "changeHostSendsCardsFormat": "Das Gerät von %s erhält alle Karten, auch die für dich verdeckten, und führt das Match ab jetzt. Du behältst deinen Platz.",
     "cannotVoteHouseRulesFormat": "Können mitspielen, aber mit ihrer App-Version nicht über Hausregeln abstimmen: %s",
     "claimSeatLabel": "Sitzplatz wählen",
     "markReady": "Bereit melden",

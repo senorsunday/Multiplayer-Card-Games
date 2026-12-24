@@ -468,7 +468,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onLeaveP2pRoom = { viewModel.leaveP2pRoom() },
                                     hostTransferTargets = remember(state.roomState) { viewModel.hostTransferTargets() },
-                                    onTransferHost = { viewModel.transferLobbyHost(it) },
+                                    onTransferHost = { viewModel.transferHost(it) },
                                     onShareInviteText = { text -> launchShareSheet(text) },
                                     onSwitchPreset = { targetPresetId ->
                                         viewModel.registry.getPreset(targetPresetId)?.let { target ->

@@ -1653,7 +1653,7 @@ fun LobbySetupScreen(
                                     }
                                 }
                                 if (roomState.isActive) {
-                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost)
+                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
                                     val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values
                                     if (cannotVote.isNotEmpty()) {
                                         Text(

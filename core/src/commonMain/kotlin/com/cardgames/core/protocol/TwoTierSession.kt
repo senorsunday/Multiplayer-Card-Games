@@ -97,7 +97,9 @@ sealed class TableMessage {
         /** Whether this device signs its house-rule ballots. Older apps don't say, which reads as false. */
         val signsBallots: Boolean = true,
         /** A browser guest: it can play at the table but can't host the room. */
-        val isBrowserGuest: Boolean = false
+        val isBrowserGuest: Boolean = false,
+        /** Whether this device can follow a Match whose Hub hands the table to another Player. Older apps can't. */
+        val followsHandover: Boolean = false
     ) : TableMessage()
 
     data class SeatMove(
@@ -194,11 +196,29 @@ sealed class TableMessage {
         /** Hosts who dropped and were replaced without handing over, oldest first. Each may reclaim the lobby. */
         val replacedHostPeerIds: List<String> = emptyList()
     ) : TableMessage()
+
+    /**
+     * Moves a Match in progress to another Hub, in three steps between the Hub and the Player it chose:
+     * 1. The Hub sends the table ([state]) to see whether that device can rebuild it.
+     * 2. The device answers with the [fingerprint] of what it rebuilt (blank if it couldn't).
+     * 3. If that matches, the Hub sends the table as it is now with its signed [handoff], and is a Guest from then on.
+     *
+     * [state] holds the deal seed and every move, so it shows every Player's cards. It goes to that one device only.
+     */
+    data class TableHandover(
+        val matchId: String,
+        val handoverId: String,
+        val state: ResyncState? = null,
+        /** House rules agreed on that start with the next Deal, as a share code. Blank if there are none. */
+        val pendingRulesetCode: String = "",
+        val fingerprint: String = "",
+        val handoff: HostMigration? = null
+    ) : TableMessage()
 }
 
 /**
- * Signs and checks a Host's handoff of its lobby, so a peer that joins after the old Host has left
- * can still tell that the new one was really chosen.
+ * Signs and checks a Host's handoff of its room, so a peer that joins after the old Host has left
+ * can still tell that the new one was really chosen. A handoff names the room code, in the lobby and mid-match.
  */
 object HostHandoffAuth {
     /** Most replaced hosts a message may name; older ones are dropped. */
@@ -1193,6 +1213,7 @@ class CardTableSession(
             is TableMessage.ResyncRequest,
             is TableMessage.ResyncState,
             is TableMessage.SeatView,
+            is TableMessage.TableHandover,
             is TableMessage.SeatBotTakeover -> Unit
         }
     }

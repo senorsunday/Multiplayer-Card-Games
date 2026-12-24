@@ -538,6 +538,7 @@
     "spectatorWaitingNotice": "Vous avez rejoint en spectateur. Les cartes publiques apparaîtront au lancement.",
     "changeHost": "Changer d’hôte",
     "makeHostFormat": "Désigner %s comme hôte",
+    "changeHostSendsCardsFormat": "L’appareil de %s recevra les cartes de tous les joueurs, y compris celles que vous ne voyez pas, et gérera la partie à partir de maintenant. Vous gardez votre place.",
     "cannotVoteHouseRulesFormat": "Peuvent jouer, mais leur version de l’appli ne permet pas de voter les règles maison : %s",
     "claimSeatLabel": "Choisissez votre siège",
     "markReady": "Prêt",
