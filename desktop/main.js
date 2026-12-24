@@ -46,7 +46,6 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      // Spell checking would download dictionaries from Google.
       spellcheck: false,
       // A Hub must keep answering its Guests while its window is behind another one.
       backgroundThrottling: false,
@@ -84,6 +83,12 @@ if (!app.requestSingleInstanceLock()) {
     mainWindow.focus();
   });
 
+  // When the graphics process stops (a driver crash, or Chromium switching to software drawing just
+  // after start), the page loses its canvas for good and stays blank. Loading it again brings it back.
+  app.on('child-process-gone', (_event, details) => {
+    if (details.type === 'GPU' && details.reason !== 'clean-exit' && mainWindow) mainWindow.webContents.reload();
+  });
+
   app.on('web-contents-created', (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
       openExternal(url);
@@ -105,6 +110,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     ses.setPermissionCheckHandler((_contents, permission, requestingOrigin) =>
       ALLOWED_PERMISSIONS.has(permission) && requestingOrigin.replace(/\/$/, '') === SITE_ORIGIN);
+    // Spell checking would download dictionaries from Google.
+    ses.setSpellCheckerEnabled(false);
+    ses.setSpellCheckerLanguages([]);
     Menu.setApplicationMenu(buildMenu());
     createWindow();
     app.on('activate', () => { if (!mainWindow) createWindow(); });

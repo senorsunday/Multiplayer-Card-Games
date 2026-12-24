@@ -69,6 +69,17 @@ function check(condition, message) {
   console.log(`ok: ${message}`);
 }
 
+/** Runs in the page: how many different colors the picture has. A blank window has one or two. */
+async function countColors(base64) {
+  const picture = new Image();
+  picture.src = `data:image/png;base64,${base64}`;
+  await picture.decode();
+  const canvas = new OffscreenCanvas(picture.width, picture.height);
+  const context = canvas.getContext('2d');
+  context.drawImage(picture, 0, 0);
+  return new Set(new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer)).size;
+}
+
 async function main() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mcg-smoke-'));
   const args = [`--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`];
@@ -91,21 +102,19 @@ async function main() {
       return evaluate("document.readyState === 'complete' && !document.getElementById('loading')");
     });
     check(true, 'the game loaded');
-    // Compose adds its canvas just after the loading message goes, inside a shadow root.
-    await until('the game to draw', () => evaluate(
-      "[...document.querySelectorAll('*')].some((e) => e.tagName === 'CANVAS' || e.shadowRoot?.querySelector('canvas'))"));
+    // A canvas can exist and stay blank, so look at what the window really shows.
+    const image = await until('the game to draw', async () => {
+      alive();
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      return await evaluate(`(${countColors})("${data}")`) > 100 && data;
+    });
+    if (screenshot) fs.writeFileSync(screenshot, Buffer.from(image, 'base64'));
     check(true, 'the game is drawing');
     check(await evaluate('window.isSecureContext && !!crypto.subtle'), 'encryption for remote play is available');
     check(await evaluate("typeof require === 'undefined' && typeof process === 'undefined'"), 'the page has no access to the computer');
     check(await evaluate("fetch('licenses/LICENSE.txt').then((r) => r.ok)"), 'license texts are included');
     check(await evaluate("fetch('https://example.com/', { mode: 'no-cors' }).then(() => fetch('missing.txt')).then((r) => r.status === 404)"), 'other addresses are answered inside the app');
     check(await evaluate("localStorage.setItem('mcg-smoke', '1'), localStorage.getItem('mcg-smoke') === '1'"), 'settings and saves can be stored');
-    if (screenshot) {
-      await wait(3000);
-      const { data } = await send('Page.captureScreenshot', { format: 'png' });
-      fs.mkdirSync(path.dirname(path.resolve(screenshot)), { recursive: true });
-      fs.writeFileSync(screenshot, Buffer.from(data, 'base64'));
-    }
     send('Browser.close').catch(() => {});
     await Promise.race([new Promise((resolve) => child.on('exit', resolve)), wait(5000)]);
   } finally {
