@@ -1,0 +1,74 @@
+# Unsigned builds: there is no Apple or Windows certificate yet, so nothing here may look for one.
+appId: com.cardgames.desktop
+copyright: Copyright (c) Multiplayer Card Games Contributors
+# The release workflow uploads the files itself.
+publish: null
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.js
+  - site.js
+  - package.json
+  - build/icon.png
+  - from: ../web/build/dist/wasmJs/productionExecutable
+    to: site
+    filter:
+      - "**/*"
+      - "!**/*.map"
+extraResources:
+  - from: ../LICENSE
+    to: licenses/LICENSE.txt
+  - from: ../THIRD_PARTY_LICENSES.md
+    to: licenses/THIRD_PARTY_LICENSES.md
+afterPack: ./scripts/copy-mac-licenses.js
+toolsets:
+  # Its runtime is self-contained, so the AppImage doesn't need the FUSE 2 library that new distributions dropped.
+  appimage: 1.0.3
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+
+# File names carry no version, so releases/latest/download/<name> on the download page never changes.
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: Multiplayer-Card-Games-windows-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+mac:
+  category: public.app-category.card-games
+  # Ad-hoc signature: Macs with Apple chips refuse to run code that has none at all.
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  extendInfo:
+    NSMicrophoneUsageDescription: Listens for a nearby device when you join a table by sound.
+    NSCameraUsageDescription: Scans the QR code of a table or a turn.
+dmg:
+  artifactName: Multiplayer-Card-Games-mac-${arch}.${ext}
+linux:
+  syncDesktopName: true
+  category: Game
+  synopsis: Hundreds of card games, with friends or AI Players
+  maintainer: Multiplayer Card Games Contributors <senorsunday@users.noreply.github.com>
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+    - target: rpm
+      arch: [x64]
+appImage:
+  artifactName: Multiplayer-Card-Games-linux-x64.${ext}
+deb:
+  artifactName: Multiplayer-Card-Games-linux-x64.${ext}
+rpm:
+  artifactName: Multiplayer-Card-Games-linux-x64.${ext}
