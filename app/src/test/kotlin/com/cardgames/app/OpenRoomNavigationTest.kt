@@ -4,6 +4,7 @@ import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.*
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.protocol.InMemoryTransportHub
 import org.junit.Assert.*
 import org.junit.Test
 import java.nio.file.Files
