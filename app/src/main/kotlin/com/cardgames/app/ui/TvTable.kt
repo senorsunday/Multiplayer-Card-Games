@@ -243,6 +243,7 @@ private val NOTE_SEPARATOR = Regex(" [·•] |, ")
 
 @Composable
 private fun SeatTile(table: TableUiSnapshot, seat: Seat, status: String?, anyStatus: Boolean, compact: Boolean, modifier: Modifier) {
+    val uiLoc = LocalAppLocale.current.code
     val loc = LocalAppLocale.current.code
     val colors = MaterialTheme.colorScheme
     val at = seat.seatIndex
@@ -274,7 +275,7 @@ private fun SeatTile(table: TableUiSnapshot, seat: Seat, status: String?, anySta
         contentColor = if (active) colors.onPrimary else if (out) colors.onSurfaceVariant else colors.onSurface,
         border = if (active) null else cardBorderStroke(),
         modifier = modifier.semantics(mergeDescendants = true) {
-            stateDescription = if (out) "Eliminated" else if (active) "Active turn" else "Waiting"
+            stateDescription = if (out) GameplayLocalization.app("eliminated", uiLoc) else if (active) GameplayLocalization.app("activeTurn", uiLoc) else GameplayLocalization.app("waiting", uiLoc)
         }
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = if (compact) 4.dp else 7.dp)) {

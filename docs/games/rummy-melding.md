@@ -1871,7 +1871,7 @@ Sources: [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy
 
 ## Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)
 
-One of the oldest rummies, played with two packs and Jokers: meld for points, claim discards out of turn and be the first to go out.
+One of the oldest rummies, played with a special pack of low cards, the court cards of Spades and a Joker: meld for points, claim discards out of turn and be the first to go out.
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -1879,7 +1879,7 @@ One of the oldest rummies, played with two packs and Jokers: meld for points, cl
 
 **Goal.** Reach 50 points with melds and by going out.
 
-**Setup.** Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.
+**Setup.** A 61-card pack for 2 or 3 players: two sets of Hearts, Clubs and Diamonds from Ace to 9, two of the Jack, Queen and King of Spades, and one Joker. More players use twice as many cards. Fifteen cards each and one extra for the player who starts.
 
 **Your turn.** Draw a card or claim the discard for a meld that uses it, lay down melds and throw a card. A player further round may take the discard before you with a more valuable meld.
 
@@ -1889,7 +1889,7 @@ One of the oldest rummies, played with two packs and Jokers: meld for points, cl
 
 > The Queen of Spades with two 8s of Clubs makes 4 points; without them she fits only next to the Jack and King.
 
-**Scoring.** Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, the special threes 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.
+**Scoring.** Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, a court card of Spades with its own pair 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.
 
 > Khanhoo, a mixed triplet and three runs: 5 + 2 + 3 = 10, and 5 more if you went out.
 
@@ -1916,7 +1916,7 @@ The first choice is the normal rule.
 
 **China (East Asia), 17th–19th century (classic Chinese multi-suit draw-and-meld game; great-grandparent of both Rummy & Mahjong; documented by William Henry Wilkinson & Sid Sackson).** Khanhoo (Kanhu — literally 'Watching the Pot') is one of the most historically pivotal card games on Earth: documented in 1891 by British sinologist Sir William Henry Wilkinson and introduced to generations of Western players in Sid Sackson's Card Games Around the World, it is the direct Chinese draw-and-meld ancestor of BOTH modern Rummy AND Mahjong!
 
-- Played with a 15-card hand from a classic Chinese money-suited pack (Coins, Strings, Myriads—mapped cleanly onto our 136-card Mahjong/Money-Suit deck!), players assemble 3-card Sequences, Triplets, and legendary 'Royal' combinations!
+- The Chinese original is played with money-suited cards: Coins, Strings and Myriads. Hearts, Clubs and Diamonds from Ace to 9 stand in for them here, and the court cards of Spades play the part of the special cards.
 - Its special 'Old Thousand', 'Red Flower', and 'White Flower' high-value bonus cards directly inspired the Dragons and Flowers of modern Mahjong!
 
 Sources: [Card Games Around the World (reprint of Playing Cards Around the World, 1981)](https://store.doverpublications.com/products/9780486281001), Sid Sackson (Prentice-Hall / Dover Publications), 1981 / 1994; [The Oxford Guide to Card Games / A History of Card Games](https://www.parlettgames.uk/books/), David Parlett (Oxford University Press), 1990 / 1991; [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy.html), John McLeod, 1995–present
@@ -1957,10 +1957,10 @@ Featured in Sid Sackson's Card Games Around the World: Indonesia's suspenseful 8
 <details>
 <summary>History</summary>
 
-**Indonesia (Java, Southeast Asia), 19th–20th century (Javanese Peranakan Checki-derived draw-and-meld classic; featured in Sid Sackson's Card Games Around the World).** Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'
+**Indonesia (Java, Southeast Asia), 19th–20th century (Javanese Peranakan Checki-derived draw-and-meld classic; featured in Sid Sackson's Card Games Around the World).** Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 120-card pack, with four copies of each card, where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'
 
 - Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!
-- Going out cleanly with a full 9-card completed hand ('Kowah!') earns bonus points from every seated rival—with extra multipliers for identical-suit hands!
+- How you win decides what every rival pays: a claimed draw is worth 1, a claimed discard 2, and drawing the last card yourself 3.
 
 Sources: [Card Games Around the World (reprint of Playing Cards Around the World, 1981)](https://store.doverpublications.com/products/9780486281001), Sid Sackson (Prentice-Hall / Dover Publications), 1981 / 1994; [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy.html), John McLeod, 1995–present
 

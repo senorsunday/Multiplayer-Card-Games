@@ -216,7 +216,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
             else -> { most(3, { true }); if (kind != CasinoKind.SPADE) most(1, { it.suit == "SPADES" }) }
         }
         if (kind != CasinoKind.SPADE && kind != CasinoKind.YORUBA) for (t in sides) { val k = t.sumOf { m -> won[m].sumOf { cardPoints(it) } }; for (m in t) points[m] += k }
-        if (yoruba && s.dealNumber >= rule("roundsPerMatch", 3)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (yoruba && s.dealNumber >= rule("roundsPerMatch", 4)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
     }
 
     override val target: Int? get() = if (yoruba) null else rule("matchTarget", 21)
@@ -362,7 +362,7 @@ internal val fishingGames: Map<String, GameSpec> = mapOf(
         GameRules.flag("strictYoruba", true, "Distinct Cards Only", "Cards taken together must all be different ranks."),
         GameRules.flag("esunBuildsEnabled", true, "Esun Builds", "You may set aside a pile that a card in your hand will take."),
         GameRules.flag("ipalemoJokerSweep", true, "Ipalemo Jokers", "Two Jokers are in the pack and each takes the whole table."),
-        GameRules.pick("roundsPerMatch", 3, listOf(3, 4), "Rounds", "Rounds whose captured cards are added up."))) { CasinoGame(it, CasinoKind.YORUBA) },
+        GameRules.pick("roundsPerMatch", 4, listOf(3, 4), "Rounds", "Rounds whose captured cards are added up."))) { CasinoGame(it, CasinoKind.YORUBA) },
     "casita-robada" to GameSpec(drops = setOf("initialHandSize", "initialTableSize"), houseRules = listOf(
         GameRules.flag("stealOpponentBundle", true, "Steal Bundles", "Match the top of a rival's bundle to take all of it."), GameRules.target(3, 1, 3, 5))) { BundleGame(it) },
     "totit" to GameSpec(packs = { _, _ -> 2 }, drops = setOf("initialHandSize", "initialTableSize", "identicalPairScoringOnly", "deckCopies")) { TotitGame(it) }

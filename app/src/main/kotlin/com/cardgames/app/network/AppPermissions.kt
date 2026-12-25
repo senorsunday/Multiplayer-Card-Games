@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.model.PlayMode
 
@@ -223,21 +224,21 @@ object AppPermissions {
     fun hasNotificationPermission(context: Context): Boolean =
         hasAllPermissions(context, notificationPermissionsForSdk())
 
-    fun describeMissingPermissions(missing: Collection<String>): String {
+    fun describeMissingPermissions(missing: Collection<String>, localeTag: String = "en"): String {
         val labels = linkedSetOf<String>()
         for (perm in missing) {
             when (perm) {
                 Manifest.permission.BLUETOOTH_SCAN,
                 Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.BLUETOOTH_CONNECT -> labels += "Bluetooth / Nearby Devices"
-                Manifest.permission.NEARBY_WIFI_DEVICES -> labels += "Nearby Wi-Fi Devices"
+                Manifest.permission.BLUETOOTH_CONNECT -> labels += GameplayLocalization.app("permissionBluetooth", localeTag)
+                Manifest.permission.NEARBY_WIFI_DEVICES -> labels += GameplayLocalization.app("permissionNearbyWifi", localeTag)
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION -> labels += "Location (for Wi-Fi & Bluetooth discovery)"
-                Manifest.permission.POST_NOTIFICATIONS -> labels += "Notifications"
-                Manifest.permission.CAMERA -> labels += "Camera"
-                Manifest.permission.RECORD_AUDIO -> labels += "Microphone"
+                Manifest.permission.ACCESS_COARSE_LOCATION -> labels += GameplayLocalization.app("permissionLocation", localeTag)
+                Manifest.permission.POST_NOTIFICATIONS -> labels += GameplayLocalization.app("permissionNotifications", localeTag)
+                Manifest.permission.CAMERA -> labels += GameplayLocalization.app("permissionCamera", localeTag)
+                Manifest.permission.RECORD_AUDIO -> labels += GameplayLocalization.app("permissionMicrophone", localeTag)
             }
         }
-        return if (labels.isEmpty()) "Required permission" else labels.joinToString(" & ")
+        return if (labels.isEmpty()) GameplayLocalization.app("permissionUnnamed", localeTag) else labels.joinToString(" & ")
     }
 }

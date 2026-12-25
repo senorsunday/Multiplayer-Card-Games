@@ -3,6 +3,7 @@ package com.cardgames.app.ui
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cardgames.app.network.LocalRadios
 import com.cardgames.app.network.TransportChannelKind
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.PlayMode
 
 /** Which same-room radios this device can use; options for the others are hidden. */
@@ -35,4 +36,5 @@ internal fun List<PlayMode>.offeredOnThisDevice(radios: LocalRadios): List<PlayM
 }
 
 /** What a scan for local tables searches. */
-internal fun scannedRadios(radios: LocalRadios): String = if (radios.any) "Wi-Fi & Bluetooth" else "Wi-Fi"
+internal fun scannedRadios(radios: LocalRadios, localeTag: String): String =
+    GameplayLocalization.app(if (radios.any) "wifiAndBluetooth" else "wifi", localeTag)

@@ -960,7 +960,7 @@ Also known as Vändtia, Vandia, Swedish Shedding.
 
 **Sweden & Scandinavia, 19th–20th Century.** Skitgubbe (along with its close cousin Vändtia, the direct ancestor of Palace/Castle) is a cherished Swedish two-phase card game combining a 1-vs-1 trick-collection opening phase with a ruthless Durak-like trick-beating shedding finale.
 
-- In Phase 1 you actually WANT to win bad cards—Wait: no, you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!
+- In Phase 1 you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!
 - Just like Russian Durak, Skitgubbe crowns no champion—only the sole unlucky loser left holding cards at the end.
 
 Sources: [The Penguin Book of Card Games](https://www.parlettgames.uk/books/), David Parlett (Penguin Books), 2008; [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present

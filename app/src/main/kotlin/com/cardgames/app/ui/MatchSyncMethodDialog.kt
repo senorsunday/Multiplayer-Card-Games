@@ -48,6 +48,7 @@ fun MatchSyncMethodDialog(
     onOpenQrTurnScan: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val permissionGate = rememberRuntimePermissionGate()
@@ -97,7 +98,7 @@ fun MatchSyncMethodDialog(
         permissionGate.runWithPermissions(
             permissions = AppPermissions.requiredPermissionsForPlayMode(mode),
             onDenied = { missing ->
-                permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for $name."
+                permissionMessage = GameplayLocalization.app("permissionIsRequiredForFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc), name)
             },
             onGranted = {
                 permissionMessage = null
@@ -108,7 +109,7 @@ fun MatchSyncMethodDialog(
                         onReady = hostReady(mode), onFailed = hostFailed
                     )
                 ) {
-                    joinErrorMessage = latestConnectError("Unable to host over $name")
+                    joinErrorMessage = latestConnectError(GameplayLocalization.app("unableToHostOverFormat", uiLoc, name))
                 }
             }
         )
@@ -121,7 +122,7 @@ fun MatchSyncMethodDialog(
         permissionGate.runWithPermissions(
             permissions = AppPermissions.requiredPermissionsForChannel(channel),
             onDenied = { missing ->
-                permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for $name."
+                permissionMessage = GameplayLocalization.app("permissionIsRequiredForFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc), name)
             },
             onGranted = {
                 permissionMessage = null
@@ -134,7 +135,7 @@ fun MatchSyncMethodDialog(
                     connectingTo = viewModel.playModeFor(channel)
                     connectingAttempt = viewModel.latestJoinAttempt()
                 } else {
-                    joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $code over $name"
+                    joinErrorMessage = viewModel.uiState.value.joinError ?: GameplayLocalization.app("unableToJoinRoomOverFormat", uiLoc, code, name)
                 }
             }
         )
@@ -147,8 +148,8 @@ fun MatchSyncMethodDialog(
             JoinInviteCodec.buildDeepLink(viewModel.buildJoinInviteCode())
         }
         QrCodeDisplayDialog(
-            title = "Handoff Invite QR",
-            subtitle = "Have your opponent scan this QR to jump straight onto the new sync channel.",
+            title = GameplayLocalization.app("handoffInviteQr", uiLoc),
+            subtitle = GameplayLocalization.app("haveYourOpponentScanThis", uiLoc),
             payload = handoffPayload,
             onScanAnother = {
                 showHandoffQr = false
@@ -160,8 +161,8 @@ fun MatchSyncMethodDialog(
 
     if (showScanHandoffQr) {
         QrScannerDialog(
-            title = "Scan Handoff / Turn QR",
-            subtitle = "Point camera at opponent's QR code to switch channels or import their turn.",
+            title = GameplayLocalization.app("scanHandoffTurnQr", uiLoc),
+            subtitle = GameplayLocalization.app("pointCameraAtOpponentsQr", uiLoc),
             localeTag = loc,
             onCodeScanned = { code ->
                 showScanHandoffQr = false
@@ -174,7 +175,7 @@ fun MatchSyncMethodDialog(
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
-                        permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                        permissionMessage = GameplayLocalization.app("permissionIsRequiredToJoinFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc))
                     },
                     onGranted = {
                         permissionMessage = null
@@ -182,7 +183,7 @@ fun MatchSyncMethodDialog(
                         joinErrorMessage = when (val result = viewModel.importRawPayload(code)) {
                             is AppViewModel.RawImportResult.Imported -> null
                             is AppViewModel.RawImportResult.Rejected -> result.reason
-                            AppViewModel.RawImportResult.Unrecognized -> "That QR code isn't a turn code or invite for this table."
+                            AppViewModel.RawImportResult.Unrecognized -> GameplayLocalization.app("thatQrCodeIsntA", uiLoc)
                         }
                     }
                 )
@@ -194,7 +195,7 @@ fun MatchSyncMethodDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Sync & Join Methods", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("syncJoinMethods", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -209,7 +210,7 @@ fun MatchSyncMethodDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Active sync: $currentModeLabel",
+                        text = GameplayLocalization.app("activeSyncFormat", uiLoc, currentModeLabel),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -219,7 +220,7 @@ fun MatchSyncMethodDialog(
 
                 connectingTo?.let { mode ->
                     Text(
-                        "Connecting (${mode.name.replace('_', ' ').lowercase()})… Active sync changes when the other device answers.",
+                        GameplayLocalization.app("connectingActiveSyncChangesWhenFormat", uiLoc, GameplayLocalization.playModeLabel(mode.name, uiLoc)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -256,18 +257,18 @@ fun MatchSyncMethodDialog(
                     ) {
                         Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Show Handoff QR")
+                        Text(GameplayLocalization.app("showHandoffQr", uiLoc))
                     }
                     OutlinedButton(
                         onClick = { showScanHandoffQr = true },
                         modifier = Modifier.defaultMinSize(minHeight = 46.dp)
                     ) {
-                        Text("Scan QR")
+                        Text(GameplayLocalization.ui("scanQrButton", uiLoc))
                     }
                     OutlinedButton(
                         onClick = {
                             // The link can carry the PIN-bearing Browser Host URL: copy it as sensitive.
-                            copySensitiveText(context, "Table Join Link", viewModel.buildWebInviteLink() ?: viewModel.buildJoinInviteDeepLink()) { text ->
+                            copySensitiveText(context, GameplayLocalization.app("tableJoinLink", uiLoc), viewModel.buildWebInviteLink() ?: viewModel.buildJoinInviteDeepLink()) { text ->
                                 clipboard.setText(AnnotatedString(text))
                             }
                         },
@@ -275,19 +276,19 @@ fun MatchSyncMethodDialog(
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Copy Link")
+                        Text(GameplayLocalization.app("copyLink", uiLoc))
                     }
                 }
 
                 Text(
-                    text = "Live Connections (Instant Sync)",
+                    text = GameplayLocalization.app("liveConnectionsInstantSync", uiLoc),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 // 1. Direct USB Cable
-                SyncOptionCard(title = "Direct USB Cable") {
+                SyncOptionCard(title = GameplayLocalization.app("directUsbCable", uiLoc)) {
                     FilledTonalButton(
                         onClick = {
                             joinErrorMessage = null
@@ -296,11 +297,11 @@ fun MatchSyncMethodDialog(
                             if (viewModel.startUsbDirectHost()) {
                                 viewModel.switchActiveMatchSyncMode(PlayMode.USB_DIRECT_P2P, context)
                             } else {
-                                joinErrorMessage = viewModel.uiState.value.usbDirectStatus.ifBlank { "Unable to start USB Direct host" }
+                                joinErrorMessage = viewModel.uiState.value.usbDirectStatus.ifBlank { GameplayLocalization.app("unableToStartUsbDirect", uiLoc) }
                             }
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                    ) { Text("Host over USB") }
+                    ) { Text(GameplayLocalization.app("hostOverUsb", uiLoc)) }
                     if (uiState.usbDirectStatus.isNotBlank()) {
                         Text(uiState.usbDirectStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
@@ -312,7 +313,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text("Host USB IP") },
+                            label = { Text(GameplayLocalization.app("hostUsbIp", uiLoc)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -327,37 +328,37 @@ fun MatchSyncMethodDialog(
                                     connectingTo = PlayMode.USB_DIRECT_P2P
                                     connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
-                                    joinErrorMessage = latestConnectError("Unable to connect over USB to $usbHostIp")
+                                    joinErrorMessage = latestConnectError(GameplayLocalization.app("unableToConnectOverUsbFormat", uiLoc, usbHostIp))
                                 }
                             },
                             enabled = usbHostIp.isNotBlank()
-                        ) { Text("Connect") }
+                        ) { Text(GameplayLocalization.app("connect", uiLoc)) }
                     }
                 }
 
                 // 2. Same Wi-Fi (LAN)
-                SyncOptionCard(title = "Same Wi-Fi (LAN)") {
+                SyncOptionCard(title = GameplayLocalization.app("sameWiFiLan", uiLoc)) {
                     FilledTonalButton(
                         onClick = {
                             permissionGate.runWithPermissions(
                                 permissions = AppPermissions.wifiDiscoveryPermissionsForSdk(),
                                 onDenied = { missing ->
-                                    permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required to host on local Wi-Fi."
+                                    permissionMessage = GameplayLocalization.app("permissionIsRequiredToHostFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc))
                                 },
                                 onGranted = {
                                     permissionMessage = null
                                     joinErrorMessage = null
                                     if (!viewModel.startLanDirectHost(onReady = hostReady(PlayMode.LAN_TCP_P2P), onFailed = hostFailed)) {
-                                        joinErrorMessage = latestConnectError("Unable to host on local Wi-Fi")
+                                        joinErrorMessage = latestConnectError(GameplayLocalization.app("unableToHostOnLocal", uiLoc))
                                     }
                                 }
                             )
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                    ) { Text("Host on Local Wi-Fi") }
+                    ) { Text(GameplayLocalization.app("hostOnLocalWiFi", uiLoc)) }
                     if (uiState.activeLanHostDisplay.isNotBlank()) {
                         Text(
-                            "LAN Host: ${uiState.activeLanHostDisplay}",
+                            GameplayLocalization.app("lanHostFormat", uiLoc, uiState.activeLanHostDisplay),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -383,7 +384,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                                 if (ip.isBlank() || port <= 0) {
-                                    joinErrorMessage = "Enter the host as IP:port, for example 192.168.1.20:47321"
+                                    joinErrorMessage = GameplayLocalization.app("enterTheHostAsIp", uiLoc)
                                 } else {
                                     viewModel.prepareLiveSyncSwitch()
                                     viewModel.clearConnectionError()
@@ -391,20 +392,20 @@ fun MatchSyncMethodDialog(
                                         connectingTo = PlayMode.LAN_TCP_P2P
                                         connectingAttempt = viewModel.latestJoinAttempt()
                                     } else {
-                                        joinErrorMessage = latestConnectError("Unable to connect to $lanHostInput")
+                                        joinErrorMessage = latestConnectError(GameplayLocalization.app("unableToConnectToFormat", uiLoc, lanHostInput))
                                     }
                                 }
                             },
                             enabled = lanHostInput.contains(":")
-                        ) { Text("Join") }
+                        ) { Text(GameplayLocalization.app("join", uiLoc)) }
                     }
                 }
 
                 // 3. Local Wi-Fi Browser Host
-                SyncOptionCard(title = "Local Wi-Fi Browser Host (Zero Install)") {
+                SyncOptionCard(title = GameplayLocalization.app("localWiFiBrowserHostZero", uiLoc)) {
                     if (uiState.webHostRunning && uiState.webHostUrl.isNotBlank()) {
                         Text(
-                            text = "Running at ${uiState.webHostUrl}",
+                            text = GameplayLocalization.app("runningAtFormat", uiLoc, uiState.webHostUrl),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -424,25 +425,25 @@ fun MatchSyncMethodDialog(
                                 )
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text(if (uiState.webHostRunning) "Show URL & QR" else "Start Web Host") }
+                        ) { Text(if (uiState.webHostRunning) GameplayLocalization.app("showUrlQr", uiLoc) else GameplayLocalization.app("startWebHost", uiLoc)) }
                         if (uiState.webHostRunning) {
-                            OutlinedButton(onClick = { viewModel.stopLocalWebHost(context) }) { Text("Stop") }
+                            OutlinedButton(onClick = { viewModel.stopLocalWebHost(context) }) { Text(GameplayLocalization.app("stop", uiLoc)) }
                         }
                     }
                 }
 
                 // 4. Nearby Offline, Bluetooth & Internet Room Code
                 SyncOptionCard(title = listOfNotNull(
-                    "Nearby Offline".takeIf { radios.nearby },
-                    "Bluetooth".takeIf { radios.bluetooth },
-                    "Internet P2P"
+                    GameplayLocalization.playModeLabel(PlayMode.NEARBY_P2P.name, uiLoc).takeIf { radios.nearby },
+                    GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, uiLoc).takeIf { radios.bluetooth },
+                    GameplayLocalization.app("internetP2p", uiLoc)
                 ).joinToString(" & ")) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (radios.nearby) {
                             FilledTonalButton(
-                                onClick = { hostOverRadio(PlayMode.NEARBY_P2P, "Nearby Offline") },
+                                onClick = { hostOverRadio(PlayMode.NEARBY_P2P, GameplayLocalization.playModeLabel(PlayMode.NEARBY_P2P.name, uiLoc)) },
                                 modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                            ) { Text("Host Nearby") }
+                            ) { Text(GameplayLocalization.app("hostNearby", uiLoc)) }
                         }
                         FilledTonalButton(
                             onClick = {
@@ -456,22 +457,22 @@ fun MatchSyncMethodDialog(
                                             onReady = hostReady(PlayMode.WEBRTC_P2P), onFailed = hostFailed
                                         )
                                     ) {
-                                        joinErrorMessage = latestConnectError("Unable to host an Internet room")
+                                        joinErrorMessage = latestConnectError(GameplayLocalization.app("unableToHostAnInternet", uiLoc))
                                     }
                                 }
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Host Internet") }
+                        ) { Text(GameplayLocalization.app("hostInternet", uiLoc)) }
                     }
                     if (radios.bluetooth) {
                         FilledTonalButton(
-                            onClick = { hostOverRadio(PlayMode.BLUETOOTH_P2P, "Bluetooth") },
+                            onClick = { hostOverRadio(PlayMode.BLUETOOTH_P2P, GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, uiLoc)) },
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Host Bluetooth") }
+                        ) { Text(GameplayLocalization.app("hostBluetooth", uiLoc)) }
                     }
                     if (uiState.roomState.isActive && uiState.roomState.roomCode.isNotBlank()) {
                         Text(
-                            text = "Active Room Code: ${uiState.roomState.roomCode}",
+                            text = GameplayLocalization.app("activeRoomCodeFormat", uiLoc, uiState.roomState.roomCode),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -485,7 +486,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text("6-char Room Code") },
+                            label = { Text(GameplayLocalization.app("sixCharRoomCode", uiLoc)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -503,39 +504,39 @@ fun MatchSyncMethodDialog(
                                     connectingTo = PlayMode.WEBRTC_P2P
                                     connectingAttempt = viewModel.latestJoinAttempt()
                                 } else {
-                                    joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $roomCodeInput"
+                                    joinErrorMessage = viewModel.uiState.value.joinError ?: GameplayLocalization.app("unableToJoinRoomFormat", uiLoc, roomCodeInput)
                                 }
                             },
                             enabled = roomCodeInput.length == 6
-                        ) { Text("Join") }
+                        ) { Text(GameplayLocalization.app("join", uiLoc)) }
                     }
                     if (radios.nearby) {
                         OutlinedButton(
-                            onClick = { joinOverRadio(TransportChannelKind.OFFLINE_NEARBY, "Nearby Offline") },
+                            onClick = { joinOverRadio(TransportChannelKind.OFFLINE_NEARBY, GameplayLocalization.playModeLabel(PlayMode.NEARBY_P2P.name, uiLoc)) },
                             enabled = roomCodeInput.length == 6,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Join Nearby Room") }
+                        ) { Text(GameplayLocalization.app("joinNearbyRoom", uiLoc)) }
                     }
                     if (radios.bluetooth) {
                         OutlinedButton(
-                            onClick = { joinOverRadio(TransportChannelKind.BLUETOOTH, "Bluetooth") },
+                            onClick = { joinOverRadio(TransportChannelKind.BLUETOOTH, GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, uiLoc)) },
                             enabled = roomCodeInput.length == 6,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Join Bluetooth Room") }
+                        ) { Text(GameplayLocalization.app("joinBluetoothRoom", uiLoc)) }
                     }
                 }
 
                 HorizontalDivider()
 
                 Text(
-                    text = "Turn-by-Turn Sync (Offline / Async)",
+                    text = GameplayLocalization.app("turnByTurnSyncOffline", uiLoc),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 // 5. SMS / MMS / RCS / Messenger
-                SyncOptionCard(title = "SMS / MMS / RCS / Messenger") {
+                SyncOptionCard(title = GameplayLocalization.app("smsMmsRcsMessenger", uiLoc)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
@@ -544,16 +545,16 @@ fun MatchSyncMethodDialog(
                                 onOpenSmsSend()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Send Turn") }
+                        ) { Text(GameplayLocalization.app("sendTurn", uiLoc)) }
                         OutlinedButton(
                             onClick = onOpenSmsImport,
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Import Turn") }
+                        ) { Text(GameplayLocalization.app("importTurn", uiLoc)) }
                     }
                 }
 
                 // 6. QR Turn Transfer
-                SyncOptionCard(title = "QR Code Turn Transfer") {
+                SyncOptionCard(title = GameplayLocalization.app("qrCodeTurnTransfer", uiLoc)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(
                             onClick = {
@@ -561,34 +562,34 @@ fun MatchSyncMethodDialog(
                                 onOpenQrTurnSend()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Show Turn QR") }
+                        ) { Text(GameplayLocalization.app("showTurnQr", uiLoc)) }
                         OutlinedButton(
                             onClick = onOpenQrTurnScan,
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Scan Turn QR") }
+                        ) { Text(GameplayLocalization.app("scanTurnQr", uiLoc)) }
                     }
                 }
 
                 // 7. NFC & Audio/Phone-Call Modem
-                SyncOptionCard(title = "NFC Tap & Audio / Phone-Call Modem") {
+                SyncOptionCard(title = GameplayLocalization.app("nfcTapAudioPhoneCall", uiLoc)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(
                             onClick = onOpenNfc,
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("NFC Tap") }
+                        ) { Text(GameplayLocalization.app("nfcTap", uiLoc)) }
                         FilledTonalButton(
                             onClick = {
                                 viewModel.prepareTurnTransfer(PlayMode.ULTRASONIC_AUDIO, context)
                                 onOpenUltrasonicTurn()
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        ) { Text("Ultrasonic") }
+                        ) { Text(GameplayLocalization.app("ultrasonic", uiLoc)) }
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("Close") }
+            Button(onClick = onDismiss) { Text(GameplayLocalization.ui("close", uiLoc)) }
         }
     )
 }
@@ -601,12 +602,13 @@ fun LocalWebHostDialog(
     onDismiss: () -> Unit,
     onSetKeepOfflineWebBuild: (Boolean) -> Unit = {}
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Local Wi-Fi Browser Host", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("localWiFiBrowserHost", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -614,7 +616,7 @@ fun LocalWebHostDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Nearby Android, iOS, or laptop players on the same Wi-Fi can scan this QR code or open the URL in any browser — no app install required!",
+                    text = GameplayLocalization.app("nearbyAndroidIosOrLaptop", uiLoc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -626,7 +628,7 @@ fun LocalWebHostDialog(
                     )
                     if (uiState.webHostPin.isNotBlank()) {
                         Text(
-                            text = "Table PIN: ${uiState.webHostPin} (auto-filled when scanning QR)",
+                            text = GameplayLocalization.app("tablePinAutoFilledWhenFormat", uiLoc, uiState.webHostPin),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -634,15 +636,15 @@ fun LocalWebHostDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            copySensitiveText(context, "Web Table Join URL", uiState.webHostUrl) { text ->
+                            copySensitiveText(context, GameplayLocalization.app("webTableJoinUrl", uiLoc), uiState.webHostUrl) { text ->
                                 clipboard.setText(AnnotatedString(text))
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Copy Join URL (with PIN)") }
+                    ) { Text(GameplayLocalization.app("copyJoinUrlWithPin", uiLoc)) }
                     if (uiState.webHostPlayers.isNotEmpty()) {
                         Text(
-                            text = "Connected browser players: " + uiState.webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" },
+                            text = GameplayLocalization.app("browserPlayersJoinedFormat", uiLoc, uiState.webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" }),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -655,7 +657,7 @@ fun LocalWebHostDialog(
                     OutlinedButton(
                         onClick = onStop,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Stop Web Host") }
+                    ) { Text(GameplayLocalization.app("stopWebHost", uiLoc)) }
                 } else {
                     OfflineWebBuildToggle(
                         status = uiState.offlineWebBuild,
@@ -665,12 +667,12 @@ fun LocalWebHostDialog(
                     Button(
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                    ) { Text("Start Local Wi-Fi Browser Host") }
+                    ) { Text(GameplayLocalization.app("startLocalWiFiBrowser", uiLoc)) }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(GameplayLocalization.app("done", uiLoc)) }
         }
     )
 }

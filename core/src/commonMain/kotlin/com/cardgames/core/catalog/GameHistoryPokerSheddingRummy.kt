@@ -381,7 +381,7 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
         originRegion = "Sweden & Scandinavia",
         history = "Skitgubbe (along with its close cousin Vändtia, the direct ancestor of Palace/Castle) is a cherished Swedish two-phase card game combining a 1-vs-1 trick-collection opening phase with a ruthless Durak-like trick-beating shedding finale.",
         funFacts = listOf(
-            "In Phase 1 you actually WANT to win bad cards—Wait: no, you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
+            "In Phase 1 you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
             "Just like Russian Durak, Skitgubbe crowns no champion—only the sole unlucky loser left holding cards at the end."
         ),
         sources = listOf(HistoricalSources.PARLETT_PENGUIN, HistoricalSources.PAGAT_MAIN)
@@ -1093,7 +1093,7 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
         originRegion = "China (East Asia)",
         history = "Khanhoo (Kanhu — literally 'Watching the Pot') is one of the most historically pivotal card games on Earth: documented in 1891 by British sinologist Sir William Henry Wilkinson and introduced to generations of Western players in Sid Sackson's Card Games Around the World, it is the direct Chinese draw-and-meld ancestor of BOTH modern Rummy AND Mahjong!",
         funFacts = listOf(
-            "Played with a 15-card hand from a classic Chinese money-suited pack (Coins, Strings, Myriads—mapped cleanly onto our 136-card Mahjong/Money-Suit deck!), players assemble 3-card Sequences, Triplets, and legendary 'Royal' combinations!",
+            "The Chinese original is played with money-suited cards: Coins, Strings and Myriads. Hearts, Clubs and Diamonds from Ace to 9 stand in for them here, and the court cards of Spades play the part of the special cards.",
             "Its special 'Old Thousand', 'Red Flower', and 'White Flower' high-value bonus cards directly inspired the Dragons and Flowers of modern Mahjong!"
         ),
         sources = listOf(HistoricalSources.SACKSON_CARD_GAMES_WORLD, HistoricalSources.PARLETT_OXFORD, HistoricalSources.PAGAT_RUMMY)
@@ -1101,10 +1101,10 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
     "kowah" to GameHistoryAndLore(
         originPeriod = "19th–20th century (Javanese Peranakan Checki-derived draw-and-meld classic; featured in Sid Sackson's Card Games Around the World)",
         originRegion = "Indonesia (Java, Southeast Asia)",
-        history = "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
+        history = "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 120-card pack, with four copies of each card, where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
         funFacts = listOf(
             "Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!",
-            "Going out cleanly with a full 9-card completed hand ('Kowah!') earns bonus points from every seated rival—with extra multipliers for identical-suit hands!"
+            "How you win decides what every rival pays: a claimed draw is worth 1, a claimed discard 2, and drawing the last card yourself 3."
         ),
         sources = listOf(HistoricalSources.SACKSON_CARD_GAMES_WORLD, HistoricalSources.PAGAT_RUMMY)
     ),

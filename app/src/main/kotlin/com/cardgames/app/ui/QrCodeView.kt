@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.QrCodeEncoder
 import com.cardgames.core.model.QrCodeMatrix
 import com.cardgames.core.protocol.MessageTurnCodec
@@ -38,11 +39,12 @@ import com.cardgames.core.protocol.MessageTurnCodec
 @Composable
 fun QrCodeView(
     payload: String,
-    caption: String = "Scan to join",
+    caption: String = GameplayLocalization.app("scanToJoin", LocalAppLocale.current.code),
     sizeDp: Dp = 180.dp,
     modifier: Modifier = Modifier,
     captionStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val qrText = remember(payload) { MessageTurnCodec.qrPayload(payload) }
     val byteLen = remember(qrText) { qrText.encodeToByteArray().size }
     val compactMatrix = remember(qrText, byteLen) {
@@ -59,7 +61,7 @@ fun QrCodeView(
         shape = MaterialTheme.shapes.medium,
         color = Color.White,
         tonalElevation = 2.dp,
-        modifier = modifier.semantics { contentDescription = "$caption QR code" }
+        modifier = modifier.semantics { contentDescription = GameplayLocalization.app("qrCodeFormat", uiLoc, caption) }
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -95,7 +97,7 @@ fun QrCodeView(
                     val minimumDp = ((extendedMatrix.size + 4) * 2).dp
                     if (available < minimumDp) {
                         Text(
-                            text = "This code is too dense to scan on a screen this narrow. Turn the device sideways, or share it by message, NFC, or Copy Code.",
+                            text = GameplayLocalization.app("thisCodeIsTooDense", uiLoc),
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.Black,
                             textAlign = TextAlign.Center,
@@ -131,7 +133,7 @@ fun QrCodeView(
                         modifier = Modifier.width(sizeDp)
                     ) {
                         Text(
-                            text = "Too large for one QR code ($byteLen bytes). Share it by message, NFC, or Copy Code instead.",
+                            text = GameplayLocalization.app("tooLargeForOneQrFormat", uiLoc, byteLen),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(12.dp)
@@ -161,6 +163,7 @@ fun QrCodeDisplayDialog(
     onScanAnother: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val clipboard = LocalClipboardManager.current
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
@@ -182,14 +185,14 @@ fun QrCodeDisplayDialog(
                 )
                 QrCodeView(
                     payload = payload,
-                    caption = "Point opponent's camera here",
+                    caption = GameplayLocalization.app("pointOpponentsCameraHere", uiLoc),
                     sizeDp = 230.dp
                 )
                 OutlinedButton(
                     onClick = { clipboard.setText(AnnotatedString(payload)) },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
                 ) {
-                    Text("Copy Code / Link")
+                    Text(GameplayLocalization.app("copyCodeLink", uiLoc))
                 }
                 if (onScanAnother != null) {
                     FilledTonalButton(
@@ -198,7 +201,7 @@ fun QrCodeDisplayDialog(
                     ) {
                         Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Scan Opponent's QR")
+                        Text(GameplayLocalization.app("scanOpponentsQr", uiLoc))
                     }
                 }
             }
@@ -207,7 +210,7 @@ fun QrCodeDisplayDialog(
             Button(
                 onClick = onDismiss,
                 modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-            ) { Text("Close") }
+            ) { Text(GameplayLocalization.ui("close", uiLoc)) }
         }
     )
 }
