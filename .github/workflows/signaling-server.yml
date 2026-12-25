@@ -1,25 +1,26 @@
 name: Signaling Server CI & Deploy
 
-# Runs only when the server changes, and publishes when that change reaches main. Version tags don't
-# run it: GitHub ignores paths for tags, so every app release would rebuild an unchanged server.
+# Runs only when the server changes, and deploys to Fly.io when that change reaches main. Version tags
+# don't run it: GitHub ignores paths for tags, so every app release would rebuild an unchanged server.
 on:
   push:
     branches: [ main, 'feat/**' ]
     paths:
       - 'signaling-server/**'
-      - '!signaling-server/fly.toml'
+      - '!signaling-server/*.md'
       - '.github/workflows/signaling-server.yml'
   pull_request:
     paths:
       - 'signaling-server/**'
-      - '!signaling-server/fly.toml'
+      - '!signaling-server/*.md'
       - '.github/workflows/signaling-server.yml'
   workflow_dispatch:
 
-# A newer push to a pull request replaces its older run. Pushes to branches always finish.
+# A newer push to a pull request replaces its older run. Runs on main wait for each other, so an older
+# commit can't deploy over a newer one, and a deploy is never cancelled halfway.
 concurrency:
-  group: signaling-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: true
+  group: signaling-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test-and-build:
@@ -46,31 +47,42 @@ jobs:
         working-directory: signaling-server
         run: CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o signaling-server .
 
-  # Publishing runs in its own job so the GHCR write token is never exposed to test code.
-  publish-image:
+  # Deploying runs in its own job so the Fly.io token is never exposed to test code.
+  deploy:
     needs: test-and-build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+    defaults:
+      run:
+        working-directory: signaling-server
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
-      - name: Build and push Docker image to GHCR
-        uses: docker/build-push-action@v6
-        with:
-          context: signaling-server
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/multiplayer-card-games-signaling:latest
-            ghcr.io/${{ github.repository_owner }}/multiplayer-card-games-signaling:${{ github.sha }}
+      # A deploy restarts the relay, which closes every open room, so skip it when the live relay already
+      # runs these files. Comparing with the live relay, not the last commit, means a deploy that failed
+      # is still made up for by the next run.
+      - name: Deploy to Fly.io, unless this version is already live
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::Add the FLY_API_TOKEN repository secret. See Deploy in signaling-server/README.md."
+            exit 1
+          fi
+          label="src-$(git ls-files -s -- . ':!*_test.go' ':!*.md' | sha256sum | cut -c1-16)"
+          machines=$(flyctl machine list --json)
+          if jq -e --arg label "$label" 'length > 0 and all(.[]; .image_ref.tag == $label
+              and ((.checks // []) | length > 0 and all(.[]; .status == "passing")))' <<<"$machines" >/dev/null; then
+            echo "The live relay already runs $label. Nothing to deploy." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Rooms live in one machine's memory, so --ha=false stops Fly.io from adding a second one.
+          flyctl deploy --remote-only --ha=false --image-label "$label"
+          echo "Deployed $label to Fly.io." >> "$GITHUB_STEP_SUMMARY"

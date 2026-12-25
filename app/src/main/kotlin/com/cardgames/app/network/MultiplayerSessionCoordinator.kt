@@ -21,7 +21,8 @@ enum class TransportChannelKind(val label: String) {
     USB_DIRECT("Direct USB Cable"),
     LOCAL_WEB_HOST("Local Wi-Fi Browser Host"),
     SMS_MMS_RCS("SMS / Messenger Turn Sync"),
-    ULTRASONIC_AUDIO("Ultrasonic / Phone-Call Modem")
+    ULTRASONIC_AUDIO("Ultrasonic / Phone-Call Modem"),
+    BLUETOOTH("Bluetooth")
 }
 
 

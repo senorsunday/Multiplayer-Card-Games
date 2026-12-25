@@ -119,7 +119,7 @@ The Connection Bucket for human Players sharing the Hub's own screen, either by 
 _Avoid_: Local network, LAN, offline, this device
 
 **Same-room**:
-The Connection Bucket for human Players on their own device within sight of the Hub, reached over the same Wi-Fi, a Wi-Fi Browser Host page, Nearby, a USB cable, an NFC tap, a QR scan, or the audio modem.
+The Connection Bucket for human Players on their own device within sight of the Hub, reached over the same Wi-Fi, a Wi-Fi Browser Host page, Nearby, Bluetooth, a USB cable, an NFC tap, a QR scan, or the audio modem.
 _Avoid_: Local, local network, LAN play, offline P2P
 
 **Remote**:

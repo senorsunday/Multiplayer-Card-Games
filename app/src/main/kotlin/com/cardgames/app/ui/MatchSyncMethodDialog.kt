@@ -51,7 +51,7 @@ fun MatchSyncMethodDialog(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val permissionGate = rememberRuntimePermissionGate()
-    val nearbyAvailable = uiState.nearbyAvailable
+    val radios = uiState.radios
     val loc = uiState.effectiveLocale.code
     var usbHostIp by remember { mutableStateOf(uiState.usbDirectIp.ifBlank { UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1" }) }
     var lanHostInput by remember { mutableStateOf(uiState.activeLanHostDisplay) }
@@ -91,6 +91,55 @@ fun MatchSyncMethodDialog(
 
     val activeTable = uiState.screen as? AppScreen.ActiveTable
     val currentMode = uiState.activeSyncMode ?: activeTable?.controller?.playMode ?: PlayMode.WEBRTC_P2P
+
+    fun hostOverRadio(mode: PlayMode, name: String) {
+        val ctrl = activeTable?.controller ?: return
+        permissionGate.runWithPermissions(
+            permissions = AppPermissions.requiredPermissionsForPlayMode(mode),
+            onDenied = { missing ->
+                permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for $name."
+            },
+            onGranted = {
+                permissionMessage = null
+                joinErrorMessage = null
+                viewModel.prepareLiveSyncSwitch()
+                if (!viewModel.hostP2pRoom(
+                        ctrl.preset, ctrl.ruleset, mode, ctrl.seats.size,
+                        onReady = hostReady(mode), onFailed = hostFailed
+                    )
+                ) {
+                    joinErrorMessage = latestConnectError("Unable to host over $name")
+                }
+            }
+        )
+    }
+
+    fun joinOverRadio(channel: TransportChannelKind, name: String) {
+        joinErrorMessage = null
+        permissionMessage = null
+        val code = roomCodeInput
+        permissionGate.runWithPermissions(
+            permissions = AppPermissions.requiredPermissionsForChannel(channel),
+            onDenied = { missing ->
+                permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for $name."
+            },
+            onGranted = {
+                permissionMessage = null
+                viewModel.selectJoinTransport(channel)
+                viewModel.setJoinAsSpectator(false)
+                viewModel.updateJoinInput(code)
+                viewModel.clearConnectionError()
+                if (viewModel.submitJoinDialog()) {
+                    connectingRoomCode = code
+                    connectingTo = viewModel.playModeFor(channel)
+                    connectingAttempt = viewModel.latestJoinAttempt()
+                } else {
+                    joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join room $code over $name"
+                }
+            }
+        )
+    }
+
     val currentModeLabel = GameplayLocalization.playModeLabel(currentMode.name, loc, currentMode.name)
 
     if (showHandoffQr) {
@@ -121,7 +170,7 @@ fun MatchSyncMethodDialog(
                 val decodedInvite = JoinInviteCodec.extractCode(code)?.let { token ->
                     runCatching { JoinInviteCodec.decode(token) }.getOrNull()
                 }
-                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it, nearbyAvailable = nearbyAvailable) }.orEmpty()
+                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it, radios = radios) }.orEmpty()
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
@@ -382,34 +431,16 @@ fun MatchSyncMethodDialog(
                     }
                 }
 
-                // 4. Nearby Offline & Internet Room Code
-                SyncOptionCard(title = if (nearbyAvailable) "Nearby Offline & Internet P2P" else "Internet P2P") {
+                // 4. Nearby Offline, Bluetooth & Internet Room Code
+                SyncOptionCard(title = listOfNotNull(
+                    "Nearby Offline".takeIf { radios.nearby },
+                    "Bluetooth".takeIf { radios.bluetooth },
+                    "Internet P2P"
+                ).joinToString(" & ")) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (nearbyAvailable) {
+                        if (radios.nearby) {
                             FilledTonalButton(
-                                onClick = {
-                                    val ctrl = activeTable?.controller
-                                    if (ctrl != null) {
-                                        permissionGate.runWithPermissions(
-                                            permissions = AppPermissions.nearbyPermissionsForSdk(),
-                                            onDenied = { missing ->
-                                                permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for Nearby Offline."
-                                            },
-                                            onGranted = {
-                                                permissionMessage = null
-                                                joinErrorMessage = null
-                                                viewModel.prepareLiveSyncSwitch()
-                                                if (!viewModel.hostP2pRoom(
-                                                        ctrl.preset, ctrl.ruleset, PlayMode.NEARBY_P2P, ctrl.seats.size,
-                                                        onReady = hostReady(PlayMode.NEARBY_P2P), onFailed = hostFailed
-                                                    )
-                                                ) {
-                                                    joinErrorMessage = latestConnectError("Unable to host Nearby Offline")
-                                                }
-                                            }
-                                        )
-                                    }
-                                },
+                                onClick = { hostOverRadio(PlayMode.NEARBY_P2P, "Nearby Offline") },
                                 modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                             ) { Text("Host Nearby") }
                         }
@@ -431,6 +462,12 @@ fun MatchSyncMethodDialog(
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                         ) { Text("Host Internet") }
+                    }
+                    if (radios.bluetooth) {
+                        FilledTonalButton(
+                            onClick = { hostOverRadio(PlayMode.BLUETOOTH_P2P, "Bluetooth") },
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
+                        ) { Text("Host Bluetooth") }
                     }
                     if (uiState.roomState.isActive && uiState.roomState.roomCode.isNotBlank()) {
                         Text(
@@ -472,36 +509,19 @@ fun MatchSyncMethodDialog(
                             enabled = roomCodeInput.length == 6
                         ) { Text("Join") }
                     }
-                    if (nearbyAvailable) {
+                    if (radios.nearby) {
                         OutlinedButton(
-                            onClick = {
-                                joinErrorMessage = null
-                                permissionMessage = null
-                                val code = roomCodeInput
-                                permissionGate.runWithPermissions(
-                                    permissions = AppPermissions.nearbyPermissionsForSdk(),
-                                    onDenied = { missing ->
-                                        permissionMessage = "${AppPermissions.describeMissingPermissions(missing)} permission is required for Nearby Offline."
-                                    },
-                                    onGranted = {
-                                        permissionMessage = null
-                                        viewModel.selectJoinTransport(TransportChannelKind.OFFLINE_NEARBY)
-                                        viewModel.setJoinAsSpectator(false)
-                                        viewModel.updateJoinInput(code)
-                                        viewModel.clearConnectionError()
-                                        if (viewModel.submitJoinDialog()) {
-                                            connectingRoomCode = code
-                                            connectingTo = PlayMode.NEARBY_P2P
-                                            connectingAttempt = viewModel.latestJoinAttempt()
-                                        } else {
-                                            joinErrorMessage = viewModel.uiState.value.joinError ?: "Unable to join Nearby room $code"
-                                        }
-                                    }
-                                )
-                            },
+                            onClick = { joinOverRadio(TransportChannelKind.OFFLINE_NEARBY, "Nearby Offline") },
                             enabled = roomCodeInput.length == 6,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Join Nearby Room") }
+                    }
+                    if (radios.bluetooth) {
+                        OutlinedButton(
+                            onClick = { joinOverRadio(TransportChannelKind.BLUETOOTH, "Bluetooth") },
+                            enabled = roomCodeInput.length == 6,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Join Bluetooth Room") }
                     }
                 }
 

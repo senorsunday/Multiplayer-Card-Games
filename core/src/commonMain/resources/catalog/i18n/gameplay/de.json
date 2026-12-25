@@ -59,6 +59,7 @@
     "PASS_AND_PLAY": "Gerät weitergeben",
     "SPLIT_TABLE": "Split-Table (1 Gerät)",
     "NEARBY_P2P": "In der Nähe offline",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "Gleiches WLAN (LAN)",
     "WEBRTC_P2P": "Internet-Raumcode",
     "STRUCTURED": "Strukturiert (Regelsperre)",

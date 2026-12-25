@@ -30,7 +30,7 @@ One device, the **Hub**, runs the table. Everyone else connects to it in whichev
 | Where the Player is | Ways to connect |
 | :--- | :--- |
 | **Local**, on the Hub's screen | Pass-and-Play, Split Table |
-| **Same-room**, on their own device | Same Wi-Fi, a browser page served by the host's phone, Nearby (Bluetooth and Wi-Fi Direct), USB cable, NFC tap, QR scan, sound |
+| **Same-room**, on their own device | Same Wi-Fi, a browser page served by the host's phone, Nearby (Bluetooth and Wi-Fi Direct), Bluetooth, USB cable, NFC tap, QR scan, sound |
 | **Remote**, anywhere else | Room code, direct invite with no game server, turn codes sent through any messaging app |
 
 Android and the browser don't support the same set. The [multiplayer guide](docs/multiplayer.md) says which works where, what each one encrypts, and what happens when someone drops out.

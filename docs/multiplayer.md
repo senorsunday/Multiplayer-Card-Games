@@ -50,7 +50,8 @@ The Hub keeps the deck. Each guest receives only a view of their own Seat: their
 | **Same-room** | | | | |
 | Same Wi-Fi | Live | ✓ | | Everyone has the Android app |
 | Wi-Fi Browser Host | Live | ✓ | | Guests with any phone or laptop, and nothing to install |
-| Nearby | Live | ✓ | | No Wi-Fi network. Uses Bluetooth and Wi-Fi Direct. |
+| Nearby | Live | ✓ | | No Wi-Fi network. Uses Bluetooth and Wi-Fi Direct. Needs Google Play services. |
+| Bluetooth | Live | ✓ | | No Wi-Fi network and no Google Play services. Needs Android 10 or newer. |
 | USB cable | Live | ✓ | | Two Android devices and a cable |
 | NFC tap | Turn-by-turn | ✓ | ✓ (if the browser has Web NFC) | Phones close together |
 | QR scan | Turn-by-turn | ✓ | ✓ | Any two devices with a screen and camera |
@@ -122,7 +123,7 @@ A host who is still connected can pass the table to another Player. This works b
 
 You won't see the button when the table can't move:
 
-- The table uses Wi-Fi, Nearby or USB, or mixes several connections.
+- The table uses Wi-Fi, Nearby, Bluetooth or USB, or mixes several connections.
 - During a Match, someone at the table has an app too old to follow the change.
 - The game is real-time or has more than 10 Seats, and the relay hasn't been updated to support changing hosts. The public relay may not support it yet.
 
@@ -134,6 +135,7 @@ You won't see the button when the table can't move:
 | Room code | Encrypted end to end. The relay sees who is in a room, but not the cards or moves. |
 | Direct invite | Encrypted end to end on Android; encrypted by WebRTC between browsers |
 | Nearby | Encrypted by Google's Nearby Connections, with an identity check |
+| Bluetooth | The same as Same Wi-Fi. The room code, the host's name and the game are announced unencrypted so that others can find the table |
 | Wi-Fi Browser Host | **Not encrypted.** Use it only on Wi-Fi you trust. |
 | USB cable | **Not encrypted**, including its manual TCP/IP option |
 | Turn codes, by any method | **Signed but not encrypted.** Anyone who gets the code can read that Player's hand. |

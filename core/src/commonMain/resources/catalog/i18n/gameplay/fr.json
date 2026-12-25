@@ -59,6 +59,7 @@
     "PASS_AND_PLAY": "Passer l'appareil",
     "SPLIT_TABLE": "Écran partagé (1 app.)",
     "NEARBY_P2P": "À proximité hors ligne",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "Même Wi-Fi (LAN)",
     "WEBRTC_P2P": "Code salon Internet",
     "STRUCTURED": "Structuré (règles verrouillées)",

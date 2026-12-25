@@ -113,6 +113,16 @@ fly deploy --ha=false
 
 `--ha=false` stops Fly.io from creating a second machine. Run `fly machine list` afterwards to check that there is only one.
 
+CI deploys the public relay when a server change reaches `main`, after the tests pass. **Each deploy closes every open room**, so changes to only tests or Markdown files don't deploy. To retry a deploy, open **Actions → Signaling Server CI & Deploy → Run workflow** on `main`.
+
+CI needs a repository secret named `FLY_API_TOKEN`. Create the token from this folder, and save the whole output, including `FlyV1`, under **Settings → Secrets and variables → Actions**:
+
+```bash
+fly tokens create deploy --name "GitHub Actions" --expiry 8760h
+```
+
+The token can manage only this app and expires after a year.
+
 ### Docker
 
 ```bash
@@ -120,4 +130,4 @@ docker build -t card-games-relay .
 docker run -p 8080:8080 -e ALLOWED_ORIGINS=https://example.com card-games-relay
 ```
 
-Put it behind a proxy that provides HTTPS, because the apps accept only `wss://` addresses for anything other than `localhost`. Every push to `main` that changes this folder should also publish an image to the GitHub Container Registry as `multiplayer-card-games-signaling`, but GitHub has been refusing that upload (`403 Forbidden`), so build the image yourself. CI doesn't deploy the public relay.
+Put it behind a proxy that provides HTTPS, because the apps accept only `wss://` addresses for anything other than `localhost`.

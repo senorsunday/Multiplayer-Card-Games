@@ -271,6 +271,7 @@ class MixedSeatHub(
         fun liveTransportFor(kind: ConnectionKind?): TransportChannelKind? = when (kind) {
             ConnectionKind.SAME_WIFI -> TransportChannelKind.LOCAL_LAN
             ConnectionKind.NEARBY -> TransportChannelKind.OFFLINE_NEARBY
+            ConnectionKind.BLUETOOTH -> TransportChannelKind.BLUETOOTH
             ConnectionKind.USB_CABLE -> TransportChannelKind.USB_DIRECT
             ConnectionKind.RELAY_ROOM_CODE -> TransportChannelKind.INTERNET_WEBRTC
             ConnectionKind.WIFI_BROWSER_HOST -> TransportChannelKind.LOCAL_WEB_HOST

@@ -38,7 +38,7 @@ LEARN EVERY GAME AT YOUR OWN PACE
 
 MULTIPLAYER EVERYWHERE — ZERO ACCOUNTS REQUIRED
 • Local Wi-Fi Browser Host: host directly from your Android device so friends on Android, iOS, or laptops can scan a QR code and join in any web browser with zero app install.
-• Same Wi-Fi (LAN) & Offline Nearby (Bluetooth / Wi-Fi Direct): automatic radio scanning is OFF by default and only runs when you choose to scan.
+• Same Wi-Fi (LAN), Bluetooth & Offline Nearby (Bluetooth / Wi-Fi Direct): automatic radio scanning is OFF by default and only runs when you choose to scan.
 • Internet P2P with 6-Character Room Codes: end-to-end encrypted (ECDH P-256 + AES-256-GCM) peer play through a stateless, RAM-only open-source relay — or enter your own self-hosted relay URL.
 • Direct USB-C Cable Multiplayer: lag-free wired play with zero internet when the cable link is set up as USB tethering or a supported USB accessory connection.
 • Offline Turn-by-Turn Sync: exchange cryptographically signed turns over QR codes, NFC phone-to-phone tap, acoustic FSK audio (silent ultrasonic, audible, or phone-call voice band), or any messaging app — and switch sync channels mid-match!
@@ -59,7 +59,7 @@ Initial Google Play release of Multiplayer Card Games!
 • 310 traditional & regional card games across 10 families and 22 deck systems
 • Interactive 5-step tutorials, Guided Practice coach & historical notes for every game
 • Offline 10-tier AI, Pass-and-Play & Split-Table
-• Zero-install Local Wi-Fi Browser Host, LAN, Nearby, encrypted Internet P2P, USB-C, NFC, QR, Audio/Ultrasonic & messaging turn sync
+• Zero-install Local Wi-Fi Browser Host, LAN, Nearby, Bluetooth, encrypted Internet P2P, USB-C, NFC, QR, Audio/Ultrasonic & messaging turn sync
 • Zero ads, zero tracking, zero user accounts, and opt-in-only wireless scanning
 ```
 

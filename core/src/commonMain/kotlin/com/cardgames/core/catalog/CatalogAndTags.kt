@@ -139,6 +139,7 @@ data class PresetMetadata(
         result += supportedPlayModes
         val hasNetworked = supportedPlayModes.any { it.isLiveNetworked }
         if (hasNetworked) {
+            result += PlayMode.BLUETOOTH_P2P
             result += PlayMode.USB_DIRECT_P2P
             result += PlayMode.LOCAL_WEB_HOST
             if (playTempo != PlayTempo.REAL_TIME_REFLEX) {

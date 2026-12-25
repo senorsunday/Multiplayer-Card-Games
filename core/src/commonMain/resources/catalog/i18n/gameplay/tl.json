@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "Ipasa at Maglaro",
     "SPLIT_TABLE": "Hating Mesa (1 Device)",
     "NEARBY_P2P": "Malapit Offline",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "Parehong Wi-Fi (LAN)",
     "WEBRTC_P2P": "Room Code sa Internet",
     "STRUCTURED": "Nakapirming Patakaran",
