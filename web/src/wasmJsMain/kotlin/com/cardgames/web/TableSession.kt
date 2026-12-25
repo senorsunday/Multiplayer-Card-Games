@@ -144,6 +144,9 @@ abstract class TableSession(val profile: PlayerProfile) {
         changed()
     }
 
+    /** False when nothing is lost by leaving, so the player isn't asked. */
+    open val asksBeforeLeaving: Boolean get() = true
+
     /** What leaving the table does, for the question asked first. */
     abstract fun leavingMeans(): String
 
@@ -246,6 +249,8 @@ class HubSession(
     var handoffNotice by mutableStateOf<String?>(null)
     var showConnections by mutableStateOf(false)
     var learnerOverlay: com.cardgames.core.model.LearnerOverlayConfig = com.cardgames.core.model.LearnerOverlayConfig()
+    /** A tutorial's practice game, played with the coach's hints. */
+    var coaches: Boolean = false
 
     override val isNetworked: Boolean
         get() = switcher.currentConnections().values.any { !it.isLocal }
@@ -507,14 +512,83 @@ class HubSession(
 
     private fun seatName(seat: Int) = controller.seats.firstOrNull { it.seatIndex == seat }?.displayName ?: "Seat ${seat + 1}"
 
+    // ---- The next game in the same room -----------------------------------------------------
+
+    /** True once the Match has a winner, not only the Deal. */
+    val isMatchOver: Boolean get() = controller.snapshot().isMatchOver
+
+    /** Players on a direct invite, which belongs to this table and can't move to another. */
+    val hasDirectGuests: Boolean get() = greeted.any { !it.startsWith("relay:") }
+
+    /** Players here now with the room code, as key and name. They come along to the next game. */
+    fun roomPlayers(): List<Pair<String, String>> {
+        @Suppress("UNUSED_EXPRESSION") tick
+        val here = relayLink?.connectedPeers().orEmpty()
+        return relay.linkedSeats().filterKeys { it in greeted && it.startsWith("relay:") }
+            .map { (key, seat) -> key.removePrefix("relay:") to seatName(seat) }
+            .filter { it.first in here }
+    }
+
+    /** Names of the other people who play on this screen. */
+    fun otherLocalPlayers(): List<String> = localSeats().sorted().filter { it != 0 }.map(::seatName)
+
+    /** The table that took over this one's room. The room's link still reports here, so it's passed on. */
+    private var successor: HubSession? = null
+    private fun newest(): HubSession = successor?.newest() ?: this
+
+    /** Relay peers who had joined the table this one follows, until [seatRoomPlayers] gives them Seats. */
+    private var arriving: Set<String> = emptySet()
+
+    /** Goes on in [from]'s room with another game: the room code stays good and nobody has to join again. */
+    fun takeOverRoom(from: HubSession) {
+        arriving = from.greeted.filter { it.startsWith("relay:") }.map { it.removePrefix("relay:") }.toSet()
+        spectators += from.spectators
+        relayLink = from.relayLink
+        relayRoomCode = from.relayRoomCode
+        relayClaim = from.relayClaim
+        relayRetryAtMs = from.relayRetryAtMs
+        from.successor = this
+        from.relayLink = null
+        from.relayRoomCode = null
+        from.relayClaim = null
+        from.relayRetryAtMs = null
+    }
+
+    /** Shows this game to everyone who came along with the room; whoever has no Seat in it is let go. */
+    fun seatRoomPlayers() {
+        val link = relayLink ?: return
+        val here = link.connectedPeers()
+        spectators.filter { it in here }.forEach { sendView(link, it, SeatViews.SPECTATOR, force = true) }
+        for (peer in arriving) {
+            if (peer !in here) continue
+            val seat = claimSeatFor(link, peer, peer)
+            if (seat == null) {
+                link.send(peer, TableMessage.SeatBotTakeover(controller.matchId, -1, false))
+                continue
+            }
+            seatOwner.getOrPut(seat) { peer }
+            greeted += linkKey(link, peer)
+            awaitingFirstJoin -= seat
+            handle(switcher.onConnected(seat, Browser.nowMs()))
+            sendView(link, peer, seat, force = true)
+        }
+        arriving = emptySet()
+        changed()
+    }
+
+    /** True while a room-code or direct-invite Seat still waits for its first Player. */
+    val waitsForPlayers: Boolean get() = awaitingFirstJoin.isNotEmpty()
+
     // ---- Live links -------------------------------------------------------------------------
 
     private val listener = object : LinkListener {
         override fun onPeerConnected(link: PeerLink, peerId: String) {
+            successor?.let { return it.newest().listener.onPeerConnected(link, peerId) }
             changed()
         }
 
         override fun onPeerDisconnected(link: PeerLink, peerId: String) {
+            successor?.let { return it.newest().listener.onPeerDisconnected(link, peerId) }
             val linkKey = linkKey(link, peerId)
             if (link is RelayLink) spectators -= peerId
             val seat = relay.seatFor(linkKey) ?: return
@@ -528,11 +602,11 @@ class HubSession(
         }
 
         override fun onMessage(link: PeerLink, peerId: String, message: TableMessage) {
-            onLinkMessage(link, peerId, message)
+            newest().onLinkMessage(link, peerId, message)
         }
 
         override fun onStatus(link: PeerLink, status: String) {
-            changed()
+            newest().changed()
         }
     }
 
@@ -545,37 +619,47 @@ class HubSession(
         relayRetryAtMs = null
         val link = RelayLink(WebPrefs.relayUrl, profile, listener)
         relayLink = link
-        link.host(maxPeers = relayRoomCapacity(), onRoom = {
-            relayRoomCode = it
-            relayReclaims = 0
-            relayClaim = link.claim
-            onRelayRoom?.invoke(it)
-            changed()
-        }, onError = {
-            relayError = it
-            relayRoomCode = null
-            // A link that failed to open a room is closed, not just dropped.
-            if (relayLink === link) {
-                link.close()
-                relayLink = null
-                // The phone slept or changed network: take the same room back, so nobody needs a new code.
-                // A relay that hasn't noticed the drop refuses for a while; then a new room replaces it.
-                if (relayClaim != null) {
-                    if (RelayLink.isRoomGone(it) || ++relayReclaims > MAX_RECLAIMS) relayClaim = null
-                    relayRetryAtMs = Browser.nowMs() + RECLAIM_RETRY_MS
-                }
+        link.host(
+            maxPeers = relayRoomCapacity(),
+            onRoom = { newest().onRoomOpened(link, it) },
+            onError = { newest().onRoomFailed(link, it) },
+            reclaim = relayClaim
+        )
+    }
+
+    private fun onRoomOpened(link: RelayLink, code: String) {
+        relayRoomCode = code
+        relayReclaims = 0
+        relayClaim = link.claim
+        onRelayRoom?.invoke(code)
+        changed()
+    }
+
+    private fun onRoomFailed(link: RelayLink, error: String) {
+        relayError = error
+        relayRoomCode = null
+        // A link that failed to open a room is closed, not just dropped.
+        if (relayLink === link) {
+            link.close()
+            relayLink = null
+            // The phone slept or changed network: take the same room back, so nobody needs a new code.
+            // A relay that hasn't noticed the drop refuses for a while; then a new room replaces it.
+            if (relayClaim != null) {
+                if (RelayLink.isRoomGone(error) || ++relayReclaims > MAX_RECLAIMS) relayClaim = null
+                relayRetryAtMs = Browser.nowMs() + RECLAIM_RETRY_MS
             }
-            changed()
-        }, reclaim = relayClaim)
+        }
+        changed()
     }
 
     /**
      * Room size: the Hub plus every human Seat, since any of them may switch to the room code
      * mid-match, plus places for [MAX_SPECTATORS], plus one spare: a Player the Hub let go leaves the
      * room a moment after the notice, and whoever takes their Seat may join before that. Joining guests
-     * also retry a full room.
+     * also retry a full room. The room goes on to the table's next game, which may have more Seats,
+     * so it is never smaller than [MIN_ROOM].
      */
-    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2 + MAX_SPECTATORS).coerceIn(2, 32)
+    private fun relayRoomCapacity(): Int = (switcher.currentConnections().size + 2 + MAX_SPECTATORS).coerceIn(MIN_ROOM, 32)
 
     fun relaySafetyCode(seat: Int): String? {
         val owner = seatOwner[seat] ?: return null
@@ -855,8 +939,13 @@ class HubSession(
         SeatLinkStatus(seat, seatNames[seat] ?: seatName(seat), kind, switcher.pendingSwitchFor(seat), state)
     }
 
+    private fun otherPlayers(): Int = switcher.currentConnections().filterValues { !it.isLocal }.keys.count(::hasPlayer)
+
+    /** A finished game that nobody else is at has nothing left to lose. */
+    override val asksBeforeLeaving: Boolean get() = !isMatchOver || otherPlayers() > 0
+
     override fun leavingMeans(): String {
-        val others = switcher.currentConnections().filterValues { !it.isLocal }.keys.count(::hasPlayer)
+        val others = otherPlayers()
         return when (others) {
             0 -> "This game isn't saved, so leaving ends it."
             1 -> "You're hosting, so leaving ends this game for the other player too. It isn't saved."
@@ -872,6 +961,7 @@ class HubSession(
 
     companion object {
         private const val MAX_SPECTATORS = 2
+        private const val MIN_ROOM = 16
         /** Tries to take a dropped room back, [RECLAIM_RETRY_MS] apart, before opening a new one. */
         private const val MAX_RECLAIMS = 5
         private const val RECLAIM_RETRY_MS = 3_000L
