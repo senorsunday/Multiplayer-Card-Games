@@ -30,6 +30,7 @@ val sharedAppUiFiles = listOf(
     "ui/HomeComponents.kt",
     "ui/GameBalanceChart.kt",
     "ui/GlossaryScreens.kt",
+    "ui/ScreenOverlays.kt",
     "ui/TutorialWalkthroughScreen.kt",
     "ui/DealReplayViewerDialog.kt",
     "ui/PlayHomeScreen.kt",

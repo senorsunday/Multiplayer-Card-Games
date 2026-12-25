@@ -19,7 +19,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -256,8 +258,11 @@ class MainActivity : ComponentActivity() {
                     var glossaryQuery by rememberSaveable { mutableStateOf("") }
                     var glossaryCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
                     val inGlossary = state.screen == AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
+                    // Home and the glossary keep their place in their lists while another screen is open.
+                    val places = rememberSaveableStateHolder()
                     LaunchedEffect(inGlossary) {
                         if (!inGlossary) {
+                            places.removeState("glossary")
                             glossaryQuery = ""
                             glossaryCategoryName = null
                         }
@@ -300,7 +305,12 @@ class MainActivity : ComponentActivity() {
                         },
                         label = "appScreenTransition"
                     ) { current ->
-                        when (current) {
+                        val placeKey = when (current) {
+                            AppScreen.Home -> "home"
+                            AppScreen.GlossaryIndex -> "glossary"
+                            else -> null
+                        }
+                        KeepPlace(places, placeKey) { when (current) {
                             AppScreen.Home -> {
                                 val recentPresetIds = remember(state.dealHistory) {
                                     state.dealHistory.map { it.presetId }.distinct().take(8)
@@ -460,14 +470,12 @@ class MainActivity : ComponentActivity() {
                                             preset = current.preset,
                                             ruleset = tutorialRules,
                                             onBack = closeTutorial,
-                                            onStartGuidedPractice = { preset, rs, recommendedOverlay ->
+                                            // Not while people wait in the room: practising alone would leave them there.
+                                            onStartGuidedPractice = if (state.roomState.isActive) null else ({ preset, rs, recommendedOverlay ->
                                                 closeTutorial()
-                                                // People are waiting in the room: go back to them instead of practising alone.
-                                                if (!state.roomState.isActive) {
-                                                    viewModel.startGuidedPractice(preset, rs, recommendedOverlay)
-                                                }
-                                            },
-                                            onOpenLobby = { _, _ -> closeTutorial() }
+                                                viewModel.startGuidedPractice(preset, rs, recommendedOverlay)
+                                            }),
+                                            onOpenLobby = null
                                         )
                                     }
                                 }
@@ -593,9 +601,9 @@ class MainActivity : ComponentActivity() {
                                             preset = controller.preset,
                                             ruleset = controller.ruleset,
                                             onBack = { tableTutorialOpen = false },
-                                            // Practice and lobby would replace the running match: return to it instead.
-                                            onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
-                                            onOpenLobby = { _, _ -> tableTutorialOpen = false }
+                                            // Practice and lobby would replace the running match.
+                                            onStartGuidedPractice = null,
+                                            onOpenLobby = null
                                         )
                                     }
                                 }
@@ -811,7 +819,7 @@ class MainActivity : ComponentActivity() {
                                     activeSyncMode = state.activeSyncMode
                                 )
                             }
-                        }
+                        } }
                     }
 
                     // What happened with an invite, a join or a turn code, on whichever screen is open.
@@ -1662,4 +1670,10 @@ class MainActivity : ComponentActivity() {
         val title = GameplayLocalization.ui("shareTableInvite", viewModel.uiState.value.effectiveLocale.code)
         startActivity(Intent.createChooser(shareIntent, title))
     }
+}
+
+/** Keeps what [content] remembers under [key] while it is off screen. A null [key] keeps nothing. */
+@Composable
+private fun KeepPlace(places: SaveableStateHolder, key: String?, content: @Composable () -> Unit) {
+    if (key == null) content() else places.SaveableStateProvider(key, content)
 }

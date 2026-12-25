@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -97,6 +98,7 @@ data class TvScreenState(
  *
  * @param joinUrl what the QR code opens on a phone, given the party code
  * @param siteLabel the address to type instead of scanning
+ * @param askingToEnd shows the question whether to end the party for everyone who has joined it
  */
 @Composable
 fun TvScreen(
@@ -106,7 +108,10 @@ fun TvScreen(
     skin: RegionalSuitSkin,
     onShowTable: (String) -> Unit,
     onFullScreen: (() -> Unit)?,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    askingToEnd: Boolean = false,
+    onEndParty: () -> Unit = {},
+    onKeepParty: () -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val outer = LocalDensity.current
@@ -118,6 +123,7 @@ fun TvScreen(
             } else {
                 TvTable(state, skin, onExit)
             }
+            if (askingToEnd) EndPartyDialog(onEndParty, onKeepParty)
         }
     }
 }
@@ -199,38 +205,60 @@ private fun TvButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TvCodeDialog(onDismiss: () -> Unit, onShowTable: (String) -> Unit) {
-    val loc = LocalAppLocale.current.code
-    fun t(key: String) = GameplayLocalization.party(key, loc)
+private fun TvDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     // A dialog is a window of its own, which goes back to the device's scale and needs its own focus ring.
     val tvDensity = LocalDensity.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         CompositionLocalProvider(LocalDensity provides tvDensity) {
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.keyboardFocusRing()) {
-                var typed by remember { mutableStateOf("") }
-                val field = remember { FocusRequester() }
-                val submit = { if (typed.length >= 4) onShowTable(typed) }
-                Column(Modifier.width(460.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t("showTable"), style = TvText.large, modifier = Modifier.semantics { heading() })
-                    Text(t("showTableHelp"), style = TvText.small)
-                    // Ready to type: with a TV remote, getting to the field takes several presses.
-                    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
-                    OutlinedTextField(
-                        value = typed,
-                        onValueChange = { raw -> typed = InviteLinkCodec.roomCodeFromInput(raw) },
-                        placeholder = { Text(t("tableCode"), style = TvText.large) },
-                        textStyle = TvText.huge,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
-                        keyboardActions = KeyboardActions(onGo = { submit() }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(field)
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
-                        TextButton(onClick = onDismiss) { Text(t("cancel"), style = TvText.medium) }
-                        Button(onClick = submit, enabled = typed.length >= 4) { Text(t("show"), style = TvText.medium) }
-                    }
-                }
+                Column(Modifier.width(460.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
             }
+        }
+    }
+}
+
+/** Asked before one press on the remote ends a party that phones have joined. Pressing OK again keeps it. */
+@Composable
+private fun EndPartyDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
+    val loc = LocalAppLocale.current.code
+    fun t(key: String) = GameplayLocalization.party(key, loc)
+    TvDialog(onDismiss = onKeep) {
+        val keep = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { keep.requestFocus() } }
+        Text(t("endPartyTitle"), style = TvText.large, modifier = Modifier.semantics { heading() })
+        Text(t("endPartyText"), style = TvText.small)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+            TextButton(onClick = onEnd) { Text(t("endParty"), style = TvText.medium) }
+            Button(onClick = onKeep, modifier = Modifier.focusRequester(keep)) { Text(t("keepParty"), style = TvText.medium) }
+        }
+    }
+}
+
+@Composable
+private fun TvCodeDialog(onDismiss: () -> Unit, onShowTable: (String) -> Unit) {
+    val loc = LocalAppLocale.current.code
+    fun t(key: String) = GameplayLocalization.party(key, loc)
+    TvDialog(onDismiss) {
+        var typed by remember { mutableStateOf("") }
+        val field = remember { FocusRequester() }
+        val submit = { if (typed.length >= 4) onShowTable(typed) }
+        Text(t("showTable"), style = TvText.large, modifier = Modifier.semantics { heading() })
+        Text(t("showTableHelp"), style = TvText.small)
+        // Ready to type: with a TV remote, getting to the field takes several presses.
+        LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+        OutlinedTextField(
+            value = typed,
+            onValueChange = { raw -> typed = InviteLinkCodec.roomCodeFromInput(raw) },
+            placeholder = { Text(t("tableCode"), style = TvText.large) },
+            textStyle = TvText.huge,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = { submit() }),
+            modifier = Modifier.fillMaxWidth().focusRequester(field)
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+            TextButton(onClick = onDismiss) { Text(t("cancel"), style = TvText.medium) }
+            Button(onClick = submit, enabled = typed.length >= 4) { Text(t("show"), style = TvText.medium) }
         }
     }
 }

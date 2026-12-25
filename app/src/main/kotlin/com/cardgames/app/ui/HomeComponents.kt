@@ -752,8 +752,11 @@ fun QuickStartGamePickerSheet(
     customGameNames: Map<String, String>,
     preferredSkin: RegionalSuitSkin,
     onSelectPreset: (PresetMetadata, Ruleset, PlayMode) -> Unit,
-    onBrowseAll: () -> Unit,
-    onDismiss: () -> Unit
+    /** Null leaves out the way to all games. */
+    onBrowseAll: (() -> Unit)?,
+    onDismiss: () -> Unit,
+    /** Replaces the title that goes with [targetMode]. */
+    title: String? = null
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -766,7 +769,7 @@ fun QuickStartGamePickerSheet(
     }
     var query by remember { mutableStateOf("") }
 
-    val sheetTitle = if (targetMode == PlayMode.SOLO_AI) strings.chooseGameVsAi else strings.chooseGameToHost
+    val sheetTitle = title ?: if (targetMode == PlayMode.SOLO_AI) strings.chooseGameVsAi else strings.chooseGameToHost
 
     val results = remember(query, favoritePresetIds, recentPresetIds, activeLocale.code, customGameNames) {
         val raw = browser.browse(
@@ -855,7 +858,7 @@ fun QuickStartGamePickerSheet(
                 )
             }
 
-            item(key = "qs-browse-all") {
+            if (onBrowseAll != null) item(key = "qs-browse-all") {
                 OutlinedButton(
                     onClick = {
                         onDismiss()

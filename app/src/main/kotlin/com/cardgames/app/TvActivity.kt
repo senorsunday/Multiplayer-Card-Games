@@ -43,6 +43,8 @@ class TvActivity : ComponentActivity() {
     private lateinit var tv: RelayTvLink
     /** Set while showing one open table without a party. */
     private var watching by mutableStateOf(false)
+    /** What to do once the party that phones have joined may end; set while the TV asks. */
+    private var afterParty by mutableStateOf<(() -> Unit)?>(null)
 
     private val tick = object : Runnable {
         override fun run() {
@@ -58,6 +60,10 @@ class TvActivity : ComponentActivity() {
         val store = LocalPersistenceRepository(applicationContext)
         val prefs = store.loadUiPreferences()
         val settings = store.loadNetworkSettings()
+        /** Runs [then], which ends the party, once whoever holds the remote agrees if phones are in it. */
+        fun endParty(then: () -> Unit) {
+            if (state.value?.players.isNullOrEmpty()) then() else afterParty = then
+        }
         fun open(tableCode: String?) {
             if (::tv.isInitialized) tv.close()
             lateinit var made: RelayTvLink
@@ -92,7 +98,8 @@ class TvActivity : ComponentActivity() {
                     feltTheme = prefs.feltTheme,
                     cardBackPattern = prefs.cardBackPattern
                 ) {
-                    BackHandler(enabled = watching) { open(null) }
+                    val inParty = !state.value?.players.isNullOrEmpty()
+                    BackHandler(enabled = watching || inParty) { if (watching) open(null) else endParty { finish() } }
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // Some TVs cut off the edges of the picture.
                         Box(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 18.dp)) {
@@ -102,9 +109,16 @@ class TvActivity : ComponentActivity() {
                                     joinUrl = { "$PUBLISHED_WEB_BUILD_URL#party=$it" },
                                     siteLabel = PUBLISHED_WEB_BUILD_URL.substringAfter("://").trimEnd('/'),
                                     skin = prefs.preferredSkin,
-                                    onShowTable = { open(it) },
+                                    onShowTable = { code -> endParty { open(code) } },
                                     onFullScreen = null,
-                                    onExit = { if (watching) open(null) else finish() }
+                                    onExit = { if (watching) open(null) else endParty { finish() } },
+                                    askingToEnd = afterParty != null,
+                                    onEndParty = {
+                                        val then = afterParty
+                                        afterParty = null
+                                        then?.invoke()
+                                    },
+                                    onKeepParty = { afterParty = null }
                                 )
                             }
                         }
