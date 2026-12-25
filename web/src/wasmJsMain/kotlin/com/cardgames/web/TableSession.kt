@@ -20,6 +20,7 @@ import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.table.TableControls
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
 import com.cardgames.web.net.RelayLink
@@ -72,7 +73,7 @@ abstract class TableSession(val profile: PlayerProfile) {
             validationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", localeTag)
             return
         }
-        selectedCardIds = if (card.id in selectedCardIds) selectedCardIds - card.id else selectedCardIds + card.id
+        selectedCardIds = TableControls.forGame(snap.preset, snap.ruleset).toggleSelection(selectedCardIds, card, snap.handCards)
         validationMessage = null
     }
 
@@ -831,7 +832,7 @@ class HubSession(
 class GuestSession(
     profile: PlayerProfile,
     private val link: PeerLink,
-    private val hubPeerId: String,
+    private var hubPeerId: String,
     first: TableMessage.SeatView
 ) : TableSession(profile) {
     override var controller: TableMatchController = SeatViews.guestTable(null, first, PlayMode.WEBRTC_P2P)
@@ -878,6 +879,14 @@ class GuestSession(
             }
             else -> Unit
         }
+    }
+
+    /** The table moved to another Hub, [peerId]. Its answer also settles a move the old one never got. */
+    fun followHub(peerId: String) {
+        hubPeerId = peerId
+        connected = true
+        link.send(peerId, TableMessage.ResyncRequest(controller.matchId, profile.publicKeyHex, profile.displayName))
+        changed()
     }
 
     /** The Hub gave this Seat to someone else; a later disconnect is that, not a lost connection. */
