@@ -79,6 +79,8 @@ enum class LeavingMeans {
     WAIT_FOR_TURN_CODE,
     /** This device hosts: the table closes for everyone, and is saved here. */
     CLOSES_AND_SAVES,
+    /** This device hosts a finished game: the table closes for everyone, and there is nothing to save. */
+    CLOSES_FINISHED,
     /** This device hosts a table that can't be saved. */
     CLOSES_UNSAVED
 }
@@ -3255,7 +3257,9 @@ class AppViewModel(
         }
         val inBrowsers = if (st.webHostRunning) st.webHostPlayers.size else 0
         val others = inRoom + inBrowsers
-        return if (others > 0) LeavePrompt(controller.matchId, LeavingMeans.CLOSES_AND_SAVES, others) else null
+        if (others == 0) return null
+        val means = if (controller.snapshot().isMatchOver) LeavingMeans.CLOSES_FINISHED else LeavingMeans.CLOSES_AND_SAVES
+        return LeavePrompt(controller.matchId, means, others)
     }
 
     fun pauseAndExitTable() {
@@ -3265,6 +3269,10 @@ class AppViewModel(
             // A Guest has no deal to save; they rejoin the Hub's table with the same invite. A per-player
             // table isn't saved either: a saved match keeps no Seat Connections, so Resume would put every
             // remote Player on this screen.
+            finishExitingActiveTable(active)
+            return
+        }
+        if (forgetFinishedMatch(controller)) {
             finishExitingActiveTable(active)
             return
         }
@@ -3286,6 +3294,16 @@ class AppViewModel(
     }
 
     /**
+     * True when [controller]'s Match has a winner, so there is nothing to go on with later. A copy saved
+     * while it was being played is dropped: it would offer the finished game under Continue Playing.
+     */
+    private fun forgetFinishedMatch(controller: TableMatchController): Boolean {
+        if (!controller.snapshot().isMatchOver) return false
+        if (repository.loadPausedMatches().any { it.matchId == controller.matchId }) deletePausedMatch(controller.matchId)
+        return true
+    }
+
+    /**
      * Quietly persists the active match when the app moves to the background (e.g. Activity onStop),
      * ensuring 1-human Solo and multiplayer tables can always be resumed even if the OS stops the app.
      */
@@ -3293,6 +3311,7 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         // Neither a Guest's mirror nor a per-player table can be resumed from a saved match (see pauseAndExitTable).
         if (active.controller.isSeatViewMirror || activeMixedHub != null) return
+        if (forgetFinishedMatch(active.controller)) return
         val snapshot = active.controller.exportPausedSnapshot()
         val existing = repository.loadPausedMatches()
         val alreadySaved = existing.any { it.matchId == snapshot.matchId }
@@ -3312,7 +3331,7 @@ class AppViewModel(
     private fun keepReplacedTable(nextMatchId: String? = null) {
         val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return
         if (controller.matchId == nextMatchId || controller.isSeatViewMirror || activeMixedHub != null) return
-        if (controller.snapshot().matchWinnerHeadline != null) return
+        if (forgetFinishedMatch(controller)) return
         runCatching {
             val saved = repository.loadPausedMatches()
             check(saved.size < LocalPersistenceRepository.MAX_PAUSED_MATCHES_STORED || saved.any { it.matchId == controller.matchId }) {

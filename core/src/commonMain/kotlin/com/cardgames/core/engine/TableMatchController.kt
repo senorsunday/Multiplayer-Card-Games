@@ -202,7 +202,10 @@ data class TableUiSnapshot(
     val cardPick: CardPick = CardPick(),
     /** How the table may arrange the viewer's hand. */
     val handOrder: HandOrder = HandOrder.SUIT_OR_RANK
-)
+) {
+    /** True once the Match has a winner: a target score reached, or one Player with all the chips. */
+    val isMatchOver: Boolean get() = dealComplete && (matchWinnerHeadline != null || matchChampionSeat != null)
+}
 
 /**
  * Unified playable Match & Deal controller bridging ALL 10 Game Families and dedicated per-mechanic

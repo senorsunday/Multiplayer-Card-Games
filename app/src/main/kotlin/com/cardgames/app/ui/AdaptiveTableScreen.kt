@@ -258,6 +258,7 @@ fun AdaptiveTableScreen(
                 TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
                 onPlaySeatCard(seatIdx, card)
             },
+            onOpenSwitchGame = onOpenSwitchGame,
             onExit = onPauseAndExit
         )
         return
@@ -281,12 +282,15 @@ fun AdaptiveTableScreen(
                 TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
                 onPlaySeatCard(seatIdx, card)
             },
-            leavingEndsGame = leavingEndsGame,
+            leavingEndsGame = leavingEndsGame || snapshot.isMatchOver,
+            onOpenSwitchGame = onOpenSwitchGame,
             onExit = onPauseAndExit
         )
         return
     }
 
+    // A finished Match isn't saved, so there is no pausing it.
+    val leavesForGood = leavingEndsGame || snapshot.isMatchOver
     val handColumns = remember(snapshot.preset.id) { GameRegistry.handColumns(snapshot.preset.id) }
     val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.handOrder, snapshot.faceDownHandIndices) {
         snapshot.arrangedHand(sortByRank)
@@ -320,8 +324,8 @@ fun AdaptiveTableScreen(
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
-                            imageVector = if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
-                            contentDescription = if (leavingEndsGame) GameplayLocalization.app("leaveTable", uiLoc) else GameplayLocalization.app("pauseAndExitMatch", uiLoc)
+                            imageVector = if (leavesForGood) Icons.Rounded.Close else AppIcons.Pause,
+                            contentDescription = if (leavesForGood) GameplayLocalization.app("leaveTable", uiLoc) else GameplayLocalization.app("pauseAndExitMatch", uiLoc)
                         )
                     }
                 },
@@ -1211,6 +1215,17 @@ fun AdaptiveTableScreen(
                                         modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                                     ) {
                                         Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc))
+                                    }
+                                }
+                            }
+                            // Playing again is the table's own main button, under the cards.
+                            if (snapshot.isMatchOver) {
+                                item(key = "post-deal-leave") {
+                                    OutlinedButton(
+                                        onClick = onPauseAndExit,
+                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                    ) {
+                                        Text(GameplayLocalization.ui("leaveTable", loc))
                                     }
                                 }
                             }
@@ -2109,6 +2124,22 @@ private fun RankStack(
 }
 
 @Composable
+private fun SwitchGameButton(onOpenSwitchGame: (() -> Unit)?) {
+    if (onOpenSwitchGame == null) return
+    FilledTonalButton(onClick = onOpenSwitchGame, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+        Text(GameplayLocalization.tableUi("switchGameKeepRoom", LocalAppLocale.current.code))
+    }
+}
+
+/** What the next Deal's button says once the Match has a winner; null while it goes on. */
+private fun playAgainLabel(snapshot: TableUiSnapshot, loc: String): String? = when {
+    !snapshot.isMatchOver -> null
+    snapshot.matchChampionSeat != null -> GameplayLocalization.action("newTableResetChips", loc)
+    else -> GameplayLocalization.action("newMatchResetScores", loc)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun SplitTableRealTimeScreen(
     snapshot: TableUiSnapshot,
     seat0Snapshot: TableUiSnapshot,
@@ -2117,6 +2148,7 @@ private fun SplitTableRealTimeScreen(
     learnerOverlay: LearnerOverlayConfig,
     onTriggerSeatAction: (Int, String) -> Unit,
     onPlaySeatCard: (Int, Card) -> Unit,
+    onOpenSwitchGame: (() -> Unit)?,
     onExit: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -2163,12 +2195,13 @@ private fun SplitTableRealTimeScreen(
                             ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay)
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (snapshot.dealComplete) {
                             Button(
                                 onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) { Text(strings.nextDeal) }
+                            ) { Text(playAgainLabel(snapshot, LocalAppLocale.current.code) ?: strings.nextDeal) }
+                            SwitchGameButton(onOpenSwitchGame)
                         }
                         OutlinedButton(
                             onClick = onExit,
@@ -3157,6 +3190,7 @@ private fun TabletFourSideSplitTableScreen(
     onTriggerSeatAction: (Int, String) -> Unit,
     onPlaySeatCard: (Int, Card) -> Unit,
     leavingEndsGame: Boolean,
+    onOpenSwitchGame: (() -> Unit)?,
     onExit: () -> Unit
 ) {
     val uiLoc = LocalAppLocale.current.code
@@ -3331,8 +3365,9 @@ private fun TabletFourSideSplitTableScreen(
                         onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
                         modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                     ) {
-                        Text(GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
+                        Text(playAgainLabel(snapshot, loc) ?: GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
                     }
+                    SwitchGameButton(onOpenSwitchGame)
                 }
             }
         }

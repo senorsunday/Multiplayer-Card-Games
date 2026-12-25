@@ -30,6 +30,7 @@ import com.cardgames.app.ui.ExpandableSettingsGroup
 import com.cardgames.app.ui.HouseRulesGroup
 import com.cardgames.app.ui.LobbyStartBar
 import com.cardgames.app.ui.NumberStepper
+import com.cardgames.app.ui.QuickStartGamePickerSheet
 import com.cardgames.app.ui.SeatRosterRow
 import com.cardgames.app.ui.SelectableText
 import com.cardgames.app.ui.SettingsGroup
@@ -98,6 +99,7 @@ import com.cardgames.core.multiplayer.ConnectionBucket
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.SeatConnectionPolicy
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.tutorial.TutorialSessionController
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
 import com.cardgames.web.net.RelayLink
@@ -250,34 +252,70 @@ private class LobbySeat(name: String, isAi: Boolean, kind: ConnectionKind?) {
     var name by mutableStateOf(name)
     var isAi by mutableStateOf(isAi)
     var kind by mutableStateOf(kind)
-    /** The party member this Seat is kept for, in TV party mode. */
+    /** The Player this Seat is kept for: a TV party's member, or someone from the last game. */
     var playerId: String? = null
 }
 
+@Composable
+private fun HelpButton(label: String, icon: ImageVector, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val preset = screen.preset
     var ruleset by remember(screen) { mutableStateOf(screen.ruleset) }
     val tempo = preset.playTempo
     val options = remember(tempo) { hubConnectionsFor(tempo) }
-    var seatCount by remember { mutableStateOf(preset.recommendedPlayers.minOrNull()?.coerceIn(preset.minPlayers, preset.maxPlayers) ?: preset.minPlayers) }
+    val lastTable = screen.goesOnFrom
+    // The people who shared this screen in the last game share it again.
+    val sharing = remember { lastTable?.otherLocalPlayers().orEmpty().take(preset.maxPlayers - 1) }
+    val firstGuestSeat = 1 + sharing.size
+    var seatCount by remember {
+        val start = maxOf(screen.seats ?: preset.recommendedPlayers.minOrNull() ?: preset.minPlayers, firstGuestSeat)
+        mutableStateOf(start.coerceIn(preset.minPlayers, preset.maxPlayers))
+    }
     val seats = remember { mutableStateListOf<LobbySeat>() }
     while (seats.size < seatCount) {
         val i = seats.size
-        seats += if (i == 0) LobbySeat(app.profile.displayName, false, ConnectionKind.PASS_AND_PLAY) else LobbySeat(BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()), true, null)
+        seats += when {
+            i == 0 -> LobbySeat(app.profile.displayName, false, ConnectionKind.PASS_AND_PLAY)
+            i < firstGuestSeat -> LobbySeat(sharing[i - 1], false, ConnectionKind.PASS_AND_PLAY)
+            // Hosting means playing with people: each Seat waits for whoever joins with the room code.
+            screen.hosting && ConnectionKind.RELAY_ROOM_CODE in options ->
+                LobbySeat(GameplayLocalization.ui("playerNumberFormat", localeCode, i + 1), false, ConnectionKind.RELAY_ROOM_CODE)
+            else -> LobbySeat(BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()), true, null)
+        }
     }
     while (seats.size > seatCount) seats.removeAt(seats.lastIndex)
 
-    // Hosting a TV party: everyone in it gets a Seat, and people who join meanwhile are added.
+    // The last table's room stays open while the next game is set up.
+    if (lastTable != null) {
+        LaunchedEffect(lastTable) {
+            while (true) {
+                delay(1000)
+                lastTable.onTick()
+            }
+        }
+    }
+
+    // Hosting a TV party, or the next game in the same room: everyone there gets a Seat, and people who
+    // join meanwhile are added.
     val guests = app.party?.takeIf { it.isHost }?.guests
+        ?: lastTable?.roomPlayers()?.map { (key, name) -> PartyMember.Guest(name, key) }
     LaunchedEffect(guests) {
         if (guests == null) return@LaunchedEffect
-        val seated = guests.take(preset.maxPlayers - 1)
-        if (seatCount <= seated.size) seatCount = seated.size + 1
+        val seated = guests.take(preset.maxPlayers - firstGuestSeat)
+        if (seatCount < firstGuestSeat + seated.size) seatCount = firstGuestSeat + seated.size
         while (seats.size < seatCount) seats += LobbySeat("", true, null)
-        for (i in 1 until seats.size) {
+        for (i in firstGuestSeat until seats.size) {
             val seat = seats[i]
-            val guest = seated.getOrNull(i - 1)
+            val guest = seated.getOrNull(i - firstGuestSeat)
             if (guest != null) {
                 seat.isAi = false
                 seat.kind = ConnectionKind.RELAY_ROOM_CODE
@@ -333,7 +371,12 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        guests?.drop(minOf(seatCount, preset.maxPlayers) - 1)?.takeIf { it.isNotEmpty() }?.let { left ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HelpButton(strings.tutorial, AppIcons.School) { app.help = WebHelp.Tutorial(preset, ruleset) }
+            HelpButton(strings.historyAndFacts, AppIcons.HistoryEdu) { app.help = WebHelp.History(preset, ruleset) }
+            HelpButton(strings.glossary, AppIcons.MenuBook) { app.help = WebHelp.Glossary }
+        }
+        guests?.drop((seatCount - firstGuestSeat).coerceAtLeast(0))?.takeIf { it.isNotEmpty() }?.let { left ->
             SelectableText {
                 Text(
                     com.cardgames.core.catalog.GameplayLocalization.party("sittingOutFormat", localeCode, left.joinToString { it.name }),
@@ -428,13 +471,22 @@ private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Trip
         explicitInitialSeed = seed
     )
     val session = HubSession(app.profile, app.registry, screen.preset, controller, connections)
-    session.learnerOverlay = screen.overlay
+    val inRoom = connections.values.any { it == ConnectionKind.RELAY_ROOM_CODE }
+    // Taken over before the last table closes, or its room would close with it.
+    val goesOn = screen.goesOnFrom?.takeIf { inRoom }?.also { session.takeOverRoom(it) } != null
     app.open(WebScreen.Table(session))
     val party = app.party?.takeIf { it.isHost }
     if (party != null) {
         seats.forEach { (i, s, kind) -> if (kind == ConnectionKind.RELAY_ROOM_CODE) s.playerId?.let { session.reserveSeat(i, it) } }
         party.hostTable(session)
-    } else if (connections.values.any { !it.isLocal }) session.showConnections = true
+        return
+    }
+    if (goesOn) {
+        seats.forEach { (i, s, kind) -> if (kind == ConnectionKind.RELAY_ROOM_CODE) s.playerId?.let { session.reserveSeat(i, it) } }
+        session.seatRoomPlayers()
+    }
+    // Whoever hasn't joined yet needs an invite.
+    if (if (goesOn) session.waitsForPlayers else connections.values.any { !it.isLocal }) session.showConnections = true
 }
 
 @Composable
@@ -733,6 +785,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     // Keyed by the session: opening another table (a turn link, say) drops the old table's dialogs.
     var showImport by remember(session) { mutableStateOf(false) }
     var sendCode by remember(session) { mutableStateOf<String?>(null) }
+    var pickingNextGame by remember(session) { mutableStateOf(false) }
 
     var nowMs by remember { mutableStateOf(Browser.nowMs()) }
     val timer = snap.ruleset.turnTimer
@@ -800,6 +853,10 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 hapticsEnabled = false,
                 soundEnabled = WebPrefs.soundEnabled,
                 lastCalloutBanner = null,
+                coachHintBanner = if (hub?.coaches == true) TutorialSessionController.generateLiveCoachHint(snap) else null,
+                // Over the table, so the game goes on and closing it comes back here.
+                onOpenTutorial = { app.help = WebHelp.Tutorial(snap.preset, snap.ruleset) },
+                onOpenSwitchGame = hub?.let { { pickingNextGame = true } },
                 validationMessage = session.validationMessage,
                 seatSnapshots = seatSnapshots,
                 onToggleCardSelection = { session.toggleCard(it) },
@@ -832,6 +889,21 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
         }
     }
 
+    if (hub != null && pickingNextGame) {
+        QuickStartGamePickerSheet(
+            targetMode = snap.playMode,
+            title = GameplayLocalization.tableUi("switchGameKeepRoom", localeCode),
+            registry = app.registry,
+            favoritePresetIds = app.favorites,
+            recentPresetIds = app.recents,
+            customGameNames = emptyMap(),
+            preferredSkin = app.skin,
+            onSelectPreset = { p, r, _ -> app.openNextGame(hub, p, r) },
+            // Every game can be found with the search here; leaving for Browse would close the table.
+            onBrowseAll = null,
+            onDismiss = { pickingNextGame = false }
+        )
+    }
     if (hub != null && hub.showConnections) ConnectionsDialog(hub) { hub.showConnections = false }
     hub?.handoffNotice?.let { msg ->
         AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { SelectableText { Text(GameplayLocalization.status(msg, localeCode)) } })

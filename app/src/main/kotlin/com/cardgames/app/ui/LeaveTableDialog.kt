@@ -38,6 +38,8 @@ internal fun LeaveTableDialog(
                         LeavingMeans.WAIT_FOR_TURN_CODE -> GameplayLocalization.ui("leaveTableTurnGuest", localeTag)
                         LeavingMeans.CLOSES_AND_SAVES ->
                             GameplayLocalization.ui("leaveTableHostFormat", localeTag, prompt.otherPlayers)
+                        LeavingMeans.CLOSES_FINISHED ->
+                            GameplayLocalization.ui("leaveTableHostOverFormat", localeTag, prompt.otherPlayers)
                         LeavingMeans.CLOSES_UNSAVED -> GameplayLocalization.ui("leaveTableUnsaved", localeTag)
                     }
                 )

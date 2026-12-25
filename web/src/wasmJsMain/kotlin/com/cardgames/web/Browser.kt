@@ -90,8 +90,8 @@ object Browser {
     /** Renumbers the current history entry as [seq] without adding one. */
     fun replaceHistoryEntry(seq: Int) = jsReplaceHistory(seq)
 
-    /** The browser's own Back, so in-app Back keeps the browser's history in step. */
-    fun historyBack() = jsHistoryBack()
+    /** Moves through the browser's own history, so in-app Back keeps it in step. */
+    fun moveInHistory(steps: Int) = jsHistoryGo(steps)
 
     fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
 
@@ -251,8 +251,8 @@ private external fun jsPushHistory(seq: Int)
 @JsFun("(seq) => { history.replaceState({ mcg: seq }, ''); }")
 private external fun jsReplaceHistory(seq: Int)
 
-@JsFun("() => { history.back(); }")
-private external fun jsHistoryBack()
+@JsFun("(steps) => { history.go(steps); }")
+private external fun jsHistoryGo(steps: Int)
 
 @JsFun("(t) => { document.title = t; }")
 private external fun jsSetTitle(title: String)
