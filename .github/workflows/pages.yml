@@ -1,10 +1,27 @@
 name: Web build & GitHub Pages
 
+# Skips changes that can't affect the site. Later patterns win, and a new folder counts as a change
+# until it's excluded here. Keep this check here and not in a job: a run that only skipped its jobs
+# would still cancel a deploy in progress.
 on:
   push:
     branches: [ main ]
+    paths: &site-paths
+      - '**'
+      - '!*.md'
+      - 'THIRD_PARTY_LICENSES.md'
+      - '!docs/**'
+      - 'docs/pages/**'
+      - '!desktop/**'
+      - '!scripts/**'
+      - '!signaling-server/**'
+      - '!app/src/test/**'
+      - '!core/src/*Test/**'
+      - '!.github/**'
+      - '.github/workflows/pages.yml'
   pull_request:
     branches: [ main, 'feat/**' ]
+    paths: *site-paths
   workflow_dispatch:
 
 permissions:
