@@ -192,7 +192,7 @@ object PresetAliasCatalog {
         "fifty-one-commerce" to listOf("51", "Wushiyi", "Five Card Commerce"),
 
         // --- Layout, Connecting & Adding ---
-        "cribbage" to listOf("Crib", "Noddy", "121 Cribbage"),
+        "cribbage" to listOf("Crib", "121 Cribbage"),
         "cribbage-three-hand" to listOf("3 Hand Cribbage", "Three Player Cribbage", "Cutthroat Cribbage"),
         "sevens" to listOf("Fan Tan", "Parliament", "Dominoes", "Laying Out Sevens", "Card Dominoes", "Crazy Sevens"),
         "fan-tan-parliament" to listOf("Parliament", "Play or Pay", "Sevens Chips"),
@@ -211,7 +211,21 @@ object PresetAliasCatalog {
         "trix" to listOf("Trex", "Complex Trix"),
         "coiffeur-jass" to listOf("Swiss Coiffeur"),
         "canadian-salad" to listOf("Salad", "Slobberhannes Salad"),
-        "king-rifki-turkish" to listOf("Rifki", "Rıfkı", "Turkish King")
+        "king-rifki-turkish" to listOf("Rifki", "Rıfkı", "Turkish King"),
+        "kein-stich" to listOf("No Trick", "Kein Stich, kein Herz"),
+        "lorum" to listOf("Lórum"),
+        "poker-squares" to listOf("Poker Patience", "Poker Solitaire", "Poker Square"),
+        "cribbage-squares" to listOf("Cribbage Patience", "Cribbage Solitaire"),
+        "my-ship-sails" to listOf("My Ship Sails!"),
+        "stop-the-bus" to listOf("Bastard Brag", "Stop the Bus Brag"),
+        "yellow-dwarf" to listOf("Nain Jaune", "Lindor", "Yellow Dwarf"),
+        "poch" to listOf("Pochen", "Poque", "Pochspiel"),
+        "noddy" to listOf("Knave Noddy"),
+        "raja-mantri" to listOf("Raja Rani Chor Sipahi", "Raja Chor Mantri Sipahi", "King Minister Thief Soldier"),
+        "irish-snap" to listOf("Counting Snap"),
+        "diloti" to listOf("Dhiloti", "Δηλωτή"),
+        "kitti" to listOf("Kitty", "Nau Patti", "Nine Patti"),
+        "forty-one" to listOf("41", "Tarneeb 41")
     )
 
     fun aliasesFor(presetId: String): List<String> = aliasesByPresetId[presetId].orEmpty()

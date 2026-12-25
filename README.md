@@ -1,6 +1,6 @@
 # Multiplayer Card Games
 
-**310 card games from around the world, for one player or a whole room, on Android and in the browser.** Play against AI Players, pass one device around, or mix people in the same room with people far away at the same table. It is free and open source (MIT), with no ads, no accounts and no real money.
+**329 card games from around the world, for one player or a whole room, on Android and in the browser.** Play against AI Players, pass one device around, or mix people in the same room with people far away at the same table. It is free and open source (MIT), with no ads, no accounts and no real money.
 
 ### [▶ Play in your browser](https://senorsunday.github.io/Multiplayer-Card-Games/)
 
@@ -17,7 +17,7 @@ Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 
 - **Put the table on a TV.** Open the [TV page](https://senorsunday.github.io/Multiplayer-Card-Games/tv/) or the app on Android TV, and players join by scanning its QR code. The first to join picks the games, and hands stay on the phones.
 - **Read the cards your way.** Choose regional suits, four-color or high-contrast cards, 14 languages and light or dark themes.
 
-| Browse and filter 310 games | Regional decks, here in Scopa |
+| Browse and filter 329 games | Regional decks, here in Scopa |
 | :---: | :---: |
 | ![The Browse screen, with filters on the left and game cards on the right](docs/assets/screenshots/browse.png) | ![A Scopa table played with Italian coins, cups, swords and batons](docs/assets/screenshots/scopa-table.png) |
 

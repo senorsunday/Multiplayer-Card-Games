@@ -15,7 +15,7 @@ class AllTenFamiliesSeamTest {
     fun registryContainsAllTenFamiliesAndThreeHundredPresets() {
         val reg = DefaultFamilyRegistry.create()
         assertEquals(10, reg.allFamilies().size)
-        assertEquals(310, reg.allPresets().size)
+        assertEquals(329, reg.allPresets().size)
         assertEquals(22, DeckSystems.all().size)
         assertEquals(15, DeckSystems.get(DeckSystemIds.MICRO_COURT_15).buildSinglePack(0, 0).size)
         assertEquals(16, DeckSystems.get(DeckSystemIds.MICRO_COURIER_16).buildSinglePack(0, 0).size)

@@ -31,7 +31,7 @@ internal fun <T> sumPacks(items: List<T>, sum: Int, values: (T) -> List<Int>): L
     return out.distinctBy { it.flatten().toSet() }
 }
 
-enum class SweepKind { SCOPA, SCOPONE, ACE_SCOPA, CHKOBBA, ESCOBA, BASRA, PASUR, PISTI, TABLANETTE, RONDA, CUARENTA }
+enum class SweepKind { SCOPA, SCOPONE, ACE_SCOPA, CHKOBBA, ESCOBA, BASRA, PASUR, PISTI, TABLANETTE, RONDA, CUARENTA, CIRULLA, PORRAZO }
 
 /** Fishing games without builds: one card a turn takes cards off the table, and emptying it is a prize of its own. */
 class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
@@ -49,7 +49,13 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     private val fallen = mutableListOf<Pair<Int, Int>>()
 
     private val scopa = kind == SweepKind.SCOPA || kind == SweepKind.SCOPONE || kind == SweepKind.ACE_SCOPA || kind == SweepKind.CHKOBBA
-    private val latin = scopa || kind == SweepKind.ESCOBA || kind == SweepKind.RONDA || kind == SweepKind.CUARENTA
+    private val cirulla = kind == SweepKind.CIRULLA
+    private val porrazo = kind == SweepKind.PORRAZO
+    /** Cirulla: Seats that have shown their hand for its bonus. */
+    private val knocked = BooleanArray(n)
+    /** Porrazo: the best ronda of the present hands, paid once they have been played. */
+    private var due: Pair<Int, Int>? = null
+    private val latin = scopa || cirulla || kind == SweepKind.ESCOBA || kind == SweepKind.RONDA || kind == SweepKind.CUARENTA
     private val partners = n == 4 && (kind == SweepKind.SCOPONE || kind == SweepKind.CUARENTA || rule("partnersAtFour", true))
     override val teams = if (partners) listOf(listOf(0, 2), listOf(1, 3)) else null
     private val sides = teams ?: (0 until n).map { listOf(it) }
@@ -57,7 +63,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
 
     private val waveSize = when (kind) {
         SweepKind.SCOPONE -> if (rule("scientificScopone", false)) 10 else 9
-        SweepKind.SCOPA, SweepKind.ACE_SCOPA, SweepKind.CHKOBBA, SweepKind.ESCOBA, SweepKind.RONDA -> 3
+        SweepKind.SCOPA, SweepKind.ACE_SCOPA, SweepKind.CHKOBBA, SweepKind.ESCOBA, SweepKind.RONDA, SweepKind.CIRULLA, SweepKind.PORRAZO -> 3
         SweepKind.CUARENTA -> 5
         SweepKind.TABLANETTE -> 6
         else -> 4
@@ -77,11 +83,29 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
             log("dealtEscoba", SeatRef(dealer), sweeps[dealer])
             floor.clear()
         }
+        if (cirulla) {
+            // The wild Seven may stand for whatever completes fifteen or thirty.
+            val sum = floor.filter { !matta(it) }.sumOf { it.rank }
+            val gap = if (floor.any { matta(it) }) 1..10 else 0..0
+            val k = if (30 - sum in gap) 2 else if (15 - sum in gap) 1 else 0
+            if (k > 0) { sweeps[dealer] += k; won[dealer] += floor; lastTaker = dealer; log("dealtFifteen", SeatRef(dealer), k); floor.clear() }
+        }
+        if (porrazo && rule("tendidoEnabled", true)) {
+            // The dealer lays the four cards out in the better direction; low cards standing at their own number and equal cards score.
+            val r = floor.map { low(it) }
+            val spots = maxOf(r.indices.sumOf { if (r[it] == it + 1) r[it] else 0 }, r.indices.sumOf { if (r[3 - it] == it + 1) r[3 - it] else 0 })
+            val k = spots + floor.groupBy { it.rank }.values.sumOf { g -> when (g.size) { 1 -> 0; 2 -> strike(g[0]); else -> strike(g[0]) * 3 } }
+            if (k > 0) { log("tendido", SeatRef(dealer), k); gain(dealer, k) }
+        }
     }
+    private fun matta(c: Card) = c.rank == 7 && c.suit == "CUPS"
+    /** Porrazo: what a pair, a hit or a cleared table is worth by rank. */
+    private fun strike(c: Card) = when (c.rank) { 13 -> 4; 12 -> 3; 11 -> 2; else -> 1 }
     private fun lay(k: Int) = repeat(k) { floor += stock.removeAt(stock.size - 1) }
 
     private fun allowed(): Boolean = when (kind) {
         SweepKind.SCOPA, SweepKind.SCOPONE, SweepKind.ACE_SCOPA, SweepKind.CHKOBBA -> floor.count { it.rank == 10 } < 3 && !(kind == SweepKind.ACE_SCOPA && floor.any { it.rank == 1 })
+        SweepKind.CIRULLA -> floor.count { it.rank == 1 } < 2
         SweepKind.BASRA -> floor.none { it.rank == 11 || sevenOfDiamonds(it) }
         SweepKind.PASUR -> floor.none { it.rank == 11 } && floor.count { it.rank == 12 } < 3 && floor.count { it.rank == 13 } < 3
         SweepKind.PISTI -> floor.last().rank != 11
@@ -90,7 +114,15 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     }
 
     private fun wave() {
+        // Porrazo with three Players leaves three cards over; they join the table before the last hands.
+        if (porrazo && stock.size < 2 * waveSize * n && stock.size % (waveSize * n) != 0) { val k = stock.size % (waveSize * n); lay(k); log("cardsJoin", floor.takeLast(k)) }
         dealFrom(stock, minOf(waveSize, stock.size / n))
+        knocked.fill(false)
+        if (porrazo) {
+            val calls = (1..n).map { (dealer + it) % n }.associateWith { x -> hands[x].groupBy { it.rank }.values.maxOf { g -> if (g.size == 3) strike(g[0]) * 3 else if (g.size == 2) strike(g[0]) else 0 } }
+            for ((x, k) in calls) if (k > 0) log(if (hands[x].map { it.rank }.distinct().size == 1) "callsTringa" else "callsRonda", SeatRef(x))
+            due = calls.maxBy { it.value }.takeIf { it.value > 0 }?.toPair()
+        }
         fresh = null
         chain = 0
         rondaRank.fill(0)
@@ -118,7 +150,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     private fun gain(x: Int, k: Int) {
         for (y in sides[side(x)]) points[y] += k
         val goal = target ?: return
-        if ((kind == SweepKind.RONDA || kind == SweepKind.CUARENTA) && !over && total(x) >= goal) { champion = x; over = true }
+        if ((kind == SweepKind.RONDA || kind == SweepKind.CUARENTA || porrazo) && !over && total(x) >= goal) { champion = x; over = true }
     }
 
     // ---- Captures ----
@@ -145,6 +177,8 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
                 same.isNotEmpty() -> same.map { listOf(it) }
                 else -> sumGroups(floor, c.rank) { values(it) }
             }
+            SweepKind.CIRULLA -> (if (c.rank == 1 && same.isEmpty()) listOf(floor.toList()) else emptyList()) + same.map { listOf(it) } + sumGroups(floor, c.rank) { values(it) } + sumGroups(floor, 15 - c.rank) { values(it) }
+            SweepKind.PORRAZO -> if (chainable(c)) listOf(run(c)) else same.take(1).map { listOf(it) + run(c) }
             SweepKind.BASRA -> when {
                 c.rank == 11 || sevenOfDiamonds(c) -> listOf(floor.toList())
                 c.rank in 12..13 -> listOf(same).filter { it.isNotEmpty() }
@@ -161,9 +195,9 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
         }.distinctBy { g -> g.map { it.id }.toSet() }
     }
     /** Cards standing in unbroken order above [c]. */
-    private fun run(c: Card): List<Card> = generateSequence(c.rank + 1) { it + 1 }.map { r -> floor.firstOrNull { it.rank == r } }.takeWhile { it != null }.map { it!! }.toList()
+    private fun run(c: Card): List<Card> = generateSequence(c.rank + 1) { it + 1 }.take(12).map { r -> floor.firstOrNull { it.rank == if (porrazo && r > 14) r - 13 else r } }.takeWhile { it != null }.map { it!! }.toList()
     /** Ronda with three or more: a third or fourth equal card snatches what was just taken. */
-    private fun chainable(c: Card) = kind == SweepKind.RONDA && n > 2 && chain in 1..2 && chained.first().rank == c.rank
+    private fun chainable(c: Card) = (porrazo || kind == SweepKind.RONDA && n > 2) && chain in 1..2 && chained.first().rank == c.rank
 
     /** Taking is voluntary in some of the games. */
     private val optional = kind == SweepKind.PASUR || kind == SweepKind.TABLANETTE || kind == SweepKind.CUARENTA
@@ -171,10 +205,21 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     override fun options(seat: Int): List<Opt> = hands[seat].flatMap { c ->
         val g = if (chainable(c)) listOf(run(c)) else grabs(c)
         g.map { t -> Opt("GRAB:${c.id}:" + t.map { it.id }.sorted().joinToString("+"), if (t.isEmpty()) Msg("snatchCapture") else if (kind == SweepKind.PISTI) Msg("takePile", t.size) else Msg("captureCards", t), listOf(c), button = false) } +
-            if (g.isEmpty() || optional) listOf(Opt("TRAIL:${c.id}", Msg("trailCard", c), listOf(c), button = false)) else emptyList()
+            if (g.isEmpty() || optional || porrazo && inPlace(c) > 0) listOf(Opt("TRAIL:${c.id}", Msg("trailCard", c), listOf(c), button = false)) else emptyList()
+    } + if (cirulla && !knocked[seat] && bonus(seat) > 0) listOf(Opt("KNOCK", Msg("knockBonus", bonus(seat)), strong = true)) else emptyList()
+
+    /** Porrazo: an Ace to Four laid down as the first to fourth card on the table scores its own number. */
+    private fun inPlace(c: Card) = if (low(c) <= 4 && floor.size + 1 == low(c)) low(c) else 0
+    /** Cirulla: sweeps for three equal cards, or for three cards that make nine at most. */
+    private fun bonus(x: Int): Int {
+        val h = hands[x]
+        if (h.size != 3 || !rule("handBonuses", true)) return 0
+        val real = h.filter { !matta(it) }
+        return if (real.map { it.rank }.distinct().size == 1) 10 else if (real.sumOf { it.rank } + (3 - real.size) <= 9) 3 else 0
     }
 
     override fun apply(seat: Int, opt: Opt) {
+        if (opt.id == "KNOCK") { val k = bonus(seat); knocked[seat] = true; sweeps[seat] += k; log("knocksFor", SeatRef(seat), k, hands[seat].toList()); return }
         val c = opt.cards.single()
         val lastPlay = stock.size < n && hands.sumOf { it.size } == 1
         take(seat, opt.cards)
@@ -189,19 +234,26 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
                 // The points for the shorter chain pass on along with the cards.
                 val r = lastTaker
                 won[r].removeAll(chained)
-                gain(r, if (chain == 1) -1 else -5)
+                gain(r, if (porrazo) -strike(c) * (if (chain == 1) 1 else 3) else if (chain == 1) -1 else -5)
                 chain++
                 chained = chained + got + c
                 won[seat] += chained
+                if (porrazo) {
+                    if (chain == 3) { log("sanBenito", SeatRef(seat)); champion = seat; over = true; return }
+                    log("snatches", SeatRef(seat), SeatRef(r), strike(c) * 3)
+                    gain(seat, strike(c) * 3)
+                } else {
                 log("snatches", SeatRef(seat), SeatRef(r), if (chain == 2) 5 else 10)
                 gain(seat, if (chain == 2) 5 else 10)
+                }
             } else {
                 val caught = prior != null && prior in got && prior.rank == c.rank
-                chain = if (caught && kind == SweepKind.RONDA) 1 else 0
+                chain = if (caught && (porrazo || kind == SweepKind.RONDA)) 1 else 0
                 chained = got + c
                 won[seat] += got + c
                 if (kind == SweepKind.PISTI) log("takesPileWith", SeatRef(seat), c, got.size) else log("captures", SeatRef(seat), c, got)
                 if (caught && kind == SweepKind.RONDA) { log("caida", SeatRef(seat), 1); gain(seat, 1) }
+                if (caught && porrazo) { log("porrazo", SeatRef(seat), strike(c)); gain(seat, strike(c)) }
                 if (caught && kind == SweepKind.CUARENTA) {
                     log("caida", SeatRef(seat), 2)
                     gain(seat, 2)
@@ -218,15 +270,19 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
             fresh = c
             chain = 0
             log("trails", SeatRef(seat), c)
+            if (porrazo && low(c) == floor.size && low(c) <= 4) { log("inPlace", SeatRef(seat), low(c)); gain(seat, low(c)); if (over) return }
         }
         turn = nextSeat(seat)
         if (hands.any { it.isNotEmpty() }) return
+        due?.let { (x, k) -> due = null; log("rondaPaid", SeatRef(x), k); gain(x, k) }
+        if (over) return
         if (stock.size >= n) wave() else finish()
     }
 
     private fun cleared(x: Int, c: Card, before: List<Card>, lastPlay: Boolean) {
         when (kind) {
             SweepKind.RONDA -> if (!lastPlay) { log("missa", SeatRef(x), 1); gain(x, 1) }
+            SweepKind.PORRAZO -> if (!lastPlay) { log("limpia", SeatRef(x), strike(c)); gain(x, strike(c)) }
             SweepKind.CUARENTA -> if (total(x) < 38) { log("limpia", SeatRef(x), 2); gain(x, 2) }
             SweepKind.PISTI -> if (before.size == 1 && before[0].rank == c.rank) {
                 val k = if (c.rank == 11) 2 else 1
@@ -275,7 +331,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
         }
         over = true
         when (kind) {
-            SweepKind.SCOPA, SweepKind.SCOPONE, SweepKind.ACE_SCOPA, SweepKind.CHKOBBA, SweepKind.ESCOBA -> {
+            SweepKind.SCOPA, SweepKind.SCOPONE, SweepKind.ACE_SCOPA, SweepKind.CHKOBBA, SweepKind.ESCOBA, SweepKind.CIRULLA -> {
                 most(1, "mostCards") { it.size }
                 most(1, "mostCoins") { p -> p.count { it.suit == "COINS" } }
                 for (t in sides.indices) if (pile(t).any { it.rank == 7 && it.suit == "COINS" }) award(t, 1, "sevenOfCoins")
@@ -289,6 +345,13 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
                     val r = pile(t).filter { it.suit == "COINS" }.map { it.rank }.toSet()
                     val k = generateSequence(1) { it + 1 }.takeWhile { it in r }.count()
                     if (k >= 3) award(t, k, "napola")
+                }
+                if (cirulla) for (t in sides.indices) {
+                    val r = pile(t).filter { it.suit == "COINS" }.map { it.rank }.toSet()
+                    val small = (1..6).takeWhile { it in r }.size
+                    if (small >= 3) award(t, small, "piccola")
+                    if ((8..10).all { it in r }) award(t, 5, "grande")
+                    if (r.size == 10) { log("allCoins", sides[t].map { SeatRef(it) }); champion = sides[t][0] }
                 }
                 for (t in sides.indices) sides[t].sumOf { sweeps[it] }.let { if (it > 0) award(t, it, "sweepPoints") }
             }
@@ -312,6 +375,13 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
                 }
             }
             SweepKind.RONDA -> { val par = if (sides.size == 2) 20 else if (n == 3) 13 else 10; for (t in sides.indices) { val k = pile(t).size - par; if (k > 0) award(t, k, "cardsOver") } }
+            SweepKind.PORRAZO -> {
+                // The biggest pile scores what it has over the next one, or over an equal share.
+                val c = sides.indices.map { pile(it).size }.sortedDescending()
+                val par = if (rule("cardsOverShare", false)) 52 / sides.size else c[1]
+                val k = c[0] - par
+                if (k > 0 && c[0] > c[1]) award(sides.indices.first { pile(it).size == c[0] }, k, "cardsOver")
+            }
             SweepKind.CUARENTA -> {
                 for ((x, r) in fallen) if (total(x) < 30 && total(r) < 30) award(side(x), 10, "fallenRonda")
                 val c = sides.indices.map { pile(it).size }
@@ -322,7 +392,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
             }
         }
         val goal = target ?: return
-        if (kind == SweepKind.RONDA || kind == SweepKind.CUARENTA) (0 until n).filter { total(it) >= goal }.maxByOrNull { total(it) }?.let { champion = it }
+        if (kind == SweepKind.RONDA || kind == SweepKind.CUARENTA || porrazo) (0 until n).filter { total(it) >= goal }.maxByOrNull { total(it) }?.let { champion = it }
     }
     private var carried = 0
     override fun carryOut() = if (kind == SweepKind.BASRA) "$carried" else ""
@@ -335,7 +405,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
 
     override fun table(viewer: Int) = if (kind == SweepKind.PISTI) floor.takeLast(1) else floor.toList()
     override fun status(viewer: Int) = if (kind == SweepKind.PISTI) Msg("pileStatus", SeatRef(turn), floor.size) else Msg("stockStatus", SeatRef(turn), stock.size)
-    override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), if (sweeps[x] > 0) Msg("wonSweepsNote", won[x].size, sweeps[x]) else Msg("wonNote", won[x].size)) }
+    override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, if (knocked[x]) hands[x].toList() else emptyList(), if (sweeps[x] > 0) Msg("wonSweepsNote", won[x].size, sweeps[x]) else Msg("wonNote", won[x].size)) }
     override fun reveal(seat: Int) = won[seat] to Msg("wonNote", won[seat].size)
 
     private fun worth(c: Card): Double = when {
@@ -343,25 +413,26 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
         else -> 0.3 + cardPoints(c) + if (kind == SweepKind.PASUR && c.suit == "CLUBS") 0.9 else 0.0
     }
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
+        if (opt.id == "KNOCK") return 50.0
         val c = opt.cards[0]
         if (opt.id.startsWith("GRAB")) {
             val ids = opt.id.substringAfterLast(':').split("+").mapNotNull { it.toIntOrNull() }.toSet()
             val got = floor.filter { it.id in ids }
             val sweep = if (got.size == floor.size) (if (kind == SweepKind.PASUR) 5.0 else if (kind == SweepKind.BASRA && c.rank != 11 || kind == SweepKind.PISTI && got.size == 1) 10.0 else 2.0) else 0.0
-            val jack = if (c.rank == 11 && !latin && kind != SweepKind.TABLANETTE) 1.5 else 0.0
+            val jack = if (c.rank == 11 && !latin && !porrazo && kind != SweepKind.TABLANETTE) 1.5 else 0.0
             val left = floor - got.toSet()
             return worth(c) + got.sumOf { worth(it) } + sweep - jack + (if (fresh != null && fresh in got && fresh!!.rank == c.rank) 2.0 else 0.0) + (if (chainable(c)) 5.0 else 0.0) - exposed(left)
         }
-        val power = if (!latin && c.rank == 11 && kind != SweepKind.TABLANETTE) 3.0 else 0.0
+        val power = if (!latin && !porrazo && c.rank == 11 && kind != SweepKind.TABLANETTE) 3.0 else 0.0
         // A rank already seen is safer to leave out.
         val seen = won.sumOf { p -> p.count { it.rank == c.rank } } + hands[seat].count { it.rank == c.rank } - 1
-        return -worth(c) - power - exposed(floor + c) + seen * 0.25
+        return -worth(c) - power - exposed(floor + c) + seen * 0.25 + if (porrazo) inPlace(c) * 1.5 else 0.0
     }
     /** How badly [left] on the table invites the next Player to sweep it. */
     private fun exposed(left: List<Card>): Double {
         if (left.isEmpty() || kind == SweepKind.PISTI) return 0.0
         val sum = left.sumOf { c -> values(c).firstOrNull() ?: 20 }
-        val reach = when (kind) { SweepKind.ESCOBA -> sum in 5..14; SweepKind.PASUR -> sum in 1..10; SweepKind.TABLANETTE -> sum <= 14; SweepKind.RONDA, SweepKind.CUARENTA -> left.size == 1; else -> sum <= 10 }
+        val reach = when (kind) { SweepKind.ESCOBA -> sum in 5..14; SweepKind.PASUR -> sum in 1..10; SweepKind.TABLANETTE -> sum <= 14; SweepKind.RONDA, SweepKind.CUARENTA, SweepKind.PORRAZO -> left.size == 1; SweepKind.CIRULLA -> sum in 1..14; else -> sum <= 10 }
         return if (reach) 0.8 else 0.0
     }
 }
@@ -686,6 +757,8 @@ internal val sweepGames: Map<String, GameSpec> = mapOf(
     "pasur" to sweep(SweepKind.PASUR, pairs, GameRules.pick("matchTarget", 62, listOf(62, 100), "Match Target", "Total score that ends the Match. 0 plays on until you stop.")),
     "pisti" to sweep(SweepKind.PISTI, pairs, GameRules.target(101, 51, 101, 151)),
     "tablanette" to sweep(SweepKind.TABLANETTE, pairs, GameRules.target(101, 51, 101)),
+    "cirulla" to sweep(SweepKind.CIRULLA, GameRules.flag("handBonuses", true, "Hand Bonuses", "Show three cards that make nine at most for 3 sweeps, or three equal cards for 10. The 7 of Cups stands for any card."), pairs, GameRules.target(51, 26, 51, 101)),
+    "porrazo" to sweep(SweepKind.PORRAZO, GameRules.flag("tendidoEnabled", true, "Tendido", "The dealer scores for low cards in their own place and for equal cards among the first four on the table."), GameRules.flag("cardsOverShare", false, "Count Cards Above an Equal Share", "The biggest pile scores its cards above an equal share instead of its lead over the next pile."), pairs, GameRules.target(61, 31, 61)),
     "ronda" to sweep(SweepKind.RONDA, pairs, GameRules.target(41, 25, 41)),
     "cuarenta-ecuador" to sweep(SweepKind.CUARENTA, GameRules.flag("fallenRonda", true, "Fallen Ronda", "Matching a card of a called Ronda the moment it is played earns ten points when the hand is counted."), GameRules.target(40, 40)),
     "zwickern" to GameSpec(packs = { _, n -> if (n > 4) 3 else 2 }, drops = staleKeys, houseRules = listOf(GameRules.flag("buildingEnabled", true, "Building", "Add a card to a table card, up or down, to make a total you hold."), pairs, GameRules.target(50, 0, 30, 50, 100))) { ZwickerGame(it) },

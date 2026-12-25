@@ -1951,5 +1951,5 @@ object PokerVyingFamily : GameFamilyEngine {
             scoring = "Two Aces ('Zolote Ochko') wins immediately over everything! Otherwise closest total ≤ 21 beats the Banker (Banker wins ties in classic rules, or push); busting over 21 forfeits your stake!",
             related = setOf("blackjack", "baccarat-punto-banco", "seka-three-card")
         )
-    ).map { it.withOwnRules() }
+    ).plus(MoreGamesPresets.of(familyId)).map { it.withOwnRules() }
 }

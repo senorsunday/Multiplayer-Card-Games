@@ -16,6 +16,8 @@ class GameSpec(
     val drops: Set<String> = emptySet(),
     /** Settled in the Play-Chips each Seat carries from Deal to Deal. */
     val chips: Boolean = false,
+    /** Width of the grid the hand lies in, for games whose cards keep their places; null shows a fan. */
+    val handColumns: Int? = null,
     val create: (GameSetup) -> TableGame
 )
 
@@ -55,10 +57,18 @@ object GameRegistry {
             putAll(pointTrickGames)
             putAll(jassGames)
             putAll(highTrumpGames)
+            putAll(penaltyNightGames)
+            putAll(squareGames)
+            putAll(threeCardGames)
+            putAll(boardStopGames)
+            putAll(noddyGames)
+            putAll(partyRoleGames)
+            putAll(crossTableGames)
         }
     }
 
     fun spec(presetId: String): GameSpec? = specs[presetId]
     fun has(presetId: String): Boolean = presetId in specs
+    fun handColumns(presetId: String): Int? = specs[presetId]?.handColumns
     val presetIds: Set<String> get() = specs.keys
 }

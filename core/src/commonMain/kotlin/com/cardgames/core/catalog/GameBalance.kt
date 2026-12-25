@@ -274,7 +274,19 @@ object GameBalanceCatalog {
         "russian-bank-crapette" to BalanceProfile(3, 7, 0, 0),
         "spite-and-malice" to BalanceProfile(5, 6, 0, 0),
         "snip-snap-snorem" to BalanceProfile(7, 2, 0, 0),
-        "ninety-nine" to BalanceProfile(5, 4, 0, 1)
+        "ninety-nine" to BalanceProfile(5, 4, 0, 1),
+        // Compendium, memory, layout, social and reflex games unlike the rest of their family
+        "poker-squares" to BalanceProfile(4, 7, 0, 0),
+        "cribbage-squares" to BalanceProfile(4, 7, 0, 0),
+        "commerce" to BalanceProfile(6, 5, 0, 1),
+        "my-ship-sails" to BalanceProfile(8, 2, 1, 0),
+        "stop-the-bus" to BalanceProfile(6, 5, 0, 2),
+        "yellow-dwarf" to BalanceProfile(7, 4, 0, 0),
+        "poch" to BalanceProfile(6, 4, 0, 5),
+        "noddy" to BalanceProfile(7, 4, 0, 0),
+        "raja-mantri" to BalanceProfile(6, 2, 0, 8),
+        "irish-snap" to BalanceProfile(3, 1, 9, 0),
+        "kitti" to BalanceProfile(7, 5, 0, 0)
     )
 
     /** Whether [presetId] has a hand-set rating rather than the family baseline. */

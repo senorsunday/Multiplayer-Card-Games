@@ -3,7 +3,7 @@ package com.cardgames.core.games
 import com.cardgames.core.deck.Card
 import kotlin.random.Random
 
-enum class CasinoKind { CLASSIC, ROYAL, SPADE, SOUTH_AFRICAN, YORUBA }
+enum class CasinoKind { CLASSIC, ROYAL, SPADE, SOUTH_AFRICAN, YORUBA, DILOTI }
 
 /**
  * Casino and its relatives: take by rank or sum, or build a total you hold the card for. Builds may be raised while
@@ -22,8 +22,10 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
     private var lastTaker = -1
     private val sa = kind == CasinoKind.SOUTH_AFRICAN
     private val yoruba = kind == CasinoKind.YORUBA
-    private val waves = if (sa) (if (n == 3) 13 else 10) else 4
+    private val diloti = kind == CasinoKind.DILOTI
+    private val waves = if (sa) (if (n == 3) 13 else 10) else if (diloti) 6 else 4
     private var wave = 0
+    private var started = false
     private val partners = n == 4 && !yoruba && rule("partnersAtFour", true)
     override val teams = if (partners) listOf(listOf(0, 2), listOf(1, 3)) else null
 
@@ -36,7 +38,11 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
                 d.removeAll(start)
             }
             sa -> if (n == 3) loose += d.removeAt(d.size - 1)
-            else -> repeat(4) { loose += d.removeAt(d.size - 1) }
+            else -> {
+                repeat(4) { loose += d.removeAt(d.size - 1) }
+                // Diloti: a table with three equal court cards could never be cleared fairly.
+                while (diloti && loose.filter { it.rank in 11..13 }.groupBy { it.rank }.any { it.value.size >= 3 }) { d += loose; loose.clear(); d.shuffle(s.rng); repeat(4) { loose += d.removeAt(d.size - 1) } }
+            }
         }
         stock = d
         deal()
@@ -88,6 +94,8 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         if (c.suit == "JOKER") return if (loose.isEmpty()) emptyList() else listOf(Opt("GRAB:${c.id}:${ids(loose)}", Msg("sweepAll"), listOf(c), button = false))
         val strict = yoruba && rule("strictYoruba", true)
         val same = loose.filter { it.rank == c.rank }
+        // In Diloti a court card takes one card only.
+        if (diloti && c.rank in 11..13) return same.map { Opt("GRAB:${c.id}:${it.id}:", Msg("captureCards", listOf(it)), listOf(c), button = false) }
         val sets = mutableListOf<Pair<List<Card>, List<Build>>>()
         for (v in values(c).ifEmpty { listOf(0) }) {
             val mine = if (v == 0) emptyList() else builds.filter { it.value == v }
@@ -106,6 +114,8 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
             if (w < v) continue
             val have = builds.firstOrNull { it.value == w }
             if (yoruba && have != null) continue
+            // Whoever has declared may only add to that declaration until it is taken.
+            if (diloti && builds.any { it.owner == x } && have?.owner != x) continue
             val with = if (w == v) listOf(emptyList()) else sums(loose, w - v, strict).filter { g -> !(strict && g.any { it.rank == c.rank }) }.take(12)
             for (g in with) {
                 // A card laid at its own value needs something else of that value to join.
@@ -115,7 +125,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
                 add(Opt("BUILD:${c.id}:$w:${ids(g)}:${ids(extra.flatten())}:${1 + extra.size}", if (rival != null) Msg("addToBuild", w) else Msg("buildTotal", w, listOf(c) + g + extra.flatten()), listOf(c), button = false))
             }
             // Raise a rival's single build to a new total.
-            if (w > v && !yoruba) builds.firstOrNull { it.groups == 1 && it.value == w - v && !friends(it.owner, x) && have == null }?.let {
+            if (w > v && !yoruba && !(diloti && builds.any { it.owner == x })) builds.firstOrNull { it.groups == 1 && it.value == w - v && !friends(it.owner, x) && have == null }?.let {
                 add(Opt("RAISE:${c.id}:$w:${builds.indexOf(it)}", Msg("raiseBuild", it.value, w), listOf(c), button = false))
             }
         }
@@ -131,7 +141,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
             addAll(captures(c))
             addAll(buildsWith(seat, c))
             // A Seat with a build standing must build on or capture, and must keep the card that takes it.
-            if (!tied) add(Opt("TRAIL:${c.id}", Msg("trailCard", c), listOf(c), button = false))
+            if (!tied && !(diloti && c.rank in 11..13 && loose.any { it.rank == c.rank })) add(Opt("TRAIL:${c.id}", Msg("trailCard", c), listOf(c), button = false))
         }
         // Never leave a build without the card that takes it, unless that card is taking it.
         val mine = builds.filter { it.owner == seat }
@@ -150,6 +160,8 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         val p = opt.id.split(":")
         val c = opt.cards.single()
         take(seat, opt.cards)
+        val opening = !started
+        started = true
         fun loosen(text: String) = text.split("+").mapNotNull { it.toIntOrNull() }.map { id -> loose.first { it.id == id } }.also { loose.removeAll(it) }
         when (p[0]) {
             "GRAB" -> {
@@ -160,7 +172,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
                 won[seat] += got.sortedBy { low(it) } + c
                 lastTaker = seat
                 log("captures", SeatRef(seat), c, got)
-                if (loose.isEmpty() && builds.isEmpty() && rule("scopaSweepBonus", 0) > 0) { sweeps[seat]++; score(seat, rule("scopaSweepBonus", 0)); log("sweeps", SeatRef(seat)) }
+                if (loose.isEmpty() && builds.isEmpty() && !(diloti && opening) && rule("scopaSweepBonus", 0) > 0) { sweeps[seat]++; score(seat, rule("scopaSweepBonus", 0)); log("sweeps", SeatRef(seat)) }
                 if (kind == CasinoKind.SPADE) { score(seat, (got + c).sumOf { cardPoints(it) }); if (over) return }
             }
             "BUILD" -> {
@@ -189,7 +201,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         c.suit == "JOKER" -> 0
         kind == CasinoKind.SPADE -> (if (c.suit == "SPADES") (if (c.rank in setOf(14, 11, 2)) 2 else 1) else if (c.rank == 14) 1 else 0) + (if (c.suit == "DIAMONDS" && c.rank == 10) 2 else 0)
         c.suit == "DIAMONDS" && c.rank == 10 -> 2
-        c.suit == "SPADES" && c.rank == 2 -> 1
+        c.suit == (if (diloti) "CLUBS" else "SPADES") && c.rank == 2 -> 1
         c.rank == 14 -> 1
         else -> 0
     }
@@ -213,6 +225,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         when (kind) {
             CasinoKind.YORUBA -> for (m in 0 until n) points[m] += won[m].size
             CasinoKind.SOUTH_AFRICAN -> { most(2, { true }, split = true); most(1, { it.suit == "SPADES" }, least = 5) }
+            CasinoKind.DILOTI -> most(4, { true })
             else -> { most(3, { true }); if (kind != CasinoKind.SPADE) most(1, { it.suit == "SPADES" }) }
         }
         if (kind != CasinoKind.SPADE && kind != CasinoKind.YORUBA) for (t in sides) { val k = t.sumOf { m -> won[m].sumOf { cardPoints(it) } }; for (m in t) points[m] += k }
@@ -358,6 +371,7 @@ internal val fishingGames: Map<String, GameSpec> = mapOf(
     "royal-casino" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "royalNumericValues"), houseRules = listOf(sweepRule(1), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.ROYAL) },
     "cassino-build" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "spadePointEach"), houseRules = listOf(sweepRule(1), partnersRule, GameRules.target(61, 61, 121))) { CasinoGame(it, CasinoKind.SPADE) },
     "casino-south-africa" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "compoundBuildsEnabled"), houseRules = listOf(sweepRule(0), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.SOUTH_AFRICAN) },
+    "diloti" to GameSpec(houseRules = listOf(GameRules.pick("scopaSweepBonus", 10, listOf(0, 5, 10), "Sweep Bonus", "Points for clearing the table."), partnersRule, GameRules.target(61, 31, 61, 121))) { CasinoGame(it, CasinoKind.DILOTI) },
     "elewenjewe" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "isiwoPeekOwnPile"), houseRules = listOf(
         GameRules.flag("strictYoruba", true, "Distinct Cards Only", "Cards taken together must all be different ranks."),
         GameRules.flag("esunBuildsEnabled", true, "Esun Builds", "You may set aside a pile that a card in your hand will take."),

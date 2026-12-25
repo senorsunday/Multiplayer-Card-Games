@@ -16,7 +16,7 @@ data class PresetClassification(
 
 /**
  * Curated difficulty, suggested minimum player age, and estimated session duration ratings
- * for all 300 Curated Presets.
+ * for all Curated Presets.
  *
  * Age tiers align with Bicycle Cards' published age recommendations (4+, 6+, 8+, 10+, 13+, 18+),
  * and duration estimates reflect a typical complete Match or casual session.
@@ -24,6 +24,28 @@ data class PresetClassification(
 object PresetClassificationCatalog {
 
     private val entries: Map<String, PresetClassification> = mapOf(
+        // ============================================================
+        // More games for the families with the fewest presets
+        // ============================================================
+        "kein-stich" to PresetClassification(EASY, AGE_8, SHORT),
+        "rosbiratschka" to PresetClassification(MEDIUM, AGE_10, SHORT),
+        "lorum" to PresetClassification(HARD, AGE_10, LONG),
+        "poker-squares" to PresetClassification(EASY, AGE_8, QUICK),
+        "cribbage-squares" to PresetClassification(MEDIUM, AGE_8, QUICK),
+        "commerce" to PresetClassification(EASY, AGE_8, SHORT),
+        "my-ship-sails" to PresetClassification(EASY, AGE_4, QUICK),
+        "stop-the-bus" to PresetClassification(EASY, AGE_8, SHORT),
+        "yellow-dwarf" to PresetClassification(EASY, AGE_6, DUR_MEDIUM),
+        "poch" to PresetClassification(MEDIUM, AGE_10, DUR_MEDIUM),
+        "noddy" to PresetClassification(MEDIUM, AGE_8, QUICK),
+        "raja-mantri" to PresetClassification(EASY, AGE_6, QUICK),
+        "irish-snap" to PresetClassification(EASY, AGE_6, QUICK),
+        "cirulla" to PresetClassification(HARD, AGE_10, DUR_MEDIUM),
+        "diloti" to PresetClassification(HARD, AGE_10, DUR_MEDIUM),
+        "porrazo" to PresetClassification(MEDIUM, AGE_8, SHORT),
+        "kitti" to PresetClassification(EASY, AGE_13, QUICK),
+        "forty-one" to PresetClassification(MEDIUM, AGE_10, LONG),
+        "albastini" to PresetClassification(MEDIUM, AGE_8, SHORT),
         // ============================================================
         // 1. TRICK-TAKING (88)
         // ============================================================

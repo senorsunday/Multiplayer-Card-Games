@@ -65,7 +65,7 @@ All packages are under `com.cardgames.core`.
 | `model` | Seats, rulesets, house rules, QR codes and invite codes | `DomainModels.kt` |
 | `deck` | The 22 deck systems, and adding packs for large tables | `DeckSystems.kt` |
 | `families` | The ten game families: their presets, rules and house-rule options | `DefaultFamilyRegistry.kt` |
-| `games` | The rules of 290 games, one class per game or closely related group | `GameRegistry.kt` |
+| `games` | The rules of 309 games, one class per game or closely related group | `GameRegistry.kt` |
 | `engine` | Running a Match: turns, scoring, AI moves, pause and resume | `TableMatchController.kt` |
 | `catalog` | Search and filters, tags, history, glossary, balance charts, translations | `CatalogAndTags.kt` |
 | `tutorial` | Walkthroughs and the practice coach | `TutorialWalkthroughCatalog.kt` |
@@ -83,7 +83,7 @@ A **Preset** is one named game. It carries a default **Ruleset**.
 flowchart LR
     preset["Preset<br/>(Scopa)"] --> ruleset["Ruleset<br/>deck, house rules, timer"]
     ruleset --> registry{"GameRegistry<br/>has its own rules?"}
-    registry -- "290 games" --> own["TableGame<br/>(games package)"]
+    registry -- "309 games" --> own["TableGame<br/>(games package)"]
     registry -- "20 games" --> routing["TableEngineRouting<br/>(poker, Speed, Cribbage…)"]
     own & routing --> controller["TableMatchController"]
 ```
@@ -163,7 +163,7 @@ People can also pass information along as text, a QR code, an NFC tap or a link.
 3. Add every new message and house rule to the bundles in `catalog/i18n/gameplay/` and `catalog/i18n/houserules/`, in all 14 languages.
 4. Add its details: difficulty and age in `PresetClassificationCatalog`, a history with sources in one of the `GameHistory…` files, and a walkthrough in one of the `TutorialBlueprints…` files. Tests fail if any of these is missing.
 5. Add its text to `core/src/commonMain/resources/catalog/i18n/en.json`. `CatalogJsonExporterMain` can regenerate that file from the Kotlin catalog. Then add the translations in the same folder.
-6. Update the catalog totals that tests check, such as `assertEquals(310, …)`.
+6. Update the catalog totals that tests check, such as `assertEquals(329, …)`.
 7. Run `./gradlew :core:allTests`. `AllGamesPlaythroughAndRulesTest` plays every game to the end, pauses and resumes it, and tries its house rules.
 
 A new **family** implements `GameFamilyEngine` and is registered in `DefaultFamilyRegistry`. It also needs an engine, a route and support in `TableMatchController`.
