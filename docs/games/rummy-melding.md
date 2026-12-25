@@ -53,8 +53,8 @@ The first choice is the normal rule.
 | Undercut Bonus | +25 pts, +10 pts, +20 pts | Extra points for beating or tying the Player who knocked. |
 | Big Gin | On, Off | All eleven cards melded may be shown at once for 31 extra points. |
 | Match Target | 100, 0, 150, 250 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -112,10 +112,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Dig Into The Discards | On, Off | Take any discard with everything above it, if the lowest card taken is melded at once. |
 | Match Target | 500, 250, 1000 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -174,8 +174,8 @@ The first choice is the normal rule.
 | Cards Dealt | 5, 7 | Cards each Player starts with. |
 | Hits Delay A Drop | On, Off | Whoever has a spread hit must wait a turn before dropping. |
 | Match Target | 0, 10, 20, 50 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -234,10 +234,10 @@ The first choice is the normal rule.
 | Draw Two | On, Off | Draw two cards from the stock each turn. Off: one card with three or more Players. |
 | Canastas To Go Out | 1, 2 | Finished canastas a side needs before anyone may go out. |
 | Match Target | 5000, 3000, 8500 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -294,8 +294,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 201, 0, 101 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
@@ -408,8 +408,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Fewest Doubles To Win | 0, 1, 3 | Doubles a hand needs before it may be shown. |
 | Match Target | 0, 50, 100 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
@@ -524,10 +524,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 3000, 1500, 2000 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -695,8 +695,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Poker Round | On, Off | Before the runs, Players may stake two on the best poker hand. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
@@ -922,9 +922,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Forcing | On, Off | A discard that fits the opponent's melds has to be taken by them. |
 | Match Target | 3, 1, 5, 10 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -981,10 +981,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 10000, 5000 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1045,8 +1045,8 @@ The first choice is the normal rule.
 | Big Gin | On, Off | All eleven cards melded may be shown at once for 31 extra points. |
 | Spades Double | On, Off | A Spade turned up at the start doubles the Deal. |
 | Match Target | 150, 100, 250 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1101,8 +1101,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Hand Size | 15, 10, 13 | Cards dealt to each Player. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -1274,10 +1274,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 15000, 7500 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1331,8 +1331,8 @@ The first choice is the normal rule.
 
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
@@ -1442,10 +1442,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 3000, 1500, 5000 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1612,8 +1612,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 100, 0, 50, 200 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1725,8 +1725,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Secret Four Bonus | On, Off | A hidden four of a kind is worth three more from each Player. |
 | Sunog | On, Off | A Player who never laid a meld pays one more. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -1839,10 +1839,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Sevens Double | On, Off | Every 7 left in a hand doubles what it pays. |
 | Match Target | 200, 100, 300 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1897,8 +1897,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Four Sevens | On, Off | Being dealt all four 7s wins at once. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -1955,10 +1955,10 @@ The first choice is the normal rule.
 | Kozi Suit | On, Off | A run in the turned-up suit is worth double. |
 | Sets Allowed | On, Off | Melds of one rank count. Off: runs only. |
 | Match Target | 3050, 2050, 5050 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -2013,10 +2013,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 50, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -2070,8 +2070,8 @@ The first choice is the normal rule.
 
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
@@ -2127,10 +2127,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 200, 300 | Total score that ends the Match. 0 plays on until you stop. |
-| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
-| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 | Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
-| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 

@@ -4,6 +4,7 @@ import com.cardgames.core.catalog.GameTimeEstimator
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.HouseRuleAdvisor
+import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.HouseRuleGrouper
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Ruleset
@@ -132,6 +133,10 @@ class MatchRulesTest {
         val spades = registry.getPreset("spades")!!
         val group = HouseRuleGrouper.group(spades.houseRuleSpecs).single { it.id == "match-rules" }
         assertTrue(group.specs.map { it.key }.containsAll(listOf(MatchRules.DEAL_LIMIT, MatchRules.GOLDEN_DEAL, MatchRules.CATCH_UP, MatchRules.MERCY)))
+
+        fun label(key: String, value: String, language: String) = HouseRuleFormatter.formatOptionLabel(group.specs.first { it.key == key }, value, language)
+        assertEquals(listOf("Off", "4", "50%"), listOf(label(MatchRules.DEAL_LIMIT, "0", "en"), label(MatchRules.DEAL_LIMIT, "4", "en"), label(MatchRules.MERCY, "50", "en")))
+        assertEquals("Aus", label(MatchRules.MERCY, "0", "de"))
 
         assertEquals(emptyList<String>(), HouseRuleAdvisor.review(spades, spades.defaultRuleset, 4).map { it.id })
         val tilted = ruleset("spades", mapOf(MatchRules.GOLDEN_DEAL to "3", MatchRules.CATCH_UP to "true", MatchRules.DEAL_LIMIT to "4"))

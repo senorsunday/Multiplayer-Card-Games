@@ -16,10 +16,10 @@ object MatchRules {
     const val CATCH_UP = "catchUp"
     const val MERCY = "mercyRule"
 
-    private val limit = GameRules.pick(DEAL_LIMIT, 0, listOf(0, 4, 8, 12, 20), "Deal Limit", "The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit.")
-    private val golden = GameRules.pick(GOLDEN_DEAL, 0, listOf(0, 3, 5), "Golden Deal", "Every third or fifth Deal counts double. 0 turns it off.")
+    private val limit = GameRules.pick(DEAL_LIMIT, 0, listOf(0, 4, 8, 12, 20), "Deal Limit", "The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal.")
+    private val golden = GameRules.pick(GOLDEN_DEAL, 0, listOf(0, 3, 5), "Golden Deal", "Every third or fifth Deal counts double.")
     private val catchUp = GameRules.flag(CATCH_UP, false, "Catch-Up Bonus", "Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points.")
-    private val mercy = GameRules.pick(MERCY, 0, listOf(0, 50, 75), "Mercy Rule", "The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off.")
+    private val mercy = GameRules.pick(MERCY, 0, listOf(0, 50, 75), "Mercy Rule", "The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target.")
 
     /** Raced to a high total, so half a Deal's points is a fair handicap. */
     private val longRaces = setOf(

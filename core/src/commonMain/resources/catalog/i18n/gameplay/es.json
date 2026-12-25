@@ -651,9 +651,9 @@
     "noLimitBetting": "Sin límite, una sola apuesta con todo puede decidir la partida, lo que favorece a las pilas grandes y a los jugadores atrevidos.",
     "wildCards": "Los comodines hacen comunes las manos grandes y las combinaciones fáciles, así que la suerte pesa más y las manos terminan antes.",
     "duplicateLayoutCards": "En Sevens cada palo tiene una sola carta de cada valor, así que un segundo mazo deja cartas duplicadas que nunca se pueden jugar. Usa un solo mazo.",
-    "goldenDeal": "Las rondas doradas valen el doble, así que una mano con suerte puede tumbar una ventaja de varias rondas.",
-    "catchUp": "El último recibe ayuda en cada ronda: las ventajas se reducen y jugar con cuidado toda la partida cuenta menos.",
-    "shortMatch": "Con solo cuatro rondas la suerte no llega a compensarse, así que las buenas cartas deciden más que la habilidad."
+    "goldenDeal": "Las manos doradas valen el doble, así que una sola con suerte puede tumbar una ventaja de varias manos.",
+    "catchUp": "El último recibe ayuda en cada mano: las ventajas se reducen y jugar con cuidado toda la partida cuenta menos.",
+    "shortMatch": "Con solo cuatro manos la suerte no llega a compensarse, así que las buenas cartas deciden más que la habilidad."
   },
   "transformations": {
     "defaultNote": "Variante de reglas caseras activa"
