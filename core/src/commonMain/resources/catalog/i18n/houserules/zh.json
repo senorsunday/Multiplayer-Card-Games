@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "塞牌给对手",
     "exposingEnabled": "亮牌",
     "dealerChooses": "自选合约",
-    "acePowers": "A 与小牌特效"
+    "acePowers": "A 与小牌特效",
+    "whoGuesses": "谁找小偷",
+    "marchBonus": "全胜",
+    "handBonuses": "手牌奖励",
+    "tendidoEnabled": "摊牌得分",
+    "cardsOverShare": "只计超出平均的牌",
+    "dwarfDoubles": "小矮人付双倍",
+    "grandOpera": "大歌剧",
+    "turnedPaysDealer": "翻开的牌付给发牌者",
+    "squareScoring": "各行分值",
+    "mustTouch": "牌必须相邻",
+    "pairsCount": "对子有效",
+    "pounceEnabled": "抢第四张",
+    "shortCardScoring": "为缺牌付分",
+    "openThreeCards": "桌上三张牌",
+    "salamiBonus": "萨拉米",
+    "laterTieWins": "平手时后亮者胜",
+    "twoInARow": "连续两组",
+    "minimumTotal": "叫牌最低合计",
+    "highBidsDouble": "高叫牌双倍",
+    "oteaEnabled": "奥特亚",
+    "lowScoreDouble": "低分付双倍"
   },
   "descriptions": {
     "trumpMode": "决定每局主花色的方式。",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "可把点数相邻的牌放到对手的弃牌堆上。",
     "exposingEnabled": "持有红心K或Q者可在开打前亮出，使其加倍。",
     "dealerChooses": "玩家自定合约顺序。关：所有人按相同的固定顺序。",
-    "acePowers": "在 Rentz 排牌中，A 再走一次，最小的牌跳过下家。"
+    "acePowers": "在 Rentz 排牌中，A 再走一次，最小的牌跳过下家。",
+    "whoGuesses": "亮明身份并要指出小偷的角色。",
+    "marchBonus": "一局赢下所有墩得50分，其他人各扣30分。",
+    "handBonuses": "亮出合计不超过九点的三张牌得3次清桌，三张相同得10次。圣杯7可当任何牌。",
+    "tendidoEnabled": "桌上前四张牌中，低牌在自己的位置或有相同的牌时，发牌者得分。",
+    "cardsOverShare": "最大的牌堆按超出平均份额的张数计分，而不是按领先下一堆的张数。",
+    "dwarfDoubles": "结束时手里还有方块7的人向赢家付两次。",
+    "grandOpera": "第一次出牌就出完的人还会拿走牌盘上所有格子。",
+    "turnedPaysDealer": "翻开的牌若是有奖的牌，发牌者拿走它的池子。",
+    "squareScoring": "美式分值按扑克桌上的概率，英式分值按在方格中凑成的难度。",
+    "mustTouch": "每张新牌必须挨着方格里已有的牌，斜角也算。",
+    "pairsCount": "对子胜过任何只算点数的牌。",
+    "pounceEnabled": "手里有三条时，可以拿走桌面的第四张并立即获胜。",
+    "shortCardScoring": "其他人最长的花色离七张每差一张，就付给赢家一分。",
+    "openThreeCards": "不摸牌，改为与桌上亮开的一手牌交换一张或全部三张（Bastard Brag）。",
+    "salamiBonus": "三组全胜得双倍。",
+    "laterTieWins": "两组相同时，后亮出的一组获胜。没有此规则时无人获胜。",
+    "twoInARow": "赢得一局的两组必须相连。",
+    "minimumTotal": "四人叫牌合计低于此数时重新发牌。",
+    "highBidsDouble": "叫七墩或以上时，得失都加倍。",
+    "oteaEnabled": "翻王牌前，发牌者的对手可以亮一张牌；花色猜对就换走翻开的牌。",
+    "lowScoreDouble": "若有输家平均每人不足10分，赢家得2分。"
   },
   "groupTitles": {
     "betting": "下注与牌型规则",
@@ -605,7 +647,11 @@
     "SVARA": "Svara",
     "SPLIT": "平分",
     "MIDDLE": "中间",
-    "LOWEST": "最小"
+    "LOWEST": "最小",
+    "SIPAHI": "Sipahi（士兵）",
+    "MANTRI": "Mantri（大臣）",
+    "AMERICAN": "美式",
+    "ENGLISH": "英式"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "每位玩家起始的牌数。",
     "Rounds whose captured cards are added up.": "累计吃牌张数的轮数。",
     "Blitz Pile": "Blitz 牌堆",
-    "Demon Pile": "魔鬼牌堆"
+    "Demon Pile": "魔鬼牌堆",
+    "Times Through the List": "整套进行几遍",
+    "How often the whole list of Deals is played.": "整套牌局进行的遍数。",
+    "Number of Deals in a Match.": "一场比赛的局数。"
   }
 }

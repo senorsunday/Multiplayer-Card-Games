@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "相手に載せる",
     "exposingEnabled": "公開",
     "dealerChooses": "契約を選ぶ",
-    "acePowers": "Aと最低札の力"
+    "acePowers": "Aと最低札の力",
+    "whoGuesses": "泥棒を探す役",
+    "marchBonus": "マーチ",
+    "handBonuses": "手札ボーナス",
+    "tendidoEnabled": "テンディド",
+    "cardsOverShare": "均等割りを超えた枚数を数える",
+    "dwarfDoubles": "小人は2倍払い",
+    "grandOpera": "グランドオペラ",
+    "turnedPaysDealer": "めくり札はディーラーへ",
+    "squareScoring": "列の点数",
+    "mustTouch": "カードは隣り合わせ",
+    "pairsCount": "ペアを有効にする",
+    "pounceEnabled": "奪取",
+    "shortCardScoring": "足りない枚数を払う",
+    "openThreeCards": "場の3枚",
+    "salamiBonus": "サラミ",
+    "laterTieWins": "同点は後の組が勝つ",
+    "twoInARow": "2組連続",
+    "minimumTotal": "ビッド合計の下限",
+    "highBidsDouble": "高いビッドは2倍",
+    "oteaEnabled": "オテア",
+    "lowScoreDouble": "低得点は2倍払い"
   },
   "descriptions": {
     "trumpMode": "各ディールの切り札スートをどう決めるか設定します。",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "1つ違いのランクの札を相手の捨て札に置けます。",
     "exposingEnabled": "ハートのKかQを持つ人は、プレイ前に見せて2倍にできます。",
     "dealerChooses": "契約の順番を自分で決めます。オフ：全員が同じ決まった順番。",
-    "acePowers": "レンツの並べでは、Aはもう1手番、最も低い札は次の人を飛ばします。"
+    "acePowers": "レンツの並べでは、Aはもう1手番、最も低い札は次の人を飛ばします。",
+    "whoGuesses": "正体を見せて泥棒を当てなければならない役。",
+    "marchBonus": "1ディールの全トリックを取ると50点、ほかの人は各30点を失います。",
+    "handBonuses": "合計9以下の3枚を見せるとスイープ3回分、同じ3枚なら10回分。カップの7はどのカードにもなります。",
+    "tendidoEnabled": "場の最初の4枚で、小さい札が定位置にあるか同じ札があると、ディーラーに点が入ります。",
+    "cardsOverShare": "最も大きい山は、次の山との差ではなく均等割りを超えた枚数を得点にします。",
+    "dwarfDoubles": "最後にダイヤの7を持っている人は、勝者に2倍支払います。",
+    "grandOpera": "最初の番で上がると、盤のすべての枠も獲得します。",
+    "turnedPaysDealer": "めくった札が役札なら、ディーラーがそのプールを取ります。",
+    "squareScoring": "アメリカ式はポーカーでの出やすさ、イギリス式はマスの中での作りにくさに基づきます。",
+    "mustTouch": "新しいカードは、置いてあるカードの隣（斜めも可）に置きます。",
+    "pairsCount": "ペアは点数だけの手札に勝ちます。",
+    "pounceEnabled": "スリーカードを持っていれば、場から4枚目を取ってすぐに勝てます。",
+    "shortCardScoring": "ほかの人は、最も長いスートが7枚に足りない枚数だけ勝者に点を払います。",
+    "openThreeCards": "引く代わりに、場の公開された手札と1枚か3枚すべてを交換します（バスタード・ブラグ）。",
+    "salamiBonus": "3組すべてに勝つと2倍になります。",
+    "laterTieWins": "同じ強さなら後から見せた組が勝ちます。このルールがなければ勝者なしです。",
+    "twoInARow": "ディールに勝つ2組は連続していなければなりません。",
+    "minimumTotal": "4人のビッドの合計がこれより少なければ配り直します。",
+    "highBidsDouble": "7以上のビッドは、成功も失敗も2倍になります。",
+    "oteaEnabled": "切り札をめくる前に、ディーラーの相手側はカードを見せられます。スートが当たれば、めくった札と交換します。",
+    "lowScoreDouble": "敗者の点が1人あたり10点未満なら、勝者は2点を得ます。"
   },
   "groupTitles": {
     "betting": "ベット＆ハンド設定",
@@ -605,7 +647,11 @@
     "SVARA": "スヴァラ",
     "SPLIT": "分ける",
     "MIDDLE": "中央",
-    "LOWEST": "最も低い"
+    "LOWEST": "最も低い",
+    "SIPAHI": "シパーヒー（兵士）",
+    "MANTRI": "マントリ（大臣）",
+    "AMERICAN": "アメリカ式",
+    "ENGLISH": "イギリス式"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "各自が始めに持つ枚数。",
     "Rounds whose captured cards are added up.": "取った札を合計するラウンド数。",
     "Blitz Pile": "ブリッツの山",
-    "Demon Pile": "デーモンの山"
+    "Demon Pile": "デーモンの山",
+    "Times Through the List": "リストを回す回数",
+    "How often the whole list of Deals is played.": "ディールのリスト全体を何回プレイするか。",
+    "Number of Deals in a Match.": "マッチのディール数。"
   }
 }

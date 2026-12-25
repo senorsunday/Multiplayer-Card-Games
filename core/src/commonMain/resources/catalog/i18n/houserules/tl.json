@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "Kargahan ang Kalaban",
     "exposingEnabled": "Paglantad",
     "dealerChooses": "Piliin ang Kontrata",
-    "acePowers": "Kapangyarihan ng Ace at Mababa"
+    "acePowers": "Kapangyarihan ng Ace at Mababa",
+    "whoGuesses": "Sino ang Hahanap sa Magnanakaw",
+    "marchBonus": "Martsa",
+    "handBonuses": "Bonus sa Kamay",
+    "tendidoEnabled": "Tendido",
+    "cardsOverShare": "Bilangin ang Lampas sa Pantay na Hati",
+    "dwarfDoubles": "Doble ang Bayad ng Duwende",
+    "grandOpera": "Grand Opera",
+    "turnedPaysDealer": "Bayad sa Dealer ang Nabuklat",
+    "squareScoring": "Halaga ng mga Linya",
+    "mustTouch": "Dapat Magkadikit ang mga Baraha",
+    "pairsCount": "May Bisa ang Pares",
+    "pounceEnabled": "Sunggab",
+    "shortCardScoring": "Bayaran ang Kulang na Baraha",
+    "openThreeCards": "Tatlong Baraha sa Mesa",
+    "salamiBonus": "Salami",
+    "laterTieWins": "Panalo sa Tabla ang Huling Set",
+    "twoInARow": "Dalawang Set na Magkasunod",
+    "minimumTotal": "Pinakamababang Kabuuan ng Bid",
+    "highBidsDouble": "Doble ang Matataas na Bid",
+    "oteaEnabled": "Otea",
+    "lowScoreDouble": "Doble ang Bayad sa Mababang Puntos"
   },
   "descriptions": {
     "trumpMode": "Paano itinatakda ang trump suit sa bawat round.",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "Puwedeng ilagay ang barahang isang ranggo ang layo sa tapon ng kalaban.",
     "exposingEnabled": "Ang may King ng Hearts o Queen ay puwedeng ipakita ito bago maglaro para madoble.",
     "dealerChooses": "Pinipili ng bawat isa ang ayos ng kontrata. Naka-off: iisang takdang ayos ang lahat.",
-    "acePowers": "Sa latag ng Rentz, may isa pang tira ang Ace at nilalaktawan ng pinakamababa ang susunod."
+    "acePowers": "Sa latag ng Rentz, may isa pang tira ang Ace at nilalaktawan ng pinakamababa ang susunod.",
+    "whoGuesses": "Ang papel na magpapakilala at magtuturo sa magnanakaw.",
+    "marchBonus": "Ang makakuha ng lahat ng trick sa deal ay may 50 at bawat isa sa iba ay bawas ng 30.",
+    "handBonuses": "Magpakita ng tatlong barahang siyam pababa ang kabuuan para sa 3 sweep, o tatlong magkapareho para sa 10. Puwedeng maging kahit anong baraha ang 7 ng Kopa.",
+    "tendidoEnabled": "May puntos ang dealer sa mabababang barahang nasa sariling puwesto at sa magkakapareho sa unang apat sa mesa.",
+    "cardsOverShare": "Ang pinakamalaking tumpok ay may puntos sa mga barahang lampas sa pantay na hati, hindi sa lamang nito sa kasunod.",
+    "dwarfDoubles": "Ang may hawak pa ng 7 ng Diyamante sa dulo ay magbabayad nang doble sa nanalo.",
+    "grandOpera": "Ang makaubos sa unang tira ay kukuha rin ng lahat ng kahon sa board.",
+    "turnedPaysDealer": "Kung may sariling pot ang nabuklat na baraha, sa dealer ang pot na iyon.",
+    "squareScoring": "Ang halagang Amerikano ay ayon sa tsansa sa Poker; ang Ingles ay ayon sa hirap buuin ang linya sa grid.",
+    "mustTouch": "Bawat bagong baraha ay dapat katabi ng nakalagay na, pati pahilis.",
+    "pairsCount": "Tinatalo ng pares ang kamay na puntos lang ang bilang.",
+    "pounceEnabled": "Kung may tatlong magkapareho, puwede mong kunin ang ikaapat sa mesa at manalo agad.",
+    "shortCardScoring": "Magbabayad ang iba ng isang puntos sa bawat barahang kulang ng pinakamahabang suit nila para maging pito.",
+    "openThreeCards": "Sa halip na bumunot, ipagpalit ang isa o lahat ng tatlo sa nakabukas na kamay sa mesa (Bastard Brag).",
+    "salamiBonus": "Doble ang bayad kapag nakuha ang tatlong set.",
+    "laterTieWins": "Sa dalawang magkapantay, panalo ang huling ipinakita. Kung wala ito, walang mananalo.",
+    "twoInARow": "Dapat magkasunod ang dalawang set na nagpapanalo sa deal.",
+    "minimumTotal": "Kung mas mababa ang kabuuan ng apat na bid, magde-deal ulit.",
+    "highBidsDouble": "Ang bid na pito pataas ay panalo o talo nang doble.",
+    "oteaEnabled": "Bago ibuklat ang trumpo, maaaring magpakita ng baraha ang mga kalaban ng dealer; kung tama ang suit, ipapalit ito sa nabuklat.",
+    "lowScoreDouble": "May 2 ang nanalo kung ang isang talo ay kulang sa 10 puntos bawat manlalaro."
   },
   "groupTitles": {
     "betting": "Tayaan at Patakaran ng Kamay",
@@ -605,7 +647,11 @@
     "SVARA": "Svara",
     "SPLIT": "Hati",
     "MIDDLE": "Gitna",
-    "LOWEST": "Pinakamababa"
+    "LOWEST": "Pinakamababa",
+    "SIPAHI": "Sipahi (kawal)",
+    "MANTRI": "Mantri (ministro)",
+    "AMERICAN": "Amerikano",
+    "ENGLISH": "Ingles"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "Mga baraha ng bawat isa sa simula.",
     "Rounds whose captured cards are added up.": "Mga round na pinagsasama ang nakuhang baraha.",
     "Blitz Pile": "Tumpok na Blitz",
-    "Demon Pile": "Tumpok na Demon"
+    "Demon Pile": "Tumpok na Demon",
+    "Times Through the List": "Ulit ng Listahan",
+    "How often the whole list of Deals is played.": "Ilang beses lalaruin ang buong listahan ng mga deal.",
+    "Number of Deals in a Match.": "Bilang ng mga deal sa laban."
   }
 }

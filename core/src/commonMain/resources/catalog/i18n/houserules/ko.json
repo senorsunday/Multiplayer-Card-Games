@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "상대에게 얹기",
     "exposingEnabled": "공개하기",
     "dealerChooses": "계약 고르기",
-    "acePowers": "A와 낮은 카드의 힘"
+    "acePowers": "A와 낮은 카드의 힘",
+    "whoGuesses": "도둑을 찾는 역할",
+    "marchBonus": "마치",
+    "handBonuses": "손패 보너스",
+    "tendidoEnabled": "텐디도",
+    "cardsOverShare": "균등 몫을 넘는 카드 세기",
+    "dwarfDoubles": "난쟁이는 두 배 지불",
+    "grandOpera": "그랜드 오페라",
+    "turnedPaysDealer": "공개 카드는 딜러에게",
+    "squareScoring": "줄 점수",
+    "mustTouch": "카드는 맞닿아야 함",
+    "pairsCount": "페어 인정",
+    "pounceEnabled": "낚아채기",
+    "shortCardScoring": "모자란 카드 지불",
+    "openThreeCards": "테이블의 세 장",
+    "salamiBonus": "살라미",
+    "laterTieWins": "비기면 나중 묶음 승리",
+    "twoInARow": "연속 두 묶음",
+    "minimumTotal": "비딩 합계 하한",
+    "highBidsDouble": "높은 비딩 두 배",
+    "oteaEnabled": "오테아",
+    "lowScoreDouble": "낮은 점수는 두 배"
   },
   "descriptions": {
     "trumpMode": "매 딜마다 으뜸패 무늬를 정하는 방식입니다.",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "숫자가 하나 차이 나는 카드를 상대의 버린 더미에 놓을 수 있습니다.",
     "exposingEnabled": "하트 K나 Q를 가진 사람은 플레이 전에 보여 두 배로 만들 수 있습니다.",
     "dealerChooses": "각자 계약 순서를 고릅니다. 끔: 모두 같은 정해진 순서로 합니다.",
-    "acePowers": "렌츠 배열에서 A는 한 번 더 하고, 가장 낮은 카드는 다음 사람을 건너뜁니다."
+    "acePowers": "렌츠 배열에서 A는 한 번 더 하고, 가장 낮은 카드는 다음 사람을 건너뜁니다.",
+    "whoGuesses": "정체를 보이고 도둑을 지목해야 하는 역할입니다.",
+    "marchBonus": "한 딜의 모든 트릭을 따면 50점을 얻고 다른 사람은 각각 30점을 잃습니다.",
+    "handBonuses": "합이 9 이하인 세 장을 보이면 스윕 3개, 같은 세 장이면 10개입니다. 컵 7은 어떤 카드로도 쓸 수 있습니다.",
+    "tendidoEnabled": "바닥의 처음 네 장 중 낮은 카드가 제자리에 있거나 같은 카드가 있으면 딜러가 점수를 얻습니다.",
+    "cardsOverShare": "가장 큰 더미는 다음 더미와의 차이 대신 균등 몫을 넘는 장수를 점수로 얻습니다.",
+    "dwarfDoubles": "마지막에 다이아몬드 7을 쥔 사람은 승자에게 두 배를 냅니다.",
+    "grandOpera": "첫 차례에 다 내면 판의 모든 칸도 가져갑니다.",
+    "turnedPaysDealer": "뒤집은 카드가 명예 카드이면 딜러가 그 풀을 가져갑니다.",
+    "squareScoring": "미국식 점수는 포커 확률을, 영국식 점수는 칸에서 만들기 어려운 정도를 따릅니다.",
+    "mustTouch": "새 카드는 이미 놓인 카드 옆에 놓아야 하며 대각선도 됩니다.",
+    "pairsCount": "페어는 점수로만 세는 손패를 이깁니다.",
+    "pounceEnabled": "트리플이 있으면 테이블에서 네 번째 카드를 가져와 바로 이길 수 있습니다.",
+    "shortCardScoring": "다른 사람은 가장 긴 무늬가 일곱 장에서 모자란 장수만큼 승자에게 점수를 냅니다.",
+    "openThreeCards": "뽑는 대신 공개된 테이블 손패와 한 장 또는 세 장 모두를 교환합니다(바스타드 브래그).",
+    "salamiBonus": "세 묶음을 모두 이기면 두 배입니다.",
+    "laterTieWins": "같은 묶음이면 나중에 보인 쪽이 이깁니다. 이 규칙이 없으면 아무도 이기지 못합니다.",
+    "twoInARow": "딜을 이기는 두 묶음은 연속이어야 합니다.",
+    "minimumTotal": "네 명의 비딩 합이 이보다 적으면 카드를 다시 나눕니다.",
+    "highBidsDouble": "7 이상의 비딩은 성공과 실패 모두 두 배입니다.",
+    "oteaEnabled": "으뜸패를 뒤집기 전에 딜러의 상대가 카드를 보일 수 있고, 무늬가 맞으면 뒤집힌 카드와 바꿉니다.",
+    "lowScoreDouble": "패자의 점수가 한 사람당 10점보다 적으면 승자가 2점을 얻습니다."
   },
   "groupTitles": {
     "betting": "베팅 및 족보 규칙",
@@ -605,7 +647,11 @@
     "SVARA": "스바라",
     "SPLIT": "나누기",
     "MIDDLE": "가운데",
-    "LOWEST": "가장 낮은 것"
+    "LOWEST": "가장 낮은 것",
+    "SIPAHI": "시파히(병사)",
+    "MANTRI": "만트리(대신)",
+    "AMERICAN": "미국식",
+    "ENGLISH": "영국식"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "각자 시작할 때의 카드 수입니다.",
     "Rounds whose captured cards are added up.": "잡은 카드를 합산하는 라운드 수입니다.",
     "Blitz Pile": "블리츠 더미",
-    "Demon Pile": "데몬 더미"
+    "Demon Pile": "데몬 더미",
+    "Times Through the List": "목록 반복 횟수",
+    "How often the whole list of Deals is played.": "딜 목록 전체를 몇 번 플레이할지 정합니다.",
+    "Number of Deals in a Match.": "매치의 딜 수입니다."
   }
 }

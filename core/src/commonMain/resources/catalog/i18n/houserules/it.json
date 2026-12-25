@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "Caricare il rivale",
     "exposingEnabled": "Esporre",
     "dealerChooses": "Scegliere il contratto",
-    "acePowers": "Poteri di asso e carta bassa"
+    "acePowers": "Poteri di asso e carta bassa",
+    "whoGuesses": "Chi cerca il ladro",
+    "marchBonus": "Cappotto",
+    "handBonuses": "Accusi",
+    "tendidoEnabled": "Tendido",
+    "cardsOverShare": "Conta le carte oltre la parte uguale",
+    "dwarfDoubles": "Il Nano paga doppio",
+    "grandOpera": "Grand'opera",
+    "turnedPaysDealer": "La carta scoperta paga chi dà",
+    "squareScoring": "Valori delle linee",
+    "mustTouch": "Le carte devono toccarsi",
+    "pairsCount": "Le coppie contano",
+    "pounceEnabled": "Afferra la quarta",
+    "shortCardScoring": "Paga le carte mancanti",
+    "openThreeCards": "Tre carte sul tavolo",
+    "salamiBonus": "Salami",
+    "laterTieWins": "Il gruppo successivo vince i pareggi",
+    "twoInARow": "Due gruppi di fila",
+    "minimumTotal": "Totale minimo delle chiamate",
+    "highBidsDouble": "Le chiamate alte valgono doppio",
+    "oteaEnabled": "Otea",
+    "lowScoreDouble": "Pochi punti pagano doppio"
   },
   "descriptions": {
     "trumpMode": "Come viene stabilito il seme di briscola in ogni mano.",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "Puoi mettere una carta di valore vicino sullo scarto del rivale.",
     "exposingEnabled": "Chi ha il re di cuori o una donna può mostrarla prima del gioco per raddoppiarla.",
     "dealerChooses": "Ognuno sceglie l'ordine dei suoi contratti. No: tutti seguono lo stesso ordine fisso.",
-    "acePowers": "Nel solitario di Rentz un asso dà un altro turno e la carta più bassa fa saltare il giocatore dopo."
+    "acePowers": "Nel solitario di Rentz un asso dà un altro turno e la carta più bassa fa saltare il giocatore dopo.",
+    "whoGuesses": "Il ruolo che si mostra e deve indicare il ladro.",
+    "marchBonus": "Vincere tutte le prese di una mano dà 50 e costa 30 a ciascuno degli altri.",
+    "handBonuses": "Mostra tre carte che fanno al massimo nove per 3 scope, o tre uguali per 10. Il 7 di Coppe vale qualsiasi carta.",
+    "tendidoEnabled": "Chi dà le carte segna per le carte basse al loro posto e per quelle uguali tra le prime quattro sul tavolo.",
+    "cardsOverShare": "Il mazzetto più grande segna le carte oltre una parte uguale invece del vantaggio sul secondo.",
+    "dwarfDoubles": "Chi alla fine ha ancora il 7 di Quadri paga il vincitore due volte.",
+    "grandOpera": "Chi chiude al primo turno prende anche tutte le caselle del tabellone.",
+    "turnedPaysDealer": "Se la carta scoperta è un onore, chi dà le carte ne prende il piatto.",
+    "squareScoring": "I valori americani seguono le probabilità del poker, quelli inglesi la difficoltà di comporre la linea nel quadrato.",
+    "mustTouch": "Ogni nuova carta va accanto a una già posata, anche in diagonale.",
+    "pairsCount": "Una coppia batte ogni mano contata solo a punti.",
+    "pounceEnabled": "Con un tris puoi prendere la quarta carta dal tavolo e vincere subito.",
+    "shortCardScoring": "Gli altri pagano al vincitore un punto per ogni carta che manca al loro seme più lungo per arrivare a sette.",
+    "openThreeCards": "Invece di pescare, scambia una carta o tutte e tre con una mano scoperta sul tavolo (Bastard Brag).",
+    "salamiBonus": "Vincere tutti e tre i gruppi paga il doppio.",
+    "laterTieWins": "Tra due gruppi uguali vince quello mostrato dopo. Senza questa regola non vince nessuno.",
+    "twoInARow": "I due gruppi che vincono la mano devono essere consecutivi.",
+    "minimumTotal": "Se le quattro chiamate fanno meno, si ridanno le carte.",
+    "highBidsDouble": "Le chiamate da sette in su vincono o perdono il doppio.",
+    "oteaEnabled": "Prima di scoprire la briscola, gli avversari di chi dà possono mostrare una carta; se il seme è giusto, la scambiano con quella scoperta.",
+    "lowScoreDouble": "Il vincitore segna 2 se un perdente ha fatto meno di 10 punti per giocatore."
   },
   "groupTitles": {
     "betting": "Puntate e regole di mano",
@@ -605,7 +647,11 @@
     "SVARA": "Svara",
     "SPLIT": "Divisione",
     "MIDDLE": "Centrale",
-    "LOWEST": "La più bassa"
+    "LOWEST": "La più bassa",
+    "SIPAHI": "Sipahi (soldato)",
+    "MANTRI": "Mantri (ministro)",
+    "AMERICAN": "Americani",
+    "ENGLISH": "Inglesi"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "Carte con cui parte ogni giocatore.",
     "Rounds whose captured cards are added up.": "Giri le cui carte prese si sommano.",
     "Blitz Pile": "Pila Blitz",
-    "Demon Pile": "Pila demone"
+    "Demon Pile": "Pila demone",
+    "Times Through the List": "Giri della lista",
+    "How often the whole list of Deals is played.": "Quante volte si gioca l'intera lista di mani.",
+    "Number of Deals in a Match.": "Numero di mani della partita."
   }
 }

@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "Charger le rival",
     "exposingEnabled": "Exposer",
     "dealerChooses": "Choisir le contrat",
-    "acePowers": "Pouvoirs de l'as et de la basse carte"
+    "acePowers": "Pouvoirs de l'as et de la basse carte",
+    "whoGuesses": "Qui cherche le voleur",
+    "marchBonus": "Grand chelem",
+    "handBonuses": "Primes de main",
+    "tendidoEnabled": "Tendido",
+    "cardsOverShare": "Compter les cartes au-delà de la part égale",
+    "dwarfDoubles": "Le Nain paie double",
+    "grandOpera": "Grand opéra",
+    "turnedPaysDealer": "La retourne paie le donneur",
+    "squareScoring": "Valeur des lignes",
+    "mustTouch": "Les cartes doivent se toucher",
+    "pairsCount": "Les paires comptent",
+    "pounceEnabled": "Saisir la quatrième",
+    "shortCardScoring": "Payer les cartes manquantes",
+    "openThreeCards": "Trois cartes sur la table",
+    "salamiBonus": "Salami",
+    "laterTieWins": "Le groupe suivant gagne les égalités",
+    "twoInARow": "Deux groupes de suite",
+    "minimumTotal": "Total minimal des annonces",
+    "highBidsDouble": "Les grosses annonces comptent double",
+    "oteaEnabled": "Otea",
+    "lowScoreDouble": "Un petit score paie double"
   },
   "descriptions": {
     "trumpMode": "Comment la couleur d'atout est choisie à chaque donne.",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "Vous pouvez poser une carte d'un rang voisin sur la défausse du rival.",
     "exposingEnabled": "Qui tient le roi de cœur ou une dame peut la montrer avant le jeu pour la doubler.",
     "dealerChooses": "Les joueurs choisissent l'ordre de leurs contrats. Désactivé : le même ordre fixe pour tous.",
-    "acePowers": "Dans la réussite du Rentz, un as donne un autre tour et la carte la plus basse fait sauter le joueur suivant."
+    "acePowers": "Dans la réussite du Rentz, un as donne un autre tour et la carte la plus basse fait sauter le joueur suivant.",
+    "whoGuesses": "Le rôle qui se montre et doit désigner le voleur.",
+    "marchBonus": "Gagner tous les plis d'une donne rapporte 50 et coûte 30 à chacun des autres.",
+    "handBonuses": "Montrez trois cartes de neuf points au plus pour 3 balais, ou trois cartes égales pour 10. Le 7 de Coupes remplace n'importe quelle carte.",
+    "tendidoEnabled": "Le donneur marque pour les petites cartes à leur place et pour les cartes égales parmi les quatre premières de la table.",
+    "cardsOverShare": "Le plus gros tas marque ses cartes au-delà d'une part égale, et non son avance sur le tas suivant.",
+    "dwarfDoubles": "Celui qui garde le 7 de Carreau à la fin paie le gagnant deux fois.",
+    "grandOpera": "Finir dès son premier tour rafle aussi toutes les cases du tableau.",
+    "turnedPaysDealer": "Si la carte retournée est un honneur, le donneur prend son pot.",
+    "squareScoring": "Les valeurs américaines suivent les chances au poker ; les anglaises, la difficulté à former la ligne dans le carré.",
+    "mustTouch": "Chaque nouvelle carte doit être voisine d'une carte déjà posée, coins compris.",
+    "pairsCount": "Une paire bat toute main comptée seulement aux points.",
+    "pounceEnabled": "Avec un brelan, vous pouvez prendre la quatrième carte sur la table et gagner aussitôt.",
+    "shortCardScoring": "Les autres paient au gagnant un point par carte qui manque à leur plus longue couleur pour arriver à sept.",
+    "openThreeCards": "Au lieu de piocher, échangez une carte ou les trois avec une main ouverte sur la table (Bastard Brag).",
+    "salamiBonus": "Gagner les trois groupes paie double.",
+    "laterTieWins": "De deux groupes égaux, celui montré en dernier gagne. Sans cette règle, personne ne gagne.",
+    "twoInARow": "Les deux groupes qui gagnent la donne doivent se suivre.",
+    "minimumTotal": "Si les quatre annonces font moins, on redonne.",
+    "highBidsDouble": "Les annonces de sept ou plus gagnent ou perdent le double.",
+    "oteaEnabled": "Avant la retourne, les adversaires du donneur peuvent montrer une carte ; la bonne couleur l'échange contre la carte retournée.",
+    "lowScoreDouble": "Le gagnant marque 2 si un perdant a pris moins de 10 points par joueur."
   },
   "groupTitles": {
     "betting": "Mises et règles de main",
@@ -605,7 +647,11 @@
     "SVARA": "Svara",
     "SPLIT": "Partage",
     "MIDDLE": "Milieu",
-    "LOWEST": "La plus basse"
+    "LOWEST": "La plus basse",
+    "SIPAHI": "Sipahi (soldat)",
+    "MANTRI": "Mantri (ministre)",
+    "AMERICAN": "Américaines",
+    "ENGLISH": "Anglaises"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "Cartes de chaque joueur au départ.",
     "Rounds whose captured cards are added up.": "Manches dont les cartes prises s'additionnent.",
     "Blitz Pile": "Pile Blitz",
-    "Demon Pile": "Pile démon"
+    "Demon Pile": "Pile démon",
+    "Times Through the List": "Passages de la liste",
+    "How often the whole list of Deals is played.": "Combien de fois on joue la liste entière des donnes.",
+    "Number of Deals in a Match.": "Nombre de donnes du match."
   }
 }

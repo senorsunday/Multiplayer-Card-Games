@@ -252,7 +252,28 @@
     "offloadOnOpponentPile": "Carregar o rival",
     "exposingEnabled": "Expor",
     "dealerChooses": "Escolher o contrato",
-    "acePowers": "Poderes do ás e da carta baixa"
+    "acePowers": "Poderes do ás e da carta baixa",
+    "whoGuesses": "Quem procura o ladrão",
+    "marchBonus": "Capote",
+    "handBonuses": "Prêmios da mão",
+    "tendidoEnabled": "Tendido",
+    "cardsOverShare": "Contar cartas além da parte igual",
+    "dwarfDoubles": "O Anão paga em dobro",
+    "grandOpera": "Grande ópera",
+    "turnedPaysDealer": "A carta virada paga a quem dá",
+    "squareScoring": "Valores das linhas",
+    "mustTouch": "As cartas devem se tocar",
+    "pairsCount": "Pares contam",
+    "pounceEnabled": "Agarrar a quarta",
+    "shortCardScoring": "Pagar as cartas que faltam",
+    "openThreeCards": "Três cartas na mesa",
+    "salamiBonus": "Salami",
+    "laterTieWins": "O grupo seguinte ganha os empates",
+    "twoInARow": "Dois grupos seguidos",
+    "minimumTotal": "Soma mínima dos lances",
+    "highBidsDouble": "Lances altos valem o dobro",
+    "oteaEnabled": "Otea",
+    "lowScoreDouble": "Poucos pontos pagam em dobro"
   },
   "descriptions": {
     "trumpMode": "Como o naipe de trunfo é definido em cada mão.",
@@ -507,7 +528,28 @@
     "offloadOnOpponentPile": "Você pode pôr uma carta de valor vizinho no descarte do rival.",
     "exposingEnabled": "Quem tiver o rei de copas ou uma dama pode mostrá-la antes do jogo para dobrá-la.",
     "dealerChooses": "Cada um escolhe a ordem dos seus contratos. Não: todos seguem a mesma ordem fixa.",
-    "acePowers": "Na mesa de Rentz, um ás dá outra vez e a menor carta faz o próximo perder a vez."
+    "acePowers": "Na mesa de Rentz, um ás dá outra vez e a menor carta faz o próximo perder a vez.",
+    "whoGuesses": "O papel que se mostra e precisa apontar o ladrão.",
+    "marchBonus": "Ganhar todas as vazas de uma mão dá 50 e custa 30 a cada um dos outros.",
+    "handBonuses": "Mostre três cartas que somem no máximo nove por 3 escovas, ou três iguais por 10. O 7 de Taças vale por qualquer carta.",
+    "tendidoEnabled": "Quem dá as cartas pontua pelas baixas no lugar certo e pelas iguais entre as quatro primeiras da mesa.",
+    "cardsOverShare": "O monte maior pontua as cartas além de uma parte igual, em vez da vantagem sobre o segundo.",
+    "dwarfDoubles": "Quem terminar com o 7 de Ouros na mão paga ao vencedor duas vezes.",
+    "grandOpera": "Quem termina logo na primeira vez leva também todas as casas do tabuleiro.",
+    "turnedPaysDealer": "Se a carta virada for uma honra, quem deu as cartas leva o pote dela.",
+    "squareScoring": "Os valores americanos seguem as chances do pôquer; os ingleses, a dificuldade de montar a linha no quadrado.",
+    "mustTouch": "Cada carta nova deve ficar ao lado de outra já colocada, inclusive na diagonal.",
+    "pairsCount": "Um par vence qualquer mão contada só por pontos.",
+    "pounceEnabled": "Com uma trinca você pode pegar a quarta carta da mesa e ganhar na hora.",
+    "shortCardScoring": "Os outros pagam ao vencedor um ponto por carta que falte ao seu naipe mais longo para chegar a sete.",
+    "openThreeCards": "Em vez de comprar, troque uma carta ou as três com uma mão aberta na mesa (Bastard Brag).",
+    "salamiBonus": "Ganhar os três grupos paga em dobro.",
+    "laterTieWins": "De dois grupos iguais, ganha o mostrado depois. Sem esta regra ninguém ganha.",
+    "twoInARow": "Os dois grupos que ganham a mão devem vir em sequência.",
+    "minimumTotal": "Se os quatro lances somarem menos, as cartas são dadas de novo.",
+    "highBidsDouble": "Lances de sete ou mais ganham ou perdem o dobro.",
+    "oteaEnabled": "Antes de virar o trunfo, os adversários de quem dá podem mostrar uma carta; se o naipe acertar, ela é trocada pela carta virada.",
+    "lowScoreDouble": "O vencedor marca 2 se um perdedor fez menos de 10 pontos por jogador."
   },
   "groupTitles": {
     "betting": "Apostas e regras de mão",
@@ -605,7 +647,11 @@
     "SVARA": "Svara",
     "SPLIT": "Divisão",
     "MIDDLE": "Meio",
-    "LOWEST": "A menor"
+    "LOWEST": "A menor",
+    "SIPAHI": "Sipahi (soldado)",
+    "MANTRI": "Mantri (ministro)",
+    "AMERICAN": "Americanos",
+    "ENGLISH": "Ingleses"
   },
   "keyOptionLabels": {
     "cribbageTarget": {
@@ -916,6 +962,9 @@
     "Cards each Player starts with.": "Cartas com que cada jogador começa.",
     "Rounds whose captured cards are added up.": "Rodadas cujas cartas capturadas são somadas.",
     "Blitz Pile": "Monte Blitz",
-    "Demon Pile": "Monte demônio"
+    "Demon Pile": "Monte demônio",
+    "Times Through the List": "Voltas pela lista",
+    "How often the whole list of Deals is played.": "Quantas vezes se joga a lista inteira de mãos.",
+    "Number of Deals in a Match.": "Número de mãos da partida."
   }
 }

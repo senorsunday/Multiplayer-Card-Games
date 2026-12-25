@@ -1,6 +1,6 @@
 {
   "locale": "de",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {
       "Easy": "Einfach",
@@ -58,6 +58,23 @@
         "Blatt & Austeilen",
         "Zugablauf",
         "Kernmechanik (Ablegen & Klettern)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "Das Kaffeehausspiel aus Tansania: Die Sieben ist fast so gut wie das Ass, niemand muss bedienen, und auf die Trumpffarbe darf man wetten.",
+      "objective": "Die meisten der 120 Kartenpunkte einer Runde und insgesamt fünf Siegpunkte holen.",
+      "turnFlow": "Bevor Trumpf aufgedeckt wird, dürfen die Gegner des Gebers eine Karte zeigen; stimmt die Farbe, wird sie gegen die aufgedeckte getauscht. Jede Karte ist erlaubt. Der höchste Trumpf oder die höchste Karte der angespielten Farbe gewinnt, danach ziehen alle nach.",
+      "scoringSummary": "Ass 11, Sieben 10, König 4, Bube 3, Dame 2. Die höchste Summe bringt einen Punkt, oder zwei, wenn ein Verlierer unter zehn Punkten je Spieler bleibt.",
+      "setupDetail": "36 Karten ohne 2, 8, 9 und 10. Jeder bekommt fünf, eine liegt als Trumpf offen unter dem Stapel.",
+      "history": "Albastini gehört zur Familie von Bisca und Briscola; wie in Portugal steht die Sieben an zweiter Stelle.",
+      "funFact": "Fängt man die Sieben mit dem Ass derselben Farbe, heißt das Ndoa, Hochzeit.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Stichspiele)",
         "Wertung & Rundenende",
         "Strategietipps"
       ]
@@ -963,6 +980,23 @@
         "Tempo-Tipps"
       ]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "Die lebhaftere Scopa aus Genua: auch mit fünfzehn nehmen, mit dem Ass den Tisch leeren und mit einem guten Blatt klopfen.",
+      "objective": "Zuerst 51 Punkte erreichen oder in einer Runde alle Münzen gewinnen.",
+      "turnFlow": "Nimm eine gleiche Karte, Karten mit derselben Summe oder Karten, die mit deiner fünfzehn ergeben. Ein Ass nimmt alles, wenn kein anderes Ass liegt. Mit höchstens neun Punkten oder drei gleichen Karten zeigst du das Blatt vor dem ersten Zug und bekommst Extra-Scope.",
+      "scoringSummary": "Je ein Punkt für jede Scopa, die meisten Karten, die meisten Münzen, die Münz-7 und die Primiera. Ass, 2 und 3 der Münzen zählen 3 und mit den folgenden bis zu 6; König, Reiter und Bube der Münzen 5.",
+      "setupDetail": "40 italienische Karten, je drei auf die Hand und vier auf den Tisch. Ergibt der Tisch 15 oder 30, nimmt ihn der Geber und beginnt mit einer oder zwei Scope.",
+      "history": "Cirulla ist die Scopa Genuas: schneller und punktreicher als ihre italienischen Verwandten.",
+      "funFact": "Die Kelch-7, die für jede Karte steht, heißt Matta, die Verrückte.",
+      "tutorialStepTitles": [
+        "Tischaufbau",
+        "Karten fangen",
+        "Sweeps & Boni",
+        "Auswertung",
+        "Taktik-Tipps"
+      ]
+    },
     "classic-rummy-500": {
       "displayName": "Rommé 500",
       "summary": "Klassisches Sammel- und Ablegespiel rund um Sätze und Folgen.",
@@ -1046,6 +1080,23 @@
         "Sonderkarten",
         "Rundenende",
         "Tempo-Tipps"
+      ]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "Das Tauschspiel der viktorianischen Zeit: Karten mit einer wachsenden Reihe auf dem Tisch tauschen, bis zum zweiten Mal geklopft wird.",
+      "objective": "Nie das schlechteste Dreierblatt halten und als Letzter noch ein Leben haben.",
+      "turnFlow": "Tausche eine oder zwei Karten mit dem Tisch, einmal auch alle drei und sei dann fertig, oder klopfe. Jede Runde kommt eine Karte auf den Tisch. Die Runde endet mit dem zweiten Klopfen oder nach so vielen Zügen, wie Spieler dabei sind.",
+      "scoringSummary": "Ein Drilling schlägt eine Folge in einer Farbe, dann kommen Farbe, Paar und höchste Punktsumme. Das schlechteste Blatt verliert ein Leben; wer keines mehr hat, bekommt noch eine Chance.",
+      "setupDetail": "52 Karten, je drei für 3 bis 10 Spieler und drei für den Tisch. Bevor jemand schaut, darf der Geber sein ganzes Blatt ungesehen gegen den Tisch tauschen.",
+      "history": "Commerce kam aus Frankreich nach England und war hundert Jahre lang ein beliebtes Gesellschaftsspiel. Seine Idee lebt in Thirty-One und Stop the Bus weiter.",
+      "funFact": "In Jane Austens „Stolz und Vorurteil“ fragt Mrs Philips, ob ihre Nichten Vingt-un lieber mögen als Commerce.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Gedächtnis & Raster)",
+        "Wertung & Rundenende",
+        "Strategietipps"
       ]
     },
     "commodity-pit": {
@@ -1216,6 +1267,23 @@
         "Kernregel",
         "Wertung",
         "Tipps"
+      ]
+    },
+    "cribbage-squares": {
+      "displayName": "Cribbage-Quadrat",
+      "summary": "Sechzehn Karten, ein Quadrat aus vier mal vier und die Wertung von Cribbage: Jede Reihe und Spalte ist ein Blatt, die siebzehnte Karte zählt überall mit.",
+      "objective": "Mit den acht Cribbage-Blättern in Reihen und Spalten die meisten Punkte holen.",
+      "turnFlow": "Eine Karte wird aufgerufen, und alle legen sie in ihr eigenes Quadrat, neben eine liegende Karte, auch über Eck. Ist das Quadrat voll, wird der Starter aufgedeckt und zählt in jeder Reihe.",
+      "scoringSummary": "Jede Fünfzehn 2, Paar 2, Drilling 6, Vierling 12, Folgen einen Punkt je Karte, vier Karten einer Farbe 4 oder mit dem Starter 5, der Bube in der Farbe des Starters 1. Ist der Starter ein Bube, bekommen alle 2 dazu.",
+      "setupDetail": "52 Karten. Jeder hat ein leeres Quadrat aus vier Reihen und vier Spalten. Sechzehn Karten werden aufgerufen, die siebzehnte ist der Starter.",
+      "history": "Das Spiel überträgt die Wertung von Cribbage auf ein Quadrat aus sechzehn Karten. Bekannt ist es vor allem als Patience.",
+      "funFact": "Allein gespielt gelten 61 Punkte als Sieg, so viel wie eine kurze Partie Cribbage.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Gedächtnis & Raster)",
+        "Wertung & Rundenende",
+        "Strategietipps"
       ]
     },
     "cribbage-three-hand": {
@@ -1437,6 +1505,23 @@
         "Kernmechanik (Ablegen & Klettern)",
         "Wertung & Rundenende",
         "Strategietipps"
+      ]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "Das griechische Fischen: eine Summe ansagen, gegen Erhöhungen verteidigen und den Tisch für eine Xeri zu zehn Punkten leeren.",
+      "objective": "Zuerst 61 Punkte erreichen.",
+      "turnFlow": "Nimm gleiche Karten und Summen, sage eine Summe an, deren Karte du hältst, oder lege eine Karte ab. Ein Bild nimmt genau ein gleiches. Nach einer Ansage musst du deinen Stapel nehmen, bevor du etwas anderes tust, und die Gegner dürfen ihn erhöhen.",
+      "scoringSummary": "Meiste Karten 4, jedes Ass 1, Karo-10 2, Kreuz-2 1. Jede Xeri, also ein leer geräumter Tisch, zählt 10.",
+      "setupDetail": "52 Karten, je sechs und vier auf dem Tisch, für zwei Spieler oder zwei Paare. Sind die Hände leer, gibt es sechs neue.",
+      "history": "Diloti ist das beliebteste Fischspiel Griechenlands und eng mit Casino verwandt. Der Name kommt vom Ansagen.",
+      "funFact": "Xeri heißt auch ein einfacheres griechisches Spiel, verwandt mit dem türkischen Pişti.",
+      "tutorialStepTitles": [
+        "Tischaufbau",
+        "Karten fangen",
+        "Sweeps & Boni",
+        "Auswertung",
+        "Taktik-Tipps"
       ]
     },
     "doppelkopf": {
@@ -1737,6 +1822,23 @@
       "history": "Traditionelle Stichspiele-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Forty-Five (45s / Irish Trump) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck, je 5 Karten (3 dann 2, oder 2 dann 3) an 2–6 Spieler (klassisch 2-gegen-2-Teams) ausgeteilt; 1 Karte wird als Trumpf aufgedeckt.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Stichspiele)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
+    "forty-one": {
+      "displayName": "Einundvierzig (Syrisches Tarneeb)",
+      "summary": "Partner sagen einzeln an und zählen einzeln, Herz ist immer Trumpf, und niemand gewinnt, solange der Partner im Minus steht.",
+      "objective": "41 Punkte erreichen, während dein Partner über null steht.",
+      "turnFlow": "Jeder sagt einmal an, wie viele Stiche er gewinnt. Ergeben die Ansagen weniger als 11, wird neu gegeben. Farbe bedienen; Herz ist Trumpf.",
+      "scoringSummary": "Eine erfüllte Ansage bringt ihren Wert, eine verfehlte kostet ihn. Ansagen ab sieben zählen doppelt.",
+      "setupDetail": "52 Karten, je 13 für 4 Spieler in zwei Paaren. Herz ist immer Trumpf.",
+      "history": "Das Spiel ist in Syrien neben dem Tarneeb für Paare verbreitet. Partner helfen einander, aber jeder führt sein eigenes Konto.",
+      "funFact": "Im Libanon gibt es ein nah verwandtes Spiel namens Vierhundert.",
       "tutorialStepTitles": [
         "Blatt & Austeilen",
         "Zugablauf",
@@ -2187,6 +2289,23 @@
         "Strategietipps"
       ]
     },
+    "irish-snap": {
+      "displayName": "Irish Snap",
+      "summary": "Aufdecken und zählen: Passt die Karte zur genannten Zahl, schlagen alle zu, und die letzte Hand nimmt den Stapel.",
+      "objective": "Nicht als Letzter noch Karten haben.",
+      "turnFlow": "Decke reihum deine oberste Karte auf und sage die nächste Zahl: Ass, 2, 3 bis König, dann wieder Ass. Stimmen Karte und Zahl überein, schlagen alle auf den Stapel.",
+      "scoringSummary": "Die letzte Hand nimmt den Stapel, ebenso, wer umsonst schlägt. Danach beginnt die Zählung wieder beim Ass. Wer als Einziger noch Karten hat, verliert. In längeren Matches kostet jede Niederlage einen Punkt.",
+      "setupDetail": "52 Karten, möglichst gleichmäßig verdeckt verteilt. Niemand schaut in seine Karten.",
+      "history": "Irish Snap verbindet das Zuschlagen von Snap mit einer Zählung, die alle laut mitsprechen.",
+      "funFact": "Es ist eines der wenigen Kartenspiele, bei denen Wegschauen helfen kann.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Reaktion & Krieg)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Klassisches Poker & Wetten-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
@@ -2289,6 +2408,23 @@
         "Strategietipps"
       ]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "Ein Familienabend in fünf Runden: keine Stiche, keine Herzen, keine Damen, kein Herzkönig, und zum Schluss Domino, um alles zurückzuholen.",
+      "objective": "Nach den fünf Runden die höchste Summe haben.",
+      "turnFlow": "Farbe bedienen, es gibt keinen Trumpf. In den ersten vier Runden gibt es jeweils etwas zu vermeiden. In der fünften beginnt der Kreuzbube: Lege einen Buben oder eine Karte an die Nachbarkarte ihrer Farbe an, oder passe.",
+      "scoringSummary": "Stiche und Herzen kosten je 5, Damen je 10, der Herzkönig 40. Alle Stiche einer Runde bringen 50 und kosten die anderen je 30. Beim Domino bekommen die ersten drei 100, 50 und 10.",
+      "setupDetail": "32 Karten von 7 bis Ass, je 8 für 4 Spieler. Die fünf Runden kommen immer in derselben Reihenfolge.",
+      "history": "Kein Stich gehört zur selben Gruppe wie Barbu, Herzeln und Lorum: eine feste Liste von Runden, in denen man jedes Mal etwas anderes vermeiden muss.",
+      "funFact": "Der Herzkönig heißt in manchen Runden Max, die vierte Runde also schlicht „kein Max“.",
+      "tutorialStepTitles": [
+        "Deck & Aufbau",
+        "Reizen & Trumpf",
+        "Bedienen & Stechen",
+        "Wertung",
+        "Strategie-Tipps"
+      ]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Klassisches Bluff & Gesellschaft-Spiel (Weltweit) für 4–8 Spieler mit french_52 nach traditionellen Tischregeln.",
@@ -2387,6 +2523,23 @@
         "Blatt & Austeilen",
         "Zugablauf",
         "Kernmechanik (Anlegen & Cribbage)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
+    "kitti": {
+      "displayName": "Kitti (Neun-Karten-Duell)",
+      "summary": "Das Festspiel aus Nepal und Nordindien: Teile neun Karten in drei Sätze und gewinne zwei der drei Vergleiche.",
+      "objective": "Zwei der drei Sätze gewinnen.",
+      "turnFlow": "Ordne deine neun Karten zu drei Sätzen mit je drei Karten, den besten zuerst. Dann zeigen alle den ersten, den zweiten und den dritten Satz, und jedes Mal gewinnt der beste.",
+      "scoringSummary": "Drilling, Folge in einer Farbe, Folge, Farbe, Paar, höchste Karte. Zwei Sätze bringen einen Punkt, drei Sätze zwei. Gewinnt niemand zwei, ist es Kitti und die nächste Runde zählt einen Punkt mehr. Fünf Punkte gewinnen das Match.",
+      "setupDetail": "52 Karten, je neun für 2 bis 5 Spieler, geordnet zu drei Sätzen, den stärksten zuerst.",
+      "history": "Kitti wird zu den großen Herbstfesten gespielt, Dashain und Tihar in Nepal und Diwali in Indien. Die Blätter sind die von Teen Patti, aber gesetzt wird nicht.",
+      "funFact": "Alle drei Sätze zu gewinnen heißt Salami.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Poker & Wetten)",
         "Wertung & Rundenende",
         "Strategietipps"
       ]
@@ -2697,6 +2850,23 @@
         "Strategietipps"
       ]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "Ungarns Abend der sieben Spiele: Jeder Geber gibt die ganze Liste, von Herzen und Damen bis zum Schnellzug und zum Lórum.",
+      "objective": "In 28 Runden, sieben von jedem Geber, die meisten Punkte holen.",
+      "turnFlow": "Herzen, Damen und Kein Stich sind Stichspiele ohne Trumpf. Bei den Vierlingen folgen die nächsthöheren Karten der Farbe von selbst, beim Schnellzug spielst du den nächsten Rang oder passt. Dann will niemand den Herzkönig, und im Lórum werden alle Farben ab der ersten Karte hochgelegt.",
+      "scoringSummary": "Strafen gehen an alle, die sauber geblieben sind, sonst in den Topf. Wer alles nimmt, wird von den anderen bezahlt. In den Wettlaufspielen bekommt der Erste einen Punkt je Restkarte, im Lórum auch den Topf.",
+      "setupDetail": "32 Karten von 7 bis Ass, je 8 für 4 Spieler. Ein Geber gibt alle sieben Spiele, dann wechselt er.",
+      "history": "Lórum ist die ungarische Form des Spiels, das auf dem Balkan Lora und in Rumänien Rentz heißt. Gespielt wird mit deutschen Farben, die dieser Tisch als die üblichen vier Farben zeigt.",
+      "funFact": "Das sechste Spiel heißt der haarige Affe. Der Affe ist der Herzkönig.",
+      "tutorialStepTitles": [
+        "Deck & Aufbau",
+        "Reizen & Trumpf",
+        "Bedienen & Stechen",
+        "Wertung",
+        "Strategie-Tipps"
+      ]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "Klassisches Ablegen & Klettern-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
@@ -2986,6 +3156,23 @@
         "Strategietipps"
       ]
     },
+    "my-ship-sails": {
+      "displayName": "Mein Schiff segelt",
+      "summary": "Das sanfteste Weitergabespiel: Sammle vor allen anderen sieben Karten einer Farbe.",
+      "objective": "Als Erster sieben Karten derselben Farbe halten.",
+      "turnFlow": "Alle wählen eine Karte, die sie nicht brauchen, und geben sie gleichzeitig nach links weiter. Schau dir die neue an und wähle wieder.",
+      "scoringSummary": "Das erste volle Blatt gewinnt die Runde; sind zwei zugleich fertig, entscheiden die höheren Karten. Fünf gewonnene Runden sind ein Match.",
+      "setupDetail": "52 Karten, je sieben. Die übrigen werden nicht gebraucht.",
+      "history": "My Ship Sails ist ein Kinderspiel aus der Familie von Pig und Spoons. Der Ruf „Mein Schiff segelt!“ beendet die Runde.",
+      "funFact": "Man muss dafür weder rechnen noch lesen noch auf den eigenen Zug warten.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Gedächtnis & Raster)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
@@ -3069,6 +3256,23 @@
         "Kernmechanik (Stichspiele)",
         "Wertung & Rundenende",
         "Strategietipps"
+      ]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "Der elisabethanische Vorfahr von Cribbage: je drei Karten, kein Crib und ein kurzer Wettlauf bis einunddreißig.",
+      "objective": "Zuerst 31 Punkte stecken, egal in wie vielen Runden.",
+      "turnFlow": "Jeder hat drei Karten, eine wird aufgedeckt. Beide Blätter werden mit ihr gezählt, das des Nichtgebers zuerst. Dann spielt ihr abwechselnd Karten bis höchstens 31 und punktet mit dem, was jede Karte mit den vorigen ergibt.",
+      "scoringSummary": "Fünfzehn 2, fünfundzwanzig und einunddreißig ein Punkt je Karte, Paar 2, Drilling 6, Vierling 12, Dreierfolge 2, Viererfolge 4, längere ein Punkt je Karte, ab drei Karten einer Farbe ein Punkt je Karte. Die letzte Karte zählt 1, bei genau 31 zählt sie 2.",
+      "setupDetail": "52 Karten, zwei Spieler, je drei Karten. Die nächste liegt offen und gehört zu beiden Blättern.",
+      "history": "Noddy wurde zu Shakespeares Zeit gespielt. Die Regeln folgen der Beschreibung des Naturforschers Francis Willughby aus den 1660er-Jahren.",
+      "funFact": "Der Trumpfbube heißt Knave Noddy und zählt einen Punkt, wie noch heute in Cribbage.",
+      "tutorialStepTitles": [
+        "Startkarten",
+        "Erlaubte Züge",
+        "Sonderkarten",
+        "Rundenende",
+        "Tempo-Tipps"
       ]
     },
     "ochko-twenty-one": {
@@ -3547,6 +3751,40 @@
         "Strategietipps"
       ]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Fast sechshundert Jahre alt und drei Spiele in einem: Bilder kassieren, auf den besten Satz setzen und als Erster alle Karten loswerden.",
+      "objective": "Aus den neun Töpfen und von den anderen die meisten Chips gewinnen.",
+      "turnFlow": "Die aufgedeckte Karte bestimmt die Zahlfarbe; ihre Bilder, die Mariage und die Sequenz kassieren ihre Töpfe. Dann setzt du auf den besten Satz oder steigst aus. Zuletzt werden Karten einer Farbe aufwärts gelegt: Wer die nächste hat, legt sie, und wer zuletzt gelegt hat, spielt neu aus.",
+      "scoringSummary": "Alle legen in jeden Topf einen Chip. Der beste Satz gewinnt die Einsätze und den Poch-Topf. Wer zuerst fertig ist, bekommt die Mitte und einen Chip je Karte der anderen. Nicht gewonnene Töpfe bleiben stehen.",
+      "setupDetail": "32 Karten von 7 bis Ass, dazu ein Chip von jedem in jeden der neun Töpfe. Alle Karten werden verteilt, die letzte wird aufgedeckt und bestimmt die Zahlfarbe.",
+      "history": "Poch ist eines der ältesten Kartenspiele, die noch gespielt werden. Sein mittlerer Teil, in dem geblufft wird, gehört zu den Vorfahren des Pokers.",
+      "funFact": "„Ich poche“ heißt „ich klopfe“, und so kündigt man einen Einsatz an.",
+      "tutorialStepTitles": [
+        "Startkarten",
+        "Erlaubte Züge",
+        "Sonderkarten",
+        "Rundenende",
+        "Tempo-Tipps"
+      ]
+    },
+    "poker-squares": {
+      "displayName": "Poker-Quadrat",
+      "summary": "Alle bekommen dieselben 25 Karten, eine nach der anderen, und bauen daraus das beste Quadrat aus fünf mal fünf Karten.",
+      "objective": "Mit den zehn Pokerblättern in Reihen und Spalten die meisten Punkte holen.",
+      "turnFlow": "Eine Karte wird aufgerufen. Alle legen sie auf einen freien Platz im eigenen Quadrat, wo sie liegen bleibt. So geht es weiter, bis alle 25 Plätze voll sind.",
+      "scoringSummary": "Royal Flush 100, Straight Flush 75, Vierling 50, Full House 25, Flush 20, Straße 15, Drilling 10, zwei Paare 5, ein Paar 2. Eine Hausregel schaltet auf die englischen Werte um.",
+      "setupDetail": "52 Karten. Jeder hat ein leeres Quadrat aus fünf Reihen und fünf Spalten. Für alle werden dieselben 25 Karten aufgerufen.",
+      "history": "Das Spiel begann als Patience. Als Wettkampf entscheidet nur das Legen, denn alle bekommen dieselben Karten in derselben Reihenfolge.",
+      "funFact": "Die englischen Werte zeigen, wie schwer ein Blatt im Quadrat zu bauen ist. Deshalb schlägt dort die Straße den Flush.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Gedächtnis & Raster)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 2 Spieler mit stripped_32 nach traditionellen Tischregeln.",
@@ -3579,6 +3817,23 @@
         "Kernmechanik (Anlegen & Cribbage)",
         "Wertung & Rundenende",
         "Strategietipps"
+      ]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Schnelles mexikanisches Fischen, bei dem jeder Treffer sofort zählt: Schlage die eben gespielte Karte, rechne mit dem Gegenschlag und gewinne mit der vierten sofort.",
+      "objective": "Zuerst 61 Punkte erreichen, auch mitten in einer Runde.",
+      "turnFlow": "Nimm eine gleiche Karte vom Tisch und dazu die lückenlose Folge darüber. Triffst du die eben gespielte Karte, ist es ein Porrazo. Ass, 2, 3 oder 4 als erste, zweite, dritte oder vierte Karte auf dem Tisch zählen ihren eigenen Wert.",
+      "scoringSummary": "Porrazos, Paare auf der Hand und leer geräumte Tische zählen bei Königen 4, Damen 3, Buben 2, sonst 1, drei gleiche das Dreifache. Ein Gegenschlag holt die Punkte zurück und verdreifacht sie, die vierte gleiche Karte gewinnt das Match. Der größere Stapel zählt seinen Vorsprung.",
+      "setupDetail": "52 Karten. Je drei auf einmal und einmal vier auf den Tisch, die für den Geber schon zählen, wenn niedrige Karten auf ihrem Platz liegen.",
+      "history": "Porrazo, „der Schlag“, ist mit Caída und dem Cuarenta aus Ecuador verwandt.",
+      "funFact": "San Benito, die vierte gleiche Karte in Folge, gewinnt das Match bei jedem Punktestand.",
+      "tutorialStepTitles": [
+        "Tischaufbau",
+        "Karten fangen",
+        "Sweeps & Boni",
+        "Auswertung",
+        "Taktik-Tipps"
       ]
     },
     "preferans": {
@@ -3679,6 +3934,23 @@
         "Blatt & Austeilen",
         "Zugablauf",
         "Kernmechanik (Reaktion & Krieg)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "Der indische Klassenzimmer-Klassiker mit König, Minister, Dieb und Soldat: Der Soldat zeigt sich und muss den Dieb finden.",
+      "objective": "Nach zehn Runden die meisten Punkte haben.",
+      "turnFlow": "Jeder zieht eine Rolle. Raja und Sipahi zeigen ihre. Die anderen sagen, wer sie sind, ehrlich oder nicht, und der Sipahi zeigt auf den, den er für den Chor hält.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor nichts; mit mehr Spielern eine Rani mit 900 und ein Dorfbewohner mit 300. Irrt sich der Sipahi, bekommt der Chor seine Punkte.",
+      "setupDetail": "Eine Rollenkarte für jeden: Raja, Mantri, Sipahi und Chor, zu fünft mit Rani, zu sechst mit Dorfbewohner.",
+      "history": "Das Spiel ist in ganz Südasien verbreitet und wird mit gefalteten Zetteln gespielt. An diesem Tisch ersetzen Karten die Zettel.",
+      "funFact": "Eigentlich braucht es gar keine Karten, nur vier Stück Papier.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Bluff & Gesellschaft)",
         "Wertung & Rundenende",
         "Strategietipps"
       ]
@@ -3817,6 +4089,23 @@
         "Kernmechanik (Fischen & Rauben)",
         "Wertung & Rundenende",
         "Strategietipps"
+      ]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Sechs schnelle Runden mit Stachel: Strafen verdoppeln sich, sobald jemand sauber bleibt, und alles zu nehmen ist ein Triumph.",
+      "objective": "In den sechs Runden die wenigsten Strafpunkte sammeln.",
+      "turnFlow": "Meide Stiche, dann Herzen, dann Buben, dann den Herzkönig; Farbe bedienen, kein Trumpf. Danach zählt ihr Karten zusammen, ohne selbst 25, 50 oder 100 zu überschreiten. Zuletzt werden die Farben von den Buben aus angelegt.",
+      "scoringSummary": "Stiche und Herzen kosten je 1, Buben 2, doppelt, wenn jemand keine genommen hat. Alle zu nehmen bringt stattdessen 8 Punkte. Der Herzkönig kostet 8, das Überschreiten von 25, 50 und 100 kostet 1, 2 und 5, und wer beim Anlegen zuletzt Karten hat, zahlt 8.",
+      "setupDetail": "32 Karten für vier. Zu dritt ohne Siebenen und Achten, zu fünft und sechst mit Sechsen. Alle Karten werden verteilt.",
+      "history": "Rosbiratschka ist ein deutschsprachiges Strafspiel aus sechs kurzen Runden; die letzte, das Anlegen von den Buben aus, gibt ihm den Namen.",
+      "funFact": "Sauber bleiben schadet den anderen doppelt.",
+      "tutorialStepTitles": [
+        "Deck & Aufbau",
+        "Reizen & Trumpf",
+        "Bedienen & Stechen",
+        "Wertung",
+        "Strategie-Tipps"
       ]
     },
     "royal-casino": {
@@ -4584,6 +4873,23 @@
         "Strategietipps"
       ]
     },
+    "stop-the-bus": {
+      "displayName": "Stop the Bus",
+      "summary": "Kneipenklassiker mit drei Karten und drei Leben: Verbessere dein Brag-Blatt und halte den Bus an, bevor die anderen aufholen.",
+      "objective": "Als Letzter ein Leben haben, indem du nie das schlechteste Blatt hältst.",
+      "turnFlow": "Ziehe vom Stapel oder nimm die Ablage, dann wirf eine Karte ab. Statt zu ziehen, darfst du den Bus anhalten: Alle anderen sind noch einmal dran, dann wird verglichen.",
+      "scoringSummary": "Drilling (Dreien ganz oben), Folge in einer Farbe, Folge (Ass-2-3 ganz oben), Farbe, Paar, höchste Karte. Das schlechteste Blatt verliert ein Leben; wer keines mehr hat, bekommt noch eine Chance.",
+      "setupDetail": "52 Karten, je drei Karten und drei Leben. Der Rest ist der Stapel, seine oberste Karte beginnt die Ablage.",
+      "history": "Das Spiel verbindet die Blätter des britischen Brag mit dem Ziehen und Abwerfen von Rommé. Gespielt wird es in Pubs, auf Klassenfahrten und eben in Bussen.",
+      "funFact": "Drei Dreien sind das beste Blatt, besser als drei Asse.",
+      "tutorialStepTitles": [
+        "Blatt & Austeilen",
+        "Zugablauf",
+        "Kernmechanik (Gedächtnis & Raster)",
+        "Wertung & Rundenende",
+        "Strategietipps"
+      ]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Klassisches Stichspiele-Spiel (Mittelmeer) für 4 Spieler mit latin_40 nach traditionellen Tischregeln.",
@@ -5262,6 +5568,23 @@
         "Kernmechanik (Ablegen & Klettern)",
         "Wertung & Rundenende",
         "Strategietipps"
+      ]
+    },
+    "yellow-dwarf": {
+      "displayName": "Gelber Zwerg (Nain Jaune)",
+      "summary": "Frankreichs Familienbrettspiel: Lege Karten aufwärts, ohne auf Farben zu achten, und räume die Felder der fünf besonderen Karten ab, in der Mitte der Zwerg mit der Karo-7.",
+      "objective": "Die meisten Spielmarken gewinnen: die Hand leeren und die besonderen Karten spielen, solange ihre Felder voll sind.",
+      "turnFlow": "Spiele eine beliebige Karte und lege aufwärts weiter, egal in welcher Farbe, solange du kannst. Dann macht der Nächste weiter, der es kann; kann es niemand, beginnst du neu. Ein König bekommt eine Marke von allen und lässt dich neu beginnen.",
+      "scoringSummary": "Karo-10, Kreuzbube, Pikdame, Herzkönig und Karo-7 räumen beim Ausspielen ihr Feld ab. Wer zuerst fertig ist, bekommt jeden Punkt aus den anderen Händen. Wer eine besondere Karte behält, verdoppelt ihr Feld auf eigene Kosten.",
+      "setupDetail": "52 Karten für 3 bis 8 Spieler, von 15 Karten zu dritt bis 6 zu acht. Einige bleiben übrig. Jeder zahlt 15 Marken in die fünf Felder.",
+      "history": "Nain Jaune entstand um 1760 in Lothringen und wird in Frankreich bis heute als Familienspiel im Holzkasten verkauft.",
+      "funFact": "Das Spiel hieß früher auch Lindor.",
+      "tutorialStepTitles": [
+        "Startkarten",
+        "Erlaubte Züge",
+        "Sonderkarten",
+        "Rundenende",
+        "Tempo-Tipps"
       ]
     },
     "zetema": {

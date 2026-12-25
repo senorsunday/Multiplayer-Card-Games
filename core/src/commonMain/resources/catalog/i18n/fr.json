@@ -1,6 +1,6 @@
 {
   "locale": "fr",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {
       "Easy": "Facile",
@@ -58,6 +58,23 @@
         "Jeu et distribution",
         "Déroulement d'un tour",
         "Mécanique clé (Défausse et escalade)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "Le jeu des cafés de Tanzanie : un Sept presque aussi fort que l'As, aucune obligation de fournir et un pari sur l'atout.",
+      "objective": "Gagner la plupart des 120 points de la donne, et cinq points de jeu en tout.",
+      "turnFlow": "Avant la retourne, les adversaires du donneur peuvent montrer une carte ; la bonne couleur l'échange contre la carte retournée. Jouez ce que vous voulez : le plus fort atout ou la plus forte carte de la couleur demandée gagne, puis chacun pioche.",
+      "scoringSummary": "As 11, Sept 10, Roi 4, Valet 3, Dame 2. Le meilleur total marque un point, ou deux si un perdant reste sous dix points par joueur.",
+      "setupDetail": "36 cartes, sans 2, 8, 9 ni 10. Cinq chacun, et une retournée comme atout sous le talon.",
+      "history": "Albastini est de la famille de la Bisca et de la Briscola, avec le Sept en deuxième place comme au Portugal.",
+      "funFact": "Prendre le Sept avec l'As de sa couleur s'appelle ndoa, un mariage.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Jeux de plis)",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -963,6 +980,23 @@
         "Astuces tactiques"
       ]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "La Scopa plus vive de Gênes : on prend aussi à quinze, l'As balaie la table et une main chanceuse rapporte.",
+      "objective": "Atteindre 51 points le premier, ou gagner tous les Deniers dans une donne.",
+      "turnFlow": "Prenez une carte égale, des cartes qui font votre valeur ou qui font quinze avec elle. Un As prend tout s'il n'y a pas d'autre As. Avec trois cartes de neuf points au plus, ou trois pareilles, montrez votre main avant de jouer pour des balais en plus.",
+      "scoringSummary": "Un point par balai, pour le plus de cartes, le plus de Deniers, le 7 de Deniers et la primiera. As, 2 et 3 de Deniers valent 3 et jusqu'à 6 avec les suivants ; Roi, Cavalier et Valet de Deniers, 5.",
+      "setupDetail": "40 cartes italiennes, trois chacun et quatre sur la table. Si la table fait 15 ou 30, le donneur la prend et commence avec un ou deux balais.",
+      "history": "La Cirulla est la Scopa de Gênes, plus rapide et plus riche en points que ses cousines italiennes.",
+      "funFact": "Le 7 de Coupes, qui remplace toute carte, s'appelle la matta, la folle.",
+      "tutorialStepTitles": [
+        "Mise en place",
+        "Captures sur table",
+        "Balayages et primes",
+        "Fin de donne",
+        "Conseils"
+      ]
+    },
     "classic-rummy-500": {
       "displayName": "Rami 500",
       "summary": "Classique jeu de pioche et de combinaisons (brelans et suites).",
@@ -1046,6 +1080,23 @@
         "Cartes spéciales",
         "Fin de manche",
         "Astuces tactiques"
+      ]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "Le jeu d'échange victorien : troquez des cartes avec une rangée qui grandit sur la table, jusqu'au deuxième coup frappé.",
+      "objective": "Ne jamais avoir la pire main de trois cartes et être le dernier en vie.",
+      "turnFlow": "À votre tour, échangez une ou deux cartes avec la table, échangez les trois une seule fois et arrêtez là, ou frappez. Une carte rejoint la table à chaque tour. La donne finit au deuxième coup ou après autant de tours que de joueurs.",
+      "scoringSummary": "Le brelan bat la suite dans la couleur, la couleur, la paire et le plus haut total. La pire main perd une vie ; sans vie, il reste une dernière chance.",
+      "setupDetail": "52 cartes, trois chacun pour 3 à 10 joueurs, et trois pour la table. Avant de regarder, le donneur peut échanger toute sa main contre celle de la table.",
+      "history": "Venu de France en Angleterre, le Commerce fut un jeu de salon favori pendant cent ans. Son idée survit dans le Trente et un et Stop the Bus.",
+      "funFact": "Dans Orgueil et Préjugés, Mrs Philips demande si ses nièces préfèrent le Vingt-et-un au Commerce.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Mémoire et grille)",
+        "Décompte des points",
+        "Conseils tactiques"
       ]
     },
     "commodity-pit": {
@@ -1216,6 +1267,23 @@
         "Mécanique clé",
         "Décompte",
         "Conseils"
+      ]
+    },
+    "cribbage-squares": {
+      "displayName": "Carré de Cribbage",
+      "summary": "Seize cartes, un carré de quatre sur quatre et le compte du Cribbage : chaque ligne et colonne est une main, et la dix-septième carte compte partout.",
+      "objective": "Marquer le plus avec les huit mains de Cribbage de vos lignes et colonnes.",
+      "turnFlow": "Une carte est appelée et chacun la pose dans son carré, à côté d'une carte déjà là, coins compris. Une fois le carré plein, la retourne compte dans chaque ligne.",
+      "scoringSummary": "Chaque quinze 2, paire 2, brelan 6, carré 12, suites un point par carte, quatre cartes d'une couleur 4, ou 5 avec la retourne, le Valet de sa couleur 1. Si la retourne est un Valet, tout le monde ajoute 2.",
+      "setupDetail": "52 cartes. Chacun a un carré vide de quatre lignes et quatre colonnes. Seize cartes sont appelées, la suivante est la retourne.",
+      "history": "Le jeu transpose le compte du Cribbage sur seize cartes. Il est surtout connu comme réussite.",
+      "funFact": "Joué seul, 61 points comptent comme une victoire.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Mémoire et grille)",
+        "Décompte des points",
+        "Conseils tactiques"
       ]
     },
     "cribbage-three-hand": {
@@ -1437,6 +1505,23 @@
         "Mécanique clé (Défausse et escalade)",
         "Décompte des points",
         "Conseils tactiques"
+      ]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "La pêche grecque la plus vive : déclarez un total, défendez-le contre les relances et videz la table pour une xeri à dix points.",
+      "objective": "Atteindre 61 points le premier.",
+      "turnFlow": "Prenez cartes égales et sommes, déclarez un total dont vous avez la carte, ou posez une carte. Une figure prend exactement une carte pareille. Après une déclaration, vous devez prendre votre tas avant toute autre chose, et les adversaires peuvent le relancer.",
+      "scoringSummary": "Le plus de cartes 4, chaque As 1, le 10 de Carreau 2, le 2 de Trèfle 1. Chaque xeri, une table vidée, vaut 10.",
+      "setupDetail": "52 cartes, six chacun et quatre sur la table, pour deux joueurs ou deux équipes. Mains vides, on redonne six cartes.",
+      "history": "Diloti est le jeu de pêche favori des Grecs, proche du Casino. Son nom vient de la déclaration.",
+      "funFact": "Xeri est aussi le nom d'un jeu grec plus simple, cousin du Pişti turc.",
+      "tutorialStepTitles": [
+        "Mise en place",
+        "Captures sur table",
+        "Balayages et primes",
+        "Fin de donne",
+        "Conseils"
       ]
     },
     "doppelkopf": {
@@ -1737,6 +1822,23 @@
       "history": "Variante classique de Jeux de plis issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Forty-Five (45s / Irish Trump), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes, 5 cartes distribuées chacun (3 puis 2, ou 2 puis 3) à 2 à 6 joueurs (classiquement en équipes 2 contre 2), en retournant 1 carte face visible pour l'atout.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Jeux de plis)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
+    "forty-one": {
+      "displayName": "Quarante et un (Tarneeb syrien)",
+      "summary": "Les partenaires annoncent et marquent chacun pour soi, Cœur est toujours atout, et nul ne gagne tant que l'autre est sous zéro.",
+      "objective": "Atteindre 41 points avec un partenaire au-dessus de zéro.",
+      "turnFlow": "Chacun annonce une fois combien de plis il gagnera. Si le total est inférieur à 11, on redonne. Il faut fournir ; Cœur est atout.",
+      "scoringSummary": "Une annonce tenue rapporte sa valeur, une annonce ratée la coûte. À partir de sept, elle compte double.",
+      "setupDetail": "52 cartes, 13 chacun pour 4 joueurs en deux équipes. Cœur est toujours atout.",
+      "history": "On y joue en Syrie à côté du Tarneeb par équipes. Les partenaires s'aident, mais chacun tient son propre compte.",
+      "funFact": "Au Liban, un proche parent s'appelle Quatre cents.",
       "tutorialStepTitles": [
         "Jeu et distribution",
         "Déroulement d'un tour",
@@ -2187,6 +2289,23 @@
         "Conseils tactiques"
       ]
     },
+    "irish-snap": {
+      "displayName": "Irish Snap",
+      "summary": "Retournez et comptez : quand la carte correspond au nombre annoncé, tout le monde tape, et le dernier prend la pile.",
+      "objective": "Ne pas être le dernier à avoir encore des cartes.",
+      "turnFlow": "À tour de rôle, retournez votre carte et annoncez le nombre suivant : As, 2, 3 jusqu'au Roi, puis de nouveau As. Si carte et nombre concordent, tous tapent la pile.",
+      "scoringSummary": "La dernière main prend la pile, tout comme celui qui tape pour rien, et le compte repart à l'As. Celui qui reste seul avec des cartes perd. Dans un match plus long, chaque défaite coûte un point.",
+      "setupDetail": "52 cartes distribuées faces cachées, aussi également que possible. Personne ne regarde les siennes.",
+      "history": "Irish Snap reprend la tape du Snap et y ajoute un compte dit à voix haute.",
+      "funFact": "C'est l'un des rares jeux de cartes où détourner les yeux peut aider.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Réflexes et Bataille)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Jeu traditionnel de Poker et mises (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
@@ -2289,6 +2408,23 @@
         "Conseils tactiques"
       ]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "Une soirée familiale allemande en cinq donnes : ni plis, ni Cœurs, ni Dames, ni Roi de Cœur, puis un domino pour tout regagner.",
+      "objective": "Avoir le plus haut total après les cinq donnes.",
+      "turnFlow": "Fournissez si possible ; pas d'atout. Les quatre premières donnes ont chacune quelque chose à éviter. Dans la cinquième, le Valet de Trèfle ouvre : posez un Valet ou une carte voisine de sa couleur, ou passez.",
+      "scoringSummary": "Plis et Cœurs coûtent 5, chaque Dame 10, le Roi de Cœur 40. Gagner tous les plis rapporte 50 et coûte 30 aux autres. Au domino, les trois premiers reçoivent 100, 50 et 10.",
+      "setupDetail": "32 cartes du 7 à l'As, 8 chacun pour 4 joueurs. Les cinq donnes viennent toujours dans le même ordre.",
+      "history": "Kein Stich, « aucun pli », est du même groupe que le Barbu, Herzeln et Lorum : une liste fixe de donnes à éviter.",
+      "funFact": "Certains surnomment le Roi de Cœur Max, et la quatrième donne « pas de Max ».",
+      "tutorialStepTitles": [
+        "Paquet et mise en place",
+        "Enchères et atout",
+        "Fournir et couper",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Jeu traditionnel de Bluff et ambiance (Monde) pour 4 à 8 joueurs avec french_52, fidèle aux règles de table.",
@@ -2387,6 +2523,23 @@
         "Jeu et distribution",
         "Déroulement d'un tour",
         "Mécanique clé (Placement et Cribbage)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
+    "kitti": {
+      "displayName": "Kitti (duel à neuf cartes)",
+      "summary": "Le jeu des fêtes du Népal et du nord de l'Inde : faites trois groupes de vos neuf cartes et gagnez deux des trois duels.",
+      "objective": "Gagner deux des trois groupes.",
+      "turnFlow": "Rangez vos neuf cartes en trois groupes de trois, le meilleur d'abord. Puis chacun montre le premier, le deuxième et le troisième, et le meilleur gagne chaque fois.",
+      "scoringSummary": "Brelan, suite dans la couleur, suite, couleur, paire, carte haute. Deux groupes rapportent un point, trois en rapportent deux. Si personne n'en gagne deux, c'est kitti et la donne suivante vaut un point de plus. Cinq points gagnent le match.",
+      "setupDetail": "52 cartes, neuf chacun pour 2 à 5 joueurs, en trois groupes de trois, le plus fort d'abord.",
+      "history": "On y joue aux grandes fêtes d'automne, Dashain et Tihar au Népal, Diwali en Inde. Les mains sont celles du Teen Patti, mais sans mises.",
+      "funFact": "Gagner les trois groupes s'appelle un salami.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Poker et mises)",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -2697,6 +2850,23 @@
         "Conseils tactiques"
       ]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "La soirée hongroise en sept jeux : chaque donneur distribue toute la liste, des Cœurs et des Dames au Train express et au Lórum.",
+      "objective": "Gagner le plus de points en 28 donnes, sept par donneur.",
+      "turnFlow": "Cœurs, Dames et Sans plis sont des jeux de plis sans atout. Aux Carrés, les cartes suivantes de la couleur sortent d'elles-mêmes ; au Train express, jouez le rang suivant ou passez. Puis personne ne veut du Roi de Cœur, et au Lórum chaque couleur monte depuis la première carte.",
+      "scoringSummary": "Les pénalités vont à ceux qui n'ont rien pris, sinon au pot. Qui prend tout est payé par les autres. Dans les courses, le premier marque un point par carte restante, et au Lórum aussi le pot.",
+      "setupDetail": "32 cartes du 7 à l'As, 8 chacun pour 4 joueurs. Un donneur donne les sept jeux, puis on change.",
+      "history": "C'est la version hongroise de Lora, dans les Balkans, et de Rentz, en Roumanie. On y joue avec les couleurs allemandes, montrées ici comme les quatre habituelles.",
+      "funFact": "Le sixième jeu s'appelle le Singe poilu. Le singe est le Roi de Cœur.",
+      "tutorialStepTitles": [
+        "Paquet et mise en place",
+        "Enchères et atout",
+        "Fournir et couper",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "Jeu traditionnel de Défausse et escalade (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
@@ -2986,6 +3156,23 @@
         "Conseils tactiques"
       ]
     },
+    "my-ship-sails": {
+      "displayName": "Mon navire vogue",
+      "summary": "Le plus doux des jeux de passe : réunissez sept cartes d'une couleur avant tout le monde.",
+      "objective": "Avoir le premier sept cartes de la même couleur.",
+      "turnFlow": "Chacun choisit une carte inutile et tous passent à gauche en même temps. Regardez la nouvelle et choisissez encore.",
+      "scoringSummary": "La première main complète gagne ; si deux le sont à la fois, les plus hautes cartes décident. Cinq donnes gagnées font un match.",
+      "setupDetail": "52 cartes, sept chacun. Les autres ne servent pas.",
+      "history": "C'est un jeu d'enfants de la famille de Pig et Spoons. Le cri « mon navire vogue ! » finit la donne.",
+      "funFact": "Il ne faut ni compter, ni lire, ni attendre son tour.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Mémoire et grille)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
@@ -3069,6 +3256,23 @@
         "Mécanique clé (Jeux de plis)",
         "Décompte des points",
         "Conseils tactiques"
+      ]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "L'ancêtre élisabéthain du Cribbage : trois cartes, pas de crib et une course courte jusqu'à trente et un.",
+      "objective": "Marquer 31 points le premier, en autant de donnes qu'il faut.",
+      "turnFlow": "Trois cartes chacun et une retournée. Les deux mains se comptent avec elle, celle du non-donneur d'abord. Puis on joue tour à tour sans dépasser 31, en marquant ce que chaque carte forme avec les précédentes.",
+      "scoringSummary": "Quinze 2, vingt-cinq et trente et un un point par carte, paire 2, brelan 6, carré 12, suite de trois 2, de quatre 4, plus longue un point par carte, trois cartes ou plus d'une couleur un point par carte. La dernière carte vaut 1, ou 2 à 31 pile.",
+      "setupDetail": "52 cartes, deux joueurs, trois chacun. La suivante est retournée et compte pour les deux.",
+      "history": "On y jouait dans l'Angleterre de Shakespeare. Les règles suivent la description de Francis Willughby, dans les années 1660.",
+      "funFact": "Le Valet d'atout s'appelle Knave Noddy et vaut un point, comme encore au Cribbage.",
+      "tutorialStepTitles": [
+        "Distribution",
+        "Coups autorisés",
+        "Cartes spéciales",
+        "Fin de manche",
+        "Astuces tactiques"
       ]
     },
     "ochko-twenty-one": {
@@ -3547,6 +3751,40 @@
         "Conseils tactiques"
       ]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Près de six cents ans et trois jeux en un : encaissez les honneurs, misez sur votre meilleur groupe, puis finissez vos cartes le premier.",
+      "objective": "Gagner le plus de jetons des neuf pots et des autres joueurs.",
+      "turnFlow": "La retourne fixe la couleur payante ; ses honneurs, le mariage et la séquence encaissent leurs pots. Misez ensuite sur votre groupe ou couchez-vous. Enfin, on joue une couleur en montant : qui a la suivante la pose, et le dernier à poser relance.",
+      "scoringSummary": "Chacun met un jeton dans chaque pot. Le meilleur groupe prend les mises et le pot de Poch. Le premier à finir prend le centre et un jeton par carte des autres. Les pots non gagnés restent.",
+      "setupDetail": "32 cartes du 7 à l'As, et un jeton de chacun dans les neuf pots. Tout est distribué sauf la dernière, retournée pour fixer la couleur payante.",
+      "history": "C'est l'un des plus anciens jeux de cartes encore joués. Sa partie centrale, où l'on bluffe, compte parmi les ancêtres du poker.",
+      "funFact": "« Ich poche » veut dire « je frappe » : c'est ainsi qu'on annonce une mise.",
+      "tutorialStepTitles": [
+        "Distribution",
+        "Coups autorisés",
+        "Cartes spéciales",
+        "Fin de manche",
+        "Astuces tactiques"
+      ]
+    },
+    "poker-squares": {
+      "displayName": "Carré de poker",
+      "summary": "Tout le monde reçoit les mêmes 25 cartes, une à une, et cherche à bâtir le meilleur carré de cinq sur cinq.",
+      "objective": "Marquer le plus avec les dix mains de poker de vos lignes et colonnes.",
+      "turnFlow": "Une carte est appelée. Chacun la pose sur une place libre de son carré, où elle reste, jusqu'à ce que les 25 places soient prises.",
+      "scoringSummary": "Quinte royale 100, quinte flush 75, carré 50, full 25, couleur 20, suite 15, brelan 10, deux paires 5, une paire 2. Une règle maison passe aux valeurs anglaises.",
+      "setupDetail": "52 cartes. Chacun a un carré vide de cinq lignes et cinq colonnes. Les mêmes 25 cartes sont appelées pour tous.",
+      "history": "D'abord une réussite, le jeu fait aussi un beau duel : mêmes cartes, même ordre, seul le placement décide.",
+      "funFact": "Les valeurs anglaises disent la difficulté dans le carré ; c'est pourquoi la suite y bat la couleur.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Mémoire et grille)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 2 joueurs avec stripped_32, fidèle aux règles de table.",
@@ -3579,6 +3817,23 @@
         "Mécanique clé (Placement et Cribbage)",
         "Décompte des points",
         "Conseils tactiques"
+      ]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Une pêche mexicaine rapide où chaque coup compte aussitôt : frappez la carte tout juste jouée, subissez la riposte et gagnez net avec la quatrième.",
+      "objective": "Atteindre 61 points le premier, même en pleine donne.",
+      "turnFlow": "Prenez une carte égale sur la table avec la suite continue au-dessus d'elle. Égaler la carte tout juste jouée est un porrazo. Un As, 2, 3 ou 4 posé en première, deuxième, troisième ou quatrième carte de la table vaut son propre chiffre.",
+      "scoringSummary": "Porrazos, paires en main et tables vidées valent 4 pour les Rois, 3 pour les Dames, 2 pour les Valets, 1 pour le reste ; trois pareilles, le triple. Une riposte reprend les points et les triple, et la quatrième carte égale gagne le match. Le plus gros tas marque son avance.",
+      "setupDetail": "52 cartes. Trois à la fois et, une seule fois, quatre pour la table, qui comptent déjà pour le donneur si les petites sont à leur place.",
+      "history": "Porrazo, « le coup », est cousin de Caída et du Cuarenta d'Équateur.",
+      "funFact": "Le san benito, quatrième carte égale d'affilée, gagne le match quel que soit le score.",
+      "tutorialStepTitles": [
+        "Mise en place",
+        "Captures sur table",
+        "Balayages et primes",
+        "Fin de donne",
+        "Conseils"
       ]
     },
     "preferans": {
@@ -3679,6 +3934,23 @@
         "Jeu et distribution",
         "Déroulement d'un tour",
         "Mécanique clé (Réflexes et Bataille)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "Le classique des écoles indiennes avec Roi, Ministre, Voleur et Soldat : le Soldat se montre et doit trouver le Voleur.",
+      "objective": "Avoir le plus de points après dix donnes.",
+      "turnFlow": "Chacun tire un rôle. Raja et Sipahi montrent le leur. Les autres disent qui ils sont, vrai ou faux, et le Sipahi désigne celui qu'il prend pour le Chor.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor rien ; à plus de joueurs, une Rani à 900 et un villageois à 300. Si le Sipahi se trompe, le Chor prend ses points.",
+      "setupDetail": "Une carte de rôle chacun : Raja, Mantri, Sipahi et Chor, plus une Rani à cinq et un villageois à six.",
+      "history": "On y joue dans toute l'Asie du Sud avec quatre papiers pliés. Ici, des cartes remplacent les papiers.",
+      "funFact": "Il ne faut en fait aucune carte, juste quatre bouts de papier.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Bluff et ambiance)",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -3815,6 +4087,23 @@
         "Jeu et distribution",
         "Déroulement d'un tour",
         "Mécanique clé (Pêche et captures)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Six donnes rapides et piquantes : les pénalités doublent dès que quelqu'un reste net, et tout prendre est un triomphe.",
+      "objective": "Réunir le moins de points de pénalité en six donnes.",
+      "turnFlow": "Évitez les plis, puis les Cœurs, les Valets et le Roi de Cœur, en fournissant, sans atout. Ensuite, additionnez des cartes sans être celui qui passe 25, 50 ou 100. Enfin, étalez les couleurs à partir des Valets.",
+      "scoringSummary": "Plis et Cœurs coûtent 1, Valets 2, le double si quelqu'un n'en a pris aucun. Tout prendre rapporte au contraire 8 points. Le Roi de Cœur coûte 8, passer 25, 50 et 100 coûte 1, 2 et 5, et le dernier à garder des cartes paie 8.",
+      "setupDetail": "32 cartes à quatre. À trois, sans Sept ni Huit ; à cinq et six, avec les Six. Tout est distribué.",
+      "history": "C'est un jeu de pénalités germanophone en six courtes donnes ; la dernière, à partir des Valets, lui donne son nom.",
+      "funFact": "Rester net fait deux fois plus mal aux autres.",
+      "tutorialStepTitles": [
+        "Paquet et mise en place",
+        "Enchères et atout",
+        "Fournir et couper",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -4584,6 +4873,23 @@
         "Conseils tactiques"
       ]
     },
+    "stop-the-bus": {
+      "displayName": "Stop the Bus",
+      "summary": "Le favori des pubs, trois cartes et trois vies : améliorez votre main de Brag et arrêtez le bus avant les autres.",
+      "objective": "Être le dernier en vie en n'ayant jamais la pire main.",
+      "turnFlow": "Piochez ou prenez la défausse, puis jetez une carte. Au lieu de piocher, vous pouvez arrêter le bus : les autres ont encore un tour, puis on compare.",
+      "scoringSummary": "Brelan (les Trois en tête), suite dans la couleur, suite (As-2-3 en tête), couleur, paire, carte haute. La pire main perd une vie ; sans vie, il reste une dernière chance.",
+      "setupDetail": "52 cartes, trois chacun et trois vies. Le reste forme le talon, dont la première carte ouvre la défausse.",
+      "history": "Le jeu marie les mains du Brag britannique à la pioche et à la défausse du rami. On y joue au pub, en voyage scolaire et dans le bus.",
+      "funFact": "Trois Trois sont la meilleure main, devant trois As.",
+      "tutorialStepTitles": [
+        "Jeu et distribution",
+        "Déroulement d'un tour",
+        "Mécanique clé (Mémoire et grille)",
+        "Décompte des points",
+        "Conseils tactiques"
+      ]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Jeu traditionnel de Jeux de plis (Méditerranée) pour 4 joueurs avec latin_40, fidèle aux règles de table.",
@@ -5262,6 +5568,23 @@
         "Mécanique clé (Défausse et escalade)",
         "Décompte des points",
         "Conseils tactiques"
+      ]
+    },
+    "yellow-dwarf": {
+      "displayName": "Nain jaune",
+      "summary": "Le jeu de société des familles françaises : montez vos cartes sans regarder les couleurs et raflez les cases des cinq honneurs.",
+      "objective": "Gagner le plus de jetons en vidant sa main et en jouant les honneurs quand leurs cases sont pleines.",
+      "turnFlow": "Jouez une carte et continuez en montant, quelle que soit la couleur, tant que vous pouvez. Puis le prochain qui le peut continue ; si personne ne peut, vous repartez. Un Roi rapporte un jeton de chacun et vous laisse repartir.",
+      "scoringSummary": "Le 10 de Carreau, le Valet de Trèfle, la Dame de Pique, le Roi de Cœur et le 7 de Carreau raflent leur case. Le premier à finir reçoit chaque point des autres mains. Un honneur gardé en main double sa case aux frais de son porteur.",
+      "setupDetail": "52 cartes pour 3 à 8 joueurs, de 15 chacun à trois à 6 à huit. Quelques-unes restent de côté. Chacun paie 15 jetons aux cinq cases.",
+      "history": "Le Nain jaune est apparu en Lorraine vers 1760 et se vend toujours en France dans sa boîte en bois.",
+      "funFact": "On l'appelait aussi Lindor.",
+      "tutorialStepTitles": [
+        "Distribution",
+        "Coups autorisés",
+        "Cartes spéciales",
+        "Fin de manche",
+        "Astuces tactiques"
       ]
     },
     "zetema": {

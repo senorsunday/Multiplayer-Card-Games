@@ -1,6 +1,6 @@
 {
   "locale": "it",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {
       "Easy": "Facile",
@@ -58,6 +58,23 @@
         "Mazzo e distribuzione",
         "Svolgimento del turno",
         "Regola chiave (Scarto e scalata)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "Il gioco dei caffè della Tanzania: un Sette forte quasi quanto l'Asso, nessun obbligo di seme e una scommessa sulla briscola.",
+      "objective": "Fare la maggior parte dei 120 punti della mano e cinque punti in tutto.",
+      "turnFlow": "Prima di scoprire la briscola, gli avversari di chi dà possono mostrare una carta; se il seme è giusto, la scambiano con quella scoperta. Gioca ciò che vuoi: vince la briscola più alta o la carta più alta del seme di uscita, poi tutti pescano.",
+      "scoringSummary": "Asso 11, Sette 10, Re 4, Fante 3, Donna 2. Il totale migliore dà un punto, o due se un perdente resta sotto dieci punti per giocatore.",
+      "setupDetail": "36 carte, senza 2, 8, 9 e 10. Cinque a testa e una scoperta come briscola sotto il mazzo.",
+      "history": "Albastini è della famiglia di Bisca e Briscola, con il Sette al secondo posto come in Portogallo.",
+      "funFact": "Prendere il Sette con l'Asso dello stesso seme si chiama ndoa, matrimonio.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Giochi di prese)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -963,6 +980,23 @@
         "Consigli utili"
       ]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "La Scopa più vivace di Genova: si prende anche a quindici, l'Asso spazza il tavolo e con una mano fortunata si bussa.",
+      "objective": "Arrivare per primi a 51 punti o vincere tutti i Denari in una mano.",
+      "turnFlow": "Prendi una carta uguale, carte che sommano alla tua o che fanno quindici con lei. L'Asso prende tutto se sul tavolo non c'è un altro Asso. Con tre carte di nove punti al massimo, o tre uguali, mostra la mano prima di giocare per avere scope in più.",
+      "scoringSummary": "Un punto per ogni scopa, più carte, più Denari, il 7 di Denari e la primiera. Asso, 2 e 3 di Denari valgono 3 e fino a 6 con le carte seguenti; Re, Cavallo e Fante di Denari 5.",
+      "setupDetail": "40 carte italiane, tre a testa e quattro sul tavolo. Se il tavolo fa 15 o 30, lo prende chi dà e parte con una o due scope.",
+      "history": "La Cirulla è la Scopa di Genova, più veloce e più ricca di punti delle sue parenti.",
+      "funFact": "Il 7 di Coppe, che vale qualsiasi carta, si chiama la matta.",
+      "tutorialStepTitles": [
+        "Carte a terra",
+        "Prese e somme",
+        "Scope e punti",
+        "Fine smazzata",
+        "Strategia"
+      ]
+    },
     "classic-rummy-500": {
       "displayName": "Ramino 500",
       "summary": "Classico gioco di pesca e scarto basato su tris e scale.",
@@ -1046,6 +1080,23 @@
         "Effetti speciali",
         "Chiusura e punti",
         "Consigli utili"
+      ]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "Il gioco di scambi vittoriano: cambia carte con una fila che cresce sul tavolo fino alla seconda bussata.",
+      "objective": "Non avere mai la peggior mano di tre carte e restare l'ultimo con una vita.",
+      "turnFlow": "Al tuo turno scambia una o due carte col tavolo, scambiale tutte e tre una volta sola e hai finito, oppure bussa. A ogni giro si aggiunge una carta al tavolo. La mano finisce con la seconda bussata o dopo tanti turni quanti sono i giocatori.",
+      "scoringSummary": "Il tris batte la scala dello stesso seme, il colore, la coppia e il totale più alto. La mano peggiore perde una vita; senza vite resta un'ultima occasione.",
+      "setupDetail": "52 carte, tre a testa per 3-10 giocatori e tre per il tavolo. Prima di guardare, chi dà può scambiare tutta la mano con quella del tavolo.",
+      "history": "Arrivato dalla Francia in Inghilterra, fu per cent'anni un gioco da salotto amatissimo. La sua idea vive in Thirty-One e Stop the Bus.",
+      "funFact": "In Orgoglio e pregiudizio Mrs Philips chiede se le nipoti preferiscano il Vingt-un al Commerce.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Memoria e griglia)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "commodity-pit": {
@@ -1216,6 +1267,23 @@
         "Regola chiave",
         "Punteggio",
         "Consigli"
+      ]
+    },
+    "cribbage-squares": {
+      "displayName": "Quadrato di Cribbage",
+      "summary": "Sedici carte, un quadrato quattro per quattro e i punti del Cribbage: ogni riga e colonna è una mano, e la diciassettesima carta conta in tutte.",
+      "objective": "Fare più punti con le otto mani di Cribbage delle tue righe e colonne.",
+      "turnFlow": "Si chiama una carta e tutti la mettono nel proprio quadrato accanto a una già posata, anche in diagonale. A quadrato pieno si scopre la carta iniziale, che conta in ogni linea.",
+      "scoringSummary": "Ogni quindici 2, coppia 2, tris 6, poker 12, scale un punto a carta, quattro carte dello stesso seme 4, o 5 con l'iniziale, il Fante del suo seme 1. Se l'iniziale è un Fante, tutti aggiungono 2.",
+      "setupDetail": "52 carte. Ognuno ha un quadrato vuoto di quattro righe e quattro colonne. Si chiamano sedici carte, la successiva è l'iniziale.",
+      "history": "Porta i punti del Cribbage su un quadrato di sedici carte. È noto soprattutto come solitario.",
+      "funFact": "Giocando da soli, 61 punti valgono come vittoria.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Memoria e griglia)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "cribbage-three-hand": {
@@ -1437,6 +1505,23 @@
         "Regola chiave (Scarto e scalata)",
         "Punteggio e chiusura",
         "Consigli strategici"
+      ]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "La pesca greca più tagliente: dichiara un totale, difendilo dai rilanci e svuota il tavolo per una xeri da dieci punti.",
+      "objective": "Arrivare per primi a 61 punti.",
+      "turnFlow": "Prendi carte uguali e somme, dichiara un totale di cui hai la carta o posa una carta. Una figura prende esattamente una carta uguale. Dopo la dichiarazione devi prendere il tuo mucchio prima di ogni altra cosa, e gli avversari possono rilanciarlo.",
+      "scoringSummary": "Più carte 4, ogni Asso 1, il 10 di Quadri 2 e il 2 di Fiori 1. Ogni xeri, cioè svuotare il tavolo, vale 10.",
+      "setupDetail": "52 carte, sei a testa e quattro sul tavolo, per due giocatori o due coppie. Finite le mani, se ne danno altre sei.",
+      "history": "Diloti è il gioco di pesca preferito in Grecia, parente stretto del Casino. Il nome viene dal dichiarare.",
+      "funFact": "Xeri è anche il nome di un gioco greco più semplice, cugino del Pişti turco.",
+      "tutorialStepTitles": [
+        "Carte a terra",
+        "Prese e somme",
+        "Scope e punti",
+        "Fine smazzata",
+        "Strategia"
       ]
     },
     "doppelkopf": {
@@ -1737,6 +1822,23 @@
       "history": "Variante tradizionale di Giochi di prese originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Forty-Five (45s / Irish Trump) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte distribuito 5 carte a testa (3 poi 2, oppure 2 poi 3) per 2–6 giocatori (classiche coppie 2v2), girando 1 carta scoperta come Atout.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Giochi di prese)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
+    "forty-one": {
+      "displayName": "Quarantuno (Tarneeb siriano)",
+      "summary": "I compagni chiamano e segnano ognuno per sé, Cuori è sempre briscola e nessuno vince se il compagno è sotto zero.",
+      "objective": "Arrivare a 41 punti con il compagno sopra lo zero.",
+      "turnFlow": "Ognuno dice una volta quante prese farà. Se le chiamate fanno meno di 11, si ridà. Si risponde al seme; Cuori è briscola.",
+      "scoringSummary": "La chiamata riuscita si segna, quella mancata si perde. Da sette in su vale doppio.",
+      "setupDetail": "52 carte, 13 a testa per 4 giocatori in due coppie. Cuori è sempre briscola.",
+      "history": "Si gioca in Siria accanto al Tarneeb a coppie. I compagni si aiutano, ma ciascuno tiene il proprio punteggio.",
+      "funFact": "In Libano c'è un parente stretto chiamato Quattrocento.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
@@ -2187,6 +2289,23 @@
         "Consigli strategici"
       ]
     },
+    "irish-snap": {
+      "displayName": "Irish Snap",
+      "summary": "Gira e conta: quando la carta corrisponde al numero chiamato tutti battono, e l'ultimo prende la pila.",
+      "objective": "Non essere l'ultimo con le carte in mano.",
+      "turnFlow": "A turno gira la tua carta e chiama il numero seguente: Asso, 2, 3 fino al Re, poi ancora Asso. Se carta e numero coincidono, tutti battono sulla pila.",
+      "scoringSummary": "L'ultima mano prende la pila, come chi batte a vuoto, e il conto riparte dall'Asso. Perde chi resta solo con le carte. In una partita lunga ogni sconfitta costa un punto.",
+      "setupDetail": "52 carte distribuite coperte, il più equamente possibile. Nessuno guarda le proprie.",
+      "history": "Irish Snap prende il colpo da Snap e aggiunge un conto detto ad alta voce.",
+      "funFact": "È uno dei pochi giochi di carte in cui distogliere lo sguardo può aiutare.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Riflessi e Guerra)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Classico gioco di Poker e puntate (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
@@ -2289,6 +2408,23 @@
         "Consigli strategici"
       ]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "Una serata in famiglia alla tedesca in cinque mani: niente prese, niente Cuori, niente Donne, niente Re di Cuori e un domino per rifarsi.",
+      "objective": "Avere il totale più alto dopo le cinque mani.",
+      "turnFlow": "Rispondi al seme se puoi; non c'è briscola. Le prime quattro mani hanno ciascuna qualcosa da evitare. Nella quinta apre il Fante di Fiori: metti un Fante o una carta accanto a una del suo seme, oppure passa.",
+      "scoringSummary": "Prese e Cuori costano 5, ogni Donna 10, il Re di Cuori 40. Vincere tutte le prese dà 50 e costa 30 agli altri. Nel domino i primi tre ricevono 100, 50 e 10.",
+      "setupDetail": "32 carte dal 7 all'Asso, 8 a testa per 4 giocatori. Le cinque mani vanno sempre nello stesso ordine.",
+      "history": "Kein Stich, «nessuna presa», è del gruppo di Barbu, Herzeln e Lorum: una lista fissa di mani con ogni volta qualcosa da evitare.",
+      "funFact": "In certi giri il Re di Cuori si chiama Max, e la quarta mano è «niente Max».",
+      "tutorialStepTitles": [
+        "Mazzo e preparazione",
+        "Dichiarazione e briscola",
+        "Rispondere e tagliare",
+        "Conteggio punti",
+        "Consigli strategici"
+      ]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Classico gioco di Bluff e party (Globale) per 4–8 giocatori con french_52, fedele alle regole tradizionali.",
@@ -2387,6 +2523,23 @@
         "Mazzo e distribuzione",
         "Svolgimento del turno",
         "Regola chiave (Scala e Cribbage)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
+    "kitti": {
+      "displayName": "Kitti (duello a nove carte)",
+      "summary": "Il gioco delle feste in Nepal e nell'India del nord: dividi nove carte in tre gruppi e vinci due confronti su tre.",
+      "objective": "Vincere due dei tre gruppi.",
+      "turnFlow": "Ordina le nove carte in tre gruppi di tre, il migliore per primo. Poi tutti mostrano il primo, il secondo e il terzo, e ogni volta vince il migliore.",
+      "scoringSummary": "Tris, scala dello stesso seme, scala, colore, coppia, carta alta. Due gruppi danno un punto, tre ne danno due. Se nessuno ne vince due è kitti e la mano seguente vale un punto in più. Cinque punti vincono la partita.",
+      "setupDetail": "52 carte, nove a testa per 2-5 giocatori, in tre gruppi di tre, il più forte per primo.",
+      "history": "Si gioca alle grandi feste d'autunno, Dashain e Tihar in Nepal e Diwali in India. Le mani sono quelle del Teen Patti, ma senza puntate.",
+      "funFact": "Vincere tutti e tre i gruppi si chiama salami.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Poker e puntate)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2697,6 +2850,23 @@
         "Consigli strategici"
       ]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "La serata ungherese dei sette giochi: ogni mazziere dà tutta la lista, da Cuori e Donne al Treno rapido e al Lórum.",
+      "objective": "Fare più punti in 28 mani, sette per ogni mazziere.",
+      "turnFlow": "Cuori, Donne e Niente prese sono giochi di prese senza briscola. In Poker le carte successive del seme escono da sole; nel Treno rapido giochi il valore seguente o passi. Poi nessuno vuole il Re di Cuori, e nel Lórum ogni seme sale dalla prima carta.",
+      "scoringSummary": "Le penalità vanno a chi non ha preso nulla, altrimenti nel piatto. Chi prende tutto è pagato dagli altri. Nelle corse il primo prende un punto per carta rimasta, e nel Lórum anche il piatto.",
+      "setupDetail": "32 carte dal 7 all'Asso, 8 a testa per 4 giocatori. Un mazziere dà tutti e sette i giochi, poi si cambia.",
+      "history": "È la versione ungherese di Lora, nei Balcani, e Rentz, in Romania. Si gioca con semi tedeschi, qui mostrati come i quattro consueti.",
+      "funFact": "Il sesto gioco si chiama la Scimmia pelosa. La scimmia è il Re di Cuori.",
+      "tutorialStepTitles": [
+        "Mazzo e preparazione",
+        "Dichiarazione e briscola",
+        "Rispondere e tagliare",
+        "Conteggio punti",
+        "Consigli strategici"
+      ]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "Classico gioco di Scarto e scalata (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
@@ -2986,6 +3156,23 @@
         "Consigli strategici"
       ]
     },
+    "my-ship-sails": {
+      "displayName": "La mia nave salpa",
+      "summary": "Il più gentile dei giochi di passaggio: raccogli sette carte di un seme prima degli altri.",
+      "objective": "Avere per primo sette carte dello stesso seme.",
+      "turnFlow": "Tutti scelgono una carta inutile e la passano a sinistra nello stesso momento. Guarda quella nuova e scegli ancora.",
+      "scoringSummary": "La prima mano completa vince; se sono due insieme, decidono le carte più alte. Cinque mani vinte fanno la partita.",
+      "setupDetail": "52 carte, sette a testa. Le altre non servono.",
+      "history": "È un gioco per bambini della famiglia di Pig e Spoons. Il grido «la mia nave salpa!» chiude la mano.",
+      "funFact": "Non serve contare, leggere né aspettare il turno.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Memoria e griglia)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
@@ -3069,6 +3256,23 @@
         "Regola chiave (Giochi di prese)",
         "Punteggio e chiusura",
         "Consigli strategici"
+      ]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "L'antenato elisabettiano del Cribbage: tre carte, niente crib e una corsa breve a trentuno.",
+      "objective": "Segnare per primi 31 punti, in quante mani servono.",
+      "turnFlow": "Tre carte a testa e una scoperta. Entrambe le mani si contano con quella, prima chi non ha dato. Poi si giocano carte a turno senza superare 31 e si segna ciò che ognuna forma con le precedenti.",
+      "scoringSummary": "Quindici 2, venticinque e trentuno un punto a carta, coppia 2, tris 6, poker 12, scala di tre 2, di quattro 4, più lunghe un punto a carta, tre o più dello stesso seme un punto a carta. L'ultima carta vale 1, o 2 con 31 esatto.",
+      "setupDetail": "52 carte, due giocatori, tre a testa. La successiva è scoperta e vale per entrambi.",
+      "history": "Si giocava nell'Inghilterra di Shakespeare. Le regole seguono la descrizione di Francis Willughby, degli anni 1660.",
+      "funFact": "Il Fante di briscola si chiama Knave Noddy e vale un punto, come ancora nel Cribbage.",
+      "tutorialStepTitles": [
+        "Distribuzione",
+        "Carte giocabili",
+        "Effetti speciali",
+        "Chiusura e punti",
+        "Consigli utili"
       ]
     },
     "ochko-twenty-one": {
@@ -3547,6 +3751,40 @@
         "Consigli strategici"
       ]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Quasi seicento anni e tre giochi in uno: incassa gli onori, punta sul tuo gruppo migliore e corri a finire le carte.",
+      "objective": "Vincere più fiche dai nove piatti e dagli altri giocatori.",
+      "turnFlow": "La carta scoperta fissa il seme pagante; i suoi onori, il matrimonio e la sequenza incassano i loro piatti. Poi punta sul gruppo migliore o passa. Infine si giocano carte di un seme a salire: chi ha la successiva la mette, e l'ultimo a giocare riparte.",
+      "scoringSummary": "Tutti mettono una fiche in ogni piatto. Il gruppo migliore vince puntate e piatto di Poch. Chi finisce per primo prende il centro e una fiche per ogni carta degli altri. I piatti non vinti restano.",
+      "setupDetail": "32 carte dal 7 all'Asso e una fiche di ciascuno nei nove piatti. Si danno tutte tranne l'ultima, scoperta per fissare il seme pagante.",
+      "history": "È uno dei giochi di carte più antichi ancora giocati. La parte centrale, con i bluff, è tra gli antenati del poker.",
+      "funFact": "«Ich poche» vuol dire «busso», e così si annuncia una puntata.",
+      "tutorialStepTitles": [
+        "Distribuzione",
+        "Carte giocabili",
+        "Effetti speciali",
+        "Chiusura e punti",
+        "Consigli utili"
+      ]
+    },
+    "poker-squares": {
+      "displayName": "Quadrato di poker",
+      "summary": "Tutti ricevono le stesse 25 carte, una alla volta, e provano a costruire il miglior quadrato cinque per cinque.",
+      "objective": "Fare più punti con le dieci mani di poker delle tue righe e colonne.",
+      "turnFlow": "Si chiama una carta. Tutti la mettono in un posto libero del proprio quadrato, dove resta, finché i 25 posti sono pieni.",
+      "scoringSummary": "Scala reale 100, scala colore 75, poker 50, full 25, colore 20, scala 15, tris 10, doppia coppia 5, coppia 2. Una regola della casa passa ai valori inglesi.",
+      "setupDetail": "52 carte. Ognuno ha un quadrato vuoto di cinque righe e cinque colonne. Le stesse 25 carte valgono per tutti.",
+      "history": "Nato come solitario, è anche una bella sfida: stesse carte, stesso ordine, decide solo dove le metti.",
+      "funFact": "I valori inglesi misurano la difficoltà nel quadrato; per questo lì la scala batte il colore.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Memoria e griglia)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 2 giocatori con stripped_32, fedele alle regole tradizionali.",
@@ -3579,6 +3817,23 @@
         "Regola chiave (Scala e Cribbage)",
         "Punteggio e chiusura",
         "Consigli strategici"
+      ]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Pesca messicana veloce in cui ogni colpo vale subito: colpisci la carta appena giocata, subisci il contraccolpo e vinci di netto con la quarta.",
+      "objective": "Arrivare per primi a 61 punti, anche a metà mano.",
+      "turnFlow": "Prendi una carta uguale dal tavolo con la scala continua sopra di lei. Uguagliare la carta appena giocata è un porrazo. Asso, 2, 3 o 4 posati come prima, seconda, terza o quarta carta del tavolo valgono il proprio numero.",
+      "scoringSummary": "Porrazos, coppie in mano e tavoli svuotati valgono 4 per i Re, 3 per le Donne, 2 per i Fanti, 1 per il resto; tre uguali il triplo. Il contraccolpo riprende i punti e li triplica, e la quarta carta uguale vince la partita. Il mazzetto più grande segna il vantaggio.",
+      "setupDetail": "52 carte. Tre alla volta e, una sola volta, quattro per il tavolo, che valgono già per chi dà se le basse sono al loro posto.",
+      "history": "Porrazo, «il colpo», è parente di Caída e del Cuarenta dell'Ecuador.",
+      "funFact": "Il san benito, la quarta carta uguale di fila, vince la partita con qualsiasi punteggio.",
+      "tutorialStepTitles": [
+        "Carte a terra",
+        "Prese e somme",
+        "Scope e punti",
+        "Fine smazzata",
+        "Strategia"
       ]
     },
     "preferans": {
@@ -3679,6 +3934,23 @@
         "Mazzo e distribuzione",
         "Svolgimento del turno",
         "Regola chiave (Riflessi e Guerra)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "Il classico delle scuole indiane con Re, Ministro, Ladro e Soldato: il Soldato si mostra e deve scoprire il Ladro.",
+      "objective": "Avere più punti dopo dieci mani.",
+      "turnFlow": "Ognuno pesca un ruolo. Raja e Sipahi mostrano il loro. Gli altri dicono chi sono, sinceri o no, e il Sipahi indica chi crede sia il Chor.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor niente; in più giocatori una Rani da 900 e un paesano da 300. Se il Sipahi sbaglia, i suoi punti vanno al Chor.",
+      "setupDetail": "Una carta ruolo a testa: Raja, Mantri, Sipahi e Chor, con una Rani in cinque e un paesano in sei.",
+      "history": "Si gioca in tutta l'Asia meridionale con quattro foglietti piegati. A questo tavolo le carte sostituiscono i foglietti.",
+      "funFact": "In realtà non servono carte: bastano quattro pezzi di carta.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Bluff e party)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3816,6 +4088,23 @@
         "Svolgimento del turno",
         "Regola chiave (Pesca e prese)",
         "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Sei mani veloci e pungenti: le penalità raddoppiano se qualcuno resta pulito, e prendere tutto è un trionfo.",
+      "objective": "Raccogliere meno punti di penalità nelle sei mani.",
+      "turnFlow": "Evita le prese, poi i Cuori, i Fanti e il Re di Cuori, rispondendo al seme e senza briscola. Poi si sommano carte senza essere chi supera 25, 50 o 100. Infine si stendono i semi a partire dai Fanti.",
+      "scoringSummary": "Prese e Cuori costano 1, i Fanti 2, il doppio se qualcuno non ne ha presi. Prenderli tutti dà invece 8 punti. Il Re di Cuori costa 8, superare 25, 50 e 100 costa 1, 2 e 5, e l'ultimo con carte paga 8.",
+      "setupDetail": "32 carte in quattro. In tre senza Sette e Otto, in cinque e sei con i Sei. Si danno tutte.",
+      "history": "È un gioco di penalità di lingua tedesca in sei mani brevi; l'ultima, dai Fanti, gli dà il nome.",
+      "funFact": "Restare puliti fa male il doppio agli altri.",
+      "tutorialStepTitles": [
+        "Mazzo e preparazione",
+        "Dichiarazione e briscola",
+        "Rispondere e tagliare",
+        "Conteggio punti",
         "Consigli strategici"
       ]
     },
@@ -4584,6 +4873,23 @@
         "Consigli strategici"
       ]
     },
+    "stop-the-bus": {
+      "displayName": "Ferma l'autobus",
+      "summary": "Il preferito dei pub, tre carte e tre vite: migliora la tua mano di Brag e ferma l'autobus prima degli altri.",
+      "objective": "Restare l'ultimo con una vita, senza mai avere la mano peggiore.",
+      "turnFlow": "Pesca dal mazzo o prendi lo scarto, poi scarta una carta. Invece di pescare puoi fermare l'autobus: gli altri hanno ancora un turno, poi si confrontano le mani.",
+      "scoringSummary": "Tris (i Tre in cima), scala dello stesso seme, scala (Asso-2-3 in cima), colore, coppia, carta alta. La mano peggiore perde una vita; senza vite resta un'ultima occasione.",
+      "setupDetail": "52 carte, tre a testa e tre vite. Il resto è il mazzo, e la sua prima carta apre gli scarti.",
+      "history": "Unisce le mani del Brag britannico a pesca e scarto del ramino. Si gioca nei pub, in gita e naturalmente in autobus.",
+      "funFact": "Tre Tre sono la mano migliore, meglio di tre Assi.",
+      "tutorialStepTitles": [
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Regola chiave (Memoria e griglia)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
+      ]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Classico gioco di Giochi di prese (Mediterraneo) per 4 giocatori con latin_40, fedele alle regole tradizionali.",
@@ -5262,6 +5568,23 @@
         "Regola chiave (Scarto e scalata)",
         "Punteggio e chiusura",
         "Consigli strategici"
+      ]
+    },
+    "yellow-dwarf": {
+      "displayName": "Nano giallo (Nain Jaune)",
+      "summary": "Il gioco da tavolo delle famiglie francesi: sali con le carte senza badare ai semi e svuota le caselle dei cinque onori.",
+      "objective": "Vincere più gettoni svuotando la mano e giocando gli onori quando le loro caselle sono piene.",
+      "turnFlow": "Gioca una carta e continua a salire, di qualsiasi seme, finché puoi. Poi continua il prossimo che può; se nessuno può, riparti tu. Un Re prende un gettone da tutti e ti fa ripartire.",
+      "scoringSummary": "Il 10 di Quadri, il Fante di Fiori, la Donna di Picche, il Re di Cuori e il 7 di Quadri svuotano la loro casella. Il primo che finisce riceve ogni punto delle altre mani. Un onore rimasto in mano raddoppia la casella a spese di chi lo tiene.",
+      "setupDetail": "52 carte per 3-8 giocatori, da 15 a testa in tre a 6 in otto. Alcune restano fuori. Ognuno paga 15 gettoni alle cinque caselle.",
+      "history": "Il Nain Jaune nacque in Lorena verso il 1760 ed è ancora venduto in Francia in una scatola di legno.",
+      "funFact": "Un tempo si chiamava anche Lindor.",
+      "tutorialStepTitles": [
+        "Distribuzione",
+        "Carte giocabili",
+        "Effetti speciali",
+        "Chiusura e punti",
+        "Consigli utili"
       ]
     },
     "zetema": {

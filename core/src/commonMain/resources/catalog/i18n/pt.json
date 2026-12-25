@@ -1,6 +1,6 @@
 {
   "locale": "pt",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {
       "Easy": "Fácil",
@@ -58,6 +58,23 @@
         "Baralho e distribuição",
         "Fluxo do turno",
         "Regra central de Descarte e Escalada",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "O jogo dos cafés da Tanzânia: um Sete quase tão bom quanto o Ás, sem obrigação de seguir naipe e com uma aposta no trunfo.",
+      "objective": "Ganhar a maioria dos 120 pontos da mão e cinco pontos ao todo.",
+      "turnFlow": "Antes de virar o trunfo, os adversários de quem dá podem mostrar uma carta; se o naipe acertar, ela é trocada pela virada. Jogue o que quiser: ganha o maior trunfo ou a maior carta do naipe de saída, e todos compram.",
+      "scoringSummary": "Ás 11, Sete 10, Rei 4, Valete 3, Dama 2. O melhor total dá um ponto, ou dois se um perdedor ficar abaixo de dez pontos por jogador.",
+      "setupDetail": "36 cartas, sem 2, 8, 9 e 10. Cinco para cada um e uma virada como trunfo sob o monte.",
+      "history": "Albastini é da família da Bisca e da Briscola, com o Sete em segundo lugar, como em Portugal.",
+      "funFact": "Capturar o Sete com o Ás do mesmo naipe se chama ndoa, um casamento.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Vazas",
         "Pontuação e encerramento",
         "Dicas de estratégia"
       ]
@@ -963,6 +980,23 @@
         "Dicas rápidas"
       ]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "A Scopa mais animada, de Gênova: captura-se também com quinze, o Ás varre a mesa e uma mão de sorte dá prêmio.",
+      "objective": "Chegar primeiro a 51 pontos ou ganhar todas as Moedas numa mão.",
+      "turnFlow": "Pegue uma carta igual, cartas que somem a sua ou que façam quinze com ela. O Ás leva tudo se não houver outro Ás na mesa. Com três cartas de no máximo nove pontos, ou três iguais, mostre a mão antes de jogar para ganhar escovas.",
+      "scoringSummary": "Um ponto por escova, por mais cartas, mais Moedas, o 7 de Moedas e a primiera. Ás, 2 e 3 de Moedas valem 3 e até 6 com as seguintes; Rei, Cavaleiro e Valete de Moedas, 5.",
+      "setupDetail": "Baralho italiano de 40, três cartas para cada um e quatro na mesa. Se a mesa somar 15 ou 30, quem deu leva e começa com uma ou duas escovas.",
+      "history": "A Cirulla é a Scopa de Gênova, mais rápida e com mais pontos que suas parentes.",
+      "funFact": "O 7 de Taças, que vale por qualquer carta, é chamado de matta, a louca.",
+      "tutorialStepTitles": [
+        "Cartas na mesa",
+        "Captura e soma",
+        "Limpezas e bônus",
+        "Contagem final",
+        "Dicas"
+      ]
+    },
     "classic-rummy-500": {
       "displayName": "Rummy 500",
       "summary": "Clássico de compra e descarte focado em trincas e sequências.",
@@ -1046,6 +1080,23 @@
         "Cartas especiais",
         "Vitória e pontos",
         "Dicas rápidas"
+      ]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "O jogo de trocas vitoriano: troque cartas com uma fila que cresce na mesa até a segunda batida.",
+      "objective": "Nunca ter a pior mão de três cartas e ser o último com vida.",
+      "turnFlow": "Na sua vez, troque uma ou duas cartas com a mesa, troque as três uma só vez e pare, ou bata. A cada rodada entra uma carta na mesa. A mão acaba na segunda batida ou depois de tantas vezes quantos forem os jogadores.",
+      "scoringSummary": "A trinca vence a sequência do mesmo naipe, o flush, o par e a maior soma. A pior mão perde uma vida; sem vidas, resta uma última chance.",
+      "setupDetail": "52 cartas, três para cada um de 3 a 10 jogadores e três para a mesa. Antes de olhar, quem dá pode trocar a mão inteira pela da mesa.",
+      "history": "Veio da França para a Inglaterra e foi um jogo de salão querido por cem anos. Sua ideia vive em Thirty-One e Stop the Bus.",
+      "funFact": "Em Orgulho e Preconceito, a sra. Philips pergunta se as sobrinhas preferem Vingt-un a Commerce.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Memória e Grade",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
       ]
     },
     "commodity-pit": {
@@ -1216,6 +1267,23 @@
         "Regra principal",
         "Pontuação",
         "Dicas"
+      ]
+    },
+    "cribbage-squares": {
+      "displayName": "Quadrado de Cribbage",
+      "summary": "Dezesseis cartas, um quadrado de quatro por quatro e a contagem do Cribbage: cada linha e coluna é uma mão, e a décima sétima carta conta em todas.",
+      "objective": "Marcar mais com as oito mãos de Cribbage das suas linhas e colunas.",
+      "turnFlow": "Uma carta é chamada e todos a colocam no próprio quadrado, ao lado de outra, inclusive na diagonal. Com o quadrado cheio, vira-se a carta inicial, que conta em todas as linhas.",
+      "scoringSummary": "Cada quinze 2, par 2, trinca 6, quadra 12, sequências um ponto por carta, quatro do mesmo naipe 4, ou 5 com a inicial, e o Valete do naipe dela 1. Se a inicial for um Valete, todos somam 2.",
+      "setupDetail": "52 cartas. Cada um tem um quadrado vazio de quatro linhas e quatro colunas. Dezesseis cartas são chamadas e a seguinte é a inicial.",
+      "history": "Leva a contagem do Cribbage a um quadrado de dezesseis cartas. É mais conhecido como paciência.",
+      "funFact": "Jogando sozinho, 61 pontos contam como vitória.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Memória e Grade",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
       ]
     },
     "cribbage-three-hand": {
@@ -1437,6 +1505,23 @@
         "Regra central de Descarte e Escalada",
         "Pontuação e encerramento",
         "Dicas de estratégia"
+      ]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "A pesca grega mais afiada: declare um total, defenda-o e limpe a mesa por uma xeri de dez pontos.",
+      "objective": "Chegar primeiro a 61 pontos.",
+      "turnFlow": "Capture cartas iguais e somas, declare um total cuja carta você tenha ou deixe uma carta. Uma figura pega exatamente uma igual. Depois de declarar, você precisa pegar seu monte antes de qualquer outra coisa, e os adversários podem aumentá-lo.",
+      "scoringSummary": "Mais cartas 4, cada Ás 1, o 10 de Ouros 2 e o 2 de Paus 1. Cada xeri, que é limpar a mesa, vale 10.",
+      "setupDetail": "52 cartas, seis para cada um e quatro na mesa, para dois jogadores ou duas duplas. Acabadas as mãos, vêm mais seis.",
+      "history": "Diloti é o jogo de pesca favorito da Grécia, parente próximo do Casino. O nome vem de declarar.",
+      "funFact": "Xeri também é o nome de um jogo grego mais simples, primo do Pişti turco.",
+      "tutorialStepTitles": [
+        "Cartas na mesa",
+        "Captura e soma",
+        "Limpezas e bônus",
+        "Contagem final",
+        "Dicas"
       ]
     },
     "doppelkopf": {
@@ -1737,6 +1822,23 @@
       "history": "Variante tradicional de Vazas ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Forty-Five (45s / Irish Trump), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas distribuído com 5 cartas para cada um (3 depois 2, ou 2 depois 3) para 2–6 jogadores (duplas clássicas 2v2), virando 1 carta para cima como Trunfo.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Vazas",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
+    "forty-one": {
+      "displayName": "Quarenta e um (Tarneeb sírio)",
+      "summary": "Parceiros dão lances e pontuam cada um por si, Copas é sempre trunfo e ninguém ganha com o parceiro abaixo de zero.",
+      "objective": "Chegar a 41 pontos com o parceiro acima de zero.",
+      "turnFlow": "Cada um diz uma vez quantas vazas fará. Se os lances somarem menos de 11, dá-se de novo. Siga o naipe; Copas é trunfo.",
+      "scoringSummary": "Lance cumprido soma, lance falhado perde. De sete em diante vale o dobro.",
+      "setupDetail": "52 cartas, 13 para cada um de 4 jogadores em duas duplas. Copas é sempre trunfo.",
+      "history": "É jogado na Síria ao lado do Tarneeb em duplas. Os parceiros se ajudam, mas cada um tem sua própria conta.",
+      "funFact": "No Líbano há um parente próximo chamado Quatrocentos.",
       "tutorialStepTitles": [
         "Baralho e distribuição",
         "Fluxo do turno",
@@ -2187,6 +2289,23 @@
         "Dicas de estratégia"
       ]
     },
+    "irish-snap": {
+      "displayName": "Snap irlandês",
+      "summary": "Vire e conte: quando a carta bate com o número dito, todos batem, e o último leva o monte.",
+      "objective": "Não ser o último jogador com cartas.",
+      "turnFlow": "Cada um na sua vez vira a carta de cima e diz o próximo número: Ás, 2, 3 até o Rei, e de novo Ás. Se carta e número coincidirem, todos batem no monte.",
+      "scoringSummary": "A última mão leva o monte, assim como quem bate à toa, e a conta volta ao Ás. Perde quem ficar sozinho com cartas. Em partidas longas cada derrota custa um ponto.",
+      "setupDetail": "52 cartas distribuídas viradas para baixo, o mais igual possível. Ninguém olha as suas.",
+      "history": "Pega a batida do Snap e junta uma conta dita em voz alta.",
+      "funFact": "É um dos poucos jogos de cartas em que não olhar pode ajudar.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Reflexo e Guerra",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Jogo tradicional de Pôquer e Apostas (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
@@ -2289,6 +2408,23 @@
         "Dicas de estratégia"
       ]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "Noite de família alemã em cinco mãos: sem vazas, sem Copas, sem Damas, sem Rei de Copas e um dominó para recuperar tudo.",
+      "objective": "Ter o maior total depois das cinco mãos.",
+      "turnFlow": "Siga o naipe se puder; não há trunfo. As quatro primeiras mãos têm algo a evitar. Na quinta, o Valete de Paus abre: coloque um Valete ou uma carta vizinha do mesmo naipe, ou passe.",
+      "scoringSummary": "Vazas e Copas custam 5, cada Dama 10, o Rei de Copas 40. Ganhar todas as vazas dá 50 e custa 30 aos outros. No dominó, os três primeiros recebem 100, 50 e 10.",
+      "setupDetail": "32 cartas do 7 ao Ás, 8 para cada um de 4 jogadores. As cinco mãos vêm sempre na mesma ordem.",
+      "history": "Kein Stich, \"nenhuma vaza\", é do grupo de Barbu, Herzeln e Lorum: uma lista fixa de mãos com algo diferente a evitar.",
+      "funFact": "Em algumas rodas o Rei de Copas se chama Max, e a quarta mão é \"sem Max\".",
+      "tutorialStepTitles": [
+        "Baralho e preparo",
+        "Aposta e trunfo",
+        "Seguir naipe e cortar",
+        "Pontuação da mão",
+        "Dicas de estratégia"
+      ]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Jogo tradicional de Blefe e Social (Global) para 4–8 jogadores com french_52, seguindo regras clássicas de mesa.",
@@ -2387,6 +2523,23 @@
         "Baralho e distribuição",
         "Fluxo do turno",
         "Regra central de Sequência e Cribbage",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
+    "kitti": {
+      "displayName": "Kitti (duelo de nove cartas)",
+      "summary": "O jogo das festas do Nepal e do norte da Índia: divida nove cartas em três grupos e ganhe dois dos três confrontos.",
+      "objective": "Ganhar dois dos três grupos.",
+      "turnFlow": "Arrume as nove cartas em três grupos de três, o melhor primeiro. Depois todos mostram o primeiro, o segundo e o terceiro, e a cada vez ganha o melhor.",
+      "scoringSummary": "Trinca, sequência do mesmo naipe, sequência, flush, par, carta alta. Dois grupos dão um ponto; três dão dois. Se ninguém ganhar dois, é kitti e a próxima mão vale um ponto a mais. Cinco pontos ganham a partida.",
+      "setupDetail": "52 cartas, nove para cada um de 2 a 5 jogadores, em três grupos de três, o mais forte primeiro.",
+      "history": "É jogado nas grandes festas de outono: Dashain e Tihar no Nepal, Diwali na Índia. Usa as mãos do Teen Patti, mas sem apostas.",
+      "funFact": "Ganhar os três grupos se chama salami.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Pôquer e Apostas",
         "Pontuação e encerramento",
         "Dicas de estratégia"
       ]
@@ -2697,6 +2850,23 @@
         "Dicas de estratégia"
       ]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "A noite húngara dos sete jogos: cada um dá a lista inteira, de Copas e Damas ao Trem rápido e ao Lórum.",
+      "objective": "Ganhar mais pontos em 28 mãos, sete de cada carteador.",
+      "turnFlow": "Copas, Damas e Sem vazas são jogos de vazas sem trunfo. Em Quadras, as cartas seguintes do naipe saem sozinhas; no Trem rápido, jogue o valor seguinte ou passe. Depois ninguém quer o Rei de Copas, e no Lórum cada naipe sobe a partir da primeira carta.",
+      "scoringSummary": "As penalidades vão para quem não pegou nada, ou para o pote. Quem leva tudo recebe dos outros. Nas corridas, o primeiro recebe um ponto por carta restante, e no Lórum também o pote.",
+      "setupDetail": "32 cartas do 7 ao Ás, 8 para cada um de 4 jogadores. Um dá os sete jogos e depois passa a vez.",
+      "history": "É a versão húngara de Lora, dos Bálcãs, e Rentz, da Romênia. Joga-se com naipes alemães, mostrados aqui como os quatro de sempre.",
+      "funFact": "O sexto jogo se chama Macaco peludo. O macaco é o Rei de Copas.",
+      "tutorialStepTitles": [
+        "Baralho e preparo",
+        "Aposta e trunfo",
+        "Seguir naipe e cortar",
+        "Pontuação da mão",
+        "Dicas de estratégia"
+      ]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "Jogo tradicional de Descarte e Escalada (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
@@ -2986,6 +3156,23 @@
         "Dicas de estratégia"
       ]
     },
+    "my-ship-sails": {
+      "displayName": "Meu navio zarpa",
+      "summary": "O mais tranquilo dos jogos de passar: junte sete cartas de um naipe antes de todos.",
+      "objective": "Ser o primeiro com sete cartas do mesmo naipe.",
+      "turnFlow": "Todos escolhem uma carta que não querem e passam à esquerda ao mesmo tempo. Olhe a nova e escolha outra vez.",
+      "scoringSummary": "A primeira mão completa ganha; se houver duas ao mesmo tempo, decidem as cartas mais altas. Cinco mãos ganhas fazem a partida.",
+      "setupDetail": "52 cartas, sete para cada um. As outras não são usadas.",
+      "history": "É um jogo infantil da família de Pig e Spoons. O grito \"meu navio zarpa!\" encerra a mão.",
+      "funFact": "Não é preciso contar, ler nem esperar a vez.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Memória e Grade",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
@@ -3069,6 +3256,23 @@
         "Regra central de Vazas",
         "Pontuação e encerramento",
         "Dicas de estratégia"
+      ]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "O ancestral elisabetano do Cribbage: três cartas, sem crib e uma corrida curta até trinta e um.",
+      "objective": "Marcar 31 pontos primeiro, em quantas mãos for preciso.",
+      "turnFlow": "Três cartas para cada um e uma virada. As duas mãos contam com ela, primeiro a de quem não deu. Depois jogam-se cartas por vez sem passar de 31, marcando o que cada uma forma com as anteriores.",
+      "scoringSummary": "Quinze 2, vinte e cinco e trinta e um um ponto por carta, par 2, trinca 6, quadra 12, sequência de três 2, de quatro 4, maiores um ponto por carta, três ou mais do mesmo naipe um ponto por carta. A última carta vale 1, ou 2 com 31 exatos.",
+      "setupDetail": "52 cartas, dois jogadores, três para cada um. A seguinte é virada e vale para os dois.",
+      "history": "Era jogado na Inglaterra de Shakespeare. As regras seguem a descrição de Francis Willughby, dos anos 1660.",
+      "funFact": "O Valete de trunfo se chama Knave Noddy e vale um ponto, como ainda no Cribbage.",
+      "tutorialStepTitles": [
+        "Cartas iniciais",
+        "Jogadas válidas",
+        "Cartas especiais",
+        "Vitória e pontos",
+        "Dicas rápidas"
       ]
     },
     "ochko-twenty-one": {
@@ -3547,6 +3751,40 @@
         "Dicas de estratégia"
       ]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Quase seiscentos anos e três jogos em um: receba as honras, aposte no seu melhor grupo e corra para ficar sem cartas.",
+      "objective": "Ganhar mais fichas dos nove potes e dos outros jogadores.",
+      "turnFlow": "A carta virada define o naipe pagador; suas honras, o casamento e a sequência recebem seus potes. Depois aposte no melhor grupo ou desista. Por fim, jogam-se cartas do naipe para cima: quem tem a seguinte joga, e o último a jogar sai de novo.",
+      "scoringSummary": "Todos põem uma ficha em cada pote. O melhor grupo leva as apostas e o pote de Poch. O primeiro a acabar leva o centro e uma ficha por carta dos outros. Potes não ganhos ficam.",
+      "setupDetail": "32 cartas do 7 ao Ás e uma ficha de cada um nos nove potes. Todas são dadas menos a última, que é virada e define o naipe pagador.",
+      "history": "É um dos jogos de cartas mais antigos ainda jogados. Sua parte central, com blefes, está entre os ancestrais do pôquer.",
+      "funFact": "\"Ich poche\" quer dizer \"eu bato\", e é assim que se anuncia uma aposta.",
+      "tutorialStepTitles": [
+        "Cartas iniciais",
+        "Jogadas válidas",
+        "Cartas especiais",
+        "Vitória e pontos",
+        "Dicas rápidas"
+      ]
+    },
+    "poker-squares": {
+      "displayName": "Quadrado de pôquer",
+      "summary": "Todos recebem as mesmas 25 cartas, uma por vez, e tentam montar o melhor quadrado de cinco por cinco.",
+      "objective": "Marcar mais com as dez mãos de pôquer das suas linhas e colunas.",
+      "turnFlow": "Uma carta é chamada. Todos a colocam numa casa livre do próprio quadrado, onde ela fica, até encher as 25 casas.",
+      "scoringSummary": "Royal flush 100, straight flush 75, quadra 50, full house 25, flush 20, sequência 15, trinca 10, dois pares 5, um par 2. Uma regra da casa muda para os valores ingleses.",
+      "setupDetail": "52 cartas. Cada um tem um quadrado vazio de cinco linhas e cinco colunas. As mesmas 25 cartas valem para todos.",
+      "history": "Começou como paciência. Com as mesmas cartas na mesma ordem, só decide onde você as coloca.",
+      "funFact": "Os valores ingleses medem a dificuldade no quadrado; por isso lá a sequência vence o flush.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Memória e Grade",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 2 jogadores com stripped_32, seguindo regras clássicas de mesa.",
@@ -3579,6 +3817,23 @@
         "Regra central de Sequência e Cribbage",
         "Pontuação e encerramento",
         "Dicas de estratégia"
+      ]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Pesca mexicana rápida em que cada golpe vale na hora: bata a carta recém-jogada, aguente o contragolpe e ganhe de vez com a quarta.",
+      "objective": "Chegar primeiro a 61 pontos, mesmo no meio da mão.",
+      "turnFlow": "Pegue uma carta igual da mesa com a sequência contínua acima dela. Igualar a carta recém-jogada é um porrazo. Ás, 2, 3 ou 4 postos como primeira, segunda, terceira ou quarta carta da mesa valem o próprio número.",
+      "scoringSummary": "Porrazos, pares na mão e mesas limpas valem 4 com Reis, 3 com Damas, 2 com Valetes e 1 com o resto; três iguais, o triplo. O contragolpe recupera os pontos e os triplica, e a quarta carta igual ganha a partida. O monte maior marca sua vantagem.",
+      "setupDetail": "52 cartas. Três por vez e, uma só vez, quatro para a mesa, que já pontuam para quem deu se as baixas estiverem no lugar certo.",
+      "history": "Porrazo, \"a pancada\", é parente de Caída e do Cuarenta do Equador.",
+      "funFact": "O san benito, a quarta carta igual seguida, ganha a partida com qualquer placar.",
+      "tutorialStepTitles": [
+        "Cartas na mesa",
+        "Captura e soma",
+        "Limpezas e bônus",
+        "Contagem final",
+        "Dicas"
       ]
     },
     "preferans": {
@@ -3679,6 +3934,23 @@
         "Baralho e distribuição",
         "Fluxo do turno",
         "Regra central de Reflexo e Guerra",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "O clássico das salas de aula da Índia com Rei, Ministro, Ladrão e Soldado: o Soldado se mostra e precisa achar o Ladrão.",
+      "objective": "Ter mais pontos depois de dez mãos.",
+      "turnFlow": "Cada um tira um papel. Raja e Sipahi mostram o seu. Os outros dizem quem são, com verdade ou não, e o Sipahi aponta quem acha que é o Chor.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor nada; com mais jogadores, uma Rani com 900 e um aldeão com 300. Se o Sipahi errar, o Chor fica com os pontos dele.",
+      "setupDetail": "Uma carta de papel para cada um: Raja, Mantri, Sipahi e Chor, com uma Rani para cinco e um aldeão para seis.",
+      "history": "É jogado em todo o sul da Ásia com quatro papeizinhos dobrados. Nesta mesa, cartas fazem o papel deles.",
+      "funFact": "Na verdade não precisa de cartas: bastam quatro pedaços de papel.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Blefe e Social",
         "Pontuação e encerramento",
         "Dicas de estratégia"
       ]
@@ -3816,6 +4088,23 @@
         "Fluxo do turno",
         "Regra central de Pesca e Captura",
         "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Seis mãos rápidas com ferrão: as penalidades dobram se alguém fica limpo, e levar tudo é um triunfo.",
+      "objective": "Juntar menos pontos de penalidade nas seis mãos.",
+      "turnFlow": "Evite vazas, depois Copas, Valetes e o Rei de Copas, seguindo o naipe e sem trunfo. Depois somam-se cartas sem ser quem passa de 25, 50 ou 100. Por último, montam-se os naipes a partir dos Valetes.",
+      "scoringSummary": "Vazas e Copas custam 1, Valetes 2, o dobro se alguém não pegou nenhum. Pegar tudo dá 8 pontos a favor. O Rei de Copas custa 8, passar de 25, 50 e 100 custa 1, 2 e 5, e o último com cartas paga 8.",
+      "setupDetail": "32 cartas para quatro. Três jogam sem Setes e Oitos; cinco e seis juntam os Seis. Todas são dadas.",
+      "history": "É um jogo de penalidades de língua alemã em seis mãos curtas; a última, a partir dos Valetes, lhe dá o nome.",
+      "funFact": "Ficar limpo dói em dobro nos outros.",
+      "tutorialStepTitles": [
+        "Baralho e preparo",
+        "Aposta e trunfo",
+        "Seguir naipe e cortar",
+        "Pontuação da mão",
         "Dicas de estratégia"
       ]
     },
@@ -4584,6 +4873,23 @@
         "Dicas de estratégia"
       ]
     },
+    "stop-the-bus": {
+      "displayName": "Pare o ônibus",
+      "summary": "O favorito dos pubs, três cartas e três vidas: melhore sua mão de Brag e pare o ônibus antes que os outros o alcancem.",
+      "objective": "Ser o último com vida, sem nunca ter a pior mão.",
+      "turnFlow": "Compre do monte ou pegue o descarte e jogue uma carta fora. Em vez de comprar, você pode parar o ônibus: os outros têm mais uma vez, e comparam-se as mãos.",
+      "scoringSummary": "Trinca (os Três no topo), sequência do mesmo naipe, sequência (Ás-2-3 no topo), flush, par, carta alta. A pior mão perde uma vida; sem vidas, resta uma última chance.",
+      "setupDetail": "52 cartas, três para cada um e três vidas. O resto é o monte, e sua primeira carta abre o descarte.",
+      "history": "Une as mãos do Brag britânico à compra e ao descarte do rummy. Joga-se em pubs, excursões e, claro, ônibus.",
+      "funFact": "Três Três são a melhor mão, melhor que três Ases.",
+      "tutorialStepTitles": [
+        "Baralho e distribuição",
+        "Fluxo do turno",
+        "Regra central de Memória e Grade",
+        "Pontuação e encerramento",
+        "Dicas de estratégia"
+      ]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Jogo tradicional de Vazas (Mediterrâneo) para 4 jogadores com latin_40, seguindo regras clássicas de mesa.",
@@ -5262,6 +5568,23 @@
         "Regra central de Descarte e Escalada",
         "Pontuação e encerramento",
         "Dicas de estratégia"
+      ]
+    },
+    "yellow-dwarf": {
+      "displayName": "Anão amarelo (Nain Jaune)",
+      "summary": "O jogo de tabuleiro das famílias francesas: suba com as cartas sem olhar naipes e esvazie as casas das cinco honras.",
+      "objective": "Ganhar mais fichas esvaziando a mão e jogando as honras enquanto suas casas estão cheias.",
+      "turnFlow": "Jogue qualquer carta e continue subindo, seja qual for o naipe, enquanto puder. Depois segue o próximo que puder; se ninguém puder, você recomeça. Um Rei recebe uma ficha de cada um e deixa você recomeçar.",
+      "scoringSummary": "O 10 de Ouros, o Valete de Paus, a Dama de Espadas, o Rei de Copas e o 7 de Ouros esvaziam sua casa. O primeiro a acabar recebe cada ponto das outras mãos. Uma honra que fica na mão dobra sua casa à custa do dono.",
+      "setupDetail": "52 cartas para 3 a 8 jogadores, de 15 cada um em três a 6 em oito. Algumas sobram. Cada um paga 15 fichas às cinco casas.",
+      "history": "O Nain Jaune surgiu na Lorena por volta de 1760 e ainda é vendido na França numa caixa de madeira.",
+      "funFact": "Também já se chamou Lindor.",
+      "tutorialStepTitles": [
+        "Cartas iniciais",
+        "Jogadas válidas",
+        "Cartas especiais",
+        "Vitória e pontos",
+        "Dicas rápidas"
       ]
     },
     "zetema": {
