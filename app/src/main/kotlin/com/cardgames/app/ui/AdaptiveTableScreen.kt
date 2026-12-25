@@ -1775,6 +1775,8 @@ fun AdaptiveTableScreen(
                             learnerOverlay = learnerOverlay,
                             selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
                             highlightedLegal = isLegal,
+                            // A card laid into a square stays easy to read.
+                            dimUnplayable = handColumns == null,
                             faceDown = isFaceDown,
                             width = LocalCardSize.current.width * scale,
                             height = LocalCardSize.current.height * scale,

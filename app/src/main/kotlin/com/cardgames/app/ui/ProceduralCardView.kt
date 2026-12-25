@@ -514,6 +514,8 @@ fun ProceduralCardView(
     learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
     selected: Boolean = false,
     highlightedLegal: Boolean = true,
+    /** Fades a card that can't be played. */
+    dimUnplayable: Boolean = true,
     faceDown: Boolean = TableGame.isFaceDown(card),
     width: Dp = LocalCardSize.current.width,
     height: Dp = LocalCardSize.current.height,
@@ -590,7 +592,7 @@ fun ProceduralCardView(
             .width(width)
             .height(height)
             .offset(y = liftDp)
-            .alpha(if (highlightedLegal || faceDown) 1f else 0.58f)
+            .alpha(if (highlightedLegal || faceDown || !dimUnplayable) 1f else 0.58f)
             .then(swipeModifier)
             .then(interactiveModifier)
             .semantics(mergeDescendants = true) {
