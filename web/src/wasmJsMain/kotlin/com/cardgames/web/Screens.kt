@@ -30,6 +30,7 @@ import com.cardgames.app.ui.HouseRulesGroup
 import com.cardgames.app.ui.LobbyStartBar
 import com.cardgames.app.ui.NumberStepper
 import com.cardgames.app.ui.SeatRosterRow
+import com.cardgames.app.ui.SelectableText
 import com.cardgames.app.ui.SettingsGroup
 import com.cardgames.app.ui.TurnTimerField
 import com.cardgames.app.ui.AppIcons
@@ -51,7 +52,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -86,6 +86,7 @@ import com.cardgames.app.ui.QrCodeView
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.BotIdentityCatalog
+import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.ClientPlatform
@@ -189,12 +190,14 @@ private fun Page(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f).semantics { heading() }
-                    )
+                    SelectableText(Modifier.weight(1f)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                    }
                 }
                 content()
                 Spacer(Modifier.height(16.dp))
@@ -287,15 +290,19 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
             )
         }
     ) {
-        Text(
-            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.summary ?: preset.summary,
-            style = MaterialTheme.typography.bodyMedium
-        )
-        guests?.drop(minOf(seatCount, preset.maxPlayers) - 1)?.takeIf { it.isNotEmpty() }?.let { left ->
+        SelectableText {
             Text(
-                com.cardgames.core.catalog.GameplayLocalization.party("sittingOutFormat", localeCode, left.joinToString { it.name }),
-                color = MaterialTheme.colorScheme.primary
+                com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.summary ?: preset.summary,
+                style = MaterialTheme.typography.bodyMedium
             )
+        }
+        guests?.drop(minOf(seatCount, preset.maxPlayers) - 1)?.takeIf { it.isNotEmpty() }?.let { left ->
+            SelectableText {
+                Text(
+                    com.cardgames.core.catalog.GameplayLocalization.party("sittingOutFormat", localeCode, left.joinToString { it.name }),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
         SettingsGroup(
             title = strings.playersFilter,
@@ -347,12 +354,14 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         }
         HouseRulesGroup(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
         if (ruleWarnings.isNotEmpty()) {
-            Column(
-                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
-                ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
+            SelectableText {
+                Column(
+                    Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
+                    ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
+                }
             }
         }
         com.cardgames.app.ui.GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
@@ -443,15 +452,17 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
             OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
             status?.let {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                )
+                SelectableText {
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
             }
             SettingsGroup("Remote: relay room code") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = room, onValueChange = { room = it.uppercase().take(8) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = room, onValueChange = { room = InviteLinkCodec.roomCodeFromInput(it) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
                     Button(onClick = {
                         saveName()
                         status = "Connecting to the relay…"
@@ -498,11 +509,13 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
             UseAsTvCard(app)
 
             SettingsGroup("Same Wi-Fi") {
-                Text(
-                    "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
-                        "That page runs from the phone itself, no internet needed.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                SelectableText {
+                    Text(
+                        "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
+                            "That page runs from the phone itself, no internet needed.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
     }
@@ -636,12 +649,14 @@ private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit
 fun CodeBlock(title: String, code: String, link: String? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, fontWeight = FontWeight.Bold)
+            SelectableText {
+                Text(title, fontWeight = FontWeight.Bold)
+            }
             val payload = link ?: code
             if (payload.length <= 4000) QrCodeView(payload = payload, caption = "Scan with the other device")
             var showFull by remember(payload) { mutableStateOf(false) }
             var copyNote by remember(payload) { mutableStateOf<String?>(null) }
-            SelectionContainer {
+            SelectableText {
                 Text(if (!showFull && payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall)
             }
             if (payload.length > 160) {
@@ -781,7 +796,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
 
     if (hub != null && hub.showConnections) ConnectionsDialog(hub) { hub.showConnections = false }
     hub?.handoffNotice?.let { msg ->
-        AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { Text(msg) })
+        AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { SelectableText { Text(msg) } })
     }
     sendCode?.let { code ->
         AlertDialog(
@@ -841,7 +856,9 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                     when {
                         code != null -> CodeBlock("Room code $code", code, link = "${Browser.siteBase()}#join=$code")
                         hub.relayError != null -> {
-                            Text("Relay: ${hub.relayError}", color = MaterialTheme.colorScheme.error)
+                            SelectableText {
+                                Text("Relay: ${hub.relayError}", color = MaterialTheme.colorScheme.error)
+                            }
                             OutlinedButton(onClick = { hub.ensureRelayRoom() }) { Text("Try again") }
                         }
                         else -> Text("Opening a relay room…")
@@ -850,10 +867,14 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                 statuses.forEach { st ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Seat ${st.seatIndex + 1}: ${st.name}", fontWeight = FontWeight.Bold)
-                            Text("${st.kind.bucket.label} · ${st.kind.label} · ${st.state}", style = MaterialTheme.typography.bodySmall)
-                            st.pending?.let { Text("Switching to ${it.label} at this Seat's next Safe Point", style = MaterialTheme.typography.bodySmall) }
-                            hub.relaySafetyCode(st.seatIndex)?.let { Text("Safety code $it: compare it with ${st.name} out loud", style = MaterialTheme.typography.bodySmall) }
+                            SelectableText {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("Seat ${st.seatIndex + 1}: ${st.name}", fontWeight = FontWeight.Bold)
+                                    Text("${st.kind.bucket.label} · ${st.kind.label} · ${st.state}", style = MaterialTheme.typography.bodySmall)
+                                    st.pending?.let { Text("Switching to ${it.label} at this Seat's next Safe Point", style = MaterialTheme.typography.bodySmall) }
+                                    hub.relaySafetyCode(st.seatIndex)?.let { Text("Safety code $it: compare it with ${st.name} out loud", style = MaterialTheme.typography.bodySmall) }
+                                }
+                            }
                             if (st.kind == ConnectionKind.BROWSER_DIRECT_INVITE && st.state != "Connected") {
                                 val offer = hub.rtcOffers[st.seatIndex]
                                 if (offer == null) {
@@ -878,15 +899,19 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                refusal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                hub.joinNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                hub.turnReplyNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                refusal?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
+                hub.joinNotice?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
+                hub.turnReplyNotice?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
-                    Text("Connection log", fontWeight = FontWeight.Bold)
-                    log.takeLast(12).forEach { e ->
-                        val who = if (e.seatIndex >= 0) "Seat ${e.seatIndex + 1}" else "Table"
-                        Text("$who: ${e.note}" + (e.to?.let { " (${it.label})" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                    SelectableText {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Connection log", fontWeight = FontWeight.Bold)
+                            log.takeLast(12).forEach { e ->
+                                val who = if (e.seatIndex >= 0) "Seat ${e.seatIndex + 1}" else "Table"
+                                Text("$who: ${e.note}" + (e.to?.let { " (${it.label})" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
             }
@@ -1002,34 +1027,42 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                         if (relaySaved) relayUrl = WebPrefs.relayUrl
                     }) { Text("Save relay address") }
                     if (relaySaveFailed) {
-                        Text(
-                            "This browser didn't save the address (private browsing or storage turned off).",
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                        )
+                        SelectableText {
+                            Text(
+                                "This browser didn't save the address (private browsing or storage turned off).",
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                        }
                     }
                     if (relaySaved) {
                         Text("Saved", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                 }
-                Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
+                SelectableText {
+                    Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
+                }
             }
 
             ExpandableSettingsGroup("About & licenses", icon = AppIcons.MenuBook) {
-                Text(
-                    "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
-                        "Free, no ads, no accounts. Your identity key stays in this browser.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    "Game code: MIT License, Multiplayer Card Games Contributors.\n" +
-                        "Fraunces and Plus Jakarta Sans fonts: SIL Open Font License 1.1 (see their authors in NOTICE).\n" +
-                        "Kotlin, kotlinx.coroutines, Compose Multiplatform, Skiko and Jetpack Compose: Apache License 2.0, " +
-                        "JetBrains s.r.o., the Android Open Source Project and their contributors.\n" +
-                        "Skia (inside Skiko): BSD 3-Clause, Google LLC.\n" +
-                        "WebRTC direct invites use Google's public STUN server only to discover your public address; no game data passes through it.",
-                    style = MaterialTheme.typography.bodySmall
-                )
+                SelectableText {
+                    Text(
+                        "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
+                            "Free, no ads, no accounts. Your identity key stays in this browser.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                SelectableText {
+                    Text(
+                        "Game code: MIT License, Multiplayer Card Games Contributors.\n" +
+                            "Fraunces and Plus Jakarta Sans fonts: SIL Open Font License 1.1 (see their authors in NOTICE).\n" +
+                            "Kotlin, kotlinx.coroutines, Compose Multiplatform, Skiko and Jetpack Compose: Apache License 2.0, " +
+                            "JetBrains s.r.o., the Android Open Source Project and their contributors.\n" +
+                            "Skia (inside Skiko): BSD 3-Clause, Google LLC.\n" +
+                            "WebRTC direct invites use Google's public STUN server only to discover your public address; no game data passes through it.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("WEB-NOTICES.txt", "LICENSE.txt", "NOTICE.txt", "THIRD_PARTY_LICENSES.md", "OFL-1.1.txt", "APACHE-2.0.txt", "BSD-3-Clause.txt").forEach { name ->
@@ -1058,7 +1091,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
             onDismissRequest = { licenseText = null },
             confirmButton = { TextButton(onClick = { licenseText = null }) { Text("Close") } },
             title = { Text(name) },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { SelectionContainer { Text(text, style = MaterialTheme.typography.bodySmall) } } }
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { SelectableText { Text(text, style = MaterialTheme.typography.bodySmall) } } }
         )
     }
 }

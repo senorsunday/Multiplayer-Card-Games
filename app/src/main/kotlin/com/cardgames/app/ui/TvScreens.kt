@@ -59,6 +59,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.cardgames.app.ui.theme.keyboardFocusRing
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.multiplayer.TvParty
 
@@ -150,13 +151,15 @@ private fun TvLobby(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         CircularProgressIndicator(Modifier.size(56.dp))
                         Text(t("openingRoom"), style = TvText.medium, textAlign = TextAlign.Center)
-                        state.roomProblem?.let { Text(it, color = colors.error, style = TvText.small, textAlign = TextAlign.Center) }
+                        state.roomProblem?.let { SelectableText { Text(it, color = colors.error, style = TvText.small, textAlign = TextAlign.Center) } }
                     }
                 }
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                 if (code != null && open) {
-                    Text(t("orOpen", ltr(siteLabel)) + " " + t("enterCode"), style = TvText.small, color = colors.onSurfaceVariant)
+                    SelectableText {
+                        Text(t("orOpen", ltr(siteLabel)) + " " + t("enterCode"), style = TvText.small, color = colors.onSurfaceVariant)
+                    }
                     TvCode(code)
                 } else {
                     Text(t("title"), style = TvText.huge, modifier = Modifier.semantics { heading() })
@@ -214,7 +217,7 @@ private fun TvCodeDialog(onDismiss: () -> Unit, onShowTable: (String) -> Unit) {
                     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
                     OutlinedTextField(
                         value = typed,
-                        onValueChange = { raw -> typed = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8) },
+                        onValueChange = { raw -> typed = InviteLinkCodec.roomCodeFromInput(raw) },
                         placeholder = { Text(t("tableCode"), style = TvText.large) },
                         textStyle = TvText.huge,
                         singleLine = true,
@@ -250,7 +253,7 @@ private fun TvTable(state: TvScreenState, skin: RegionalSuitSkin, onExit: () -> 
         CatalogLocalizationRegistry.resolvePreset(state.presetId, loc)?.displayName?.let { Text(it, style = TvText.huge) }
         CircularProgressIndicator(Modifier.size(56.dp))
         Text(t("openingTable"), style = TvText.medium)
-        state.tableProblem?.let { Text(it, style = TvText.small, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
+        state.tableProblem?.let { SelectableText { Text(it, style = TvText.small, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) } }
         // Without a party there is no host to bring the TV back here, so offer the way out.
         if (state.players.isEmpty()) TvButton(t("cancel"), onExit)
     }
@@ -262,16 +265,18 @@ private fun ltr(text: String) = "\u2066$text\u2069"
 @Composable
 private fun TvCode(code: String) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(
-            code,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 68.sp,
-            lineHeight = 72.sp,
-            letterSpacing = 6.sp,
-            maxLines = 1,
-            color = MaterialTheme.colorScheme.primary
-        )
+        SelectableText {
+            Text(
+                code,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 68.sp,
+                lineHeight = 72.sp,
+                letterSpacing = 6.sp,
+                maxLines = 1,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 
@@ -290,7 +295,9 @@ fun PartyPlayerChip(name: String, isHost: Boolean, isAway: Boolean = false, onTv
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isHost) Icon(AppIcons.EmojiEvents, contentDescription = null, modifier = Modifier.size(if (onTv) 28.dp else 20.dp))
-            Text(name, style = if (onTv) TvText.large else MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+            SelectableText {
+                Text(name, style = if (onTv) TvText.large else MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+            }
             val note = when {
                 isAway -> GameplayLocalization.party("away", loc)
                 isHost -> GameplayLocalization.party("host", loc)

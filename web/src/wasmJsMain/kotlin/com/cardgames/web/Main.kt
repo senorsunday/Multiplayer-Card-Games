@@ -59,9 +59,10 @@ fun main() {
                 Font("jakarta-bold", body, FontWeight.Bold)
             )
         }
+        val standInClipboard = Browser.installClipboardStandIn()
         document.getElementById("loading")?.remove()
         ComposeViewport(document.body!!) {
-            WebApp()
+            if (standInClipboard) PlainHttpClipboard { WebApp() } else WebApp()
         }
     }
 }

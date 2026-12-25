@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -2639,102 +2640,108 @@ private fun ScoringHandsInspectorDialog(
             }
         },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (inspection.inspectedCards.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(inspection.inspectedCards, key = { "insp-all-${it.id}" }) { card ->
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                width = 50.dp,
-                                height = 70.dp
-                            )
-                        }
-                    }
-                    HorizontalDivider()
-                }
-                Text(
-                    text = GameplayLocalization.tableUi("scoringHandsTitle", loc),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                for ((idx, entry) in inspection.entries.withIndex()) {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (entry.highlighted) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        },
-                        border = cardBorderStroke(emphasized = entry.highlighted),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = entry.title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (entry.highlighted) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                entry.pointsLabel?.let { badge ->
-                                    Surface(
-                                        shape = MaterialTheme.shapes.small,
-                                        color = if (entry.highlighted) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceContainerHighest
-                                        }
-                                    ) {
-                                        Text(
-                                            text = badge,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (entry.highlighted) {
-                                                MaterialTheme.colorScheme.onPrimary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
-                                    }
+            SelectableText {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (inspection.inspectedCards.isNotEmpty()) {
+                        DisableSelection {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(inspection.inspectedCards, key = { "insp-all-${it.id}" }) { card ->
+                                    ProceduralCardView(
+                                        card = card,
+                                        skin = skin,
+                                        learnerOverlay = learnerOverlay,
+                                        width = 50.dp,
+                                        height = 70.dp
+                                    )
                                 }
                             }
-                            Text(
-                                text = entry.detail,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (entry.highlighted) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        HorizontalDivider()
+                    }
+                    Text(
+                        text = GameplayLocalization.tableUi("scoringHandsTitle", loc),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    for ((idx, entry) in inspection.entries.withIndex()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (entry.highlighted) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                            border = cardBorderStroke(emphasized = entry.highlighted),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = entry.title,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (entry.highlighted) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    entry.pointsLabel?.let { badge ->
+                                        Surface(
+                                            shape = MaterialTheme.shapes.small,
+                                            color = if (entry.highlighted) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHighest
+                                            }
+                                        ) {
+                                            Text(
+                                                text = badge,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (entry.highlighted) {
+                                                    MaterialTheme.colorScheme.onPrimary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
                                 }
-                            )
-                            if (entry.cards.isNotEmpty()) {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    items(entry.cards, key = { "insp-e-$idx-${it.id}" }) { card ->
-                                        ProceduralCardView(
-                                            card = card,
-                                            skin = skin,
-                                            learnerOverlay = learnerOverlay,
-                                            width = 42.dp,
-                                            height = 58.dp
-                                        )
+                                Text(
+                                    text = entry.detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (entry.highlighted) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                                if (entry.cards.isNotEmpty()) {
+                                    DisableSelection {
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            items(entry.cards, key = { "insp-e-$idx-${it.id}" }) { card ->
+                                                ProceduralCardView(
+                                                    card = card,
+                                                    skin = skin,
+                                                    learnerOverlay = learnerOverlay,
+                                                    width = 42.dp,
+                                                    height = 58.dp
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -2901,28 +2908,30 @@ private fun RoundActionLogDialog(
             }
         },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (entries.isEmpty()) {
-                    Text(GameplayLocalization.tableUi("noMovesRecorded", loc), style = MaterialTheme.typography.bodySmall)
-                } else {
-                    entries.asReversed().forEachIndexed { idx, line ->
-                        val stepNum = entries.size - idx
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = if (idx == 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                            else MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "$stepNum. $line",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (idx == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
-                            )
+            SelectableText {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (entries.isEmpty()) {
+                        Text(GameplayLocalization.tableUi("noMovesRecorded", loc), style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        entries.asReversed().forEachIndexed { idx, line ->
+                            val stepNum = entries.size - idx
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = if (idx == 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                else MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "$stepNum. $line",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (idx == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -2959,60 +2968,62 @@ private fun MatchScoreLedgerDialog(
             )
         },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (ledger.isEmpty()) {
-                    Text(
-                        text = GameplayLocalization.tableUi("noCompletedDealsYet", loc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    // Header row
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SelectableText {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (ledger.isEmpty()) {
                         Text(
-                            text = "#",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(28.dp)
+                            text = GameplayLocalization.tableUi("noCompletedDealsYet", loc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        for (seat in seats) {
+                    } else {
+                        // Header row
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = seat.displayName,
+                                text = "#",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    HorizontalDivider()
-                    for (entry in ledger) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "D${entry.dealNumber}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.width(28.dp)
                             )
                             for (seat in seats) {
-                                val delta = entry.deltasBySeat[seat.seatIndex] ?: 0
-                                val total = entry.totalsBySeat[seat.seatIndex] ?: 0
-                                val sign = if (delta > 0) "+$delta" else "$delta"
                                 Text(
-                                    text = "$total ($sign)",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = seat.displayName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
+                            }
+                        }
+                        HorizontalDivider()
+                        for (entry in ledger) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "D${entry.dealNumber}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.width(28.dp)
+                                )
+                                for (seat in seats) {
+                                    val delta = entry.deltasBySeat[seat.seatIndex] ?: 0
+                                    val total = entry.totalsBySeat[seat.seatIndex] ?: 0
+                                    val sign = if (delta > 0) "+$delta" else "$delta"
+                                    Text(
+                                        text = "$total ($sign)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
                             }
                         }
                     }
@@ -3063,11 +3074,13 @@ private fun DropInRuleProposalDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = GameplayLocalization.tableUi("proposeRuleSubtitle", loc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                SelectableText {
+                    Text(
+                        text = GameplayLocalization.tableUi("proposeRuleSubtitle", loc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(specs, key = { it.key }) { spec ->
                         FilterChip(
