@@ -248,19 +248,20 @@ class MachiavelliGame(s: GameSetup) : RummyBase(s) {
         for (wide in listOf(false, true)) {
             val near = table.filter { m -> wide || m.any { it.rank in ranks || it.suit in suits && ranks.any { r -> kotlin.math.abs(it.rank - r) <= 2 } } }.take(if (wide) 9 else 6)
             val pool = near.flatten() + cards
-            val (got, rest) = melds.arrange(pool, if (wide) 2500 else 4000) { 1 }
-            if (rest.isEmpty()) return (table - near.toSet()) + got.map { melds.meld(it)!!.cards }
+            melds.split(pool, 300)?.let { got -> return (table - near.toSet()) + got.map { melds.meld(it)!!.cards } }
         }
         return null
     }
 
     private fun playing(cards: List<Card>) = Opt("PLAY", Msg("layOnTable", cards), cards, button = false)
     override fun options(seat: Int): List<Opt> = buildList {
-        melds.arrange(hands[seat], 1500, ::pips).first.forEach { add(playing(it)) }
+        plans.getOrPut(seat) { melds.arrange(hands[seat], 1500, ::pips).first }.forEach { add(playing(it)) }
         for (c in hands[seat]) if (rebuildCached(listOf(c)) != null) add(playing(listOf(c)))
         add(if (played) Opt("END", Msg("endTurn"), strong = true) else Opt("DRAW", Msg("drawAndPass"), strong = true))
     }
 
+    /** The melds each hand holds by itself, until the next move. */
+    private val plans = HashMap<Int, List<List<Card>>>()
     private val cache = HashMap<Set<Int>, List<List<Card>>?>()
     private fun rebuildCached(cards: List<Card>): List<List<Card>>? {
         val key = cards.map { it.id }.toSet()
@@ -273,6 +274,7 @@ class MachiavelliGame(s: GameSetup) : RummyBase(s) {
     override fun selectable(seat: Int) = hands[seat].map { it.id }.toSet()
 
     override fun apply(seat: Int, opt: Opt) {
+        plans.clear()
         if (opt.id == "PLAY") {
             table = rebuildCached(opt.cards)!!
             cache.clear()

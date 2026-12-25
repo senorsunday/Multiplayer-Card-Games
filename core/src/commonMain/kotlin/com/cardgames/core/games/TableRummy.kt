@@ -78,7 +78,7 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
             return@buildList
         }
         must?.let { c ->
-            for (m in melds.meldsWith(c, h, emptyList())) add(Opt("MELD", Msg("layMeld", m), m))
+            for (m in melds.meldsWith(c, h, emptyList()).distinctBy { m -> m.map { it.id }.toSet() }) add(Opt("MELD", Msg("layMeld", m), m))
             table.forEachIndexed { i, d -> if (grow(d, c) != null) add(Opt("ADD:$i:${c.id}", Msg("addToMeld", d.meld.cards), listOf(c))) }
             if (isNotEmpty()) return@buildList
         }

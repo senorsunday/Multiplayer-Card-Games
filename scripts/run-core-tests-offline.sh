@@ -2,15 +2,22 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GRADLE_LIB="${GRADLE_LIB:-$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-*/*/gradle-*/lib 2>/dev/null | sort -V | tail -1 || true)}"
 GRADLE_LIB="${GRADLE_LIB:-/usr/share/gradle/lib}"
 OUT_DIR="$ROOT_DIR/out/core-offline-test"
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR/main" "$OUT_DIR/test"
 
-# :core needs a Kotlin 2.0.20+ stdlib (common Base64 padding options, kotlin.uuid).
-KOTLIN_STDLIB="$(ls "$GRADLE_LIB"/kotlin-stdlib-2*.jar | sort -V | tail -1)"
-JUNIT_JAR="$GRADLE_LIB/junit-4.13.2.jar"
-HAMCREST_JAR="$GRADLE_LIB/hamcrest-core-1.3.jar"
+# :core needs the Kotlin 2.4 compiler that Gradle 9.8 ships with; Kotlin 2.0 can't compile it.
+KOTLIN_STDLIB="$(ls "$GRADLE_LIB"/kotlin-stdlib-2*.jar 2>/dev/null | sort -V | tail -1 || true)"
+# Newer Gradle versions no longer include JUnit, but any earlier build of the project has downloaded it.
+find_jar() { find "$GRADLE_LIB" "$HOME/.gradle/caches/modules-2" -name "$1" 2>/dev/null | head -1 || true; }
+JUNIT_JAR="$(find_jar junit-4.13.2.jar)"
+HAMCREST_JAR="$(find_jar hamcrest-core-1.3.jar)"
+if [[ -z "$KOTLIN_STDLIB" || -z "$JUNIT_JAR" || -z "$HAMCREST_JAR" ]]; then
+    echo "Kotlin or JUnit is missing. Run ./gradlew :core:jvmTest once while online, or set GRADLE_LIB." >&2
+    exit 1
+fi
 COMPILER_CP="$GRADLE_LIB/*"
 
 echo "==> Compiling :core common + JVM Kotlin sources..."
