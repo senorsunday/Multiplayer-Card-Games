@@ -98,6 +98,18 @@ Also known as Russian King, Eastern European King.
 - Naming your longest suit as trumps when it has no top cards.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | Off, On | A Player who can get rid of a penalty card has to do it at once. |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Eastern Europe, Russia, Turkey (Rıfkı) & Brazil, Mid-20th Century.** King (known as Rıfkı in Turkey and King in Russia, Poland, Portugal, and Brazil) is a fixed-rotation multi-contract compendium marathon cycling through 6 negative avoidance deals (No Tricks, No Hearts, No Boys, No Queens, No King of Hearts, No Last Two) followed by 4 positive trump rounds.
@@ -199,6 +211,17 @@ Also known as Swiss Coiffeur.
 - Using up the Joker line on a hand that would do as well elsewhere.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Equal Contracts | Off, On | Every contract counts once instead of being multiplied by its place on the list. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Switzerland, 20th Century.** Coiffeur Jass ('Hairdresser's Jass'—jokingly named because the scoreboard offers a full 'menu' of styles!) is Switzerland's celebrated 10-contract weighted-multiplier compendium played by two 2-player partnerships using a 36-card Swiss Jass pack.
@@ -242,6 +265,18 @@ Austrian compendium of eight fixed Deals with the 32-card pack: avoid Hearts, tr
 - Playing Deal 7 as if it were Deal 6.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | Off, On | A Player who can get rid of a penalty card has to do it at once. |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Austria & Alpine Central Europe, 19th–20th Century.** Herzeln (also known as Keoh or Lorenz in Alpine regions) is Austria's lively 32-card multi-contract compendium rotating through 8 contrasting Deals—from avoiding Tricks, Hearts, Obers/Queens, and the King of Hearts to positive Trump and Domino/Sevens rounds.
@@ -283,6 +318,17 @@ Chile's contract rummy: seven Deals that ask for more and more, from two trios t
 
 - Collecting trios in a Deal that asks for runs.
 - Keeping a Joker one turn too long.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Buys Allowed | 0, 3, 99 | How often a Player may buy an unwanted discard out of turn, for one extra card. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -384,6 +430,17 @@ Also known as Rifki, Rıfkı, Turkish King.
 - Saving both trump declarations for the end and then being dealt nothing to use them on.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | On, Off | A Player who can get rid of a penalty card has to do it at once. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Turkey, 20th century (Turkish evolution of European King / Barbu).** Rıfkı (Turkish King) is Turkey's celebrated 20-Deal 4-player café compendium—pitting 12 negative penalty Deals (six classic avoidance contracts, headlined by the dreaded -320 King of Hearts nicknamed 'Rıfkı'!) against 8 positive Trump Deals!
@@ -425,6 +482,17 @@ A menu for your own card night: each dealer picks one of seven dishes, five of t
 
 - Taking the last two tricks by accident with a lone Ace.
 - Holding on to Eights in Dominoes when nobody else can use them.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Contracts Each | 7, 3, 5 | How many contracts every dealer picks before the Match ends. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -580,6 +648,17 @@ Also known as Salad, Slobberhannes Salad.
 - Saving Aces for the last trick.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Canada & Northern United States, Mid-20th century (North American progressive avoidance compendium; also called Wisconsin Scramble).** Canadian Salad is North America's signature progressive negative-trick compendium—celebrated across Canada and the Upper Midwest for scaling smoothly from 3 to 8 players (using two decks for 6–8!) across 6 fixed avoidance Deals culminating in the chaotic 560-point 'Salad' finale!
@@ -593,7 +672,7 @@ Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.
 
 ## Bismarck (Nordic Trick-Quota Compendium)
 
-Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, Spades and a trump suit of their choice.
+Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, a trump suit of their choice and fixed trumps: Spades for three, a turned-up suit for four.
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -603,7 +682,7 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 
 **Setup.** 52-card pack. Three players get 16 cards each and four cards are left for the dealer; four players sit in partnerships with 12 cards each. Everyone deals four times.
 
-**Your turn.** The dealer picks up the four table cards and gets rid of four. Then the Deal is played in the contract named, following suit, without having to trump.
+**Your turn.** The dealer picks up the four table cards. With three players the dealer then throws away four; with four players cards are passed on until everybody holds 13. Then the Deal is played in the contract named, following suit, without having to trump.
 
 > You are the dealer with three players and win 10 tricks in No Trumps: that is 2 above your quota of 8, so you score 2.
 
@@ -621,6 +700,17 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 
 - Keeping middling cards in Misère.
 - Forgetting that the others only need four tricks each.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Open Kitty | On, Off | Everybody sees the kitty before the declarer names the contract. Off: it stays hidden until it is picked up. |
+
+</details>
 
 <details>
 <summary>History</summary>

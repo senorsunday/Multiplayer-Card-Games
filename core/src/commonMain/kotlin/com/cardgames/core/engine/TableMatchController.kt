@@ -4854,7 +4854,7 @@ class TableMatchController(
                         engine == TableEngine.DURAK ->
                             ruleset.intRule("initialHandSize", 6) to 0
                         engine == TableEngine.CLIMBING -> 1 to 0
-                        else -> ruleset.intRule("initialHandSize", 7) to maxOf(2, n)
+                        else -> ruleset.intRule("initialHandSize", 7).let { if (it == 0) 7 else it } to maxOf(2, n)
                     }
                 }
                 FishingEngine.FAMILY_ID -> {

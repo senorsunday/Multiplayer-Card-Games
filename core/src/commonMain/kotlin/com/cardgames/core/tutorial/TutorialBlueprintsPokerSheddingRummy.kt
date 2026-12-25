@@ -1087,7 +1087,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Matching by rank alone: a 6♦ does not answer a 6♥.", "Putting out a card of which you hold both copies.")
     ),
     "khanhoo" to PresetTutorialBlueprint(
-        setupDetail = "Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.",
+        setupDetail = "A 61-card pack for 2 or 3 players: two sets of Hearts, Clubs and Diamonds from Ace to 9, two of the Jack, Queen and King of Spades, and one Joker. More players use twice as many cards. Fifteen cards each and one extra for the player who starts.",
         turnExample = "You hold the Ace of Hearts and the 2 of Clubs, and a rival throws the 3 of Diamonds: claim it for Khanhoo and 5 points.",
         signatureRuleTitle = "Khanhoo",
         signatureRuleDetail = "Khanhoo is the Ace of Hearts, the 2 of Clubs and the 3 of Diamonds. Two of them together are worth 15, three times as much as one. Spades only count in their own combinations: Jack, Queen and King, or one of them with a pair such as the Jack with two 7s of Diamonds.",

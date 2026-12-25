@@ -120,7 +120,7 @@ How to play all 329 games, with tips, house rules and history. Each guide says w
 | [Double-Deck Pinochle (80-Card)](trick-taking.md#double-deck-pinochle-80-card) | 4–6 | 4 | 60+ min | Hard | 13+ |
 | [Durak](shedding-climbing.md#durak) | 2–6 | 2, 4 | 10–20 min | Medium | 10+ |
 | [Egyptian Ratscrew](real-time-reflex.md#egyptian-ratscrew) | 2–16 | 2, 4, 6 | 10–20 min | Easy | 6+ |
-| [Eléwénjewé (Nigerian Yorùbá Scoop Fishing)](fishing-capturing.md#eléwénjewé-nigerian-yorùbá-scoop-fishing) | 2–6 | 2, 4 | 20–30 min | Hard | 10+ |
+| [Eléwénjewé (Nigerian Yorùbá Scoop Fishing)](fishing-capturing.md#eléwénjewé-nigerian-yorùbá-scoop-fishing) | 2–5 | 2, 4 | 20–30 min | Hard | 10+ |
 | [Escoba (Broom of 15)](fishing-capturing.md#escoba-broom-of-15) | 2–4 | 2, 4 | 10–20 min | Easy | 8+ |
 | [Estimation (Egyptian Bidding Whist)](trick-taking.md#estimation-egyptian-bidding-whist) | 4 | 4 | 30–60 min | Hard | 13+ |
 | [Euchre](trick-taking.md#euchre) | 4 | 4 | 10–20 min | Medium | 10+ |

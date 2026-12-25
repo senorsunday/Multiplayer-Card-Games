@@ -53,6 +53,8 @@ The first choice is the normal rule.
 | Undercut Bonus | +25 pts, +10 pts, +20 pts | Extra points for beating or tying the Player who knocked. |
 | Big Gin | On, Off | All eleven cards melded may be shown at once for 31 extra points. |
 | Match Target | 100, 0, 150, 250 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -110,6 +112,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Dig Into The Discards | On, Off | Take any discard with everything above it, if the lowest card taken is melded at once. |
 | Match Target | 500, 250, 1000 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -168,6 +174,8 @@ The first choice is the normal rule.
 | Cards Dealt | 5, 7 | Cards each Player starts with. |
 | Hits Delay A Drop | On, Off | Whoever has a spread hit must wait a turn before dropping. |
 | Match Target | 0, 10, 20, 50 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
 
 </details>
 
@@ -226,6 +234,10 @@ The first choice is the normal rule.
 | Draw Two | On, Off | Draw two cards from the stock each turn. Off: one card with three or more Players. |
 | Canastas To Go Out | 1, 2 | Finished canastas a side needs before anyone may go out. |
 | Match Target | 5000, 3000, 8500 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -282,6 +294,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 201, 0, 101 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -393,6 +408,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Fewest Doubles To Win | 0, 1, 3 | Doubles a hand needs before it may be shown. |
 | Match Target | 0, 50, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -506,6 +524,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 3000, 1500, 2000 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -610,6 +632,17 @@ Original 5-suit (Spades, Hearts, Diamonds, Clubs, Stars) progressive 11-Deal Rum
 - Overlooking Stars ★ runs when sorting your hand.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Last Turns | On, Off | When somebody goes out, everybody else still gets one turn. Off: the Deal ends at once. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **United States & United Kingdom, 1938 (5-Suit Packs) & 1996 Tradition.** Five-suit playing cards first sparked a brief 1938 transatlantic sensation (adding green 'Eagles' in the U.S. and 'Royals/Crowns' in the U.K. for Five-Suit Bridge). Five-Star Progressive Rummy pairs a 65-card five-suit pack (adding Stars ★) with an 11-round progressive wild-rank ladder from 3 cards up to 13 cards.
@@ -662,6 +695,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Poker Round | On, Off | Before the runs, Players may stake two on the best poker hand. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -766,6 +802,17 @@ Also known as Hand & Foot, Foot and Hand.
 
 - Forgetting to ask your partner's permission before going out (in classic partnership rules).
 - Holding Red 3s (-300 pts!) instead of keeping them out of hand.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 4, 2, 6 | Number of Deals in a Match. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -875,6 +922,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Forcing | On, Off | A discard that fits the opponent's melds has to be taken by them. |
 | Match Target | 3, 1, 5, 10 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -931,6 +981,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 10000, 5000 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -991,6 +1045,8 @@ The first choice is the normal rule.
 | Big Gin | On, Off | All eleven cards melded may be shown at once for 31 extra points. |
 | Spades Double | On, Off | A Spade turned up at the start doubles the Deal. |
 | Match Target | 150, 100, 250 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1045,6 +1101,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Hand Size | 15, 10, 13 | Cards dealt to each Player. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
 
 </details>
 
@@ -1216,6 +1274,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 15000, 7500 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1261,6 +1323,19 @@ Nepal & North India's legendary 156-card triple-deck 21-card Rummy featuring dyn
 
 - Using a wildcard inside your first 3 opening sequences (they MUST be 100% pure natural same-suit runs!).
 - Forgetting to check for 'Tunnela' (3 identical cards of exact same rank AND suit across the 3 decks!).
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -1367,6 +1442,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 3000, 1500, 5000 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1533,6 +1612,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 100, 0, 50, 200 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1644,6 +1725,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Secret Four Bonus | On, Off | A hidden four of a kind is worth three more from each Player. |
 | Sunog | On, Off | A Player who never laid a meld pays one more. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
 
 </details>
 
@@ -1691,6 +1774,18 @@ Also known as 3 13, 3-13, Progressive Wild Rummy.
 
 - Forgetting which rank is Wild: it always equals the number of cards you were dealt (Deal 1 = 3s, Deal 11 = Kings).
 - Trying to lay down partial melds mid-round instead of waiting until your entire hand goes out cleanly.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Last Turns | On, Off | When somebody goes out, everybody else still gets one turn. Off: the Deal ends at once. |
+| Aces Cost 15 | Off, On | An Ace left in the hand costs fifteen points instead of one. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -1744,6 +1839,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Sevens Double | On, Off | Every 7 left in a hand doubles what it pays. |
 | Match Target | 200, 100, 300 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1798,6 +1897,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Four Sevens | On, Off | Being dealt all four 7s wins at once. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
 
 </details>
 
@@ -1854,6 +1955,10 @@ The first choice is the normal rule.
 | Kozi Suit | On, Off | A run in the turned-up suit is worth double. |
 | Sets Allowed | On, Off | Melds of one rank count. Off: runs only. |
 | Match Target | 3050, 2050, 5050 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1871,7 +1976,7 @@ Sources: [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy
 
 ## Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)
 
-One of the oldest rummies, played with two packs and Jokers: meld for points, claim discards out of turn and be the first to go out.
+One of the oldest rummies, played with a special pack of low cards, the court cards of Spades and a Joker: meld for points, claim discards out of turn and be the first to go out.
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -1879,7 +1984,7 @@ One of the oldest rummies, played with two packs and Jokers: meld for points, cl
 
 **Goal.** Reach 50 points with melds and by going out.
 
-**Setup.** Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.
+**Setup.** A 61-card pack for 2 or 3 players: two sets of Hearts, Clubs and Diamonds from Ace to 9, two of the Jack, Queen and King of Spades, and one Joker. More players use twice as many cards. Fifteen cards each and one extra for the player who starts.
 
 **Your turn.** Draw a card or claim the discard for a meld that uses it, lay down melds and throw a card. A player further round may take the discard before you with a more valuable meld.
 
@@ -1889,7 +1994,7 @@ One of the oldest rummies, played with two packs and Jokers: meld for points, cl
 
 > The Queen of Spades with two 8s of Clubs makes 4 points; without them she fits only next to the Jack and King.
 
-**Scoring.** Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, the special threes 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.
+**Scoring.** Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, a court card of Spades with its own pair 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.
 
 > Khanhoo, a mixed triplet and three runs: 5 + 2 + 3 = 10, and 5 more if you went out.
 
@@ -1908,6 +2013,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 50, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
@@ -1916,7 +2025,7 @@ The first choice is the normal rule.
 
 **China (East Asia), 17th–19th century (classic Chinese multi-suit draw-and-meld game; great-grandparent of both Rummy & Mahjong; documented by William Henry Wilkinson & Sid Sackson).** Khanhoo (Kanhu — literally 'Watching the Pot') is one of the most historically pivotal card games on Earth: documented in 1891 by British sinologist Sir William Henry Wilkinson and introduced to generations of Western players in Sid Sackson's Card Games Around the World, it is the direct Chinese draw-and-meld ancestor of BOTH modern Rummy AND Mahjong!
 
-- Played with a 15-card hand from a classic Chinese money-suited pack (Coins, Strings, Myriads—mapped cleanly onto our 136-card Mahjong/Money-Suit deck!), players assemble 3-card Sequences, Triplets, and legendary 'Royal' combinations!
+- The Chinese original is played with money-suited cards: Coins, Strings and Myriads. Hearts, Clubs and Diamonds from Ace to 9 stand in for them here, and the court cards of Spades play the part of the special cards.
 - Its special 'Old Thousand', 'Red Flower', and 'White Flower' high-value bonus cards directly inspired the Dragons and Flowers of modern Mahjong!
 
 Sources: [Card Games Around the World (reprint of Playing Cards Around the World, 1981)](https://store.doverpublications.com/products/9780486281001), Sid Sackson (Prentice-Hall / Dover Publications), 1981 / 1994; [The Oxford Guide to Card Games / A History of Card Games](https://www.parlettgames.uk/books/), David Parlett (Oxford University Press), 1990 / 1991; [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy.html), John McLeod, 1995–present
@@ -1955,12 +2064,25 @@ Featured in Sid Sackson's Card Games Around the World: Indonesia's suspenseful 8
 - Taking two 9s of different suits for twins.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
-**Indonesia (Java, Southeast Asia), 19th–20th century (Javanese Peranakan Checki-derived draw-and-meld classic; featured in Sid Sackson's Card Games Around the World).** Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'
+**Indonesia (Java, Southeast Asia), 19th–20th century (Javanese Peranakan Checki-derived draw-and-meld classic; featured in Sid Sackson's Card Games Around the World).** Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 120-card pack, with four copies of each card, where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'
 
 - Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!
-- Going out cleanly with a full 9-card completed hand ('Kowah!') earns bonus points from every seated rival—with extra multipliers for identical-suit hands!
+- How you win decides what every rival pays: a claimed draw is worth 1, a claimed discard 2, and drawing the last card yourself 3.
 
 Sources: [Card Games Around the World (reprint of Playing Cards Around the World, 1981)](https://store.doverpublications.com/products/9780486281001), Sid Sackson (Prentice-Hall / Dover Publications), 1981 / 1994; [Pagat.com — Rummy & Melding Games](https://www.pagat.com/rummy/rummy.html), John McLeod, 1995–present
 
@@ -2005,6 +2127,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 200, 300 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | 0, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. 0 sets no limit. |
+| Golden Deal | 0, 3, 5 | Every third or fifth Deal counts double. 0 turns it off. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | 0, 50, 75 | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. 0 turns it off. |
 
 </details>
 
