@@ -3363,7 +3363,7 @@ class AppViewModel(
         val text = raw.trim()
         if (text.isEmpty()) return null
 
-        // 1. Async Turn Sync packet (`MCGT2:...` or `mcg://turn?data=MCGT2:...`)
+        // 1. Async Turn Sync packet (`MCGT3:...` or `mcg://turn?data=MCGT3:...`)
         if (MessageTurnCodec.extractCode(text) != null) {
             val targetMode = if (viaUltrasonic) PlayMode.ULTRASONIC_AUDIO else PlayMode.SMS_MMS_RCS
             return importTurnCode(text, targetMode = targetMode)
@@ -4552,7 +4552,7 @@ class AppViewModel(
         val sequence = maxOf(baseSequence, (highestAcceptedReplySequenceByMatch[controller.matchId] ?: 0) + 1)
         controller.noteTurnSequence(sequence)
         val view = SeatViews.forSeat(
-            controller, seat, _uiState.value.effectiveLocale.code,
+            controller, seat,
             logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false
         )
         val effectiveSummary = if (controller.pendingChoiceSeatIndex() == seat && summary.isBlank()) {
@@ -4827,7 +4827,7 @@ class AppViewModel(
             val pending = SeatViews.pendingMoves(sameMatch).size
             val base = sameMatch.currentActionCount() - pending
             val samePositionRepeat = pending == 0 && view.position == base &&
-                runCatching { sameMatch.showsSeatView(SeatViewCodec.decode(view.view), view.position) }.getOrDefault(true)
+                runCatching { sameMatch.showsSeatView(SeatViewCodec.decodeCoded(view.view), view.position) }.getOrDefault(true)
             val older = view.dealNumber < sameMatch.dealNumber ||
                 (view.dealNumber == sameMatch.dealNumber && (view.position < base || samePositionRepeat))
             if (older) return reject("Ignored older turn packet (already on Deal #${sameMatch.dealNumber}, move #$base)")

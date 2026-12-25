@@ -32,7 +32,7 @@ import com.cardgames.core.protocol.MessageTurnCodec
  * Offline Jetpack Compose QR Code renderer supporting both compact [QrCodeMatrix] (Versions 1–6,
  * <= 134 bytes) and high-capacity [QrCodeEncoder] (Versions 1–40, up to 2953 bytes or 4296
  * alphanumeric characters) for Room Invites (`MCGJ2:`), Web Host URLs, House Rules (`MCG1:`), and
- * Turn Transfers. A turn code is drawn in its Base45 form (`MCGT2Q:`), which QR alphanumeric mode
+ * Turn Transfers. A turn code is drawn in its Base45 form (`MCGT3Q:`), which QR alphanumeric mode
  * stores more densely. Dense codes grow past [sizeDp] so each module stays at least 2dp wide.
  */
 @Composable
@@ -151,7 +151,7 @@ fun QrCodeView(
 
 /**
  * Reusable high-contrast QR display dialog for Join Invites (`MCGJ2:`), Web Host URLs,
- * and Turn Transfers (`MCGT2:`), with Copy Code and quick "Scan Opponent's QR" actions.
+ * and Turn Transfers (`MCGT3:`), with Copy Code and quick "Scan Opponent's QR" actions.
  */
 @Composable
 fun QrCodeDisplayDialog(

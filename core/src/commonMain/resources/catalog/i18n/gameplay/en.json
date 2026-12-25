@@ -260,7 +260,8 @@
     "cardCannotPlay": "That card cannot be played right now.",
     "chooseAskTarget": "Choose whom to ask above",
     "chooseCaptureOption": "Choose which cards to capture.",
-    "chooseNinetyNineValue": "Choose a value for this card."
+    "chooseNinetyNineValue": "Choose a value for this card.",
+    "useButtons": "Use the buttons above"
   },
   "banners": {
     "dealPrefixFormat": "Deal #%d",
@@ -763,6 +764,32 @@
     "matchVictoryFormat": "Match Victory: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Match Victory: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "Match Victory: %1$s (%2$d %3$s) — Double-Skunk (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Pile Won!",
+    "falseSlapTitle": "False Slap!",
+    "bluffCaughtTitle": "Bluff Caught!",
+    "claimTruthfulTitle": "Claim Was Truthful!",
+    "street2": "2nd Street",
+    "street3": "3rd Street",
+    "street4": "4th Street",
+    "street5": "5th Street",
+    "street6": "6th Street",
+    "street7": "7th Street",
+    "eliminated": "Eliminated",
+    "allIn": "All-In",
+    "studCardsFormat": "%1$d down • %2$d up",
+    "teamFormat": "Team %1$s (%2$s)",
+    "communityBoard": "Community Board",
+    "starterCard": "Starter Card",
+    "cribOfFormat": "%1$s's Crib",
+    "cribOfScoreFormat": "%1$s's Crib (%2$d pts)",
+    "debtFormat": "Debt: %1$d",
+    "foldedHidden": "Folded (hole cards hidden)",
+    "wonUncontested": "Won uncontested pot",
+    "showPointsFormat": "Show: %1$d pts",
+    "lowball": "Lowball",
+    "badugiFormat": "%1$d-Card Badugi"
   },
   "balance": {
     "axis_luck": "Luck",
