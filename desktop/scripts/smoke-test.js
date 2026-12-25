@@ -10,6 +10,8 @@ const path = require('node:path');
 const { SITE_URL } = require('../site');
 
 const PORT = 9339;
+// The app never answers a request it was handling when its graphics process stopped. Asking again works.
+const ANSWER_MS = 10_000;
 const DEADLINE_MS = Number(process.env.SMOKE_DEADLINE_MS) || 90_000;
 
 const [program, screenshot] = process.argv.slice(2);
@@ -53,8 +55,16 @@ async function connect(url) {
     else waiter.resolve(result);
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
-    pending.set(next, { resolve, reject });
-    socket.send(JSON.stringify({ id: next++, method, params }));
+    const id = next++;
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error(`no answer to ${method}`));
+    }, ANSWER_MS);
+    pending.set(id, {
+      resolve: (result) => { clearTimeout(timer); resolve(result); },
+      reject: (error) => { clearTimeout(timer); reject(error); },
+    });
+    socket.send(JSON.stringify({ id, method, params }));
   });
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -108,13 +118,18 @@ async function main() {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
       return await evaluate(`(${countColors})("${data}")`) > 100 && data;
     });
+    // The page may still load once more to recover its drawing: ask again if that cuts a question off.
+    const answer = async (expression) => (await until('an answer', async () => {
+      alive();
+      return { value: await evaluate(expression) };
+    })).value;
     if (screenshot) fs.writeFileSync(screenshot, Buffer.from(image, 'base64'));
     check(true, 'the game is drawing');
-    check(await evaluate('window.isSecureContext && !!crypto.subtle'), 'encryption for remote play is available');
-    check(await evaluate("typeof require === 'undefined' && typeof process === 'undefined'"), 'the page has no access to the computer');
-    check(await evaluate("fetch('licenses/LICENSE.txt').then((r) => r.ok)"), 'license texts are included');
-    check(await evaluate("fetch('https://example.com/', { mode: 'no-cors' }).then(() => fetch('missing.txt')).then((r) => r.status === 404)"), 'other addresses are answered inside the app');
-    check(await evaluate("localStorage.setItem('mcg-smoke', '1'), localStorage.getItem('mcg-smoke') === '1'"), 'settings and saves can be stored');
+    check(await answer('window.isSecureContext && !!crypto.subtle'), 'encryption for remote play is available');
+    check(await answer("typeof require === 'undefined' && typeof process === 'undefined'"), 'the page has no access to the computer');
+    check(await answer("fetch('licenses/LICENSE.txt').then((r) => r.ok)"), 'license texts are included');
+    check(await answer("fetch('https://example.com/', { mode: 'no-cors' }).then(() => fetch('missing.txt')).then((r) => r.status === 404)"), 'other addresses are answered inside the app');
+    check(await answer("localStorage.setItem('mcg-smoke', '1'), localStorage.getItem('mcg-smoke') === '1'"), 'settings and saves can be stored');
     send('Browser.close').catch(() => {});
     await Promise.race([new Promise((resolve) => child.on('exit', resolve)), wait(5000)]);
   } finally {
