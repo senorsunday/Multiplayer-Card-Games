@@ -261,7 +261,8 @@
     "cardCannotPlay": "そのカードは今出せません。",
     "chooseAskTarget": "上で聞く相手を選んでください",
     "chooseCaptureOption": "獲得するカードを選んでください。",
-    "chooseNinetyNineValue": "このカードの値を選んでください。"
+    "chooseNinetyNineValue": "このカードの値を選んでください。",
+    "useButtons": "上のボタンを使ってください"
   },
   "banners": {
     "dealPrefixFormat": "ディール #%d",
@@ -763,6 +764,32 @@
     "matchVictoryFormat": "マッチ勝利: %1$s (%2$d %3$s)！",
     "matchVictorySkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — スカンク (2×)！",
     "matchVictoryDoubleSkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — ダブルスカンク (4×)！"
+  },
+  "events": {
+    "pileWonTitle": "山を獲得！",
+    "falseSlapTitle": "お手つき！",
+    "bluffCaughtTitle": "ダウト成功！",
+    "claimTruthfulTitle": "申告は本当でした！",
+    "street2": "セカンドストリート",
+    "street3": "サードストリート",
+    "street4": "フォースストリート",
+    "street5": "フィフスストリート",
+    "street6": "シックスストリート",
+    "street7": "セブンスストリート",
+    "eliminated": "脱落",
+    "allIn": "オールイン",
+    "studCardsFormat": "伏せ札 %1$d枚 • 表札 %2$d枚",
+    "teamFormat": "チーム%1$s（%2$s）",
+    "communityBoard": "コミュニティカード",
+    "starterCard": "スターターカード",
+    "cribOfFormat": "%1$s のクリブ",
+    "cribOfScoreFormat": "%1$s のクリブ（%2$d点）",
+    "debtFormat": "借り: %1$d",
+    "foldedHidden": "フォールド（手札は非公開）",
+    "wonUncontested": "全員が降りてポットを獲得",
+    "showPointsFormat": "ショー: %1$d点",
+    "lowball": "ローボール",
+    "badugiFormat": "%1$d枚バドゥーギ"
   },
   "balance": {
     "axis_luck": "運",

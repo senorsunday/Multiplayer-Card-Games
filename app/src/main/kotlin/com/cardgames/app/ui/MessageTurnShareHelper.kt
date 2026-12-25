@@ -325,7 +325,7 @@ fun ImportTurnMessageDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Paste an opponent's SMS/chat turn message (`MCGT2:...`), deep link (`mcg://turn?...`), or join invite (`MCGJ2:...`).",
+                    text = "Paste an opponent's SMS/chat turn message (`MCGT3:...`), deep link (`mcg://turn?...`), or join invite (`MCGJ2:...`).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -372,7 +372,7 @@ fun ImportTurnMessageDialog(
                             is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
                             is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
                             com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
-                                errorMsg = "Could not recognize a valid MCGT2 turn code or MCGJ2 invite."
+                                errorMsg = "Could not recognize a valid MCGT3 turn code or MCGJ2 invite."
                         }
                     }
                 },

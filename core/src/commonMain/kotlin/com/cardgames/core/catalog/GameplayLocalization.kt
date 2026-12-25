@@ -47,6 +47,7 @@ object GameplayLocalization {
 
     /** Resolves a key in [section] for [localeTag] with automatic English fallback. */
     fun text(section: String, key: String, localeTag: String = "en", fallback: String = key): String {
+        if (localeTag == CodedText.LOCALE) return if (isMessage(section, key)) CodedText.message(section, key) else fallback
         val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
         if (lang != "en") {
             bundleFor(lang).sections[section]?.get(key)?.takeIf { it.isNotBlank() }?.let { return it }
@@ -54,8 +55,16 @@ object GameplayLocalization {
         return bundleFor("en").sections[section]?.get(key)?.takeIf { it.isNotBlank() } ?: fallback
     }
 
+    /** Whether [section] has a message [key]. English has every message, so it decides. */
+    internal fun has(section: String, key: String): Boolean =
+        !bundleFor("en").sections[section]?.get(key).isNullOrBlank()
+
+    // A Hub whose own text didn't load can still send the numbers of messages its Guests know.
+    private fun isMessage(section: String, key: String): Boolean = TextCodes.codeOf(section, key) != null || has(section, key)
+
     /** Formats a localized pattern in [section] using the active locale safely. */
     fun format(section: String, key: String, localeTag: String = "en", vararg args: Any?): String {
+        if (localeTag == CodedText.LOCALE) return if (isMessage(section, key)) CodedText.message(section, key, args) else key
         val pattern = text(section, key, localeTag, fallback = key)
         val option = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag)
         return runCatching { formatLocalized(option.bcp47Tag, pattern, args) }.getOrElse { pattern }
@@ -105,6 +114,10 @@ object GameplayLocalization {
 
     fun log(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("logs", key, localeTag) else format("logs", key, localeTag, *args)
+
+    /** Popups, notes beside a Seat and Deal summary labels. */
+    fun event(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("events", key, localeTag) else format("events", key, localeTag, *args)
 
     fun tableUi(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("tableUi", key, localeTag) else format("tableUi", key, localeTag, *args)

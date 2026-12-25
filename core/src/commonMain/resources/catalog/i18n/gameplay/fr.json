@@ -260,7 +260,8 @@
     "cardCannotPlay": "Cette carte ne peut pas être jouée maintenant.",
     "chooseAskTarget": "Choisis ci-dessus à qui demander",
     "chooseCaptureOption": "Choisissez les cartes à capturer.",
-    "chooseNinetyNineValue": "Choisissez une valeur pour cette carte."
+    "chooseNinetyNineValue": "Choisissez une valeur pour cette carte.",
+    "useButtons": "Utilisez les boutons ci-dessus"
   },
   "banners": {
     "dealPrefixFormat": "Donne #%d",
@@ -763,6 +764,32 @@
     "matchVictoryFormat": "Victoire du match : %1$s (%2$d %3$s) !",
     "matchVictorySkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Skunk (2×) !",
     "matchVictoryDoubleSkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Double Skunk (4×) !"
+  },
+  "events": {
+    "pileWonTitle": "Tas gagné !",
+    "falseSlapTitle": "Fausse tape !",
+    "bluffCaughtTitle": "Bluff démasqué !",
+    "claimTruthfulTitle": "C'était la vérité !",
+    "street2": "2e rue",
+    "street3": "3e rue",
+    "street4": "4e rue",
+    "street5": "5e rue",
+    "street6": "6e rue",
+    "street7": "7e rue",
+    "eliminated": "Éliminé",
+    "allIn": "Tapis",
+    "studCardsFormat": "%1$d cachées • %2$d visibles",
+    "teamFormat": "Équipe %1$s (%2$s)",
+    "communityBoard": "Tableau commun",
+    "starterCard": "Carte de départ",
+    "cribOfFormat": "Crib de %1$s",
+    "cribOfScoreFormat": "Crib de %1$s (%2$d pts)",
+    "debtFormat": "Dette : %1$d",
+    "foldedHidden": "Couché (cartes cachées)",
+    "wonUncontested": "Pot gagné sans opposition",
+    "showPointsFormat": "Décompte : %1$d pts",
+    "lowball": "Lowball",
+    "badugiFormat": "Badugi à %1$d cartes"
   },
   "balance": {
     "axis_luck": "Chance",

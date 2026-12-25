@@ -14,7 +14,7 @@ import com.cardgames.core.platform.PureDeflate
 
 /**
  * Compact Protobuf + lossless compression + CRC-32 + Ed25519-signed turn codes
- * (`MCGT2:` / `mcg://turn?data=MCGT2:...`), for asynchronous play over any turn-by-turn transport:
+ * (`MCGT3:` / `mcg://turn?data=MCGT3:...`), for asynchronous play over any turn-by-turn transport:
  *  - SMS / MMS / RCS / any messaging app (copy-paste or share sheet)
  *  - QR Code turn display & camera scan
  *  - NFC phone-to-phone HCE tap or writable NFC tags
@@ -28,23 +28,34 @@ import com.cardgames.core.platform.PureDeflate
  * Wire format: a small header (preset id, dictionary fingerprint, CRC-32) and the packet's protobuf,
  * DEFLATE-compressed with a preset dictionary made of the game's default ruleset and the words
  * views and moves are made of, which both sides already know. The sender's key and signature are
- * raw bytes. [qrPayload] turns a code into `MCGT2Q:` + Base45, which QR codes store in their denser
+ * raw bytes. [qrPayload] turns a code into `MCGT3Q:` + Base45, which QR codes store in their denser
  * alphanumeric mode.
+ *
+ * The Hub's codes are `MCGT3`: their view has message numbers instead of the Hub's sentences
+ * ([SeatViewCodec]), which `MCGT2` apps can't show. Replies have no text and stay `MCGT2`, so a Hub
+ * of either version can read them. Codes of both kinds are read.
  */
 object MessageTurnCodec {
 
-    const val PREFIX = "MCGT2:"
-    /** QR form of an `MCGT2` code: Base45 text, which fits QR alphanumeric mode. */
-    const val QR_PREFIX = "MCGT2Q:"
+    /** A Hub's turn code. */
+    const val PREFIX = "MCGT3:"
+    /** A Guest's reply, and turn codes from Hubs older than `MCGT3`. */
+    const val REPLY_PREFIX = "MCGT2:"
+    /** QR form of an `MCGT3` code: Base45 text, which fits QR alphanumeric mode. */
+    const val QR_PREFIX = "MCGT3Q:"
+    const val REPLY_QR_PREFIX = "MCGT2Q:"
     const val DEEP_LINK_PREFIX = "mcg://turn?data="
     const val MAX_COMPRESSED_BYTES = 260 * 1024
     const val MAX_ENCODED_CHARS = 360_000
     /** Largest protobuf turn packet [decodeCompressedBytes] will decompress. */
     const val MAX_DECOMPRESSED_BYTES = 256 * 1024
-    private val TOKEN_REGEX = Regex("""MCGT2:[A-Za-z0-9_-]{8,}""")
-    private val QR_TOKEN_REGEX = Regex("""MCGT2Q:[0-9A-Z $%*+\-./:]{8,}""")
-    private val LINK_TOKEN_REGEX = Regex("""mcg://turn\?data=(MCGT2:[A-Za-z0-9_-]{8,})""")
-    private const val COMPACT_MAGIC: Byte = 0x5C
+    private val TOKEN_REGEX = Regex("""MCGT[23]:[A-Za-z0-9_-]{8,}""")
+    private val QR_TOKEN_REGEX = Regex("""MCGT[23]Q:[0-9A-Z $%*+\-./:]{8,}""")
+    private val LINK_TOKEN_REGEX = Regex("""mcg://turn\?data=(MCGT[23]:[A-Za-z0-9_-]{8,})""")
+    /** First byte of an `MCGT3` frame. */
+    private const val COMPACT_MAGIC: Byte = 0x5D
+    /** First byte of an `MCGT2` frame, compressed with [OLD_DICTIONARY_VOCABULARY]. */
+    private const val OLD_COMPACT_MAGIC: Byte = 0x5C
     private const val FLAG_DEFLATE = 1
     private const val FLAG_DICTIONARY = 2
 
@@ -116,7 +127,15 @@ object MessageTurnCodec {
 
     fun buildDeepLink(code: String): String = "$DEEP_LINK_PREFIX${code.trim()}"
 
-    /** Finds a turn code (`MCGT2:` or the QR form `MCGT2Q:`) in pasted text, a link or a scan. */
+    /** Whether [text] has something that looks like a turn code in it, of any version read here. */
+    fun mentionsCode(text: String): Boolean =
+        listOf(PREFIX, REPLY_PREFIX, QR_PREFIX, REPLY_QR_PREFIX).any { it in text }
+
+    /** The text form of a [frame] made by [encodeCompressedBytes], such as one received by sound. */
+    fun codeOf(frame: ByteArray): String =
+        (if (frame.firstOrNull() == OLD_COMPACT_MAGIC) REPLY_PREFIX else PREFIX) + Base64Url.encode(frame)
+
+    /** Finds a turn code (`MCGT3:`, a reply's `MCGT2:`, or the QR form of either) in pasted text, a link or a scan. */
     fun extractCode(raw: String): String? {
         if (raw.length > MAX_ENCODED_CHARS) return null
         // A share message's explicit link wins over code-like text elsewhere (a player's name, say).
@@ -133,7 +152,8 @@ object MessageTurnCodec {
      * cut inside the real frame fails that checksum, so the first one that passes is the frame.
      */
     private fun qrTokenAtFrameBoundary(token: String): String? {
-        val payload = token.removePrefix(QR_PREFIX)
+        val prefix = token.substringBefore(':') + ":"
+        val payload = token.removePrefix(prefix)
         // Base45 decodes in independent 3-character groups, so decode the payload once and take each
         // candidate's bytes as a prefix of that. Every candidate shares the first byte, so a payload
         // without the frame's magic byte is rejected at once, and the full decodes are capped: a
@@ -153,14 +173,14 @@ object MessageTurnCodec {
             val last = runCatching { Base45.decode(payload.substring(cut - 2, cut)) }.getOrNull() ?: return null
             return ByteArray(full + 1) { if (it < full) groups[it] else last[0] }
         }
-        if (groups.isEmpty() || groups[0] != COMPACT_MAGIC) return null
+        if (groups.isEmpty() || groups[0] != COMPACT_MAGIC && groups[0] != OLD_COMPACT_MAGIC) return null
         val cuts = payload.indices.filter { it >= 8 && payload[it] == ' ' } + payload.length
         var budget = MAX_FRAME_BOUNDARY_WORK_BYTES
         for (cut in cuts) {
             val bytes = bytesFor(cut) ?: continue
             budget -= bytes.size
             if (budget < 0) return null
-            if (runCatching { decodeCompressedBytes(bytes) }.isSuccess) return QR_PREFIX + payload.substring(0, cut)
+            if (runCatching { decodeCompressedBytes(bytes) }.isSuccess) return prefix + payload.substring(0, cut)
         }
         return null
     }
@@ -173,16 +193,16 @@ object MessageTurnCodec {
     private const val MAX_FRAME_BOUNDARY_WORK_BYTES = 16 * 1024 * 1024
 
     /**
-     * What to put in a QR code for [text]: an `MCGT2` code (bare or inside a link or message)
-     * becomes `MCGT2Q:` + Base45, about 23% denser in a QR code. Anything else is returned as is.
+     * What to put in a QR code for [text]: a turn code (bare or inside a link or message)
+     * becomes `MCGT3Q:` or `MCGT2Q:` + Base45, about 23% denser in a QR code. Anything else is returned as is.
      */
     fun qrPayload(text: String): String {
         // Same link-first choice as [extractCode], so a code-like player name can't take the QR's place.
         val code = LINK_TOKEN_REGEX.find(text)?.groupValues?.get(1)
             ?: TOKEN_REGEX.find(text)?.value
             ?: return text
-        val bytes = runCatching { Base64Url.decode(code.removePrefix(PREFIX)) }.getOrNull() ?: return text
-        return QR_PREFIX + Base45.encode(bytes)
+        val bytes = runCatching { Base64Url.decode(code.substringAfter(':')) }.getOrNull() ?: return text
+        return (if (code.startsWith(REPLY_PREFIX)) REPLY_QR_PREFIX else QR_PREFIX) + Base45.encode(bytes)
     }
 
     /** The Hub's turn code for a Guest: [view] of their Seat, signed with [profile]'s key. */
@@ -262,18 +282,20 @@ object MessageTurnCodec {
     }
 
     /** Encodes [packet] into compact binary bytes (ideal for ultrasonic acoustic & NFC). */
-    fun encodeCompressedBytes(packet: TurnPacket): ByteArray = encodeCompactFrame(packet)
+    fun encodeCompressedBytes(packet: TurnPacket): ByteArray = encodeCompactFrame(packet, old = packet.isReply)
+
+    /** [packet] as apps from before `MCGT3` sent it, to test that it can still be read. */
+    internal fun encodeOldCompressedBytes(packet: TurnPacket): ByteArray = encodeCompactFrame(packet, old = true)
 
     /** Decodes binary bytes produced by [encodeCompressedBytes]. */
     fun decodeCompressedBytes(framed: ByteArray): TurnPacket {
-        require(framed.isNotEmpty() && framed[0] == COMPACT_MAGIC) { "Malformed or unsupported turn packet frame" }
+        require(framed.isNotEmpty() && (framed[0] == COMPACT_MAGIC || framed[0] == OLD_COMPACT_MAGIC)) { "Malformed or unsupported turn packet frame" }
         return decodeCompactFrame(framed)
     }
 
     /** Throws [IllegalArgumentException] when the code would exceed the limits [decode] enforces. */
     fun encode(packet: TurnPacket): String {
-        val framed = encodeCompressedBytes(packet)
-        val code = PREFIX + Base64Url.encode(framed)
+        val code = codeOf(encodeCompressedBytes(packet))
         require(code.length <= MAX_ENCODED_CHARS) { "Turn code exceeds $MAX_ENCODED_CHARS characters" }
         return code
     }
@@ -282,16 +304,14 @@ object MessageTurnCodec {
         require(rawInput.length <= MAX_ENCODED_CHARS) { "Turn packet input exceeds maximum allowed length" }
         val token = extractCode(rawInput.trim())
             ?: throw IllegalArgumentException("Missing $PREFIX turn code")
-        val framed = when {
-            token.startsWith(QR_PREFIX) -> Base45.decode(token.removePrefix(QR_PREFIX))
-            else -> Base64Url.decode(token.removePrefix(PREFIX))
-        }
+        val payload = token.substringAfter(':')
+        val framed = if (token.substringBefore(':').endsWith("Q")) Base45.decode(payload) else Base64Url.decode(payload)
         return decodeCompressedBytes(framed)
     }
 
     /**
      * Formats a clean, human-readable SMS / MMS / RCS / messenger turn handoff message
-     * containing both a deep link (`mcg://turn?data=MCGT2:...`) and summary context.
+     * containing both a deep link (`mcg://turn?data=MCGT3:...`) and summary context.
      */
     fun formatShareMessage(
         gameName: String,
@@ -309,7 +329,7 @@ object MessageTurnCodec {
         }
     }
 
-    // ---------------------------------------------------------------- MCGT2 compact frame
+    // ---------------------------------------------------------------- compact frame
 
     /**
      * Words every turn packet is made of. Back-references into this text cost a few bits, so
@@ -317,12 +337,17 @@ object MessageTurnCodec {
      */
     private const val DICTIONARY_VOCABULARY =
         "PLAY:0:PLAY:1:PLAY:2:PLAY:3:ACT:0:ACT:1:ACT:2:ACT:3:NEXT_DEAL:PASS,CALL,CHECK,RAISE,FOLD,BET,DRAW,KNOCK,STAND,HIT," +
+            "HEARTSDIAMONDSCLUBSSPADES played Finish your choice: Your turn: Player Bot seat-0seat-1seat-2seat-3mcg-french-52"
+
+    /** What `MCGT2` codes use. It must stay as it is, or those codes can't be read. */
+    private const val OLD_DICTIONARY_VOCABULARY =
+        "PLAY:0:PLAY:1:PLAY:2:PLAY:3:ACT:0:ACT:1:ACT:2:ACT:3:NEXT_DEAL:PASS,CALL,CHECK,RAISE,FOLD,BET,DRAW,KNOCK,STAND,HIT," +
             "Your turn: Player played seat-1seat-2seat-3turn-seat-mcg-" +
             "french-52HEARTSDIAMONDSCLUBSSPADES of Hearts of Diamonds of Clubs of Spades" +
             "Ace King Queen Jack 10 9 8 7 6 5 4 3 2 Deal # started  played  won the trick Bot "
 
     private val registry by lazy { DefaultFamilyRegistry.create() }
-    private val dictionaryCache = HashMap<String, ByteArray>()
+    private val dictionaryCache = HashMap<Pair<String, Boolean>, ByteArray>()
 
     /**
      * Frames carry a short fingerprint of their preset dictionary. The dictionaries come from each
@@ -332,14 +357,15 @@ object MessageTurnCodec {
     private fun dictionaryFingerprint(dict: ByteArray): Int = computeCrc32(dict) and 0xFFFF
 
     /** Preset dictionary for [presetId]: the move vocabulary plus that game's default ruleset text. */
-    private fun dictionaryFor(presetId: String): ByteArray? {
-        dictionaryCache[presetId]?.let { return it }
+    private fun dictionaryFor(presetId: String, old: Boolean): ByteArray? {
+        dictionaryCache[presetId to old]?.let { return it }
         val preset = registry.getPreset(presetId) ?: return null
-        val dict = (DICTIONARY_VOCABULARY + RulesetCodec.encodeCanonical(preset.defaultRuleset)).encodeToByteArray()
+        val words = if (old) OLD_DICTIONARY_VOCABULARY else DICTIONARY_VOCABULARY
+        val dict = (words + RulesetCodec.encodeCanonical(preset.defaultRuleset)).encodeToByteArray()
         val trimmed = if (dict.size > PureDeflate.MAX_DICTIONARY_BYTES) {
             dict.copyOfRange(dict.size - PureDeflate.MAX_DICTIONARY_BYTES, dict.size)
         } else dict
-        dictionaryCache[presetId] = trimmed
+        dictionaryCache[presetId to old] = trimmed
         return trimmed
     }
 
@@ -366,7 +392,7 @@ object MessageTurnCodec {
         writeUnsigned(p) { writeString(10, p.senderPeerId) }
     }.toByteArray()
 
-    private fun encodeCompactFrame(packet: TurnPacket): ByteArray {
+    private fun encodeCompactFrame(packet: TurnPacket, old: Boolean): ByteArray {
         val presetBytes = packet.presetId.encodeToByteArray()
         require(presetBytes.size in 1..255) { "Preset id out of range for the compact frame" }
         val w = ProtoWriter()
@@ -384,7 +410,7 @@ object MessageTurnCodec {
             "Turn packet (${body.size} bytes) exceeds the $MAX_DECOMPRESSED_BYTES-byte receive limit"
         }
 
-        val dict = dictionaryFor(packet.presetId)
+        val dict = dictionaryFor(packet.presetId, old)
         val deflated = PureDeflate.deflate(body, dict ?: ByteArray(0))
         val useDeflate = deflated.size < body.size
         val flags = (if (useDeflate) FLAG_DEFLATE else 0) or (if (useDeflate && dict != null) FLAG_DICTIONARY else 0)
@@ -395,7 +421,7 @@ object MessageTurnCodec {
         val fingerprint = if (flags and FLAG_DICTIONARY != 0) dictionaryFingerprint(dict!!) else null
         val header = 3 + presetBytes.size + (if (fingerprint != null) 2 else 0)
         val out = ByteArray(header + 4 + payload.size)
-        out[0] = COMPACT_MAGIC
+        out[0] = if (old) OLD_COMPACT_MAGIC else COMPACT_MAGIC
         out[1] = flags.toByte()
         out[2] = presetBytes.size.toByte()
         presetBytes.copyInto(out, 3)
@@ -435,7 +461,7 @@ object MessageTurnCodec {
                 require(it.size <= MAX_DECOMPRESSED_BYTES) { "Turn packet exceeds the receive limit" }
             }
             usesDictionary -> {
-                val dict = dictionaryFor(presetId)
+                val dict = dictionaryFor(presetId, old = framed[0] == OLD_COMPACT_MAGIC)
                     ?: throw IllegalArgumentException("This turn is for a game this version doesn't know ($presetId)")
                 require(dictionaryFingerprint(dict) == sentFingerprint) {
                     "This turn was made with a different version of the app. Update the app on both devices."
