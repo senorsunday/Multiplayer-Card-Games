@@ -20,7 +20,7 @@ Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 
 | :---: | :---: |
 | ![The Browse screen, with filters on the left and game cards on the right](docs/assets/screenshots/browse.png) | ![A Scopa table played with Italian coins, cups, swords and batons](docs/assets/screenshots/scopa-table.png) |
 
-Some games still play by the rules of a closely related game while their own engine is being built. The app marks each of them as simplified before you start and names the game whose rules it uses.
+Every game plays by its own rules. Where players disagree about a rule, the common variants are house rules you can switch on in the lobby.
 
 ## Ways to play together
 

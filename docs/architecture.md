@@ -65,6 +65,7 @@ All packages are under `com.cardgames.core`.
 | `model` | Seats, rulesets, house rules, QR codes and invite codes | `DomainModels.kt` |
 | `deck` | The 22 deck systems, and adding packs for large tables | `DeckSystems.kt` |
 | `families` | The ten game families: their presets, rules and house-rule options | `DefaultFamilyRegistry.kt` |
+| `games` | The rules of 290 games, one class per game or closely related group | `GameRegistry.kt` |
 | `engine` | Running a Match: turns, scoring, AI moves, pause and resume | `TableMatchController.kt` |
 | `catalog` | Search and filters, tags, history, glossary, balance charts, translations | `CatalogAndTags.kt` |
 | `tutorial` | Walkthroughs and the practice coach | `TutorialWalkthroughCatalog.kt` |
@@ -76,22 +77,20 @@ All packages are under `com.cardgames.core`.
 
 ### From a catalog entry to a playable game
 
-A **Preset** is one named game. It carries a default **Ruleset**, and several presets can share one engine, set up differently by their rulesets.
+A **Preset** is one named game. It carries a default **Ruleset**.
 
 ```mermaid
 flowchart LR
     preset["Preset<br/>(Scopa)"] --> ruleset["Ruleset<br/>deck, house rules, timer"]
-    ruleset --> routing{"TableEngineRouting"}
-    routing --> trick["Trick"]
-    routing --> fishing["Fishing"]
-    routing --> poker["Poker"]
-    routing --> more["…18 more"]
-    trick & fishing & poker & more --> controller["TableMatchController"]
+    ruleset --> registry{"GameRegistry<br/>has its own rules?"}
+    registry -- "290 games" --> own["TableGame<br/>(games package)"]
+    registry -- "20 games" --> routing["TableEngineRouting<br/>(poker, Speed, Cribbage…)"]
+    own & routing --> controller["TableMatchController"]
 ```
 
-[`TableEngineRouting`](../core/src/commonMain/kotlin/com/cardgames/core/engine/TableEngineRouting.kt) is the only place that decides which engine a preset runs. The table, lobby and tutorials all ask it, so they can't disagree.
+Most presets play a [`TableGame`](../core/src/commonMain/kotlin/com/cardgames/core/games/TableGame.kt): a class that knows one game's deal, legal moves, scoring and AI. Related games share a base class, such as `TrickGame` for anything played in tricks, and override whatever they do differently. [`GameRegistry`](../core/src/commonMain/kotlin/com/cardgames/core/games/GameRegistry.kt) maps each preset to its class, deck and house rules.
 
-Some presets borrow a related game's engine until they have their own. [`RulesFidelityCatalog`](../core/src/commonMain/kotlin/com/cardgames/core/catalog/RulesFidelityCatalog.kt) lists them, and the apps show a notice based on that list.
+The other 20 presets (eleven poker games, Cribbage for two and three, Ninety-Nine, Go Fish, Cheat, Snap, Slapjack, Speed and Egyptian Ratscrew) run on the engines in `engine`, chosen by [`TableEngineRouting`](../core/src/commonMain/kotlin/com/cardgames/core/engine/TableEngineRouting.kt).
 
 ### `TableMatchController`
 
@@ -160,8 +159,8 @@ People can also pass information along as text, a QR code, an NFC tap or a link.
 ## Adding a game to an existing family
 
 1. Add the preset to its family in `core/src/commonMain/kotlin/com/cardgames/core/families/`. Give it player counts, tags, a rules summary and a default ruleset.
-2. Check `TableEngineRouting`. A preset with no route of its own gets its family's default engine, which may not play your game's rules.
-3. If it only approximates the real rules, add it to `RulesFidelityCatalog`, so players are told.
+2. Write its rules as a `TableGame` in `core/src/commonMain/kotlin/com/cardgames/core/games/`, extending the closest base class, and register it in that file's map, which `GameRegistry` collects. A preset that isn't registered falls back to its family's default engine, which won't play your game's rules.
+3. Add every new message and house rule to the bundles in `catalog/i18n/gameplay/` and `catalog/i18n/houserules/`, in all 14 languages.
 4. Add its details: difficulty and age in `PresetClassificationCatalog`, a history with sources in one of the `GameHistory…` files, and a walkthrough in one of the `TutorialBlueprints…` files. Tests fail if any of these is missing.
 5. Add its text to `core/src/commonMain/resources/catalog/i18n/en.json`. `CatalogJsonExporterMain` can regenerate that file from the Kotlin catalog. Then add the translations in the same folder.
 6. Update the catalog totals that tests check, such as `assertEquals(310, …)`.

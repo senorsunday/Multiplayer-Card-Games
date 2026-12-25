@@ -1238,8 +1238,12 @@ class TableMatchController(
             // A separate stream, so rule shuffles never depend on how many choices an AI has made.
             rng = Random(currentDealSeed xor GAME_RNG_SALT)
         )
-        logKey("dealStartedFormat", dealNumber, LogArg.Preset(preset.id, preset.displayName))
         game = GameRegistry.spec(preset.id)!!.create(setup)
+        val presetArg = LogArg.Preset(preset.id, preset.displayName)
+        when (val trump = game?.trump) {
+            null, "NONE" -> logKey("dealStartedFormat", dealNumber, presetArg)
+            else -> logKey("dealStartedTrumpFormat", dealNumber, presetArg, LogArg.Suit(trump))
+        }
         drainGameLog()
     }
 
