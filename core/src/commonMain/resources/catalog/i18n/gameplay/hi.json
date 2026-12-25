@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "पूरा वर्शन: %s (इसी फ़ोन से)",
     "fullVersionOpensTheWebsiteFormat": "पूरा वर्शन: %s (वेबसाइट खुलेगी)",
     "pauseAndExitMatch": "मैच रोकें और बाहर निकलें",
+    "leaveTable": "टेबल छोड़ें",
     "syncAndJoinMethods": "सिंक करने और जुड़ने के तरीके",
     "undoLastMove": "पिछली चाल वापस लें",
     "cardStyleFixedForThisFormat": "पत्तों की शैली: %s (इस गड्डी के लिए तय)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "%s की लॉबी",
     "atTheTable": "टेबल पर",
     "leaveThisTable": "यह टेबल छोड़ें?",
-    "theGameEndsFor": "इस ब्राउज़र में खेल खत्म हो जाएगा, और इसके ज़रिए जुड़े सभी लोगों का कनेक्शन टूट जाएगा।",
-    "leaveTable": "टेबल छोड़ें",
-    "stay": "यहीं रहें"
+    "inTvPartyFormat": "आप टीवी पार्टी %s में हैं",
+    "youLeftRoomFormat": "आपने रूम %s छोड़ दिया",
+    "returnToParty": "वापस जाएँ",
+    "dismiss": "हटाएँ"
   },
   "status": {
     "nearbyNeedsGooglePlay": "आस-पास खेलने के लिए Google Play सेवाएँ चाहिए, जो इस डिवाइस में नहीं हैं। होस्ट से रूम कोड या Wi-Fi आमंत्रण माँगें।",
@@ -3346,7 +3348,14 @@
     "opponent": "विरोधी",
     "host": "होस्ट",
     "theGameThatWas": "जो खेल खुला था वह सहेजा नहीं गया",
-    "thereAreSavedGamesFormat": "पहले से %d खेल सहेजे हुए हैं। जगह बनाने के लिए एक मिटाएँ।"
+    "thereAreSavedGamesFormat": "पहले से %d खेल सहेजे हुए हैं। जगह बनाने के लिए एक मिटाएँ।",
+    "thisGameIsntSaved": "यह खेल सहेजा नहीं जाता, इसलिए छोड़ने पर यह ख़त्म हो जाएगा।",
+    "youreHostingSoLeavingOne": "आप होस्ट हैं, इसलिए छोड़ने पर खेल दूसरे खिलाड़ी के लिए भी ख़त्म हो जाएगा। यह सहेजा नहीं जाता।",
+    "youreHostingSoLeavingFormat": "आप होस्ट हैं, इसलिए छोड़ने पर खेल बाकी %d खिलाड़ियों के लिए भी ख़त्म हो जाएगा। यह सहेजा नहीं जाता।",
+    "theGameGoesOnFormat": "खेल आपके बिना चलता रहेगा। आपकी सीट एक मिनट तक रखी जाएगी, और रूम कोड %s से आप वापस आ सकते हैं।",
+    "theGameGoesOnInvite": "खेल आपके बिना चलता रहेगा। वापस आने के लिए आपको होस्ट से नया आमंत्रण चाहिए होगा।",
+    "sendTheReplyCodeBefore": "छोड़ने से पहले होस्ट को जवाब कोड भेजें, नहीं तो आपकी चाल खो जाएगी।",
+    "youCanOpenTheSame": "यह बारी खेलने के लिए आप वही टर्न कोड फिर से खोल सकते हैं।"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — वेब टेबल",

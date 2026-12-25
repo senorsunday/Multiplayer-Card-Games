@@ -110,6 +110,9 @@ object Browser {
     /** Keeps the screen on, where the browser can: a TV mustn't dim, and a sleeping phone drops its table. */
     fun keepAwake(on: Boolean) = jsKeepAwake(on)
 
+    /** While [on], the browser asks before the page is closed or reloaded. The desktop app asks in its own window. */
+    fun warnBeforeLeaving(on: Boolean) = jsWarnBeforeLeaving(on)
+
     fun canGoFullScreen(): Boolean = jsCanFullScreen()
 
     fun toggleFullScreen() = jsToggleFullScreen()
@@ -265,6 +268,14 @@ private external fun jsOpen(url: String)
 
 @JsFun("(f) => { history.replaceState(history.state, '', location.pathname + location.search + '#' + f); }")
 private external fun jsSetHash(fragment: String)
+
+// Only listening while there's a table keeps the browser's fast Back and Forward for every other page.
+@JsFun("""(on) => {
+    if (!window.mcgBeforeUnload) window.mcgBeforeUnload = (e) => { e.preventDefault(); e.returnValue = true; };
+    if (on) window.addEventListener('beforeunload', window.mcgBeforeUnload);
+    else window.removeEventListener('beforeunload', window.mcgBeforeUnload);
+}""")
+private external fun jsWarnBeforeLeaving(on: Boolean)
 
 // The browser drops the lock whenever the page is hidden, so ask again each time it returns.
 @JsFun("""(on) => {

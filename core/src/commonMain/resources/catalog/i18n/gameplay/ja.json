@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "完全版: %s（このスマホから配信）",
     "fullVersionOpensTheWebsiteFormat": "完全版: %s（Webサイトを開きます）",
     "pauseAndExitMatch": "マッチを中断して終了",
+    "leaveTable": "テーブルを離れる",
     "syncAndJoinMethods": "同期と参加の方法",
     "undoLastMove": "一手戻す",
     "cardStyleFixedForThisFormat": "カードデザイン: %s（このデックでは固定）",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "%sのロビー",
     "atTheTable": "テーブルで",
     "leaveThisTable": "このテーブルを離れますか？",
-    "theGameEndsFor": "このブラウザでのゲームは終了し、ここを経由して接続している人も切断されます。",
-    "leaveTable": "テーブルを離れる",
-    "stay": "とどまる"
+    "inTvPartyFormat": "テレビパーティー %s に参加中です",
+    "youLeftRoomFormat": "ルーム %s から退出しました",
+    "returnToParty": "戻る",
+    "dismiss": "閉じる"
   },
   "status": {
     "nearbyNeedsGooglePlay": "「近くの端末」にはGoogle Play開発者サービスが必要ですが、この端末にはありません。ホストにルームコードかWi-Fiの招待をもらってください。",
@@ -3346,7 +3348,14 @@
     "opponent": "対戦相手",
     "host": "ホスト",
     "theGameThatWas": "開いていたゲームは保存されませんでした",
-    "thereAreSavedGamesFormat": "保存済みのゲームがすでに%d件あります。1件削除して空きを作ってください。"
+    "thereAreSavedGamesFormat": "保存済みのゲームがすでに%d件あります。1件削除して空きを作ってください。",
+    "thisGameIsntSaved": "このゲームは保存されないため、離れると終了します。",
+    "youreHostingSoLeavingOne": "あなたがホストなので、離れるともう1人のプレイヤーのゲームも終了します。保存はされません。",
+    "youreHostingSoLeavingFormat": "あなたがホストなので、離れるとほかの%d人のプレイヤーのゲームも終了します。保存はされません。",
+    "theGameGoesOnFormat": "ゲームはあなた抜きで続きます。席は1分間確保され、ルームコード %s で戻れます。",
+    "theGameGoesOnInvite": "ゲームはあなた抜きで続きます。戻るにはホストからの新しい招待が必要です。",
+    "sendTheReplyCodeBefore": "離れる前に返信コードをホストに送ってください。送らないとあなたの手番は失われます。",
+    "youCanOpenTheSame": "同じターンコードをもう一度開けば、この手番をプレイできます。"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Webテーブル",

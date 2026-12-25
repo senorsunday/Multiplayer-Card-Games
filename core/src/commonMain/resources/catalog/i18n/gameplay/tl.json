@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Buong bersiyon: %s (mula sa teleponong ito)",
     "fullVersionOpensTheWebsiteFormat": "Buong bersiyon: %s (magbubukas ng website)",
     "pauseAndExitMatch": "I-pause ang laban at lumabas",
+    "leaveTable": "Umalis sa mesa",
     "syncAndJoinMethods": "Mga paraan ng pag-sync at pagsali",
     "undoLastMove": "Bawiin ang huling tira",
     "cardStyleFixedForThisFormat": "Estilo ng baraha: %s (nakapirmi para sa deck na ito)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "Lobby ng %s",
     "atTheTable": "Nasa mesa",
     "leaveThisTable": "Umalis sa mesang ito?",
-    "theGameEndsFor": "Matatapos ang laro sa browser na ito, at mapuputol ang koneksyon ng sinumang nakakonekta sa pamamagitan nito.",
-    "leaveTable": "Umalis sa mesa",
-    "stay": "Manatili"
+    "inTvPartyFormat": "Nasa TV party %s ka",
+    "youLeftRoomFormat": "Umalis ka sa room %s",
+    "returnToParty": "Bumalik",
+    "dismiss": "Isara"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Kailangan ng Google Play services para maglaro sa malapit, at wala nito ang device na ito. Humingi sa host ng room code o imbitasyon sa Wi-Fi.",
@@ -3346,7 +3348,14 @@
     "opponent": "kalaban",
     "host": "host",
     "theGameThatWas": "Hindi na-save ang larong nakabukas",
-    "thereAreSavedGamesFormat": "mayroon nang %d na naka-save na laro. Magbura ng isa para magkaroon ng puwang."
+    "thereAreSavedGamesFormat": "mayroon nang %d na naka-save na laro. Magbura ng isa para magkaroon ng puwang.",
+    "thisGameIsntSaved": "Hindi sine-save ang larong ito, kaya matatapos ito kapag umalis ka.",
+    "youreHostingSoLeavingOne": "Ikaw ang host, kaya matatapos din ang laro para sa isa pang manlalaro kapag umalis ka. Hindi ito sine-save.",
+    "youreHostingSoLeavingFormat": "Ikaw ang host, kaya matatapos din ang laro para sa %d pang manlalaro kapag umalis ka. Hindi ito sine-save.",
+    "theGameGoesOnFormat": "Tuloy ang laro kahit wala ka. Isang minutong nakareserba ang upuan mo, at makakabalik ka gamit ang room code %s.",
+    "theGameGoesOnInvite": "Tuloy ang laro kahit wala ka. Kakailanganin mo ng bagong imbitasyon mula sa host para makabalik.",
+    "sendTheReplyCodeBefore": "Ipadala ang reply code sa host bago ka umalis, kung hindi ay mawawala ang tira mo.",
+    "youCanOpenTheSame": "Puwede mong buksan ulit ang parehong turn code para laruin ang tirang ito."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa sa web",

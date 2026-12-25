@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Versión completa: %s (desde este teléfono)",
     "fullVersionOpensTheWebsiteFormat": "Versión completa: %s (abre el sitio web)",
     "pauseAndExitMatch": "Pausar y salir de la partida",
+    "leaveTable": "Salir de la mesa",
     "syncAndJoinMethods": "Formas de sincronizar y unirse",
     "undoLastMove": "Deshacer la última jugada",
     "cardStyleFixedForThisFormat": "Estilo de cartas: %s (fijo para esta baraja)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "Sala de %s",
     "atTheTable": "En la mesa",
     "leaveThisTable": "¿Salir de esta mesa?",
-    "theGameEndsFor": "La partida terminará en este navegador y se desconectará a quienes estén conectados a través de él.",
-    "leaveTable": "Salir de la mesa",
-    "stay": "Quedarme"
+    "inTvPartyFormat": "Estás en la fiesta en la TV %s",
+    "youLeftRoomFormat": "Saliste de la sala %s",
+    "returnToParty": "Volver",
+    "dismiss": "Descartar"
   },
   "status": {
     "nearbyNeedsGooglePlay": "La conexión Cerca necesita los servicios de Google Play, y este dispositivo no los tiene. Pide al anfitrión un código de sala o una invitación por Wi-Fi.",
@@ -3346,7 +3348,14 @@
     "opponent": "oponente",
     "host": "anfitrión",
     "theGameThatWas": "No se guardó la partida que estaba abierta",
-    "thereAreSavedGamesFormat": "ya hay %d partidas guardadas. Elimina una para hacer sitio."
+    "thereAreSavedGamesFormat": "ya hay %d partidas guardadas. Elimina una para hacer sitio.",
+    "thisGameIsntSaved": "Esta partida no se guarda: si sales, se termina.",
+    "youreHostingSoLeavingOne": "Eres el anfitrión: si sales, la partida también termina para la otra persona. No se guarda.",
+    "youreHostingSoLeavingFormat": "Eres el anfitrión: si sales, la partida también termina para los otros %d jugadores. No se guarda.",
+    "theGameGoesOnFormat": "La partida sigue sin ti. Tu asiento queda reservado un minuto y puedes volver con el código de sala %s.",
+    "theGameGoesOnInvite": "La partida sigue sin ti. Para volver necesitarás una nueva invitación del anfitrión.",
+    "sendTheReplyCodeBefore": "Envía el código de respuesta al anfitrión antes de salir o perderás tu turno.",
+    "youCanOpenTheSame": "Puedes abrir otra vez el mismo código de turno para jugar este turno."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa web",

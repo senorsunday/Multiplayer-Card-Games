@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "النسخة الكاملة: %s (من هذا الهاتف)",
     "fullVersionOpensTheWebsiteFormat": "النسخة الكاملة: %s (تفتح الموقع)",
     "pauseAndExitMatch": "إيقاف المباراة مؤقتًا والخروج",
+    "leaveTable": "مغادرة الطاولة",
     "syncAndJoinMethods": "طرق المزامنة والانضمام",
     "undoLastMove": "التراجع عن آخر نقلة",
     "cardStyleFixedForThisFormat": "نمط الورق: %s (ثابت لهذه الرزمة)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "غرفة %s",
     "atTheTable": "على الطاولة",
     "leaveThisTable": "مغادرة هذه الطاولة؟",
-    "theGameEndsFor": "ستنتهي اللعبة في هذا المتصفح، وسينقطع اتصال كل من يتصل من خلاله.",
-    "leaveTable": "مغادرة الطاولة",
-    "stay": "البقاء"
+    "inTvPartyFormat": "أنت في حفلة التلفاز %s",
+    "youLeftRoomFormat": "غادرت الغرفة %s",
+    "returnToParty": "العودة",
+    "dismiss": "تجاهل"
   },
   "status": {
     "nearbyNeedsGooglePlay": "يتطلب اللعب مع القريبين خدمات Google Play، وهي غير متوفرة على هذا الجهاز. اطلب من المضيف رمز غرفة أو دعوة عبر Wi-Fi.",
@@ -3346,7 +3348,14 @@
     "opponent": "الخصم",
     "host": "المضيف",
     "theGameThatWas": "لم يتم حفظ اللعبة التي كانت مفتوحة",
-    "thereAreSavedGamesFormat": "عدد الألعاب المحفوظة بلغ %d. احذف واحدة لتوفير مكان."
+    "thereAreSavedGamesFormat": "عدد الألعاب المحفوظة بلغ %d. احذف واحدة لتوفير مكان.",
+    "thisGameIsntSaved": "هذه اللعبة غير محفوظة، لذا ستنتهي إذا غادرت.",
+    "youreHostingSoLeavingOne": "أنت المضيف، لذا ستنتهي اللعبة للاعب الآخر أيضًا إذا غادرت. وهي غير محفوظة.",
+    "youreHostingSoLeavingFormat": "أنت المضيف، لذا ستنتهي اللعبة لبقية اللاعبين أيضًا (عددهم %d) إذا غادرت. وهي غير محفوظة.",
+    "theGameGoesOnFormat": "ستستمر اللعبة من دونك. مقعدك محجوز لمدة دقيقة، ويمكنك العودة برمز الغرفة %s.",
+    "theGameGoesOnInvite": "ستستمر اللعبة من دونك. ستحتاج إلى دعوة جديدة من المضيف للعودة.",
+    "sendTheReplyCodeBefore": "أرسل رمز الرد إلى المضيف قبل أن تغادر، وإلا ضاع دورك.",
+    "youCanOpenTheSame": "يمكنك فتح رمز الدور نفسه مرة أخرى للعب هذا الدور."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — طاولة الويب",

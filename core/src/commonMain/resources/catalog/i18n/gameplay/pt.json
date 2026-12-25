@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Versão completa: %s (a partir deste celular)",
     "fullVersionOpensTheWebsiteFormat": "Versão completa: %s (abre o site)",
     "pauseAndExitMatch": "Pausar e sair da partida",
+    "leaveTable": "Sair da mesa",
     "syncAndJoinMethods": "Formas de sincronizar e entrar",
     "undoLastMove": "Desfazer a última jogada",
     "cardStyleFixedForThisFormat": "Estilo das cartas: %s (fixo para este baralho)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "Sala de %s",
     "atTheTable": "Na mesa",
     "leaveThisTable": "Sair desta mesa?",
-    "theGameEndsFor": "O jogo termina neste navegador, e quem estiver conectado por ele será desconectado.",
-    "leaveTable": "Sair da mesa",
-    "stay": "Ficar"
+    "inTvPartyFormat": "Você está na festa na TV %s",
+    "youLeftRoomFormat": "Você saiu da sala %s",
+    "returnToParty": "Voltar",
+    "dismiss": "Dispensar"
   },
   "status": {
     "nearbyNeedsGooglePlay": "A conexão Por perto precisa do Google Play Services, que este dispositivo não tem. Peça ao anfitrião um código da sala ou um convite por Wi-Fi.",
@@ -3346,7 +3348,14 @@
     "opponent": "adversário",
     "host": "anfitrião",
     "theGameThatWas": "A partida que estava aberta não foi salva",
-    "thereAreSavedGamesFormat": "já há %d partidas salvas. Apague uma para abrir espaço."
+    "thereAreSavedGamesFormat": "já há %d partidas salvas. Apague uma para abrir espaço.",
+    "thisGameIsntSaved": "Esta partida não é salva: se você sair, ela termina.",
+    "youreHostingSoLeavingOne": "Você é o anfitrião: se sair, a partida também termina para a outra pessoa. Ela não é salva.",
+    "youreHostingSoLeavingFormat": "Você é o anfitrião: se sair, a partida também termina para os outros %d jogadores. Ela não é salva.",
+    "theGameGoesOnFormat": "A partida continua sem você. Seu lugar fica reservado por um minuto, e o código da sala %s traz você de volta.",
+    "theGameGoesOnInvite": "A partida continua sem você. Para voltar, você vai precisar de um novo convite do anfitrião.",
+    "sendTheReplyCodeBefore": "Envie o código de resposta ao anfitrião antes de sair, ou você perderá sua vez.",
+    "youCanOpenTheSame": "Você pode abrir o mesmo código de turno de novo para jogar este turno."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa web",

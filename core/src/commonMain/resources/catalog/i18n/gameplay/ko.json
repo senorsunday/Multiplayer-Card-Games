@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "전체 버전: %s (이 휴대폰에서 제공)",
     "fullVersionOpensTheWebsiteFormat": "전체 버전: %s (웹사이트 열기)",
     "pauseAndExitMatch": "매치 일시정지 후 나가기",
+    "leaveTable": "테이블 떠나기",
     "syncAndJoinMethods": "동기화 및 참가 방식",
     "undoLastMove": "마지막 수 되돌리기",
     "cardStyleFixedForThisFormat": "카드 스타일: %s (이 덱에서는 고정)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "%s 로비",
     "atTheTable": "테이블에서",
     "leaveThisTable": "이 테이블에서 나갈까요?",
-    "theGameEndsFor": "이 브라우저의 게임이 끝나고, 이 브라우저를 통해 연결된 사람도 모두 연결이 끊깁니다.",
-    "leaveTable": "테이블 나가기",
-    "stay": "계속 있기"
+    "inTvPartyFormat": "TV 파티 %s에 참가 중입니다",
+    "youLeftRoomFormat": "방 %s에서 나왔습니다",
+    "returnToParty": "돌아가기",
+    "dismiss": "닫기"
   },
   "status": {
     "nearbyNeedsGooglePlay": "근거리 연결에는 Google Play 서비스가 필요하지만 이 기기에는 없습니다. 호스트에게 방 코드나 Wi-Fi 초대를 요청하세요.",
@@ -3346,7 +3348,14 @@
     "opponent": "상대",
     "host": "호스트",
     "theGameThatWas": "열려 있던 게임이 저장되지 않았습니다",
-    "thereAreSavedGamesFormat": "저장된 게임이 이미 %d개 있습니다. 하나를 삭제해 자리를 만드세요."
+    "thereAreSavedGamesFormat": "저장된 게임이 이미 %d개 있습니다. 하나를 삭제해 자리를 만드세요.",
+    "thisGameIsntSaved": "이 게임은 저장되지 않으므로 나가면 끝납니다.",
+    "youreHostingSoLeavingOne": "호스트이므로 나가면 다른 플레이어의 게임도 끝납니다. 게임은 저장되지 않습니다.",
+    "youreHostingSoLeavingFormat": "호스트이므로 나가면 다른 플레이어 %d명의 게임도 끝납니다. 게임은 저장되지 않습니다.",
+    "theGameGoesOnFormat": "게임은 나 없이 계속됩니다. 좌석은 1분간 비워 두며, 방 코드 %s(으)로 돌아올 수 있습니다.",
+    "theGameGoesOnInvite": "게임은 나 없이 계속됩니다. 돌아오려면 호스트의 새 초대가 필요합니다.",
+    "sendTheReplyCodeBefore": "나가기 전에 호스트에게 답장 코드를 보내세요. 그러지 않으면 내 차례가 사라집니다.",
+    "youCanOpenTheSame": "같은 턴 코드를 다시 열어 이 차례를 플레이할 수 있습니다."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — 웹 테이블",

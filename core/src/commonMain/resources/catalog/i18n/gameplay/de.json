@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Vollversion: %s (von diesem Handy)",
     "fullVersionOpensTheWebsiteFormat": "Vollversion: %s (öffnet die Website)",
     "pauseAndExitMatch": "Partie pausieren und verlassen",
+    "leaveTable": "Tisch verlassen",
     "syncAndJoinMethods": "Verbinden und beitreten",
     "undoLastMove": "Letzten Zug rückgängig machen",
     "cardStyleFixedForThisFormat": "Kartenbild: %s (bei diesem Deck fest)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "Lobby: %s",
     "atTheTable": "Am Tisch",
     "leaveThisTable": "Diesen Tisch verlassen?",
-    "theGameEndsFor": "Das Spiel endet für diesen Browser, und alle, die über ihn verbunden sind, werden getrennt.",
-    "leaveTable": "Tisch verlassen",
-    "stay": "Bleiben"
+    "inTvPartyFormat": "Du bist in der TV-Party %s",
+    "youLeftRoomFormat": "Du hast Raum %s verlassen",
+    "returnToParty": "Zurück",
+    "dismiss": "Ausblenden"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Für „In der Nähe“ sind die Google Play-Dienste nötig, die auf diesem Gerät fehlen. Bitte den Host um einen Raumcode oder eine WLAN-Einladung.",
@@ -3346,7 +3348,14 @@
     "opponent": "Gegner",
     "host": "Host",
     "theGameThatWas": "Das zuvor geöffnete Spiel wurde nicht gespeichert",
-    "thereAreSavedGamesFormat": "Es sind schon %d Spiele gespeichert. Lösche eines, um Platz zu schaffen."
+    "thereAreSavedGamesFormat": "Es sind schon %d Spiele gespeichert. Lösche eines, um Platz zu schaffen.",
+    "thisGameIsntSaved": "Dieses Spiel wird nicht gespeichert. Wenn du gehst, ist es zu Ende.",
+    "youreHostingSoLeavingOne": "Du bist der Host: Wenn du gehst, endet das Spiel auch für die andere Person. Es wird nicht gespeichert.",
+    "youreHostingSoLeavingFormat": "Du bist der Host: Wenn du gehst, endet das Spiel auch für die %d anderen Spieler. Es wird nicht gespeichert.",
+    "theGameGoesOnFormat": "Das Spiel geht ohne dich weiter. Dein Platz bleibt eine Minute reserviert, und mit dem Raumcode %s kommst du zurück.",
+    "theGameGoesOnInvite": "Das Spiel geht ohne dich weiter. Um zurückzukommen, brauchst du eine neue Einladung vom Host.",
+    "sendTheReplyCodeBefore": "Schicke dem Host den Antwortcode, bevor du gehst, sonst geht dein Zug verloren.",
+    "youCanOpenTheSame": "Du kannst denselben Zugcode noch einmal öffnen, um diesen Zug zu spielen."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Web-Tisch",

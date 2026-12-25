@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Full version: %s (served from this phone)",
     "fullVersionOpensTheWebsiteFormat": "Full version: %s (opens the website)",
     "pauseAndExitMatch": "Pause and exit match",
+    "leaveTable": "Leave table",
     "syncAndJoinMethods": "Sync and join methods",
     "undoLastMove": "Undo last move",
     "cardStyleFixedForThisFormat": "Card Style: %s (fixed for this deck)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "%s lobby",
     "atTheTable": "At the table",
     "leaveThisTable": "Leave this table?",
-    "theGameEndsFor": "The game ends for this browser, and anyone connected through it is disconnected.",
-    "leaveTable": "Leave table",
-    "stay": "Stay"
+    "inTvPartyFormat": "You're in TV party %s",
+    "youLeftRoomFormat": "You left room %s",
+    "returnToParty": "Return",
+    "dismiss": "Dismiss"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Nearby needs Google Play services, which this device doesn't have. Ask the host for a room code or a Wi-Fi invite.",
@@ -3346,7 +3348,14 @@
     "opponent": "opponent",
     "host": "host",
     "theGameThatWas": "The game that was open wasn't saved",
-    "thereAreSavedGamesFormat": "there are %d saved games already. Delete one to make room."
+    "thereAreSavedGamesFormat": "there are %d saved games already. Delete one to make room.",
+    "thisGameIsntSaved": "This game isn't saved, so leaving ends it.",
+    "youreHostingSoLeavingOne": "You're hosting, so leaving ends this game for the other player too. It isn't saved.",
+    "youreHostingSoLeavingFormat": "You're hosting, so leaving ends this game for the %d other players too. It isn't saved.",
+    "theGameGoesOnFormat": "The game goes on without you. Your Seat is held for a minute, and room code %s brings you back.",
+    "theGameGoesOnInvite": "The game goes on without you. You'd need a new invite from the host to come back.",
+    "sendTheReplyCodeBefore": "Send the reply code to the host before you leave, or your turn is lost.",
+    "youCanOpenTheSame": "You can open the same turn code again to play this turn."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Web Table",

@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "完整版：%s（由此手机提供）",
     "fullVersionOpensTheWebsiteFormat": "完整版：%s（打开网站）",
     "pauseAndExitMatch": "暂停并退出对局",
+    "leaveTable": "离开牌桌",
     "syncAndJoinMethods": "同步与加入方式",
     "undoLastMove": "撤销上一步",
     "cardStyleFixedForThisFormat": "牌面样式：%s（此牌组固定使用）",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "%s 大厅",
     "atTheTable": "牌桌上",
     "leaveThisTable": "离开此牌桌？",
-    "theGameEndsFor": "此浏览器中的游戏将结束，通过它连接的玩家也会断开。",
-    "leaveTable": "离开牌桌",
-    "stay": "留下"
+    "inTvPartyFormat": "你在电视派对 %s 中",
+    "youLeftRoomFormat": "你已离开房间 %s",
+    "returnToParty": "返回",
+    "dismiss": "忽略"
   },
   "status": {
     "nearbyNeedsGooglePlay": "“附近”功能需要 Google Play 服务，但此设备没有。请向房主索取房间码或 Wi-Fi 邀请。",
@@ -3346,7 +3348,14 @@
     "opponent": "对手",
     "host": "房主",
     "theGameThatWas": "之前打开的游戏没有保存",
-    "thereAreSavedGamesFormat": "已有 %d 局已保存的游戏。请删除一局以腾出空间。"
+    "thereAreSavedGamesFormat": "已有 %d 局已保存的游戏。请删除一局以腾出空间。",
+    "thisGameIsntSaved": "这局游戏不会保存，离开就会结束。",
+    "youreHostingSoLeavingOne": "你是房主，离开后另一位玩家的游戏也会结束。游戏不会保存。",
+    "youreHostingSoLeavingFormat": "你是房主，离开后其他 %d 位玩家的游戏也会结束。游戏不会保存。",
+    "theGameGoesOnFormat": "游戏会在你离开后继续。你的座位会保留一分钟，用房间码 %s 可以回来。",
+    "theGameGoesOnInvite": "游戏会在你离开后继续。要回来，需要房主发来新的邀请。",
+    "sendTheReplyCodeBefore": "离开前请把回复代码发给房主，否则你的回合会丢失。",
+    "youCanOpenTheSame": "你可以再次打开同一个回合代码来完成这一回合。"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — 网页牌桌",

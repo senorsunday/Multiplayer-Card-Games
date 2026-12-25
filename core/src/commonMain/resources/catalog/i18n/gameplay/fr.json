@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Version complète : %s (depuis ce téléphone)",
     "fullVersionOpensTheWebsiteFormat": "Version complète : %s (ouvre le site web)",
     "pauseAndExitMatch": "Mettre en pause et quitter la partie",
+    "leaveTable": "Quitter la table",
     "syncAndJoinMethods": "Se connecter et rejoindre",
     "undoLastMove": "Annuler le dernier coup",
     "cardStyleFixedForThisFormat": "Style de cartes : %s (imposé par ce paquet)",
@@ -2914,9 +2915,10 @@
     "lobbyFormat": "Salon : %s",
     "atTheTable": "À la table",
     "leaveThisTable": "Quitter cette table ?",
-    "theGameEndsFor": "La partie s'arrête dans ce navigateur, et tous ceux qui sont connectés par son intermédiaire seront déconnectés.",
-    "leaveTable": "Quitter la table",
-    "stay": "Rester"
+    "inTvPartyFormat": "Vous êtes dans la soirée télé %s",
+    "youLeftRoomFormat": "Vous avez quitté le salon %s",
+    "returnToParty": "Revenir",
+    "dismiss": "Ignorer"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Le mode « À proximité » nécessite les services Google Play, absents de cet appareil. Demandez à l'hôte un code de salon ou une invitation Wi-Fi.",
@@ -3346,7 +3348,14 @@
     "opponent": "adversaire",
     "host": "hôte",
     "theGameThatWas": "La partie qui était ouverte n'a pas été enregistrée",
-    "thereAreSavedGamesFormat": "il y a déjà %d parties enregistrées. Supprimez-en une pour faire de la place."
+    "thereAreSavedGamesFormat": "il y a déjà %d parties enregistrées. Supprimez-en une pour faire de la place.",
+    "thisGameIsntSaved": "Cette partie n'est pas enregistrée : si vous quittez, elle s'arrête.",
+    "youreHostingSoLeavingOne": "Vous êtes l'hôte : si vous quittez, la partie s'arrête aussi pour l'autre personne. Elle n'est pas enregistrée.",
+    "youreHostingSoLeavingFormat": "Vous êtes l'hôte : si vous quittez, la partie s'arrête aussi pour les %d autres joueurs. Elle n'est pas enregistrée.",
+    "theGameGoesOnFormat": "La partie continue sans vous. Votre place est réservée une minute, et le code du salon %s vous permet de revenir.",
+    "theGameGoesOnInvite": "La partie continue sans vous. Pour revenir, il vous faudra une nouvelle invitation de l'hôte.",
+    "sendTheReplyCodeBefore": "Envoyez le code de réponse à l'hôte avant de quitter, sinon votre tour sera perdu.",
+    "youCanOpenTheSame": "Vous pouvez rouvrir le même code de tour pour jouer ce tour."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Table web",
