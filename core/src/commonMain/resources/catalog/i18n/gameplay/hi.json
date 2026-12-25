@@ -482,6 +482,7 @@
     "save": "सहेजें",
     "reset": "रीसेट",
     "roomCodeBadgeFormat": "रूम %s",
+    "androidAppLinkFormat": "Android ऐप: %s",
     "roomScanCaptionFormat": "रूम %s • जुड़ने के लिए स्कैन करें",
     "saveExportCode": "सहेजें और कोड निर्यात करें",
     "share": "साझा करें",

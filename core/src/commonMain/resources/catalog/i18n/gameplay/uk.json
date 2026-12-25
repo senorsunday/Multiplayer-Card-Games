@@ -482,6 +482,7 @@
     "save": "Зберегти",
     "reset": "Скинути",
     "roomCodeBadgeFormat": "Кімната %s",
+    "androidAppLinkFormat": "Застосунок Android: %s",
     "roomScanCaptionFormat": "Кімната %s • Скануйте, щоб приєднатися",
     "saveExportCode": "Зберегти й експортувати код",
     "share": "Поділитися",

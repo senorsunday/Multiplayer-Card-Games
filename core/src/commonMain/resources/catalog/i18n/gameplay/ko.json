@@ -482,6 +482,7 @@
     "save": "저장",
     "reset": "초기화",
     "roomCodeBadgeFormat": "방 %s",
+    "androidAppLinkFormat": "Android 앱: %s",
     "roomScanCaptionFormat": "방 %s • 스캔하여 참가",
     "saveExportCode": "저장 및 코드 내보내기",
     "share": "공유",

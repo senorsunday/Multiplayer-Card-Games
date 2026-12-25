@@ -482,6 +482,7 @@
     "save": "I-save",
     "reset": "I-reset",
     "roomCodeBadgeFormat": "Lobby %s",
+    "androidAppLinkFormat": "Android app: %s",
     "roomScanCaptionFormat": "Lobby %s • I-scan para Sumali",
     "saveExportCode": "I-save at I-export ang Code",
     "share": "Ibahagi",

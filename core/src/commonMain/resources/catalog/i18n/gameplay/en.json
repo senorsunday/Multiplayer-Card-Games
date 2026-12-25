@@ -481,6 +481,7 @@
     "save": "Save",
     "reset": "Reset",
     "roomCodeBadgeFormat": "Room %s",
+    "androidAppLinkFormat": "Android app: %s",
     "roomScanCaptionFormat": "Room %s • Scan to Join",
     "saveExportCode": "Save & Export Code",
     "share": "Share",

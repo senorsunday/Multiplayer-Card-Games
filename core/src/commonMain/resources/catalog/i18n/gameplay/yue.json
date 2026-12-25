@@ -482,6 +482,7 @@
     "save": "儲存",
     "reset": "重設",
     "roomCodeBadgeFormat": "房間 %s",
+    "androidAppLinkFormat": "Android 應用程式：%s",
     "roomScanCaptionFormat": "房間 %s • 掃碼加入",
     "saveExportCode": "儲存並匯出分享碼",
     "share": "分享",

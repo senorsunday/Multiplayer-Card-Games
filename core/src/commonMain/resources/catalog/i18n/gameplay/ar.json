@@ -482,6 +482,7 @@
     "save": "حفظ",
     "reset": "إعادة ضبط",
     "roomCodeBadgeFormat": "غرفة %s",
+    "androidAppLinkFormat": "تطبيق أندرويد: %s",
     "roomScanCaptionFormat": "غرفة %s • امسح للانضمام",
     "saveExportCode": "حفظ وتصدير الرمز",
     "share": "مشاركة",

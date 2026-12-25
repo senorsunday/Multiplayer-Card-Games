@@ -523,9 +523,10 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
 
 /** A scanned QR or NFC payload can be any of our links or a bare code. */
 fun WebAppState.handleScanned(text: String) {
+    val room = InviteLinkCodec.roomCodeFromInvite(text)
     when {
         MessageTurnCodec.extractCode(text) != null -> openTurnCode(text)
-        text.contains("#join=") -> open(WebScreen.Join(roomCode = text.substringAfter("#join=").take(8).uppercase()))
+        room != null -> open(WebScreen.Join(roomCode = room))
         text.contains("#party=") -> open(WebScreen.Party(text.substringAfter("#party=").take(8).uppercase()))
         text.contains("#rtc=") -> open(WebScreen.Join(rtcOffer = text.substringAfter("#rtc=")))
         text.startsWith(RtcLink.OFFER_PREFIX) -> open(WebScreen.Join(rtcOffer = text))

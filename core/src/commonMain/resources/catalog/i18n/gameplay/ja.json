@@ -482,6 +482,7 @@
     "save": "保存",
     "reset": "リセット",
     "roomCodeBadgeFormat": "ルーム %s",
+    "androidAppLinkFormat": "Androidアプリ：%s",
     "roomScanCaptionFormat": "ルーム %s • スキャンして参加",
     "saveExportCode": "保存してコードを出力",
     "share": "共有",

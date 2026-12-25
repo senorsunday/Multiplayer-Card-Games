@@ -53,6 +53,8 @@ fun LobbiesScreen(
     joinInput: String,
     joinTransportKind: TransportChannelKind,
     joinError: String?,
+    isJoining: Boolean = false,
+    onCancelJoin: () -> Unit = {},
     customGameNames: Map<String, String>,
     preferredSkin: RegionalSuitSkin,
     isExpandedWidth: Boolean,
@@ -212,6 +214,8 @@ fun LobbiesScreen(
                             joinInput = joinInput,
                             joinTransportKind = joinTransportKind,
                             joinError = joinError,
+                            isJoining = isJoining,
+                            onCancelJoin = onCancelJoin,
                             joinAsSpectator = joinAsSpectator,
                             onSetJoinAsSpectator = onSetJoinAsSpectator,
                             onUpdateJoinInput = onUpdateJoinInput,
@@ -315,6 +319,8 @@ fun LobbiesScreen(
                         joinInput = joinInput,
                         joinTransportKind = joinTransportKind,
                         joinError = joinError,
+                        isJoining = isJoining,
+                        onCancelJoin = onCancelJoin,
                         joinAsSpectator = joinAsSpectator,
                         onSetJoinAsSpectator = onSetJoinAsSpectator,
                         onUpdateJoinInput = onUpdateJoinInput,
@@ -448,6 +454,8 @@ private fun InlineJoinByCodeCard(
     joinInput: String,
     joinTransportKind: TransportChannelKind,
     joinError: String?,
+    isJoining: Boolean = false,
+    onCancelJoin: () -> Unit = {},
     joinAsSpectator: Boolean,
     onSetJoinAsSpectator: (Boolean) -> Unit,
     onUpdateJoinInput: (String) -> Unit,
@@ -534,8 +542,11 @@ private fun InlineJoinByCodeCard(
                     onValueChange = onUpdateJoinInput,
                     placeholder = { Text("A7K9P2 / mcg://join...") },
                     singleLine = true,
+                    enabled = !isJoining,
                     isError = joinError != null,
-                    supportingText = if (joinError != null) {
+                    supportingText = if (isJoining) {
+                        { Text(GameplayLocalization.party("connecting", activeLocale.code)) }
+                    } else if (joinError != null) {
                         { Text(joinError) }
                     } else null,
                     trailingIcon = if (joinInput.isNotEmpty()) {
@@ -553,11 +564,11 @@ private fun InlineJoinByCodeCard(
                 )
 
                 Button(
-                    onClick = onSubmit,
+                    onClick = if (isJoining) onCancelJoin else onSubmit,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.defaultMinSize(minHeight = 56.dp)
                 ) {
-                    Text(if (joinAsSpectator) GameplayLocalization.ui("spectateButton", activeLocale.code) else strings.connect)
+                    Text(if (isJoining) strings.cancel else if (joinAsSpectator) GameplayLocalization.ui("spectateButton", activeLocale.code) else strings.connect)
                 }
             }
         }
