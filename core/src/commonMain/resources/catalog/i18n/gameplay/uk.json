@@ -248,7 +248,6 @@
     "dealComplete": "Роздачу завершено",
     "chooseBidOrTrump": "Оберіть замовлення або козир вище",
     "pickContract": "Оберіть контракт вище",
-    "useButtons": "Використовуйте кнопки вище",
     "useBlackjackButtons": "Використовуйте «Ще карту», «Досить», «Подвоїти», «Розділити» або «Здатися» вище",
     "respondTruco": "Відповідайте Quiero або No Quiero вище",
     "chooseWildSuit": "Оберіть дику масть або колір вище",
@@ -266,7 +265,8 @@
     "cardCannotPlay": "Цією картою зараз ходити не можна.",
     "chooseAskTarget": "Виберіть угорі, кого попросити",
     "chooseCaptureOption": "Виберіть, які карти забрати.",
-    "chooseNinetyNineValue": "Виберіть значення для цієї карти."
+    "chooseNinetyNineValue": "Виберіть значення для цієї карти.",
+    "useButtons": "Скористайтеся кнопками вище"
   },
   "banners": {
     "dealPrefixFormat": "Роздача #%d",
@@ -768,6 +768,32 @@
     "matchVictoryFormat": "Перемога в матчі: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Перемога в матчі: %1$s (%2$d %3$s) — Сканк (2×)!",
     "matchVictoryDoubleSkunkFormat": "Перемога в матчі: %1$s (%2$d %3$s) — Подвійний сканк (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Стопку виграно!",
+    "falseSlapTitle": "Хибний удар!",
+    "bluffCaughtTitle": "Блеф викрито!",
+    "claimTruthfulTitle": "Заява була правдивою!",
+    "street2": "2-га вулиця",
+    "street3": "3-тя вулиця",
+    "street4": "4-та вулиця",
+    "street5": "5-та вулиця",
+    "street6": "6-та вулиця",
+    "street7": "7-ма вулиця",
+    "eliminated": "Вибув",
+    "allIn": "Олл-ін",
+    "studCardsFormat": "%1$d закритих • %2$d відкритих",
+    "teamFormat": "Команда %1$s (%2$s)",
+    "communityBoard": "Спільні карти",
+    "starterCard": "Стартова карта",
+    "cribOfFormat": "Кріб: %1$s",
+    "cribOfScoreFormat": "Кріб: %1$s (%2$d очок)",
+    "debtFormat": "Борг: %1$d",
+    "foldedHidden": "Фолд (карти приховано)",
+    "wonUncontested": "Банк виграно без боротьби",
+    "showPointsFormat": "Підрахунок: %1$d очок",
+    "lowball": "Лоубол",
+    "badugiFormat": "Бадугі з %1$d карт"
   },
   "balance": {
     "axis_luck": "Удача",

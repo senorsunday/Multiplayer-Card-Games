@@ -66,11 +66,14 @@ message SeatViewProto {
   sint32 seat_index = 2;
   int32 deal_number = 3;
   int32 position = 4;   // moves made this Deal when the view was taken
-  bytes view = 5;       // SeatViewCodec bytes (a card table, then every TableUiSnapshot field)
+  // SeatViewCodec bytes: a card table, then every TableUiSnapshot field. Texts are message numbers
+  // and arguments (CodedTextCodec), which the receiver writes out in its own language.
+  bytes view = 5;
 }
 
-// The body of an MCGT2 turn code, after its frame header (preset id, dictionary fingerprint,
+// The body of an MCGT3 or MCGT2 turn code, after its frame header (preset id, dictionary fingerprint,
 // CRC-32). From the Hub it carries the Guest's Seat View; a Guest's reply carries only its moves.
+// The Hub sends MCGT3 and Guests reply with MCGT2. They differ in the frame's first byte and dictionary.
 message TurnPacketProto {
   string match_id = 1;
   int32 deal_number = 2;

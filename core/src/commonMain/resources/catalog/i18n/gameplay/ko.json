@@ -248,7 +248,6 @@
     "dealComplete": "딜 완료",
     "chooseBidOrTrump": "위에서 비드 또는 으뜸패 무늬를 선택하세요",
     "pickContract": "위에서 계약을 선택하세요",
-    "useButtons": "위의 버튼을 사용하세요",
     "useBlackjackButtons": "위에서 히트, 스탠드, 더블, 스플릿 또는 서렌더를 선택하세요",
     "respondTruco": "위에서 Quiero 또는 No Quiero로 응답하세요",
     "chooseWildSuit": "위에서 와일드 무늬 또는 색상을 선택하세요",
@@ -266,7 +265,8 @@
     "cardCannotPlay": "지금은 그 카드를 낼 수 없습니다.",
     "chooseAskTarget": "위에서 물어볼 상대를 고르세요",
     "chooseCaptureOption": "가져올 카드를 선택하세요.",
-    "chooseNinetyNineValue": "이 카드의 값을 선택하세요."
+    "chooseNinetyNineValue": "이 카드의 값을 선택하세요.",
+    "useButtons": "위의 버튼을 사용하세요"
   },
   "banners": {
     "dealPrefixFormat": "딜 #%d",
@@ -768,6 +768,32 @@
     "matchVictoryFormat": "매치 승리: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "매치 승리: %1$s (%2$d %3$s) — 스컹크 (2×)!",
     "matchVictoryDoubleSkunkFormat": "매치 승리: %1$s (%2$d %3$s) — 더블 스컹크 (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "더미 획득!",
+    "falseSlapTitle": "잘못된 슬랩!",
+    "bluffCaughtTitle": "블러핑 적발!",
+    "claimTruthfulTitle": "사실이었습니다!",
+    "street2": "2번째 스트리트",
+    "street3": "3번째 스트리트",
+    "street4": "4번째 스트리트",
+    "street5": "5번째 스트리트",
+    "street6": "6번째 스트리트",
+    "street7": "7번째 스트리트",
+    "eliminated": "탈락",
+    "allIn": "올인",
+    "studCardsFormat": "비공개 %1$d장 • 공개 %2$d장",
+    "teamFormat": "팀 %1$s (%2$s)",
+    "communityBoard": "커뮤니티 카드",
+    "starterCard": "스타터 카드",
+    "cribOfFormat": "%1$s의 크립",
+    "cribOfScoreFormat": "%1$s의 크립 (%2$d점)",
+    "debtFormat": "빚: %1$d",
+    "foldedHidden": "폴드 (패 비공개)",
+    "wonUncontested": "경쟁 없이 팟 획득",
+    "showPointsFormat": "쇼: %1$d점",
+    "lowball": "로우볼",
+    "badugiFormat": "%1$d장 바둑이"
   },
   "balance": {
     "axis_luck": "운",

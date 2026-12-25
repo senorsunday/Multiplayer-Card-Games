@@ -247,7 +247,6 @@
     "dealComplete": "Runde beendet",
     "chooseBidOrTrump": "Wähle oben ein Gebot oder Trumpf",
     "pickContract": "Wähle oben einen Kontrakt",
-    "useButtons": "Nutze die Knöpfe oben",
     "useBlackjackButtons": "Nutze oben Karte, Halten, Verdoppeln, Teilen oder Aufgeben",
     "respondTruco": "Antworte oben mit Quiero oder No Quiero",
     "chooseWildSuit": "Wähle oben die neue Farbe",
@@ -265,7 +264,8 @@
     "cardCannotPlay": "Diese Karte kann gerade nicht gespielt werden.",
     "chooseAskTarget": "Wähle oben, wen du fragst",
     "chooseCaptureOption": "Wähle aus, welche Karten du fangen möchtest.",
-    "chooseNinetyNineValue": "Wähle einen Wert für diese Karte."
+    "chooseNinetyNineValue": "Wähle einen Wert für diese Karte.",
+    "useButtons": "Nutze die Schaltflächen oben"
   },
   "banners": {
     "dealPrefixFormat": "Runde #%d",
@@ -768,6 +768,32 @@
     "matchVictoryFormat": "Matchsieg: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Doppel-Skunk (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Stapel gewonnen!",
+    "falseSlapTitle": "Falsch abgeschlagen!",
+    "bluffCaughtTitle": "Bluff entlarvt!",
+    "claimTruthfulTitle": "Die Ansage stimmte!",
+    "street2": "2. Straße",
+    "street3": "3. Straße",
+    "street4": "4. Straße",
+    "street5": "5. Straße",
+    "street6": "6. Straße",
+    "street7": "7. Straße",
+    "eliminated": "Ausgeschieden",
+    "allIn": "All-in",
+    "studCardsFormat": "%1$d verdeckt • %2$d offen",
+    "teamFormat": "Team %1$s (%2$s)",
+    "communityBoard": "Gemeinschaftskarten",
+    "starterCard": "Starterkarte",
+    "cribOfFormat": "Crib von %1$s",
+    "cribOfScoreFormat": "Crib von %1$s (%2$d Pkt.)",
+    "debtFormat": "Schulden: %1$d",
+    "foldedHidden": "Gepasst (Karten verdeckt)",
+    "wonUncontested": "Pot kampflos gewonnen",
+    "showPointsFormat": "Zählung: %1$d Pkt.",
+    "lowball": "Lowball",
+    "badugiFormat": "%1$d-Karten-Badugi"
   },
   "balance": {
     "axis_luck": "Glück",

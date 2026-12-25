@@ -247,7 +247,6 @@
     "dealComplete": "Mão encerrada",
     "chooseBidOrTrump": "Escolha uma aposta ou naipe de trunfo acima",
     "pickContract": "Escolha um contrato acima",
-    "useButtons": "Use os botões acima",
     "useBlackjackButtons": "Use Pedir, Parar, Dobrar, Dividir ou Render-se acima",
     "respondTruco": "Responda Quero ou Não quero acima",
     "chooseWildSuit": "Escolha o novo naipe ou cor acima",
@@ -265,7 +264,8 @@
     "cardCannotPlay": "Esta carta não pode ser jogada agora.",
     "chooseAskTarget": "Escolha acima a quem pedir",
     "chooseCaptureOption": "Escolha quais cartas capturar.",
-    "chooseNinetyNineValue": "Escolha um valor para esta carta."
+    "chooseNinetyNineValue": "Escolha um valor para esta carta.",
+    "useButtons": "Use os botões acima"
   },
   "banners": {
     "dealPrefixFormat": "Mão #%d",
@@ -768,6 +768,32 @@
     "matchVictoryFormat": "Vitória da partida: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Vitória da partida: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "Vitória da partida: %1$s (%2$d %3$s) — Skunk Duplo (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Monte ganho!",
+    "falseSlapTitle": "Tapa em falso!",
+    "bluffCaughtTitle": "Blefe pego!",
+    "claimTruthfulTitle": "Era verdade!",
+    "street2": "2ª rua",
+    "street3": "3ª rua",
+    "street4": "4ª rua",
+    "street5": "5ª rua",
+    "street6": "6ª rua",
+    "street7": "7ª rua",
+    "eliminated": "Eliminado",
+    "allIn": "All-in",
+    "studCardsFormat": "%1$d fechadas • %2$d abertas",
+    "teamFormat": "Equipe %1$s (%2$s)",
+    "communityBoard": "Cartas comunitárias",
+    "starterCard": "Carta inicial",
+    "cribOfFormat": "Crib de %1$s",
+    "cribOfScoreFormat": "Crib de %1$s (%2$d pts)",
+    "debtFormat": "Dívida: %1$d",
+    "foldedHidden": "Desistiu (cartas ocultas)",
+    "wonUncontested": "Ganhou o pote sem disputa",
+    "showPointsFormat": "Contagem: %1$d pts",
+    "lowball": "Lowball",
+    "badugiFormat": "Badugi de %1$d cartas"
   },
   "balance": {
     "axis_luck": "Sorte",

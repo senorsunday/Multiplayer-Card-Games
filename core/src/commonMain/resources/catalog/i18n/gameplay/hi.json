@@ -248,7 +248,6 @@
     "dealComplete": "डील पूरा हुआ",
     "chooseBidOrTrump": "ऊपर बोली या ट्रम्प सूट चुनें",
     "pickContract": "ऊपर कॉन्ट्रैक्ट चुनें",
-    "useButtons": "ऊपर दिए बटन इस्तेमाल करें",
     "useBlackjackButtons": "ऊपर हिट, स्टैंड, डबल, स्प्लिट या सरेंडर चुनें",
     "respondTruco": "ऊपर Quiero या No Quiero चुनें",
     "chooseWildSuit": "ऊपर वाइल्ड सूट या रंग चुनें",
@@ -266,7 +265,8 @@
     "cardCannotPlay": "यह पत्ता अभी नहीं चला जा सकता।",
     "chooseAskTarget": "ऊपर चुनें कि किससे माँगना है",
     "chooseCaptureOption": "चुनें कि कौन-से पत्ते उठाने हैं।",
-    "chooseNinetyNineValue": "इस पत्ते का मान चुनें।"
+    "chooseNinetyNineValue": "इस पत्ते का मान चुनें।",
+    "useButtons": "ऊपर के बटन इस्तेमाल करें"
   },
   "banners": {
     "dealPrefixFormat": "डील #%d",
@@ -768,6 +768,32 @@
     "matchVictoryFormat": "मैच जीत: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "मैच जीत: %1$s (%2$d %3$s) — स्कंक (2×)!",
     "matchVictoryDoubleSkunkFormat": "मैच जीत: %1$s (%2$d %3$s) — डबल-स्कंक (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "ढेर जीता!",
+    "falseSlapTitle": "गलत स्लैप!",
+    "bluffCaughtTitle": "झूठ पकड़ा गया!",
+    "claimTruthfulTitle": "दावा सच था!",
+    "street2": "स्ट्रीट 2",
+    "street3": "स्ट्रीट 3",
+    "street4": "स्ट्रीट 4",
+    "street5": "स्ट्रीट 5",
+    "street6": "स्ट्रीट 6",
+    "street7": "स्ट्रीट 7",
+    "eliminated": "बाहर",
+    "allIn": "ऑल-इन",
+    "studCardsFormat": "%1$d बंद • %2$d खुले",
+    "teamFormat": "टीम %1$s (%2$s)",
+    "communityBoard": "बोर्ड के पत्ते",
+    "starterCard": "स्टार्टर पत्ता",
+    "cribOfFormat": "%1$s का क्रिब",
+    "cribOfScoreFormat": "%1$s का क्रिब (%2$d अंक)",
+    "debtFormat": "कर्ज़: %1$d",
+    "foldedHidden": "फ़ोल्ड (पत्ते छिपे हैं)",
+    "wonUncontested": "बिना मुकाबले पॉट जीता",
+    "showPointsFormat": "शो: %1$d अंक",
+    "lowball": "लोबॉल",
+    "badugiFormat": "%1$d पत्तों का बदुगी"
   },
   "balance": {
     "axis_luck": "किस्मत",

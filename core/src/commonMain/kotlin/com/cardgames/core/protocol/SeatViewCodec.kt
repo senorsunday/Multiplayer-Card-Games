@@ -1,5 +1,6 @@
 package com.cardgames.core.protocol
 
+import com.cardgames.core.catalog.CodedText
 import com.cardgames.core.crypto.hexToBytes
 import com.cardgames.core.crypto.toHex
 import com.cardgames.core.deck.Card
@@ -14,6 +15,7 @@ import com.cardgames.core.engine.TableActionButton
 import com.cardgames.core.engine.TableEventPopup
 import com.cardgames.core.engine.TablePhase
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.engine.inLanguage
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.FairPlayMode
@@ -29,6 +31,11 @@ import com.cardgames.core.table.CardPick
  * device can't work out the other hands.
  *
  * Each card is written once in a table at the front and referred to by its position after that.
+ *
+ * Texts travel as message numbers and arguments ([CodedText], packed by [CodedTextCodec]), and each
+ * Guest's device writes them out in its own language. Views from before that carried the Hub's
+ * finished sentences, in fields 11, 19, 22, 23, 28 and 39 and in parts of 16, 24, 25, 26, 27 and 37;
+ * those are still read, and never written.
  */
 object SeatViewCodec {
     private val registry by lazy { DefaultFamilyRegistry.create() }
@@ -36,12 +43,14 @@ object SeatViewCodec {
     private const val MAX_CARDS = 4096
     private const val MAX_ITEMS = 1024
 
+    /** [view]'s texts should be [CodedText] (`localeTag = CodedText.LOCALE`); others are sent as they are. */
     fun encode(view: TableUiSnapshot): ByteArray {
         val cards = LinkedHashMap<Card, Int>()
         fun ref(card: Card): Int = cards.getOrPut(card) { cards.size }
+        // The texts name cards by their place in this deck's pack.
+        val deck = cardsIn(view).groupingBy { it.deckSystemId }.eachCount().maxByOrNull { it.value }?.key.orEmpty()
         // Collect every card first so the table can be written before anything refers to it.
-        val body = ProtoWriter().apply { writeBody(view, ::ref) }.toByteArray()
-        val deck = cards.keys.groupingBy { it.deckSystemId }.eachCount().maxByOrNull { it.value }?.key.orEmpty()
+        val body = ProtoWriter().apply { writeBody(view, textCodec(deck, view.preset.id), ::ref) }.toByteArray()
         // A card from the standard pack of the usual deck is three numbers: pack position + 1, id
         // and copy. A 0 stands for the next card written out in full.
         val table = ArrayList<Int>()
@@ -65,7 +74,22 @@ object SeatViewCodec {
         }.toByteArray()
     }
 
-    fun decode(bytes: ByteArray): TableUiSnapshot {
+    /** The view in [bytes], with its texts in the language [localeTag]. */
+    fun decode(bytes: ByteArray, localeTag: String = "en"): TableUiSnapshot = decodeCoded(bytes).inLanguage(localeTag)
+
+    /** Every card [view] shows, for choosing its deck. */
+    private fun cardsIn(view: TableUiSnapshot): Set<Card> = LinkedHashSet<Card>().apply {
+        addAll(view.tableCards)
+        addAll(view.handCards)
+        view.lastDealSummary?.let { s -> s.rows.forEach { addAll(it.revealedCards) }; addAll(s.boardCards); addAll(s.extraCards) }
+        view.visibleSeatCards.forEach { addAll(it.cards) }
+        view.lastCompletedTrickCards.forEach { add(it.second) }
+    }
+
+    private fun textCodec(deck: String, presetId: String) = CodedTextCodec(packOf(deck), presetId)
+
+    /** The view in [bytes] with its texts still [CodedText], for a table that shows them in any language. */
+    fun decodeCoded(bytes: ByteArray): TableUiSnapshot {
         val r = ProtoReader(bytes)
         val full = mutableListOf<Card>()
         val table = mutableListOf<Int>()
@@ -99,7 +123,7 @@ object SeatViewCodec {
             }
         }
         val card = { n: Int -> cards.getOrNull(n) ?: throw IllegalArgumentException("Unknown card $n in a Seat View") }
-        return readBody(ProtoReader(body ?: throw IllegalArgumentException("Seat View has no table")), card)
+        return readBody(ProtoReader(body ?: throw IllegalArgumentException("Seat View has no table")), deck, card)
     }
 
     /**
@@ -236,10 +260,18 @@ object SeatViewCodec {
         return k to v
     }
 
+    private fun ProtoWriter.writeText(field: Int, text: String, texts: CodedTextCodec) =
+        writeBytes(field, texts.encode(text), writeDefault = true)
+
+    private fun ProtoReader.readText(texts: CodedTextCodec): String = texts.decode(readBytes())
+
+    /** A finished sentence from an older Hub, as text without codes. */
+    private fun ProtoReader.readOldText(): String = CodedText.clean(readString())
+
     private fun ProtoWriter.writeCards(field: Int, cards: List<Card>, ref: (Card) -> Int) =
         writePackedInt32(field, cards.map(ref))
 
-    private fun ProtoWriter.writeBody(v: TableUiSnapshot, ref: (Card) -> Int) {
+    private fun ProtoWriter.writeBody(v: TableUiSnapshot, texts: CodedTextCodec, ref: (Card) -> Int) {
         writeString(1, v.matchId)
         writeInt32(2, v.dealNumber)
         writeString(3, v.preset.id)
@@ -251,31 +283,31 @@ object SeatViewCodec {
         writeSInt32(8, v.viewingSeatIndex, writeDefault = true)
         writeSInt32(9, v.activeSeatIndex, writeDefault = true)
         v.awaitingPrivacyHandoffForSeat?.let { writeSInt32(10, it, writeDefault = true) }
-        writeString(11, v.statusBanner)
+        writeText(50, v.statusBanner, texts)
         writeCards(12, v.tableCards, ref)
         writeCards(13, v.handCards, ref)
         writePackedInt32(14, v.legalCardIds.sorted())
         writePackedInt32(15, v.faceDownHandIndices.sorted())
-        for (b in v.actionButtons) writeMessage(16) { writeString(1, b.id); writeString(2, b.label); writeBool(3, b.emphasized) }
+        for (b in v.actionButtons) writeMessage(16) { writeString(1, b.id); writeText(4, b.label, texts); writeBool(3, b.emphasized) }
         writeIntMap(17, v.cumulativeScores)
         writeBool(18, v.dealComplete)
-        for (line in v.recentLog) writeString(19, line, writeDefault = true)
+        for (line in v.recentLog) writeText(51, line, texts)
         writeInt32(20, v.phase.ordinal, writeDefault = true)
         writeBool(21, v.canPlayCardsNow, writeDefault = true)
-        writeString(22, v.playActionLabel)
-        v.cardPlayDisabledHint?.let { writeString(23, it, writeDefault = true) }
-        v.lastDealSummary?.let { s -> writeMessage(24) { writeSummary(s, ref) } }
-        v.latestPopup?.let { p -> writeMessage(25) { writeInt64(1, p.id); writeString(2, p.title); writeString(3, p.detail) } }
+        writeText(52, v.playActionLabel, texts)
+        v.cardPlayDisabledHint?.let { writeText(53, it, texts) }
+        v.lastDealSummary?.let { s -> writeMessage(24) { writeSummary(s, texts, ref) } }
+        v.latestPopup?.let { p -> writeMessage(25) { writeInt64(1, p.id); writeText(4, p.title, texts); writeText(5, p.detail, texts) } }
         for (seat in v.visibleSeatCards) writeMessage(26) {
             writeSInt32(1, seat.seatIndex, writeDefault = true)
-            writeString(2, seat.displayName)
+            writeText(7, seat.displayName, texts)
             writeCards(3, seat.cards, ref)
-            seat.statusNote?.let { writeString(4, it, writeDefault = true) }
+            seat.statusNote?.let { writeText(8, it, texts) }
             writeBool(5, seat.isViewer)
             writeBool(6, seat.isOpenHand)
         }
-        for ((label, card) in v.lastCompletedTrickCards) writeMessage(27) { writeString(1, label); writeInt32(2, ref(card), writeDefault = true) }
-        v.lastCompletedTrickLabel?.let { writeString(28, it, writeDefault = true) }
+        for ((label, card) in v.lastCompletedTrickCards) writeMessage(27) { writeText(3, label, texts); writeInt32(2, ref(card), writeDefault = true) }
+        v.lastCompletedTrickLabel?.let { writeText(54, it, texts) }
         writeLongMap(29, v.seatChipStacks)
         writePackedInt32(30, v.eliminatedSeats.sorted())
         writeLongMap(31, v.totalDebtBySeat)
@@ -289,9 +321,9 @@ object SeatViewCodec {
         writeSInt32(34, v.dealerSeatIndex)
         writeLongMap(35, v.seatStreetBets)
         v.currentPotChips?.let { writeSInt64(36, it, writeDefault = true) }
-        for ((name, score) in v.partnershipScores) writeMessage(37) { writeString(1, name); writeSInt32(2, score, writeDefault = true) }
+        for ((name, score) in v.partnershipScores) writeMessage(37) { writeText(3, name, texts); writeSInt32(2, score, writeDefault = true) }
         v.matchTargetScore?.let { writeSInt32(38, it, writeDefault = true) }
-        v.matchWinnerHeadline?.let { writeString(39, it, writeDefault = true) }
+        v.matchWinnerHeadline?.let { writeText(55, it, texts) }
         v.cribbageTargetScore?.let { writeSInt32(40, it, writeDefault = true) }
         // The reader keeps 256 entries, so send the latest 256, as the resync format does.
         for (e in v.dealScoreLedger.takeLast(256)) writeMessage(41) {
@@ -307,30 +339,30 @@ object SeatViewCodec {
         writeBool(47, v.isSpectatorView)
         writeIntMap(48, v.seatHandCounts)
         writeIntMap(49, v.liveDealScores)
-        writePackedInt32(50, v.cardPick.sizes.sorted())
-        writeBool(51, v.cardPick.oneRank)
-        writeInt32(52, v.handOrder.ordinal)
+        writePackedInt32(56, v.cardPick.sizes.sorted())
+        writeBool(57, v.cardPick.oneRank)
+        writeInt32(58, v.handOrder.ordinal)
     }
 
-    private fun ProtoWriter.writeSummary(s: DealSummary, ref: (Card) -> Int) {
+    private fun ProtoWriter.writeSummary(s: DealSummary, texts: CodedTextCodec, ref: (Card) -> Int) {
         writeInt32(1, s.dealNumber)
-        writeString(2, s.headline)
-        writeString(3, s.unitLabel)
+        writeText(9, s.headline, texts)
+        writeText(10, s.unitLabel, texts)
         for (row in s.rows) writeMessage(4) {
             writeSInt32(1, row.seatIndex, writeDefault = true)
-            writeString(2, row.displayName)
+            writeText(10, row.displayName, texts)
             writeBool(3, row.isAi)
             writeSInt32(4, row.dealDelta)
             writeSInt32(5, row.newTotal)
             writeBool(6, row.isWinner)
             writeCards(7, row.revealedCards, ref)
-            row.handDescription?.let { writeString(8, it, writeDefault = true) }
+            row.handDescription?.let { writeText(11, it, texts) }
             row.netProfit?.let { writeSInt64(9, it, writeDefault = true) }
         }
         writeCards(5, s.boardCards, ref)
-        s.boardLabel?.let { writeString(6, it, writeDefault = true) }
+        s.boardLabel?.let { writeText(11, it, texts) }
         writeCards(7, s.extraCards, ref)
-        s.extraCardsLabel?.let { writeString(8, it, writeDefault = true) }
+        s.extraCardsLabel?.let { writeText(12, it, texts) }
     }
 
     private fun readCards(r: ProtoReader, card: (Int) -> Card): List<Card> {
@@ -341,7 +373,7 @@ object SeatViewCodec {
 
     private fun readInts(r: ProtoReader): List<Int> = mutableListOf<Int>().also { r.readPackedInt32(it, MAX_CARDS) }
 
-    private fun readSummary(r: ProtoReader, card: (Int) -> Card): DealSummary {
+    private fun readSummary(r: ProtoReader, texts: CodedTextCodec, card: (Int) -> Card): DealSummary {
         var deal = 0
         var headline = ""
         var unit = ""
@@ -354,8 +386,10 @@ object SeatViewCodec {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> deal = r.readInt32()
-                2 -> headline = r.readString()
-                3 -> unit = r.readString()
+                2 -> headline = r.readOldText()
+                9 -> headline = r.readText(texts)
+                3 -> unit = r.readOldText()
+                10 -> unit = r.readText(texts)
                 4 -> {
                     val s = r.readSubReader()
                     var seat = 0
@@ -371,13 +405,15 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> seat = s.readSInt32()
-                            2 -> name = s.readString()
+                            2 -> name = s.readOldText()
+                            10 -> name = s.readText(texts)
                             3 -> ai = s.readBool()
                             4 -> delta = s.readSInt32()
                             5 -> total = s.readSInt32()
                             6 -> winner = s.readBool()
                             7 -> revealed = readCards(s, card)
-                            8 -> desc = s.readString()
+                            8 -> desc = s.readOldText()
+                            11 -> desc = s.readText(texts)
                             9 -> net = s.readSInt64()
                             else -> s.skipField(t and 0x07)
                         }
@@ -385,19 +421,23 @@ object SeatViewCodec {
                     if (rows.size < MAX_ITEMS) rows += DealSeatSummary(seat, name, ai, delta, total, winner, revealed, desc, net)
                 }
                 5 -> board = readCards(r, card)
-                6 -> boardLabel = r.readString()
+                6 -> boardLabel = r.readOldText()
+                11 -> boardLabel = r.readText(texts)
                 7 -> extra = readCards(r, card)
-                8 -> extraLabel = r.readString()
+                8 -> extraLabel = r.readOldText()
+                12 -> extraLabel = r.readText(texts)
                 else -> r.skipField(tag and 0x07)
             }
         }
         return DealSummary(deal, headline, unit, rows, board, boardLabel, extra, extraLabel)
     }
 
-    private fun readBody(r: ProtoReader, card: (Int) -> Card): TableUiSnapshot {
+    private fun readBody(r: ProtoReader, deck: String, card: (Int) -> Card): TableUiSnapshot {
         var matchId = ""
         var deal = 0
         var presetId = ""
+        // The preset comes before every text, so this is made with the right one.
+        val texts by lazy(LazyThreadSafetyMode.NONE) { textCodec(deck, presetId) }
         var rulesetCode = ""
         var playMode = 0
         var fairPlay = 0
@@ -460,7 +500,8 @@ object SeatViewCodec {
                 8 -> viewing = r.readSInt32()
                 9 -> active = r.readSInt32()
                 10 -> handoff = r.readSInt32()
-                11 -> banner = r.readString()
+                11 -> banner = r.readOldText()
+                50 -> banner = r.readText(texts)
                 12 -> table = readCards(r, card)
                 13 -> hand = readCards(r, card)
                 14 -> legal = readInts(r)
@@ -474,7 +515,8 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> id = s.readString()
-                            2 -> label = s.readString()
+                            2 -> label = s.readOldText()
+                            4 -> label = s.readText(texts)
                             3 -> emph = s.readBool()
                             else -> s.skipField(t and 0x07)
                         }
@@ -483,12 +525,15 @@ object SeatViewCodec {
                 }
                 17 -> readIntEntry(r.readSubReader()).let { (k, v) -> scores[k] = v }
                 18 -> complete = r.readBool()
-                19 -> r.readString().let { if (log.size < MAX_ITEMS) log += it }
+                19 -> r.readOldText().let { if (log.size < MAX_ITEMS) log += it }
+                51 -> r.readText(texts).let { if (log.size < MAX_ITEMS) log += it }
                 20 -> phase = r.readInt32()
                 21 -> canPlay = r.readBool()
-                22 -> playLabel = r.readString()
-                23 -> disabledHint = r.readString()
-                24 -> summary = readSummary(r.readSubReader(), card)
+                22 -> playLabel = r.readOldText()
+                52 -> playLabel = r.readText(texts)
+                23 -> disabledHint = r.readOldText()
+                53 -> disabledHint = r.readText(texts)
+                24 -> summary = readSummary(r.readSubReader(), texts, card)
                 25 -> {
                     val s = r.readSubReader()
                     var id = 0L
@@ -498,8 +543,10 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> id = s.readInt64()
-                            2 -> title = s.readString()
-                            3 -> detail = s.readString()
+                            2 -> title = s.readOldText()
+                            4 -> title = s.readText(texts)
+                            3 -> detail = s.readOldText()
+                            5 -> detail = s.readText(texts)
                             else -> s.skipField(t and 0x07)
                         }
                     }
@@ -517,9 +564,11 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> seat = s.readSInt32()
-                            2 -> name = s.readString()
+                            2 -> name = s.readOldText()
+                            7 -> name = s.readText(texts)
                             3 -> cards = readCards(s, card)
-                            4 -> note = s.readString()
+                            4 -> note = s.readOldText()
+                            8 -> note = s.readText(texts)
                             5 -> isViewer = s.readBool()
                             6 -> isOpenHand = s.readBool()
                             else -> s.skipField(t and 0x07)
@@ -534,14 +583,16 @@ object SeatViewCodec {
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
-                            1 -> label = s.readString()
+                            1 -> label = s.readOldText()
+                            3 -> label = s.readText(texts)
                             2 -> ref = s.readInt32()
                             else -> s.skipField(t and 0x07)
                         }
                     }
                     if (trick.size < MAX_ITEMS) trick += label to card(ref)
                 }
-                28 -> trickLabel = r.readString()
+                28 -> trickLabel = r.readOldText()
+                54 -> trickLabel = r.readText(texts)
                 29 -> readLongEntry(r.readSubReader()).let { (k, v) -> chips[k] = v }
                 30 -> eliminated = readInts(r)
                 31 -> readLongEntry(r.readSubReader()).let { (k, v) -> debt[k] = v }
@@ -570,7 +621,8 @@ object SeatViewCodec {
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
-                            1 -> name = s.readString()
+                            1 -> name = s.readOldText()
+                            3 -> name = s.readText(texts)
                             2 -> score = s.readSInt32()
                             else -> s.skipField(t and 0x07)
                         }
@@ -578,7 +630,8 @@ object SeatViewCodec {
                     if (partnerships.size < MAX_ITEMS) partnerships += name to score
                 }
                 38 -> target = r.readSInt32()
-                39 -> winnerHeadline = r.readString()
+                39 -> winnerHeadline = r.readOldText()
+                55 -> winnerHeadline = r.readText(texts)
                 40 -> cribTarget = r.readSInt32()
                 41 -> {
                     val s = r.readSubReader()
@@ -604,9 +657,9 @@ object SeatViewCodec {
                 47 -> spectator = r.readBool()
                 48 -> readIntEntry(r.readSubReader()).let { (k, v) -> handCounts[k] = v }
                 49 -> readIntEntry(r.readSubReader()).let { (k, v) -> live[k] = v }
-                50 -> pickSizes = readInts(r)
-                51 -> pickOneRank = r.readBool()
-                52 -> handOrder = r.readInt32()
+                56 -> pickSizes = readInts(r)
+                57 -> pickOneRank = r.readBool()
+                58 -> handOrder = r.readInt32()
                 else -> r.skipField(tag and 0x07)
             }
         }

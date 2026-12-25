@@ -84,8 +84,8 @@ class CompactTurnCodeTest {
             println("TURN-SIZE $id code=${code.length} qr=${qrText.length} version=${matrix.version}")
             // A Seat View (the Guest's hand and the face-up cards) instead of the whole deal: a bit
             // larger than a seed and moves, still a QR code a phone camera reads at a glance.
-            assertTrue("$id turn code is ${code.length} chars", code.length < 800)
-            assertTrue("$id needs QR version ${matrix.version}", matrix.version <= 18)
+            assertTrue("$id turn code is ${code.length} chars", code.length < 680)
+            assertTrue("$id needs QR version ${matrix.version}", matrix.version <= 16)
             assertEquals(qrText, QrCodeDecoder.decodeMatrix(matrix))
         }
     }
@@ -158,5 +158,52 @@ class CompactTurnCodeTest {
         frame[3 + presetLen] = (frame[3 + presetLen].toInt() xor 0x5A).toByte()
         val error = assertThrows(IllegalArgumentException::class.java) { MessageTurnCodec.decodeCompressedBytes(frame) }
         assertTrue(error.message!!.contains("different version"))
+    }
+
+    @Test
+    fun turnCodesStaySmallForEveryGame() {
+        val sizes = registry.allPresets().map { MessageTurnCodec.encodeCompressedBytes(packetFor(it.id, 4)).size }.sorted()
+        val median = sizes[sizes.size / 2]
+        val p90 = sizes[sizes.size * 9 / 10]
+        println("TURN-SIZES median=$median p90=$p90 max=${sizes.last()}")
+        // With sentences instead of message numbers these were 562 and 686.
+        assertTrue("the median turn code is $median bytes", median <= 520)
+        assertTrue("nine in ten games need up to $p90 bytes", p90 <= 650)
+    }
+
+    @Test
+    fun repliesKeepTheOldFormatSoOlderHubsReadThem() {
+        val reply = MessageTurnCodec.createReplyPacket("mcg-1a2b3c4d", "hearts", 1, 12, 1, listOf("PLAY:1:3"), guest, 4)
+        val code = MessageTurnCodec.encode(reply)
+        assertTrue(code.startsWith("MCGT2:"))
+        assertEquals(0x5C.toByte(), MessageTurnCodec.encodeCompressedBytes(reply)[0])
+        val qr = MessageTurnCodec.qrPayload(MessageTurnCodec.buildDeepLink(code))
+        assertTrue(qr.startsWith("MCGT2Q:"))
+        assertEquals(reply, MessageTurnCodec.decode("$qr and thanks"))
+    }
+
+    @Test
+    fun turnsFromOlderHubsStillOpen() {
+        // A Seat View made before message numbers, with the Hub's English sentences in it.
+        val view = com.cardgames.core.platform.Base64Url.decode(OLD_VIEW)
+        val message = com.cardgames.core.protocol.TableMessage.SeatView("mcg-1a2b3c4d", 1, 1, 6, view)
+        val packet = MessageTurnCodec.createViewPacket(message, "gin-rummy", host, 3, "Your turn")
+        val code = MessageTurnCodec.codeOf(MessageTurnCodec.encodeOldCompressedBytes(packet))
+        assertTrue(code.startsWith("MCGT2:"))
+        val opened = MessageTurnCodec.decode(code)
+        assertEquals(packet, opened)
+        assertTrue(opened.verifySignature())
+        val table = SeatViews.guestTable(null, opened.seatView()!!, PlayMode.SMS_MMS_RCS)
+        val shown = table.snapshot(localeTag = "es")
+        // It says what the Hub wrote, in the Hub's language.
+        assertEquals("Deal #1 • Guest to play · Left in your hand: 42", shown.statusBanner)
+        assertEquals("Host discards J♦", shown.recentLog.last())
+        assertEquals(listOf("Draw from the stock", "Take J♦"), shown.actionButtons.map { it.label })
+        assertEquals(10, shown.handCards.size)
+    }
+
+    private companion object {
+        const val OLD_VIEW =
+            "GglmcmVuY2gtNTIiISQjAAMCACopABAPACsqADAvABwbACMiABIRABoZAAYFABLtBQoMbWNnLTFhMmIzYzRkEAEaCWdpbi1ydW1teSLLAmlkPXByZXNldC1naW4tcnVtbXkKZmFtaWx5SWQ9cnVtbXktbWVsZGluZwpwcmVzZXRJZD1naW4tcnVtbXkKZGlzcGxheU5hbWU9R2luIFJ1bW15CmRlY2tTeXN0ZW1JZD1mcmVuY2gtNTIKZGVja0NvcGllc092ZXJyaWRlPQptYXRjaE1vZGU9U1RSVUNUVVJFRApydWxlTG9ja0VuYWJsZWQ9dHJ1ZQp0aW1lckVuYWJsZWQ9ZmFsc2UKdGltZXJTZWNvbmRzPTMwCnRpbWVyRXNjYWxhdGlvbj0Kc3RhcnRpbmdQbGF5Q2hpcHM9MApoci5iaWdHaW49dHJ1ZQpoci5naW5Cb251cz0yNQpoci5rbm9ja1RocmVzaG9sZD0xMApoci5tYXRjaFRhcmdldD0xMDAKaHIudW5kZXJjdXRCb251cz0yNQooATAAOhIKEBIGc2VhdC0wGgRIb3N0KAU6FQoTCAESBnNlYXQtMRoFR3Vlc3QoBUACSAJaMkRlYWwgIzEg4oCiIEd1ZXN0IHRvIHBsYXkgwrcgTGVmdCBpbiB5b3VyIGhhbmQ6IDQyYgEAagoBAgMEBQYHCAkKggEeCgVTVE9DSxITRHJhdyBmcm9tIHRoZSBzdG9jaxgBggERCgRUQUtFEglUYWtlIErimaaKAQQIABAAigEECAIQAJoBKEhvc3QgdHVybiB0aW1lciBleHBpcmVkIOKAlCBhdXRvLXBsYXlpbmeaARlIb3N0IGRyYXdzIGZyb20gdGhlIHN0b2NrmgEoSG9zdCB0dXJuIHRpbWVyIGV4cGlyZWQg4oCUIGF1dG8tcGxheWluZ5oBEkhvc3QgZGlzY2FyZHMgSuKZpqABA6gBALIBBFBsYXm6AQp1c2VCdXR0b25z0gESCAASBEhvc3QiCDEwIGNhcmRzsALIAegCAYIDBAgAEBSCAwQIAhAU"
     }
 }
