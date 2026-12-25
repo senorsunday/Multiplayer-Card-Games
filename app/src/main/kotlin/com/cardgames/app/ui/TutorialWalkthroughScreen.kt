@@ -39,6 +39,7 @@ fun TutorialWalkthroughScreen(
     onStartGuidedPractice: (PresetMetadata, Ruleset, LearnerOverlayConfig) -> Unit,
     onOpenLobby: (PresetMetadata, Ruleset) -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val loc = activeLocale.code
@@ -66,7 +67,7 @@ fun TutorialWalkthroughScreen(
             val cfg = walkthrough.recommendedLearnerOverlay
             if (cfg.showCardPointValues) add(GameplayLocalization.settings("cardPointOverlay", loc))
             if (cfg.showHanafudaMonthAndTier) add(GameplayLocalization.settings("hanafudaOverlay", loc))
-            if (cfg.showTrumpAndRankBadges) add("Trump & Rank Badges")
+            if (cfg.showTrumpAndRankBadges) add(GameplayLocalization.app("trumpAndRankBadges", loc))
             if (cfg.showHandRankHelper) add(GameplayLocalization.settings("liveHandPreview", loc))
         }
     }
@@ -93,7 +94,7 @@ fun TutorialWalkthroughScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back to catalog"
+                            contentDescription = GameplayLocalization.app("backToCatalog", uiLoc)
                         )
                     }
                 },

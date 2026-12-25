@@ -1897,7 +1897,7 @@ Wisconsin & Midwest's iconic 32-card 5-player trick-taking legend with the 2-car
 
 Also known as American Schafkopf, Wisconsin Sheepshead.
 
-**Goal.** Pick up the 2-card Blind, bury 2 points cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!
+**Goal.** Pick up the 2-card Blind, bury 2 point cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!
 
 **Setup.** 32-card pack (7–A) for 5 players (best!). Deal 6 cards each plus a 2-card face-down Blind in the center.
 

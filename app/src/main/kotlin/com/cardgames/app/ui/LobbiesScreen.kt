@@ -458,6 +458,7 @@ private fun InlineJoinByCodeCard(
     onOpenImportTurn: () -> Unit = {},
     onSubmit: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val joinableChannels = joinableChannels(LocalRadiosAvailable.current)
@@ -503,9 +504,9 @@ private fun InlineJoinByCodeCard(
                     // Joining by NFC tap, by sound, or from a turn code
                     OverflowMenu(
                         listOf(
-                            MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcJoin),
-                            MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicJoin),
-                            MenuAction("Import Turn", AppIcons.Link, onOpenImportTurn)
+                            MenuAction(GameplayLocalization.app("nfcTap", uiLoc), AppIcons.Sensors, onOpenNfcJoin),
+                            MenuAction(GameplayLocalization.app("ultrasonic", uiLoc), AppIcons.SignalCellularAlt, onOpenUltrasonicJoin),
+                            MenuAction(GameplayLocalization.app("importTurn", uiLoc), AppIcons.Link, onOpenImportTurn)
                         )
                     )
                 }
@@ -619,6 +620,7 @@ private fun ConnectionChannelsStatusCard(
     onScanNow: () -> Unit,
     onStopScan: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val radios = LocalRadiosAvailable.current
     val activeLocale = LocalAppLocale.current
@@ -686,8 +688,8 @@ private fun ConnectionChannelsStatusCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
             AccessibleSwitchRow(
-                title = "Auto-scan ${scannedRadios(radios)}",
-                subtitle = "Scans nearby automatically when Lobbies opens. Off by default: tap Scan when you want to search nearby.",
+                title = GameplayLocalization.app("autoScanFormat", uiLoc, scannedRadios(radios, uiLoc)),
+                subtitle = GameplayLocalization.app("scansNearbyAutomaticallyWhenLobbies", uiLoc),
                 checked = autoScanWifiAndBluetooth,
                 onCheckedChange = onToggleAutoScan
             )
@@ -702,14 +704,14 @@ private fun ConnectionChannelsStatusCard(
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isScanning) if (radios.any) "Rescan Nearby" else "Rescan Wi-Fi" else "Scan ${scannedRadios(radios)}")
+                    Text(if (isScanning) if (radios.any) GameplayLocalization.app("rescanNearby", uiLoc) else GameplayLocalization.app("rescanWiFi", uiLoc) else GameplayLocalization.app("scanFormat", uiLoc, scannedRadios(radios, uiLoc)))
                 }
                 if (isScanning) {
                     OutlinedButton(
                         onClick = onStopScan,
                         modifier = Modifier.defaultMinSize(minHeight = 42.dp)
                     ) {
-                        Text("Stop")
+                        Text(GameplayLocalization.app("stop", uiLoc))
                     }
                 }
             }
@@ -854,6 +856,7 @@ private fun PermissionNoticeBanner(
     onRetry: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.errorContainer,
@@ -879,13 +882,13 @@ private fun PermissionNoticeBanner(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 36.dp)
                 ) {
-                    Text("Grant & Scan", style = MaterialTheme.typography.labelMedium)
+                    Text(GameplayLocalization.app("grantScan", uiLoc), style = MaterialTheme.typography.labelMedium)
                 }
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.defaultMinSize(minHeight = 36.dp)
                 ) {
-                    Text("Dismiss", style = MaterialTheme.typography.labelMedium)
+                    Text(GameplayLocalization.app("dismiss", uiLoc), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -899,6 +902,7 @@ private fun EmptyLobbiesCard(
     onScan: () -> Unit,
     onHost: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -923,7 +927,7 @@ private fun EmptyLobbiesCard(
             }
             Text(
                 text = if (!isScanning && !autoScanWifiAndBluetooth) {
-                    "$subtitle\n\n${scannedRadios(radios)} auto-scan is off by default. Tap \"${strings.scanForTables}\" to request permission and search nearby."
+                    GameplayLocalization.app("autoScanIsOffByFormat", uiLoc, subtitle, scannedRadios(radios, uiLoc), strings.scanForTables)
                 } else {
                     subtitle
                 },
@@ -962,13 +966,13 @@ private fun channelIcon(channel: TransportChannelKind): ImageVector = when (chan
     TransportChannelKind.ULTRASONIC_AUDIO -> AppIcons.SignalCellularAlt
 }
 
-private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings, localeTag: String): String = when (channel) {
+private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings, uiLoc: String): String = when (channel) {
     TransportChannelKind.LOCAL_LAN -> strings.sameWifi
     TransportChannelKind.OFFLINE_NEARBY -> strings.nearbyOffline
     TransportChannelKind.INTERNET_WEBRTC -> strings.internetRooms
-    TransportChannelKind.BLUETOOTH -> GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, localeTag)
-    TransportChannelKind.USB_DIRECT -> "USB Cable"
-    TransportChannelKind.LOCAL_WEB_HOST -> "Web Host"
-    TransportChannelKind.SMS_MMS_RCS -> "SMS / Chat"
-    TransportChannelKind.ULTRASONIC_AUDIO -> "Ultrasonic"
+    TransportChannelKind.BLUETOOTH -> GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, uiLoc)
+    TransportChannelKind.USB_DIRECT -> GameplayLocalization.app("usbCable", uiLoc)
+    TransportChannelKind.LOCAL_WEB_HOST -> GameplayLocalization.app("webHost", uiLoc)
+    TransportChannelKind.SMS_MMS_RCS -> GameplayLocalization.app("smsChat", uiLoc)
+    TransportChannelKind.ULTRASONIC_AUDIO -> GameplayLocalization.app("ultrasonic", uiLoc)
 }

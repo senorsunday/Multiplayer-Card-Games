@@ -1215,7 +1215,7 @@ object FishingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-cuarenta", familyId, "cuarenta-ecuador", "Cuarenta (Ecuadorian National 40-Card)", DeckSystemIds.LATIN_40, houseRules = mapOf("initialHandSize" to "5", "initialTableSize" to "0", "scopaSweepBonus" to "2")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships", "Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.LATIN_40), CatalogFacets.REGION to setOf("Latin America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("ronda", "escoba", "scopa")),
-            quickRules = QuickRules("Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!", "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!", "Caída 2, Limpia 2, Ronda (three of a kind in your hand) 4. The side with more cards scores 6 for 20 cards and 2 more for every two after that, or just 2 when nobody has 20."),
+            quickRules = QuickRules("Be the first team to reach 40 points ('Cuarenta!')—from 38 points on a Limpia no longer scores, so only a Caída or the card count can carry you home!", "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!", "Caída 2, Limpia 2, Ronda (three of a kind in your hand) 4. The side with more cards scores 6 for 20 cards and 2 more for every two after that, or just 2 when nobody has 20."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1230,12 +1230,12 @@ object FishingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "elewenjewe", familyId = familyId, displayName = "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-            summary = "Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across 3–4 rounds!",
-            minPlayers = 2, maxPlayers = 6, recommendedPlayers = setOf(2, 4),
+            summary = "Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across four rounds!",
+            minPlayers = 2, maxPlayers = 5, recommendedPlayers = setOf(2, 4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-elewenjewe", familyId, "elewenjewe", "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)", DeckSystemIds.FRENCH_54_JOKERS, houseRules = mapOf("initialHandSize" to "4", "initialTableSize" to "4", "esunBuildsEnabled" to "true", "ipalemoJokerSweep" to "true", "isiwoPeekOwnPile" to "false")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_54_JOKERS), CatalogFacets.REGION to setOf("Africa"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Table Building", "Wild Cards", "Memory"), CatalogFacets.SESSION_LENGTH to setOf("Medium (20–30 min)"), CatalogFacets.COMPLEXITY to setOf("Hard"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("casino-south-africa", "casino", "scopa")),
-            quickRules = QuickRules("Scoop more cards than anybody else over three rounds.", "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!", "1 point per captured card; most total cards scooped across all rounds wins!"),
+            quickRules = QuickRules("Scoop more cards than anybody else over four rounds.", "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!", "1 point per captured card; most total cards scooped across all rounds wins!"),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(

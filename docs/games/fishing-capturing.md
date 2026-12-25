@@ -1096,7 +1096,7 @@ Ecuador's beloved national 40-card 2v2 capturing & sequence-chaining classic rac
 | :---: | :---: | :---: | :---: | :--- |
 | 2–4, best with 4 | 10–20 min | Medium | 10+ | ![](../assets/decks/latin.svg)<br>Latin 40-Card Pack (Italian / Spanish) |
 
-**Goal.** Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!
+**Goal.** Be the first team to reach 40 points ('Cuarenta!')—from 38 points on a Limpia no longer scores, so only a Caída or the card count can carry you home!
 
 **Setup.** 40-card Spanish/Ecuadorian pack (8s, 9s, 10s removed; sequence jumps directly from 7 → J → Q → K!) dealt 5 cards each per wave to 4 players (2v2) onto an EMPTY table!
 
@@ -1104,7 +1104,7 @@ Ecuador's beloved national 40-card 2v2 capturing & sequence-chaining classic rac
 
 > Opponent plays 4♥ onto a table holding 5♠, 6♣, and 7♦. You drop 4♦—scoring a +2 CAÍDA (instant match of the last play!), sweeping 4+5+6+7 in an ascending chain, AND scoring +2 LIMPIA for clearing the table (+4 pts in 1 card!)
 
-**Caída (+2), Limpia (+2), Consecutive Chain Sweeps & The 38-Point Lock.** Match a card (or sum) AND automatically scoop every consecutive ascending card sitting on the table above it (7→J→Q→K)! Instant-matching the previous player's card scores +2 'Caída', clearing the board scores +2 'Limpia', and past 38 points ONLY a live Caída/Limpia can reach 40!
+**Caída (+2), Limpia (+2), Consecutive Chain Sweeps & The 38-Point Lock.** Match a card (or sum) AND automatically scoop every consecutive ascending card sitting on the table above it (7→J→Q→K)! Instant-matching the previous player's card scores +2 'Caída', clearing the board scores +2 'Limpia', and from 38 points on a Limpia scores nothing, so only a Caída or the card count can reach 40!
 
 > Your team sits at 38 points ('Dos por Cuarenta!'): on Wave 2 you hit a 2-point Caída on Seat 2's 6♣ → 40 points ('¡Cuarenta!') Victory!
 
@@ -1117,7 +1117,7 @@ Ecuador's beloved national 40-card 2v2 capturing & sequence-chaining classic rac
 **Avoid these mistakes:**
 
 - Forgetting that 8, 9, and 10 are absent so a 7 chains directly into J-Q-K!
-- Thinking end-of-Deal card count can carry you from 38 to 40 (past 38 you MUST score live on the table!).
+- Clearing the table to finish from 38: a Limpia no longer scores there, so look for a Caída or the larger pile.
 
 <details>
 <summary>House rules</summary>
@@ -1188,15 +1188,15 @@ Sources: [Card Games Around the World (reprint of Playing Cards Around the World
 
 ## Eléwénjewé (Nigerian Yorùbá Scoop Fishing)
 
-Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across 3–4 rounds!
+Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across four rounds!
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
-| 2–6, best with 2 or 4 | 20–30 min | Hard | 10+ | ![](../assets/decks/french-jokers.svg)<br>French 54-Card Pack (with Jokers) |
+| 2–5, best with 2 or 4 | 20–30 min | Hard | 10+ | ![](../assets/decks/french-jokers.svg)<br>French 54-Card Pack (with Jokers) |
 
-**Goal.** Scoop more cards than anybody else over three rounds.
+**Goal.** Scoop more cards than anybody else over four rounds.
 
-**Setup.** 54-card pack with two Joker "Ipalemo" cards for 2 to 6 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.
+**Setup.** 54-card pack with two Joker "Ipalemo" cards for 2 to 5 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.
 
 **Your turn.** Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!
 
@@ -1208,7 +1208,7 @@ Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict di
 
 **Scoring.** 1 point per captured card; most total cards scooped across all rounds wins!
 
-> Every scooped card counts 1 point; highest cumulative total across 3 professional (or 4 amateur) rounds wins!
+> Every scooped card counts 1 point; highest cumulative total across four rounds wins. Professionals play three rounds without Jokers, which you can choose in the House Rules.
 
 **Tip.** Remember which high ranks you've already scooped (especially when playing without 'Isiwo' stack-peeking!) so you never leave an easy Esun build for your opponent to hijack!
 
@@ -1227,7 +1227,7 @@ The first choice is the normal rule.
 | Distinct Cards Only | On, Off | Cards taken together must all be different ranks. |
 | Esun Builds | On, Off | You may set aside a pile that a card in your hand will take. |
 | Ipalemo Jokers | On, Off | Two Jokers are in the pack and each takes the whole table. |
-| Rounds | 3, 4 | Rounds whose captured cards are added up. |
+| Rounds | 4, 3 | Rounds whose captured cards are added up. |
 
 </details>
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cardgames.core.catalog.GameplayLocalization
 
 /**
  * In-app Legal, Open-Source Licenses, Bundled Font Notices (SIL OFL 1.1), Apache-2.0 text,
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.sp
 fun LicensesAndAttributionsDialog(
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     var showOflText by remember { mutableStateOf(false) }
     var showApacheText by remember { mutableStateOf(false) }
@@ -44,7 +46,7 @@ fun LicensesAndAttributionsDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Licenses, Copyrights & Trademarks", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("licensesCopyrightsTrademarks", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -73,7 +75,7 @@ fun LicensesAndAttributionsDialog(
                         onClick = { showOflText = !showOflText },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (showOflText) "Hide SIL OFL 1.1 Text" else "View Full SIL OFL 1.1 License")
+                        Text(if (showOflText) GameplayLocalization.app("hideSilOfl11", uiLoc) else GameplayLocalization.app("viewFullSilOfl1", uiLoc))
                     }
                     if (showOflText) {
                         VerbatimLicenseBox(text = oflText)
@@ -97,7 +99,7 @@ fun LicensesAndAttributionsDialog(
                         onClick = { showApacheText = !showApacheText },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (showApacheText) "Hide Apache 2.0 Text" else "View Full Apache License 2.0")
+                        Text(if (showApacheText) GameplayLocalization.app("hideApache20Text", uiLoc) else GameplayLocalization.app("viewFullApacheLicense2", uiLoc))
                     }
                     if (showApacheText) {
                         VerbatimLicenseBox(text = apacheText)
@@ -125,7 +127,7 @@ fun LicensesAndAttributionsDialog(
         },
         confirmButton = {
             Button(onClick = onDismiss) {
-                Text("Close")
+                Text(GameplayLocalization.ui("close", uiLoc))
             }
         }
     )
@@ -197,20 +199,20 @@ private fun VerbatimLicenseBox(text: String) {
 fun PrivacyPolicyDialog(
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val policyText = remember(context) {
         runCatching {
             context.assets.open("licenses/PRIVACY_POLICY.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrElse {
-            "The offline copy of the privacy policy could not be loaded. Read the full policy at " +
-                "https://github.com/senorsunday/Multiplayer-Card-Games/blob/main/docs/PRIVACY_POLICY.md"
+            GameplayLocalization.app("theOfflineCopyOfThe", uiLoc)
         }
     }
 
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Privacy Policy", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("privacyPolicy", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -235,7 +237,7 @@ fun PrivacyPolicyDialog(
         },
         confirmButton = {
             Button(onClick = onDismiss) {
-                Text("Close")
+                Text(GameplayLocalization.ui("close", uiLoc))
             }
         }
     )

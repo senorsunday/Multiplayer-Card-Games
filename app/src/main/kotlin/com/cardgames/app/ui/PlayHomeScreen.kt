@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.cardgames.app.ui.theme.DisplayFontFamily
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.*
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.PlayerProfile
@@ -561,6 +562,7 @@ private fun ContinueHeroCarousel(
     onResume: (PausedMatchSnapshot) -> Unit,
     onRequestDelete: (PausedMatchSnapshot) -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val pagerState = rememberPagerState(pageCount = { pausedMatches.size })
@@ -622,7 +624,7 @@ private fun ContinueHeroCarousel(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = "Options for $title",
+                                contentDescription = GameplayLocalization.app("optionsForFormat", uiLoc, title),
                                 tint = contentColor.copy(alpha = 0.85f)
                             )
                         }

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.engine.TableUiSnapshot
 import java.io.File
 import java.io.FileOutputStream
@@ -37,7 +38,7 @@ import java.io.FileOutputStream
  */
 object MessageTurnShareHelper {
 
-    fun sendViaSmsRcs(context: Context, messageBody: String): Boolean {
+    fun sendViaSmsRcs(context: Context, messageBody: String, uiLoc: String): Boolean {
         val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).apply {
             putExtra("sms_body", messageBody)
         }
@@ -46,7 +47,7 @@ object MessageTurnShareHelper {
             context.startActivity(smsIntent)
             true
         } catch (_: android.content.ActivityNotFoundException) {
-            shareViaAnyMessenger(context, "Multiplayer Card Games Turn", messageBody)
+            shareViaAnyMessenger(context, GameplayLocalization.app("multiplayerCardGamesTurn", uiLoc), messageBody)
         } catch (_: RuntimeException) {
             false
         }
@@ -55,10 +56,11 @@ object MessageTurnShareHelper {
     fun sendViaMmsRcsWithTableSnapshot(
         context: Context,
         snapshot: TableUiSnapshot,
-        messageBody: String
+        messageBody: String,
+        uiLoc: String
     ): Boolean {
         return runCatching {
-            val bmp = renderCompactTableBitmap(snapshot)
+            val bmp = renderCompactTableBitmap(snapshot, uiLoc)
             val dir = File(context.cacheDir, "turns").apply { mkdirs() }
             pruneTurnSnapshotCache(dir)
             val safeId = snapshot.matchId.replace(Regex("[^A-Za-z0-9_-]"), "_").take(24).ifEmpty { "turn" }
@@ -111,7 +113,7 @@ object MessageTurnShareHelper {
         }
     }
 
-    private fun renderCompactTableBitmap(snapshot: TableUiSnapshot): Bitmap {
+    private fun renderCompactTableBitmap(snapshot: TableUiSnapshot, uiLoc: String): Bitmap {
         val width = 720
         val height = 480
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -126,7 +128,7 @@ object MessageTurnShareHelper {
             textSize = 30f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText("${snapshot.preset.displayName} • Deal #${snapshot.dealNumber}".take(38), 24f, 44f, titlePaint)
+        canvas.drawText(GameplayLocalization.app("dealFormat", uiLoc, snapshot.preset.displayName, snapshot.dealNumber).take(38), 24f, 44f, titlePaint)
 
         val scoreLine = snapshot.seats.joinToString("  •  ") {
             "${it.displayName}: ${snapshot.cumulativeScores[it.seatIndex] ?: 0}"
@@ -160,7 +162,7 @@ object MessageTurnShareHelper {
 
         val cards = snapshot.tableCards.takeLast(6)
         if (cards.isEmpty()) {
-            canvas.drawText("Tap the link in this message to play your turn!", 24f, 270f, bannerPaint)
+            canvas.drawText(GameplayLocalization.app("tapTheLinkInThis", uiLoc), 24f, 270f, bannerPaint)
         } else {
             val cardW = 96f
             val cardH = 136f
@@ -181,7 +183,7 @@ object MessageTurnShareHelper {
             color = 0xFF9AC2B3.toInt()
             textSize = 20f
         }
-        canvas.drawText("Multiplayer Card Games — Async Turn Sync", 24f, height - 28f, footerPaint)
+        canvas.drawText(GameplayLocalization.app("multiplayerCardGamesAsyncTurn", uiLoc), 24f, height - 28f, footerPaint)
         return bmp
     }
 }
@@ -196,6 +198,7 @@ fun SendTurnMessageDialog(
     onOpenUltrasonicTurn: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var copiedFeedback by remember { mutableStateOf(false) }
@@ -204,7 +207,7 @@ fun SendTurnMessageDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Send Your Turn", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("sendYourTurn", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -213,7 +216,7 @@ fun SendTurnMessageDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Share this signed turn packet via SMS, MMS (with table picture), any messenger, QR, NFC, or audio.",
+                    text = GameplayLocalization.app("shareThisSignedTurnPacket", uiLoc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -226,38 +229,38 @@ fun SendTurnMessageDialog(
                 }
                 Button(
                     onClick = {
-                        shareError = if (MessageTurnShareHelper.sendViaSmsRcs(context, shareMessage)) null
-                        else "Could not open a messaging app. Try Share via Any Messenger or Copy Turn Message."
+                        shareError = if (MessageTurnShareHelper.sendViaSmsRcs(context, shareMessage, uiLoc)) null
+                        else GameplayLocalization.app("couldNotOpenAMessaging", uiLoc)
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
                     Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Send via SMS / RCS")
+                    Text(GameplayLocalization.app("sendViaSmsRcs", uiLoc))
                 }
                 FilledTonalButton(
                     onClick = {
-                        shareError = if (MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage)) null
-                        else "Could not share the table picture. Try Send via SMS / RCS or Copy Turn Message."
+                        shareError = if (MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage, uiLoc)) null
+                        else GameplayLocalization.app("couldNotShareTheTable", uiLoc)
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Send MMS / Image + Link")
+                    Text(GameplayLocalization.app("sendMmsImageLink", uiLoc))
                 }
                 OutlinedButton(
                     onClick = {
                         val shared = MessageTurnShareHelper.shareViaAnyMessenger(
                             context,
-                            "${snapshot.preset.displayName} — Turn",
+                            GameplayLocalization.app("turnFormat", uiLoc, snapshot.preset.displayName),
                             shareMessage
                         )
-                        shareError = if (shared) null else "Could not open the share sheet. Try Copy Turn Message."
+                        shareError = if (shared) null else GameplayLocalization.app("couldNotOpenTheShare", uiLoc)
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
                 ) {
-                    Text("Share via Any Messenger")
+                    Text(GameplayLocalization.app("shareViaAnyMessenger", uiLoc))
                 }
                 OutlinedButton(
                     onClick = {
@@ -266,11 +269,11 @@ fun SendTurnMessageDialog(
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp)
                 ) {
-                    Text(if (copiedFeedback) "Copied to Clipboard ✓" else "Copy Turn Message")
+                    Text(if (copiedFeedback) GameplayLocalization.app("copiedToClipboard", uiLoc) else GameplayLocalization.app("copyTurnMessage", uiLoc))
                 }
                 HorizontalDivider()
                 Text(
-                    text = "Or hand off directly in person:",
+                    text = GameplayLocalization.app("orHandOffDirectlyIn", uiLoc),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -289,17 +292,17 @@ fun SendTurnMessageDialog(
                     FilledTonalButton(
                         onClick = onOpenUltrasonicTurn,
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                    ) { Text("Audio") }
+                    ) { Text(GameplayLocalization.app("audio", uiLoc)) }
                 }
                 Text(
-                    text = "Code: ${turnCode.take(28)}… (${turnCode.length} chars)",
+                    text = GameplayLocalization.app("codeCharsFormat", uiLoc, turnCode.take(28), turnCode.length),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(GameplayLocalization.app("done", uiLoc)) }
         }
     )
 }
@@ -311,6 +314,7 @@ fun ImportTurnMessageDialog(
     onScanQr: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val clipboard = LocalClipboardManager.current
     var input by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
@@ -318,14 +322,14 @@ fun ImportTurnMessageDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Import Turn / Invite", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("importTurnInvite", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Paste an opponent's SMS/chat turn message (`MCGT3:...`), deep link (`mcg://turn?...`), or join invite (`MCGJ2:...`).",
+                    text = GameplayLocalization.app("pasteAnOpponentsSmsChat", uiLoc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -335,7 +339,7 @@ fun ImportTurnMessageDialog(
                         input = it
                         errorMsg = null
                     },
-                    label = { Text("Turn code or message") },
+                    label = { Text(GameplayLocalization.app("turnCodeOrMessage", uiLoc)) },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
@@ -349,14 +353,14 @@ fun ImportTurnMessageDialog(
                             }
                         },
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                    ) { Text("Paste") }
+                    ) { Text(GameplayLocalization.app("paste", uiLoc)) }
                     FilledTonalButton(
                         onClick = onScanQr,
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                     ) {
                         Icon(AppIcons.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Scan QR")
+                        Text(GameplayLocalization.ui("scanQrButton", uiLoc))
                     }
                 }
                 errorMsg?.let { err ->
@@ -372,15 +376,15 @@ fun ImportTurnMessageDialog(
                             is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
                             is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
                             com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
-                                errorMsg = "Could not recognize a valid MCGT3 turn code or MCGJ2 invite."
+                                errorMsg = GameplayLocalization.app("couldNotRecognizeAValid", uiLoc)
                         }
                     }
                 },
                 enabled = input.isNotBlank()
-            ) { Text("Import") }
+            ) { Text(GameplayLocalization.app("import", uiLoc)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(GameplayLocalization.ui("cancel", uiLoc)) }
         }
     )
 }
