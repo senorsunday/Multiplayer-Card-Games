@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 44" width="138" height="44" role="img" aria-label="bright, animal, ribbon, chaff">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#b7791f">
+  <path d="M12 5.4A6.6 6.6 0 1 0 12 18.6A6.6 6.6 0 1 0 12 5.4Z" fill="currentColor"/>
+  <path d="M11.2 1.8H12.8V4.2H11.2V1.8ZM11.2 19.8H12.8V22.2H11.2V19.8ZM1.8 11.2H4.2V12.8H1.8V11.2ZM19.8 11.2H22.2V12.8H19.8V11.2Z" fill="currentColor" fill-opacity="0.9"/>
+  </g>
+  <rect x="35" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(39.5 11) scale(0.92)" color="#c0392b">
+  <path d="M12 9.4C9.4 5.0 4.0 4.6 3.2 8.2C2.6 11.0 5.6 12.8 8.4 13.0C6.0 14.4 5.4 17.6 7.8 19.0C10.0 20.2 11.4 17.8 12.0 15.6C12.6 17.8 14.0 20.2 16.2 19.0C18.6 17.6 18.0 14.4 15.6 13.0C18.4 12.8 21.4 11.0 20.8 8.2C20.0 4.6 14.6 5.0 12.0 9.4Z" fill="currentColor"/>
+  </g>
+  <rect x="69" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(73.5 11) scale(0.92)" color="#6b3fa0">
+  <path d="M7.0 2.4H17.0V21.6L12.0 18.2L7.0 21.6V2.4ZM9.4 5.4V15.4L12.0 13.8L14.6 15.4V5.4H9.4Z" fill="currentColor"/>
+  </g>
+  <rect x="103" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(107.5 11) scale(0.92)" color="#2e7d32">
+  <path d="M12 2.8C13.6 2.8 14.8 4.4 14.4 6.8L12.0 11.2L9.6 6.8C9.2 4.4 10.4 2.8 12.0 2.8ZM21.2 12.0C21.2 13.6 19.6 14.8 17.2 14.4L12.8 12.0L17.2 9.6C19.6 9.2 21.2 10.4 21.2 12.0ZM12.0 21.2C10.4 21.2 9.2 19.6 9.6 17.2L12.0 12.8L14.4 17.2C14.8 19.6 13.6 21.2 12.0 21.2ZM2.8 12.0C2.8 10.4 4.4 9.2 6.8 9.6L11.2 12.0L6.8 14.4C4.4 14.8 2.8 13.6 2.8 12.0Z" fill="currentColor"/>
+  </g>
+</svg>

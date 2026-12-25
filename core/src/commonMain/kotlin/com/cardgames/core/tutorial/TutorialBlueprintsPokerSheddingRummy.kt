@@ -215,10 +215,10 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
 
     // --- Shedding & Climbing (18) ---
     "crazy-eights" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (auto-scaled to 2–3 decks for 6–16+ seats). Deal 7 cards each (5 for large groups) and flip 1 starter card face-up.",
+        setupDetail = "52-card pack (auto-scaled to 2–3 decks for 6–16+ seats). Deal 5 cards each (7 with 2 players) and flip 1 starter card face-up.",
         turnExample = "Top card is 6♥. Play any Heart (like Q♥), any 6 (like 6♣), or ANY Eight to change the active suit to Spades!",
         signatureRuleTitle = "Wild Eights & Customizable Power Cards",
-        signatureRuleDetail = "Eights are ALWAYS wild—play one anytime to declare a new suit! Optional House Rules turn 2s into +2 Draw Penalties (stackable!), Jacks into Skip, and Queens into Reverse.",
+        signatureRuleDetail = "Eights are ALWAYS wild—play one anytime to declare a new suit! Optional House Rules turn 2s into +2 Draw Penalties (stackable!), Queens into Skip, and Aces into Reverse.",
         signatureExample = "Opponent plays 2♠ (+2). With stacking enabled, drop 2♦ on top to pass a +4 penalty to the next seat!",
         scoringExample = "First player to empty their Hand wins! Leftover cards score penalties (8=50, face=10, pip=face).",
         strategyTip = "Hold onto at least one Eight as your emergency exit—and switch suits to whatever suit you hold the MOST of!",
@@ -355,7 +355,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting that ALL 8 cards of the current level rank outrank Aces (below only Jokers!).", "Playing selfishly instead of passing control to your Partner.")
     ),
     "west-african-shapes" to PresetTutorialBlueprint(
-        setupDetail = "54-card West African Five-Symbol pack (Circles ●, Triangles ▲, Crosses ✚, Squares ■, Stars ★ + 5 Wild 20s) dealt 5 or 6 cards each to 2–8 players.",
+        setupDetail = "54-card West African Five-Symbol pack (Circles ●, Triangles ▲, Crosses ✚, Squares ■, Stars ★ + 5 Wild 20s) dealt 5 cards each to 2–8 players.",
         turnExample = "Top card is Triangle 7 ▲. Play any Triangle, any 7, or a Wild 20 to call a new shape!",
         signatureRuleTitle = "Action Numbers (1, 2, 5, 8, 14) & Double-Cost Stars",
         signatureRuleDetail = "1 = Hold On (play again!), 2 = Pick Two, 5 = Pick Three, 8 = Suspension (skip next seat), 14 = General Market (EVERY opponent draws 1!), 20 = Wild Shape! Star cards count DOUBLE penalty if left in hand!",
@@ -407,7 +407,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Knocking with 9 or 10 deadwood late in a Deal when your opponent is likely under 6 (inviting a +25 Undercut!).", "Forgetting Aces are LOW only (A-2-3 valid, K-A-2 invalid).")
     ),
     "classic-rummy-500" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 7 cards each to 3–6 players (10 cards for 2 players); flip 1 starter discard.",
+        setupDetail = "52-card pack (two for 5 or 6 players) dealt 7 cards each, or 13 each with 2 players; flip 1 starter discard.",
         turnExample = "You see K♥ buried 3 cards deep in the discard pile—scoop ALL 3 cards as long as you IMMEDIATELY meld K♥ with K♠ K♦ from your hand!",
         signatureRuleTitle = "Deep Discard Pickup & Open Table Layoffs",
         signatureRuleDetail = "Unlike Gin Rummy, melds are laid face-up on the table immediately AND any player can 'lay off' matching cards onto ANYONE's table melds for instant points!",
@@ -441,18 +441,18 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "The cut card is 6♦, so ALL 6s (plus printed Jokers) are wild! Arrange your 13 cards into valid sequences and sets, then discard your 14th card to Declare!",
         signatureRuleTitle = "Mandatory Pure Sequence + Cut-Card Dynamic Wild",
         signatureRuleDetail = "Your declaration MUST contain at least TWO sequences—and AT LEAST ONE must be a 100% PURE natural run with ZERO wild cards! Without a Pure Sequence, ALL 13 cards count as penalty deadwood!",
-        signatureExample = "Valid 13-card show: 4♥-5♥-6♥ (wait: if 6 is wild, 4♥-5♥-6♥ is STILL pure if 6♥ sits in its natural spot!), plus 9♠-10♠-Wild-Q♠, plus K♣-K♦-K♥!",
+        signatureExample = "6s are wild. A valid 13-card show: 4♥-5♥-6♥ (pure, because the 6♥ stands in its own place), 9♠-10♠-6♣(wild)-Q♠, K♣-K♦-K♥ and 3♣-3♦-3♠.",
         scoringExample = "Winner scores 0; losers sum unmatched deadwood (capped at 80 pts; early Drop costs only 20 pts!).",
         strategyTip = "Build your 100% Pure Sequence FIRST before anything else—even a 3-card run like 7♣-8♣-9♣ protects you from an 80-point full count!",
         commonMistakes = listOf("Declaring a show without at least ONE natural Pure Sequence (invalid show = 80-point penalty!).", "Discarding a dynamic cut-rank wild card by mistake.")
     ),
     "contract-rummy" to PresetTutorialBlueprint(
-        setupDetail = "Multi-deck 54-card packs dealt 10–12 cards each to 3–8 players across 7 progressive Contract Deals.",
+        setupDetail = "Multi-deck 54-card packs for 3–8 players across 7 progressive Contract Deals: 10 cards each in the first four, 12 in the last three.",
         turnExample = "Deal 1 requires 2 Sets of 3. Draw 1, lay down both Sets once ready, tack extra cards onto any table melds, and discard 1!",
         signatureRuleTitle = "7 Escalating Round Contracts",
         signatureRuleDetail = "Every Deal raises the bar: Deal 1 = 2 Sets → Deal 2 = 1 Set + 1 Run → Deal 3 = 2 Runs → Deal 4 = 3 Sets → Deal 5 = 2 Sets + 1 Run → Deal 6 = 1 Set + 2 Runs → Deal 7 = 3 Runs!",
         signatureExample = "On Deal 5 (2 Sets + 1 Run), you lay down 777 + QQQ + 4♠5♠6♠7♠, leaving just 1 card to discard and win!",
-        scoringExample = "Winner scores 0; leftover cards add penalty points (Joker=25/50, A=15, Face=10). Lowest total after Deal 7 wins!",
+        scoringExample = "Winner scores 0; leftover cards add penalty points (Joker=25, A=15, 10 and Face=10, others=5). Lowest total after Deal 7 wins!",
         strategyTip = "Save Jokers specifically for the hardest late-Deal Runs (Deals 6 & 7) where missing a single middle card can stall your whole hand.",
         commonMistakes = listOf("Laying down melds piecemeal before completing the FULL round contract.", "Forgetting you cannot lay off onto other players' melds until you've laid down your own contract.")
     ),
@@ -497,12 +497,12 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Placing two Jokers adjacent in a single run (illegal in Kalooki!).", "Forgetting to tack onto table melds after meeting your contract.")
     ),
     "five-star-rummy" to PresetTutorialBlueprint(
-        setupDetail = "Double 65-card Five-Suit pack (Spades ♠, Hearts ♥, Diamonds ♦, Clubs ♣, Stars ★) dealt progressively from 3 cards in Deal 1 up to 13 cards in Deal 11!",
+        setupDetail = "Two packs of 3 to King in five suits (Spades ♠, Hearts ♥, Diamonds ♦, Clubs ♣, Stars ★) plus six Jokers, dealt progressively from 3 cards in Deal 1 up to 13 cards in Deal 11!",
         turnExample = "In Deal 4 (6 cards dealt), ALL Sixes are WILD! Draw 1, arrange all 6 cards into sets/runs, discard 1 to go out!",
         signatureRuleTitle = "5th Suit (Stars ★) + Rotating Deal-Count Wilds",
         signatureRuleDetail = "Every Deal's starting hand size IS the wild rank (Deal 1 = 3s wild, Deal 2 = 4s wild ... Deal 11 = Kings wild!). The 5th Stars suit unlocks 5-of-a-kind sets!",
         signatureExample = "On Deal 7 (9 cards, 9s wild), you lay down 4★-5★-6★, 8♠-8♥-8★, and K♦-K♣-9♥ (wild) = 0 deadwood!",
-        scoringExample = "Once a player goes out, every other seat gets ONE final turn to meld before scoring remaining deadwood (Wilds = 20 pts!). Lowest cumulative score after Deal 11 wins.",
+        scoringExample = "Once a player goes out, every other seat gets ONE final turn to meld before scoring remaining deadwood (Wilds = 20 pts, Jokers = 50!). Lowest cumulative score after Deal 11 wins.",
         strategyTip = "Never hang onto an unmatched current-round Wild when someone looks ready to go out—getting stuck holding a 20-point Wild hurts!",
         commonMistakes = listOf("Forgetting which rank is wild on the current Deal.", "Overlooking Stars ★ runs when sorting your hand.")
     ),
@@ -522,7 +522,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleTitle = "40-Point Opening Meld & Live Joker Swapping",
         signatureRuleDetail = "You CANNOT pick up the discard pile or lay off onto table melds until you Open with 40+ points! Once open, you may SWAP a natural card from your hand for any matching Joker sitting on the table!",
         signatureExample = "Table has 7♠-Joker(8♠)-9♠. You hold 8♠—swap it onto the table and steal that Joker straight into your hand!",
-        scoringExample = "Winner scores 0; losers add leftover cards (Joker=25, A=11, Face=10). Crossing 101 eliminates (or play lowest total!).",
+        scoringExample = "Winner scores 0; losers add leftover cards (Joker=25, A=11, Face=10). Reaching 101 eliminates you.",
         strategyTip = "Hold high court melds (Kings/Queens/Aces) to hit 40 points fast—and always scan table melds for swappable Jokers!",
         commonMistakes = listOf("Trying to take the top discard before laying down your 40-point Opening meld.", "Using an Ace as 1 in A-2-3 and counting it as 11 toward your 40-point opening (low Ace counts 1!).")
     ),
@@ -537,7 +537,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting to ask your partner's permission before going out (in classic partnership rules).", "Holding Red 3s (-300 pts!) instead of keeping them out of hand.")
     ),
     "continental-rummy" to PresetTutorialBlueprint(
-        setupDetail = "Multi-deck 54-card packs dealt 11 cards each to 3–8 players across 7 progressive Contract Deals.",
+        setupDetail = "Multi-deck 54-card packs dealt 11 cards each to 3–8 players across 7 progressive Contract Deals (13 in the last one).",
         turnExample = "Player A discards 9♥ to Player B, who draws from the stock instead. You shout 'MAY I?'—taking 9♥ PLUS 1 penalty card from the stock!",
         signatureRuleTitle = "Out-of-Turn 'May I?' Claims",
         signatureRuleDetail = "Whenever the active player skips the top discard, ANY other player (in clockwise priority) can call 'May I?' to grab that discard along with 1 extra stock card—building melds faster at the risk of a bigger hand!",
@@ -742,9 +742,9 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleTitle = "All-At-Once Hand Closure & Instant-Win 10-Card Chinchón",
         signatureRuleDetail = "Unlike table-melding Rummy, you keep all melds hidden in hand until you can Close the entire Deal at once (0 deadwood = -10 pts, or ≤5 deadwood). A 10-card pure single-suit run ('Remigio/Chinchón') wins the ENTIRE Match instantly!",
         signatureExample = "You close with 0 deadwood (-10); Rival A is caught holding 42 unmatched points and Rival B holds 28—pushing Rival A near the 100-point elimination cap!",
-        scoringExample = "Closer scores -10 (for 0 deadwood) or leftover deadwood; rivals score all unmelded cards (Joker=25, face=10). Last player under 100 wins!",
+        scoringExample = "Closer scores -10 (for 0 deadwood) or leftover deadwood; rivals score all unmelded cards (Joker=20, A=11, face=10). Last player under 100 wins!",
         strategyTip = "Watch every card opponents grab from the discard pile—if a rival takes two medium cards in a row, dump high face cards immediately before they Close!",
-        commonMistakes = listOf("Holding onto 40+ points of unmelded Kings and Queens while an opponent is 1 card away from Closing.", "Trying to put 2 Jokers side-by-side in the same run (only 1 Joker per meld in classic Remigio!).")
+        commonMistakes = listOf("Holding onto 40+ points of unmelded Kings and Queens while an opponent is 1 card away from Closing.", "Closing with a Joker in your 10-card run: only a run without wild cards wins the whole Match.")
     ),
     "bolivia-canasta" to PresetTutorialBlueprint(
         setupDetail = "Three 54-card packs (162 cards!) dealt 15 cards each to 4 players in 2v2 partnerships, with 1 starter discard flipped face-up.",
@@ -787,7 +787,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Playing the 7 of Cutter while YOU are still holding the highest hand points!", "Forgetting Aces let you call any suit (or deflect a 2 draw under classic house rules).")
     ),
     "inter-cameroon" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 5–7 cards each to 2–7 players; flip 1 starter card face-up and leave the rest as Stock.",
+        setupDetail = "52-card pack dealt 5 cards each to 2–7 players; flip 1 starter card face-up and leave the rest as Stock.",
         turnExample = "Center card is 7♦ (+2!). You drop 7♠ (+4!) and the next player drops 7♥ (+6!)—forcing Seat 4 to draw 6 cards!",
         signatureRuleTitle = "Stackable 7s (+2), Skip Aces, 20-Point Wild Jacks & 151 Limit",
         signatureRuleDetail = "Match rank or suit: 7 = +2 (stackable!), Ace = skip next Seat, Jack = wild suit change (playable on any non-7 card!). Every Deal winner scores 0 while rivals add leftover points toward the 151 elimination ceiling!",
@@ -797,7 +797,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Getting caught holding a 20-point Jack when an opponent has 1 card left.", "Trying to block a stacked 7 (+2/+4) with a Jack instead of another 7.")
     ),
     "tuta-moroccan" to PresetTutorialBlueprint(
-        setupDetail = "40-card Moroccan/Spanish pack (Coins, Cups, Swords, Batons; 1–7, 10=Sota, 11=Caballo, 12=Rey) dealt 4–5 cards each to 2–6 players!",
+        setupDetail = "40-card Moroccan/Spanish pack (Coins, Cups, Swords, Batons; 1–7, 10=Sota, 11=Caballo, 12=Rey) dealt 4 cards each to 2–6 players!",
         turnExample = "Center card is 2 of Cups ('Hez 2!'). You drop 2 of Swords ('Hez 4!')—forcing your neighbor to either drop another 2 or pick up 4 cards!",
         signatureRuleTitle = "40-Card Spanish Deck Action Ranks (2=Hez2, 1=Skip, 7=Wild Suit)",
         signatureRuleDetail = "With 8s and 9s removed from the 40-card Spanish deck, THREE signature action cards drive every turn: 2 = Hez2 (+2 stackable draw!), 1 (Ace) = Skip next Seat, and 7 = Wild Suit Call!",
@@ -828,13 +828,13 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "hand-rummy-levant" to PresetTutorialBlueprint(
         setupDetail = "Two 54-card packs (108 cards with 4 Jokers) dealt 14 cards each to 2–4 players (15 to the first leader); flip 1 starter discard face-up.",
-        turnExample = "You keep all 14 cards hidden until Turn 9, when you assemble 4♥-5♥-6♥-7♥, 9♦-10♦-J♦, Q♥-Q♦-Q♥, and A♥-A♦-A♦ + discard a Joker—closing with a 2× Joker-Finish 'Hand' (-60 pts)!",
+        turnExample = "You keep all 14 cards hidden until Turn 9, when you assemble 4♥-5♥-6♥-7♥-8♥, 9♦-10♦-J♦, Q♥-Q♦-Q♥, and A♥-A♦-A♦ + discard a Joker—closing with a 2× Joker-Finish 'Hand' (-60 pts)!",
         signatureRuleTitle = "Secret 14-Card All-At-Once Finish & 2× Color / Joker Hands",
-        signatureRuleDetail = "Nobody melds onto the table mid-Deal! Build sets (distinct suits) and same-suit runs secretly in hand until all 14 cards fit cleanly in one sweep—scoring -30 (or -60 with 2× rival penalties for a Color Hand or Joker Finish)!",
+        signatureRuleDetail = "Nobody melds onto the table mid-Deal! Build sets (two identical cards are allowed) and same-suit runs secretly in hand until all 14 cards fit cleanly in one sweep—scoring -30 (or -60 with 2× rival penalties for a Color Hand or Joker Finish)!",
         signatureExample = "You finish with a standard Hand (-30 pts); Rival A holds 38 deadwood (+38) and Rival B holds 52 (+52). Lowest total after 5 Deals wins!",
         scoringExample = "Winner = -30 (normal) or -60 (Color Hand / Joker Finish); rivals add unmelded deadwood (doubled on special finishes!).",
         strategyTip = "Don't pass up a clean normal -30 finish chasing a risky Color Hand—if an opponent closes while you're holding 60+ deadwood, it can swing 120 points!",
-        commonMistakes = listOf("Putting two identical cards (like two Q♥s from the double deck) into the same 3-of-a-kind set (suits in a set must be distinct!).", "Waiting too long to shed high face cards when opponents are drawing from the discard pile.")
+        commonMistakes = listOf("Breaking up a pair of identical cards: two Q♥s count toward the same set here.", "Waiting too long to shed high face cards when opponents are drawing from the discard pile.")
     ),
     "tranca-brazil" to PresetTutorialBlueprint(
         setupDetail = "Two 52-card packs (104 cards, NO Jokers—only Twos are wild!) dealt 11 cards each to 4 players (2v2 teams) PLUS two 11-card reserve 'Mortos'!",
@@ -847,10 +847,10 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to scoop the discard pile without being able to meld its TOP card immediately!", "Forgetting you must claim your Morto and complete at least one Canasta before going out.")
     ),
     "pife-cacheta" to PresetTutorialBlueprint(
-        setupDetail = "Two 52-card packs (104 cards) dealt 9 cards each to 2–8 players. Flip 1 'Vira' card face-up beneath the Stock: the NEXT rank up of the SAME color becomes Wild!",
-        turnExample = "The Vira flips as 9♣ (black!). Instantly BOTH 10♣ and 10♠ are wild 'Curingas'! You assemble 4♥-5♥-6♥, K♣-K♦-10♠(wild), and 2♠-2♥-2♦—and shout 'BATI!'",
+        setupDetail = "Two 52-card packs (three for 7 or 8 players) dealt 9 cards each to 2–8 players. Flip 1 'Vira' card face-up beneath the Stock: the NEXT card up in the SAME suit becomes Wild!",
+        turnExample = "The Vira flips as 9♣. Instantly both copies of the 10♣ are wild 'Curingas'! You assemble 4♥-5♥-6♥, K♣-K♦-10♣(wild), and 2♠-2♥-2♦—and shout 'BATI!'",
         signatureRuleTitle = "Dynamic 'Vira' Wildcards & Blazing-Fast 9-Card 'Bati!' Melds",
-        signatureRuleDetail = "With only 9 cards in hand, you only need THREE crisp 3-card sets or runs to go out! Watch the flipped Vira card closely—the next rank up in the same color (e.g., Vira 5♦ → 6♦ & 6♥) is Wild!",
+        signatureRuleDetail = "With only 9 cards in hand, you only need THREE crisp 3-card sets or runs to go out! Watch the flipped Vira card closely—the next card up in its suit (e.g., Vira 5♦ → 6♦) is Wild, and there are two copies of it!",
         signatureExample = "On Turn 4 you draw the 7♠ you needed, complete your 3rd trio, and call 'Bati!'—every other seat loses 1 life token!",
         scoringExample = "Every non-winner loses 1 life token (last player with life tokens remaining wins the pot!).",
         strategyTip = "Because Deals end in 3–6 turns, grab ANY helpful discard immediately and never split a completed 3-card meld unless it wins on that exact turn!",
@@ -917,7 +917,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Burning the Joker on Trick 1 instead of saving it to clinch the endgame!", "Forgetting to call 'Page One!' when dropping to your last card.")
     ),
     "hollywood-eights" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 5 cards each to 2–6 players; turn 1 Starter card face-up (burying any 8) and open a 3-column Hollywood scorecard!",
+        setupDetail = "52-card pack dealt 5 cards each to 2–6 players (7 with 2 players); turn 1 Starter card face-up (burying any 8) and open a 3-column Hollywood scorecard!",
         turnExample = "You win your 3rd Deal of the session for 34 points—those 34 points record simultaneously in Game 1, Game 2, AND Game 3 at once!",
         signatureRuleTitle = "Wild 8s + Three-Column Cascading Hollywood Scoring!",
         signatureRuleDetail = "Play classic Crazy Eights (match suit or rank; 8s are wild suit-changers!). Your 1st win enters Game 1, your 2nd win enters Games 1 & 2, and your 3rd+ wins score in ALL THREE 100-point columns simultaneously!",
@@ -947,7 +947,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Waiting until you hit ≤10 deadwood like Gin Rummy (in Knock Rummy, you can Knock at ANY deadwood count!).", "Knocking late with 18 deadwood and eating a painful +10 Undercut from a player quietly holding 6!")
     ),
     "queen-city-rum" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 7 cards each to 2–6 players (10 for 2 players). Flip 1 upcard beside the Stock—no partial melds allowed until you Go Rummy!",
+        setupDetail = "52-card pack dealt 7 cards each to 2–6 players (two packs for 5 or 6). Flip 1 upcard beside the Stock—no partial melds allowed until you Go Rummy!",
         turnExample = "You hold K♠-K♥-K♦ (30 pts!) and 10♣-J♣-Q♣-K♣ (40 pts!)—you Go Rummy all at once and collect YOUR OWN 70-point hand from EVERY opponent at the table!",
         signatureRuleTitle = "Go Rummy All At Once & Collect YOUR OWN Hand's Value!",
         signatureRuleDetail = "Unlike standard Rummy, you CANNOT lay partial melds—wait until ALL 7 (or all 8!) cards meld together! And when you go out, every opponent pays YOU the point value of YOUR OWN melded hand (never double)!",
@@ -987,8 +987,8 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Thinking you have to pay the pot for a face-DOWN 3 (only face-UP 3s require matching the pot!).", "Forgetting that a bonus card from a face-up 4 increases your total hand size—you still pick your best 5 cards at showdown!")
     ),
     "iron-cross-poker" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2–8 players. Deal 4 (or 5) private hole cards each, plus 5 face-down community cards arranged in a '+' cross (North, South, East, West, and Center pivot)!",
-        turnExample = "The Cross reveals A♥ (North), K♦ (West), Q♥ (Center), 10♥ (East), 7♠ (South). You pair your J♥-9♥ with the Horizontal row (K♦-Q♥-10♥) for a clean Straight—or use Vertical (A♥-Q♥-7♠) for an Ace-high Flush!",
+        setupDetail = "52-card pack for 2–7 players. Deal 4 (or 5) private hole cards each, plus 5 face-down community cards arranged in a '+' cross (North, South, East, West, and Center pivot)!",
+        turnExample = "The Cross reveals A♥ (North), K♦ (West), Q♥ (Center), 10♥ (East), 7♥ (South). You pair your J♥-9♥ with the Horizontal row (K♦-Q♥-10♥) for a clean Straight—or use Vertical (A♥-Q♥-7♥) for an Ace-high Flush!",
         signatureRuleTitle = "Pick Horizontal OR Vertical Cross Line (Sharing the Center Pivot!)",
         signatureRuleDetail = "Reveal the 4 outer arms across betting rounds and flip the Center pivot card last! At showdown, build your best 5-card hand using your hole cards plus EITHER the 3-card Horizontal row OR the 3-card Vertical column—never mixing both!",
         signatureExample = "Everyone chases the Vertical Flush, but when the Center flips 8♣ it pairs your pocket 8s along the Horizontal line for surprise Quads!",
@@ -1007,12 +1007,12 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Holding Tens and Jokers until the end: each is worth 50 against you.", "Playing one card of a rank when you hold three.")
     ),
     "one-card-korean" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack (with Black & White Joker and Color Joker) dealt 7 cards each to 2–6 players; flip 1 Starter card face-up beside the Stock!",
-        turnExample = "Seat 1 hits you with A♠ (+5 draw attack!). You defend by stacking the Color Joker (+12 total!)—forcing Seat 3 to either play a 3 Shield or draw 12 cards and risk busting past 20!",
+        setupDetail = "54-card pack (with Black & White Joker and Color Joker) dealt 7 cards each to 2–6 players (5 each with 5 or 6); flip 1 Starter card face-up beside the Stock!",
+        turnExample = "Seat 1 hits you with A♠ (+5 draw attack!). You defend by stacking the Color Joker (+12 total!)—forcing Seat 3 to either play a 3 Shield or draw 12 cards and risk busting at 20!",
         signatureRuleTitle = "Stackable Attack Chains, 3-Shield Defense, Action Royals & 20-Card Bust!",
-        signatureRuleDetail = "Match suit or rank! Attacks stack: 2 (+2), Ace (+3, A♠ +5), B&W Joker (+5), Color Joker (+7)—defend by stacking an equal-or-stronger attack OR playing a 3 to cancel it! J=Skip, Q=Reverse, K=Play Again, 7=Change Suit! Exceeding 20 cards busts you out!",
+        signatureRuleDetail = "Match suit or rank! Attacks stack: 2 (+2), Ace (+3, A♠ +5), B&W Joker (+5), Color Joker (+7)—defend by stacking an equal-or-stronger attack OR playing a 3 of the attack's suit to cancel it (any 3 stops a Joker)! J=Skip, Q=Reverse, K=Play Again, 7=Change Suit! Reaching 20 cards busts you out!",
         signatureExample = "You drop K♦ (play again!), slam 7♦ calling Clubs, shout 'One Card!', and shed 4♣ on your next turn for the victory!",
-        scoringExample = "First player to empty their Hand (or last survivor after rivals bust past 20 cards) wins!",
+        scoringExample = "First player to empty their Hand (or last survivor after rivals bust at 20 cards) wins!",
         strategyTip = "Save a 3 or a 2/Ace in your pocket as emergency armor—holding zero defense when a +7 Color Joker comes flying toward you can jump your hand straight to a 20-card bust!",
         commonMistakes = listOf("Forgetting to shout 'One Card!' the moment you play down to 1 card (costs a penalty draw!).", "Playing a King as your final card without remembering you get to play again—save a paired follow-up card to close out in one combo!")
     ),
@@ -1027,14 +1027,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Calling 'Draw!' before laying down at least one exposed meld (you MUST have opened first—and nobody can have laid off onto your melds since your previous turn!).", "Holding onto 4-of-a-kind in hand instead of tucking it face-down as a protected Secret Quartet.")
     ),
     "three-thirteen" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (2 packs for 5–6 players) across 11 progressive Deals: Deal 1 gives 3 cards (3s wild!), Deal 2 gives 4 cards (4s wild!), climbing all the way to Deal 11 (13 cards, Kings wild!).",
-        turnExample = "On Deal 7 (7 cards each, 7s WILD!), you hold 4♣-5♣-7♦(wild) and Q♠-Q♥-Q♦-7♠(wild)! You meld all 7 cards, discard your 8th card, and trigger everyone else's final turn!",
+        setupDetail = "52-card pack for 2 players (2 packs for 3–4, 3 packs for 5–6) across 11 progressive Deals: Deal 1 gives 3 cards (3s wild!), Deal 2 gives 4 cards (4s wild!), climbing all the way to Deal 11 (13 cards, Kings wild!).",
+        turnExample = "On Deal 5 (7 cards each, 7s WILD!), you hold 4♣-5♣-7♦(wild) and Q♠-Q♥-Q♦-7♠(wild)! You meld all 7 cards, discard your 8th card, and trigger everyone else's final turn!",
         signatureRuleTitle = "11 Escalating Rounds Where Every Round's Card Count Becomes Wild!",
         signatureRuleDetail = "Draw 1 from Stock or Discard and discard 1—keep melds secret until your ENTIRE hand forms valid 3+ card sets and runs! Going out scores 0 and grants every other player 1 final draw-and-meld turn to dump deadwood!",
-        signatureExample = "Rival goes out on Deal 10 (10s wild)—on your single final turn you draw a wild 10♥ to complete a 4-card run, slashing your deadwood from 42 down to just 4!",
+        signatureExample = "Rival goes out on Deal 8 (10s wild)—on your single final turn you draw a wild 10♥ to complete a 4-card run, slashing your deadwood from 42 down to just 4!",
         scoringExample = "Winner scores 0; rivals score unmatched cards (A=1, 2–10=face, J/Q/K=10). Lowest cumulative total after Deal 11 wins!",
         strategyTip = "Dump high Face cards (10 pts each) early unless they already fit a meld—especially once a rival starts grabbing discards, signaling they're 1 card from going out!",
-        commonMistakes = listOf("Forgetting which rank is Wild in the current Deal (always check the HUD—Round 6 = 6s wild, Round 11 = Kings wild!).", "Trying to lay down partial melds mid-round instead of waiting until your entire hand goes out cleanly.")
+        commonMistakes = listOf("Forgetting which rank is Wild: it always equals the number of cards you were dealt (Deal 1 = 3s, Deal 11 = Kings).", "Trying to lay down partial melds mid-round instead of waiting until your entire hand goes out cleanly.")
     ),
     "seven-bridge" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 7 cards each to 2–5 players; place remaining cards as the central Stock with 1 face-up Discard!",
@@ -1070,21 +1070,21 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "32-card French pack (7–A) dealt just 3 cards each to 2 players (or 2v2 teams!). There are NO TRUMPS—and the rank order is famously inverted: 7 (highest!) > 8 > A > K > Q > J > 10 > 9!",
         turnExample = "Holding 7♣, A♥, and 9♠, you lead A♥ on Trick 1 and your rival ties with A♦! Now Trick 2 is sudden death—so you slam down 7♣ and shout 'Truc!' to raise the stakes to 2 points!",
         signatureRuleTitle = "Inverted 7-High Ranking, Best-of-3 Tricks & 'Truc!' Stake Raises!",
-        signatureRuleDetail = "Play up to 3 face-up tricks (suits don't matter at all—only rank!). Ties on Trick 1 make Trick 2 decisive; winning Trick 1 then tying Trick 2 wins the Deal! At any moment, call 'Truc!' (raising the Deal from 1→2→3→6 points)—your opponent must Accept, Re-raise, or Fold immediately!",
+        signatureRuleDetail = "Play up to 3 face-up tricks (suits don't matter at all—only rank!). Ties on Trick 1 make Trick 2 decisive; winning Trick 1 then tying Trick 2 wins the Deal! At any moment, call 'Truc!' (raising the Deal from 1 to 2, then 4, 6 and so on)—your opponent must Accept, Re-raise, or Fold immediately!",
         signatureExample = "With nothing but 10♦-9♣-9♥, you boldly bark 'Truc!' on Trick 1 after a weak lead—your opponent fears a 7 and folds, handing you a stolen 1-point Deal!",
-        scoringExample = "Uncontested Deal = 1 pt; accepted Truc = 2 pts; escalated Re-Truc = 3 or 6 pts; first side to 12 points wins the Match!",
+        scoringExample = "Uncontested Deal = 1 pt; accepted Truc = 2 pts; every further raise adds 2; first side to 12 points wins the Match!",
         strategyTip = "If you tie Trick 1, remember that ANY 7 guarantees an immediate Trick 2 knockout—so raise to 'Truc!' BEFORE revealing your 7 to squeeze maximum points (or bluff when you don't have one)!",
         commonMistakes = listOf("Thinking Aces beat 7s and 8s (in Le Truc, 7s are the kings of the deck and 8s rank 2nd!).", "Trying to follow suit—suits have ZERO power in Le Truc; ONLY rank compares!")
     ),
     "sampen" to PresetTutorialBlueprint(
         setupDetail = "Two 52-card packs shuffled together, so that every card has a twin. Seven cards each, four packs for the largest tables.",
-        turnExample = "The center table shows 6♥ and Q♠. You hold the exact twin Q♠ in your hand, snap it straight onto the table to shed it cleanly, and pass play clockwise!",
-        signatureRuleTitle = "Match the EXACT Twin (Same Rank AND Same Suit!) to Shed Fast!",
-        signatureRuleDetail = "On your turn, play a card from your hand that matches an active table card's EXACT rank and suit (or play any card to open a new target if no twin is available, drawing if required). First player to shed their very last card wins the Deal!",
-        signatureExample = "Holding the twin of the card your neighbor just dropped, you shed immediately on consecutive turns and empty your final card while rivals still hold 4!",
-        scoringExample = "First player to 0 cards wins the Deal (or scores opponents' remaining cards as penalty points in multi-Deal matches!).",
-        strategyTip = "Watch which cards have ALREADY been paired off—if you hold a card whose twin hasn't appeared yet, save it to ambush the table the moment someone drops its match!",
-        commonMistakes = listOf("Trying to match rank-only (like 6♦ on 6♥) when Sampen's signature double-deck twist demands the EXACT same rank AND suit!", "Forgetting which twins have already been played out of the 104-card pack!")
+        turnExample = "The Q♠ is turned up and you hold its twin. You throw it, then put out any card you like as the next one to match.",
+        signatureRuleTitle = "Find the Twin",
+        signatureRuleDetail = "Only the exact twin counts: same rank and same suit. Whoever holds it throws it and chooses the next card, so every match gets rid of two cards. If nobody holds the twin, cards are turned from the stock until somebody does.",
+        signatureExample = "You throw the twin of the 6♥ and put out the 9♣. Nobody else has the other 9♣, so a fresh card is turned from the stock.",
+        scoringExample = "Whoever plays their last card wins the Deal. If the stock runs out first, the fewest cards win.",
+        strategyTip = "Put out a card whose twin has already gone, so that nobody can answer it.",
+        commonMistakes = listOf("Matching by rank alone: a 6♦ does not answer a 6♥.", "Putting out a card of which you hold both copies.")
     ),
     "khanhoo" to PresetTutorialBlueprint(
         setupDetail = "Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.",
@@ -1097,8 +1097,8 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Building sets with Spades.", "Passing a discard because you could not see that it completes a four-point trio.")
     ),
     "kowah" to PresetTutorialBlueprint(
-        setupDetail = "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. One card is turned up beside the stock.",
-        turnExample = "You hold two triplets and two identical 9s of Clubs: say Checki and lay the pair open.",
+        setupDetail = "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. Only the A–9 of three suits and the court cards of Clubs are used.",
+        turnExample = "You hold two triplets and two identical 9s of Hearts: say Checki and lay the pair open.",
         signatureRuleTitle = "Checki",
         signatureRuleDetail = "Once you hold two triplets and a pair of exact twins you may lay the twins open and say Checki. From then on every card drawn from the stock is shown, and the third copy is yours no matter who draws or throws it.",
         signatureExample = "Your open pair is the Ace of Spades twice. A rival draws a third one from the stock: you claim it and win the Deal.",
@@ -1107,14 +1107,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Laying down triplets early: nothing but the Checki pair is ever shown.", "Taking two 9s of different suits for twins.")
     ),
     "zetema" to PresetTutorialBlueprint(
-        setupDetail = "65-card Five-Suit pack (standard 52 cards + a full 13-card 5th Eagle suit!) dealt 6 cards each to 2–6 players—plus an open discard line where you can capture matching ranks!",
-        turnExample = "You draw 1 card, meld a K♥-Q♥ Royal Marriage (+20), then complete a legendary 'Zetema' (four + the 5th-suit Ace!) to bank a massive bonus!",
-        signatureRuleTitle = "65-Card Five-Suit Quest: Marriages, Flushes, Runs & 5-of-a-Kind 'Zetema'!",
-        signatureRuleDetail = "Each turn, draw from the Stock (or capture a matching-rank card from the open table!), declare legal melds—Marriages (K+Q of same suit), 3+ card Runs, 4-of-a-Kind, 5-card Flushes, or the iconic 5-of-a-Kind 'Zetema!'—and discard 1 card until the Stock and hands run out!",
-        signatureExample = "Because 5 suits exist, holding four Kings isn't the ceiling—drawing the 5th King completes a full 'Zetema' worth huge bonus points over ordinary Quads!",
-        scoringExample = "Points accumulate live from every declared Marriage, Sequence, Flush, Four-of-a-Kind, and 5-of-a-Kind 'Zetema', plus endgame hand-clearing bonus!",
-        strategyTip = "Keep an eye on the open discard line—matching a King or Queen sitting on the table lets you scoop it straight into a Marriage or toward a 5-of-a-Kind Zetema!",
-        commonMistakes = listOf("Forgetting there is a 5th suit in the 65-card pack—meaning 5 copies of every rank exist instead of 4!", "Waiting too long to meld a Marriage or Flush and getting caught with unmelded cards when the Stock empties!")
+        setupDetail = "65-card pack: the usual 52 cards plus a second set of Spades. Six cards each, or five with 5 or 6 players. There are 13 piles, one for each rank.",
+        turnExample = "You draw a card, declare K♥ and Q♥ as a marriage for 10 and draw back up to six. In a turn without a marriage you end by discarding a card onto the pile of its rank.",
+        signatureRuleTitle = "The Fifth Card",
+        signatureRuleDetail = "Every rank exists five times. Whoever discards the fifth card onto a pile completes a Zetema and scores for it: 5 for most ranks, 15 for Aces and Fives, 20 for Jacks and 50 for Kings and Queens.",
+        signatureExample = "Four Queens lie on their pile and you hold the fifth: discard it and score 50.",
+        scoringExample = "One marriage counts 10, two at once 30, three 60, four 100 and five 150, with 10 more for each in Spades. A hand of one suit is worth 30, a run 20 and both together 50. Five of a kind in hand counts 100 or more.",
+        strategyTip = "Save Kings and Queens for several marriages at once. One partner of each pair may come from the piles.",
+        commonMistakes = listOf("Discarding the fourth card of a rank: the next player may hold the fifth.", "Declaring one marriage at a time when two together are worth 30.")
     ),
     "perevodnoy-durak-kyiv" to PresetTutorialBlueprint(
         setupDetail = "36-card pack (6–A) for 2–6 players: deal 6 cards each and place the bottom Talon card face-up sideways to set Trump. Holder of the lowest Trump launches the opening attack!",
@@ -1130,9 +1130,9 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "36-card pack (6–A) for 2–6 players: deal 4 or 5 cards each, flip 1 starter card beside the Stock, and track cumulative penalty points across Deals—staying at or under 101!",
         turnExample = "You drop 6♥ and IMMEDIATELY cover it with 7♥—forcing the next player to draw 2 cards! On your last card, you finish with Q♠ to subtract a massive -40 points from your score!",
         signatureRuleTitle = "Cover Sixes, Wild Queens (-20/-40 Finish!) & Exact-101 Score Reset!",
-        signatureRuleDetail = "Match the top card's suit or rank with classic Ukrainian 36-card powers: playing a 6 forces you to cover it immediately (drawing until you can!), 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4 (or +5!), and any Queen is WILD to change suit! Hitting EXACTLY 101 penalty points resets your score back to 0!",
+        signatureRuleDetail = "Match the top card's suit or rank with classic Ukrainian 36-card powers: playing a 6 forces you to cover it immediately (drawing until you can!), 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4, and any Queen is WILD to change suit! Hitting EXACTLY 101 penalty points resets your score back to 0!",
         signatureExample = "Sitting at 81 penalty points, you get caught holding one Queen (+20): 81 + 20 = EXACTLY 101—wiping your score all the way back down to 0!",
-        scoringExample = "Leftover penalties: 6–10 = face (or 0 for 6/7/8/9, 10 for 10), J=2, K=4, A=11, Q=20 (Q♠=40!). Finishing on a Queen subtracts 20 (-40 for Q♠!). Crossing 102+ eliminates you!",
+        scoringExample = "Leftover penalties: 6–9 = 0, 10 = 10, J=2, K=4, A=11, Q=20 (Q♠=40!). Finishing on a Queen subtracts 20 (-40 for Q♠!). Crossing 102+ eliminates you!",
         strategyTip = "Save a Queen as your final card whenever possible—going out on a Queen doesn't just win the Deal, it actively erases 20 (or 40!) points from your running tally!",
         commonMistakes = listOf("Playing a 6 with no matching card to cover it, forcing you to draw from the Stock!", "Getting caught holding Q♠ (+40 penalty!) when another player is down to 1 card!")
     ),

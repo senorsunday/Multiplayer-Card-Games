@@ -165,14 +165,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Holding 5 cards instead of passing fast (clogging the whole table!).", "Not watching the center Spoon count.")
     ),
     "commodity-pit" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (9 cards per suit/commodity for each seat, scaled for 3–12+ players). Everyone starts with 9 mixed cards.",
-        turnExample = "Simultaneously select 1–4 identical-rank/suit cards face-down and tap 'Offer 2!'—anyone else offering 2 swaps blind bundles with you instantly!",
+        setupDetail = "Nine cards of one commodity for each player: 5 players trade in 5 commodities, 45 cards in all. Everybody starts with 9 mixed cards. The ranks stand for the commodities.",
+        turnExample = "Pick 1–4 cards of the same rank and offer them face down. Anybody who offers the same number can swap with you.",
         signatureRuleTitle = "Simultaneous Blind Bundle Swapping",
-        signatureRuleDetail = "You NEVER reveal which suit you're trading—only how many cards (1–4)! Swap rapidly until ALL 9 cards in your hand belong to ONE single suit/commodity, then slam the Bell!",
-        signatureExample = "You hold 7 Spades + 2 Hearts: offer '2!' and trade blind hoping to pull 2 Spades—when all 9 match, RING THE BELL!",
-        scoringExample = "First player to corner a complete commodity wins the round's commodity points (first to 500 wins!).",
-        strategyTip = "Commit early to whichever suit you start with 4+ of—switching mid-round wastes precious seconds!",
-        commonMistakes = listOf("Offering cards of mixed suits when your table's House Rule requires identical-suit bundles.", "Forgetting to ring the Bell once your corner is complete!")
+        signatureRuleDetail = "You never say what you are trading, only how many cards. Swap until all 9 cards in your hand are the same commodity, then ring the bell.",
+        signatureExample = "You hold 7 Kings and 2 Nines. Offer the two Nines and hope for two Kings. When all nine match, ring the bell.",
+        scoringExample = "A cornered commodity is worth 30 to 100 points, Aces the most. First to 500 wins.",
+        strategyTip = "Settle early on the commodity you hold most of. Changing your mind costs trades.",
+        commonMistakes = listOf("Offering cards of different ranks: a bundle has to be all alike.", "Forgetting to ring the bell once you hold all nine.")
     ),
     "snap" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt evenly face-down to 2–12+ players. Flip cards into personal face-up piles in rapid turns.",
@@ -185,7 +185,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Slapping on matching SUITS instead of matching RANKS.", "Hesitating to double-check while an opponent snaps first.")
     ),
     "lightning-deck-race" to PresetTutorialBlueprint(
-        setupDetail = "108-card 4-Color pack for 2–8 players. Each seat starts with a 10-card Blitz pile, 3 personal Post cards, and a draw stack.",
+        setupDetail = "Every player has their own 4-color pack, for 2–8 players. Each seat starts with a 10-card Blitz pile, 3 personal Post cards, and a draw stack.",
         turnExample = "No turns! Play 1s onto the center in any color (● ▲ ■ ◆) and race to stack 1 → 10 of matching colors simultaneously!",
         signatureRuleTitle = "10-Card Blitz Sprint & 4-Color Stacking",
         signatureRuleDetail = "Every card placed in the center = +1 pt; every card remaining in your 10-card Blitz pile when someone finishes = -2 pts!",
@@ -229,7 +229,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     "cheat" to PresetTutorialBlueprint(
         setupDetail = "52-card pack (auto-scaled up to 16+ seats!) dealt evenly to all players.",
         turnExample = "Target rank is Sevens. You drop 2 cards face-down declaring 'Two Sevens!'—anyone at the table may tap 'Challenge!' if they suspect a bluff!",
-        signatureRuleTitle = "Face-Down Claims & Cryptographic Reveal",
+        signatureRuleTitle = "Face-Down Claims & Challenges",
         signatureRuleDetail = "Target rank climbs sequentially (A → 2 → 3 ... → K → A). If challenged, the played cards flip face-up: caught bluffer takes the ENTIRE pile; wrong challenger takes the pile!",
         signatureExample = "You hold ZERO 9s on your turn, so you boldly slip 1 card down saying 'One Nine'—everyone believes you and you get rid of a junk card!",
         scoringExample = "First player to empty their Hand (and survive any final challenge!) wins.",
@@ -237,13 +237,13 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Claiming 'Three Jacks' when another player is holding two Jacks in hand (100% mathematically caught!).", "Forgetting four-of-a-kind auto-burns when enabled.")
     ),
     "liars-deck" to PresetTutorialBlueprint(
-        setupDetail = "24-card Stripped pack (9–A) for 2–8 players, each starting with survival tokens. Each round locks ONE target rank (e.g., Queens).",
+        setupDetail = "24-card stripped pack (9–A) for 2–4 players, two packs for 5–8. Five cards each, and everyone starts with 3 lives. Each round has one target rank, for example Queens.",
         turnExample = "Play 1–3 cards face-down claiming they all match the round's target rank—or tap 'Call Liar!' on the previous player!",
-        signatureRuleTitle = "Tight 24-Card Odds & Survival Elimination",
-        signatureRuleDetail = "With only 4 copies of each rank in a 24-card deck, bluffs are mandatory almost every round! Caught liars or false accusers lose a survival token.",
-        signatureExample = "Target is Kings; Seat 1 claims '2 Kings', Seat 2 claims '2 Kings', Seat 3 claims '1 King'—5 Kings is impossible in a 1-deck pack, so Call Liar!",
+        signatureRuleTitle = "Short Pack, Short Lives",
+        signatureRuleDetail = "A pack holds four cards of the target rank, and the four Aces count as that rank too unless you switch that off. Most hands cannot stay honest for long. A caught liar or a wrong accuser loses a life.",
+        signatureExample = "Target is Kings. Three players have claimed seven Kings and you hold two Aces yourself: more than the eight cards that can count, so call Liar!",
         scoringExample = "Last surviving player with tokens wins the Match.",
-        strategyTip = "Count total claimed target cards across the round—as soon as claims exceed 4 (minus what's in your own hand!), someone MUST be bluffing!",
+        strategyTip = "Add up the claims and the target cards in your own hand. Past eight (four without wild Aces) somebody must be bluffing.",
         commonMistakes = listOf("Playing all your real target cards on Turn 1 and leaving yourself forced to bluff later.", "Calling Liar impulsively on Turn 1 without card-count evidence.")
     ),
     "court-intrigue" to PresetTutorialBlueprint(
@@ -262,7 +262,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleTitle = "1-Card Hand Deduction & Role Triggers",
         signatureRuleDetail = "1-Scout (5×): guess a non-1 card to eliminate; 2-Seer: peek a hand; 3-Duelist: compare hands; 4-Shield: protect 1 turn; 5-Envoy: force discard; 6-Regent: swap hands; 7-Chancellor: must play if holding 5/6; 8-Crown: highest card, eliminated if discarded!",
         signatureExample = "You hold Chancellor (7) + Regent (6)—you MUST play the Chancellor, tipping off sharp opponents that you're holding a 5, 6, or 8!",
-        scoringExample = "Last active Seat—or highest card when the deck empties—earns 1 Seal token. First to 4 Seals wins!",
+        scoringExample = "Last active Seat—or highest card when the deck empties—earns 1 Seal token. First to 4 Seals wins (5 with three players, 7 with two)!",
         strategyTip = "Track the 16-card roster carefully—by the last 3 cards, deduction often tells you your opponent's exact hidden card!",
         commonMistakes = listOf("Playing Envoy (5) on yourself when holding the Crown (8)—discarding Crown eliminates you instantly!", "Forgetting 1 mystery card was removed at Deal start.")
     ),
@@ -431,7 +431,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Forgetting you can move an ENTIRE pile onto another pile to free an empty space.", "Leaving a King in hand when someone is down to 1 card.")
     ),
     "spite-and-malice" to PresetTutorialBlueprint(
-        setupDetail = "Two 52-card packs combined (104 cards) for 2–4 players. Each player gets a 20-card Payoff stack (top card face-up), 5 Hand cards, and 4 personal side discard piles.",
+        setupDetail = "One 52-card pack for each of 2–4 players, shuffled together. Each player gets a 20-card Payoff stack (top card face-up), 5 Hand cards, and 4 personal side discard piles.",
         turnExample = "Play Aces to start shared center piles (A → 2 → ... → Q; Kings are WILD!). Chain plays from your Payoff stack, Hand, and Side piles—then end your turn by discarding 1 card!",
         signatureRuleTitle = "20-Card Payoff Race & Wild Kings",
         signatureRuleDetail = "Your ONLY goal is emptying your 20-card Payoff stack! Whenever your 5-card Hand empties mid-turn, immediately draw 5 fresh cards and KEEP GOING!",
@@ -823,7 +823,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Forgetting Aces are HIGH (beating Kings) in standard War!", "Running out of cards mid-War—your very last card acts as your face-up decider card!")
     ),
     "spy-swap-quartets" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 2 players (2 decks for 3). Deal SIX face-down 4-card packets in front of each player plus 4 face-up trading cards in the center—NO turns, play simultaneously!",
+        setupDetail = "52-card pack for 2 or 3 players. Deal six face-down 4-card packets in front of each player (four each with 3 players) plus 4 face-up trading cards in the center—NO turns, play simultaneously!",
         turnExample = "You pick up Packet #2 (holding 9♠, 9♥, 9♦, 4♣), spot 9♣ sitting in the center, swap 4♣ for 9♣ to complete your 4-of-a-kind Nines, flip Packet #2 face-up, and dive into Packet #3!",
         signatureRuleTitle = "Peek ONLY 1 Packet at a Time & Trade 1-for-1 Until All 6 Are Quartets!",
         signatureRuleDetail = "Real-time simultaneous play! Pick up ONE of your six 4-card packets at a time, swap 1-for-1 with the 4 face-up center cards (keeping 4 cards in your packet!), set it down, and move to another packet until ALL SIX hold 4-of-a-kind!",
@@ -863,14 +863,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Leaving a card on the table whose twin a rival already owns.", "Hoping for a capture by rank on your first turn.")
     ),
     "haggle-sackson" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack (with 2 Jokers; add a 2nd pack for 9–12 players!) dealt evenly to 6–12 players—PLUS each seat receives ONE SECRET SCORING RULE slip that nobody else starts out knowing!",
-        turnExample = "Your secret rule says 'Every Diamond is worth +4, EXCEPT if you hold any Spade!' You trade your two Spades to Seat 4 for 7♦ and 10♦—AND trade a copy of your rule to Seat 7 in exchange for THEIR secret rule!",
-        signatureRuleTitle = "Free-Form Trading of BOTH Cards AND Secret Scoring Rules!",
-        signatureRuleDetail = "During the timed trading phase, negotiate freely with ANY player: swap cards 1-for-1 or in bundles, form alliances, OR trade peeks at your Secret Scoring Rule! Never reveal a rule publicly unless you choose to—when the timer ends, ALL secret rules are revealed and applied to every final hand!",
-        signatureExample = "By trading rules with three neighbors, you discover that Red Queens double your score while Jokers subtract -10—letting you dump a Joker onto an unsuspecting rival before the bell!",
-        scoringExample = "Reveal all Secret Rule slips simultaneously and score every player's final hand under the combined ruleset; highest total points wins the Party!",
-        strategyTip = "Information is worth MORE than cards in the first half of the timer—trade your secret rule early with 2–3 trusted partners so you know what to collect before prices skyrocket!",
-        commonMistakes = listOf("Hoarding your secret rule all game and ending up blind to 5 other rules that penalize the suit you collected!", "Making lopsided card trades in the first minute before you even know which suits score positive vs. negative!")
+        setupDetail = "54-card pack with 2 Jokers (two packs from 6 players, three from 11). Everybody gets 10 cards and two scraps of the secret rule sheet. The suits stand for colors: ♦ orange, ♠ blue, ♥ red, ♣ yellow, and Jokers are white.",
+        turnExample = "Your scrap says that orange cards only count up to the number of blue ones. You offer a neighbor two oranges for two blues, and they may accept or refuse.",
+        signatureRuleTitle = "Trade Cards and Rules",
+        signatureRuleDetail = "On your turn offer up to four cards of one color for as many of another, or offer to swap one of your rules for one of theirs. After six rounds the whole rule sheet is laid open and every hand is scored by all of it.",
+        signatureExample = "You swap rules with two players and learn that seven cards of one color make a hand worthless. You had five oranges and were about to buy two more.",
+        scoringExample = "A white card counts 5, an orange 4, a red 3, a blue 2 and a yellow 1. The other rules double, cap or wipe out parts of a hand. Most points wins.",
+        strategyTip = "Trade rules first and cards later. Every scrap is dealt more than once, so you can check what you are told.",
+        commonMistakes = listOf("Collecting one color before you know the rule about seven of a kind.", "Keeping more than thirteen cards: the extra ones are lost at random.")
     ),
     "lora-balkan" to PresetTutorialBlueprint(
         setupDetail = "32-card pack (7 to Ace) dealt 8 cards each to 4 players. Everyone deals seven times.",
@@ -963,7 +963,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Forgetting there are NO 8s or 9s in a 40-card Spanish pack (the 10/Sota connects directly above the 7!).", "Opening a brand-new 5 when you don't hold any neighboring 4s or 6s in that suit!")
     ),
     "rang-milanti" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack (mix two packs for 5–8 players!) dealt evenly face-down to 2–8 players—ONLY SUITS MATTER (ignore numbers completely)!",
+        setupDetail = "52-card pack dealt evenly face-down to 2–8 players—ONLY SUITS MATTER (ignore numbers completely)!",
         turnExample = "The center pile shows 9♠. You flip 3♠—SPADES MATCH SPADES! You cheer, scoop the entire 7-card center pile into your stack, and immediately flip another card!",
         signatureRuleTitle = "Match the Top SUIT to Scoop the Whole Pile & Flip Again!",
         signatureRuleDetail = "Moving anti-clockwise, each player flips the top card of their face-down deck onto one shared center pile. If your card matches the SUIT (♠, ♥, ♦, ♣) of the card directly beneath it, collect the ENTIRE pile and immediately take a bonus turn!",
@@ -976,14 +976,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "52-card pack for 2 players: extract all 12 Court cards first—each player places 2 Kings, 2 Queens, and 2 Jacks face-up in their 'Money Bank', and gets 20 face-down numeral cards (A–10)!",
         turnExample = "Your opponent flips 8♣ and you flip 8♥ right on top—SNAP! You scoop all 9 cards in the pile! Later, when your stack runs empty, you spend 1 banked King to buy 5 numeral cards back!",
         signatureRuleTitle = "Snap Matching Numerals—and Spend Banked Court Cards to Buy Back Cards!",
-        signatureRuleDetail = "Flip numeral cards rapidly onto one shared center pile: match the top rank (or drop 7♦ 'Al-Koumi'!) to snap-capture the entire pile AND any Court cards tucked underneath! If your numeral stack runs dry, spend a banked King, Queen, or Jack to buy fresh numeral cards from the floor or your opponent!",
+        signatureRuleDetail = "Flip numeral cards rapidly onto one shared center pile: match the top rank (or, with the house rule, drop 7♦ 'Al-Koumi') to snap-capture the entire pile AND any Court cards tucked underneath! If your numeral stack runs dry, spend a banked King, Queen, or Jack to buy fresh numeral cards from the floor or your opponent!",
         signatureExample = "You buy 5 cards from the floor by tucking your King underneath the center pile—then match a 4 two turns later to win YOUR OWN KING right back!",
         scoringExample = "Play until one player captures EVERY numeral card AND EVERY banked Court card—leaving their rival completely broke!",
         strategyTip = "Watch the top card like a hawk—if you miss a match and your opponent flips the next card before you grab, the pile stays alive!",
         commonMistakes = listOf("Shuffling the Court cards into the 20-card flipping stack (Kings, Queens, and Jacks stay separate in your Money Bank!).", "Trying to grab a non-matching pile—a false grab hands the entire center pile straight to your opponent!")
     ),
     "csapd-le-csacsi" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3–8 players: deal 4 cards (or 8 for small tables) to every seat—everyone plays simultaneously!",
+        setupDetail = "52-card pack for 3–8 players: deal 4 cards to every seat—everyone plays simultaneously!",
         turnExample = "You hold 3 Hearts and 1 Spade; you pass the Spade right, receive 9♥ from your left—ALL HEARTS! You slam your cards down shouting 'Csapd le!' as everyone scrambles!",
         signatureRuleTitle = "Pass 1 Card Right Every Beat—Build a Single-Suit Flush & Shout 'Csapd le!'",
         signatureRuleDetail = "On every rhythmic beat, everyone simultaneously picks 1 unwanted card and passes it face-down to their right! The first player to hold ALL cards of ONE SUIT drops their hand flat on the table shouting 'Csapd le!'—everyone else must slam down immediately, and the LAST player is the Donkey!",

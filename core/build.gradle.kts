@@ -41,3 +41,9 @@ tasks.withType<JavaCompile>().configureEach {
     sourceCompatibility = JavaVersion.VERSION_17.toString()
     targetCompatibility = JavaVersion.VERSION_17.toString()
 }
+
+// GameGuideDocsTest compares docs/games with the catalog; -PupdateGameGuides rewrites the guides.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree(rootDir.resolve("docs/games"))).withPropertyName("gameGuides").withPathSensitivity(PathSensitivity.RELATIVE)
+    if (providers.gradleProperty("updateGameGuides").isPresent) systemProperty("updateGameGuides", "true")
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 44" width="172" height="44" role="img" aria-label="circles, bamboo, characters, wind, dragon">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#1d5fa8">
+  <path d="M12 2.8A9.2 9.2 0 1 0 12 21.2A9.2 9.2 0 1 0 12 2.8Z" fill="currentColor"/>
+  <path d="M12 7.2A4.8 4.8 0 1 1 12 16.8A4.8 4.8 0 1 1 12 7.2Z" fill="currentColor" fill-opacity="0.25"/>
+  </g>
+  <rect x="35" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(39.5 11) scale(0.92)" color="#2e7d32">
+  <path d="M10.2 2.6H13.8V7.8H10.2V2.6ZM10.2 9.2H13.8V14.8H10.2V9.2ZM10.2 16.2H13.8V21.4H10.2V16.2Z" fill="currentColor"/>
+  <path d="M14.2 6.2C17.0 5.0 19.4 5.6 20.2 7.2C18.0 8.2 15.8 8.0 14.2 6.2Z" fill="currentColor" fill-opacity="0.85"/>
+  <path d="M9.8 13.2C7.0 12.0 4.6 12.6 3.8 14.2C6.0 15.2 8.2 15.0 9.8 13.2Z" fill="currentColor" fill-opacity="0.85"/>
+  </g>
+  <rect x="69" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(73.5 11) scale(0.92)" color="#c0392b">
+  <path d="M4.2 4.2H19.8V7.0H13.4V10.0H18.4V12.6H13.4V18.8C13.4 20.2 12.2 21.2 10.6 21.2H7.2V18.6H10.2V12.6H5.6V10.0H10.6V7.0H4.2V4.2Z" fill="currentColor"/>
+  </g>
+  <rect x="103" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(107.5 11) scale(0.92)" color="#1f2933">
+  <path d="M12 2.4L15.2 9.0L21.6 12.0L15.2 15.0L12.0 21.6L8.8 15.0L2.4 12.0L8.8 9.0L12 2.4ZM12 7.6L10.4 10.4L7.6 12.0L10.4 13.6L12.0 16.4L13.6 13.6L16.4 12.0L13.6 10.4L12 7.6Z" fill="currentColor"/>
+  </g>
+  <rect x="137" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(141.5 11) scale(0.92)" color="#2e7d32">
+  <path d="M5.2 4.0H18.8V16.8H13.4V21.4H10.6V16.8H5.2V4.0ZM8.0 6.8V14.0H16.0V6.8H8.0Z" fill="currentColor"/>
+  <path d="M10.6 8.4H13.4V12.4H10.6V8.4Z" fill="currentColor"/>
+  </g>
+</svg>

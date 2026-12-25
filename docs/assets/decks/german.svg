@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 44" width="138" height="44" role="img" aria-label="acorns, leaves, hearts, bells">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#8a5a1c">
+  <path d="M11.2 2.0H12.8V4.4C16.2 4.7 18.8 6.8 19.0 9.6H5.0C5.2 6.8 7.8 4.7 11.2 4.4V2.0Z" fill="currentColor"/>
+  <path d="M6.4 11.0H17.6V13.4C17.6 17.0 15.1 19.8 12.0 21.6C8.9 19.8 6.4 17.0 6.4 13.4V11.0Z" fill="currentColor" fill-opacity="0.85"/>
+  </g>
+  <rect x="35" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(39.5 11) scale(0.92)" color="#2e7d32">
+  <path d="M12 2.2C12 2.2 19.4 6.6 19.4 13.0C19.4 16.6 16.6 19.0 13.0 19.2V21.8H11.0V19.2C7.4 19.0 4.6 16.6 4.6 13.0C4.6 6.6 12 2.2 12 2.2ZM11.1 7.2V16.8H12.9V7.2H11.1Z" fill="currentColor"/>
+  </g>
+  <rect x="69" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(73.5 11) scale(0.92)" color="#c0392b">
+  <path d="M12 21.3L10.6 20.0C5.5 15.4 2.4 12.6 2.4 8.9C2.4 5.9 4.7 3.6 7.7 3.6C9.4 3.6 11.0 4.4 12.0 5.7C13.0 4.4 14.6 3.6 16.3 3.6C19.3 3.6 21.6 5.9 21.6 8.9C21.6 12.6 18.5 15.4 13.4 20.0L12 21.3Z" fill="currentColor"/>
+  </g>
+  <rect x="103" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(107.5 11) scale(0.92)" color="#b7791f">
+  <path d="M12 2.2A2.0 2.0 0 1 0 12 6.2A2.0 2.0 0 1 0 12 2.2Z" fill="currentColor"/>
+  <path d="M12 5.4C7.5 5.4 3.8 9.0 3.8 13.5C3.8 18.0 7.5 21.6 12.0 21.6C16.5 21.6 20.2 18.0 20.2 13.5C20.2 9.0 16.5 5.4 12.0 5.4ZM5.8 12.4H18.2V14.4H13.0V18.2A1.6 1.6 0 1 1 11.0 18.2V14.4H5.8V12.4Z" fill="currentColor"/>
+  </g>
+</svg>

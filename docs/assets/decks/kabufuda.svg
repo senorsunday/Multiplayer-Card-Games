@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" width="36" height="44" role="img" aria-label="kabu">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#1f2933">
+  <path d="M12 2.4A9.6 9.6 0 1 0 12 21.6A9.6 9.6 0 1 0 12 2.4ZM12 5.4L18.6 12.0L12.0 18.6L5.4 12.0L12 5.4Z" fill="currentColor"/>
+  <path d="M12 8.4L15.6 12.0L12.0 15.6L8.4 12.0L12 8.4Z" fill="currentColor" fill-opacity="0.85"/>
+  </g>
+</svg>

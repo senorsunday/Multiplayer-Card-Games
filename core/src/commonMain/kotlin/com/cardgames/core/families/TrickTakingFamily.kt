@@ -1185,7 +1185,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-crown-57", familyId, "crown-57", "Crown 57", DeckSystemIds.FOUR_SUIT_ROOK_57, houseRules = mapOf("trumpMode" to "FIXED", "fixedTrumpSuit" to "CRIMSON", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FOUR_SUIT_ROOK_57), CatalogFacets.REGION to setOf("North America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit", "Wild Cards"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Color-Independent"), CatalogFacets.RELATED_GAMES to setOf("spades", "five-hundred")),
-            quickRules = QuickRules("Bid to capture points out of 180 (or 200) using the 5-card Nest and reach 500 first.", "Follow color if able; the Wild Crown beats every trump and scores 20 points.", "5=5 pts, 10/14=10 pts, 1=15 pts, Wild Crown=20 pts."),
+            quickRules = QuickRules("Bid to capture points out of 200 using the 5-card Nest and reach 500 first.", "Follow color if able; the Wild Crown beats every trump and scores 20 points.", "5=5 pts, 10/14=10 pts, 1=15 pts, Wild Crown=20 pts, most tricks=20 pts."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1350,7 +1350,7 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "double-deck-pinochle", familyId = familyId, displayName = "Double-Deck Pinochle (80-Card)",
-            summary = "High-powered 80-card quadruple 10–A Partnership Pinochle with 20-card Hands, 1,500-point Double Runs, and zero 9s!",
+            summary = "High-powered 80-card quadruple 10–A Partnership Pinochle with 20-card Hands, 150-point Double Runs, and zero 9s!",
             minPlayers = 4, maxPlayers = 6, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-double-pinochle", familyId, "double-deck-pinochle", "Double-Deck Pinochle (80-Card)", DeckSystemIds.DOUBLE_PINOCHLE_80, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true", "mustTrumpWhenVoid" to "true", "mustOvertrump" to "true", "aceTenPointOrder" to "true")),
