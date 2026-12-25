@@ -4,7 +4,7 @@ const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron')
 const { readFileSync } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, menuTemplate, isExternalUrl } = require('./site');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
@@ -19,6 +19,7 @@ const ALLOWED_PERMISSIONS = new Set(['media', 'clipboard-sanitized-write', 'full
 app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 
 let mainWindow = null;
+let pageLanguage = 'en';
 
 async function serveSite(request) {
   const file = siteFile(SITE_ROOT, request.url);
@@ -29,6 +30,10 @@ async function serveSite(request) {
   } catch {
     return new Response('Not found', { status: 404 });
   }
+}
+
+function readSiteFile(file) {
+  return readFileSync(path.join(SITE_ROOT, file), 'utf8');
 }
 
 function openExternal(address) {
@@ -54,17 +59,20 @@ function createWindow() {
     },
   });
   // The page sets its title and language together, on every screen and whenever the language changes.
-  let pageLanguage = 'en';
   const page = mainWindow.webContents;
   page.on('page-title-updated', () => {
     page.executeJavaScript('document.documentElement.lang')
-      .then((lang) => { pageLanguage = String(lang); }, () => {});
+      .then((lang) => {
+        if (lang === pageLanguage) return;
+        pageLanguage = String(lang);
+        showMenu(pageLanguage);
+      }).catch(() => {});
   });
   // The game asks not to be closed or reloaded while a table is open. Electron would then just
   // refuse without a word, so ask here instead.
   page.on('will-prevent-unload', (event) => {
     // The window waits for this answer, so the text is read at once.
-    const question = leaveQuestion(pageLanguage, (file) => readFileSync(path.join(SITE_ROOT, file), 'utf8'));
+    const question = leaveQuestion(pageLanguage, readSiteFile);
     const choice = dialog.showMessageBoxSync(mainWindow, {
       type: 'question',
       message: question.message,
@@ -80,22 +88,12 @@ function createWindow() {
   mainWindow.loadURL(SITE_URL);
 }
 
-function buildMenu() {
-  const help = {
-    role: 'help',
-    submenu: [
-      { label: 'Get the latest version', click: () => openExternal(DOWNLOAD_URL) },
-      { label: 'Play in the browser', click: () => openExternal(SITE_URL) },
-    ],
-  };
-  return Menu.buildFromTemplate([
-    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
-    { role: 'fileMenu' },
-    { role: 'editMenu' },
-    { role: 'viewMenu' },
-    { role: 'windowMenu' },
-    help,
-  ]);
+function showMenu(lang) {
+  Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(lang, readSiteFile, {
+    mac: process.platform === 'darwin',
+    appName: app.name,
+    open: openExternal,
+  })));
 }
 
 // A second copy would share the first one's saved games, so bring the first one forward instead.
@@ -132,7 +130,7 @@ if (!app.requestSingleInstanceLock()) {
     // Spell checking would download dictionaries from Google.
     ses.setSpellCheckerEnabled(false);
     ses.setSpellCheckerLanguages([]);
-    Menu.setApplicationMenu(buildMenu());
+    showMenu(pageLanguage);
     createWindow();
     app.on('activate', () => { if (!mainWindow) createWindow(); });
   });

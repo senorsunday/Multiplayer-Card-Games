@@ -107,16 +107,21 @@ function mimeType(file) {
 }
 
 /**
- * The words of the question asked before the window leaves a table, in the page's language [lang] (its
- * `<html lang>`). [read] returns a packaged file's text by its path. Without a translation it is English.
+ * One section of the game's texts in the page's language [lang] (its `<html lang>`). [read] returns a
+ * packaged file's text by its path. Empty when there is none, which leaves the caller's English.
  */
-function leaveQuestion(lang, read) {
-  let texts = {};
+function gameTexts(lang, section, read) {
   try {
-    if (/^[a-z]{2,3}$/.test(lang)) texts = JSON.parse(read(`catalog/i18n/gameplay/${lang}.json`)).ui || {};
+    if (/^[a-z]{2,3}$/.test(lang)) return JSON.parse(read(`catalog/i18n/gameplay/${lang}.json`))[section] || {};
   } catch {
-    // An incomplete download mustn't keep the window from closing.
+    // An incomplete download mustn't keep the window from opening or closing.
   }
+  return {};
+}
+
+/** The words of the question asked before the window leaves a table. */
+function leaveQuestion(lang, read) {
+  const texts = gameTexts(lang, 'ui', read);
   return {
     message: texts.leaveTableTitle || 'Leave the table?',
     detail: texts.leaveWindowDetail || "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
@@ -125,10 +130,68 @@ function leaveQuestion(lang, read) {
   };
 }
 
+const MENU_ENGLISH = {
+  file: 'File', edit: 'Edit', view: 'View', window: 'Window', help: 'Help',
+  closeWindow: 'Close window', exit: 'Exit',
+  undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', pasteMatchStyle: 'Paste and match style', delete: 'Delete', selectAll: 'Select all',
+  reload: 'Reload', forceReload: 'Force reload', devTools: 'Developer tools', actualSize: 'Actual size', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fullScreen: 'Full screen',
+  minimize: 'Minimize', zoomWindow: 'Zoom', bringToFront: 'Bring all to front',
+  latestVersion: 'Get the latest version', playInBrowser: 'Play in the browser',
+  about: 'About %s', services: 'Services', hide: 'Hide %s', hideOthers: 'Hide others', showAll: 'Show all', quit: 'Quit %s',
+};
+
+/**
+ * The menu bar in the page's language, as a template for Electron's `Menu`. Electron names its standard
+ * items in English only, so each gets its label here. [open] opens an address in the user's browser.
+ */
+function menuTemplate(lang, read, { mac, appName, open }) {
+  const texts = gameTexts(lang, 'desktop', read);
+  const label = (key) => (texts[key] || MENU_ENGLISH[key]).replace('%s', () => appName);
+  const item = (role, key) => ({ role, label: label(key) });
+  const line = { type: 'separator' };
+  return [
+    ...(mac ? [{
+      role: 'appMenu',
+      label: appName,
+      submenu: [item('about', 'about'), line, item('services', 'services'), line, item('hide', 'hide'), item('hideOthers', 'hideOthers'), item('unhide', 'showAll'), line, item('quit', 'quit')],
+    }] : []),
+    { role: 'fileMenu', label: label('file'), submenu: [mac ? item('close', 'closeWindow') : item('quit', 'exit')] },
+    {
+      role: 'editMenu',
+      label: label('edit'),
+      submenu: [
+        item('undo', 'undo'), item('redo', 'redo'), line, item('cut', 'cut'), item('copy', 'copy'), item('paste', 'paste'),
+        ...(mac ? [item('pasteAndMatchStyle', 'pasteMatchStyle')] : []), item('delete', 'delete'), item('selectAll', 'selectAll'),
+      ],
+    },
+    {
+      role: 'viewMenu',
+      label: label('view'),
+      submenu: [
+        item('reload', 'reload'), item('forceReload', 'forceReload'), item('toggleDevTools', 'devTools'), line,
+        item('resetZoom', 'actualSize'), item('zoomIn', 'zoomIn'), item('zoomOut', 'zoomOut'), line, item('togglefullscreen', 'fullScreen'),
+      ],
+    },
+    {
+      role: 'windowMenu',
+      label: label('window'),
+      submenu: [item('minimize', 'minimize'), item('zoom', 'zoomWindow'), ...(mac ? [line, item('front', 'bringToFront')] : [item('close', 'closeWindow')])],
+    },
+    {
+      role: 'help',
+      label: label('help'),
+      submenu: [
+        { label: label('latestVersion'), click: () => open(DOWNLOAD_URL) },
+        { label: label('playInBrowser'), click: () => open(SITE_URL) },
+      ],
+    },
+  ];
+}
+
 /** True for links that may be handed to the user's browser; never `file:` or other schemes. */
 function isExternalUrl(address) {
   const url = parse(address);
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, menuTemplate, isExternalUrl };
