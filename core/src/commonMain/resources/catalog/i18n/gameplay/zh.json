@@ -261,7 +261,8 @@
     "cardCannotPlay": "这张牌目前不能打出。",
     "chooseAskTarget": "在上方选择向谁要牌",
     "chooseCaptureOption": "选择要吃进的牌。",
-    "chooseNinetyNineValue": "为这张牌选择一个数值。"
+    "chooseNinetyNineValue": "为这张牌选择一个数值。",
+    "useButtons": "请使用上方的按钮"
   },
   "banners": {
     "dealPrefixFormat": "第 %d 局",
@@ -763,6 +764,32 @@
     "matchVictoryFormat": "整局胜利：%1$s（%2$d %3$s）！",
     "matchVictorySkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Skunk（2×）！",
     "matchVictoryDoubleSkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Double-Skunk（4×）！"
+  },
+  "events": {
+    "pileWonTitle": "赢得牌堆！",
+    "falseSlapTitle": "拍错了！",
+    "bluffCaughtTitle": "拆穿虚张声势！",
+    "claimTruthfulTitle": "所言属实！",
+    "street2": "第2街",
+    "street3": "第3街",
+    "street4": "第4街",
+    "street5": "第5街",
+    "street6": "第6街",
+    "street7": "第7街",
+    "eliminated": "已出局",
+    "allIn": "全下",
+    "studCardsFormat": "暗牌 %1$d 张 • 明牌 %2$d 张",
+    "teamFormat": "%1$s 队（%2$s）",
+    "communityBoard": "公共牌",
+    "starterCard": "起始牌",
+    "cribOfFormat": "%1$s 的底牌箱",
+    "cribOfScoreFormat": "%1$s 的底牌箱（%2$d 分）",
+    "debtFormat": "欠款：%1$d",
+    "foldedHidden": "已弃牌（底牌不公开）",
+    "wonUncontested": "无人跟注，赢得底池",
+    "showPointsFormat": "摊牌计分：%1$d 分",
+    "lowball": "低牌局",
+    "badugiFormat": "%1$d 张巴杜吉"
   },
   "balance": {
     "axis_luck": "运气",

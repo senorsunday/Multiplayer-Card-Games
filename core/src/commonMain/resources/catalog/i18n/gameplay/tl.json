@@ -261,7 +261,8 @@
     "cardCannotPlay": "Hindi maaaring itira ang barahang iyan ngayon.",
     "chooseAskTarget": "Piliin sa itaas kung sino ang hihingan",
     "chooseCaptureOption": "Piliin kung aling mga baraha ang kukunin.",
-    "chooseNinetyNineValue": "Pumili ng halaga para sa barahang ito."
+    "chooseNinetyNineValue": "Pumili ng halaga para sa barahang ito.",
+    "useButtons": "Gamitin ang mga button sa itaas"
   },
   "banners": {
     "dealPrefixFormat": "Deal #%d",
@@ -763,6 +764,32 @@
     "matchVictoryFormat": "Panalo sa Laban: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Double-Skunk (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Nakuha ang tumpok!",
+    "falseSlapTitle": "Maling tapik!",
+    "bluffCaughtTitle": "Huli ang bluff!",
+    "claimTruthfulTitle": "Totoo ang sinabi!",
+    "street2": "Ika-2 na Street",
+    "street3": "Ika-3 na Street",
+    "street4": "Ika-4 na Street",
+    "street5": "Ika-5 na Street",
+    "street6": "Ika-6 na Street",
+    "street7": "Ika-7 na Street",
+    "eliminated": "Natanggal",
+    "allIn": "All-in",
+    "studCardsFormat": "%1$d nakataob • %2$d nakatihaya",
+    "teamFormat": "Koponan %1$s (%2$s)",
+    "communityBoard": "Mga Baraha sa Mesa",
+    "starterCard": "Panimulang Baraha",
+    "cribOfFormat": "Crib ni %1$s",
+    "cribOfScoreFormat": "Crib ni %1$s (%2$d pts)",
+    "debtFormat": "Utang: %1$d",
+    "foldedHidden": "Nag-fold (nakatago ang mga baraha)",
+    "wonUncontested": "Nakuha ang pot nang walang kalaban",
+    "showPointsFormat": "Show: %1$d pts",
+    "lowball": "Lowball",
+    "badugiFormat": "%1$d-Barahang Badugi"
   },
   "balance": {
     "axis_luck": "Suwerte",
