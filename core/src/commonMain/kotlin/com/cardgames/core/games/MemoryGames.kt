@@ -213,9 +213,9 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
                 return
             }
         } else {
-            // A wrong snap leaves the card where it was and adds a face-down card.
+            // A wrong snap leaves the card where it was and adds a face-down card, unless that would leave nothing to draw.
             log("wrongSnap", SeatRef(seat))
-            row[seat] += draw()
+            if (stock.size + discard.size > 2) row[seat] += draw()
         }
         turn = snappers.firstOrNull() ?: mover
     }
