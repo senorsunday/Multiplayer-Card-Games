@@ -53,6 +53,8 @@ fun LobbiesScreen(
     joinInput: String,
     joinTransportKind: TransportChannelKind,
     joinError: String?,
+    isJoining: Boolean = false,
+    onCancelJoin: () -> Unit = {},
     customGameNames: Map<String, String>,
     preferredSkin: RegionalSuitSkin,
     isExpandedWidth: Boolean,
@@ -64,6 +66,7 @@ fun LobbiesScreen(
     onSubmitJoinCode: () -> Unit,
     onOpenHostPicker: () -> Unit,
     onLeaveActiveRoom: () -> Unit,
+    onReturnToRoom: () -> Unit,
     joinAsSpectator: Boolean = false,
     onSetJoinAsSpectator: (Boolean) -> Unit = {},
     onSpectateDiscoveredLobby: (DiscoveredLobby) -> Unit = {},
@@ -192,6 +195,7 @@ fun LobbiesScreen(
                         item(key = "active-room") {
                             ActiveRoomBannerCard(
                                 roomState = roomState,
+                                onReturn = onReturnToRoom,
                                 onLeave = onLeaveActiveRoom
                             )
                         }
@@ -212,6 +216,8 @@ fun LobbiesScreen(
                             joinInput = joinInput,
                             joinTransportKind = joinTransportKind,
                             joinError = joinError,
+                            isJoining = isJoining,
+                            onCancelJoin = onCancelJoin,
                             joinAsSpectator = joinAsSpectator,
                             onSetJoinAsSpectator = onSetJoinAsSpectator,
                             onUpdateJoinInput = onUpdateJoinInput,
@@ -294,6 +300,7 @@ fun LobbiesScreen(
                     item(key = "active-room") {
                         ActiveRoomBannerCard(
                             roomState = roomState,
+                            onReturn = onReturnToRoom,
                             onLeave = onLeaveActiveRoom
                         )
                     }
@@ -315,6 +322,8 @@ fun LobbiesScreen(
                         joinInput = joinInput,
                         joinTransportKind = joinTransportKind,
                         joinError = joinError,
+                        isJoining = isJoining,
+                        onCancelJoin = onCancelJoin,
                         joinAsSpectator = joinAsSpectator,
                         onSetJoinAsSpectator = onSetJoinAsSpectator,
                         onUpdateJoinInput = onUpdateJoinInput,
@@ -378,6 +387,7 @@ fun LobbiesScreen(
 @Composable
 private fun ActiveRoomBannerCard(
     roomState: MultiplayerRoomState,
+    onReturn: () -> Unit,
     onLeave: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -433,11 +443,22 @@ private fun ActiveRoomBannerCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
             }
-            OutlinedButton(
-                onClick = onLeave,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(strings.leaveRoom)
+                Button(
+                    onClick = onReturn,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(GameplayLocalization.ui("returnToRoom", activeLocale.code))
+                }
+                OutlinedButton(
+                    onClick = onLeave,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(strings.leaveRoom)
+                }
             }
         }
     }
@@ -448,6 +469,8 @@ private fun InlineJoinByCodeCard(
     joinInput: String,
     joinTransportKind: TransportChannelKind,
     joinError: String?,
+    isJoining: Boolean = false,
+    onCancelJoin: () -> Unit = {},
     joinAsSpectator: Boolean,
     onSetJoinAsSpectator: (Boolean) -> Unit,
     onUpdateJoinInput: (String) -> Unit,
@@ -535,8 +558,11 @@ private fun InlineJoinByCodeCard(
                     onValueChange = onUpdateJoinInput,
                     placeholder = { Text("A7K9P2 / mcg://join...") },
                     singleLine = true,
+                    enabled = !isJoining,
                     isError = joinError != null,
-                    supportingText = if (joinError != null) {
+                    supportingText = if (isJoining) {
+                        { Text(GameplayLocalization.party("connecting", activeLocale.code)) }
+                    } else if (joinError != null) {
                         { Text(joinError) }
                     } else null,
                     trailingIcon = if (joinInput.isNotEmpty()) {
@@ -554,11 +580,11 @@ private fun InlineJoinByCodeCard(
                 )
 
                 Button(
-                    onClick = onSubmit,
+                    onClick = if (isJoining) onCancelJoin else onSubmit,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.defaultMinSize(minHeight = 56.dp)
                 ) {
-                    Text(if (joinAsSpectator) GameplayLocalization.ui("spectateButton", activeLocale.code) else strings.connect)
+                    Text(if (isJoining) strings.cancel else if (joinAsSpectator) GameplayLocalization.ui("spectateButton", activeLocale.code) else strings.connect)
                 }
             }
         }

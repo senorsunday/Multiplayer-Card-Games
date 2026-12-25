@@ -53,8 +53,8 @@ import java.util.concurrent.atomic.AtomicReference
 sealed class AppScreen {
     object Home : AppScreen()
     object ProfileAndSettings : AppScreen()
-    data class GlossaryIndex(val returnToLobby: Lobby? = null) : AppScreen()
-    data class GlossaryDetail(val entryId: String, val returnToLobby: Lobby? = null) : AppScreen()
+    object GlossaryIndex : AppScreen()
+    data class GlossaryDetail(val entryId: String) : AppScreen()
     data class Tutorial(val preset: PresetMetadata, val ruleset: Ruleset) : AppScreen()
     data class Lobby(
         val preset: PresetMetadata,
@@ -70,6 +70,21 @@ sealed class AppScreen {
         val isNetworked: Boolean = false
     ) : AppScreen()
 }
+
+/** What happens to a table when this device leaves it. */
+enum class LeavingMeans {
+    /** Someone else hosts: the game goes on without this Player. */
+    OTHERS_PLAY_ON,
+    /** Someone else hosts by turn code: this device keeps nothing until their next code. */
+    WAIT_FOR_TURN_CODE,
+    /** This device hosts: the table closes for everyone, and is saved here. */
+    CLOSES_AND_SAVES,
+    /** This device hosts a table that can't be saved. */
+    CLOSES_UNSAVED
+}
+
+/** A question to answer before leaving the table [matchId]. */
+data class LeavePrompt(val matchId: String, val means: LeavingMeans, val otherPlayers: Int = 0)
 
 /**
  * Whether the Turn Timer counts down for the Seat on turn. AI, bot-held, turn-code and waiting
@@ -96,6 +111,9 @@ fun isTurnTimerEligible(
 /** One join attempt's result: connected ([error] null) or failed. */
 /** How join [attempt] ended: joined ([error] null), failed, or [cancelled] when a later host or join superseded it. */
 data class JoinOutcome(val attempt: Long, val error: String?, val cancelled: Boolean = false)
+
+/** Someone else's table this device just left, kept so its Player can go straight back. */
+data class LeftTable(val roomCode: String, val presetId: String, val asSpectator: Boolean)
 
 /** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
 data class SeatConnectionsView(
@@ -160,9 +178,13 @@ data class AppUiState(
     val selectedCardIds: Set<Int> = emptySet(),
     val lastCallout: String? = null,
     val tableValidationMessage: String? = null,
+    /** Set while the Player is asked whether to leave a table other people are at. */
+    val leavePrompt: LeavePrompt? = null,
     val pendingPauseEviction: PausedMatchSnapshot? = null,
     val pausedMatchRestoreError: String? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
+    /** The table to offer a way back to while no room is open; null when there is none. */
+    val leftTable: LeftTable? = null,
     val pendingInviteNotice: String? = null,
     val pendingKeyChange: PendingKeyChange? = null,
     val showJoinDialog: Boolean = false,
@@ -170,6 +192,8 @@ data class AppUiState(
     val joinTransportKind: TransportChannelKind = TransportChannelKind.INTERNET_WEBRTC,
     val joinError: String? = null,
     val joinAsSpectator: Boolean = false,
+    /** The join the join form is waiting on: it stays open, showing "Connecting", until this attempt ends. */
+    val joiningAttempt: Long? = null,
     val soloCoachHint: String? = null,
     // Extended multiplayer state (USB Direct, Local Wi-Fi Web Host, Direct LAN, Async Turn Sync)
     val webHostRunning: Boolean = false,
@@ -834,11 +858,38 @@ class AppViewModel(
     private fun cancelPendingJoin(clearProvisionalHost: Boolean = true) {
         invalidatePendingHostAttempt(clearProvisionalHost = clearProvisionalHost)
         val superseded = pendingJoinGen.getAndIncrement()
-        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true)) }
+        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true), joiningAttempt = null) }
     }
 
     private fun reportJoinOutcome(attempt: Long, error: String?) {
-        _uiState.update { it.copy(joinOutcome = JoinOutcome(attempt, error)) }
+        _uiState.update {
+            val ended = it.copy(joinOutcome = JoinOutcome(attempt, error))
+            when {
+                // A newer attempt (an invite opened meanwhile) replaced the one the form waits on, so its end counts too.
+                it.joiningAttempt == null || attempt < it.joiningAttempt -> ended
+                error == null -> ended.withJoinFormClosed()
+                else -> ended.copy(joiningAttempt = null, joinError = error)
+            }
+        }
+    }
+
+    private fun AppUiState.withJoinFormClosed(): AppUiState =
+        copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false, joiningAttempt = null)
+
+    /**
+     * Closes the join form if what it submitted is done (a turn code, or a join that already connected),
+     * or else keeps it open to wait for the join that started after [attemptBefore].
+     */
+    private fun settleJoinForm(attemptBefore: Long) {
+        val attempt = latestJoinAttempt()
+        _uiState.update {
+            val outcome = it.joinOutcome?.takeIf { ended -> ended.attempt == attempt }
+            when {
+                attempt == attemptBefore || (outcome != null && outcome.error == null) -> it.withJoinFormClosed()
+                outcome != null -> it.copy(joiningAttempt = null, joinError = outcome.error)
+                else -> it.copy(joiningAttempt = attempt, joinError = null)
+            }
+        }
     }
     private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
     private var localWebHostServer: LocalWebHostServer? = null
@@ -1138,6 +1189,7 @@ class AppViewModel(
                 asSpectator = asSpectator,
                 sendHello = true
             )
+            keepReplacedTable()
             _uiState.update {
                 it.copy(
                     screen = AppScreen.Lobby(preset = preset, ruleset = preset.defaultRuleset, initialPlayMode = playMode),
@@ -1261,22 +1313,47 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
+    /** Goes back to the lobby of the room that is still open, with the game and rules its Host last chose. */
+    fun returnToRoom() {
+        val room = sessionCoordinator.roomState.value
+        if (!room.isActive) return
+        val preset = room.previewPresetId?.let { registry.getPreset(it) }
+            ?: registry.getPreset("spades")
+            ?: registry.allPresets().first()
+        val ruleset = room.syncedRulesetCode
+            ?.let { code -> runCatching { RulesetCodec.fromShareCode(code) }.getOrNull() }
+            ?.takeIf { it.presetId == preset.id }
+            ?: preset.defaultRuleset
+        stopLobbyDiscovery()
+        openLobby(preset, ruleset, room.transportKind.playMode, room.previewSeatCount)
+    }
+
+    /** Joins the table this device last left again, with the same room code. */
+    fun rejoinLeftTable(): Boolean {
+        val left = _uiState.value.leftTable ?: return false
+        return joinRoomByPayload(
+            payload = InviteLinkPayload(roomCode = left.roomCode, presetId = left.presetId),
+            transportKind = TransportChannelKind.INTERNET_WEBRTC,
+            asSpectator = left.asSpectator
+        )
+    }
+
+    fun dismissLeftTable() {
+        _uiState.update { it.copy(leftTable = null) }
+    }
+
     /** Keeps the configured lobby seat count synced with Browser Host seat admission. */
     fun setActiveLobbySeatCount(seatCount: Int) {
         activeLobbySeatCount = seatCount.coerceAtLeast(2)
         notifyWebStateChanged()
     }
 
-    fun openGlossary(returnToLobby: AppScreen.Lobby? = null) {
-        _uiState.update { it.copy(screen = AppScreen.GlossaryIndex(returnToLobby)) }
+    fun openGlossary() {
+        _uiState.update { it.copy(screen = AppScreen.GlossaryIndex) }
     }
 
-    fun openGlossaryEntry(entryId: String, returnToLobby: AppScreen.Lobby? = null) {
-        _uiState.update { it.copy(screen = AppScreen.GlossaryDetail(entryId, returnToLobby)) }
-    }
-
-    fun navigateBackFromGlossary(returnToLobby: AppScreen.Lobby? = null) {
-        _uiState.update { it.copy(screen = returnToLobby ?: AppScreen.Home) }
+    fun openGlossaryEntry(entryId: String) {
+        _uiState.update { it.copy(screen = AppScreen.GlossaryDetail(entryId)) }
     }
 
     fun toggleFavorite(presetId: String) {
@@ -1404,6 +1481,7 @@ class AppViewModel(
                 activeTab = HomeTab.PLAY,
                 discoveredLobbies = emptyList(),
                 roomState = sessionCoordinator.roomState.value,
+                leftTable = null,
                 pendingInviteNotice = null,
                 permissionNotice = null,
                 selectedCardIds = emptySet(),
@@ -1865,6 +1943,7 @@ class AppViewModel(
             _uiState.update {
                 it.copy(
                     seatConnections = null,
+                    leftTable = null,
                     activeLanHostDisplay = "",
                     activeLanHostIp = "",
                     activeLanHostPort = 0,
@@ -3087,6 +3166,7 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable
         if (active != null) {
             recordLocalMatchOutcomeIfEligible(active.controller)
+            keepReplacedTable()
         }
         val playMode = if (room.isActive) {
             playModeFor(room.transportKind)
@@ -3136,6 +3216,48 @@ class AppViewModel(
             .onFailure { reportStorageFailure("Couldn't remove the paused match", it) }
     }
 
+    /**
+     * Back or the exit button at a table: leaves a table of this device's own at once (it is saved),
+     * but asks first when other people are at it, because one Back gesture would drop them or this Player.
+     */
+    fun requestLeaveTable() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val prompt = leavePromptFor(active)
+        if (prompt == null) pauseAndExitTable() else _uiState.update { it.copy(leavePrompt = prompt) }
+    }
+
+    fun confirmLeaveTable() {
+        val prompt = _uiState.value.leavePrompt ?: return
+        _uiState.update { it.copy(leavePrompt = null) }
+        // Another table may have opened while the question was on screen.
+        if ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId == prompt.matchId) pauseAndExitTable()
+    }
+
+    fun dismissLeavePrompt() {
+        _uiState.update { it.copy(leavePrompt = null) }
+    }
+
+    /** What to ask before leaving [active]; null when nobody else is at it, or this device only watches. */
+    private fun leavePromptFor(active: AppScreen.ActiveTable): LeavePrompt? {
+        val controller = active.controller
+        val st = _uiState.value
+        if (controller.isSeatViewMirror) {
+            if (controller.snapshot().isSpectatorView) return null
+            val means = if (active.isNetworked) LeavingMeans.OTHERS_PLAY_ON else LeavingMeans.WAIT_FOR_TURN_CODE
+            return LeavePrompt(controller.matchId, means)
+        }
+        if (activeMixedHub != null) return LeavePrompt(controller.matchId, LeavingMeans.CLOSES_UNSAVED)
+        val room = sessionCoordinator.roomState.value
+        val inRoom = if (active.isNetworked && room.isActive) {
+            (room.connectedPeers.keys - st.profile.publicKeyHex - room.disconnectedPeerIds).size
+        } else {
+            0
+        }
+        val inBrowsers = if (st.webHostRunning) st.webHostPlayers.size else 0
+        val others = inRoom + inBrowsers
+        return if (others > 0) LeavePrompt(controller.matchId, LeavingMeans.CLOSES_AND_SAVES, others) else null
+    }
+
     fun pauseAndExitTable() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val controller = active.controller
@@ -3181,6 +3303,27 @@ class AppViewModel(
         }
     }
 
+    /**
+     * Saves the game on screen before something else takes its place (another game, a room this device
+     * joined, a turn code), so it can be resumed from Home. Goes past [MAX_PAUSED_MATCHES] into the
+     * archive's spare room, because there is no moment to ask which saved game to drop.
+     * [nextMatchId] is the table about to be shown; the same Match isn't being replaced.
+     */
+    private fun keepReplacedTable(nextMatchId: String? = null) {
+        val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return
+        if (controller.matchId == nextMatchId || controller.isSeatViewMirror || activeMixedHub != null) return
+        if (controller.snapshot().matchWinnerHeadline != null) return
+        runCatching {
+            val saved = repository.loadPausedMatches()
+            check(saved.size < LocalPersistenceRepository.MAX_PAUSED_MATCHES_STORED || saved.any { it.matchId == controller.matchId }) {
+                "there are ${saved.size} saved games already. Delete one to make room."
+            }
+            repository.savePausedMatch(controller.exportPausedSnapshot())
+            repository.loadPausedMatches()
+        }.onSuccess { list -> _uiState.update { it.copy(pausedMatches = list) } }
+            .onFailure { reportStorageFailure("The game that was open wasn't saved", it) }
+    }
+
     fun confirmPauseWithEviction(evictMatchId: String?) {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val pending = _uiState.value.pendingPauseEviction
@@ -3218,6 +3361,7 @@ class AppViewModel(
     private fun finishExitingActiveTable(active: AppScreen.ActiveTable) {
         val controller = active.controller
         recordLocalMatchOutcomeIfEligible(controller)
+        val leftTable = leftTableFor(active)
         if (active.isNetworked) {
             leaveP2pRoom()
         }
@@ -3229,14 +3373,28 @@ class AppViewModel(
                 pausedMatches = repository.loadPausedMatches(),
                 stats = repository.loadStats(),
                 screen = AppScreen.Home,
+                leftTable = leftTable,
                 activeSyncMode = null,
                 seatConnections = null,
                 selectedCardIds = emptySet(),
                 lastCallout = null,
                 tableValidationMessage = null,
+                leavePrompt = null,
                 pendingPauseEviction = null
             )
         }
+    }
+
+    /**
+     * The table to offer a way back to after leaving [active]: someone else's, reached with a room
+     * code. The same-room channels find their table in the Lobbies tab instead, and a Host's own
+     * table is saved to resume.
+     */
+    private fun leftTableFor(active: AppScreen.ActiveTable): LeftTable? {
+        val room = sessionCoordinator.roomState.value
+        if (!active.controller.isSeatViewMirror || !room.isActive || room.isHost) return null
+        if (room.transportKind != TransportChannelKind.INTERNET_WEBRTC || room.roomCode.length != 6) return null
+        return LeftTable(room.roomCode, active.controller.preset.id, room.isSpectator)
     }
 
     // --- Join Dialog & Deep-Link / QR Invites (Issue #16) ---
@@ -3245,8 +3403,31 @@ class AppViewModel(
         _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
     }
 
+    /** Shows the join form with what was entered and why it failed, when the problem would otherwise go unseen. */
+    fun showJoinProblem() {
+        _uiState.update {
+            val lobbiesFormOnScreen = it.screen == AppScreen.Home && it.activeTab == HomeTab.LOBBIES
+            val alreadyTold = it.joinError == null || lobbiesFormOnScreen || it.pendingInviteNotice != null
+            if (alreadyTold) it else it.copy(showJoinDialog = true)
+        }
+    }
+
+    /** Closes the join form; a join still connecting is called off, so it can't open a table later. */
     fun dismissJoinDialog() {
-        _uiState.update { it.copy(showJoinDialog = false, joinError = null) }
+        cancelJoin()
+        _uiState.update {
+            // The form already showed why the join failed, so don't repeat it as a notice.
+            val notice = it.pendingInviteNotice.takeIf { _ -> it.joinError == null }
+            it.copy(showJoinDialog = false, joinError = null, pendingInviteNotice = notice)
+        }
+    }
+
+    /** Stops waiting for the join in progress, if any, and keeps what was entered. */
+    fun cancelJoin() {
+        if (_uiState.value.joiningAttempt == null) return
+        // At a table, its own connection stays; from Home there is nothing else to keep.
+        if (_uiState.value.screen is AppScreen.ActiveTable) cancelPendingJoin() else leaveP2pRoom()
+        _uiState.update { it.copy(pendingInviteNotice = null) }
     }
 
     fun updateJoinInput(value: String) {
@@ -3265,15 +3446,17 @@ class AppViewModel(
         val raw = _uiState.value.joinInput.trim()
         val loc = _uiState.value.effectiveLocale.code
         val asSpectator = _uiState.value.joinAsSpectator
+        val attemptBefore = latestJoinAttempt()
 
         // 1. Universal turn code / join invite / deep link / IP:port intake
         if (MessageTurnCodec.extractCode(raw) != null ||
             JoinInviteCodec.extractCode(raw) != null ||
+            InviteLinkCodec.roomCodeFromWebLink(raw) != null ||
             raw.startsWith("${InviteLinkCodec.SCHEME}://", ignoreCase = true)
         ) {
             val handled = handleIncomingRawPayload(raw, asSpectator = asSpectator) != null
             if (handled) {
-                _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                settleJoinForm(attemptBefore)
             } else {
                 val err = sessionCoordinator.roomState.value.lastError
                     ?: _uiState.value.pendingInviteNotice
@@ -3294,7 +3477,7 @@ class AppViewModel(
                 if (selectedKind == TransportChannelKind.USB_DIRECT && port in 1..65535) {
                     val ok = joinUsbDirectHost(hostIp, port, asSpectator = asSpectator)
                     if (ok) {
-                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                        settleJoinForm(attemptBefore)
                     } else {
                         _uiState.update {
                             it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect via USB")
@@ -3304,7 +3487,7 @@ class AppViewModel(
                 } else if (port in 1..65535) {
                     val ok = joinLanDirectHost(hostIp, port, asSpectator = asSpectator)
                     if (ok) {
-                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                        settleJoinForm(attemptBefore)
                     } else {
                         _uiState.update {
                             it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect to LAN host")
@@ -3327,7 +3510,7 @@ class AppViewModel(
             asSpectator = asSpectator
         )
         if (ok) {
-            _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+            settleJoinForm(attemptBefore)
         } else {
             val err = sessionCoordinator.roomState.value.lastError
                 ?: _uiState.value.pendingInviteNotice
@@ -3379,7 +3562,13 @@ class AppViewModel(
             return "Open local table in browser: $text"
         }
 
-        // 5. Bare 6-character room code
+        // 5. The browser version's link to a table (`…/#join=CODE`), which is always an internet room
+        InviteLinkCodec.roomCodeFromWebLink(text)?.let { code ->
+            val ok = joinRoomByPayload(InviteLinkPayload(roomCode = code), TransportChannelKind.INTERNET_WEBRTC, asSpectator = asSpectator)
+            return if (ok) "Joining Room $code" else null
+        }
+
+        // 6. Bare 6-character room code
         val clean = text.uppercase().filter { it.isLetterOrDigit() }
         if (clean.length == 6) {
             val ok = joinRoomByPayload(InviteLinkPayload(roomCode = clean), TransportChannelKind.INTERNET_WEBRTC, asSpectator = asSpectator)
@@ -3469,6 +3658,18 @@ class AppViewModel(
     }
 
     fun buildJoinInviteDeepLink(): String = JoinInviteCodec.buildDeepLink(buildJoinInviteCode())
+
+    /**
+     * A link to the room that opens in any browser, for people without this app. Null when a browser
+     * couldn't join: not an internet room, or one on a relay the published website doesn't use.
+     */
+    fun buildWebInviteLink(): String? {
+        val room = _uiState.value.roomState
+        if (!room.isActive || room.transportKind != TransportChannelKind.INTERNET_WEBRTC || room.roomCode.length != 6) return null
+        val relay = _uiState.value.networkSettings.signalingServerUrl.trim().trimEnd('/')
+        if (!relay.equals(NetworkSettings().signalingServerUrl, ignoreCase = true)) return null
+        return InviteLinkCodec.webJoinLink(PUBLISHED_WEB_BUILD_URL, room.roomCode)
+    }
 
     /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, ultrasonic audio, deep link, or share sheet. */
     fun applyJoinInvite(invite: JoinInviteCodec.JoinInvite, asSpectator: Boolean = false): String? {
@@ -3579,6 +3780,7 @@ class AppViewModel(
             JoinInviteCodec.JoinChannel.SMS_MMS_RCS,
             JoinInviteCodec.JoinChannel.QR_CODE,
             JoinInviteCodec.JoinChannel.NFC_TAP -> {
+                keepReplacedTable()
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.SMS_MMS_RCS),
@@ -3588,6 +3790,7 @@ class AppViewModel(
                 "Opened ${preset.displayName} turn-by-turn lobby"
             }
             JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO -> {
+                keepReplacedTable()
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.ULTRASONIC_AUDIO),
@@ -4840,6 +5043,7 @@ class AppViewModel(
         }
         val badge = if (verified) "✓" else "(unsigned)"
         val notice = "Imported Deal #${packet.dealNumber} from ${packet.senderName.ifBlank { "opponent" }} $badge".trim()
+        keepReplacedTable(nextMatchId = packet.matchId)
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = targetMode.isLiveNetworked),
@@ -5024,8 +5228,9 @@ class AppViewModel(
         commitSyncMode(targetMode, controller.matchId)
     }
 
-    fun clearInviteNotice() {
-        _uiState.update { it.copy(pendingInviteNotice = null) }
+    /** Clears the notice; with [shown], only if it is still the one on screen and not a newer one. */
+    fun clearInviteNotice(shown: String? = null) {
+        _uiState.update { if (shown != null && it.pendingInviteNotice != shown) it else it.copy(pendingInviteNotice = null) }
     }
 
     private fun joinRoomByPayload(
@@ -5174,6 +5379,7 @@ class AppViewModel(
             explicitInitialSeed = sync.initialDealSeed.takeIf { it != 0L }
         ).also { it.localeTag = _uiState.value.effectiveLocale.code }
         sessionCoordinator.updateActiveMatchContext(sync.matchId, boundedSeats)
+        keepReplacedTable(nextMatchId = sync.matchId)
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = true),
@@ -5191,6 +5397,7 @@ class AppViewModel(
         val preset = registry.getPreset(preview.presetId) ?: return
         val ruleset = runCatching { RulesetCodec.fromShareCode(preview.rulesetCode) }.getOrDefault(preset.defaultRuleset)
         val playMode = playModeFor(sessionCoordinator.roomState.value.transportKind)
+        keepReplacedTable()
         _uiState.update { st ->
             val nextScreen = when (st.screen) {
                 is AppScreen.Lobby, is AppScreen.ActiveTable ->
@@ -5243,7 +5450,10 @@ class AppViewModel(
         val table = runCatching { SeatViews.guestTable(current, message, playMode) }.getOrNull() ?: return
         table.localeTag = _uiState.value.effectiveLocale.code
         val fresh = table !== current
-        if (fresh) sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+        if (fresh) {
+            sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+            keepReplacedTable(nextMatchId = table.matchId)
+        }
         _uiState.update {
             it.copy(
                 screen = if (fresh) AppScreen.ActiveTable(controller = table, isNetworked = true) else it.screen,
@@ -5361,16 +5571,7 @@ class AppViewModel(
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value) }
     }
 
-    fun playModeFor(kind: TransportChannelKind): PlayMode = when (kind) {
-        TransportChannelKind.INTERNET_WEBRTC -> PlayMode.WEBRTC_P2P
-        TransportChannelKind.LOCAL_LAN -> PlayMode.LAN_TCP_P2P
-        TransportChannelKind.OFFLINE_NEARBY -> PlayMode.NEARBY_P2P
-        TransportChannelKind.USB_DIRECT -> PlayMode.USB_DIRECT_P2P
-        TransportChannelKind.BLUETOOTH -> PlayMode.BLUETOOTH_P2P
-        TransportChannelKind.LOCAL_WEB_HOST -> PlayMode.LOCAL_WEB_HOST
-        TransportChannelKind.SMS_MMS_RCS -> PlayMode.SMS_MMS_RCS
-        TransportChannelKind.ULTRASONIC_AUDIO -> PlayMode.ULTRASONIC_AUDIO
-    }
+    fun playModeFor(kind: TransportChannelKind): PlayMode = kind.playMode
 
     private fun transportKindFor(playMode: PlayMode): TransportChannelKind = when (playMode) {
         PlayMode.LAN_TCP_P2P -> TransportChannelKind.LOCAL_LAN

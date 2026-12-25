@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -174,7 +175,7 @@ class MainActivity : ComponentActivity() {
                         viewModel.clearPermissionNotice()
                         if (viewModel.handleIncomingRawPayload(raw, asSpectator = asSpectator) == null) {
                             viewModel.updateJoinInput(raw)
-                            viewModel.submitJoinDialog()
+                            if (!viewModel.submitJoinDialog()) viewModel.showJoinProblem()
                         }
                     }
                 )
@@ -199,6 +200,7 @@ class MainActivity : ComponentActivity() {
                 val perms = when {
                     decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite, radios = state.radios)
                     MessageTurnCodec.extractCode(input) != null -> emptyList() // A turn code needs no radio
+                    com.cardgames.core.model.InviteLinkCodec.roomCodeFromWebLink(input) != null -> emptyList() // An internet room
                     directTcp -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
                     // Anything else (a room code or classic room link) joins over the selected channel.
                     else -> AppPermissions.requiredPermissionsForChannel(state.joinTransportKind)
@@ -253,7 +255,7 @@ class MainActivity : ComponentActivity() {
                     // Glossary filters live for the whole glossary flow, so Back from an entry keeps them.
                     var glossaryQuery by rememberSaveable { mutableStateOf("") }
                     var glossaryCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
-                    val inGlossary = state.screen is AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
+                    val inGlossary = state.screen == AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
                     LaunchedEffect(inGlossary) {
                         if (!inGlossary) {
                             glossaryQuery = ""
@@ -267,11 +269,11 @@ class MainActivity : ComponentActivity() {
                         when (val current = state.screen) {
                             AppScreen.Home -> viewModel.selectTab(HomeTab.PLAY)
                             AppScreen.ProfileAndSettings -> viewModel.navigateHome(HomeTab.PLAY)
-                            is AppScreen.GlossaryIndex -> viewModel.navigateBackFromGlossary(current.returnToLobby)
-                            is AppScreen.GlossaryDetail -> viewModel.openGlossary(current.returnToLobby)
+                            AppScreen.GlossaryIndex -> viewModel.navigateHome()
+                            is AppScreen.GlossaryDetail -> viewModel.openGlossary()
                             is AppScreen.Tutorial -> viewModel.navigateHome()
                             is AppScreen.Lobby -> viewModel.navigateHome()
-                            is AppScreen.ActiveTable -> viewModel.pauseAndExitTable()
+                            is AppScreen.ActiveTable -> viewModel.requestLeaveTable()
                         }
                     }
 
@@ -289,7 +291,7 @@ class MainActivity : ComponentActivity() {
                             when (screen) {
                                 AppScreen.Home -> "home"
                                 AppScreen.ProfileAndSettings -> "profile"
-                                is AppScreen.GlossaryIndex -> "glossary-index"
+                                AppScreen.GlossaryIndex -> "glossary-index"
                                 is AppScreen.GlossaryDetail -> "glossary-detail-${screen.entryId}"
                                 is AppScreen.Tutorial -> "tutorial-${screen.preset.id}"
                                 is AppScreen.Lobby -> "lobby-${screen.preset.id}"
@@ -328,6 +330,8 @@ class MainActivity : ComponentActivity() {
                                     joinInput = state.joinInput,
                                     joinTransportKind = state.joinTransportKind,
                                     joinError = state.joinError,
+                                    isJoining = state.joiningAttempt != null,
+                                    onCancelJoin = { viewModel.cancelJoin() },
                                     onSelectTab = { viewModel.selectTab(it) },
                                     onOpenBrowseWithFamily = { viewModel.openBrowseWithFamily(it) },
                                     onOpenBrowseForLobby = { viewModel.openBrowseForLobby() },
@@ -340,6 +344,10 @@ class MainActivity : ComponentActivity() {
                                     onSelectJoinTransport = { viewModel.selectJoinTransport(it) },
                                     onSubmitJoinCode = submitJoinWithPermission,
                                     onLeaveActiveRoom = { viewModel.leaveP2pRoom() },
+                                    onReturnToRoom = { viewModel.returnToRoom() },
+                                    leftTable = state.leftTable,
+                                    onRejoinLeftTable = { viewModel.rejoinLeftTable() },
+                                    onDismissLeftTable = { viewModel.dismissLeftTable() },
                                     onResumePausedMatch = { viewModel.resumePausedMatch(it) },
                                     pausedMatchRestoreError = state.pausedMatchRestoreError,
                                     onDismissPausedMatchRestoreError = { viewModel.clearPausedMatchRestoreError() },
@@ -376,11 +384,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            is AppScreen.GlossaryIndex -> {
+                            AppScreen.GlossaryIndex -> {
                                 GlossaryIndexScreen(
                                     registry = viewModel.registry,
-                                    onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId, current.returnToLobby) },
-                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) },
+                                    onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId) },
+                                    onBack = { viewModel.navigateHome() },
                                     query = glossaryQuery,
                                     onQueryChange = { glossaryQuery = it },
                                     selectedCategory = glossaryCategoryName?.let { name ->
@@ -397,8 +405,8 @@ class MainActivity : ComponentActivity() {
                                     customGameNames = state.customGameNames,
                                     preferredSkin = state.uiPrefs.preferredSkin,
                                     onSelectPreset = { preset, rs -> viewModel.openLobby(preset, rs) },
-                                    onOpenRelatedTerm = { relId -> viewModel.openGlossaryEntry(relId, current.returnToLobby) },
-                                    onBack = { viewModel.openGlossary(current.returnToLobby) }
+                                    onOpenRelatedTerm = { relId -> viewModel.openGlossaryEntry(relId) },
+                                    onBack = { viewModel.openGlossary() }
                                 )
                             }
 
@@ -441,6 +449,40 @@ class MainActivity : ComponentActivity() {
                                 val pausedForPreset = remember(state.pausedMatches, current.preset.id) {
                                     state.pausedMatches.filter { it.presetId == current.preset.id }
                                 }
+                                // The tutorial and glossary open over the lobby, so closing them returns to it
+                                // with every rule, name and connection still as it was set.
+                                var lobbyTutorialRules by remember(current.preset.id) { mutableStateOf<com.cardgames.core.model.Ruleset?>(null) }
+                                var lobbyGlossaryOpen by remember(current.preset.id) { mutableStateOf(false) }
+                                lobbyTutorialRules?.let { tutorialRules ->
+                                    val closeTutorial: () -> Unit = { lobbyTutorialRules = null }
+                                    FullScreenOverlay(onDismiss = closeTutorial) {
+                                        TutorialWalkthroughScreen(
+                                            preset = current.preset,
+                                            ruleset = tutorialRules,
+                                            onBack = closeTutorial,
+                                            onStartGuidedPractice = { preset, rs, recommendedOverlay ->
+                                                closeTutorial()
+                                                // People are waiting in the room: go back to them instead of practising alone.
+                                                if (!state.roomState.isActive) {
+                                                    viewModel.startGuidedPractice(preset, rs, recommendedOverlay)
+                                                }
+                                            },
+                                            onOpenLobby = { _, _ -> closeTutorial() }
+                                        )
+                                    }
+                                }
+                                if (lobbyGlossaryOpen) {
+                                    GlossaryOverlay(
+                                        registry = viewModel.registry,
+                                        customGameNames = state.customGameNames,
+                                        preferredSkin = state.uiPrefs.preferredSkin,
+                                        onSelectPreset = { preset, rs ->
+                                            lobbyGlossaryOpen = false
+                                            if (preset.id != current.preset.id) viewModel.openLobby(preset, rs)
+                                        },
+                                        onDismiss = { lobbyGlossaryOpen = false }
+                                    )
+                                }
                                 LobbySetupScreen(
                                     preset = current.preset,
                                     initialRuleset = current.ruleset,
@@ -480,9 +522,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onToggleFavorite = { viewModel.toggleFavorite(current.preset.id) },
                                     onSetCustomName = { name -> viewModel.setCustomGameName(current.preset.id, name) },
-                                    onOpenGlossary = { viewModel.openGlossary(current) },
+                                    onOpenGlossary = { lobbyGlossaryOpen = true },
                                     onBack = { viewModel.navigateHome() },
-                                    onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
+                                    onOpenTutorial = { _, rs -> lobbyTutorialRules = rs },
                                     onSaveCustomRuleset = { viewModel.saveCustomRuleset(it) },
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
@@ -532,33 +574,29 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onOpenUltrasonicInvite = { showUltrasonicJoinDialog = true },
                                     onOpenImportTurn = { showImportTurnDialog = true },
-                                    onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() }
+                                    onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() },
+                                    webInviteLink = remember(state.roomState, state.networkSettings) { viewModel.buildWebInviteLink() }
                                 )
                             }
 
                             is AppScreen.ActiveTable -> {
                                 BackHandler {
-                                    viewModel.pauseAndExitTable()
+                                    viewModel.requestLeaveTable()
                                 }
                                 val controller = current.controller
                                 // The tutorial opens over the table so the match (and any live sync) keeps
                                 // running and closing the tutorial returns to it.
                                 var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
                                 if (tableTutorialOpen) {
-                                    androidx.compose.ui.window.Dialog(
-                                        onDismissRequest = { tableTutorialOpen = false },
-                                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
-                                    ) {
-                                        Surface(modifier = Modifier.fillMaxSize().keyboardFocusRing()) {
-                                            TutorialWalkthroughScreen(
-                                                preset = controller.preset,
-                                                ruleset = controller.ruleset,
-                                                onBack = { tableTutorialOpen = false },
-                                                // Practice and lobby would replace the running match: return to it instead.
-                                                onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
-                                                onOpenLobby = { _, _ -> tableTutorialOpen = false }
-                                            )
-                                        }
+                                    FullScreenOverlay(onDismiss = { tableTutorialOpen = false }) {
+                                        TutorialWalkthroughScreen(
+                                            preset = controller.preset,
+                                            ruleset = controller.ruleset,
+                                            onBack = { tableTutorialOpen = false },
+                                            // Practice and lobby would replace the running match: return to it instead.
+                                            onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
+                                            onOpenLobby = { _, _ -> tableTutorialOpen = false }
+                                        )
                                     }
                                 }
                                 val deckSupportedSkins = remember(controller.ruleset.deckSystemId) {
@@ -728,7 +766,7 @@ class MainActivity : ComponentActivity() {
                                     onDismissValidation = { viewModel.clearTableValidationMessage() },
                                     onExplainIllegalCard = { msg -> viewModel.showTableValidationMessage(msg) },
                                     customTitle = state.customGameNames[controller.preset.id],
-                                    onPauseAndExit = { viewModel.pauseAndExitTable() },
+                                    onPauseAndExit = { viewModel.requestLeaveTable() },
                                     turnSecondsRemaining = turnSecondsRemaining,
                                     turnTimerTotalSeconds = if (timerConfig.enabled) timerConfig.secondsPerTurn else null,
                                     onToggleAfkBot = if (!isSpectator) {
@@ -774,6 +812,18 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+
+                    // What happened with an invite, a join or a turn code, on whichever screen is open.
+                    val notices = remember { SnackbarHostState() }
+                    LaunchedEffect(state.pendingInviteNotice, state.showJoinDialog) {
+                        // The join form shows its own progress and errors.
+                        val notice = state.pendingInviteNotice?.takeIf { !state.showJoinDialog } ?: return@LaunchedEffect
+                        notices.showSnackbar(notice, withDismissAction = true, duration = SnackbarDuration.Long)
+                        viewModel.clearInviteNotice(notice)
+                    }
+                    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+                        SnackbarHost(notices)
                     }
 
                     // Post-Match 'Play Another Game (Keep Room)' Preset Picker (Issue #58)
@@ -836,6 +886,23 @@ class MainActivity : ComponentActivity() {
                                 TextButton(onClick = { showSwitchGamePicker = false }) { Text(appStrings.cancel) }
                             }
                         )
+                    }
+
+                    state.leavePrompt?.let { prompt ->
+                        // The table can move on (say, to the lobby) while the question is up; then it's moot.
+                        if ((state.screen as? AppScreen.ActiveTable)?.controller?.matchId == prompt.matchId) {
+                            LeaveTableDialog(
+                                prompt = prompt,
+                                localeTag = effectiveLocale.code,
+                                hostTransferTargets = remember(state.roomState) { viewModel.hostTransferTargets() },
+                                onTransferHost = { peerId ->
+                                    viewModel.dismissLeavePrompt()
+                                    viewModel.transferHost(peerId)
+                                },
+                                onLeave = { viewModel.confirmLeaveTable() },
+                                onStay = { viewModel.dismissLeavePrompt() }
+                            )
+                        }
                     }
 
                     state.pendingPauseEviction?.let {
@@ -913,6 +980,7 @@ class MainActivity : ComponentActivity() {
                         val strings = LocalAppStrings.current
                         val loc = effectiveLocale.code
                         val dialogChannels = joinableChannels(state.radios)
+                        val joining = state.joiningAttempt != null
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.dismissJoinDialog() },
@@ -951,9 +1019,13 @@ class MainActivity : ComponentActivity() {
                                         value = state.joinInput,
                                         onValueChange = { viewModel.updateJoinInput(it) },
                                         label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
+                                        enabled = !joining,
                                         isError = state.joinError != null,
                                         supportingText = {
-                                            Text(state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc))
+                                            Text(
+                                                if (joining) GameplayLocalization.party("connecting", loc)
+                                                else state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc)
+                                            )
                                         },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
@@ -986,7 +1058,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             confirmButton = {
-                                Button(onClick = submitJoinWithPermission) {
+                                Button(onClick = submitJoinWithPermission, enabled = !joining) {
                                     Text(if (state.joinAsSpectator) GameplayLocalization.ui("spectateButton", loc) else strings.connect)
                                 }
                             },
