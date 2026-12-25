@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
                     // Glossary filters live for the whole glossary flow, so Back from an entry keeps them.
                     var glossaryQuery by rememberSaveable { mutableStateOf("") }
                     var glossaryCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
-                    val inGlossary = state.screen is AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
+                    val inGlossary = state.screen == AppScreen.GlossaryIndex || state.screen is AppScreen.GlossaryDetail
                     LaunchedEffect(inGlossary) {
                         if (!inGlossary) {
                             glossaryQuery = ""
@@ -269,8 +269,8 @@ class MainActivity : ComponentActivity() {
                         when (val current = state.screen) {
                             AppScreen.Home -> viewModel.selectTab(HomeTab.PLAY)
                             AppScreen.ProfileAndSettings -> viewModel.navigateHome(HomeTab.PLAY)
-                            is AppScreen.GlossaryIndex -> viewModel.navigateBackFromGlossary(current.returnToLobby)
-                            is AppScreen.GlossaryDetail -> viewModel.openGlossary(current.returnToLobby)
+                            AppScreen.GlossaryIndex -> viewModel.navigateHome()
+                            is AppScreen.GlossaryDetail -> viewModel.openGlossary()
                             is AppScreen.Tutorial -> viewModel.navigateHome()
                             is AppScreen.Lobby -> viewModel.navigateHome()
                             is AppScreen.ActiveTable -> viewModel.requestLeaveTable()
@@ -291,7 +291,7 @@ class MainActivity : ComponentActivity() {
                             when (screen) {
                                 AppScreen.Home -> "home"
                                 AppScreen.ProfileAndSettings -> "profile"
-                                is AppScreen.GlossaryIndex -> "glossary-index"
+                                AppScreen.GlossaryIndex -> "glossary-index"
                                 is AppScreen.GlossaryDetail -> "glossary-detail-${screen.entryId}"
                                 is AppScreen.Tutorial -> "tutorial-${screen.preset.id}"
                                 is AppScreen.Lobby -> "lobby-${screen.preset.id}"
@@ -344,6 +344,10 @@ class MainActivity : ComponentActivity() {
                                     onSelectJoinTransport = { viewModel.selectJoinTransport(it) },
                                     onSubmitJoinCode = submitJoinWithPermission,
                                     onLeaveActiveRoom = { viewModel.leaveP2pRoom() },
+                                    onReturnToRoom = { viewModel.returnToRoom() },
+                                    leftTable = state.leftTable,
+                                    onRejoinLeftTable = { viewModel.rejoinLeftTable() },
+                                    onDismissLeftTable = { viewModel.dismissLeftTable() },
                                     onResumePausedMatch = { viewModel.resumePausedMatch(it) },
                                     pausedMatchRestoreError = state.pausedMatchRestoreError,
                                     onDismissPausedMatchRestoreError = { viewModel.clearPausedMatchRestoreError() },
@@ -380,11 +384,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            is AppScreen.GlossaryIndex -> {
+                            AppScreen.GlossaryIndex -> {
                                 GlossaryIndexScreen(
                                     registry = viewModel.registry,
-                                    onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId, current.returnToLobby) },
-                                    onBack = { viewModel.navigateBackFromGlossary(current.returnToLobby) },
+                                    onOpenEntry = { entryId -> viewModel.openGlossaryEntry(entryId) },
+                                    onBack = { viewModel.navigateHome() },
                                     query = glossaryQuery,
                                     onQueryChange = { glossaryQuery = it },
                                     selectedCategory = glossaryCategoryName?.let { name ->
@@ -401,8 +405,8 @@ class MainActivity : ComponentActivity() {
                                     customGameNames = state.customGameNames,
                                     preferredSkin = state.uiPrefs.preferredSkin,
                                     onSelectPreset = { preset, rs -> viewModel.openLobby(preset, rs) },
-                                    onOpenRelatedTerm = { relId -> viewModel.openGlossaryEntry(relId, current.returnToLobby) },
-                                    onBack = { viewModel.openGlossary(current.returnToLobby) }
+                                    onOpenRelatedTerm = { relId -> viewModel.openGlossaryEntry(relId) },
+                                    onBack = { viewModel.openGlossary() }
                                 )
                             }
 
@@ -445,6 +449,40 @@ class MainActivity : ComponentActivity() {
                                 val pausedForPreset = remember(state.pausedMatches, current.preset.id) {
                                     state.pausedMatches.filter { it.presetId == current.preset.id }
                                 }
+                                // The tutorial and glossary open over the lobby, so closing them returns to it
+                                // with every rule, name and connection still as it was set.
+                                var lobbyTutorialRules by remember(current.preset.id) { mutableStateOf<com.cardgames.core.model.Ruleset?>(null) }
+                                var lobbyGlossaryOpen by remember(current.preset.id) { mutableStateOf(false) }
+                                lobbyTutorialRules?.let { tutorialRules ->
+                                    val closeTutorial: () -> Unit = { lobbyTutorialRules = null }
+                                    FullScreenOverlay(onDismiss = closeTutorial) {
+                                        TutorialWalkthroughScreen(
+                                            preset = current.preset,
+                                            ruleset = tutorialRules,
+                                            onBack = closeTutorial,
+                                            onStartGuidedPractice = { preset, rs, recommendedOverlay ->
+                                                closeTutorial()
+                                                // People are waiting in the room: go back to them instead of practising alone.
+                                                if (!state.roomState.isActive) {
+                                                    viewModel.startGuidedPractice(preset, rs, recommendedOverlay)
+                                                }
+                                            },
+                                            onOpenLobby = { _, _ -> closeTutorial() }
+                                        )
+                                    }
+                                }
+                                if (lobbyGlossaryOpen) {
+                                    GlossaryOverlay(
+                                        registry = viewModel.registry,
+                                        customGameNames = state.customGameNames,
+                                        preferredSkin = state.uiPrefs.preferredSkin,
+                                        onSelectPreset = { preset, rs ->
+                                            lobbyGlossaryOpen = false
+                                            if (preset.id != current.preset.id) viewModel.openLobby(preset, rs)
+                                        },
+                                        onDismiss = { lobbyGlossaryOpen = false }
+                                    )
+                                }
                                 LobbySetupScreen(
                                     preset = current.preset,
                                     initialRuleset = current.ruleset,
@@ -484,9 +522,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onToggleFavorite = { viewModel.toggleFavorite(current.preset.id) },
                                     onSetCustomName = { name -> viewModel.setCustomGameName(current.preset.id, name) },
-                                    onOpenGlossary = { viewModel.openGlossary(current) },
+                                    onOpenGlossary = { lobbyGlossaryOpen = true },
                                     onBack = { viewModel.navigateHome() },
-                                    onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
+                                    onOpenTutorial = { _, rs -> lobbyTutorialRules = rs },
                                     onSaveCustomRuleset = { viewModel.saveCustomRuleset(it) },
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
@@ -550,20 +588,15 @@ class MainActivity : ComponentActivity() {
                                 // running and closing the tutorial returns to it.
                                 var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
                                 if (tableTutorialOpen) {
-                                    androidx.compose.ui.window.Dialog(
-                                        onDismissRequest = { tableTutorialOpen = false },
-                                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
-                                    ) {
-                                        Surface(modifier = Modifier.fillMaxSize().keyboardFocusRing()) {
-                                            TutorialWalkthroughScreen(
-                                                preset = controller.preset,
-                                                ruleset = controller.ruleset,
-                                                onBack = { tableTutorialOpen = false },
-                                                // Practice and lobby would replace the running match: return to it instead.
-                                                onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
-                                                onOpenLobby = { _, _ -> tableTutorialOpen = false }
-                                            )
-                                        }
+                                    FullScreenOverlay(onDismiss = { tableTutorialOpen = false }) {
+                                        TutorialWalkthroughScreen(
+                                            preset = controller.preset,
+                                            ruleset = controller.ruleset,
+                                            onBack = { tableTutorialOpen = false },
+                                            // Practice and lobby would replace the running match: return to it instead.
+                                            onStartGuidedPractice = { _, _, _ -> tableTutorialOpen = false },
+                                            onOpenLobby = { _, _ -> tableTutorialOpen = false }
+                                        )
                                     }
                                 }
                                 val deckSupportedSkins = remember(controller.ruleset.deckSystemId) {

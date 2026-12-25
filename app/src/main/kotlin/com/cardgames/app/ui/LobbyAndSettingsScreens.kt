@@ -22,6 +22,7 @@ import com.cardgames.app.data.UiPreferences
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.MultiplayerRoomState
 import com.cardgames.app.network.NetworkSettings
+import com.cardgames.app.network.lobbyPlayModes
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
@@ -100,22 +101,27 @@ fun LobbySetupScreen(
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val radios = LocalRadiosAvailable.current
-    val allModes = remember(preset.id, radios) { preset.allSupportedPlayModes().offeredOnThisDevice(radios) }
+    val supportedModes = remember(preset.id, radios) { preset.allSupportedPlayModes().offeredOnThisDevice(radios) }
+    val allModes = remember(supportedModes, roomState.isActive, roomState.isHost, roomState.transportKind) {
+        lobbyPlayModes(roomState, supportedModes)
+    }
     val basePresetName = remember(preset.id, activeLocale.code) {
         com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)?.displayName
             ?: preset.displayName
     }
     val localizedPresetName = customName?.takeIf { it.isNotBlank() } ?: basePresetName
     var ruleset by remember(initialRuleset) { mutableStateOf(initialRuleset) }
-    var selectedPlayMode by remember(preset, initialPlayMode) {
+    var pickedPlayMode by remember(preset, initialPlayMode) {
         mutableStateOf(
             when {
-                initialPlayMode != null && initialPlayMode in allModes -> initialPlayMode
-                PlayMode.SOLO_AI in allModes -> PlayMode.SOLO_AI
-                else -> allModes.first()
+                initialPlayMode != null && initialPlayMode in supportedModes -> initialPlayMode
+                PlayMode.SOLO_AI in supportedModes -> PlayMode.SOLO_AI
+                else -> supportedModes.first()
             }
         )
     }
+    // An open room decides the mode however the lobby was reached; the pick returns once the room is closed.
+    val selectedPlayMode = pickedPlayMode.takeIf { it in allModes } ?: allModes.first()
     val maxSeatsForMode = remember(preset, selectedPlayMode, isExpandedWidth) {
         if (selectedPlayMode == PlayMode.SPLIT_TABLE) {
             minOf(preset.maxPlayers, if (isExpandedWidth) 4 else 2).coerceAtLeast(preset.minPlayers)
@@ -360,7 +366,10 @@ fun LobbySetupScreen(
         if (showHistoryDialog) {
             GameHistoryAndFactsDialog(
                 preset = preset,
-                onOpenTutorial = { onOpenTutorial(preset, ruleset) },
+                onOpenTutorial = {
+                    showHistoryDialog = false
+                    onOpenTutorial(preset, ruleset)
+                },
                 onOpenGlossary = {
                     showHistoryDialog = false
                     if (onOpenGlossary != null) onOpenGlossary() else showGlossaryDialog = true
@@ -587,10 +596,10 @@ fun LobbySetupScreen(
                             selected = selectedPlayMode,
                             optionLabel = { GameplayLocalization.playModeLabel(it.name, activeLocale.code, it.name) },
                             onSelect = {
-                                selectedPlayMode = it
+                                pickedPlayMode = it
                                 perPlayerConnections = false
                             },
-                            enabled = !usePerPlayer
+                            enabled = !usePerPlayer && allModes.size > 1
                         )
                         if (canPickPerPlayer) {
                             AccessibleSwitchRow(
@@ -601,7 +610,7 @@ fun LobbySetupScreen(
                                     perPlayerConnections = on
                                     mixedStartError = null
                                     if (on && selectedPlayMode == PlayMode.SPLIT_TABLE) {
-                                        selectedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
+                                        pickedPlayMode = if (PlayMode.PASS_AND_PLAY in allModes) PlayMode.PASS_AND_PLAY else allModes.first()
                                     }
                                 }
                             )
@@ -610,7 +619,7 @@ fun LobbySetupScreen(
                 }
 
                 // Live P2P Room, Interactive Ready Checks, Seat Claiming, Spectators & QR Invite (Issues #15, #16, #55, #60)
-                if (isP2pMode) {
+                if (isP2pMode || roomState.isActive) {
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
