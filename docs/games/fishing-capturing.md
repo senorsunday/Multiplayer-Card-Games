@@ -8,7 +8,7 @@ Match cards against a face-up table pool to capture scoring sets across Hanafuda
 
 ## Games
 
-[Hanafuda Koi-Koi](#hanafuda-koi-koi) · [Scopa](#scopa) · [Go-Stop (Hwatu)](#go-stop-hwatu) · [Scopone](#scopone) · [Casino (Cassino)](#casino-cassino) · [Basra](#basra) · [Escoba (Broom of 15)](#escoba-broom-of-15) · [Sakura (Hawaiian Hanafuda)](#sakura-hawaiian-hanafuda) · [Royal Casino](#royal-casino) · [Pasur (Chahar-Barg / 11s)](#pasur-chahar-barg--11s) · [Ronda (Moroccan Fishing)](#ronda-moroccan-fishing) · [Pişti (Turkish Fishing)](#pişti-turkish-fishing) · [Scopa d'Assi (Ace-Sweep Scopa)](#scopa-dassi-ace-sweep-scopa) · [Tablanette (Balkan Fishing)](#tablanette-balkan-fishing) · [Spade Cassino (61-Point Race)](#spade-cassino-61-point-race) · [Zwickern (North German Joker Fishing)](#zwickern-north-german-joker-fishing) · [Chkobba (Tunisian National Fishing)](#chkobba-tunisian-national-fishing) · [Seep / Sweep (North Indian & Pakistani)](#seep--sweep-north-indian--pakistani) · [South African Casino (Big Build)](#south-african-casino-big-build) · [Cuarenta (Ecuadorian National 40-Card)](#cuarenta-ecuadorian-national-40-card) · [Totit (Javanese Identical-Pair Fishing)](#totit-javanese-identical-pair-fishing) · [Eléwénjewé (Nigerian Yorùbá Scoop Fishing)](#eléwénjewé-nigerian-yorùbá-scoop-fishing) · [Stealing Bundles (Casita Robada / Rubamazzo)](#stealing-bundles-casita-robada--rubamazzo)
+[Hanafuda Koi-Koi](#hanafuda-koi-koi) · [Scopa](#scopa) · [Go-Stop (Hwatu)](#go-stop-hwatu) · [Scopone](#scopone) · [Casino (Cassino)](#casino-cassino) · [Basra](#basra) · [Escoba (Broom of 15)](#escoba-broom-of-15) · [Sakura (Hawaiian Hanafuda)](#sakura-hawaiian-hanafuda) · [Royal Casino](#royal-casino) · [Pasur (Chahar-Barg / 11s)](#pasur-chahar-barg--11s) · [Ronda (Moroccan Fishing)](#ronda-moroccan-fishing) · [Pişti (Turkish Fishing)](#pişti-turkish-fishing) · [Scopa d'Assi (Ace-Sweep Scopa)](#scopa-dassi-ace-sweep-scopa) · [Tablanette (Balkan Fishing)](#tablanette-balkan-fishing) · [Spade Cassino (61-Point Race)](#spade-cassino-61-point-race) · [Zwickern (North German Joker Fishing)](#zwickern-north-german-joker-fishing) · [Chkobba (Tunisian National Fishing)](#chkobba-tunisian-national-fishing) · [Seep / Sweep (North Indian & Pakistani)](#seep--sweep-north-indian--pakistani) · [South African Casino (Big Build)](#south-african-casino-big-build) · [Cuarenta (Ecuadorian National 40-Card)](#cuarenta-ecuadorian-national-40-card) · [Totit (Javanese Identical-Pair Fishing)](#totit-javanese-identical-pair-fishing) · [Eléwénjewé (Nigerian Yorùbá Scoop Fishing)](#eléwénjewé-nigerian-yorùbá-scoop-fishing) · [Stealing Bundles (Casita Robada / Rubamazzo)](#stealing-bundles-casita-robada--rubamazzo) · [Cirulla](#cirulla) · [Diloti](#diloti) · [Porrazo](#porrazo)
 
 ## Hanafuda Koi-Koi
 
@@ -111,6 +111,9 @@ The first choice is the normal rule.
 | Napola | Off, On | Ace, 2 and 3 of Coins score three points, plus one for each further Coin in order. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 11, 16, 21 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -169,6 +172,10 @@ The first choice is the normal rule.
 | Points To Stop With Three | 3, 5 | Points needed before you may stop when three play. |
 | Points To Stop With Two | 7, 5 | Points needed before you may stop when two play. |
 | Match Target | 50, 0, 30, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -227,6 +234,9 @@ The first choice is the normal rule.
 | Scopone Scientifico | Off, On | Ten cards each and an empty table to start. |
 | Napola | Off, On | Ace, 2 and 3 of Coins score three points, plus one for each further Coin in order. |
 | Match Target | 11, 21, 31 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -285,6 +295,9 @@ The first choice is the normal rule.
 | Sweep Bonus | +0 pts, +1 pt | Points for clearing the table. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 21, 11 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -343,6 +356,10 @@ The first choice is the normal rule.
 | Jack Basra | Off, On | A Jack taking a lone Jack scores twenty. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 101, 150 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -400,6 +417,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 15, 21, 31 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -512,6 +532,9 @@ The first choice is the normal rule.
 | Sweep Bonus | +1 pt, +0 pts | Points for clearing the table. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 21, 11 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -567,6 +590,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 62, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -622,6 +649,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 41, 25 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -679,6 +708,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 101, 51, 151 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -737,6 +770,9 @@ The first choice is the normal rule.
 | Napola | Off, On | Ace, 2 and 3 of Coins score three points, plus one for each further Coin in order. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 11, 21, 31 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -792,6 +828,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 101, 51 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -848,6 +888,8 @@ The first choice is the normal rule.
 | Sweep Bonus | +1 pt, +0 pts | Points for clearing the table. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 61, 121 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -904,6 +946,10 @@ The first choice is the normal rule.
 | Building | On, Off | Add a card to a table card, up or down, to make a total you hold. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 50, 0, 30, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -959,6 +1005,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 21, 11, 31 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1073,6 +1122,9 @@ The first choice is the normal rule.
 | Sweep Bonus | +0 pts, +1 pt | Points for clearing the table. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 21, 11 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1128,6 +1180,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Fallen Ronda | On, Off | Matching a card of a called Ronda the moment it is played earns ten points when the hand is counted. |
 | Match Target | 40 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1173,6 +1227,17 @@ Javanese fishing game in which only pairs of truly identical cards score.
 
 - Leaving a card on the table whose twin a rival already owns.
 - Hoping for a capture by rank on your first turn.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Rounds | 1, 2, 3 | How often everybody deals before the Match ends. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -1285,6 +1350,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Steal Bundles | On, Off | Match the top of a rival's bundle to take all of it. |
 | Match Target | 3, 1, 5 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1297,6 +1365,187 @@ The first choice is the normal rule.
 - Almost every Rioplatense child learns Casita Robada with a 40-card Spanish deck—gleefully 'stealing' their sibling's entire captured stack in a single dramatic match.
 
 Sources: [Pagat.com — Fishing Card Games](https://www.pagat.com/fishing/), John McLeod, 1995–present; [The Penguin Book of Card Games](https://www.parlettgames.uk/books/), David Parlett (Penguin Books), 2008
+
+</details>
+
+## Cirulla
+
+Genoa's livelier Scopa: capture by fifteen as well, let an Ace sweep the table, and knock with a lucky hand.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–4, best with 2 or 4 | 20–30 min | Hard | 10+ | ![](../assets/decks/latin.svg)<br>Latin 40-Card Pack (Italian / Spanish) |
+
+**Goal.** Reach 51 points first, or win every Coin in one deal.
+
+**Setup.** The 40-card Italian pack, three cards each and four on the table. If the table makes 15 or 30, the dealer takes it and starts with one or two sweeps.
+
+**Your turn.** Take a card of the same value, cards that add up to yours, or cards that make fifteen with it. An Ace takes everything if no other Ace lies there. With three cards of nine at most, or three alike, show your hand before you play for bonus sweeps.
+
+> You play a Six. You may take a Six, a Four with a Two, or a Knight, because the Knight is worth nine and nine and six make fifteen.
+
+**Capture by Fifteen.** Besides equal cards and sums, you may take any cards that make fifteen together with the one you play.
+
+> A King and a Knave lie on the table, worth 10 and 8. Your Five takes the King and your Seven the Knave.
+
+**Scoring.** A point for each sweep, most cards, most Coins, the 7 of Coins and the primiera. The Ace, 2 and 3 of Coins score 3 and up to 6 with the cards that follow, and King, Knight and Jack of Coins 5.
+
+> Two sweeps, most cards, most Coins and the Ace, 2, 3 and 4 of Coins: 2, 1, 1 and 4 make 8 points.
+
+**Tip.** Leave more than fourteen on the table when you can. Then no single card clears it, unless it is an Ace.
+
+**Avoid these mistakes:**
+
+- Forgetting to show a hand worth three sweeps before playing from it.
+- Leaving no Ace on the table when the Aces are still out.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Hand Bonuses | On, Off | Show three cards that make nine at most for 3 sweeps, or three equal cards for 10. The 7 of Cups stands for any card. |
+| Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
+| Match Target | 51, 26, 101 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Italy (Genoa and Liguria), 19th–20th century.** Cirulla is Genoa's own Scopa. The extra captures by fifteen, the wild 7 of Cups and the bonuses for a lucky hand make it faster and higher-scoring than its Italian relatives.
+
+- The wild Seven is called the matta, the madwoman.
+- The bonus for three equal cards is called the barsegon and the one for nine at most the barsega.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/fishing/cirulla.html), John McLeod, 1995–present
+
+</details>
+
+## Diloti
+
+Greek fishing at its sharpest: declare a total, defend it against raises, and clear the table for a ten-point xeri.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–4, best with 2 or 4 | 20–30 min | Hard | 10+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Dhiloti, Δηλωτή.
+
+**Goal.** Reach 61 points first.
+
+**Setup.** One pack, six cards each and four on the table, for two players or two pairs of partners. When the hands are empty, six more are dealt.
+
+**Your turn.** Capture equal cards and sums, declare a total you hold the card for, or lay a card down. A court card takes exactly one like it. After declaring you must take your pile before doing anything else, and your opponents may raise it.
+
+> A Three lies on the table and you hold a Five and an Eight. Play the Five on the Three and declare eight. Next turn the Eight takes both.
+
+**Raising a Declaration.** An opponent may add a card to your pile and change its total, if they hold the card for the new one. A pile made of several groups can't be raised.
+
+> You declared 7. Your opponent adds a Two and declares 9. If you have a Nine, you can take it all the same.
+
+**Scoring.** Most cards 4, each Ace 1, the 10 of Diamonds 2 and the 2 of Clubs 1. Every xeri, a play that clears the table, is worth 10.
+
+> You have 28 cards, two Aces and the 10 of Diamonds, and scored one xeri: 4, 2, 2 and 10 make 18.
+
+**Tip.** Declare with a total your partner is likely to hold too, and double it into a group to protect it.
+
+**Avoid these mistakes:**
+
+- Declaring and then finding that the only card for it is needed elsewhere.
+- Leaving a single card on the table: any equal card makes a xeri.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Sweep Bonus | +10 pts, +0 pts, +5 pts | Points for clearing the table. |
+| Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
+| Match Target | 61, 31, 121 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Greece, 20th century.** Diloti is the favorite fishing game of Greece and a close relative of Casino. The name comes from declaring: players announce the total of a pile and take it on a later turn, if nobody gets there first.
+
+- Clearing the table is called xeri, which is also the name of a simpler Greek game, the cousin of the Turkish Pişti.
+- The normal points of a deal add up to 11, so one xeri is worth almost as much as everything else together.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/fishing/diloti.html), John McLeod, 1995–present
+
+</details>
+
+## Porrazo
+
+Fast Mexican fishing where every hit counts at once: strike the card just played, get struck back, and win outright with the fourth.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–4, best with 2 or 4 | 10–20 min | Medium | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+**Goal.** Reach 61 points first, even in the middle of a deal.
+
+**Setup.** One pack. Three cards each at a time, and once four cards for the table, which already score for the dealer when low cards lie in their own place.
+
+**Your turn.** Match a card on the table and take it along with the unbroken run above it. Matching the card just played is a porrazo. An Ace, 2, 3 or 4 laid down as the first, second, third or fourth card on the table scores its own value.
+
+> The table shows 5, 6, 7 and Jack. Your Five takes the Five and also the Six and Seven above it.
+
+**Blow and Counterblow.** Matching the card just played by the player before you is a porrazo. If the next player has that rank too, they strike back: your points are gone and theirs count triple.
+
+> You hit a King for 4 points. Your opponent plays the third King: you lose the 4 and they get 12.
+
+**Scoring.** Porrazos, pairs in hand and cleared tables score 4 for Kings, 3 for Queens, 2 for Jacks and 1 for the rest, and three alike count triple. A counter-hit takes the points back and triples them, and the fourth equal card wins the match. The bigger pile scores its lead in cards.
+
+> You clear the table with a Queen for 3 and win 30 cards against 22: 8 more points.
+
+**Tip.** Play a card of which two have already gone. Nobody can strike it.
+
+**Avoid these mistakes:**
+
+- Laying down a rank you have never seen while your opponent still has three cards.
+- Passing up an Ace on an empty table: as the first card it scores a point.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Tendido | On, Off | The dealer scores for low cards in their own place and for equal cards among the first four on the table. |
+| Count Cards Above an Equal Share | Off, On | The biggest pile scores its cards above an equal share instead of its lead over the next pile. |
+| Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
+| Match Target | 61, 31 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Mexico, 20th century.** Porrazo, "a blow", is a Mexican fishing game related to Caída and Ecuador's Cuarenta. Nearly everything scores at once, and the match ends in the middle of a deal as soon as somebody reaches 61.
+
+- The san benito, the fourth equal card in a row, wins the match whatever the score.
+- Runs go round the corner: after the King come the Ace and the Two.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/fishing/porrazo.html), John McLeod, 1995–present
 
 </details>
 

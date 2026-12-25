@@ -5,10 +5,13 @@ import kotlin.random.Random
 
 /** Old Maid / Babanuki: draw blind from your neighbour, drop pairs, and don't be left with the odd Joker. */
 class OldMaidGame(s: GameSetup) : TableGame(s) {
+    private val mystery = rule("mysteryOddCard", false)
+
     init {
         // One Joker stays in, so exactly one card can never pair.
         val d = s.deck.toMutableList()
-        d.remove(d.first { it.suit == "JOKER" })
+        // With a mystery card both Jokers go, and a card nobody has seen leaves its twin without a partner.
+        if (mystery) { d.removeAll { it.suit == "JOKER" }; d.removeAt(s.rng.nextInt(d.size)) } else d.remove(d.first { it.suit == "JOKER" })
         dealAll(d)
         for (i in 0 until n) dropPairs(i)
         turn = nextSeat(dealer) { hands[it].isNotEmpty() }
@@ -26,7 +29,7 @@ class OldMaidGame(s: GameSetup) : TableGame(s) {
         if (left.size > 1) return false
         for (x in left) {
             points[x] = -1
-            log("leftWithJoker", SeatRef(x))
+            if (mystery) log("leftWithOddCard", SeatRef(x), hands[x][0]) else log("leftWithJoker", SeatRef(x))
         }
         over = true
         return true
@@ -335,7 +338,7 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
                 } else {
                     maybe.getValue(c).removeAll(setOf(who, seat))
                     log("doesNotHave", SeatRef(who), c, SeatRef(seat))
-                    turn = who
+                    turn = if (rule("missPassesLeft", false)) nextSeat(seat) else who
                 }
                 settleTurn()
             }
@@ -346,8 +349,14 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
         val need = cardsOf(placing)
         if (need.any { it !in placed && it !in hands[seat] }) return
         val right = need.all { it in hands[seat] || it in hands[placed[it] ?: seat] }
+        val ours = need.all { c -> teams!![seat % 2].any { c in hands[it] } }
         log(if (right) "claimRight" else "claimWrong", SeatRef(seat), setName(placing))
-        award(if (right) seat else nextSeat(seat), placing)
+        // Some tables score a set for nobody when the side held it all but named the wrong hands.
+        if (!right && ours && rule("misplacedClaimVoid", false)) {
+            open -= placing
+            for (c in need) for (h in hands) h.remove(c)
+            log("setCancelled", setName(placing))
+        } else award(if (right) seat else nextSeat(seat), placing)
         placing = -1
         placed.clear()
         settleTurn()

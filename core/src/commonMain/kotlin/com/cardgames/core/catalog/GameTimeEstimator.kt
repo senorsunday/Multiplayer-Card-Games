@@ -2,6 +2,7 @@ package com.cardgames.core.catalog
 
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.families.PokerVyingEngine
+import com.cardgames.core.games.MatchRules
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.MatchMode
@@ -216,6 +217,50 @@ object GameTimeEstimator {
                     if (b > 0 && c > 0) {
                         multiplier *= (0.15 + 0.85 * (c / b)).coerceIn(0.45, 1.80)
                         factors += GameplayLocalization.time("targetFormat", localeTag, c.roundToInt())
+                    }
+                }
+                // Shares of a full Match measured over simulated Matches of the games that offer these rules.
+                MatchRules.DEAL_LIMIT -> {
+                    val most = curVal.toIntOrNull() ?: 0
+                    if (most > 0) {
+                        multiplier *= when {
+                            most <= 4 -> 0.60
+                            most <= 8 -> 0.80
+                            most <= 12 -> 0.92
+                            else -> 1.0
+                        }
+                        factors += "${HouseRuleFormatter.formatRuleKeyTitle(key, "Deal Limit", localeTag)}: $most"
+                    }
+                }
+                MatchRules.GOLDEN_DEAL -> {
+                    val every = curVal.toIntOrNull() ?: 0
+                    if (every > 0) {
+                        multiplier *= if (every <= 3) 0.78 else 0.87
+                        factors += HouseRuleFormatter.formatRuleKeyTitle(key, "Golden Deal", localeTag)
+                    }
+                }
+                MatchRules.CATCH_UP -> {
+                    if (curVal.equals("true", true)) {
+                        // Extra points end a race sooner; lighter penalties keep everyone in it for longer.
+                        multiplier *= if (MatchRules.isPenaltyRace(preset.id)) 1.30 else 0.87
+                        factors += HouseRuleFormatter.formatRuleKeyTitle(key, "Catch-Up Bonus", localeTag)
+                    }
+                }
+                MatchRules.MERCY -> {
+                    val share = curVal.toIntOrNull() ?: 0
+                    if (share > 0) {
+                        multiplier *= if (share <= 50) 0.85 else 0.95
+                        factors += HouseRuleFormatter.formatRuleKeyTitle(key, "Mercy Rule", localeTag)
+                    }
+                }
+                "contractsEach", "finalLevel" -> {
+                    // Levels are counted from 2, so 14 is thirteen of them.
+                    val from = if (key == "finalLevel") 1.0 else 0.0
+                    val b = (baseVal.toDoubleOrNull() ?: 0.0) - from
+                    val c = (curVal.toDoubleOrNull() ?: 0.0) - from
+                    if (b > 0 && c > 0) {
+                        multiplier *= (0.15 + 0.85 * (c / b)).coerceIn(0.45, 1.80)
+                        factors += "${HouseRuleFormatter.formatRuleKeyTitle(key, key, localeTag)}: $curVal"
                     }
                 }
                 "bustCeiling" -> {

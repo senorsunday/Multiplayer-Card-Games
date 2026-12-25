@@ -599,5 +599,5 @@ object RealTimeReflexFamily : GameFamilyEngine {
             quickRules = QuickRules("Capture all 36 cards from your opponents' stacks by winning rapid-fire card flips and tie-breaker 'Spory' (Wars)!", "Split a 36-card pack (6–A) equally; everyone flips their top card simultaneously—higher card takes the pile, EXCEPT a 6 slays an Ace! Ties trigger a 1-down, 1-up battle for the entire stake!", "Last player holding cards (or first to collect all 36!) wins the Match!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    ).map { it.withOwnRules() }
+    ).plus(MoreGamesPresets.of(familyId)).map { it.withOwnRules() }
 }

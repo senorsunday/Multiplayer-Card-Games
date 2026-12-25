@@ -15,6 +15,7 @@ import com.cardgames.core.families.RealTimeReflexEngine
 import com.cardgames.core.families.RummyMeldingEngine
 import com.cardgames.core.families.SheddingClimbingEngine
 import com.cardgames.core.families.TrickTakingEngine
+import com.cardgames.core.games.MatchRules
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.PlayTempo
@@ -274,7 +275,19 @@ object GameBalanceCatalog {
         "russian-bank-crapette" to BalanceProfile(3, 7, 0, 0),
         "spite-and-malice" to BalanceProfile(5, 6, 0, 0),
         "snip-snap-snorem" to BalanceProfile(7, 2, 0, 0),
-        "ninety-nine" to BalanceProfile(5, 4, 0, 1)
+        "ninety-nine" to BalanceProfile(5, 4, 0, 1),
+        // Compendium, memory, layout, social and reflex games unlike the rest of their family
+        "poker-squares" to BalanceProfile(4, 7, 0, 0),
+        "cribbage-squares" to BalanceProfile(4, 7, 0, 0),
+        "commerce" to BalanceProfile(6, 5, 0, 1),
+        "my-ship-sails" to BalanceProfile(8, 2, 0, 0),
+        "stop-the-bus" to BalanceProfile(6, 5, 0, 2),
+        "yellow-dwarf" to BalanceProfile(7, 4, 0, 0),
+        "poch" to BalanceProfile(6, 4, 0, 5),
+        "noddy" to BalanceProfile(7, 4, 0, 0),
+        "raja-mantri" to BalanceProfile(6, 2, 0, 8),
+        "irish-snap" to BalanceProfile(3, 1, 9, 0),
+        "kitti" to BalanceProfile(7, 5, 0, 0)
     )
 
     /** Whether [presetId] has a hand-set rating rather than the family baseline. */
@@ -639,6 +652,17 @@ object GameBalanceEstimator {
         if (has("goFishNoBluff") && !ruleset.boolRule("goFishNoBluff", true)) {
             out.add("goFishNoBluff", title("goFishNoBluff", "goFishNoBluff"), BalanceDelta(bluffing = 3))
         }
+
+        // Match rules: doubled and cut-short Matches hang on fewer Deals, and help for the last seat undoes a lead.
+        if (intOf(MatchRules.GOLDEN_DEAL, 0) > 0) out.add(MatchRules.GOLDEN_DEAL, title(MatchRules.GOLDEN_DEAL, MatchRules.GOLDEN_DEAL), BalanceDelta(luck = 1))
+        if (intOf(MatchRules.DEAL_LIMIT, 0) in 1..4) out.add(MatchRules.DEAL_LIMIT, title(MatchRules.DEAL_LIMIT, MatchRules.DEAL_LIMIT), BalanceDelta(luck = 1))
+        if (on(MatchRules.CATCH_UP)) out.add(MatchRules.CATCH_UP, title(MatchRules.CATCH_UP, MatchRules.CATCH_UP), BalanceDelta(luck = 1, strategy = -1))
+
+        // Seeing the kitty first is worth planning for; a card nobody has looked at is not.
+        if (on("openKitty")) out.add("openKitty", title("openKitty", "openKitty"), BalanceDelta(strategy = 1))
+        if (on("blindPlay")) out.add("blindPlay", title("blindPlay", "blindPlay"), BalanceDelta(luck = 1))
+        // Penalties that must be thrown leave no choice of when or on whom.
+        if (on("dumpPenalties")) out.add("dumpPenalties", title("dumpPenalties", "dumpPenalties"), BalanceDelta(strategy = -1))
 
         // Shorter matches leave more to a single lucky deal.
         if (has("cribbageTarget")) {

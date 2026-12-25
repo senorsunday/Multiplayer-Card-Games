@@ -6,7 +6,7 @@ Hidden table grids, memory peeks, blind swaps, and tight hand-exchange games cha
 
 ## Games
 
-[4 / 6 / 9-Card Golf](#4--6--9-card-golf) · [Cambio / Tamalou](#cambio--tamalou) · [31 (Scat / Blitz)](#31-scat--blitz) · [Cuckoo / Chase the Ace](#cuckoo--chase-the-ace) · [Memory Pairs (Shinkei-Suijaku)](#memory-pairs-shinkei-suijaku) · [Trash / Garbage (10-Card Flip Race)](#trash--garbage-10-card-flip-race) · [Six-Card Golf (2×3 Classic)](#six-card-golf-23-classic) · [Four-Card Peek & Swap](#four-card-peek--swap) · [Nine-Card Golf (3×3 Grid)](#nine-card-golf-33-grid) · [Knock Thirty-One (Three-Card Blitz)](#knock-thirty-one-three-card-blitz) · [Whisky Poker (5-Card Widow Commerce)](#whisky-poker-5-card-widow-commerce) · [51 / Wǔshíyī (Five-Card Suit Exchange)](#51--wǔshíyī-five-card-suit-exchange) · [Screw Your Neighbor (1-Card Swap Survival)](#screw-your-neighbor-1-card-swap-survival) · [Dam (Cameroonian 3-Quartet Exchange)](#dam-cameroonian-3-quartet-exchange)
+[4 / 6 / 9-Card Golf](#4--6--9-card-golf) · [Cambio / Tamalou](#cambio--tamalou) · [31 (Scat / Blitz)](#31-scat--blitz) · [Cuckoo / Chase the Ace](#cuckoo--chase-the-ace) · [Memory Pairs (Shinkei-Suijaku)](#memory-pairs-shinkei-suijaku) · [Trash / Garbage (10-Card Flip Race)](#trash--garbage-10-card-flip-race) · [Six-Card Golf (2×3 Classic)](#six-card-golf-23-classic) · [Four-Card Peek & Swap](#four-card-peek--swap) · [Nine-Card Golf (3×3 Grid)](#nine-card-golf-33-grid) · [Knock Thirty-One (Three-Card Blitz)](#knock-thirty-one-three-card-blitz) · [Whisky Poker (5-Card Widow Commerce)](#whisky-poker-5-card-widow-commerce) · [51 / Wǔshíyī (Five-Card Suit Exchange)](#51--wǔshíyī-five-card-suit-exchange) · [Screw Your Neighbor (1-Card Swap Survival)](#screw-your-neighbor-1-card-swap-survival) · [Dam (Cameroonian 3-Quartet Exchange)](#dam-cameroonian-3-quartet-exchange) · [Poker Squares](#poker-squares) · [Cribbage Squares](#cribbage-squares) · [Commerce](#commerce) · [My Ship Sails](#my-ship-sails) · [Stop the Bus](#stop-the-bus)
 
 ## 4 / 6 / 9-Card Golf
 
@@ -288,6 +288,8 @@ The first choice is the normal rule.
 | Grid Size | 52, 24, 36 | Face-down cards on the table. |
 | Match Colour Too | Off, On | Pairs must share colour as well as rank. |
 | Match Again | On, Off | Finding a pair earns another turn. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -629,6 +631,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 5, 3, 10 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -685,6 +690,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 5, 3, 10 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -796,6 +804,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 12, 3, 6 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -808,6 +819,295 @@ The first choice is the normal rule.
 - Like Ghanaian Spar and Kenyan Kadi, it shows how African players transformed the classic 52-card deck into fast, expressive regional traditions.
 
 Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present
+
+</details>
+
+## Poker Squares
+
+Everybody gets the same 25 cards, one at a time, and tries to build the best five by five square of poker hands.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–8, best with 2 or 4 | under 10 min | Easy | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Poker Patience, Poker Solitaire, Poker Square.
+
+**Goal.** Score the most with the ten poker hands in your rows and columns.
+
+**Setup.** One pack. Everybody has an empty square of five rows and five columns. The same 25 cards are called for all.
+
+**Your turn.** A card is called. Everybody puts it on a free place of their own square, where it stays. Then the next card is called, until all 25 places are full.
+
+> The 9 of Hearts is called. You have two Hearts in the second row and a Nine in the fourth column, so the place where they cross helps both lines.
+
+**Placed Is Placed.** A card can never be moved again, and every card belongs to one row and one column at the same time.
+
+> Four Hearts stand in a row. The fifth place waits for a Heart, but the column needs an Eight. The 8 of Hearts would be perfect.
+
+**Scoring.** Royal flush 100, straight flush 75, four of a kind 50, full house 25, flush 20, straight 15, three of a kind 10, two pairs 5, one pair 2. A house rule switches to the English values.
+
+> A flush, two pairs and three single pairs: 20, 10 and 6 make 36 points with the American values.
+
+**Tip.** Collect one suit in each row and equal ranks in the columns. Then most cards have a natural place.
+
+**Avoid these mistakes:**
+
+- Spreading cards evenly over the square and ending with ten half-finished hands.
+- Waiting for one perfect card in too many places.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 1, 3, 5 | Number of Deals in a Match. |
+| Line Values | American, English | American values follow the odds at the Poker table; English values follow how hard a line is to build in the grid. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**United States and Britain, Early 20th century.** Poker Squares began as a patience, also known as Poker Patience, and works just as well as a contest: everybody fills their own square with the same cards in the same order, so only the placing decides.
+
+- The American values follow how rare a hand is at the poker table. The English values reflect how hard it is to build in the square, which is why a straight beats a flush there.
+- Nobody can blame the cards: all players get exactly the same ones.
+
+Sources: [Poker squares](https://en.wikipedia.org/wiki/Poker_squares), Wikipedia contributors, Ongoing
+
+</details>
+
+## Cribbage Squares
+
+Sixteen cards, a four by four square and Cribbage scoring: every row and column is a hand, and the seventeenth card is the starter for all of them.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–8, best with 2 or 4 | under 10 min | Medium | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Cribbage Patience, Cribbage Solitaire.
+
+**Goal.** Score the most with the eight Cribbage hands in your rows and columns.
+
+**Setup.** One pack. Everybody has an empty square of four rows and four columns. Sixteen cards are called, and the seventeenth is the starter.
+
+**Your turn.** A card is called and everybody puts it on their own square, next to a card already there, corners included. When the square is full, the starter is turned up and counts in every line.
+
+> A Five is called. Two of your lines hold a Ten and a King, so the place where they cross makes a fifteen in both directions.
+
+**Cards Must Touch.** After the first card, every new one has to lie next to a card already in the square. Corners count as touching.
+
+> Your first card lies in the corner. The second can only go to one of the three places around it.
+
+**Scoring.** Each fifteen 2, a pair 2, three alike 6, four alike 12, runs a point a card, four cards of a suit 4 or 5 with the starter, the Jack of the starter's suit 1. If the starter is a Jack, everybody adds 2.
+
+> A row of 5, 5, 10 and Jack with a King as starter: six fifteens make 12 and the pair of Fives 2, 14 in all.
+
+**Tip.** Collect Fives and tens in crossing lines, and keep one line for a run.
+
+**Avoid these mistakes:**
+
+- Putting the first card in a corner, which leaves few places for the second.
+- Forgetting that a flush needs all four cards of a line.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 1, 3, 5 | Number of Deals in a Match. |
+| Cards Must Touch | On, Off | Every new card has to lie next to one already in the grid, corners included. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**United States and Britain, 20th century.** Cribbage Squares carries the show of Cribbage over to a square of sixteen cards. It is best known as a patience, and playing it side by side with the same cards makes it a contest.
+
+- Sixty-one points is considered a win when the game is played alone, after the length of a short Cribbage game.
+- The starter counts for all eight lines, so a single lucky card can be worth twenty points.
+
+Sources: [Cribbage Squares](https://en.wikipedia.org/wiki/Cribbage_Squares), Wikipedia contributors, Ongoing
+
+</details>
+
+## Commerce
+
+The Victorian trading game: swap cards with a growing row on the table until the second knock, and hope somebody else has the worst hand.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 3–10, best with 5 or 6 | 10–20 min | Easy | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+**Goal.** Never hold the worst of the three-card hands, and be the last one with a life.
+
+**Setup.** One pack, three cards each for 3 to 10 players, and three cards for the table, the widow. Before anybody looks, the dealer may swap the whole hand for the unseen widow.
+
+**Your turn.** On your turn swap one or two cards with the widow, swap all three once and be done, or knock. A card joins the widow every round. The deal ends with the second knock or when everybody has had as many turns as there are players.
+
+> You hold the 8 and 9 of Clubs and a King. The 10 of Clubs lies on the table: swap the King for it and you have a suited sequence.
+
+**All Three Only Once.** You may swap one or two cards as often as you like. Swapping all three at once ends your trading for this deal.
+
+> The widow shows three Queens after somebody gave one up. Take all three: you can't trade again, but you won't want to.
+
+**Scoring.** Three of a kind beats a suited sequence, a flush, a pair and the highest card total. The worst hand loses a life, and a player without lives gets one more chance.
+
+> The two weakest hands have no pair and count 23 and 19 points. The 19 loses a life.
+
+**Tip.** Watch what the player after you collects. The cards you put down are theirs to take.
+
+**Avoid these mistakes:**
+
+- Knocking with a bare pair when many players still have a turn.
+- Swapping all three cards in the first round without need.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Lives | 3, 2, 5 | How many losses each Player can take before being knocked out. |
+| One More Chance | On, Off | With no lives left you play on until you lose once more. |
+| Pairs Count | On, Off | A pair beats any hand counted by its points. |
+| Pounce | Off, On | With three of a kind you may take the fourth from the widow and win at once. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**France and England, 18th century, most popular in the 19th century.** Commerce came from France to England and was a favorite parlor game for a hundred years. Its idea of trading cards with a hand on the table lives on in Whisky Poker, Thirty-One and Stop the Bus.
+
+- In Jane Austen's Pride and Prejudice, Mrs Philips asks whether her nieces like Vingt-un better than Commerce.
+- Buying one more life after the last one was called "buying a horse".
+
+Sources: [Commerce (card game)](https://en.wikipedia.org/wiki/Commerce_(card_game)), Wikipedia contributors, Ongoing
+
+</details>
+
+## My Ship Sails
+
+The gentlest of passing games: collect seven cards of one suit before anybody else does.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 4–7, best with 4 or 5 | under 10 min | Easy | 4+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as My Ship Sails!.
+
+**Goal.** Be the first to hold seven cards of the same suit.
+
+**Setup.** One pack, seven cards each. The other cards are not used.
+
+**Your turn.** Everybody picks one card they don't need, and all cards move on to the left at the same time. Look at your new card and choose again.
+
+> You hold four Spades, two Hearts and a Club. The Club goes to your neighbor, and somebody's spare card comes to you.
+
+**Everybody Passes at Once.** All players choose a card, then all cards move one place to the left together. You never know what comes until you have let something go.
+
+> You have six Spades. Your neighbor on the right keeps sending Hearts, so somebody else must be holding your Spade.
+
+**Scoring.** The first complete hand wins the deal, and if two are complete at once the higher cards decide. Five won deals make a match.
+
+> You are the first with seven cards of one suit: one won deal. Five of them win the match.
+
+**Tip.** Notice which suit your right-hand neighbor never passes. That suit is hard to get.
+
+**Avoid these mistakes:**
+
+- Changing suits late in the deal.
+- Keeping high cards of another suit although only the suit counts.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Match Target | 5, 3, 10, 0 | Total score that ends the Match. 0 plays on until you stop. |
+| Pay for Missing Cards | Off, On | The others pay the winner a point for every card their longest suit is short of seven. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Britain and North America, 20th century.** My Ship Sails is a children's game from the family of Pig and Spoons. Everybody passes cards at the same time, and the cry "my ship sails!" ends the deal.
+
+- It needs no counting, no reading and no turns, which makes it one of the first games young children can win against adults.
+- A suit has thirteen cards, so only one ship of each suit can ever sail.
+
+Sources: [My ship sails](https://en.wikipedia.org/wiki/My_ship_sails), Wikipedia contributors, Ongoing
+
+</details>
+
+## Stop the Bus
+
+Pub favourite with three cards and three lives: improve your Brag hand and stop the bus before the others catch up.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–8, best with 4 or 5 | 10–20 min | Easy | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Bastard Brag, Stop the Bus Brag.
+
+**Goal.** Be the last player with a life by never holding the worst hand.
+
+**Setup.** One pack, three cards each and three lives. The rest is the stock, and its top card starts the discards.
+
+**Your turn.** Draw from the stock or take the discard, then throw one card away. Instead of drawing you may stop the bus: everybody else gets one more turn, then the hands are compared.
+
+> You hold the 5 and 6 of Hearts and a Queen, and the discard is the 7 of Hearts. Take it, throw the Queen, and you have a running flush.
+
+**Stopping the Bus.** At the start of your turn you may stop the bus instead of drawing. You keep your hand and everybody else has one more turn.
+
+> You hold a run after three rounds. Nobody seems to have much, so stop now, before they do.
+
+**Scoring.** Three of a kind is best (Threes on top), then a suited run, a run (Ace-2-3 on top), a flush, a pair and high card. The worst hand loses a life, and a player without lives gets one more chance.
+
+> The hands show a flush, a run, a pair of Kings and an Ace high. The Ace high loses a life.
+
+**Tip.** You don't need the best hand, only not the worst. With many players a good pair is often enough to stop.
+
+**Avoid these mistakes:**
+
+- Collecting for three of a kind while somebody else stops the bus.
+- Throwing away the card the next player has just been waiting for.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Lives | 3, 2, 5 | How many losses each Player can take before being knocked out. |
+| One More Chance | On, Off | With no lives left you play on until you lose once more. |
+| Three Cards on the Table | Off, On | Swap one card or all three with an open hand on the table instead of drawing (Bastard Brag). |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Britain, 20th century.** Stop the Bus combines the hands of British Brag with the draw and discard of rummy games. It is played in pubs, on school trips and, as the name suggests, on buses.
+
+- Three Threes are the best hand in the game, better than three Aces, as in Brag.
+- Players without lives are said to be on welfare or floating: they get one last chance.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/draw/stop_the_bus.html), John McLeod, 1995–present
 
 </details>
 

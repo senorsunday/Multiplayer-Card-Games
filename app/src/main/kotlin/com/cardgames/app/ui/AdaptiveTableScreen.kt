@@ -58,6 +58,7 @@ import com.cardgames.core.engine.ScoringHandInspection
 import com.cardgames.core.engine.ScoringHandInspector
 import com.cardgames.core.engine.TableEventPopup
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.*
 import com.cardgames.core.table.TableControls
@@ -75,6 +76,9 @@ import kotlinx.coroutines.delay
  *  - Optional Solo Coach Hint & Post-Match 'Play Another Game (Keep Room)' flow.
  *  - Same-Device Split-Table (2-player phones & 4-side tablets with tap-to-peek privacy).
  */
+/** Cards laid out in a grid (the square games) are smaller than a fanned hand, so all rows stay in view. */
+private const val GRID_CARD_SCALE = 0.62f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdaptiveTableScreen(
@@ -282,6 +286,7 @@ fun AdaptiveTableScreen(
         return
     }
 
+    val handColumns = remember(snapshot.preset.id) { GameRegistry.handColumns(snapshot.preset.id) }
     val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.handOrder, snapshot.faceDownHandIndices) {
         snapshot.arrangedHand(sortByRank)
     }
@@ -1764,13 +1769,58 @@ fun AdaptiveTableScreen(
                             }
                         }
                     }
+                    val handCard: @Composable (Int, Card, Float) -> Unit = { idx, card, scale ->
+                        val isFaceDown = idx in snapshot.faceDownHandIndices
+                        val isLegal = snapshot.canPlayCardsNow &&
+                            (snapshot.legalCardIds.isEmpty() || card.id in snapshot.legalCardIds)
+                        ProceduralCardView(
+                            card = card,
+                            skin = skin,
+                            learnerOverlay = learnerOverlay,
+                            selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
+                            highlightedLegal = isLegal,
+                            // A card laid into a square stays easy to read.
+                            dimUnplayable = handColumns == null,
+                            faceDown = isFaceDown,
+                            width = LocalCardSize.current.width * scale,
+                            height = LocalCardSize.current.height * scale,
+                            onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.cardPick.allows(1)) {
+                                {
+                                    if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                    onPlaySeatCard(snapshot.viewingSeatIndex, card)
+                                }
+                            } else null,
+                            onClick = {
+                                if (isLegal) {
+                                    onToggleCardSelection(card)
+                                } else {
+                                    val hint = snapshot.cardPlayDisabledHint
+                                        ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                    onExplainIllegalCard(hint)
+                                }
+                            },
+                            onExplainNotPlayable = {
+                                onExplainIllegalCard(
+                                    snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                )
+                            }
+                        )
+                    }
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         // Centred when the whole hand fits, as it does on tablets and desktops.
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
                     ) {
-                        if (controls.playsByRank && snapshot.faceDownHandIndices.isEmpty()) {
+                        if (handColumns != null) {
+                            // Cards that keep their places: every item is one column of the grid.
+                            items(handColumns, key = { "column-$it" }) { column ->
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    for (idx in column until sortedHand.size step handColumns) handCard(idx, sortedHand[idx], GRID_CARD_SCALE)
+                                }
+                            }
+                        } else if (controls.playsByRank && snapshot.faceDownHandIndices.isEmpty()) {
                             items(rankStacks(sortedHand), key = { "rank-${it.first().rank}" }) { stack ->
                                 val isLegal = snapshot.canPlayCardsNow &&
                                     (snapshot.legalCardIds.isEmpty() || stack.first().id in snapshot.legalCardIds)
@@ -1799,40 +1849,7 @@ fun AdaptiveTableScreen(
                                 )
                             }
                         } else {
-                            itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card ->
-                                val isFaceDown = idx in snapshot.faceDownHandIndices
-                                val isLegal = snapshot.canPlayCardsNow &&
-                                    (snapshot.legalCardIds.isEmpty() || card.id in snapshot.legalCardIds)
-                                ProceduralCardView(
-                                    card = card,
-                                    skin = skin,
-                                    learnerOverlay = learnerOverlay,
-                                    selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
-                                    highlightedLegal = isLegal,
-                                    faceDown = isFaceDown,
-                                    onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.cardPick.allows(1)) {
-                                        {
-                                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                                            onPlaySeatCard(snapshot.viewingSeatIndex, card)
-                                        }
-                                    } else null,
-                                    onClick = {
-                                        if (isLegal) {
-                                            onToggleCardSelection(card)
-                                        } else {
-                                            val hint = snapshot.cardPlayDisabledHint
-                                                ?: GameplayLocalization.hint("cardCannotPlay", loc)
-                                            onExplainIllegalCard(hint)
-                                        }
-                                    },
-                                    onExplainNotPlayable = {
-                                        onExplainIllegalCard(
-                                            snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
-                                        )
-                                    }
-                                )
-                            }
+                            itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card -> handCard(idx, card, 1f) }
                         }
                     }
                 }

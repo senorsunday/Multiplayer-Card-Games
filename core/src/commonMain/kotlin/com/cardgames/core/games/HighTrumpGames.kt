@@ -192,7 +192,7 @@ class SchafkopfGame(s: GameSetup) : CourtTrumpGame(s) {
     init { dealAll(s.deck.toMutableList()); turn = nextSeat(dealer) }
 
     private fun kind(id: String) = id.substringBefore('-')
-    private fun trumpIn(c: Card, g: String) = when (kind(g)) { "WENZ" -> c.rank == 11; "SOLO" -> c.rank in 11..12 || c.suit == g.substringAfter('-'); else -> c.rank in 11..12 || c.suit == "HEARTS" }
+    private fun trumpIn(c: Card, g: String) = when (kind(g)) { "WENZ" -> c.rank == 11; "GEIER" -> c.rank == 12; "SOLO" -> c.rank in 11..12 || c.suit == g.substringAfter('-'); else -> c.rank in 11..12 || c.suit == "HEARTS" }
     private fun strength(c: Card, g: String) = when { !trumpIn(c, g) || c.rank !in 11..12 -> if (c.rank in 11..12) c.rank else tenHigh(c); c.rank == 12 -> 50 + suitOrder.getValue(c.suit); else -> 40 + suitOrder.getValue(c.suit) }
     private fun tr(c: Card) = trumpIn(c, bid.ifEmpty { "RUF" })
     override fun suitOf(c: Card) = if (tr(c)) "TRUMP" else c.suit
@@ -202,9 +202,9 @@ class SchafkopfGame(s: GameSetup) : CourtTrumpGame(s) {
     /** Suits whose Ace may be called: not held, with at least one plain card of the suit. */
     private fun callable(x: Int) = listOf("SPADES", "CLUBS", "DIAMONDS").filter { su -> hands[x].none { it.suit == su && it.rank == 14 } && hands[x].any { it.suit == su && it.rank !in 11..12 } }
     override val oneRound get() = true
-    private fun level(id: String) = when (kind(id)) { "RUF" -> 1; "WENZ" -> 2; "SOLO" -> 3; else -> 0 }
-    override fun raises(seat: Int) = callable(seat).map { "RUF-$it" }.filter { level(bid) < 1 } + (if (level(bid) < 2) listOf("WENZ-X") else emptyList()) + if (level(bid) < 3) plainSuits.map { "SOLO-$it" } else emptyList()
-    override fun bidName(id: String): Msg = when (kind(id)) { "RUF" -> Msg("callsAce", SuitRef(id.substringAfter('-'))); "WENZ" -> Msg("wenz"); else -> Msg("suitSolo", SuitRef(id.substringAfter('-'))) }
+    private fun level(id: String) = when (kind(id)) { "RUF" -> 1; "WENZ", "GEIER" -> 2; "SOLO" -> 3; else -> 0 }
+    override fun raises(seat: Int) = callable(seat).map { "RUF-$it" }.filter { level(bid) < 1 } + (if (level(bid) < 2) listOf("WENZ-X") + (if (rule("geierAllowed", false)) listOf("GEIER-X") else emptyList()) else emptyList()) + if (level(bid) < 3) plainSuits.map { "SOLO-$it" } else emptyList()
+    override fun bidName(id: String): Msg = when (kind(id)) { "RUF" -> Msg("callsAce", SuitRef(id.substringAfter('-'))); "WENZ" -> Msg("wenz"); "GEIER" -> Msg("geier"); else -> Msg("suitSolo", SuitRef(id.substringAfter('-'))) }
     override fun auctionWon() {
         if (kind(bid) == "RUF") { called = bid.substringAfter('-'); pal = hands.indexOfFirst { h -> h.any { it.suit == called && it.rank == 14 } } }
         start = hands[man] + if (pal >= 0) hands[pal] else emptyList()
@@ -237,7 +237,7 @@ class SchafkopfGame(s: GameSetup) : CourtTrumpGame(s) {
         // Unbroken top trumps held by or missing from the declarer's side.
         val top = s.deck.filter { tr(it) }.sortedByDescending { power(it) }
         val run = top.takeWhile { (it in start) == (top[0] in start) }.size
-        val least = if (kind(bid) == "WENZ") 2 else 3
+        val least = if (level(bid) == 2) 2 else 3
         var v = if (pal >= 0) 1 else 5
         if (run >= least) v += run
         if (low <= (if (made) 29 else 30)) v++
@@ -260,7 +260,7 @@ class SchafkopfGame(s: GameSetup) : CourtTrumpGame(s) {
         fun est(g: String): Double { val t = h.filter { trumpIn(it, g) }; return t.sumOf { 1.0 + (if (it.rank == 12) 0.7 else if (it.rank == 11) (if (kind(g) == "WENZ") 1.6 else 0.35) else 0.0) } + h.count { !trumpIn(it, g) && it.rank == 14 } * (if (kind(g) == "WENZ") 1.4 else 0.9) }
         return when (opt.id.substringBefore(':')) {
             "PASS" -> 0.0
-            "BID" -> opt.id.substringAfter(':').let { b -> when (kind(b)) { "RUF" -> est(b) - 5.6 - h.count { it.suit == b.substringAfter('-') } * 0.2; "WENZ" -> est(b) - 7.6; else -> est(b) - 9.3 } }
+            "BID" -> opt.id.substringAfter(':').let { b -> when (kind(b)) { "RUF" -> est(b) - 5.6 - h.count { it.suit == b.substringAfter('-') } * 0.2; "WENZ", "GEIER" -> est(b) - 7.6; else -> est(b) - 9.3 } }
             else -> super.value(seat, opt, rng)
         }
     }
@@ -372,14 +372,21 @@ class DoppelkopfGame(s: GameSetup) : CourtTrumpGame(s) {
     private val extras = IntArray(2)
     private var last = -1
 
-    init { dealAll(s.deck.toMutableList()); stage = "ASK"; turn = nextSeat(dealer); for (x in 0..3) re[x] = hands[x].any { old(it) } }
+    private val nines = !rule("withoutNines", false)
+    private val full = if (nines) 12 else 10
+    private val pigs: Boolean
+
+    init { dealAll(s.deck.filter { nines || it.rank != 9 }.toMutableList()); pigs = rule("piglets", false) && hands.any { h -> h.count { fox(it) } == 2 }; stage = "ASK"; turn = nextSeat(dealer); for (x in 0..3) re[x] = hands[x].any { old(it) } }
 
     private fun old(c: Card) = c.suit == "CLUBS" && c.rank == 12
+    private fun fox(c: Card) = c.suit == "DIAMONDS" && c.rank == 14
+    /** Both Aces of Diamonds in one hand rank above everything, except in a solo. */
+    private fun pig(c: Card) = pigs && !solo && fox(c)
     private fun dulle(c: Card) = c.suit == "HEARTS" && c.rank == 10 && game != "QUEENS" && game != "JACKS" && game != "ACES"
     private fun tr(c: Card) = when (game) { "QUEENS" -> c.rank == 12; "JACKS" -> c.rank == 11; "ACES" -> false; else -> c.rank in 11..12 || dulle(c) || c.suit == (if (game in plainSuits) game else "DIAMONDS") }
     override fun suitOf(c: Card) = if (tr(c)) "TRUMP" else c.suit
-    override fun power(c: Card) = if (!tr(c)) tenHigh(c) else when { dulle(c) -> 60; c.rank == 12 -> 50 + suitOrder.getValue(c.suit); c.rank == 11 -> 40 + suitOrder.getValue(c.suit); else -> tenHigh(c) }
-    override fun beats(c: Card, best: Card) = if (suitOf(c) == suitOf(best)) power(c) > power(best) else tr(c)
+    override fun power(c: Card) = if (!tr(c)) tenHigh(c) else when { pig(c) -> 70; dulle(c) -> 60; c.rank == 12 -> 50 + suitOrder.getValue(c.suit); c.rank == 11 -> 40 + suitOrder.getValue(c.suit); else -> tenHigh(c) }
+    override fun beats(c: Card, best: Card) = if (suitOf(c) == suitOf(best)) power(c) > power(best) || dulle(c) && dulle(best) && rule("secondTenWins", false) else tr(c)
     override fun bidName(id: String) = Msg("noBidYet")
     override fun auctionWon() = Unit
     private val solo get() = game != "NORMAL" && game != "WEDDING"
@@ -397,7 +404,7 @@ class DoppelkopfGame(s: GameSetup) : CourtTrumpGame(s) {
         val t = team(x)
         if (waiting) return emptyList()
         val next = said[t] + 1
-        if (next > 5 || hands[x].size < 12 - next) return emptyList()
+        if (next > 5 || hands[x].size < full - next) return emptyList()
         return listOf(Opt("SAY:$next", if (next == 1) Msg(if (t == 0) "sayRe" else "sayKontra") else if (next == 5) Msg("sayBlack") else Msg("sayUnder", 150 - next * 30)))
     }
 
@@ -432,7 +439,7 @@ class DoppelkopfGame(s: GameSetup) : CourtTrumpGame(s) {
         if (!solo) {
             val t = team(winner)
             if (cards.sumOf { pip(it.second) } >= 40) { extras[t]++; log("makesDoppelkopf", SeatRef(winner)) }
-            for ((x, c) in cards) if (c.suit == "DIAMONDS" && c.rank == 14 && team(x) != t) { extras[t]++; log("catchesFox", SeatRef(winner), SeatRef(x)) }
+            for ((x, c) in cards) if (fox(c) && !pigs && team(x) != t) { extras[t]++; log("catchesFox", SeatRef(winner), SeatRef(x)) }
             if (hands.all { it.isEmpty() } && cards.first { it.first == winner }.second.let { it.suit == "CLUBS" && it.rank == 11 }) { extras[t]++; log("charlieWins", SeatRef(winner)) }
         }
         if (hands.any { it.isNotEmpty() }) return
@@ -497,7 +504,7 @@ class FrenchTarotGame(s: GameSetup) : AuctionGame(s) {
     override fun pip(c: Card) = if (oudler(c)) 9 else if (c.suit == "TRUMP") 1 else when (c.rank) { 14 -> 9; 13 -> 7; 12 -> 5; 11 -> 3; else -> 1 }
     override val oneRound get() = true
     private val names = listOf("", "petite", "garde", "gardeSans", "gardeContre")
-    override fun raises(seat: Int) = (((bid.toIntOrNull() ?: 0) + 1)..4).map { "$it" }
+    override fun raises(seat: Int) = (maxOf((bid.toIntOrNull() ?: 0) + 1, if (rule("petiteAllowed", true)) 1 else 2)..4).map { "$it" }
     override fun bidName(id: String) = Msg(names[id.toInt()])
     override fun closes(id: String) = id == "4"
     private val times get() = when (bid) { "1" -> 1; "2" -> 2; "3" -> 4; else -> 6 }
@@ -536,7 +543,7 @@ class FrenchTarotGame(s: GameSetup) : AuctionGame(s) {
         "BID" -> bidOptions(seat)
         "KING" -> { val r = (14 downTo 11).first { k -> hands[seat].count { it.rank == k && it.suit != "TRUMP" } < 4 }; s.deck.filter { it.rank == r && it.suit != "TRUMP" && !fool(it) }.map { Opt("KING:${it.id}", Msg("friendIs", it)) } }
         "BURY" -> listOf(buryOpt(buryPlan(seat), true))
-        else -> cardOpts(seat) + if (tricksPlayed == 0 && !shown && handfulSize(seat) > 0) listOf(Opt("HANDFUL", Msg("showHandful", 10 + 10 * handfulSize(seat)))) else emptyList()
+        else -> cardOpts(seat) + if (tricksPlayed == 0 && !shown && rule("handfulBonus", true) && handfulSize(seat) > 0) listOf(Opt("HANDFUL", Msg("showHandful", 10 + 10 * handfulSize(seat)))) else emptyList()
     }
 
     override fun apply(seat: Int, opt: Opt) {
@@ -590,7 +597,7 @@ class FrenchTarotGame(s: GameSetup) : AuctionGame(s) {
         val q = h.count { oudler(it) } * 7.0 + t.size * 1.7 + t.count { it.rank >= 15 } * 1.5 + h.count { !oudler(it) && it.suit != "TRUMP" && it.rank == 14 } * 4 + h.count { it.suit != "TRUMP" && it.rank == 13 } * 1.8 - when (n) { 3 -> 33; 4 -> 27; else -> 22 }
         return when (opt.id.substringBefore(':')) {
             "PASS" -> 0.0
-            "BID" -> when (opt.id.substringAfter(':')) { "1" -> q.coerceAtMost(6.0); "2" -> q - 7; "3" -> (q - 24) * 1.4; else -> (q - 34) * 1.6 }
+            "BID" -> when (opt.id.substringAfter(':')) { "1" -> q.coerceAtMost(6.0); "2" -> q - (if (rule("petiteAllowed", true)) 7.0 else 1.5); "3" -> (q - 24) * 1.4; else -> (q - 34) * 1.6 }
             "KING" -> { val c = s.deck.first { "${it.id}" == opt.id.substringAfter(':') }; if (c in h) -5.0 else 5.0 - h.count { it.suit == c.suit } }
             "HANDFUL" -> if (t.count { it.rank > 14 } >= 4) 20.0 else -20.0
             "CARD" -> { val c = opt.cards.single(); if (fool(c)) (if (h.size <= 3) 6.0 else if (trick.isEmpty()) -9.0 else if (trick.sumOf { pip(it.second) } > 8) 2.5 else 0.2) else if (oudler(c) && c.rank == 1) rate(seat, c) - 6 else rate(seat, c) }
@@ -659,7 +666,7 @@ class KonigrufenGame(s: GameSetup) : AuctionGame(s) {
         val at = bid.toIntOrNull() ?: -1
         // Rufer, Trischaken and Sechserdreier are only for the eldest hand when everybody else has passed.
         val from = if (seat == eldest && man < 0) 0 else 3
-        return ladder.indices.filter { it > at && it >= from && (ladder[it].id != "besserrufer" || hands[seat].any { c -> c.suit == "TRUMP" && c.rank <= 4 }) }.map { "$it" }
+        return ladder.indices.filter { it > at && it >= from && (ladder[it].kind != 'T' || rule("trischakenAllowed", true)) && (ladder[it].id != "besserrufer" || hands[seat].any { c -> c.suit == "TRUMP" && c.rank <= 4 }) }.map { "$it" }
     }
     override fun canPass(seat: Int) = !(seat == eldest && man < 0)
     override fun bidName(id: String) = Msg(ladder[id.toInt()].id)
@@ -1291,11 +1298,12 @@ class CrownGame(s: GameSetup) : AuctionGame(s) {
 
 internal val highTrumpGames: Map<String, GameSpec> = mapOf(
     "skat" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(0, 0, 250, 500))) { SkatGame(it) },
-    "schafkopf" to GameSpec(drops = staleTrickKeys) { SchafkopfGame(it) },
+    "schafkopf" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("geierAllowed", false, "Geier", "Adds the Geier, a solo in which only the four Obers are trumps. It ranks with the Wenz."))) { SchafkopfGame(it) },
     "sheepshead" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.pick("sheepsheadPartner", "JACK", listOf("JACK", "ACE"), "Partner", "Jack: whoever holds the Jack of Diamonds is the picker's partner. Ace: the picker calls an Ace."))) { SheepsheadGame(it) },
-    "doppelkopf" to GameSpec(drops = staleTrickKeys) { DoppelkopfGame(it) },
-    "french-tarot" to GameSpec(drops = staleTrickKeys) { FrenchTarotGame(it) },
-    "konigrufen-tarock" to GameSpec(drops = staleTrickKeys) { KonigrufenGame(it) },
+    "doppelkopf" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("withoutNines", false, "Without Nines", "The Nines are left out, so everybody holds ten cards."),
+        GameRules.flag("secondTenWins", false, "Second Ten Beats the First", "When both Tens of Hearts fall in one trick, the second one wins it."), GameRules.flag("piglets", false, "Piglets", "Whoever is dealt both Aces of Diamonds holds the two highest trumps."))) { DoppelkopfGame(it) },
+    "french-tarot" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("petiteAllowed", true, "Petite", "The lowest contract may be bid. Off: the bidding starts at Garde."), GameRules.flag("handfulBonus", true, "Handfuls", "A Player with many trumps may show them for a bonus."))) { FrenchTarotGame(it) },
+    "konigrufen-tarock" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("trischakenAllowed", true, "Trischaken", "The eldest hand may choose Trischaken, where everybody plays alone and avoids points."))) { KonigrufenGame(it) },
     "ulti" to GameSpec(drops = staleTrickKeys) { UltiGame(it) },
     "pinochle" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(1500, 1000, 1500, 0), GameRules.pick("cardsPassed", 0, listOf(0, 3, 4), "Cards Passed", "Cards the bidder and the partner exchange once trumps are named."))) { PinochleGame(it, false) },
     "double-deck-pinochle" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(500, 250, 500, 0), GameRules.pick("cardsPassed", 4, listOf(0, 3, 4), "Cards Passed", "Cards the bidder and the partner exchange once trumps are named."))) { PinochleGame(it, true) },

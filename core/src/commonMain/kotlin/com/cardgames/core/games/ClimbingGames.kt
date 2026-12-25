@@ -792,7 +792,7 @@ class GuanDanGame(s: GameSetup) : ClimbGame(s) {
     init {
         dealFrom(s.deck.toMutableList(), 27)
         turn = nextSeat(dealer)
-        if (last != null) {
+        if (last != null && !rule("tribute", true)) turn = last[3] else if (last != null) {
             val double = last[0] % 2 == last[1] % 2
             val owe = if (double) listOf(last[2], last[3]) else listOf(last[3])
             if (owe.sumOf { x -> hands[x].count { it.suit == "JOKER" && red(it) } } == 2) { log("resistsTribute", owe.map { SeatRef(it) }); turn = last[0] } else { givers += owe; stage = "TRIBUTE"; turn = owe[0] }
@@ -874,8 +874,9 @@ class GuanDanGame(s: GameSetup) : ClimbGame(s) {
         for (x in 0..3) if (x % 2 == w) points[x] = up
         log("levelUp", teams[w].map { SeatRef(it) }, up)
         // Playing its own Aces a side wins the Match, unless the partner came in last.
-        if (host == w && level == 14 && mate < 3) champion = outs[0]
-        levels[w] = minOf(levels[w] + up, 14)
+        val end = rule("finalLevel", 14)
+        if (host == w && level == end && mate < 3) champion = outs[0]
+        levels[w] = minOf(levels[w] + up, end)
         over = true
         return true
     }
@@ -916,5 +917,5 @@ internal val climbingGames: Map<String, GameSpec> = mapOf(
     "scum-warlords" to GameSpec(packs = deckFor(7), drops = climbKeys, houseRules = listOf(GameRules.flag("fourOfAKindClearsPile", true, "Four Clear The Pile", "Whoever completes four of a rank clears the pile and leads."),
         GameRules.flag("matchRankSkipsNext", true, "Matching Skips", "Playing the same rank as the last play is allowed and skips the next Player."), taxRule, GameRules.target(11, 0, 5, 11, 21))) { RankClimbGame(it, RankClimbGame.Kind.WARLORDS) },
     "four-seasons-climbing" to GameSpec(drops = climbKeys, houseRules = listOf(GameRules.target(1000, 500, 1000))) { FourSeasonsGame(it) },
-    "guan-dan" to GameSpec(packs = { _, _ -> 2 }, drops = climbKeys) { GuanDanGame(it) }
+    "guan-dan" to GameSpec(packs = { _, _ -> 2 }, drops = climbKeys, houseRules = listOf(GameRules.pick("finalLevel", 14, listOf(8, 10, 14), "Final Level", "The level a side has to beat to win the Match. 14 stands for the Ace."), GameRules.flag("tribute", true, "Tribute", "The last Player of the previous Deal gives the best card to the first and gets a low one back."))) { GuanDanGame(it) }
 )

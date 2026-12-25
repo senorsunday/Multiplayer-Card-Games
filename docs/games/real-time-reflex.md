@@ -6,7 +6,7 @@ Fast-action simultaneous slapping and racing games supporting Same-Device Split-
 
 ## Games
 
-[Egyptian Ratscrew](#egyptian-ratscrew) · [Speed / Spit](#speed--spit) · [Nertz / Racing Patience](#nertz--racing-patience) · [Spoons / Pig](#spoons--pig) · [Commodity Exchange (Trading Floor)](#commodity-exchange-trading-floor) · [Snap](#snap) · [Lightning Deck Race (4-Color Blitz)](#lightning-deck-race-4-color-blitz) · [Slapjack](#slapjack) · [California Speed](#california-speed) · [Four-of-a-Kind Dash (Secret Agent)](#four-of-a-kind-dash-secret-agent) · [Spit (2-Player Tableau Speed)](#spit-2-player-tableau-speed) · [Pig (Silent Quartet Party Race)](#pig-silent-quartet-party-race) · [Racing Demon (British Nertz)](#racing-demon-british-nertz) · [Beggar-My-Neighbor (Strip Jack Naked)](#beggar-my-neighbor-strip-jack-naked) · [War (Classic & Quadruple War)](#war-classic--quadruple-war) · [Spy Swap (6-Packet Quartet Race)](#spy-swap-6-packet-quartet-race) · [Rang Milanti (Bengali Suit-Match Flip)](#rang-milanti-bengali-suit-match-flip) · [Money / Floos (Arab Bank-Card Capture)](#money--floos-arab-bank-card-capture) · [Pianytsia (Ukrainian 36-Card Six-Beats-Ace War)](#pianytsia-ukrainian-36-card-six-beats-ace-war)
+[Egyptian Ratscrew](#egyptian-ratscrew) · [Speed / Spit](#speed--spit) · [Nertz / Racing Patience](#nertz--racing-patience) · [Spoons / Pig](#spoons--pig) · [Commodity Exchange (Trading Floor)](#commodity-exchange-trading-floor) · [Snap](#snap) · [Lightning Deck Race (4-Color Blitz)](#lightning-deck-race-4-color-blitz) · [Slapjack](#slapjack) · [California Speed](#california-speed) · [Four-of-a-Kind Dash (Secret Agent)](#four-of-a-kind-dash-secret-agent) · [Spit (2-Player Tableau Speed)](#spit-2-player-tableau-speed) · [Pig (Silent Quartet Party Race)](#pig-silent-quartet-party-race) · [Racing Demon (British Nertz)](#racing-demon-british-nertz) · [Beggar-My-Neighbor (Strip Jack Naked)](#beggar-my-neighbor-strip-jack-naked) · [War (Classic & Quadruple War)](#war-classic--quadruple-war) · [Spy Swap (6-Packet Quartet Race)](#spy-swap-6-packet-quartet-race) · [Rang Milanti (Bengali Suit-Match Flip)](#rang-milanti-bengali-suit-match-flip) · [Money / Floos (Arab Bank-Card Capture)](#money--floos-arab-bank-card-capture) · [Pianytsia (Ukrainian 36-Card Six-Beats-Ace War)](#pianytsia-ukrainian-36-card-six-beats-ace-war) · [Irish Snap](#irish-snap)
 
 ## Egyptian Ratscrew
 
@@ -169,6 +169,10 @@ The first choice is the normal rule.
 | Stock Flip | 3, 1 | Cards turned over from the stock at a time. |
 | Call To Stop | On, Off | The race goes on until the Player with an empty pile calls it. Off: it stops at once. |
 | Match Target | 100, 50, 200 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -283,6 +287,10 @@ The first choice is the normal rule.
 | Largest Trade | 4, 3 | Most cards that can change hands in one trade. |
 | Bull And Bear | Off, On | Adds a wild Bull and a Bear nobody can win with. Being caught with either costs 20. |
 | Match Target | 500, 300, 1000 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -400,6 +408,10 @@ The first choice is the normal rule.
 | Blitz Pile | 10, 8, 13 | Cards in the pile each Player races to clear. |
 | Stock Flip | 3, 1 | Cards turned over from the stock at a time. |
 | Match Target | 75, 50, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -729,6 +741,10 @@ The first choice is the normal rule.
 | Demon Pile | 13, 10 | Cards in the pile each Player races to clear. |
 | Stock Flip | 3, 1 | Cards turned over from the stock at a time. |
 | Match Target | 100, 50, 200 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -1081,6 +1097,62 @@ The first choice is the normal rule.
 - Despite its cheeky traditional name, Pianytsia is universally a wholesome children's and grandparent-and-grandchild kitchen-table game across Ukraine.
 
 Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present; [The Penguin Book of Card Games](https://www.parlettgames.uk/books/), David Parlett (Penguin Books), 2008
+
+</details>
+
+## Irish Snap
+
+Flip and count: when the card matches the number called, every hand comes down, and the last one takes the pile.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–8, best with 4 or 6 | under 10 min | Easy | 6+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Counting Snap.
+
+**Goal.** Don't be the last player who still has cards.
+
+**Setup.** One pack dealt out face down, as evenly as possible. Nobody looks at their cards.
+
+**Your turn.** In turn, flip your top card and call the next number: Ace, 2, 3 and so on to King, then Ace again. If card and call agree, everybody slaps the pile.
+
+> The player before you said Six. You flip your card and call Seven, and it is the 7 of Clubs: everybody slaps.
+
+**The Count Never Stops.** The numbers run from Ace to King and start again, whatever cards appear. After somebody has taken the pile, the count begins again at Ace.
+
+> The count is at Jack and a Jack appears. The last of five hands takes 24 cards.
+
+**Scoring.** The last hand down takes the pile, and so does a player who slaps for nothing. The count starts again at Ace. Whoever ends up as the only one with cards loses. In longer matches every loss costs a point.
+
+> You are the only one with cards left: you lose the deal.
+
+**Tip.** Watch the card and not the player, and say the next number in your head.
+
+**Avoid these mistakes:**
+
+- Slapping because the card repeats the one before it, as in other Snap games.
+- Relaxing after your last card has gone.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Match Target | 1, 3, 5, 0 | Total score that ends the Match. 0 plays on until you stop. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Britain and Ireland, 20th century.** Irish Snap takes the slap from Snap and Slapjack and adds a count that everybody says aloud. The eye sees one card while the ear hears another, and that is where the mistakes come from.
+
+- It is one of the few card games in which looking away from the cards can help.
+- Players without cards are not safe: they still have to slap in time.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/war/slapjack.html), John McLeod, 1995–present
 
 </details>
 

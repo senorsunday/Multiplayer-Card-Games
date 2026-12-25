@@ -153,7 +153,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
     override fun inPlay(seat: Int) = seat !in s.sittingOut && !bust[seat] && !(style.knockout && goal > 0 && s.scores[seat] > goal)
 
     init {
-        dealFrom(stock, style.hand((0 until n).count { inPlay(it) }))
+        dealFrom(stock, rule("initialHandSize", 0).takeIf { it > 0 } ?: style.hand((0 until n).count { inPlay(it) }))
         if (kind == MatchKind.MATATU) cutter = stock.first { it.rank != 7 }.also { stock.remove(it) }
         // The first card up is always a plain one.
         val first = stock.lastOrNull { plain(it) } ?: stock.last()
@@ -527,14 +527,16 @@ private val stackRule = GameRules.flag("stackDrawPenalties", true, "Stack Draw P
 private val untilRule = GameRules.flag("drawUntilPlayable", true, "Draw Until Playable", "Keep drawing until a card fits. Off: draw one card.")
 private val oneRule = GameRules.flag("drawUntilPlayable", false, "Draw Until Playable", "Keep drawing until a card fits. Off: draw one card.")
 
+private val handRule = GameRules.pick("initialHandSize", 0, listOf(0, 5, 7, 9), "Cards Dealt", "Cards each Player starts with. 0 deals the usual number.")
+
 private val oldKeys = setOf("mode", "wildRank", "twosDrawTwo", "stackDrawPenalties", "initialHandSize", "jacksSkip", "queensReverse", "sevensDrawTwo", "eightsSkip", "fivesDrawThree", "threesDrawThree",
     "jokersDrawFive", "eightsPlayAgain", "ninesSkip", "acesReverse", "foursSkipTurn", "jacksDemandRank", "cutterTrumpEnabled", "acesSkip", "tensReverse", "hollywoodThreeColumnScoring", "jokersAttack",
     "threeShieldsAttack", "kingPlaysAgain", "deckCopies", "exactDuplicateMatch", "sixMustBeCovered", "kingOfSpadesDrawFour", "exact101ResetsZero")
 
 private fun matching(kind: MatchKind, vararg rules: HouseRuleSpec): GameSpec = GameSpec(
     packs = { r, n -> r.deckSystemId.let { d -> if (d == "french-52") 52 else if (d == "french-54-jokers" || d == "five-symbol-54") 54 else if (d == "stripped-32") 32 else if (d == "stripped-36") 36 else if (d == "latin-40") 40 else 108 }
-        .let { size -> (n * 7 + size / 3 + size - 1) / size } },
-    drops = oldKeys, houseRules = rules.toList()) { MatchGame(it, kind) }
+        .let { size -> (n * maxOf(7, r.intRule("initialHandSize", 0)) + size / 3 + size - 1) / size } },
+    drops = oldKeys, houseRules = rules.toList() + if (kind == MatchKind.WHOT) handRule.copy(allowedValues = listOf("0", "4", "7")) else handRule) { MatchGame(it, kind) }
 
 internal val matchingGames: Map<String, GameSpec> = mapOf(
     "crazy-eights" to matching(MatchKind.EIGHTS, untilRule, GameRules.flag("twosDrawTwo", false, "Twos Draw Two", "A Two makes the next Player pick up two cards."),
@@ -552,10 +554,10 @@ internal val matchingGames: Map<String, GameSpec> = mapOf(
     "kenyan-kadi" to matching(MatchKind.KADI, stackRule, GameRules.target(3, 1, 3, 5)),
     "agonia-greek" to matching(MatchKind.AGONIA, stackRule, oneRule, GameRules.target(50, 50, 100)),
     "macau-polish" to matching(MatchKind.MACAU, stackRule, GameRules.target(3, 1, 3, 5)),
-    "matatu-uganda" to matching(MatchKind.MATATU, stackRule, GameRules.pick("cutLimit", 25, listOf(25, 50, 500), "Cutting Limit", "The Seven of the cutter suit only ends the round if at most this many points are left in the hand that plays it."), GameRules.target(200, 100, 200, 500)),
-    "inter-cameroon" to matching(MatchKind.INTER, stackRule, GameRules.pick("matchTarget", 151, listOf(101, 151, 201), "Knockout Score", "A Player who goes over this is out; the last one left wins.")),
-    "tuta-moroccan" to matching(MatchKind.TUTI, stackRule, GameRules.target(5, 1, 3, 5, 10)),
-    "chahar-barg-persian" to matching(MatchKind.CHAHAR, stackRule, GameRules.target(5, 1, 3, 5, 10)),
+    "matatu-uganda" to matching(MatchKind.MATATU, stackRule, oneRule, GameRules.pick("cutLimit", 25, listOf(25, 50, 500), "Cutting Limit", "The Seven of the cutter suit only ends the round if at most this many points are left in the hand that plays it."), GameRules.target(200, 100, 200, 500)),
+    "inter-cameroon" to matching(MatchKind.INTER, stackRule, oneRule, GameRules.pick("matchTarget", 151, listOf(101, 151, 201), "Knockout Score", "A Player who goes over this is out; the last one left wins.")),
+    "tuta-moroccan" to matching(MatchKind.TUTI, stackRule, oneRule, GameRules.target(5, 1, 3, 5, 10)),
+    "chahar-barg-persian" to matching(MatchKind.CHAHAR, stackRule, oneRule, GameRules.target(5, 1, 3, 5, 10)),
     "one-card-korean" to matching(MatchKind.ONE_CARD, stackRule, GameRules.target(3, 1, 3, 5)),
     "sto-odyn-bridge" to matching(MatchKind.BRIDGE, stackRule.copy(defaultValue = "false"), GameRules.flag("bridgeCall", true, "Bridge", "Whoever lays the fourth card of one rank in a row may stop the Deal at once."),
         GameRules.pick("matchTarget", 101, listOf(101, 151, 201), "Knockout Score", "A Player who goes over this is out; the last one left wins.")),

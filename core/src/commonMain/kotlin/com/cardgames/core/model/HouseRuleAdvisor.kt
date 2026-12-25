@@ -6,6 +6,7 @@ import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
 import com.cardgames.core.games.GameRegistry
+import com.cardgames.core.games.MatchRules
 import kotlin.random.Random
 
 /** One lobby notice about the chosen rules: [blocking] notices stop the table from starting. */
@@ -93,7 +94,11 @@ object HouseRuleAdvisor {
         Tilt("bettingLimit", "NO_LIMIT", "noLimitBetting"),
         Tilt("deucesWild", "true", "wildCards"),
         Tilt("jokersWild", "true", "wildCards"),
-        Tilt("oneEyedJacksWild", "true", "wildCards")
+        Tilt("oneEyedJacksWild", "true", "wildCards"),
+        Tilt(MatchRules.GOLDEN_DEAL, "3", "goldenDeal"),
+        Tilt(MatchRules.GOLDEN_DEAL, "5", "goldenDeal"),
+        Tilt(MatchRules.CATCH_UP, "true", "catchUp"),
+        Tilt(MatchRules.DEAL_LIMIT, "4", "shortMatch")
     )
 
     private fun ruleValue(preset: PresetMetadata, ruleset: Ruleset, key: String): String? =

@@ -1,6 +1,6 @@
 # Game catalog and house rules
 
-The app has 310 games in ten families. This page explains how they are grouped, which cards they use and how to change their rules. For the rules of a single game, open the **[game guides](games/README.md)**, which list all games from A to Z.
+The app has 329 games in ten families. This page explains how they are grouped, which cards they use and how to change their rules. For the rules of a single game, open the **[game guides](games/README.md)**, which list all games from A to Z.
 
 ## The ten families
 
@@ -90,6 +90,19 @@ Some options are not tied to one game:
 | Open Hands | Shows every hand face up, which helps beginners learn. | Games where players hold cards. In Poker and other bluffing games it is only good for teaching |
 | Redeal Hopeless Hands | Deals again if a hand has no Ace, picture card or Joker. | Some games with a pack in which that is bad luck |
 | Extra decks, other decks, custom suits, reversed ranks | Changes the pack itself. | A few games that don't depend on one exact pack, such as Go Fish and Cheat |
+
+### Match rules
+
+About 195 games that add up their Deals also offer these, under **Match Rules** in the lobby:
+
+| Rule | What it does | Offered in |
+| :--- | :--- | :--- |
+| Deal Limit | Ends the Match after 4, 8, 12 or 20 Deals. The leader wins, and a tie plays another Deal. | Every game with match rules |
+| Golden Deal | Every third or fifth Deal counts double. | Games whose points can be doubled without changing how a Deal is decided |
+| Catch-Up Bonus | The player or side in last place scores half as much again, or takes half the penalty points. | Games with large enough scores to share out |
+| Mercy Rule | Ends the Match once the leader is far enough ahead. | Races to a target, except those where the low score wins |
+
+All four are off to begin with. Games that settle a Match in their own way, such as by lives, chips or a fixed list of contracts, leave them out.
 
 The balance chart in the lobby changes with your choices, so you can see whether a rule adds luck or takes it away.
 

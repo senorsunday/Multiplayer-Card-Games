@@ -1,6 +1,6 @@
 # Multiplayer Card Games
 
-**310 card games from around the world, for one player or a whole room, on Android and in the browser.** Play against AI Players, pass one device around, or mix people in the same room with people far away at the same table. It is free and open source (MIT), with no ads, no accounts and no real money.
+**329 card games from around the world, for one player or a whole room, on Android and in the browser.** Play against AI Players, pass one device around, or mix people in the same room with people far away at the same table. It is free and open source (MIT), with no ads, no accounts and no real money.
 
 ### [▶ Play in your browser](https://senorsunday.github.io/Multiplayer-Card-Games/)
 
@@ -17,7 +17,7 @@ Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 
 - **Put the table on a TV.** Open the [TV page](https://senorsunday.github.io/Multiplayer-Card-Games/tv/) or the app on Android TV, and players join by scanning its QR code. The first to join picks the games, and hands stay on the phones.
 - **Read the cards your way.** Choose regional suits, four-color or high-contrast cards, 14 languages and light or dark themes.
 
-| Browse and filter 310 games | Regional decks, here in Scopa |
+| Browse and filter 329 games | Regional decks, here in Scopa |
 | :---: | :---: |
 | ![The Browse screen, with filters on the left and game cards on the right](docs/assets/screenshots/browse.png) | ![A Scopa table played with Italian coins, cups, swords and batons](docs/assets/screenshots/scopa-table.png) |
 
@@ -80,7 +80,7 @@ The rules live in one place, so a game behaves the same on a phone and in a brow
 | Run your own relay | [Relay server](signaling-server/README.md) |
 | Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
 | Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md), [ADR 4: TV party mode](docs/adr/0004-tv-party-mode-is-a-meeting-room-and-a-spectator.md) |
-| Learn a game | [Game guides](docs/games/README.md): rules, tips, house rules and history of all 310 games |
+| Learn a game | [Game guides](docs/games/README.md): rules, tips, house rules and history of all 329 games |
 | Find the right game, or change its rules | [Catalog and house rules](docs/catalog-and-house-rules.md) |
 | Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |
 

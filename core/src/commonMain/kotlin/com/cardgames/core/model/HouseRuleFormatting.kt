@@ -2,6 +2,8 @@ package com.cardgames.core.model
 
 import com.cardgames.core.platform.Synchronized
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.games.MatchRules
 
 /**
  * Formats House Rule titles, descriptions, option identifiers (never showing raw `CAPS_WITH_UNDERSCORE`),
@@ -132,6 +134,10 @@ object HouseRuleFormatter {
      * Guarantees no raw `CAPS_WITH_UNDERSCORE` tokens are surfaced to players in any locale.
      */
     fun formatOptionLabel(spec: HouseRuleSpec, rawValue: String, localeTag: String = "en"): String {
+        when (spec.key) {
+            MatchRules.DEAL_LIMIT, MatchRules.GOLDEN_DEAL -> if (rawValue == "0") return GameplayLocalization.ui("timerOff", localeTag)
+            MatchRules.MERCY -> return if (rawValue == "0") GameplayLocalization.ui("timerOff", localeTag) else "$rawValue%"
+        }
         val canonical = canonicalOptionKey(rawValue)
         val bundle = loadLocalizedBundle(localeTag)
         bundle?.keyOptionLabels?.get(spec.key)?.get(canonical)?.takeIf { it.isNotBlank() }?.let { return it }

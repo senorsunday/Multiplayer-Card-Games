@@ -41,7 +41,7 @@ class RulesReviewTest {
 
     @Test
     fun everyListedPresetStaysInTheCatalogAndRoutesToAnEngine() {
-        assertEquals(310, registry.allPresets().size)
+        assertEquals(329, registry.allPresets().size)
         for (p in registry.allPresets()) assertNotNull(TableEngineRouting.engineFor(p))
     }
 

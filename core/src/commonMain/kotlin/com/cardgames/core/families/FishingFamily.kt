@@ -1248,5 +1248,5 @@ object FishingFamily : GameFamilyEngine {
             quickRules = QuickRules("Build the tallest face-up Bundle by capturing matching ranks from the center AND stealing opponents' entire stacks!", "Deal 4 cards each per wave + 4 center cards; match a center card to add to your face-up Bundle, OR match the top rank of a rival's Bundle to steal their WHOLE pile!", "Player holding the most cards in their Bundle after the final wave wins!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    ).map { it.withOwnRules() }
+    ).plus(MoreGamesPresets.of(familyId)).map { it.withOwnRules() }
 }

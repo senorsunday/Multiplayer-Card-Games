@@ -1,6 +1,6 @@
 {
   "locale": "es",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {
       "Easy": "Fácil",
@@ -58,6 +58,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "Las cuatro cartas de acción griegas (7, 8, 9 y As)",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "El juego de café de Tanzania: un Siete casi tan bueno como el As, sin obligación de asistir y con una apuesta sobre el triunfo.",
+      "objective": "Ganar la mayoría de los 120 puntos de la mano y cinco puntos en total.",
+      "turnFlow": "Antes de volver el triunfo, los rivales de quien reparte pueden mostrar una carta; si acierta el palo, se cambia por la carta vuelta. Juega la que quieras: gana el triunfo más alto o la carta más alta del palo de salida, y todos roban.",
+      "scoringSummary": "As 11, Siete 10, Rey 4, Jota 3, Reina 2. El mejor total da un punto, o dos si un perdedor queda por debajo de diez puntos por jugador.",
+      "setupDetail": "36 cartas, sin 2, 8, 9 ni 10. Cinco por jugador y una vuelta como triunfo bajo el mazo.",
+      "history": "Albastini es de la familia de la Brisca y la Bisca, con el Siete en segundo lugar, como en Portugal.",
+      "funFact": "Capturar el Siete con el As del mismo palo se llama ndoa, una boda.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Bazas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -963,6 +980,23 @@
         "Consejos tácticos"
       ]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "La Scopa más animada, la de Génova: también se captura sumando quince, el As barre la mesa y una mano con suerte da premio.",
+      "objective": "Llegar primero a 51 puntos o ganar todos los Oros en una mano.",
+      "turnFlow": "Toma una carta igual, cartas que sumen la tuya o que hagan quince con ella. Un As se lo lleva todo si no hay otro As en la mesa. Con tres cartas de nueve puntos como máximo, o tres iguales, muestra la mano antes de jugar y suma escobas.",
+      "scoringSummary": "Un punto por escoba, por más cartas, más Oros, el 7 de Oros y la primiera. As, 2 y 3 de Oros valen 3 y hasta 6 con las siguientes; Rey, Caballo y Sota de Oros, 5.",
+      "setupDetail": "Baraja italiana de 40, tres cartas por jugador y cuatro en la mesa. Si la mesa suma 15 o 30, se la lleva quien reparte y empieza con una o dos escobas.",
+      "history": "Cirulla es la Scopa propia de Génova, más rápida y con más puntos que sus parientes italianas.",
+      "funFact": "El 7 de Copas, que vale por cualquier carta, se llama la matta, la loca.",
+      "tutorialStepTitles": [
+        "Preparación de mesa",
+        "Emparejar y capturar",
+        "Barridas y bonos",
+        "Cierre de mano",
+        "Táctica de mesa"
+      ]
+    },
     "classic-rummy-500": {
       "displayName": "Rummy 500",
       "summary": "Rummy con combinaciones en la mesa en el que puedes tomar cartas del fondo de la pila de descarte y añadir las tuyas a cualquier combinación.",
@@ -1044,6 +1078,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "Cadenas de robo acumulables y formas para daltónicos",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "El juego de intercambio victoriano: cambia cartas con una fila que crece en la mesa hasta el segundo golpe.",
+      "objective": "No tener nunca la peor mano de tres cartas y ser quien conserve la última vida.",
+      "turnFlow": "En tu turno cambia una o dos cartas con la mesa, cambia las tres una sola vez y termina, o golpea. Cada ronda llega una carta más a la mesa. La mano acaba con el segundo golpe o tras tantos turnos como jugadores haya.",
+      "scoringSummary": "El trío gana a la escalera de color, al color, a la pareja y a la suma más alta. La peor mano pierde una vida; sin vidas queda una última oportunidad.",
+      "setupDetail": "52 cartas, tres por jugador para 3 a 10 jugadores y tres para la mesa. Antes de mirar, quien reparte puede cambiar toda su mano por la de la mesa.",
+      "history": "Commerce llegó de Francia a Inglaterra y fue un juego de salón favorito durante cien años. Su idea sigue viva en Thirty-One y Stop the Bus.",
+      "funFact": "En Orgullo y prejuicio, la señora Philips pregunta si sus sobrinas prefieren el Vingt-un al Commerce.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Memoria y Cuadrícula",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1214,6 +1265,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "El juego hasta 31, quinces, escaleras, parejas y la Cuna",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "cribbage-squares": {
+      "displayName": "Cuadrado de Cribbage",
+      "summary": "Dieciséis cartas, un cuadrado de cuatro por cuatro y la puntuación del Cribbage: cada fila y columna es una mano, y la carta diecisiete cuenta en todas.",
+      "objective": "Sumar más que nadie con las ocho manos de Cribbage de tus filas y columnas.",
+      "turnFlow": "Se canta una carta y todos la ponen en su cuadrado, junto a otra ya colocada, también en diagonal. Con el cuadrado lleno se vuelve la carta inicial, que cuenta en todas las líneas.",
+      "scoringSummary": "Cada quince 2, pareja 2, trío 6, póquer 12, escaleras un punto por carta, cuatro del mismo palo 4, o 5 con la inicial, y la Jota de su palo 1. Si la inicial es una Jota, todos suman 2.",
+      "setupDetail": "52 cartas. Cada uno tiene un cuadrado vacío de cuatro filas y cuatro columnas. Se cantan dieciséis cartas y la siguiente es la inicial.",
+      "history": "Lleva la puntuación del Cribbage a un cuadrado de dieciséis cartas. Es conocido sobre todo como solitario.",
+      "funFact": "Jugando a solas, 61 puntos se consideran una victoria.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Memoria y Cuadrícula",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1437,6 +1505,23 @@
         "Descartar varias cartas y cantar «¡Jhyap!» con ≤5 puntos",
         "Puntuación y cierre",
         "Consejos tácticos"
+      ]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "La pesca griega más afilada: declara un total, defiéndelo y limpia la mesa por una xeri de diez puntos.",
+      "objective": "Llegar primero a 61 puntos.",
+      "turnFlow": "Captura cartas iguales y sumas, declara un total cuya carta tengas o deja una carta. Una figura toma exactamente una igual. Tras declarar debes tomar tu montón antes de hacer otra cosa, y los rivales pueden subirlo.",
+      "scoringSummary": "Más cartas 4, cada As 1, el 10 de Diamantes 2 y el 2 de Tréboles 1. Cada xeri, una jugada que limpia la mesa, vale 10.",
+      "setupDetail": "52 cartas, seis por jugador y cuatro en la mesa, para dos jugadores o dos parejas. Al acabarse las manos se reparten seis más.",
+      "history": "Diloti es el juego de pesca favorito de Grecia, pariente cercano del Casino. Su nombre viene de declarar.",
+      "funFact": "Xeri es también el nombre de un juego griego más sencillo, primo del Pişti turco.",
+      "tutorialStepTitles": [
+        "Preparación de mesa",
+        "Emparejar y capturar",
+        "Barridas y bonos",
+        "Cierre de mano",
+        "Táctica de mesa"
       ]
     },
     "doppelkopf": {
@@ -1741,6 +1826,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "Triunfos 5-J-A♥, orden invertido en los palos negros y robo del triunfo",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "forty-one": {
+      "displayName": "Cuarenta y uno (Tarneeb sirio)",
+      "summary": "Las parejas apuestan y puntúan por separado, los Corazones siempre son triunfo y nadie gana si su pareja está bajo cero.",
+      "objective": "Llegar a 41 puntos con tu pareja por encima de cero.",
+      "turnFlow": "Cada uno dice una vez cuántas bazas ganará. Si las apuestas suman menos de 11, se reparte de nuevo. Hay que asistir; los Corazones son triunfo.",
+      "scoringSummary": "Cumplir la apuesta la suma y fallar la resta. Las de siete o más valen doble.",
+      "setupDetail": "52 cartas, 13 por jugador para 4 en dos parejas. Los Corazones son siempre triunfo.",
+      "history": "Se juega en Siria junto al Tarneeb por parejas. Los compañeros se ayudan, pero cada uno lleva su propia cuenta.",
+      "funFact": "En Líbano se juega un pariente cercano llamado Cuatrocientos.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Bazas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2187,6 +2289,23 @@
         "Consejos tácticos"
       ]
     },
+    "irish-snap": {
+      "displayName": "Snap irlandés",
+      "summary": "Voltea y cuenta: cuando la carta coincide con el número dicho, todos golpean y el último se lleva la pila.",
+      "objective": "No ser el último jugador con cartas.",
+      "turnFlow": "Por turnos, voltea tu carta superior y di el siguiente número: As, 2, 3 hasta Rey, y otra vez As. Si carta y número coinciden, todos golpean la pila.",
+      "scoringSummary": "La última mano se lleva la pila, igual que quien golpea sin motivo, y la cuenta vuelve al As. Pierde quien se queda solo con cartas. En partidas largas cada derrota cuesta un punto.",
+      "setupDetail": "52 cartas repartidas boca abajo lo más parejo posible. Nadie mira las suyas.",
+      "history": "Toma el golpe de Snap y le añade una cuenta que todos dicen en voz alta.",
+      "funFact": "Es de los pocos juegos de cartas en que no mirar puede ayudar.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Reflejos y Guerra",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Póker comunitario muy apreciado en Pagat, con las 5 cartas de la mesa en cruz («+»): forma tu mano de 5 con la fila horizontal O con la columna vertical, que comparten la carta central.",
@@ -2289,6 +2408,23 @@
         "Consejos tácticos"
       ]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "Velada familiar alemana en cinco manos: sin bazas, sin Corazones, sin Reinas, sin Rey de Corazones y un dominó final para recuperarlo todo.",
+      "objective": "Tener el total más alto tras las cinco manos.",
+      "turnFlow": "Asiste si puedes; no hay triunfo. En las cuatro primeras manos hay algo que evitar. En la quinta abre la Jota de Tréboles: pon una Jota o una carta junto a otra de su palo, o pasa.",
+      "scoringSummary": "Bazas y Corazones cuestan 5, cada Reina 10 y el Rey de Corazones 40. Ganar todas las bazas da 50 y cuesta 30 a los demás. En el dominó los tres primeros reciben 100, 50 y 10.",
+      "setupDetail": "32 cartas del 7 al As, 8 por jugador para 4. Las cinco manos van siempre en el mismo orden.",
+      "history": "Kein Stich, «ninguna baza», es del grupo de Barbu, Herzeln y Lorum: una lista fija de manos con algo distinto que evitar.",
+      "funFact": "En algunos círculos al Rey de Corazones lo llaman Max, y la cuarta mano es «sin Max».",
+      "tutorialStepTitles": [
+        "Baraja y preparación",
+        "Puja y triunfo",
+        "Seguir palo y cortar",
+        "Puntuación de la mano",
+        "Estrategia clave"
+      ]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Juego de cuartetos y señas secretas por parejas para 4–8 jugadores: reúne cuatro iguales y avisa a tu compañero antes de que los rivales griten «¡Stop Kemps!».",
@@ -2387,6 +2523,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "Reyes en las esquinas y montones que se mueven enteros",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "kitti": {
+      "displayName": "Kitti (duelo de nueve cartas)",
+      "summary": "El juego de las fiestas de Nepal y el norte de India: divide nueve cartas en tres grupos y gana dos de los tres duelos.",
+      "objective": "Ganar dos de los tres grupos.",
+      "turnFlow": "Ordena tus nueve cartas en tres grupos de tres, el mejor primero. Luego todos muestran el primero, el segundo y el tercero, y cada vez gana el mejor.",
+      "scoringSummary": "Trío, escalera de color, escalera, color, pareja y carta alta. Dos grupos dan un punto; los tres, dos. Si nadie gana dos, es kitti y la mano siguiente vale un punto más. Cinco puntos ganan la partida.",
+      "setupDetail": "52 cartas, nueve por jugador para 2 a 5, en tres grupos de tres, el más fuerte primero.",
+      "history": "Se juega en las grandes fiestas de otoño: Dashain y Tihar en Nepal, Diwali en India. Usa las manos de Teen Patti, pero sin apuestas.",
+      "funFact": "Ganar los tres grupos se llama salami.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Póker y Apuestas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2697,6 +2850,23 @@
         "Consejos tácticos"
       ]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "La velada húngara de siete juegos: cada jugador reparte la lista entera, de Corazones y Reinas al Tren rápido y el Lórum.",
+      "objective": "Ganar más puntos en 28 manos, siete por cada repartidor.",
+      "turnFlow": "Corazones, Reinas y Sin bazas son juegos de bazas sin triunfo. En Póqueres las cartas siguientes del palo salen solas; en el Tren rápido juegas el rango siguiente o pasas. Luego nadie quiere el Rey de Corazones, y en Lórum cada palo sube desde la primera carta.",
+      "scoringSummary": "Los castigos van a quienes no tomaron nada, o al bote. Quien se lo lleva todo cobra de los demás. En las carreras el primero cobra un punto por carta restante, y en Lórum también el bote.",
+      "setupDetail": "32 cartas del 7 al As, 8 por jugador para 4. Cada uno reparte los siete juegos y pasa el turno.",
+      "history": "Es la versión húngara de Lora, de los Balcanes, y Rentz, de Rumanía. Se juega con palos alemanes, que esta mesa muestra como los cuatro habituales.",
+      "funFact": "El sexto juego se llama el Mono peludo. El mono es el Rey de Corazones.",
+      "tutorialStepTitles": [
+        "Baraja y preparación",
+        "Puja y triunfo",
+        "Seguir palo y cortar",
+        "Puntuación de la mano",
+        "Estrategia clave"
+      ]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "El juego de descarte favorito de Polonia y Europa Central, a toda potencia y con 52 cartas: cadenas de robo con 2/3/K♥/K♠, 4 que hacen perder turno, Jotas que exigen un valor y Ases que cambian el palo.",
@@ -2986,6 +3156,23 @@
         "Consejos tácticos"
       ]
     },
+    "my-ship-sails": {
+      "displayName": "Mi barco zarpa",
+      "summary": "El juego de pasar cartas más tranquilo: reúne siete del mismo palo antes que nadie.",
+      "objective": "Tener primero siete cartas del mismo palo.",
+      "turnFlow": "Todos eligen una carta que no necesitan y la pasan a la izquierda a la vez. Mira la nueva y elige otra vez.",
+      "scoringSummary": "La primera mano completa gana; si hay dos a la vez, deciden las cartas más altas. Cinco manos ganadas son la partida.",
+      "setupDetail": "52 cartas, siete por jugador. Las demás no se usan.",
+      "history": "Es un juego infantil de la familia de Pig y Spoons. El grito «¡mi barco zarpa!» termina la mano.",
+      "funFact": "No hay que contar, leer ni esperar turno.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Memoria y Cuadrícula",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Clásico británico de 5 cartas con una sola ronda de subasta: puja 2–5 bazas, Misère (0 bazas) o el atrevido Wellington, que dobla.",
@@ -3069,6 +3256,23 @@
         "Pujas secretas en código con los palos de 3 cartas",
         "Puntuación y cierre",
         "Consejos tácticos"
+      ]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "El antepasado isabelino del Cribbage: tres cartas, sin crib y una carrera corta hasta treinta y uno.",
+      "objective": "Marcar 31 puntos primero, en las manos que haga falta.",
+      "turnFlow": "Tres cartas cada uno y una vuelta. Se cuentan ambas manos con ella, primero la de quien no repartió. Luego se juegan cartas por turnos sin pasar de 31 y se puntúa lo que cada una forma con las anteriores.",
+      "scoringSummary": "Quince 2, veinticinco y treinta y uno un punto por carta, pareja 2, trío 6, póquer 12, escalera de tres 2, de cuatro 4 y las más largas un punto por carta, tres o más del mismo palo un punto por carta. La última carta vale 1, o 2 con 31 justo.",
+      "setupDetail": "52 cartas, dos jugadores, tres cada uno. La siguiente se vuelve y es de ambas manos.",
+      "history": "Se jugaba en la Inglaterra de Shakespeare. Las reglas siguen la descripción de Francis Willughby, de la década de 1660.",
+      "funFact": "La Jota de triunfo se llama Knave Noddy y vale un punto, como aún ocurre en el Cribbage.",
+      "tutorialStepTitles": [
+        "Reparto inicial",
+        "Jugadas legales",
+        "Cartas especiales",
+        "Cierre y puntuación",
+        "Trucos de ritmo"
       ]
     },
     "ochko-twenty-one": {
@@ -3547,6 +3751,40 @@
         "Consejos tácticos"
       ]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Casi seiscientos años y tres juegos en uno: cobra los honores, apuesta por tu mejor grupo y corre a quedarte sin cartas.",
+      "objective": "Ganar más fichas de los nueve botes y de los demás.",
+      "turnFlow": "La carta vuelta fija el palo de pago; sus honores, el matrimonio y la secuencia cobran sus botes. Luego apuesta a que tienes el mejor grupo o retírate. Al final se juegan cartas del palo hacia arriba: la siguiente la pone quien la tenga, y quien jugó la última vuelve a salir.",
+      "scoringSummary": "Todos ponen una ficha en cada bote. El mejor grupo gana las apuestas y el bote de Poch. Quien termina primero cobra el centro y una ficha por carta ajena. Los botes sin ganar se quedan.",
+      "setupDetail": "32 cartas del 7 al As y una ficha de cada uno en los nueve botes. Se reparten todas menos la última, que se vuelve y fija el palo de pago.",
+      "history": "Es uno de los juegos de cartas más antiguos que aún se juegan. Su parte central, con faroles, está entre los antepasados del póquer.",
+      "funFact": "«Ich poche» significa «golpeo», y así se anuncia una apuesta.",
+      "tutorialStepTitles": [
+        "Reparto inicial",
+        "Jugadas legales",
+        "Cartas especiales",
+        "Cierre y puntuación",
+        "Trucos de ritmo"
+      ]
+    },
+    "poker-squares": {
+      "displayName": "Cuadrado de póquer",
+      "summary": "Todos reciben las mismas 25 cartas, una a una, y tratan de formar el mejor cuadrado de cinco por cinco.",
+      "objective": "Sumar más que nadie con las diez manos de póquer de tus filas y columnas.",
+      "turnFlow": "Se canta una carta y todos la ponen en una casilla libre de su cuadrado, donde se queda. Y así hasta llenar las 25.",
+      "scoringSummary": "Escalera real 100, escalera de color 75, póquer 50, full 25, color 20, escalera 15, trío 10, doble pareja 5, pareja 2. Una regla de la casa pasa a los valores ingleses.",
+      "setupDetail": "52 cartas. Cada uno tiene un cuadrado vacío de cinco filas y cinco columnas. Se cantan las mismas 25 cartas para todos.",
+      "history": "Empezó como solitario. Como todos reciben las mismas cartas en el mismo orden, solo decide dónde las pones.",
+      "funFact": "Los valores ingleses miden lo difícil que es formar la mano en el cuadrado; por eso allí la escalera gana al color.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Memoria y Cuadrícula",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "La variante de Bézique favorita de Sid Sackson, de Card Games Around the World: NO puedes combinar cartas de tu mano; cada Matrimonio, Bézique y Escalera debe formarse solo con cartas CAPTURADAS en bazas.",
@@ -3579,6 +3817,23 @@
         "Los fondos se acumulan",
         "Puntuación y cierre",
         "Consejos tácticos"
+      ]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Pesca mexicana rápida en la que cada golpe puntúa al momento: golpea la carta recién jugada, aguanta el contragolpe y gana de una vez con la cuarta.",
+      "objective": "Llegar primero a 61 puntos, incluso a mitad de mano.",
+      "turnFlow": "Toma una carta igual de la mesa y con ella la escalera seguida que tenga encima. Igualar la carta recién jugada es un porrazo. As, 2, 3 o 4 puestos como primera, segunda, tercera o cuarta carta de la mesa valen su propio número.",
+      "scoringSummary": "Porrazos, pares en mano y mesas limpias valen 4 con Reyes, 3 con Reinas, 2 con Jotas y 1 con el resto; tres iguales, el triple. El contragolpe recupera los puntos y los triplica, y la cuarta carta igual gana la partida. El montón mayor puntúa su ventaja.",
+      "setupDetail": "52 cartas. Tres cada vez y, una sola vez, cuatro para la mesa, que ya puntúan para quien reparte si las bajas caen en su lugar.",
+      "history": "Porrazo es pariente de Caída y del Cuarenta de Ecuador. Casi todo puntúa al instante.",
+      "funFact": "El san benito, la cuarta carta igual seguida, gana la partida con cualquier marcador.",
+      "tutorialStepTitles": [
+        "Preparación de mesa",
+        "Emparejar y capturar",
+        "Barridas y bonos",
+        "Cierre de mano",
+        "Táctica de mesa"
       ]
     },
     "preferans": {
@@ -3679,6 +3934,23 @@
         "Baraja y reparto",
         "Estructura del turno",
         "Carrera simultánea con varias barajas para vaciar tu Demon de 13 cartas",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "El clásico de las aulas de India con Rey, Ministro, Ladrón y Soldado: el Soldado se muestra y debe encontrar al Ladrón.",
+      "objective": "Tener más puntos tras diez manos.",
+      "turnFlow": "Cada uno saca un papel. Raja y Sipahi muestran el suyo. Los demás dicen quiénes son, con verdad o sin ella, y el Sipahi señala a quien cree que es el Chor.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor nada; con más jugadores, una Rani con 900 y un aldeano con 300. Si el Sipahi falla, el Chor se queda con sus puntos.",
+      "setupDetail": "Una carta de papel por jugador: Raja, Mantri, Sipahi y Chor, con una Rani para cinco y un aldeano para seis.",
+      "history": "Se juega en toda Asia del Sur con cuatro papelitos doblados. En esta mesa las cartas sustituyen a los papeles.",
+      "funFact": "En realidad no necesita cartas: bastan cuatro trozos de papel.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Farol y Social",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3817,6 +4089,23 @@
         "Capturas en cadena e igualar al momento con «¡Esté!»",
         "Puntuación y cierre",
         "Consejos tácticos"
+      ]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Seis manos rápidas con aguijón: los castigos se doblan si alguien queda limpio, y llevárselo todo es un triunfo.",
+      "objective": "Reunir menos puntos de castigo en las seis manos.",
+      "turnFlow": "Evita bazas, luego Corazones, luego Jotas y luego el Rey de Corazones, asistiendo y sin triunfo. Después se suman cartas sin ser quien pase de 25, 50 o 100. Al final se colocan los palos desde las Jotas.",
+      "scoringSummary": "Bazas y Corazones cuestan 1 y Jotas 2, el doble si alguien no tomó ninguna. Tomarlas todas da 8 puntos a favor. El Rey de Corazones cuesta 8; pasar de 25, 50 y 100 cuesta 1, 2 y 5; el último con cartas al final paga 8.",
+      "setupDetail": "32 cartas para cuatro. Tres juegan sin Sietes ni Ochos; cinco y seis añaden los Seises. Se reparten todas.",
+      "history": "Es un juego de castigos de habla alemana con seis manos cortas; la última, desde las Jotas, le da el nombre.",
+      "funFact": "Quedar limpio hace doble daño a los demás.",
+      "tutorialStepTitles": [
+        "Baraja y preparación",
+        "Puja y triunfo",
+        "Seguir palo y cortar",
+        "Puntuación de la mano",
+        "Estrategia clave"
       ]
     },
     "royal-casino": {
@@ -4584,6 +4873,23 @@
         "Consejos tácticos"
       ]
     },
+    "stop-the-bus": {
+      "displayName": "Para el autobús",
+      "summary": "El favorito de los pubs, con tres cartas y tres vidas: mejora tu mano de Brag y para el autobús antes de que te alcancen.",
+      "objective": "Ser el último con vida sin tener nunca la peor mano.",
+      "turnFlow": "Roba del mazo o toma el descarte y tira una carta. En vez de robar puedes parar el autobús: los demás juegan un turno más y se comparan las manos.",
+      "scoringSummary": "Trío (los Treses arriba), escalera de color, escalera (As-2-3 arriba), color, pareja y carta alta. La peor mano pierde una vida; sin vidas queda una última oportunidad.",
+      "setupDetail": "52 cartas, tres por jugador y tres vidas. El resto es el mazo, y su primera carta abre el descarte.",
+      "history": "Une las manos del Brag británico con el robo y descarte del rummy. Se juega en pubs, excursiones y, claro, autobuses.",
+      "funFact": "Tres Treses son la mejor mano, mejor que tres Ases.",
+      "tutorialStepTitles": [
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Regla clave de Memoria y Cuadrícula",
+        "Puntuación y cierre",
+        "Consejos tácticos"
+      ]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Emblemático clásico de bazas de Portugal, Brasil y el África lusófona, 2 contra 2 con 40 cartas y sin hablar con el compañero, en el que mandan los Ases (11) y los Sietes (10).",
@@ -5262,6 +5568,23 @@
         "Canta Yaniv con ≤7, y ojo con el Assaf de +30",
         "Puntuación y cierre",
         "Consejos tácticos"
+      ]
+    },
+    "yellow-dwarf": {
+      "displayName": "Enano amarillo (Nain Jaune)",
+      "summary": "El juego de tablero familiar de Francia: sube con tus cartas sin mirar palos y vacía las casillas de los cinco honores.",
+      "objective": "Ganar más fichas vaciando la mano y jugando los honores mientras sus casillas están llenas.",
+      "turnFlow": "Juega cualquier carta y sigue hacia arriba, sea cual sea el palo, mientras puedas. Luego sigue el próximo que pueda; si nadie puede, empiezas otra vez. Un Rey cobra una ficha de cada uno y te deja empezar de nuevo.",
+      "scoringSummary": "El 10 de Diamantes, la Jota de Tréboles, la Reina de Picas, el Rey de Corazones y el 7 de Diamantes vacían su casilla al jugarse. Quien termina primero cobra cada punto de las otras manos. Un honor que se queda en la mano dobla su casilla a costa de su dueño.",
+      "setupDetail": "52 cartas para 3 a 8 jugadores, de 15 cada uno entre tres a 6 entre ocho. Sobran algunas. Cada uno paga 15 fichas a las cinco casillas.",
+      "history": "El Nain Jaune apareció en Lorena hacia 1760 y aún se vende en Francia en una caja de madera.",
+      "funFact": "También se conocía como Lindor.",
+      "tutorialStepTitles": [
+        "Reparto inicial",
+        "Jugadas legales",
+        "Cartas especiales",
+        "Cierre y puntuación",
+        "Trucos de ritmo"
       ]
     },
     "zetema": {

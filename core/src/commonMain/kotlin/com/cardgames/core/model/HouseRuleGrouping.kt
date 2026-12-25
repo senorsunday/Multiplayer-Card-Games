@@ -1,5 +1,7 @@
 package com.cardgames.core.model
 
+import com.cardgames.core.games.MatchRules
+
 /**
  * Logical grouping of related [HouseRuleSpec] entries for cleaner lobby presentation (Issue #38).
  * When [useNamedToggleButtons] is true, boolean rules in the group are rendered as compact
@@ -28,6 +30,10 @@ object HouseRuleGrouper {
         "requirePureSequence", "viewingYakuEnabled", "doubleAtSevenPoints", "scopaSweepBonus",
         "cribbageTarget", "mugginsEnabled", "skunkScoringEnabled",
         "cancelMatchingColumns", "redKingsNegativeOne"
+    )
+
+    private val MATCH_KEYS = setOf(
+        "matchTarget", "dealsPerMatch", "roundsPerMatch", MatchRules.DEAL_LIMIT, MatchRules.GOLDEN_DEAL, MatchRules.CATCH_UP, MatchRules.MERCY
     )
 
     private val SHORT_BUTTON_LABELS: Map<String, String> = mapOf(
@@ -85,7 +91,10 @@ object HouseRuleGrouper {
         val betting = specs.filter { it.key in BETTING_KEYS }
         val scoring = specs.filter { it.key in SCORING_KEYS }
 
-        val groupedKeys = (wilds + slaps + actions + trumpTrick + betting + scoring).map { it.key }.toSet()
+        // A lone match length stays with the table rules; it only gets a section with others to sit beside.
+        val match = specs.filter { it.key in MATCH_KEYS }.takeIf { it.size >= 2 }.orEmpty()
+
+        val groupedKeys = (wilds + slaps + actions + trumpTrick + betting + scoring + match).map { it.key }.toSet()
         val other = specs.filterNot { it.key in groupedKeys }
 
         val result = mutableListOf<HouseRuleGroup>()
@@ -150,6 +159,15 @@ object HouseRuleGrouper {
                 subtitle = "Additional house rules for this game.",
                 useNamedToggleButtons = other.size >= 2 && other.all(::isBooleanSpec),
                 specs = other
+            )
+        }
+        if (match.isNotEmpty()) {
+            result += HouseRuleGroup(
+                id = "match-rules",
+                title = "Match Rules",
+                subtitle = "How the Match ends and how Deals add up.",
+                useNamedToggleButtons = false,
+                specs = match
             )
         }
         return result

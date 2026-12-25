@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "presetCount": 310,
+  "presetCount": 329,
   "facets": {
     "difficulty": {"Easy": "Easy", "Medium": "Medium", "Hard": "Hard", "Expert": "Expert"},
     "sessionLength": {"Quick (<10 min)": "Quick (<10 min)", "Short (10–20 min)": "Short (10–20 min)", "Medium (20–30 min)": "Medium (20–30 min)", "Long (30–60 min)": "Long (30–60 min)", "Extended (60+ min)": "Extended (60+ min)"},
@@ -19,6 +19,17 @@
       "funFact": "Meaning 'Agony' or 'Suspense' in Greek, Agonia is Greece's most popular Crazy Eights / Mau-Mau cousin—played at tavernas, ferry crossings, and family holidays across the Aegean.",
       "setupDetail": "52-card pack dealt 7 cards each to 2–6 players; flip 1 starter card face-up and leave the rest as Stock.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Four Greek Action Ranks (7, 8, 9, Ace)", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "albastini": {
+      "displayName": "Albastini",
+      "summary": "Tanzania's coffee-house favourite: a Seven almost as good as the Ace, no duty to follow, and a bet on the trump suit before it is turned.",
+      "objective": "Win most of the 120 card points in a deal, and five game points in all.",
+      "turnFlow": "Before trumps are turned, the dealer's opponents may show a card. If its suit is turned, it is swapped for the turned card. Play any card you like; the highest trump or the highest card of the suit led wins, and everybody draws again.",
+      "scoringSummary": "Ace 11, Seven 10, King 4, Jack 3, Queen 2. The best total earns a point, or two if a loser stayed under ten points a player.",
+      "history": "Albastini is a coffee-house game in Tanzania. It belongs to the family of Bisca and Briscola, with the Seven in the second place, as in Portugal.",
+      "funFact": "Catching the Seven with the Ace of the same suit is called ndoa, a wedding.",
+      "setupDetail": "36 cards: a full pack without the 2s, 8s, 9s and 10s. Five cards each, and one turned up for trumps under the stock.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Otea: Betting on Trumps", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "all-fours": {
       "displayName": "All Fours (Seven Up / High-Low-Jack)",
@@ -603,6 +614,17 @@
       "setupDetail": "40-card Spanish/Latin pack (Coins, Cups, Swords, Clubs: 1–7 and 10–12) dealt evenly to 2–8 players—holder of the 5 of Coins (5♦) ALWAYS goes first!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "5 of Coins Opens—Build Up to King & Down to Ace on a 40-Card Ladder!", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "cirulla": {
+      "displayName": "Cirulla",
+      "summary": "Genoa's livelier Scopa: capture by fifteen as well, let an Ace sweep the table, and knock with a lucky hand.",
+      "objective": "Reach 51 points first, or win every Coin in one deal.",
+      "turnFlow": "Take a card of the same value, cards that add up to yours, or cards that make fifteen with it. An Ace takes everything if no other Ace lies there. With three cards of nine at most, or three alike, show your hand before you play for bonus sweeps.",
+      "scoringSummary": "A point for each sweep, most cards, most Coins, the 7 of Coins and the primiera. The Ace, 2 and 3 of Coins score 3 and up to 6 with the cards that follow, and King, Knight and Jack of Coins 5.",
+      "history": "Cirulla is Genoa's own Scopa. The extra captures by fifteen, the wild 7 of Cups and the bonuses for a lucky hand make it faster and higher-scoring than its Italian relatives.",
+      "funFact": "The wild Seven is called the matta, the madwoman.",
+      "setupDetail": "The 40-card Italian pack, three cards each and four on the table. If the table makes 15 or 30, the dealer takes it and starts with one or two sweeps.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Capture by Fifteen", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "classic-rummy-500": {
       "displayName": "Classic Rummy & Rummy 500",
       "summary": "Table-melding Rummy with deep discard-pile pickup and layoffs onto any meld.",
@@ -657,6 +679,17 @@
       "funFact": "Four-color action shedding games grew out of the 1940s German-American family game Crazy Eights and surged worldwide after Merle Robbins invented Uno in a barber shop in Reading, Ohio in 1971!",
       "setupDetail": "108-card 4-Color Action pack (Crimson ●, Cobalt ▲, Emerald ■, Amber ◆) dealt 7 cards each to 2–16+ players.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Stackable Draw Chains & Colorblind Shapes", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "commerce": {
+      "displayName": "Commerce",
+      "summary": "The Victorian trading game: swap cards with a growing row on the table until the second knock, and hope somebody else has the worst hand.",
+      "objective": "Never hold the worst of the three-card hands, and be the last one with a life.",
+      "turnFlow": "On your turn swap one or two cards with the widow, swap all three once and be done, or knock. A card joins the widow every round. The deal ends with the second knock or when everybody has had as many turns as there are players.",
+      "scoringSummary": "Three of a kind beats a suited sequence, a flush, a pair and the highest card total. The worst hand loses a life, and a player without lives gets one more chance.",
+      "history": "Commerce came from France to England and was a favorite parlor game for a hundred years. Its idea of trading cards with a hand on the table lives on in Whisky Poker, Thirty-One and Stop the Bus.",
+      "funFact": "In Jane Austen's Pride and Prejudice, Mrs Philips asks whether her nieces like Vingt-un better than Commerce.",
+      "setupDetail": "One pack, three cards each for 3 to 10 players, and three cards for the table, the widow. Before anybody looks, the dealer may swap the whole hand for the unseen widow.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "All Three Only Once", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "commodity-pit": {
       "displayName": "Commodity Exchange (Trading Floor)",
@@ -767,6 +800,17 @@
       "funFact": "The highest possible Cribbage hand—29 points (5♥-5♣-5♦-J♠ with the 5♠ cut as starter)—has odds of just 1 in 216,580 deals, while 19 points is mathematically IMPOSSIBLE to score!",
       "setupDetail": "52-card pack for 2–4 players. Deal 6 cards each (2p), discard 2 cards face-down into the Dealer's 4-card Crib, then cut 1 'Starter' card!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Play-to-31 Pegging + 15s, Runs, Pairs & The Crib", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "cribbage-squares": {
+      "displayName": "Cribbage Squares",
+      "summary": "Sixteen cards, a four by four square and Cribbage scoring: every row and column is a hand, and the seventeenth card is the starter for all of them.",
+      "objective": "Score the most with the eight Cribbage hands in your rows and columns.",
+      "turnFlow": "A card is called and everybody puts it on their own square, next to a card already there, corners included. When the square is full, the starter is turned up and counts in every line.",
+      "scoringSummary": "Each fifteen 2, a pair 2, three alike 6, four alike 12, runs a point a card, four cards of a suit 4 or 5 with the starter, the Jack of the starter's suit 1. If the starter is a Jack, everybody adds 2.",
+      "history": "Cribbage Squares carries the show of Cribbage over to a square of sixteen cards. It is best known as a patience, and playing it side by side with the same cards makes it a contest.",
+      "funFact": "Sixty-one points is considered a win when the game is played alone, after the length of a short Cribbage game.",
+      "setupDetail": "One pack. Everybody has an empty square of four rows and four columns. Sixteen cards are called, and the seventeenth is the starter.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Cards Must Touch", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "cribbage-three-hand": {
       "displayName": "Three-Hand Cribbage (Cutthroat 121)",
@@ -910,6 +954,17 @@
       "funFact": "Known across Nepal as 'Dhumbal' or 'Jhyap'—and celebrated alongside Call Break during Nepal's Dashain and Tihar festivals—it shares close folk-game kinship with Israeli Yaniv and Indian Dhumbal.",
       "setupDetail": "52-card pack dealt 5 cards each to 2–6 players; flip 1 card face-up beside the Stock. Card values: A=1, 2–10=face, J=11, Q=12, K=13.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Multi-Card Shedding + Calling 'Jhyap!' at ≤5 Points", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "diloti": {
+      "displayName": "Diloti",
+      "summary": "Greek fishing at its sharpest: declare a total, defend it against raises, and clear the table for a ten-point xeri.",
+      "objective": "Reach 61 points first.",
+      "turnFlow": "Capture equal cards and sums, declare a total you hold the card for, or lay a card down. A court card takes exactly one like it. After declaring you must take your pile before doing anything else, and your opponents may raise it.",
+      "scoringSummary": "Most cards 4, each Ace 1, the 10 of Diamonds 2 and the 2 of Clubs 1. Every xeri, a play that clears the table, is worth 10.",
+      "history": "Diloti is the favorite fishing game of Greece and a close relative of Casino. The name comes from declaring: players announce the total of a pile and take it on a later turn, if nobody gets there first.",
+      "funFact": "Clearing the table is called xeri, which is also the name of a simpler Greek game, the cousin of the Turkish Pişti.",
+      "setupDetail": "One pack, six cards each and four on the table, for two players or two pairs of partners. When the hands are empty, six more are dealt.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Raising a Declaration", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "doppelkopf": {
       "displayName": "Doppelkopf",
@@ -1108,6 +1163,17 @@
       "funFact": "Its archaic trump order—5 of Trumps, Jack of Trumps, Ace of Hearts, Ace of Trumps—preserves 16th-century 'Maw' hierarchy where red pip cards rank high (10→2) and black pip cards rank low (2→10)!",
       "setupDetail": "52-card pack dealt 5 cards each (3 then 2, or 2 then 3) to 2–6 players (classic 2v2 partnerships), turning 1 card face-up for Trump.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "5-J-A♥ Trump Ladder, Inverted Black Pips & Robbing the Trump", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "forty-one": {
+      "displayName": "Forty-One (Syrian Tarneeb)",
+      "summary": "Partners bid and score for themselves with Hearts always trumps, but neither can win while the other is below zero.",
+      "objective": "Reach 41 points while your partner's score is above zero.",
+      "turnFlow": "Everybody bids once how many tricks they will win. If the bids add up to less than 11, the cards are thrown in. Follow suit; Hearts are trumps.",
+      "scoringSummary": "Making your bid scores it and failing loses it. Bids of seven or more count double.",
+      "history": "Forty-One is played in Syria alongside partnership Tarneeb. Partners sit opposite each other and help each other, but each keeps their own score, and nobody can win while their partner is below zero.",
+      "funFact": "Lebanon plays a close relative under the name Four Hundred.",
+      "setupDetail": "One pack, 13 cards each for 4 players in two pairs. Hearts are always trumps.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Your Partner Must Be Above Zero", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "four-card-peek-swap": {
       "displayName": "Four-Card Peek & Swap",
@@ -1395,6 +1461,17 @@
       "setupDetail": "52-card pack dealt 5 cards each to 2–7 players; flip 1 starter card face-up and leave the rest as Stock.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Stackable 7s (+2), Skip Aces, 20-Point Wild Jacks & 151 Limit", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "irish-snap": {
+      "displayName": "Irish Snap",
+      "summary": "Flip and count: when the card matches the number called, every hand comes down, and the last one takes the pile.",
+      "objective": "Don't be the last player who still has cards.",
+      "turnFlow": "In turn, flip your top card and call the next number: Ace, 2, 3 and so on to King, then Ace again. If card and call agree, everybody slaps the pile.",
+      "scoringSummary": "The last hand down takes the pile, and so does a player who slaps for nothing. The count starts again at Ace. Whoever ends up as the only one with cards loses. In longer matches every loss costs a point.",
+      "history": "Irish Snap takes the slap from Snap and Slapjack and adds a count that everybody says aloud. The eye sees one card while the ear hears another, and that is where the mistakes come from.",
+      "funFact": "It is one of the few card games in which looking away from the cards can help.",
+      "setupDetail": "One pack dealt out face down, as evenly as possible. Nobody looks at their cards.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Count Never Stops", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "iron-cross-poker": {
       "displayName": "Iron Cross (Cross-Board Community Poker)",
       "summary": "Pagat's favorite structured community-board Poker: 5 board cards deal in a '+' cross—build your 5-card hand along EITHER the horizontal row OR vertical column sharing the center pivot!",
@@ -1461,6 +1538,17 @@
       "setupDetail": "Two or three packs with Jokers. Nine cards each in the first Deal and one more in almost every Deal after that.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "No Adjacent Wilds & Super Kalooki Double!", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "kein-stich": {
+      "displayName": "Kein Stich",
+      "summary": "German family evening in five deals: no tricks, no Hearts, no Queens, no King of Hearts, and a round of Dominoes to win it all back.",
+      "objective": "Have the highest total after the five deals.",
+      "turnFlow": "Follow suit if you can; there are no trumps. The first four deals each have something to avoid. In the fifth, the Jack of Clubs starts a layout: put down a Jack or a card next to one in its suit, or pass.",
+      "scoringSummary": "Tricks and Hearts cost 5 each, Queens 10 each and the King of Hearts 40. Winning every trick of a deal earns 50 and costs the others 30 each. In the Dominoes deal the first three out get 100, 50 and 10.",
+      "history": "Kein Stich, \"no trick\", is a German family game for four with the 32-card pack. It belongs to the same group as Barbu, Herzeln and Lorum: a fixed list of deals in which each deal gives you something else to avoid.",
+      "funFact": "The King of Hearts is nicknamed Max in some circles, so the fourth deal is simply called \"no Max\".",
+      "setupDetail": "32 cards from the 7 to the Ace, 8 for each of the 4 players. The five deals always come in the same order.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The March", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "kemps": {
       "displayName": "Kemps",
       "summary": "Partnership 4–8 player secret-signal quartet game: assemble 4-of-a-kind and cue your Partner before opponents call Stop Kemps!",
@@ -1526,6 +1614,17 @@
       "funFact": "Kings in the Corner adapted the beloved 19th-century Klondike solitaire tableau into a breezy social multiplayer game for American family parlors.",
       "setupDetail": "52-card pack dealt 7 cards each to 2–6 players; place 4 single face-up cards N/S/E/W around the center stock!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Diagonal King Corners & Whole-Pile Moves", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "kitti": {
+      "displayName": "Kitti (Nine-Card Showdown)",
+      "summary": "The festival game of Nepal and northern India: split nine cards into three sets and win two of the three showdowns.",
+      "objective": "Win two of the three sets.",
+      "turnFlow": "Arrange your nine cards into three sets of three, the best one first. Then everybody shows the first sets, the second and the third, and the best set wins each time.",
+      "scoringSummary": "Three alike beat a suited run, a run, a flush, a pair and high card. Winning two sets scores a point, and winning all three scores two. If nobody wins two, it is a kitti and the next deal is worth a point more. Five points win the match.",
+      "history": "Kitti is played at the great autumn festivals, Dashain and Tihar in Nepal and Diwali in India, when families sit down to play cards through the night. It uses the hands of Teen Patti, but there is no betting during the deal: everything depends on how you arrange your nine cards.",
+      "funFact": "Winning all three sets is called a salami.",
+      "setupDetail": "One pack, nine cards each for 2 to 5 players. Arrange them into three sets of three, the strongest first.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Two Out of Three", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "klaverjas": {
       "displayName": "Klaverjas",
@@ -1725,6 +1824,17 @@
       "setupDetail": "32-card pack (7 to Ace) dealt 8 cards each to 4 players. Everyone deals seven times.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Lora Layout", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "lorum": {
+      "displayName": "Lórum",
+      "summary": "Hungary's evening of seven games: every dealer deals the whole list, from Hearts and Queens to the Fast Train and the Lórum layout.",
+      "objective": "Win the most points over 28 deals, seven from each dealer.",
+      "turnFlow": "Hearts, Queens and No Tricks are trick games without trumps. In Quads the next higher cards of the suit follow by themselves; in the Fast Train you play the next rank or pass. Then nobody wants the King of Hearts, and Lórum builds every suit up from the first card led.",
+      "scoringSummary": "Penalties go to the players who stayed clean, or to the pot if nobody did, and taking everything makes the others pay you. In the race games the first one out collects a point for each card left, and in Lórum the pot as well.",
+      "history": "Lórum is Hungary's version of the Central European compendium that is called Lora in the Balkans and Rentz in Romania. Each dealer deals seven different games in a fixed order, so a full match has 28 deals. It is played with German-suited cards, which this table shows as the usual four suits.",
+      "funFact": "The sixth game is called the Hairy Monkey. The monkey is the King of Hearts.",
+      "setupDetail": "32 cards from the 7 to the Ace, 8 for each of the 4 players. One dealer deals all seven games, then the deal moves on.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Clean Players Collect", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
       "summary": "Poland & Central Europe's supercharged 52-card shedding favorite with 2/3/K♥/K♠ draw chains, 4 Stop-Turns, Jack rank-demands, and Ace suit calls!",
@@ -1912,6 +2022,17 @@
       "setupDetail": "40-card Latin pack dealt 4 cards each to 4 players in 2 partnerships. Before betting, everyone votes 'Mus' (discard/redraw) or 'No hay Mus' (lock hands!).",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Four Clashes in One Hand + Órdago!", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "my-ship-sails": {
+      "displayName": "My Ship Sails",
+      "summary": "The gentlest of passing games: collect seven cards of one suit before anybody else does.",
+      "objective": "Be the first to hold seven cards of the same suit.",
+      "turnFlow": "Everybody picks one card they don't need, and all cards move on to the left at the same time. Look at your new card and choose again.",
+      "scoringSummary": "The first complete hand wins the deal, and if two are complete at once the higher cards decide. Five won deals make a match.",
+      "history": "My Ship Sails is a children's game from the family of Pig and Spoons. Everybody passes cards at the same time, and the cry \"my ship sails!\" ends the deal.",
+      "funFact": "It needs no counting, no reading and no turns, which makes it one of the first games young children can win against adults.",
+      "setupDetail": "One pack, seven cards each. The other cards are not used.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Everybody Passes at Once", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "napoleon-nap": {
       "displayName": "Napoleon (Nap)",
       "summary": "Classic British 5-card single-round auction trick-taker calling 2–5 tricks, Misère (0 tricks), or bold Wellington doubles!",
@@ -1966,6 +2087,17 @@
       "funFact": "Its signature stroke of genius is secret suit-coded bidding: you discard 3 of your 12 cards face-down where Clubs=3, Hearts=2, Spades=1, and Diamonds=0, meaning your bid literally shapes the 9 cards you play with!",
       "setupDetail": "36-card Stripped pack (6–A) dealt 12 cards each to 3 players. No kitty, no widow!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Secret Suit-Coded 3-Card Bidding", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "noddy": {
+      "displayName": "Noddy",
+      "summary": "The Elizabethan ancestor of Cribbage: three cards each, no crib, one quick race to thirty-one.",
+      "objective": "Peg 31 points first, over as many deals as it takes.",
+      "turnFlow": "Three cards each and one turned up. Both hands are counted with the turned card, the non-dealer's first. Then play cards in turn, adding them up to 31 at most, and score for what each card makes with the ones before it.",
+      "scoringSummary": "Fifteen 2, twenty-five and thirty-one a point a card, a pair 2, three alike 6, four alike 12, runs of three 2, of four 4 and longer ones a point a card, three or more of a suit a point a card. The last card scores 1, or 2 for exactly 31.",
+      "history": "Noddy was played in Shakespeare's England and is the ancestor of Cribbage, which added the crib and a longer game in the 17th century. These rules follow the description by the naturalist Francis Willughby from the 1660s.",
+      "funFact": "The Knave of trumps is called Knave Noddy and is worth a point, as his nob still is in Cribbage.",
+      "setupDetail": "One pack, two players, three cards each. The next card is turned up and belongs to both hands.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Counted Before They Are Played", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "ochko-twenty-one": {
       "displayName": "Ochko (Ukrainian 36-Card Twenty-One)",
@@ -2275,6 +2407,28 @@
       "setupDetail": "52-card pack for 2–8 players. Everyone gets FIVE private hole cards—and in Courchevel, the FIRST card of the Flop is dealt face-up BEFORE Pre-Flop betting!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "5 Hole Cards + Exposed Pre-Flop Spit Card", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "poch": {
+      "displayName": "Poch",
+      "summary": "Nearly six hundred years old and three games in one: collect the honours, bet on your best set, then race to be out of cards first.",
+      "objective": "Win the most chips from the nine pools and from the other players.",
+      "turnFlow": "The turned card sets the pay suit, and its honours, marriage and sequence collect their pools. Then bet that you hold the best set, or fold. Finally play cards upwards in suit; whoever holds the next one plays it, and the last one to play leads again.",
+      "scoringSummary": "Everybody puts a chip into each pool. The best set takes the bets and the Poch pool. The first one out takes the centre and a chip for each card the others still hold. Pools nobody wins stay on the board.",
+      "history": "Poch is one of the oldest card games still played. Its painted boards with a pool for each honour were made as early as the 16th century, and its middle part, in which players bluff about their sets, belongs to the ancestry of poker.",
+      "funFact": "\"Ich poche\" means I knock, and it is how you announce a bet.",
+      "setupDetail": "32 cards from the 7 to the Ace. Everybody puts one chip into each of the nine pools. All cards are dealt except the last, which is turned up and sets the pay suit.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Poching", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "poker-squares": {
+      "displayName": "Poker Squares",
+      "summary": "Everybody gets the same 25 cards, one at a time, and tries to build the best five by five square of poker hands.",
+      "objective": "Score the most with the ten poker hands in your rows and columns.",
+      "turnFlow": "A card is called. Everybody puts it on a free place of their own square, where it stays. Then the next card is called, until all 25 places are full.",
+      "scoringSummary": "Royal flush 100, straight flush 75, four of a kind 50, full house 25, flush 20, straight 15, three of a kind 10, two pairs 5, one pair 2. A house rule switches to the English values.",
+      "history": "Poker Squares began as a patience, also known as Poker Patience, and works just as well as a contest: everybody fills their own square with the same cards in the same order, so only the placing decides.",
+      "funFact": "The American values follow how rare a hand is at the poker table. The English values reflect how hard it is to build in the square, which is why a straight beats a flush there.",
+      "setupDetail": "One pack. Everybody has an empty square of five rows and five columns. The same 25 cards are called for all.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Placed Is Placed", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Sid Sackson's favorite Bézique twist from Card Games Around the World: you CANNOT meld from your hand—every Marriage, Bézique, and Sequence must be forged solely from cards CAPTURED in tricks!",
@@ -2296,6 +2450,17 @@
       "funFact": "The 9 of Diamonds was nicknamed 'the Curse of Scotland' and served as the prized wild/bonus card 'Pope' in Regency drawing rooms—even mentioned in Jane Austen's circle!",
       "setupDetail": "52-card pack without the 8 of Diamonds, dealt to 3 to 8 players and one dead hand. The last card of the dead hand is turned up for trumps. The dealer dresses the board: 6 on Pope, 2 each on Matrimony and Intrigue and 1 on the others.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Pools Roll Over", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "porrazo": {
+      "displayName": "Porrazo",
+      "summary": "Fast Mexican fishing where every hit counts at once: strike the card just played, get struck back, and win outright with the fourth.",
+      "objective": "Reach 61 points first, even in the middle of a deal.",
+      "turnFlow": "Match a card on the table and take it along with the unbroken run above it. Matching the card just played is a porrazo. An Ace, 2, 3 or 4 laid down as the first, second, third or fourth card on the table scores its own value.",
+      "scoringSummary": "Porrazos, pairs in hand and cleared tables score 4 for Kings, 3 for Queens, 2 for Jacks and 1 for the rest, and three alike count triple. A counter-hit takes the points back and triples them, and the fourth equal card wins the match. The bigger pile scores its lead in cards.",
+      "history": "Porrazo, \"a blow\", is a Mexican fishing game related to Caída and Ecuador's Cuarenta. Nearly everything scores at once, and the match ends in the middle of a deal as soon as somebody reaches 61.",
+      "funFact": "The san benito, the fourth equal card in a row, wins the match whatever the score.",
+      "setupDetail": "One pack. Three cards each at a time, and once four cards for the table, which already score for the dealer when low cards lie in their own place.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Blow and Counterblow", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "preferans": {
       "displayName": "Preferans (Preference)",
@@ -2362,6 +2527,17 @@
       "funFact": "The game takes its name from the 13-card 'Demon' stock (the exact same pile called the 'Canfield' or 'Demon' stock in British Patience)!",
       "setupDetail": "Each of 2–6 players uses their OWN 52-card pack: deal a 13-card 'Demon' pile (top card face-up), 4 single-card work piles, and keep 35 cards in hand!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Simultaneous Multi-Deck Race to Empty Your 13-Card Demon Pile", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "raja-mantri": {
+      "displayName": "Raja, Mantri, Chor, Sipahi",
+      "summary": "The Indian classroom classic of King, Minister, Thief and Soldier: the Soldier shows up and has to pick out the Thief.",
+      "objective": "Have the most points after ten deals.",
+      "turnFlow": "Everybody draws a role. The Raja and the Sipahi show theirs. The others say who they are, truthfully or not, and the Sipahi points at the player they take for the Chor.",
+      "scoringSummary": "Raja 1000, Mantri 800, Sipahi 500, Chor nothing; with more players a Rani for 900 and a villager for 300. If the Sipahi is wrong, the Chor gets the Sipahi's points.",
+      "history": "Raja, Mantri, Chor, Sipahi is played all over South Asia with four folded slips of paper. Everybody draws a slip, the King and the Soldier speak up, and the Soldier must find the Thief by looking into two faces. At this table, cards stand in for the paper slips.",
+      "funFact": "It needs no cards at all: in class and at home it is played with folded slips of paper.",
+      "setupDetail": "One role card for each player: Raja, Mantri, Sipahi and Chor, with a Rani for the fifth player and a villager for the sixth.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Say What You Like", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "rang-milanti": {
       "displayName": "Rang Milanti (Bengali Suit-Match Flip)",
@@ -2450,6 +2626,17 @@
       "funFact": "Ronda is Morocco's national café card game, played with traditional 40-card Spanish-suited 'Carta' decks (Coins, Cups, Swords, Clubs) across Casablanca, Fez, and Marrakech.",
       "setupDetail": "40-card Latin pack (1–7, Knave=10, Knight=11, King=12) dealt 3 cards each to 2–4 players + 4 distinct-rank table cards.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Chain Captures + Instant 'Esté!' Matches", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "rosbiratschka": {
+      "displayName": "Rosbiratschka",
+      "summary": "Six quick deals with a sting: penalties double as soon as somebody stays clean, and taking everything is a triumph.",
+      "objective": "Collect the fewest penalty points in the six deals.",
+      "turnFlow": "Avoid tricks, then Hearts, then Jacks, then the King of Hearts, following suit without trumps. Then add cards to a running count without being the one to pass 25, 50 or 100. Last, lay out the suits from the Jacks.",
+      "scoringSummary": "Tricks and Hearts cost 1 each and Jacks 2, doubled if anybody took none. Taking all of them wins 8 points instead. The King of Hearts costs 8, passing 25, 50 and 100 costs 1, 2 and 5, and the last to hold cards in the layout pays 8.",
+      "history": "Rosbiratschka is a German-language penalty game with six short deals. Three are trick games, one ends as soon as the King of Hearts falls, one is an adding game and the last is a layout from the Jacks, which gives the whole game its name.",
+      "funFact": "Staying clean hurts the others twice: as soon as somebody has taken nothing, every penalty of the deal counts double.",
+      "setupDetail": "32 cards for four players. Three play without Sevens and Eights, five and six add the Sixes. All cards are dealt out.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Taking Everything", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "royal-casino": {
       "displayName": "Royal Casino",
@@ -2946,6 +3133,17 @@
       "setupDetail": "36-card pack (6–A) for 2–6 players: deal 4 or 5 cards each, flip 1 starter card beside the Stock, and track cumulative penalty points across Deals—staying at or under 101!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Cover Sixes, Wild Queens (-20/-40 Finish!) & Exact-101 Score Reset!", "Scoring & Winning", "Strategy & Live Practice"]
     },
+    "stop-the-bus": {
+      "displayName": "Stop the Bus",
+      "summary": "Pub favourite with three cards and three lives: improve your Brag hand and stop the bus before the others catch up.",
+      "objective": "Be the last player with a life by never holding the worst hand.",
+      "turnFlow": "Draw from the stock or take the discard, then throw one card away. Instead of drawing you may stop the bus: everybody else gets one more turn, then the hands are compared.",
+      "scoringSummary": "Three of a kind is best (Threes on top), then a suited run, a run (Ace-2-3 on top), a flush, a pair and high card. The worst hand loses a life, and a player without lives gets one more chance.",
+      "history": "Stop the Bus combines the hands of British Brag with the draw and discard of rummy games. It is played in pubs, on school trips and, as the name suggests, on buses.",
+      "funFact": "Three Threes are the best hand in the game, better than three Aces, as in Brag.",
+      "setupDetail": "One pack, three cards each and three lives. The rest is the stock, and its top card starts the discards.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Stopping the Bus", "Scoring & Winning", "Strategy & Live Practice"]
+    },
     "sueca": {
       "displayName": "Sueca",
       "summary": "Portugal, Brazil & Lusophone Africa's iconic 40-card 2v2 silent-partner trick-taking classic where Aces (11) and Sevens (10) reign!",
@@ -3385,6 +3583,17 @@
       "funFact": "Named after an Israeli backpacker who helped popularize it in the late 20th century, Yaniv became the quintessential Israeli travel and army-service card game—spreading to hostels across South America, India, and Southeast Asia!",
       "setupDetail": "54-card pack (with 2 Jokers = 0 pts!) dealt 5 cards each to 2–6 players; flip 1 discard starter card.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Call Yaniv at ≤7 — Beware the +30 Assaf!", "Scoring & Winning", "Strategy & Live Practice"]
+    },
+    "yellow-dwarf": {
+      "displayName": "Yellow Dwarf (Nain Jaune)",
+      "summary": "France's family board game: run your cards upwards without minding suits, and sweep the boxes of the five honours, with the Dwarf on the 7 of Diamonds.",
+      "objective": "Win the most counters by emptying your hand and playing the honours while their boxes are full.",
+      "turnFlow": "Play any card and go on upwards, whatever the suit, as long as you can. Then the next player who can carry on does so, and if nobody can you start again. A King collects one from everybody and lets you start again.",
+      "scoringSummary": "Playing the 10 of Diamonds, Jack of Clubs, Queen of Spades, King of Hearts or 7 of Diamonds takes its box. The first one out is paid for every point left in the other hands, and an honour left in hand doubles its box at its holder's expense.",
+      "history": "Nain Jaune, the Yellow Dwarf, appeared in Lorraine around 1760 and is still sold in France as a family game in a wooden box. The dwarf in the middle of the board holds the 7 of Diamonds.",
+      "funFact": "The game was also known as Lindor.",
+      "setupDetail": "One pack for 3 to 8 players, from 15 cards each with three players to 6 with eight. A few cards stay out. Everybody pays 15 counters to the five boxes.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Honours and Their Boxes", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "zetema": {
       "displayName": "Zetema (Victorian 65-Card Tableau Melding)",

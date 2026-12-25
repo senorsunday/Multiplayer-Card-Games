@@ -69,7 +69,9 @@ class OhHellGame(s: GameSetup, private val indian: Boolean) : TrickCallGame(s) {
 
 /** Estimation: a trump auction, exact estimates that may not add up to thirteen, and eighteen Deals. */
 class EstimationGame(s: GameSetup) : TrickCallGame(s) {
-    private val board = (s.dealNumber - 1) % 18 + 1
+    private val length = rule("dealsPerMatch", 18)
+    /** Position on the full score sheet; a shorter Match still ends with its five fast Deals. */
+    private val board = ((s.dealNumber - 1) % length + 1).let { if (it > length - 5) it + 18 - length else it }
     private val fast = board >= 14
     private var stage = if (fast) "CALL" else "DASH"
     private val dash = BooleanArray(4)
@@ -460,7 +462,7 @@ internal val exactBidGames: Map<String, GameSpec> = mapOf(
     "oh-hell" to GameSpec(drops = staleTrickKeys, houseRules = listOf(hook, GameRules.pick("startingHand", 7, listOf(5, 7, 8, 10), "Largest Hand", "Most cards dealt to a Player, if the pack allows it."), shape("DOWN_UP"),
         GameRules.pick("missedBid", "ZERO", listOf("ZERO", "TRICKS"), "Missed Bid", "Zero scores nothing for a missed bid. Tricks still scores 1 point a trick."))) { OhHellGame(it, false) },
     "judgement-kachuful" to GameSpec(drops = staleTrickKeys, houseRules = listOf(hook, GameRules.pick("startingHand", 7, listOf(5, 7, 8, 10), "Largest Hand", "Most cards dealt to a Player, if the pack allows it."), shape("UP_DOWN"))) { OhHellGame(it, true) },
-    "estimation-egypt" to GameSpec(drops = staleTrickKeys) { EstimationGame(it) },
+    "estimation-egypt" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.pick("dealsPerMatch", 18, listOf(9, 13, 18), "Deals per Match", "Number of Deals in a Match."))) { EstimationGame(it) },
     "call-break" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.pick("dealsPerMatch", 5, listOf(5, 10, 0), "Deals per Match", "Deals before the Match ends. 0 plays on until you stop."))) { CallBreakGame(it) },
     "spades" to GameSpec(drops = staleTrickKeys, houseRules = spadesRules) { SpadesGame(it, false) },
     "spades-with-jokers" to GameSpec(drops = staleTrickKeys, houseRules = spadesRules) { SpadesGame(it, true) },

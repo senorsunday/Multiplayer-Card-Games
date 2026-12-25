@@ -8,7 +8,7 @@ Pegging, domino-style card layouts, and running-total adding games including Cri
 
 ## Games
 
-[Cribbage](#cribbage) · [Sevens / Fan Tan](#sevens--fan-tan) · [99](#99) · [Kings in the Corner](#kings-in-the-corner) · [Spite & Malice (Cat & Mouse)](#spite--malice-cat--mouse) · [Pope Joan / Newmarket (Stops)](#pope-joan--newmarket-stops) · [Russian Bank (Crapette)](#russian-bank-crapette) · [Fan Tan (Parliament / Play-or-Pay)](#fan-tan-parliament--play-or-pay) · [Clockwork Race (13-Hour Tableau)](#clockwork-race-13-hour-tableau) · [Three-Hand Cribbage (Cutthroat 121)](#three-hand-cribbage-cutthroat-121) · [Satte Pe Satta (Indian Seven on Seven)](#satte-pe-satta-indian-seven-on-seven) · [Play or Pay (Continuous Wrap Stops)](#play-or-pay-continuous-wrap-stops) · [Snip Snap Snorem](#snip-snap-snorem) · [Pishe Pasha (Competitive Foundation Duel)](#pishe-pasha-competitive-foundation-duel) · [Cinquillo (Spanish & Latin 40-Card Fives)](#cinquillo-spanish--latin-40-card-fives) · [Devyatka (Ukrainian 36-Card Nine)](#devyatka-ukrainian-36-card-nine)
+[Cribbage](#cribbage) · [Sevens / Fan Tan](#sevens--fan-tan) · [99](#99) · [Kings in the Corner](#kings-in-the-corner) · [Spite & Malice (Cat & Mouse)](#spite--malice-cat--mouse) · [Pope Joan / Newmarket (Stops)](#pope-joan--newmarket-stops) · [Russian Bank (Crapette)](#russian-bank-crapette) · [Fan Tan (Parliament / Play-or-Pay)](#fan-tan-parliament--play-or-pay) · [Clockwork Race (13-Hour Tableau)](#clockwork-race-13-hour-tableau) · [Three-Hand Cribbage (Cutthroat 121)](#three-hand-cribbage-cutthroat-121) · [Satte Pe Satta (Indian Seven on Seven)](#satte-pe-satta-indian-seven-on-seven) · [Play or Pay (Continuous Wrap Stops)](#play-or-pay-continuous-wrap-stops) · [Snip Snap Snorem](#snip-snap-snorem) · [Pishe Pasha (Competitive Foundation Duel)](#pishe-pasha-competitive-foundation-duel) · [Cinquillo (Spanish & Latin 40-Card Fives)](#cinquillo-spanish--latin-40-card-fives) · [Devyatka (Ukrainian 36-Card Nine)](#devyatka-ukrainian-36-card-nine) · [Yellow Dwarf (Nain Jaune)](#yellow-dwarf-nain-jaune) · [Poch](#poch) · [Noddy](#noddy)
 
 ## Cribbage
 
@@ -18,7 +18,7 @@ Beloved 2–4 player pegging and hand-combination classic with 15s, runs, pairs,
 | :---: | :---: | :---: | :---: | :--- |
 | 2–4, best with 2 or 4 | 20–30 min | Medium | 10+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
 
-Also known as Crib, Noddy, 121 Cribbage.
+Also known as Crib, 121 Cribbage.
 
 **Goal.** Peg to 121 points first (or 61 in Short Game) via play-to-31 pegging and hand/crib scoring.
 
@@ -109,6 +109,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Starting Rank | Start on 7s, Start on 6s, Start on 8s | The rank every suit starts from. |
 | Match Target | 50, 0, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -221,6 +224,10 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 50, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -329,6 +336,19 @@ Also known as Pope Joan, Newmarket, Stops, Spinado.
 - Holding the 9 of Diamonds too long. It can only be led when it is your lowest Diamond.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **United Kingdom, Late 18th / Early 19th Century.** Pope Joan (and its streamlined cousin Newmarket / Stops) was one of Regency and Victorian Britain's most beloved family parlor games—played around a revolving circular wooden tray holding shared pots for Matrimony, Intrigue, and the famous 9 of Diamonds ('Pope')!
@@ -383,6 +403,9 @@ The first choice is the normal rule.
 | Reserve | 12, 11, 13 | Cards in each Player's reserve. |
 | Stop Calls | On, Off | Skip a card that belongs on the foundations and your rival may end your turn. |
 | Match Target | 0, 50, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -442,6 +465,9 @@ The first choice is the normal rule.
 | Holding Back Fine | 3, 0 | You may pass although you could play, for this price. 0: not allowed. |
 | Seven Fine | 5, 0 | Extra price for passing with a playable 7. |
 | Pay For Leftovers | On, Off | When somebody goes out, everyone else pays one for each card still held. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -497,6 +523,10 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Full Hour Bonus | 5, 0, 3 | Extra points for the fourth card at an hour. |
 | Match Target | 100, 50, 200 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -610,6 +640,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 50, 0, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -665,6 +698,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Pass Fine | 1, 0, 2 | Paid into the pot for every pass. |
 | Pay For Leftovers | On, Off | When somebody goes out, everyone else pays one for each card still held. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -720,6 +755,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Pass Fine | 1, 0, 2 | Paid into the pot for every pass. |
 | Pay For Leftovers | On, Off | When somebody goes out, everyone else pays one for each card still held. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -776,6 +813,10 @@ The first choice is the normal rule.
 | Load Your Rival | On, Off | You may put a card one rank away onto your rival's discard pile. |
 | Stop Calls | On, Off | Skip a card that belongs on the foundations and your rival may end your turn. |
 | Match Target | 50, 25, 100 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -833,6 +874,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Pass Fine | 1, 0, 2 | Paid into the pot for every pass. |
 | Pay For Leftovers | On, Off | When somebody goes out, everyone else pays one for each card still held. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -890,6 +934,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Pass Fine | 1, 0, 2 | Paid into the pot for every pass. |
 | Pay For Leftovers | On, Off | When somebody goes out, everyone else pays one for each card still held. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -902,6 +949,179 @@ The first choice is the normal rule.
 - Across Ukraine, families play Devyatka with small candies, coins, or matchsticks tossed into the center saucer every time a player is forced to pass.
 
 Sources: [Pagat.com — Card & Tile Layout Games (incl. Ukrainian Nine)](https://www.pagat.com/layout/), John McLeod, 1995–present; [The Penguin Book of Card Games](https://www.parlettgames.uk/books/), David Parlett (Penguin Books), 2008
+
+</details>
+
+## Yellow Dwarf (Nain Jaune)
+
+France's family board game: run your cards upwards without minding suits, and sweep the boxes of the five honours, with the Dwarf on the 7 of Diamonds.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 3–8, best with 4 or 5 | 20–30 min | Easy | 6+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Nain Jaune, Lindor, Yellow Dwarf.
+
+**Goal.** Win the most counters by emptying your hand and playing the honours while their boxes are full.
+
+**Setup.** One pack for 3 to 8 players, from 15 cards each with three players to 6 with eight. A few cards stay out. Everybody pays 15 counters to the five boxes.
+
+**Your turn.** Play any card and go on upwards, whatever the suit, as long as you can. Then the next player who can carry on does so, and if nobody can you start again. A King collects one from everybody and lets you start again.
+
+> You start with a 5 and go on: 6, 7, 8. You have no Nine, so you stop "without Nine", and the next player who has one carries on.
+
+**The Honours and Their Boxes.** The 10 of Diamonds, Jack of Clubs, Queen of Spades, King of Hearts and 7 of Diamonds take their boxes when played. If one is still in your hand at the end, you double its box.
+
+> The Dwarf's box holds 20. You hold the 7 of Diamonds and a Six: start with the Six and take the box with your next card.
+
+**Scoring.** Playing the 10 of Diamonds, Jack of Clubs, Queen of Spades, King of Hearts or 7 of Diamonds takes its box. The first one out is paid for every point left in the other hands, and an honour left in hand doubles its box at its holder's expense.
+
+> You go out. The others hold a King, a Four and an Ace: 10, 4 and 1 make 15 counters for you.
+
+**Tip.** Start with the longest chain you have, and look for one that ends in a King, because a King lets you start again.
+
+**Avoid these mistakes:**
+
+- Keeping an honour back for a better moment that never comes.
+- Starting high with a hand full of low cards.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 5, 3, 8, 0 | Deals before the Match ends. 0 plays on until you stop. |
+| Dwarf Pays Double | On, Off | Whoever still holds the 7 of Diamonds at the end pays the winner twice. |
+| Grand Opera | On, Off | Going out on the very first turn also sweeps every box on the board. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**France (Lorraine), 18th century (around 1760).** Nain Jaune, the Yellow Dwarf, appeared in Lorraine around 1760 and is still sold in France as a family game in a wooden box. The dwarf in the middle of the board holds the 7 of Diamonds.
+
+- The game was also known as Lindor.
+- The five boxes take 1, 2, 3, 4 and 5 counters from each player, fifteen in all, and the Dwarf's is the fullest.
+
+Sources: [Nain Jaune](https://en.wikipedia.org/wiki/Nain_Jaune), Wikipedia contributors, Ongoing
+
+</details>
+
+## Poch
+
+Nearly six hundred years old and three games in one: collect the honours, bet on your best set, then race to be out of cards first.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 3–6, best with 4 | 20–30 min | Medium | 10+ | ![](../assets/decks/french.svg)<br>Stripped 32-Card Pack (7–A) |
+
+Also known as Pochen, Poque, Pochspiel.
+
+**Goal.** Win the most chips from the nine pools and from the other players.
+
+**Setup.** 32 cards from the 7 to the Ace. Everybody puts one chip into each of the nine pools. All cards are dealt except the last, which is turned up and sets the pay suit.
+
+**Your turn.** The turned card sets the pay suit, and its honours, marriage and sequence collect their pools. Then bet that you hold the best set, or fold. Finally play cards upwards in suit; whoever holds the next one plays it, and the last one to play leads again.
+
+> Diamonds are the pay suit. You hold the King and Queen of Diamonds: you collect the King, the Queen and the marriage pool.
+
+**Poching.** Bet that you hold the best set of equal cards. Four beat three, three beat two, and of two equal pairs the one with the pay suit wins. Without a pair you cannot bet.
+
+> You hold three Nines and bet two. One player folds, the other stays with two Aces: your three Nines win the bets and the Poch pool.
+
+**Scoring.** Everybody puts a chip into each pool. The best set takes the bets and the Poch pool. The first one out takes the centre and a chip for each card the others still hold. Pools nobody wins stay on the board.
+
+> You go out first. The centre pool holds 4 and the others have 2, 1 and 3 cards left: you get 10 chips.
+
+**Tip.** In the last part, lead an Ace or a card whose successor is out of play. You then keep the lead.
+
+**Avoid these mistakes:**
+
+- Paying to stay in with a low pair against two raises.
+- Forgetting that the turned card is out of the game, so its suit stops one step below it.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 5, 3, 8, 0 | Deals before the Match ends. 0 plays on until you stop. |
+| Turned Card Pays the Dealer | Off, On | If the turned-up card is an honour, the dealer takes its pool. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Germany, 15th century (first mentioned in Strasbourg in 1441).** Poch is one of the oldest card games still played. Its painted boards with a pool for each honour were made as early as the 16th century, and its middle part, in which players bluff about their sets, belongs to the ancestry of poker.
+
+- "Ich poche" means I knock, and it is how you announce a bet.
+- The French form of the game was called Poque, a word often named as the source of the word poker.
+
+Sources: [Pagat.com: Card Game Rules](https://www.pagat.com/stops/poch.html), John McLeod, 1995–present
+
+</details>
+
+## Noddy
+
+The Elizabethan ancestor of Cribbage: three cards each, no crib, one quick race to thirty-one.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2 | under 10 min | Medium | 8+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Knave Noddy.
+
+**Goal.** Peg 31 points first, over as many deals as it takes.
+
+**Setup.** One pack, two players, three cards each. The next card is turned up and belongs to both hands.
+
+**Your turn.** Three cards each and one turned up. Both hands are counted with the turned card, the non-dealer's first. Then play cards in turn, adding them up to 31 at most, and score for what each card makes with the ones before it.
+
+> The count is 11 and you play a Four: fifteen for 2 points.
+
+**Counted Before They Are Played.** Unlike in Cribbage, the hands are scored first and played afterwards, so your opponent already knows how much you hold.
+
+> You counted 6 points for the hand with a Three turned up. Your opponent will suspect a pair or a run and play around it.
+
+**Scoring.** Fifteen 2, twenty-five and thirty-one a point a card, a pair 2, three alike 6, four alike 12, runs of three 2, of four 4 and longer ones a point a card, three or more of a suit a point a card. The last card scores 1, or 2 for exactly 31.
+
+> 7, 8 and 9 with a 10 turned up: fifteen for 2, a run of four for 4, and twenty-five from 7, 8 and 10 for 3 more.
+
+**Tip.** Near 31 points, the hand that counts first often wins. Take every point in the play when you deal.
+
+**Avoid these mistakes:**
+
+- Leaving the count at 21 for an opponent with a ten.
+- Expecting runs to pay a point a card: a run of three is worth only 2 here.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Match Target | 31, 61, 0 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**England, 16th century.** Noddy was played in Shakespeare's England and is the ancestor of Cribbage, which added the crib and a longer game in the 17th century. These rules follow the description by the naturalist Francis Willughby from the 1660s.
+
+- The Knave of trumps is called Knave Noddy and is worth a point, as his nob still is in Cribbage.
+- Fifteen is not the only number that counts: twenty-five and thirty-one score as well.
+
+Sources: [Noddy: The Historic Ancestor of Cribbage](https://www.parlettgames.uk/histocs/noddy.html), David Parlett, Ongoing
 
 </details>
 

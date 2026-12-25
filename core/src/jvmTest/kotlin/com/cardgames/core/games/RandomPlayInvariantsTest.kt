@@ -32,7 +32,7 @@ class RandomPlayInvariantsTest {
             assertTrue("no move for the Seat whose turn it is", menu.isNotEmpty())
             assertEquals("two options can't be told apart", menu.size, menu.distinctBy { o -> o.id to o.cards.map { it.id } }.size)
             val held = g.hands.flatten().map { it.id }
-            assertEquals("a card is in two hands", held.size, held.toSet().size)
+            if (id !in SAME_CARDS) assertEquals("a card is in two hands", held.size, held.toSet().size)
             // Random moves alone may never finish a race or a swapping game, so an AI Player takes over.
             check(++moves < 5000) { "the Deal never ends" }
             val opt = if (moves <= RANDOM_MOVES) menu[rng.nextInt(menu.size)] else g.choose(seat, 10, rng)
@@ -46,5 +46,7 @@ class RandomPlayInvariantsTest {
 
     private companion object {
         const val RANDOM_MOVES = 300
+        /** Everybody lays the same called cards into a square of their own. */
+        val SAME_CARDS = setOf("poker-squares", "cribbage-squares")
     }
 }

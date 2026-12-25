@@ -11,7 +11,7 @@ import org.junit.Test
 import kotlin.random.Random
 
 /**
- * Exhaustive per-game regression test suite covering ALL 310 games in [DefaultFamilyRegistry].
+ * Exhaustive per-game regression test suite covering ALL 329 games in [DefaultFamilyRegistry].
  *
  * Verifies for every single game:
  *  1. Initial deal setup obeys its declared rules & sub-engine phase (bidding, contract selection,
@@ -241,7 +241,7 @@ class AllGamesPlaythroughAndRulesTest {
     @Test
     fun everyOneOfThe310GamesPlaysToCompletionObeysRulesAndStartsDealTwo() {
         val presets = registry.allPresets()
-        assertEquals("Expected all 310 catalog presets", 310, presets.size)
+        assertEquals("Expected all 329 catalog presets", 329, presets.size)
 
         val failures = mutableListOf<String>()
         for (preset in presets) {

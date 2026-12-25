@@ -74,7 +74,9 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
     private val owed = IntArray(n) { x -> past.getOrNull(2)?.split(",")?.getOrNull(x)?.toIntOrNull() ?: 0 }
     private val blocks = when (kind) { CycleKind.BARBU -> 7; CycleKind.TRIX -> 5; CycleKind.LORA -> 7; else -> 1 }
     private val fixed = kind == CycleKind.KING || kind == CycleKind.HERZELN || kind == CycleKind.LORA && !rule("dealerChooses", true)
-    private val length = when (kind) { CycleKind.KING -> 10; CycleKind.HERZELN -> 8; CycleKind.RIFKI -> 5 * n; else -> menu.size * n }
+    private val length = when (kind) { CycleKind.KING -> 10; CycleKind.HERZELN -> 8; CycleKind.RIFKI -> 5 * n; else -> menu.size * n } * rule("roundsPerMatch", 1)
+    /** Penalty cards must be got rid of as soon as they can be. */
+    private val dumping = rule("dumpPenalties", kind == CycleKind.RIFKI)
 
     private var step = Step.PICK
     private var terms: Terms? = null
@@ -107,7 +109,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
         }
         declarer = (first + (s.dealNumber - 1) / blocks) % n
         turn = declarer
-        if (fixed) pick(when (kind) { CycleKind.LORA -> (s.dealNumber - 1) % 7; else -> (s.dealNumber - 1) % length })
+        if (fixed) pick(when (kind) { CycleKind.LORA -> (s.dealNumber - 1) % 7; else -> (s.dealNumber - 1) % menu.size })
     }
 
     private fun left(x: Int): List<Int> = when (kind) {
@@ -210,9 +212,8 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
             return if (open) h else h.filter { !heart(it) }.ifEmpty { h }
         }
         val l = super.legal(seat)
-        if (kind != CycleKind.RIFKI || t.greedy) return l
+        if (!dumping || t.greedy) return l
         val led = ledSuit
-        // Penalty cards must be got rid of as soon as they can be.
         if (l[0].suit != led) return l.filter { t.card(it) != 0 }.ifEmpty { l }
         val top = trick.filter { it.second.suit == led }.maxOf { it.second.rank }
         return l.filter { t.card(it) != 0 && it.rank < top }.ifEmpty { l }
@@ -344,7 +345,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
     override fun plays(seat: Int) = !layout || seat !in finished
     override fun table(viewer: Int): List<Card> = when {
         layout -> SUITS.flatMap { su -> laid.filter { it.suit == su }.let { r -> if (r.size < 2) r else listOf(r.minBy { ranks.indexOf(it.rank) }, r.maxBy { ranks.indexOf(it.rank) }) } }
-        kind == CycleKind.BISMARCK && (step == Step.PICK || step == Step.TRUMP) -> kitty.toList()
+        kind == CycleKind.BISMARCK && (step == Step.PICK || step == Step.TRUMP) && rule("openKitty", true) -> kitty.toList()
         else -> super.table(viewer)
     }
     override fun status(viewer: Int) = terms?.let { Msg("contractDealStatus", SeatRef(turn), Msg("term_${it.id}"), s.dealNumber, length) } ?: Msg("picksContractStatus", SeatRef(turn), s.dealNumber, length)
@@ -394,15 +395,17 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
     private companion object { val SUITS = listOf("SPADES", "HEARTS", "DIAMONDS", "CLUBS") }
 }
 
+private fun dump(on: Boolean) = GameRules.flag("dumpPenalties", on, "Forced Discards", "A Player who can get rid of a penalty card has to do it at once.")
+private val laps = GameRules.pick("roundsPerMatch", 1, listOf(1, 2, 3), "Times Through the List", "How often the whole list of Deals is played.")
 private val cycleDrops = setOf("dealerChoosesContract", "doublingEnabled", "contractCount")
 
 internal val cycleGames: Map<String, GameSpec> = mapOf(
     "barbu" to GameSpec(drops = cycleDrops, houseRules = listOf(GameRules.flag("doublingEnabled", true, "Doubling", "Players may double each other before play. The declarer has to be doubled at least twice by everyone in a round of seven."))) { CycleGame(it, CycleKind.BARBU) },
-    "king" to GameSpec(drops = cycleDrops) { CycleGame(it, CycleKind.KING) },
-    "king-rifki-turkish" to GameSpec(drops = cycleDrops) { CycleGame(it, CycleKind.RIFKI) },
+    "king" to GameSpec(drops = cycleDrops, houseRules = listOf(dump(false), laps)) { CycleGame(it, CycleKind.KING) },
+    "king-rifki-turkish" to GameSpec(drops = cycleDrops, houseRules = listOf(dump(true))) { CycleGame(it, CycleKind.RIFKI) },
     "trix" to GameSpec(drops = cycleDrops, houseRules = listOf(GameRules.flag("exposingEnabled", true, "Exposing", "The holder of the King of Hearts or a Queen may show it before play to double it."))) { CycleGame(it, CycleKind.TRIX) },
-    "herzeln" to GameSpec(drops = cycleDrops) { CycleGame(it, CycleKind.HERZELN) },
+    "herzeln" to GameSpec(drops = cycleDrops, houseRules = listOf(dump(false), laps)) { CycleGame(it, CycleKind.HERZELN) },
     "lora-balkan" to GameSpec(drops = cycleDrops, houseRules = listOf(GameRules.flag("dealerChooses", true, "Choose The Contract", "Players pick the order of their contracts. Off: everyone plays them in the same fixed order."))) { CycleGame(it, CycleKind.LORA) },
     "rentz-romanian" to GameSpec(deck = { _, _ -> DeckSystemIds.FRENCH_52 }, drops = cycleDrops, houseRules = listOf(GameRules.flag("acePowers", true, "Ace And Low Card Powers", "In the Rentz layout an Ace earns another turn and the lowest card skips the next Player."))) { CycleGame(it, CycleKind.RENTZ) },
-    "bismarck-swedish" to GameSpec(drops = cycleDrops) { CycleGame(it, CycleKind.BISMARCK) }
+    "bismarck-swedish" to GameSpec(drops = cycleDrops, houseRules = listOf(GameRules.flag("openKitty", true, "Open Kitty", "Everybody sees the kitty before the declarer names the contract. Off: it stays hidden until it is picked up."))) { CycleGame(it, CycleKind.BISMARCK) }
 )

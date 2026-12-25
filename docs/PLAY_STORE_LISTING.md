@@ -9,7 +9,7 @@ Ready-to-paste copy for the Google Play Console **Main store listing** and **Rel
 - **App name (≤30 chars):**
   `Multiplayer Card Games` *(22 characters)*
 - **Short description (≤80 chars):**
-  `310 classic card games: offline AI, local Wi-Fi, NFC, QR & encrypted P2P!` *(73 characters)*
+  `329 classic card games: offline AI, local Wi-Fi, NFC, QR & encrypted P2P!` *(73 characters)*
 - **Primary Category:** `Games → Card`
 - **Tags (up to 5):** `Card`, `Multiplayer`, `Offline`, `Single player`, `Casual`
 - **Free or Paid:** `Free` (no in-app purchases, no ads, no real-money wagering)
@@ -19,9 +19,9 @@ Ready-to-paste copy for the Google Play Console **Main store listing** and **Rel
 ## 2. Full Description (≤4,000 chars)
 
 ```text
-Play 310 traditional and regional card games from around the world — completely free, open-source, offline-first, and built with zero ads, zero tracking, zero user accounts, and zero real-money gambling.
+Play 329 traditional and regional card games from around the world — completely free, open-source, offline-first, and built with zero ads, zero tracking, zero user accounts, and zero real-money gambling.
 
-310 CARD GAMES ACROSS 10 FAMILIES & 22 DECK SYSTEMS
+329 CARD GAMES ACROSS 10 FAMILIES & 22 DECK SYSTEMS
 • Trick-Taking: Spades, Hearts, Euchre, Bridge, Pinochle, Whist, Skat, Doppelkopf, Belote, Briscola, Tarock, French Tarot, Tute, Sueca, Sheepshead, Oh Hell, 500, and dozens more.
 • Poker & Vying (virtual Play-Chips only — zero real-money value): Texas Hold'em, Omaha, 5-Card Draw, Seven-Card Stud, Blackjack, Baccarat, Teen Patti, Brag, and classic vying variants.
 • Shedding & Climbing: Crazy Eights, Mau-Mau, Big Two, President, Tien Len, Dou Dizhu, Zheng Shangyou, Switch, and 4-color action shedding presets.
@@ -31,7 +31,7 @@ Play 310 traditional and regional card games from around the world — completel
 • 22 authentic deck packs including French 52/54, German/Swiss 36, Italian/Spanish Latin 40/48, Japanese Hanafuda & Kabufuda, Tarot 78, Tarock 54, Double-Deck Pinochle 80, and 4-color action decks — with 10 procedural Regional Suit Skins and Learner Overlays.
 
 LEARN EVERY GAME AT YOUR OWN PACE
-• Built-in 5-step interactive tutorials and live Guided Practice Coach hints for all 310 games.
+• Built-in 5-step interactive tutorials and live Guided Practice Coach hints for all 329 games.
 • Historical origins, fun facts, and rule reference sheets included offline for every game.
 • Deep House-Rule Editor: tweak deck size, trumps, scoring targets, wild cards, and turn timers, then share custom rulesets via QR code or short share codes.
 • 10-tier offline AI opponents plus Pass-and-Play and Split-Table modes.
@@ -56,7 +56,7 @@ PRIVACY-FIRST & ACCESSIBLE
 
 ```text
 Initial Google Play release of Multiplayer Card Games!
-• 310 traditional & regional card games across 10 families and 22 deck systems
+• 329 traditional & regional card games across 10 families and 22 deck systems
 • Interactive 5-step tutorials, Guided Practice coach & historical notes for every game
 • Offline 10-tier AI, Pass-and-Play & Split-Table
 • Zero-install Local Wi-Fi Browser Host, LAN, Nearby, Bluetooth, encrypted Internet P2P, USB-C, NFC, QR, Audio/Ultrasonic & messaging turn sync
@@ -73,7 +73,7 @@ Prepare these assets before submitting in Play Console → **Grow → Store pres
 | :--- | :--- | :--- |
 | **App icon** | 512 × 512 px, 32-bit PNG (≤1 MB) | Match `ic_launcher`; no rounded-corner mask baked in (Google Play applies masking). |
 | **Feature graphic** | 1024 × 500 px, PNG or JPEG (≤15 MB) | Showcase procedural card fan, multi-deck artwork, and clean title. Do not depict real currency or third-party branded cards. |
-| **Phone screenshots** | 2–8 images, 16:9 or 9:16, 320–3840 px | Recommended: (1) 310-game Catalog Hub, (2) Active Card Table with Regional Suit Skin, (3) Guided Practice Tutorial Coach, (4) Multi-channel Multiplayer Lobby & QR Web Host, (5) House-Rule Editor. |
+| **Phone screenshots** | 2–8 images, 16:9 or 9:16, 320–3840 px | Recommended: (1) 329-game Catalog Hub, (2) Active Card Table with Regional Suit Skin, (3) Guided Practice Tutorial Coach, (4) Multi-channel Multiplayer Lobby & QR Web Host, (5) House-Rule Editor. |
 | **7-inch & 10-inch Tablet screenshots** | Optional (recommended for adaptive layouts) | Highlight tablet landscape table view. |
 
 ---

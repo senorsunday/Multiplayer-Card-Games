@@ -256,6 +256,19 @@ object TextCodes {
         games: winsWith winsWithPoints wishFor wishStatus wishedStatus wishesFor withOuvert withSchneider withSchwarz
         games: withWild withdrawOffer wonNote wonSweepsNote wrongSnap zetema zetemaStatus zwiccolo zwick
         actions: verbPassOn verbBury verbTurnUp verbOffer
+        games: accuse allCoins bidsTooLow blindSwapStatus callsRank cardsJoin claimsRole commerceFlush commerceFour
+        games: commercePair commercePoint commerceSequence commerceStatus commerceTricon crossesCount dealtFifteen
+        games: doublesBox dwarfStatus figureCHOR figureMANTRI figureRAJA figureRANI figureSIPAHI figureVILLAGER
+        games: findThiefStatus findsThief flipCalling goWithout goesWithout grandOpera grande inPlace keepsQuiet
+        games: kingPays kittiRides kittiStatus knockBonus knocksFor missesThief nameAndPot nextCard nobodyBets
+        games: noddyHand noddyHitter noddyKnave noddyLast noddyPlay noddyStatus offerWidow oteaStatus partnersWin
+        games: penaltyNote piccola placeInCell placeStatus pochBetStatus pochStatus poolCENTRE poolPOCH poolSEQUENCE
+        games: poolTEN porrazo pounceOn roleClaimStatus rondaPaid salami sanBenito sayNothing sayRole saysGo saysRole
+        games: setAside setTied shipBecalmed shipSails showsRole slapsLast slapsWrong snapNow snapStatus starterIs
+        games: stillChoosing swapUnseen sweepsBox tendido term_hundred term_lorum term_noJacks term_quads term_train
+        games: threeSets tookEverything widowGrows widowIs winsSet
+        games: geier leftWithOddCard setCancelled
+        logs: goldenDealStarts goldenDealScored catchUpGainFormat catchUpReliefFormat dealLimitFormat mercyRuleFormat
     """
 
     private val messages: List<Pair<String, String>> by lazy {

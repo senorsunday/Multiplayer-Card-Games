@@ -107,7 +107,8 @@ object SheddingClimbingEngine {
         preShuffledCards: List<Card>? = null
     ): MatchingSheddingState {
         require(seatCount >= 1) { "seatCount must be >= 1" }
-        val handSize = ruleset.intRule("initialHandSize", 7)
+        // The Cards Dealt house rule stores 0 for the usual number.
+        val handSize = ruleset.intRule("initialHandSize", 7).let { if (it == 0) 7 else it }
         require(handSize >= 1) { "initialHandSize must be >= 1" }
         val minRequired = seatCount * handSize + 1
         val deck = if (preShuffledCards != null) {

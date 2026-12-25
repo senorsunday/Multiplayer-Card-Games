@@ -8,7 +8,7 @@ Betting, bluffing, and hand-comparison games using virtual Play-Chips across 52-
 
 ## Games
 
-[Texas Hold'em](#texas-holdem) · [Omaha (High & Hi-Lo)](#omaha-high--hi-lo) · [5-Card Draw](#5-card-draw) · [7-Card Stud](#7-card-stud) · [Short-Deck 6+ Hold'em](#short-deck-6-holdem) · [Teen Patti / 3-Card Brag](#teen-patti--3-card-brag) · [Badugi](#badugi) · [Truco](#truco) · [Blackjack (21)](#blackjack-21) · [Oicho-Kabu](#oicho-kabu) · [Mus](#mus) · [Chinese Poker (13-Card / Pusoy)](#chinese-poker-13-card--pusoy) · [Pineapple & Crazy Pineapple](#pineapple--crazy-pineapple) · [Razz (7-Card Stud Low)](#razz-7-card-stud-low) · [Baccarat (Chemin de Fer)](#baccarat-chemin-de-fer) · [Schwimmen (Knack / Blitz)](#schwimmen-knack--blitz) · [5-Card Omaha (PLO5) & Courchevel](#5-card-omaha-plo5--courchevel) · [2-7 Triple Draw Lowball](#2-7-triple-draw-lowball) · [5-Card Stud](#5-card-stud) · [Seka (3-Card Vying)](#seka-3-card-vying) · [Red Dog (Acey-Deucey)](#red-dog-acey-deucey) · [Omaha Hi-Lo (Eight-or-Better)](#omaha-hi-lo-eight-or-better) · [Three-Card Brag](#three-card-brag) · [Guts (Drop-or-Hold Showdown)](#guts-drop-or-hold-showdown) · [Seven-Card Stud Hi-Lo (8-or-Better)](#seven-card-stud-hi-lo-8-or-better) · [Island Five-Card Stud (vs. Dealer)](#island-five-card-stud-vs-dealer) · [In-Between (Yablon / Maverick)](#in-between-yablon--maverick) · [Bouillotte (18th-Century French Vying)](#bouillotte-18th-century-french-vying) · [Andar Bahar (Katti / Mangatha)](#andar-bahar-katti--mangatha) · [Manila Hold 'Em (32-Card Stripped Hold'em)](#manila-hold-em-32-card-stripped-holdem) · [Cincinnati Liz (Wild-Center 5+5 Poker)](#cincinnati-liz-wild-center-55-poker) · [Anaconda (Pass the Trash)](#anaconda-pass-the-trash) · [Bull Poker (High-Low Roll-Your-Own Stud)](#bull-poker-high-low-roll-your-own-stud) · [Sviten Special / Drawmaha (Celestial Poker)](#sviten-special--drawmaha-celestial-poker) · [Follow the Queen (Dynamic-Wild Stud)](#follow-the-queen-dynamic-wild-stud) · [Baseball Poker (3s & 9s Wild + 4s Extra Card)](#baseball-poker-3s--9s-wild--4s-extra-card) · [Iron Cross (Cross-Board Community Poker)](#iron-cross-cross-board-community-poker) · [Le Truc (French 3-Trick Vying Duel)](#le-truc-french-3-trick-vying-duel) · [Ochko (Ukrainian 36-Card Twenty-One)](#ochko-ukrainian-36-card-twenty-one)
+[Texas Hold'em](#texas-holdem) · [Omaha (High & Hi-Lo)](#omaha-high--hi-lo) · [5-Card Draw](#5-card-draw) · [7-Card Stud](#7-card-stud) · [Short-Deck 6+ Hold'em](#short-deck-6-holdem) · [Teen Patti / 3-Card Brag](#teen-patti--3-card-brag) · [Badugi](#badugi) · [Truco](#truco) · [Blackjack (21)](#blackjack-21) · [Oicho-Kabu](#oicho-kabu) · [Mus](#mus) · [Chinese Poker (13-Card / Pusoy)](#chinese-poker-13-card--pusoy) · [Pineapple & Crazy Pineapple](#pineapple--crazy-pineapple) · [Razz (7-Card Stud Low)](#razz-7-card-stud-low) · [Baccarat (Chemin de Fer)](#baccarat-chemin-de-fer) · [Schwimmen (Knack / Blitz)](#schwimmen-knack--blitz) · [5-Card Omaha (PLO5) & Courchevel](#5-card-omaha-plo5--courchevel) · [2-7 Triple Draw Lowball](#2-7-triple-draw-lowball) · [5-Card Stud](#5-card-stud) · [Seka (3-Card Vying)](#seka-3-card-vying) · [Red Dog (Acey-Deucey)](#red-dog-acey-deucey) · [Omaha Hi-Lo (Eight-or-Better)](#omaha-hi-lo-eight-or-better) · [Three-Card Brag](#three-card-brag) · [Guts (Drop-or-Hold Showdown)](#guts-drop-or-hold-showdown) · [Seven-Card Stud Hi-Lo (8-or-Better)](#seven-card-stud-hi-lo-8-or-better) · [Island Five-Card Stud (vs. Dealer)](#island-five-card-stud-vs-dealer) · [In-Between (Yablon / Maverick)](#in-between-yablon--maverick) · [Bouillotte (18th-Century French Vying)](#bouillotte-18th-century-french-vying) · [Andar Bahar (Katti / Mangatha)](#andar-bahar-katti--mangatha) · [Manila Hold 'Em (32-Card Stripped Hold'em)](#manila-hold-em-32-card-stripped-holdem) · [Cincinnati Liz (Wild-Center 5+5 Poker)](#cincinnati-liz-wild-center-55-poker) · [Anaconda (Pass the Trash)](#anaconda-pass-the-trash) · [Bull Poker (High-Low Roll-Your-Own Stud)](#bull-poker-high-low-roll-your-own-stud) · [Sviten Special / Drawmaha (Celestial Poker)](#sviten-special--drawmaha-celestial-poker) · [Follow the Queen (Dynamic-Wild Stud)](#follow-the-queen-dynamic-wild-stud) · [Baseball Poker (3s & 9s Wild + 4s Extra Card)](#baseball-poker-3s--9s-wild--4s-extra-card) · [Iron Cross (Cross-Board Community Poker)](#iron-cross-cross-board-community-poker) · [Le Truc (French 3-Trick Vying Duel)](#le-truc-french-3-trick-vying-duel) · [Ochko (Ukrainian 36-Card Twenty-One)](#ochko-ukrainian-36-card-twenty-one) · [Kitti (Nine-Card Showdown)](#kitti-nine-card-showdown)
 
 ## Texas Hold'em
 
@@ -492,6 +492,8 @@ The first choice is the normal rule.
 | Envido | On, Off | Bets on the best two cards of one suit, settled in the first trick. |
 | Flor | Off, On | Three cards of one suit score three points and stop the Envido. |
 | Pica-Pica | On, Off | With six Players every other Deal is played as three duels between opposite Seats. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -670,6 +672,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Eight Kings | On, Off | Threes count as Kings and Twos as Aces. |
 | Match Target | 40, 30, 50 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -728,6 +732,9 @@ The first choice is the normal rule.
 | Scoop Doubles | On, Off | Winning all three rows counts double. |
 | Royalties | On, Off | Bonus points for three of a kind in front and for big middles and backs. |
 | Match Target | 0, 20, 50 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -2257,6 +2264,8 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Mon Reste | On, Off | A Player may stake the whole game at once. |
 | Match Target | 12, 6, 24 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -2328,6 +2337,68 @@ The first choice is the normal rule.
 - In Ukrainian and Eastern European folklore, being dealt Two Aces—totaling 22 by face value—is paradoxically crowned 'Zolote Ochko' ('Golden Point'), an instant unbeatable hand!
 
 Sources: [The Oxford Guide to Card Games / A History of Card Games](https://www.parlettgames.uk/books/), David Parlett (Oxford University Press), 1990 / 1991; [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present
+
+</details>
+
+## Kitti (Nine-Card Showdown)
+
+The festival game of Nepal and northern India: split nine cards into three sets and win two of the three showdowns.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 2–5, best with 4 or 5 | under 10 min | Easy | 13+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Kitty, Nau Patti, Nine Patti.
+
+**Goal.** Win two of the three sets.
+
+**Setup.** One pack, nine cards each for 2 to 5 players. Arrange them into three sets of three, the strongest first.
+
+**Your turn.** Arrange your nine cards into three sets of three, the best one first. Then everybody shows the first sets, the second and the third, and the best set wins each time.
+
+> You hold three Sevens, a run and a poor rest. Show the Sevens first, the run second and the rest last.
+
+**Two Out of Three.** Only the number of sets won counts. The winner of two sets takes the deal, and if three players win one each, nobody does.
+
+> You lost the first set. Your second beats everybody, so the third decides the whole deal.
+
+**Scoring.** Three alike beat a suited run, a run, a flush, a pair and high card. Winning two sets scores a point, and winning all three scores two. If nobody wins two, it is a kitti and the next deal is worth a point more. Five points win the match.
+
+> The last two deals were undecided, so this one is worth 3. You win all three sets: 6 points.
+
+**Tip.** Two good sets are better than one great one. Break up a straight flush if it leaves you with nothing else.
+
+**Avoid these mistakes:**
+
+- Putting all strength into the first set.
+- Overlooking a run of Ace, 2 and 3, the second-best run.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Match Target | 5, 3, 10, 0 | Total score that ends the Match. 0 plays on until you stop. |
+| Salami | On, Off | Winning all three sets pays double. |
+| Later Set Wins Ties | On, Off | Of two equal sets, the one shown later wins. Without this rule nobody wins a tied set. |
+| Two Sets in a Row | Off, On | The two sets that win a Deal have to follow each other. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Nepal and northern India, 20th century.** Kitti is played at the great autumn festivals, Dashain and Tihar in Nepal and Diwali in India, when families sit down to play cards through the night. It uses the hands of Teen Patti, but there is no betting during the deal: everything depends on how you arrange your nine cards.
+
+- Winning all three sets is called a salami.
+- An undecided deal is itself called a kitti, and it makes the next one worth more.
+
+Sources: [Kitti Card Game Rules](https://www.bhoos.com/), Bhoos Games, Ongoing
 
 </details>
 

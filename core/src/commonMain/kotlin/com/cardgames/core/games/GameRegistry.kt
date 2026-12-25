@@ -16,8 +16,13 @@ class GameSpec(
     val drops: Set<String> = emptySet(),
     /** Settled in the Play-Chips each Seat carries from Deal to Deal. */
     val chips: Boolean = false,
+    /** Width of the grid the hand lies in, for games whose cards keep their places; null shows a fan. */
+    val handColumns: Int? = null,
     val create: (GameSetup) -> TableGame
-)
+) {
+    internal fun withMatchRules(rules: List<HouseRuleSpec>): GameSpec =
+        if (rules.isEmpty()) this else GameSpec(packs, deck, houseRules + rules, keeps, drops, chips, handColumns, create)
+}
 
 /** Presets that play their own [TableGame], keyed by preset id. */
 object GameRegistry {
@@ -55,10 +60,18 @@ object GameRegistry {
             putAll(pointTrickGames)
             putAll(jassGames)
             putAll(highTrumpGames)
-        }
+            putAll(penaltyNightGames)
+            putAll(squareGames)
+            putAll(threeCardGames)
+            putAll(boardStopGames)
+            putAll(noddyGames)
+            putAll(partyRoleGames)
+            putAll(crossTableGames)
+        }.mapValues { (id, spec) -> spec.withMatchRules(MatchRules.specsFor(id)) }
     }
 
     fun spec(presetId: String): GameSpec? = specs[presetId]
     fun has(presetId: String): Boolean = presetId in specs
+    fun handColumns(presetId: String): Int? = specs[presetId]?.handColumns
     val presetIds: Set<String> get() = specs.keys
 }

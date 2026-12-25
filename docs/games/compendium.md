@@ -6,7 +6,7 @@ Rotating multi-contract marathons (Barbu, King, Custom Medley) composing sub-Dea
 
 ## Games
 
-[Barbu](#barbu) · [King](#king) · [Trix (Trex)](#trix-trex) · [Coiffeur Jass](#coiffeur-jass) · [Herzeln (Austrian Compendium)](#herzeln-austrian-compendium) · [Carioca (Chilean Multi-Contract Rummy)](#carioca-chilean-multi-contract-rummy) · [Telefunken (Ecuadorian 7-Contract Compendium)](#telefunken-ecuadorian-7-contract-compendium) · [Rıfkı / Turkish King (20-Deal Compendium)](#rıfkı--turkish-king-20-deal-compendium) · [Custom Medley](#custom-medley) · [Lora (Balkan & Libyan 32-Card Compendium)](#lora-balkan--libyan-32-card-compendium) · [Rentz (Romanian 8-Contract Compendium)](#rentz-romanian-8-contract-compendium) · [Canadian Salad (6-Hand Avoidance Compendium)](#canadian-salad-6-hand-avoidance-compendium) · [Bismarck (Nordic Trick-Quota Compendium)](#bismarck-nordic-trick-quota-compendium)
+[Barbu](#barbu) · [King](#king) · [Trix (Trex)](#trix-trex) · [Coiffeur Jass](#coiffeur-jass) · [Herzeln (Austrian Compendium)](#herzeln-austrian-compendium) · [Carioca (Chilean Multi-Contract Rummy)](#carioca-chilean-multi-contract-rummy) · [Telefunken (Ecuadorian 7-Contract Compendium)](#telefunken-ecuadorian-7-contract-compendium) · [Rıfkı / Turkish King (20-Deal Compendium)](#rıfkı--turkish-king-20-deal-compendium) · [Custom Medley](#custom-medley) · [Lora (Balkan & Libyan 32-Card Compendium)](#lora-balkan--libyan-32-card-compendium) · [Rentz (Romanian 8-Contract Compendium)](#rentz-romanian-8-contract-compendium) · [Canadian Salad (6-Hand Avoidance Compendium)](#canadian-salad-6-hand-avoidance-compendium) · [Bismarck (Nordic Trick-Quota Compendium)](#bismarck-nordic-trick-quota-compendium) · [Kein Stich](#kein-stich) · [Rosbiratschka](#rosbiratschka) · [Lórum](#lórum)
 
 ## Barbu
 
@@ -96,6 +96,18 @@ Also known as Russian King, Eastern European King.
 
 - Leading a Heart in No Hearts or No King of Hearts while you still hold another suit: it is not allowed.
 - Naming your longest suit as trumps when it has no top cards.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | Off, On | A Player who can get rid of a penalty card has to do it at once. |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -199,6 +211,17 @@ Also known as Swiss Coiffeur.
 - Using up the Joker line on a hand that would do as well elsewhere.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Equal Contracts | Off, On | Every contract counts once instead of being multiplied by its place on the list. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Switzerland, 20th Century.** Coiffeur Jass ('Hairdresser's Jass'—jokingly named because the scoreboard offers a full 'menu' of styles!) is Switzerland's celebrated 10-contract weighted-multiplier compendium played by two 2-player partnerships using a 36-card Swiss Jass pack.
@@ -242,6 +265,18 @@ Austrian compendium of eight fixed Deals with the 32-card pack: avoid Hearts, tr
 - Playing Deal 7 as if it were Deal 6.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | Off, On | A Player who can get rid of a penalty card has to do it at once. |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Austria & Alpine Central Europe, 19th–20th Century.** Herzeln (also known as Keoh or Lorenz in Alpine regions) is Austria's lively 32-card multi-contract compendium rotating through 8 contrasting Deals—from avoiding Tricks, Hearts, Obers/Queens, and the King of Hearts to positive Trump and Domino/Sevens rounds.
@@ -283,6 +318,17 @@ Chile's contract rummy: seven Deals that ask for more and more, from two trios t
 
 - Collecting trios in a Deal that asks for runs.
 - Keeping a Joker one turn too long.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Buys Allowed | 0, 3, 99 | How often a Player may buy an unwanted discard out of turn, for one extra card. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -384,6 +430,17 @@ Also known as Rifki, Rıfkı, Turkish King.
 - Saving both trump declarations for the end and then being dealt nothing to use them on.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Forced Discards | On, Off | A Player who can get rid of a penalty card has to do it at once. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Turkey, 20th century (Turkish evolution of European King / Barbu).** Rıfkı (Turkish King) is Turkey's celebrated 20-Deal 4-player café compendium—pitting 12 negative penalty Deals (six classic avoidance contracts, headlined by the dreaded -320 King of Hearts nicknamed 'Rıfkı'!) against 8 positive Trump Deals!
@@ -425,6 +482,17 @@ A menu for your own card night: each dealer picks one of seven dishes, five of t
 
 - Taking the last two tricks by accident with a lone Ace.
 - Holding on to Eights in Dominoes when nobody else can use them.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Contracts Each | 7, 3, 5 | How many contracts every dealer picks before the Match ends. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -580,6 +648,17 @@ Also known as Salad, Slobberhannes Salad.
 - Saving Aces for the last trick.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Canada & Northern United States, Mid-20th century (North American progressive avoidance compendium; also called Wisconsin Scramble).** Canadian Salad is North America's signature progressive negative-trick compendium—celebrated across Canada and the Upper Midwest for scaling smoothly from 3 to 8 players (using two decks for 6–8!) across 6 fixed avoidance Deals culminating in the chaotic 560-point 'Salad' finale!
@@ -623,6 +702,17 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 - Forgetting that the others only need four tricks each.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Open Kitty | On, Off | Everybody sees the kitty before the declarer names the contract. Off: it stays hidden until it is picked up. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **Sweden, Finland & Nordic Europe, Late 19th / early 20th century (named after Otto von Bismarck; classic Nordic trick-quota compendium).** Bismarck is Sweden and Finland's classic 3-to-4-player trick-taking compendium—named after the 19th-century German Chancellor—challenging players across Trumps (with a 4-card Kitty exchange), No-Trump, Misère (No Tricks), and Open Choice to beat asymmetric trick quotas!
@@ -631,6 +721,173 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 - Nordic families still pass down handwritten Bismarck contract grids from generation to generation—making it one of Scandinavia's most enduring card traditions.
 
 Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present; [The Oxford Guide to Card Games / A History of Card Games](https://www.parlettgames.uk/books/), David Parlett (Oxford University Press), 1990 / 1991
+
+</details>
+
+## Kein Stich
+
+German family evening in five deals: no tricks, no Hearts, no Queens, no King of Hearts, and a round of Dominoes to win it all back.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 4 | 10–20 min | Easy | 8+ | ![](../assets/decks/french.svg)<br>Stripped 32-Card Pack (7–A) |
+
+Also known as No Trick, Kein Stich, kein Herz.
+
+**Goal.** Have the highest total after the five deals.
+
+**Setup.** 32 cards from the 7 to the Ace, 8 for each of the 4 players. The five deals always come in the same order.
+
+**Your turn.** Follow suit if you can; there are no trumps. The first four deals each have something to avoid. In the fifth, the Jack of Clubs starts a layout: put down a Jack or a card next to one in its suit, or pass.
+
+> Hearts are the thing to avoid. Clubs are led and you have none, so you throw your Ace of Hearts on a trick somebody else is winning.
+
+**The March.** If one player wins all eight tricks of a deal, they get 50 points and everybody else loses 30, whatever the deal was about.
+
+> You have won the first six tricks by accident. Keep going: the last two turn a disaster into 50 points.
+
+**Scoring.** Tricks and Hearts cost 5 each, Queens 10 each and the King of Hearts 40. Winning every trick of a deal earns 50 and costs the others 30 each. In the Dominoes deal the first three out get 100, 50 and 10.
+
+> You took three tricks in the first deal and one Queen in the third: 15 and 10 points off.
+
+**Tip.** Get rid of high cards early in a deal, while somebody else can still be made to win the trick.
+
+**Avoid these mistakes:**
+
+- Holding on to a lone King of Hearts until it is led out.
+- Forgetting that Jacks can be played at any time in the Dominoes deal.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+| March | On, Off | Winning every trick of a Deal earns 50 and costs the others 30 each. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Germany, 20th century.** Kein Stich, "no trick", is a German family game for four with the 32-card pack. It belongs to the same group as Barbu, Herzeln and Lorum: a fixed list of deals in which each deal gives you something else to avoid.
+
+- The King of Hearts is nicknamed Max in some circles, so the fourth deal is simply called "no Max".
+- The last deal turns the game round: after four deals of dodging, everybody races to get rid of their cards.
+
+Sources: [Kein Stich](https://en.wikipedia.org/wiki/Kein_Stich), Wikipedia contributors, Ongoing
+
+</details>
+
+## Rosbiratschka
+
+Six quick deals with a sting: penalties double as soon as somebody stays clean, and taking everything is a triumph.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 3–6, best with 4 | 10–20 min | Medium | 10+ | ![](../assets/decks/french.svg)<br>Stripped 32-Card Pack (7–A) |
+
+**Goal.** Collect the fewest penalty points in the six deals.
+
+**Setup.** 32 cards for four players. Three play without Sevens and Eights, five and six add the Sixes. All cards are dealt out.
+
+**Your turn.** Avoid tricks, then Hearts, then Jacks, then the King of Hearts, following suit without trumps. Then add cards to a running count without being the one to pass 25, 50 or 100. Last, lay out the suits from the Jacks.
+
+> The count stands at 48 and you hold a Nine, a Queen and an Ace. The Nine adds nothing, so the next player may have to bring the count past 50.
+
+**Taking Everything.** Whoever takes all the tricks, all the Hearts or all the Jacks of a deal writes 8 points in their favor instead of any penalty.
+
+> You have three of the four Jacks. Going for the last one turns 6 or 12 penalty points into 8 points for you.
+
+**Scoring.** Tricks and Hearts cost 1 each and Jacks 2, doubled if anybody took none. Taking all of them wins 8 points instead. The King of Hearts costs 8, passing 25, 50 and 100 costs 1, 2 and 5, and the last to hold cards in the layout pays 8.
+
+> You took two Hearts and one player took none: the Hearts cost you 4 points instead of 2.
+
+**Tip.** Keep a Nine, Eight or Seven for the end of the adding deal. They let you pass the trouble on.
+
+**Avoid these mistakes:**
+
+- Taking a single trick when everybody else could still be made to take one.
+- Playing high cards in the adding deal just below 25, 50 or 100.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Times Through the List | 1, 2, 3 | How often the whole list of Deals is played. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Germany and Austria, 20th century.** Rosbiratschka is a German-language penalty game with six short deals. Three are trick games, one ends as soon as the King of Hearts falls, one is an adding game and the last is a layout from the Jacks, which gives the whole game its name.
+
+- Staying clean hurts the others twice: as soon as somebody has taken nothing, every penalty of the deal counts double.
+- In the adding deal only Aces, Kings, Queens, Jacks and Tens count. Nines, Eights and Sevens add nothing.
+
+Sources: [Rosbiratschka](https://en.wikipedia.org/wiki/Rosbiratschka), Wikipedia contributors, Ongoing
+
+</details>
+
+## Lórum
+
+Hungary's evening of seven games: every dealer deals the whole list, from Hearts and Queens to the Fast Train and the Lórum layout.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 4 | 30–60 min | Hard | 10+ | ![](../assets/decks/french.svg)<br>Stripped 32-Card Pack (7–A) |
+
+Also known as Lórum.
+
+**Goal.** Win the most points over 28 deals, seven from each dealer.
+
+**Setup.** 32 cards from the 7 to the Ace, 8 for each of the 4 players. One dealer deals all seven games, then the deal moves on.
+
+**Your turn.** Hearts, Queens and No Tricks are trick games without trumps. In Quads the next higher cards of the suit follow by themselves; in the Fast Train you play the next rank or pass. Then nobody wants the King of Hearts, and Lórum builds every suit up from the first card led.
+
+> In the Fast Train a Nine was played. You may play any Ten, or pass and keep it. If everybody passes, the player of the Nine starts a new train.
+
+**The Clean Players Collect.** In the penalty games nobody pays the bank. What the others lose is shared by the players who took nothing. If all four took something, it goes into the pot.
+
+> Hearts: two players took four each. The other two get four points apiece.
+
+**Scoring.** Penalties go to the players who stayed clean, or to the pot if nobody did, and taking everything makes the others pay you. In the race games the first one out collects a point for each card left, and in Lórum the pot as well.
+
+> In the Lórum layout you go out while the others hold 2, 3 and 1 cards: you get 6 points and the whole pot.
+
+**Tip.** In the layout, start from a rank you hold more than once. The next cards of your long suits then come into play early.
+
+**Avoid these mistakes:**
+
+- Passing in the Fast Train when an Ace is needed: after the Ace comes the Seven.
+- Forgetting that a turn without a playable card in Lórum costs a point for the pot.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 28, 7, 14 | Number of Deals in a Match. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**Hungary, 20th century.** Lórum is Hungary's version of the Central European compendium that is called Lora in the Balkans and Rentz in Romania. Each dealer deals seven different games in a fixed order, so a full match has 28 deals. It is played with German-suited cards, which this table shows as the usual four suits.
+
+- The sixth game is called the Hairy Monkey. The monkey is the King of Hearts.
+- The Fast Train and Quads are not trick games at all, but races to run out of cards.
+
+Sources: [Lorum: Game Rules](https://gamerules.com/rules/lorum/), GameRules.com, Ongoing
 
 </details>
 

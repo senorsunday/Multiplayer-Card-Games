@@ -353,7 +353,7 @@ class NewFeaturesCoreTest {
     fun allFourteenLocalesCoverAllThreeHundredTenPresetsAndLocalizedLogsAndPopups() {
         val requiredSections = listOf("fairPlay", "vibes", "skins", "feltThemes", "cardBacks", "transformations", "logs")
         val allPresets = registry.allPresets()
-        assertEquals(310, allPresets.size)
+        assertEquals(329, allPresets.size)
 
         for (locale in CatalogLocalizationRegistry.supportedLocales) {
             val sections = GameplayLocalization.loadedSections(locale.code)
@@ -367,7 +367,7 @@ class NewFeaturesCoreTest {
                 CatalogLocalizationRegistry::class.java.classLoader.getResource("catalog/i18n/${locale.code}.json")
             )
             val bundle = CatalogLocalizationRegistry.loadBundle(locale.code)
-            assertEquals("Locale ${locale.code} should cover all 310 presets", 310, bundle.presets.size)
+            assertEquals("Locale ${locale.code} should cover all 329 presets", 329, bundle.presets.size)
             for (preset in allPresets) {
                 val loc = bundle.presets[preset.id]
                 assertNotNull("Missing preset ${preset.id} in ${locale.code}", loc)

@@ -532,6 +532,7 @@ class MichiganRummyGame(s: GameSetup) : TableGame(s) {
 }
 
 private val junk = setOf("jokersWild", "progressiveContracts", "deckCopies", "initialHandSize", "dynamicRoundWild", "progressiveRounds")
+private val lastRound = GameRules.flag("finalTurns", true, "Last Turns", "When somebody goes out, everybody else still gets one turn. Off: the Deal ends at once.")
 private fun buys(k: Int) = GameRules.pick("buysAllowed", k, listOf(0, 3, k, 99).distinct(), "Buys Allowed", "How often a Player may buy an unwanted discard out of turn, for one extra card.")
 
 internal val rummyGames: Map<String, GameSpec> = mapOf(
@@ -539,9 +540,9 @@ internal val rummyGames: Map<String, GameSpec> = mapOf(
     "continental-rummy" to GameSpec(packs = { _, n -> if (n <= 4) 2 else if (n <= 6) 3 else 4 }, drops = junk + "mayIClaimsEnabled", houseRules = listOf(buys(3))) { ContractRummyGame(it, ContractKind.CONTINENTAL) },
     "kalooki" to GameSpec(packs = { _, n -> if (n <= 4) 2 else 3 }, drops = junk, houseRules = listOf(buys(3), GameRules.flag("superKalooki", true, "Super Kalooki", "Laying down and going out in one turn doubles what the others pay."))) { ContractRummyGame(it, ContractKind.KALOOKI) },
     "telefunken" to GameSpec(packs = { _, _ -> 2 }, drops = junk + setOf("dealerChoosesContract", "doublingEnabled", "buyTokensPerMatch"), houseRules = listOf(buys(7))) { ContractRummyGame(it, ContractKind.TELEFUNKEN) },
-    "loba-carioca" to GameSpec(packs = { _, _ -> 2 }, drops = junk + setOf("dealerChoosesContract", "doublingEnabled")) { ContractRummyGame(it, ContractKind.CARIOCA) },
-    "three-thirteen" to GameSpec(packs = { _, n -> if (n <= 2) 1 else if (n <= 4) 2 else 3 }, drops = junk) { WholeHandGame(it, ProgressiveKind.THREE_THIRTEEN) },
-    "five-star-rummy" to GameSpec(packs = { _, n -> if (n <= 5) 2 else 3 }, drops = junk) { WholeHandGame(it, ProgressiveKind.FIVE_STAR) },
+    "loba-carioca" to GameSpec(packs = { _, _ -> 2 }, drops = junk + setOf("dealerChoosesContract", "doublingEnabled"), houseRules = listOf(buys(0))) { ContractRummyGame(it, ContractKind.CARIOCA) },
+    "three-thirteen" to GameSpec(packs = { _, n -> if (n <= 2) 1 else if (n <= 4) 2 else 3 }, drops = junk, houseRules = listOf(lastRound, GameRules.flag("acesFifteen", false, "Aces Cost 15", "An Ace left in the hand costs fifteen points instead of one."))) { WholeHandGame(it, ProgressiveKind.THREE_THIRTEEN) },
+    "five-star-rummy" to GameSpec(packs = { _, n -> if (n <= 5) 2 else 3 }, drops = junk, houseRules = listOf(lastRound)) { WholeHandGame(it, ProgressiveKind.FIVE_STAR) },
     "pife-cacheta" to GameSpec(packs = { _, n -> if (n <= 6) 2 else 3 }, drops = junk + "viraWildcardIndicator", houseRules = listOf(GameRules.lives(5, 3, 5, 10))) { WholeHandGame(it, ProgressiveKind.PIFE) },
     "kowah" to GameSpec(packs = { _, _ -> 4 }, drops = junk + "checkiOpenDraws") { KowahGame(it) },
     "seven-bridge" to GameSpec(drops = junk + setOf("sevensMeldAlone", "chiPonDiscardClaims"), houseRules = listOf(

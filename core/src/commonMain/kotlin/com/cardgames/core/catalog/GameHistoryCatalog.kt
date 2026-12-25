@@ -251,6 +251,7 @@ object GameHistoryCatalog {
             putAll(trickTakingHistories())
             putAll(pokerSheddingRummyHistories())
             putAll(fishingReflexSocialMemoryLayoutCompendiumHistories())
+            putAll(moreGamesHistories())
         }
     }
 

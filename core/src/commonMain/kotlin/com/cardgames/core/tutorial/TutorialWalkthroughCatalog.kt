@@ -36,6 +36,7 @@ object GameTutorialCatalog {
             putAll(trickTakingTutorialBlueprints())
             putAll(pokerSheddingRummyTutorialBlueprints())
             putAll(fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints())
+            putAll(moreGamesTutorialBlueprints())
         }
     }
 

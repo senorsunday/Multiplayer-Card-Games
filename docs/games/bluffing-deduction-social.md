@@ -6,7 +6,7 @@ Hidden claims, bold challenges, secret partner signals, and razor-sharp micro-de
 
 ## Games
 
-[Cheat / I Doubt It](#cheat--i-doubt-it) · [Liar's Deck](#liars-deck) · [Court Intrigue (15-Card)](#court-intrigue-15-card) · [Royal Courier (16-Card)](#royal-courier-16-card) · [Kemps](#kemps) · [Old Maid / Babanuki](#old-maid--babanuki) · [Liar's Poker (Collective Bid)](#liars-poker-collective-bid) · [Bhabhi / Thulla (Get Away)](#bhabhi--thulla-get-away) · [Go Fish (Books)](#go-fish-books) · [Quartets (Happy Families / Authors)](#quartets-happy-families--authors) · [Verish-Ne-Verish (Believe It or Not)](#verish-ne-verish-believe-it-or-not) · [Literature (Half-Suit Team Deduction)](#literature-half-suit-team-deduction) · [Mentiroso (Spanish & Latin Bluffing)](#mentiroso-spanish--latin-bluffing) · [Pattern Prophet (Inductive Rule Deduction)](#pattern-prophet-inductive-rule-deduction) · [GOPS / Goofspiel (Game of Pure Strategy)](#gops--goofspiel-game-of-pure-strategy) · [Haggle (Secret-Rule Trading Party Game)](#haggle-secret-rule-trading-party-game) · [Csapd le Csacsi (Drop It, Donkey!)](#csapd-le-csacsi-drop-it-donkey) · [Aluette (48-Card Secret-Signal Partnership)](#aluette-48-card-secret-signal-partnership)
+[Cheat / I Doubt It](#cheat--i-doubt-it) · [Liar's Deck](#liars-deck) · [Court Intrigue (15-Card)](#court-intrigue-15-card) · [Royal Courier (16-Card)](#royal-courier-16-card) · [Kemps](#kemps) · [Old Maid / Babanuki](#old-maid--babanuki) · [Liar's Poker (Collective Bid)](#liars-poker-collective-bid) · [Bhabhi / Thulla (Get Away)](#bhabhi--thulla-get-away) · [Go Fish (Books)](#go-fish-books) · [Quartets (Happy Families / Authors)](#quartets-happy-families--authors) · [Verish-Ne-Verish (Believe It or Not)](#verish-ne-verish-believe-it-or-not) · [Literature (Half-Suit Team Deduction)](#literature-half-suit-team-deduction) · [Mentiroso (Spanish & Latin Bluffing)](#mentiroso-spanish--latin-bluffing) · [Pattern Prophet (Inductive Rule Deduction)](#pattern-prophet-inductive-rule-deduction) · [GOPS / Goofspiel (Game of Pure Strategy)](#gops--goofspiel-game-of-pure-strategy) · [Haggle (Secret-Rule Trading Party Game)](#haggle-secret-rule-trading-party-game) · [Csapd le Csacsi (Drop It, Donkey!)](#csapd-le-csacsi-drop-it-donkey) · [Aluette (48-Card Secret-Signal Partnership)](#aluette-48-card-secret-signal-partnership) · [Raja, Mantri, Chor, Sipahi](#raja-mantri-chor-sipahi)
 
 ## Cheat / I Doubt It
 
@@ -166,6 +166,9 @@ The first choice is the normal rule.
 | Starting Tokens | 2, 3, 4 | Tokens each Player begins with. |
 | Forced Coup | 10, 7 | Holding this many tokens, you must launch a Coup. |
 | Match Target | 3, 1, 5 | Total score that ends the Match. 0 plays on until you stop. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -222,6 +225,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Favours To Win | 0, 3, 4, 7 | Favour tokens that win the Match. 0 sets it by table size. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -279,6 +285,9 @@ The first choice is the normal rule.
 | :--- | :--- | :--- |
 | Match Target | 5, 3, 10 | Total score that ends the Match. 0 plays on until you stop. |
 | Wrong Stop Penalty | 1, 0, 2 | Points lost for calling Stop Kemps on a side that holds no four of a kind. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -326,6 +335,19 @@ Also known as Old Maid, Babanuki, Black Peter, Schwarzer Peter, Donkey.
 
 - Forgetting to discard a newly formed pair immediately after drawing.
 - Leaving the Joker on the far edge of your hand every turn.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Mystery Odd Card | Off, On | Both Jokers are left out and one hidden card is removed instead, so nobody knows which card can't be paired. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -434,6 +456,8 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Take A Neighbour's Hand | On, Off | On your lead you may pick up the hand on your left, letting that Player get away. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
 
 </details>
 
@@ -540,6 +564,19 @@ Also known as Happy Families, Authors, Quartet.
 - Guessing randomly instead of tracking previous asks.
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Misses Pass Left | Off, On | After a wrong guess the next Player in order asks. Off: the Player who was asked takes over. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **United Kingdom & United States, 1851 (UK Happy Families) / 1861 (US Authors).** Quartets originated in Victorian England as 'Happy Families' (published by John Jaques & Son in 1851 with illustrations by Sir John Tenniel, famous illustrator of Alice in Wonderland!) and in 1861 Salem, Massachusetts as 'Authors'. Played with a standard 52-card deck, it challenges players to ask for exact missing suits.
@@ -583,6 +620,20 @@ Also known as Believe It or Not, Russian Cheat.
 
 - Bluffing a rank that another player is already holding 2–3 copies of.
 - Challenging every single turn instead of letting small bluffs pass while the pile is tiny.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Auto-Burn 4-of-a-Kind | On, Off | All four cards of a rank leave the game as soon as one hand holds them. |
+| Max Cards Per Claim | Up to 4 cards, Up to 2 cards, Up to 3 cards | The most cards one play may put face down. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -630,6 +681,19 @@ Also known as Literature, Fish Team, Canadian Fish, Half Suits.
 - Declaring a Half-Suit while guessing which of your two teammates holds a missing card—a single slip hands the point away!
 
 <details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Misplaced Claims Score Nothing | Off, On | A side that holds a whole set but names the wrong hands loses it to nobody. Off: the other side scores it. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+
+</details>
+
+<details>
 <summary>History</summary>
 
 **South Asia (India) & United Kingdom, 20th century (from Victorian Authors & Canadian Fish).** Literature (also known as Canadian Fish or Fish) is one of the deepest pure-deduction team card games in the world—wildly popular across Indian engineering campuses and British clubs—played by two teams of three with a 48-card pack (omitting the four 8s).
@@ -673,6 +737,20 @@ Also known as Spanish Cheat, Liar Spanish.
 
 - Adding onto a claimed rank when 4+ cards have already been claimed (almost guaranteed to trigger '¡Mentiroso!'!).
 - Bluffing a rank that already burned out of the 40-card pack.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Auto-Burn 4-of-a-Kind | On, Off | All four cards of a rank leave the game as soon as one hand holds them. |
+| Max Cards Per Claim | Up to 3 cards, Up to 2 cards, Up to 4 cards | The most cards one play may put face down. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+
+</details>
 
 <details>
 <summary>History</summary>
@@ -727,6 +805,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Wrong Card Penalty | 2, 1, 3 | Cards drawn when a play breaks the secret law. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -783,6 +864,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Ties Carry Over | On, Off | A tied prize is added to the next one. Off: nobody wins it. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -837,6 +921,9 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Trading Rounds | 6, 3, 10 | Offers each Player may make before hands are scored. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Catch-Up Bonus | Off, On | Whoever is last when a Deal starts scores half as much again, or takes only half the penalty points. |
 
 </details>
 
@@ -947,6 +1034,9 @@ The first choice is the normal rule.
 | Match Target | 5, 3, 10 | Deals a side must win. |
 | Signals | On, Off | Partners may signal their top cards. Rivals sometimes notice. |
 | Mordienne | On, Off | Winning the most tricks by sweeping the last ones in a row counts double. |
+| Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
+| Golden Deal | Off, 3, 5 | Every third or fifth Deal counts double. |
+| Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 
 </details>
 
@@ -959,6 +1049,63 @@ The first choice is the normal rule.
 - There are NO trumps and NO obligation to follow suit—just pure ranked power led by the four legendary 'Luettes' (3s and 2s) and coordinated partner mind-games!
 
 Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.com/), John McLeod, 1995–present; [The Oxford Guide to Card Games / A History of Card Games](https://www.parlettgames.uk/books/), David Parlett (Oxford University Press), 1990 / 1991; [Historic Card Games](https://www.parlettgames.uk/histocs/), David Parlett, Ongoing
+
+</details>
+
+## Raja, Mantri, Chor, Sipahi
+
+The Indian classroom classic of King, Minister, Thief and Soldier: the Soldier shows up and has to pick out the Thief.
+
+| Players | Time | Level | Age | Cards |
+| :---: | :---: | :---: | :---: | :--- |
+| 4–6, best with 4 or 5 | under 10 min | Easy | 6+ | ![](../assets/decks/french.svg)<br>French 52-Card Pack |
+
+Also known as Raja Rani Chor Sipahi, Raja Chor Mantri Sipahi, King Minister Thief Soldier.
+
+**Goal.** Have the most points after ten deals.
+
+**Setup.** One role card for each player: Raja, Mantri, Sipahi and Chor, with a Rani for the fifth player and a villager for the sixth.
+
+**Your turn.** Everybody draws a role. The Raja and the Sipahi show theirs. The others say who they are, truthfully or not, and the Sipahi points at the player they take for the Chor.
+
+> You are the Sipahi. Two players both say they are the Mantri. One of them must be the thief.
+
+**Say What You Like.** The hidden players tell the table who they are, and nothing forces them to tell the truth. A Mantri may even pretend to be the thief just to confuse the Sipahi.
+
+> You are the Chor and speak first. Claim to be the Mantri before the real one can.
+
+**Scoring.** Raja 1000, Mantri 800, Sipahi 500, Chor nothing; with more players a Rani for 900 and a villager for 300. If the Sipahi is wrong, the Chor gets the Sipahi's points.
+
+> The Sipahi guesses wrong: the Chor writes 500 and the Sipahi nothing. The Raja has 1000 and the Mantri 800 either way.
+
+**Tip.** As Chor, vary your story. A thief who always claims the same role is soon found.
+
+**Avoid these mistakes:**
+
+- Pointing at whoever was the thief last time.
+- Hesitating as Chor before you answer.
+
+<details>
+<summary>House rules</summary>
+
+The first choice is the normal rule.
+
+| Rule | Choices | What it changes |
+| :--- | :--- | :--- |
+| Deals per Match | 10, 5, 20, 0 | Deals before the Match ends. 0 plays on until you stop. |
+| Who Finds the Thief | Sipahi, Mantri | The role that shows itself and has to name the thief. |
+
+</details>
+
+<details>
+<summary>History</summary>
+
+**India, 20th century.** Raja, Mantri, Chor, Sipahi is played all over South Asia with four folded slips of paper. Everybody draws a slip, the King and the Soldier speak up, and the Soldier must find the Thief by looking into two faces. At this table, cards stand in for the paper slips.
+
+- It needs no cards at all: in class and at home it is played with folded slips of paper.
+- With more players, a Queen and villagers join the court.
+
+Sources: [Raja Chor Mantri Sipahi](https://en.wikipedia.org/wiki/Raja_Chor_Mantri_Sipahi), Wikipedia contributors, Ongoing
 
 </details>
 

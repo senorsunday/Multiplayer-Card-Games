@@ -27,7 +27,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     private val openedNow = BooleanArray(n)
     /** Telefunken buys with chips for the whole Match; the others allow a few each Deal. */
     private val tokens: IntArray = s.carry.split(",").mapNotNull { it.toIntOrNull() }.takeIf { it.size == n && kind == ContractKind.TELEFUNKEN }?.toIntArray()
-        ?: IntArray(n) { if (kind == ContractKind.CARIOCA) 0 else rule("buysAllowed", if (kind == ContractKind.TELEFUNKEN) 7 else 3) }
+        ?: IntArray(n) { rule("buysAllowed", when (kind) { ContractKind.CARIOCA -> 0; ContractKind.TELEFUNKEN -> 7; else -> 3 }) }
     private val buyers = mutableListOf<Int>()
     private var mover = nextSeat(dealer)
     /** Telefunken's sixth Deal starts with a free exchange. */
@@ -293,6 +293,7 @@ class WholeHandGame(s: GameSetup, private val kind: ProgressiveKind) : RummyBase
         c.suit == "JOKER" -> 50
         melds.wild(c) -> if (kind == ProgressiveKind.FIVE_STAR) 20 else pips(c)
         kind == ProgressiveKind.FIVE_STAR -> c.rank
+        c.rank == 14 && rule("acesFifteen", false) -> 15
         else -> pips(c)
     }
 
@@ -319,7 +320,7 @@ class WholeHandGame(s: GameSetup, private val kind: ProgressiveKind) : RummyBase
                     closer = seat
                     left = liveSeats.size
                     log("goesOut", SeatRef(seat))
-                    if (pife) return finish()
+                    if (pife || !rule("finalTurns", true)) return finish()
                 }
                 if (closer >= 0 && --left <= 0) return finish()
                 if (++turnsTaken > n * 80) return finish()
