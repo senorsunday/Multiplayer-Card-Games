@@ -95,7 +95,7 @@ class TvActivity : ComponentActivity() {
                     BackHandler(enabled = watching) { open(null) }
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // Some TVs cut off the edges of the picture.
-                        Box(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
+                        Box(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 18.dp)) {
                             state.value?.let { shown ->
                                 TvScreen(
                                     state = shown,
