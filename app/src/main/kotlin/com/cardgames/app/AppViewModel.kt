@@ -71,6 +71,21 @@ sealed class AppScreen {
     ) : AppScreen()
 }
 
+/** What happens to a table when this device leaves it. */
+enum class LeavingMeans {
+    /** Someone else hosts: the game goes on without this Player. */
+    OTHERS_PLAY_ON,
+    /** Someone else hosts by turn code: this device keeps nothing until their next code. */
+    WAIT_FOR_TURN_CODE,
+    /** This device hosts: the table closes for everyone, and is saved here. */
+    CLOSES_AND_SAVES,
+    /** This device hosts a table that can't be saved. */
+    CLOSES_UNSAVED
+}
+
+/** A question to answer before leaving the table [matchId]. */
+data class LeavePrompt(val matchId: String, val means: LeavingMeans, val otherPlayers: Int = 0)
+
 /**
  * Whether the Turn Timer counts down for the Seat on turn. AI, bot-held, turn-code and waiting
  * Seats never run it; the countdown and its expiry share this one condition.
@@ -160,6 +175,8 @@ data class AppUiState(
     val selectedCardIds: Set<Int> = emptySet(),
     val lastCallout: String? = null,
     val tableValidationMessage: String? = null,
+    /** Set while the Player is asked whether to leave a table other people are at. */
+    val leavePrompt: LeavePrompt? = null,
     val pendingPauseEviction: PausedMatchSnapshot? = null,
     val pausedMatchRestoreError: String? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
@@ -1167,6 +1184,7 @@ class AppViewModel(
                 asSpectator = asSpectator,
                 sendHello = true
             )
+            keepReplacedTable()
             _uiState.update {
                 it.copy(
                     screen = AppScreen.Lobby(preset = preset, ruleset = preset.defaultRuleset, initialPlayMode = playMode),
@@ -3116,6 +3134,7 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable
         if (active != null) {
             recordLocalMatchOutcomeIfEligible(active.controller)
+            keepReplacedTable()
         }
         val playMode = if (room.isActive) {
             playModeFor(room.transportKind)
@@ -3165,6 +3184,48 @@ class AppViewModel(
             .onFailure { reportStorageFailure("Couldn't remove the paused match", it) }
     }
 
+    /**
+     * Back or the exit button at a table: leaves a table of this device's own at once (it is saved),
+     * but asks first when other people are at it, because one Back gesture would drop them or this Player.
+     */
+    fun requestLeaveTable() {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val prompt = leavePromptFor(active)
+        if (prompt == null) pauseAndExitTable() else _uiState.update { it.copy(leavePrompt = prompt) }
+    }
+
+    fun confirmLeaveTable() {
+        val prompt = _uiState.value.leavePrompt ?: return
+        _uiState.update { it.copy(leavePrompt = null) }
+        // Another table may have opened while the question was on screen.
+        if ((_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.matchId == prompt.matchId) pauseAndExitTable()
+    }
+
+    fun dismissLeavePrompt() {
+        _uiState.update { it.copy(leavePrompt = null) }
+    }
+
+    /** What to ask before leaving [active]; null when nobody else is at it, or this device only watches. */
+    private fun leavePromptFor(active: AppScreen.ActiveTable): LeavePrompt? {
+        val controller = active.controller
+        val st = _uiState.value
+        if (controller.isSeatViewMirror) {
+            if (controller.snapshot().isSpectatorView) return null
+            val means = if (active.isNetworked) LeavingMeans.OTHERS_PLAY_ON else LeavingMeans.WAIT_FOR_TURN_CODE
+            return LeavePrompt(controller.matchId, means)
+        }
+        if (activeMixedHub != null) return LeavePrompt(controller.matchId, LeavingMeans.CLOSES_UNSAVED)
+        val room = sessionCoordinator.roomState.value
+        val inRoom = if (active.isNetworked && room.isActive) {
+            (room.connectedPeers.keys - st.profile.publicKeyHex - room.disconnectedPeerIds).size
+        } else {
+            0
+        }
+        val inBrowsers = if (st.webHostRunning) st.webHostPlayers.size else 0
+        val others = inRoom + inBrowsers
+        return if (others > 0) LeavePrompt(controller.matchId, LeavingMeans.CLOSES_AND_SAVES, others) else null
+    }
+
     fun pauseAndExitTable() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         val controller = active.controller
@@ -3208,6 +3269,27 @@ class AppViewModel(
                 _uiState.update { it.copy(pausedMatches = repository.loadPausedMatches()) }
             }
         }
+    }
+
+    /**
+     * Saves the game on screen before something else takes its place (another game, a room this device
+     * joined, a turn code), so it can be resumed from Home. Goes past [MAX_PAUSED_MATCHES] into the
+     * archive's spare room, because there is no moment to ask which saved game to drop.
+     * [nextMatchId] is the table about to be shown; the same Match isn't being replaced.
+     */
+    private fun keepReplacedTable(nextMatchId: String? = null) {
+        val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return
+        if (controller.matchId == nextMatchId || controller.isSeatViewMirror || activeMixedHub != null) return
+        if (controller.snapshot().matchWinnerHeadline != null) return
+        runCatching {
+            val saved = repository.loadPausedMatches()
+            check(saved.size < LocalPersistenceRepository.MAX_PAUSED_MATCHES_STORED || saved.any { it.matchId == controller.matchId }) {
+                "there are ${saved.size} saved games already. Delete one to make room."
+            }
+            repository.savePausedMatch(controller.exportPausedSnapshot())
+            repository.loadPausedMatches()
+        }.onSuccess { list -> _uiState.update { it.copy(pausedMatches = list) } }
+            .onFailure { reportStorageFailure("The game that was open wasn't saved", it) }
     }
 
     fun confirmPauseWithEviction(evictMatchId: String?) {
@@ -3263,6 +3345,7 @@ class AppViewModel(
                 selectedCardIds = emptySet(),
                 lastCallout = null,
                 tableValidationMessage = null,
+                leavePrompt = null,
                 pendingPauseEviction = null
             )
         }
@@ -3651,6 +3734,7 @@ class AppViewModel(
             JoinInviteCodec.JoinChannel.SMS_MMS_RCS,
             JoinInviteCodec.JoinChannel.QR_CODE,
             JoinInviteCodec.JoinChannel.NFC_TAP -> {
+                keepReplacedTable()
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.SMS_MMS_RCS),
@@ -3660,6 +3744,7 @@ class AppViewModel(
                 "Opened ${preset.displayName} turn-by-turn lobby"
             }
             JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO -> {
+                keepReplacedTable()
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.ULTRASONIC_AUDIO),
@@ -4912,6 +4997,7 @@ class AppViewModel(
         }
         val badge = if (verified) "✓" else "(unsigned)"
         val notice = "Imported Deal #${packet.dealNumber} from ${packet.senderName.ifBlank { "opponent" }} $badge".trim()
+        keepReplacedTable(nextMatchId = packet.matchId)
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = targetMode.isLiveNetworked),
@@ -5247,6 +5333,7 @@ class AppViewModel(
             explicitInitialSeed = sync.initialDealSeed.takeIf { it != 0L }
         ).also { it.localeTag = _uiState.value.effectiveLocale.code }
         sessionCoordinator.updateActiveMatchContext(sync.matchId, boundedSeats)
+        keepReplacedTable(nextMatchId = sync.matchId)
         _uiState.update {
             it.copy(
                 screen = AppScreen.ActiveTable(controller = controller, isNetworked = true),
@@ -5264,6 +5351,7 @@ class AppViewModel(
         val preset = registry.getPreset(preview.presetId) ?: return
         val ruleset = runCatching { RulesetCodec.fromShareCode(preview.rulesetCode) }.getOrDefault(preset.defaultRuleset)
         val playMode = playModeFor(sessionCoordinator.roomState.value.transportKind)
+        keepReplacedTable()
         _uiState.update { st ->
             val nextScreen = when (st.screen) {
                 is AppScreen.Lobby, is AppScreen.ActiveTable ->
@@ -5316,7 +5404,10 @@ class AppViewModel(
         val table = runCatching { SeatViews.guestTable(current, message, playMode) }.getOrNull() ?: return
         table.localeTag = _uiState.value.effectiveLocale.code
         val fresh = table !== current
-        if (fresh) sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+        if (fresh) {
+            sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+            keepReplacedTable(nextMatchId = table.matchId)
+        }
         _uiState.update {
             it.copy(
                 screen = if (fresh) AppScreen.ActiveTable(controller = table, isNetworked = true) else it.screen,

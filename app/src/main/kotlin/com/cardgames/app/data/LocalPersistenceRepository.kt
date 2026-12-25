@@ -130,7 +130,8 @@ class LocalPersistenceRepository(
         private const val MAX_FAVORITES = 500
         private const val MAX_CUSTOM_NAMES = 500
         private const val MAX_STAT_ENTRIES = 500
-        private const val MAX_PAUSED_MATCHES_STORED = 20
+        /** The most saved matches the archive holds; past it, saving another drops the oldest. */
+        const val MAX_PAUSED_MATCHES_STORED = 20
         /** Events kept per stored deal replay; the reader accepts exactly what the writer keeps. */
         private const val MAX_REPLAY_EVENTS = 2000
         private const val MAX_REPLAY_RECORDS = 100
