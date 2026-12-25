@@ -3056,6 +3056,7 @@
     "connectingToFormat": "正在连接 %s…",
     "couldNotSaveRulesetFormat": "无法保存规则集：你已保存 %d 个规则集。请删除一个后重试。",
     "couldNotSaveRuleset": "无法保存规则集",
+    "couldNotDeleteRuleset": "无法删除规则集",
     "couldNotSaveYour": "无法保存你的名字",
     "yourLastKeyChange": "你上次更换的密钥仍在应用到已暂停的对局",
     "tryAgainLater": "请稍后重试",

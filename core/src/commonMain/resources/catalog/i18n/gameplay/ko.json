@@ -3056,6 +3056,7 @@
     "connectingToFormat": "%s에 연결하는 중…",
     "couldNotSaveRulesetFormat": "규칙을 저장할 수 없습니다. 이미 저장된 규칙이 %d개 있습니다. 하나를 삭제하고 다시 시도하세요.",
     "couldNotSaveRuleset": "규칙을 저장할 수 없습니다",
+    "couldNotDeleteRuleset": "규칙을 삭제할 수 없습니다",
     "couldNotSaveYour": "이름을 저장할 수 없습니다",
     "yourLastKeyChange": "지난번 키 교체를 일시정지된 매치에 아직 적용하고 있습니다",
     "tryAgainLater": "나중에 다시 시도하세요",

@@ -3056,6 +3056,7 @@
     "connectingToFormat": "連緊去 %s…",
     "couldNotSaveRulesetFormat": "儲存唔到規則：你已經儲存咗 %d 套規則。請刪除一套再試。",
     "couldNotSaveRuleset": "儲存唔到規則",
+    "couldNotDeleteRuleset": "刪除唔到規則",
     "couldNotSaveYour": "儲存唔到你個名",
     "yourLastKeyChange": "你上次更換嘅密鑰仲套用緊落暫停中嘅對局",
     "tryAgainLater": "請遲啲再試",

@@ -294,7 +294,7 @@ fun LobbySetupScreen(
                     }
                     OverflowMenu(
                         listOfNotNull(
-                            MenuAction(strings.historyAndFacts, AppIcons.HistoryEdu) { showHistoryDialog = true },
+                            MenuAction(if (ownGame) strings.houseRules else strings.historyAndFacts, AppIcons.HistoryEdu) { showHistoryDialog = true },
                             MenuAction(strings.glossary, AppIcons.MenuBook) {
                                 if (onOpenGlossary != null) onOpenGlossary() else showGlossaryDialog = true
                             },

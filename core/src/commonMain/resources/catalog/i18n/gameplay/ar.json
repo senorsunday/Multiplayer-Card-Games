@@ -3056,6 +3056,7 @@
     "connectingToFormat": "جارٍ الاتصال بـ %s…",
     "couldNotSaveRulesetFormat": "تعذّر حفظ القواعد: بلغت الحد الأقصى للقواعد المحفوظة (%d). احذف إحداها وأعد المحاولة.",
     "couldNotSaveRuleset": "تعذّر حفظ القواعد",
+    "couldNotDeleteRuleset": "تعذّر حذف القواعد",
     "couldNotSaveYour": "تعذّر حفظ اسمك",
     "yourLastKeyChange": "لا يزال آخر تغيير لمفتاحك قيد التطبيق على المباريات المتوقفة مؤقتًا",
     "tryAgainLater": "أعد المحاولة لاحقًا",

@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Kumokonekta sa %s…",
     "couldNotSaveRulesetFormat": "Hindi na-save ang mga patakaran: may %d ka nang naka-save. Magbura ng isa at subukan ulit.",
     "couldNotSaveRuleset": "Hindi na-save ang mga patakaran",
+    "couldNotDeleteRuleset": "Hindi nabura ang mga patakaran",
     "couldNotSaveYour": "Hindi na-save ang pangalan mo",
     "yourLastKeyChange": "Inilalapat pa sa mga naka-pause na laban ang huling pagpapalit mo ng key",
     "tryAgainLater": "subukan ulit mamaya",

@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Connecting to %s…",
     "couldNotSaveRulesetFormat": "Could not save ruleset: you already have %d saved rulesets. Delete one and try again.",
     "couldNotSaveRuleset": "Could not save ruleset",
+    "couldNotDeleteRuleset": "Could not delete ruleset",
     "couldNotSaveYour": "Could not save your name",
     "yourLastKeyChange": "Your last key change is still being applied to paused matches",
     "tryAgainLater": "try again later",

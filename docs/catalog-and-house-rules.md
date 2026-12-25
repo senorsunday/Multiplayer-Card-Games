@@ -108,6 +108,21 @@ The balance chart in the lobby changes with your choices, so you can see whether
 
 In the Android app you can share your rules as a code or a QR code.
 
+## Build your own game
+
+The **Game Builder** on the home screen makes a new game out of rules that games in the catalog already play. Pick one of four kinds and set its rules:
+
+| Kind | What you do | Some of the rules you can combine |
+| :--- | :--- | :--- |
+| Custom Trick Game | The best card takes the trick. | How trumps are found, passing cards, partners, bowers, exact bids, penalty cards |
+| Custom Matching Game | Match the top card by suit or rank. | A rank for each power, such as wild, draw two, skip, reverse or swap hands |
+| Custom Climbing Game | Beat the last play or pass. | Runs, pairs in a row, full houses, bombs, Revolution, wild Jokers |
+| Custom Rummy | Collect sets and runs. | A wild rank, only sets or only runs, the closing limit, laying off, bonuses |
+
+The info button beside a rule explains it and names the game it is taken from. **Start The Test** lets AI Players play twelve Deals among themselves and tells you whether the rules work together. Two powers can't share a rank, except that a wild card may also do something to the next player.
+
+Your games are saved on your device as you change them. They are played like every other game: against AI Players, with friends or on a TV, with the same lobby and house rules. **Share** gives you a code that others paste into their own Game Builder.
+
 ## Where the words come from
 
 The game guides are generated from the text in the app, and a test fails when the two differ. To correct a guide, change the text in the app as described in the [development guide](development.md#game-guides).

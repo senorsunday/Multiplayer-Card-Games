@@ -1957,7 +1957,7 @@ fun AdaptiveTableScreen(
                             ) {
                                 Icon(AppIcons.HistoryEdu, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(strings.historyAndFacts)
+                                Text(if (GameBuilder.isBuilt(snapshot.preset.id)) strings.houseRules else strings.historyAndFacts)
                             }
                         }
                         item(key = "table-glossary-btn") {

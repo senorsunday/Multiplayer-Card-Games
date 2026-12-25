@@ -3056,6 +3056,7 @@
     "connectingToFormat": "%s に接続中…",
     "couldNotSaveRulesetFormat": "ルールを保存できませんでした。保存済みのルールがすでに%d件あります。1件削除してからもう一度お試しください。",
     "couldNotSaveRuleset": "ルールを保存できませんでした",
+    "couldNotDeleteRuleset": "ルールを削除できませんでした",
     "couldNotSaveYour": "名前を保存できませんでした",
     "yourLastKeyChange": "前回のキー更新を中断中のマッチに反映しています",
     "tryAgainLater": "しばらくしてからもう一度お試しください",

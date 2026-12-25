@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Conectando con %s…",
     "couldNotSaveRulesetFormat": "No se pudieron guardar las reglas: ya tienes %d conjuntos guardados. Borra uno y vuelve a intentarlo.",
     "couldNotSaveRuleset": "No se pudieron guardar las reglas",
+    "couldNotDeleteRuleset": "No se pudieron borrar las reglas",
     "couldNotSaveYour": "No se pudo guardar tu nombre",
     "yourLastKeyChange": "Tu último cambio de clave todavía se está aplicando a las partidas pausadas",
     "tryAgainLater": "inténtalo más tarde",

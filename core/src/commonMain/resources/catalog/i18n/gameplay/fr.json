@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Connexion à %s…",
     "couldNotSaveRulesetFormat": "Impossible d'enregistrer les règles : vous avez déjà %d jeux de règles enregistrés. Supprimez-en un et réessayez.",
     "couldNotSaveRuleset": "Impossible d'enregistrer les règles",
+    "couldNotDeleteRuleset": "Impossible de supprimer les règles",
     "couldNotSaveYour": "Impossible d'enregistrer votre nom",
     "yourLastKeyChange": "Votre dernier changement de clé est encore en cours d'application aux parties en pause",
     "tryAgainLater": "réessayez plus tard",

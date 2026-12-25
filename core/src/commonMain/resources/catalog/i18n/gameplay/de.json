@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Verbinden mit %s…",
     "couldNotSaveRulesetFormat": "Regeln konnten nicht gespeichert werden: Du hast bereits %d gespeicherte Regelsätze. Lösche einen und versuche es erneut.",
     "couldNotSaveRuleset": "Regeln konnten nicht gespeichert werden",
+    "couldNotDeleteRuleset": "Regeln konnten nicht gelöscht werden",
     "couldNotSaveYour": "Dein Name konnte nicht gespeichert werden",
     "yourLastKeyChange": "Dein letzter Schlüsselwechsel wird noch auf pausierte Partien angewendet",
     "tryAgainLater": "versuche es später erneut",

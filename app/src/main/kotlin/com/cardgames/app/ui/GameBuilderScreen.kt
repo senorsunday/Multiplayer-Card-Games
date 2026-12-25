@@ -72,7 +72,6 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.model.HouseRuleAdvisor
 import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.HouseRuleSpec
-import com.cardgames.core.model.QrCodeMatrix
 import com.cardgames.core.model.Ruleset
 import com.cardgames.core.model.RulesetCodec
 import kotlin.random.Random
@@ -287,15 +286,8 @@ private fun ShareGameDialog(game: Ruleset, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(GameBuilder.text("shareTitleFormat", loc, game.displayName)) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(GameBuilder.text("shareHelp", loc), style = MaterialTheme.typography.bodyMedium)
-                if (code.encodeToByteArray().size <= QrCodeMatrix.MAX_BYTE_CAPACITY) {
-                    QrCodeView(payload = code, caption = game.displayName, sizeDp = 230.dp)
-                }
                 SelectableText { Text(code, style = MaterialTheme.typography.bodySmall, maxLines = 6, overflow = TextOverflow.Ellipsis) }
             }
         },
@@ -374,7 +366,7 @@ fun GameEditorScreen(
         items(groups, key = { it.id }) { group ->
             SettingsGroup(title = GameBuilder.text(group.id, loc)) {
                 group.parts.forEach { part ->
-                    HouseRuleControl(part, rules.stringRule(part.key, part.defaultValue), partDescription(kind, part, loc)) { value ->
+                    HouseRuleControl(part, rules.stringRule(part.key, part.defaultValue), partDescription(kind, part, loc), explainOptions = false) { value ->
                         rules = rules.withHouseRule(part.key, value)
                     }
                 }

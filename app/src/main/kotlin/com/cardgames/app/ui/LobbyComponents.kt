@@ -168,10 +168,14 @@ private fun HouseRuleGroupControls(
     }
 }
 
-/** One house rule on its own: a switch for on/off, a choice for the rest. */
+/**
+ * One house rule on its own: a switch for on/off, a choice for the rest. [explainOptions] spells out every option in
+ * the menu, even where that only repeats the rule's description.
+ */
 @Composable
-fun HouseRuleControl(spec: HouseRuleSpec, current: String, description: String?, onChange: (String) -> Unit) {
+fun HouseRuleControl(spec: HouseRuleSpec, current: String, description: String?, explainOptions: Boolean = true, onChange: (String) -> Unit) {
     val loc = LocalAppLocale.current.code
+    val rule = HouseRuleFormatter.formatRuleDescription(spec, loc)
     if (HouseRuleGrouper.isBooleanSpec(spec)) {
         AccessibleSwitchRow(
             title = HouseRuleFormatter.formatRuleTitle(spec, loc),
@@ -185,7 +189,7 @@ fun HouseRuleControl(spec: HouseRuleSpec, current: String, description: String?,
             options = spec.allowedValues,
             selected = current,
             optionLabel = { HouseRuleFormatter.formatOptionLabel(spec, it, loc) },
-            optionDescription = { HouseRuleFormatter.explainSelection(spec, it, loc) },
+            optionDescription = { value -> HouseRuleFormatter.explainSelection(spec, value, loc).takeIf { explainOptions || !it.endsWith(rule) } },
             onSelect = onChange,
             description = description
         )

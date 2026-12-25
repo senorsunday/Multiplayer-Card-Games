@@ -3056,6 +3056,7 @@
     "connectingToFormat": "Connessione a %s…",
     "couldNotSaveRulesetFormat": "Impossibile salvare le regole: hai già %d set di regole salvati. Eliminane uno e riprova.",
     "couldNotSaveRuleset": "Impossibile salvare le regole",
+    "couldNotDeleteRuleset": "Impossibile eliminare le regole",
     "couldNotSaveYour": "Impossibile salvare il tuo nome",
     "yourLastKeyChange": "L'ultimo cambio di chiave è ancora in corso sulle partite in pausa",
     "tryAgainLater": "riprova più tardi",
