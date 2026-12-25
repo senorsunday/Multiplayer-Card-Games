@@ -581,7 +581,7 @@ class HubSession(
 
     // ---- Live links -------------------------------------------------------------------------
 
-    private val listener = object : LinkListener {
+    private val listener: LinkListener = object : LinkListener {
         override fun onPeerConnected(link: PeerLink, peerId: String) {
             successor?.let { return it.newest().listener.onPeerConnected(link, peerId) }
             changed()
