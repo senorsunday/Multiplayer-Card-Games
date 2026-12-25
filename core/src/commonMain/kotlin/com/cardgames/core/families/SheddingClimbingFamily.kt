@@ -6,6 +6,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1208,14 +1209,14 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "big-two", "Big Two (Pusoy Dos)", "East & Southeast Asian climbing classic where 2s are highest and 5-card poker combos dominate.",
             DeckSystemIds.FRENCH_52, 2, 4, setOf(4), "East Asia", setOf("Free-for-All"), setOf("Melding"),
             mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "suitTiebreakerOrder" to "SPADES_HIGH", "minStraightLength" to "5"),
-            "Shed all 13 cards first by beating previous singles, pairs, or 5-card combos.", "Play a higher combo of the same size or pass until the table clears.", "2 of Spades is the highest card; fewer remaining cards score better.",
+            "Shed all 13 cards first by beating previous singles, pairs, or 5-card combos.", "Play a higher combo of the same size or pass until the table clears.", "The first out collects from everybody according to the cards they still hold, more for ten and most for all thirteen.",
             setOf("tien-len", "president", "dou-dizhu")
         ),
         sheddingPreset(
-            "president", "President / Daifugō", "Multi-Deal hierarchy climbing with President/Scum card tax and optional 4-of-a-kind Revolution.",
+            "president", "President / Daifugō", "Climbing game with a pecking order: whoever is out first becomes President and is given the last player's best cards in the next Deal.",
             DeckSystemIds.FRENCH_52, 3, 12, setOf(4, 5, 6), "East Asia", setOf("Free-for-All"), setOf("Card Passing"),
             mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "revolutionEnabled" to "true", "useSuitTiebreaker" to "false"),
-            "Finish first to become President and claim the Scum's best cards next Deal.", "Beat the previous play with equal count of a higher rank, or pass.", "4-of-a-kind triggers Revolution, flipping rank order!",
+            "Finish first to become President and claim the Scum's best cards next Deal.", "Beat the previous play with equal count of a higher rank, or pass.", "First out scores 2, second 1 in a larger game, and 11 points win the match. The order also decides who hands the best cards to whom in the next Deal.",
             setOf("big-two", "dou-dizhu")
         ),
         sheddingPreset(
@@ -1236,7 +1237,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "durak", "Durak", "Beloved Russian 36-card attack-and-defend beating game where the last player left holding cards loses.",
             DeckSystemIds.STRIPPED_36, 2, 6, setOf(2, 4), "Central/Eastern Europe", setOf("Free-for-All", "Fixed Partnerships"), setOf("Trump Suit"),
             mapOf("mode" to "ATTACK_DEFEND_DURAK", "durakPassingEnabled" to "true"),
-            "Don't be the last player left with cards (the Durak) after the stock runs out.", "Attack the defender with cards; defender beats each with higher same-suit or trump, or picks up the table.", "Passing House Rule lets a defender forward matching-rank attacks onward.",
+            "Don't be the last player left with cards (the Durak) after the stock runs out.", "Attack the defender with cards; defender beats each with higher same-suit or trump, or picks up the table.", "There are no points: the last player with cards when the stock is empty is the Durak, the fool, and loses the Deal.",
             setOf("crazy-eights", "big-two")
         ),
         sheddingPreset(
@@ -1261,24 +1262,24 @@ object SheddingClimbingFamily : GameFamilyEngine {
             setOf("gin-rummy", "tonk", "cabo-cambio")
         ),
         sheddingPreset(
-            "switch-last-card", "Switch (Last Card)", "High-chaos British & Oceania shedding classic where 2s draw 2, Black Kings draw 5, 8s skip, Aces reverse, and Jacks are wild.",
+            "switch-last-card", "Switch (Last Card)", "The British pub game: match suit or rank, switch suits with an Ace, and never forget to say last card.",
             DeckSystemIds.FRENCH_52, 2, 10, setOf(4, 6), "Western Europe", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11", "twosDrawTwo" to "true", "jacksSkip" to "false", "queensReverse" to "false", "stackDrawPenalties" to "true"),
-            "Empty your Hand first while surviving stacked +2 and Black King +5 penalties.", "Match suit or rank; call Last Card when down to 1 card.", "First out wins; customizable power-card map.",
+            "Be the first to win five Deals.", "Play a card of the same suit or rank, or an Ace on anything to name a suit. If you cannot play, draw one card.", "The first player without cards wins the Deal.",
             setOf("crazy-eights", "color-shift")
         ),
         sheddingPreset(
             "mau-mau", "Mau-Mau", "Central Europe's classic 32-card matching-shedding ancestor of Crazy Eights: 7s draw 2, 8s skip, and Jacks choose suit!",
             DeckSystemIds.STRIPPED_32, 2, 8, setOf(3, 4), "Central/Eastern Europe", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11", "twosDrawTwo" to "false", "sevensDrawTwo" to "true", "eightsSkip" to "true", "stackDrawPenalties" to "true"),
-            "Shed every card first and declare 'Mau' on your final card (and 'Mau-Mau' on winning with a Jack)!", "Play matching suit/rank on a 32-card pack; 7s stack +2 penalties, 8s skip, Jacks are wild.", "Leftover cards score penalty points (Jack = 20 pts).",
+            "Shed every card first and declare 'Mau' on your final card (and 'Mau-Mau' on winning with a Jack)!", "Play matching suit/rank on a 32-card pack; 7s stack +2 penalties, 8s skip, Jacks are wild.", "The others count what they still hold: Jack 20, Ace 11, Ten 10, King 4, Queen 3 and nothing for the rest. Going out with a Jack is a Mau-Mau and doubles it. The match ends at 100 and the lowest total wins.",
             setOf("crazy-eights", "switch-last-card", "color-shift")
         ),
         sheddingPreset(
-            "mao", "Mao (Secret-Rule Shedding)", "Fast-paced 3–10 player matching-shedding table (simplified rules: plays Crazy Eights / Mau-Mau suit-or-rank matching with wild Jacks).",
+            "mao", "Mao (Secret-Rule Shedding)", "The shedding game whose rules nobody explains: laws with spoken phrases and penalties apply from the start, and every winner secretly adds another.",
             DeckSystemIds.FRENCH_52, 3, 10, setOf(5, 6), "Global", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11"),
-            "Empty your Hand first by matching suit or rank, or playing a wild Jack!", "Play a card matching the top suit or rank (or a wild Jack to pick the suit), or draw from the stock.", "First player to empty their Hand wins the Deal.",
+            "Get rid of your cards, notice the laws, and be the first to win five Deals.", "Play a card of the same suit or rank as the last one, or a Jack to name a suit, and then say what the laws demand, or say nothing. If you cannot play, draw a card.", "The first out wins the Deal and makes a new law. Five wins take the match.",
             setOf("crazy-eights", "mau-mau")
         ),
         sheddingPreset(
@@ -1397,7 +1398,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "chahar-barg-persian", "Haft Khaj (Persian Seven-of-Clubs Shedding)", "Iran's fast-paced 52-card action shedding classic where 7s stack +2 draws, 8s repeat turns, Aces skip, 10s reverse, and Jacks call any suit!",
             DeckSystemIds.FRENCH_52, 2, 7, setOf(4, 5), "Middle East", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "11", "sevensDrawTwo" to "true", "eightsPlayAgain" to "true", "tensReverse" to "true"),
-            "Shout 'Tak Kart!' on your penultimate card and empty your Hand before anyone else!", "Match suit or rank: 7=+2 (7♣ opens or stacks!), 8=play again, A=skip, 10=reverse, Jack=wild suit call!", "First player to 0 cards wins the Deal (or track cumulative leftover penalty points).",
+            "Shout 'Tak Kart!' on your penultimate card and empty your Hand before anyone else!", "Match suit or rank: a 7 makes the next player draw two and can be answered with another 7, an 8 plays again, an Ace skips, a 10 turns the direction round and a Jack names a suit.", "The first player without cards wins the Deal, and five wins take the match. Forgetting to announce your last card costs two cards.",
             setOf("agonia-greek", "mau-mau", "macau-polish")
         ),
         sheddingPreset(
@@ -1422,10 +1423,10 @@ object SheddingClimbingFamily : GameFamilyEngine {
             setOf("crazy-eights", "hollywood-gin", "go-boom")
         ),
         sheddingPreset(
-            "swoop", "Swoop (Multi-Deck Equal-or-Lower Shedder)", "Popular modern North American multi-deck Palace evolution where you play EQUAL OR LOWER sets, clear the pile with 10s/Jokers/4-of-a-kind 'Swoops', and flip 4 Mystery cards!",
+            "swoop", "Swoop (Multi-Deck Equal-or-Lower Shedder)", "North American relative of Palace in which you may always play, but going higher means picking up the pile.",
             DeckSystemIds.FRENCH_54_JOKERS, 3, 8, setOf(4, 6), "North America", setOf("Free-for-All"), setOf("Wild Cards", "Push-Your-Luck"),
             mapOf("mode" to "COMBO_CLIMBING", "deckCopies" to "2", "equalOrLowerPlay" to "true", "mysteryCardsCount" to "4"),
-            "Empty your Hand, 4 face-up table cards, AND 4 face-down Mystery cards first to post 0 points!", "Play any set of equal rank ≤ the top pile card (A low → K high!) or absorb the pile; playing a 10, Joker, or completing 4-of-a-kind 'SWOOPS' the pile and grants a FREE extra turn!", "Winner scores 0; rivals tally leftover cards (A=1, 2–9=face, J/Q/K=10, 10s & Jokers=50!)—lowest score after 5 Deals wins!",
+            "Shed your hand, your four open cards and your four mystery cards. When somebody reaches 500 points the lowest total wins.", "Play one or more cards of a rank. Equal to or lower than the top of the pile is free; a higher card makes you take the whole pile. A Ten, a Joker or four of a kind on top swoops the pile away and gives you another turn.", "The player who goes out scores nothing. The others count their cards: face value, 10 for court cards, 1 for an Ace and 50 for each Ten and Joker.",
             setOf("palace-castle", "president", "crazy-eights")
         ),
         sheddingPreset(
@@ -1461,5 +1462,5 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "Leftover cards score penalty points (6–10=face/0–10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
             setOf("mau-mau", "macau-polish", "crazy-eights", "perevodnoy-durak-kyiv")
         )
-    )
+    ).map { it.withOwnRules() }
 }

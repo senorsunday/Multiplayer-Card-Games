@@ -2680,7 +2680,9 @@ class AppViewModel(
             }
             recordDealReplayIfComplete(controller)
             val summary = "${_uiState.value.profile.displayName} played ${chosen.joinToString(" ") { it.displayName }}"
-            onLocalMoveCompleted(controller, summary, promptAsync = !awaitingPendingChoice)
+            // Still this Player's turn while they pick between captures or other ways to play the cards.
+            val picking = controller.pendingChoiceSeatIndex() == snap.viewingSeatIndex
+            onLocalMoveCompleted(controller, summary, promptAsync = !awaitingPendingChoice && !picking)
         } else {
             _uiState.update {
                 it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("moveNotLegal", loc))

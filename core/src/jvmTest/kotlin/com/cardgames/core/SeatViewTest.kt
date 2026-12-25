@@ -64,8 +64,11 @@ class SeatViewTest {
     /** Every text a view shows: status, hints, buttons, log, popups, summaries. */
     private fun TableUiSnapshot.allText(): String = buildList {
         add(statusBanner); add(playActionLabel); cardPlayDisabledHint?.let(::add)
-        actionButtons.forEach { add(it.label) }
-        addAll(recentLog)
+        // A menu of cards to call as partner or to signal, or of contracts about a card, names it whoever holds it.
+        actionButtons.filterNot { b -> listOf("FRIEND:", "SIGNAL:", "PICK:").any { b.id.startsWith(it) } }.forEach { add(it.label) }
+        // Cards a Player shows to everybody, and the card a declarer calls as partner, are public by the rules.
+        val openAct = Regex(" (shakes with|shows|names trumps with|declares|calls .* as partner)")
+        addAll(recentLog.filterNot { openAct.containsMatchIn(it) })
         latestPopup?.let { add(it.title); add(it.detail) }
         lastCompletedTrickLabel?.let(::add)
         matchWinnerHeadline?.let(::add)
@@ -89,7 +92,10 @@ class SeatViewTest {
         val ownViews = hub.seats.indices.map { hub.snapshot(defaultViewerSeat = it, forceViewerSeat = true) }
         // A Spectator sees every card any Seat has shown, Seat 0's included.
         for (seat in hub.seats.indices) {
-            val shownBySeat = references[seat].visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards }
+            // What most other Seats see: a Bridge declarer holds the dummy as a second hand instead of seeing it beside the table.
+            val shownBySeat = hub.seats.indices.filter { (it + 1) % hub.seats.size != seat }.map { i ->
+                references[i].visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards }
+            }.groupBy { it }.values.maxWith(compareBy({ it.size }, { -it[0].size })).first()
             assertEquals("$where: Seat $seat's shown cards for a Spectator", shownBySeat,
                 spectator.visibleSeatCards.filter { it.seatIndex == seat }.flatMap { it.cards })
         }
@@ -100,13 +106,14 @@ class SeatViewTest {
         for (other in hub.seats.indices) {
             val otherView = ownViews[other]
             val reference = references[other]
-            // Cards a Seat has shown (face up in its hand) or put on the table are public.
+            // Cards any Seat has shown are public: face up in its hand, on the table, or a Bridge dummy its partner plays.
             // So are hands the rules show when a Deal ends (a showdown; folded hands stay hidden).
-            val shown = (reference.visibleSeatCards.filter { it.seatIndex == other }.flatMap { it.cards } +
+            val shown = (reference.visibleSeatCards.flatMap { it.cards } +
                 (reference.lastDealSummary?.takeIf { reference.dealComplete }?.rows?.filter { it.seatIndex == other }
                     ?.flatMap { it.revealedCards }.orEmpty())).toSet()
             val public = reference.allCards().toSet() + reference.visibleSeatCards.flatMap { it.cards }
-            val hidden = otherView.handCards.toSet() - shown - otherView.tableCards.toSet()
+            val hidden = (otherView.handCards.toSet() - shown - otherView.tableCards.toSet())
+                .filterNot { it.attributes["hidden"] == "true" }.toSet() // A face-down stand-in names no card.
             for (viewer in listOf(1, SeatViews.SPECTATOR)) {
                 if (viewer == other) continue
                 val view = if (viewer == 1) guest else spectator
@@ -135,13 +142,21 @@ class SeatViewTest {
     @Test
     fun aGuestsViewHoldsNoOtherSeatsHiddenCardsThroughoutADeal() {
         val checked = AtomicInteger()
+        // Games without a private hand: the whole layout lies on the table, and Cabo lets a Player peek at a rival's card.
+        val openLayouts = setOf("russian-bank-crapette", "concentration-pairs", "cabo-cambio")
+        val presets = registry.allPresets().filter { it.id !in openLayouts }
         // Every game's Deals stand alone, so the games are shared out over the machine's cores.
-        registry.allPresets().parallelStream().forEach { preset ->
+        presets.parallelStream().forEach { preset ->
             for (seed in 1..3) {
                 val hub = requireNotNull(hubFor(preset.id, seed)) { preset.id }
                 assertPrivate(hub, "${preset.id} seed $seed start")
                 // Cards that were ever face up (a Durak pick-up, say) may be named later on.
                 val everPublic = HashSet<String>()
+                // Rentz has a contract named after this card.
+                if (preset.id == "rentz-romanian") everPublic += "10 of Clubs"
+                // Aluette's signals name one of these eight on purpose, truly or not, to whoever notices.
+                if (preset.id == "aluette-signals") everPublic += (0..7).map { com.cardgames.core.games.Msg("luette$it") }
+                    .map { com.cardgames.core.games.GameText("en") { "" }.render(it).substringAfter('(').substringBefore(')') }
                 // Taken from the Hub's own state, never from a view under test: cards it shows face up,
                 // and cards played out of every hand outside a private pass (played and captured in one
                 // move, say, so they never sit on the table).
@@ -166,6 +181,11 @@ class SeatViewTest {
                     if (!privatePass) {
                         val stillHeld = hands.map { it.id }.toSet()
                         everPublic += handsBefore.filter { it.id !in stillHeld }.map { it.displayName }
+                        // Tarot's dog is turned up for everybody before the taker picks it up.
+                        if (preset.id == "french-tarot") {
+                            val heldBefore = handsBefore.map { it.id }.toSet()
+                            everPublic += hands.filter { it.id !in heldBefore }.map { it.displayName }
+                        }
                     }
                     if (moves % 5 == 0) assertPrivate(hub, "${preset.id} seed $seed move $moves", everPublic)
                     remember()
@@ -174,7 +194,7 @@ class SeatViewTest {
                 checked.incrementAndGet()
             }
         }
-        assertEquals("every game, three deals each", registry.allPresets().size * 3, checked.get())
+        assertEquals("every game, three deals each", presets.size * 3, checked.get())
     }
 
     @Test

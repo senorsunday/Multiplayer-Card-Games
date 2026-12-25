@@ -78,8 +78,14 @@ class GameTimeEstimatorTest {
         // Crazy Eights: 7-Swap-Hands lengthens play; disabling draw stacking or Drop-In + fast timer speeds up play
         val crazy = requireNotNull(registry.getPreset("crazy-eights"))
         val crazyBase = GameTimeEstimator.estimate(crazy)
-        val swapHands = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("sevenSwapHands", "true"))
-        assertTrue(swapHands.adjustedMaxMinutes > crazyBase.adjustedMaxMinutes)
+        val shift = requireNotNull(registry.getPreset("color-shift"))
+        val swapHands = GameTimeEstimator.estimate(shift, shift.defaultRuleset.withHouseRule("sevenSwapHands", "true"))
+        assertTrue(swapHands.adjustedMaxMinutes > GameTimeEstimator.estimate(shift).adjustedMaxMinutes)
+
+        // A Match to a higher total lasts longer; one without an end has no length to compare.
+        val longer = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("matchTarget", "200"))
+        assertTrue(longer.adjustedMaxMinutes > crazyBase.adjustedMaxMinutes)
+        assertFalse(GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("matchTarget", "0")).isAdjusted)
 
         // Classic Crazy Eights does not stack draw penalties; turning stacking on lengthens play.
         val stacked = GameTimeEstimator.estimate(crazy, crazy.defaultRuleset.withHouseRule("stackDrawPenalties", "true"))
@@ -134,10 +140,11 @@ class GameTimeEstimatorTest {
         RuleEffect("texas-holdem", "deucesWild", "true", -1),
         RuleEffect("cribbage", "skunkScoringEnabled", null, null),
         RuleEffect("hanafuda-koi-koi", "doubleAtSevenPoints", null, null),
-        RuleEffect("crazy-eights", "jumpInEnabled", "true", -1),
+        RuleEffect("color-shift", "jumpInEnabled", "true", -1),
         RuleEffect("durak", "durakPassingEnabled", null, null),
-        RuleEffect("hearts", "shootTheMoonMode", "NO_MOON", +1),
-        RuleEffect("gin-rummy", "requirePureSequence", "true", +1)
+        RuleEffect("hearts", "matchTarget", "50", -1),
+        RuleEffect("preferans", "poolSize", "20", +1),
+        RuleEffect("sweep-seep", "winningLead", "50", -1)
     )
 
     private class RuleEffect(val presetId: String, val key: String, val value: String?, val direction: Int?)

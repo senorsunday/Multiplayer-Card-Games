@@ -178,7 +178,7 @@ class LocalizationAuditRegressionTest {
     @Test
     fun allFourteenGameplayLocalizationBundlesHaveFullKeyParityAndValidFormatSpecifiers() {
         val enSections = GameplayLocalization.loadedSections("en")
-        assertEquals("Expected 22 gameplay sections", 22, enSections.size)
+        assertEquals("Expected 23 gameplay sections", 23, enSections.size)
         val specRegex = Regex("%(?:(\\d+)\\$)?([sd])")
 
         // Argument contract of a pattern: position -> type, allowing translators to reorder with %n$
@@ -308,7 +308,7 @@ class LocalizationAuditRegressionTest {
         val enAceTen = requireNotNull(CardGameGlossary.getById("ace-ten", "en"))
         assertTrue("en ace-ten glossary must clarify Briscola uses 3", enAceTen.example.contains("Briscola") && enAceTen.example.contains("3"))
 
-        val briscolaSpec = requireNotNull(registry.getPreset("briscola")).houseRuleSpecs.first { it.key == "aceTenPointOrder" }
+        val briscolaSpec = registry.allFamilies().flatMap { it.familyHouseRuleSpecs }.first { it.key == "aceTenPointOrder" }
         assertTrue("aceTenPointOrder description must mention Ten and Three", briscolaSpec.description.contains("Ten") && briscolaSpec.description.contains("Three"))
 
         val zhStraddle = requireNotNull(CardGameGlossary.getById("straddle", "zh"))

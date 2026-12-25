@@ -6,8 +6,12 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
+
+/** Only a stop for packs that chase each other for ever; a real game ends long before. */
+private const val MAX_FLIPS = 3000
 
 data class RatscrewState(
     val ruleset: Ruleset,
@@ -26,19 +30,19 @@ data class RatscrewState(
             val live = activeSeatsWithCards
             if (live.size <= 1) {
                 // Keep a slappable pile open so a player who just played their last card can still slap back in
-                if (flipsPlayed < 300 && RealTimeReflexEngine.isSlappable(centerPile, ruleset)) {
+                if (flipsPlayed < MAX_FLIPS && RealTimeReflexEngine.isSlappable(centerPile, ruleset)) {
                     return null
                 }
                 // A face-card challenge is still open against the only seat with cards: let that
                 // defender respond (the challenger may yet win the pile and return to play).
                 val owner = challengeOwnerSeat
                 val defender = live.singleOrNull()
-                if (flipsPlayed < 300 && owner != null && defender != null && defender != owner) {
+                if (flipsPlayed < MAX_FLIPS && owner != null && defender != null && defender != owner) {
                     return null
                 }
                 return live.singleOrNull() ?: pendingChallengeAwardSeat ?: challengeOwnerSeat ?: 0
             }
-            return if (flipsPlayed >= 300) stacks.maxByOrNull { it.value.size }?.key else null
+            return if (flipsPlayed >= MAX_FLIPS) stacks.maxByOrNull { it.value.size }?.key else null
         }
 }
 
@@ -171,7 +175,7 @@ object RealTimeReflexEngine {
                 val owner = state.challengeOwnerSeat
                 // If the final challenge flip created a slappable pattern, keep the pile on table for a slap window.
                 // At the flip cap no slap can follow, so the challenger takes the pile before the deal is scored.
-                if (nextFlips < 300 && isSlappable(updatedPile, state.ruleset)) {
+                if (nextFlips < MAX_FLIPS && isSlappable(updatedPile, state.ruleset)) {
                     return state.copy(
                         stacks = updatedStacks,
                         centerPile = updatedPile,
@@ -595,5 +599,5 @@ object RealTimeReflexFamily : GameFamilyEngine {
             quickRules = QuickRules("Capture all 36 cards from your opponents' stacks by winning rapid-fire card flips and tie-breaker 'Spory' (Wars)!", "Split a 36-card pack (6–A) equally; everyone flips their top card simultaneously—higher card takes the pile, EXCEPT a 6 slays an Ace! Ties trigger a 1-down, 1-up battle for the entire stake!", "Last player holding cards (or first to collect all 36!) wins the Match!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    )
+    ).map { it.withOwnRules() }
 }

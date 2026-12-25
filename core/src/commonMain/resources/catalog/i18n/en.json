@@ -34,13 +34,13 @@
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
       "summary": "16th-century Western France & Atlantic coast's legendary 48-card Spanish-deck 2v2 partnership game where partners legally flash secret facial signals—and bluff fake ones—across 9-card tricks!",
-      "objective": "Win 5 tricks out of 9 (or sweep the Match to 5 game points) using secret partner cues for the 4 legendary Luettes (3♣, 3♦, 2♣, 2♦)!",
-      "turnFlow": "Deal 9 cards each from a 48-card Spanish pack; no trumps and NO need to follow suit—coordinate with secret signals (and cunning bluffs!) to capture decisive high-rank cards!",
-      "scoringSummary": "First partnership to win 5 Deals (with optional 'Mordre' double challenges!) claims the Match!",
+      "objective": "Win more tricks than anybody else in the Deal: the side of that player scores. Five points win the match.",
+      "turnFlow": "Play any card: there are no trumps and you never have to follow suit. The highest card wins, and equal high cards spoil the trick for everybody. Signal your partner once in each trick.",
+      "scoringSummary": "The side of the player with the most tricks scores 1 point; whoever got there first wins a tie. A Mordienne, all those tricks in one unbroken run at the end, is worth 2.",
       "history": "Aluette is one of Europe's oldest living card games—already famous enough in 1534 for François Rabelais to list it in Gargantua! Played across Western France's Atlantic ports with a 48-card Spanish-suited pack, it turns 2v2 trick-taking into a theatrical art of legally permitted secret facial signals and daring signal bluffs!",
       "funFact": "Every top card in Aluette has a traditional secret facial cue—like raising your eyebrows for 'Monsieur' (3 of Coins), winking for 'Madame' (3 of Cups), or sticking out your tongue for 'Le Borgne' (2 of Cups)!",
       "setupDetail": "48-card Spanish-suited pack (Coins, Cups, Swords, Batons) for 4 players in 2v2 partnerships: deal 9 cards each (12 cards left unseen)—NO trumps and NO need to follow suit!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "4 Legendary Luettes, Legal Secret Partner Signals & Daring Signal Bluffs!", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Luettes and Their Signals", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "anaconda-poker": {
       "displayName": "Anaconda (Pass the Trash)",
@@ -58,7 +58,7 @@
       "summary": "South India's iconic 52-card Play-Chips prediction showdown: pick Inside (Andar) or Outside (Bahar) before cards deal alternating until the Joker rank matches!",
       "objective": "Predict whether the matching rank of the center 'Joker' card will land on the Andar (Inside) or Bahar (Outside) pile first!",
       "turnFlow": "Flip 1 center card face-up, place Play-Chips wagers on Andar or Bahar, then deal alternating left and right until a matching rank lands!",
-      "scoringSummary": "Correct side wins 1:1 (or 0.9:1 on first-card side); rounds resolve in seconds with crisp group suspense!",
+      "scoringSummary": "The winning side pays even money, or nine tenths if it was dealt to first. A black middle card starts with Andar, a red one with Bahar.",
       "history": "Andar Bahar (Hindi for 'Inside / Outside', also known as Katti in Karnataka and Mangatha in Tamil Nadu) is South India's timeless single-deck prediction game—played with rapid alternating deals until the rank of the middle 'Joker' card appears.",
       "funFact": "The side that receives the first dealt card holds a slight mathematical edge (~51.5% vs. 48.5%), which is why traditional tables balance payouts across both sides!",
       "setupDetail": "52-card pack for 2–10 players. Dealer flips 1 center target card ('Joker' / Middle Card) face-up, then everyone places Play-Chips wagers on Andar (Inside) or Bahar (Outside).",
@@ -69,7 +69,7 @@
       "summary": "Distinctive 105-card (2 decks + 1 Joker) 13-card Rummy with NO discard pile, wild 2s/Joker stealing from rivals' melds, and escalating 7-hand bonuses!",
       "objective": "Score the most cumulative points across 7 hands by melding sets/runs and stealing opponent wilds!",
       "turnFlow": "Draw 1 from the Stock (there is NO discard pile!); meld cards to the table or swap a natural card to steal any 2 or Joker used as a wild in an opponent's meld!",
-      "scoringSummary": "Going out ('Rummies') awards +100 on Hands 1–3, +200 on Hand 4, and higher bonuses in later hands plus melded card points!",
+      "scoringSummary": "Going out is worth 100 in each of the first three Deals, then 200, 300, 400 and 500. Everyone adds the cards they melded and takes off those left in hand.",
       "history": "Arlington is a distinctive 105-card (two 52-card decks + 1 Joker) 7-hand Rummy game published by Bicycle Cards—notable for having ZERO discard pile and letting players legally steal wild 2s and Jokers right out of opponents' melds!",
       "funFact": "Arlington Rummy is a classic mid-20th-century American home-game variant of Gin and Knock Rummy featured by card authorities like Sid Sackson and John Scarne.",
       "setupDetail": "105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players (solo or 2v2). Notice: there is NO discard pile!",
@@ -79,8 +79,8 @@
       "displayName": "Literature (Half-Suit Team Deduction)",
       "summary": "South Asia & Britain's brainy 6-player 48-card team memory-and-deduction classic built around eight 6-card Half-Suits!",
       "objective": "Win 5 of the 8 six-card Half-Suits (Low 2–7 and High 9–A per suit) with your 3-player team!",
-      "turnFlow": "Ask any opponent for an exact missing card from a Half-Suit you hold; keep your turn on hits, or declare a full 6-card Half-Suit!",
-      "scoringSummary": "Correct team declaration scores +1 Half-Suit; any wrong card assignment awards the Half-Suit to the opposing team!",
+      "turnFlow": "Ask an opponent for an exact card from a half-suit you hold a card of. You go on asking while you are right; otherwise the player you asked is next. Claim a half-suit by naming which teammate holds each of its six cards.",
+      "scoringSummary": "A correct claim scores the half-suit for your team, a wrong one gives it to the other side.",
       "history": "Literature (also known as Canadian Fish or Fish) is one of the deepest pure-deduction team card games in the world—wildly popular across Indian engineering campuses and British clubs—played by two teams of three with a 48-card pack (omitting the four 8s).",
       "funFact": "Known as 'Literature' across India, East Africa, and elite boarding schools—and 'Fish' at American universities—this team-memory classic descended from the 1861 American game 'Authors'.",
       "setupDetail": "48-card pack (all four 8s removed) dealt 8 cards each to 6 players in two 3-player teams (sitting alternating around the table).",
@@ -121,14 +121,14 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "French 28-deal 4-player compendium blending 5 avoidance contracts, Trumps, Domino/Sevens, and strategic doubling.",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "French compendium for four: every player deals seven times and plays five avoidance contracts, Trumps and Dominoes once each, with doubling between players.",
+      "objective": "Finish the 28 Deals with the highest total. Penalties count against you, Trumps and Dominoes count for you.",
+      "turnFlow": "The declarer names one contract they have not played yet, the others may double, and then the trick game or the Domino layout is played. Aces are high, and a player who cannot follow must trump if there are trumps.",
+      "scoringSummary": "No Tricks -2 each; No Hearts -2 each and -6 for the Ace; No Queens -6 each; No King of Hearts -20; No Last Two -10 and -20; Trumps +5 a trick; Dominoes +45, +20, +5 and -5.",
       "history": "Barbu ('The Bearded Man'—a French nickname for the King of Hearts) originated among French university students in the early 20th century and became a cult favorite among world-champion Contract Bridge players for its strategic 28-Deal menu of 7 distinct contracts.",
       "funFact": "Every single player must pick all 7 contracts (No Tricks, No Hearts, No Queens, No King of Hearts, No Last Two, Trumps, and Domino/Sevens) once during their 7-deal Dealer turn—so choosing WHICH contract matches your hand is half the strategy!",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players across 28 Deals (each player deals 7 times, choosing all 7 contracts once!).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "7 Distinct Contracts + Pre-Deal Pairwise Doubling", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. The declarer stays for seven Deals in a row and has to play all seven contracts.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Doubling the Declarer", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "baseball-poker": {
       "displayName": "Baseball Poker (3s & 9s Wild + 4s Extra Card)",
@@ -144,9 +144,9 @@
     "basra": {
       "displayName": "Basra",
       "summary": "Fast Middle Eastern 52-card fishing game where Jacks and 7♦ sweep the table and single-card Basras earn +10!",
-      "objective": "Score big Basra sweeps (+10 pts) and capture the majority of the deck.",
+      "objective": "Be first to 101 points with Basras, scoring cards and the larger pile.",
       "turnFlow": "Match single or summed cards; Jacks and 7♦ collect every card on the table!",
-      "scoringSummary": "Basra sweep = +10 pts (Jack Basra = +20/+30), Most Cards = +30 pts.",
+      "scoringSummary": "Most cards 30, 10 of Diamonds 3, 2 of Clubs 2, each Ace and Jack 1, and 10 for each Basra.",
       "history": "Basra (also called Al-Kom or Ash-Shaib) is Egypt and the Arab world's fastest, most electrifying 52-card fishing game—sharing ancestry with Turkish Pişti and Italian Scopa while elevating single-card sweeps into massive +10/+20 point swings.",
       "funFact": "Basra (also spelled 'Bastra' in Egypt and 'Ashra' in parts of the Levant) is one of the most iconic coffeehouse card games of Egypt, Lebanon, and the Arab world.",
       "setupDetail": "52-card pack dealt 4 cards each to 2–4 players + 4 face-up table cards (never starting with a Jack on the table).",
@@ -154,14 +154,14 @@
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Turkey's immensely popular 52-card 4-player bidding trick-taking classic featuring mandatory over-playing and dramatic 'Batmak' (Sinking) sets!",
-      "objective": "Outbid rivals (5–13 tricks) to name Trump, fulfill your bid without 'Sinking' (-10× bid!), and top the 11-Deal scoreboard!",
-      "turnFlow": "You MUST beat the highest card of the led suit if able (and must trump/overtrump when void); trump cannot be led until broken!",
-      "scoringSummary": "Making bid = +10× tricks won; failing ('Batmak') = -10× bid! Defenders score +10 per trick (or -30 if taking 0 tricks!).",
+      "summary": "Turkey's four-player auction game: win the bid, choose trumps, always play higher if you can and never sink.",
+      "objective": "Have the most points after eleven Deals.",
+      "turnFlow": "Bid from five tricks up or pass. The winner names trumps. You must beat the best card of the suit led if you can, trump when you cannot follow, and overtrump. Trumps may not be led before one has been played.",
+      "scoringSummary": "The bidder scores the bid when it is made and loses it when it fails. The others score a point for each trick, but a player without any trick loses the amount of the bid.",
       "history": "Batak (literally 'Swamp' or 'Sinking'—from 'batmak', to sink when failing your bid!) is Turkey's most widely played 52-card trick-taking game in tea houses (kıraathanes) and campuses, combining auction trump selection with strict mandatory over-playing.",
       "funFact": "Unlike American Spades, Batak strictly forces you to BEAT the highest card played in suit if you can (and forces you to trump/overtrump when void)!",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players. Bid 5–13 tricks to choose Trump (or play Paired Batak where Spades are always trump and everyone bids!).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Mandatory Over-Playing & 'Batmak' (Sinking) Penalties", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. When everybody passes, the first player has to play four.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Sinking", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "beggar-my-neighbor": {
       "displayName": "Beggar-My-Neighbor (Strip Jack Naked)",
@@ -234,7 +234,7 @@
       "summary": "East & Southeast Asian climbing classic where 2s are highest and 5-card poker combos dominate.",
       "objective": "Shed all 13 cards first by beating previous singles, pairs, or 5-card combos.",
       "turnFlow": "Play a higher combo of the same size or pass until the table clears.",
-      "scoringSummary": "2 of Spades is the highest card; fewer remaining cards score better.",
+      "scoringSummary": "The first out collects from everybody according to the cards they still hold, more for ten and most for all thirteen.",
       "history": "Big Two (Chor Dai Di / Da Lao Er in Cantonese/Mandarin, Pusoy Dos in the Philippines) exploded across Hong Kong, Taiwan, Singapore, and Southeast Asia in the 1980s, fusing Chinese climbing-game trick clearing with 5-card Poker hand combinations!",
       "funFact": "Born in Shanghai and Hong Kong in the late 20th century—where it is called 'Chor Dai Di' ('Big Two')—it became the signature card game of Hong Kong, Taiwan, Singapore, and overseas Chinese communities.",
       "setupDetail": "52-card pack dealt 13 cards each to 4 players. The holder of the 3 of Diamonds leads Trick 1!",
@@ -245,7 +245,7 @@
       "summary": "Greece & Cyprus's cherished 108-card 2v2 Buraco classic featuring two 11-card 'Biribakia' reserve pots, a flipped 'Kózi' bonus suit, and 13-card Full Biribas!",
       "objective": "Reach 3,050+ points by claiming your team's 11-card Biribaki and building Clean, Dirty, and Kózi-suit 7+ card Biribas!",
       "turnFlow": "Flip 1 card to reveal the Deal's 'Kózi' bonus suit (worth extra Biriba points!); draw 1 or scoop the discard pile, empty your hand for a Biribaki, and go out!",
-      "scoringSummary": "Clean Biriba = +200 (+400 in Kózi suit!), Dirty = +100, 13-card Full Biriba = +500, Going Out = +100!",
+      "scoringSummary": "Going out 100, a clean biriba 200, a mixed one 100 and a full thirteen-card run 500, all doubled in the Kozi suit. A side that never took its Biribaki loses 100. 3,050 points win.",
       "history": "Biriba is Greece and Cyprus's cherished 108-card 2v2 partnership Rummy classic—descending from Italian Burraco and Uruguayan Canasta—adding a flipped 'Kózi' bonus suit that supercharges 7-card Clean Biribas and 13-card Full Biribas!",
       "funFact": "Biriba (adapted from Italian 'Burraco', which itself descended from South American Canasta!) swept Greece and Cyprus in the late 20th century to become Greece's #1 café and club partnership game.",
       "setupDetail": "108-card pack (two 52-card decks + 4 Jokers; all 2s & Jokers wild!) for 2v2 teams (or 2–3 solo). Deal 11 cards each + two 11-card face-down 'Biribakia' reserves—and flip 1 card to set the Deal's 'Kózi' bonus suit!",
@@ -264,14 +264,14 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Sweden & Finland's storied 3–4 player 16-to-24-Deal trick compendium rotating Trumps (with Kitty exchange), No-Trump, Misère, and Dealer's Choice against asymmetric trick quotas!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, Spades and a trump suit of their choice.",
+      "objective": "Beat your quota of tricks by more than your rivals over all the Deals.",
+      "turnFlow": "The dealer picks up the four table cards and gets rid of four. Then the Deal is played in the contract named, following suit, without having to trump.",
+      "scoringSummary": "For three, one point for each trick above your quota and minus one for each below: 8 for the dealer, 4 for the others. In Misère the quota is 4 for the dealer and 6 for the others, and each trick below it is a point. For four, partners need 8 tricks against 5, or in Misère at most 5 against 8.",
       "history": "Bismarck is Sweden and Finland's classic 3-to-4-player trick-taking compendium—named after the 19th-century German Chancellor—challenging players across Trumps (with a 4-card Kitty exchange), No-Trump, Misère (No Tricks), and Open Choice to beat asymmetric trick quotas!",
       "funFact": "Named after 19th-century German Chancellor Otto von Bismarck, this three-player compendium classic became a staple of Swedish and Finnish households over a century ago.",
-      "setupDetail": "52-card pack for 3 players (16 cards each + 4-card Kitty) or 4 players (13 cards each) across rotating Trump, No-Trump, Misère, and Choice rounds!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Rotating Contracts + Asymmetric Quotas (8–4–4 in 3P)!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack. Three players get 16 cards each and four cards are left for the dealer; four players sit in partnerships with 12 cards each. Everyone deals four times.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Same Four Contracts for Everyone", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "blackjack": {
       "displayName": "Blackjack (21)",
@@ -330,14 +330,14 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Midwest America's cutthroat 24-card solo Euchre countdown from 15 points—after Trump is named, every rival must Stay In or Drop Out, risking a +5 Buck if tricked!",
-      "objective": "Count down from 15 (or 25) points to ZERO first by winning tricks—while avoiding getting 'Bucked' (+5 penalty points) for taking 0 tricks!",
-      "turnFlow": "Right & Left Bowers rule Trump; if Clubs turns up ('Dirty Clubs!'), NOBODY may drop out! Otherwise rivals may Fold before Trick 1!",
-      "scoringSummary": "Each trick subtracts 1 point from your score; taking 0 tricks (or maker failing 3 tricks) adds +5 penalty points! Sweeping all 5 wins instantly!",
+      "summary": "Every player for themselves in Euchre: stay in and win a trick, or drop out before the cards are played.",
+      "objective": "Reach 25 points first, or win all five tricks against at least one other player.",
+      "turnFlow": "Order up the turned card or name another suit. The others then stay in or drop out. Follow suit; the Jack of trumps and the other Jack of its colour are the highest trumps.",
+      "scoringSummary": "Whoever plays scores a point a trick. The maker without three tricks, or anyone else without a single one, is bucked and loses 5.",
       "history": "Buck Euchre (also widely called Dirty Clubs when Clubs force everyone to stay in!) transformed 4-player partnership Euchre into a razor-sharp cutthroat race down from 15 points to 0—where every non-maker must decide whether to Stay In or Drop Out before Trick 1!",
       "funFact": "Failing to take a single trick after choosing to Stay In—or failing to take 3 tricks as the Maker—hits you with a painful '+5 Buck' penalty right back up the scoreboard!",
-      "setupDetail": "24-card Euchre pack (9–A) for 3–4 players, dealt 5 cards each plus 1 turned-up card (and 3-card kitty). Every player starts at 15 points and races DOWN to 0!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Countdown from 15, Stay-or-Drop Decisions & 'Dirty Clubs'!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "24-card pack (9 to Ace) dealt 5 cards each to 3 or 4 players. The next card is turned up.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Dirty Clubs", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "bull-poker": {
       "displayName": "Bull Poker (High-Low Roll-Your-Own Stud)",
@@ -418,14 +418,14 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Nepal & India's fast 4-player Spades-family classic requiring players to beat the winning card on every trick.",
-      "objective": "Outscore 3 opponents across 5 Deals by meeting your trick Call each Deal.",
-      "turnFlow": "Spades are always trump; you must follow suit and play higher than the current winner if able.",
-      "scoringSummary": "Meeting Call scores Call + 0.1 per extra trick; failing scores -Call.",
+      "summary": "South Asia's game of exact ambition: Spades are always trumps and each player calls the tricks they will win.",
+      "objective": "Have the most points after five Deals.",
+      "turnFlow": "Call at least one trick. Follow suit and play higher than the best card if you can; without the suit you have to trump if that can win.",
+      "scoringSummary": "A made call scores ten for each trick called and one for each trick more. A failed call loses ten for each trick called.",
       "history": "Call Break (also called Lakdi or Ghochi in parts of India) is a fast four-player Spades derivative that became a beloved festival and household staple across Nepal and India, especially during Dashain and Tihar.",
       "funFact": "Immensely popular across Nepal and northern India, Call Break is especially played during the autumn festivals of Dashain and Tihar.",
-      "setupDetail": "Deal all 52 cards (13 each) to 4 individual players. Spades are ALWAYS trump. Everyone declares their trick Call (1–8) before Trick 1.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Mandatory Beat-the-Winner Play", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players, all on their own.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Tenths", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "calypso": {
       "displayName": "Calypso (Trinidadian Personal-Trump Classic)",
@@ -440,14 +440,14 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "North America's beloved 3–8 player progressive avoidance compendium: No Tricks, No Hearts, No Queens, No King of Spades, No Last Trick, and the explosive 560-point 'Salad' finale combining all five!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Canadian avoidance evening in six Deals: no tricks, no Hearts, no Queens, no King of Spades, no last trick, and finally all of them at once.",
+      "objective": "Have the lowest total after six Deals.",
+      "turnFlow": "Follow suit, no trumps, and avoid whatever the Deal penalises.",
+      "scoringSummary": "Tricks 10 each; Hearts 10 each; Queens 25 each; King of Spades 100; last trick 100. The sixth Deal, the Salad, counts all five together.",
       "history": "Canadian Salad is North America's signature progressive negative-trick compendium—celebrated across Canada and the Upper Midwest for scaling smoothly from 3 to 8 players (using two decks for 6–8!) across 6 fixed avoidance Deals culminating in the chaotic 560-point 'Salad' finale!",
       "funFact": "Popularized across Canadian university residences and ski chalets in the late 20th century, Canadian Salad playfully tosses together six classic penalty and trick contracts into one bowl.",
-      "setupDetail": "52-card pack for 4 players (13 cards each; trim 2♣/2♦ for 3 or 5 players, or shuffle TWO decks for 6–8 players!) played over 6 fixed No-Trump Deals—LOWEST score wins!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Five Escalating Hazards—Then Hand 6 Throws ALL FIVE in the Salad!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt out evenly to 3 to 8 players; a few low cards are left out when it does not divide.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Salad", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "canasta": {
       "displayName": "Canasta",
@@ -484,14 +484,14 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "South Africa's lively 52-card 2v2 partnership Casino celebrated for daring compound builds, Ace/Ten capture duels, and crisp 21-point matches!",
-      "objective": "Outscore rivals to 21 points by constructing fortified multi-card builds and securing Most Cards (3), Big 10♦ (2), Little 2♠ (1), Aces, and Spades!",
-      "turnFlow": "Build single or double stacks matching a card in hand (partners can reinforce each other's builds before capturing!).",
-      "scoringSummary": "Most Cards = +3, Big 10♦ = +2, Little 2♠ = +1, Most Spades = +1, each Ace = +1, plus Sweeps (+1).",
+      "summary": "The South African way to fish: ten cards at once, no picture cards, and big builds that partners and rivals fight over.",
+      "objective": "Reach 21 points before the other side.",
+      "turnFlow": "Capture cards of the same rank or groups that add up to your card, build a total you hold the card for, or leave a card on the table. Builds may be raised until they are doubled.",
+      "scoringSummary": "Most cards 2, most Spades 1, 10 of Diamonds 2, 2 of Spades 1 and each Ace 1. Equal piles share the two points for cards.",
       "history": "South African Casino is one of the most popular everyday card games across South African townships, campuses, and clubs—celebrated for aggressive 2v2 compound builds, dramatic Ace/Ten sweeps, and fast 21-point matches.",
       "funFact": "Casino (originally 'Cassino', from Italian 'casino' meaning a little social house or club) became hugely popular in 18th-century London and later flourished in South Africa.",
-      "setupDetail": "52-card pack dealt 4 cards each per wave to 4 players (2v2 partnerships) with 4 starter cards face-up on the table.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "2v2 Partnership Compound Builds & 21-Point Match Race", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "40 cards without Jacks, Queens and Kings. Ten each for 4 players in partnerships or for 2 players, who play two rounds; 13 each for 3 players and one card on the table.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Big Builds", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "casita-robada": {
       "displayName": "Stealing Bundles (Casita Robada / Rubamazzo)",
@@ -519,11 +519,11 @@
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
       "summary": "Iran's fast-paced 52-card action shedding classic where 7s stack +2 draws, 8s repeat turns, Aces skip, 10s reverse, and Jacks call any suit!",
       "objective": "Shout 'Tak Kart!' on your penultimate card and empty your Hand before anyone else!",
-      "turnFlow": "Match suit or rank: 7=+2 (7♣ opens or stacks!), 8=play again, A=skip, 10=reverse, Jack=wild suit call!",
-      "scoringSummary": "First player to 0 cards wins the Deal (or track cumulative leftover penalty points).",
+      "turnFlow": "Match suit or rank: a 7 makes the next player draw two and can be answered with another 7, an 8 plays again, an Ace skips, a 10 turns the direction round and a Jack names a suit.",
+      "scoringSummary": "The first player without cards wins the Deal, and five wins take the match. Forgetting to announce your last card costs two cards.",
       "history": "Haft Khaj ('Seven of Clubs') is Iran's lively 52-card action shedding classic—a beloved family staple alongside Hokm and Pasur—giving special powers to 7s (+2), 8s (play again), Aces (skip), 10s (reverse), and Jacks (wild suit call).",
       "funFact": "Literally 'Four Cards' in Persian (also called 'Pasoor' or 'Haft-o-Chahar'—11), Chahar Barg is one of Iran's most cherished traditional two-player games, played over tea since the Qajar era!",
-      "setupDetail": "52-card pack dealt 7 cards each to 2–7 players; flip 1 starter card face-up beside the Stock.",
+      "setupDetail": "52-card pack, two for larger tables, dealt 5 cards each. One card is turned up beside the stock.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Persian Action Suite (7 +2, 8 Repeat, A Skip, 10 Reverse, J Wild)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "cheat": {
@@ -616,25 +616,25 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Crisp 2–4 player competitive layout race placing Aces through Queens around a 12-hour clock face before all four Kings lock the center!",
-      "objective": "Place the most cards into their matching clock-hour slots (A=1 through Q=12) before the 4th King locks the center!",
-      "turnFlow": "Flip or play a card into its matching hour pile; Kings move to the center clock hub—once the 4th King drops, the round scores!",
-      "scoringSummary": "Score +1 per face-up card placed in your hours (bonus +5 for completing a full 4-card hour pile!).",
+      "summary": "The clock patience as a race: turn a card, send it to its hour, turn the next one there, and keep going as long as the clock lets you.",
+      "objective": "Reach 100 points by turning up the most cards and completing hours.",
+      "turnFlow": "Pick an hour, turn its top card and put it at its own hour. Then turn the top card of that hour, and so on. A King goes to the middle and ends your turn, and so does an hour that has run out of face-down cards.",
+      "scoringSummary": "One point for each card you send to its hour and five more when you turn up the fourth card of an hour. The Deal ends with the fourth King.",
       "history": "Clockwork Race reimagines Victorian 'Clock Patience' (one of the world's most iconic 13-pile card layouts, first published in the 1870s) as a competitive multiplayer race placing Aces through Queens around a 12-hour dial before all four Kings lock the hub.",
       "funFact": "Clock-style layout games descended from Victorian English 'Clock Patience'—where 13 piles are arranged like a traditional 12-hour dial with Kings in the center.",
-      "setupDetail": "52-card pack arranged around a 12-hour clock dial (A=1 o'clock through Q=12 o'clock) with a central King hub for 2–4 players.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "12-Hour Chain Placement vs. The 4-King Midnight Lock", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack laid out in 13 piles of four around a clock: Ace at one, Jack at eleven, Queen at twelve, Kings in the middle.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Fourth King", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Switzerland's celebrated 10-contract weighted-multiplier 2v2 Jass compendium (4 Trumps, Obenabe, Undeufe, Slalom, Gusti, Misère)!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "The long Jass of Switzerland: two partnerships play the same ten contracts, each once, and every contract multiplies its points by one to ten.",
+      "objective": "Have the higher total once both sides have filled all ten lines.",
+      "turnFlow": "The first player names a contract their side still has open or leaves it to the next. Then nine tricks are played by the rules of that contract. Trumping is always allowed, but not below a trump already played.",
+      "scoringSummary": "The side that chose counts its card points out of 157, or 257 for all nine tricks, drops the last digit and multiplies by the line: Roses 1, Shields 2, Acorns 3, Bells 4, Tops-Down 5, Bottoms-Up 6, Slalom 7, Gusti 8, Misère 9, Joker 10.",
       "history": "Coiffeur Jass ('Hairdresser's Jass'—jokingly named because the scoreboard offers a full 'menu' of styles!) is Switzerland's celebrated 10-contract weighted-multiplier compendium played by two 2-player partnerships using a 36-card Swiss Jass pack.",
       "funFact": "Coiffeur-Jass—named after the French/Swiss word for 'hairdresser', playfully evoking a salon menu of styles—is one of Switzerland's most beloved national Jass formats.",
-      "setupDetail": "36-card Swiss Jass pack (6–A) dealt 9 cards each to 4 players in 2 partnerships across 10 weighted-multiplier rows (×1 through ×10)!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "10 Weighted Multiplier Contracts (Incl. Obenabe, Undeufe & Slalom!)", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "36-card Swiss pack dealt 9 cards each to 4 players in partnerships. A match is twenty Deals, ten for each side.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Ten Lines, Ten Multipliers", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "coinche": {
       "displayName": "Coinche (Belote Contrée)",
@@ -761,7 +761,7 @@
       "displayName": "Cribbage",
       "summary": "Beloved 2–4 player pegging and hand-combination classic with 15s, runs, pairs, crib, Skunk bonuses, and optional Muggins.",
       "objective": "Peg to 121 points first (or 61 in Short Game) via play-to-31 pegging and hand/crib scoring.",
-      "turnFlow": "Discard 2 cards to the crib, peg alternating up to 31, then score hands with the starter cut card.",
+      "turnFlow": "Discard 2 cards to the crib (1 each at a 4-player table), peg alternating up to 31, then score hands with the starter cut card.",
       "scoringSummary": "15s=2, pairs=2, runs=length, flush=4/5, His Nobs=1; under 91 is a Skunk (2×) and under 61 is a Double Skunk (4×)!",
       "history": "Cribbage was created in early-17th-century England by Cavalier poet, soldier, and renowned gambler Sir John Suckling (1609–1641), who upgraded the Tudor adding game Noddy by adding the dealer's bonus 'crib' and 6-card (originally 5-card) hand combinations.",
       "funFact": "The highest possible Cribbage hand—29 points (5♥-5♣-5♦-J♠ with the 5♠ cut as starter)—has odds of just 1 in 216,580 deals, while 19 points is mathematically IMPOSSIBLE to score!",
@@ -806,7 +806,7 @@
       "summary": "Ecuador's beloved national 40-card 2v2 capturing & sequence-chaining classic racing to 40 points via 'Caída' (+2), 'Limpia' (+2), and 'Ronda'!",
       "objective": "Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!",
       "turnFlow": "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!",
-      "scoringSummary": "Caída (capturing the card just played) = +2, Limpia (table sweep) = +2, Ronda (3-of-a-kind in hand) = +2, Card Count above 19 = +6 to +10!",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (three of a kind in your hand) 4. The side with more cards scores 6 for 20 cards and 2 more for every two after that, or just 2 when nobody has 20.",
       "history": "Cuarenta ('Forty') is Ecuador's beloved national 40-card partnership card game—highlighted every December by the official Campeonato Mundial de Cuarenta during the Fiestas de Quito—fusing fishing captures with consecutive ascending sequence sweeps!",
       "funFact": "Cuarenta ('Forty') is the proud national card game of Ecuador—every December during the Fiestas de Quito, the capital hosts a prestigious nationwide Campeonato Mundial de Cuarenta!",
       "setupDetail": "40-card Spanish/Ecuadorian pack (8s, 9s, 10s removed; sequence jumps directly from 7 → J → Q → K!) dealt 5 cards each per wave to 4 players (2v2) onto an EMPTY table!",
@@ -826,9 +826,9 @@
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
       "summary": "Denmark, Norway, Poland (Ogórek) & Finland's (Rassi) beloved 7-card avoidance game: beat or match the highest card played, OR dump your lowest card—just NEVER win Trick 7!",
-      "objective": "Stay at or under 21 penalty points by dodging the 7th and FINAL trick—hitting 22+ earns a 'Cucumber' elimination!",
+      "objective": "Stay under 21 penalty points by not winning the seventh and last trick. The first time you reach 21 you get a cucumber and a second chance, the second time you are out.",
       "turnFlow": "Suits don't matter (2 low → A high)! On each trick either play a card ≥ the current highest card OR play your single LOWEST card; highest (or last tied) leads next!",
-      "scoringSummary": "Whoever takes Trick 7 scores its card rank as penalty (2–10=face, J=11, Q=12, K=13, A=14—or exactly 21 resets to 0 in classic Danish rules!).",
+      "scoringSummary": "The winner of the last trick adds the rank of the winning card, 2 to 14. Anyone who matched that card takes the same number off. With 21 or more you drop back to the highest score still in play, once.",
       "history": "Cucumber (Agurk in Denmark/Norway, Gurka in Sweden, Ogórek in Poland, Rassi in Finland) is Northern Europe's beloved 7-card suitless last-trick avoidance game—where suits don't matter at all, players beat the highest card or dump their lowest, and whoever wins Trick 7 draws a giant cucumber on the scoresheet!",
       "funFact": "In Denmark and Norway, passing 21 penalty points knocks you out—traditionally celebrated by sketching a cartoon cucumber ('Agurk!') next to your name on the pad!",
       "setupDetail": "52-card pack dealt 7 cards each to 2–7 players—SUITS DO NOT MATTER! Rank order is 2 (lowest) up to Ace (highest, worth 14 penalty points!).",
@@ -836,14 +836,14 @@
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "A dealer's-choice contract night: each deal the dealer picks a contract from the Barbu set (custom playlists are planned).",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "A menu for your own card night: each dealer picks one of seven dishes, five of them avoidance Deals, one with trumps and one Domino layout, and plays each dish once.",
+      "objective": "Have the highest total when every player has dealt all seven dishes.",
+      "turnFlow": "The dealer picks a dish they have not served yet and names trumps if it is Trumps. Follow suit; in Dominoes add cards beside those laid out, starting from the Eights.",
+      "scoringSummary": "No Tricks -2 each; No Hearts -2 each and -6 for the Ace; No Queens -6 each; No King of Hearts -20; No Last Two -10 and -20; Trumps +5 a trick; Dominoes +45, +20, +5 and -5 for the last.",
       "history": "Custom Medley carries forward the centuries-old European and Middle Eastern Compendium tradition (Barbu, King, Trix, Coiffeur Jass) into an open, player-curated card-night playlist combining sub-contracts from any registered Game Family.",
       "funFact": "Compendium card games—chaining diverse contracts into a single evening—have been a cherished European and global salon tradition since French Barbu and Swedish Bismarck.",
-      "setupDetail": "Choose any compatible Deck System and compose your group's own rotating card-night playlist from registered contracts and House Rules!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Build & Share Your Own Card-Night Playlist", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt out evenly.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Dealer's Choice From One Menu", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "daifugo-tycoon": {
       "displayName": "Daifugō / Daihinmin (Japanese Tycoon)",
@@ -859,10 +859,10 @@
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
       "summary": "Cameroon's beloved 2–4 player 54-card draw-and-exchange classic where wild Jokers help you assemble three complete 4-of-a-kind sets first!",
-      "objective": "Be the first player to assemble three 4-of-a-kind sets (using 2 wild Jokers!) to score +1 point toward a 12-point Match!",
-      "turnFlow": "Deal 10 cards each; play counter-clockwise—take the fresh discard + discard 1, OR draw from Stock and either discard 1 or declare 'no discard' to grow your hand toward 12 cards!",
+      "objective": "Be the first player to assemble three 4-of-a-kind sets (12 cards, using 2 wild Jokers!) to score +1 point toward a 12-point Match!",
+      "turnFlow": "Deal 10 cards each; play counter-clockwise—take the fresh discard + discard 1, OR draw from Stock and either discard 1 or declare 'not discarding' to grow your hand to 12 cards for three quartets!",
       "scoringSummary": "First to complete three 4-of-a-kind quartets scores +1 point; first to 12 points wins the Match!",
-      "history": "Dam is a cherished Cameroonian draw-and-discard exchange game documented on Pagat.com's national Cameroon archive—played counter-clockwise with a 54-card pack (two Jokers wild!) as players start with 10 cards and declare 'no discard' on Stock draws to grow to 12 cards for three complete 4-of-a-kind sets!",
+      "history": "Dam is a cherished Cameroonian draw-and-discard exchange game documented on Pagat.com's national Cameroon archive—played counter-clockwise with a 54-card pack (two Jokers wild!) as players grow 10-card starting hands to 12 cards via optional no-discard stock draws to form three complete 4-of-a-kind sets!",
       "funFact": "Dam is a vibrant contemporary card game from Cameroon and Central Africa, played energetically in neighborhood courtyards and university lounges.",
       "setupDetail": "54-card pack (52 + 2 wild Jokers!) for 2 or 4 players: deal 10 cards each, stack the rest face-down as Stock, and play COUNTER-CLOCKWISE—grow your hand to 12 cards by declaring 'no discard' on Stock draws so you can hold three 4-of-a-kind quartets!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Counter-Clockwise Exchange: Build Three 4-of-a-Kind Quartets with Wild Jokers!", "Scoring & Winning", "Strategy & Live Practice"]
@@ -949,7 +949,7 @@
       "summary": "Beloved Russian 36-card attack-and-defend beating game where the last player left holding cards loses.",
       "objective": "Don't be the last player left with cards (the Durak) after the stock runs out.",
       "turnFlow": "Attack the defender with cards; defender beats each with higher same-suit or trump, or picks up the table.",
-      "scoringSummary": "Passing House Rule lets a defender forward matching-rank attacks onward.",
+      "scoringSummary": "There are no points: the last player with cards when the stock is empty is the Durak, the fool, and loses the Deal.",
       "history": "Durak ('The Fool') emerged in late-18th-century Russia as a folk pastime before rising to become the single most universally played card game across Russia and the post-Soviet states, played with a 36-card stripped deck (6–A).",
       "funFact": "Meaning 'Fool' in Russian, Durak emerged in early-19th-century Russia and became the most popular card game across the entire former Soviet Union—played everywhere from Moscow parks to Trans-Siberian train compartments!",
       "setupDetail": "36-card Stripped pack (6–A) for 2–6 players. Deal 6 cards each and place 1 face-up Trump card crosswise beneath the stock.",
@@ -980,12 +980,12 @@
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
       "summary": "Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across 3–4 rounds!",
-      "objective": "Scoop the highest cumulative card count across 3 professional (or 4 amateur) rounds!",
+      "objective": "Scoop more cards than anybody else over three rounds.",
       "turnFlow": "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!",
       "scoringSummary": "1 point per captured card; most total cards scooped across all rounds wins!",
       "history": "Eléwénjewé (short for Eléwénjewénómbàjenómbà) is Nigeria's centuries-old Yorùbá fishing classic documented in detail on Pagat.com—played from casual neighborhood gatherings (with wild 'Ipalemo' Jokers) to intense 3-round professional tournaments under strict 'Yorùbá rules'!",
       "funFact": "Eléwénjewé is a traditional Yoruba card game from southwestern Nigeria, celebrated in community gatherings and documented by ethnographic card-game researchers like John McLeod.",
-      "setupDetail": "52-card pack (plus 2 wild 'Ipalemo' Jokers in amateur games!) for 2–6 players: deal 4 cards each per wave and 4 face-up cards onto the center 'palette'!",
+      "setupDetail": "54-card pack with two Joker \"Ipalemo\" cards for 2 to 6 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Strict Distinct-Rank Scoops, Protected 'Esun' Builds & 'Ipalemo' Joker Sweeps!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "escoba": {
@@ -1004,7 +1004,7 @@
       "summary": "Egypt & the Arab World's premier 52-card 4-player bidding classic featuring the 'Dash' (zero-trick) call, non-13 bid restrictions, and Risk bonuses!",
       "objective": "Win the trump auction (4+ tricks or Sans/No-Trump), hit your exact trick bid across 18 Deals, and outscore every opponent!",
       "turnFlow": "Highest bidder names Trump; others bid exact tricks (total bids CANNOT equal 13, forcing Over or Under pressure!).",
-      "scoringSummary": "Exact bid = 10 + bid (+bonus for Dash=0 tricks: +23 to +33!); missing costs negative points!",
+      "scoringSummary": "Your bid counts when you hit it, and the caller, anyone level with the caller and the last bidder at risk get 10 to 40 on top. A miss costs the difference and a fine. Dash is worth 23 to 33 either way, bids of eight or more count double.",
       "history": "Estimation is Egypt's quintessential university and café 4-player trick-taking game, combining a trump auction with strict exact-trick predictions, non-13 bid ceilings, and high-stakes 'Dash' (0-trick) calls!",
       "funFact": "The sum of all four players' bids can NEVER equal 13—meaning every Deal is guaranteed to be either an 'Over' battle (too many tricks bid) or an 'Under' trap (too few tricks bid)!",
       "setupDetail": "52-card pack dealt 13 cards each to 4 solo players across 18 Deals. Players bid for Trump (minimum 4 tricks, or Sans/No-Trump), then everyone predicts their exact trick count!",
@@ -1213,7 +1213,7 @@
       "summary": "Hidden table-grid memory game where matching columns cancel to zero and Kings equal zero.",
       "objective": "Finish 9 Deals with the lowest cumulative grid score.",
       "turnFlow": "Flip 2 cards at start; each turn draw from stock/discard to replace a grid slot.",
-      "scoringSummary": "A=1, 2–10=face, J/Q=10, K=0, Joker=-2; matching columns score 0.",
+      "scoringSummary": "Ace 1, 2 to 10 at face value, Jack and Queen 10, King 0, Joker -2; two equal cards in a column cancel to 0. The lowest total after nine holes wins.",
       "history": "Golf (played in 4-, 6-, and 9-card hidden table grids across 9 or 18 'holes'/Deals) emerged in 20th-century North America as a clever low-score twist on draw-and-discard games, mirroring the sport of golf where lower totals win.",
       "funFact": "Golf emerged in early-20th-century North America and Britain, borrowing its 9-hole and 18-hole match structure—and 'lowest score wins' philosophy—directly from the sport of golf.",
       "setupDetail": "54-card pack dealt into a face-down 2×3 grid (6 cards per player; or 4/9-card grid in House Rules). Each player peeks/flips 2 starting cards face-up!",
@@ -1278,8 +1278,8 @@
       "displayName": "Hand & Foot",
       "summary": "Beloved American multi-deck Canasta evolution where each player empties an 11-card Hand AND an 11-card Foot to build Clean & Dirty Books!",
       "objective": "Outscore rivals across 4 progressive-minimum Deals (50/90/120/150) by building 7-card Books!",
-      "turnFlow": "Draw 2, meld sets (2s & Jokers wild), empty your Hand to pick up your secret 11-card Foot, discard 1.",
-      "scoringSummary": "Clean Red Book = +500, Dirty Black Book = +300, Going Out = +100, unplayed Red 3s = -300.",
+      "turnFlow": "Draw two cards or take up to seven from the pile, lay down sets and throw one card. Your first melds need 50 points in Deal 1, then 90, 120 and 150. When your hand is empty you pick up your foot.",
+      "scoringSummary": "Clean canasta 500, mixed 300, going out 100, and the cards you melded. Cards left in hand or foot count against you, a red Three 300. After four Deals the highest total wins.",
       "history": "Hand and Foot evolved in North America during the 1970s from Canasta and Uruguayan Buraco, scaling up to 4–6 full decks so every player starts with TWO 11-card piles: a 'Hand' played first, followed immediately by a secret face-down 'Foot'.",
       "funFact": "A full 6-player Hand and Foot table shuffles 6 or 7 complete 54-card packs together—over 320 cards in one giant shoe!",
       "setupDetail": "5+ shuffled 54-card packs (~270+ cards) for 2–6 players. Every player gets TWO 11-card piles: an active 'Hand' and a secret face-down 'Foot'!",
@@ -1309,14 +1309,14 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Austria & Alpine Europe's lively 32-card 8-contract compendium rotating through No Tricks, No Hearts, No Obers, No King of Hearts, Trumps, and Domino/Sevens!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Austrian compendium of eight fixed Deals with the 32-card pack: avoid Hearts, tricks, Queens and the King of Hearts, fight over the last trick, and finish with a Domino layout.",
+      "objective": "Have the highest total after eight Deals.",
+      "turnFlow": "The contract is fixed by the Deal. Follow suit, no trumps. The Ten ranks between the Ace and the King.",
+      "scoringSummary": "Hearts cost their card values (Ace 11, Ten 10, King 4, Queen 3, Jack 2, others 1); Tricks +10 each; No Tricks -10 each; No Queens -20 each; No King of Hearts -40; Last Trick +40; No Last Trick -40; Dominoes 0, -10, -20 and -30.",
       "history": "Herzeln (also known as Keoh or Lorenz in Alpine regions) is Austria's lively 32-card multi-contract compendium rotating through 8 contrasting Deals—from avoiding Tricks, Hearts, Obers/Queens, and the King of Hearts to positive Trump and Domino/Sevens rounds.",
       "funFact": "Played with a 32-card German-suited deck (William Tell / Salzburg pattern), Herzeln packs all the variety of French Barbu into a crisp, fast-moving Alpine café session!",
-      "setupDetail": "32-card pack (7–A) dealt 8 cards each to 4 players across an 8-Deal Alpine compendium cycle.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Fast 32-Card 8-Contract Alpine Rotation", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "32-card pack (7 to Ace) dealt 8 cards each to 4 players. One match is eight Deals.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Eight Deals, Eight Different Games", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "hokm": {
       "displayName": "Hokm (Persian Court Piece / Rung)",
@@ -1430,14 +1430,14 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Canadian Prairies 32-card 2v2 trick-taking gem featuring the prized +5 Five of Hearts and dreaded -3 Three of Spades!",
-      "objective": "Bid 7–12 points (or No-Trump for double!), capture the +5 Five of Hearts, dodge the -3 Three of Spades, and hit 52 first!",
-      "turnFlow": "32-card pack (7–A plus 5♥ and 3♠ replacing 7♥/7♠); follow suit strictly.",
-      "scoringSummary": "Each trick = +1 pt, 5♥ = +5 pts, 3♠ = -3 pts (10 net pts per Deal).",
+      "summary": "Canadian prairie game with 32 cards: each trick is worth a point, the 5 of Hearts five more, and the 3 of Spades costs three.",
+      "objective": "Reach 52 points first. From 45 on a side can only finish on its own bid.",
+      "turnFlow": "Everybody bids once, at least six, with or without trumps. The dealer may take the bid by matching it. Follow suit if you can.",
+      "scoringSummary": "One point a trick, +5 for the 5 of Hearts, -3 for the 3 of Spades: ten points in each Deal. Bidders score what they take or lose their bid, both doubled in No Trump. The other side scores what it takes.",
       "history": "Kaiser (also known as Troika) blossomed across Saskatchewan, Alberta, and Manitoba in the early 20th century among Ukrainian, German, and Polish immigrant farming communities, blending a 32-card pack with unique +5 and -3 point cards.",
       "funFact": "Kaiser (also called 'Troika' or 'Joffre') is a fiercely loved regional game of the Canadian Prairies—especially Saskatchewan—brought by Eastern European and German-speaking settlers in the early 1900s.",
-      "setupDetail": "32-card pack (7–A, with 5♥ and 3♠ swapped in for 7♥ and 7♠) dealt 8 cards each to 4 players in 2 teams.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The +5 Five of Hearts & -3 Three of Spades", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "32 cards: 7 to Ace, with the 5 of Hearts and the 3 of Spades in place of the 7s of those suits. Eight cards each to 4 players in partnerships.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Five and the Three", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kalabrias": {
       "displayName": "Kalabrias (Clobyosh / Bela)",
@@ -1454,11 +1454,11 @@
       "displayName": "Kalooki",
       "summary": "Caribbean & British multi-deck Contract Rummy featuring progressive set/run lay-downs and strict no-wild-overload rules.",
       "objective": "Complete each round's contract (e.g. 3-3, 3-4, 4-4) and shed all cards for 0 penalty points.",
-      "turnFlow": "Draw 1, meet contract to lay down melds, tack onto opponents' melds, discard 1.",
+      "turnFlow": "Nine Deals ask for more and more: three sets; two sets and a run; a set and two runs; three runs; four sets; and so on up to four runs. Draw, lay down the contract, add to any meld on the table and throw a card.",
       "scoringSummary": "Going out in one turn (Super Kalooki) doubles opponents' penalties.",
       "history": "Kalooki (also spelled Kaluki) became the iconic social Contract Rummy of Jamaica, the wider Caribbean, and British-Caribbean communities, evolving from progressive Contract Rummy with strict rules forbidding two wild cards from standing adjacent in a run.",
       "funFact": "Going out in a single turn without having laid down any prior melds—a 'Super Kalooki'—doubles every opponent's penalty points!",
-      "setupDetail": "Multi-deck 54-card packs dealt 9 cards each (or 13 in Super Kalooki) to 3–6 players across escalating contract rounds.",
+      "setupDetail": "Two or three packs with Jokers. Nine cards each in the first Deal and one more in almost every Deal after that.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "No Adjacent Wilds & Super Kalooki Double!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kemps": {
@@ -1485,36 +1485,36 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Featured in Sid Sackson's Card Games Around the World: the historic Ming-dynasty Chinese 15-card draw-and-meld ancestor of BOTH Rummy and Mahjong!",
-      "objective": "Be the first player to organize all 15 cards into valid 3-card sequences, triplets, and Royal/Khanhoo combinations and reach 50–100 points!",
-      "turnFlow": "Draw 1 from Stock (kept secret!) or snatch a discard (must expose that meld immediately!), discard 1, and declare a complete 15-card Hand!",
-      "scoringSummary": "Full Hand = +5 base + Double Khanhoo (+15), Double Triplet (+10), Royal Groups (+4), and sequence combos!",
+      "summary": "One of the oldest rummies, played with two packs and Jokers: meld for points, claim discards out of turn and be the first to go out.",
+      "objective": "Reach 50 points with melds and by going out.",
+      "turnFlow": "Draw a card or claim the discard for a meld that uses it, lay down melds and throw a card. A player further round may take the discard before you with a more valuable meld.",
+      "scoringSummary": "Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, the special threes 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.",
       "history": "Khanhoo (Kanhu — literally 'Watching the Pot') is one of the most historically pivotal card games on Earth: documented in 1891 by British sinologist Sir William Henry Wilkinson and introduced to generations of Western players in Sid Sackson's Card Games Around the World, it is the direct Chinese draw-and-meld ancestor of BOTH modern Rummy AND Mahjong!",
       "funFact": "Played with a 15-card hand from a classic Chinese money-suited pack (Coins, Strings, Myriads—mapped cleanly onto our 136-card Mahjong/Money-Suit deck!), players assemble 3-card Sequences, Triplets, and legendary 'Royal' combinations!",
-      "setupDetail": "Classic Chinese Money-Suited / Mahjong-Card deck (136 cards across Coins, Strings, Myriads & Honor Treasures!) dealt 15 cards each to 2–5 players!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "15-Card Chinese Melding: 3-Card Runs, Triplets & 'Royal' Treasure Sets!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Khanhoo", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "king": {
       "displayName": "King",
-      "summary": "Eastern European multi-contract marathon rotating through 6 negative contracts followed by 4 positive trump rounds.",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Ten-Deal contract game for four: six Deals of avoiding tricks, Hearts, Jacks and Kings, Queens, the last two tricks and the King of Hearts, then four trump Deals to win it all back.",
+      "objective": "Have the highest total after ten Deals.",
+      "turnFlow": "The contract is fixed by the Deal. In the first six Deals you follow suit and try not to win what it penalises. In the last four each player in turn names a trump suit, or No Trump, and every trick is good.",
+      "scoringSummary": "No Tricks -20 each; No Hearts -20 each; No Men -30 for each Jack and King; No Queens -50 each; No Last Two -90 each; No King of Hearts -160; Trumps +25 a trick.",
       "history": "King (known as Rıfkı in Turkey and King in Russia, Poland, Portugal, and Brazil) is a fixed-rotation multi-contract compendium marathon cycling through 6 negative avoidance deals (No Tricks, No Hearts, No Boys, No Queens, No King of Hearts, No Last Two) followed by 4 positive trump rounds.",
       "funFact": "King (and its French cousin Barbu, invented in early-20th-century French universities) belongs to the grand European Compendium tradition where one evening spans a whole symphony of mini-games.",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players across a fixed 10-contract cycle (6 negative avoidance contracts + 4 positive trump contracts).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "6 Negative Avoidance Deals → 4 Positive Trump Deals", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. The match always lasts ten Deals.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Six to Lose, Four to Win", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Turkey's celebrated 20-Deal 4-player compendium balancing 6 negative avoidance rounds (led by the -320 King of Hearts 'Rıfkı'!) against 8 positive Trump rounds!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Turkey's 20-Deal King for four: every player declares five times, three penalty contracts and two trump contracts, and the King of Hearts is the dreaded Rıfkı.",
+      "objective": "Finish the 20 Deals above zero, or at least with the highest total.",
+      "turnFlow": "The declarer names a contract and everyone plays 13 tricks. In a penalty Deal you must throw a penalty card as soon as you cannot follow suit, and slip one under a higher card when you can. In a trump Deal you must trump when you cannot follow.",
+      "scoringSummary": "No Tricks -50 each; No Hearts -30 each; No Men -60 for each Jack and King; No Queens -100 each; No Last Two -180 each; Rıfkı -320; Trumps +50 a trick.",
       "history": "Rıfkı (Turkish King) is Turkey's celebrated 20-Deal 4-player café compendium—pitting 12 negative penalty Deals (six classic avoidance contracts, headlined by the dreaded -320 King of Hearts nicknamed 'Rıfkı'!) against 8 positive Trump Deals!",
       "funFact": "In Turkey, the classic European compendium game King became famous under the nickname 'Rıfkı'—the affectionate Turkish pet name given to the dreaded King of Hearts!",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 solo players across a 20-Deal Compendium! Every player chooses 3 Penalty contracts and 2 positive Trump contracts over the Match.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The -320 'Rıfkı' (K♥) & 6 Avoidance vs. 8 Trump Deals", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. Whoever holds the 2 of Diamonds declares first, and the declaration then passes round.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Three Penalties and Two Trumps Each", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kings-in-the-corner": {
       "displayName": "Kings in the Corner",
@@ -1595,25 +1595,25 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Ghana & West Africa's electrifying 32-card no-trump 5-trick street classic where ONLY winning the final trick scores—and winning with a 6 scores triple!",
-      "objective": "Control the lead into Trick 5 and win the FINAL trick—scoring 1 pt (normal), 2 pts (with a 7), or 3 pts (with a 6)!",
-      "turnFlow": "No trumps at all! Deal 5 cards each (6–K, Aces removed in traditional Spa); ONLY cards of the led suit can win a trick!",
-      "scoringSummary": "Only the 5th-trick winner scores (+1 standard, +2 with a 7, +3 with a 6—or double-6 'Dry' sweep!); first to 10 wins!",
+      "summary": "West African five-trick game in which only the last trick counts, and winning it with a Six or Seven pays more.",
+      "objective": "Reach 10 points by winning the last trick of a Deal.",
+      "turnFlow": "Follow suit if you can. There are no trumps, so only the suit led can win. The winner of each trick leads to the next.",
+      "scoringSummary": "Winning the last trick scores 1 point, with a 7 it is 2 and with a 6 it is 3. Winning several tricks in a row with such cards at the end adds them up.",
       "history": "Spa (also called Spar or Kpokpo) is Ghana and West Africa's electrifying 5-trick no-trump street game, famous for energetic card-slapping rhythm and its razor-sharp rule that ONLY the 5th and final trick scores!",
       "funFact": "Known across Ghana as 'Spa' (or 'Spar') and in neighboring West Africa as 'Konkian', it is a fiercely social street and campus game played with emphatic card-snapping flair.",
-      "setupDetail": "32-card pack (6–K, Aces omitted in traditional Spa—or 7–A) dealt 5 cards each to 2–6 players. NO trump suit exists at all!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "No Trumps, Only Trick 5 Scores — Win with a 6 for Triple Points!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "35 cards from 6 up, without the Ace of Spades. Five each for 2 to 6 players.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Dry Cards", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Kuwait & the Arabian Gulf's iconic 6-player 3v3 48-card trick-taking game with bold 5–9 trick auctions, 'Kout' 8-trick sweeps, and rich team signals!",
-      "objective": "Coordinate across your 3-player team to bid 5–9 tricks (or 'Kout' = all 8 tricks!), make contract, and win 32 points first!",
-      "turnFlow": "48 cards (2s removed) dealt 8 each to 6 alternating teammates; auction winner names Trump and leads Trick 1!",
-      "scoringSummary": "Making your bid scores your bid (5–9 pts, Kout = 16–32 pts); failing awards double points to the rival trio!",
+      "summary": "Kuwait's national game for six in two teams: bid five to nine tricks, name trumps and mind the two Jokers.",
+      "objective": "Reach 101 points with your team of three.",
+      "turnFlow": "Bid higher than the last player or pass. The winner names trumps and is alone in charge of the contract. Follow suit if you can; a Joker may be played at any time.",
+      "scoringSummary": "A made bid scores the tricks your team won, or 36 for Bawan, all nine. A failed bid gives the others twice the bid, or 5 when the last player was forced to take it.",
       "history": "Kout Bo 6 ('Kout of Six') is Kuwait and the Arabian Gulf's signature 6-player 3-vs-3 trick-taking game—one of the world's rarest dedicated 6-player partnership classics—played with a 48-card deck (2s removed) across intense 5-to-9 trick auctions!",
       "funFact": "A bold 'Kout' bid vows that your 3-player team will sweep all 8 tricks—and if you win a 'Kout' contract, you can clinch an entire 32-point Match in a single Deal!",
-      "setupDetail": "48-card pack (all four 2s removed!) dealt 8 cards each to 6 players seated in two alternating 3-player teams (Team A: Seats 0-2-4 vs. Team B: Seats 1-3-5).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "6-Player 3-vs-3 Teamwork & All-or-Nothing 'Kout' (8-Trick) Sweeps", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "54-card pack with both Jokers dealt 9 cards each to 6 players. Teammates sit alternately.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Jokers", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
@@ -1623,8 +1623,8 @@
       "scoringSummary": "Win by claiming a rival's Stock draw = 1×, claiming a discard = 2×, or self-drawing your winning 3rd card = 3×!",
       "history": "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
       "funFact": "Unlike Western Rummy where every card is unique, Kowah's double-deck 104-card engine makes EXACT duplicate twins (like two 7♥s!) prized building blocks alongside traditional sets and runs!",
-      "setupDetail": "104-card double pack (two 52-card decks shuffled together) dealt 8 cards each to 2–6 players; flip 1 card beside the Stock to open the Discard pile!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Javanese Double-Deck Rummy: Exact Twins, 3-Card Melds & 'Kowah!'", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. One card is turned up beside the stock.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Checki", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kozel-ukrainian": {
       "displayName": "Kozel (Ukrainian 4-Card Multi-Trick)",
@@ -1697,7 +1697,7 @@
       "summary": "Bicycle's clever reverse-shedding trick-taker where winning a trick lets you DRAW a card from the Stock—and the LAST player still holding cards wins!",
       "objective": "Outlast every other player by winning tricks to replenish your Hand—running out of cards eliminates you!",
       "turnFlow": "Deal N cards each (matching player count) and flash the dealer's last card as Trump; every trick winner draws 1 card from the Stock!",
-      "scoringSummary": "Players drop out the moment their Hand hits 0 cards; the last survivor holding cards wins the Deal!",
+      "scoringSummary": "The last player with cards wins the Deal and scores one point for each card still in hand.",
       "history": "Linger Longer flips normal shedding upside down: instead of racing to empty your hand, every trick winner draws a fresh card from the Stock—and the LAST player still holding cards wins!",
       "funFact": "Linger Longer is a traditional English parlor and family trick-taking game documented by British card authors in the mid-20th century.",
       "setupDetail": "52-card pack for 3–8 players. Deal as many cards to each player as there are seats (e.g., 5 players = 5 cards each), flashing the dealer's last card face-up to set Trump!",
@@ -1705,25 +1705,25 @@
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Chile & South America's iconic 108-card 10-Deal progressive contract compendium advancing from 2 Trios all the way to the dazzling 13-card Royal Scale!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Chile's contract rummy: seven Deals that ask for more and more, from two trios to three runs, with Jokers wild.",
+      "objective": "Have the lowest total of leftover cards after seven Deals.",
+      "turnFlow": "Draw a card, lay down the whole contract of the Deal once you have it, add to melds on the table and throw one card.",
+      "scoringSummary": "Whoever goes out scores nothing. The others count what is left in their hands: face value, 10 for court cards, 20 for an Ace and 50 for a Joker.",
       "history": "Carioca is Chile's most beloved family card-night compendium, played with two 54-card packs (108 cards) across 10 escalating Rummy contracts—starting with 2 Trios and culminating in the legendary 13-card 'Escalera Real' (Royal Scale)!",
       "funFact": "Despite its Brazilian-sounding name ('Carioca' means someone from Rio de Janeiro), the game is an iconic national pastime across Chile, Uruguay, and Argentina!",
-      "setupDetail": "Two 54-card packs (108 cards with 4 Jokers) dealt 12 cards each to 2–6 players across 10 escalating Rummy contracts!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "10 Escalating Chilean Contracts → The 13-Card Royal Scale", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Two packs with four Jokers for 2 to 4 players. Eleven cards each, twelve in the last Deal.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Seven Contracts", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Serbia, Croatia, Bosnia & Libya's celebrated 32-card 24-to-28-Deal compendium blending Hearts, Queens, King of Hearts, Jack of Clubs, Tricks, and the iconic variable-anchor Lora domino layout!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Balkan and Libyan compendium with 32 cards: each dealer has seven contracts, from No Tricks to the Lora layout, and every point is a bad point.",
+      "objective": "Have the lowest total after 28 Deals.",
+      "turnFlow": "The dealer names one of their contracts and you follow suit without trumps. In Lora the first card sets the starting rank, and each suit is then built upwards, passing from the Ace to the 7.",
+      "scoringSummary": "No Tricks 1 each; Most Tricks takes 1 off for each; No Queens 2 each; No Hearts 1 each, but 8 off for taking all of them; No Jack of Clubs 8; King of Hearts 4 and last trick 4; Lora takes 8 off for the winner and adds 1 for each card left in the other hands.",
       "history": "Lora is one of the Balkans' most beloved café card-table compendiums—also passionately played in a famous Libyan variant documented on Pagat.com—running 24 to 28 brisk 32-card Deals through Hearts, Queens, King of Hearts, Jack of Clubs, Tricks, and the iconic variable-anchor Lora domino layout!",
       "funFact": "Lora is one of the most popular traditional card games of Serbia, Croatia, Bosnia, and Montenegro—played with colorful Hungarian/German 32-card decks across Balkan cafés.",
-      "setupDetail": "32-card Skat pack (7–A) dealt 8 cards each to 4 players across 24–28 rotating Deals (6–7 contracts per Dealer)—LOWEST total penalty score wins!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "32-Card Balkan & Libyan Contracts + Variable-Anchor 'Lora' Dominoes!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "32-card pack (7 to Ace) dealt 8 cards each to 4 players. Everyone deals seven times.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Lora Layout", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "macau-polish": {
       "displayName": "Makao (Polish Action Shedding)",
@@ -1782,25 +1782,25 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Fast-paced 3–10 player matching-shedding table (simplified rules: plays Crazy Eights / Mau-Mau suit-or-rank matching with wild Jacks).",
-      "objective": "Empty your Hand first by matching suit or rank, or playing a wild Jack!",
-      "turnFlow": "Play a card matching the top suit or rank (or a wild Jack to pick the suit), or draw from the stock.",
-      "scoringSummary": "First player to empty their Hand wins the Deal.",
+      "summary": "The shedding game whose rules nobody explains: laws with spoken phrases and penalties apply from the start, and every winner secretly adds another.",
+      "objective": "Get rid of your cards, notice the laws, and be the first to win five Deals.",
+      "turnFlow": "Play a card of the same suit or rank as the last one, or a Jack to name a suit, and then say what the laws demand, or say nothing. If you cannot play, draw a card.",
+      "scoringSummary": "The first out wins the Deal and makes a new law. Five wins take the match.",
       "history": "Mao is a cult-classic metagame variant of Mau-Mau popularized across European and North American universities in the 1960s–1980s: newcomers are told 'the only rule I can tell you is this one' and must deduce hidden rules solely from penalty cards.",
       "funFact": "Mao is a famous underground campus cult game that spread across European and American universities in the 1970s and 1980s, where new players must deduce secret rules strictly by trial and penalty.",
-      "setupDetail": "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each; flip 1 starter card. Core play follows Mau-Mau/Crazy Eights matching with wild Jacks.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Secret Rules & Inductive Discovery", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack, two for six or more players. Seven cards each, five when more than seven play. One card is turned up.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Laws Are Found Out, Not Told", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Finland's beloved 36-card 2v2 auction trick-taking game where trump starts unset until a player declares a 40–100 point Suit Marriage!",
-      "objective": "Win the bid, pass 4 cards with your partner, declare King+Queen Marriages to set trump, and make your point target!",
-      "turnFlow": "No trump exists until a player wins a trick and leads a Marriage (♥100, ♦80, ♣60, ♠40); strictly beat led cards when able!",
-      "scoringSummary": "Aces = 11, Tens = 10, K=4, Q=3, J=2 (+20 last trick = 140) plus Marriage bonuses.",
+      "summary": "Finland's partnership game of pairs: bid for the contract, pass three cards to your partner and back, and change trumps in mid-play by announcing King and Queen.",
+      "objective": "Reach 500 points before the other side does.",
+      "turnFlow": "Follow suit, beat the best card if you can, and trump or overtrump when you cannot follow. After winning a trick you led, you may declare a King and Queen, ask your partner for a pair, or ask for the other half of one.",
+      "scoringSummary": "Aces and Tens 10, Kings, Queens and Jacks 5, last trick 20. Pairs: Hearts 100, Diamonds 80, Clubs 60, Spades 40. The bidders score or lose exactly their contract, the other side scores what it takes, or loses the bid if it wins no trick.",
       "history": "Marjapussi (literally 'Berry Bag'—a playful Finnish folk-etymology pun on French 'Mariage'!) is Finland's most celebrated traditional partnership trick-taking game, descending from the European King-and-Queen marriage family (Schnapsen, Pinochle, Bézique).",
       "funFact": "Its Finnish name 'Marjapussi' (literally 'Berry Bag') is actually a humorous folk-etymology pun on the French card term 'mariage' (marriage), borrowed via Swedish and Russian.",
-      "setupDetail": "36-card pack (6–A) dealt 9 cards each to 4 players in 2 across-the-table partnerships. Bid in 5-point increments (starting at 115); winning bidder's team exchanges 4 cards face-down before Trick 1!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Dynamic Marriage Trumps (♥100 / ♦80 / ♣60 / ♠40)", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "36-card pack (6 to Ace) dealt 9 cards each to 4 players in partnerships. Bidding starts at 50. The bidder's partner passes three cards, the bidder may raise the contract and passes three back.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Pairs Make Trumps", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "marriage-nepali": {
       "displayName": "Nepali Marriage (21-Card Rummy)",
@@ -1830,7 +1830,7 @@
       "objective": "Outscore your rival across 4 swapped-hand games by delivering 'Mate!'—leading a card they cannot answer in suit OR rank!",
       "turnFlow": "20-card pack (A-10-K-Q-7; suits rank ♣ > ♠ > ♥ > ♦), 10 cards each; follow suit if able, else follow rank—higher card (or higher suit on rank match) leads next! Optional 'Foreplace' removes 1 card for multiplied stakes!",
       "scoringSummary": "Delivering Mate scores mating card value (A=11, 10=10, K=4, Q=3, 7=7) × moves (+1 or ×22 Overmate if Foreplaced!); surviving all 10 moves is a Draw!",
-      "history": "Mate ('Schach-Kartenspiel') was invented in 1915 by Georg Capellen and rescued for modern players in Sid Sackson's classic 1969 book A Gamut of Games—a razor-sharp 2-player 32-card trick-taking duel explicitly modeled on Chess checkmate!",
+      "history": "Mate ('Schach-Kartenspiel') was invented in 1915 by Georg Capellen and rescued for modern players in Sid Sackson's classic 1969 book A Gamut of Games—a razor-sharp 2-player 20-card trick-taking duel explicitly modeled on Chess checkmate!",
       "funFact": "Instead of just trying to win tricks, you are hunting your opponent's exposed cards: whenever you force your rival to play a card they CANNOT legally follow or beat under checkmate rules, you declare 'Mate!' and win on the spot!",
       "setupDetail": "32-card Skat pack (7–A) dealt 10 cards each to 2 players (12 cards remain set aside unseen)—each trick plays like a tactical Chess exchange where trapping your opponent wins instantly!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Card Chess: Follow Suit, Protect Your King-Line & Force 'Mate!'", "Scoring & Winning", "Strategy & Live Practice"]
@@ -1840,21 +1840,21 @@
       "summary": "Central Europe's classic 32-card matching-shedding ancestor of Crazy Eights: 7s draw 2, 8s skip, and Jacks choose suit!",
       "objective": "Shed every card first and declare 'Mau' on your final card (and 'Mau-Mau' on winning with a Jack)!",
       "turnFlow": "Play matching suit/rank on a 32-card pack; 7s stack +2 penalties, 8s skip, Jacks are wild.",
-      "scoringSummary": "Leftover cards score penalty points (Jack = 20 pts).",
+      "scoringSummary": "The others count what they still hold: Jack 20, Ace 11, Ten 10, King 4, Queen 3 and nothing for the rest. Going out with a Jack is a Mau-Mau and doubles it. The match ends at 100 and the lowest total wins.",
       "history": "Germany's most ubiquitous family shedding game, Mau-Mau emerged in the 1930s alongside American Crazy Eights and spread across Poland (Makao), Czechia (Prší), Hungary (Makaó), and the Netherlands (Pesten) using a 32-card Skat pack.",
       "funFact": "In traditional German rules, forgetting to say 'Mau' when playing your second-to-last card costs two penalty cards—and finishing with a Wild Jack lets you shout 'Mau-Mau!' for double points.",
-      "setupDetail": "32-card pack (7–A) for 2–4 players (combine extra packs for 5–8 players), dealt 7 cards each; flip 1 starter card.",
+      "setupDetail": "32-card pack (7 to Ace) for 2 to 4 players, extra packs for 5 to 8. Five cards each and one card turned up to start.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Classic 32-Card Action Triad (7, 8, Jack)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
       "summary": "India's thrilling 52-card 2v2 trick-taking classic where capturing the four 10s ('Mendis') decides the Deal—and sweeping all four scores a Mendikot!",
       "objective": "Capture 3 or 4 of the deck's four Tens ('Mendis')—or win 7+ tricks if Tens split 2–2!",
-      "turnFlow": "Trump starts hidden ('Band Hukum') or activates on the first off-suit discard; follow suit strictly and protect your 10s!",
-      "scoringSummary": "3 Tens = Win (+1), all 4 Tens = Mendikot (+2), all 13 tricks = 52-Card Whitewash!",
+      "turnFlow": "The first card thrown on another suit makes trumps, or, by house rule, one player hides a trump card face down before play. Follow suit strictly and protect your 10s.",
+      "scoringSummary": "Three Tens win the Deal for 1 point, all four are a Mendikot for 2, and all 13 tricks score 3. With two Tens each, seven tricks decide.",
       "history": "Mendikot (also known as Dehla Pakad, 'Catch the Tens') is one of India's most universally played 4-player partnership games, blending Court Piece / Hokm trump play with a dramatic treasure hunt for the deck's four Tens ('Mendis').",
       "funFact": "In traditional 'Band Hukum' (Closed Trump) rules, nobody knows what suit is trump until a player is void in the led suit and asks to flip the Dealer's secret face-down card!",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players in 2 across-the-table partnerships. Dealer's partner either sets a face-down hidden trump ('Band Hukum') or lets the first off-suit discard define trump!",
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players in 2 across-the-table partnerships. There are no trumps until somebody cannot follow suit.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Hunt the Four Tens ('Mendis') & Hidden Trump Activation", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "mentiroso": {
@@ -1870,14 +1870,14 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Classic 3–9 player sequence-shedding & Play-Chips pot game with 5 bonus pay cards (10♠, J♦, Q♣, K♥, A♠)!",
-      "objective": "Win Play-Chips from the shared sequence pots by playing pay cards and emptying your Hand first!",
-      "turnFlow": "Lead the lowest card of a color, build ascending same-suit runs around the table until blocked by a dead stop card.",
-      "scoringSummary": "Playing 10♠, J♦, Q♣, K♥, or A♠ sweeps its pot; first out collects 1 chip per opponent card.",
+      "summary": "Family game in three acts: chips on the pay cards, a poker hand for its own pot, and then a run of Stops until somebody is out of cards.",
+      "objective": "Win the most chips from the pay cards, the poker pot and the kitty.",
+      "turnFlow": "The dealer may swap their hand for the spare one. Everyone decides whether to stake two on their best poker hand. Then the lowest card of a suit is led and whoever holds the next one plays it, until the run stops and a different suit is led.",
+      "scoringSummary": "The 10, Jack, Queen, King and Ace of Hearts, King and Queen of Hearts together, and 8-9-10 of one suit win their pots. First out takes the kitty and a chip for each card left in every other hand.",
       "history": "Despite its name, Michigan Rummy (also known as Michigan, Boodle, or commercial Tripoley) is actually a sequence-shedding Stops game descended from 18th-century British Pope Joan and Newmarket—adding a Play-Chips betting mat with 5 'boodle' pay cards.",
       "funFact": "Michigan Rummy (also sold commercially as 'Tripoli' and 'Rummoli' in Canada) became a Midwest and Canadian holiday classic in the early 20th century, played around circular felt mats piled with pennies or chips.",
-      "setupDetail": "52-card pack for 3–9 players plus a 5-pot Play-Chips board (10♠, J♦, Q♣, K♥, A♠). Deal all cards to every seat PLUS one extra face-down 'Dead/Widow' hand!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Hidden Stop Cards & 5 Bonus Pay-Card Pots", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt to 3 to 9 players and one spare hand. Every player puts a chip on each of the eight pots at the start of every Deal.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Three Games With One Hand", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "mighty": {
       "displayName": "Mighty (Korean 53-Card 5-Player)",
@@ -2278,7 +2278,7 @@
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
       "summary": "Sid Sackson's favorite Bézique twist from Card Games Around the World: you CANNOT meld from your hand—every Marriage, Bézique, and Sequence must be forged solely from cards CAPTURED in tricks!",
-      "objective": "Outscore your rival to 1,000+ points by capturing matching meld cards directly into your open trick pile—and starving your opponent of key Queens & Jacks!",
+      "objective": "Be first to 2,000 points by winning the cards you need for your melds.",
       "turnFlow": "Play 2-deck Bézique (A-10-K-Q-J-9-8-7), leaving won tricks face-up; after winning a trick you may declare up to 2 melds using the 2 newly captured cards plus earlier captures—even after the Stock closes!",
       "scoringSummary": "Double Bézique = 500, Royal Sequence = 250, 4 Aces = 100, 4 Kings = 80, 4 Queens = 60, Bézique = 40, Brisques (A/10) = 10!",
       "history": "Polish Bézique (featured in Sid Sackson's Card Games Around the World and documented by Pagat.com and David Parlett) reimagines classic 2-player 64-card Bézique with a dramatic twist: you may ONLY meld cards that you have WON IN TRICKS—never directly from your hand!",
@@ -2288,14 +2288,14 @@
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Classic British 3–8 player ascending-suit stops & Play-Chips pot game featuring dead cards and the prized Nine of Diamonds!",
-      "objective": "Empty your Hand first and sweep the shared Play-Chips pots by playing bonus mat cards!",
-      "turnFlow": "Lead any lowest card and chain ascending same-suit cards until hitting a King or hidden dead 'Stop' card.",
-      "scoringSummary": "Playing 9♦ (Pope), A♥, K♣, Q♦, or J♠ claims its Play-Chips pot; winner collects 1 chip per opponent card.",
+      "summary": "Victorian parlour game with a board of eight pools: run cards upwards in a suit, sweep pools with trump honours and hunt the Pope, the 9 of Diamonds.",
+      "objective": "Collect more chips than anybody else by winning pools and going out first.",
+      "turnFlow": "Lead the lowest card you hold in any suit. Whoever holds the next card of the suit has to play it, and so on until nobody can, which stops the run. The player of the last card leads again.",
+      "scoringSummary": "Pools go to whoever plays the Ace, King, Queen or Jack of trumps or the 9 of Diamonds. King and Queen from one hand win Matrimony, Queen and Jack win Intrigue. First out takes the Game pool and one chip for every card left in the other hands.",
       "history": "Pope Joan (and its streamlined cousin Newmarket / Stops) was one of Regency and Victorian Britain's most beloved family parlor games—played around a revolving circular wooden tray holding shared pots for Matrimony, Intrigue, and the famous 9 of Diamonds ('Pope')!",
       "funFact": "The 9 of Diamonds was nicknamed 'the Curse of Scotland' and served as the prized wild/bonus card 'Pope' in Regency drawing rooms—even mentioned in Jane Austen's circle!",
-      "setupDetail": "52-card pack (with 8♦ removed!) dealt to 3–8 players PLUS one face-down 'Dead/Stops' hand. Ante Play-Chips onto the 5 mat pots (Pope 9♦, A♥, K♣, Q♦, J♠).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Nine of Diamonds ('Pope') & Dead Stops", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack without the 8 of Diamonds, dealt to 3 to 8 players and one dead hand. The last card of the dead hand is turned up for trumps. The dealer dresses the board: 6 on Pope, 2 each on Matrimony and Intrigue and 1 on the others.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Pools Roll Over", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "preferans": {
       "displayName": "Preferans (Preference)",
@@ -2310,14 +2310,14 @@
     },
     "president": {
       "displayName": "President / Daifugō",
-      "summary": "Multi-Deal hierarchy climbing with President/Scum card tax and optional 4-of-a-kind Revolution.",
+      "summary": "Climbing game with a pecking order: whoever is out first becomes President and is given the last player's best cards in the next Deal.",
       "objective": "Finish first to become President and claim the Scum's best cards next Deal.",
       "turnFlow": "Beat the previous play with equal count of a higher rank, or pass.",
-      "scoringSummary": "4-of-a-kind triggers Revolution, flipping rank order!",
+      "scoringSummary": "First out scores 2, second 1 in a larger game, and 11 points win the match. The order also decides who hands the best cards to whom in the next Deal.",
       "history": "Originating in Japan in the 1970s as Daifugō ('Grand Millionaire') and Daihinmin ('Great Pauper'), President spread worldwide across high schools and universities, famous for its social-hierarchy card taxation between Deals and wild regional House Rules.",
       "funFact": "Japanese Daifugō features dozens of celebrated local rules—most famously 'Kakumei' (Revolution), where playing four-of-a-kind permanently flips the entire deck so 3s beat 2s!",
       "setupDetail": "52-card pack dealt evenly to 3–12 players. Finish order awards titles: President (1st) down to Scum (last)!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Card Tax Between Deals & 4-of-a-Kind Revolution", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Card Tax", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "pusoy-dos": {
       "displayName": "Pusoy Dos (Filipino Big Two)",
@@ -2409,14 +2409,14 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Romania's national 8-contract café compendium (8 cards per player, up to 48 Deals!) combining King of Hearts, Queens, Diamonds, Tricks, 10♣, Whist, all-in Totale, and the domino Rentz layout!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Romania's contract evening for three to six players: each player declares eight contracts once, from King of Hearts to Totals, the Ten of Clubs and Rentz.",
+      "objective": "Have the highest total when every player has declared all eight contracts.",
+      "turnFlow": "The declarer names a contract they have not played. Follow suit, no trumps. In Rentz, suits are laid out from a middle rank, an Ace lets you play again and the lowest card makes the next player miss a turn.",
+      "scoringSummary": "King of Hearts -200; Queens -40 each; Diamonds -30 each; Tricks -50 each; Totals counts all four at once; Ten of Clubs +200; Whist +50 a trick; Rentz +400, +200, +100 and nothing for the rest.",
       "history": "Rentz is Romania's undisputed national card-table compendium—played across Bucharest cafés and university dorms with 8 cards per player (32 cards for 4 players) across 8 contrasting contracts per Dealer: King of Hearts, Queens, Diamonds, Tricks, 10 of Clubs, Whist, all-in Totale, and the fast Rentz domino layout!",
       "funFact": "Rentz is Romania's signature compendium card game, immensely popular in Romanian high schools, university dormitories, and family cabins in the Carpathians.",
-      "setupDetail": "32-card pack (8 cards per player for 4 players; scale 24–48 cards for 3–6 players) across 8 contrasting contracts chosen by each Dealer!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "8 Contrasting Contracts—From +200 Ten of Clubs to All-In 'Totale'!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Eight cards each. The pack is cut to fit: 24 cards for 3 players, 32 for 4, 40 for 5 and 48 for 6.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Totals", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "reverse-hearts": {
       "displayName": "Reverse & Omnibus Hearts (Pagat Variant)",
@@ -2500,10 +2500,10 @@
       "summary": "Beloved 2–4 player Hawaiian 48-card Hanafuda fishing game featuring distinct Sakura Yaku sets and direct card point values.",
       "objective": "Score the highest total from captured card point values plus 50-point Yaku bonuses!",
       "turnFlow": "Match month cards from Hand and stock; play continues until all cards are played (no stop).",
-      "scoringSummary": "Brights = 20, Animals = 10, Ribbons = 5, plus 50 pts per completed 3-card Yaku.",
+      "scoringSummary": "Brights 20, animals 10 and ribbons 5. Each yaku you complete takes 50 points from every opponent.",
       "history": "Sakura (also called Higobana) was brought to Hawaii by Japanese plantation immigrants from Kumamoto and Hiroshima in the late 1800s and blossomed into Hawaii's signature multi-player Hanafuda game—complete with Hawaiian English card nicknames and a wild 'Gaji' (Lightning) card.",
       "funFact": "Sakura (meaning 'Cherry Blossom') evolved among Japanese-American communities in Hawaii in the early 20th century as immigrant families adapted mainland Hanafuda into a welcoming social game.",
-      "setupDetail": "48-card Hanafuda pack for 2–4 players. Deal 7 cards each (for 3p) or 8 (2p) + 6 face-up table cards.",
+      "setupDetail": "48-card Hanafuda pack for 2 to 4 players: 8 cards each for two, 7 for three and 5 for four, with some cards face up on the table.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Direct Card Values + 50-Point Yaku Deductions", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "samba-canasta": {
@@ -2525,7 +2525,7 @@
       "scoringSummary": "First player to discard their final card wins the Deal immediately!",
       "history": "Sampen (collected in Sid Sackson's Card Games Around the World) is a breezy, family-friendly Southeast Asian double-deck shedding game where players race to empty their hands by matching exact duplicate cards (same rank AND same suit!)—turning a 104-card pack into a lively table-wide memory and tempo race!",
       "funFact": "Because two identical 52-card decks are shuffled together, EVERY card in the deck has an exact twin—spotting when your twin hits the table lets you shed immediately!",
-      "setupDetail": "104-card double pack (two identical 52-card decks shuffled together!) dealt evenly (or 8 cards each + Stock) to 2–8 players—every single card in the game has an exact twin!",
+      "setupDetail": "Two 52-card packs shuffled together, so that every card has a twin. Seven cards each, four packs for the largest tables.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Match the EXACT Twin (Same Rank AND Same Suit!) to Shed Fast!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "satte-pe-satta": {
@@ -2533,7 +2533,7 @@
       "summary": "India's universally loved 3–8 player 52-card layout-shedding family classic opening strictly with the 7 of Hearts (7♥) and chaining up to K and down to A!",
       "objective": "Empty your Hand first while strategically holding back middle connectors to trap rivals into Passing!",
       "turnFlow": "Holder of 7♥ opens Turn 1; stack other 7s or extend any open suit ±1 rank (8→K upward, 6→A downward), or Pass when stuck!",
-      "scoringSummary": "First player to shed all cards wins the Deal (or track leftover hand point penalties across Deals!).",
+      "scoringSummary": "The first out scores nothing and the others count the cards they hold. The match ends at 50 and the lowest total wins.",
       "history": "Satte Pe Satta (Hindi for 'Seven on Seven', also widely called Badam Satti — 'Seven of Hearts') is India's universal multi-generational family layout game, even inspiring the iconic 1982 Bollywood classic film of the same name!",
       "funFact": "Known across India as 'Satte Pe Satta' ('Seven on Seven')—a title so iconic it inspired Amitabh Bachchan's beloved 1982 Bollywood comedy film of the same name!",
       "setupDetail": "52-card pack dealt completely around the table to 3–8 players. The player holding the 7 of Hearts ('Badam Satti') ALWAYS opens Turn 1!",
@@ -2555,7 +2555,7 @@
       "summary": "Bavaria's iconic 32-card German-suit calling-partner trick-taking game where all 4 Obers and 4 Unters are permanent trumps.",
       "objective": "Call an Ace to find your secret Partner (or declare Solo) and score 61+ of 120 card points.",
       "turnFlow": "All 4 Queens (Obers), all 4 Jacks (Unters), and Hearts are trumps.",
-      "scoringSummary": "A=11, 10=10, K=4, Q=3, J=2 (120 total; 91+ is Schneider).",
+      "scoringSummary": "Queens 3, Jacks 2, Kings 4, Tens 10, Aces 11: 61 of 120 win. A called game is worth 1 chip and a Solo or Wenz 5 from each opponent, with 1 more for Schneider, 1 for Schwarz and 1 for each top trump in an unbroken row.",
       "history": "Schafkopf ('Sheepshead') originated in late-18th-century Bavaria and Franconia as a 32-card German-suited game (Acorns, Leaves, Hearts, Bells) where all four Obers and four Unters act as permanent trumps. It is the direct ancestor of both German Skat and American Sheepshead.",
       "funFact": "The name 'Schafkopf' likely comes from the old practice of tallying game scores in chalk lines resembling a stylized sheep's head on tavern tabletops.",
       "setupDetail": "32-card pack (German or French suits) dealt 8 cards each to 4 players.",
@@ -2588,7 +2588,7 @@
       "summary": "Classic Italian 40-card Latin-deck sum-capturing game featuring table Sweeps and the Settebello.",
       "objective": "Capture cards by exact rank or summing table cards, earning Sweeps (Scopa) and category points.",
       "turnFlow": "Play 1 card from Hand to capture matching rank or sum; clearing the table earns a Scopa Sweep!",
-      "scoringSummary": "1 pt each for Most Cards, Most Coins, Settebello (7 of Coins), plus 1 pt per Scopa Sweep.",
+      "scoringSummary": "One point each for most cards, most Coins, the 7 of Coins and the best Primiera, and one for each Scopa.",
       "history": "Scopa ('Broom') is Italy's most beloved traditional fishing game, evolving in 18th-century Naples from earlier Spanish-Italian capturing games like Primiera and Scarto. Sweeping every remaining card off the table with a single match—a 'Scopa!'—scores an iconic bonus point.",
       "funFact": "The 7 of Coins ('Settebello'—the Beautiful Seven) is the most prized card in the entire 40-card pack, worth a full Match point all by itself!",
       "setupDetail": "40-card Latin pack (Coins, Cups, Swords, Batons) for 2–4 players. Deal 3 cards each and 4 face-up table cards.",
@@ -2609,11 +2609,11 @@
       "displayName": "Scopone",
       "summary": "Strategic 4-player 2v2 Italian Latin-40 variant where the entire deck is dealt upfront with zero luck of the draw.",
       "objective": "Outscore the opposing Partnership across Sweeps, Most Cards, Most Coins, Settebello, and Primiera.",
-      "turnFlow": "All 36 cards are dealt 9 per player (4 on table) so card counting drives every capture.",
-      "scoringSummary": "Standard Scopa category scoring plus Scopa Sweep bonuses.",
+      "turnFlow": "Nine cards each are dealt at once, four lie on the table, and nothing is left to draw, so you can count every card.",
+      "scoringSummary": "One point each for most cards, most Coins, the 7 of Coins and the best Primiera, and one for each Scopa.",
       "history": "Scopone ('Big Scopa')—especially its prestigious 'Scopone Scientifico' variant where all 40 cards are dealt (10 each) with zero table cards at start—is Italy's cerebral 2-vs-2 partnership version of Scopa, cherished by Italian mathematicians and card clubs.",
       "funFact": "Because all 40 cards are in players' hands from Turn 1 in Scopone Scientifico, skilled partners can count every single remaining card in the deck by the midpoint of the Deal!",
-      "setupDetail": "40-card Latin pack dealt ALL AT ONCE—10 cards each to 4 players in 2 across-the-table partnerships (zero cards on the table in Scopone Scientifico!).",
+      "setupDetail": "40-card Latin pack: nine cards each to 4 players in partnerships and four on the table. By house rule (Scopone Scientifico) all ten are dealt and the table starts empty.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Full-Information Partnership Counting", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "screw-your-neighbor": {
@@ -2643,7 +2643,7 @@
       "summary": "Central Asia & Eastern Europe's electric 36-card 3-card vying classic with dark/blind raises, Svara ties, and 33-pt triple Aces!",
       "objective": "Hold the highest same-suit point total (or three-of-a-kind) and win the Play-Chips pot!",
       "turnFlow": "Ante in; raise blind ('in the dark') or seen around the table until Showdown (ties trigger a Svara showdown!).",
-      "scoringSummary": "A=11, K/Q/J/10=10, 6–9=face; best single-suit sum (up to 31), two Aces=22, triple Aces=33!",
+      "scoringSummary": "Ace 11, court cards and Tens 10, the rest at face value, added up in one suit; two Aces 22 and three Aces 33. Level hands go on to a Svara, which players who had folded may buy into.",
       "history": "Seka (also known as Sika) is a fast, dramatic 36-card three-card vying game cherished across Russia, Kazakhstan, Ukraine, and Central Asia, combining Thirty-One's same-suit point sums with Teen Patti-style blind/dark betting.",
       "funFact": "When two players tie for the best hand at Showdown, they declare 'Svara!'—the pot stays in the middle and tied players (plus anyone buying in) battle again for an even bigger pot!",
       "setupDetail": "36-card Stripped pack (6–A) for 2–10 players. Post Antes and receive 3 private cards.",
@@ -2652,7 +2652,7 @@
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
       "summary": "Beloved 3-player 52-card British trick-taking game with rotating trick quotas (Dealer 8, Eldest 5, Third 3) and next-Deal card taxes!",
-      "objective": "Beat your rotating seat quota (8 as Dealer, 5 as Left, 3 as Right) across 16 tricks using the 4-card Kitty!",
+      "objective": "Win more tricks than your quota of 8, 5 or 3. Twelve tricks in one Deal win the match on the spot.",
       "turnFlow": "Dealer names trump and swaps 4 cards with the Kitty; surplus winners tax deficit losers with best cards next Deal!",
       "scoringSummary": "Score = tricks won minus your seat quota (+1 per surplus, -1 per shortfall).",
       "history": "Also called Sergeant Major (popularized in Royal Air Force messes during World War II) or 8-5-3, this ingenious 3-player game assigns asymmetric trick quotas (8 to the Dealer, 5 to Eldest, 3 to Third) totaling all 16 tricks from a 52-card deck with a 4-card Kitty.",
@@ -2698,7 +2698,7 @@
       "summary": "Domino-style suit-connecting shedding game building up and down from the 7s.",
       "objective": "Empty your Hand first by connecting cards adjacent to each suit's table sequence.",
       "turnFlow": "Play a 7 to start a suit, or extend an open suit by ±1; pass if unable.",
-      "scoringSummary": "First out wins; remaining cards in opponents' Hands score penalties.",
+      "scoringSummary": "The others score a penalty point for every card they still hold. The match ends at 50 and the lowest total wins.",
       "history": "Known as Sevens, Fan Tan, Parliament, Domino, or Shichi-narabe in Japan, this classic connecting-layout game translates domino chains onto a 52-card deck by building upward and downward from the four Sevens.",
       "funFact": "Holding onto a 6 or 8 of a suit you control—'blocking' the entire rest of that suit so opponents are forced to pass—is the core tactical weapon of Sevens!",
       "setupDetail": "52-card pack dealt completely to 3–8 players. The holder of the 7 of Diamonds (or any 7) opens the center layout!",
@@ -2720,7 +2720,7 @@
       "summary": "Wisconsin & Midwest's iconic 32-card 5-player trick-taking legend with the 2-card Blind, Jack-of-Diamonds partner, and permanent Q/J/♦ trumps!",
       "objective": "Pick up the 2-card Blind, bury 2 points cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!",
       "turnFlow": "All 4 Queens > all 4 Jacks > all Diamonds are 14 permanent trumps!",
-      "scoringSummary": "A=11, 10=10, K=4, Q=3, J=2 (120 total); 91+ is Schneider, winning all tricks is Schwarz.",
+      "scoringSummary": "The picker's side needs 61 of 120 points. Everybody else pays or gets 1, 2 for Schneider (91) and 3 for every trick; the picker wins or loses twice what the partner does. When nobody picks, the fewest points win the Deal.",
       "history": "German immigrants settling in Milwaukee and across Wisconsin in the 19th century brought Bavarian Schafkopf and adapted it to French-suited 32-card packs as Sheepshead. In 1983 the Milwaukee Common Council officially named Sheepshead the Official Card Game of Milwaukee!",
       "funFact": "Brought by 19th-century German immigrants who played Schafkopf, Sheepshead became so culturally ingrained in Milwaukee that the city officially named it Milwaukee's Official Card Game in 1983.",
       "setupDetail": "32-card pack (7–A) for 5 players (best!). Deal 6 cards each plus a 2-card face-down Blind in the center.",
@@ -2992,25 +2992,25 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "High-chaos British & Oceania shedding classic where 2s draw 2, Black Kings draw 5, 8s skip, Aces reverse, and Jacks are wild.",
-      "objective": "Empty your Hand first while surviving stacked +2 and Black King +5 penalties.",
-      "turnFlow": "Match suit or rank; call Last Card when down to 1 card.",
-      "scoringSummary": "First out wins; customizable power-card map.",
+      "summary": "The British pub game: match suit or rank, switch suits with an Ace, and never forget to say last card.",
+      "objective": "Be the first to win five Deals.",
+      "turnFlow": "Play a card of the same suit or rank, or an Ace on anything to name a suit. If you cannot play, draw one card.",
+      "scoringSummary": "The first player without cards wins the Deal.",
       "history": "Switch (also called Last Card in New Zealand and Black Jack in parts of Britain) is the Commonwealth's action-packed branch of the Crazy Eights / Mau-Mau family, layering Black Jacks/Kings (+5), Twos (+2), Eights (Skip), and Aces (Wild/Reverse) onto a standard 52-card pack.",
       "funFact": "In British 'Black Jack' Switch rules, a Black Jack forces the next player to draw 5 cards—unless they cancel it instantly with a Red Jack!",
-      "setupDetail": "52-card pack dealt 7 cards each to 2–10 players; flip 1 card to start the discard pile.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Power-Card Chaos (+2 Twos & +5 Black Kings/Jacks)", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 7 cards each, a second pack for large tables. One card is turned up to start.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Trick Cards", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Popular modern North American multi-deck Palace evolution where you play EQUAL OR LOWER sets, clear the pile with 10s/Jokers/4-of-a-kind 'Swoops', and flip 4 Mystery cards!",
-      "objective": "Empty your Hand, 4 face-up table cards, AND 4 face-down Mystery cards first to post 0 points!",
-      "turnFlow": "Play any set of equal rank ≤ the top pile card (A low → K high!) or absorb the pile; playing a 10, Joker, or completing 4-of-a-kind 'SWOOPS' the pile and grants a FREE extra turn!",
-      "scoringSummary": "Winner scores 0; rivals tally leftover cards (A=1, 2–9=face, J/Q/K=10, 10s & Jokers=50!)—lowest score after 5 Deals wins!",
+      "summary": "North American relative of Palace in which you may always play, but going higher means picking up the pile.",
+      "objective": "Shed your hand, your four open cards and your four mystery cards. When somebody reaches 500 points the lowest total wins.",
+      "turnFlow": "Play one or more cards of a rank. Equal to or lower than the top of the pile is free; a higher card makes you take the whole pile. A Ten, a Joker or four of a kind on top swoops the pile away and gives you another turn.",
+      "scoringSummary": "The player who goes out scores nothing. The others count their cards: face value, 10 for court cards, 1 for an Ace and 50 for each Ten and Joker.",
       "history": "Swoop is consistently ranked as the #2 most-visited card game on Pagat.com—an addictive multi-deck cousin of Palace/Shithead where players shed EQUAL-OR-LOWER sets, 'Swoop' the discard pile clear with 10s, Jokers, or four-of-a-kind, and brave 4 blind Mystery cards at the finish!",
       "funFact": "Swoop became a viral Midwest American and Canadian family favorite in the late 20th century—closely descended from Swedish 'Vändtia' and English 'Palace' (Shithead).",
-      "setupDetail": "Multi-deck 54-card packs (2 decks for 3–5 players, 3 for 6–8). Every player gets 4 face-down Mystery cards, 4 face-up table cards on top, and 11 cards in Hand! Aces = 1 (LOW!), Kings = 13 (HIGH!).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Play Equal-or-Lower Sets, Clear Piles with 'Swoops' & Brave 4 Mystery Cards!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "54-card packs, two for 3 or 4 players and one more for every two after that. Each player gets four mystery cards face down, four open cards on top of them and 11 cards in hand. Aces are low, Kings high.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Mystery Cards", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tablanette": {
       "displayName": "Tablanette (Balkan Fishing)",
@@ -3039,11 +3039,11 @@
       "summary": "India & Nepal's iconic 30-card 3-player trick-taking game with rotating 5/3/2 trick quotas, 5-card trump selection, and next-Deal card pulls!",
       "objective": "Beat your rotating 10-trick quota (5 as Trump-Caller, 3 as Second, 2 as Dealer) and pull strong cards from deficit rivals next Deal!",
       "turnFlow": "Trump-Caller names trump after seeing 5 cards; follow suit strictly across 10 tricks.",
-      "scoringSummary": "Each surplus trick lets you pull 1 random card from a deficit player next Deal and return your weakest card!",
+      "scoringSummary": "Every trick above or below your quota is a point up or down. In the next Deal you may take as many cards from the players who fell short as you were above.",
       "history": "Teen Do Paanch ('3-2-5') is India and Nepal's beloved 30-card 3-player trick-taking game—using only 8 through Ace plus 7♠ and 7♥—where rotating quotas of 5, 3, and 2 tricks create fierce card-pulling duels across Deals.",
       "funFact": "Its Hindi name 'Teen Do Paanch' literally translates to '3-2-5', naming the exact trick targets of the three players, and it is a beloved train-journey and family staple across India.",
       "setupDetail": "30-card pack (8–A in all 4 suits plus 7♠ and 7♥) dealt 10 cards each to 3 players! Seat quotas rotate clockwise every Deal: Trump-Caller needs 5 tricks, Second needs 3, Dealer needs 2.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Rotating 5-3-2 Quotas & Next-Deal Blind Card Pulls", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Quotas and Debts", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "teen-patti": {
       "displayName": "Teen Patti / 3-Card Brag",
@@ -3058,14 +3058,14 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Ecuador & Andean South America's beloved 108-card 7-Deal progressive Rummy compendium featuring 7 limited 'Buy' tokens and escalating Trios/Quartets/Scales!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Seven-Deal contract rummy from Ecuador with a purse of seven buying tokens for the whole match.",
+      "objective": "Have the lowest total after seven Deals.",
+      "turnFlow": "Draw a card, lay down the contract when you hold it, add to other melds and throw one card. Out of turn you may buy the discard, which costs a token and an extra card.",
+      "scoringSummary": "The first out scores nothing, the others count the cards left in their hands.",
       "history": "Telefunken is Ecuador's beloved national 108-card progressive Rummy compendium—closely related to Continental Rummy and Chilean Carioca—advancing through 7 fixed contracts (from 1/3 Trios up to 7-card Escalera) with strictly budgeted 'Buy' tokens!",
       "funFact": "Every player starts the 7-Deal Match with exactly 7 'Buy' tokens—spending them wisely on late-Deal Escalera runs (while resisting wasteful Deal-1 buys) is the secret to winning!",
-      "setupDetail": "Two 54-card packs (108 cards with Jokers) dealt 9 cards each (11 on Deal 7) to 2–6 players across 7 fixed Ecuadorian contracts—each player receives exactly 7 'Buy' tokens for the whole Match!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "7 Escalating Ecuadorian Contracts & Budgeted 'Buy' Tokens", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Two packs with four Jokers for 2 to 4 players, eleven cards each.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Seven Contracts, Seven Tokens", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "texas-holdem": {
       "displayName": "Texas Hold'em",
@@ -3083,7 +3083,7 @@
       "summary": "Fast 3-card draw-and-discard game chasing 31 in one suit (or 30.5 for three-of-a-kind) with life tokens.",
       "objective": "Avoid holding the lowest hand total when a Deal ends and protect your 3 lives.",
       "turnFlow": "Draw 1, discard 1, or Knock to give everyone else one final turn.",
-      "scoringSummary": "Best single-suit total (A=11, face=10); three-of-a-kind = 30.5.",
+      "scoringSummary": "Your hand is worth its best suit (Ace 11, court cards 10) and three of a kind 30.5. The lowest hand loses a life, a knocker who is lowest loses two, and 31 costs everybody else one. A player without lives gets one last chance.",
       "history": "Thirty-One (also called Scat, Blitz, or Ride the Bus) is one of Europe's oldest documented card games—mentioned in French and English texts as early as the 1440s–1570s (including John Taylor's 1621 poem 'Taylor's Motto'!). It evolved into modern 3-card single-suit Thirty-One with Knocking and life tokens.",
       "funFact": "Card historians regard medieval Trente-et-Un (31) as a direct historical ancestor of Blackjack (21)!",
       "setupDetail": "52-card pack dealt 3 cards each to 2–9 players, each starting with 3 life tokens; flip 1 discard card.",
@@ -3113,14 +3113,14 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Durban & KwaZulu-Natal's iconic 24-card (9–A) 2v2 trick-taking powerhouse with 104 deck points, 'Jodhi' Marriages, 'Royals', and 'Thunee!' sweeps!",
-      "objective": "Reach 12 Balls first by making high Bids, declaring 20/40 Jodhis (K+Q), or winning all 6 tricks solo on a bold 'Thunee!' call (worth 4 Balls!)!",
-      "turnFlow": "24 cards (J=30, 9=20, A=11, 10=10, K=3, Q=2; 104 pts + 10 last trick); call trump off 4 cards, then deal final 2 cards!",
-      "scoringSummary": "Winning a standard count scores 1–2 Balls; a made 'Thunee' (all 6 tricks!) scores 4 Balls toward 12!",
+      "summary": "Durban's 24-card game for partners: Jacks and Nines rule, the other side calls for the right to make trumps, and a Thunee promises every trick.",
+      "objective": "Be the first side to win 12 balls.",
+      "turnFlow": "Call points to take over trumps, which are chosen from the first four cards. The last two cards follow. Follow suit; if you cannot, you may not play a trump lower than one already there unless nothing else is left.",
+      "scoringSummary": "Jack 30, 9 20, Ace 11, 10 10, King 3, Queen 2, last trick 10. The side without trumps needs 105 with its Jodhis and the call. A Deal is worth 1 ball, or 2 against a call; Thunee 4, a failed Double or Khanak costs 4.",
       "history": "Thunee is Durban and KwaZulu-Natal's iconic 24-card (9–A) partnership trick-taking game—evolving from South Indian Twenty-Eight (28) into a uniquely South African phenomenon celebrated for 'Jodhi' Marriages, 'Royals', and high-stakes 'Thunee!' sweeps!",
       "funFact": "Thunee was born in the Durban Indian community of KwaZulu-Natal, South Africa, in the 20th century—its name deriving from the Tamil word 'thanni' (water/wash) or 'tuni'.",
-      "setupDetail": "24-card pack (9, 10, J, Q, K, A) dealt 4 cards first to 4 players (2v2). Bid in increments of 10 (up to 100+) to name Trump, then everyone receives their final 2 cards (6 tricks total)!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "104-Point Pack (J=30, 9=20), 'Jodhis' & 4-Ball 'Thunee!' Calls", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "24-card pack (9 to Ace) for 4 players in partnerships: four cards each, trumps, then two more.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Thunee", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tien-len": {
       "displayName": "Tiến Lên",
@@ -3157,25 +3157,25 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Fast 5-card Rummy where hitting 49–50 points on the deal wins immediately or Drop low to win.",
-      "objective": "Go out by spreading/hitting melds or Drop with the lowest hand count.",
-      "turnFlow": "Draw 1, lay spreads or hit table spreads, discard 1 (or Drop before drawing).",
-      "scoringSummary": "Instant win on 49–50 dealt; lowest hand wins on Drop.",
+      "summary": "Fast five-card rummy for stakes: go out, drop with the lowest hand, or be dealt a tonk.",
+      "objective": "Win stakes from every opponent by going out or by being lowest when somebody drops.",
+      "turnFlow": "At the start of your turn you may drop. Otherwise draw, lay down spreads of three or more, add cards to spreads on the table and throw a card.",
+      "scoringSummary": "The winner gets 1 stake from each opponent, 2 for a tonk. If you drop and are not alone at the bottom, the winner gets a second stake from you.",
       "history": "Tonk (also called Tunk) emerged in the 1930s–1940s American South and Midwest as a lightning-fast 5-card relative of Knock Rummy, becoming especially famous backstage among jazz and blues musicians!",
       "funFact": "Tonk (also spelled 'Tunk') blossomed in the American South in the early 20th century—even inspiring Duke Ellington's 1940 jazz composition 'Tonk'!",
-      "setupDetail": "52-card pack dealt just 5 cards each to 2–5 players; flip 1 discard card.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "49–50 Instant Tonk & Low-Hand Dropping", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 5 cards each to 2 to 5 players, or 7 by house rule. Court cards count 10, Aces 1.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Tonk", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Featured in Sid Sackson's Card Games Around the World: charming Indonesian double-deck fishing game where matching ranks capture (and all Aces/Faces match each other!)—yet ONLY exact rank-and-suit pairs score!",
-      "objective": "Score the most identical rank-AND-suit pairs in your captured pile after everyone plays out their hands!",
-      "turnFlow": "Deal 18 cards face-up to the table and 7 cards each (11 for 2 players); Turn 1 requires exact rank+suit match, thereafter ANY matching rank captures (all Aces & Face cards match each other!)—or trail 1 card!",
-      "scoringSummary": "1 point for every pair of identical rank-AND-suit cards inside your captured stack (even if captured on separate turns!).",
+      "summary": "Javanese fishing game in which only pairs of truly identical cards score.",
+      "objective": "Collect the most identical pairs. When everyone has dealt once, the best total wins.",
+      "turnFlow": "Play a card and take one card of the same rank from the table, or leave your card there. On your first turn only the very same card, rank and suit, may be taken.",
+      "scoringSummary": "One point for every two identical cards among those you won.",
       "history": "Totit (featured in Sid Sackson's Card Games Around the World) is a wonderfully brisk Javanese double-deck fishing game played with 104 cards: 18 cards sit face-up on the center table while players with 7-card hands hunt exact identical twins (same rank AND same suit!) to scoop pairs before flipping from the Stock!",
       "funFact": "Unlike Scopa or Casino where you sum pips to 10 or 11, Totit uses a 104-card double pack so EVERY capture is a clean, unmistakable exact-twin match (e.g., 9♦ captures 9♦!)—making it effortless for kids 6+ yet surprisingly tactical!",
-      "setupDetail": "104-card double pack (two identical 52-card decks!) for 2–6 players: deal 7 cards to each seat and lay 18 cards face-up across the center table!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "18-Card Table, Exact-Twin Captures & Bonus Stock Flip Every Turn!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "Two packs cut down to 60 cards: Ace to 9 in three suits and the Jack, Queen and King of Spades. Eighteen cards on the table, 7 each, or 11 each for two players.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Ace, Jack, Queen and King Are One Rank", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tranca-brazil": {
       "displayName": "Tranca (Brazilian Lock-Pile Canasta)",
@@ -3190,14 +3190,14 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "2–6 player 10-card hidden-grid memory race (simplified rules: plays Golf-style 2×5 grid swaps with 2 starting cards revealed).",
-      "objective": "Reveal and optimize your 2×5 ten-card grid for the lowest total score!",
-      "turnFlow": "Start with 2 cards face-up; tap any slot to swap from stock or take the top discard (replaces your highest revealed card). Once one grid is all face-up, each other player gets one final turn.",
-      "scoringSummary": "Lowest 10-card grid total wins the Deal (K=0, A=1, 2–10=face, J/Q=10); matching vertical columns cancel to 0 points.",
+      "summary": "Quick family race to put the Ace to the Ten in order: draw, place, turn up the next card, and play on with a shorter row each time you finish.",
+      "objective": "Fill your row from the Ace to the Ten. Each time you do, your next row is one card shorter, and the first to finish a row of one wins the match.",
+      "turnFlow": "Draw a card and put it in its own place in the row. Take the card that lay there and place that one too, until you turn up a card you cannot use, which you throw away.",
+      "scoringSummary": "No points are counted: filling a row takes one place off your next row. After the first row is filled, everybody else has one last turn.",
       "history": "Trash (also called Garbage) became an immensely popular North American family and camp card race in the late 20th century, pairing a satisfying domino-like chain-flipping mechanic across 10 face-down slots with a shrinking progressive hand count (10 → 1).",
       "funFact": "Trash (also called Garbage) became a generational favorite in American households and elementary schools during the late 20th century as a joyful way to teach kids number sequencing from 1 to 10.",
-      "setupDetail": "52-card pack for 2–4 players (combine two packs for 5–6 players). Deal a 10-card grid in two rows of 5 to each player, with 2 starting cards revealed and the rest face-down.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Domino Chain-Flips & Progressive 10→1 Shrink", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack for 2, one more pack for every two players after that. Ten cards face down each, in two rows of five.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Jacks Are Wild", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tressette": {
       "displayName": "Tressette",
@@ -3212,14 +3212,14 @@
     },
     "trix": {
       "displayName": "Trix (Trex)",
-      "summary": "Beloved Middle Eastern / Levantine 20-deal compendium choosing 4 avoidance contracts (King of Hearts, Diamonds, Queens, Collections) plus the positive Trix/Sevens layout!",
-      "objective": "Achieve the highest net score across all positive and negative sub-contracts.",
-      "turnFlow": "Each Dealer selects each of the sub-contracts once (with optional doubling or multipliers).",
-      "scoringSummary": "Sub-contracts combine positive, avoidance, or weighted-multiplier Deals across a full table cycle.",
+      "summary": "Favourite of the Levant and the Gulf: four kingdoms of five Deals in which the king plays King of Hearts, Diamonds, Queens, Collections and Trix once each.",
+      "objective": "Have the highest total after 20 Deals.",
+      "turnFlow": "The king of the kingdom names one of the contracts they have left. Holders of the King of Hearts or of Queens may expose them before the first lead. Follow suit; there are no trumps. In Trix, cards are laid out in suits from the Jacks.",
+      "scoringSummary": "King of Hearts -75; Diamonds -10 each; Queens -25 each; Collections -15 a trick; Trix +200, +150, +100 and +50 in the order players finish.",
       "history": "Trix (or Trex) is the signature compendium card game of the Levant, organizing a 20-deal Match into four 5-deal 'Kingdoms' where each King chooses the order of 4 negative contracts (King of Hearts, Diamonds, Queens, Collections) plus the positive 'Trix' (Sevens-style layout) contract.",
       "funFact": "Trix (also spelled Trex, from the English word 'Tricks') is the most celebrated modern card game of Jordan, Lebanon, Syria, Palestine, and the Arabian Peninsula.",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players across four 5-Deal 'Kingdoms' (20 Deals total).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "4 Kingdoms + Jack-Anchored Positive Trix", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. The first kingdom belongs to the holder of the 7 of Hearts, and each king stays for five Deals.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Exposed Cards Count Double", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "truco": {
       "displayName": "Truco",
@@ -3300,14 +3300,14 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Hungary's national 32-card 3-player bidding game renowned for bold Ulti contracts—winning the final trick with the 7 of Trumps!",
-      "objective": "Pick up the 2-card Talon, outbid rivals on Pass, 40-100, Ulti, or Betli (Misère), and defeat the two defenders!",
-      "turnFlow": "Strictly follow suit and beat the highest card played; declare 20/40 Marriages on Trick 1.",
-      "scoringSummary": "Aces & Tens = 10 pts each (+10 last trick = 90); winning the 10th trick with Trump 7 completes Ulti!",
+      "summary": "Hungary's great three-hander: take the talon, bid ever higher contracts from Simple to Durchmars, and win the last trick with the Seven of trumps.",
+      "objective": "Win chips by making your contracts and beating those of others.",
+      "turnFlow": "Pick up the two talon cards, lay two away and bid. The next player may take the talon only for a higher bid. Then follow suit, beat the best card if you can, and trump or overtrump when you cannot follow.",
+      "scoringSummary": "Aces, Tens and the last trick count 10 each, 90 in all, a King and Queen 20 or 40 in trumps. Bids are worth from 1 for Simple to 4 for forty-hundred, 5 for Betli and 6 for Durchmars, twice as much in Hearts. Each opponent pays or is paid.",
       "history": "Ulti (short for 'Ultimo'—the final trick) evolved in Hungary from 19th-century Central European Marriage games like Sixty-Six and Mariáš, growing into Hungary's beloved national three-player bidding game.",
       "funFact": "Born in 19th-century Hungary and played with colorful William Tell (Hungarian/German-suited) decks, Ulti is widely regarded as Hungary's national card game.",
-      "setupDetail": "32-card German/French pack (7–A) for 3 players. Dealer gives 12 cards to Forehand and 10 each to the others; Forehand discards 2 face-down to start the Talon auction.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Mandatory Overplay & Winning Trick 10 with the 7", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "32-card pack for 3 players: 10 cards each and two more for the first bidder, who starts by laying two away.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Ulti", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "verish-ne-verish": {
       "displayName": "Verish-Ne-Verish (Believe It or Not)",
@@ -3366,14 +3366,14 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Iconic Victorian British 4-player 52-card bidding game pitting Proposal & Acceptance, Solo (5 tricks), Misère (0 tricks), and Abondance!",
-      "objective": "Bid your boldest contract—Proposal & Acceptance (8 tricks as a pair), Solo (5), Misère (0 in No-Trump), or Abondance (9)—and fulfill it!",
-      "turnFlow": "Last card dealt flips for turn-up trump; follow suit strictly across 13 tricks.",
-      "scoringSummary": "Contracts pay progressive Play-Chips stakes from each defender (or from the declarer if set).",
+      "summary": "Whist with an auction for four single players: ask for a partner, go solo, promise nothing at all or claim abundance.",
+      "objective": "Win more chips than you lose by making your bids.",
+      "turnFlow": "Bid in turn: Proposal and Acceptance, Solo, Misère, Abundance, Royal Abundance, Open Misère, Declared Abundance. Follow suit if you can.",
+      "scoringSummary": "Per opponent: Proposal and Acceptance 5, Solo 10, Misère 20, Abundance 30, Open Misère 40, Declared Abundance 60. Tricks over or under add 1 each in a Proposal and 2 each in the others.",
       "history": "Solo Whist emerged in Victorian London's East End and card clubs in the 1880s from Belgian 'Wiezen', introducing flexible single-Deal bids (Proposal & Acceptance, Solo, Misère, Abondance) long before Contract Bridge existed.",
       "funFact": "Solo Whist surged to massive popularity in Victorian London's working-men's clubs and commuter trains in the 1880s, offering faster solo-vs-table drama than formal four-hand Whist.",
-      "setupDetail": "52-card pack dealt 13 cards each to 4 players; Dealer's 13th card flips face-up to set turn-up trump. Players bid in clockwise order for a single-Deal contract.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Flexible Single-Deal Contracts (Proposal, Solo, Misère, Abondance)", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack dealt 13 cards each to 4 players. The last card is turned up for trumps.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Seven Bids", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "yaniv": {
       "displayName": "Yaniv",
@@ -3410,14 +3410,14 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Schleswig-Holstein's lively 54-card Joker-powered fishing game where sweeping the board scores a 'Zwicker' and Jokers capture wildly!",
-      "objective": "Capture Aces, 10♦ (+3), 2♣ (+2), Jacks, Kings, and Zwickers (table sweeps!) using wild Jokers to rack up the top score!",
-      "turnFlow": "Capture single cards or sums equal to your card (J=11, Q=12, K=13, A=1 or 11); Jokers substitute for ANY capture value!",
-      "scoringSummary": "10♦ = +3, 2♣ = +2, each Ace/Joker = +1 (plus bonus Zwickers when clearing the entire table!).",
+      "summary": "North German fishing game with Jokers worth 15, 20 and 25, cards that count high or low, and piles built up or down.",
+      "objective": "Reach 50 points first by capturing scoring cards and clearing the table.",
+      "turnFlow": "Take cards that add up to a value of your card, build a pile up or down to a value you hold, or lay your card down. Clearing the table is a Zwick.",
+      "scoringSummary": "Zwick 1, most cards 3, 10 of Diamonds 3, 10 of Spades, 2 of Spades and each Ace 1. The Jokers score 5, 6 and 7; with six Jokers they score 5 to 20.",
       "history": "Zwickern (from Low German 'zwicken', to pinch or sweep) is Northern Germany's lively fishing relative of Casino and Scopa, standing out for adding Jokers directly into the capture engine as wild sweepers.",
       "funFact": "Zwickern is a cherished regional fishing game of Schleswig-Holstein and Hamburg in northern Germany, documented since the 19th century.",
-      "setupDetail": "54-card pack (with 2 Jokers) dealt 4 cards each per wave to 2–6 players with 4 starter cards face-up on the table.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Wild Joker Captures & 'Zwicker' Board Sweeps", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "52-card pack and three Jokers for up to 4 players, six Jokers for more. Four cards at a time, and a few cards on the table to start.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "High or Low", "Scoring & Winning", "Strategy & Live Practice"]
     }
   }
 }

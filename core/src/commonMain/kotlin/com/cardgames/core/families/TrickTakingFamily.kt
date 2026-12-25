@@ -6,6 +6,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckScaler
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -1124,7 +1125,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-schafkopf", familyId, "schafkopf", "Schafkopf", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "FIXED", "fixedTrumpSuit" to "HEARTS", "mustFollowSuit" to "true", "aceTenPointOrder" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Calling / Dynamic Partners", "1 vs. Many"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("Central/Eastern Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Complex"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("skat", "swiss-jass")),
-            quickRules = QuickRules("Call an Ace to find your secret Partner (or declare Solo) and score 61+ of 120 card points.", "All 4 Queens (Obers), all 4 Jacks (Unters), and Hearts are trumps.", "A=11, 10=10, K=4, Q=3, J=2 (120 total; 91+ is Schneider)."),
+            quickRules = QuickRules("Call an Ace to find your secret Partner (or declare Solo) and score 61+ of 120 card points.", "All 4 Queens (Obers), all 4 Jacks (Unters), and Hearts are trumps.", "Queens 3, Jacks 2, Kings 4, Tens 10, Aces 11: 61 of 120 win. A called game is worth 1 chip and a Solo or Wenz 5 from each opponent, with 1 more for Schneider, 1 for Schwarz and 1 for each top trump in an unbroken row."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1139,12 +1140,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "call-break", familyId = familyId, displayName = "Call Break",
-            summary = "Nepal & India's fast 4-player Spades-family classic requiring players to beat the winning card on every trick.",
+            summary = "South Asia's game of exact ambition: Spades are always trumps and each player calls the tricks they will win.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-call-break", familyId, "call-break", "Call Break", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "fixedTrumpSuit" to "SPADES", "mustFollowSuit" to "true", "mustTrumpWhenVoid" to "true", "mustOvertrump" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("South Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("spades", "twenty-nine")),
-            quickRules = QuickRules("Outscore 3 opponents across 5 Deals by meeting your trick Call each Deal.", "Spades are always trump; you must follow suit and play higher than the current winner if able.", "Meeting Call scores Call + 0.1 per extra trick; failing scores -Call."),
+            quickRules = QuickRules("Have the most points after five Deals.", "Call at least one trick. Follow suit and play higher than the best card if you can; without the suit you have to trump if that can win.", "A made call scores ten for each trick called and one for each trick more. A failed call loses ten for each trick called."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1279,12 +1280,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "kaiser", familyId = familyId, displayName = "Kaiser (Troika)",
-            summary = "Canadian Prairies 32-card 2v2 trick-taking gem featuring the prized +5 Five of Hearts and dreaded -3 Three of Spades!",
+            summary = "Canadian prairie game with 32 cards: each trick is worth a point, the 5 of Hearts five more, and the 3 of Spades costs three.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-kaiser", familyId, "kaiser", "Kaiser (Troika)", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("North America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("spades", "hearts", "euchre")),
-            quickRules = QuickRules("Bid 7–12 points (or No-Trump for double!), capture the +5 Five of Hearts, dodge the -3 Three of Spades, and hit 52 first!", "32-card pack (7–A plus 5♥ and 3♠ replacing 7♥/7♠); follow suit strictly.", "Each trick = +1 pt, 5♥ = +5 pts, 3♠ = -3 pts (10 net pts per Deal)."),
+            quickRules = QuickRules("Reach 52 points first. From 45 on a side can only finish on its own bid.", "Everybody bids once, at least six, with or without trumps. The dealer may take the bid by matching it. Follow suit if you can.", "One point a trick, +5 for the 5 of Hearts, -3 for the 3 of Spades: ten points in each Deal. Bidders score what they take or lose their bid, both doubled in No Trump. The other side scores what it takes."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1344,7 +1345,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-sheepshead", familyId, "sheepshead", "Sheepshead (American Schafkopf)", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "FIXED", "fixedTrumpSuit" to "DIAMONDS", "mustFollowSuit" to "true", "aceTenPointOrder" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Calling / Dynamic Partners", "1 vs. Many"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("North America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Complex"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("schafkopf", "doppelkopf", "skat")),
-            quickRules = QuickRules("Pick up the 2-card Blind, bury 2 points cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!", "All 4 Queens > all 4 Jacks > all Diamonds are 14 permanent trumps!", "A=11, 10=10, K=4, Q=3, J=2 (120 total); 91+ is Schneider, winning all tricks is Schwarz."),
+            quickRules = QuickRules("Pick up the 2-card Blind, bury 2 points cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!", "All 4 Queens > all 4 Jacks > all Diamonds are 14 permanent trumps!", "The picker's side needs 61 of 120 points. Everybody else pays or gets 1, 2 for Schneider (91) and 3 for every trick; the picker wins or loses twice what the partner does. When nobody picks, the fewest points win the Deal."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1369,12 +1370,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "ulti", familyId = familyId, displayName = "Ulti (Hungarian Point-Trick)",
-            summary = "Hungary's national 32-card 3-player bidding game renowned for bold Ulti contracts—winning the final trick with the 7 of Trumps!",
+            summary = "Hungary's great three-hander: take the talon, bid ever higher contracts from Simple to Durchmars, and win the last trick with the Seven of trumps.",
             minPlayers = 3, maxPlayers = 3, recommendedPlayers = setOf(3),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-ulti", familyId, "ulti", "Ulti (Hungarian Point-Trick)", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true", "mustTrumpWhenVoid" to "true", "mustOvertrump" to "true", "aceTenPointOrder" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("1 vs. Many"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("Central/Eastern Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit", "Melding"), CatalogFacets.SESSION_LENGTH to setOf("Deep (30m+)"), CatalogFacets.COMPLEXITY to setOf("Complex"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("skat", "schnapsen", "preferans")),
-            quickRules = QuickRules("Pick up the 2-card Talon, outbid rivals on Pass, 40-100, Ulti, or Betli (Misère), and defeat the two defenders!", "Strictly follow suit and beat the highest card played; declare 20/40 Marriages on Trick 1.", "Aces & Tens = 10 pts each (+10 last trick = 90); winning the 10th trick with Trump 7 completes Ulti!"),
+            quickRules = QuickRules("Win chips by making your contracts and beating those of others.", "Pick up the two talon cards, lay two away and bid. The next player may take the talon only for a higher bid. Then follow suit, beat the best card if you can, and trump or overtrump when you cannot follow.", "Aces, Tens and the last trick count 10 each, 90 in all, a King and Queen 20 or 40 in trumps. Bids are worth from 1 for Simple to 4 for forty-hundred, 5 for Betli and 6 for Durchmars, twice as much in Hearts. Each opponent pays or is paid."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1384,7 +1385,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-358", familyId, "sergeant-major-358", "3-5-8 (Sergeant Major)", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Western Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit", "Card Passing"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("whist", "oh-hell", "president")),
-            quickRules = QuickRules("Beat your rotating seat quota (8 as Dealer, 5 as Left, 3 as Right) across 16 tricks using the 4-card Kitty!", "Dealer names trump and swaps 4 cards with the Kitty; surplus winners tax deficit losers with best cards next Deal!", "Score = tricks won minus your seat quota (+1 per surplus, -1 per shortfall)."),
+            quickRules = QuickRules("Win more tricks than your quota of 8, 5 or 3. Twelve tricks in one Deal win the match on the spot.", "Dealer names trump and swaps 4 cards with the Kitty; surplus winners tax deficit losers with best cards next Deal!", "Score = tricks won minus your seat quota (+1 per surplus, -1 per shortfall)."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1399,12 +1400,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "marjapussi", familyId = familyId, displayName = "Marjapussi (Finnish Bidding & Marriages)",
-            summary = "Finland's beloved 36-card 2v2 auction trick-taking game where trump starts unset until a player declares a 40–100 point Suit Marriage!",
+            summary = "Finland's partnership game of pairs: bid for the contract, pass three cards to your partner and back, and change trumps in mid-play by announcing King and Queen.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-marjapussi", familyId, "marjapussi", "Marjapussi (Finnish Bidding & Marriages)", DeckSystemIds.STRIPPED_36, houseRules = mapOf("trumpMode" to "NO_TRUMP", "dynamicMarriageTrump" to "true", "mustFollowSuit" to "true", "mustOvertrump" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_36), CatalogFacets.REGION to setOf("Central/Eastern Europe", "Western Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit", "Melding"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("pinochle", "schnapsen", "skat")),
-            quickRules = QuickRules("Win the bid, pass 4 cards with your partner, declare King+Queen Marriages to set trump, and make your point target!", "No trump exists until a player wins a trick and leads a Marriage (♥100, ♦80, ♣60, ♠40); strictly beat led cards when able!", "Aces = 11, Tens = 10, K=4, Q=3, J=2 (+20 last trick = 140) plus Marriage bonuses."),
+            quickRules = QuickRules("Reach 500 points before the other side does.", "Follow suit, beat the best card if you can, and trump or overtrump when you cannot follow. After winning a trick you led, you may declare a King and Queen, ask your partner for a pair, or ask for the other half of one.", "Aces and Tens 10, Kings, Queens and Jacks 5, last trick 20. Pairs: Hearts 100, Diamonds 80, Clubs 60, Spades 40. The bidders score or lose exactly their contract, the other side scores what it takes, or loses the bid if it wins no trick."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1419,12 +1420,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "whist-solo", familyId = familyId, displayName = "Solo Whist",
-            summary = "Iconic Victorian British 4-player 52-card bidding game pitting Proposal & Acceptance, Solo (5 tricks), Misère (0 tricks), and Abondance!",
+            summary = "Whist with an auction for four single players: ask for a partner, go solo, promise nothing at all or claim abundance.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-whist-solo", familyId, "whist-solo", "Solo Whist", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("1 vs. Many", "Dynamic Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Western Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("whist", "napoleon-nap", "contract-bridge")),
-            quickRules = QuickRules("Bid your boldest contract—Proposal & Acceptance (8 tricks as a pair), Solo (5), Misère (0 in No-Trump), or Abondance (9)—and fulfill it!", "Last card dealt flips for turn-up trump; follow suit strictly across 13 tricks.", "Contracts pay progressive Play-Chips stakes from each defender (or from the declarer if set)."),
+            quickRules = QuickRules("Win more chips than you lose by making your bids.", "Bid in turn: Proposal and Acceptance, Solo, Misère, Abundance, Royal Abundance, Open Misère, Declared Abundance. Follow suit if you can.", "Per opponent: Proposal and Acceptance 5, Solo 10, Misère 20, Abundance 30, Open Misère 40, Declared Abundance 60. Tricks over or under add 1 each in a Proposal and 2 each in the others."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1524,7 +1525,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-325", familyId, "teen-do-paanch", "3-2-5 (Teen Do Paanch)", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("South Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit", "Card Passing"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("sergeant-major-358", "call-break", "hokm")),
-            quickRules = QuickRules("Beat your rotating 10-trick quota (5 as Trump-Caller, 3 as Second, 2 as Dealer) and pull strong cards from deficit rivals next Deal!", "Trump-Caller names trump after seeing 5 cards; follow suit strictly across 10 tricks.", "Each surplus trick lets you pull 1 random card from a deficit player next Deal and return your weakest card!"),
+            quickRules = QuickRules("Beat your rotating 10-trick quota (5 as Trump-Caller, 3 as Second, 2 as Dealer) and pull strong cards from deficit rivals next Deal!", "Trump-Caller names trump after seeing 5 cards; follow suit strictly across 10 tricks.", "Every trick above or below your quota is a point up or down. In the next Deal you may take as many cards from the players who fell short as you were above."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1534,7 +1535,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-mendikot", familyId, "mendikot", "Mendikot (Dehla Pakad / Ten-Capture)", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("South Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("hokm", "twenty-nine", "call-break")),
-            quickRules = QuickRules("Capture 3 or 4 of the deck's four Tens ('Mendis')—or win 7+ tricks if Tens split 2–2!", "Trump starts hidden ('Band Hukum') or activates on the first off-suit discard; follow suit strictly and protect your 10s!", "3 Tens = Win (+1), all 4 Tens = Mendikot (+2), all 13 tricks = 52-Card Whitewash!"),
+            quickRules = QuickRules("Capture 3 or 4 of the deck's four Tens ('Mendis')—or win 7+ tricks if Tens split 2–2!", "The first card thrown on another suit makes trumps, or, by house rule, one player hides a trump card face down before play. Follow suit strictly and protect your 10s.", "Three Tens win the Deal for 1 point, all four are a Mendikot for 2, and all 13 tricks score 3. With two Tens each, seven tricks decide."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1579,22 +1580,22 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "thunee", familyId = familyId, displayName = "Thunee (Durban 24-Card Trick-Taking)",
-            summary = "Durban & KwaZulu-Natal's iconic 24-card (9–A) 2v2 trick-taking powerhouse with 104 deck points, 'Jodhi' Marriages, 'Royals', and 'Thunee!' sweeps!",
+            summary = "Durban's 24-card game for partners: Jacks and Nines rule, the other side calls for the right to make trumps, and a Thunee promises every trick.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-thunee", familyId, "thunee", "Thunee (Durban 24-Card Trick-Taking)", DeckSystemIds.STRIPPED_24, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_24), CatalogFacets.REGION to setOf("Africa", "South Asia"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit", "Melding"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("twenty-nine", "klawerjas-sa", "belote")),
-            quickRules = QuickRules("Reach 12 Balls first by making high Bids, declaring 20/40 Jodhis (K+Q), or winning all 6 tricks solo on a bold 'Thunee!' call (worth 4 Balls!)!", "24 cards (J=30, 9=20, A=11, 10=10, K=3, Q=2; 104 pts + 10 last trick); call trump off 4 cards, then deal final 2 cards!", "Winning a standard count scores 1–2 Balls; a made 'Thunee' (all 6 tricks!) scores 4 Balls toward 12!"),
+            quickRules = QuickRules("Be the first side to win 12 balls.", "Call points to take over trumps, which are chosen from the first four cards. The last two cards follow. Follow suit; if you cannot, you may not play a trump lower than one already there unless nothing else is left.", "Jack 30, 9 20, Ace 11, 10 10, King 3, Queen 2, last trick 10. The side without trumps needs 105 with its Jodhis and the call. A Deal is worth 1 ball, or 2 against a call; Thunee 4, a failed Double or Khanak costs 4."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
             id = "konkian-ghana-spar", familyId = familyId, displayName = "Spa / Spar (West African 5-Trick)",
-            summary = "Ghana & West Africa's electrifying 32-card no-trump 5-trick street classic where ONLY winning the final trick scores—and winning with a 6 scores triple!",
+            summary = "West African five-trick game in which only the last trick counts, and winning it with a Six or Seven pays more.",
             minPlayers = 2, maxPlayers = 6, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-spar", familyId, "konkian-ghana-spar", "Spa / Spar (West African 5-Trick)", DeckSystemIds.STRIPPED_32, houseRules = mapOf("trumpMode" to "NO_TRUMP", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("Africa"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bluffing"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size", "One-Handed Friendly"), CatalogFacets.RELATED_GAMES to setOf("sueca", "whist", "napoleon-nap")),
-            quickRules = QuickRules("Control the lead into Trick 5 and win the FINAL trick—scoring 1 pt (normal), 2 pts (with a 7), or 3 pts (with a 6)!", "No trumps at all! Deal 5 cards each (6–K, Aces removed in traditional Spa); ONLY cards of the led suit can win a trick!", "Only the 5th-trick winner scores (+1 standard, +2 with a 7, +3 with a 6—or double-6 'Dry' sweep!); first to 10 wins!"),
+            quickRules = QuickRules("Reach 10 points by winning the last trick of a Deal.", "Follow suit if you can. There are no trumps, so only the suit led can win. The winner of each trick leads to the next.", "Winning the last trick scores 1 point, with a 7 it is 2 and with a 6 it is 3. Winning several tricks in a row with such cards at the end adds them up."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1604,17 +1605,17 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-estimation", familyId, "estimation-egypt", "Estimation (Egyptian Bidding Whist)", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true", "scoringMode" to "EXACT_BID_OH_HELL")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Middle East", "Africa"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Deep (30m+)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("tarneeb", "oh-hell", "spades")),
-            quickRules = QuickRules("Win the trump auction (4+ tricks or Sans/No-Trump), hit your exact trick bid across 18 Deals, and outscore every opponent!", "Highest bidder names Trump; others bid exact tricks (total bids CANNOT equal 13, forcing Over or Under pressure!).", "Exact bid = 10 + bid (+bonus for Dash=0 tricks: +23 to +33!); missing costs negative points!"),
+            quickRules = QuickRules("Win the trump auction (4+ tricks or Sans/No-Trump), hit your exact trick bid across 18 Deals, and outscore every opponent!", "Highest bidder names Trump; others bid exact tricks (total bids CANNOT equal 13, forcing Over or Under pressure!).", "Your bid counts when you hit it, and the caller, anyone level with the caller and the last bidder at risk get 10 to 40 on top. A miss costs the difference and a fine. Dash is worth 23 to 33 either way, bids of eight or more count double."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
             id = "kout-bo-6", familyId = familyId, displayName = "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-            summary = "Kuwait & the Arabian Gulf's iconic 6-player 3v3 48-card trick-taking game with bold 5–9 trick auctions, 'Kout' 8-trick sweeps, and rich team signals!",
+            summary = "Kuwait's national game for six in two teams: bid five to nine tricks, name trumps and mind the two Jokers.",
             minPlayers = 6, maxPlayers = 6, recommendedPlayers = setOf(6),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-kout-bo-6", familyId, "kout-bo-6", "Kout Bo 6 (Kuwaiti 6-Player 3v3)", DeckSystemIds.LATIN_48, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.LATIN_48), CatalogFacets.REGION to setOf("Middle East"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("tarneeb", "baloot", "hokm")),
-            quickRules = QuickRules("Coordinate across your 3-player team to bid 5–9 tricks (or 'Kout' = all 8 tricks!), make contract, and win 32 points first!", "48 cards (2s removed) dealt 8 each to 6 alternating teammates; auction winner names Trump and leads Trick 1!", "Making your bid scores your bid (5–9 pts, Kout = 16–32 pts); failing awards double points to the rival trio!"),
+            quickRules = QuickRules("Reach 101 points with your team of three.", "Bid higher than the last player or pass. The winner names trumps and is alone in charge of the contract. Follow suit if you can; a Joker may be played at any time.", "A made bid scores the tricks your team won, or 36 for Bawan, all nine. A failed bid gives the others twice the bid, or 5 when the last player was forced to take it."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1629,12 +1630,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "batak-turkish", familyId = familyId, displayName = "Batak (Turkish Spades Bidding)",
-            summary = "Turkey's immensely popular 52-card 4-player bidding trick-taking classic featuring mandatory over-playing and dramatic 'Batmak' (Sinking) sets!",
+            summary = "Turkey's four-player auction game: win the bid, choose trumps, always play higher if you can and never sink.",
             minPlayers = 4, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-batak", familyId, "batak-turkish", "Batak (Turkish Spades Bidding)", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "FIXED", "mustFollowSuit" to "true", "mustOvertrump" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All", "Fixed Partnerships"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Middle East", "Mediterranean"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Bidding", "Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Medium (15-30m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("spades", "tarneeb", "call-break")),
-            quickRules = QuickRules("Outbid rivals (5–13 tricks) to name Trump, fulfill your bid without 'Sinking' (-10× bid!), and top the 11-Deal scoreboard!", "You MUST beat the highest card of the led suit if able (and must trump/overtrump when void); trump cannot be led until broken!", "Making bid = +10× tricks won; failing ('Batmak') = -10× bid! Defenders score +10 per trick (or -30 if taking 0 tricks!)."),
+            quickRules = QuickRules("Have the most points after eleven Deals.", "Bid from five tricks up or pass. The winner names trumps. You must beat the best card of the suit led if you can, trump when you cannot follow, and overtrump. Trumps may not be led before one has been played.", "The bidder scores the bid when it is made and loses it when it fails. The others score a point for each trick, but a player without any trick loses the amount of the bid."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1774,7 +1775,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-linger-longer", familyId, "linger-longer", "Linger Longer", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "TURNED_UP", "mustFollowSuit" to "true", "winnerDrawsFromStock" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("North America", "Global"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10m)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("rolling-stone", "go-boom", "whist")),
-            quickRules = QuickRules("Outlast every other player by winning tricks to replenish your Hand—running out of cards eliminates you!", "Deal N cards each (matching player count) and flash the dealer's last card as Trump; every trick winner draws 1 card from the Stock!", "Players drop out the moment their Hand hits 0 cards; the last survivor holding cards wins the Deal!"),
+            quickRules = QuickRules("Outlast every other player by winning tricks to replenish your Hand—running out of cards eliminates you!", "Deal N cards each (matching player count) and flash the dealer's last card as Trump; every trick winner draws 1 card from the Stock!", "The last player with cards wins the Deal and scores one point for each card still in hand."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1809,12 +1810,12 @@ object TrickTakingFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "buck-euchre", familyId = familyId, displayName = "Buck Euchre / Dirty Clubs",
-            summary = "Midwest America's cutthroat 24-card solo Euchre countdown from 15 points—after Trump is named, every rival must Stay In or Drop Out, risking a +5 Buck if tricked!",
+            summary = "Every player for themselves in Euchre: stay in and win a trick, or drop out before the cards are played.",
             minPlayers = 3, maxPlayers = 4, recommendedPlayers = setOf(4),
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-buck-euchre", familyId, "buck-euchre", "Buck Euchre / Dirty Clubs", DeckSystemIds.STRIPPED_24, houseRules = mapOf("trumpMode" to "TURNED_UP", "mustFollowSuit" to "true", "bowersEnabled" to "true", "dirtyClubsForcedStay" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_24), CatalogFacets.REGION to setOf("North America"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit", "Push-Your-Luck"), CatalogFacets.SESSION_LENGTH to setOf("Short (10–20 min)"), CatalogFacets.COMPLEXITY to setOf("Medium"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size"), CatalogFacets.RELATED_GAMES to setOf("euchre", "pepper-bid-euchre", "booray-bourre")),
-            quickRules = QuickRules("Count down from 15 (or 25) points to ZERO first by winning tricks—while avoiding getting 'Bucked' (+5 penalty points) for taking 0 tricks!", "Right & Left Bowers rule Trump; if Clubs turns up ('Dirty Clubs!'), NOBODY may drop out! Otherwise rivals may Fold before Trick 1!", "Each trick subtracts 1 point from your score; taking 0 tricks (or maker failing 3 tricks) adds +5 penalty points! Sweeping all 5 wins instantly!"),
+            quickRules = QuickRules("Reach 25 points first, or win all five tricks against at least one other player.", "Order up the turned card or name another suit. The others then stay in or drop out. Follow suit; the Jack of trumps and the other Jack of its colour are the highest trumps.", "Whoever plays scores a point a trick. The maker without three tricks, or anyone else without a single one, is bucked and loses 5."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1834,7 +1835,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-cucumber", familyId, "cucumber-agurk", "Cucumber / Agurk (Nordic Last-Trick Avoidance)", DeckSystemIds.FRENCH_52, houseRules = mapOf("trumpMode" to "NO_TRUMP", "mustFollowSuit" to "false", "avoidLastTrick" to "true", "cardsPerSeat" to "7")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Western Europe", "Central/Eastern Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Hand Management"), CatalogFacets.SESSION_LENGTH to setOf("Short (10–20 min)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Balanced"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes", "Small Hand Size", "Color-Independent"), CatalogFacets.RELATED_GAMES to setOf("toepen", "hearts", "knockout-whist")),
-            quickRules = QuickRules("Stay at or under 21 penalty points by dodging the 7th and FINAL trick—hitting 22+ earns a 'Cucumber' elimination!", "Suits don't matter (2 low → A high)! On each trick either play a card ≥ the current highest card OR play your single LOWEST card; highest (or last tied) leads next!", "Whoever takes Trick 7 scores its card rank as penalty (2–10=face, J=11, Q=12, K=13, A=14—or exactly 21 resets to 0 in classic Danish rules!)."),
+            quickRules = QuickRules("Stay under 21 penalty points by not winning the seventh and last trick. The first time you reach 21 you get a cucumber and a second chance, the second time you are out.", "Suits don't matter (2 low → A high)! On each trick either play a card ≥ the current highest card OR play your single LOWEST card; highest (or last tied) leads next!", "The winner of the last trick adds the rank of the winning card, 2 to 14. Anyone who matched that card takes the same number off. With 21 or more you drop back to the highest score still in play, once."),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1854,7 +1855,7 @@ object TrickTakingFamily : GameFamilyEngine {
             playTempo = PlayTempo.TURN_BASED, supportedPlayModes = turnBasedModes,
             defaultRuleset = Ruleset("preset-polish-bezique", familyId, "polish-bezique", "Polish Bézique (Capture-to-Meld)", DeckSystemIds.STRIPPED_32, deckCopiesOverride = 2, houseRules = mapOf("trumpMode" to "TURNED_UP", "mustFollowSuit" to "false", "aceTenPointOrder" to "true", "cardsPerSeat" to "8", "meldFromCapturedTricksOnly" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.STRIPPED_32), CatalogFacets.REGION to setOf("Central/Eastern Europe", "Western Europe"), CatalogFacets.TEMPO to setOf("Turn-Based"), CatalogFacets.MECHANICS to setOf("Trump Suit", "Melding"), CatalogFacets.SESSION_LENGTH to setOf("Medium (20–30 min)"), CatalogFacets.COMPLEXITY to setOf("Complex"), CatalogFacets.SKILL_LUCK to setOf("High Strategy"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("No Fast Reflexes"), CatalogFacets.RELATED_GAMES to setOf("bezique", "rubicon-bezique", "pinochle")),
-            quickRules = QuickRules("Outscore your rival to 1,000+ points by capturing matching meld cards directly into your open trick pile—and starving your opponent of key Queens & Jacks!", "Play 2-deck Bézique (A-10-K-Q-J-9-8-7), leaving won tricks face-up; after winning a trick you may declare up to 2 melds using the 2 newly captured cards plus earlier captures—even after the Stock closes!", "Double Bézique = 500, Royal Sequence = 250, 4 Aces = 100, 4 Kings = 80, 4 Queens = 60, Bézique = 40, Brisques (A/10) = 10!"),
+            quickRules = QuickRules("Be first to 2,000 points by winning the cards you need for your melds.", "Play 2-deck Bézique (A-10-K-Q-J-9-8-7), leaving won tricks face-up; after winning a trick you may declare up to 2 melds using the 2 newly captured cards plus earlier captures—even after the Stock closes!", "Double Bézique = 500, Royal Sequence = 250, 4 Aces = 100, 4 Kings = 80, 4 Queens = 60, Bézique = 40, Brisques (A/10) = 10!"),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         PresetMetadata(
@@ -1928,5 +1929,5 @@ object TrickTakingFamily : GameFamilyEngine {
             quickRules = QuickRules("Cross 1,000 points first by winning the 3-card Prykup auction, declaring trump-switching Marriages, and conquering Lviv's strict 900-point Barrel!", "24-card pack (9–A): deal 7 each + 3 face-down Prykup. Bid from 100 upward; winner absorbs the Prykup, gifts 1 card to each rival, and leads tricks—leading K or Q of a Marriage switches Trump live!", "A=11, 10=10, K=4, Q=3, J=2 (120 pts) + Marriages (♥=100, ♦=80, ♣=60, ♠=40). At 900+ ('On the Barrel'), players may stay indefinitely, CANNOT score Marriages, and must make 100+ raw card points to finish past 1,000!"),
             houseRuleSpecs = familyHouseRuleSpecs
         )
-    )
+    ).map { it.withOwnRules() }
 }

@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.GameFamilyEngine
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.games.withOwnRules
 import com.cardgames.core.model.*
 import kotlin.random.Random
 
@@ -561,7 +562,9 @@ object PokerVyingEngine {
             )
         }
 
-        val sbSeat = orderedSeats[(orderedSeats.indexOf(dealerSeatIndex).coerceAtLeast(0) + 1) % orderedSeats.size]
+        // Heads-up the dealer posts the small blind and speaks first before the flop.
+        val sbOffset = if (orderedSeats.size == 2 && !isStud) 0 else 1
+        val sbSeat = orderedSeats[(orderedSeats.indexOf(dealerSeatIndex).coerceAtLeast(0) + sbOffset) % orderedSeats.size]
         val bbSeat = orderedSeats[(orderedSeats.indexOf(sbSeat) + 1) % orderedSeats.size]
         var curBet = 0L
 
@@ -582,8 +585,11 @@ object PokerVyingEngine {
         if (isStud && !hasExplicitBlinds) {
             // Stud bring-in: lowest door card posts bring-in (or highest for Razz)
             val isLowball = ruleset.stringRule("rankingSystem", "").contains("LOWBALL")
+            // The Ace is low in Razz; between equal ranks clubs are lowest, then diamonds, hearts and spades.
             val bringInSeat = orderedSeats.minByOrNull { s ->
-                val door = seatStates.getValue(s).upCards.firstOrNull()?.rank ?: 0
+                val card = seatStates.getValue(s).upCards.firstOrNull()
+                val rank = card?.rank?.let { if (isLowball && it == 14) 1 else it } ?: 0
+                val door = rank * 4 + listOf("CLUBS", "DIAMONDS", "HEARTS", "SPADES").indexOf(card?.suit).coerceAtLeast(0)
                 if (isLowball) -door else door
             } ?: sbSeat
             val bringInAmount = if (customStartingBet != null) {
@@ -593,7 +599,8 @@ object PokerVyingEngine {
             }
             postBlind(bringInSeat, bringInAmount)
             firstToAct = orderedSeats[(orderedSeats.indexOf(bringInSeat) + 1) % orderedSeats.size]
-            minRaise = customStartingBet ?: maxOf(bringInAmount * 2, 4L)
+            // The first raise completes the bring-in to a full bet.
+            minRaise = maxOf(effectiveStartingBet(ruleset) - bringInAmount, 1L)
         } else {
             if (smallBlind > 0) postBlind(sbSeat, smallBlind)
             if (bigBlind > 0) postBlind(bbSeat, bigBlind)
@@ -642,6 +649,18 @@ object PokerVyingEngine {
         } else {
             ruleset.intRule("bigBlind", 10).toLong().coerceAtLeast(1L)
         }
+    }
+
+    /**
+     * What a bet has to be worth on [streetIndex]: the big blind (or the stud bet), doubled on the later streets
+     * of Fixed-Limit games.
+     */
+    fun streetBet(ruleset: Ruleset, streetIndex: Int): Long {
+        val small = effectiveStartingBet(ruleset)
+        if (ruleset.stringRule("bettingLimit", BettingLimit.NO_LIMIT.name) != BettingLimit.FIXED_LIMIT.name) return small
+        val singleDraw = isDrawPokerRuleset(ruleset) &&
+            ruleset.intRule("drawRounds", if (ruleset.presetId == "badugi" || ruleset.presetId.contains("triple-draw")) 3 else 1) == 1
+        return if (streetIndex >= (if (singleDraw) 1 else 2)) small * 2L else small
     }
 
     fun maxRaisesPerStreet(ruleset: Ruleset): Int {
@@ -759,7 +778,7 @@ object PokerVyingEngine {
                     if (newCommit > currentBet) {
                         val raiseDelta = newCommit - currentBet
                         if (raiseDelta >= minRaise || currentBet == 0L) {
-                            minRaise = maxOf(minRaise, raiseDelta)
+                            minRaise = if (limit == BettingLimit.FIXED_LIMIT) streetBet(state.ruleset, state.streetIndex) else maxOf(minRaise, raiseDelta)
                             acted = setOf(seatIndex)
                             raisesThisStreet += 1
                         }
@@ -789,7 +808,7 @@ object PokerVyingEngine {
                     val raiseDelta = newCommit - currentBet
                     // Short all-in below minRaise does NOT re-open betting for already-acted players
                     if (raiseDelta >= minRaise || currentBet == 0L) {
-                        minRaise = maxOf(minRaise, raiseDelta)
+                        minRaise = if (limit == BettingLimit.FIXED_LIMIT) streetBet(state.ruleset, state.streetIndex) else maxOf(minRaise, raiseDelta)
                         acted = setOf(seatIndex)
                         raisesThisStreet += 1
                     }
@@ -904,6 +923,7 @@ object PokerVyingEngine {
             drawsRemaining = nextDrawsRemaining,
             streetIndex = state.streetIndex + 1,
             currentBet = 0L,
+            minRaise = streetBet(state.ruleset, state.streetIndex + 1),
             actedSeatsThisStreet = emptySet(),
             raisesThisStreet = 0,
             activeSeatIndex = firstAfterDealer ?: state.activeSeatIndex
@@ -933,10 +953,11 @@ object PokerVyingEngine {
         // Stud poker progression (5-Card Stud, 7-Card Stud, 7-Card Stud Hi-Lo, Razz — Issue #41)
         if (isStudRuleset(state.ruleset)) {
             val targetUp = state.ruleset.intRule("upCardsPerSeat", 4)
+            val lowStud = state.ruleset.stringRule("rankingSystem", "").contains("LOWBALL")
             val targetHole = state.ruleset.intRule("holeCardsPerSeat", 1)
             val activeUnfolded = state.seats.values.filter { !it.folded }
             val needMoreUp = activeUnfolded.any { it.upCards.size < targetUp }
-            val needFinalHole = !needMoreUp && activeUnfolded.any { it.holeCards.size < targetHole }
+            val needFinalHole = !needMoreUp && state.communityCards.isEmpty() && activeUnfolded.any { it.holeCards.size < targetHole }
             if (!needMoreUp && !needFinalHole) {
                 return state.copy(dealComplete = true, raisesThisStreet = 0)
             }
@@ -951,6 +972,25 @@ object PokerVyingEngine {
             // showdown with equal card counts instead of settling some seats a card short.
             val seatsNeedingCard = activeUnfolded.count {
                 (needMoreUp && it.upCards.size < targetUp) || (needFinalHole && it.holeCards.size < targetHole)
+            }
+            if (deck.size < seatsNeedingCard && needFinalHole && deck.isNotEmpty()) {
+                // Too few cards for a last one each: a single card goes face up in the middle for everybody.
+                val reset = state.seats.mapValues { (_, s) -> s.copy(committedThisStreet = 0L) }
+                val canBet = reset.values.filter { !it.folded && !it.allIn }
+                val shared = state.copy(
+                    seats = reset,
+                    communityCards = listOf(deck.first()),
+                    remainingDeck = deck.drop(1),
+                    streetIndex = state.streetIndex + 1,
+                    currentBet = 0L,
+                    minRaise = streetBet(state.ruleset, state.streetIndex + 1),
+                    actedSeatsThisStreet = emptySet(),
+                    raisesThisStreet = 0,
+                    activeSeatIndex = canBet.maxWithOrNull { a, b ->
+                        compareLex(studBoardOrderKey(a.upCards, lowStud), studBoardOrderKey(b.upCards, lowStud))
+                    }?.seatIndex ?: state.activeSeatIndex
+                )
+                return if (canBet.size <= 1) shared.copy(dealComplete = true) else shared
             }
             if (deck.size < seatsNeedingCard) {
                 return state.copy(
@@ -989,6 +1029,7 @@ object PokerVyingEngine {
                 remainingDeck = deck,
                 streetIndex = state.streetIndex + 1,
                 currentBet = 0L,
+                minRaise = streetBet(state.ruleset, state.streetIndex + 1),
                 actedSeatsThisStreet = emptySet(),
                 raisesThisStreet = 0,
                 activeSeatIndex = firstActive ?: state.activeSeatIndex,
@@ -1036,6 +1077,7 @@ object PokerVyingEngine {
             remainingDeck = deck.drop(burn + drawCount),
             streetIndex = state.streetIndex + 1,
             currentBet = 0L,
+            minRaise = streetBet(state.ruleset, state.streetIndex + 1),
             actedSeatsThisStreet = emptySet(),
             raisesThisStreet = 0,
             activeSeatIndex = firstActive ?: state.activeSeatIndex,
@@ -1702,7 +1744,7 @@ object PokerVyingFamily : GameFamilyEngine {
             houseRules = mapOf("holeCardsPerSeat" to "3", "communitySchedule" to "", "svaraSplitTie" to "true", "ante" to "5"),
             objective = "Hold the highest same-suit point total (or three-of-a-kind) and win the Play-Chips pot!",
             turnFlow = "Ante in; raise blind ('in the dark') or seen around the table until Showdown (ties trigger a Svara showdown!).",
-            scoring = "A=11, K/Q/J/10=10, 6–9=face; best single-suit sum (up to 31), two Aces=22, triple Aces=33!",
+            scoring = "Ace 11, court cards and Tens 10, the rest at face value, added up in one suit; two Aces 22 and three Aces 33. Level hands go on to a Svara, which players who had folded may buy into.",
             related = setOf("teen-patti", "schwimmen-blitz")
         ),
         pokerPreset(
@@ -1805,7 +1847,7 @@ object PokerVyingFamily : GameFamilyEngine {
             houseRules = mapOf("holeCardsPerSeat" to "1", "ante" to "5", "alternatingMatchDeal" to "true"),
             objective = "Predict whether the matching rank of the center 'Joker' card will land on the Andar (Inside) or Bahar (Outside) pile first!",
             turnFlow = "Flip 1 center card face-up, place Play-Chips wagers on Andar or Bahar, then deal alternating left and right until a matching rank lands!",
-            scoring = "Correct side wins 1:1 (or 0.9:1 on first-card side); rounds resolve in seconds with crisp group suspense!",
+            scoring = "The winning side pays even money, or nine tenths if it was dealt to first. A black middle card starts with Andar, a red one with Bahar.",
             related = setOf("red-dog-acey-deucey", "in-between-yablon", "teen-patti")
         ),
         pokerPreset(
@@ -1909,5 +1951,5 @@ object PokerVyingFamily : GameFamilyEngine {
             scoring = "Two Aces ('Zolote Ochko') wins immediately over everything! Otherwise closest total ≤ 21 beats the Banker (Banker wins ties in classic rules, or push); busting over 21 forfeits your stake!",
             related = setOf("blackjack", "baccarat-punto-banco", "seka-three-card")
         )
-    )
+    ).map { it.withOwnRules() }
 }

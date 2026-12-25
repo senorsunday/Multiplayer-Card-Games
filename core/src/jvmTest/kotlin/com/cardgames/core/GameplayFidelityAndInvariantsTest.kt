@@ -117,7 +117,7 @@ class GameplayFidelityAndInvariantsTest {
     @Test
     fun aceTenRankingMustOvertrumpOnTrumpLeadAndTarotExcuseWorkAuthentically() {
         // Non-Latin Ace-Ten ranking: Ace (14) > 10 > King (13) > Queen (12) > Jack (11)
-        val skatRules = registry.getPreset("skat")!!.defaultRuleset
+        val skatRules = familyEngineRules(registry.getPreset("skat")!!)
         val pAce = TrickTakingEngine.cardPower(card("HEARTS", 14), "HEARTS", null, skatRules)
         val pTen = TrickTakingEngine.cardPower(card("HEARTS", 10), "HEARTS", null, skatRules)
         val pKing = TrickTakingEngine.cardPower(card("HEARTS", 13), "HEARTS", null, skatRules)
@@ -127,7 +127,7 @@ class GameplayFidelityAndInvariantsTest {
         assertTrue("King must beat 9 in Ace-Ten", pKing > pNine)
 
         // Must overtrump even when trump itself is led
-        val beloteRules = registry.getPreset("belote")!!.defaultRuleset
+        val beloteRules = familyEngineRules(registry.getPreset("belote")!!)
             .withHouseRule("mustOvertrump", "true")
             .withHouseRule("mustFollowSuit", "true")
         val ledTrump = card("SPADES", 13, id = 1)
@@ -194,7 +194,7 @@ class GameplayFidelityAndInvariantsTest {
 
     @Test
     fun heartsTrickOneAndDynamicShootTheMoonEnforced() {
-        val heartsRules = registry.getPreset("hearts")!!.defaultRuleset
+        val heartsRules = familyEngineRules(registry.getPreset("hearts")!!)
         val twoClubs = card("CLUBS", 2, id = 1)
         val aceClubs = card("CLUBS", 14, id = 2)
         val heartTen = card("HEARTS", 10, id = 3)
@@ -435,11 +435,12 @@ class GameplayFidelityAndInvariantsTest {
         val afterSurr = BlackjackTableSubEngine.surrender(surrDeal, 0)
         assertEquals("Surrender forfeits exactly half wager (-10)", -10L, BlackjackTableSubEngine.settleNetDeltas(afterSurr)[0])
 
-        val bjCtrl = TableMatchController("bj-surr", bjPreset, standS17, PlayMode.SOLO_AI, seats(1, 1, 500L), Random(12))
-        if (!bjCtrl.isDealComplete()) {
-            assertTrue("BJ_SURRENDER button must appear when surrenderEnabled=true", bjCtrl.snapshot().actionButtons.any { it.id == "BJ_SURRENDER" })
-            assertTrue(bjCtrl.triggerAction(0, "BJ_SURRENDER"))
-            assertTrue("Surrendering single seat completes Blackjack deal", bjCtrl.isDealComplete())
+        val bjCtrl = TableMatchController("bj-surr", bjPreset, standS17, PlayMode.SOLO_AI, seats(2, 2, 500L), Random(12))
+        assertFalse("Surrender comes after the cards", bjCtrl.snapshot(defaultViewerSeat = 1).actionButtons.any { it.id == "SURRENDER" })
+        for (seat in listOf(1, 0)) assertTrue(bjCtrl.triggerAction(seat, "STAKE:10"))
+        bjCtrl.snapshot().activeSeatIndex.let { seat ->
+            assertTrue(bjCtrl.snapshot(defaultViewerSeat = seat, forceViewerSeat = true).actionButtons.any { it.id == "SURRENDER" })
+            assertTrue(bjCtrl.triggerAction(seat, "SURRENDER"))
         }
 
         // Truco: alternating el quiero ownership + Envido No Quiero (+1) + Envido tie goes to manoSeat
@@ -555,11 +556,11 @@ class GameplayFidelityAndInvariantsTest {
     @Test
     fun sheddingColorShiftWhotSevenSwapJumpInBigTwoAndDurakWorkEndToEnd() {
         // Color Shift 8 is NOT wild; Whot! WILD_SYMBOL IS wild & 8 is NOT wild
-        val colorShift = registry.getPreset("color-shift")!!.defaultRuleset
+        val colorShift = familyEngineRules(registry.getPreset("color-shift")!!)
         val csEight = card("CRIMSON", 8, 1, deckId = DeckSystemIds.FOUR_COLOR_ACTION_108)
         assertFalse("Color Shift 8 must NOT be treated as wild", SheddingClimbingEngine.isWildMatchingCard(csEight, colorShift))
 
-        val whotRules = registry.getPreset("west-african-shapes")!!.defaultRuleset
+        val whotRules = familyEngineRules(registry.getPreset("west-african-shapes")!!)
         val whotWild = card("WILD_SYMBOL", 20, 2, deckId = DeckSystemIds.FIVE_SYMBOL_54, attrs = mapOf("wild" to "true", "action" to "WILD_SYMBOL"))
         val whotEight = card("CIRCLES", 8, 3, deckId = DeckSystemIds.FIVE_SYMBOL_54, attrs = mapOf("action" to "SUSPENSION"))
         val whotFive = card("CIRCLES", 5, 4, deckId = DeckSystemIds.FIVE_SYMBOL_54, attrs = mapOf("action" to "PICK_THREE"))
@@ -592,7 +593,7 @@ class GameplayFidelityAndInvariantsTest {
         assertEquals("General Market makes Seat 2 draw 1 card", 2, afterGenMarket.hands.getValue(2).size)
 
         // Big Two 5-card hierarchy: STRAIGHT_FLUSH > FOUR_PLUS_ONE > FULL_HOUSE > FLUSH > STRAIGHT
-        val bigTwo = registry.getPreset("big-two")!!.defaultRuleset
+        val bigTwo = familyEngineRules(registry.getPreset("big-two")!!)
         val straight = SheddingClimbingEngine.classifyCombo(
             listOf(card("DIAMONDS", 3, 21), card("CLUBS", 4, 22), card("HEARTS", 5, 23), card("SPADES", 6, 24), card("DIAMONDS", 7, 25)),
             bigTwo, false
@@ -629,7 +630,7 @@ class GameplayFidelityAndInvariantsTest {
         val bigTwoPreset = registry.getPreset("big-two")!!
         val btCtrl = TableMatchController("bt-3d", bigTwoPreset, bigTwo, PlayMode.SOLO_AI, seats(4, 4, 0L), Random(17))
         val btActive = btCtrl.snapshot().activeSeatIndex
-        val btSnap = btCtrl.snapshot(defaultViewerSeat = btActive)
+        val btSnap = btCtrl.snapshot(defaultViewerSeat = btActive, forceViewerSeat = true)
         val nonThreeDiamonds = btSnap.handCards.first { !(it.suit == "DIAMONDS" && it.rank == 3) }
         val threeDiamonds = btSnap.handCards.first { it.suit == "DIAMONDS" && it.rank == 3 }
         assertFalse("Big Two Turn 1 must reject opening play without 3♦", btCtrl.playSelectedCards(btActive, listOf(nonThreeDiamonds)))
@@ -638,7 +639,7 @@ class GameplayFidelityAndInvariantsTest {
         // Durak full playthrough through TableMatchController uses real Durak attack/defend engine
         val durakPreset = registry.getPreset("durak")!!
         val durakCtrl = TableMatchController("durak-e2e", durakPreset, durakPreset.defaultRuleset, PlayMode.SOLO_AI, seats(2, 0, 0L), Random(88))
-        assertTrue("Durak must launch into Durak engine banner", durakCtrl.snapshot().statusBanner.contains("Durak • Trump:"))
+        assertNotNull("Durak turns up a trump", durakCtrl.snapshot().activeTrumpSuit)
         var guard = 0
         while (!durakCtrl.isDealComplete() && guard++ < 500) {
             assertTrue(durakCtrl.stepAiTurnIfNeeded())
@@ -868,38 +869,34 @@ class GameplayFidelityAndInvariantsTest {
         val nnRules = registry.getPreset("ninety-nine")!!.defaultRuleset
         assertEquals("Ninety-Nine -10 must clamp at 0", 0, LayoutAddingEngine.nextNinetyNineTotal(5, card("SPADES", 10, 1), nnRules))
 
-        // Barbu Compendium: per-contract scoring (trumps = +5/trick) + pairwise doubling synced to TableMatchController
+        // Barbu: 13 tricks at trumps are worth 5 each, and doubling only moves points between two Players.
         val barbuPreset = registry.getPreset("barbu")!!
         fun playBarbuTrumps(doubled: Boolean): Map<Int, Int> {
-            val barbuCtrl = TableMatchController("barbu-e2e", barbuPreset, barbuPreset.defaultRuleset, PlayMode.SOLO_AI, seats(4, 1, 0L), Random(55))
-            assertTrue("Dealer Seat 0 selects Trumps contract", barbuCtrl.triggerAction(0, "CONTRACT_trumps"))
-            assertTrue("Trumps contract must announce SPADES trump", barbuCtrl.snapshot().statusBanner.contains("Trump: SPADES"))
-            // Seat 1 doubles Dealer Seat 0 before Trick 1 completes
-            if (doubled) assertTrue("Seat 1 doubles Dealer Seat 0", barbuCtrl.triggerAction(1, "DOUBLE_DEALER"))
-            // Finish deal with Seat 0 playing legal card & AI stepping
-            var gBarbu = 0
-            while (!barbuCtrl.isDealComplete() && gBarbu++ < 100) {
-                val s = barbuCtrl.snapshot()
-                if (s.activeSeatIndex == 0) {
-                    val c = s.handCards.first { it.id in s.legalCardIds }
-                    assertTrue(barbuCtrl.playSelectedCards(0, listOf(c)))
-                } else {
-                    assertTrue(barbuCtrl.stepAiTurnIfNeeded())
-                }
+            val barbuCtrl = TableMatchController("barbu-e2e", barbuPreset, barbuPreset.defaultRuleset, PlayMode.SOLO_AI, seats(4, 4, 0L), Random(55))
+            var doubles = 0
+            var guard = 0
+            while (!barbuCtrl.isDealComplete() && guard++ < 100) {
+                val seat = barbuCtrl.snapshot().activeSeatIndex
+                val s = barbuCtrl.snapshot(defaultViewerSeat = seat, forceViewerSeat = true)
+                val act = s.actionButtons.firstOrNull { it.label == "Trumps" || it.id.startsWith("TRUMP") }?.id
+                    ?: s.actionButtons.firstOrNull { doubled && doubles == 0 && it.id == "DOUBLE:1" }?.id?.also { doubles++ }
+                    ?: s.actionButtons.firstOrNull { it.id == "DOUBLE:" }?.id
+                if (act != null) assertTrue(barbuCtrl.triggerAction(seat, act))
+                else assertTrue(barbuCtrl.playSelectedCards(seat, listOf(s.handCards.first { it.id in s.legalCardIds })))
             }
             assertTrue("Barbu Trumps deal must complete", barbuCtrl.isDealComplete())
+            assertEquals(if (doubled) 1 else 0, doubles)
             return barbuCtrl.snapshot().cumulativeScores
         }
         val baseScores = playBarbuTrumps(doubled = false)
         val endScores = playBarbuTrumps(doubled = true)
-        val b0 = baseScores.getValue(0)
         val b1 = baseScores.getValue(1)
-        assertNotEquals("Fixture needs unequal base scores for Seats 0 and 1", b0, b1)
-        // The double transfers the Seat 1 - Seat 0 difference once more between exactly those two seats.
-        assertEquals("Doubler Seat 1 gains the difference", b1 + (b1 - b0), endScores[1])
-        assertEquals("Doubled Seat 0 pays the difference", b0 - (b1 - b0), endScores[0])
-        assertEquals("Seats 2 and 3 are unaffected by the double", baseScores[2], endScores[2])
-        assertEquals("Seats 2 and 3 are unaffected by the double", baseScores[3], endScores[3])
+        val b2 = baseScores.getValue(2)
+        assertNotEquals("Fixture needs unequal base scores for the doubler and the declarer", b1, b2)
+        assertEquals("The doubler, Seat 2, gains the difference", b2 + (b2 - b1), endScores[2])
+        assertEquals("The declarer, Seat 1, pays it", b1 - (b2 - b1), endScores[1])
+        assertEquals(baseScores[0], endScores[0])
+        assertEquals(baseScores[3], endScores[3])
         // Base Trumps sum across 13 tricks = 13 * 5 = 65; the pairwise double is zero-sum, so the total is STILL 65!
         assertEquals("Barbu Trumps total points across 4 seats must equal 65 (13 tricks × 5 pts)", 65, endScores.values.sum())
     }

@@ -515,6 +515,7 @@ object TableMessageProtobufCodec {
             }
         }
         message.compendiumState?.let { writeCompendiumState(15, it) }
+        writeString(16, message.gameCarry)
     }
 
     private fun ProtoWriter.writeHostMigration(message: TableMessage.HostMigration) {
@@ -1204,6 +1205,7 @@ object TableMessageProtobufCodec {
         val bags = linkedMapOf<Int, Int>()
         val loans = LoanReader()
         val dealStartScores = linkedMapOf<Int, Int>()
+        var gameCarry = ""
         var compendiumState: CompendiumRestoreState? = null
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1334,6 +1336,7 @@ object TableMessageProtobufCodec {
                     if (dealStartScores.size < MAX_PROTO_SEATS || dealStartScores.containsKey(k)) dealStartScores[k] = v
                 }
                 15 -> compendiumState = readCompendiumState(r.readSubReader())
+                16 -> gameCarry = r.readString().take(MAX_GAME_CARRY_CHARS)
                 else -> r.skipField(wire)
             }
         }
@@ -1352,9 +1355,13 @@ object TableMessageProtobufCodec {
             spadesBagsByTeam = bags,
             loans = loans.build(),
             dealStartScoresBySeat = dealStartScores,
-            compendiumState = compendiumState
+            compendiumState = compendiumState,
+            gameCarry = gameCarry
         )
     }
+
+    /** Generous room for a preset's between-deal state; anything longer is not one of ours. */
+    internal const val MAX_GAME_CARRY_CHARS = 4096
 
     internal fun ProtoWriter.writeCompendiumState(fieldNumber: Int, state: CompendiumRestoreState) {
         writeMessage(fieldNumber) {
@@ -1534,6 +1541,7 @@ object PausedMatchProtobufCodec {
                     m.compendiumState?.let { writeCompendiumState(18, it) }
                 }
                 writeInt32(19, m.turnSequenceHighWaterMark)
+                writeString(21, m.gameCarry)
                 m.acceptedTurnReplyGuard?.let { guard ->
                     writeMessage(20) {
                         writeInt32(1, guard.dealNumber, writeDefault = true)
@@ -1586,6 +1594,7 @@ object PausedMatchProtobufCodec {
         var compendiumState: CompendiumRestoreState? = null
         var turnSeqHighWater = 0
         var acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
+        var gameCarry = ""
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1672,6 +1681,7 @@ object PausedMatchProtobufCodec {
                     if (dealStartScores.size < MAX_PAUSED_SEATS || dealStartScores.containsKey(k)) dealStartScores[k] = v
                 }
                 18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
+                21 -> gameCarry = r.readString().take(TableMessageProtobufCodec.MAX_GAME_CARRY_CHARS)
                 19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
                 20 -> {
                     val sub = r.readSubReader()
@@ -1719,7 +1729,8 @@ object PausedMatchProtobufCodec {
             dealStartScoresBySeat = dealStartScores,
             compendiumState = compendiumState,
             turnSequenceHighWaterMark = turnSeqHighWater,
-            acceptedTurnReplyGuard = acceptedTurnReplyGuard
+            acceptedTurnReplyGuard = acceptedTurnReplyGuard,
+            gameCarry = gameCarry
         )
     }
 }

@@ -108,46 +108,45 @@ class TableMatchControllerSeamTest {
         val ohCtrl = TableMatchController("oh-bid", ohHell, ohHell.defaultRuleset, PlayMode.PASS_AND_PLAY, humanSeats4, Random(11))
         val bidSnap = ohCtrl.snapshot(1)
         assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, bidSnap.phase)
-        assertTrue(bidSnap.actionButtons.any { it.id.startsWith("BID_") })
+        assertTrue(bidSnap.actionButtons.any { it.id.startsWith("BID:") })
         // Seats 1, 2, 3 bid 1 each (sum=3); Seat 0 (Dealer) cannot bid totalTricks - 3!
-        assertTrue(ohCtrl.triggerAction(1, "BID_1"))
-        assertTrue(ohCtrl.triggerAction(2, "BID_1"))
-        assertTrue(ohCtrl.triggerAction(3, "BID_1"))
+        assertTrue(ohCtrl.triggerAction(1, "BID:1"))
+        assertTrue(ohCtrl.triggerAction(2, "BID:1"))
+        assertTrue(ohCtrl.triggerAction(3, "BID:1"))
         ohCtrl.confirmPassAndPlayHandoff()
         val totalTricks = ohCtrl.snapshot(0).handCards.size
         val forbiddenDealerBid = totalTricks - 3
         if (forbiddenDealerBid in 0..totalTricks) {
-            assertFalse("Screw-the-Dealer must reject forbidden bid $forbiddenDealerBid", ohCtrl.triggerAction(0, "BID_$forbiddenDealerBid"))
+            assertFalse("Screw-the-Dealer must reject forbidden bid $forbiddenDealerBid", ohCtrl.triggerAction(0, "BID:$forbiddenDealerBid"))
         }
         val legalDealerBid = if (forbiddenDealerBid == 0) 1 else 0
-        assertTrue(ohCtrl.triggerAction(0, "BID_$legalDealerBid"))
+        assertTrue(ohCtrl.triggerAction(0, "BID:$legalDealerBid"))
         assertEquals(com.cardgames.core.engine.TablePhase.PLAYING, ohCtrl.snapshot(1).phase)
 
         // 2. Tarneeb requires bidding AND Trump Suit calling by highest bidder
         val tarneeb = registry.getPreset("tarneeb")!!
         val tCtrl = TableMatchController("tarneeb-bid", tarneeb, tarneeb.defaultRuleset, PlayMode.PASS_AND_PLAY, humanSeats4, Random(12))
-        assertTrue(tCtrl.triggerAction(1, "BID_5"))
-        assertTrue(tCtrl.triggerAction(2, "BID_3"))
-        assertTrue(tCtrl.triggerAction(3, "BID_2"))
-        assertTrue(tCtrl.triggerAction(0, "BID_2"))
+        assertFalse("Tarneeb bids start at seven", tCtrl.triggerAction(1, "BID:5"))
+        assertTrue(tCtrl.triggerAction(1, "BID:7"))
+        assertFalse("Every bid must be higher", tCtrl.triggerAction(2, "BID:7"))
+        for (seat in listOf(2, 3, 0)) assertTrue(tCtrl.triggerAction(seat, "PASS"))
         tCtrl.confirmPassAndPlayHandoff()
         val trumpSnap = tCtrl.snapshot(1)
         assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, trumpSnap.phase)
-        assertTrue(trumpSnap.actionButtons.any { it.id == "TRUMP_HEARTS" })
-        assertTrue(tCtrl.triggerAction(1, "TRUMP_HEARTS"))
+        assertTrue(trumpSnap.actionButtons.any { it.id == "TRUMP:HEARTS" })
+        assertTrue(tCtrl.triggerAction(1, "TRUMP:HEARTS"))
         assertEquals(com.cardgames.core.engine.TablePhase.PLAYING, tCtrl.snapshot(1).phase)
-        assertTrue(tCtrl.snapshot(1).statusBanner.contains("HEARTS"))
+        assertEquals("HEARTS", tCtrl.snapshot(1).activeTrumpSuit)
 
-        // 3. Barbu Compendium starts in CONTRACT_SELECTION and delegates Domino/Sevens to SevensSubEngine
+        // 3. In Barbu the declarer picks one of the seven contracts, then the others may double
         val barbu = registry.getPreset("barbu")!!
         val bCtrl = TableMatchController("barbu-sel", barbu, barbu.defaultRuleset, PlayMode.PASS_AND_PLAY, humanSeats4, Random(13))
-        val selSnap = bCtrl.snapshot(0)
-        assertEquals(com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION, selSnap.phase)
-        assertTrue(selSnap.actionButtons.any { it.id == "CONTRACT_domino-sevens" })
-        assertTrue(bCtrl.triggerAction(0, "CONTRACT_domino-sevens"))
-        val domSnap = bCtrl.snapshot(0)
-        assertEquals(com.cardgames.core.engine.TablePhase.PLAYING, domSnap.phase)
-        assertTrue(domSnap.statusBanner.contains("Anchor 7"))
+        val selSnap = bCtrl.snapshot(1)
+        assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, selSnap.phase)
+        assertEquals(7, selSnap.actionButtons.count { it.id.startsWith("PICK:") })
+        assertTrue(bCtrl.triggerAction(1, selSnap.actionButtons.single { it.label == "Dominoes" }.id))
+        val domSnap = bCtrl.snapshot(1)
+        assertTrue(domSnap.statusBanner, domSnap.statusBanner.contains("Dominoes"))
     }
 
     @Test
@@ -166,10 +165,10 @@ class TableMatchControllerSeamTest {
             val aiSeats = (0 until n).map { Seat(it, "ai-$it", "Bot $it", isAi = true, aiDifficultyTier = 7, aiRunnerPeerId = "local") }
             val ctrl = TableMatchController("sub-$id", preset, preset.defaultRuleset, PlayMode.SOLO_AI, aiSeats, Random(id.hashCode()))
             var steps = 0
-            while (!ctrl.isDealComplete() && steps++ < 250) {
+            while (!ctrl.isDealComplete() && steps++ < 4000) {
                 assertTrue("AI step failed on sub-engine $id at step $steps", ctrl.stepAiTurnIfNeeded())
             }
-            assertTrue("Sub-engine $id should complete within 250 AI steps", ctrl.isDealComplete())
+            assertTrue("Sub-engine $id should complete within 4000 AI steps", ctrl.isDealComplete())
             val replay = ctrl.exportReplayRecord()
             assertNotNull("Replay should carry audit deck commitment hash for $id", replay.auditDeckCommitmentHash)
         }

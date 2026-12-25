@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.engine.*
 import com.cardgames.core.families.*
+import com.cardgames.core.games.GameRegistry
 import kotlin.random.Random
 
 /** One lobby notice about the chosen rules: [blocking] notices stop the table from starting. */
@@ -37,6 +38,7 @@ object HouseRuleAdvisor {
     /** Whether [key] changes anything for [preset]; keys a family shares with presets on other engines are dropped. */
     fun isRelevant(preset: PresetMetadata, key: String): Boolean {
         if (key in NON_FUNCTIONAL_KEYS) return false
+        GameRegistry.spec(preset.id)?.let { own -> return key in own.keeps || own.houseRules.any { it.key == key } }
         val kind = TableEngineRouting.engineFor(preset)
         val rules = preset.defaultRuleset
         return when (key) {

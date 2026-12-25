@@ -28,7 +28,7 @@ internal data class PresetTutorialBlueprint(
 )
 
 /**
- * Generates tailored 5-step interactive tutorial walkthroughs for all 145 Curated Presets.
+ * Generates tailored 5-step interactive tutorial walkthroughs for all Curated Presets.
  */
 object GameTutorialCatalog {
     private val blueprints: Map<String, PresetTutorialBlueprint> by lazy {
@@ -43,6 +43,8 @@ object GameTutorialCatalog {
 
     internal fun setupDetailFor(preset: PresetMetadata): String =
         (blueprints[preset.id] ?: fallbackBlueprint(preset)).setupDetail
+
+    internal fun strategyTipFor(preset: PresetMetadata): String = blueprints[preset.id]?.strategyTip ?: preset.quickRules.objective
 
     fun recommendedOverlayFor(preset: PresetMetadata): LearnerOverlayConfig {
         val deckId = preset.defaultRuleset.deckSystemId
@@ -77,11 +79,6 @@ object GameTutorialCatalog {
         val localizedTurnFlow = localized?.turnFlow?.takeIf { it.isNotBlank() } ?: preset.quickRules.turnFlow
         val localizedObjective = localized?.objective?.takeIf { it.isNotBlank() } ?: preset.quickRules.objective
         val localizedScoring = localized?.scoringSummary?.takeIf { it.isNotBlank() } ?: preset.quickRules.scoringSummary
-        // A stand-in preset practises on a related game's engine: say so up front so the steps below
-        // (which describe the native game) aren't mistaken for the practice table's controls.
-        val practiceNotice = com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, localeTag.ifBlank { "en" }) { targetId ->
-            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(targetId, localeTag.ifBlank { "en" })?.displayName ?: targetId
-        }
         val deckOverview = "${deck.displayName} (${deck.singlePackSize} cards/pack) • " +
             "${preset.minPlayers}–${preset.maxPlayers} players (best with ${preset.recommendedPlayers.sorted().joinToString("/")}) • " +
             "${fairPlay.shortBadge}"
@@ -92,8 +89,7 @@ object GameTutorialCatalog {
                 title = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "Deck & Table Setup",
                 headline = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
                     ?: "How $displayName sets up before Turn 1",
-                explanation = (practiceNotice?.let { "$it\n\n" } ?: "") +
-                    if (localizedSummary != null) {
+                explanation = if (localizedSummary != null) {
                         "$localizedSummary\n\n$deckOverview.\n\n$localizedSetup"
                     } else {
                         "$deckOverview.\n\n$localizedSetup"
@@ -150,14 +146,7 @@ object GameTutorialCatalog {
             estimatedMinutes = bp.estimatedMinutes,
             difficultyLabel = difficulty,
             deckAndSetupOverview = deckOverview,
-            // For a stand-in, the rule steps describe the native game for reference; every later step repeats
-            // which game the practice table (and the guided deal) actually plays like.
-            steps = if (practiceNotice == null) steps else steps.map { st ->
-                if (st.stepNumber == 1) st else st.copy(
-                    coachTip = "$practiceNotice\n\n${st.coachTip}",
-                    practicePrompt = st.practicePrompt?.let { "$it\n$practiceNotice" }
-                )
-            },
+            steps = steps,
             commonMistakes = bp.commonMistakes,
             recommendedLearnerOverlay = recommendedOverlayFor(preset)
         )
@@ -291,6 +280,13 @@ class TutorialSessionController(
             }
 
             val presetId = snapshot.preset.id
+            // Games with rules of their own share no family advice: say what can be done now and give the game's own tip.
+            if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.GAME) {
+                val now = if (legalCards.isNotEmpty()) "${legalCards.size} of your cards can be played now" else {
+                    snapshot.actionButtons.joinToString(" / ") { it.label }.let { if (it.isBlank()) "Nothing to do until your next turn" else "Choose from: $it" }
+                }
+                return "Coach: $now. ${GameTutorialCatalog.strategyTipFor(snapshot.preset)}"
+            }
             return when (snapshot.ruleset.familyId) {
                 TrickTakingEngine.FAMILY_ID, CompendiumEngine.FAMILY_ID -> {
                     val isAvoidance = snapshot.ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name

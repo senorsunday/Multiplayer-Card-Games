@@ -122,9 +122,11 @@ class TutorialWalkthroughSeamTest {
         for (seed in 1..20) {
             val practice = session.createGuidedPracticeController(localDisplayName = "Learner", rng = Random(seed))
             practice.stepAllPendingAiTurns()
+            assertTrue("The learner bets first", practice.triggerAction(0, "STAKE:5"))
+            practice.stepAllPendingAiTurns()
             val snap = practice.snapshot(defaultViewerSeat = 0)
-            if (snap.dealComplete || snap.activeSeatIndex != 0) continue // natural or dealer resolution; try another deal
-            assertTrue(snap.actionButtons.any { it.id == "BJ_HIT" || it.id == "BJ_STAND" })
+            if (snap.dealComplete || snap.actionButtons.none { it.id == "HIT" }) continue // natural or insurance offer; try another deal
+            assertTrue(snap.actionButtons.any { it.id == "STAND" })
             val hint = TutorialSessionController.generateLiveCoachHint(snap)
             assertTrue("Blackjack hint must name Hit or Stand: $hint", hint.contains("Hit") && hint.contains("Stand"))
             assertFalse("Blackjack hint must not give poker advice: $hint", hint.contains("pot odds") || hint.contains("board"))

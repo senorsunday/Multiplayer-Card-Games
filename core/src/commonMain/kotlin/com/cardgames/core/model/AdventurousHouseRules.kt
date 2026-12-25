@@ -8,6 +8,7 @@ import com.cardgames.core.engine.TableEngine
 import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.families.*
+import com.cardgames.core.games.GameRegistry
 
 /**
  * Validated deck swap choice for adventurous house rules (Issue #31).
@@ -49,6 +50,8 @@ object AdventurousHouseRules {
      * Micro-role decks and fixed-structure compendiums stay on Auto/single deck to prevent invariant breaks.
      */
     fun allowedDeckCopies(preset: PresetMetadata): List<Int?> {
+        // Games with their own rules size and build their own pack.
+        if (GameRegistry.has(preset.id)) return listOf(null)
         if (preset.defaultRuleset.deckSystemId in setOf(DeckSystemIds.MICRO_COURT_15, DeckSystemIds.MICRO_COURIER_16)) {
             return listOf(null)
         }
@@ -94,7 +97,7 @@ object AdventurousHouseRules {
      */
     fun compatibleDeckSwaps(preset: PresetMetadata): List<DeckSwapOption> {
         val nativeId = preset.defaultRuleset.deckSystemId
-        if (nativeId in NON_SWAPPABLE_DECKS) {
+        if (nativeId in NON_SWAPPABLE_DECKS || GameRegistry.has(preset.id)) {
             return emptyList()
         }
         val nativeOption = STANDARD_COMPATIBLE_SWAPS.firstOrNull { it.deckSystemId == nativeId }
@@ -174,7 +177,7 @@ object AdventurousHouseRules {
             TrickTakingEngine.FAMILY_ID,
             SheddingClimbingEngine.FAMILY_ID,
             RealTimeReflexEngine.FAMILY_ID
-        ) && preset.id !in REVERSE_RANK_UNSUPPORTED_PRESETS
+        ) && preset.id !in REVERSE_RANK_UNSUPPORTED_PRESETS && !GameRegistry.has(preset.id)
 
     /** Presets whose special hierarchy does not invert cleanly (Doppelkopf's ordinary trumps, Guan Dan's tubes). */
     private val REVERSE_RANK_UNSUPPORTED_PRESETS = setOf("doppelkopf", "guan-dan")
@@ -233,7 +236,7 @@ object AdventurousHouseRules {
     )
 
     fun supportsCustomSuits(preset: PresetMetadata): Boolean =
-        preset.defaultRuleset.deckSystemId !in NON_CUSTOM_SUIT_DECKS
+        preset.defaultRuleset.deckSystemId !in NON_CUSTOM_SUIT_DECKS && !GameRegistry.has(preset.id)
 
     /**
      * Resolves the canonical default suit IDs from [ALL_SUIT_OPTIONS] used by a given deck system.

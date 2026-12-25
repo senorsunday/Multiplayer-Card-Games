@@ -207,6 +207,17 @@ object GameTimeEstimator {
                         factors += GameplayLocalization.time("ptTargetFormat", localeTag, c.roundToInt())
                     }
                 }
+                // Matches played to a total, a number of Deals, or until the lives run out. 0 plays on until the
+                // Players stop, so it has no length of its own to compare.
+                "matchTarget", "matchTargetPoints", "winningLead", "poolSize", "tokensToWin", "cucumberLimit",
+                "lives", "dealsPerMatch", "roundsPerMatch" -> {
+                    val b = baseVal.toDoubleOrNull() ?: 0.0
+                    val c = curVal.toDoubleOrNull() ?: 0.0
+                    if (b > 0 && c > 0) {
+                        multiplier *= (0.15 + 0.85 * (c / b)).coerceIn(0.45, 1.80)
+                        factors += GameplayLocalization.time("targetFormat", localeTag, c.roundToInt())
+                    }
+                }
                 "bustCeiling" -> {
                     val b = baseVal.toDoubleOrNull() ?: 21.0
                     val c = curVal.toDoubleOrNull() ?: b
@@ -325,14 +336,6 @@ object GameTimeEstimator {
                         multiplier *= 0.88
                     }
                 }
-                "requirePureSequence" -> {
-                    if (curVal.equals("true", true)) {
-                        multiplier *= 1.20
-                        factors += GameplayLocalization.time("pureSequence", localeTag)
-                    } else {
-                        multiplier *= 0.88
-                    }
-                }
                 "deucesWild", "jokersWild", "oneEyedJacksWild" -> {
                     if (curVal.equals("true", true)) {
                         multiplier *= 0.92
@@ -353,12 +356,6 @@ object GameTimeEstimator {
                 }
                 "slapDoubles", "slapSandwich", "slapTens", "slapMarriage", "slapTopBottom" -> {
                     if (curVal.equals("true", true)) slapDelta++ else slapDelta--
-                }
-                "shootTheMoonMode" -> {
-                    if (curVal.equals("NO_MOON", true) || curVal.equals("DISABLED", true)) {
-                        multiplier *= 1.10
-                        factors += GameplayLocalization.time("noShootTheMoon", localeTag)
-                    }
                 }
             }
         }

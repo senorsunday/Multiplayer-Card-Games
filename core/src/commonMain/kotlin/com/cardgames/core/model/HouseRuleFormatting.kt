@@ -17,7 +17,9 @@ object HouseRuleFormatter {
         val explanations: Map<String, Map<String, String>>,
         val groupTitles: Map<String, String> = emptyMap(),
         val groupSubtitles: Map<String, String> = emptyMap(),
-        val shortLabels: Map<String, String> = emptyMap()
+        val shortLabels: Map<String, String> = emptyMap(),
+        /** Translations by English text, for games that use a shared rule key in a sense of their own. */
+        val texts: Map<String, String> = emptyMap()
     )
 
     private val bundleCache = HashMap<String, LocalizedHouseRuleBundle>()
@@ -53,7 +55,8 @@ object HouseRuleFormatter {
             explanations = nestedStringMap("explanations"),
             groupTitles = stringMap("groupTitles"),
             groupSubtitles = stringMap("groupSubtitles"),
-            shortLabels = stringMap("shortLabels")
+            shortLabels = stringMap("shortLabels"),
+            texts = stringMap("texts")
         )
         bundleCache[lang] = parsed
         return parsed
@@ -93,13 +96,13 @@ object HouseRuleFormatter {
     )
 
     fun formatRuleTitle(spec: HouseRuleSpec, localeTag: String = "en"): String =
-        loadLocalizedBundle(localeTag)?.titles?.get(spec.key)?.takeIf { it.isNotBlank() } ?: spec.label
+        loadLocalizedBundle(localeTag)?.let { b -> b.texts[spec.label] ?: b.titles[spec.key] }?.takeIf { it.isNotBlank() } ?: spec.label
 
     fun formatRuleKeyTitle(key: String, fallback: String, localeTag: String = "en"): String =
         loadLocalizedBundle(localeTag)?.titles?.get(key)?.takeIf { it.isNotBlank() } ?: fallback
 
     fun formatRuleDescription(spec: HouseRuleSpec, localeTag: String = "en"): String =
-        loadLocalizedBundle(localeTag)?.descriptions?.get(spec.key)?.takeIf { it.isNotBlank() } ?: spec.description
+        loadLocalizedBundle(localeTag)?.let { b -> b.texts[spec.description] ?: b.descriptions[spec.key] }?.takeIf { it.isNotBlank() } ?: spec.description
 
     fun formatGroupTitle(group: HouseRuleGroup, localeTag: String = "en"): String =
         loadLocalizedBundle(localeTag)?.groupTitles?.get(group.id)?.takeIf { it.isNotBlank() } ?: group.title
@@ -169,8 +172,8 @@ object HouseRuleFormatter {
         exactOptionLabels[canonical]?.let { return it }
         exactOptionLabels[rawValue]?.let { return it }
 
-        // Generic fallback: convert SNAKE_CASE or camelCase into readable Title Case
-        if (rawValue.contains('_')) {
+        // Generic fallback: convert SNAKE_CASE and single CAPS words into readable Title Case
+        if (rawValue.contains('_') || rawValue.length > 2 && rawValue.all { it in 'A'..'Z' }) {
             return rawValue.split('_')
                 .filter { it.isNotBlank() }
                 .joinToString(" ") { word ->

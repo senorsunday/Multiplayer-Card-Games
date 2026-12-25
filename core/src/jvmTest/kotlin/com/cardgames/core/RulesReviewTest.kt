@@ -2,7 +2,6 @@ package com.cardgames.core
 
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
-import com.cardgames.core.catalog.RulesFidelityCatalog
 import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.AdventurousHouseRules
@@ -21,18 +20,6 @@ import org.junit.Test
 class RulesReviewTest {
     private val registry = DefaultFamilyRegistry.create()
     private fun preset(id: String) = requireNotNull(registry.getPreset(id)) { id }
-
-    @Test
-    fun everySimplifiedPresetExistsAndPointsAtAStandardPreset() {
-        for (id in RulesFidelityCatalog.simplifiedPresetIds) {
-            assertNotNull("unknown simplified preset $id", registry.getPreset(id))
-            val target = RulesFidelityCatalog.forPreset(id).playsLikePresetId!!
-            assertNotNull("unknown plays-like target $target", registry.getPreset(target))
-            assertFalse("$id points at another simplified preset $target", RulesFidelityCatalog.isSimplified(target))
-            // The game it "plays like" must be the one whose engine actually runs it.
-            assertEquals("$id engine", TableEngineRouting.engineFor(registry.getPreset(id)!!), TableEngineRouting.engineFor(registry.getPreset(target)!!))
-        }
-    }
 
     @Test
     fun noPresetsDefaultRulesClaimToTurnItIntoAnotherGame() {
@@ -61,19 +48,19 @@ class RulesReviewTest {
     @Test
     fun crazyEightsDefaultsToEightsWildOnly() {
         val rules = preset("crazy-eights").defaultRuleset
-        assertEquals("8", rules.houseRules["wildRank"])
+        for (extra in listOf("queensSkip", "acesReverse")) assertFalse(extra, rules.boolRule(extra, true))
         assertFalse(rules.boolRule("twosDrawTwo", true))
         assertFalse(rules.boolRule("stackDrawPenalties", true))
     }
 
     @Test
     fun deckTooSmallForTheTableIsBlocked() {
-        val p = preset("machiavelli-rummy")
-        val oneSuit = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES"))
-        val issue = HouseRuleAdvisor.blockingIssue(p, oneSuit, 5)
+        val p = preset("cribbage-three-hand")
+        val oneSuit = AdventurousHouseRules.withCustomSuits(p.defaultRuleset, listOf("SPADES")).copy(deckCopiesOverride = 1)
+        val issue = HouseRuleAdvisor.blockingIssue(p, oneSuit, 3)
         assertEquals("notEnoughCards", issue?.id)
-        assertTrue(issue!!.message.contains("5"))
-        assertNull(HouseRuleAdvisor.blockingIssue(p, p.defaultRuleset, 5))
+        assertTrue(issue!!.message.contains("3"))
+        assertNull(HouseRuleAdvisor.blockingIssue(p, p.defaultRuleset, 3))
     }
 
     @Test
@@ -123,7 +110,7 @@ class RulesReviewTest {
     @Test
     fun everyRuleAdviceStringIsTranslated() {
         val en = listOf(
-            "blockedHeading", "warningsHeading", "simplifiedBadge", "simplifiedRulesFormat", "notEnoughCards", "cannotDeal",
+            "blockedHeading", "warningsHeading", "notEnoughCards", "cannotDeal",
             "goFishFourSuits", "deckSwap", "extraDecks", "moreSuits", "fewerSuits", "reverseRank", "stackDrawPenalties",
             "jumpInEnabled", "sevenSwapHands", "zeroRotateHands", "revolutionOn", "revolutionOff", "challengeLastPlayOnly",
             "noAutoBurn", "smallClaims", "goFishBluff", "goFishPairs", "noFollowSuit", "trumpAnytime", "noFalseSlapPenalty",
@@ -134,6 +121,5 @@ class RulesReviewTest {
                 assertNotEquals("$locale ruleAdvice.$key", GameplayLocalization.text("ruleAdvice", key, "en"), GameplayLocalization.text("ruleAdvice", key, locale))
             }
         }
-        assertTrue(RulesFidelityCatalog.notice("old-maid-babanuki", "en") { "Cheat" }!!.contains("Cheat"))
     }
 }

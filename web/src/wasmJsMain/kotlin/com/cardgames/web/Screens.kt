@@ -264,11 +264,6 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val ruleAdvice = remember(preset, ruleset, seatCount, localeCode) {
         com.cardgames.core.model.HouseRuleAdvisor.review(preset, ruleset, seatCount, localeCode)
     }
-    val simplifiedNotice = remember(preset.id, localeCode) {
-        com.cardgames.core.catalog.RulesFidelityCatalog.notice(preset.id, localeCode) { targetId ->
-            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(targetId, localeCode)?.displayName ?: targetId
-        }
-    }
 
     val blockedRules = ruleAdvice.filter { it.blocking }
     val ruleWarnings = ruleAdvice.filterNot { it.blocking }
@@ -301,14 +296,6 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 com.cardgames.core.catalog.GameplayLocalization.party("sittingOutFormat", localeCode, left.joinToString { it.name }),
                 color = MaterialTheme.colorScheme.primary
             )
-        }
-        if (simplifiedNotice != null) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode), fontWeight = FontWeight.SemiBold)
-                    Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall)
-                }
-            }
         }
         SettingsGroup(
             title = strings.playersFilter,

@@ -355,7 +355,7 @@ object BalanceHouseRules {
      */
     fun supportsOpenHands(preset: PresetMetadata): Boolean {
         val engine = TableEngineRouting.engineFor(preset)
-        if (engine in NO_HAND_ENGINES) return false
+        if (engine in NO_HAND_ENGINES || preset.id in NO_HAND_PRESETS) return false
         // In plain Golf nobody knows their own face-down cards and flipped ones are already public,
         // so there is nothing to open. Cambio-style peeks are private, so those can be shown.
         if (engine == TableEngine.GOLF) return preset.id in MemoryGridEngine.PRIVATE_PEEK_PRESET_IDS
@@ -364,6 +364,16 @@ object BalanceHouseRules {
 
     /** War and Egyptian Ratscrew play from face-down stacks with no hand to show. */
     private val NO_HAND_ENGINES = setOf(TableEngine.WAR, TableEngine.RATSCREW)
+
+    /**
+     * Games with their own rules and nothing private to show: face-down stacks, shared deals the
+     * Players only bet on, and grids whose hidden cards nobody has seen.
+     */
+    private val NO_HAND_PRESETS = setOf(
+        "war-battle", "beggar-my-neighbor", "rang-milanti", "money-floos", "pianytsia-ukrainian", "clockwork-race",
+        "baccarat-punto-banco", "red-dog-acey-deucey", "in-between-yablon", "andar-bahar",
+        "golf-grid", "six-card-golf", "nine-card-golf", "concentration-pairs", "trash-garbage"
+    )
 
     /**
      * How much showing every hand changes [preset], which sets its lobby description and chart effect:
@@ -375,12 +385,14 @@ object BalanceHouseRules {
     fun openHandsImpact(preset: PresetMetadata): OpenHandsImpact {
         val engine = TableEngineRouting.engineFor(preset)
         return when {
-            engine in BREAKS_ENGINES || GameBalanceCatalog.baseProfile(preset).bluffing >= 5 -> OpenHandsImpact.BREAKS
-            engine in MINOR_ENGINES -> OpenHandsImpact.MINOR
+            engine in BREAKS_ENGINES || engine == TableEngine.GAME && preset.familyId in HIDDEN_CARD_FAMILIES ||
+                GameBalanceCatalog.baseProfile(preset).bluffing >= 5 -> OpenHandsImpact.BREAKS
+            engine in MINOR_ENGINES || preset.playTempo != PlayTempo.TURN_BASED -> OpenHandsImpact.MINOR
             else -> OpenHandsImpact.MAJOR
         }
     }
 
+    private val HIDDEN_CARD_FAMILIES = setOf(PokerVyingEngine.FAMILY_ID, MemoryGridEngine.FAMILY_ID)
     private val BREAKS_ENGINES = setOf(
         TableEngine.POKER, TableEngine.BLACKJACK, TableEngine.TRUCO, TableEngine.CHEAT,
         TableEngine.GO_FISH, TableEngine.GOLF, TableEngine.CUCKOO

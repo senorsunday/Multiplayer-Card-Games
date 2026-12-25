@@ -132,7 +132,7 @@ class NewFeaturesCoreTest {
         val biddingSnap = controller.snapshot(defaultViewerSeat = 0, isSpectator = false)
         assertEquals("Setup must reach seat 0's bid", 0, biddingSnap.activeSeatIndex)
         assertTrue(biddingSnap.handCards.isNotEmpty())
-        assertTrue("Seat 0 must hold bid buttons", biddingSnap.actionButtons.any { it.id.startsWith("BID_") })
+        assertTrue("Seat 0 must hold bid buttons", biddingSnap.actionButtons.any { it.id.startsWith("BID:") })
         assertFalse(biddingSnap.isSpectatorView)
         val biddingSpectator = controller.snapshot(defaultViewerSeat = 0, isSpectator = true)
         assertTrue("Spectator must not receive private hand cards", biddingSpectator.handCards.isEmpty())
@@ -140,7 +140,7 @@ class NewFeaturesCoreTest {
         assertTrue(biddingSpectator.isSpectatorView)
 
         // Playing: seat 0 holds legal card IDs that a spectator must not receive.
-        assertTrue(controller.triggerAction(0, biddingSnap.actionButtons.first { it.id.startsWith("BID_") }.id))
+        assertTrue(controller.triggerAction(0, biddingSnap.actionButtons.first { it.id.startsWith("BID:") }.id))
         controller.stepAllPendingAiTurns()
         assertEquals(TablePhase.PLAYING, controller.currentPhase())
         val playerSnap = controller.snapshot(defaultViewerSeat = 0, isSpectator = false)
@@ -155,12 +155,12 @@ class NewFeaturesCoreTest {
         assertTrue(spectatorSnap.isSpectatorView)
 
         // Drop-In rule update made mid-deal waits for the next deal
-        val updated = controller.ruleset.withHouseRule("targetScore", "300")
+        val updated = controller.ruleset.withHouseRule("matchTarget", "300")
         controller.applyUpdatedRulesetForNextDeal(updated)
-        assertEquals("500", controller.ruleset.stringRule("targetScore", "500"))
-        assertEquals("300", controller.pendingRuleset?.stringRule("targetScore", "500"))
+        assertEquals("500", controller.ruleset.stringRule("matchTarget", "500"))
+        assertEquals("300", controller.pendingRuleset?.stringRule("matchTarget", "500"))
         controller.startNewDeal()
-        assertEquals("300", controller.ruleset.stringRule("targetScore", "500"))
+        assertEquals("300", controller.ruleset.stringRule("matchTarget", "500"))
         assertNull(controller.pendingRuleset)
     }
 

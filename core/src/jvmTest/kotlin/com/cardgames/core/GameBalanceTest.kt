@@ -95,18 +95,14 @@ class GameBalanceTest {
 
     @Test
     fun trickTakingAndOtherFamilyRulesMoveTheChart() {
+        // Hearts: a shot moon that lowers your own score makes trying it safer.
         val hearts = preset("hearts")
-        val turnedUp = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("trumpMode", "TURNED_UP"))
-        assertTrue(turnedUp.adjusted.luck > turnedUp.base.luck)
-        // Hearts has no trump, so bowers can't apply there.
-        assertFalse(GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("bowersEnabled", "true")).isAdjusted)
-        val whist = preset("whist")
-        val bowers = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("bowersEnabled", "true"))
-        assertTrue(bowers.adjusted.luck > bowers.base.luck)
-        // Whist leaves mustBreakTrump out, which the engine reads as off: turning it on is the change.
-        assertFalse(GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "false")).isAdjusted)
-        val mustBreak = GameBalanceEstimator.estimate(whist, whist.defaultRuleset.withHouseRule("mustBreakTrump", "true"))
-        assertTrue(mustBreak.adjusted.strategy > mustBreak.base.strategy)
+        val moon = GameBalanceEstimator.estimate(hearts, hearts.defaultRuleset.withHouseRule("shootTheMoonMode", "SUBTRACT_SELF"))
+        assertTrue(moon.adjusted.strategy > moon.base.strategy)
+        // Spades holds its trumps back until they're broken; leading them at once takes planning away.
+        val spades = preset("spades")
+        val free = GameBalanceEstimator.estimate(spades, spades.defaultRuleset.withHouseRule("mustBreakTrump", "false"))
+        assertTrue(free.adjusted.strategy < free.base.strategy)
 
         // Elimination only counts when chips carry over between deals.
         val holdem = preset("texas-holdem")
@@ -210,16 +206,17 @@ class GameBalanceTest {
             PlayMode.SOLO_AI, seats, Random(5)
         )
         val snap = ctrl.snapshot(defaultViewerSeat = 0)
-        val shown = snap.visibleSeatCards.map { it.seatIndex }.toSet()
+        // Rows that aren't open hands are the table's own notes (tricks won so far).
+        val open = snap.visibleSeatCards.filter { it.isOpenHand }
+        val shown = open.map { it.seatIndex }.toSet()
         assertEquals(setOf(1, 2, 3), shown)
-        assertTrue(snap.visibleSeatCards.all { it.isOpenHand })
-        for (vis in snap.visibleSeatCards) {
+        for (vis in open) {
             assertEquals(ctrl.snapshot(defaultViewerSeat = vis.seatIndex, forceViewerSeat = true).handCards, vis.cards)
         }
         // A spectator has no hand of its own, so every hand shows.
-        assertEquals(setOf(0, 1, 2, 3), ctrl.snapshot(defaultViewerSeat = 0, isSpectator = true).visibleSeatCards.map { it.seatIndex }.toSet())
+        assertEquals(setOf(0, 1, 2, 3), ctrl.snapshot(defaultViewerSeat = 0, isSpectator = true).visibleSeatCards.filter { it.isOpenHand }.map { it.seatIndex }.toSet())
         val closed = TableMatchController("closed", whist, whist.defaultRuleset, PlayMode.SOLO_AI, seats, Random(5))
-        assertTrue(closed.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
+        assertTrue(closed.snapshot(defaultViewerSeat = 0).visibleSeatCards.all { it.cards.isEmpty() })
     }
 
     @Test
@@ -227,7 +224,7 @@ class GameBalanceTest {
         val seats = (0..3).map { Seat(it, "p$it", "P${it + 1}", isAi = it > 0) }
         val cambio = preset("cabo-cambio")
         val ctrl = TableMatchController("cambio", cambio, cambio.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
-        assertTrue(ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.isEmpty())
+        assertTrue(ctrl.snapshot(defaultViewerSeat = 0).visibleSeatCards.flatMap { it.cards }.all { it.code == "??" })
         // Six-Card Golf flips its two cards face up, so those still show.
         val golf = preset("six-card-golf")
         val golfCtrl = TableMatchController("golf", golf, golf.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))

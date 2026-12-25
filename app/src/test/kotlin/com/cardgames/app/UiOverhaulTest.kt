@@ -64,6 +64,7 @@ class UiOverhaulTest {
     @Test
     fun choosingASuitSetKeepsScoringSuitsAndTreatsTheDecksOwnSuitsAsDefault() {
         val hearts = registry.getPreset("hearts")!!.defaultRuleset
+            .withHouseRule("scoringMode", "HEARTS_AVOIDANCE")
         val own = AdventurousHouseRules.effectiveSuits(hearts)
 
         val picked = AdventurousHouseRules.effectiveSuits(AdventurousHouseRules.withSuitSet(hearts, listOf("clubs")))

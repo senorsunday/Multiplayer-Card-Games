@@ -54,8 +54,11 @@ class PrFiveReviewFixesTest {
     @Test
     fun sevensBlocksASecondDeck() {
         val sevens = preset("sevens")
-        val advice = HouseRuleAdvisor.blockingIssue(sevens, sevens.defaultRuleset.copy(deckCopiesOverride = 2), 4)
-        assertEquals("duplicateLayoutCards", advice?.id)
+        // Sevens always deals its own single pack, so a leftover override can't add cards that never fit a row.
+        val twoPacks = sevens.defaultRuleset.copy(deckCopiesOverride = 2)
+        assertEquals(listOf(null), AdventurousHouseRules.allowedDeckCopies(sevens))
+        assertEquals(52, TableMatchController.dealDeckSize(DefaultFamilyRegistry.create(), twoPacks, 4))
+        assertEquals(null, HouseRuleAdvisor.blockingIssue(sevens, twoPacks, 4))
         assertEquals(null, HouseRuleAdvisor.blockingIssue(sevens, sevens.defaultRuleset, 4))
     }
 

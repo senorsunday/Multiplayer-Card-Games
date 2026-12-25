@@ -35,7 +35,7 @@ class CoreFamiliesReviewRegressionTest {
         displayName = "$rank of $suit"
     )
 
-    private fun rules(presetId: String): Ruleset = registry.getPreset(presetId)!!.defaultRuleset
+    private fun rules(presetId: String): Ruleset = familyEngineRules(registry.getPreset(presetId)!!)
 
     // ---- War / Money ----
 
@@ -303,16 +303,17 @@ class CoreFamiliesReviewRegressionTest {
         assertEquals(3, session.completedStepsCount)
     }
 
-    private fun coachHintFor(presetId: String, seatCount: Int): String {
+    private fun coachHintFor(presetId: String, seatCount: Int, onMyTurn: Boolean = false): String {
         val preset = registry.getPreset(presetId)!!
         val seats = (0 until seatCount).map { Seat(it, "peer-$it", "P$it", isAi = it > 0) }
         val ctrl = TableMatchController("coach-$presetId", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
+        if (onMyTurn) ctrl.stepAllPendingAiTurns()
         return TutorialSessionController.generateLiveCoachHint(ctrl.snapshot(0))
     }
 
     @Test
     fun tutorialCoachGivesPassingAdviceDuringHeartsPassing() {
-        val hint = coachHintFor("hearts", 4)
+        val hint = coachHintFor("hearts", 4, onMyTurn = true)
         assertTrue(hint, hint.contains("pass", ignoreCase = true))
         assertFalse(hint, hint.contains("lead", ignoreCase = true))
     }
@@ -375,9 +376,10 @@ class CoreFamiliesReviewRegressionTest {
 
     @Test
     fun timeEstimateReadsDeckCopiesFromHouseRules() {
-        val preset = registry.getPreset("baccarat-punto-banco")!!
+        // Blackjack's shoe size is a house rule; its lobby override isn't used.
+        val preset = registry.getPreset("blackjack")!!
         assertEquals("6", preset.defaultRuleset.houseRules["deckCopies"])
-        val est = GameTimeEstimator.estimate(preset, preset.defaultRuleset.copy(deckCopiesOverride = 2))
+        val est = GameTimeEstimator.estimate(preset, preset.defaultRuleset.withHouseRule("deckCopies", "2"))
         val baseline = GameTimeEstimator.estimate(preset, preset.defaultRuleset)
         assertTrue("Two decks instead of six must shorten the estimate", est.adjustedMaxMinutes < baseline.adjustedMaxMinutes)
     }

@@ -246,6 +246,6 @@ class UxEnhancementsAndStudFixTest {
         val snap = controller.snapshot(0)
         assertEquals("Expected 4 cards in lastCompletedTrickCards after Trick #1", 4, snap.lastCompletedTrickCards.size)
         assertNotNull(snap.lastCompletedTrickLabel)
-        assertTrue(snap.lastCompletedTrickLabel!!.contains("Trick #1"))
+        assertTrue(snap.lastCompletedTrickLabel!!.contains("wins the trick"))
     }
 }

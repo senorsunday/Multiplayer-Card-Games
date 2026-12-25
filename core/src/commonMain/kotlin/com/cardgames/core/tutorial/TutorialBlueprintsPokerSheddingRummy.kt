@@ -246,13 +246,13 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "president" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt evenly to 3–12 players. Finish order awards titles: President (1st) down to Scum (last)!",
-        turnExample = "Leader drops two 7s. You play two Jacks to beat it—or drop FOUR Queens to trigger a table-flipping REVOLUTION!",
-        signatureRuleTitle = "Card Tax Between Deals & 4-of-a-Kind Revolution",
-        signatureRuleDetail = "Before Deal #2+, Scum must hand their 1–2 HIGHEST cards to the President (receiving junk in return!). Playing 4-of-a-kind triggers 'Revolution', inverting rank order so 3s beat 2s!",
-        signatureExample = "Normal order: 3 < 4 ... < A < 2. During Revolution: 2 < A ... < 4 < 3—suddenly your junk 3s are unstoppable!",
-        scoringExample = "Climb to President and hold the crown across multiple Deals!",
+        turnExample = "The leader plays two 7s. You beat them with two Jacks, everybody passes and you lead whatever you like.",
+        signatureRuleTitle = "The Card Tax",
+        signatureRuleDetail = "From the second Deal on, the last player hands the two highest cards to the President, and the last but one gives one to the Vice-President. They get cards of the winner's choice back. By house rule four of a kind also starts a revolution, which turns the ranking of the cards upside down.",
+        signatureExample = "As President you are given the last player's Ace and 2, and you hand back a lonely 3 and 4 of your own choice.",
+        scoringExample = "Out first: 2 points. Out second at a table of four or more: 1 point.",
         strategyTip = "Save a 2 (or a pair of high cards) to regain the lead right before emptying your final low singles.",
-        commonMistakes = listOf("Dumping all your high cards early and getting stranded with lone 3s and 4s.", "Forgetting Revolution flips EVERY rank immediately!")
+        commonMistakes = listOf("Dumping all your high cards early and getting stranded with lone 3s and 4s.", "Playing the revolution house rule and forgetting that it turns every rank around.")
     ),
     "tien-len" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 13 cards each to 4 players. Holder of 3♠ leads Deal #1!",
@@ -278,8 +278,8 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "36-card Stripped pack (6–A) for 2–6 players. Deal 6 cards each and place 1 face-up Trump card crosswise beneath the stock.",
         turnExample = "Attacker plays 8♣ to the Defender. Defender must beat it with a higher Club (e.g., J♣) OR any Trump card—otherwise Defender picks up ALL table cards!",
         signatureRuleTitle = "Attack-Defend Throw-Ins & Passing Attacks",
-        signatureRuleDetail = "Any player may throw in additional attack cards matching ANY rank already on the table (up to 6 bouts or Defender's hand size). With Passing enabled, Defender can forward an un-defended attack onward by playing the same rank!",
-        signatureExample = "Attacker leads 9♦; Defender drops 9♠ to PASS both 9s to the NEXT player!",
+        signatureRuleDetail = "After the first attack anybody may throw in cards of a rank already on the table, at most five in the first attack, six later, and never more than the defender holds. By house rule the defender may also pass the attack on with a card of the same rank.",
+        signatureExample = "With the passing house rule on, you are attacked with the 9 of Diamonds and lay your 9 of Spades beside it: now the next player has to beat both.",
         scoringExample = "Draw back up to 6 cards until the stock runs dry. Everyone who empties their hand escapes—the final player holding cards is the 'Durak' (Fool)!",
         strategyTip = "Don't waste trumps defending a single low card early—sometimes picking up 2 strong cards is smarter than burning your Trump Ace!",
         commonMistakes = listOf("Throwing in a rank that isn't already on the table (illegal!).", "Forgetting that once the stock empties, every card you pick up stays in your hand.")
@@ -315,17 +315,17 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Calling Yaniv at 7 when an opponent is holding just 1 or 2 cards (begging for an Assaf!).", "Drawing before discarding (always discard FIRST!).")
     ),
     "switch-last-card" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 7 cards each to 2–10 players; flip 1 card to start the discard pile.",
-        turnExample = "Match suit or rank on the discard pile—or drop a wild Jack to change suits and keep opponents scrambling!",
-        signatureRuleTitle = "Power-Card Chaos (+2 Twos & +5 Black Kings/Jacks)",
-        signatureRuleDetail = "Switch supercharges Crazy Eights: 2s stack +2 draw penalties, Black Kings (or Black Jacks) deal +5 penalties, 8s skip, Aces reverse, and Jacks are wild! Always call 'Last Card!' at 1 card.",
-        signatureExample = "West plays 2♥ (+2); you stack 2♣ (+4) onto East, who has no 2 and must draw 4 cards!",
-        scoringExample = "First player to empty their Hand legally wins the Deal.",
-        strategyTip = "Hold a 2 or a matching defensive card in reserve whenever opponents have 2–3 cards left so you can bounce draw penalties right back!",
-        commonMistakes = listOf("Forgetting to tap 'Last Card' when playing down to 1 card.", "Finishing on a power card when your group's House Rule forbids it.")
+        setupDetail = "52-card pack dealt 7 cards each, a second pack for large tables. One card is turned up to start.",
+        turnExample = "A 2 has been played on you. Answer with a 2 of your own and the next player has to draw four.",
+        signatureRuleTitle = "The Trick Cards",
+        signatureRuleDetail = "A 2 makes the next player draw two, a black Jack five, and a red Jack played on a black one cancels it. An 8 skips a player, a King turns the direction round and an Ace names a suit. Draw cards may be answered with the same rank.",
+        signatureExample = "The Jack of Spades is played on you. You hold the Jack of Hearts: play it and nobody draws.",
+        scoringExample = "You play your last card after saying last card: the Deal is yours. Without the call you draw two.",
+        strategyTip = "Keep a red Jack for the end. A black one is the most expensive card to be caught by.",
+        commonMistakes = listOf("Playing an Ace early when another card would have done.", "Forgetting the call with one card left.")
     ),
     "mau-mau" to PresetTutorialBlueprint(
-        setupDetail = "32-card pack (7–A) for 2–4 players (combine extra packs for 5–8 players), dealt 7 cards each; flip 1 starter card.",
+        setupDetail = "32-card pack (7 to Ace) for 2 to 4 players, extra packs for 5 to 8. Five cards each and one card turned up to start.",
         turnExample = "Top card is 9♠. Play any Spade, any 9, or a Wild Jack to switch the suit to Hearts!",
         signatureRuleTitle = "Classic 32-Card Action Triad (7, 8, Jack)",
         signatureRuleDetail = "Three crisp power cards define Mau-Mau: 7s force +2 cards (stackable!), 8s skip the next seat, and Jacks are wild (can't be played on another Jack in strict German rules!).",
@@ -335,14 +335,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting to declare 'Mau!' on your penultimate card.", "Holding onto 20-point Jacks when someone else is about to go out.")
     ),
     "mao" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3–6 players (combine two packs for 7–10 players), dealt 7 cards each; flip 1 starter card. Core play follows Mau-Mau/Crazy Eights matching with wild Jacks.",
-        turnExample = "Match the top card's suit or rank cleanly, play a wild Jack to switch the active suit, or draw from the stock if you have no legal play.",
-        signatureRuleTitle = "Suit-or-Rank Matching & Wild Jacks",
-        signatureRuleDetail = "This simplified table plays Mau-Mau/Crazy Eights matching rules with Jacks acting as wild suit-changers—empty your hand before anyone else!",
-        signatureExample = "Top card is 9♠. Play any Spade, any 9, or a wild Jack to switch the active suit to Hearts!",
-        scoringExample = "First player to clear their Hand wins the Deal.",
-        strategyTip = "Save a wild Jack for when you have no matching suit or rank, or to steer the table toward your longest suit!",
-        commonMistakes = listOf("Spending a wild Jack early when a normal suit or rank match is available.", "Keeping high-rank singletons in a suit you cannot switch into.")
+        setupDetail = "52-card pack, two for six or more players. Seven cards each, five when more than seven play. One card is turned up.",
+        turnExample = "You play the 7 of Hearts. Somebody drew a card last time for keeping quiet after a 7, so you say the phrase that goes with it.",
+        signatureRuleTitle = "Laws Are Found Out, Not Told",
+        signatureRuleDetail = "Some laws ask for words after certain cards, others skip a player or turn the play round. Forgetting the words, speaking without reason or playing a card that does not fit costs one penalty card, and the table only hears what went wrong.",
+        signatureExample = "A player lays a Spade in silence and draws a penalty for failing to name it. Now you know one of the laws.",
+        scoringExample = "You go out: one win for you, and you choose a law that only you know until others work it out.",
+        strategyTip = "Watch every penalty. The card that was just played and the reason given are all you need.",
+        commonMistakes = listOf("Talking after every card to be safe: that costs a card too.", "Forgetting your own law and letting others break it unnoticed.")
     ),
     "guan-dan" to PresetTutorialBlueprint(
         setupDetail = "TWO 54-card packs combined (108 cards!) dealt 27 cards each to 4 players in 2 across-the-table partnerships. Both teams start at Level 2 and race up to Level Ace!",
@@ -417,14 +417,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to deep-pick a buried discard without melding that exact bottom card immediately.", "Hoarding Aces and Kings when an opponent is down to 1 card.")
     ),
     "tonk" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt just 5 cards each to 2–5 players; flip 1 discard card.",
-        turnExample = "Draw 1 card, lay a 3-card Spread (set or run) or 'Hit' an opponent's table spread, and discard 1—OR tap 'Drop!' before drawing if your hand total is tiny!",
-        signatureRuleTitle = "49–50 Instant Tonk & Low-Hand Dropping",
-        signatureRuleDetail = "Being dealt 49 or 50 points in your opening 5 cards wins INSTANTLY ('Tonk!'). Otherwise, go out by spreading/hitting—or Drop with a low hand hoping nobody ties or beats you!",
-        signatureExample = "You hold A♠ 2♥ 3♦ (6 pts) and tap Drop! If everyone else has 7+, you win immediately—if anyone has ≤6, you pay double!",
-        scoringExample = "A=1, 2–10=face, J/Q/K=10. Instant Tonk or going out pays double stakes!",
-        strategyTip = "Watch carefully when someone Hits your spread—their hand size shrinks fast, signaling they may go out next turn!",
-        commonMistakes = listOf("Forgetting to check your opening 5-card sum for a 49/50 instant Tonk!", "Dropping with 12+ points when opponents have already discarded high cards.")
+        setupDetail = "52-card pack dealt 5 cards each to 2 to 5 players, or 7 by house rule. Court cards count 10, Aces 1.",
+        turnExample = "You hold 2, 3 and Ace: 6 points. Drop at the start of your turn before somebody else gets there.",
+        signatureRuleTitle = "Tonk",
+        signatureRuleDetail = "Getting rid of your last card without a discard is a tonk and pays double, and so does being dealt 49 or 50. Going out with a final discard pays the single stake.",
+        signatureExample = "Your last two cards fit two spreads on the table: lay both off and you have no card left to throw. Tonk.",
+        scoringExample = "Three opponents and a tonk: 2 stakes from each, 6 in all.",
+        strategyTip = "Adding a card to a rival's spread delays their next drop. Use it when they look close.",
+        commonMistakes = listOf("Dropping when somebody has not drawn a high card for several turns.", "Laying down a spread that lets others get rid of cards.")
     ),
     "canasta" to PresetTutorialBlueprint(
         setupDetail = "TWO 54-card packs combined (108 cards: 4 Jokers + 8 wild Twos!) dealt 11 cards each to 4 players in 2 teams.",
@@ -487,12 +487,12 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to go out without a completed 7-card Canastra.", "Forgetting you can scoop the ENTIRE discard pile whenever you want (no freeze rule in Buraco!).")
     ),
     "kalooki" to PresetTutorialBlueprint(
-        setupDetail = "Multi-deck 54-card packs dealt 9 cards each (or 13 in Super Kalooki) to 3–6 players across escalating contract rounds.",
-        turnExample = "Round 1 contract is 3-3 (two 3-card sets/runs). Draw 1, meet the exact contract to lay down, tack onto opponents' melds, and discard 1!",
+        setupDetail = "Two or three packs with Jokers. Nine cards each in the first Deal and one more in almost every Deal after that.",
+        turnExample = "Deal 1 asks for three sets. You hold three 4s, three 9s and two Jacks: the third Jack or a Joker lets you lay everything down.",
         signatureRuleTitle = "No Adjacent Wilds & Super Kalooki Double!",
         signatureRuleDetail = "Strict Kalooki rules forbid placing two wild cards side-by-side in a run and require natural cards to outnumber wilds. Going out completely in ONE turn ('Super Kalooki') DOUBLES every opponent's penalty!",
-        signatureExample = "Holding a complete 9-card hand for 3-3-3 without laying down early, you drop all 9 cards at once—Super Kalooki (×2 penalties)!",
-        scoringExample = "Winner scores 0; losers count remaining deadwood (Jokers=50, Aces=15, Face=10). Lowest total wins!",
+        signatureExample = "In Deal 1 you wait until all nine cards form three sets, lay them down at once and go out: Super Kalooki, and everybody else counts double.",
+        scoringExample = "The first out scores 0. Jokers count 50, black Aces 15, red Aces 1, court cards and Tens 10 and the rest face value. The lowest total wins.",
         strategyTip = "Watch what opponents pick up from the discard pile—never feed the card that finishes someone's Super Kalooki!",
         commonMistakes = listOf("Placing two Jokers adjacent in a single run (illegal in Kalooki!).", "Forgetting to tack onto table melds after meeting your contract.")
     ),
@@ -507,14 +507,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Forgetting which rank is wild on the current Deal.", "Overlooking Stars ★ runs when sorting your hand.")
     ),
     "michigan-rummy" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3–9 players plus a 5-pot Play-Chips board (10♠, J♦, Q♣, K♥, A♠). Deal all cards to every seat PLUS one extra face-down 'Dead/Widow' hand!",
-        turnExample = "Lead your lowest Black card (e.g., 2♣). Whoever holds 3♣ plays it, then 4♣, 5♣... until hitting a Stop card sitting in the hidden Widow!",
-        signatureRuleTitle = "Hidden Stop Cards & 5 Bonus Pay-Card Pots",
-        signatureRuleDetail = "Because one full hand sits face-down unplayed, ascending same-suit runs suddenly hit dead 'Stops'—letting the blocker switch to the OPPOSITE color! Playing any of the 5 pot cards sweeps its Play-Chips!",
-        signatureExample = "The Spade run climbs 8♠ → 9♠ → YOU slam down 10♠ and sweep the entire 10♠ chip pot!",
-        scoringExample = "First player to empty their hand collects 1 chip per remaining card in every opponent's hand!",
-        strategyTip = "Whenever you trigger a Stop and earn a fresh lead, pick your LONGEST suit in the opposite color to shed 3–4 cards cleanly.",
-        commonMistakes = listOf("Trying to lead the same color twice in a row after a Stop (you must switch Red ↔ Black!).", "Forgetting to claim the chip pot when playing 10♠, J♦, Q♣, K♥, or A♠!")
+        setupDetail = "52-card pack dealt to 3 to 9 players and one spare hand. Every player puts a chip on each of the eight pots at the start of every Deal.",
+        turnExample = "Hearts are running and you add the Queen, then the King: you win the Queen, the King and the King-and-Queen pot.",
+        signatureRuleTitle = "Three Games With One Hand",
+        signatureRuleDetail = "The same cards serve three times. A hand full of low cards is hopeless in the poker round but may be out first in the runs, and pots nobody wins stay for the next Deal.",
+        signatureExample = "You fold in the poker round with a pair of 3s and then win the kitty because you have no high cards stuck behind a stop.",
+        scoringExample = "Going out against hands of 2, 3 and 4 cards brings 9 chips and the kitty.",
+        strategyTip = "Lead suits in which you hold high Hearts' neighbours, so that the run comes back to you.",
+        commonMistakes = listOf("Leading the same suit again after a stop: it has to be another one.", "Keeping a bad hand as dealer when nobody else can take the spare one.")
     ),
     "scala-40" to PresetTutorialBlueprint(
         setupDetail = "108-card double pack (with 4 Jokers) dealt 13 cards each to 2–6 players; flip 1 discard card.",
@@ -750,7 +750,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "Three 54-card packs (162 cards!) dealt 15 cards each to 4 players in 2v2 partnerships, with 1 starter discard flipped face-up.",
         turnExample = "You and your partner meld SEVEN wild cards together (five 2s + two Jokers)—completing a legendary 2,500-point Pure Wild-Card 'Bolivia' Canasta!",
         signatureRuleTitle = "2,500-Point Wild-Card 'Bolivias' & 1,500-Point Escaleras",
-        signatureRuleDetail = "Bolivia lets you build THREE elite 7-card structures: Standard Red (+500) / Black (+300) Canastas, natural 7-card suit runs called Escaleras (+1,500), AND pure 7-card Wild-Card Bolivias (+2,500)!",
+        signatureRuleDetail = "Bolivia lets you build three kinds of seven-card canasta: sets, natural for 500 or mixed for 300, natural runs of one suit called Escaleras for 1,500, and Bolivias made only of wild cards for 2,500. To go out your side needs two canastas and one of them has to be an Escalera.",
         signatureExample = "Your team needs at least 2 Canastas—including ONE Escalera—before going out; scoring a Bolivia (+2,500) + Escalera (+1,500) rockets you toward 15,000!",
         scoringExample = "First team to 15,000 points wins! Beware unplayed Black Threes stuck in hand at Deal end (-100 points each!).",
         strategyTip = "Don't waste your wild 2s and Jokers patching weak 3-card sets early—pool them with your partner to threaten a massive 2,500-point Bolivia!",
@@ -807,7 +807,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to play an 8 as wild (there are NO 8s in a 40-card Moroccan deck—SEVENS are the wild suit-changers!).", "Forgetting that 1 (Ace) skips the next player's turn.")
     ),
     "chahar-barg-persian" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 7 cards each to 2–7 players; flip 1 starter card face-up beside the Stock.",
+        setupDetail = "52-card pack, two for larger tables, dealt 5 cards each. One card is turned up beside the stock.",
         turnExample = "Center card is 7♣ (+2!). You drop 7♥ (+4!), then on your next turn play 8♥ (play again!) followed by 3♥ to shout 'Tak Kart!' (1 card left)!",
         signatureRuleTitle = "Persian Action Suite (7 +2, 8 Repeat, A Skip, 10 Reverse, J Wild)",
         signatureRuleDetail = "Five ranks carry powers: 7 = +2 stackable draw, 8 = take another turn immediately, Ace = skip next Seat, 10 = reverse turn order, and Jack = wild suit change!",
@@ -997,14 +997,14 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to combine the North card and East card in the same hand (you MUST stay strictly on EITHER the Horizontal row OR the Vertical column!).", "Over-betting before the Center card flips—that single pivot transforms both lines at once!")
     ),
     "swoop" to PresetTutorialBlueprint(
-        setupDetail = "Multi-deck 54-card packs (2 decks for 3–5 players, 3 for 6–8). Every player gets 4 face-down Mystery cards, 4 face-up table cards on top, and 11 cards in Hand! Aces = 1 (LOW!), Kings = 13 (HIGH!).",
-        turnExample = "The pile shows a 7. You drop THREE 5s (5≤7!)—then on your next turn you slam a 10 to 'SWOOP!' the entire discard pile off the table and take an immediate FREE extra turn!",
-        signatureRuleTitle = "Play Equal-or-Lower Sets, Clear Piles with 'Swoops' & Brave 4 Mystery Cards!",
-        signatureRuleDetail = "Play any number of equal-rank cards EQUAL TO OR LOWER than the top pile card (from Hand or face-up table cards!). Can't play? Pick up the entire pile! Playing a 10, Joker, or completing 4-of-a-kind on top SWOOPS the pile clear and grants another turn!",
-        signatureExample = "Empty-handed with 1 Mystery card left, you flip it blind—it's a 2 (beating the table's 6!) and you win the Deal with 0 points!",
-        scoringExample = "Winner scores 0; rivals pay leftover points (A=1, 2–9=face, J/Q/K=10, 10s & Jokers=50!). Lowest total after 5 Deals wins!",
-        strategyTip = "Don't hoard 10s and Jokers too long late in a Deal—getting caught with a 50-point Swoop card when a rival goes out can wreck your entire Match score!",
-        commonMistakes = listOf("Thinking Aces are high (in Swoop, Aces are the LOWEST rank = 1, beating everything except another Ace!).", "Peeking at your 4 face-down Mystery cards before playing them (you can only flip a Mystery card blind once the face-up card on top of it is gone!).")
+        setupDetail = "54-card packs, two for 3 or 4 players and one more for every two after that. Each player gets four mystery cards face down, four open cards on top of them and 11 cards in hand. Aces are low, Kings high.",
+        turnExample = "The pile shows a 6. Two 5s from your hand and the 5 lying open in front of you can go down together.",
+        signatureRuleTitle = "Mystery Cards",
+        signatureRuleDetail = "When an open card has been played, the mystery card under it may be turned up on any later turn. It has to be played at once, together with matching cards if you like. If it is higher than the pile you take the pile.",
+        signatureExample = "Your last mystery card is a King and the pile shows a 4: you pick up the pile and have to shed it all again.",
+        scoringExample = "Left with a Ten, a Queen and a 3, you score 50 + 10 + 3 = 63.",
+        strategyTip = "Turn mystery cards up right after a swoop. With no pile there is nothing to pick up.",
+        commonMistakes = listOf("Holding Tens and Jokers until the end: each is worth 50 against you.", "Playing one card of a rank when you hold three.")
     ),
     "one-card-korean" to PresetTutorialBlueprint(
         setupDetail = "54-card pack (with Black & White Joker and Color Joker) dealt 7 cards each to 2–6 players; flip 1 Starter card face-up beside the Stock!",
@@ -1077,7 +1077,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Thinking Aces beat 7s and 8s (in Le Truc, 7s are the kings of the deck and 8s rank 2nd!).", "Trying to follow suit—suits have ZERO power in Le Truc; ONLY rank compares!")
     ),
     "sampen" to PresetTutorialBlueprint(
-        setupDetail = "104-card double pack (two identical 52-card decks shuffled together!) dealt evenly (or 8 cards each + Stock) to 2–8 players—every single card in the game has an exact twin!",
+        setupDetail = "Two 52-card packs shuffled together, so that every card has a twin. Seven cards each, four packs for the largest tables.",
         turnExample = "The center table shows 6♥ and Q♠. You hold the exact twin Q♠ in your hand, snap it straight onto the table to shed it cleanly, and pass play clockwise!",
         signatureRuleTitle = "Match the EXACT Twin (Same Rank AND Same Suit!) to Shed Fast!",
         signatureRuleDetail = "On your turn, play a card from your hand that matches an active table card's EXACT rank and suit (or play any card to open a new target if no twin is available, drawing if required). First player to shed their very last card wins the Deal!",
@@ -1087,24 +1087,24 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Trying to match rank-only (like 6♦ on 6♥) when Sampen's signature double-deck twist demands the EXACT same rank AND suit!", "Forgetting which twins have already been played out of the 104-card pack!")
     ),
     "khanhoo" to PresetTutorialBlueprint(
-        setupDetail = "Classic Chinese Money-Suited / Mahjong-Card deck (136 cards across Coins, Strings, Myriads & Honor Treasures!) dealt 15 cards each to 2–5 players!",
-        turnExample = "You draw 6-Coins from the Stock to complete your fifth 3-card meld (4-5-6 Coins + three 9-Strings + Royal Treasure combo!) and lay down all 15 cards to declare 'Khanhoo!'",
-        signatureRuleTitle = "15-Card Chinese Melding: 3-Card Runs, Triplets & 'Royal' Treasure Sets!",
-        signatureRuleDetail = "Each turn, draw 1 card from the Stock (or claim the fresh discard if it finishes a meld) and discard 1 card—building five 3-card combinations (same-suit 3-card Sequences, 3-of-a-Kind Triplets, or special 3-card 'Royal' Treasure sets like Old Thousand / Red Flower / White Flower) to go out!",
-        signatureExample = "Completing a 'Royal' Treasure set alongside four clean suit runs multiplies your winning hand bonus dramatically over every opponent!",
-        scoringExample = "Winner scores base hand points + bonuses for Royal sets, Triplets, and Honor Treasures from every rival (higher score across Deals wins!).",
-        strategyTip = "Keep middle cards (3–7) early for maximum 3-card sequence flexibility, and watch opponents' discards closely to avoid feeding their final Khanhoo card!",
-        commonMistakes = listOf("Mixing cards from different money suits inside a sequence (sequences MUST share the exact same suit: all Coins, all Strings, or all Myriads!).", "Discarding rare Honor/Royal Treasure cards without checking whether they complete a bonus combination!")
+        setupDetail = "Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.",
+        turnExample = "You hold the Ace of Hearts and the 2 of Clubs, and a rival throws the 3 of Diamonds: claim it for Khanhoo and 5 points.",
+        signatureRuleTitle = "Khanhoo",
+        signatureRuleDetail = "Khanhoo is the Ace of Hearts, the 2 of Clubs and the 3 of Diamonds. Two of them together are worth 15, three times as much as one. Spades only count in their own combinations: Jack, Queen and King, or one of them with a pair such as the Jack with two 7s of Diamonds.",
+        signatureExample = "The Queen of Spades with two 8s of Clubs makes 4 points; without them she fits only next to the Jack and King.",
+        scoringExample = "Khanhoo, a mixed triplet and three runs: 5 + 2 + 3 = 10, and 5 more if you went out.",
+        strategyTip = "Wait with a single Khanhoo card or two before laying the first set down: the double is worth much more.",
+        commonMistakes = listOf("Building sets with Spades.", "Passing a discard because you could not see that it completes a four-point trio.")
     ),
     "kowah" to PresetTutorialBlueprint(
-        setupDetail = "104-card double pack (two 52-card decks shuffled together) dealt 8 cards each to 2–6 players; flip 1 card beside the Stock to open the Discard pile!",
-        turnExample = "You draw a 9♣ from the Stock to pair with your twin 9♣, forming 3 complete melds + a twin Eye pair across your 9 cards, and declare 'Kowah!'",
-        signatureRuleTitle = "Javanese Double-Deck Rummy: Exact Twins, 3-Card Melds & 'Kowah!'",
-        signatureRuleDetail = "Draw 1 card from the Stock or claim the top Discard, assemble valid 3-card sequences (same suit), 3-card sets, and exact identical-card pairs (same rank AND suit from the double deck!), then discard 1 card—first player to arrange their whole hand into valid combinations calls 'Kowah!'",
-        signatureExample = "Holding two identical A♠s plus two 3-card Spade sequences, you snatch the discard that completes a pure-Spade 'Kowah!' for a double-score sweep!",
-        scoringExample = "Going 'Kowah!' scores base points + extra bonuses for identical-twin pairs and single-suit/color hands collected from every opponent!",
-        strategyTip = "In a 104-card double deck, exact twins (like 7♥ + 7♥) are twice as flexible because they can either stand as a pair OR split into two overlapping runs!",
-        commonMistakes = listOf("Forgetting that an identical twin pair requires BOTH the same rank AND the same suit (unlike ordinary pairs in 1-deck Rummy)!", "Holding dead high cards late when a rival is only 1 card away from declaring Kowah!")
+        setupDetail = "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. One card is turned up beside the stock.",
+        turnExample = "You hold two triplets and two identical 9s of Clubs: say Checki and lay the pair open.",
+        signatureRuleTitle = "Checki",
+        signatureRuleDetail = "Once you hold two triplets and a pair of exact twins you may lay the twins open and say Checki. From then on every card drawn from the stock is shown, and the third copy is yours no matter who draws or throws it.",
+        signatureExample = "Your open pair is the Ace of Spades twice. A rival draws a third one from the stock: you claim it and win the Deal.",
+        scoringExample = "A claimed draw is worth 1, a claimed discard 2, and drawing the card yourself 3, paid by every opponent.",
+        strategyTip = "Choose twins that nobody has thrown yet. There are only four copies of each card.",
+        commonMistakes = listOf("Laying down triplets early: nothing but the Checki pair is ever shown.", "Taking two 9s of different suits for twins.")
     ),
     "zetema" to PresetTutorialBlueprint(
         setupDetail = "65-card Five-Suit pack (standard 52 cards + a full 13-card 5th Eagle suit!) dealt 6 cards each to 2–6 players—plus an open discard line where you can capture matching ranks!",

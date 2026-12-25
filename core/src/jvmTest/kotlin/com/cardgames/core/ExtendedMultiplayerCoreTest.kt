@@ -70,8 +70,10 @@ class ExtendedMultiplayerCoreTest {
             ruleset = preset.defaultRuleset,
             playMode = PlayMode.SMS_MMS_RCS,
             seats = seats,
-            explicitInitialSeed = 42424242L
+            autoStartFirstDeal = false
         )
+        // Seat 1 deals the second Deal, so Alice opens it.
+        aliceCtrl.startNewDeal(explicitSeed = 42424242L, explicitDealNumber = 2)
 
         // Alice plays or draws a legal turn on Seat 0
         val aliceSnap0 = aliceCtrl.snapshot(defaultViewerSeat = 0)
@@ -484,7 +486,7 @@ class ExtendedMultiplayerCoreTest {
         assertEquals("6 must beat Ace in Pianytsia", 3, afterBattle.stacks.getValue(0).size)
 
         // M138-M143: Canasta 7-card set & Indian Rummy sequence-first declaration search
-        val canastaRules = registry.getPreset("canasta")!!.defaultRuleset
+        val canastaRules = familyEngineRules(registry.getPreset("canasta")!!)
         val sevenSevens = (1..7).map { i -> card(listOf("SPADES", "HEARTS", "DIAMONDS", "CLUBS")[i % 4], 7, 100 + i) }
         assertTrue("Canasta must allow 7-card natural sets", com.cardgames.core.families.RummyMeldingEngine.isValidSet(sevenSevens, canastaRules))
         val indianRules = registry.getPreset("indian-rummy")!!.defaultRuleset
@@ -507,13 +509,13 @@ class ExtendedMultiplayerCoreTest {
         assertEquals("Every card must be melded", indianHand.map { it.id }.toSet(), declMelds.flatMap { m -> m.cards.map { it.id } }.toSet())
 
         // M146, M155, M160: Climbing duplicate rejection, Tien Len 3-card straight, Pusoy Dos ♦ > ♥ > ♠ > ♣
-        val tienLen = registry.getPreset("tien-len")!!.defaultRuleset
+        val tienLen = familyEngineRules(registry.getPreset("tien-len")!!)
         val straight3 = listOf(card("SPADES", 4, 301), card("HEARTS", 5, 302), card("CLUBS", 6, 303))
         assertEquals(
             com.cardgames.core.families.ComboKind.STRAIGHT,
             com.cardgames.core.families.SheddingClimbingEngine.classifyCombo(straight3, tienLen, false)?.kind
         )
-        val pusoy = registry.getPreset("pusoy-dos")!!.defaultRuleset
+        val pusoy = familyEngineRules(registry.getPreset("pusoy-dos")!!)
         assertTrue(
             com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("DIAMONDS", 2), pusoy) >
                 com.cardgames.core.families.SheddingClimbingEngine.climbingSuitOrder(card("HEARTS", 2), pusoy)

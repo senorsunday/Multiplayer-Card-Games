@@ -52,17 +52,20 @@ class DealDeckSizeTest {
 
     @Test
     fun aHostsOversizedDeckRulesAreRefusedBeforeAnyCardIsMade() {
-        val hearts = registry.getPreset("hearts")!!.defaultRuleset
+        val cheat = registry.getPreset("cheat")!!.defaultRuleset
         val start = System.nanoTime()
         // A million packs, or a hand of a hundred million cards, would build billions of cards.
-        assertNull(TableMatchController.dealDeckSize(registry, hearts.copy(houseRules = hearts.houseRules + ("deckCopies" to "1000000")), 4))
-        val trick = registry.allPresets().first { it.familyId == com.cardgames.core.families.TrickTakingEngine.FAMILY_ID }.defaultRuleset
-        assertNull(TableMatchController.dealDeckSize(registry, trick.copy(houseRules = trick.houseRules + ("cardsPerSeat" to "100000000")), 4))
-        assertNull(TableMatchController.dealDeckSize(registry, trick.copy(houseRules = trick.houseRules + ("cardsPerSeat" to Int.MAX_VALUE.toString())), 12))
+        assertNull(TableMatchController.dealDeckSize(registry, cheat.copy(houseRules = cheat.houseRules + ("deckCopies" to "1000000")), 4))
+        val poker = registry.getPreset("texas-holdem")!!.defaultRuleset
+        assertNull(TableMatchController.dealDeckSize(registry, poker.copy(houseRules = poker.houseRules + ("holeCardsPerSeat" to "100000000")), 4))
+        assertNull(TableMatchController.dealDeckSize(registry, poker.copy(houseRules = poker.houseRules + ("holeCardsPerSeat" to Int.MAX_VALUE.toString())), 12))
+        // A game with its own rules deals its own pack whatever the message says.
+        val hearts = registry.getPreset("hearts")!!.defaultRuleset
+        assertEquals(52, TableMatchController.dealDeckSize(registry, hearts.copy(houseRules = hearts.houseRules + ("deckCopies" to "1000000")), 4))
         assertTrue("refused without building the decks", System.nanoTime() - start < 2_000_000_000L)
         // The most packs allowed still deal.
         val most = com.cardgames.core.deck.DeckScaler.MAX_DECK_COPIES
-        assertEquals(52 * most, TableMatchController.dealDeckSize(registry, hearts.copy(houseRules = hearts.houseRules + ("deckCopies" to "$most")), 4))
+        assertEquals(52 * most, TableMatchController.dealDeckSize(registry, cheat.copy(houseRules = cheat.houseRules + ("deckCopies" to "$most")), 4))
     }
 
     @Test
