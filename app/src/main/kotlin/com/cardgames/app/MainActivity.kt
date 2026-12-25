@@ -819,7 +819,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(state.pendingInviteNotice, state.showJoinDialog) {
                         // The join form shows its own progress and errors.
                         val notice = state.pendingInviteNotice?.takeIf { !state.showJoinDialog } ?: return@LaunchedEffect
-                        notices.showSnackbar(notice, withDismissAction = true, duration = SnackbarDuration.Long)
+                        notices.showSnackbar(GameplayLocalization.status(notice, uiLoc), withDismissAction = true, duration = SnackbarDuration.Long)
                         viewModel.clearInviteNotice(notice)
                     }
                     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
@@ -1024,7 +1024,7 @@ class MainActivity : ComponentActivity() {
                                         supportingText = {
                                             Text(
                                                 if (joining) GameplayLocalization.party("connecting", loc)
-                                                else state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc)
+                                                else state.joinError?.let { GameplayLocalization.status(it, uiLoc) } ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc)
                                             )
                                         },
                                         singleLine = true,
@@ -1440,7 +1440,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearStorageNotice() },
                             title = { Text(GameplayLocalization.app("couldNotSave", uiLoc)) },
-                            text = { Text(activeStorageNotice) },
+                            text = { Text(GameplayLocalization.status(activeStorageNotice, uiLoc)) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearStorageNotice() }) {
                                     Text("OK")
@@ -1455,7 +1455,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPausedMatchRestoreError() },
                             title = { Text(GameplayLocalization.app("couldNotResumeMatch", uiLoc)) },
-                            text = { Text(activeRestoreError) },
+                            text = { Text(GameplayLocalization.status(activeRestoreError, uiLoc)) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearPausedMatchRestoreError() }) {
                                     Text("OK")
@@ -1470,7 +1470,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPermissionNotice() },
                             title = { Text(GameplayLocalization.app("permissionRequired", uiLoc)) },
-                            text = { Text(activePermissionNotice) },
+                            text = { Text(GameplayLocalization.status(activePermissionNotice, uiLoc)) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearPermissionNotice() }) {
                                     Text("OK")

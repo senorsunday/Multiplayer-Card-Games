@@ -151,7 +151,7 @@ private fun TvLobby(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         CircularProgressIndicator(Modifier.size(56.dp))
                         Text(t("openingRoom"), style = TvText.medium, textAlign = TextAlign.Center)
-                        state.roomProblem?.let { SelectableText { Text(it, color = colors.error, style = TvText.small, textAlign = TextAlign.Center) } }
+                        state.roomProblem?.let { SelectableText { Text(GameplayLocalization.status(it, loc), color = colors.error, style = TvText.small, textAlign = TextAlign.Center) } }
                     }
                 }
             }
@@ -253,7 +253,7 @@ private fun TvTable(state: TvScreenState, skin: RegionalSuitSkin, onExit: () -> 
         CatalogLocalizationRegistry.resolvePreset(state.presetId, loc)?.displayName?.let { Text(it, style = TvText.huge) }
         CircularProgressIndicator(Modifier.size(56.dp))
         Text(t("openingTable"), style = TvText.medium)
-        state.tableProblem?.let { SelectableText { Text(it, style = TvText.small, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) } }
+        state.tableProblem?.let { SelectableText { Text(GameplayLocalization.status(it, loc), style = TvText.small, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) } }
         // Without a party there is no host to bring the TV back here, so offer the way out.
         if (state.players.isEmpty()) TvButton(t("cancel"), onExit)
     }

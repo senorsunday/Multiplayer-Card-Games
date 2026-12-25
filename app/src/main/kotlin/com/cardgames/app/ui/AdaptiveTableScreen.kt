@@ -1064,7 +1064,7 @@ fun AdaptiveTableScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = msg,
+                                    text = GameplayLocalization.status(msg, uiLoc),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onErrorContainer,

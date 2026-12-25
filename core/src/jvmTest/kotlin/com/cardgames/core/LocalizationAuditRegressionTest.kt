@@ -178,7 +178,7 @@ class LocalizationAuditRegressionTest {
     @Test
     fun allFourteenGameplayLocalizationBundlesHaveFullKeyParityAndValidFormatSpecifiers() {
         val enSections = GameplayLocalization.loadedSections("en")
-        assertEquals("Expected 25 gameplay sections", 25, enSections.size)
+        assertEquals("Expected 28 gameplay sections", 28, enSections.size)
         val specRegex = Regex("%(?:(\\d+)\\$)?([sd])")
 
         // Argument contract of a pattern: position -> type, allowing translators to reorder with %n$

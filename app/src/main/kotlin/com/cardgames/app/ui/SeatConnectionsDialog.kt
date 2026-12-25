@@ -57,12 +57,12 @@ fun SeatConnectionsDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("S${seatIdx + 1} · $name", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = view.statuses[seatIdx].orEmpty(),
+                            text = GameplayLocalization.status(view.statuses[seatIdx].orEmpty(), uiLoc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         view.joinInfo[seatIdx]?.let { info ->
-                            Text(GameplayLocalization.app("joinFormat", uiLoc, info), style = MaterialTheme.typography.bodySmall)
+                            Text(GameplayLocalization.app("joinFormat", uiLoc, GameplayLocalization.status(info, uiLoc)), style = MaterialTheme.typography.bodySmall)
                         }
                         if (isHub && seatIdx in view.failedSeats) {
                             TextButton(onClick = onRetryFailed) { Text(GameplayLocalization.app("tryThisConnectionAgain", uiLoc)) }
@@ -108,7 +108,7 @@ fun SeatConnectionsDialog(
                 }
                 lastResult?.let {
                     Text(
-                        it,
+                        GameplayLocalization.status(it, uiLoc),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

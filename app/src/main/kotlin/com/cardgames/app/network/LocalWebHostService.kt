@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.cardgames.app.MainActivity
+import com.cardgames.core.catalog.GameplayLocalization
 
 /**
  * Lightweight Foreground Service keeping [LocalWebHostServer] alive when the host locks
@@ -29,8 +30,9 @@ class LocalWebHostService : Service() {
         }
 
         val url = intent?.getStringExtra(EXTRA_SERVER_URL).orEmpty()
-        ensureChannel()
-        val notification = buildNotification(url)
+        val localeTag = intent?.getStringExtra(EXTRA_LOCALE_TAG) ?: "en"
+        ensureChannel(localeTag)
+        val notification = buildNotification(url, localeTag)
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -65,21 +67,20 @@ class LocalWebHostService : Service() {
         }
     }
 
-    private fun ensureChannel() {
+    private fun ensureChannel(localeTag: String) {
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Local Wi-Fi Browser Host",
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                setShowBadge(false)
-            }
-            manager.createNotificationChannel(channel)
+        // Creating it again keeps the user's settings and only renames it, for a changed language.
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            GameplayLocalization.app("localWiFiBrowserHost", localeTag),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            setShowBadge(false)
         }
+        manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(url: String): Notification {
+    private fun buildNotification(url: String, localeTag: String): Notification {
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -100,12 +101,12 @@ class LocalWebHostService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val bodyText = if (url.isNotBlank()) "Guests can join at $url" else "Local Wi-Fi Browser Host active"
-        val stopAction = Notification.Action.Builder(null, "Stop Host", stopPending).build()
+        val bodyText = if (url.isNotBlank()) GameplayLocalization.app("guestsCanJoinAtFormat", localeTag, url) else GameplayLocalization.app("hostNotificationActive", localeTag)
+        val stopAction = Notification.Action.Builder(null, GameplayLocalization.app("stopHost", localeTag), stopPending).build()
 
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Multiplayer Card Games — Web Host")
+            .setContentTitle(GameplayLocalization.app("hostNotificationTitle", localeTag))
             .setContentText(bodyText)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOngoing(true)
@@ -121,6 +122,7 @@ class LocalWebHostService : Service() {
         private const val ACTION_START = "com.cardgames.app.action.START_WEB_HOST"
         private const val ACTION_STOP = "com.cardgames.app.action.STOP_WEB_HOST"
         private const val EXTRA_SERVER_URL = "extra_server_url"
+        private const val EXTRA_LOCALE_TAG = "extra_locale_tag"
 
         @Volatile
         var onStopRequested: (() -> Unit)? = null
@@ -153,11 +155,12 @@ class LocalWebHostService : Service() {
          * launch (for example when the app is already in the background), so the caller can tell the
          * host that the browser table only stays alive while the app is in the foreground.
          */
-        fun start(context: Context, url: String): Boolean {
+        fun start(context: Context, url: String, localeTag: String): Boolean {
             return runCatching {
                 val intent = Intent(context, LocalWebHostService::class.java).apply {
                     action = ACTION_START
                     putExtra(EXTRA_SERVER_URL, url)
+                    putExtra(EXTRA_LOCALE_TAG, localeTag)
                 }
                 context.startForegroundService(intent)
             }.onFailure { err ->

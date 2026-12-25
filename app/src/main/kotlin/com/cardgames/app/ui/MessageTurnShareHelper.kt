@@ -374,7 +374,7 @@ fun ImportTurnMessageDialog(
                     onImportRaw(input.trim()) { result ->
                         when (result) {
                             is com.cardgames.app.AppViewModel.RawImportResult.Imported -> onDismiss()
-                            is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = result.reason
+                            is com.cardgames.app.AppViewModel.RawImportResult.Rejected -> errorMsg = GameplayLocalization.status(result.reason, uiLoc)
                             com.cardgames.app.AppViewModel.RawImportResult.Unrecognized ->
                                 errorMsg = GameplayLocalization.app("couldNotRecognizeAValid", uiLoc)
                         }

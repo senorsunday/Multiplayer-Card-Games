@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.ChoiceField
+import com.cardgames.app.ui.LocalAppLocale
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.UltrasonicAcousticModem
 import com.cardgames.web.net.WebAudioModem
@@ -21,18 +23,25 @@ import com.cardgames.web.net.audioInAvailable
 import com.cardgames.web.net.audioOutAvailable
 
 private val BANDS = listOf(
-    UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE to "Phone call",
-    UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK to "Audible",
-    UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC to "Near-silent"
+    UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE,
+    UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK,
+    UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC
 )
 
 @Composable
 private fun BandPicker(band: UltrasonicAcousticModem.AcousticBand, onPick: (UltrasonicAcousticModem.AcousticBand) -> Unit) {
+    val uiLoc = LocalAppLocale.current.code
     ChoiceField(
-        label = "Sound",
-        options = BANDS.map { it.first },
+        label = GameplayLocalization.web("sound", uiLoc),
+        options = BANDS,
         selected = band,
-        optionLabel = { b -> BANDS.first { it.first == b }.second },
+        optionLabel = { b ->
+            when (b) {
+                UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE -> GameplayLocalization.web("phoneCall", uiLoc)
+                UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK -> GameplayLocalization.app("audible", uiLoc)
+                UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC -> GameplayLocalization.web("nearSilent", uiLoc)
+            }
+        },
         onSelect = onPick
     )
 }
@@ -40,6 +49,7 @@ private fun BandPicker(band: UltrasonicAcousticModem.AcousticBand, onPick: (Ultr
 /** "Play by sound" for a turn code: the same bursts the Android app sends and listens for. */
 @Composable
 fun SoundSend(code: String) {
+    val uiLoc = LocalAppLocale.current.code
     if (!audioOutAvailable()) return
     val bytes = remember(code) {
         MessageTurnCodec.extractCode(code)?.let { runCatching { MessageTurnCodec.encodeCompressedBytes(MessageTurnCodec.decode(it)) }.getOrNull() }
@@ -49,11 +59,11 @@ fun SoundSend(code: String) {
     var status by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
     if (!open) {
-        OutlinedButton(onClick = { open = true }) { Text("Send by sound") }
+        OutlinedButton(onClick = { open = true }) { Text(GameplayLocalization.web("sendBySound", uiLoc)) }
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Hold the speaker near the other device while it listens. Phone call works through a call; near-silent needs a good speaker.", style = MaterialTheme.typography.bodySmall)
+        Text(GameplayLocalization.web("holdTheSpeakerNear", uiLoc), style = MaterialTheme.typography.bodySmall)
         BandPicker(band) { band = it }
         Button(enabled = !playing, onClick = {
             playing = true
@@ -68,14 +78,15 @@ fun SoundSend(code: String) {
                 playing = false
                 status = "This turn is too large to send by sound."
             } else if (!finished) status = "Playing $chunks bursts…"
-        }) { Text(if (playing) "Playing…" else "Play turn") }
-        status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }) { Text(if (playing) GameplayLocalization.web("playing", uiLoc) else GameplayLocalization.web("playTurn", uiLoc)) }
+        status?.let { Text(GameplayLocalization.status(it, uiLoc), style = MaterialTheme.typography.bodySmall) }
     }
 }
 
 /** Listens for a turn sent by sound and hands back its turn code. */
 @Composable
 fun SoundListen(onTurnCode: (String) -> Unit) {
+    val uiLoc = LocalAppLocale.current.code
     if (!audioInAvailable()) return
     var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) }
     var listening by remember { mutableStateOf(false) }
@@ -120,7 +131,7 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
                 listening = false
                 status = "The microphone isn't available: $it"
             })
-        }) { Text(if (listening) "Stop listening" else "Listen for a turn by sound") }
-        status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }) { Text(if (listening) GameplayLocalization.web("stopListening", uiLoc) else GameplayLocalization.web("listenForATurn", uiLoc)) }
+        status?.let { Text(GameplayLocalization.status(it, uiLoc), style = MaterialTheme.typography.bodySmall) }
     }
 }

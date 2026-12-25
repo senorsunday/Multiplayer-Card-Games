@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Multiplayer Card Games — Web Table</title>
+  <title data-text="title">Multiplayer Card Games — Web Table</title>
   <style>
     :root {
       --bg: #0c261d;
@@ -73,25 +73,25 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h2 id="title">Multiplayer Card Games</h2>
-          <div id="subtitle" class="muted">Connecting to local Wi-Fi host…</div>
+          <div id="subtitle" class="muted" data-text="connecting">Connecting to local Wi-Fi host…</div>
         </div>
         <div id="meBadge" class="seat" style="display:none;"></div>
       </div>
     </div>
 
     <div id="joinPanel" class="panel">
-      <h3>Join Local Table</h3>
+      <h3 data-text="joinHeading">Join Local Table</h3>
       <div class="row">
-        <label for="nameInput">Your name <input id="nameInput" type="text" placeholder="Your player name" maxlength="24" /></label>
-        <label id="pinLabel" for="pinInput" style="display:none;">Table PIN <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" maxlength="8" style="max-width:130px;" /></label>
-        <button id="joinBtn" class="primary">Join Seat</button>
+        <label for="nameInput"><span data-text="yourName">Your name</span> <input id="nameInput" type="text" placeholder="Your player name" data-placeholder="namePlaceholder" maxlength="24" /></label>
+        <label id="pinLabel" for="pinInput" style="display:none;"><span data-text="tablePin">Table PIN</span> <input id="pinInput" type="text" inputmode="numeric" placeholder="4-digit PIN" data-placeholder="pinPlaceholder" maxlength="8" style="max-width:130px;" /></label>
+        <button id="joinBtn" class="primary" data-text="joinSeat">Join Seat</button>
       </div>
       <div id="joinError" class="error"></div>
-      <p class="muted" style="font-size:13px;margin:10px 0 0;">Want to browse and play every game on your own device? <a href="/play/" style="color:var(--accent);">Open the full web version</a>.</p>
+      <p class="muted" style="font-size:13px;margin:10px 0 0;"><span data-text="browseQuestion">Want to browse and play every game on your own device?</span> <a href="/play/" style="color:var(--accent);" data-text="openFullVersion">Open the full web version</a></p>
     </div>
 
     <div id="lobbyPanel" class="panel" style="display:none;">
-      <h3>Waiting for Host to Start…</h3>
+      <h3 data-text="waitingHeading">Waiting for Host to Start…</h3>
       <div id="lobbySeats" class="seats"></div>
     </div>
 
@@ -100,7 +100,7 @@
       <div style="height:10px;"></div>
       <div id="matchSeats" class="seats"></div>
       <div style="height:12px;"></div>
-      <div class="muted" style="margin-bottom:6px;">Table</div>
+      <div class="muted" style="margin-bottom:6px;" data-text="table">Table</div>
       <div id="tableCards" class="cards"></div>
       <div id="seatCardsSection" style="display:none;">
         <div style="height:12px;"></div>
@@ -108,7 +108,7 @@
       </div>
       <div style="height:12px;"></div>
       <div class="row" style="justify-content:space-between;">
-        <div class="muted">Your Hand</div>
+        <div class="muted" data-text="yourHand">Your Hand</div>
         <button id="playSelectedBtn" class="primary" style="display:none;">Play Selected</button>
       </div>
       <div style="height:6px;"></div>
@@ -120,7 +120,7 @@
       <div id="recentLog" class="log"></div>
     </div>
 
-    <div class="muted" style="text-align:center;font-size:11px;padding:6px 0;">
+    <div class="muted" style="text-align:center;font-size:11px;padding:6px 0;" data-text="footer">
       Multiplayer Card Games • MIT License • Local Wi-Fi Play (use only on trusted private Wi-Fi)
     </div>
   </div>
@@ -132,6 +132,17 @@
       CUPS: '🏆', COINS: '🪙', SWORDS: '⚔', BATONS: '🪵'
     };
     const RED_SUITS = new Set(['HEARTS', 'DIAMONDS', 'CUPS', 'COINS', 'STARS']);
+
+    // The host fills this in with the texts of its own language; without them the page stays English.
+    const TEXTS = /*TEXTS*/{};
+    function t(key, english, value) {
+      const text = Object.prototype.hasOwnProperty.call(TEXTS, key) ? TEXTS[key] : english;
+      return value === undefined ? text : text.replace(/%(1\$)?[sd]/, () => String(value));
+    }
+    if (TEXTS.lang) document.documentElement.lang = TEXTS.lang;
+    if (TEXTS.dir) document.documentElement.dir = TEXTS.dir;
+    document.querySelectorAll('[data-text]').forEach((el) => { el.textContent = t(el.dataset.text, el.textContent.trim()); });
+    document.querySelectorAll('[data-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.placeholder, el.placeholder); });
 
     let token = sessionStorage.getItem('mcg_web_token') || '';
     let joinRequestId = '';
@@ -194,7 +205,7 @@
         });
         const data = await res.json();
         if (!data.ok) {
-          $('joinError').textContent = data.error || 'Could not join table';
+          $('joinError').textContent = data.error || t('couldNotJoin', 'Could not join table');
           return;
         }
         joinRequestId = '';
@@ -203,7 +214,7 @@
         stateVersion = -1;
         restartPolling(0);
       } catch (e) {
-        $('joinError').textContent = 'Connection error: ' + e.message;
+        $('joinError').textContent = t('connectionErrorFormat', 'Connection error: %s', e.message);
       } finally {
         joinBtn.disabled = false;
       }
@@ -223,12 +234,12 @@
         });
         const data = await res.json();
         if (!data.ok) {
-          $('actionError').textContent = data.error || 'Illegal move';
+          $('actionError').textContent = data.error || t('illegalMove', 'Illegal move');
         } else {
           selectedIds.clear();
         }
       } catch (e) {
-        $('actionError').textContent = 'Connection error: ' + e.message;
+        $('actionError').textContent = t('connectionErrorFormat', 'Connection error: %s', e.message);
       }
     };
 
@@ -243,9 +254,9 @@
           body: JSON.stringify({ actionId })
         });
         const data = await res.json();
-        if (!data.ok) $('actionError').textContent = data.error || 'Action unavailable';
+        if (!data.ok) $('actionError').textContent = data.error || t('actionUnavailable', 'Action unavailable');
       } catch (e) {
-        $('actionError').textContent = 'Connection error: ' + e.message;
+        $('actionError').textContent = t('connectionErrorFormat', 'Connection error: %s', e.message);
       }
     }
 
@@ -262,7 +273,7 @@
         el.type = 'button';
         el.dataset.cardId = String(card.id);
         el.setAttribute('aria-pressed', opts.selected ? 'true' : 'false');
-        el.setAttribute('aria-label', `${label}${opts.selected ? ', selected' : ''}`);
+        el.setAttribute('aria-label', opts.selected ? t('selectedFormat', '%s, selected', label) : label);
       } else {
         // Display-only cards still need one readable name (the visible rank/suit text is aria-hidden).
         el.setAttribute('role', 'img');
@@ -293,7 +304,7 @@
         (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cardId : null);
 
       $('title').textContent = st.lobby.gameTitle || 'Multiplayer Card Games';
-      $('subtitle').textContent = `Host: ${st.lobby.hostDisplayName} • ${st.lobby.fairPlayLabel}`;
+      $('subtitle').textContent = `${t('hostFormat', 'Host: %s', st.lobby.hostDisplayName)} • ${st.lobby.fairPlayLabel}`;
 
       const joined = st.seatIndex !== null && st.seatIndex !== undefined;
       // A parked token belongs to a Seat that's playing over another connection for now: keep it,
@@ -305,7 +316,7 @@
       $('joinPanel').style.display = (joined || st.parked) ? 'none' : 'block';
       $('pinLabel').style.display = (!joined && st.lobby.pinRequired) ? 'block' : 'none';
       $('meBadge').style.display = joined ? 'inline-block' : 'none';
-      if (joined) $('meBadge').textContent = `Seat ${st.seatIndex + 1} • ${st.playerName}`;
+      if (joined) $('meBadge').textContent = `${t('seatFormat', 'Seat %d', st.seatIndex + 1)} • ${st.playerName}`;
 
       if (!st.match) {
         $('lobbyPanel').style.display = 'block';
@@ -315,7 +326,7 @@
         st.lobby.seats.forEach((s) => {
           const d = document.createElement('div');
           d.className = 'seat';
-          d.textContent = `S${s.seatIndex + 1}: ${s.displayName}${s.isAi ? ' (Bot)' : ''}`;
+          d.textContent = `S${s.seatIndex + 1}: ${s.displayName}${s.isAi ? ` (${t('bot', 'Bot')})` : ''}`;
           ls.appendChild(d);
         });
         return;
@@ -331,7 +342,7 @@
       m.seats.forEach((s) => {
         const d = document.createElement('div');
         d.className = 'seat' + (s.active ? ' active' : '');
-        const chipStr = s.chips > 0 ? ` • ${s.chips} chips` : '';
+        const chipStr = s.chips > 0 ? ` • ${t('chipsFormat', '%d chips', s.chips)}` : '';
         d.textContent = `S${s.seatIndex + 1} ${s.displayName}: ${s.score}${chipStr}`;
         ms.appendChild(d);
       });
@@ -339,7 +350,10 @@
       const tc = $('tableCards');
       tc.innerHTML = '';
       if (!m.tableCards.length) {
-        tc.innerHTML = '<span class="muted">No cards on table yet</span>';
+        const empty = document.createElement('span');
+        empty.className = 'muted';
+        empty.textContent = t('noCards', 'No cards on table yet');
+        tc.appendChild(empty);
       } else {
         m.tableCards.forEach((c) => tc.appendChild(renderCard(c)));
       }

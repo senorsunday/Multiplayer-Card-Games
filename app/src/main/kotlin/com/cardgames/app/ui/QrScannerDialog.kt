@@ -164,7 +164,7 @@ fun QrScannerDialog(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = cameraError
+                                text = cameraError?.let { GameplayLocalization.status(it, localeTag) }
                                     ?: if (permissionDenied) {
                                         GameplayLocalization.ui("qrCameraPermissionDenied", localeTag)
                                     } else {
