@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('./site');
@@ -51,6 +51,20 @@ function createWindow() {
       // A Hub must keep answering its Guests while its window is behind another one.
       backgroundThrottling: false,
     },
+  });
+  // The game asks not to be closed or reloaded while a table is open. Electron would then just
+  // refuse without a word, so ask here instead.
+  mainWindow.webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(mainWindow, {
+      type: 'question',
+      message: 'Leave this table?',
+      detail: "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
+      buttons: ['Leave table', 'Stay'],
+      defaultId: 1,
+      cancelId: 1,
+    });
+    // Preventing this event means going ahead with closing or reloading.
+    if (choice === 0) event.preventDefault();
   });
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.loadURL(SITE_URL);

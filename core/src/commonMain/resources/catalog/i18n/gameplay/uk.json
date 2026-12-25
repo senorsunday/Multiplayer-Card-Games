@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Повна версія: %s (із цього телефону)",
     "fullVersionOpensTheWebsiteFormat": "Повна версія: %s (відкриває сайт)",
     "pauseAndExitMatch": "Призупинити матч і вийти",
+    "leaveTable": "Залишити стіл",
     "syncAndJoinMethods": "Способи синхронізації та приєднання",
     "undoLastMove": "Скасувати останній хід",
     "cardStyleFixedForThisFormat": "Стиль карт: %s (незмінний для цієї колоди)",

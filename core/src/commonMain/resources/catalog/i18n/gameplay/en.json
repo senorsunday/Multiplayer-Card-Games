@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Full version: %s (served from this phone)",
     "fullVersionOpensTheWebsiteFormat": "Full version: %s (opens the website)",
     "pauseAndExitMatch": "Pause and exit match",
+    "leaveTable": "Leave table",
     "syncAndJoinMethods": "Sync and join methods",
     "undoLastMove": "Undo last move",
     "cardStyleFixedForThisFormat": "Card Style: %s (fixed for this deck)",

@@ -63,6 +63,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
@@ -148,10 +149,14 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
                 }
             }
             VerticalDivider()
-            Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                ReturnBar(app)
+                Box(Modifier.weight(1f)) { content() }
+            }
         }
     } else {
         Column(Modifier.fillMaxSize()) {
+            ReturnBar(app)
             Box(Modifier.weight(1f)) { content() }
             NavigationBar {
                 shellTabs.forEach { tab ->
@@ -162,6 +167,33 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
                         label = { Text(tab.label) }
                     )
                 }
+            }
+        }
+    }
+}
+
+/** On every tab, the way back to the TV party this phone is in, or to the online table it just left. */
+@Composable
+private fun ReturnBar(app: WebAppState) {
+    val party = app.party
+    val room = app.leftRoom
+    if (party == null && room == null) return
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                if (party != null) "You're in TV party ${party.code}" else "You left room $room",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            if (party != null) {
+                TextButton(onClick = { app.open(WebScreen.Party()) }) { Text("Return") }
+            } else {
+                TextButton(onClick = { app.open(WebScreen.Join(roomCode = room)) }) { Text("Rejoin") }
+                TextButton(onClick = { app.leftRoom = null }) { Text("Dismiss") }
             }
         }
     }
@@ -781,7 +813,8 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 onEmitCallout = {},
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },
-                onPauseAndExit = { app.open(if (app.party != null) WebScreen.Party() else WebScreen.Home) },
+                onPauseAndExit = { app.askToLeaveTable(if (app.party != null) ({ app.open(WebScreen.Party()) }) else null) },
+                leavingEndsGame = true,
                 turnSecondsRemaining = secondsLeft,
                 turnTimerTotalSeconds = if (timer.enabled) timer.secondsPerTurn else null,
                 onToggleAfkBot = null,

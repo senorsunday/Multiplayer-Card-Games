@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Vollversion: %s (von diesem Handy)",
     "fullVersionOpensTheWebsiteFormat": "Vollversion: %s (öffnet die Website)",
     "pauseAndExitMatch": "Partie pausieren und verlassen",
+    "leaveTable": "Tisch verlassen",
     "syncAndJoinMethods": "Verbinden und beitreten",
     "undoLastMove": "Letzten Zug rückgängig machen",
     "cardStyleFixedForThisFormat": "Kartenbild: %s (bei diesem Deck fest)",

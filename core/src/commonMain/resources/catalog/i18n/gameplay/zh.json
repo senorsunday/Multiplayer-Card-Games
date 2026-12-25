@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "完整版：%s（由此手机提供）",
     "fullVersionOpensTheWebsiteFormat": "完整版：%s（打开网站）",
     "pauseAndExitMatch": "暂停并退出对局",
+    "leaveTable": "离开牌桌",
     "syncAndJoinMethods": "同步与加入方式",
     "undoLastMove": "撤销上一步",
     "cardStyleFixedForThisFormat": "牌面样式：%s（此牌组固定使用）",

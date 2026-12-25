@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Buong bersiyon: %s (mula sa teleponong ito)",
     "fullVersionOpensTheWebsiteFormat": "Buong bersiyon: %s (magbubukas ng website)",
     "pauseAndExitMatch": "I-pause ang laban at lumabas",
+    "leaveTable": "Umalis sa mesa",
     "syncAndJoinMethods": "Mga paraan ng pag-sync at pagsali",
     "undoLastMove": "Bawiin ang huling tira",
     "cardStyleFixedForThisFormat": "Estilo ng baraha: %s (nakapirmi para sa deck na ito)",

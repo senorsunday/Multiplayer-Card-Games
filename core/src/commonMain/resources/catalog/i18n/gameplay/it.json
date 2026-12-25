@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Versione completa: %s (da questo telefono)",
     "fullVersionOpensTheWebsiteFormat": "Versione completa: %s (apre il sito web)",
     "pauseAndExitMatch": "Metti in pausa ed esci dalla partita",
+    "leaveTable": "Lascia il tavolo",
     "syncAndJoinMethods": "Connessione e accesso",
     "undoLastMove": "Annulla ultima mossa",
     "cardStyleFixedForThisFormat": "Stile carte: %s (fisso per questo mazzo)",

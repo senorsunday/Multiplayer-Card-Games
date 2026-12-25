@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "النسخة الكاملة: %s (من هذا الهاتف)",
     "fullVersionOpensTheWebsiteFormat": "النسخة الكاملة: %s (تفتح الموقع)",
     "pauseAndExitMatch": "إيقاف المباراة مؤقتًا والخروج",
+    "leaveTable": "مغادرة الطاولة",
     "syncAndJoinMethods": "طرق المزامنة والانضمام",
     "undoLastMove": "التراجع عن آخر نقلة",
     "cardStyleFixedForThisFormat": "نمط الورق: %s (ثابت لهذه الرزمة)",

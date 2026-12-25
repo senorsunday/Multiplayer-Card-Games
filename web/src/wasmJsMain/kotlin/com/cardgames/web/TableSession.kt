@@ -144,6 +144,9 @@ abstract class TableSession(val profile: PlayerProfile) {
         changed()
     }
 
+    /** What leaving the table does, for the question asked first. */
+    abstract fun leavingMeans(): String
+
     open fun close() {}
 
     protected fun nonZeroSeed(): Long {
@@ -852,6 +855,15 @@ class HubSession(
         SeatLinkStatus(seat, seatNames[seat] ?: seatName(seat), kind, switcher.pendingSwitchFor(seat), state)
     }
 
+    override fun leavingMeans(): String {
+        val others = switcher.currentConnections().filterValues { !it.isLocal }.keys.count(::hasPlayer)
+        return when (others) {
+            0 -> "This game isn't saved, so leaving ends it."
+            1 -> "You're hosting, so leaving ends this game for the other player too. It isn't saved."
+            else -> "You're hosting, so leaving ends this game for the $others other players too. It isn't saved."
+        }
+    }
+
     override fun close() {
         onClosed?.invoke()
         relayLink?.close()
@@ -958,6 +970,13 @@ class GuestSession(
         changed()
     }
 
+    /** The room this table is in, or null for a direct invite, which can't be used twice. */
+    val roomCode: String? get() = (link as? RelayLink)?.roomCode?.takeIf { it.isNotBlank() }
+
+    override fun leavingMeans(): String = roomCode?.let {
+        "The game goes on without you. Your Seat is held for a minute, and room code $it brings you back."
+    } ?: "The game goes on without you. You'd need a new invite from the host to come back."
+
     override fun close() = link.close()
 }
 
@@ -979,6 +998,10 @@ class TurnGuestSession(
 
     /** A turn from a turn code is played whenever it's opened: no clock. */
     override fun timerApplies(seat: Int): Boolean = false
+
+    override fun leavingMeans(): String =
+        if (turnFinished) "Send the reply code to the host before you leave, or your turn is lost."
+        else "You can open the same turn code again to play this turn."
 
     val turnFinished: Boolean get() = SeatViews.pendingMoves(controller).isNotEmpty()
 

@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "पूरा वर्शन: %s (इसी फ़ोन से)",
     "fullVersionOpensTheWebsiteFormat": "पूरा वर्शन: %s (वेबसाइट खुलेगी)",
     "pauseAndExitMatch": "मैच रोकें और बाहर निकलें",
+    "leaveTable": "टेबल छोड़ें",
     "syncAndJoinMethods": "सिंक करने और जुड़ने के तरीके",
     "undoLastMove": "पिछली चाल वापस लें",
     "cardStyleFixedForThisFormat": "पत्तों की शैली: %s (इस गड्डी के लिए तय)",

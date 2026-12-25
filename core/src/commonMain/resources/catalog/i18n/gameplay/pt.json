@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "Versão completa: %s (a partir deste celular)",
     "fullVersionOpensTheWebsiteFormat": "Versão completa: %s (abre o site)",
     "pauseAndExitMatch": "Pausar e sair da partida",
+    "leaveTable": "Sair da mesa",
     "syncAndJoinMethods": "Formas de sincronizar e entrar",
     "undoLastMove": "Desfazer a última jogada",
     "cardStyleFixedForThisFormat": "Estilo das cartas: %s (fixo para este baralho)",

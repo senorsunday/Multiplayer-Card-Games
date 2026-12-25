@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "完全版: %s（このスマホから配信）",
     "fullVersionOpensTheWebsiteFormat": "完全版: %s（Webサイトを開きます）",
     "pauseAndExitMatch": "マッチを中断して終了",
+    "leaveTable": "テーブルを離れる",
     "syncAndJoinMethods": "同期と参加の方法",
     "undoLastMove": "一手戻す",
     "cardStyleFixedForThisFormat": "カードデザイン: %s（このデックでは固定）",

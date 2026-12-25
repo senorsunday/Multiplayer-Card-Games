@@ -2629,6 +2629,7 @@
     "fullVersionServedFromThisFormat": "전체 버전: %s (이 휴대폰에서 제공)",
     "fullVersionOpensTheWebsiteFormat": "전체 버전: %s (웹사이트 열기)",
     "pauseAndExitMatch": "매치 일시정지 후 나가기",
+    "leaveTable": "테이블 떠나기",
     "syncAndJoinMethods": "동기화 및 참가 방식",
     "undoLastMove": "마지막 수 되돌리기",
     "cardStyleFixedForThisFormat": "카드 스타일: %s (이 덱에서는 고정)",
