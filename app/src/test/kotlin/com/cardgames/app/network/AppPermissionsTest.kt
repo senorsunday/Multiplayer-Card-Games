@@ -37,6 +37,7 @@ class AppPermissionsTest {
     fun onlyLocalRadioAndHostingModesNeedPermission() {
         val expected = mapOf(
             PlayMode.NEARBY_P2P to AppPermissions.nearbyPermissionsForSdk(android13),
+            PlayMode.BLUETOOTH_P2P to bluetooth,
             PlayMode.LAN_TCP_P2P to listOf(NEARBY_WIFI_DEVICES),
             PlayMode.LOCAL_WEB_HOST to listOf(POST_NOTIFICATIONS)
         )
@@ -45,6 +46,7 @@ class AppPermissionsTest {
         }
         val byChannel = mapOf(
             TransportChannelKind.OFFLINE_NEARBY to PlayMode.NEARBY_P2P,
+            TransportChannelKind.BLUETOOTH to PlayMode.BLUETOOTH_P2P,
             TransportChannelKind.LOCAL_LAN to PlayMode.LAN_TCP_P2P,
             TransportChannelKind.LOCAL_WEB_HOST to PlayMode.LOCAL_WEB_HOST
         )
@@ -62,6 +64,7 @@ class AppPermissionsTest {
         assertEquals("an address without a port must be found", listOf(NEARBY_WIFI_DEVICES), needed(lan.copy(lanHost = "192.168.1.5", lanPort = 0)))
         assertEquals("a turn code needs no radio", emptyList<String>(), needed(lan.copy(turnCode = "T1")))
         assertTrue(needed(JoinInvite(channel = JoinChannel.OFFLINE_NEARBY)).containsAll(bluetooth))
+        assertEquals(bluetooth, needed(JoinInvite(channel = JoinChannel.BLUETOOTH)))
         assertEquals(emptyList<String>(), needed(JoinInvite(channel = JoinChannel.ULTRASONIC_AUDIO)))
     }
 
