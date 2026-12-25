@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.HomeTab
+import com.cardgames.app.LeftTable
 import com.cardgames.app.data.UiPreferences
 import com.cardgames.app.network.DiscoveredLobby
 import com.cardgames.app.network.MultiplayerRoomState
@@ -78,6 +79,10 @@ fun HomeShellScreen(
     onSelectJoinTransport: (TransportChannelKind) -> Unit,
     onSubmitJoinCode: () -> Unit,
     onLeaveActiveRoom: () -> Unit,
+    onReturnToRoom: () -> Unit,
+    leftTable: LeftTable? = null,
+    onRejoinLeftTable: () -> Unit = {},
+    onDismissLeftTable: () -> Unit = {},
     onResumePausedMatch: (PausedMatchSnapshot) -> Unit,
     onDeletePausedMatch: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
@@ -228,6 +233,7 @@ fun HomeShellScreen(
                         onSubmitJoinCode = onSubmitJoinCode,
                         onOpenHostPicker = { quickStartMode = PlayMode.WEBRTC_P2P },
                         onLeaveActiveRoom = onLeaveActiveRoom,
+                        onReturnToRoom = onReturnToRoom,
                         joinAsSpectator = joinAsSpectator,
                         onSetJoinAsSpectator = onSetJoinAsSpectator,
                         onSpectateDiscoveredLobby = onSpectateDiscoveredLobby,
@@ -262,6 +268,20 @@ fun HomeShellScreen(
                         registry = registry
                     )
                 }
+            }
+        }
+
+        val roomBar: @Composable (Modifier) -> Unit = { barModifier ->
+            // The Lobbies tab has its own card for an open room.
+            if (activeTab != HomeTab.LOBBIES || !roomState.isActive) {
+                RoomBar(
+                    roomState = roomState,
+                    leftTable = leftTable,
+                    onReturnToRoom = onReturnToRoom,
+                    onRejoin = onRejoinLeftTable,
+                    onDismissLeftTable = onDismissLeftTable,
+                    modifier = barModifier
+                )
             }
         }
 
@@ -325,7 +345,10 @@ fun HomeShellScreen(
                         }
                     }
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-                    tabContent(Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        tabContent(Modifier.weight(1f).fillMaxWidth())
+                        roomBar(Modifier.navigationBarsPadding())
+                    }
                 }
             }
         } else {
@@ -361,11 +384,10 @@ fun HomeShellScreen(
                     }
                 }
             ) { innerPadding ->
-                tabContent(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(bottom = innerPadding.calculateBottomPadding())
-                )
+                Column(Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding())) {
+                    tabContent(Modifier.weight(1f).fillMaxWidth())
+                    roomBar(Modifier)
+                }
             }
         }
     }

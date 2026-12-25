@@ -64,6 +64,7 @@ fun LobbiesScreen(
     onSubmitJoinCode: () -> Unit,
     onOpenHostPicker: () -> Unit,
     onLeaveActiveRoom: () -> Unit,
+    onReturnToRoom: () -> Unit,
     joinAsSpectator: Boolean = false,
     onSetJoinAsSpectator: (Boolean) -> Unit = {},
     onSpectateDiscoveredLobby: (DiscoveredLobby) -> Unit = {},
@@ -192,6 +193,7 @@ fun LobbiesScreen(
                         item(key = "active-room") {
                             ActiveRoomBannerCard(
                                 roomState = roomState,
+                                onReturn = onReturnToRoom,
                                 onLeave = onLeaveActiveRoom
                             )
                         }
@@ -294,6 +296,7 @@ fun LobbiesScreen(
                     item(key = "active-room") {
                         ActiveRoomBannerCard(
                             roomState = roomState,
+                            onReturn = onReturnToRoom,
                             onLeave = onLeaveActiveRoom
                         )
                     }
@@ -378,6 +381,7 @@ fun LobbiesScreen(
 @Composable
 private fun ActiveRoomBannerCard(
     roomState: MultiplayerRoomState,
+    onReturn: () -> Unit,
     onLeave: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -433,11 +437,22 @@ private fun ActiveRoomBannerCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
             }
-            OutlinedButton(
-                onClick = onLeave,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(strings.leaveRoom)
+                Button(
+                    onClick = onReturn,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(GameplayLocalization.ui("returnToRoom", activeLocale.code))
+                }
+                OutlinedButton(
+                    onClick = onLeave,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(strings.leaveRoom)
+                }
             }
         }
     }
