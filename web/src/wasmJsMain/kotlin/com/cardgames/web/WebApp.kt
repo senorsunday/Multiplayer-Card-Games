@@ -46,6 +46,7 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Ruleset
+import com.cardgames.core.navigation.HistoryEntries
 import com.cardgames.core.protocol.MessageTurnCodec
 
 sealed class WebScreen {
@@ -85,31 +86,25 @@ class WebAppState {
         else "This browser isn't saving your player identity (private browsing or storage turned off). " +
             "You can play, but after a reload you can't rejoin a Seat you joined online."
     )
-    /** Set while the browser's Back button or Escape asks to leave a table, so a game isn't lost to one stray press. */
+    /** Set while the app asks whether to leave a table, so a game isn't lost to one stray press. */
     var confirmLeaveTable by mutableStateOf(false)
+        private set
+    /** What to do once the player agrees to leave the table; null goes back one screen. */
+    private var afterLeaving: (() -> Unit)? = null
+    /** The room of the online table this player last left, offered on the tabs so they can go back to it. */
+    var leftRoom by mutableStateOf<String?>(null)
 
     /** Screens to return to with the browser's Back button or Escape; the tabs start a fresh stack. */
     private val backStack = mutableListOf<WebScreen>()
     /** Screens the browser's Forward button returns to, after Back. */
     private val forwardStack = mutableListOf<WebScreen>()
 
-    /**
-     * Each browser history entry this app makes carries a number, rising with every new entry, so a
-     * `popstate` tells Back (a lower number) from Forward (a higher one). Replacing an entry keeps its
-     * number. [baseSeq] is the lowest entry the in-app Back may return through: going back from there
-     * with browser history would leave the site.
-     */
-    private var currentSeq = 0
-    private var maxSeq = 0
-    private var baseSeq = 0
+    /** The browser's history entries this app made, to tell how many screens Back or Forward moved. */
+    private val entries = HistoryEntries(((Browser.nowMs() / 1000) % 2_000_000).toInt() * 1000)
 
-    private fun pushEntry() {
-        maxSeq++
-        currentSeq = maxSeq
-        Browser.pushHistoryEntry(currentSeq)
-    }
+    private fun pushEntry() = Browser.pushHistoryEntry(entries.push())
 
-    private fun replaceEntry() = Browser.replaceHistoryEntry(currentSeq)
+    private fun replaceEntry() = Browser.replaceHistoryEntry(entries.current)
 
     /**
      * Takes the place of the current entry, as replacing would, but also drops the browser's Forward
@@ -117,9 +112,9 @@ class WebAppState {
      * then it pushes a new entry instead, which becomes the base the in-app Back stops at.
      */
     private fun replaceEntryDroppingForward() {
-        if (maxSeq > currentSeq) {
+        if (entries.hasForward) {
             pushEntry()
-            baseSeq = currentSeq
+            entries.startHere()
         } else {
             replaceEntry()
         }
@@ -162,7 +157,9 @@ class WebAppState {
         open(WebScreen.Home)
     }
 
-    fun isShowing(session: TableSession): Boolean = (screen as? WebScreen.Table)?.session === session
+    val tableOnScreen: TableSession? get() = (screen as? WebScreen.Table)?.session
+
+    fun isShowing(session: TableSession): Boolean = tableOnScreen === session
 
     fun open(screen: WebScreen) {
         if (screen == this.screen) return
@@ -170,7 +167,8 @@ class WebAppState {
         val arriving = (screen as? WebScreen.Table)?.session
         // Any table session that stops being shown is closed: its links don't outlive the screen.
         val closedLeaving = leaving != null && leaving !== arriving
-        if (closedLeaving) leaving!!.close()
+        if (closedLeaving) closeTable(leaving!!)
+        if (arriving != null) leftRoom = null
         // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
         // opened from it already took the link.
         if (screen !is WebScreen.Join || this.screen is WebScreen.Join) replacePendingGuestLink(null)
@@ -187,6 +185,48 @@ class WebAppState {
             pushEntry()
         }
         this.screen = screen
+        if (arriving != null) keepRejoinLink(arriving)
+    }
+
+    private fun closeTable(session: TableSession) {
+        session.close()
+        val room = (session as? GuestSession)?.takeIf { !it.released }?.roomCode ?: return
+        // In a party the party screen offers the way back, and the address belongs to the party.
+        if (party != null) return
+        leftRoom = room
+        Browser.clearHash()
+    }
+
+    /** Keeps the room's code in the address while a Guest is at a table, so a reload offers to rejoin it. */
+    private fun keepRejoinLink(session: TableSession) {
+        if (party != null) return
+        (session as? GuestSession)?.roomCode?.let { Browser.setHash("join=$it") }
+    }
+
+    /** Asks before the table on screen is left; agreeing runs [then], or goes back one screen without it. */
+    fun askToLeaveTable(then: (() -> Unit)? = null) {
+        if (screen !is WebScreen.Table) {
+            then?.invoke()
+            return
+        }
+        afterLeaving = then
+        confirmLeaveTable = true
+    }
+
+    fun leaveTable() {
+        val then = afterLeaving
+        afterLeaving = null
+        if (then == null) {
+            goBack()
+        } else {
+            confirmLeaveTable = false
+            then()
+        }
+    }
+
+    fun stayAtTable() {
+        afterLeaving = null
+        confirmLeaveTable = false
     }
 
     /**
@@ -194,7 +234,7 @@ class WebAppState {
      * history when this app has an entry to go back to, so Back and Forward stay in step with it.
      */
     fun goBack() {
-        if (currentSeq > baseSeq) {
+        if (entries.canGoBack) {
             Browser.historyBack()
             return
         }
@@ -205,7 +245,7 @@ class WebAppState {
             // the browser's Forward entries, matching the cleared forward stack.
             forwardStack.clear()
             pushEntry()
-            baseSeq = currentSeq
+            entries.startHere()
         }
     }
 
@@ -214,46 +254,46 @@ class WebAppState {
         if (seq < 0) {
             // A new entry the browser made itself (a #join or #turn link opened in this tab): number it;
             // the hashchange handler opens its screen.
-            maxSeq++
-            currentSeq = maxSeq
+            entries.push()
             replaceEntry()
             return
         }
-        val target = seq
+        val steps = entries.moveTo(seq)
+        if (steps == null) {
+            // Left over from before a reload: the screens it led to are gone, so carry on from here.
+            forwardStack.clear()
+            entries.adopt()
+            replaceEntry()
+            return
+        }
         // The browser's history menu can jump several entries at once: take that many steps, so the
         // screen shown is the one that entry was for. A live table still asks before it's left, and
         // that question ends the walk there.
-        when {
-            target < currentSeq -> {
-                val steps = currentSeq - target
-                currentSeq = target
-                for (i in 0 until steps) {
-                    back()
-                    if (confirmLeaveTable) break
-                }
+        if (steps < 0) {
+            for (i in 0 until -steps) {
+                back()
+                if (confirmLeaveTable) break
             }
-            target > currentSeq -> {
-                val steps = target - currentSeq
-                currentSeq = target
-                repeat(steps) { forward() }
-            }
+        } else {
+            repeat(steps) { forward() }
         }
     }
 
     /** One step back, as the browser's Back button asks. */
     private fun back() {
         if (screen is WebScreen.Table && !confirmLeaveTable) {
-            confirmLeaveTable = true
+            askToLeaveTable()
             // Stay on this page in the browser's history until the player decides.
             pushEntry()
+            tableOnScreen?.let { keepRejoinLink(it) }
             return
         }
-        confirmLeaveTable = false
+        stayAtTable()
         val previous = backStack.removeLastOrNull() ?: WebScreen.Home
         if (previous == screen) return
         val leavingTable = (screen as? WebScreen.Table)?.session?.takeIf { previous !is WebScreen.Table }
         if (leavingTable != null) {
-            leavingTable.close()
+            closeTable(leavingTable)
             // A closed table can't come back with Forward.
             forwardStack.clear()
         } else {
@@ -295,14 +335,17 @@ class WebAppState {
         if (hash.isBlank()) return
         val key = hash.substringBefore('=')
         val value = hash.substringAfter('=', "")
+        // The rejoin link of the table on screen, not a new invite.
+        if (key == "join" && value == (tableOnScreen as? GuestSession)?.roomCode) return
         when (key) {
-            "join" -> open(WebScreen.Join(roomCode = value.uppercase()))
-            "party" -> open(WebScreen.Party(value.take(16).uppercase()))
-            "tv" -> open(WebScreen.Tv(value.take(16).uppercase().ifBlank { null }))
-            "rtc" -> open(WebScreen.Join(rtcOffer = value))
+            "join" -> askToLeaveTable { open(WebScreen.Join(roomCode = value.uppercase())) }
+            "party" -> askToLeaveTable { open(WebScreen.Party(value.take(16).uppercase())) }
+            "tv" -> askToLeaveTable { open(WebScreen.Tv(value.take(16).uppercase().ifBlank { null })) }
+            "rtc" -> askToLeaveTable { open(WebScreen.Join(rtcOffer = value)) }
             "turn" -> openTurnCode(value)
         }
         Browser.clearHash()
+        tableOnScreen?.let { keepRejoinLink(it) }
     }
 
     fun openTurnCode(raw: String) {
@@ -325,7 +368,9 @@ class WebAppState {
             notice = "Couldn't rebuild that table from the turn code."
             return
         }
-        open(WebScreen.Table(session))
+        // The host's next code is how a turn-code game goes on, so it opens without asking.
+        val goesOn = (tableOnScreen as? TurnGuestSession)?.packet?.matchId == packet.matchId
+        if (goesOn) open(WebScreen.Table(session)) else askToLeaveTable { open(WebScreen.Table(session)) }
     }
 }
 
@@ -375,6 +420,11 @@ fun WebApp() {
 
     LaunchedEffect(app.screen, app.party) {
         Browser.keepAwake(app.screen is WebScreen.Tv || (app.party != null && app.screen is WebScreen.Table))
+    }
+
+    // Closing or reloading the page ends the table, so the browser asks first.
+    LaunchedEffect(app.screen is WebScreen.Table) {
+        Browser.warnBeforeLeaving(app.screen is WebScreen.Table)
     }
 
     val density = LocalDensity.current
@@ -508,11 +558,11 @@ fun WebApp() {
                         }
                         if (app.confirmLeaveTable) {
                             AlertDialog(
-                                onDismissRequest = { app.confirmLeaveTable = false },
+                                onDismissRequest = { app.stayAtTable() },
                                 title = { Text("Leave this table?") },
-                                text = { SelectableText { Text("The game ends for this browser, and anyone connected through it is disconnected.") } },
-                                confirmButton = { TextButton(onClick = { app.goBack() }) { Text("Leave table") } },
-                                dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
+                                text = { SelectableText { Text(app.tableOnScreen?.leavingMeans().orEmpty()) } },
+                                confirmButton = { TextButton(onClick = { app.leaveTable() }) { Text("Leave table") } },
+                                dismissButton = { TextButton(onClick = { app.stayAtTable() }) { Text("Stay") } }
                             )
                         }
                         if (showLanguagePicker) {

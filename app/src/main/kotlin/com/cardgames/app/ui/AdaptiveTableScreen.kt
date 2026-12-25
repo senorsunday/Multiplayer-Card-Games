@@ -106,6 +106,8 @@ fun AdaptiveTableScreen(
     onExplainIllegalCard: (String) -> Unit = {},
     customTitle: String? = null,
     onPauseAndExit: () -> Unit,
+    /** True when leaving can't be undone by resuming a saved match, so the button says leave, not pause. */
+    leavingEndsGame: Boolean = false,
     turnSecondsRemaining: Int? = null,
     turnTimerTotalSeconds: Int? = null,
     onToggleAfkBot: (() -> Unit)? = null,
@@ -273,6 +275,7 @@ fun AdaptiveTableScreen(
                 TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
                 onPlaySeatCard(seatIdx, card)
             },
+            leavingEndsGame = leavingEndsGame,
             onExit = onPauseAndExit
         )
         return
@@ -310,8 +313,8 @@ fun AdaptiveTableScreen(
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
-                            imageVector = AppIcons.Pause,
-                            contentDescription = "Pause and exit match"
+                            imageVector = if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
+                            contentDescription = if (leavingEndsGame) "Leave table" else "Pause and exit match"
                         )
                     }
                 },
@@ -3131,6 +3134,7 @@ private fun TabletFourSideSplitTableScreen(
     learnerOverlay: LearnerOverlayConfig,
     onTriggerSeatAction: (Int, String) -> Unit,
     onPlaySeatCard: (Int, Card) -> Unit,
+    leavingEndsGame: Boolean,
     onExit: () -> Unit
 ) {
     val controls = remember(snapshot.preset.id, snapshot.ruleset) { TableControls.forGame(snapshot.preset, snapshot.ruleset) }
@@ -3272,7 +3276,10 @@ private fun TabletFourSideSplitTableScreen(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onExit) {
-                        Icon(AppIcons.Pause, contentDescription = "Pause and exit")
+                        Icon(
+                            if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
+                            contentDescription = if (leavingEndsGame) "Leave table" else "Pause and exit"
+                        )
                     }
                 }
 
