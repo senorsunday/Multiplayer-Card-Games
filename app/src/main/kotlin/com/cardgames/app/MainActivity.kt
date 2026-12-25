@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -174,7 +175,7 @@ class MainActivity : ComponentActivity() {
                         viewModel.clearPermissionNotice()
                         if (viewModel.handleIncomingRawPayload(raw, asSpectator = asSpectator) == null) {
                             viewModel.updateJoinInput(raw)
-                            viewModel.submitJoinDialog()
+                            if (!viewModel.submitJoinDialog()) viewModel.showJoinProblem()
                         }
                     }
                 )
@@ -199,6 +200,7 @@ class MainActivity : ComponentActivity() {
                 val perms = when {
                     decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite, radios = state.radios)
                     MessageTurnCodec.extractCode(input) != null -> emptyList() // A turn code needs no radio
+                    com.cardgames.core.model.InviteLinkCodec.roomCodeFromWebLink(input) != null -> emptyList() // An internet room
                     directTcp -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
                     // Anything else (a room code or classic room link) joins over the selected channel.
                     else -> AppPermissions.requiredPermissionsForChannel(state.joinTransportKind)
@@ -328,6 +330,8 @@ class MainActivity : ComponentActivity() {
                                     joinInput = state.joinInput,
                                     joinTransportKind = state.joinTransportKind,
                                     joinError = state.joinError,
+                                    isJoining = state.joiningAttempt != null,
+                                    onCancelJoin = { viewModel.cancelJoin() },
                                     onSelectTab = { viewModel.selectTab(it) },
                                     onOpenBrowseWithFamily = { viewModel.openBrowseWithFamily(it) },
                                     onOpenBrowseForLobby = { viewModel.openBrowseForLobby() },
@@ -532,7 +536,8 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onOpenUltrasonicInvite = { showUltrasonicJoinDialog = true },
                                     onOpenImportTurn = { showImportTurnDialog = true },
-                                    onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() }
+                                    onBuildInviteDeepLink = { viewModel.buildJoinInviteDeepLink() },
+                                    webInviteLink = remember(state.roomState, state.networkSettings) { viewModel.buildWebInviteLink() }
                                 )
                             }
 
@@ -776,6 +781,18 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    // What happened with an invite, a join or a turn code, on whichever screen is open.
+                    val notices = remember { SnackbarHostState() }
+                    LaunchedEffect(state.pendingInviteNotice, state.showJoinDialog) {
+                        // The join form shows its own progress and errors.
+                        val notice = state.pendingInviteNotice?.takeIf { !state.showJoinDialog } ?: return@LaunchedEffect
+                        notices.showSnackbar(notice, withDismissAction = true, duration = SnackbarDuration.Long)
+                        viewModel.clearInviteNotice(notice)
+                    }
+                    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+                        SnackbarHost(notices)
+                    }
+
                     // Post-Match 'Play Another Game (Keep Room)' Preset Picker (Issue #58)
                     if (showSwitchGamePicker) {
                         val loc = effectiveLocale.code
@@ -913,6 +930,7 @@ class MainActivity : ComponentActivity() {
                         val strings = LocalAppStrings.current
                         val loc = effectiveLocale.code
                         val dialogChannels = joinableChannels(state.radios)
+                        val joining = state.joiningAttempt != null
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.dismissJoinDialog() },
@@ -951,9 +969,13 @@ class MainActivity : ComponentActivity() {
                                         value = state.joinInput,
                                         onValueChange = { viewModel.updateJoinInput(it) },
                                         label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
+                                        enabled = !joining,
                                         isError = state.joinError != null,
                                         supportingText = {
-                                            Text(state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc))
+                                            Text(
+                                                if (joining) GameplayLocalization.party("connecting", loc)
+                                                else state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc)
+                                            )
                                         },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
@@ -986,7 +1008,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             confirmButton = {
-                                Button(onClick = submitJoinWithPermission) {
+                                Button(onClick = submitJoinWithPermission, enabled = !joining) {
                                     Text(if (state.joinAsSpectator) GameplayLocalization.ui("spectateButton", loc) else strings.connect)
                                 }
                             },

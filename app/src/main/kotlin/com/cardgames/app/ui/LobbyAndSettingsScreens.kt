@@ -89,6 +89,8 @@ fun LobbySetupScreen(
     onOpenUltrasonicInvite: () -> Unit = {},
     onOpenImportTurn: () -> Unit = {},
     onBuildInviteDeepLink: (() -> String)? = null,
+    /** The room's link for people without the app; null when a browser can't join it. */
+    webInviteLink: String? = null,
     /** Connections each human Seat can use when Players pick their own (empty hides the option). */
     seatConnectionChoices: List<com.cardgames.core.multiplayer.ConnectionKind> = emptyList(),
     /** Starts a table where each Player has their own connection; returns why it can't start. */
@@ -628,7 +630,7 @@ fun LobbySetupScreen(
                                     SectionHeading(text = strings.liveP2pTable)
                                     if (roomState.isActive && roomState.roomCode.isNotBlank()) {
                                         AssistChip(
-                                            onClick = { onShareInviteText(roomState.inviteUri ?: roomState.roomCode) },
+                                            onClick = { onShareInviteText(webInviteLink ?: roomState.inviteUri ?: roomState.roomCode) },
                                             label = { Text(GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)) },
                                             leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                         )
@@ -732,7 +734,8 @@ fun LobbySetupScreen(
                                         }
                                     }
 
-                                    roomState.inviteUri?.let { uri ->
+                                    // The browser link: any phone's camera can open it, and this app's scanner reads it too.
+                                    (webInviteLink ?: roomState.inviteUri)?.let { uri ->
                                         if (uri.encodeToByteArray().size <= QrCodeMatrix.MAX_BYTE_CAPACITY) {
                                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                 QrCodeView(
@@ -777,7 +780,12 @@ fun LobbySetupScreen(
                                                     }.getOrElse {
                                                         InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
                                                     }
-                                                onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$sharePayload")
+                                                val links = if (webInviteLink != null) {
+                                                    webInviteLink + "\n" + GameplayLocalization.ui("androidAppLinkFormat", activeLocale.code, sharePayload)
+                                                } else {
+                                                    sharePayload
+                                                }
+                                                onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$links")
                                             },
                                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                         ) {

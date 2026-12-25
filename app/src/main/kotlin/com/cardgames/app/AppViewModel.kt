@@ -170,6 +170,8 @@ data class AppUiState(
     val joinTransportKind: TransportChannelKind = TransportChannelKind.INTERNET_WEBRTC,
     val joinError: String? = null,
     val joinAsSpectator: Boolean = false,
+    /** The join the join form is waiting on: it stays open, showing "Connecting", until this attempt ends. */
+    val joiningAttempt: Long? = null,
     val soloCoachHint: String? = null,
     // Extended multiplayer state (USB Direct, Local Wi-Fi Web Host, Direct LAN, Async Turn Sync)
     val webHostRunning: Boolean = false,
@@ -834,11 +836,38 @@ class AppViewModel(
     private fun cancelPendingJoin(clearProvisionalHost: Boolean = true) {
         invalidatePendingHostAttempt(clearProvisionalHost = clearProvisionalHost)
         val superseded = pendingJoinGen.getAndIncrement()
-        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true)) }
+        _uiState.update { it.copy(joinOutcome = JoinOutcome(superseded, null, cancelled = true), joiningAttempt = null) }
     }
 
     private fun reportJoinOutcome(attempt: Long, error: String?) {
-        _uiState.update { it.copy(joinOutcome = JoinOutcome(attempt, error)) }
+        _uiState.update {
+            val ended = it.copy(joinOutcome = JoinOutcome(attempt, error))
+            when {
+                // A newer attempt (an invite opened meanwhile) replaced the one the form waits on, so its end counts too.
+                it.joiningAttempt == null || attempt < it.joiningAttempt -> ended
+                error == null -> ended.withJoinFormClosed()
+                else -> ended.copy(joiningAttempt = null, joinError = error)
+            }
+        }
+    }
+
+    private fun AppUiState.withJoinFormClosed(): AppUiState =
+        copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false, joiningAttempt = null)
+
+    /**
+     * Closes the join form if what it submitted is done (a turn code, or a join that already connected),
+     * or else keeps it open to wait for the join that started after [attemptBefore].
+     */
+    private fun settleJoinForm(attemptBefore: Long) {
+        val attempt = latestJoinAttempt()
+        _uiState.update {
+            val outcome = it.joinOutcome?.takeIf { ended -> ended.attempt == attempt }
+            when {
+                attempt == attemptBefore || (outcome != null && outcome.error == null) -> it.withJoinFormClosed()
+                outcome != null -> it.copy(joiningAttempt = null, joinError = outcome.error)
+                else -> it.copy(joiningAttempt = attempt, joinError = null)
+            }
+        }
     }
     private val browserTokenToSeat = ConcurrentHashMap<String, Pair<Int, String>>()
     private var localWebHostServer: LocalWebHostServer? = null
@@ -3245,8 +3274,31 @@ class AppViewModel(
         _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
     }
 
+    /** Shows the join form with what was entered and why it failed, when the problem would otherwise go unseen. */
+    fun showJoinProblem() {
+        _uiState.update {
+            val lobbiesFormOnScreen = it.screen == AppScreen.Home && it.activeTab == HomeTab.LOBBIES
+            val alreadyTold = it.joinError == null || lobbiesFormOnScreen || it.pendingInviteNotice != null
+            if (alreadyTold) it else it.copy(showJoinDialog = true)
+        }
+    }
+
+    /** Closes the join form; a join still connecting is called off, so it can't open a table later. */
     fun dismissJoinDialog() {
-        _uiState.update { it.copy(showJoinDialog = false, joinError = null) }
+        cancelJoin()
+        _uiState.update {
+            // The form already showed why the join failed, so don't repeat it as a notice.
+            val notice = it.pendingInviteNotice.takeIf { _ -> it.joinError == null }
+            it.copy(showJoinDialog = false, joinError = null, pendingInviteNotice = notice)
+        }
+    }
+
+    /** Stops waiting for the join in progress, if any, and keeps what was entered. */
+    fun cancelJoin() {
+        if (_uiState.value.joiningAttempt == null) return
+        // At a table, its own connection stays; from Home there is nothing else to keep.
+        if (_uiState.value.screen is AppScreen.ActiveTable) cancelPendingJoin() else leaveP2pRoom()
+        _uiState.update { it.copy(pendingInviteNotice = null) }
     }
 
     fun updateJoinInput(value: String) {
@@ -3265,15 +3317,17 @@ class AppViewModel(
         val raw = _uiState.value.joinInput.trim()
         val loc = _uiState.value.effectiveLocale.code
         val asSpectator = _uiState.value.joinAsSpectator
+        val attemptBefore = latestJoinAttempt()
 
         // 1. Universal turn code / join invite / deep link / IP:port intake
         if (MessageTurnCodec.extractCode(raw) != null ||
             JoinInviteCodec.extractCode(raw) != null ||
+            InviteLinkCodec.roomCodeFromWebLink(raw) != null ||
             raw.startsWith("${InviteLinkCodec.SCHEME}://", ignoreCase = true)
         ) {
             val handled = handleIncomingRawPayload(raw, asSpectator = asSpectator) != null
             if (handled) {
-                _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                settleJoinForm(attemptBefore)
             } else {
                 val err = sessionCoordinator.roomState.value.lastError
                     ?: _uiState.value.pendingInviteNotice
@@ -3294,7 +3348,7 @@ class AppViewModel(
                 if (selectedKind == TransportChannelKind.USB_DIRECT && port in 1..65535) {
                     val ok = joinUsbDirectHost(hostIp, port, asSpectator = asSpectator)
                     if (ok) {
-                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                        settleJoinForm(attemptBefore)
                     } else {
                         _uiState.update {
                             it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect via USB")
@@ -3304,7 +3358,7 @@ class AppViewModel(
                 } else if (port in 1..65535) {
                     val ok = joinLanDirectHost(hostIp, port, asSpectator = asSpectator)
                     if (ok) {
-                        _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+                        settleJoinForm(attemptBefore)
                     } else {
                         _uiState.update {
                             it.copy(joinError = sessionCoordinator.roomState.value.lastError ?: it.pendingInviteNotice ?: "Unable to connect to LAN host")
@@ -3327,7 +3381,7 @@ class AppViewModel(
             asSpectator = asSpectator
         )
         if (ok) {
-            _uiState.update { it.copy(showJoinDialog = false, joinInput = "", joinError = null, joinAsSpectator = false) }
+            settleJoinForm(attemptBefore)
         } else {
             val err = sessionCoordinator.roomState.value.lastError
                 ?: _uiState.value.pendingInviteNotice
@@ -3379,7 +3433,13 @@ class AppViewModel(
             return "Open local table in browser: $text"
         }
 
-        // 5. Bare 6-character room code
+        // 5. The browser version's link to a table (`…/#join=CODE`), which is always an internet room
+        InviteLinkCodec.roomCodeFromWebLink(text)?.let { code ->
+            val ok = joinRoomByPayload(InviteLinkPayload(roomCode = code), TransportChannelKind.INTERNET_WEBRTC, asSpectator = asSpectator)
+            return if (ok) "Joining Room $code" else null
+        }
+
+        // 6. Bare 6-character room code
         val clean = text.uppercase().filter { it.isLetterOrDigit() }
         if (clean.length == 6) {
             val ok = joinRoomByPayload(InviteLinkPayload(roomCode = clean), TransportChannelKind.INTERNET_WEBRTC, asSpectator = asSpectator)
@@ -3469,6 +3529,18 @@ class AppViewModel(
     }
 
     fun buildJoinInviteDeepLink(): String = JoinInviteCodec.buildDeepLink(buildJoinInviteCode())
+
+    /**
+     * A link to the room that opens in any browser, for people without this app. Null when a browser
+     * couldn't join: not an internet room, or one on a relay the published website doesn't use.
+     */
+    fun buildWebInviteLink(): String? {
+        val room = _uiState.value.roomState
+        if (!room.isActive || room.transportKind != TransportChannelKind.INTERNET_WEBRTC || room.roomCode.length != 6) return null
+        val relay = _uiState.value.networkSettings.signalingServerUrl.trim().trimEnd('/')
+        if (!relay.equals(NetworkSettings().signalingServerUrl, ignoreCase = true)) return null
+        return InviteLinkCodec.webJoinLink(PUBLISHED_WEB_BUILD_URL, room.roomCode)
+    }
 
     /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, ultrasonic audio, deep link, or share sheet. */
     fun applyJoinInvite(invite: JoinInviteCodec.JoinInvite, asSpectator: Boolean = false): String? {
@@ -5024,8 +5096,9 @@ class AppViewModel(
         commitSyncMode(targetMode, controller.matchId)
     }
 
-    fun clearInviteNotice() {
-        _uiState.update { it.copy(pendingInviteNotice = null) }
+    /** Clears the notice; with [shown], only if it is still the one on screen and not a newer one. */
+    fun clearInviteNotice(shown: String? = null) {
+        _uiState.update { if (shown != null && it.pendingInviteNotice != shown) it else it.copy(pendingInviteNotice = null) }
     }
 
     private fun joinRoomByPayload(

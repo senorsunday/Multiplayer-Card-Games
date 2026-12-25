@@ -268,7 +268,7 @@ fun MatchSyncMethodDialog(
                     OutlinedButton(
                         onClick = {
                             // The link can carry the PIN-bearing Browser Host URL: copy it as sensitive.
-                            copySensitiveText(context, GameplayLocalization.app("tableJoinLink", uiLoc), viewModel.buildJoinInviteDeepLink()) { text ->
+                            copySensitiveText(context, GameplayLocalization.app("tableJoinLink", uiLoc), viewModel.buildWebInviteLink() ?: viewModel.buildJoinInviteDeepLink()) { text ->
                                 clipboard.setText(AnnotatedString(text))
                             }
                         },

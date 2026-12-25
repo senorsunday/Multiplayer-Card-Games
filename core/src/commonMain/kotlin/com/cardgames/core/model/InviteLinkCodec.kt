@@ -133,6 +133,31 @@ object InviteLinkCodec {
     /** The code in a browser invite (`…/#join=CODE`, `#party=`, `#tv=` or `…/join/#CODE`). */
     private val WEB_LINK_CODE_REGEX = Regex("(?:#(?:join|party|tv)=|/join/?(?:#|\\?c=))([A-Za-z0-9]{4,8})(?![A-Za-z0-9])")
 
+    /** The code in a browser link that joins a table, leaving out the party and TV links only a browser can open. */
+    private val WEB_JOIN_REGEX = Regex("(?:#join=|/join/?(?:#|\\?c=))([A-Za-z0-9]{4,8})(?![A-Za-z0-9])")
+
+    /** The browser version's link to room [roomCode], for the site at [siteUrl]. */
+    fun webJoinLink(siteUrl: String, roomCode: String): String = "${siteUrl.trimEnd('/')}/#join=${roomCode.trim().uppercase()}"
+
+    /** The room code in a browser link to a table (`…/#join=CODE` or `…/join/#CODE`) in [text], or null. */
+    fun roomCodeFromWebLink(text: String): String? =
+        if (text.length > MAX_URI_LENGTH) null else WEB_JOIN_REGEX.find(text)?.groupValues?.get(1)?.uppercase()
+
+    /**
+     * The room code in an invite either app shares, wherever it stands in [text]: a browser link, or
+     * the Android app's `mcg://join` link. Null when there is none, or when the Android invite is for
+     * a same-room connection, which has no room anyone can join by code.
+     */
+    fun roomCodeFromInvite(text: String): String? {
+        roomCodeFromWebLink(text)?.let { return it }
+        if (JoinInviteCodec.extractCode(text) != null) {
+            val invite = runCatching { JoinInviteCodec.decode(text) }.getOrNull() ?: return null
+            return invite.roomCode.trim().uppercase()
+                .takeIf { invite.channel == JoinInviteCodec.JoinChannel.INTERNET_WEBRTC && ROOM_CODE_REGEX.matches(it) }
+        }
+        return decode(text)?.roomCode
+    }
+
     /**
      * What a room code field should hold after [typed] was typed or pasted into it: the code out of an
      * invite link, since the app's Copy button copies the link, or else the letters and digits typed.
@@ -140,7 +165,9 @@ object InviteLinkCodec {
     fun roomCodeFromInput(typed: String): String {
         if (typed.length <= MAX_URI_LENGTH) {
             WEB_LINK_CODE_REGEX.find(typed)?.let { return it.groupValues[1].uppercase() }
-            decode(typed)?.let { return it.roomCode }
+            roomCodeFromInvite(typed)?.let { return it }
+            // An Android invite without a room code: its letters aren't one either.
+            if (JoinInviteCodec.extractCode(typed) != null) return ""
         }
         return typed.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(MAX_ROOM_CODE_INPUT)
     }
