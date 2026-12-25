@@ -1,6 +1,7 @@
 package com.cardgames.core.games
 
 import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.deck.Card
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.Ruleset
@@ -279,12 +280,17 @@ class GameText(private val locale: String, private val seatName: (Int) -> String
         is SeatRef -> seatName(a.seat)
         is SuitRef -> GameplayLocalization.suitName(a.suit, locale)
         is RankRef -> rankLabel(a.rank)
-        is Card -> cardLabel(a)
+        is Card -> named(cardLabel(a))
         is Msg -> render(a)
-        is List<*> -> a.joinToString(if (a.all { it is Card || it is String }) " " else ", ") { if (it == null) "" else arg(it).toString() }
+        is List<*> -> a.joinToString(if (a.all { it is Card || it is String }) " " else ", ") {
+            if (it == null) "" else if (it is Card) cardLabel(it) else arg(it).toString()
+        }.let(::named)
         is Int, is Long, is String -> a
         else -> a.toString()
     }
+
+    /** [cards], one or several labels, with those that are names in this language. */
+    private fun named(cards: String): String = CardNames.translate(cards, locale) ?: cards
 
     companion object {
         private val glyphs = AdventurousHouseRules.ALL_SUIT_OPTIONS.associate { it.id to it.glyph }

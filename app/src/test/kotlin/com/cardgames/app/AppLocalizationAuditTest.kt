@@ -151,7 +151,8 @@ class AppLocalizationAuditTest {
         val srcRoot = listOf(File("src/main/kotlin"), File("app/src/main/kotlin")).first { it.isDirectory }
         val source = srcRoot.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
-            .joinToString("\n") { it.readText(Charsets.UTF_8) }
+            .joinToString("\n") { it.readText(Charsets.UTF_8) } +
+            sources("core/src/commonMain/kotlin/com/cardgames/core/protocol") // the message sent with a turn
         val labels = GameplayLocalization.loadedSections("en").getValue("app").keys
         val quoted = Regex("GameplayLocalization\\.app\\(\\s*\"([A-Za-z0-9_]+)\"").findAll(source).map { it.groupValues[1] }.toSet()
         assertEquals("Labels missing from the catalog", emptySet<String>(), quoted - labels)
@@ -193,6 +194,9 @@ class AppLocalizationAuditTest {
         val source = sources("app/src/main/kotlin", "web/src/wasmJsMain/kotlin", "core/src/commonMain/kotlin/com/cardgames/core/multiplayer")
             .replace(Regex("\"\\s*\\+\\s*\""), "") // a line split over several strings
             .replace("\\\"", "\"")
+        // Tables write their popups, notes and refused moves in English too.
+        val tables = sources("core/src/commonMain/kotlin/com/cardgames/core/engine", "core/src/commonMain/kotlin/com/cardgames/core/families")
+        val written = source + tables
         val lines = GameplayLocalization.loadedSections("en").getValue("status").values
         // Sent by the signaling server, or put together from two parts.
         val elsewhere = listOf(
@@ -200,7 +204,7 @@ class AppLocalizationAuditTest {
             "No Bluetooth table with code", "Could not erase your profile and records"
         )
         val stale = lines.filter { line ->
-            elsewhere.none { line.startsWith(it) } && line.split("%s", "%d").any { it.isNotBlank() && !source.contains(it) }
+            elsewhere.none { line.startsWith(it) } && line.split("%s", "%d").any { it.isNotBlank() && !written.contains(it) }
         }
         assertEquals("Lines the code no longer writes", emptyList<String>(), stale)
 
@@ -210,7 +214,9 @@ class AppLocalizationAuditTest {
                 "\"([^\"$\\\\]*[a-z] [^\"$\\\\]*)\""
         ).findAll(source).map { it.groupValues[1] }.toSet()
         assertTrue("The scan should find the lines it checks", shown.size > 60)
-        val untranslated = shown.filter { GameplayLocalization.status(it, "de") == it }
+        val refusals = Regex("PlayResult\\(false, \"([^\"$]+)\"").findAll(tables).map { it.groupValues[1] }.toSet()
+        assertTrue("The scan should find the refused moves", refusals.size > 5)
+        val untranslated = (shown + refusals).filter { GameplayLocalization.status(it, "de") == it }
         assertEquals("Lines missing from the catalog's status section", emptyList<String>(), untranslated)
     }
 

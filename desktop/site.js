@@ -106,10 +106,29 @@ function mimeType(file) {
   return MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
 
+/**
+ * The words of the question asked before the window leaves a table, in the page's language [lang] (its
+ * `<html lang>`). [read] returns a packaged file's text by its path. Without a translation it is English.
+ */
+function leaveQuestion(lang, read) {
+  let texts = {};
+  try {
+    if (/^[a-z]{2,3}$/.test(lang)) texts = JSON.parse(read(`catalog/i18n/gameplay/${lang}.json`)).ui || {};
+  } catch {
+    // An incomplete download mustn't keep the window from closing.
+  }
+  return {
+    message: texts.leaveTableTitle || 'Leave the table?',
+    detail: texts.leaveWindowDetail || "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
+    leave: texts.leaveTable || 'Leave table',
+    stay: texts.stayAtTable || 'Stay',
+  };
+}
+
 /** True for links that may be handed to the user's browser; never `file:` or other schemes. */
 function isExternalUrl(address) {
   const url = parse(address);
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl };

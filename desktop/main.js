@@ -1,9 +1,10 @@
 'use strict';
 
 const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
+const { readFileSync } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl } = require('./site');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
@@ -52,14 +53,23 @@ function createWindow() {
       backgroundThrottling: false,
     },
   });
+  // The page sets its title and language together, on every screen and whenever the language changes.
+  let pageLanguage = 'en';
+  const page = mainWindow.webContents;
+  page.on('page-title-updated', () => {
+    page.executeJavaScript('document.documentElement.lang')
+      .then((lang) => { pageLanguage = String(lang); }, () => {});
+  });
   // The game asks not to be closed or reloaded while a table is open. Electron would then just
   // refuse without a word, so ask here instead.
-  mainWindow.webContents.on('will-prevent-unload', (event) => {
+  page.on('will-prevent-unload', (event) => {
+    // The window waits for this answer, so the text is read at once.
+    const question = leaveQuestion(pageLanguage, (file) => readFileSync(path.join(SITE_ROOT, file), 'utf8'));
     const choice = dialog.showMessageBoxSync(mainWindow, {
       type: 'question',
-      message: 'Leave this table?',
-      detail: "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
-      buttons: ['Leave table', 'Stay'],
+      message: question.message,
+      detail: question.detail,
+      buttons: [question.leave, question.stay],
       defaultId: 1,
       cancelId: 1,
     });

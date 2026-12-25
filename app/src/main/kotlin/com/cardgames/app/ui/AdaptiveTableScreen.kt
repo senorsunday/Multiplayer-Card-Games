@@ -2068,7 +2068,7 @@ private fun RankStack(
     val step = width * 0.36f
     val lift by selectedCardLift(selected)
     val description = cards.joinToString(", ") {
-        CardVisualMapper.resolve(it, skin, learnerOverlay).spokenLabel.ifBlank { it.displayName }
+        spokenCardLabel(it, CardVisualMapper.resolve(it, skin, learnerOverlay, uiLoc), uiLoc)
     }
     Box(
         modifier = Modifier

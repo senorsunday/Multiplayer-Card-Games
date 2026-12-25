@@ -1,5 +1,6 @@
 package com.cardgames.core.protocol
 
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.platform.CRC32
 import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.crypto.Ed25519
@@ -311,21 +312,23 @@ object MessageTurnCodec {
 
     /**
      * Formats a clean, human-readable SMS / MMS / RCS / messenger turn handoff message
-     * containing both a deep link (`mcg://turn?data=MCGT3:...`) and summary context.
+     * containing both a deep link (`mcg://turn?data=MCGT3:...`) and summary context, in the sender's language [localeTag].
      */
     fun formatShareMessage(
         gameName: String,
         packet: TurnPacket,
-        nextPlayerName: String? = null
+        nextPlayerName: String? = null,
+        localeTag: String = "en"
     ): String {
         val code = encode(packet)
         val link = buildDeepLink(code)
-        val summary = packet.lastActionSummary.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
-        val nextLine = nextPlayerName?.takeIf { it.isNotBlank() }?.let { "Up next: $it\n" }.orEmpty()
+        val summary = packet.lastActionSummary.takeIf { it.isNotBlank() }?.let { " • ${GameplayLocalization.status(it, localeTag)}" }.orEmpty()
+        val nextLine = nextPlayerName?.takeIf { it.isNotBlank() }
+            ?.let { "${GameplayLocalization.app("upNextFormat", localeTag, it)}\n" }.orEmpty()
         return buildString {
-            append("🃏 $gameName • Deal #${packet.dealNumber}$summary\n")
+            append("🃏 ${GameplayLocalization.app("dealFormat", localeTag, gameName, packet.dealNumber)}$summary\n")
             append(nextLine)
-            append("Tap to play your turn: $link")
+            append(GameplayLocalization.app("tapToPlayFormat", localeTag, link))
         }
     }
 
