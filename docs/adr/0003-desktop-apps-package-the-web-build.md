@@ -2,7 +2,7 @@
 
 The Windows, Mac and Linux apps are the `:web` build inside Electron (`desktop/`). The browser version already has every game, the lobby, the relay, WebRTC invites and turn codes, so the desktop apps get all of it, and every later change to it, without a second user interface.
 
-The app serves its packaged files under the published address, `https://senorsunday.github.io/multiplayer-card-games/`, and answers every other `https` request with an error. Invite and turn links made in the app therefore open for anyone, the relay sees the origin it already accepts, and no code is loaded from the network. The page runs sandboxed, without access to Node.js, and other links open in the user's browser.
+The app serves its packaged files under the published address, `https://senorsunday.github.io/Multiplayer-Card-Games/`, and answers every other `https` request with an error. Invite and turn links made in the app therefore open for anyone, the relay sees the origin it already accepts, and no code is loaded from the network. The page runs sandboxed, without access to Node.js, and other links open in the user's browser.
 
 ## Considered Options
 
@@ -13,6 +13,9 @@ The app serves its packaged files under the published address, `https://senorsun
 ## Consequences
 
 - Each download is over 100 MB, because it includes Chromium.
-- Chromium security fixes reach players only through a new release, since the apps don't update themselves. Keep Electron current and publish after its security releases.
+- Chromium security fixes reach players only through a new release. apt and the Snap Store then install it; everyone else has to download it. Keep Electron current and publish after its security releases.
 - Moving the site to another address means changing it in `desktop/site.js` too.
 - The app and the browser keep separate saved games and Player IDs.
+- The Windows and Mac apps stay unsigned, because certificates cost money. Both systems warn on first open.
+- The apt repository is a set of files on the latest GitHub release rather than on Pages, whose 1 GB limit a few versions would fill. Only the latest version is installable that way.
+- The snap runs without Chromium's own sandbox, which the Snap Store allows only for browsers. snapd confines the whole app instead.

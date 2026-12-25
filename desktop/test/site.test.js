@@ -2,8 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, mimeType, isExternalUrl } = require('../site');
+const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -16,9 +17,9 @@ test('site addresses map to packaged files', () => {
 
 test('nothing outside the packaged site is served', () => {
   for (const address of [
-    'https://example.com/multiplayer-card-games/index.html',
+    'https://example.com/Multiplayer-Card-Games/index.html',
     'https://senorsunday.github.io/another-project/',
-    'http://senorsunday.github.io/multiplayer-card-games/',
+    'http://senorsunday.github.io/Multiplayer-Card-Games/',
     `${SITE_URL}../secret.txt`,
     `${SITE_URL}%2e%2e/secret.txt`,
     `${SITE_URL}..%2fsecret.txt`,
@@ -33,9 +34,20 @@ test('nothing outside the packaged site is served', () => {
 });
 
 test('only the game counts as the site', () => {
+  assert.strictEqual(SITE_URL, 'https://senorsunday.github.io/Multiplayer-Card-Games/');
   assert.ok(isSiteUrl(`${SITE_URL}#turn=x`));
-  assert.ok(!isSiteUrl('https://senorsunday.github.io.example.com/multiplayer-card-games/'));
+  assert.ok(!isSiteUrl('https://senorsunday.github.io.example.com/Multiplayer-Card-Games/'));
   assert.ok(!isSiteUrl('https://senorsunday.github.io/'));
+});
+
+test('the game page, and nothing else, gets the drawing recovery', () => {
+  assert.ok(isGamePage(`${SITE_URL}?x=1#join=ABC234`));
+  assert.ok(isGamePage(`${SITE_URL}index.html`));
+  assert.ok(!isGamePage(`${SITE_URL}join/`));
+  assert.ok(!isGamePage(`${SITE_URL}cardgames.js`));
+  const page = fs.readFileSync(path.join(__dirname, '../../web/src/wasmJsMain/resources/index.html'), 'utf8');
+  const recovery = withDrawingRecovery(page).indexOf('webglcontextlost');
+  assert.ok(recovery > 0 && recovery < withDrawingRecovery(page).indexOf('cardgames.js'));
 });
 
 test('only web links leave the app', () => {

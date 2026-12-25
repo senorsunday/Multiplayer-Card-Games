@@ -31,6 +31,8 @@
     .yours .files li:first-child small { color: var(--felt); }
     summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
     code { background: var(--panel); padding: .1em .4em; border-radius: 4px; overflow-wrap: anywhere; }
+    pre { background: var(--panel); padding: 1rem; border-radius: 10px; overflow-x: auto; }
+    pre code { padding: 0; overflow-wrap: normal; }
     .unreleased .files, .unreleased details { display: none; }
     [hidden] { display: none !important; }
   </style>
@@ -49,7 +51,7 @@
       </ul>
       <details>
         <summary>If Windows warns you about the installer</summary>
-        <p>The installer isn't signed yet, so Windows says it protected your PC from an unrecognized app. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <p>The installer isn't signed, so Windows says it protected your PC from an unrecognized app. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
       </details>
     </section>
 
@@ -62,7 +64,7 @@
       </ul>
       <details>
         <summary>If your Mac won't open the game</summary>
-        <p>The app isn't registered with Apple yet, so macOS blocks it the first time. Drag the game to Applications and try to open it once. Then open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and choose <strong>Open Anyway</strong>. The button stays there for about an hour after you try to open the game.</p>
+        <p>The app isn't registered with Apple, so macOS blocks it the first time. Drag the game to Applications and try to open it once. Then open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and choose <strong>Open Anyway</strong>. The button stays there for about an hour after you try to open the game.</p>
       </details>
     </section>
 
@@ -77,13 +79,21 @@
       <details>
         <summary>How to install these</summary>
         <p>Install the .deb with <code>sudo apt install ./Multiplayer-Card-Games-linux-x64.deb</code>, or the .rpm with <code>sudo dnf install ./Multiplayer-Card-Games-linux-x64.rpm</code>.</p>
+        <div id="apt" hidden>
+          <p>To get updates along with the rest of your Ubuntu or Debian system, set up the game's apt repository instead:</p>
+          <pre><code>sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/multiplayer-card-games.asc | sudo tee /etc/apt/keyrings/multiplayer-card-games.asc
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/multiplayer-card-games.asc] https://github.com/senorsunday/multiplayer-card-games/releases/latest/download /" | sudo tee /etc/apt/sources.list.d/multiplayer-card-games.list
+sudo apt update
+sudo apt install multiplayer-card-games</code></pre>
+        </div>
         <p>The AppImage needs no installation: run <code>chmod +x Multiplayer-Card-Games-linux-x64.AppImage</code>, then open it.</p>
       </details>
     </section>
 
     <section>
       <h2>Good to know</h2>
-      <p>The app doesn't update itself. Come back here for a new version; your saved games stay in place when you install it over the old one.</p>
+      <p>The app doesn't update itself, unless you installed it through apt. Come back here for a new version; your saved games stay in place when you install it over the old one.</p>
       <p>Saved games and your Player ID are kept separately in the app and in your browser.</p>
       <p><a href="https://github.com/senorsunday/multiplayer-card-games/releases">All versions and checksums</a> · <a href="../privacy-policy.html">Privacy policy</a> · <a href="../licenses/THIRD_PARTY_LICENSES.md">Licenses</a></p>
     </section>
@@ -113,6 +123,8 @@
         if (!release) return;
         var published = new Date(release.published_at).toLocaleDateString(undefined, { dateStyle: 'long' });
         status.textContent = 'Version ' + release.tag_name.replace(/^v/, '') + ', released ' + published + '.';
+        // Releases carry the apt repository only once its signing key is set up.
+        document.getElementById('apt').hidden = !release.assets.some(function (a) { return a.name === 'InRelease'; });
         document.querySelectorAll('.files a').forEach(function (link) {
           var name = link.href.split('/').pop();
           var asset = release.assets.find(function (a) { return a.name === name; });
