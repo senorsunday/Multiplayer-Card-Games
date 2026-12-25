@@ -651,7 +651,7 @@
     "noLimitBetting": "En No Limit, un seul tapis peut décider de la partie, ce qui favorise les gros tapis et les joueurs audacieux.",
     "wildCards": "Les cartes libres rendent courantes les grosses mains et les combinaisons faciles : la chance compte plus et les donnes finissent plus tôt.",
     "duplicateLayoutCards": "Au Sept, chaque couleur ne reçoit qu'une carte de chaque rang : un second paquet laisse des doublons impossibles à jouer. Utilisez un seul paquet.",
-    "goldenDeal": "Les donnes dorées comptent double : une seule main chanceuse peut renverser une avance bâtie sur plusieurs donnes.",
+    "goldenDeal": "Les donnes en or comptent double : une seule main chanceuse peut renverser une avance bâtie sur plusieurs donnes.",
     "catchUp": "Le dernier reçoit une aide à chaque donne : les écarts se réduisent et la régularité compte moins.",
     "shortMatch": "En quatre donnes, la chance n'a guère le temps de s'équilibrer : les bonnes cartes comptent plus que le talent."
   },
