@@ -24,6 +24,7 @@ import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
 import com.cardgames.core.catalog.GameTimeEstimator
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.RegionalSuitSkin
@@ -83,6 +84,7 @@ fun HouseRuleEditorScreen(
     onOpenTutorial: (PresetMetadata, Ruleset) -> Unit = { _, _ -> },
     onLaunchTable: (Ruleset) -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val localizedPreset = remember(preset.id, activeLocale.code) {
@@ -188,7 +190,7 @@ fun HouseRuleEditorScreen(
                                 onClick = { showFullHistory = !showFullHistory }
                             )
                             .semantics {
-                                stateDescription = if (showFullHistory) "Expanded" else "Collapsed"
+                                stateDescription = if (showFullHistory) GameplayLocalization.app("expanded", uiLoc) else GameplayLocalization.app("collapsed", uiLoc)
                             },
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainer,

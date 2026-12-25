@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.NfcHcePayloadStore
 import com.cardgames.app.network.NfcJoinManager
 import com.cardgames.app.network.UltrasonicTransceiver
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.protocol.UltrasonicAcousticModem
 import kotlinx.coroutines.launch
@@ -40,12 +41,13 @@ private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
  */
 @Composable
 fun NfcJoinDialog(
-    title: String = "NFC Tap-to-Join / Transfer",
+    title: String = GameplayLocalization.app("nfcTapToJoinTransfer", LocalAppLocale.current.code),
     outboundPayloadUri: String,
     initialTab: Int = 0,
     onPayloadReceived: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val activity = remember(context) { context.findActivityOrNull() }
     val nfcSupported = remember(context) { NfcJoinManager.isNfcSupported(context) }
@@ -100,19 +102,19 @@ fun NfcJoinDialog(
                     val published = hceSupported && NfcHcePayloadStore.setPayloadText(outboundPayloadUri) {
                         if (sessionActive) {
                             sendServed = true
-                            statusText = "Sent via NFC tap! ✓"
+                            statusText = GameplayLocalization.app("sentViaNfcTap", uiLoc)
                             isError = false
                         }
                     }
                     if (!hceSupported) {
-                        statusText = "This phone can't send by tap. Use Write Tag, a QR code, sound, or another connection method instead."
+                        statusText = GameplayLocalization.app("thisPhoneCantSendBy", uiLoc)
                         isError = true
                     } else if (published) {
                         sendArmed = true
-                        statusText = "Hold the back of your phone against your opponent's phone (with Receive open)."
+                        statusText = GameplayLocalization.app("holdTheBackOfYour", uiLoc)
                         isError = false
                     } else {
-                        statusText = "This payload is too large for an NFC tap. Use a QR code, sound, or another connection method instead."
+                        statusText = GameplayLocalization.app("thisPayloadIsTooLarge", uiLoc)
                         isError = true
                     }
                 }
@@ -124,7 +126,7 @@ fun NfcJoinDialog(
                             writeUriPayload = null,
                             onPayloadRead = { raw ->
                                 if (sessionActive) {
-                                    statusText = "Received via NFC! ✓"
+                                    statusText = GameplayLocalization.app("receivedViaNfc", uiLoc)
                                     isError = false
                                     onPayloadReceived(raw)
                                 }
@@ -136,7 +138,7 @@ fun NfcJoinDialog(
                                 }
                             }
                         )
-                        statusText = if (started) "Ready — tap an NFC tag or another phone's back." else "Could not enable NFC reader mode."
+                        statusText = if (started) GameplayLocalization.app("readyTapAnNfcTag", uiLoc) else GameplayLocalization.app("couldNotEnableNfcReader", uiLoc)
                         isError = !started
                     }
                 }
@@ -149,7 +151,7 @@ fun NfcJoinDialog(
                             onPayloadRead = {},
                             onTagWritten = {
                                 if (sessionActive) {
-                                    statusText = "NFC tag written successfully! ✓"
+                                    statusText = GameplayLocalization.app("nfcTagWrittenSuccessfully", uiLoc)
                                     isError = false
                                 }
                             },
@@ -160,7 +162,7 @@ fun NfcJoinDialog(
                                 }
                             }
                         )
-                        statusText = if (started) "Tap a writable NFC sticker/tag to program it." else "Could not enable NFC writer mode."
+                        statusText = if (started) GameplayLocalization.app("tapAWritableNfcSticker", uiLoc) else GameplayLocalization.app("couldNotEnableNfcWriter", uiLoc)
                         isError = !started
                     }
                 }
@@ -179,7 +181,7 @@ fun NfcJoinDialog(
         kotlinx.coroutines.delay(NfcHcePayloadStore.DEFAULT_TTL_MS)
         if (!sendServed) {
             sendExpired = true
-            statusText = "This NFC tap expired after ${NfcHcePayloadStore.DEFAULT_TTL_MS / 60_000} minutes. Tap Send Again to re-arm it."
+            statusText = GameplayLocalization.app("thisNfcTapExpiredAfterFormat", uiLoc, NfcHcePayloadStore.DEFAULT_TTL_MS / 60_000)
             isError = true
         }
     }
@@ -197,19 +199,19 @@ fun NfcJoinDialog(
             ) {
                 if (!nfcSupported) {
                     Text(
-                        text = "This device does not have NFC hardware. Use QR Code, LAN, USB, or Audio instead.",
+                        text = GameplayLocalization.app("thisDeviceDoesNotHave", uiLoc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
                 } else if (!nfcEnabled) {
                     Text(
-                        text = "NFC is turned off. Please enable NFC in Android Settings and reopen this dialog.",
+                        text = GameplayLocalization.app("nfcIsTurnedOffPlease", uiLoc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
                 } else {
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        listOf("Send Tap", "Receive", "Write Tag").forEachIndexed { idx, label ->
+                        listOf(GameplayLocalization.app("sendTap", uiLoc), GameplayLocalization.app("receive", uiLoc), GameplayLocalization.app("writeTag", uiLoc)).forEachIndexed { idx, label ->
                             SegmentedButton(
                                 selected = selectedTab == idx,
                                 onClick = { selectedTab = idx },
@@ -233,13 +235,13 @@ fun NfcJoinDialog(
                         OutlinedButton(
                             onClick = { sendArmGeneration += 1 },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Send Again") }
+                        ) { Text(GameplayLocalization.app("sendAgain", uiLoc)) }
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("Close") }
+            Button(onClick = onDismiss) { Text(GameplayLocalization.ui("close", uiLoc)) }
         }
     )
 }
@@ -253,12 +255,13 @@ fun UltrasonicJoinDialog(
     onInviteReceived: (JoinInviteCodec.JoinInvite) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val transceiver = remember(context) { UltrasonicTransceiver(context.applicationContext, scope) }
     val status by transceiver.status.collectAsState()
     var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK) }
-    var infoMessage by remember { mutableStateOf("Choose an audio band, then Send Invite or Listen.") }
+    var infoMessage by remember { mutableStateOf(GameplayLocalization.app("chooseAnAudioBandThen", uiLoc)) }
     // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
     var receiveSession by remember { mutableIntStateOf(0) }
 
@@ -266,7 +269,7 @@ fun UltrasonicJoinDialog(
     // this dialog, which would cancel the ACK and leave the sender without a reply.
     val acknowledgeInvite: (UltrasonicAcousticModem.DecodedPacket, JoinInviteCodec.JoinInvite) -> Unit = { packet, decoded ->
         transceiver.stopListening()
-        infoMessage = "Invite received — replying…"
+        infoMessage = GameplayLocalization.app("inviteReceivedReplying", uiLoc)
         val session = receiveSession
         transceiver.transmitAck(packet.packetId, band) { played ->
             scope.launch(kotlinx.coroutines.Dispatchers.Main) {
@@ -274,7 +277,7 @@ fun UltrasonicJoinDialog(
                 if (session != receiveSession) return@launch
                 // The invite arrived either way; without the reply the sender keeps repeating it.
                 if (!played) {
-                    infoMessage = "Invite received, but the reply couldn't play. Ask them to stop sending."
+                    infoMessage = GameplayLocalization.app("inviteReceivedButTheReply", uiLoc)
                     kotlinx.coroutines.delay(2_500L)
                     if (session != receiveSession) return@launch
                 }
@@ -296,7 +299,7 @@ fun UltrasonicJoinDialog(
                 }
             }
         } else {
-            infoMessage = "Microphone permission is needed to listen for audio invites."
+            infoMessage = GameplayLocalization.app("microphonePermissionIsNeededTo", uiLoc)
         }
     }
 
@@ -321,7 +324,7 @@ fun UltrasonicJoinDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Audio / Ultrasonic Join", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("audioUltrasonicJoin", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -339,21 +342,21 @@ fun UltrasonicJoinDialog(
                     Button(
                         onClick = {
                             val bytes = JoinInviteCodec.encodeBytes(outboundInvite)
-                            infoMessage = "Transmitting join invite (${bytes.size} bytes)…"
+                            infoMessage = GameplayLocalization.app("transmittingJoinInviteBytesFormat", uiLoc, bytes.size)
                             transceiver.transmitPacket(UltrasonicAcousticModem.PacketType.JOIN_INVITE, bytes, band) { ok ->
-                                infoMessage = if (ok) "Join invite sent!" else "Transmit failed"
+                                infoMessage = if (ok) GameplayLocalization.app("joinInviteSent", uiLoc) else GameplayLocalization.app("transmitFailed", uiLoc)
                             }
                         },
                         enabled = !status.isTransmitting,
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                    ) { Text("Send Invite") }
+                    ) { Text(GameplayLocalization.app("sendInvite", uiLoc)) }
                     FilledTonalButton(
                         onClick = {
                             if (status.isListening) {
                                 transceiver.stopListening()
-                                infoMessage = "Stopped listening."
+                                infoMessage = GameplayLocalization.app("stoppedListening", uiLoc)
                             } else if (transceiver.hasRecordAudioPermission()) {
-                                infoMessage = "Listening for audio invite…"
+                                infoMessage = GameplayLocalization.app("listeningForAudioInvite", uiLoc)
                                 transceiver.startListening(band) { packet ->
                                     if (packet.type == UltrasonicAcousticModem.PacketType.JOIN_INVITE) {
                                         val decoded = runCatching { JoinInviteCodec.decodeBytes(packet.payload) }.getOrNull()
@@ -367,11 +370,11 @@ fun UltrasonicJoinDialog(
                             }
                         },
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                    ) { Text(if (status.isListening) "Stop" else "Listen") }
+                    ) { Text(if (status.isListening) GameplayLocalization.app("stop", uiLoc) else GameplayLocalization.app("listen", uiLoc)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(GameplayLocalization.ui("close", uiLoc)) } }
     )
 }
 
@@ -384,19 +387,20 @@ fun UltrasonicTurnDialog(
     onTurnBytesReceived: (ByteArray) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val transceiver = remember(context) { UltrasonicTransceiver(context.applicationContext, scope) }
     val status by transceiver.status.collectAsState()
     var band by remember { mutableStateOf(UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE) }
-    var infoMessage by remember { mutableStateOf("Send or listen for compressed turn bursts (even over a phone call!).") }
+    var infoMessage by remember { mutableStateOf(GameplayLocalization.app("sendOrListenForCompressed", uiLoc)) }
     // Bumped when the app pauses or the dialog closes, so replies finishing later don't deliver.
     var receiveSession by remember { mutableIntStateOf(0) }
 
     // Hand the turn over only after its ACK has played (handing it over closes this dialog).
     val acknowledgeTurn: (UltrasonicAcousticModem.DecodedPacket) -> Unit = { packet ->
         transceiver.stopListening()
-        infoMessage = "Turn received — replying…"
+        infoMessage = GameplayLocalization.app("turnReceivedReplying", uiLoc)
         val session = receiveSession
         transceiver.transmitAck(packet.packetId, band) { played ->
             scope.launch(kotlinx.coroutines.Dispatchers.Main) {
@@ -404,7 +408,7 @@ fun UltrasonicTurnDialog(
                 if (session != receiveSession) return@launch
                 // The turn arrived either way; without the reply the sender keeps repeating it.
                 if (!played) {
-                    infoMessage = "Turn received, but the reply couldn't play. Ask them to stop sending."
+                    infoMessage = GameplayLocalization.app("turnReceivedButTheReply", uiLoc)
                     kotlinx.coroutines.delay(2_500L)
                     if (session != receiveSession) return@launch
                 }
@@ -425,12 +429,12 @@ fun UltrasonicTurnDialog(
                     if (validTurn) {
                         acknowledgeTurn(packet)
                     } else {
-                        infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
+                        infoMessage = GameplayLocalization.app("ignoredCorruptedTurnAudioBurst", uiLoc)
                     }
                 }
             }
         } else {
-            infoMessage = "Microphone permission is required to receive turns via audio."
+            infoMessage = GameplayLocalization.app("microphonePermissionIsRequiredTo", uiLoc)
         }
     }
 
@@ -455,7 +459,7 @@ fun UltrasonicTurnDialog(
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Audio / Phone-Call Turn Sync", fontWeight = FontWeight.Bold) },
+        title = { Text(GameplayLocalization.app("audioPhoneCallTurnSync", uiLoc), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -471,21 +475,21 @@ fun UltrasonicTurnDialog(
                     Button(
                         onClick = {
                             val bytes = outboundTurnBytes ?: return@Button
-                            infoMessage = "Transmitting turn (${bytes.size} bytes)…"
+                            infoMessage = GameplayLocalization.app("transmittingTurnBytesFormat", uiLoc, bytes.size)
                             transceiver.transmitPacket(UltrasonicAcousticModem.PacketType.TURN_STATE, bytes, band) { ok ->
-                                infoMessage = if (ok) "Turn burst transmitted! ✓" else "Transmit failed"
+                                infoMessage = if (ok) GameplayLocalization.app("turnBurstTransmitted", uiLoc) else GameplayLocalization.app("transmitFailed", uiLoc)
                             }
                         },
                         enabled = outboundTurnBytes != null && !status.isTransmitting,
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                    ) { Text("Send Turn") }
+                    ) { Text(GameplayLocalization.app("sendTurn", uiLoc)) }
                     FilledTonalButton(
                         onClick = {
                             if (status.isListening) {
                                 transceiver.stopListening()
-                                infoMessage = "Stopped listening."
+                                infoMessage = GameplayLocalization.app("stoppedListening", uiLoc)
                             } else if (transceiver.hasRecordAudioPermission()) {
-                                infoMessage = "Listening for opponent's turn burst…"
+                                infoMessage = GameplayLocalization.app("listeningForOpponentsTurnBurst", uiLoc)
                                 transceiver.startListening(band) { packet ->
                                     if (packet.type == UltrasonicAcousticModem.PacketType.TURN_STATE) {
                                         val validTurn = runCatching {
@@ -494,7 +498,7 @@ fun UltrasonicTurnDialog(
                                         if (validTurn) {
                                             acknowledgeTurn(packet)
                                         } else {
-                                            infoMessage = "Ignored corrupted turn audio burst — ask opponent to resend."
+                                            infoMessage = GameplayLocalization.app("ignoredCorruptedTurnAudioBurst", uiLoc)
                                         }
                                     }
                                 }
@@ -503,11 +507,11 @@ fun UltrasonicTurnDialog(
                             }
                         },
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                    ) { Text(if (status.isListening) "Stop" else "Listen") }
+                    ) { Text(if (status.isListening) GameplayLocalization.app("stop", uiLoc) else GameplayLocalization.app("listen", uiLoc)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(GameplayLocalization.ui("close", uiLoc)) } }
     )
 }
 
@@ -516,13 +520,14 @@ private fun AcousticBandSelector(
     selected: UltrasonicAcousticModem.AcousticBand,
     onSelect: (UltrasonicAcousticModem.AcousticBand) -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Audio Band", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(GameplayLocalization.app("audioBand", uiLoc), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             val items = listOf(
-                UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC to "Ultrasonic",
-                UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK to "Audible",
-                UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE to "Phone Call"
+                UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC to GameplayLocalization.app("ultrasonic", uiLoc),
+                UltrasonicAcousticModem.AcousticBand.AUDIBLE_FALLBACK to GameplayLocalization.app("audible", uiLoc),
+                UltrasonicAcousticModem.AcousticBand.NARROWBAND_VOICE to GameplayLocalization.app("phoneCall", uiLoc)
             )
             items.forEachIndexed { idx, (b, label) ->
                 SegmentedButton(
@@ -537,6 +542,7 @@ private fun AcousticBandSelector(
 
 @Composable
 private fun AcousticSignalPanel(status: com.cardgames.app.network.UltrasonicTransceiverStatus) {
+    val uiLoc = LocalAppLocale.current.code
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -546,14 +552,14 @@ private fun AcousticSignalPanel(status: com.cardgames.app.network.UltrasonicTran
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = when {
-                        status.isTransmitting -> "Transmitting chunk ${status.transmitChunkIndex}/${status.transmitChunkTotal}"
-                        status.isListening -> "Listening… (${status.chunksReceived}/${status.chunksExpected} chunks)"
-                        else -> "Idle"
+                        status.isTransmitting -> GameplayLocalization.app("transmittingChunkFormat", uiLoc, status.transmitChunkIndex, status.transmitChunkTotal)
+                        status.isListening -> GameplayLocalization.app("listeningChunksFormat", uiLoc, status.chunksReceived, status.chunksExpected)
+                        else -> GameplayLocalization.app("idle", uiLoc)
                     },
                     style = MaterialTheme.typography.labelMedium
                 )
                 if (status.crcErrors > 0) {
-                    Text("CRC retries: ${status.crcErrors}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    Text(GameplayLocalization.app("crcRetriesFormat", uiLoc, status.crcErrors), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
             LinearProgressIndicator(
