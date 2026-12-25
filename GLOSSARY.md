@@ -127,7 +127,7 @@ The Connection Bucket for human Players anywhere else, reached through an Epheme
 _Avoid_: Online, internet play, cloud
 
 **Hub**:
-The device holding the authoritative table for a Match (normally the Host's device), which every Same-room and Remote Seat Connection reaches and which relays each accepted move to every other Seat.
+The device holding the authoritative table for a Match (normally the Host's device), which every Same-room and Remote Seat Connection reaches and which relays each accepted move to every other Seat. Its Player can hand the table to another Player's device during a Match (a **Handover**), which then holds every hand.
 _Avoid_: Server, master, owner
 
 **Party Room**:

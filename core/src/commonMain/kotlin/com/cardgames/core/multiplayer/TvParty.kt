@@ -168,6 +168,19 @@ class TvParty(private val link: TvPartyLink, private val onChange: () -> Unit) {
         if (code == null) link.stopWatching() else link.watchTable(code)
     }
 
+    /**
+     * What to send the table's Hub on reaching it, first time or not: who this is, and, if a table is
+     * already on show, a request for its current view. An app Hub only sends one unasked after a move.
+     */
+    fun greetings(roomCode: String, tvPeerId: String, tvName: String): List<TableMessage> = listOfNotNull(
+        TableMessage.PeerHello(
+            roomCode, tvPeerId, tvName, isSpectator = true,
+            // A TV never votes or hosts, and it stays with a table that moves to another Hub.
+            signsBallots = false, isBrowserGuest = true, followsHandover = true
+        ),
+        table?.let { TableMessage.ResyncRequest(it.matchId, tvPeerId, tvName) }
+    )
+
     fun onTableMessage(message: TableMessage) {
         when (message) {
             is TableMessage.SeatView -> {

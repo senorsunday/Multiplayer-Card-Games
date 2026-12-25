@@ -43,8 +43,20 @@ message TableMessageEnvelope {
     HostMigrationProto host_migration = 25;
     SeatViewProto seat_view = 26;
     PartyUpdateProto party_update = 27;
+    TableHandoverProto table_handover = 28;
     PartyStateProto party_state = 29;
   }
+}
+
+// Moves a match in progress to another Hub: the table to try, that device's answer, then the table as
+// it is now with the signed handoff. It carries the whole deal, so it goes to the chosen device only.
+message TableHandoverProto {
+  string match_id = 1;
+  string handover_id = 2;
+  ResyncStateProto state = 3;
+  string pending_ruleset_code = 4;
+  string fingerprint = 5;
+  HostMigrationProto handoff = 6;
 }
 
 // The table as one Seat may see it (seat_index -1: a Spectator), sent by the Hub to that Guest
@@ -222,6 +234,9 @@ message PeerHelloProto {
   string peer_id = 2;
   string display_name = 3;
   bool is_spectator = 4;
+  bool signs_ballots = 5;
+  bool is_browser_guest = 6;
+  bool follows_handover = 7; // can follow a match whose Hub hands the table on
 }
 
 message SeatMoveProto {
@@ -305,6 +320,9 @@ message HostMigrationProto {
   string match_id = 1;
   string new_host_peer_id = 2;
   int32 term = 3;
+  string granted_by_peer_id = 4;
+  string signature_hex = 5;
+  repeated string replaced_host_peer_ids = 6;
 }
 
 message InviteLinkProto {

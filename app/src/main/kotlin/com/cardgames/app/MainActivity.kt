@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
             var showQrTurnScanDialog by remember { mutableStateOf(false) }
 
             val requestManualLobbyScan: () -> Unit = {
-                permissionGate.requestLobbyScanPermissions { wifiGranted, nearbyGranted, missing ->
+                permissionGate.requestLobbyScanPermissions(state.nearbyAvailable) { wifiGranted, nearbyGranted, missing ->
                     if (wifiGranted || nearbyGranted) {
                         // Starting the scan sets the notice: the partial-denial note, or none when all was granted.
                         val partial = if (missing.isNotEmpty()) {
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val desc = AppPermissions.describeMissingPermissions(missing)
                         viewModel.refreshInternetRoomsOnly(
-                            "$desc permission is required to scan Wi-Fi & Bluetooth. You can still join via Room Code, QR, NFC, USB, or Internet rooms."
+                            "$desc permission is required to scan ${scannedRadios(state.nearbyAvailable)}. You can still join via Room Code, QR, NFC, USB, or Internet rooms."
                         )
                     }
                 }
@@ -129,10 +129,10 @@ class MainActivity : ComponentActivity() {
                     viewModel.setAutoScanWifiAndBluetooth(false)
                 } else {
                     permissionGate.runWithPermissions(
-                        permissions = AppPermissions.lobbyScanPermissionsForSdk(),
+                        permissions = AppPermissions.lobbyScanPermissionsForSdk(nearbyAvailable = state.nearbyAvailable),
                         onDenied = { missing ->
                             val desc = AppPermissions.describeMissingPermissions(missing)
-                            viewModel.showPermissionNotice("$desc permission is required before auto-scanning Wi-Fi & Bluetooth.")
+                            viewModel.showPermissionNotice("$desc permission is required before auto-scanning ${scannedRadios(state.nearbyAvailable)}.")
                             viewModel.setAutoScanWifiAndBluetooth(false)
                         },
                         onGranted = {
@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                 val decodedInvite = JoinInviteCodec.extractCode(raw)?.let { token ->
                     runCatching { JoinInviteCodec.decode(token) }.getOrNull()
                 }
-                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                val perms = decodedInvite?.let { AppPermissions.requiredPermissionsForJoinInvite(it, nearbyAvailable = state.nearbyAvailable) }.orEmpty()
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
                     state.joinTransportKind == TransportChannelKind.LOCAL_LAN) &&
                     Regex("""^[0-9]{1,3}(?:\.[0-9]{1,3}){3}(?::[0-9]{2,5})?$""").matches(input)
                 val perms = when {
-                    decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite)
+                    decodedInvite != null -> AppPermissions.requiredPermissionsForJoinInvite(decodedInvite, nearbyAvailable = state.nearbyAvailable)
                     MessageTurnCodec.extractCode(input) != null -> emptyList() // A turn code needs no radio
                     directTcp -> emptyList() // Direct IP:port TCP connect does not scan Wi-Fi
                     // Anything else (a room code or classic room link) joins over the selected channel.
@@ -237,6 +237,7 @@ class MainActivity : ComponentActivity() {
                 LocalAppLocale provides effectiveLocale,
                 LocalAppStrings provides appStrings,
                 LocalShowDescriptions provides state.uiPrefs.showDescriptions,
+                LocalNearbyAvailable provides state.nearbyAvailable,
                 LocalLayoutDirection provides layoutDirection
             ) {
                 CardGamesTheme(
@@ -468,6 +469,8 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     onLeaveP2pRoom = { viewModel.leaveP2pRoom() },
+                                    hostTransferTargets = remember(state.roomState) { viewModel.hostTransferTargets() },
+                                    onTransferHost = { viewModel.transferHost(it) },
                                     onShareInviteText = { text -> launchShareSheet(text) },
                                     onSwitchPreset = { targetPresetId ->
                                         viewModel.registry.getPreset(targetPresetId)?.let { target ->
@@ -483,7 +486,7 @@ class MainActivity : ComponentActivity() {
                                     onStartMatch = { configuredRuleset, playMode, seats ->
                                         viewModel.startMatch(current.preset, configuredRuleset, playMode, seats)
                                     },
-                                    seatConnectionChoices = remember(current.preset.id) { viewModel.seatConnectionChoices(current.preset) },
+                                    seatConnectionChoices = remember(current.preset.id, state.nearbyAvailable) { viewModel.seatConnectionChoices(current.preset) },
                                     onStartMixedMatch = { configuredRuleset, seats, kinds ->
                                         viewModel.validateSeatConnections(current.preset, seats, kinds) ?: run {
                                             // Ask once for every radio the chosen connections need; a refused one reports its own error.
@@ -908,14 +911,7 @@ class MainActivity : ComponentActivity() {
                     if (state.showJoinDialog) {
                         val strings = LocalAppStrings.current
                         val loc = effectiveLocale.code
-                        val dialogChannels = remember {
-                            listOf(
-                                TransportChannelKind.INTERNET_WEBRTC,
-                                TransportChannelKind.LOCAL_LAN,
-                                TransportChannelKind.OFFLINE_NEARBY,
-                                TransportChannelKind.USB_DIRECT
-                            )
-                        }
+                        val dialogChannels = joinableChannels(state.nearbyAvailable)
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.dismissJoinDialog() },
@@ -1117,7 +1113,7 @@ class MainActivity : ComponentActivity() {
                                 // permission prompt as a scanned one; turn codes import without a prompt.
                                 // The form stays open (text kept) until the prompt and the import finish.
                                 val invite = JoinInviteCodec.extractCode(raw)?.let { runCatching { JoinInviteCodec.decode(it) }.getOrNull() }
-                                val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it) }.orEmpty()
+                                val perms = invite?.let { AppPermissions.requiredPermissionsForJoinInvite(it, nearbyAvailable = state.nearbyAvailable) }.orEmpty()
                                 if (perms.isNotEmpty() && !AppPermissions.hasAllPermissions(this@MainActivity, perms)) {
                                     permissionGate.runWithPermissions(
                                         permissions = perms,
@@ -1177,7 +1173,7 @@ class MainActivity : ComponentActivity() {
                                 showUltrasonicJoinDialog = false
                                 // Keep the Join dialog's Spectate choice, as the QR and NFC paths do.
                                 val asSpectator = state.joinAsSpectator
-                                val perms = AppPermissions.requiredPermissionsForJoinInvite(invite)
+                                val perms = AppPermissions.requiredPermissionsForJoinInvite(invite, nearbyAvailable = state.nearbyAvailable)
                                 permissionGate.runWithPermissions(
                                     permissions = perms,
                                     onDenied = { missing ->
@@ -1470,6 +1466,13 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::viewModel.isInitialized) {
+            viewModel.refreshNearbyAvailability()
         }
     }
 

@@ -316,7 +316,7 @@ private class BrowserTv(onChange: () -> Unit) : TvPartyLink {
         table?.close()
         val link = RelayLink(WebPrefs.relayUrl, profile, object : LinkListener {
             override fun onPeerConnected(link: PeerLink, peerId: String) {
-                if (link === table) link.send(peerId, TableMessage.PeerHello(roomCode, profile.publicKeyHex, profile.displayName, isSpectator = true))
+                if (link === table) party.greetings(roomCode, profile.publicKeyHex, profile.displayName).forEach { link.send(peerId, it) }
             }
             override fun onPeerDisconnected(link: PeerLink, peerId: String) {
                 if (link === table) party.onTableHostLost()

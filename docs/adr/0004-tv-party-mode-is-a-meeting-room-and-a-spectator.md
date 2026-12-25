@@ -16,6 +16,7 @@ The TV opens a small star room on the relay, the party room, and shows its code.
 
 - The TV only ever receives the Spectator's view, so it can't show anyone's hand.
 - The host is whoever is first in the party. If the host leaves between games, or is away for 20 seconds, the next phone becomes host. During a game the host's phone is the Hub, so if it's gone for two minutes the game ends and everyone returns to the party room.
+- When the host of an app table hands it to another Player, the TV follows the signed handoff to the new Hub.
 - A party uses two rooms on the relay, and the TV holds a place in both.
 - Phones join in their browser, including phones with the Android app, which can't yet join a party itself.
 - Party mode needs the internet. Pass-and-Play and Local Wi-Fi tables have no room code for the TV to join.

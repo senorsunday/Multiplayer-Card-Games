@@ -1,5 +1,6 @@
 package com.cardgames.app
 
+import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.multiplayer.RemoteMoveGate
 import com.cardgames.core.multiplayer.SeatViews
 import android.content.Context
@@ -190,6 +191,8 @@ data class AppUiState(
     /** Set while this device hosts a table where each Player has their own connection. */
     val seatConnections: SeatConnectionsView? = null,
     val permissionNotice: String? = null,
+    /** False on devices without Google Play services: every Nearby option is hidden. */
+    val nearbyAvailable: Boolean = true,
     /** A failed local save or erase that the player must know about (shown as a dialog). */
     val storageNotice: String? = null,
     /** How the latest finished join attempt ended (see [AppViewModel.latestJoinAttempt]). */
@@ -306,6 +309,10 @@ interface LiveTransportFactory {
     fun stopTransport(kind: TransportChannelKind) = Unit
 }
 
+/** Shown when an invite or saved choice needs Nearby on a device without Google Play services. */
+internal const val NEARBY_UNAVAILABLE_NOTICE =
+    "Nearby needs Google Play services, which this device doesn't have. Ask the host for a room code or a Wi-Fi invite."
+
 /**
  * Android-backed [LiveTransportFactory] wiring [RemoteRelayTransport], [LanSocketTransport],
  * [NearbyConnectionsTransport], and [UsbDirectTransport] into [MultiplayerSessionCoordinator].
@@ -410,6 +417,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to host Offline Nearby.")
                         return null
@@ -522,6 +533,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to scan Nearby Offline.")
                         return null
@@ -678,6 +693,10 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
+                    if (!permissionChecker.isNearbyAvailable()) {
+                        onError(NEARBY_UNAVAILABLE_NOTICE)
+                        return null
+                    }
                     if (!permissionChecker.hasNearbyPermission()) {
                         onError("Bluetooth & Nearby Devices permission is required to join Nearby Offline.")
                         return null
@@ -797,7 +816,8 @@ class AppViewModel(
             stats = repository.loadStats(),
             uiPrefs = repository.loadUiPreferences(),
             networkSettings = repository.loadNetworkSettings(),
-            offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest())
+            offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest()),
+            nearbyAvailable = permissionChecker?.isNearbyAvailable() ?: true
         )
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -831,7 +851,11 @@ class AppViewModel(
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
         sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
-        sessionCoordinator.onHostMigrated = { _, _ -> syncRoomState() }
+        sessionCoordinator.onHostMigrated = { _, _ ->
+            syncRoomState()
+            // The new Hub of a Match in progress: everyone at the table waits for its first Seat View.
+            publishSeatViews(resendAll = true)
+        }
         sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
     }
 
@@ -913,7 +937,25 @@ class AppViewModel(
 
     private fun hasAnyLocalScanPermission(): Boolean {
         val checker = permissionChecker ?: return true
-        return checker.hasWifiDiscoveryPermission() || checker.hasNearbyPermission()
+        return checker.hasWifiDiscoveryPermission() || (checker.isNearbyAvailable() && checker.hasNearbyPermission())
+    }
+
+    /** Checks again whether Nearby can work: Google Play services can be turned on or off while the app is open. */
+    fun refreshNearbyAvailability() {
+        val available = permissionChecker?.isNearbyAvailable() ?: true
+        _uiState.update { st ->
+            if (st.nearbyAvailable == available) return@update st
+            // A hidden choice must not stay selected.
+            st.copy(
+                nearbyAvailable = available,
+                lobbyChannelFilter = st.lobbyChannelFilter.takeIf { available || it != TransportChannelKind.OFFLINE_NEARBY },
+                joinTransportKind = if (!available && st.joinTransportKind == TransportChannelKind.OFFLINE_NEARBY) {
+                    TransportChannelKind.INTERNET_WEBRTC
+                } else {
+                    st.joinTransportKind
+                }
+            )
+        }
     }
 
     private fun onLobbiesTabEntered() {
@@ -1695,8 +1737,76 @@ class AppViewModel(
         return attached || transportFactory == null || !requiresLiveTransport
     }
 
+    /** Players this Host can hand the lobby or Match to, as peer ID to name (empty when it can't be handed on). */
+    fun hostTransferTargets(): Map<String, String> = sessionCoordinator.hostTransferTargets()
+
+    /** Makes the Player [peerId] the Host. During a Match their device receives the whole table, cards included. */
+    fun transferHost(peerId: String) {
+        sessionCoordinator.clearError()
+        sessionCoordinator.transferHostTo(peerId)
+        syncRoomState()
+    }
+
+    /** This device's table, for passing a Match in progress to another Hub. */
+    private val tableHandoverPort = object : TableHandoverPort {
+        private fun table(): AppScreen.ActiveTable? = _uiState.value.screen as? AppScreen.ActiveTable
+
+        override fun <T> underTableLocks(block: () -> T): T = withTableMoveLocks(block)
+
+        // A per-player table and Wi-Fi browser guests depend on connections only this device has.
+        override fun canMove(): Boolean = table()?.let { it.isNetworked && !it.controller.isSeatViewMirror } == true &&
+            activeMixedHub == null && !_uiState.value.webHostRunning && localWebHostServer == null
+
+        override fun pack(newHubPeerId: String): HubHandover.PackedTable? =
+            table()?.takeIf { canMove() }?.let { HubHandover.pack(it.controller, newHubPeerId, sessionCoordinator.roomState.value.spectators) }
+
+        private fun unpack(message: TableMessage.TableHandover): TableMatchController? {
+            val shown = table()?.controller?.takeIf { it.isSeatViewMirror && it.matchId == message.matchId } ?: return null
+            return HubHandover.unpack(message, registry, shown.playMode)?.takeIf { it.matchId == shown.matchId }
+        }
+
+        override fun fingerprintOf(message: TableMessage.TableHandover): String? =
+            unpack(message)?.let { table -> runCatching { HubHandover.fingerprint(table) }.getOrNull() }
+
+        override fun becomeHub(message: TableMessage.TableHandover): Boolean {
+            replaceHandedTable(unpack(message) ?: return false)
+            return true
+        }
+
+        override fun becomeGuest() {
+            val hosted = table()?.controller ?: return
+            val mySeat = hosted.seats.firstOrNull { !it.isAi && it.peerId == _uiState.value.profile.publicKeyHex }?.seatIndex ?: SeatViews.SPECTATOR
+            replaceHandedTable(SeatViews.guestTable(null, SeatViews.forSeat(hosted, mySeat), hosted.playMode))
+            // Its saved copy could start a second version of a Match that goes on elsewhere.
+            if (_uiState.value.pausedMatches.any { it.matchId == hosted.matchId }) deletePausedMatch(hosted.matchId)
+        }
+
+        override fun tell(message: String) = showTableValidationMessage(message)
+    }
+
+    init {
+        sessionCoordinator.tableHandover = tableHandoverPort
+    }
+
+    /** Shows [table] in place of this Match's table, which is moving to or from this device. */
+    private fun replaceHandedTable(table: TableMatchController) {
+        table.localeTag = _uiState.value.effectiveLocale.code
+        lastSentSeatViews.clear()
+        sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
+        _uiState.update {
+            val screen = it.screen as? AppScreen.ActiveTable ?: return@update it
+            it.copy(
+                screen = screen.copy(controller = table),
+                tableTick = it.tableTick + 1,
+                selectedCardIds = emptySet(),
+                tableValidationMessage = null
+            )
+        }
+    }
+
     fun leaveP2pRoom() {
         cancelPendingJoin()
+        sessionCoordinator.handOffBeforeLeaving()
         synchronized(roomOwnershipLock) {
             provisionalHostInFlight = false
             lastCommittedIsHost = false
@@ -1746,7 +1856,8 @@ class AppViewModel(
         }
 
         val connectedPeers = if (isNetworked) {
-            sessionCoordinator.roomState.value.connectedPeers
+            // Someone who dropped out of the lobby (a replaced Host, say) gets no Seat they aren't here to play.
+            sessionCoordinator.roomState.value.let { it.connectedPeers - it.disconnectedPeerIds }
         } else {
             emptyMap()
         }
@@ -1845,7 +1956,10 @@ class AppViewModel(
 
     /** Connections the lobby offers each human Seat for [preset] on Android. */
     fun seatConnectionChoices(preset: PresetMetadata): List<com.cardgames.core.multiplayer.ConnectionKind> =
-        MixedSeatHub.androidChoices(preset.playTempo).filter { it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE }
+        MixedSeatHub.androidChoices(preset.playTempo).filter {
+            it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE &&
+                (_uiState.value.nearbyAvailable || it != com.cardgames.core.multiplayer.ConnectionKind.NEARBY)
+        }
 
     /** Why this per-player table can't start (no human, a connection too slow for the game, ...), or null. */
     fun validateSeatConnections(
@@ -3378,6 +3492,10 @@ class AppViewModel(
                 if (ok) "Connecting over USB to $hostIp:$port" else null
             }
             JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> {
+                if (!_uiState.value.nearbyAvailable) {
+                    _uiState.update { it.copy(pendingInviteNotice = NEARBY_UNAVAILABLE_NOTICE) }
+                    return null
+                }
                 if (invite.roomCode.isNotBlank()) {
                     val ok = joinRoomByPayload(
                         InviteLinkPayload(roomCode = invite.roomCode, presetId = preset.id),
@@ -5260,6 +5378,7 @@ class AppViewModel(
         stopLocalWebHost(appContext)
         NfcHcePayloadStore.clear()
         discoveryCoordinator?.stopDiscovery()
+        sessionCoordinator.handOffBeforeLeaving()
         transportFactory?.stopActiveTransport()
         sessionCoordinator.leaveRoom()
     }

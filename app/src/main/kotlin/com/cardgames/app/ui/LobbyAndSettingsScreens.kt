@@ -56,6 +56,9 @@ fun LobbySetupScreen(
     roomState: MultiplayerRoomState = MultiplayerRoomState(),
     onHostP2pRoom: (Ruleset, PlayMode, Int, Boolean) -> Unit = { _, _, _, _ -> },
     onLeaveP2pRoom: () -> Unit = {},
+    /** Players the Host can hand the lobby to, as peer ID to name (empty hides the control). */
+    hostTransferTargets: Map<String, String> = emptyMap(),
+    onTransferHost: (String) -> Unit = {},
     onShareInviteText: (String) -> Unit = {},
     onSwitchPreset: ((String) -> Unit)? = null,
     onToggleFavorite: () -> Unit = {},
@@ -93,7 +96,8 @@ fun LobbySetupScreen(
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
-    val allModes = remember(preset.id) { preset.allSupportedPlayModes() }
+    val nearbyAvailable = LocalNearbyAvailable.current
+    val allModes = remember(preset.id, nearbyAvailable) { preset.allSupportedPlayModes().offeredOnThisDevice(nearbyAvailable) }
     val basePresetName = remember(preset.id, activeLocale.code) {
         com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)?.displayName
             ?: preset.displayName
@@ -654,6 +658,17 @@ fun LobbySetupScreen(
                                                 icon = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Person
                                             )
                                         }
+                                    }
+                                }
+                                if (roomState.isActive) {
+                                    HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
+                                    val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values
+                                    if (cannotVote.isNotEmpty()) {
+                                        Text(
+                                            text = GameplayLocalization.ui("cannotVoteHouseRulesFormat", activeLocale.code, cannotVote.joinToString(", ")),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                                 if (roomState.spectators.isNotEmpty()) {
@@ -1620,6 +1635,7 @@ fun ProfileStatsAndSettingsScreen(
     showBackButton: Boolean = true,
     registry: FamilyRegistry = DefaultFamilyRegistry.create()
 ) {
+    val nearbyAvailable = LocalNearbyAvailable.current
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     var displayName by remember(profile) { mutableStateOf(profile.displayName) }
@@ -1882,8 +1898,8 @@ fun ProfileStatsAndSettingsScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SectionHeading(text = "Privacy, Security & Discovery")
                             AccessibleSwitchRow(
-                                title = "Auto-scan Wi-Fi & Bluetooth",
-                                subtitle = "Automatically scan local Wi-Fi and Bluetooth for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
+                                title = "Auto-scan ${scannedRadios(nearbyAvailable)}",
+                                subtitle = "Automatically scan local ${scannedRadios(nearbyAvailable)} for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
                                 checked = networkSettings.autoScanWifiAndBluetooth,
                                 onCheckedChange = { enable ->
                                     if (!enable) {
@@ -1891,10 +1907,10 @@ fun ProfileStatsAndSettingsScreen(
                                         onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
                                     } else {
                                         permissionGate.runWithPermissions(
-                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(),
+                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(nearbyAvailable = nearbyAvailable),
                                             onDenied = { missing ->
                                                 val desc = AppPermissions.describeMissingPermissions(missing)
-                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning Wi-Fi & Bluetooth."
+                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning ${scannedRadios(nearbyAvailable)}."
                                                 onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
                                             },
                                             onGranted = {
@@ -2252,7 +2268,9 @@ fun ProfileStatsAndSettingsScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SectionHeading(text = "About & Legal")
                             Text(
-                                text = "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1), Apache-2.0 open-source libraries, and Google Play Services Nearby. Independent open-source project; not affiliated with any commercial game publisher.",
+                                text = "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1)" +
+                                    (if (nearbyAvailable) ", Apache-2.0 open-source libraries, and Google Play Services Nearby" else " and Apache-2.0 open-source libraries") +
+                                    ". Independent open-source project; not affiliated with any commercial game publisher.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
