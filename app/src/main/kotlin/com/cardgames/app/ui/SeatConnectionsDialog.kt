@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.SeatConnectionsView
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.ConnectionKind
 
@@ -35,23 +36,24 @@ fun SeatConnectionsDialog(
     onRetryFailed: () -> Unit = {},
     onReleaseSeat: (seatIndex: Int) -> Unit = {}
 ) {
+    val uiLoc = LocalAppLocale.current.code
     var lastResult by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
         onDismissRequest = onDismiss,
-        title = { Text("Player connections") },
+        title = { Text(GameplayLocalization.app("playerConnections", uiLoc)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "A change waits until it's fair: right away if it isn't that player's turn, otherwise once their turn ends.",
+                    GameplayLocalization.app("aChangeWaitsUntilIts", uiLoc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 for ((seatIdx, kind) in view.connections.entries.sortedBy { it.key }) {
-                    val name = seats.firstOrNull { it.seatIndex == seatIdx }?.displayName ?: "Seat ${seatIdx + 1}"
+                    val name = seats.firstOrNull { it.seatIndex == seatIdx }?.displayName ?: GameplayLocalization.app("seatFormat", uiLoc, seatIdx + 1)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("S${seatIdx + 1} · $name", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
@@ -60,29 +62,29 @@ fun SeatConnectionsDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         view.joinInfo[seatIdx]?.let { info ->
-                            Text("Join: $info", style = MaterialTheme.typography.bodySmall)
+                            Text(GameplayLocalization.app("joinFormat", uiLoc, info), style = MaterialTheme.typography.bodySmall)
                         }
                         if (isHub && seatIdx in view.failedSeats) {
-                            TextButton(onClick = onRetryFailed) { Text("Try this connection again") }
+                            TextButton(onClick = onRetryFailed) { Text(GameplayLocalization.app("tryThisConnectionAgain", uiLoc)) }
                         }
                         if (isHub && seatIdx in view.waitingSeats) {
                             val held = seatIdx in botHeldSeats
                             TextButton(onClick = { onLetAiHold(seatIdx, !held) }) {
-                                Text(if (held) "Wait for them instead" else "Let an AI hold the Seat")
+                                Text(if (held) GameplayLocalization.app("waitForThemInstead", uiLoc) else GameplayLocalization.app("letAnAiHoldThe", uiLoc))
                             }
                         }
                         if (isHub && seatIdx in view.ownedWaitingSeats) {
-                            TextButton(onClick = { onReleaseSeat(seatIdx) }) { Text("Let someone else take this Seat") }
+                            TextButton(onClick = { onReleaseSeat(seatIdx) }) { Text(GameplayLocalization.app("letSomeoneElseTakeThis", uiLoc)) }
                         }
                         view.pending[seatIdx]?.let { next ->
                             Text(
-                                "Switching to ${next.label} at the next fair point",
+                                GameplayLocalization.app("switchingToAtTheNextFormat", uiLoc, connectionLabel(next, uiLoc)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
                         if (seatIdx == 0 || !isHub) {
-                            Text("${kind.bucket.label} · ${kind.label}", style = MaterialTheme.typography.bodyMedium)
+                            Text("${connectionBucketLabel(kind.bucket, uiLoc)} · ${connectionLabel(kind, uiLoc)}", style = MaterialTheme.typography.bodyMedium)
                         } else {
                             SeatConnectionPicker(
                                 seatLabel = "S${seatIdx + 1}",
@@ -100,8 +102,8 @@ fun SeatConnectionsDialog(
                 }
                 if (view.turnCodeSeats.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onOpenSendTurn) { Text("Send turn") }
-                        OutlinedButton(onClick = onOpenImportTurn) { Text("Import reply") }
+                        OutlinedButton(onClick = onOpenSendTurn) { Text(GameplayLocalization.app("sendTurn", uiLoc)) }
+                        OutlinedButton(onClick = onOpenImportTurn) { Text(GameplayLocalization.app("importReply", uiLoc)) }
                     }
                 }
                 lastResult?.let {
@@ -114,6 +116,6 @@ fun SeatConnectionsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(GameplayLocalization.app("done", uiLoc)) } }
     )
 }

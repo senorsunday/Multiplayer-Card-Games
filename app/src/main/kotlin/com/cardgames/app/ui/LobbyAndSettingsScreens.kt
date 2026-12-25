@@ -95,6 +95,7 @@ fun LobbySetupScreen(
     /** Starts a table where each Player has their own connection; returns why it can't start. */
     onStartMixedMatch: ((Ruleset, List<Seat>, Map<Int, com.cardgames.core.multiplayer.ConnectionKind>) -> String?)? = null
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val radios = LocalRadiosAvailable.current
@@ -181,7 +182,7 @@ fun LobbySetupScreen(
                     .onSuccess { imported ->
                         if (imported.familyId != preset.familyId || imported.presetId != preset.id) {
                             importCodeInput = code.trim()
-                            importError = "Share code is for ${imported.presetId}, not $localizedPresetName"
+                            importError = GameplayLocalization.app("shareCodeIsForNotFormat", uiLoc, imported.presetId, localizedPresetName)
                         } else {
                             ruleset = imported
                             importCodeInput = ""
@@ -272,7 +273,7 @@ fun LobbySetupScreen(
                         modifier = Modifier
                             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .semantics {
-                                stateDescription = if (isFavorite) "Saved to favorites" else "Not saved"
+                                stateDescription = if (isFavorite) GameplayLocalization.app("savedToFavorites", uiLoc) else GameplayLocalization.app("notSaved", uiLoc)
                             }
                     ) {
                         Icon(
@@ -309,9 +310,9 @@ fun LobbySetupScreen(
                 } else if (rulesBlocked) {
                     strings.startTable
                 } else if (roomState.isSpectator) {
-                    "Spectating room — waiting for host to start"
+                    GameplayLocalization.app("spectatingRoomWaitingForHost", uiLoc)
                 } else {
-                    "Waiting for host to start table…"
+                    GameplayLocalization.app("waitingForHostToStart", uiLoc)
                 },
                 enabled = canStartTable,
                 problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking }?.message, mixedStartError),
@@ -600,8 +601,8 @@ fun LobbySetupScreen(
                         )
                         if (canPickPerPlayer) {
                             AccessibleSwitchRow(
-                                title = "Each player picks their connection",
-                                subtitle = "Mix this screen, same-room and remote players at one table, and switch mid-match.",
+                                title = GameplayLocalization.app("eachPlayerPicksTheirConnection", uiLoc),
+                                subtitle = GameplayLocalization.app("mixThisScreenSameRoom", uiLoc),
                                 checked = usePerPlayer,
                                 onCheckedChange = { on ->
                                     perPlayerConnections = on
@@ -753,7 +754,7 @@ fun LobbySetupScreen(
                                     }
                                     if (activeLanHostDisplay.isNotBlank() && selectedPlayMode == PlayMode.LAN_TCP_P2P) {
                                         Text(
-                                            text = "LAN Direct IP: $activeLanHostDisplay",
+                                            text = GameplayLocalization.app("lanDirectIpFormat", uiLoc, activeLanHostDisplay),
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary
@@ -802,8 +803,8 @@ fun LobbySetupScreen(
                                         Spacer(Modifier.weight(1f))
                                         OverflowMenu(
                                             listOf(
-                                                MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcInvite),
-                                                MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
+                                                MenuAction(GameplayLocalization.app("nfcTap", uiLoc), AppIcons.Sensors, onOpenNfcInvite),
+                                                MenuAction(GameplayLocalization.app("ultrasonic", uiLoc), AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
                                             )
                                         )
                                     }
@@ -845,8 +846,8 @@ fun LobbySetupScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 HintLabel(
-                                    label = "Local Wi-Fi Browser Host",
-                                    description = "Guests on Android, iOS, or laptops on the same Wi-Fi scan the QR code or open the URL in any browser. No app install needed.",
+                                    label = GameplayLocalization.app("localWiFiBrowserHost", uiLoc),
+                                    description = GameplayLocalization.app("guestsOnAndroidIosOr", uiLoc),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     isHeading = true
@@ -861,16 +862,16 @@ fun LobbySetupScreen(
                                     }
                                     if (webHostPlayers.isNotEmpty()) {
                                         Text(
-                                            text = "Browser players joined: " + webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" },
+                                            text = GameplayLocalization.app("browserPlayersJoinedFormat", uiLoc, webHostPlayers.entries.joinToString(", ") { "S${it.key + 1} ${it.value}" }),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         FilledTonalButton(
-                                            onClick = { onShareInviteText("Join $localizedPresetName in your browser:\n$webHostUrl") },
+                                            onClick = { onShareInviteText(GameplayLocalization.app("joinInYourBrowserFormat", uiLoc, localizedPresetName, webHostUrl)) },
                                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                                        ) { Text("Share URL") }
+                                        ) { Text(GameplayLocalization.app("shareUrl", uiLoc)) }
                                         OutlinedButton(
                                             onClick = onOpenNfcInvite,
                                             modifier = Modifier.defaultMinSize(minHeight = 46.dp)
@@ -878,7 +879,7 @@ fun LobbySetupScreen(
                                         OutlinedButton(
                                             onClick = onStopWebHost,
                                             modifier = Modifier.defaultMinSize(minHeight = 46.dp)
-                                        ) { Text("Stop") }
+                                        ) { Text(GameplayLocalization.app("stop", uiLoc)) }
                                     }
                                     OfflineWebBuildToggle(
                                         status = offlineWebBuild,
@@ -897,7 +898,7 @@ fun LobbySetupScreen(
                                     ) {
                                         Icon(AppIcons.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Start Browser Host Server")
+                                        Text(GameplayLocalization.app("startBrowserHostServer", uiLoc))
                                     }
                                 }
                             }
@@ -919,12 +920,12 @@ fun LobbySetupScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 HintLabel(
-                                    label = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) "Audio / Phone-Call Turn Sync"
-                                    else "SMS / MMS / Messenger Turn Sync",
+                                    label = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) GameplayLocalization.app("audioPhoneCallTurnSync", uiLoc)
+                                    else GameplayLocalization.app("smsMmsMessengerTurnSync", uiLoc),
                                     description = if (selectedPlayMode == PlayMode.ULTRASONIC_AUDIO) {
-                                        "Start the deal, play your turn, then transmit compact 4-FSK audio bursts over Silent Ultrasonic, Audible tones, or a live Phone Call."
+                                        GameplayLocalization.app("startTheDealPlayYour", uiLoc)
                                     } else {
-                                        "Start the deal, play your turn, then send a compact signed turn link via SMS, MMS (with table snapshot), any messenger, QR code, or NFC tap."
+                                        GameplayLocalization.app("startTheDealPlayYourTurn", uiLoc)
                                     },
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
@@ -934,11 +935,11 @@ fun LobbySetupScreen(
                                     OutlinedButton(
                                         onClick = onOpenImportTurn,
                                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp)
-                                    ) { Text("Import Turn Code") }
+                                    ) { Text(GameplayLocalization.app("importTurnCode", uiLoc)) }
                                     OverflowMenu(
                                         listOf(
-                                            MenuAction("NFC Tap", AppIcons.Sensors, onOpenNfcInvite),
-                                            MenuAction("Ultrasonic", AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
+                                            MenuAction(GameplayLocalization.app("nfcTap", uiLoc), AppIcons.Sensors, onOpenNfcInvite),
+                                            MenuAction(GameplayLocalization.app("ultrasonic", uiLoc), AppIcons.SignalCellularAlt, onOpenUltrasonicInvite)
                                         )
                                     )
                                 }
@@ -1225,7 +1226,7 @@ fun LobbySetupScreen(
                                         preset.houseRuleSpecs.firstOrNull { it.key == "bankruptcyMode" }
                                             ?: HouseRuleSpec(
                                                 key = "bankruptcyMode",
-                                                label = "Bankruptcy Mode",
+                                                label = GameplayLocalization.app("bankruptcyMode", uiLoc),
                                                 description = "",
                                                 allowedValues = listOf("ELIMINATE", "BANK_LOAN", "PEER_OR_BANK_LOAN", "UNLIMITED_REBUY"),
                                                 defaultValue = "UNLIMITED_REBUY"
@@ -1397,7 +1398,7 @@ fun LobbySetupScreen(
                                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                         QrCodeView(
                                             payload = code,
-                                            caption = "${strings.houseRules} QR (MCG1)",
+                                            caption = GameplayLocalization.app("qrMcg1Format", uiLoc, strings.houseRules),
                                             sizeDp = 152.dp
                                         )
                                     }
@@ -1423,7 +1424,7 @@ fun LobbySetupScreen(
                                         runCatching { RulesetCodec.fromShareCode(importCodeInput.trim()) }
                                             .onSuccess { imported ->
                                                 if (imported.familyId != preset.familyId || imported.presetId != preset.id) {
-                                                    importError = "Share code is for ${imported.presetId}, not $localizedPresetName"
+                                                    importError = GameplayLocalization.app("shareCodeIsForNotFormat", uiLoc, imported.presetId, localizedPresetName)
                                                 } else {
                                                     ruleset = imported
                                                     importCodeInput = ""
@@ -1639,6 +1640,7 @@ fun ProfileStatsAndSettingsScreen(
     showBackButton: Boolean = true,
     registry: FamilyRegistry = DefaultFamilyRegistry.create()
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val radios = LocalRadiosAvailable.current
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
@@ -1900,10 +1902,10 @@ fun ProfileStatsAndSettingsScreen(
                         border = cardBorderStroke()
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = "Privacy, Security & Discovery")
+                            SectionHeading(text = GameplayLocalization.app("privacySecurityDiscovery", uiLoc))
                             AccessibleSwitchRow(
-                                title = "Auto-scan ${scannedRadios(radios)}",
-                                subtitle = "Automatically scan local ${scannedRadios(radios)} for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
+                                title = GameplayLocalization.app("autoScanFormat", uiLoc, scannedRadios(radios, uiLoc)),
+                                subtitle = GameplayLocalization.app("automaticallyScanLocalForNearbyFormat", uiLoc, scannedRadios(radios, uiLoc)),
                                 checked = networkSettings.autoScanWifiAndBluetooth,
                                 onCheckedChange = { enable ->
                                     if (!enable) {
@@ -1913,8 +1915,8 @@ fun ProfileStatsAndSettingsScreen(
                                         permissionGate.runWithPermissions(
                                             permissions = AppPermissions.lobbyScanPermissionsForSdk(radios = radios),
                                             onDenied = { missing ->
-                                                val desc = AppPermissions.describeMissingPermissions(missing)
-                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning ${scannedRadios(radios)}."
+                                                val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                                                discoveryPermissionNotice = GameplayLocalization.app("permissionIsRequiredBeforeAutoFormat", uiLoc, desc, scannedRadios(radios, uiLoc))
                                                 onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
                                             },
                                             onGranted = {
@@ -1926,16 +1928,16 @@ fun ProfileStatsAndSettingsScreen(
                                 }
                             )
                             AccessibleSwitchRow(
-                                title = "Auto-refresh online public rooms",
-                                subtitle = "Automatically query the relay server for public rooms when opening Lobbies. Off by default for strict zero-network privacy.",
+                                title = GameplayLocalization.app("autoRefreshOnlinePublicRooms", uiLoc),
+                                subtitle = GameplayLocalization.app("automaticallyQueryTheRelayServer", uiLoc),
                                 checked = networkSettings.autoRefreshOnlineRooms,
                                 onCheckedChange = { enable ->
                                     onUpdateNetworkSettings(networkSettings.copy(autoRefreshOnlineRooms = enable))
                                 }
                             )
                             AccessibleSwitchRow(
-                                title = "Screen privacy (block screenshots & Recents)",
-                                subtitle = "Prevents Android screenshots, screen recording, and app-switcher thumbnails — ideal for Pass-and-Play and Split-Table.",
+                                title = GameplayLocalization.app("screenPrivacyBlockScreenshotsRecents", uiLoc),
+                                subtitle = GameplayLocalization.app("preventsAndroidScreenshotsScreenRecording", uiLoc),
                                 checked = uiPrefs.screenPrivacyEnabled,
                                 onCheckedChange = { enable ->
                                     onUpdateUiPrefs(uiPrefs.copy(screenPrivacyEnabled = enable))
@@ -1955,13 +1957,13 @@ fun ProfileStatsAndSettingsScreen(
                                     onClick = { showRotateKeyConfirm = true },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Text("Rotate Local Identity Key")
+                                    Text(GameplayLocalization.app("rotateLocalIdentityKey", uiLoc))
                                 }
                                 OutlinedButton(
                                     onClick = { showEraseDataConfirm = true },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Text("Erase All Local Data", color = MaterialTheme.colorScheme.error)
+                                    Text(GameplayLocalization.app("eraseAllLocalData", uiLoc), color = MaterialTheme.colorScheme.error)
                                 }
                             }
                             privacyActionNotice?.let { notice ->
@@ -1992,7 +1994,7 @@ fun ProfileStatsAndSettingsScreen(
                             )
                             if (NetworkSettings.isInsecureRemoteRelayUrl(signalingUrl)) {
                                 Text(
-                                    text = "Warning: Unencrypted ws:// / http:// URLs to remote internet hosts are blocked by Android Network Security Config and expose room metadata. Use wss:// instead.",
+                                    text = GameplayLocalization.app("warningUnencryptedWsHttpUrls", uiLoc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -2202,7 +2204,7 @@ fun ProfileStatsAndSettingsScreen(
                                 )
                                 for ((peerKey, rec) in explorerReport.headToHeadRecords.take(5)) {
                                     Text(
-                                        text = "${peerKey.take(14)}: ${rec.matchesWon}W-${rec.matchesLost}L (${rec.dealsPlayed} deals)",
+                                        text = GameplayLocalization.app("wLDealsFormat", uiLoc, peerKey.take(14), rec.matchesWon, rec.matchesLost, rec.dealsPlayed),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2270,11 +2272,13 @@ fun ProfileStatsAndSettingsScreen(
                         border = cardBorderStroke()
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = "About & Legal")
+                            SectionHeading(text = GameplayLocalization.app("aboutLegal", uiLoc))
                             Text(
-                                text = "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1)" +
-                                    (if (radios.nearby) ", Apache-2.0 open-source libraries, and Google Play Services Nearby" else " and Apache-2.0 open-source libraries") +
-                                    ". Independent open-source project; not affiliated with any commercial game publisher.",
+                                text = if (radios.nearby) {
+                                    GameplayLocalization.app("multiplayerCardGamesMitLicense", uiLoc)
+                                } else {
+                                    GameplayLocalization.app("multiplayerCardGamesMitLicenseIncludes", uiLoc)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2283,13 +2287,13 @@ fun ProfileStatsAndSettingsScreen(
                                     onClick = { showPrivacyPolicyDialog = true },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Text("Privacy Policy")
+                                    Text(GameplayLocalization.app("privacyPolicy", uiLoc))
                                 }
                                 OutlinedButton(
                                     onClick = { showLicensesDialog = true },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Text("Licenses, Copyrights & Trademarks")
+                                    Text(GameplayLocalization.app("licensesCopyrightsTrademarks", uiLoc))
                                 }
                             }
                         }
@@ -2303,10 +2307,10 @@ fun ProfileStatsAndSettingsScreen(
         AlertDialog(
             modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showRotateKeyConfirm = false },
-            title = { Text("Rotate Local Identity Key?", fontWeight = FontWeight.Bold) },
+            title = { Text(GameplayLocalization.app("rotateLocalIdentityKeyQuestion", uiLoc), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "Generates a brand-new Ed25519 keypair stored in Android Keystore. Your display name, stats, and saved rulesets stay intact, while future multiplayer peers will see a fresh cryptographic peer ID."
+                    GameplayLocalization.app("generatesABrandNewEd25519", uiLoc)
                 )
             },
             confirmButton = {
@@ -2314,12 +2318,12 @@ fun ProfileStatsAndSettingsScreen(
                     showRotateKeyConfirm = false
                     // Only confirm success when the key was actually rotated (failures are reported separately).
                     if (onRotateIdentityKey()) {
-                        privacyActionNotice = "New local Ed25519 identity key generated."
+                        privacyActionNotice = GameplayLocalization.app("newLocalEd25519IdentityKey", uiLoc)
                     }
-                }) { Text("Rotate Key") }
+                }) { Text(GameplayLocalization.app("rotateKey", uiLoc)) }
             },
             dismissButton = {
-                TextButton(onClick = { showRotateKeyConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showRotateKeyConfirm = false }) { Text(GameplayLocalization.ui("cancel", uiLoc)) }
             }
         )
     }
@@ -2328,10 +2332,10 @@ fun ProfileStatsAndSettingsScreen(
         AlertDialog(
             modifier = Modifier.keyboardFocusRing(),
             onDismissRequest = { showEraseDataConfirm = false },
-            title = { Text("Erase All Local Data?", fontWeight = FontWeight.Bold) },
+            title = { Text(GameplayLocalization.app("eraseAllLocalDataQuestion", uiLoc), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "Permanently deletes all local stats, deal replays, paused matches, custom rulesets, preferences, and your local Ed25519 keypair from this device. This cannot be undone."
+                    GameplayLocalization.app("permanentlyDeletesAllLocalStats", uiLoc)
                 )
             },
             confirmButton = {
@@ -2339,14 +2343,14 @@ fun ProfileStatsAndSettingsScreen(
                     onClick = {
                         showEraseDataConfirm = false
                         if (onEraseAllLocalData()) {
-                            privacyActionNotice = "All local app data erased."
+                            privacyActionNotice = GameplayLocalization.app("allLocalAppDataErased", uiLoc)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Erase Everything") }
+                ) { Text(GameplayLocalization.app("eraseEverything", uiLoc)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEraseDataConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showEraseDataConfirm = false }) { Text(GameplayLocalization.ui("cancel", uiLoc)) }
             }
         )
     }
@@ -2378,16 +2382,17 @@ fun SeatConnectionPicker(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    val uiLoc = LocalAppLocale.current.code
     var open by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
         OutlinedButton(
             onClick = { open = true },
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                .semantics { contentDescription = "$seatLabel connection: ${selected.bucket.label}, ${selected.label}" }
+                .semantics { contentDescription = GameplayLocalization.app("connectionFormat", uiLoc, seatLabel, connectionBucketLabel(selected.bucket, uiLoc), connectionLabel(selected, uiLoc)) }
         ) {
             Text(
-                text = "${selected.bucket.label} · ${selected.label}",
+                text = "${connectionBucketLabel(selected.bucket, uiLoc)} · ${connectionLabel(selected, uiLoc)}",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -2399,7 +2404,7 @@ fun SeatConnectionPicker(
                 val inBucket = choices.filter { it.bucket == bucket }
                 if (inBucket.isEmpty()) continue
                 Text(
-                    text = bucket.label,
+                    text = connectionBucketLabel(bucket, uiLoc),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,

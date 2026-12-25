@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsState()
             val effectiveLocale = state.effectiveLocale
+            val uiLoc = effectiveLocale.code
             val appStrings = remember(effectiveLocale.code) {
                 AppStringsCatalog.forLocale(effectiveLocale.code)
             }
@@ -111,13 +112,13 @@ class MainActivity : ComponentActivity() {
                     if (wifiGranted || bluetoothGranted) {
                         // Starting the scan sets the notice: the partial-denial note, or none when all was granted.
                         val partial = if (missing.isNotEmpty()) {
-                            "${AppPermissions.describeMissingPermissions(missing)} permission denied — scanning available channels only."
+                            GameplayLocalization.app("permissionDeniedScanningAvailableChannelsFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc))
                         } else null
                         viewModel.refreshLobbyDiscovery(partial)
                     } else {
-                        val desc = AppPermissions.describeMissingPermissions(missing)
+                        val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
                         viewModel.refreshInternetRoomsOnly(
-                            "$desc permission is required to scan ${scannedRadios(state.radios)}. You can still join via Room Code, QR, NFC, USB, or Internet rooms."
+                            GameplayLocalization.app("permissionIsRequiredToScanFormat", uiLoc, desc, scannedRadios(state.radios, uiLoc))
                         )
                     }
                 }
@@ -131,8 +132,8 @@ class MainActivity : ComponentActivity() {
                     permissionGate.runWithPermissions(
                         permissions = AppPermissions.lobbyScanPermissionsForSdk(radios = state.radios),
                         onDenied = { missing ->
-                            val desc = AppPermissions.describeMissingPermissions(missing)
-                            viewModel.showPermissionNotice("$desc permission is required before auto-scanning ${scannedRadios(state.radios)}.")
+                            val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                            viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredBeforeAutoFormat", uiLoc, desc, scannedRadios(state.radios, uiLoc)))
                             viewModel.setAutoScanWifiAndBluetooth(false)
                         },
                         onGranted = {
@@ -148,8 +149,8 @@ class MainActivity : ComponentActivity() {
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
-                        val desc = AppPermissions.describeMissingPermissions(missing)
-                        viewModel.showPermissionNotice("$desc permission is required to connect via ${lobby.channel.label}.")
+                        val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                        viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredToConnectFormat", uiLoc, desc, GameplayLocalization.playModeLabel(viewModel.playModeFor(lobby.channel).name, uiLoc)))
                     },
                     onGranted = {
                         viewModel.clearPermissionNotice()
@@ -166,8 +167,8 @@ class MainActivity : ComponentActivity() {
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
-                        val desc = AppPermissions.describeMissingPermissions(missing)
-                        viewModel.showPermissionNotice("$desc permission is required to join this invite.")
+                        val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                        viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredToJoinFormat", uiLoc, desc))
                     },
                     onGranted = {
                         viewModel.clearPermissionNotice()
@@ -205,8 +206,8 @@ class MainActivity : ComponentActivity() {
                 permissionGate.runWithPermissions(
                     permissions = perms,
                     onDenied = { missing ->
-                        val desc = AppPermissions.describeMissingPermissions(missing)
-                        viewModel.showPermissionNotice("$desc permission is required to connect via ${state.joinTransportKind.label}.")
+                        val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                        viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredToConnectFormat", uiLoc, desc, GameplayLocalization.playModeLabel(viewModel.playModeFor(state.joinTransportKind).name, uiLoc)))
                     },
                     onGranted = {
                         viewModel.clearPermissionNotice()
@@ -496,8 +497,8 @@ class MainActivity : ComponentActivity() {
                                             allowProceedOnDenial = (playMode == PlayMode.LOCAL_WEB_HOST),
                                             onDenied = { missing ->
                                                 if (playMode != PlayMode.LOCAL_WEB_HOST) {
-                                                    val desc = AppPermissions.describeMissingPermissions(missing)
-                                                    viewModel.showPermissionNotice("$desc permission is required to host in this mode.")
+                                                    val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                                                    viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredToHostInFormat", uiLoc, desc))
                                                 }
                                             },
                                             onGranted = {
@@ -962,8 +963,8 @@ class MainActivity : ComponentActivity() {
                                                 TransportChannelKind.OFFLINE_NEARBY -> strings.nearbyOffline
                                                 TransportChannelKind.INTERNET_WEBRTC -> strings.internetRooms
                                                 TransportChannelKind.BLUETOOTH -> GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, loc)
-                                                TransportChannelKind.USB_DIRECT -> "USB Cable"
-                                                else -> kind.label
+                                                TransportChannelKind.USB_DIRECT -> GameplayLocalization.app("usbCable", uiLoc)
+                                                else -> GameplayLocalization.playModeLabel(viewModel.playModeFor(kind).name, uiLoc)
                                             }
                                             FilterChip(
                                                 selected = state.joinTransportKind == kind,
@@ -985,7 +986,7 @@ class MainActivity : ComponentActivity() {
                                         label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
                                         isError = state.joinError != null,
                                         supportingText = {
-                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT3 turn")
+                                            Text(state.joinError ?: GameplayLocalization.app("roomCodeIpPortMcgj2", uiLoc))
                                         },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
@@ -1013,7 +1014,7 @@ class MainActivity : ComponentActivity() {
                                                 showUltrasonicJoinDialog = true
                                             },
                                             modifier = Modifier.weight(1f)
-                                        ) { Text("Audio") }
+                                        ) { Text(GameplayLocalization.app("audio", uiLoc)) }
                                     }
                                 }
                             },
@@ -1153,7 +1154,7 @@ class MainActivity : ComponentActivity() {
                                         permissions = perms,
                                         onDenied = { missing ->
                                             report(AppViewModel.RawImportResult.Rejected(
-                                                "${AppPermissions.describeMissingPermissions(missing)} permission is required to join this invite."
+                                                GameplayLocalization.app("permissionIsRequiredToJoinFormat", uiLoc, AppPermissions.describeMissingPermissions(missing, uiLoc))
                                             ))
                                         },
                                         onGranted = {
@@ -1185,7 +1186,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         NfcJoinDialog(
-                            title = if (isActiveTable) "NFC Tap — Turn / Handoff" else "NFC Tap-to-Join",
+                            title = if (isActiveTable) GameplayLocalization.app("nfcTapTurnHandoff", uiLoc) else GameplayLocalization.app("nfcTapToJoin", uiLoc),
                             outboundPayloadUri = outboundUri,
                             initialTab = nfcInitialTab,
                             onPayloadReceived = { raw ->
@@ -1211,8 +1212,8 @@ class MainActivity : ComponentActivity() {
                                 permissionGate.runWithPermissions(
                                     permissions = perms,
                                     onDenied = { missing ->
-                                        val desc = AppPermissions.describeMissingPermissions(missing)
-                                        viewModel.showPermissionNotice("$desc permission is required to join this invite.")
+                                        val desc = AppPermissions.describeMissingPermissions(missing, uiLoc)
+                                        viewModel.showPermissionNotice(GameplayLocalization.app("permissionIsRequiredToJoinFormat", uiLoc, desc))
                                     },
                                     onGranted = {
                                         viewModel.clearPermissionNotice()
@@ -1248,8 +1249,8 @@ class MainActivity : ComponentActivity() {
                             viewModel.exportCurrentTurnCode()?.let { MessageTurnCodec.buildDeepLink(it) }.orEmpty()
                         }
                         QrCodeDisplayDialog(
-                            title = "Turn Sync QR Code",
-                            subtitle = "Have your opponent scan this QR code to load your turn offline.",
+                            title = GameplayLocalization.app("turnSyncQrCode", uiLoc),
+                            subtitle = GameplayLocalization.app("haveYourOpponentScanThisQr", uiLoc),
                             payload = qrTurnPayload,
                             onScanAnother = {
                                 showQrTurnDisplayDialog = false
@@ -1265,8 +1266,8 @@ class MainActivity : ComponentActivity() {
                     // QR Code Turn / Invite Scanner Dialog
                     if (showQrTurnScanDialog) {
                         QrScannerDialog(
-                            title = "Scan Turn or Invite QR",
-                            subtitle = "Scan a turn code (`MCGT3:`) or join invite (`MCGJ2:` / `mcg://join`).",
+                            title = GameplayLocalization.app("scanTurnOrInviteQr", uiLoc),
+                            subtitle = GameplayLocalization.app("scanATurnCodeMcgt3", uiLoc),
                             localeTag = effectiveLocale.code,
                             onCodeScanned = { code ->
                                 showQrTurnScanDialog = false
@@ -1285,24 +1286,26 @@ class MainActivity : ComponentActivity() {
                         }
                         // The sender's name is whatever they typed, and a valid signature only proves
                         // the key inside the packet signed it. Say only what the device can vouch for.
-                        val claimedName = previewPacket?.senderName?.ifBlank { null }?.let { "\"${it.take(24)}\"" } ?: "The sender"
+                        val claimedName = previewPacket?.senderName?.ifBlank { null }?.let { "\"${it.take(24)}\"" } ?: GameplayLocalization.app("theSender", uiLoc)
                         val signatureNote = when (previewPacket?.let { viewModel.externalTurnSigner(it) }) {
-                            null -> "This link's turn couldn't be read."
-                            ExternalTurnSigner.KNOWN_KEY -> "Signed by the same key as earlier turns of this Match."
-                            ExternalTurnSigner.FIRST_CONTACT -> "This device hasn't seen this Match before, so it can't check who sent it. $claimedName is only the name the sender typed. Import it only if you expected a turn from them."
-                            ExternalTurnSigner.CHANGED_KEY -> "Signed by a different key than earlier turns of this Match. If you import it, you'll be asked to confirm the new key."
-                            ExternalTurnSigner.UNSIGNED -> "This turn isn't signed, so anyone could have made it. Import it only if you trust where it came from."
-                            ExternalTurnSigner.BAD_SIGNATURE -> "This turn's signature doesn't check out, so it will be refused."
+                            null -> GameplayLocalization.app("thisLinksTurnCouldntBe", uiLoc)
+                            ExternalTurnSigner.KNOWN_KEY -> GameplayLocalization.app("signedByTheSameKey", uiLoc)
+                            ExternalTurnSigner.FIRST_CONTACT -> GameplayLocalization.app("thisDeviceHasntSeenThisFormat", uiLoc, claimedName)
+                            ExternalTurnSigner.CHANGED_KEY -> GameplayLocalization.app("signedByADifferentKey", uiLoc)
+                            ExternalTurnSigner.UNSIGNED -> GameplayLocalization.app("thisTurnIsntSignedSo", uiLoc)
+                            ExternalTurnSigner.BAD_SIGNATURE -> GameplayLocalization.app("thisTurnsSignatureDoesntCheck", uiLoc)
                         }
                         AlertDialog(
                             onDismissRequest = { setPendingExternalTurn(null) },
-                            title = { Text("Import External Turn?") },
+                            title = { Text(GameplayLocalization.app("importExternalTurn", uiLoc)) },
                             text = {
                                 Text(
                                     buildString {
-                                        append("An external link wants to load a turn into Multiplayer Card Games.\n\n")
+                                        append(GameplayLocalization.app("anExternalLinkWantsTo", uiLoc))
+                                        append("\n\n")
                                         if (previewPacket != null) {
-                                            append("Match: ${previewPacket.matchId} (Deal #${previewPacket.dealNumber})\n")
+                                            append(GameplayLocalization.app("matchDealFormat", uiLoc, previewPacket.matchId, previewPacket.dealNumber))
+                                            append("\n")
                                         }
                                         append(signatureNote)
                                     }
@@ -1321,12 +1324,12 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 ) {
-                                    Text("Import Turn")
+                                    Text(GameplayLocalization.app("importTurn", uiLoc))
                                 }
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { setPendingExternalTurn(null) }) {
-                                    Text("Cancel")
+                                    Text(GameplayLocalization.ui("cancel", uiLoc))
                                 }
                             }
                         )
@@ -1336,9 +1339,9 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { pendingUsbHostConfirm.value = false },
-                            title = { Text("USB Direct Link Detected") },
+                            title = { Text(GameplayLocalization.app("usbDirectLinkDetected", uiLoc)) },
                             text = {
-                                Text("Start hosting a local USB Direct table on this device? Only confirm if you intentionally connected another player's device via USB.")
+                                Text(GameplayLocalization.app("startHostingALocalUsb", uiLoc))
                             },
                             confirmButton = {
                                 Button(
@@ -1347,12 +1350,12 @@ class MainActivity : ComponentActivity() {
                                         viewModel.startUsbDirectHost()
                                     }
                                 ) {
-                                    Text("Start USB Host")
+                                    Text(GameplayLocalization.app("startUsbHost", uiLoc))
                                 }
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { pendingUsbHostConfirm.value = false }) {
-                                    Text("Cancel")
+                                    Text(GameplayLocalization.ui("cancel", uiLoc))
                                 }
                             }
                         )
@@ -1363,20 +1366,17 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.declinePendingKeyChange() },
-                            title = { Text("${change.displayName} has a new key") },
+                            title = { Text(GameplayLocalization.app("hasANewKeyFormat", uiLoc, change.displayName)) },
                             text = {
                                 Text(
-                                    "This turn code is signed by a key this table doesn't know for ${change.displayName}. " +
-                                        "That happens when their app was restored from a backup or reinstalled. " +
-                                        "Ask ${change.displayName} (by call or in person) to open Profile and read their device ID. " +
-                                        "Accept only if it starts with:\n\n${change.newKeyCode}"
+                                    GameplayLocalization.app("thisTurnCodeIsSignedFormat", uiLoc, change.displayName, change.displayName, change.newKeyCode)
                                 )
                             },
                             confirmButton = {
-                                Button(onClick = { viewModel.acceptPendingKeyChange() }) { Text("It matches, accept") }
+                                Button(onClick = { viewModel.acceptPendingKeyChange() }) { Text(GameplayLocalization.app("itMatchesAccept", uiLoc)) }
                             },
                             dismissButton = {
-                                OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text("Decline") }
+                                OutlinedButton(onClick = { viewModel.declinePendingKeyChange() }) { Text(GameplayLocalization.app("decline", uiLoc)) }
                             }
                         )
                     }
@@ -1385,9 +1385,9 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { externalTurnRefused.value = false },
-                            title = { Text("Turn Not Imported") },
+                            title = { Text(GameplayLocalization.app("turnNotImported", uiLoc)) },
                             text = {
-                                Text("A different table opened while that turn was waiting, so it wasn't imported. Open the turn again to import it.")
+                                Text(GameplayLocalization.app("aDifferentTableOpenedWhile", uiLoc))
                             },
                             confirmButton = {
                                 Button(onClick = { externalTurnRefused.value = false }) { Text("OK") }
@@ -1400,7 +1400,7 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearStorageNotice() },
-                            title = { Text("Could Not Save") },
+                            title = { Text(GameplayLocalization.app("couldNotSave", uiLoc)) },
                             text = { Text(activeStorageNotice) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearStorageNotice() }) {
@@ -1415,7 +1415,7 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPausedMatchRestoreError() },
-                            title = { Text("Could Not Resume Match") },
+                            title = { Text(GameplayLocalization.app("couldNotResumeMatch", uiLoc)) },
                             text = { Text(activeRestoreError) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearPausedMatchRestoreError() }) {
@@ -1430,7 +1430,7 @@ class MainActivity : ComponentActivity() {
                         AlertDialog(
                             modifier = Modifier.keyboardFocusRing(),
                             onDismissRequest = { viewModel.clearPermissionNotice() },
-                            title = { Text("Permission Required") },
+                            title = { Text(GameplayLocalization.app("permissionRequired", uiLoc)) },
                             text = { Text(activePermissionNotice) },
                             confirmButton = {
                                 Button(onClick = { viewModel.clearPermissionNotice() }) {
@@ -1451,7 +1451,9 @@ class MainActivity : ComponentActivity() {
      * to start over with a new identity key.
      */
     private fun showIdentityRecoveryScreen(error: Throwable?) {
-        val detail = error?.message?.takeIf { it.isNotBlank() } ?: "unknown error"
+        // The language setting is stored with the data that could not be read, so follow the device.
+        val uiLoc = java.util.Locale.getDefault().toLanguageTag()
+        val detail = error?.message?.takeIf { it.isNotBlank() } ?: GameplayLocalization.app("unknownError", uiLoc)
         setContent {
             CardGamesTheme {
                 var confirmReset by remember { mutableStateOf(false) }
@@ -1461,15 +1463,12 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize().padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text("Your identity key could not be opened", style = MaterialTheme.typography.headlineSmall)
+                        Text(GameplayLocalization.app("yourIdentityKeyCouldNot", uiLoc), style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "The app could not read its encrypted identity key ($detail). Nothing has been deleted. " +
-                                "This is often temporary, so try again first. If it keeps failing, you can start over " +
-                                "with a new identity key; paused matches, stats, rulesets and preferences are kept, " +
-                                "but a saved TURN credential must be entered again."
+                            GameplayLocalization.app("theAppCouldNotReadFormat", uiLoc, detail)
                         )
-                        Button(onClick = { recreate() }) { Text("Try Again") }
-                        OutlinedButton(onClick = { confirmReset = true }) { Text("Start Over With a New Identity Key") }
+                        Button(onClick = { recreate() }) { Text(GameplayLocalization.app("tryAgain", uiLoc)) }
+                        OutlinedButton(onClick = { confirmReset = true }) { Text(GameplayLocalization.app("startOverWithANew", uiLoc)) }
                         resetError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     }
                 }
@@ -1477,9 +1476,9 @@ class MainActivity : ComponentActivity() {
                     AlertDialog(
                         modifier = Modifier.keyboardFocusRing(),
                         onDismissRequest = { confirmReset = false },
-                        title = { Text("Replace Identity Key?") },
+                        title = { Text(GameplayLocalization.app("replaceIdentityKey", uiLoc)) },
                         text = {
-                            Text("The unreadable identity key will be deleted and a new one created. Tablemates will see you as a new player. This cannot be undone.")
+                            Text(GameplayLocalization.app("theUnreadableIdentityKeyWill", uiLoc))
                         },
                         confirmButton = {
                             Button(onClick = {
@@ -1490,12 +1489,12 @@ class MainActivity : ComponentActivity() {
                                 if (reset.isSuccess) {
                                     recreate()
                                 } else {
-                                    resetError = "Could not delete the unreadable identity key: ${reset.exceptionOrNull()?.message}"
+                                    resetError = GameplayLocalization.app("couldNotDeleteTheUnreadableFormat", uiLoc, reset.exceptionOrNull()?.message)
                                 }
-                            }) { Text("Replace Key") }
+                            }) { Text(GameplayLocalization.app("replaceKey", uiLoc)) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { confirmReset = false }) { Text("Cancel") }
+                            TextButton(onClick = { confirmReset = false }) { Text(GameplayLocalization.ui("cancel", uiLoc)) }
                         }
                     )
                 }
