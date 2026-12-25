@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "端末を回して対戦",
     "SPLIT_TABLE": "画面分割（1台対戦）",
     "NEARBY_P2P": "近くの端末（オフライン）",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "同一Wi-Fi（LAN）",
     "WEBRTC_P2P": "オンラインルームコード",
     "STRUCTURED": "ルール固定マッチ",

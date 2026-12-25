@@ -59,6 +59,7 @@
     "PASS_AND_PLAY": "Passe o dispositivo",
     "SPLIT_TABLE": "Mesa dividida (1 disp.)",
     "NEARBY_P2P": "Por perto offline",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "Mesmo Wi-Fi (LAN)",
     "WEBRTC_P2P": "Código pela Internet",
     "STRUCTURED": "Estruturado (regras fixas)",

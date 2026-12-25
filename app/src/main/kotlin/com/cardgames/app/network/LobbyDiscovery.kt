@@ -1,6 +1,7 @@
 package com.cardgames.app.network
 
 import android.content.Context
+import android.os.Build
 import com.cardgames.core.model.PlayerProfile
 
 /**
@@ -136,11 +137,14 @@ interface LobbyDiscoveryCoordinator {
  */
 class AndroidLobbyDiscoveryCoordinator(
     private val appContext: Context,
-    private val permissionChecker: LocalDiscoveryPermissionChecker = AndroidPermissionChecker(appContext)
+    private val permissionChecker: LocalDiscoveryPermissionChecker = AndroidPermissionChecker(appContext),
+    /** Games a Bluetooth table can be running; its announcement only has room for a fingerprint. */
+    private val presetIds: Collection<String> = emptyList()
 ) : LobbyDiscoveryCoordinator {
 
     private var lanScanner: LanSocketTransport? = null
     private var nearbyScanner: NearbyConnectionsTransport? = null
+    private var bluetoothScanner: BluetoothTransport? = null
     /** Generation of the latest online-room refresh; older responses are ignored. */
     private val internetRefreshGeneration = java.util.concurrent.atomic.AtomicLong(0)
     /** Generation of the current LAN scan; callbacks from a stopped scan are ignored. */
@@ -201,7 +205,7 @@ class AndroidLobbyDiscoveryCoordinator(
 
         // 2. Offline Proximity (Google Nearby Connections: Bluetooth + Wi-Fi Direct) — strictly gated by runtime permission,
         // and skipped on devices without Google Play services
-        if (!permissionChecker.isNearbyAvailable()) {
+        if (!permissionChecker.availableRadios().nearby) {
             listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Not available on this device")
         } else if (!permissionChecker.hasNearbyPermission()) {
             listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Permission required")
@@ -245,12 +249,46 @@ class AndroidLobbyDiscoveryCoordinator(
             }
         }
 
-        // 3. Internet Open Rooms Directory — query automatically only when opted in, or once on manual Refresh
+        // 3. Bluetooth, for tables hosted without Google Play services
+        scanBluetooth(profile, listener)
+
+        // 4. Internet Open Rooms Directory — query automatically only when opted in, or once on manual Refresh
         if (settings.autoRefreshOnlineRooms || forceRefreshOnlineRooms) {
             refreshInternetRooms(settings, listener)
         } else {
             listener.onChannelStatus(TransportChannelKind.INTERNET_WEBRTC, "Auto-refresh off • Tap Refresh")
         }
+    }
+
+    private fun scanBluetooth(profile: PlayerProfile, listener: LobbyDiscoveryListener) {
+        val channel = TransportChannelKind.BLUETOOTH
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !permissionChecker.availableRadios().bluetooth) {
+            listener.onChannelStatus(channel, "Not available on this device")
+            return
+        }
+        if (!permissionChecker.hasBluetoothPermission()) {
+            listener.onChannelStatus(channel, "Permission required")
+            return
+        }
+        val scanner = BluetoothTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+        bluetoothScanner = scanner
+        listener.onChannelStatus(channel, "Scanning Bluetooth...")
+        scanner.startDiscovery(
+            presetIds = presetIds,
+            onFound = { table ->
+                listener.onLobbyDiscovered(
+                    DiscoveredLobby(
+                        id = "bluetooth:${table.roomCode}",
+                        channel = channel,
+                        hostName = table.hostName,
+                        presetId = table.presetId,
+                        roomCode = table.roomCode
+                    )
+                )
+            },
+            onLost = { code -> listener.onLobbyLost("bluetooth:$code") },
+            onError = { err -> listener.onChannelStatus(channel, err) }
+        )
     }
 
     override fun refreshInternetRooms(
@@ -283,7 +321,9 @@ class AndroidLobbyDiscoveryCoordinator(
         runCatching { lanScanner?.stopAll() }
         // Discovery-only teardown: a full stopAll() would forget the endpoint a lobby join is about to request.
         runCatching { nearbyScanner?.stopScanning() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) bluetoothScanner?.stopAll()
         lanScanner = null
         nearbyScanner = null
+        bluetoothScanner = null
     }
 }

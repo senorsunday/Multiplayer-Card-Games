@@ -16,7 +16,7 @@ flowchart TB
     subgraph app[":app (Android)"]
         vm["AppViewModel"]
         aui["Compose screens"]
-        transports["Transports<br/>LAN, Nearby, USB, relay, web host"]
+        transports["Transports<br/>LAN, Nearby, Bluetooth, USB, relay, web host"]
         store["Local storage"]
     end
     subgraph web[":web (browser)"]

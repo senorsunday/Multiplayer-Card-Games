@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "傳機輪流玩",
     "SPLIT_TABLE": "分屏同枱（一部機）",
     "NEARBY_P2P": "附近離線直連",
+    "BLUETOOTH_P2P": "藍牙",
     "LAN_TCP_P2P": "同一 Wi-Fi（局域網）",
     "WEBRTC_P2P": "網上房號",
     "STRUCTURED": "標準賽（鎖定規則）",

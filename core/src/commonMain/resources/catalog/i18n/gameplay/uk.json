@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "Передай пристрій",
     "SPLIT_TABLE": "Розділений стіл (1 пристрій)",
     "NEARBY_P2P": "Поруч офлайн",
+    "BLUETOOTH_P2P": "Bluetooth",
     "LAN_TCP_P2P": "Спільний Wi-Fi (LAN)",
     "WEBRTC_P2P": "Код кімнати онлайн",
     "STRUCTURED": "Структурований (фікс. правила)",

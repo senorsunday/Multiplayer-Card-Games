@@ -98,7 +98,9 @@ internal object LanSignedHandshake {
         output: DataOutputStream,
         localPeerId: String,
         localPrivateKeyHex: String,
-        expectedRemotePeerId: String? = null
+        expectedRemotePeerId: String? = null,
+        /** What the signatures are bound to, so one made for Wi-Fi can't be reused on another link. */
+        domain: String = "LAN"
     ): Result? {
         if (!validateLocalIdentity(localPeerId, localPrivateKeyHex)) return null
         val normalizedExpected = expectedRemotePeerId?.trim()?.takeIf { it.isNotEmpty() }
@@ -110,9 +112,9 @@ internal object LanSignedHandshake {
 
         // 1. Exchange canonical Ed25519 peerId + mandatory Ed25519 signature over ephemeral ECDH public key.
         val lanSig = PeerChannelCrypto.signKeyExchange(
-            roomCode = "LAN",
+            roomCode = domain,
             senderPeerId = localPeerId,
-            targetPeerId = "LAN",
+            targetPeerId = domain,
             senderEphemeralPubEncoded = connPubEncoded,
             senderPrivateKeyHex = localPrivateKeyHex
         ) ?: return null
@@ -151,9 +153,9 @@ internal object LanSignedHandshake {
 
         // Unconditionally verify the remote peer's Ed25519 signature (no unsigned fallback).
         val verified = PeerChannelCrypto.verifyKeyExchange(
-            roomCode = "LAN",
+            roomCode = domain,
             senderPeerId = peerId,
-            targetPeerId = "LAN",
+            targetPeerId = domain,
             senderEphemeralPubEncoded = remotePubEncoded,
             signatureHex = remoteSigHex
         )

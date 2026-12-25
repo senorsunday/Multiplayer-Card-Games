@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.cardgames.app.network.AppPermissions
+import com.cardgames.app.network.LocalRadios
 
 /**
  * Reusable Compose helper that requests missing Android runtime permissions on demand
@@ -47,13 +48,13 @@ class RuntimePermissionGate internal constructor(
      * are now permitted (handling partial grants cleanly on Android 12).
      */
     fun requestLobbyScanPermissions(
-        nearbyAvailable: Boolean,
-        onComplete: (wifiGranted: Boolean, nearbyGranted: Boolean, missing: List<String>) -> Unit
+        radios: LocalRadios,
+        onComplete: (wifiGranted: Boolean, bluetoothGranted: Boolean, missing: List<String>) -> Unit
     ) {
-        val required = AppPermissions.lobbyScanPermissionsForSdk(nearbyAvailable = nearbyAvailable)
+        val required = AppPermissions.lobbyScanPermissionsForSdk(radios = radios)
         val missing = AppPermissions.missingPermissions(context, required)
         if (missing.isEmpty()) {
-            onComplete(true, nearbyAvailable, emptyList())
+            onComplete(true, radios.any, emptyList())
             return
         }
         launchRequest(AppPermissions.runtimeRequestFor(missing)) { results ->
@@ -61,9 +62,10 @@ class RuntimePermissionGate internal constructor(
                 results[perm] == true || AppPermissions.hasPermission(context, perm)
 
             val wifiGranted = AppPermissions.wifiDiscoveryPermissionsForSdk().all(::isGranted)
-            val nearbyGranted = nearbyAvailable && AppPermissions.nearbyPermissionsForSdk().all(::isGranted)
+            val bluetoothGranted = (radios.nearby && AppPermissions.nearbyPermissionsForSdk().all(::isGranted)) ||
+                (radios.bluetooth && AppPermissions.bluetoothPermissionsForSdk().all(::isGranted))
             val stillMissing = required.filterNot(::isGranted)
-            onComplete(wifiGranted, nearbyGranted, stillMissing)
+            onComplete(wifiGranted, bluetoothGranted, stillMissing)
         }
     }
 }

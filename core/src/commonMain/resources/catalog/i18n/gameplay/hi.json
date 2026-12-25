@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "डिवाइस पास करें",
     "SPLIT_TABLE": "स्प्लिट-टेबल (1 डिवाइस)",
     "NEARBY_P2P": "आस-पास ऑफ़लाइन",
+    "BLUETOOTH_P2P": "ब्लूटूथ",
     "LAN_TCP_P2P": "एक ही Wi-Fi (LAN)",
     "WEBRTC_P2P": "इंटरनेट रूम कोड",
     "STRUCTURED": "नियमित (नियम लॉक)",

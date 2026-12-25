@@ -4,6 +4,7 @@ import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.multiplayer.RemoteMoveGate
 import com.cardgames.core.multiplayer.SeatViews
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.cardgames.app.data.AppPersistenceGateway
@@ -191,8 +192,8 @@ data class AppUiState(
     /** Set while this device hosts a table where each Player has their own connection. */
     val seatConnections: SeatConnectionsView? = null,
     val permissionNotice: String? = null,
-    /** False on devices without Google Play services: every Nearby option is hidden. */
-    val nearbyAvailable: Boolean = true,
+    /** Which same-room radios this device can use; options for the others are hidden. */
+    val radios: LocalRadios = LocalRadios(),
     /** A failed local save or erase that the player must know about (shown as a dialog). */
     val storageNotice: String? = null,
     /** How the latest finished join attempt ended (see [AppViewModel.latestJoinAttempt]). */
@@ -313,6 +314,10 @@ interface LiveTransportFactory {
 internal const val NEARBY_UNAVAILABLE_NOTICE =
     "Nearby needs Google Play services, which this device doesn't have. Ask the host for a room code or a Wi-Fi invite."
 
+/** Shown when an invite needs Bluetooth play on a device that can't do it. */
+internal const val BLUETOOTH_UNAVAILABLE_NOTICE =
+    "Bluetooth tables need Android 10 or newer and Bluetooth LE. Ask the host for a room code or a Wi-Fi invite."
+
 /**
  * Android-backed [LiveTransportFactory] wiring [RemoteRelayTransport], [LanSocketTransport],
  * [NearbyConnectionsTransport], and [UsbDirectTransport] into [MultiplayerSessionCoordinator].
@@ -325,6 +330,12 @@ class AndroidLiveTransportFactory(
     private val activeLan = AtomicReference<LanSocketTransport?>(null)
     private val activeNearby = AtomicReference<NearbyConnectionsTransport?>(null)
     private val activeUsb = AtomicReference<UsbDirectTransport?>(null)
+    private val activeBluetooth = AtomicReference<BluetoothTransport?>(null)
+
+    private fun stopBluetooth() {
+        val transport = activeBluetooth.getAndSet(null) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) transport.stopAll()
+    }
 
     /** True while [hostAdditionalTransport] runs, so hosting keeps the other transports alive. */
     @Volatile private var hostingAdditional = false
@@ -364,6 +375,7 @@ class AndroidLiveTransportFactory(
             TransportChannelKind.LOCAL_LAN -> activeLan.getAndSet(null)?.let { runCatching { it.stopAll() } }
             TransportChannelKind.OFFLINE_NEARBY -> activeNearby.getAndSet(null)?.let { runCatching { it.stopAll() } }
             TransportChannelKind.USB_DIRECT -> activeUsb.getAndSet(null)?.let { runCatching { it.stop() } }
+            TransportChannelKind.BLUETOOTH -> stopBluetooth()
             else -> Unit
         }
     }
@@ -417,7 +429,7 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
-                    if (!permissionChecker.isNearbyAvailable()) {
+                    if (!permissionChecker.availableRadios().nearby) {
                         onError(NEARBY_UNAVAILABLE_NOTICE)
                         return null
                     }
@@ -461,6 +473,20 @@ class AndroidLiveTransportFactory(
                         return null
                     }
                     usb
+                }
+                TransportChannelKind.BLUETOOTH -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !permissionChecker.availableRadios().bluetooth) {
+                        onError(BLUETOOTH_UNAVAILABLE_NOTICE)
+                        return null
+                    }
+                    if (!permissionChecker.hasBluetoothPermission()) {
+                        onError("Bluetooth permission is required to host over Bluetooth.")
+                        return null
+                    }
+                    val bluetooth = BluetoothTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+                    activeBluetooth.set(bluetooth)
+                    bluetooth.startHosting(roomCode.orEmpty(), presetId, onStarted = { onRoomReady(null) }, onError = onError)
+                    bluetooth
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
@@ -533,7 +559,7 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
-                    if (!permissionChecker.isNearbyAvailable()) {
+                    if (!permissionChecker.availableRadios().nearby) {
                         onError(NEARBY_UNAVAILABLE_NOTICE)
                         return null
                     }
@@ -578,6 +604,20 @@ class AndroidLiveTransportFactory(
                     val hostIp = UsbDirectTransport.detectUsbInterfaceIp() ?: "127.0.0.1"
                     usb.connectToHost(hostIp, UsbDirectTransport.DEFAULT_USB_TCP_PORT, onConnected = onJoined, onError = onError)
                     usb
+                }
+                TransportChannelKind.BLUETOOTH -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !permissionChecker.availableRadios().bluetooth) {
+                        onError(BLUETOOTH_UNAVAILABLE_NOTICE)
+                        return null
+                    }
+                    if (!permissionChecker.hasBluetoothPermission()) {
+                        onError("Bluetooth permission is required to join over Bluetooth.")
+                        return null
+                    }
+                    val bluetooth = BluetoothTransport(appContext, profile.publicKeyHex, profile.displayName, profile.privateKeyHex)
+                    activeBluetooth.set(bluetooth)
+                    bluetooth.join(roomCode, onConnected = { hostPeerId -> onJoined(hostPeerId) }, onError = onError)
+                    bluetooth
                 }
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
@@ -693,7 +733,7 @@ class AndroidLiveTransportFactory(
                     lan
                 }
                 TransportChannelKind.OFFLINE_NEARBY -> {
-                    if (!permissionChecker.isNearbyAvailable()) {
+                    if (!permissionChecker.availableRadios().nearby) {
                         onError(NEARBY_UNAVAILABLE_NOTICE)
                         return null
                     }
@@ -721,6 +761,9 @@ class AndroidLiveTransportFactory(
                     val port = lobby.lanPort ?: UsbDirectTransport.DEFAULT_USB_TCP_PORT
                     connectDirectUsb(host, port, profile, lobby.roomCode ?: "USBDIR", onJoined = onJoined, onError = onError)
                 }
+                // Found again by its code: a host's Bluetooth address can change between scan and tap.
+                TransportChannelKind.BLUETOOTH ->
+                    joinTransport(lobby.channel, lobby.roomCode.orEmpty(), profile, settings, onJoined, onError)
                 TransportChannelKind.LOCAL_WEB_HOST,
                 TransportChannelKind.SMS_MMS_RCS,
                 TransportChannelKind.ULTRASONIC_AUDIO -> null
@@ -735,6 +778,7 @@ class AndroidLiveTransportFactory(
         activeLan.getAndSet(null)?.let { runCatching { it.stopAll() } }
         activeNearby.getAndSet(null)?.let { runCatching { it.stopAll() } }
         activeUsb.getAndSet(null)?.let { runCatching { it.stop() } }
+        stopBluetooth()
     }
 
     override fun stopTransportIfActive(transport: PeerTransport) {
@@ -743,6 +787,7 @@ class AndroidLiveTransportFactory(
             is LanSocketTransport -> if (activeLan.compareAndSet(transport, null)) runCatching { transport.stopAll() }
             is NearbyConnectionsTransport -> if (activeNearby.compareAndSet(transport, null)) runCatching { transport.stopAll() }
             is UsbDirectTransport -> if (activeUsb.compareAndSet(transport, null)) runCatching { transport.stop() }
+            is BluetoothTransport -> if (activeBluetooth.get() === transport) stopBluetooth()
         }
     }
 }
@@ -817,7 +862,7 @@ class AppViewModel(
             uiPrefs = repository.loadUiPreferences(),
             networkSettings = repository.loadNetworkSettings(),
             offlineWebBuild = OfflineWebBuildStatus.from(offlineWebBuildStore?.keptManifest()),
-            nearbyAvailable = permissionChecker?.isNearbyAvailable() ?: true
+            radios = permissionChecker?.availableRadios() ?: LocalRadios()
         )
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
@@ -937,23 +982,20 @@ class AppViewModel(
 
     private fun hasAnyLocalScanPermission(): Boolean {
         val checker = permissionChecker ?: return true
-        return checker.hasWifiDiscoveryPermission() || (checker.isNearbyAvailable() && checker.hasNearbyPermission())
+        return listOf(TransportChannelKind.LOCAL_LAN, TransportChannelKind.OFFLINE_NEARBY, TransportChannelKind.BLUETOOTH)
+            .any(checker::canScanOver)
     }
 
-    /** Checks again whether Nearby can work: Google Play services can be turned on or off while the app is open. */
-    fun refreshNearbyAvailability() {
-        val available = permissionChecker?.isNearbyAvailable() ?: true
+    /** Checks again which radios can be used: Google Play services can be turned on or off while the app is open. */
+    fun refreshAvailableRadios() {
+        val radios = permissionChecker?.availableRadios() ?: LocalRadios()
         _uiState.update { st ->
-            if (st.nearbyAvailable == available) return@update st
+            if (st.radios == radios) return@update st
             // A hidden choice must not stay selected.
             st.copy(
-                nearbyAvailable = available,
-                lobbyChannelFilter = st.lobbyChannelFilter.takeIf { available || it != TransportChannelKind.OFFLINE_NEARBY },
-                joinTransportKind = if (!available && st.joinTransportKind == TransportChannelKind.OFFLINE_NEARBY) {
-                    TransportChannelKind.INTERNET_WEBRTC
-                } else {
-                    st.joinTransportKind
-                }
+                radios = radios,
+                lobbyChannelFilter = st.lobbyChannelFilter?.takeIf(radios::supports),
+                joinTransportKind = st.joinTransportKind.takeIf(radios::supports) ?: TransportChannelKind.INTERNET_WEBRTC
             )
         }
     }
@@ -983,6 +1025,7 @@ class AppViewModel(
                 lobbyChannelStatuses = st.lobbyChannelStatuses + mapOf(
                     TransportChannelKind.LOCAL_LAN to localLabel,
                     TransportChannelKind.OFFLINE_NEARBY to localLabel,
+                    TransportChannelKind.BLUETOOTH to localLabel,
                     TransportChannelKind.INTERNET_WEBRTC to onlineLabel
                 )
             )
@@ -1027,7 +1070,8 @@ class AppViewModel(
                 permissionNotice = permissionDeniedMessage ?: st.permissionNotice,
                 lobbyChannelStatuses = st.lobbyChannelStatuses + mapOf(
                     TransportChannelKind.LOCAL_LAN to "Permission required",
-                    TransportChannelKind.OFFLINE_NEARBY to "Permission required"
+                    TransportChannelKind.OFFLINE_NEARBY to "Permission required",
+                    TransportChannelKind.BLUETOOTH to "Permission required"
                 )
             )
         }
@@ -1040,7 +1084,8 @@ class AppViewModel(
             val updatedStatuses = if (!st.networkSettings.autoScanWifiAndBluetooth) {
                 st.lobbyChannelStatuses + mapOf(
                     TransportChannelKind.LOCAL_LAN to "Auto-scan off • Tap Scan",
-                    TransportChannelKind.OFFLINE_NEARBY to "Auto-scan off • Tap Scan"
+                    TransportChannelKind.OFFLINE_NEARBY to "Auto-scan off • Tap Scan",
+                    TransportChannelKind.BLUETOOTH to "Auto-scan off • Tap Scan"
                 )
             } else {
                 st.lobbyChannelStatuses
@@ -1548,6 +1593,7 @@ class AppViewModel(
             TransportChannelKind.INTERNET_WEBRTC,
             TransportChannelKind.LOCAL_LAN,
             TransportChannelKind.OFFLINE_NEARBY,
+            TransportChannelKind.BLUETOOTH,
             TransportChannelKind.USB_DIRECT
         )
         val fairPlay = preset.fairPlayForSeatCount(expectedSeats)
@@ -1958,7 +2004,7 @@ class AppViewModel(
     fun seatConnectionChoices(preset: PresetMetadata): List<com.cardgames.core.multiplayer.ConnectionKind> =
         MixedSeatHub.androidChoices(preset.playTempo).filter {
             it != com.cardgames.core.multiplayer.ConnectionKind.SPLIT_TABLE &&
-                (_uiState.value.nearbyAvailable || it != com.cardgames.core.multiplayer.ConnectionKind.NEARBY)
+                MixedSeatHub.liveTransportFor(it)?.let(_uiState.value.radios::supports) != false
         }
 
     /** Why this per-player table can't start (no human, a connection too slow for the game, ...), or null. */
@@ -2188,6 +2234,7 @@ class AppViewModel(
                 if (ip.isNotBlank() && port > 0) "Table $roomCode at $ip:$port" else "Table $roomCode on this Wi-Fi"
             }
             TransportChannelKind.OFFLINE_NEARBY -> "Nearby table $roomCode"
+            TransportChannelKind.BLUETOOTH -> "Bluetooth table $roomCode"
             TransportChannelKind.USB_DIRECT -> {
                 val ip = transportFactory?.activeUsbBoundIp() ?: UsbDirectTransport.detectUsbOnlyInterfaceIp() ?: "127.0.0.1"
                 "USB $ip:${UsbDirectTransport.DEFAULT_USB_TCP_PORT}"
@@ -3383,6 +3430,7 @@ class AppViewModel(
             syncMode == PlayMode.USB_DIRECT_P2P -> JoinInviteCodec.JoinChannel.USB_DIRECT
             syncMode == PlayMode.LAN_TCP_P2P -> JoinInviteCodec.JoinChannel.LOCAL_LAN
             syncMode == PlayMode.NEARBY_P2P -> JoinInviteCodec.JoinChannel.OFFLINE_NEARBY
+            syncMode == PlayMode.BLUETOOTH_P2P -> JoinInviteCodec.JoinChannel.BLUETOOTH
             syncMode == PlayMode.SMS_MMS_RCS -> JoinInviteCodec.JoinChannel.SMS_MMS_RCS
             syncMode == PlayMode.ULTRASONIC_AUDIO -> JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO
             else -> JoinInviteCodec.JoinChannel.INTERNET_WEBRTC
@@ -3492,7 +3540,7 @@ class AppViewModel(
                 if (ok) "Connecting over USB to $hostIp:$port" else null
             }
             JoinInviteCodec.JoinChannel.OFFLINE_NEARBY -> {
-                if (!_uiState.value.nearbyAvailable) {
+                if (!_uiState.value.radios.nearby) {
                     _uiState.update { it.copy(pendingInviteNotice = NEARBY_UNAVAILABLE_NOTICE) }
                     return null
                 }
@@ -3510,6 +3558,20 @@ class AppViewModel(
                     _uiState.update { it.copy(pendingInviteNotice = notice) }
                     notice
                 }
+            }
+            JoinInviteCodec.JoinChannel.BLUETOOTH -> {
+                if (!_uiState.value.radios.bluetooth) {
+                    _uiState.update { it.copy(pendingInviteNotice = BLUETOOTH_UNAVAILABLE_NOTICE) }
+                    return null
+                }
+                val code = invite.roomCode.trim().uppercase()
+                if (code.isBlank()) return null
+                val ok = joinRoomByPayload(
+                    InviteLinkPayload(roomCode = code, presetId = preset.id),
+                    TransportChannelKind.BLUETOOTH,
+                    asSpectator = asSpectator
+                )
+                if (ok) "Looking for ${invite.hostName.ifBlank { "host" }}'s Bluetooth table ($code)" else null
             }
             JoinInviteCodec.JoinChannel.LOCAL_WEB_HOST -> {
                 if (invite.webUrl.isNotBlank() && !isLocalLanWebHostUrl(invite.webUrl)) {
@@ -4960,7 +5022,7 @@ class AppViewModel(
             PlayMode.SMS_MMS_RCS, PlayMode.ULTRASONIC_AUDIO -> {
                 refreshTurnSyncPacket(controller, lastActionSummary = "Switched to ${targetMode.name}", triggerPrompt = false)
             }
-            PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.USB_DIRECT_P2P -> {
+            PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.USB_DIRECT_P2P, PlayMode.BLUETOOTH_P2P -> {
                 // Keep active table alive while updating transport kind
             }
             else -> Unit
@@ -5032,6 +5094,8 @@ class AppViewModel(
         val joinedFired = AtomicBoolean(false)
         val joinedHostPeer = AtomicReference<String?>(null)
         val syncError = AtomicReference<String?>(null)
+        // A scan still running for the lobby list slows down a Bluetooth connection or makes it fail.
+        if (transportKind == TransportChannelKind.BLUETOOTH) stopLobbyDiscovery()
         val liveTransport = transportFactory.joinTransport(
             kind = transportKind,
             roomCode = payload.roomCode,
@@ -5308,6 +5372,7 @@ class AppViewModel(
         TransportChannelKind.LOCAL_LAN -> PlayMode.LAN_TCP_P2P
         TransportChannelKind.OFFLINE_NEARBY -> PlayMode.NEARBY_P2P
         TransportChannelKind.USB_DIRECT -> PlayMode.USB_DIRECT_P2P
+        TransportChannelKind.BLUETOOTH -> PlayMode.BLUETOOTH_P2P
         TransportChannelKind.LOCAL_WEB_HOST -> PlayMode.LOCAL_WEB_HOST
         TransportChannelKind.SMS_MMS_RCS -> PlayMode.SMS_MMS_RCS
         TransportChannelKind.ULTRASONIC_AUDIO -> PlayMode.ULTRASONIC_AUDIO
@@ -5317,6 +5382,7 @@ class AppViewModel(
         PlayMode.LAN_TCP_P2P -> TransportChannelKind.LOCAL_LAN
         PlayMode.NEARBY_P2P -> TransportChannelKind.OFFLINE_NEARBY
         PlayMode.USB_DIRECT_P2P -> TransportChannelKind.USB_DIRECT
+        PlayMode.BLUETOOTH_P2P -> TransportChannelKind.BLUETOOTH
         PlayMode.LOCAL_WEB_HOST -> TransportChannelKind.LOCAL_WEB_HOST
         PlayMode.SMS_MMS_RCS -> TransportChannelKind.SMS_MMS_RCS
         PlayMode.ULTRASONIC_AUDIO -> TransportChannelKind.ULTRASONIC_AUDIO
@@ -5389,11 +5455,12 @@ class AppViewModelFactory(private val context: Context) : ViewModelProvider.Fact
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         val appCtx = context.applicationContext
         val permissionChecker = AndroidPermissionChecker(appCtx)
+        val registry = DefaultFamilyRegistry.create()
         return AppViewModel(
             repository = LocalPersistenceRepository(appCtx),
-            registry = DefaultFamilyRegistry.create(),
+            registry = registry,
             transportFactory = AndroidLiveTransportFactory(appCtx, permissionChecker),
-            discoveryCoordinator = AndroidLobbyDiscoveryCoordinator(appCtx, permissionChecker),
+            discoveryCoordinator = AndroidLobbyDiscoveryCoordinator(appCtx, permissionChecker, registry.allPresets().map { it.id }),
             permissionChecker = permissionChecker,
             appContext = appCtx
         ) as T
