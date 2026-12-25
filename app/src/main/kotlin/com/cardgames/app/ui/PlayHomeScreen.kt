@@ -534,7 +534,7 @@ private fun PausedMatchRestoreErrorBanner(
         ) {
             SelectableText(Modifier.weight(1f)) {
                 Text(
-                    text = message,
+                    text = GameplayLocalization.status(message, LocalAppLocale.current.code),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )

@@ -3671,6 +3671,9 @@ class AppViewModel(
         return InviteLinkCodec.webJoinLink(PUBLISHED_WEB_BUILD_URL, room.roomCode)
     }
 
+    private fun localizedGameName(preset: PresetMetadata): String =
+        CatalogLocalizationRegistry.resolvePreset(preset.id, _uiState.value.effectiveLocale.code)?.displayName ?: preset.displayName
+
     /** Applies a decoded [JoinInviteCodec.JoinInvite] received via QR, NFC, ultrasonic audio, deep link, or share sheet. */
     fun applyJoinInvite(invite: JoinInviteCodec.JoinInvite, asSpectator: Boolean = false): String? {
         // If invite carries an inline turn packet, apply it immediately!
@@ -3784,20 +3787,20 @@ class AppViewModel(
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.SMS_MMS_RCS),
-                        pendingInviteNotice = "Ready for turn-by-turn ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
+                        pendingInviteNotice = "Ready for turn-by-turn ${localizedGameName(preset)} with ${invite.hostName.ifBlank { "opponent" }}"
                     )
                 }
-                "Opened ${preset.displayName} turn-by-turn lobby"
+                "Opened ${localizedGameName(preset)} turn-by-turn lobby"
             }
             JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO -> {
                 keepReplacedTable()
                 _uiState.update {
                     it.copy(
                         screen = AppScreen.Lobby(preset = preset, ruleset = ruleset, initialPlayMode = PlayMode.ULTRASONIC_AUDIO),
-                        pendingInviteNotice = "Ready for Ultrasonic Audio ${preset.displayName} with ${invite.hostName.ifBlank { "opponent" }}"
+                        pendingInviteNotice = "Ready for Ultrasonic Audio ${localizedGameName(preset)} with ${invite.hostName.ifBlank { "opponent" }}"
                     )
                 }
-                "Opened ${preset.displayName} Ultrasonic Audio lobby"
+                "Opened ${localizedGameName(preset)} Ultrasonic Audio lobby"
             }
         }
     }
@@ -4217,7 +4220,7 @@ class AppViewModel(
                 val qrUrl = if (primary.isNotBlank()) "$primary/?pin=$pin" else ""
                 // Keep the lock-screen notification URL free of the table PIN
                 val foregroundProtected = effectiveCtx == null || primary.isBlank() ||
-                    LocalWebHostService.start(effectiveCtx, primary)
+                    LocalWebHostService.start(effectiveCtx, primary, _uiState.value.effectiveLocale.code)
                 _uiState.update {
                     it.copy(
                         webHostRunning = true,
@@ -4491,9 +4494,13 @@ class AppViewModel(
             }
             return CardWebLobbySnapshot(
                 hostDisplayName = st.profile.displayName,
-                gameTitle = st.customGameNames[preset.id] ?: preset.displayName,
+                gameTitle = st.customGameNames[preset.id]
+                    ?: CatalogLocalizationRegistry.resolvePreset(preset.id, st.effectiveLocale.code)?.displayName
+                    ?: preset.displayName,
                 presetId = preset.id,
-                fairPlayLabel = preset.fairPlayForSeatCount(seats.size).shortBadge,
+                fairPlayLabel = preset.fairPlayForSeatCount(seats.size).let {
+                    GameplayLocalization.fairPlayBadge(it.name, st.effectiveLocale.code, fallback = it.shortBadge)
+                },
                 seats = seats,
                 hostLanguageCode = st.effectiveLocale.code
             )
@@ -5041,8 +5048,9 @@ class AppViewModel(
                 packet.turnSequence
             )
         }
-        val badge = if (verified) "✓" else "(unsigned)"
-        val notice = "Imported Deal #${packet.dealNumber} from ${packet.senderName.ifBlank { "opponent" }} $badge".trim()
+        val sender = packet.senderName.ifBlank { "opponent" }
+        val notice = if (verified) "Imported Deal #${packet.dealNumber} from $sender ✓"
+        else "Imported Deal #${packet.dealNumber} from $sender (unsigned)"
         keepReplacedTable(nextMatchId = packet.matchId)
         _uiState.update {
             it.copy(

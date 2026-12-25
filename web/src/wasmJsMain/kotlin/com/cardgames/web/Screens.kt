@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.cardgames.app.ui.AccessibleSwitchRow
 import com.cardgames.app.ui.AiPaceField
+import com.cardgames.app.ui.AppStringsCatalog
 import com.cardgames.app.ui.AppearanceSettings
 import com.cardgames.app.ui.ChoiceField
 import com.cardgames.app.ui.ExpandableSettingsGroup
@@ -37,6 +38,8 @@ import com.cardgames.app.ui.AppIcons
 import com.cardgames.app.ui.LanguageSettings
 import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.LocalAppStrings
+import com.cardgames.app.ui.connectionBucketLabel
+import com.cardgames.app.ui.connectionLabel
 import com.cardgames.app.ui.widthForTextScale
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
@@ -115,13 +118,13 @@ fun hubConnectionsFor(tempo: com.cardgames.core.model.PlayTempo): List<Connectio
         }
     }
 
-private data class ShellTab(val label: String, val icon: ImageVector, val target: WebScreen, val isSelected: (WebScreen) -> Boolean)
+private data class ShellTab(val label: (localeTag: String) -> String, val icon: ImageVector, val target: WebScreen, val isSelected: (WebScreen) -> Boolean)
 
 private val shellTabs = listOf(
-    ShellTab("Play", Icons.Filled.Home, WebScreen.Home) { it == WebScreen.Home },
-    ShellTab("Browse", Icons.Filled.Search, WebScreen.Browse) { it == WebScreen.Browse },
-    ShellTab("Join", AppIcons.Link, WebScreen.Join()) { it is WebScreen.Join },
-    ShellTab("Settings", Icons.Filled.Settings, WebScreen.About) { it == WebScreen.About }
+    ShellTab({ AppStringsCatalog.forLocale(it).navPlay }, Icons.Filled.Home, WebScreen.Home) { it == WebScreen.Home },
+    ShellTab({ AppStringsCatalog.forLocale(it).navBrowse }, Icons.Filled.Search, WebScreen.Browse) { it == WebScreen.Browse },
+    ShellTab({ AppStringsCatalog.forLocale(it).joinTable }, AppIcons.Link, WebScreen.Join()) { it is WebScreen.Join },
+    ShellTab({ GameplayLocalization.web("settings", it) }, Icons.Filled.Settings, WebScreen.About) { it == WebScreen.About }
 )
 
 /**
@@ -143,7 +146,7 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
                         selected = tab.isSelected(app.screen),
                         onClick = { app.open(tab.target) },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { Text(tab.label(LocalAppLocale.current.code)) },
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                 }
@@ -164,7 +167,7 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
                         selected = tab.isSelected(app.screen),
                         onClick = { app.open(tab.target) },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label) }
+                        label = { Text(tab.label(LocalAppLocale.current.code)) }
                     )
                 }
             }
@@ -178,6 +181,7 @@ private fun ReturnBar(app: WebAppState) {
     val party = app.party
     val room = app.leftRoom
     if (party == null && room == null) return
+    val uiLoc = LocalAppLocale.current.code
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(start = 16.dp, end = 8.dp),
@@ -185,15 +189,15 @@ private fun ReturnBar(app: WebAppState) {
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                if (party != null) "You're in TV party ${party.code}" else "You left room $room",
+                if (party != null) GameplayLocalization.web("inTvPartyFormat", uiLoc, party.code) else GameplayLocalization.web("youLeftRoomFormat", uiLoc, room),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f)
             )
             if (party != null) {
-                TextButton(onClick = { app.open(WebScreen.Party()) }) { Text("Return") }
+                TextButton(onClick = { app.open(WebScreen.Party()) }) { Text(GameplayLocalization.web("returnToParty", uiLoc)) }
             } else {
-                TextButton(onClick = { app.open(WebScreen.Join(roomCode = room)) }) { Text("Rejoin") }
-                TextButton(onClick = { app.leftRoom = null }) { Text("Dismiss") }
+                TextButton(onClick = { app.open(WebScreen.Join(roomCode = room)) }) { Text(GameplayLocalization.ui("rejoinRoom", uiLoc)) }
+                TextButton(onClick = { app.leftRoom = null }) { Text(GameplayLocalization.web("dismiss", uiLoc)) }
             }
         }
     }
@@ -210,6 +214,7 @@ private fun Page(
     bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -219,7 +224,7 @@ private fun Page(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (onBack != null) {
                         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = GameplayLocalization.app("back", uiLoc))
                         }
                     }
                     SelectableText(Modifier.weight(1f)) {
@@ -339,8 +344,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         SettingsGroup(
             title = strings.playersFilter,
             icon = AppIcons.Groups,
-            description = "Pick how each human Player connects. Local means this device; Same-room and Remote Players join from their own device. " +
-                "You can change a Seat's connection mid-Match; it takes effect at that Seat's next Safe Point."
+            description = GameplayLocalization.web("pickHowEachHuman", localeCode)
         ) {
             NumberStepper(
                 label = strings.tableSeats,
@@ -380,7 +384,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 TurnTimerField(
                     ruleset = ruleset,
                     onRulesetChange = { ruleset = it },
-                    description = "When a live Player's time runs out, the host plays a safe move for them. Turn-code Players aren't timed."
+                    description = GameplayLocalization.web("whenALivePlayers", localeCode)
                 )
             }
         }
@@ -435,27 +439,27 @@ private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Trip
 
 @Composable
 fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, tempo: com.cardgames.core.model.PlayTempo, onPick: (ConnectionKind) -> Unit) {
+    val uiLoc = LocalAppLocale.current.code
     val ordered = remember(options) { ConnectionBucket.entries.flatMap { bucket -> options.filter { it.bucket == bucket } } }
     ChoiceField(
         label = GameplayLocalization.ui("connectionLabel", LocalAppLocale.current.code),
         options = ordered,
         selected = current,
-        optionLabel = { kind -> kind?.let { "${it.bucket.label}: ${it.label}" } ?: "Choose a connection" },
-        optionDescription = { if (it != null && it.isLatencySensitiveIn(tempo)) LATENCY_NOTE else null },
-        optionGroup = { it?.bucket?.label.orEmpty() },
+        optionLabel = { kind -> kind?.let { "${connectionBucketLabel(it.bucket, uiLoc)}: ${connectionLabel(it, uiLoc)}" } ?: GameplayLocalization.web("chooseAConnection", uiLoc) },
+        optionDescription = { if (it != null && it.isLatencySensitiveIn(tempo)) GameplayLocalization.web("latencySensitiveTheHost", uiLoc) else null },
+        optionGroup = { kind -> kind?.let { connectionBucketLabel(it.bucket, uiLoc) }.orEmpty() },
         onSelect = { kind -> kind?.let(onPick) }
     )
     if (current != null && current.isLatencySensitiveIn(tempo)) {
-        Text(LATENCY_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(GameplayLocalization.web("latencySensitiveTheHost", uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-private const val LATENCY_NOTE = "Latency-sensitive: the host judges races by arrival order"
 
 // ---- Join ----------------------------------------------------------------------------------
 
 @Composable
 fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
+    val uiLoc = LocalAppLocale.current.code
     var name by remember { mutableStateOf(app.profile.displayName) }
     // Keyed by the invite, so scanning a new one while this screen is open fills in its code.
     var room by remember(screen.roomCode) { mutableStateOf(screen.roomCode.orEmpty()) }
@@ -480,35 +484,35 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
     }
 
     WebShell(app, wide) {
-        Page("Join a table", onBack = null) {
-            OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Page(GameplayLocalization.web("joinATable", uiLoc), onBack = null) {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text(GameplayLocalization.party("yourName", uiLoc)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
             status?.let {
                 SelectableText {
                     Text(
-                        it,
+                        GameplayLocalization.status(it, uiLoc),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                 }
             }
-            SettingsGroup("Remote: relay room code") {
+            SettingsGroup(GameplayLocalization.web("remoteRelayRoomCode", uiLoc)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = room, onValueChange = { room = InviteLinkCodec.roomCodeFromInput(it) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = room, onValueChange = { room = InviteLinkCodec.roomCodeFromInput(it) }, label = { Text(GameplayLocalization.party("tableCode", uiLoc)) }, singleLine = true, modifier = Modifier.weight(1f))
                     Button(onClick = {
                         saveName()
                         status = "Connecting to the relay…"
                         joinRelay(app, room) { status = it }
-                    }, enabled = room.length >= 4, modifier = Modifier.heightIn(min = 48.dp)) { Text("Join") }
+                    }, enabled = room.length >= 4, modifier = Modifier.heightIn(min = 48.dp)) { Text(GameplayLocalization.app("join", uiLoc)) }
                 }
             }
 
-            SettingsGroup("Remote: browser direct invite") {
+            SettingsGroup(GameplayLocalization.web("remoteBrowserDirectInvite", uiLoc)) {
                 OutlinedTextField(value = offer, onValueChange = {
                     val next = it.trim()
                     if (next != offer) { answerAttempt++; answerCode = null; status = null }
                     offer = next
-                }, label = { Text("Invite code (or open the invite link)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                }, label = { Text(GameplayLocalization.web("inviteCodeOrOpen", uiLoc)) }, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
                     saveName()
                     status = "Preparing your reply code…"
@@ -520,31 +524,30 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                             status = if (it == null) "That invite didn't work." else "Send this reply code back to the host."
                         }
                     }, onStatus = { if (attempt == answerAttempt) status = it })
-                }, enabled = offer.length > 20, modifier = Modifier.heightIn(min = 48.dp)) { Text("Accept invite") }
-                answerCode?.let { CodeBlock("Reply code for the host", it) }
+                }, enabled = offer.length > 20, modifier = Modifier.heightIn(min = 48.dp)) { Text(GameplayLocalization.web("acceptInvite", uiLoc)) }
+                answerCode?.let { CodeBlock(GameplayLocalization.web("replyCodeForThe", uiLoc), it) }
             }
 
-            SettingsGroup("Turn code (messenger, QR, NFC)") {
+            SettingsGroup(GameplayLocalization.web("turnCodeMessengerQr", uiLoc)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
-                    Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
+                    OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text(GameplayLocalization.web("pasteATurnCode", uiLoc)) }, maxLines = 2, modifier = Modifier.weight(1f))
+                    Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text(GameplayLocalization.web("open", uiLoc)) }
                 }
                 // A tag read or QR scan after leaving Join must not open anything.
                 DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text("Scan QR") }
-                    if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text("Tap NFC") }
+                    if (scanAvailable()) OutlinedButton(onClick = { scanQr { text -> if (text.isNotBlank()) app.handleScanned(text) } }) { Text(GameplayLocalization.ui("scanQrButton", uiLoc)) }
+                    if (nfcAvailable()) OutlinedButton(onClick = { status = "Hold the phone to the NFC tag…"; nfcRead { text -> if (text.isNotBlank()) app.handleScanned(text) else status = "No NFC tag read." } }) { Text(GameplayLocalization.web("tapNfc", uiLoc)) }
                 }
                 SoundListen { saveName(); app.openTurnCode(it) }
             }
 
             UseAsTvCard(app)
 
-            SettingsGroup("Same Wi-Fi") {
+            SettingsGroup(GameplayLocalization.web("sameWiFi", uiLoc)) {
                 SelectableText {
                     Text(
-                        "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
-                            "That page runs from the phone itself, no internet needed.",
+                        GameplayLocalization.web("withAnAndroidHost", uiLoc),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -680,35 +683,36 @@ private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit
 
 @Composable
 fun CodeBlock(title: String, code: String, link: String? = null) {
+    val uiLoc = LocalAppLocale.current.code
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             SelectableText {
                 Text(title, fontWeight = FontWeight.Bold)
             }
             val payload = link ?: code
-            if (payload.length <= 4000) QrCodeView(payload = payload, caption = "Scan with the other device")
+            if (payload.length <= 4000) QrCodeView(payload = payload, caption = GameplayLocalization.web("scanWithTheOther", uiLoc))
             var showFull by remember(payload) { mutableStateOf(false) }
             var copyNote by remember(payload) { mutableStateOf<String?>(null) }
             SelectableText {
                 Text(if (!showFull && payload.length > 160) payload.take(150) + "…" else payload, style = MaterialTheme.typography.bodySmall)
             }
             if (payload.length > 160) {
-                TextButton(onClick = { showFull = !showFull }) { Text(if (showFull) "Show less" else "Show the full code to select") }
+                TextButton(onClick = { showFull = !showFull }) { Text(if (showFull) GameplayLocalization.web("showLess", uiLoc) else GameplayLocalization.web("showTheFullCode", uiLoc)) }
             }
             val copied: (Boolean) -> Unit = { ok ->
-                copyNote = if (ok) "Copied" else "Couldn't copy. Show the full code and select it instead."
+                copyNote = if (ok) GameplayLocalization.web("copied", uiLoc) else GameplayLocalization.web("couldntCopyShowThe", uiLoc)
                 if (!ok) showFull = true
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text("Copy") }
+                Button(onClick = { Browser.copyToClipboard(payload, copied) }) { Text(GameplayLocalization.web("copy", uiLoc)) }
                 OutlinedButton(onClick = { Browser.shareOrCopy(title, payload) { result ->
                     when (result) {
                         Browser.ShareResult.COPIED -> copied(true)
                         Browser.ShareResult.FAILED -> copied(false)
                         Browser.ShareResult.SHARED, Browser.ShareResult.CANCELLED -> Unit
                     }
-                } }) { Text("Share") }
-                if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text("Write NFC tag") }
+                } }) { Text(GameplayLocalization.ui("share", uiLoc)) }
+                if (nfcAvailable() && link != null) OutlinedButton(onClick = { nfcWrite(link) {} }) { Text(GameplayLocalization.web("writeNfcTag", uiLoc)) }
             }
             copyNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             if (MessageTurnCodec.extractCode(code) != null) SoundSend(code)
@@ -764,7 +768,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     Column(Modifier.fillMaxSize()) {
         session.banner?.let { b ->
             Text(
-                b,
+                GameplayLocalization.status(b, localeCode),
                 modifier = Modifier.fillMaxWidth().padding(8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.bodyMedium
@@ -773,17 +777,17 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
         if (hub != null && hub.isTableOnly && snap.dealComplete && snap.matchWinnerHeadline == null) {
             // No Seat plays on this screen, so the Hub starts the next Deal itself.
             Button(onClick = { session.validationMessage = hub.startNextDealAsHub() }, modifier = Modifier.padding(8.dp)) {
-                Text("Start the next Deal")
+                Text(GameplayLocalization.web("startTheNextDeal", localeCode))
             }
         }
         if (turnGuest != null && turnGuest.turnFinished) {
             val heading = when (turnGuest.replyStatus) {
                 TableMatchController.MirrorReplyStatus.AWAITS_FOLLOW_UP ->
-                    "Send this reply to ${turnGuest.packet.senderName}, then open their next code to finish your turn"
+                    GameplayLocalization.web("sendThisReplyToFormat", localeCode, turnGuest.packet.senderName)
                 TableMatchController.MirrorReplyStatus.UNKNOWN ->
-                    "Reply ready — send this reply to ${turnGuest.packet.senderName} and open their next code if a follow-up choice is needed"
+                    GameplayLocalization.web("replyReadySendThisFormat", localeCode, turnGuest.packet.senderName)
                 TableMatchController.MirrorReplyStatus.TURN_DONE ->
-                    "Your turn is done. Send this reply to ${turnGuest.packet.senderName}"
+                    GameplayLocalization.web("yourTurnIsDoneFormat", localeCode, turnGuest.packet.senderName)
             }
             CodeBlock(heading, remember(session.tick) { turnGuest.replyCode() })
         }
@@ -830,14 +834,14 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
 
     if (hub != null && hub.showConnections) ConnectionsDialog(hub) { hub.showConnections = false }
     hub?.handoffNotice?.let { msg ->
-        AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { SelectableText { Text(msg) } })
+        AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { SelectableText { Text(GameplayLocalization.status(msg, localeCode)) } })
     }
     sendCode?.let { code ->
         AlertDialog(
             onDismissRequest = { sendCode = null },
-            confirmButton = { TextButton(onClick = { sendCode = null }) { Text("Done") } },
-            title = { Text("Send this turn") },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock("Turn for the Player on turn", code, link = hub?.turnLink(code)) } }
+            confirmButton = { TextButton(onClick = { sendCode = null }) { Text(GameplayLocalization.app("done", localeCode)) } },
+            title = { Text(GameplayLocalization.web("sendThisTurn", localeCode)) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { CodeBlock(GameplayLocalization.web("turnForThePlayer", localeCode), code, link = hub?.turnLink(code)) } }
         )
     }
     if (showImport && hub != null) {
@@ -845,42 +849,43 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
         var error by remember { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { showImport = false },
-            title = { Text("Import their reply") },
+            title = { Text(GameplayLocalization.web("importTheirReply", localeCode)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Reply code") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(GameplayLocalization.web("replyCode", localeCode)) }, maxLines = 3, modifier = Modifier.fillMaxWidth())
                     DisposableEffect(Unit) { onDispose { nfcCancel(); scanCancel() } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text("Scan QR") }
-                        if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text("Tap NFC") }
+                        if (scanAvailable()) OutlinedButton(onClick = { scanQr { if (it.isNotBlank()) text = it } }) { Text(GameplayLocalization.ui("scanQrButton", localeCode)) }
+                        if (nfcAvailable()) OutlinedButton(onClick = { nfcRead { if (it.isNotBlank()) text = it } }) { Text(GameplayLocalization.web("tapNfc", localeCode)) }
                     }
                     SoundListen { heard ->
                         error = hub.importTurnCode(heard)
                         if (error == null) showImport = false
                     }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(GameplayLocalization.status(it, localeCode), color = MaterialTheme.colorScheme.error) }
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     error = hub.importTurnCode(text)
                     if (error == null) showImport = false
-                }) { Text("Import") }
+                }) { Text(GameplayLocalization.app("import", localeCode)) }
             },
-            dismissButton = { TextButton(onClick = { showImport = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showImport = false }) { Text(GameplayLocalization.ui("cancel", localeCode)) } }
         )
     }
 }
 
 @Composable
 fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
+    val uiLoc = LocalAppLocale.current.code
     @Suppress("UNUSED_EXPRESSION") hub.tick
     val options = remember(hub.tempo) { hubConnectionsFor(hub.tempo) }
     var refusal by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Connections") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(GameplayLocalization.ui("close", uiLoc)) } },
+        title = { Text(GameplayLocalization.web("connections", uiLoc)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val statuses = hub.statuses()
@@ -888,14 +893,14 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                     LaunchedEffect(Unit) { hub.ensureRelayRoom() }
                     val code = hub.relayRoomCode
                     when {
-                        code != null -> CodeBlock("Room code $code", code, link = "${Browser.siteBase()}#join=$code")
+                        code != null -> CodeBlock(GameplayLocalization.web("roomCodeFormat", uiLoc, code), code, link = "${Browser.siteBase()}#join=$code")
                         hub.relayError != null -> {
                             SelectableText {
-                                Text("Relay: ${hub.relayError}", color = MaterialTheme.colorScheme.error)
+                                Text(GameplayLocalization.web("relayFormat", uiLoc, GameplayLocalization.status(hub.relayError.orEmpty(), uiLoc)), color = MaterialTheme.colorScheme.error)
                             }
-                            OutlinedButton(onClick = { hub.ensureRelayRoom() }) { Text("Try again") }
+                            OutlinedButton(onClick = { hub.ensureRelayRoom() }) { Text(GameplayLocalization.app("tryAgain", uiLoc)) }
                         }
-                        else -> Text("Opening a relay room…")
+                        else -> Text(GameplayLocalization.web("openingARelayRoom", uiLoc))
                     }
                 }
                 statuses.forEach { st ->
@@ -903,47 +908,47 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SelectableText {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("Seat ${st.seatIndex + 1}: ${st.name}", fontWeight = FontWeight.Bold)
-                                    Text("${st.kind.bucket.label} · ${st.kind.label} · ${st.state}", style = MaterialTheme.typography.bodySmall)
-                                    st.pending?.let { Text("Switching to ${it.label} at this Seat's next Safe Point", style = MaterialTheme.typography.bodySmall) }
-                                    hub.relaySafetyCode(st.seatIndex)?.let { Text("Safety code $it: compare it with ${st.name} out loud", style = MaterialTheme.typography.bodySmall) }
+                                    Text(GameplayLocalization.web("seatFormat", uiLoc, st.seatIndex + 1, st.name), fontWeight = FontWeight.Bold)
+                                    Text("${connectionBucketLabel(st.kind.bucket, uiLoc)} · ${connectionLabel(st.kind, uiLoc)} · ${GameplayLocalization.status(st.state, uiLoc)}", style = MaterialTheme.typography.bodySmall)
+                                    st.pending?.let { Text(GameplayLocalization.web("switchingToAtThisFormat", uiLoc, connectionLabel(it, uiLoc)), style = MaterialTheme.typography.bodySmall) }
+                                    hub.relaySafetyCode(st.seatIndex)?.let { Text(GameplayLocalization.web("safetyCodeCompareItFormat", uiLoc, it, st.name), style = MaterialTheme.typography.bodySmall) }
                                 }
                             }
                             if (st.kind == ConnectionKind.BROWSER_DIRECT_INVITE && st.state != "Connected") {
                                 val offer = hub.rtcOffers[st.seatIndex]
                                 if (offer == null) {
-                                    OutlinedButton(onClick = { hub.createRtcInvite(st.seatIndex) }) { Text("Create invite") }
+                                    OutlinedButton(onClick = { hub.createRtcInvite(st.seatIndex) }) { Text(GameplayLocalization.web("createInvite", uiLoc)) }
                                 } else {
-                                    CodeBlock("Invite for ${st.name}", offer, link = "${Browser.siteBase()}#rtc=$offer")
+                                    CodeBlock(GameplayLocalization.web("inviteForFormat", uiLoc, st.name), offer, link = "${Browser.siteBase()}#rtc=$offer")
                                     var answer by remember(st.seatIndex) { mutableStateOf("") }
                                     var result by remember(st.seatIndex) { mutableStateOf<String?>(null) }
-                                    OutlinedTextField(value = answer, onValueChange = { answer = it.trim() }, label = { Text("Their reply code") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
-                                    Button(onClick = { hub.completeRtcInvite(st.seatIndex, answer) { ok -> result = if (ok) "Connecting…" else "That reply didn't match this invite." } }) { Text("Connect") }
-                                    result?.let { Text(it) }
+                                    OutlinedTextField(value = answer, onValueChange = { answer = it.trim() }, label = { Text(GameplayLocalization.web("theirReplyCode", uiLoc)) }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                                    Button(onClick = { hub.completeRtcInvite(st.seatIndex, answer) { ok -> result = if (ok) "Connecting…" else "That reply didn't match this invite." } }) { Text(GameplayLocalization.app("connect", uiLoc)) }
+                                    result?.let { Text(GameplayLocalization.status(it, uiLoc)) }
                                 }
                             }
                             if (!st.kind.isLocal) {
                                 val held = st.state == "AI is holding this Seat"
-                                OutlinedButton(onClick = { hub.letAiHold(st.seatIndex, !held) }) { Text(if (held) "Give the Seat back" else "Let an AI hold the Seat") }
+                                OutlinedButton(onClick = { hub.letAiHold(st.seatIndex, !held) }) { Text(if (held) GameplayLocalization.web("giveTheSeatBack", uiLoc) else GameplayLocalization.app("letAnAiHoldThe", uiLoc)) }
                                 if (hub.hasPlayer(st.seatIndex)) {
-                                    OutlinedButton(onClick = { hub.releaseSeat(st.seatIndex) }) { Text("Let someone else take this Seat") }
+                                    OutlinedButton(onClick = { hub.releaseSeat(st.seatIndex) }) { Text(GameplayLocalization.app("letSomeoneElseTakeThis", uiLoc)) }
                                 }
                             }
                             ConnectionPicker(st.pending ?: st.kind, options, hub.tempo) { to -> refusal = hub.requestSwitch(st.seatIndex, to) }
                         }
                     }
                 }
-                refusal?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
-                hub.joinNotice?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
-                hub.turnReplyNotice?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
+                refusal?.let { SelectableText { Text(GameplayLocalization.status(it, uiLoc), color = MaterialTheme.colorScheme.error) } }
+                hub.joinNotice?.let { SelectableText { Text(GameplayLocalization.status(it, uiLoc), color = MaterialTheme.colorScheme.error) } }
+                hub.turnReplyNotice?.let { SelectableText { Text(GameplayLocalization.status(it, uiLoc), color = MaterialTheme.colorScheme.error) } }
                 val log = hub.switcher.log
                 if (log.isNotEmpty()) {
                     SelectableText {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Connection log", fontWeight = FontWeight.Bold)
+                            Text(GameplayLocalization.web("connectionLog", uiLoc), fontWeight = FontWeight.Bold)
                             log.takeLast(12).forEach { e ->
-                                val who = if (e.seatIndex >= 0) "Seat ${e.seatIndex + 1}" else "Table"
-                                Text("$who: ${e.note}" + (e.to?.let { " (${it.label})" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                                val who = if (e.seatIndex >= 0) GameplayLocalization.app("seatFormat", uiLoc, e.seatIndex + 1) else GameplayLocalization.web("wholeTable", uiLoc)
+                                Text("$who: ${GameplayLocalization.status(e.note, uiLoc)}" + (e.to?.let { " (${connectionLabel(it, uiLoc)})" } ?: ""), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -970,11 +975,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
     val browserWantsContrast = remember { Browser.prefersMoreContrast() }
     LaunchedEffect(licenseText?.first) {
         val (name, _) = licenseText ?: return@LaunchedEffect
-        val text = Browser.fetchText("licenses/$name") ?: "Couldn't load $name."
+        val text = Browser.fetchText("licenses/$name") ?: GameplayLocalization.web("couldntLoadFormat", lang, name)
         licenseText = name to text
     }
     WebShell(app, wide) {
-        Page("Settings", onBack = null) {
+        Page(GameplayLocalization.web("settings", lang), onBack = null) {
             LanguageSettings(
                 languageTag = app.languageTag,
                 detectedSystemLocale = CatalogLocalizationRegistry.resolveEffectiveLocale(
@@ -1002,19 +1007,19 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 AccessibleSwitchRow(
                     title = strings.highContrastMode,
                     subtitle = GameplayLocalization.settings("highContrastSub", lang),
-                    status = if (display.highContrast == null) "Following your browser's contrast setting." else null,
+                    status = if (display.highContrast == null) GameplayLocalization.web("followingYourBrowsersContrast", lang) else null,
                     checked = highContrast,
                     onCheckedChange = { app.updateDisplay(display.copy(highContrast = it)) }
                 )
                 AccessibleSwitchRow(
                     title = strings.reduceMotion,
                     subtitle = GameplayLocalization.settings("reduceMotionSub", lang),
-                    status = if (Browser.prefersReducedMotion()) "Your browser already asks for less motion." else null,
+                    status = if (Browser.prefersReducedMotion()) GameplayLocalization.web("yourBrowserAlreadyAsks", lang) else null,
                     checked = reduceMotion,
                     onCheckedChange = { app.updateDisplay(display.copy(reduceMotion = it)) }
                 )
                 ChoiceField(
-                    label = "Text size",
+                    label = GameplayLocalization.web("textSize", lang),
                     options = WebDisplayPrefs.TEXT_SCALES,
                     selected = display.textScale,
                     optionLabel = { "${(it * 100).roundToInt()}%" },
@@ -1045,11 +1050,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 )
             }
 
-            ExpandableSettingsGroup("Connection", icon = AppIcons.Wifi) {
+            ExpandableSettingsGroup(GameplayLocalization.ui("connectionLabel", lang), icon = AppIcons.Wifi) {
                 OutlinedTextField(
                     value = relayUrl,
                     onValueChange = { relayUrl = it; relaySaved = false; relaySaveFailed = false },
-                    label = { Text("Relay address (wss://)") },
+                    label = { Text(GameplayLocalization.web("relayAddressWss", lang)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1059,30 +1064,29 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                         relaySaveFailed = !WebPrefs.saveRelayUrl(relayUrl)
                         relaySaved = !relaySaveFailed
                         if (relaySaved) relayUrl = WebPrefs.relayUrl
-                    }) { Text("Save relay address") }
+                    }) { Text(GameplayLocalization.web("saveRelayAddress", lang)) }
                     if (relaySaveFailed) {
                         SelectableText {
                             Text(
-                                "This browser didn't save the address (private browsing or storage turned off).",
+                                GameplayLocalization.web("thisBrowserDidntSave", lang),
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                             )
                         }
                     }
                     if (relaySaved) {
-                        Text("Saved", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        Text(GameplayLocalization.web("saved", lang), color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                 }
                 SelectableText {
-                    Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
+                    Text(GameplayLocalization.web("yourPlayerIdFormat", lang, app.profile.publicKeyHex.take(16)), style = MaterialTheme.typography.bodySmall)
                 }
             }
 
-            ExpandableSettingsGroup("About & licenses", icon = AppIcons.MenuBook) {
+            ExpandableSettingsGroup(GameplayLocalization.web("aboutLicenses", lang), icon = AppIcons.MenuBook) {
                 SelectableText {
                     Text(
-                        "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
-                            "Free, no ads, no accounts. Your identity key stays in this browser.",
+                        GameplayLocalization.web("multiplayerCardGamesFor", lang),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -1101,21 +1105,21 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("WEB-NOTICES.txt", "LICENSE.txt", "NOTICE.txt", "THIRD_PARTY_LICENSES.md", "OFL-1.1.txt", "APACHE-2.0.txt", "BSD-3-Clause.txt").forEach { name ->
                         AssistChip(
-                            onClick = { licenseText = name to "Loading…" },
+                            onClick = { licenseText = name to GameplayLocalization.web("loading", lang) },
                             label = { Text(name) },
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                         )
                     }
                 }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}download/") }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Download for Windows, Mac and Linux")
+                    Text(GameplayLocalization.web("downloadForWindowsMac", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = "(opens in a new tab)", modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
                 }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}privacy-policy.html") }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Privacy policy")
+                    Text(GameplayLocalization.app("privacyPolicy", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = "(opens in a new tab)", modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -1123,7 +1127,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
     licenseText?.let { (name, text) ->
         AlertDialog(
             onDismissRequest = { licenseText = null },
-            confirmButton = { TextButton(onClick = { licenseText = null }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { licenseText = null }) { Text(GameplayLocalization.ui("close", lang)) } },
             title = { Text(name) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { SelectableText { Text(text, style = MaterialTheme.typography.bodySmall) } } }
         )

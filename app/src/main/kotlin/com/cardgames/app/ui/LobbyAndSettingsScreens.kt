@@ -317,7 +317,7 @@ fun LobbySetupScreen(
                     GameplayLocalization.app("waitingForHostToStart", uiLoc)
                 },
                 enabled = canStartTable,
-                problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking }?.message, mixedStartError),
+                problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking }?.message, mixedStartError?.let { GameplayLocalization.status(it, uiLoc) }),
                 onStart = {
                     if (!canStartTable) return@LobbyStartBar
                     val usedBotNames = mutableSetOf<String>()
@@ -646,7 +646,7 @@ fun LobbySetupScreen(
                                     }
                                 }
                                 Text(
-                                    text = roomState.statusMessage,
+                                    text = GameplayLocalization.status(roomState.statusMessage, uiLoc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -765,7 +765,7 @@ fun LobbySetupScreen(
                                     }
                                     if (usbDirectStatus.isNotBlank() && selectedPlayMode == PlayMode.USB_DIRECT_P2P) {
                                         Text(
-                                            text = usbDirectStatus,
+                                            text = GameplayLocalization.status(usbDirectStatus, uiLoc),
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary

@@ -1,5 +1,7 @@
 package com.cardgames.app.network
 
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.model.Seat
@@ -344,7 +346,7 @@ class LocalWebHostServer(
 
                 when {
                     method == "GET" && (path == "/" || path == "/index.html") -> {
-                        writeResponse(out, 200, "OK", "text/html; charset=utf-8", indexHtmlProvider())
+                        writeResponse(out, 200, "OK", "text/html; charset=utf-8", withHostTexts(indexHtmlProvider()))
                     }
                     method == "GET" && path == "/api/health" -> {
                         writeJson(out, 200, JSONObject().put("ok", true).put("version", bridge.currentStateVersion()))
@@ -617,7 +619,7 @@ class LocalWebHostServer(
             .put(
                 "lobby",
                 JSONObject()
-                    .put("hostDisplayName", if (revealLobbyNames) lobby.hostDisplayName else "Table Host")
+                    .put("hostDisplayName", if (revealLobbyNames) lobby.hostDisplayName else inHostLanguage("Table Host"))
                     .put("gameTitle", lobby.gameTitle)
                     .put("presetId", lobby.presetId)
                     .put("fairPlayLabel", lobby.fairPlayLabel)
@@ -628,7 +630,8 @@ class LocalWebHostServer(
                             put(
                                 JSONObject()
                                     .put("seatIndex", s.seatIndex)
-                                    .put("displayName", if (revealLobbyNames) s.displayName else "Seat ${s.seatIndex + 1}")
+                                    .put("displayName", if (revealLobbyNames && (s.isAi || s.peerId.isNotBlank())) s.displayName
+                                        else inHostLanguage(if (revealLobbyNames) s.displayName else "Seat ${s.seatIndex + 1}"))
                                     .put("isAi", s.isAi)
                                     .put("occupied", s.isAi || s.peerId.isNotBlank())
                             )
@@ -656,7 +659,7 @@ class LocalWebHostServer(
                     .put("pickSizes", JSONArray(if (seatInfo != null) tableSnap.cardPick.sizes.sorted() else emptyList<Int>()))
                     .put("pickOneRank", seatInfo != null && tableSnap.cardPick.oneRank)
                     .put("playActionLabel", if (revealMatchDetails) tableSnap.playActionLabel else "")
-                    .put("statusBanner", if (revealMatchDetails) tableSnap.statusBanner else "Enter table PIN to join")
+                    .put("statusBanner", if (revealMatchDetails) tableSnap.statusBanner else inHostLanguage("Enter table PIN to join"))
                     .put("dealComplete", if (revealMatchDetails) tableSnap.dealComplete else false)
                     .put("activeTrumpSuit", if (revealMatchDetails) (tableSnap.activeTrumpSuit ?: JSONObject.NULL) else JSONObject.NULL)
                     .put("currentPotChips", if (revealMatchDetails) (tableSnap.currentPotChips ?: JSONObject.NULL) else JSONObject.NULL)
@@ -744,7 +747,7 @@ class LocalWebHostServer(
                             .put("code", "")
                             .put("rank", "?")
                             .put("suit", "")
-                            .put("label", "Face-down card")
+                            .put("label", inHostLanguage("Face-down card"))
                             .put("faceDown", true)
                     )
                 } else {
@@ -812,7 +815,26 @@ class LocalWebHostServer(
         }
     }
 
+    /** A line this server or its host wrote in English, in the language the host plays in. */
+    private fun inHostLanguage(line: String): String =
+        GameplayLocalization.status(line, bridge.currentLobbySnapshot().hostLanguageCode)
+
+    /** The browser page with its own texts in the host's language, like the table it shows. */
+    private fun withHostTexts(page: ByteArray): ByteArray {
+        val html = String(page, StandardCharsets.UTF_8)
+        if (!html.contains(PAGE_TEXTS_SLOT)) return page
+        val language = CatalogLocalizationRegistry.resolveEffectiveLocale(bridge.currentLobbySnapshot().hostLanguageCode)
+        val texts = JSONObject()
+        for (key in GameplayLocalization.loadedSections("en")["hostPage"].orEmpty().keys) {
+            texts.put(key, GameplayLocalization.text("hostPage", key, language.code))
+        }
+        texts.put("lang", language.bcp47Tag).put("dir", if (language.isRtl) "rtl" else "ltr")
+        // "<" can't end the page's script when it is escaped.
+        return html.replace(PAGE_TEXTS_SLOT, texts.toString().replace("<", "\\u003c")).toByteArray(StandardCharsets.UTF_8)
+    }
+
     private fun writeJson(out: java.io.OutputStream, status: Int, obj: JSONObject, headOnly: Boolean = false) {
+        if (obj.has("error")) obj.put("error", inHostLanguage(obj.getString("error")))
         val bytes = obj.toString().toByteArray(StandardCharsets.UTF_8)
         val reason = when (status) {
             200 -> "OK"
@@ -904,6 +926,8 @@ class LocalWebHostServer(
     companion object {
         /** Where the full browser version is served, next to the lightweight page at `/`. */
         const val PLAY_PATH = "/play/"
+        /** Where the page at `/` takes its texts from. */
+        private const val PAGE_TEXTS_SLOT = "/*TEXTS*/{}"
         private val GENERATION_PREFIX = Regex("^g([0-9]{1,9})/")
         private const val MAX_WORKER_THREADS = 32
         private const val MAX_CONCURRENT_LONG_POLLS = 20

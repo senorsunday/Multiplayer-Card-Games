@@ -128,6 +128,40 @@ object GameplayLocalization {
     fun app(key: String, localeTag: String = "en", vararg args: Any?): String =
         format("app", key, localeTag, *args)
 
+    /** Labels of the browser version's own screens. */
+    fun web(key: String, localeTag: String = "en", vararg args: Any?): String =
+        format("web", key, localeTag, *args)
+
+    /**
+     * Shows a status or error line that the code keeps in English in the app's language. The values in it
+     * (another status, a connection, "Seat 2") are translated too. Text that isn't in the catalog, such as
+     * the system's own error messages or a line that is already translated, is returned as it is.
+     */
+    fun status(line: String, localeTag: String = "en"): String {
+        if (CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code == "en") return line
+        val english = bundleFor("en").sections
+        StatusText.find(line, english["status"].orEmpty())?.let { found ->
+            val args = found.args.map { if (it is String) status(it, localeTag) else it }
+            return format("status", found.key, localeTag, *args.toTypedArray())
+        }
+        for ((section, isName) in STATUS_NAMES) {
+            val key = english[section]?.entries?.firstOrNull { isName(it.key) && it.value == line }?.key
+            if (key != null) return text(section, key, localeTag, fallback = line)
+        }
+        // "What failed: why", where the reason may be the system's own words.
+        val colon = line.indexOf(": ")
+        if (colon <= 0) return line
+        val action = line.substring(0, colon)
+        val translated = status(action, localeTag)
+        return if (translated == action) line else "$translated: ${status(line.substring(colon + 2), localeTag)}"
+    }
+
+    /** Names that status lines are filled in with, by the section and keys that translate them. */
+    private val STATUS_NAMES: List<Pair<String, (String) -> Boolean>> = listOf(
+        "app" to { it.startsWith("connection_") },
+        "fairPlay" to { it.endsWith("_badge") }
+    )
+
     fun settings(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("settings", key, localeTag) else format("settings", key, localeTag, *args)
 
@@ -165,9 +199,9 @@ object GameplayLocalization {
             rawStatus == "Ready" -> ui("statusReady", localeTag)
             rawStatus.endsWith(" open") -> {
                 val count = rawStatus.removeSuffix(" open").trim().toIntOrNull()
-                if (count != null) ui("statusOpenRoomsFormat", localeTag, count) else rawStatus
+                if (count != null) ui("statusOpenRoomsFormat", localeTag, count) else status(rawStatus, localeTag)
             }
-            else -> rawStatus
+            else -> status(rawStatus, localeTag)
         }
     }
 

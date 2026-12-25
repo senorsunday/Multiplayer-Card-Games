@@ -128,4 +128,38 @@ class GameplayLocalizationTest {
         val json = CatalogLocalizationRegistry.exportBundleToJson(bundle)
         assertEquals(bundle, CatalogLocalizationRegistry.parseBundleJson(json, "en"))
     }
+
+    /** Every line must be recognised as its own message, not as a looser one that also fits. */
+    @Test
+    fun everyStatusLineIsRecognisedInEveryLanguage() {
+        val english = GameplayLocalization.loadedSections("en").getValue("status")
+        val placeholder = Regex("%[sd]")
+        for ((key, text) in english) {
+            val args: List<Any> = placeholder.findAll(text).mapIndexed { i, m -> if (m.value == "%d") (7 + i) as Any else "Zed$i" }.toList()
+            var next = 0
+            val line = placeholder.replace(text) { args[next++].toString() }
+            for (lang in locales) {
+                val expected = if (lang == "en") line else GameplayLocalization.format("status", key, lang, *args.toTypedArray())
+                assertEquals("$lang $key", expected, GameplayLocalization.status(line, lang))
+            }
+        }
+    }
+
+    @Test
+    fun valuesInsideAStatusLineAreTranslatedToo() {
+        fun es(line: String) = GameplayLocalization.status(line, "es")
+        fun text(key: String, vararg args: Any?) = GameplayLocalization.format("status", key, "es", *args)
+        fun keyOf(line: String) = GameplayLocalization.loadedSections("en").getValue("status").entries.first { it.value == line }.key
+
+        val reason = text(keyOf("USB access was denied, so the other phone can't connect. Allow USB access and try again."))
+        assertEquals(
+            text(keyOf("Couldn't start: %s"), reason),
+            es("Couldn't start: USB access was denied, so the other phone can't connect. Allow USB access and try again.")
+        )
+        val sameWifi = GameplayLocalization.app("connection_SAME_WIFI", "es")
+        assertTrue(es("Ana now plays over Same Wi-Fi (LAN). Their Seat waits for them to join, or you can let an AI hold it.").contains(sameWifi))
+        // What failed is translated even when the reason is the system's own words.
+        assertEquals(text(keyOf("Could not save your name")) + ": ENOSPC", es("Could not save your name: ENOSPC"))
+        for (line in listOf("", "ENOSPC: disk full", "Sala lista", "Ana: hola")) assertEquals(line, es(line))
+    }
 }

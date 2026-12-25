@@ -133,7 +133,7 @@ fun NfcJoinDialog(
                             },
                             onError = { err ->
                                 if (sessionActive) {
-                                    statusText = err
+                                    statusText = GameplayLocalization.status(err, uiLoc)
                                     isError = true
                                 }
                             }
@@ -157,7 +157,7 @@ fun NfcJoinDialog(
                             },
                             onError = { err ->
                                 if (sessionActive) {
-                                    statusText = err
+                                    statusText = GameplayLocalization.status(err, uiLoc)
                                     isError = true
                                 }
                             }
@@ -574,7 +574,7 @@ private fun AcousticSignalPanel(status: com.cardgames.app.network.UltrasonicTran
                 modifier = Modifier.fillMaxWidth()
             )
             status.lastError?.let { err ->
-                Text(err, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(GameplayLocalization.status(err, uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
     }

@@ -40,6 +40,7 @@ import com.cardgames.app.ui.PlayHomeScreen
 import com.cardgames.app.ui.TutorialWalkthroughScreen
 import com.cardgames.app.ui.theme.CardGamesTheme
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.GlossaryCategory
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.families.DefaultFamilyRegistry
@@ -378,18 +379,20 @@ class WebAppState {
 val WebScreen.isTab: Boolean
     get() = this == WebScreen.Home || this == WebScreen.Browse || this == WebScreen.About || (this is WebScreen.Join && roomCode == null && rtcOffer == null)
 
+private fun localName(preset: PresetMetadata, uiLoc: String): String =
+    CatalogLocalizationRegistry.resolvePreset(preset.id, uiLoc)?.displayName ?: preset.displayName
+
 /** Text for the browser tab, so the window list and screen readers say where the player is. */
-fun WebScreen.pageTitle(): String? = when (this) {
+fun WebScreen.pageTitle(uiLoc: String): String? = when (this) {
     WebScreen.Home -> null
-    WebScreen.Browse -> "Browse games"
-    WebScreen.Glossary -> "Glossary"
-    is WebScreen.GlossaryEntry -> "Glossary"
-    is WebScreen.Tutorial -> "${preset.displayName} tutorial"
-    is WebScreen.Lobby -> "${preset.displayName} lobby"
-    is WebScreen.Join -> "Join a table"
-    is WebScreen.Table -> "At the table"
-    is WebScreen.Party, is WebScreen.Tv -> com.cardgames.core.catalog.GameplayLocalization.party("title")
-    WebScreen.About -> "Settings"
+    WebScreen.Browse -> GameplayLocalization.web("browseGames", uiLoc)
+    WebScreen.Glossary, is WebScreen.GlossaryEntry -> AppStringsCatalog.forLocale(uiLoc).glossary
+    is WebScreen.Tutorial -> GameplayLocalization.web("tutorialFormat", uiLoc, localName(preset, uiLoc))
+    is WebScreen.Lobby -> GameplayLocalization.web("lobbyFormat", uiLoc, localName(preset, uiLoc))
+    is WebScreen.Join -> GameplayLocalization.web("joinATable", uiLoc)
+    is WebScreen.Table -> GameplayLocalization.web("atTheTable", uiLoc)
+    is WebScreen.Party, is WebScreen.Tv -> com.cardgames.core.catalog.GameplayLocalization.party("title", uiLoc)
+    WebScreen.About -> GameplayLocalization.web("settings", uiLoc)
 }
 
 @androidx.compose.runtime.Composable
@@ -412,7 +415,7 @@ fun WebApp() {
     var fold by remember { mutableStateOf(Browser.foldInfo()) }
     LaunchedEffect(Unit) { Browser.onLayoutChange { fold = Browser.foldInfo() } }
     LaunchedEffect(app.screen, locale.code) {
-        Browser.setDocumentTitle(app.screen.pageTitle())
+        Browser.setDocumentTitle(app.screen.pageTitle(locale.code))
         Browser.setDocumentLanguage(locale.code, locale.isRtl)
     }
     val strings = remember(locale.code, catalogReady) { AppStringsCatalog.forLocale(locale.code) }
@@ -553,16 +556,16 @@ fun WebApp() {
                             AlertDialog(
                                 onDismissRequest = { app.notice = null },
                                 confirmButton = { TextButton(onClick = { app.notice = null }) { Text("OK") } },
-                                text = { SelectableText { Text(msg) } }
+                                text = { SelectableText { Text(GameplayLocalization.status(msg, locale.code)) } }
                             )
                         }
                         if (app.confirmLeaveTable) {
                             AlertDialog(
                                 onDismissRequest = { app.stayAtTable() },
-                                title = { Text("Leave this table?") },
-                                text = { SelectableText { Text(app.tableOnScreen?.leavingMeans().orEmpty()) } },
-                                confirmButton = { TextButton(onClick = { app.leaveTable() }) { Text("Leave table") } },
-                                dismissButton = { TextButton(onClick = { app.stayAtTable() }) { Text("Stay") } }
+                                title = { Text(GameplayLocalization.web("leaveThisTable", locale.code)) },
+                                text = { SelectableText { Text(GameplayLocalization.status(app.tableOnScreen?.leavingMeans().orEmpty(), locale.code)) } },
+                                confirmButton = { TextButton(onClick = { app.leaveTable() }) { Text(GameplayLocalization.app("leaveTable", locale.code)) } },
+                                dismissButton = { TextButton(onClick = { app.stayAtTable() }) { Text(GameplayLocalization.ui("stayAtTable", locale.code)) } }
                             )
                         }
                         if (showLanguagePicker) {

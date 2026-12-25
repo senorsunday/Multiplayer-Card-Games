@@ -162,6 +162,58 @@ class AppLocalizationAuditTest {
         assertEquals("Unused labels", emptySet<String>(), labels - quoted - composed.toSet())
     }
 
+    private fun sources(vararg dirs: String): String = dirs.joinToString("\n") { dir ->
+        listOf(File("../$dir"), File(dir)).first { it.isDirectory }.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .joinToString("\n") { it.readText(Charsets.UTF_8) }
+    }
+
+    @Test
+    fun webLabelsUsedInTheBrowserVersionAndInTheCatalogAreTheSame() {
+        val source = sources("web/src/wasmJsMain/kotlin")
+        for (section in listOf("web", "app", "ui", "party")) {
+            val labels = GameplayLocalization.loadedSections("en").getValue(section).keys
+            val quoted = Regex("GameplayLocalization\\.$section\\(\\s*\"([A-Za-z0-9_]+)\"").findAll(source).map { it.groupValues[1] }.toSet()
+            assertEquals("Labels missing from section $section", emptySet<String>(), quoted - labels)
+            if (section == "web") assertEquals("Unused labels", emptySet<String>(), labels - quoted)
+        }
+    }
+
+    @Test
+    fun hostPageTextsAreTheOnesInTheCatalog() {
+        val page = listOf(File("src/main/assets/web/index.html"), File("app/src/main/assets/web/index.html")).first { it.isFile }.readText(Charsets.UTF_8)
+        val used = (Regex("data-(?:text|placeholder)=\"(\\w+)\"").findAll(page) + Regex("\\bt\\('(\\w+)'").findAll(page)).map { it.groupValues[1] }.toSet()
+        assertEquals(GameplayLocalization.loadedSections("en").getValue("hostPage").keys, used)
+        assertTrue("The host fills its texts in here", page.contains("/*TEXTS*/{}"))
+    }
+
+    /** Status lines are translated by their English wording, so changing one in the code must change the catalog too. */
+    @Test
+    fun statusLinesInTheCodeAndInTheCatalogAreTheSame() {
+        val source = sources("app/src/main/kotlin", "web/src/wasmJsMain/kotlin", "core/src/commonMain/kotlin/com/cardgames/core/multiplayer")
+            .replace(Regex("\"\\s*\\+\\s*\""), "") // a line split over several strings
+            .replace("\\\"", "\"")
+        val lines = GameplayLocalization.loadedSections("en").getValue("status").values
+        // Sent by the signaling server, or put together from two parts.
+        val elsewhere = listOf(
+            "room full (max", "rate limit exceeded", "host transfer refused:", "peerId already active in room",
+            "No Bluetooth table with code", "Could not erase your profile and records"
+        )
+        val stale = lines.filter { line ->
+            elsewhere.none { line.startsWith(it) } && line.split("%s", "%d").any { it.isNotBlank() && !source.contains(it) }
+        }
+        assertEquals("Lines the code no longer writes", emptyList<String>(), stale)
+
+        val shown = Regex(
+            "(?:\\b(?:onError|onStatus|onRegistrationError|onHandshakeFailed|onCameraError|reportError|reportStorageFailure|reject|rejectImport|fail)\\(\\s*|" +
+                "\\b(?:pendingInviteNotice|statusMessage|usbDirectStatus|joinNotice|turnReplyNotice|relayError|banner|notice|status|lastError|storageNotice) = )" +
+                "\"([^\"$\\\\]*[a-z] [^\"$\\\\]*)\""
+        ).findAll(source).map { it.groupValues[1] }.toSet()
+        assertTrue("The scan should find the lines it checks", shown.size > 60)
+        val untranslated = shown.filter { GameplayLocalization.status(it, "de") == it }
+        assertEquals("Lines missing from the catalog's status section", emptyList<String>(), untranslated)
+    }
+
     @Test
     fun appViewModelSyncsEffectiveLocaleIntoControllerAndLocalizesJoinErrors() {
         val tmpDir = Files.createTempDirectory("mcg_app_loc_vm_test").toFile()

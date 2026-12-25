@@ -205,7 +205,7 @@ fun LobbiesScreen(
                     if (!roomState.isActive && roomError != null) {
                         item(key = "room-error") {
                             Text(
-                                text = roomError,
+                                text = GameplayLocalization.status(roomError, activeLocale.code),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -310,7 +310,7 @@ fun LobbiesScreen(
                 if (!roomState.isActive && roomError != null) {
                     item(key = "room-error") {
                         Text(
-                            text = roomError,
+                            text = GameplayLocalization.status(roomError, activeLocale.code),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -428,7 +428,7 @@ private fun ActiveRoomBannerCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = roomState.statusMessage,
+                    text = GameplayLocalization.status(roomState.statusMessage, activeLocale.code),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -563,7 +563,7 @@ private fun InlineJoinByCodeCard(
                     supportingText = if (isJoining) {
                         { Text(GameplayLocalization.party("connecting", activeLocale.code)) }
                     } else if (joinError != null) {
-                        { Text(joinError) }
+                        { Text(GameplayLocalization.status(joinError, uiLoc)) }
                     } else null,
                     trailingIcon = if (joinInput.isNotEmpty()) {
                         {
@@ -894,7 +894,7 @@ private fun PermissionNoticeBanner(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = message,
+                text = GameplayLocalization.status(message, uiLoc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

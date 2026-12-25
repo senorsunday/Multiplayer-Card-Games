@@ -54,7 +54,7 @@ fun OfflineWebBuildToggle(
             }
         }
         status.error?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(text = GameplayLocalization.status(it, uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         val base = webHostUrl.substringBefore('?').trimEnd('/')
         if (base.isNotBlank()) {

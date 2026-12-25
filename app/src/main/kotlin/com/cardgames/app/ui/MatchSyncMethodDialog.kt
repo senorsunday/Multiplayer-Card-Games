@@ -225,7 +225,7 @@ fun MatchSyncMethodDialog(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                                (permissionMessage ?: joinErrorMessage)?.let { msg ->
+                                (permissionMessage ?: joinErrorMessage?.let { GameplayLocalization.status(it, uiLoc) })?.let { msg ->
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = RoundedCornerShape(10.dp),
@@ -303,7 +303,7 @@ fun MatchSyncMethodDialog(
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
                     ) { Text(GameplayLocalization.app("hostOverUsb", uiLoc)) }
                     if (uiState.usbDirectStatus.isNotBlank()) {
-                        Text(uiState.usbDirectStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        Text(GameplayLocalization.status(uiState.usbDirectStatus, uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
