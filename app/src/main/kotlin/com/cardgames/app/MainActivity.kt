@@ -270,7 +270,7 @@ class MainActivity : ComponentActivity() {
                             is AppScreen.GlossaryDetail -> viewModel.openGlossary(current.returnToLobby)
                             is AppScreen.Tutorial -> viewModel.navigateHome()
                             is AppScreen.Lobby -> viewModel.navigateHome()
-                            is AppScreen.ActiveTable -> viewModel.pauseAndExitTable()
+                            is AppScreen.ActiveTable -> viewModel.requestLeaveTable()
                         }
                     }
 
@@ -537,7 +537,7 @@ class MainActivity : ComponentActivity() {
 
                             is AppScreen.ActiveTable -> {
                                 BackHandler {
-                                    viewModel.pauseAndExitTable()
+                                    viewModel.requestLeaveTable()
                                 }
                                 val controller = current.controller
                                 // The tutorial opens over the table so the match (and any live sync) keeps
@@ -727,7 +727,7 @@ class MainActivity : ComponentActivity() {
                                     onDismissValidation = { viewModel.clearTableValidationMessage() },
                                     onExplainIllegalCard = { msg -> viewModel.showTableValidationMessage(msg) },
                                     customTitle = state.customGameNames[controller.preset.id],
-                                    onPauseAndExit = { viewModel.pauseAndExitTable() },
+                                    onPauseAndExit = { viewModel.requestLeaveTable() },
                                     turnSecondsRemaining = turnSecondsRemaining,
                                     turnTimerTotalSeconds = if (timerConfig.enabled) timerConfig.secondsPerTurn else null,
                                     onToggleAfkBot = if (!isSpectator) {
@@ -835,6 +835,23 @@ class MainActivity : ComponentActivity() {
                                 TextButton(onClick = { showSwitchGamePicker = false }) { Text(appStrings.cancel) }
                             }
                         )
+                    }
+
+                    state.leavePrompt?.let { prompt ->
+                        // The table can move on (say, to the lobby) while the question is up; then it's moot.
+                        if ((state.screen as? AppScreen.ActiveTable)?.controller?.matchId == prompt.matchId) {
+                            LeaveTableDialog(
+                                prompt = prompt,
+                                localeTag = effectiveLocale.code,
+                                hostTransferTargets = remember(state.roomState) { viewModel.hostTransferTargets() },
+                                onTransferHost = { peerId ->
+                                    viewModel.dismissLeavePrompt()
+                                    viewModel.transferHost(peerId)
+                                },
+                                onLeave = { viewModel.confirmLeaveTable() },
+                                onStay = { viewModel.dismissLeavePrompt() }
+                            )
+                        }
                     }
 
                     state.pendingPauseEviction?.let {
