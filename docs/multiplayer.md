@@ -51,7 +51,7 @@ The Hub keeps the deck. Each guest receives only a view of their own Seat: their
 | Same Wi-Fi | Live | ✓ | | Everyone has the Android app |
 | Wi-Fi Browser Host | Live | ✓ | | Guests with any phone or laptop, and nothing to install |
 | Nearby | Live | ✓ | | No Wi-Fi network. Uses Bluetooth and Wi-Fi Direct. Needs Google Play services. |
-| Bluetooth | Live | ✓ | | No Wi-Fi network and no Google Play services. Needs Android 10 or newer. |
+| Bluetooth | Live | ✓ | | No Wi-Fi network and no Google Play services. Needs Android 10 or newer to host. Guests can use the Android app, or a [browser or desktop app](#bluetooth-from-a-browser-or-desktop-app). |
 | USB cable | Live | ✓ | | Two Android devices and a cable |
 | NFC tap | Turn-by-turn | ✓ | ✓ (if the browser has Web NFC) | Phones close together |
 | QR scan | Turn-by-turn | ✓ | ✓ | Any two devices with a screen and camera |
@@ -75,6 +75,27 @@ The host's Android phone serves a small web page to others on the same Wi-Fi. Gu
 The host can also offer the full browser version at `/play/` on the same address. That normally redirects to the published website. If the host turns on **Keep the full web version on this phone**, the phone downloads the site once, checks every file, and serves its own copy without internet.
 
 A page served this way uses plain HTTP, which has two effects: browsers block camera and NFC access on it, and the relay refuses room codes from it. Local play and turn codes still work.
+
+### Bluetooth from a browser or desktop app
+
+A laptop can join a Bluetooth table that an Android phone hosts:
+
+1. On the phone, host the table over **Bluetooth**.
+2. On the laptop, open **Join** and press **Find the host's phone**.
+3. Pick the phone from the list. It appears under its Bluetooth name, and there is no code to type.
+
+| Join over Bluetooth from | |
+| :--- | :--- |
+| Chrome and Edge on Windows and Mac, Chrome on Android and ChromeOS | ✓ |
+| The desktop app on Windows and Mac | ✓ |
+| Linux | Only in Chrome with its experimental web platform features turned on |
+| iPhone, iPad, Safari, Firefox | No. Use the Wi-Fi Browser Host instead. |
+
+The **Join** screen leaves the option out where the browser can't do it. Browsers also refuse Bluetooth on pages served over plain HTTP, such as the host's own `/play/` page. The desktop app starts without internet; the browser version has to be open already.
+
+If the connection drops, the browser tries the same phone a few more times. After that, pick the phone again on the **Join** screen.
+
+Browsers can only connect to Bluetooth devices, not be one, so they can't host a Bluetooth table. Some phones can't make the extra announcement that browsers look for; those tables take only guests with the Android app.
 
 ## Changing connection during a Match
 
@@ -135,7 +156,7 @@ You won't see the button when the table can't move:
 | Room code | Encrypted end to end. The relay sees who is in a room, but not the cards or moves. |
 | Direct invite | Encrypted end to end on Android; encrypted by WebRTC between browsers |
 | Nearby | Encrypted by Google's Nearby Connections, with an identity check |
-| Bluetooth | The same as Same Wi-Fi. The room code, the host's name and the game are announced unencrypted so that others can find the table |
+| Bluetooth | The same as Same Wi-Fi. The room code, the host's name, the game and the phone's Bluetooth name are announced unencrypted so that others can find the table |
 | Wi-Fi Browser Host | **Not encrypted.** Use it only on Wi-Fi you trust. |
 | USB cable | **Not encrypted**, including its manual TCP/IP option |
 | Turn codes, by any method | **Signed but not encrypted.** Anyone who gets the code can read that Player's hand. |

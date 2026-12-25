@@ -581,7 +581,10 @@
     "blindEscalationLabel": "Зростання блайндів (Покер)",
     "everyMinutesFormat": "Кожні %d хв",
     "tabletSplitMode": "Планшет 4 сторони",
-    "leaveWindowDetail": "Незавершені ігри тут не зберігаються: якщо закрити або перезавантажити вікно, ви покинете стіл."
+    "leaveWindowDetail": "Незавершені ігри тут не зберігаються: якщо закрити або перезавантажити вікно, ви покинете стіл.",
+    "phoneListTitle": "Виберіть телефон хоста",
+    "phoneListEmpty": "Шукаємо поруч телефони зі столом Bluetooth…",
+    "phoneListUnnamed": "Телефон без назви"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "Однорангова гра",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Ви у вечірці на ТБ %s",
     "youLeftRoomFormat": "Ви вийшли з кімнати %s",
     "returnToParty": "Повернутися",
-    "dismiss": "Закрити"
+    "dismiss": "Закрити",
+    "sameRoomBluetooth": "В одній кімнаті: Bluetooth",
+    "bluetoothJoinHelp": "Приєднайтеся до столу Bluetooth, який хтось поруч створив у застосунку для Android. Ні Wi-Fi, ні інтернет не потрібні.",
+    "findTheHostsPhone": "Знайти телефон хоста"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Для з'єднання «Поруч» потрібні сервіси Google Play, а на цьому пристрої їх немає. Попросіть у хоста код кімнати або запрошення через Wi-Fi.",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "Відкрито %d/%d",
     "noteMeldFormat": "Комбінація #%d",
     "noteSet": "НАБІР",
-    "noteRun": "ПОСЛІДОВНІСТЬ"
+    "noteRun": "ПОСЛІДОВНІСТЬ",
+    "chooseTheHostsPhone": "Виберіть телефон хоста зі списку…",
+    "noPhoneChosen": "Телефон не вибрано.",
+    "connectingToTheHosts": "Підключення до телефону хоста…",
+    "theHostHasNoBluetooth": "У хоста немає для вас вільного місця через Bluetooth.",
+    "lostTheBluetoothTrying": "Втрачено з'єднання Bluetooth із хостом. Відновлюємо з'єднання…",
+    "lostTheBluetoothJoin": "Втрачено з'єднання Bluetooth із хостом. Приєднайтеся знову, щоб повернутися.",
+    "theGameGoesOnBluetooth": "Гра триватиме без вас. Ваше місце зарезервовано на хвилину; щоб повернутися, знову виберіть телефон хоста."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Вебстіл",

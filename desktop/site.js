@@ -106,17 +106,33 @@ function mimeType(file) {
   return MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
 
+/** The game's own interface texts in [lang], or none. [read] returns a packaged file's text by its path. */
+function uiTexts(lang, read) {
+  try {
+    if (/^[a-z]{2,3}$/.test(lang)) return JSON.parse(read(`catalog/i18n/gameplay/${lang}.json`)).ui || {};
+  } catch {
+    // An incomplete download mustn't keep a window from opening or closing.
+  }
+  return {};
+}
+
+/** The words of the list of phones hosting a Bluetooth table, chosen as in [leaveQuestion]. */
+function phoneListTexts(lang, read) {
+  const texts = uiTexts(lang, read);
+  return {
+    title: texts.phoneListTitle || "Choose the host's phone",
+    empty: texts.phoneListEmpty || 'Looking for phones nearby that host a Bluetooth table…',
+    unnamed: texts.phoneListUnnamed || 'Phone without a name',
+    cancel: texts.cancel || 'Cancel',
+  };
+}
+
 /**
  * The words of the question asked before the window leaves a table, in the page's language [lang] (its
  * `<html lang>`). [read] returns a packaged file's text by its path. Without a translation it is English.
  */
 function leaveQuestion(lang, read) {
-  let texts = {};
-  try {
-    if (/^[a-z]{2,3}$/.test(lang)) texts = JSON.parse(read(`catalog/i18n/gameplay/${lang}.json`)).ui || {};
-  } catch {
-    // An incomplete download mustn't keep the window from closing.
-  }
+  const texts = uiTexts(lang, read);
   return {
     message: texts.leaveTableTitle || 'Leave the table?',
     detail: texts.leaveWindowDetail || "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
@@ -131,4 +147,4 @@ function isExternalUrl(address) {
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, isExternalUrl };

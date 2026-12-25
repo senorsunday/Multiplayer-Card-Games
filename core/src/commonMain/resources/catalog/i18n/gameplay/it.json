@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Aumento bui (Poker)",
     "everyMinutesFormat": "Ogni %d min",
     "tabletSplitMode": "Tablet 4 lati",
-    "leaveWindowDetail": "Qui le partite in corso non vengono salvate: se chiudi o ricarichi la finestra, lasci il tavolo."
+    "leaveWindowDetail": "Qui le partite in corso non vengono salvate: se chiudi o ricarichi la finestra, lasci il tavolo.",
+    "phoneListTitle": "Scegli il telefono dell'host",
+    "phoneListEmpty": "Ricerca dei telefoni vicini che ospitano un tavolo Bluetooth…",
+    "phoneListUnnamed": "Telefono senza nome"
   },
   "locale": "it",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Sei nella festa in TV %s",
     "youLeftRoomFormat": "Hai lasciato la stanza %s",
     "returnToParty": "Torna",
-    "dismiss": "Ignora"
+    "dismiss": "Ignora",
+    "sameRoomBluetooth": "Nella stessa stanza: Bluetooth",
+    "bluetoothJoinHelp": "Unisciti a un tavolo Bluetooth creato da qualcuno vicino a te nell'app Android. Non servono né Wi-Fi né Internet.",
+    "findTheHostsPhone": "Trova il telefono dell'host"
   },
   "status": {
     "nearbyNeedsGooglePlay": "La connessione \"Vicino\" richiede Google Play Services, che manca su questo dispositivo. Chiedi all'host un codice stanza o un invito Wi-Fi.",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "%d/%d scoperte",
     "noteMeldFormat": "Combinazione #%d",
     "noteSet": "TRIS",
-    "noteRun": "SCALA"
+    "noteRun": "SCALA",
+    "chooseTheHostsPhone": "Scegli il telefono dell'host dall'elenco…",
+    "noPhoneChosen": "Nessun telefono scelto.",
+    "connectingToTheHosts": "Connessione al telefono dell'host…",
+    "theHostHasNoBluetooth": "L'host non ha posti Bluetooth liberi per te.",
+    "lostTheBluetoothTrying": "Connessione Bluetooth con l'host persa. Tentativo di riconnessione…",
+    "lostTheBluetoothJoin": "Connessione Bluetooth con l'host persa. Unisciti di nuovo per rientrare.",
+    "theGameGoesOnBluetooth": "La partita continua senza di te. Il tuo posto resta riservato per un minuto; scegli di nuovo il telefono dell'host per rientrare."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Tavolo web",

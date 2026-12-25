@@ -17,6 +17,8 @@ npm run dist       # write the installers to desktop/dist
 
 Building the `.rpm` also needs `rpmbuild` (`sudo apt install rpm`).
 
+`phone-picker.*` is the list of phones shown when a player joins a Bluetooth table, because Electron has none of its own. Web Bluetooth is off in Chromium on Linux, so the Linux app doesn't offer it.
+
 To check that a packaged app opens the game: `node scripts/smoke-test.js <program> [screenshot.png]`.
 
 ## Publish a version

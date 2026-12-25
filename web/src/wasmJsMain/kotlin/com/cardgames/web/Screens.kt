@@ -100,6 +100,7 @@ import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.SeatConnectionPolicy
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.tutorial.TutorialSessionController
+import com.cardgames.web.net.BluetoothLink
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
 import com.cardgames.web.net.RelayLink
@@ -559,6 +560,19 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 }
             }
 
+            if (BluetoothLink.isAvailable()) {
+                SettingsGroup(GameplayLocalization.web("sameRoomBluetooth", uiLoc)) {
+                    SelectableText {
+                        Text(GameplayLocalization.web("bluetoothJoinHelp", uiLoc), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Button(onClick = {
+                        saveName()
+                        status = "Choose the host's phone from the list…"
+                        joinBluetooth(app) { status = it }
+                    }, modifier = Modifier.heightIn(min = 48.dp)) { Text(GameplayLocalization.web("findTheHostsPhone", uiLoc)) }
+                }
+            }
+
             SettingsGroup(GameplayLocalization.web("remoteBrowserDirectInvite", uiLoc)) {
                 OutlinedTextField(value = offer, onValueChange = {
                     val next = it.trim()
@@ -666,7 +680,7 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
                 // Leave the room, so a place stays free for the Player the Seat is waiting for.
                 link.close()
-                onStatus("The host has no free room-code Seat for you.")
+                onStatus(if (link is RelayLink) "The host has no free room-code Seat for you." else "The host has no free Bluetooth Seat for you.")
                 onNoSeat()
             }
             // The code was a TV's party code, not a table's.
@@ -677,6 +691,8 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
 
     override fun onStatus(link: PeerLink, status: String) {
         if (session != null || isCurrent(link)) onStatus(status)
+        // At the table the Join screen's line is out of sight.
+        if (link is BluetoothLink) session?.showWhileAway(status)
     }
 }
 
@@ -731,6 +747,14 @@ private fun joinRtc(app: WebAppState, offer: String, onAnswer: (String?) -> Unit
         if (wiring.isCurrent(answeredLink)) onAnswer(answer)
     }
     app.replacePendingGuestLink(link)
+}
+
+/** Joins an Android host's Bluetooth table. Call it straight from a click: browsers show their device list only then. */
+private fun joinBluetooth(app: WebAppState, onStatus: (String) -> Unit) {
+    val wiring = GuestWiring(app, onNoSeat = {}, onStatus)
+    val link = BluetoothLink(app.profile, wiring)
+    app.replacePendingGuestLink(link)
+    link.pickHostAndJoin()
 }
 
 @Composable

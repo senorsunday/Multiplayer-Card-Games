@@ -1056,16 +1056,23 @@ class GuestSession(
     fun onDisconnected() {
         if (released) return
         connected = false
-        banner = "Lost the connection to the host. Your Seat is held for a minute; rejoin with the same invite."
+        banner = link.lostNotice
         changed()
     }
 
-    /** The room this table is in, or null for a direct invite, which can't be used twice. */
+    /** Says how it's going while the host can't be reached. */
+    fun showWhileAway(status: String) {
+        if (connected || released) return
+        banner = status
+        changed()
+    }
+
+    /** The room this table is in, or null without one: a direct invite or a Bluetooth table. */
     val roomCode: String? get() = (link as? RelayLink)?.roomCode?.takeIf { it.isNotBlank() }
 
     override fun leavingMeans(): String = roomCode?.let {
         "The game goes on without you. Your Seat is held for a minute, and room code $it brings you back."
-    } ?: "The game goes on without you. You'd need a new invite from the host to come back."
+    } ?: link.leavingNotice
 
     override fun close() = link.close()
 }

@@ -100,6 +100,69 @@
     close(id) { const ws = sockets.get(id); if (ws) ws.close(1000, 'closed'); sockets.delete(id); }
   };
 
+  // Bluetooth tables on Android hosts. Browsers can only connect out, to a phone the player picks from the
+  // browser's own list, and only after a click. Bytes cross to Kotlin/Wasm as Base64.
+  const phones = new Map();
+  window.mcgBluetooth = {
+    available() { return !!(window.isSecureContext && navigator.bluetooth && navigator.bluetooth.requestDevice); },
+    // cb(id, reason): an empty id means no phone was picked, and why: 'off', 'cancelled' or the browser's own words.
+    pick(service, cb) {
+      const bluetooth = navigator.bluetooth;
+      // Asked first and not waited for: waiting could use up the click that requestDevice needs.
+      const on = bluetooth.getAvailability ? bluetooth.getAvailability().catch(() => true) : Promise.resolve(true);
+      bluetooth.requestDevice({ filters: [{ services: [service] }] }).then(device => {
+        const id = 'b' + (nextId++);
+        phones.set(id, { device: device, end: null, toHost: null });
+        cb(id, '');
+      }).catch(e => on.then(isOn => cb('', !isOn ? 'off' : e && e.name === 'NotFoundError' ? 'cancelled' : String((e && e.message) || e))));
+    },
+    // One connection. onClose runs once, however it ends, unless disconnect() ended it.
+    connect(id, service, toHostId, toGuestId, onOpen, onPacket, onClose) {
+      const phone = phones.get(id);
+      if (!phone) { setTimeout(onClose, 0); return; }
+      const device = phone.device;
+      const listeners = new AbortController();
+      let ended = false;
+      const end = (report) => {
+        if (ended) return;
+        ended = true;
+        clearTimeout(timer);
+        listeners.abort();
+        if (phone.end === end) { phone.end = null; phone.toHost = null; }
+        try { device.gatt.disconnect(); } catch (e) {}
+        if (report) onClose();
+      };
+      phone.end = end;
+      const timer = setTimeout(() => end(true), 20000);
+      const live = (value) => { if (ended) throw new Error('ended'); return value; };
+      device.addEventListener('gattserverdisconnected', () => end(true), { signal: listeners.signal });
+      (async () => {
+        const server = live(await device.gatt.connect());
+        const table = live(await server.getPrimaryService(service));
+        const toHost = live(await table.getCharacteristic(toHostId));
+        const toGuest = live(await table.getCharacteristic(toGuestId));
+        toGuest.addEventListener('characteristicvaluechanged', () => {
+          const v = toGuest.value;
+          if (!ended && v) onPacket(bytesToB64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)));
+        }, { signal: listeners.signal });
+        live(await toGuest.startNotifications());
+        const size = live(await toHost.readValue());
+        clearTimeout(timer);
+        phone.toHost = toHost;
+        onOpen(size.byteLength >= 2 ? size.getUint16(0) : 0);
+      })().catch(() => end(true));
+    },
+    // Waits for the phone to confirm the packet, so the next one can't overtake it.
+    write(id, b64, cb) {
+      const phone = phones.get(id);
+      if (!phone || !phone.toHost) { cb(false); return; }
+      phone.toHost.writeValueWithResponse(b64ToBytes(b64)).then(() => cb(true)).catch(() => cb(false));
+    },
+    // drop() reports the end to onClose; disconnect() is the player leaving, so it doesn't.
+    drop(id) { const phone = phones.get(id); if (phone && phone.end) phone.end(true); },
+    disconnect(id) { const phone = phones.get(id); if (phone && phone.end) phone.end(false); phones.delete(id); }
+  };
+
   // WebRTC data channels for browser-to-browser direct invites (no server).
   // Offers and answers carry the full SDP after ICE gathering, so one copy-paste each way is enough.
   const peers = new Map();

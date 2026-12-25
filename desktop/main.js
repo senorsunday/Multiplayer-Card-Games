@@ -4,14 +4,15 @@ const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron')
 const { readFileSync } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, isExternalUrl } = require('./site');
+const { phonePicker } = require('./phone-picker');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
   ? path.join(__dirname, 'site')
   : path.join(__dirname, '..', 'web', 'build', 'dist', 'wasmJs', 'productionExecutable');
 
-// Microphone and camera are for joining by sound and by QR code.
+// Microphone and camera are for joining by sound and by QR code. Bluetooth asks through the list of phones instead.
 const ALLOWED_PERMISSIONS = new Set(['media', 'clipboard-sanitized-write', 'fullscreen']);
 
 // The game draws with WebGL. Computers without a usable graphics driver draw it in software instead,
@@ -33,6 +34,46 @@ async function serveSite(request) {
 
 function openExternal(address) {
   if (isExternalUrl(address)) shell.openExternal(address);
+}
+
+/** The window for [phonePicker]. */
+function openPhoneList(language, onPick) {
+  const texts = { lang: language, ...phoneListTexts(language, readSiteText) };
+  const list = new BrowserWindow({
+    parent: mainWindow,
+    modal: true,
+    width: 440,
+    height: 420,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    show: false,
+    backgroundColor: '#0f3d2e',
+    title: texts.title,
+    webPreferences: {
+      preload: path.join(__dirname, 'phone-picker-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  list.removeMenu();
+  let phones = [];
+  let loaded = false;
+  const send = () => { if (loaded && !list.isDestroyed()) list.webContents.send('phones', texts, phones); };
+  list.webContents.ipc.on('pick', (_event, id) => onPick(String(id)));
+  list.on('closed', () => onPick(''));
+  list.webContents.once('did-finish-load', () => { loaded = true; send(); });
+  list.once('ready-to-show', () => list.show());
+  list.loadFile(path.join(__dirname, 'phone-picker.html'));
+  return {
+    show(found) { phones = found; send(); },
+    close() { if (!list.isDestroyed()) list.destroy(); },
+  };
+}
+
+function readSiteText(file) {
+  return readFileSync(path.join(SITE_ROOT, file), 'utf8');
 }
 
 function createWindow() {
@@ -64,7 +105,7 @@ function createWindow() {
   // refuse without a word, so ask here instead.
   page.on('will-prevent-unload', (event) => {
     // The window waits for this answer, so the text is read at once.
-    const question = leaveQuestion(pageLanguage, (file) => readFileSync(path.join(SITE_ROOT, file), 'utf8'));
+    const question = leaveQuestion(pageLanguage, readSiteText);
     const choice = dialog.showMessageBoxSync(mainWindow, {
       type: 'question',
       message: question.message,
@@ -76,6 +117,7 @@ function createWindow() {
     // Preventing this event means going ahead with closing or reloading.
     if (choice === 0) event.preventDefault();
   });
+  page.on('select-bluetooth-device', phonePicker((onPick) => openPhoneList(pageLanguage, onPick)));
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.loadURL(SITE_URL);
 }

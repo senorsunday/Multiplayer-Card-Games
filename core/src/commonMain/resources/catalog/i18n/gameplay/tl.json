@@ -581,7 +581,10 @@
     "blindEscalationLabel": "Pagtaas ng Blind (Poker)",
     "everyMinutesFormat": "Tuwing %dm",
     "tabletSplitMode": "4-Side Tablet",
-    "leaveWindowDetail": "Hindi nase-save dito ang mga larong hindi pa tapos, kaya aalis ka sa mesa kapag isinara o ni-reload mo ang window."
+    "leaveWindowDetail": "Hindi nase-save dito ang mga larong hindi pa tapos, kaya aalis ka sa mesa kapag isinara o ni-reload mo ang window.",
+    "phoneListTitle": "Piliin ang telepono ng host",
+    "phoneListEmpty": "Naghahanap ng mga teleponong malapit na may Bluetooth na mesa…",
+    "phoneListUnnamed": "Teleponong walang pangalan"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "Peer-to-Peer na Mesa",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Nasa TV party %s ka",
     "youLeftRoomFormat": "Umalis ka sa room %s",
     "returnToParty": "Bumalik",
-    "dismiss": "Isara"
+    "dismiss": "Isara",
+    "sameRoomBluetooth": "Sa iisang silid: Bluetooth",
+    "bluetoothJoinHelp": "Sumali sa Bluetooth na mesa na hino-host ng taong malapit sa iyo sa Android app. Hindi kailangan ng Wi-Fi o internet.",
+    "findTheHostsPhone": "Hanapin ang telepono ng host"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Kailangan ng Google Play services para maglaro sa malapit, at wala nito ang device na ito. Humingi sa host ng room code o imbitasyon sa Wi-Fi.",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "%d/%d ang nakabukas",
     "noteMeldFormat": "Meld #%d",
     "noteSet": "SET",
-    "noteRun": "RUN"
+    "noteRun": "RUN",
+    "chooseTheHostsPhone": "Piliin ang telepono ng host sa listahan…",
+    "noPhoneChosen": "Walang napiling telepono.",
+    "connectingToTheHosts": "Kumokonekta sa telepono ng host…",
+    "theHostHasNoBluetooth": "Walang bakanteng upuan sa Bluetooth ang host para sa iyo.",
+    "lostTheBluetoothTrying": "Naputol ang koneksyon ng Bluetooth sa host. Sinusubukang kumonekta ulit…",
+    "lostTheBluetoothJoin": "Naputol ang koneksyon ng Bluetooth sa host. Sumali ulit para makabalik.",
+    "theGameGoesOnBluetooth": "Tuloy ang laro kahit wala ka. Isang minutong nakareserba ang upuan mo; piliin ulit ang telepono ng host para makabalik."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa sa web",
