@@ -41,6 +41,7 @@ import com.cardgames.app.ui.theme.LocalReduceMotion
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.families.TrickTakingEngine
+import com.cardgames.core.games.TableGame
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 
@@ -513,7 +514,7 @@ fun ProceduralCardView(
     learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
     selected: Boolean = false,
     highlightedLegal: Boolean = true,
-    faceDown: Boolean = false,
+    faceDown: Boolean = TableGame.isFaceDown(card),
     width: Dp = LocalCardSize.current.width,
     height: Dp = LocalCardSize.current.height,
     onClick: (() -> Unit)? = null,

@@ -240,11 +240,12 @@ class CoreFamiliesReviewRegressionTest {
     }
 
     @Test
-    fun inspectorUsesTheThirtyOneScorerForWhiskyPoker() {
+    fun inspectorReadsWhiskyPokerHandsAsPokerHands() {
         val preset = registry.getPreset("whisky-poker")!!
         val hand = listOf(card("HEARTS", 14), card("HEARTS", 13), card("HEARTS", 10), card("CLUBS", 2), card("CLUBS", 3))
         val inspection = ScoringHandInspector.inspect("Hand", hand, preset = preset, ruleset = preset.defaultRuleset)
-        assertTrue(inspection.entries.any { it.title.startsWith("Thirty-One Hand Score") })
+        assertTrue(inspection.entries.any { it.title.startsWith("Best Poker Hand") })
+        assertTrue(inspection.entries.none { it.title.startsWith("Thirty-One") })
     }
 
     @Test

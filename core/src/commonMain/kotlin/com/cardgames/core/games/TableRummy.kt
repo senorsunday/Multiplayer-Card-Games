@@ -78,7 +78,7 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
             return@buildList
         }
         must?.let { c ->
-            for (m in melds.meldsWith(c, h, emptyList())) add(Opt("MELD", Msg("layMeld", m), m))
+            for (m in melds.meldsWith(c, h, emptyList()).distinctBy { m -> m.map { it.id }.toSet() }) add(Opt("MELD", Msg("layMeld", m), m))
             table.forEachIndexed { i, d -> if (grow(d, c) != null) add(Opt("ADD:$i:${c.id}", Msg("addToMeld", d.meld.cards), listOf(c))) }
             if (isNotEmpty()) return@buildList
         }
@@ -97,6 +97,7 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
         return p.any { c in it } && p.sumOf { value(melds.meld(it)!!) } >= rule("openingMeldPoints", 40)
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         val base = super.match(seat, cards)
         if (!drawn || !hands[seat].containsAll(cards) || scala && !opened[seat] || must != null && must !in cards || base.any { it.id == "MELD" }) return base
@@ -238,6 +239,7 @@ class TonkGame(s: GameSetup) : RummyBase(s) {
         for (c in hands[seat]) spreads.forEachIndexed { i, x -> if (melds.extend(x.meld, c) != null) add(Opt("HIT:$i:${c.id}", Msg("hitSpread", x.meld.cards), listOf(c))) }
         hands[seat].forEach { add(discardOpt(it)) }
     }
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> = super.match(seat, cards).ifEmpty { if (drawn && cards.size >= 3 && hands[seat].containsAll(cards) && melds.meld(cards) != null) listOf(Opt("SPREAD", Msg("layMeld", cards), cards)) else emptyList() }
 
     override fun apply(seat: Int, opt: Opt) {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 44" width="138" height="44" role="img" aria-label="roses, shields, acorns, bells">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#c0392b">
+  <path d="M12 2.4C13.8 2.4 15.2 3.8 15.2 5.6C15.2 6.0 15.1 6.4 15.0 6.8C15.4 6.6 15.9 6.5 16.4 6.5C18.2 6.5 19.6 7.9 19.6 9.7C19.6 11.0 18.8 12.1 17.7 12.6C18.6 13.3 19.1 14.4 19.1 15.6C19.1 17.4 17.7 18.8 15.9 18.8C14.8 18.8 13.8 18.3 13.2 17.4C12.9 19.0 12.5 20.6 12.0 21.6C11.5 20.6 11.1 19.0 10.8 17.4C10.2 18.3 9.2 18.8 8.1 18.8C6.3 18.8 4.9 17.4 4.9 15.6C4.9 14.4 5.4 13.3 6.3 12.6C5.2 12.1 4.4 11.0 4.4 9.7C4.4 7.9 5.8 6.5 7.6 6.5C8.1 6.5 8.6 6.6 9.0 6.8C8.9 6.4 8.8 6.0 8.8 5.6C8.8 3.8 10.2 2.4 12.0 2.4ZM12.0 9.1A2.7 2.7 0 1 0 12.0 14.5A2.7 2.7 0 1 0 12.0 9.1Z" fill="currentColor"/>
+  </g>
+  <rect x="35" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(39.5 11) scale(0.92)" color="#1d5fa8">
+  <path d="M12 2.2L20.0 5.4V11.8C20.0 16.8 16.6 20.4 12.0 21.8C7.4 20.4 4.0 16.8 4.0 11.8V5.4L12 2.2ZM12 5.2L6.8 7.3V11.7C6.8 15.1 9.0 17.7 12.0 18.8C15.0 17.7 17.2 15.1 17.2 11.7V7.3L12 5.2Z" fill="currentColor"/>
+  <path d="M12 7.2L15.4 8.6V11.6C15.4 13.9 13.9 15.7 12.0 16.5C10.1 15.7 8.6 13.9 8.6 11.6V8.6L12 7.2Z" fill="currentColor" fill-opacity="0.55"/>
+  </g>
+  <rect x="69" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(73.5 11) scale(0.92)" color="#8a5a1c">
+  <path d="M11.2 2.0H12.8V4.4C16.2 4.7 18.8 6.8 19.0 9.6H5.0C5.2 6.8 7.8 4.7 11.2 4.4V2.0Z" fill="currentColor"/>
+  <path d="M6.4 11.0H17.6V13.4C17.6 17.0 15.1 19.8 12.0 21.6C8.9 19.8 6.4 17.0 6.4 13.4V11.0Z" fill="currentColor" fill-opacity="0.85"/>
+  </g>
+  <rect x="103" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(107.5 11) scale(0.92)" color="#b7791f">
+  <path d="M12 2.2A2.0 2.0 0 1 0 12 6.2A2.0 2.0 0 1 0 12 2.2Z" fill="currentColor"/>
+  <path d="M12 5.4C7.5 5.4 3.8 9.0 3.8 13.5C3.8 18.0 7.5 21.6 12.0 21.6C16.5 21.6 20.2 18.0 20.2 13.5C20.2 9.0 16.5 5.4 12.0 5.4ZM5.8 12.4H18.2V14.4H13.0V18.2A1.6 1.6 0 1 1 11.0 18.2V14.4H5.8V12.4Z" fill="currentColor"/>
+  </g>
+</svg>

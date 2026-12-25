@@ -96,6 +96,7 @@ abstract class TrickGame(s: GameSetup) : TableGame(s) {
     override fun table(viewer: Int) = trick.map { it.second }
     protected open fun trickNote(x: Int): Msg? = Msg("tricksNote", tricks[x])
     override fun rows(viewer: Int) = (0 until n).filter { inPlay(it) }.map { x -> SeatRow(x, (trick.ifEmpty { lastTrick }).filter { it.first == x }.map { it.second }, trickNote(x)) }
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedWith(compareBy({ isTrump(it) }, { suitOf(it) }, { power(it) }))
 
     // ---- AI ----

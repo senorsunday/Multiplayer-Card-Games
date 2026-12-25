@@ -226,6 +226,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
     /** Drawing goes on until something fits: always for a cover in Bridge, by house rule elsewhere. */
     private fun untilFits() = kind == MatchKind.BRIDGE && covering || rule("drawUntilPlayable", kind == MatchKind.EIGHTS || kind == MatchKind.HOLLYWOOD)
 
+    override fun picksOneRank(seat: Int) = true
     override fun match(seat: Int, cards: List<Card>) = if (cards.size > 1 && seat == turn && naming == null && !ranking && !swapping) {
         // The card that fits goes down first and the last one names what follows.
         val order = cards.firstOrNull { fits(it) }?.let { f -> listOf(f) + (cards - f) }

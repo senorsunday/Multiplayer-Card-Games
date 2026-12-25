@@ -952,7 +952,7 @@ class MainActivity : ComponentActivity() {
                                         label = { Text(GameplayLocalization.ui("roomCodeFieldLabel", loc)) },
                                         isError = state.joinError != null,
                                         supportingText = {
-                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT2 turn")
+                                            Text(state.joinError ?: "Room code, IP:port, MCGJ2 invite, or MCGT3 turn")
                                         },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
@@ -1233,7 +1233,7 @@ class MainActivity : ComponentActivity() {
                     if (showQrTurnScanDialog) {
                         QrScannerDialog(
                             title = "Scan Turn or Invite QR",
-                            subtitle = "Scan a turn code (`MCGT2:`) or join invite (`MCGJ2:` / `mcg://join`).",
+                            subtitle = "Scan a turn code (`MCGT3:`) or join invite (`MCGJ2:` / `mcg://join`).",
                             localeTag = effectiveLocale.code,
                             onCodeScanned = { code ->
                                 showQrTurnScanDialog = false

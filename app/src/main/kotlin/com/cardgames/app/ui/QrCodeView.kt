@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,7 +32,7 @@ import com.cardgames.core.protocol.MessageTurnCodec
  * Offline Jetpack Compose QR Code renderer supporting both compact [QrCodeMatrix] (Versions 1–6,
  * <= 134 bytes) and high-capacity [QrCodeEncoder] (Versions 1–40, up to 2953 bytes or 4296
  * alphanumeric characters) for Room Invites (`MCGJ2:`), Web Host URLs, House Rules (`MCG1:`), and
- * Turn Transfers. A turn code is drawn in its Base45 form (`MCGT2Q:`), which QR alphanumeric mode
+ * Turn Transfers. A turn code is drawn in its Base45 form (`MCGT3Q:`), which QR alphanumeric mode
  * stores more densely. Dense codes grow past [sizeDp] so each module stays at least 2dp wide.
  */
 @Composable
@@ -39,7 +40,8 @@ fun QrCodeView(
     payload: String,
     caption: String = "Scan to join",
     sizeDp: Dp = 180.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    captionStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
     val qrText = remember(payload) { MessageTurnCodec.qrPayload(payload) }
     val byteLen = remember(qrText) { qrText.encodeToByteArray().size }
@@ -139,7 +141,7 @@ fun QrCodeView(
             }
             Text(
                 text = caption,
-                style = MaterialTheme.typography.labelSmall,
+                style = captionStyle,
                 color = Color.Black,
                 textAlign = TextAlign.Center
             )
@@ -149,7 +151,7 @@ fun QrCodeView(
 
 /**
  * Reusable high-contrast QR display dialog for Join Invites (`MCGJ2:`), Web Host URLs,
- * and Turn Transfers (`MCGT2:`), with Copy Code and quick "Scan Opponent's QR" actions.
+ * and Turn Transfers (`MCGT3:`), with Copy Code and quick "Scan Opponent's QR" actions.
  */
 @Composable
 fun QrCodeDisplayDialog(

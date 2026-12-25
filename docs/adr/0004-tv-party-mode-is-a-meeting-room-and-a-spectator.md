@@ -20,3 +20,7 @@ The TV opens a small star room on the relay, the party room, and shows its code.
 - A party uses two rooms on the relay, and the TV holds a place in both.
 - Phones join in their browser, including phones with the Android app, which can't yet join a party itself.
 - Party mode needs the internet. Pass-and-Play and Local Wi-Fi tables have no room code for the TV to join.
+
+## The TV has its own table layout
+
+A TV is read from across a room, and nobody can scroll it. So the TV does not reuse the phone's table: `TvTable.kt` lays out the same `TableUiSnapshot` on a canvas 400dp high, whatever the screen's size, and fits everything on it. The smallest regular text is 16sp there, about 43 pixels at 1080p; only text that would not fit otherwise gets smaller. Cards too narrow to read are replaced by their rank and suit in large type.

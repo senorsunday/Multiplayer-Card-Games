@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.ChoiceField
-import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.UltrasonicAcousticModem
 import com.cardgames.web.net.WebAudioModem
@@ -116,7 +115,7 @@ fun SoundListen(onTurnCode: (String) -> Unit) {
                 // Answer with an ACK so an Android sender stops repeating, and open the turn now: a
                 // suspended audio output may never finish the ACK, and the turn mustn't wait on it.
                 WebAudioModem.ack(packet.packetId, band) {}
-                if (attempt == mine) onTurnCode(MessageTurnCodec.PREFIX + Base64Url.encode(packet.payload))
+                if (attempt == mine) onTurnCode(MessageTurnCodec.codeOf(packet.payload))
             }, onError = {
                 listening = false
                 status = "The microphone isn't available: $it"

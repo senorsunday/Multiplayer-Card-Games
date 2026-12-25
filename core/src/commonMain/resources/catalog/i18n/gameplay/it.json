@@ -218,6 +218,10 @@
     "verbDiscard": "Scarta",
     "verbClaim": "Dichiara",
     "verbSwap": "Scambia",
+    "verbPassOn": "Passa",
+    "verbBury": "Scarta",
+    "verbTurnUp": "Scopri",
+    "verbOffer": "Offri",
     "verbDefend": "Difendi",
     "verbAttack": "Attacca",
     "verbToCrib": "Al Crib",
@@ -260,7 +264,8 @@
     "cardCannotPlay": "Questa carta non può essere giocata ora.",
     "chooseAskTarget": "Scegli sopra a chi chiedere",
     "chooseCaptureOption": "Scegli quali carte prendere.",
-    "chooseNinetyNineValue": "Scegli un valore per questa carta."
+    "chooseNinetyNineValue": "Scegli un valore per questa carta.",
+    "useButtons": "Usa i pulsanti qui sopra"
   },
   "banners": {
     "dealPrefixFormat": "Mano #%d",
@@ -763,6 +768,32 @@
     "matchVictoryFormat": "Vittoria partita: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Vittoria partita: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "Vittoria partita: %1$s (%2$d %3$s) — Doppio Skunk (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "Mazzo vinto!",
+    "falseSlapTitle": "Battuta sbagliata!",
+    "bluffCaughtTitle": "Bluff scoperto!",
+    "claimTruthfulTitle": "Era la verità!",
+    "street2": "2ª strada",
+    "street3": "3ª strada",
+    "street4": "4ª strada",
+    "street5": "5ª strada",
+    "street6": "6ª strada",
+    "street7": "7ª strada",
+    "eliminated": "Eliminato",
+    "allIn": "All-in",
+    "studCardsFormat": "%1$d coperte • %2$d scoperte",
+    "teamFormat": "Squadra %1$s (%2$s)",
+    "communityBoard": "Carte comuni",
+    "starterCard": "Carta iniziale",
+    "cribOfFormat": "Crib di %1$s",
+    "cribOfScoreFormat": "Crib di %1$s (%2$d pt)",
+    "debtFormat": "Debito: %1$d",
+    "foldedHidden": "Ha lasciato (carte coperte)",
+    "wonUncontested": "Piatto vinto senza avversari",
+    "showPointsFormat": "Conteggio: %1$d pt",
+    "lowball": "Lowball",
+    "badugiFormat": "Badugi da %1$d carte"
   },
   "balance": {
     "axis_luck": "Fortuna",

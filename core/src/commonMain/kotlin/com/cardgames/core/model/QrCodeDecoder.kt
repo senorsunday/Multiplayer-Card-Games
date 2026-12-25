@@ -3,7 +3,7 @@ package com.cardgames.core.model
 /**
  * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code decoder for versions 1..40 at EC levels L
  * and M, in byte or alphanumeric mode ([QrCodeMatrix], [QrCodeEncoder.QrMatrix] and camera frames),
- * for offline in-app Room Invite (`mcg://join?...` / `MCGJ2:`), Turn Sync (`MCGT2:`), and House-Rule (`MCG1:`)
+ * for offline in-app Room Invite (`mcg://join?...` / `MCGJ2:`), Turn Sync (`MCGT3:`), and House-Rule (`MCG1:`)
  * camera scanning (Issue #53).
  *
  * Supports both direct matrix decoding ([decodeMatrix]) and camera luminance frame decoding ([decodeGrayscale]).

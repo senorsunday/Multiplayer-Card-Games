@@ -6,18 +6,21 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -51,10 +54,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.cardgames.app.ui.theme.keyboardFocusRing
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.InviteLinkCodec
-import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.multiplayer.TvParty
 
@@ -87,8 +92,8 @@ data class TvScreenState(
 
 /**
  * The whole TV: the party lobby between games, the table during one. It lays itself out as if the
- * screen were about 600dp high, whatever its resolution, so it reads the same from across a room on a
- * TV, a projector or a laptop plugged into one.
+ * screen were about 400dp high, whatever its resolution, so everything on it is large enough to read
+ * from across a room on a TV, a projector or a laptop plugged into one.
  *
  * @param joinUrl what the QR code opens on a phone, given the party code
  * @param siteLabel the address to type instead of scanning
@@ -108,19 +113,17 @@ fun TvScreen(
         val scale = minOf(maxHeight / TV_HEIGHT, maxWidth / TV_MIN_WIDTH).coerceAtLeast(0.4f)
         // Text size settings are for a screen at arm's length; here the scale already does that job.
         CompositionLocalProvider(LocalDensity provides Density(outer.density * scale, 1f)) {
-            ProvideWindowLayout {
-                if (state.tableCode == null) {
-                    TvLobby(state, joinUrl, siteLabel, onShowTable, onFullScreen, onExit)
-                } else {
-                    TvTable(state, skin, onExit)
-                }
+            if (state.tableCode == null) {
+                TvLobby(state, joinUrl, siteLabel, onShowTable, onFullScreen, onExit)
+            } else {
+                TvTable(state, skin, onExit)
             }
         }
     }
 }
 
-private val TV_HEIGHT = 600.dp
-private val TV_MIN_WIDTH = 860.dp
+private val TV_HEIGHT = 400.dp
+private val TV_MIN_WIDTH = 640.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -134,99 +137,101 @@ private fun TvLobby(
 ) {
     val loc = LocalAppLocale.current.code
     fun t(key: String, vararg args: Any?) = GameplayLocalization.party(key, loc, *args)
+    val colors = MaterialTheme.colorScheme
     var askCode by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 24.dp)) {
-        Text(
-            t("title"),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() }
-        )
-        Row(
-            Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(40.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                Modifier.widthIn(max = 340.dp).fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-            ) {
-                val code = state.partyCode
-                if (code == null || state.roomProblem != null) {
-                    CircularProgressIndicator()
-                    Text(t("openingRoom"), style = MaterialTheme.typography.titleMedium)
-                    state.roomProblem?.let {
-                        SelectableText {
-                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            val code = state.partyCode
+            val open = code != null && state.roomProblem == null
+            Box(Modifier.width(260.dp), contentAlignment = Alignment.Center) {
+                if (code != null && open) {
+                    QrCodeView(payload = joinUrl(code), caption = t("scanToJoin"), sizeDp = 236.dp, captionStyle = TvText.large)
                 } else {
-                    QrCodeView(payload = joinUrl(code), caption = t("scanToJoin"), sizeDp = 220.dp)
-                    SelectableText {
-                        Text(t("orOpen", ltr(siteLabel)), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        CircularProgressIndicator(Modifier.size(56.dp))
+                        Text(t("openingRoom"), style = TvText.medium, textAlign = TextAlign.Center)
+                        state.roomProblem?.let { SelectableText { Text(it, color = colors.error, style = TvText.small, textAlign = TextAlign.Center) } }
                     }
-                    Text(t("enterCode"), style = MaterialTheme.typography.bodyMedium)
-                    TvCode(code)
                 }
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
-                Text(t("playersHere"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                if (state.players.isEmpty()) {
-                    Text(t("nobodyYet"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        state.players.forEachIndexed { i, p -> PartyPlayerChip(p.name, isHost = i == 0, isAway = p.isAway) }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+                if (code != null && open) {
+                    SelectableText {
+                        Text(t("orOpen", ltr(siteLabel)) + " " + t("enterCode"), style = TvText.small, color = colors.onSurfaceVariant)
                     }
+                    TvCode(code)
+                } else {
+                    Text(t("title"), style = TvText.huge, modifier = Modifier.semantics { heading() })
                 }
                 Text(
                     state.players.firstOrNull()?.let { t("choosingFormat", it.name) } ?: t("firstIsHost"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = TvText.large,
+                    color = colors.primary,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                Text(t("tvPrivacy"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (state.players.isEmpty()) {
+                    Text(t("tvPrivacy"), style = TvText.small, color = colors.onSurfaceVariant)
+                } else {
+                    ShrinkToFit(Modifier.weight(1f, fill = false).fillMaxWidth(), Alignment.TopStart) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            state.players.forEachIndexed { i, p -> PartyPlayerChip(p.name, isHost = i == 0, isAway = p.isAway, onTv = true) }
+                        }
+                    }
+                }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { askCode = true }) { Text(t("showTable")) }
-            if (onFullScreen != null) TextButton(onClick = onFullScreen) { Text(t("fullScreen")) }
-            TextButton(onClick = onExit) { Text(t("exit")) }
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TvButton(t("showTable")) { askCode = true }
+            if (onFullScreen != null) TvButton(t("fullScreen"), onFullScreen)
+            TvButton(t("exit"), onExit)
         }
     }
 
-    if (askCode) {
-        var typed by remember { mutableStateOf("") }
-        val field = remember { FocusRequester() }
-        val submit = {
-            if (typed.length >= 4) {
-                askCode = false
-                onShowTable(typed)
-            }
-        }
-        AlertDialog(
-            onDismissRequest = { askCode = false },
-            title = { Text(t("showTable")) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(t("showTableHelp"))
+    if (askCode) TvCodeDialog(onDismiss = { askCode = false }, onShowTable = { askCode = false; onShowTable(it) })
+}
+
+@Composable
+private fun TvButton(label: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = 38.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+        Text(label, style = TvText.small, maxLines = 1)
+    }
+}
+
+@Composable
+private fun TvCodeDialog(onDismiss: () -> Unit, onShowTable: (String) -> Unit) {
+    val loc = LocalAppLocale.current.code
+    fun t(key: String) = GameplayLocalization.party(key, loc)
+    // A dialog is a window of its own, which goes back to the device's scale and needs its own focus ring.
+    val tvDensity = LocalDensity.current
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        CompositionLocalProvider(LocalDensity provides tvDensity) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.keyboardFocusRing()) {
+                var typed by remember { mutableStateOf("") }
+                val field = remember { FocusRequester() }
+                val submit = { if (typed.length >= 4) onShowTable(typed) }
+                Column(Modifier.width(460.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(t("showTable"), style = TvText.large, modifier = Modifier.semantics { heading() })
+                    Text(t("showTableHelp"), style = TvText.small)
                     // Ready to type: with a TV remote, getting to the field takes several presses.
                     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
                     OutlinedTextField(
                         value = typed,
                         onValueChange = { raw -> typed = InviteLinkCodec.roomCodeFromInput(raw) },
-                        label = { Text(t("tableCode")) },
+                        placeholder = { Text(t("tableCode"), style = TvText.large) },
+                        textStyle = TvText.huge,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { submit() }),
                         modifier = Modifier.fillMaxWidth().focusRequester(field)
                     )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+                        TextButton(onClick = onDismiss) { Text(t("cancel"), style = TvText.medium) }
+                        Button(onClick = submit, enabled = typed.length >= 4) { Text(t("show"), style = TvText.medium) }
+                    }
                 }
-            },
-            confirmButton = { Button(onClick = submit, enabled = typed.length >= 4) { Text(t("show")) } },
-            dismissButton = { TextButton(onClick = { askCode = false }) { Text(t("cancel")) } }
-        )
+            }
+        }
     }
 }
 
@@ -235,64 +240,22 @@ private fun TvTable(state: TvScreenState, skin: RegionalSuitSkin, onExit: () -> 
     val loc = LocalAppLocale.current.code
     fun t(key: String, vararg args: Any?) = GameplayLocalization.party(key, loc, *args)
     val table = state.table
-    Column(Modifier.fillMaxSize()) {
-        if (table == null) {
-            Column(
-                Modifier.weight(1f).fillMaxWidth().padding(40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
-            ) {
-                CatalogLocalizationRegistry.resolvePreset(state.presetId, loc)?.displayName?.let {
-                    Text(it, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                }
-                CircularProgressIndicator()
-                Text(t("openingTable"), style = MaterialTheme.typography.titleMedium)
-                state.tableProblem?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
-                // Without a party there is no host to bring the TV back here, so offer the way out.
-                if (state.players.isEmpty()) TextButton(onClick = onExit) { Text(t("cancel")) }
-            }
-        } else {
-            if (!state.tableConnected) {
-                Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        t("hostReconnecting"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                }
-            }
-            Box(Modifier.weight(1f)) {
-                AdaptiveTableScreen(
-                    snapshot = table,
-                    selectedCardIds = emptySet(),
-                    skin = skin,
-                    learnerOverlay = LearnerOverlayConfig(),
-                    hapticsEnabled = false,
-                    soundEnabled = false,
-                    lastCalloutBanner = null,
-                    onToggleCardSelection = {},
-                    onPlaySelected = {},
-                    onTriggerAction = {},
-                    onConfirmPrivacyHandoff = {},
-                    onCycleSkin = {},
-                    onEmitCallout = {},
-                    onPauseAndExit = {},
-                    isNetworked = true,
-                    tableOnly = true
-                )
-                // Latecomers can still join the party, and play from the next game.
-                state.partyCode?.let { code ->
-                    Text(
-                        t("joinBadgeFormat", ltr(code)),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 24.dp, vertical = 20.dp)
-                    )
-                }
-            }
-        }
+    if (table != null) {
+        // Latecomers can still join the party, and play from the next game.
+        TvTableView(table, state.tableConnected, state.partyCode?.let { t("joinBadgeFormat", ltr(it)) }, skin)
+        return
+    }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+    ) {
+        CatalogLocalizationRegistry.resolvePreset(state.presetId, loc)?.displayName?.let { Text(it, style = TvText.huge) }
+        CircularProgressIndicator(Modifier.size(56.dp))
+        Text(t("openingTable"), style = TvText.medium)
+        state.tableProblem?.let { SelectableText { Text(it, style = TvText.small, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) } }
+        // Without a party there is no host to bring the TV back here, so offer the way out.
+        if (state.players.isEmpty()) TvButton(t("cancel"), onExit)
     }
 }
 
@@ -307,8 +270,10 @@ private fun TvCode(code: String) {
                 code,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
-                fontSize = 44.sp,
+                fontSize = 68.sp,
+                lineHeight = 72.sp,
                 letterSpacing = 6.sp,
+                maxLines = 1,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -317,7 +282,7 @@ private fun TvCode(code: String) {
 
 /** One player in the party, on the TV and on the phones. */
 @Composable
-fun PartyPlayerChip(name: String, isHost: Boolean, isAway: Boolean = false) {
+fun PartyPlayerChip(name: String, isHost: Boolean, isAway: Boolean = false, onTv: Boolean = false) {
     val loc = LocalAppLocale.current.code
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -329,16 +294,16 @@ fun PartyPlayerChip(name: String, isHost: Boolean, isAway: Boolean = false) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isHost) Icon(AppIcons.EmojiEvents, contentDescription = null, modifier = Modifier.size(20.dp))
+            if (isHost) Icon(AppIcons.EmojiEvents, contentDescription = null, modifier = Modifier.size(if (onTv) 28.dp else 20.dp))
             SelectableText {
-                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+                Text(name, style = if (onTv) TvText.large else MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
             }
             val note = when {
                 isAway -> GameplayLocalization.party("away", loc)
                 isHost -> GameplayLocalization.party("host", loc)
                 else -> null
             }
-            if (note != null) Text(note, style = MaterialTheme.typography.labelMedium)
+            if (note != null) Text(note, style = if (onTv) TvText.small else MaterialTheme.typography.labelMedium)
         }
     }
 }

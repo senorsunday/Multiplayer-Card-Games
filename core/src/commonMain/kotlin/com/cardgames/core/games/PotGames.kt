@@ -340,6 +340,11 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
 
     private fun exchange(cards: List<Card>) = Opt("DRAW", Msg("exchangeCards", cards.size), cards, button = false)
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = when {
+        betting || price.isNotEmpty() || offer != null -> super.pickSizes(seat, listed)
+        beat == Beat.Draw -> (1..5).toSet()
+        else -> super.pickSizes(seat, listed) + setOfNotNull((beat as? Beat.Pass)?.count?.takeIf { passing[seat].isEmpty() })
+    }
     override fun match(seat: Int, cards: List<Card>): List<Opt> = when {
         !betting && price.isEmpty() && beat == Beat.Draw && offer == null -> if (cards.size in 1..5) listOf(exchange(cards)) else emptyList()
         // Several cards may be picked at once for a pass.

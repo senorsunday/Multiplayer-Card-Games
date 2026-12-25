@@ -218,6 +218,10 @@
     "verbDiscard": "Descartar",
     "verbClaim": "Declarar",
     "verbSwap": "Cambiar",
+    "verbPassOn": "Pasar",
+    "verbBury": "Enterrar",
+    "verbTurnUp": "Destapar",
+    "verbOffer": "Ofrecer",
     "verbDefend": "Defender",
     "verbAttack": "Atacar",
     "verbToCrib": "A la Cuna",
@@ -260,7 +264,8 @@
     "cardCannotPlay": "Esa carta no se puede jugar ahora.",
     "chooseAskTarget": "Elige arriba a quién pedir",
     "chooseCaptureOption": "Elige qué cartas capturar.",
-    "chooseNinetyNineValue": "Elige un valor para esta carta."
+    "chooseNinetyNineValue": "Elige un valor para esta carta.",
+    "useButtons": "Usa los botones de arriba"
   },
   "banners": {
     "dealPrefixFormat": "Mano #%d",
@@ -763,6 +768,32 @@
     "matchVictoryFormat": "¡Victoria de partida: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Skunk (2×)!",
     "matchVictoryDoubleSkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Doble Skunk (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "¡Montón ganado!",
+    "falseSlapTitle": "¡Palmada en falso!",
+    "bluffCaughtTitle": "¡Farol descubierto!",
+    "claimTruthfulTitle": "¡Decía la verdad!",
+    "street2": "2.ª calle",
+    "street3": "3.ª calle",
+    "street4": "4.ª calle",
+    "street5": "5.ª calle",
+    "street6": "6.ª calle",
+    "street7": "7.ª calle",
+    "eliminated": "Eliminado",
+    "allIn": "All-in",
+    "studCardsFormat": "%1$d tapadas • %2$d a la vista",
+    "teamFormat": "Equipo %1$s (%2$s)",
+    "communityBoard": "Cartas comunitarias",
+    "starterCard": "Carta inicial",
+    "cribOfFormat": "Cuna de %1$s",
+    "cribOfScoreFormat": "Cuna de %1$s (%2$d pts)",
+    "debtFormat": "Deuda: %1$d",
+    "foldedHidden": "Retirado (cartas ocultas)",
+    "wonUncontested": "Ganó el bote sin oposición",
+    "showPointsFormat": "Recuento: %1$d pts",
+    "lowball": "Lowball",
+    "badugiFormat": "Badugi de %1$d cartas"
   },
   "balance": {
     "axis_luck": "Suerte",

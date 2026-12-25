@@ -89,6 +89,9 @@ class ProtoWriter {
         out.write(bytes)
     }
 
+    /** Writes [bytes] as they are, with no tag or length. */
+    fun writeRaw(bytes: ByteArray) = out.write(bytes)
+
     fun writeMessage(fieldNumber: Int, block: ProtoWriter.() -> Unit) {
         val child = ProtoWriter()
         child.block()

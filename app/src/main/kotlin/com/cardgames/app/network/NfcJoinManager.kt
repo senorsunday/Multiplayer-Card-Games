@@ -11,6 +11,7 @@ import android.nfc.tech.IsoDep
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Build
+import com.cardgames.core.protocol.MessageTurnCodec
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 
@@ -136,7 +137,7 @@ object NfcJoinManager {
     }
 
     private fun isGamePayload(text: String): Boolean =
-        text.contains("MCGJ2:") || text.contains("MCGT2:") || text.contains("MCGT2Q:") ||
+        text.contains("MCGJ2:") || MessageTurnCodec.mentionsCode(text) ||
             text.contains("MCG1:") || text.startsWith("mcg://", ignoreCase = true)
 
     /**

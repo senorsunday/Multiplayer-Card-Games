@@ -343,6 +343,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
         else -> Msg("stockStatus", SeatRef(turn), stock.size)
     }
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, won[x].sortedWith(compareBy({ listOf("BRIGHT", "ANIMAL", "RIBBON", "CHAFF").indexOf(tier(it)) }, { it.rank })), if (sakura) Msg("handPoints", won[x].sumOf { worth(it) }) else Msg("setsNote", score(x), called[x])) }
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = hands[viewer].sortedBy { it.rank }
     override fun reveal(seat: Int) = won[seat] to Msg("handPoints", if (sakura) won[seat].sumOf { worth(it) } else score(seat))
 

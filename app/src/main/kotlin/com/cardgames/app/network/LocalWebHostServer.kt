@@ -653,6 +653,8 @@ class LocalWebHostServer(
                     .put("viewingSeatIndex", if (seatInfo != null) tableSnap.viewingSeatIndex else JSONObject.NULL)
                     .put("isMyTurn", isMyTurn)
                     .put("canPlayCardsNow", canPlayCardsNow)
+                    .put("pickSizes", JSONArray(if (seatInfo != null) tableSnap.cardPick.sizes.sorted() else emptyList<Int>()))
+                    .put("pickOneRank", seatInfo != null && tableSnap.cardPick.oneRank)
                     .put("playActionLabel", if (revealMatchDetails) tableSnap.playActionLabel else "")
                     .put("statusBanner", if (revealMatchDetails) tableSnap.statusBanner else "Enter table PIN to join")
                     .put("dealComplete", if (revealMatchDetails) tableSnap.dealComplete else false)

@@ -111,6 +111,7 @@ class SpiteMaliceGame(s: GameSetup) : TableGame(s) {
     private val top = if (wilds) 12 else 13
     private fun fits(c: Card, i: Int) = wild(c) || low(c) == center[i].size + 1
 
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = listOfNotNull(goal[viewer].lastOrNull()) + hands[viewer] + side[viewer].mapNotNull { it.lastOrNull() }
 
     override fun options(seat: Int): List<Opt> = buildList {
@@ -297,6 +298,7 @@ abstract class BankGame(s: GameSetup) : TableGame(s) {
     protected val stock = List(2) { mutableListOf<Card>() }
     protected val waste = List(2) { mutableListOf<Card>() }
     protected val foundations = mutableListOf<MutableList<Card>>()
+    override val handOrder get() = HandOrder.FIXED
     protected var flipped: Card? = null
     /** Set while the rival decides whether to call out a missed foundation play. */
     private var offender = -1

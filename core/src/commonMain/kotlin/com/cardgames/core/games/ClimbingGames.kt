@@ -159,6 +159,7 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
     }
 
     override fun options(seat: Int): List<Opt> = climbOptions(seat)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "PLAY" && seat == turn) prev?.let { super.pickSizes(seat, listed) + it.cards.size } ?: emptySet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>): List<Opt> =
         if (stage == "PLAY") (if (seat == turn && cards.isNotEmpty() && reading(seat, cards) != null) listOf(playOpt(cards)) else emptyList()) else super.match(seat, cards)
     override fun selectable(seat: Int): Set<Int> = if (stage == "PLAY") hands[seat].mapTo(HashSet()) { it.id } else super.selectable(seat)
@@ -225,6 +226,7 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
     override fun table(viewer: Int): List<Card> = shown.toList()
     override fun status(viewer: Int): Msg = if (prev == null) Msg("leadStatus", SeatRef(turn)) else Msg("beatStatus", SeatRef(turn), SeatRef(owner))
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), if (it in outs) Msg("placeNote", outs.indexOf(it) + 1) else Msg("cardCount", hands[it].size)) }
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedBy { order(it) }
 
     // ---- AI ----
@@ -527,6 +529,7 @@ class RankClimbGame(s: GameSetup, private val kind: Kind) : ClimbGame(s) {
     private fun give(x: Int, k: Int) = hands[x].sortedBy { order(it) }.take(k)
     private fun giveOpt(cards: List<Card>) = Opt("GIVE", Msg("giveBack", cards), cards, button = true, strong = true)
     override fun options(seat: Int) = if (stage == "TAX") listOf(giveOpt(give(seat, dues[0].third))) else climbOptions(seat)
+    override fun picksOneRank(seat: Int) = kind != Kind.DAIFUGO && stage == "PLAY"
     override fun match(seat: Int, cards: List<Card>) = if (stage == "TAX") (if (seat == turn && cards.size == dues[0].third) listOf(giveOpt(cards)) else emptyList()) else super.match(seat, cards)
     override fun selectable(seat: Int) = hands[seat].mapTo(HashSet()) { it.id }
 

@@ -49,7 +49,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureExample = "When Spades are trump, J♠ > J♣ > A♠ > K♠ > Q♠ > 10♠ > 9♠. J♣ counts as a Spade for follow-suit!",
         scoringExample = "Makers win 3–4 tricks = 1 pt; all 5 ('March') = 2 pts (4 pts Alone). Getting 'Euchred' (<3 tricks) gives defenders 2 pts!",
         strategyTip = "Don't pass a strong hand hoping to trap—Euchre rewards bold trump calls when you hold a Bower plus an off-suit Ace.",
-        commonMistakes = listOf("Forgetting the Left Bower belongs to the TRUMP suit, not its printed suit.", "Leading trump when your partner called Alone—wait, when your partner goes Alone you sit out!")
+        commonMistakes = listOf("Forgetting the Left Bower belongs to the TRUMP suit, not its printed suit.", "Forgetting that you sit the hand out when your partner goes Alone.")
     ),
     "whist" to PresetTutorialBlueprint(
         setupDetail = "Deal all 52 cards (13 each) to 4 players in 2 fixed partnerships. The Dealer's very last card is turned face-up to set the trump suit.",
@@ -183,9 +183,9 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
     ),
     "crown-57" to PresetTutorialBlueprint(
         setupDetail = "57-card 4-color pack (1–14 in Crimson, Cobalt, Emerald, Amber + 1 High Wild Crown). Deal 13 cards each to 4 players in 2 teams + 5-card Nest.",
-        turnExample = "Bid from 100 up to 180 (or 200). High bidder takes the 5-card Nest, buries 5 cards, names the trump color, and leads Trick 1.",
+        turnExample = "Bid from 70 up to 200. High bidder takes the 5-card Nest, buries 5 cards, names the trump color. The player left of the Dealer leads Trick 1.",
         signatureRuleTitle = "The 20-Point Wild Crown & Point Counters",
-        signatureRuleDetail = "Only 1s (15 pts), 14s (10 pts), 10s (10 pts), 5s (5 pts), and the Wild Crown (20 pts) score points—totaling 200 (or 180 when 1s are removed). The Wild Crown beats EVERY card!",
+        signatureRuleDetail = "Only 1s (15 pts), 14s (10 pts), 10s (10 pts), 5s (5 pts), and the Wild Crown (20 pts) score points—180 in all. The side that wins 7 or more tricks adds 20 more. The Wild Crown beats EVERY card!",
         signatureExample = "You hold the Wild Crown + Crimson 14, 13, 12: call Crimson trump and ambush opponents' 15-point Ones!",
         scoringExample = "Make your bid to keep every point you captured; get set and your entire bid is deducted. First team to 500 wins!",
         strategyTip = "Avoid burying point cards in the Nest unless you're confident of winning the final trick (whose winner claims the Nest points!).",
@@ -222,7 +222,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         commonMistakes = listOf("Forgetting that the Ten of Hearts (Dulle) is the highest trump in the entire deck!", "Holding both Q♣ without remembering you can declare a Wedding ('Hochzeit') to find a partner.")
     ),
     "klaverjas" to PresetTutorialBlueprint(
-        setupDetail = "32-card pack (7–A) dealt 8 cards each to 4 players in 2 teams. Flip 1 card (or bid freely in Utrecht rules) to name trump.",
+        setupDetail = "32-card pack (7–A) dealt 8 cards each to 4 players in 2 teams. One suit is picked at random, and each player in turn may make it trump or pass.",
         turnExample = "Hearts is trump. You lead J♥ (Jas, 20 pts) and capture East's 9♥ (Nel, 14 pts) plus a King—38 points in one trick!",
         signatureRuleTitle = "Jas (20), Nel (14), Roem & Going Nat",
         signatureRuleDetail = "Playing a 3-card run (+20), 4-card run (+50), 4-of-a-kind (+100), or Trump K+Q ('Stuk', +20) IN THE SAME TRICK awards instant 'Roem' points! Failing to win >50% of total points when calling trump makes your team 'Nat' (0 pts—all points go to rivals!).",
@@ -252,12 +252,12 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         commonMistakes = listOf("Forgetting ♠ is the LOWEST suit in Preferans (opposite of Bridge!).", "Whisting recklessly on a weak defensive hand.")
     ),
     "pitch-setback" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt 6 cards each to 2–6 players (best 4 in 2 teams). Players bid 2, 3, or 4 points (or 'Smudge'/Shoot the Moon).",
+        setupDetail = "52-card pack dealt 6 cards each to 2–6 players, everyone for themselves. Bid 2, 3, or 4 points or pass; the Dealer has to take 2 when nobody bids.",
         turnExample = "You bid 3 and lead A♥—that very first card 'pitches' Hearts as the trump suit for the whole Deal!",
         signatureRuleTitle = "High, Low, Jack & Game (All Fours)",
-        signatureRuleDetail = "Exactly 4 points exist per Deal: High (highest trump played), Low (lowest trump played—goes to whoever played or captured it), Jack (capturing Jack of Trump), and Game (most card points: 10=10, A=4, K=3, Q=2, J=1).",
-        signatureExample = "Your team wins High (A♥), Low (2♥), and Game (24 pts) = 3 points, making your 3-bid! Missing sets you back -3!",
-        scoringExample = "First side to 11 points (or 7 in short games) wins—and 'bidder goes out first' if both sides cross 11 on the same Deal!",
+        signatureRuleDetail = "Exactly 4 points exist per Deal: High (highest trump played), Low (lowest trump played—goes to whoever was dealt it), Jack (capturing Jack of Trump), and Game (most card points: 10=10, A=4, K=3, Q=2, J=1).",
+        signatureExample = "You win High (A♥), Low (2♥), and Game (24 pts) = 3 points, making your 3-bid! Missing sets you back -3!",
+        scoringExample = "First player to 11 points (or 7 in short games) wins—and 'bidder goes out first' if two players cross 11 on the same Deal!",
         strategyTip = "Never underestimate the 10s—each 10 is worth 10 Game points (more than Ace+King+Queen combined!), so guarding 10s often decides the Game point.",
         commonMistakes = listOf("Forgetting that in Pitch you may legally trump even when holding the led suit.", "Overbidding 4 without holding the Jack of Trump.")
     ),
@@ -356,7 +356,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         turnExample = "Bid starts at 50; after winning the bid, pass 4 cards with your Partner, lay down huge melds, then play 20 tricks!",
         signatureRuleTitle = "Massive Multi-Copy Melds (Double Run = 150)",
         signatureRuleDetail = "With four copies of every card 10–A, giant melds happen regularly: Double Run = 150, Double Pinochle (2×Q♠+2×J♦) = 30, 8 Aces = 100! First played copy wins any tie.",
-        signatureExample = "Passing 3 cards to your Partner completes their Double Run (+150 meld), locking in a huge bid before Trick 1!",
+        signatureExample = "Passing 4 cards to your Partner completes their Double Run (+150 meld), locking in a huge bid before Trick 1!",
         scoringExample = "50 trick points exist (A/10/K = 1 pt each + 2 last trick). Team must capture at least 20 trick points ('save meld') and meet their bid!",
         strategyTip = "Pass cards that complete your partner's trump run or double-around—even one right card can add 50–100 instant meld points!",
         commonMistakes = listOf("Winning 19 trick points and losing your ENTIRE 150-point meld because you missed the 20-point 'save meld' threshold!", "Forgetting identical cards favor the FIRST player.")
@@ -417,7 +417,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Tens Outrank Aces (10 > A > K > Q > J > 9 > 8 > 7)",
         signatureRuleDetail = "The Ten ('Manille') is the highest card in EVERY suit (5 pts), followed by Ace (4), King (3), Queen (2), and Jack (1)—totaling exactly 60 points across the 32-card pack.",
         signatureExample = "Your team captures 42 of the 60 points in a Trump Deal: 42 − 30 = +12 Match points (or +24 in No-Trump!).",
-        scoringExample = "Only points ABOVE 30 score toward the Match target (e.g., 101 points); No-Trump doubles the score and Contre/Recontre doubles again!",
+        scoringExample = "Only points ABOVE 30 score toward the Match target (100 points unless you change it); No-Trump doubles the score.",
         strategyTip = "Guard your off-suit Tens with a small 7/8/9 so an enemy Ace doesn't trap your bare Ten, and save your trump Manille to crush an opponent's Ace!",
         commonMistakes = listOf("Playing an Ace thinking it beats the Ten (Ten is ALWAYS #1 in Manille!).", "Forgetting you must beat an opponent's currently winning card if you have a higher card of the led suit.")
     ),
@@ -487,7 +487,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Two-Phase Game: Draft for Stock Cards → Open 13-Trick Endgame",
         signatureRuleDetail = "Phase 1 (13 tricks) scores ZERO points directly—each trick winner takes the revealed top stock card while the loser draws the hidden card beneath it. Phase 2 (13 tricks) scores every trick above 6!",
         signatureExample = "After winning 6 Aces/Kings/Trumps in Phase 1, you enter Phase 2 knowing EVERY card your opponent drafted—winning 9 of 13 tricks for +3 Match points!",
-        scoringExample = "Phase 2 tricks won minus 6 = Match points (e.g., 10 tricks scores +4); play to 10 or 25 Match points!",
+        scoringExample = "Phase 2 tricks won minus 6 = Match points (e.g., 10 tricks scores +4); add up the Deals, or set a target of 5 or 10.",
         strategyTip = "Fight hard in Phase 1 ONLY for high cards (A, K, Q) and Trumps—gladly dump weak Phase 1 tricks whenever a low non-trump sits on top of the stock!",
         commonMistakes = listOf("Wasting your Aces in Phase 1 just to win worthless 2s, 3s, and 4s off the stock!", "Forgetting which high cards your opponent visibly won during Phase 1.")
     ),
@@ -603,10 +603,10 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
     ),
     "estimation-egypt" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 13 cards each to 4 solo players across 18 Deals. Players bid for Trump (minimum 4 tricks, or Sans/No-Trump), then everyone predicts their exact trick count!",
-        turnExample = "Seat 1 wins Trump at 5 Spades; Seat 2 bids 4, Seat 3 bids 3 (total = 12). Seat 4 CANNOT bid 1 (total can't equal 13!)—Seat 4 bids 0 ('Dash'!) and ducks every trick for +23 points!",
+        turnExample = "Seat 1 wins Trump at 5 Spades; Seat 2 bids 4, Seat 3 bids 3 (total = 12). Seat 4 CANNOT bid 1 (total can't equal 13!)—Seat 4 calls 2 instead, which makes this an Over round with 14 tricks called!",
         signatureRuleTitle = "Non-13 Total Bid Rule & High-Stakes 'Dash' (0-Trick) Calls",
-        signatureRuleDetail = "Total bids can NEVER equal 13, creating thrilling Over (14+) or Under (≤12) rounds! Declaring 'Dash' (0 tricks) scores +23 to +33 if clean, or -23 to -33 if you accidentally win even 1 trick!",
-        signatureExample = "You bid 4 and win exactly 4 tricks → 10 + 4 = +14 pts! Winning 5 tricks (1 over) loses -1 pt (or -10 in strict club scoring)!",
+        signatureRuleDetail = "Total bids can NEVER equal 13, creating thrilling Over (14+) or Under (≤12) rounds! Declaring 'Dash' (0 tricks) before the auction scores +23 to +33 if clean, or -23 to -33 if you accidentally win even 1 trick!",
+        signatureExample = "You bid 4 and win exactly 4 tricks → 10 + 4 = +14 pts! Winning 5 tricks (1 over) costs 1 pt, and 10 more if you named trump!",
         scoringExample = "Exact bid = 10 + bid (+10 solo-winner bonus if you're the ONLY player to make your bid!); highest total after 18 Deals wins!",
         strategyTip = "Watch whether the round is Over (14+ total bids) or Under (≤12 total bids)—in Under rounds, dump your middle Jacks/Queens early before getting forced to eat extra late tricks!",
         commonMistakes = listOf("Forgetting the last bidder is prohibited from making bids add up to 13.", "Winning a careless 1st trick after declaring Dash!")
@@ -625,10 +625,10 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         setupDetail = "52-card pack dealt 12 cards each to 4 players (2v2 teams) with 4 cards placed face-down as the Center Kitty. Bid in increments of 5 starting at 100 (up to 165)!",
         turnExample = "You win the bid at 125, pick up the 4-card Kitty (finding A♠ and 10♥!), bury 4 zero-point junk cards, and lead A♥ to declare Hearts as Trump!",
         signatureRuleTitle = "165-Point Deck (Tricks=5, A/10=10, 5=5) & 330-Point Shelems",
-        signatureRuleDetail = "Points add up to 165: 12 tricks × 5 pts (60) + 4 Aces × 10 (40) + 4 Tens × 10 (40) + 4 Fives × 5 (20) + optional Joker/extra = 165! Sweeping all 165 points scores a 330-point 'Shelem'!",
+        signatureRuleDetail = "Points add up to 165: 12 tricks × 5 pts (60) + 4 Aces × 10 (40) + 4 Tens × 10 (40) + 4 Fives × 5 (20) + 5 for the buried Kitty = 165! Sweeping all 165 points scores a 330-point 'Shelem'!",
         signatureExample = "Your team bid 120 and captures 135 points → +135 toward 1,165! Falling short at 115 costs -120!",
-        scoringExample = "First partnership to 1,165 points wins (falling short subtracts your bid; conceding 0 tricks to rivals triggers a devastating double Shelem!).",
-        strategyTip = "NEVER bury 5s, 10s, or Aces in your 4 Kitty discards (unless forced)—those cards are worth 5–10 points each! Create a clean side-suit void so you can ruff enemy 10s!",
+        scoringExample = "First partnership to 1,165 points wins (falling short subtracts your bid, and twice the bid if the defenders take more points than you).",
+        strategyTip = "The cards you bury count for your side, so a bare Ten or Five is safe there. Use the other discards to empty a side suit so that you can trump it.",
         commonMistakes = listOf("Forgetting Fives are worth 5 points each (treating 5s like junk cards!).", "Forgetting that your opening lead on Trick 1 automatically declares the Trump suit!")
     ),
     "batak-turkish" to PresetTutorialBlueprint(
@@ -772,7 +772,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         commonMistakes = listOf("Claiming Sir Garnet hoping to bid 3 or 4 (taking the extra hand ALWAYS forces a 5-trick Nap bid!).", "Forgetting to lead a Trump card on Trick 1.")
     ),
     "linger-longer" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3–8 players. Deal as many cards to each player as there are seats (e.g., 5 players = 5 cards each), flashing the dealer's last card face-up to set Trump!",
+        setupDetail = "52-card pack for 3–8 players (two packs for 7 or 8). Deal as many cards to each player as there are seats (e.g., 5 players = 5 cards each), flashing the dealer's last card face-up to set Trump!",
         turnExample = "You win Trick 2 with the King of Trumps—immediately draw 1 fresh card from the Stock so your hand stays at 5 cards while everyone else shrinks to 4!",
         signatureRuleTitle = "Reverse Shedding — Win Tricks to Stay Alive, Empty Hand = Eliminated!",
         signatureRuleDetail = "Unlike shedding games, running out of cards KNOCKS YOU OUT! Every trick winner draws 1 replenishment card from the Stock; the moment any player's hand hits 0 cards, they drop out until only 1 survivor remains!",
@@ -872,14 +872,14 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         commonMistakes = listOf("Holding back a Marriage too long and letting your rival choose Trump first!", "Forgetting to check for 'Carte Blanche' (+50 pts) before playing Trick 1 when dealt 9 cards with zero Jacks, Queens, or Kings!")
     ),
     "mate-capellen" to PresetTutorialBlueprint(
-        setupDetail = "32-card Skat pack (7–A) dealt 10 cards each to 2 players (12 cards remain set aside unseen)—each trick plays like a tactical Chess exchange where trapping your opponent wins instantly!",
-        turnExample = "You lead K♠ knowing your opponent's remaining Spades are exhausted—forcing an illegal-response checkmate trap and declaring 'Mate!' to take the Deal on the spot!",
-        signatureRuleTitle = "Card Chess: Follow Suit, Protect Your King-Line & Force 'Mate!'",
-        signatureRuleDetail = "Players alternate leading tricks with 10-card hands; you must follow suit and follow Capellen's rank-capture constraints. If you force your opponent into a position where they hold NO legal escaping response (Checkmate!), you win the Deal immediately with bonus points for every unplayed card!",
-        signatureExample = "With 4 cards left, you strip your rival's Club exit cards on Tricks 5–6, then lead A♦ to lock them in Mate with 3 cards stranded in hand!",
-        scoringExample = "Forcing Mate scores a Deal victory plus bonus points per card remaining in the defeated player's hand; surviving all 10 tricks scores by captured card points!",
-        strategyTip = "Keep at least one low 'escape' card in multiple suits so your opponent cannot strip your exits and corner your high honor cards!",
-        commonMistakes = listOf("Burning all your low cards in the first 3 tricks and leaving yourself exposed to a mid-hand Mate trap!", "Playing purely for raw trick points without watching which suits your opponent is stripping from your hand!")
+        setupDetail = "20 cards from a 32-card pack: the A, 10, K, Q and 7 of every suit. Both players get 10, so you can work out exactly what your opponent holds. A Match is 4 games, and each hand is played twice with the cards swapped.",
+        turnExample = "Your opponent leads the Q♠. You have no Spades but you do hold the Q♥, so you must answer with a Queen.",
+        signatureRuleTitle = "Give Mate",
+        signatureRuleDetail = "Follow suit if you can, otherwise follow with the same rank. A higher card of the suit wins; on a matching rank the higher suit wins (♣ > ♠ > ♥ > ♦). The winner leads next. Lead a card that can be answered in neither suit nor rank and you have given mate.",
+        signatureExample = "On move 6 you lead the 10♦. Your opponent has no Diamond and no Ten left: mate, worth 10 × 6 = 60 points.",
+        scoringExample = "Mate scores the value of the mating card (A=11, 10=10, 7=7, K=4, Q=3) times the number of the move. If you set a card aside before the first lead, you count one move more, or 22 on the tenth move. Without a mate nobody scores.",
+        strategyTip = "Write off the suits your opponent runs out of. A lead in one of them mates as soon as the matching ranks are gone too.",
+        commonMistakes = listOf("Giving mate early with a cheap card when a later move would multiply it.", "Forgetting that a matching rank also saves your opponent.")
     ),
     "kalabrias" to PresetTutorialBlueprint(
         setupDetail = "32-card Skat/Piquet pack (7–A) for 2 players (9 cards each, 13th card turned up for trump bidding) or 4 players in 2v2 partnerships (8 cards each). Two rounds of calling decide Trump before final cards are dealt!",
@@ -906,7 +906,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         turnExample = "You hold A♣, 10♣, and 7♣ ('Molodka'!). You lead ALL THREE Clubs at once—forcing your opponent to beat all 3 cards simultaneously or dump 3 cards face-down!",
         signatureRuleTitle = "Multi-Card Same-Suit Leads, Instant 'Bura' & Secret 31-Point Count!",
         signatureRuleDetail = "Lead 1, 2, or 3 cards of ONE suit at once; opponents must play the same number of cards and beat EVERY led card to capture the trick (otherwise they throw cards face-down!). Holding 3 Trumps ('Bura!') or 3 Aces ('Moskva!') wins the Deal on the spot!",
-        signatureExample = "After winning two big tricks (A+10+K+Q+J = 30 pts? Wait—double-check!), you win one more King (+4 = 34) and call '31!' to claim the Deal cleanly!",
+        signatureExample = "Your two tricks hold an Ace, a Ten, a King, a Queen and a Jack: 30 points, one short. You win one more King (+4 = 34) and call '31!' to claim the Deal cleanly!",
         scoringExample = "A=11, 10=10, K=4, Q=3, J=2 (6–9 = 0). Calling 31+ accurately wins the Deal; calling early with ≤30 points hands your opponent a double penalty!",
         strategyTip = "Track ONLY the point cards you actually saw face-up in tricks you WON—never guess the value of face-down discards your opponent buried!",
         commonMistakes = listOf("Calling '31' at 29 or 30 points by miscounting face cards (K=4, Q=3, J=2—not 10!).", "Forgetting that a single unbeaten card in a 2- or 3-card volley hands the entire trick to the leader!")

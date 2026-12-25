@@ -6,7 +6,7 @@ import com.cardgames.core.platform.platformArrayCopy
 /**
  * Pure-Kotlin, zero-dependency ISO/IEC 18004 QR Code encoder, versions 1–40.
  *
- * Text made only of QR's 45-character alphanumeric set (such as Base45 turn codes, `MCGT2Q:`) is
+ * Text made only of QR's 45-character alphanumeric set (such as Base45 turn codes, `MCGT3Q:`) is
  * stored in alphanumeric mode; anything else as UTF-8 bytes. The encoder picks the smallest
  * version that fits, using error-correction level M and dropping to L only when that gives a
  * smaller symbol. Capacity tops out at 2,953 bytes or 4,296 alphanumeric characters (version 40-L).

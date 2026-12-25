@@ -259,6 +259,7 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
     }
     private fun meldOpt(cards: List<Card>) = Opt("MELD", Msg("layMeld", cards), cards)
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         if (!drawn || seat != turn || !hands[seat].containsAll(cards)) return super.match(seat, cards)
         val base = super.match(seat, cards).filter { it.id != "MELD" }
@@ -369,6 +370,7 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
     override fun status(viewer: Int) = bonusSuit?.let { Msg("suitBonusStatus", SeatRef(turn), stock.size, SuitRef(it)) } ?: Msg(if (openNeed > 0) "openStatus" else "stockStatus", SeatRef(turn), if (openNeed > 0) openNeed else stock.size)
     override fun rows(viewer: Int) = (0 until sides).flatMap { t -> melds[t].map { p -> SeatRow(t, p.cards, if (p.cards.size >= 7) Msg("canastaNote", bonus(p)) else null) } } +
         (0 until n).map { SeatRow(it, emptyList(), Msg(if (waiting(it)) "firstHandNote" else "cardCount", hands[it].size)) }
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ isWild(it) }, { if (pots || three) it.suit else "" }, { it.rank }))
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat] to Msg("deadwoodNote", value(hands[seat]))
 

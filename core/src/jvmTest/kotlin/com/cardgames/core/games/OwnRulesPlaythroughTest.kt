@@ -8,6 +8,7 @@ import com.cardgames.core.catalog.GameplayLocalization
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import kotlin.random.Random
 
@@ -25,8 +26,9 @@ class OwnRulesPlaythroughTest {
     private fun finish(t: TableMatchController, what: String) {
         var steps = 0
         while (!t.isDealComplete()) {
-            assertTrue("$what stuck at ${t.snapshot().statusBanner} after ${steps} moves: ${t.currentActionHistory().takeLast(5)}", t.stepAiTurnIfNeeded())
-            assertTrue("$what never ends: ${t.currentActionHistory().takeLast(8)}", ++steps < MAX_STEPS)
+            // The messages are only put together on failure: a snapshot after every move would be most of the work.
+            if (!t.stepAiTurnIfNeeded()) fail("$what stuck at ${t.snapshot().statusBanner} after $steps moves: ${t.currentActionHistory().takeLast(5)}")
+            if (++steps >= MAX_STEPS) fail("$what never ends: ${t.currentActionHistory().takeLast(8)}")
         }
     }
 
