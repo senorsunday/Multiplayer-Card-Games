@@ -195,10 +195,13 @@ jobs:
           VERSION: ${{ needs.site.outputs.version }}
         run: npm run dist -- --linux snap ${VERSION:+-c.extraMetadata.version="$VERSION"}
 
+      # electron-builder names a snap itself, version included.
+      - run: mv dist/multiplayer-card-games_*.snap dist/multiplayer-card-games.snap
+
       - name: Install the snap and check the game loads
         run: |
           set -euo pipefail
-          sudo snap install --dangerous dist/Multiplayer-Card-Games-linux-x64.snap
+          sudo snap install --dangerous dist/multiplayer-card-games.snap
           sudo apt-get update
           sudo apt-get install -y xvfb
           # A snap can't read the access file xvfb-run makes in /tmp, so start an open display.
@@ -209,7 +212,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: snap
-          path: desktop/dist/Multiplayer-Card-Games-linux-x64.snap
+          path: desktop/dist/multiplayer-card-games.snap
           if-no-files-found: error
 
   release:
@@ -280,4 +283,4 @@ jobs:
             exit 0
           fi
           sudo snap install snapcraft --classic
-          snapcraft upload --release=stable Multiplayer-Card-Games-linux-x64.snap
+          snapcraft upload --release=stable multiplayer-card-games.snap
