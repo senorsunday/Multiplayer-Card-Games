@@ -33,6 +33,7 @@ val sharedAppUiFiles = listOf(
     "ui/DealReplayViewerDialog.kt",
     "ui/PlayHomeScreen.kt",
     "ui/TvScreens.kt",
+    "ui/TvTable.kt",
     "ui/theme/ThemeTokens.kt",
     "data/UiPreferenceTypes.kt",
     "network/ActiveRuleProposal.kt",

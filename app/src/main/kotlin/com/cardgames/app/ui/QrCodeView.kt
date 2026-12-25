@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,7 +40,8 @@ fun QrCodeView(
     payload: String,
     caption: String = "Scan to join",
     sizeDp: Dp = 180.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    captionStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
     val qrText = remember(payload) { MessageTurnCodec.qrPayload(payload) }
     val byteLen = remember(qrText) { qrText.encodeToByteArray().size }
@@ -139,7 +141,7 @@ fun QrCodeView(
             }
             Text(
                 text = caption,
-                style = MaterialTheme.typography.labelSmall,
+                style = captionStyle,
                 color = Color.Black,
                 textAlign = TextAlign.Center
             )
