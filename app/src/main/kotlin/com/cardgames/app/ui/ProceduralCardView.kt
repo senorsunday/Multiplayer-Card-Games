@@ -38,6 +38,7 @@ import com.cardgames.app.data.CardBackPattern
 import com.cardgames.app.ui.theme.LocalCardBackPattern
 import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.LocalReduceMotion
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.families.TrickTakingEngine
@@ -526,6 +527,7 @@ fun ProceduralCardView(
     /** Off when the caller lifts the card itself, as part of a stack. */
     liftWhenSelected: Boolean = true
 ) {
+    val uiLoc = LocalAppLocale.current.code
     // Corner indices grow with the card, and partly with the user's text size, but always fit the card.
     val density = LocalDensity.current
     val cornerScale = (width / 80.dp) * density.fontScale.coerceIn(1f, 1.3f)
@@ -539,22 +541,22 @@ fun ProceduralCardView(
     val liftDp by selectedCardLift(selected && liftWhenSelected)
 
     val cardDescription = if (faceDown) {
-        "Face-down card"
+        GameplayLocalization.app("faceDownCard", uiLoc)
     } else {
         visual.spokenLabel.ifBlank { card.displayName }
     }
     val playabilityState = when {
-        faceDown -> "Hidden"
-        selected -> "Selected"
-        highlightedLegal -> "Playable"
-        else -> "Not playable this turn"
+        faceDown -> GameplayLocalization.app("hidden", uiLoc)
+        selected -> GameplayLocalization.app("selected", uiLoc)
+        highlightedLegal -> GameplayLocalization.app("playable", uiLoc)
+        else -> GameplayLocalization.app("notPlayableThisTurn", uiLoc)
     }
 
     val interactiveModifier = if (onClick != null) {
         Modifier.clickable(
             enabled = highlightedLegal || faceDown || onExplainNotPlayable != null,
             role = Role.Button,
-            onClickLabel = if (selected) "Deselect card" else "Select card",
+            onClickLabel = if (selected) GameplayLocalization.app("deselectCard", uiLoc) else GameplayLocalization.app("selectCard", uiLoc),
             // A card that can't be played stays unplayable: its tap only explains why.
             onClick = if (highlightedLegal || faceDown) onClick else ({ onExplainNotPlayable?.invoke(); Unit })
         )

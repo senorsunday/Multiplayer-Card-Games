@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.LocalWebHostServer
 import com.cardgames.app.network.OfflineWebBuildStatus
+import com.cardgames.core.catalog.GameplayLocalization
 
 /**
  * The Wi-Fi Browser Host's opt-in to keep a copy of the full browser version on this device. Off by
@@ -24,14 +25,14 @@ fun OfflineWebBuildToggle(
     onSetKeep: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiLoc = LocalAppLocale.current.code
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AccessibleSwitchRow(
-            title = "Keep the full web version on this phone",
-            subtitle = "Off: guests who open the full version are sent to the website, which needs internet. " +
-                "Turn on to download it once.",
+            title = GameplayLocalization.app("keepTheFullWebVersion", uiLoc),
+            subtitle = GameplayLocalization.app("offGuestsWhoOpenThe", uiLoc),
             status = when {
-                status.downloading -> "Downloading…"
-                status.kept -> "Guests load it from this phone, no internet needed (${formatMegabytes(status.keptBytes)})."
+                status.downloading -> GameplayLocalization.app("downloading", uiLoc)
+                status.kept -> GameplayLocalization.app("guestsLoadItFromThisFormat", uiLoc, formatMegabytes(status.keptBytes))
                 else -> null
             },
             checked = status.kept || status.downloading,
@@ -44,7 +45,7 @@ fun OfflineWebBuildToggle(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    text = "${formatMegabytes(status.downloadedBytes)} of ${formatMegabytes(status.totalBytes)}",
+                    text = GameplayLocalization.app("downloadedOfTotalFormat", uiLoc, formatMegabytes(status.downloadedBytes), formatMegabytes(status.totalBytes)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -58,8 +59,11 @@ fun OfflineWebBuildToggle(
         val base = webHostUrl.substringBefore('?').trimEnd('/')
         if (base.isNotBlank()) {
             Text(
-                text = "Full version: $base${LocalWebHostServer.PLAY_PATH}" +
-                    if (status.kept) " (served from this phone)" else " (opens the website)",
+                text = if (status.kept) {
+                    GameplayLocalization.app("fullVersionServedFromThisFormat", uiLoc, base + LocalWebHostServer.PLAY_PATH)
+                } else {
+                    GameplayLocalization.app("fullVersionOpensTheWebsiteFormat", uiLoc, base + LocalWebHostServer.PLAY_PATH)
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

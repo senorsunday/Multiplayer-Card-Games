@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.*
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Ruleset
@@ -41,6 +42,7 @@ fun GlossaryIndexScreen(
     selectedCategory: GlossaryCategory? = null,
     onCategoryChange: (GlossaryCategory?) -> Unit = {}
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
 
@@ -70,7 +72,7 @@ fun GlossaryIndexScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = GameplayLocalization.app("back", uiLoc)
                         )
                     }
                 }
@@ -155,7 +157,7 @@ fun GlossaryIndexScreen(
                                 .fillMaxWidth()
                                 .clickable(
                                     role = Role.Button,
-                                    onClickLabel = "Open ${entry.term} glossary page"
+                                    onClickLabel = GameplayLocalization.app("openGlossaryPageFormat", uiLoc, entry.term)
                                 ) { onOpenEntry(entry.id) },
                             shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainer,
@@ -226,6 +228,7 @@ fun GlossaryDetailScreen(
     onOpenRelatedTerm: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     val entry = remember(entryId, activeLocale.code) {
@@ -261,7 +264,7 @@ fun GlossaryDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back to glossary"
+                            contentDescription = GameplayLocalization.app("backToGlossary", uiLoc)
                         )
                     }
                 }
