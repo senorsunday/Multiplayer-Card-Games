@@ -71,3 +71,16 @@ deb:
   artifactName: Multiplayer-Card-Games-linux-x64.${ext}
 rpm:
   artifactName: Multiplayer-Card-Games-linux-x64.${ext}
+# Built only by `npm run dist -- --linux snap`, which needs snapcraft and LXD.
+snapcraft:
+  base: core24
+  core24:
+    useLXD: true
+    # The page draws only packaged files, and snapd confines the whole app. Chromium's own sandbox would
+    # need allow-sandbox, which the Snap Store keeps for browsers.
+    plugs:
+      - browser-support
+      - network
+      - network-bind
+      - audio-playback
+      - audio-record

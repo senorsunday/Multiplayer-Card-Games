@@ -29,6 +29,8 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | Test the Android app, with no device needed | `./gradlew :app:testDebugUnitTest` |
 | Build or run the desktop apps | See the [desktop guide](../desktop/README.md) |
 | Test the relay | `cd signaling-server && go test -race -v ./...` |
+| Report `core` and `app` test coverage into `build/reports/kover/html` | `./gradlew koverHtmlReport` |
+| Show the relay's test coverage | `cd signaling-server && go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out` |
 
 ### Try a table with two players locally
 
@@ -54,7 +56,9 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | Text or translations | `:core:jvmTest` and `:app:testDebugUnitTest`, which compare all 14 languages |
 | The relay | `go test -race ./...` |
 
-Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest` when it should also run on WebAssembly.
+Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest` when it should also run on WebAssembly. Use JUnit's asserts in `jvmTest`, because `scripts/run-core-tests-offline.sh` has no `kotlin.test`.
+
+CI shows coverage totals on each run's summary page and attaches the full `core` and `app` report.
 
 ## Things to know before you change code
 
@@ -109,4 +113,3 @@ Then run `./gradlew :app:bundleRelease`. Without signing details, the release bu
 | The browser says it can't run WebAssembly with garbage collection | Update it. Safari needs 18.2 or newer. |
 | The relay refuses a local browser | Make `ALLOWED_ORIGINS` match the page's address exactly, including the port. |
 | A `kotlin-js-store/` folder appears after a web build | Gradle created it. Leave it out of your commit. |
-| `scripts/run-core-tests-offline.sh` fails with `unresolved reference 'test'` | One test needs a library that the script doesn't provide. Use `./gradlew :core:jvmTest`. |

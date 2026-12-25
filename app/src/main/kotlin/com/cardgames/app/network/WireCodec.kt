@@ -282,6 +282,8 @@ object WireCodec {
                 obj.put("sig", message.signatureHex)
                 obj.put("replaced", JSONArray(message.replacedHostPeerIds))
             }
+            // Newer than the JSON form, which exists only for apps from before protobuf.
+            is TableMessage.PartyUpdate, is TableMessage.PartyState -> error("Party messages have no JSON form")
         }
         return obj.toString().toByteArray(Charsets.UTF_8)
     }

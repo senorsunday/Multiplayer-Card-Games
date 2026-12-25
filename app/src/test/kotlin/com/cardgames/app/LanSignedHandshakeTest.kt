@@ -49,6 +49,20 @@ class LanSignedHandshakeTest {
         }
     }
 
+    /**
+     * Sends a peer id and key as an attacker would. The host may refuse and close as soon as it has read
+     * the id, so a write that then fails is expected.
+     */
+    private fun sendGreeting(out: DataOutputStream, id: ByteArray, pub: ByteArray) {
+        runCatching {
+            out.writeInt(id.size)
+            out.write(id)
+            out.writeInt(pub.size)
+            out.write(pub)
+            out.flush()
+        }
+    }
+
     /** Drains the server's greeting and waits for the server to reject & close the socket. */
     private fun drainServerGreetingAndAwaitClose(inp: DataInputStream) {
         runCatching {
@@ -110,11 +124,7 @@ class LanSignedHandshakeTest {
                 // CWE-322 downgrade: non-Ed25519 peerId with unsigned ephemeral ECDH key.
                 val fakeId = "attacker-mitm".toByteArray(Charsets.UTF_8)
                 val unsignedPub = attackerPub.toByteArray(Charsets.UTF_8)
-                out.writeInt(fakeId.size)
-                out.write(fakeId)
-                out.writeInt(unsignedPub.size)
-                out.write(unsignedPub)
-                out.flush()
+                sendGreeting(out, fakeId, unsignedPub)
                 drainServerGreetingAndAwaitClose(inp)
                 null
             }
@@ -135,11 +145,7 @@ class LanSignedHandshakeTest {
             clientTask = { inp, out ->
                 val idBytes = guest.publicKeyHex.toByteArray(Charsets.UTF_8)
                 val unsignedPub = guestPub.toByteArray(Charsets.UTF_8)
-                out.writeInt(idBytes.size)
-                out.write(idBytes)
-                out.writeInt(unsignedPub.size)
-                out.write(unsignedPub)
-                out.flush()
+                sendGreeting(out, idBytes, unsignedPub)
                 drainServerGreetingAndAwaitClose(inp)
                 null
             }
@@ -168,11 +174,7 @@ class LanSignedHandshakeTest {
             clientTask = { inp, out ->
                 val idBytes = victim.publicKeyHex.toByteArray(Charsets.UTF_8)
                 val pubWire = "$evePub|$forgedSig".toByteArray(Charsets.UTF_8)
-                out.writeInt(idBytes.size)
-                out.write(idBytes)
-                out.writeInt(pubWire.size)
-                out.write(pubWire)
-                out.flush()
+                sendGreeting(out, idBytes, pubWire)
                 drainServerGreetingAndAwaitClose(inp)
                 null
             }
@@ -201,11 +203,7 @@ class LanSignedHandshakeTest {
             clientTask = { inp, out ->
                 val idBytes = guest.publicKeyHex.toByteArray(Charsets.UTF_8)
                 val tamperedWire = "$swappedPub|$sig".toByteArray(Charsets.UTF_8)
-                out.writeInt(idBytes.size)
-                out.write(idBytes)
-                out.writeInt(tamperedWire.size)
-                out.write(tamperedWire)
-                out.flush()
+                sendGreeting(out, idBytes, tamperedWire)
                 drainServerGreetingAndAwaitClose(inp)
                 null
             }
@@ -261,11 +259,7 @@ class LanSignedHandshakeTest {
             clientTask = { inp, out ->
                 val idBytes = guest.publicKeyHex.toByteArray(Charsets.UTF_8)
                 val pubWire = "$replayedPub|$validSig".toByteArray(Charsets.UTF_8)
-                out.writeInt(idBytes.size)
-                out.write(idBytes)
-                out.writeInt(pubWire.size)
-                out.write(pubWire)
-                out.flush()
+                sendGreeting(out, idBytes, pubWire)
                 // Read host greeting and key-confirmation frame, then send bogus confirmation (no ephemeral private key).
                 val hIdLen = inp.readInt()
                 inp.readFully(ByteArray(hIdLen))
@@ -300,11 +294,7 @@ class LanSignedHandshakeTest {
                 val hPubLen = inp.readInt()
                 val hPub = ByteArray(hPubLen)
                 inp.readFully(hPub)
-                out.writeInt(hId.size)
-                out.write(hId)
-                out.writeInt(hPub.size)
-                out.write(hPub)
-                out.flush()
+                sendGreeting(out, hId, hPub)
                 runCatching { inp.readBytes() }
                 null
             }

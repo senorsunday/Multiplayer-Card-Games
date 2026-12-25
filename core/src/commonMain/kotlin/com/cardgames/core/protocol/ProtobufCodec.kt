@@ -390,6 +390,20 @@ object TableMessageProtobufCodec {
                 writeString(5, message.fingerprint)
                 message.handoff?.let { writeMessage(6) { writeHostMigration(it) } }
             }
+            is TableMessage.PartyUpdate -> writeMessage(27) {
+                writeString(1, message.displayName)
+                writeString(2, message.tableRoomCode)
+                writeString(3, message.presetId)
+                writeBool(4, message.leaving)
+            }
+            is TableMessage.PartyState -> writeMessage(29) {
+                message.playerNames.take(MAX_PARTY_PLAYERS).forEach { writeString(1, it, writeDefault = true) }
+                writeSInt32(2, message.hostIndex, writeDefault = true)
+                writeSInt32(3, message.yourIndex, writeDefault = true)
+                writeString(4, message.tableRoomCode)
+                writeString(5, message.presetId)
+                message.playerIds.take(MAX_PARTY_PLAYERS).forEach { writeString(6, it, writeDefault = true) }
+            }
         }
     }.toByteArray()
 
@@ -432,7 +446,9 @@ object TableMessageProtobufCodec {
                 24 -> readSeatBotTakeover(sub)
                 25 -> readHostMigration(sub)
                 26 -> readSeatView(sub)
+                27 -> readPartyUpdate(sub)
                 28 -> readTableHandover(sub)
+                29 -> readPartyState(sub)
                 else -> result
             }
         }
@@ -562,6 +578,7 @@ object TableMessageProtobufCodec {
     }
 
     private const val MAX_PROTO_SEATS = 64
+    private const val MAX_PARTY_PLAYERS = 32
     private const val MAX_PROTO_DECK_ITEMS = 1024
     const val MAX_PROTO_ACTIONS = 16_384
     const val MAX_PROTO_LEDGER_ENTRIES = 256
@@ -1061,6 +1078,46 @@ object TableMessageProtobufCodec {
             }
         }
         return TableMessage.SeatView(matchId, seat, deal, position, view)
+    }
+
+    private fun readPartyUpdate(r: ProtoReader): TableMessage.PartyUpdate {
+        var name = ""
+        var table = ""
+        var preset = ""
+        var leaving = false
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> name = r.readString()
+                2 -> table = r.readString()
+                3 -> preset = r.readString()
+                4 -> leaving = r.readBool()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return TableMessage.PartyUpdate(name, table, preset, leaving)
+    }
+
+    private fun readPartyState(r: ProtoReader): TableMessage.PartyState {
+        val names = ArrayList<String>()
+        var host = -1
+        var you = -1
+        var table = ""
+        var preset = ""
+        val ids = ArrayList<String>()
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> r.readString().let { if (names.size < MAX_PARTY_PLAYERS) names += it }
+                2 -> host = r.readSInt32()
+                3 -> you = r.readSInt32()
+                4 -> table = r.readString()
+                5 -> preset = r.readString()
+                6 -> r.readString().let { if (ids.size < MAX_PARTY_PLAYERS) ids += it }
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return TableMessage.PartyState(names, host, you, table, preset, ids)
     }
 
     private fun readSeatMove(r: ProtoReader): TableMessage.SeatMove {

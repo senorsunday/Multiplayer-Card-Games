@@ -14,6 +14,7 @@ Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 
 - **Learn it.** Every game has a five-step walkthrough, a rules sheet and a short history. Practice tables have a coach that suggests moves.
 - **Make it yours.** Change house rules, turn timers and decks, and in the Android app share the ruleset as a code or QR code. The lobby warns you when rules don't work together.
 - **Play with anyone.** Each human Player picks their own connection, so one table can mix a shared screen, the same Wi-Fi and the internet.
+- **Put the table on a TV.** Open the [TV page](https://senorsunday.github.io/Multiplayer-Card-Games/tv/) or the app on Android TV, and players join by scanning its QR code. The first to join picks the games, and hands stay on the phones.
 - **Read the cards your way.** Choose regional suits, four-color or high-contrast cards, 14 languages and light or dark themes.
 
 | Browse and filter 310 games | Regional decks, here in Scopa |
@@ -78,7 +79,7 @@ The rules live in one place, so a game behaves the same on a phone and in a brow
 | Build or publish the Windows, Mac and Linux apps | [Desktop apps](desktop/README.md) |
 | Run your own relay | [Relay server](signaling-server/README.md) |
 | Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
-| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md) |
+| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md), [ADR 4: TV party mode](docs/adr/0004-tv-party-mode-is-a-meeting-room-and-a-spectator.md) |
 | Read about the games | [Catalog and house rules](docs/catalog-and-house-rules.md), [tutorials](docs/game-tutorials.md), [histories and sources](docs/game-histories-and-sources.md) |
 | Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |
 

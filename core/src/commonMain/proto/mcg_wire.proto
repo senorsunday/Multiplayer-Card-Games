@@ -42,7 +42,9 @@ message TableMessageEnvelope {
     SeatBotTakeoverProto seat_bot_takeover = 24;
     HostMigrationProto host_migration = 25;
     SeatViewProto seat_view = 26;
+    PartyUpdateProto party_update = 27;
     TableHandoverProto table_handover = 28;
+    PartyStateProto party_state = 29;
   }
 }
 
@@ -364,4 +366,23 @@ message AcceptedTurnReplyGuardProto {
 
 message PausedMatchStoreProto {
   repeated PausedMatchSnapshotProto matches = 1;
+}
+
+// TV party mode (docs/adr/0004). A phone tells the TV who it is; the host's phone also names the
+// table it opened. Sent on joining the party room and whenever something in it changes.
+message PartyUpdateProto {
+  string display_name = 1;
+  string table_room_code = 2;   // empty: no table open. Read only from the host's phone.
+  string preset_id = 3;
+  bool leaving = 4;
+}
+
+// The TV tells one phone about the party.
+message PartyStateProto {
+  repeated string player_names = 1;  // in join order
+  sint32 host_index = 2;             // into player_names; -1: nobody
+  sint32 your_index = 3;
+  string table_room_code = 4;        // empty: between games
+  string preset_id = 5;
+  repeated string player_ids = 6;    // host's phone only, beside player_names; empty text: that player is away
 }

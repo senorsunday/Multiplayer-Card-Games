@@ -3,7 +3,7 @@
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, mimeType, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('./site');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
@@ -23,7 +23,8 @@ async function serveSite(request) {
   const file = siteFile(SITE_ROOT, request.url);
   if (!file) return new Response('Not part of the game', { status: 403 });
   try {
-    return new Response(await fs.readFile(file), { headers: { 'content-type': mimeType(file) } });
+    const body = await fs.readFile(file);
+    return new Response(isGamePage(request.url) ? withDrawingRecovery(body.toString('utf8')) : body, { headers: { 'content-type': mimeType(file) } });
   } catch {
     return new Response('Not found', { status: 404 });
   }
@@ -46,7 +47,6 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      // Spell checking would download dictionaries from Google.
       spellcheck: false,
       // A Hub must keep answering its Guests while its window is behind another one.
       backgroundThrottling: false,
@@ -105,6 +105,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     ses.setPermissionCheckHandler((_contents, permission, requestingOrigin) =>
       ALLOWED_PERMISSIONS.has(permission) && requestingOrigin.replace(/\/$/, '') === SITE_ORIGIN);
+    // Spell checking would download dictionaries from Google.
+    ses.setSpellCheckerEnabled(false);
+    ses.setSpellCheckerLanguages([]);
     Menu.setApplicationMenu(buildMenu());
     createWindow();
     app.on('activate', () => { if (!mainWindow) createWindow(); });

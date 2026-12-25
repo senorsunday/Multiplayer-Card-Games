@@ -97,15 +97,9 @@ func TestHealthzAndRoomCap32(t *testing.T) {
 
 func TestLargeStarRoom16PeersAndHostOnlyRouting(t *testing.T) {
 	sig := NewSignalingServer(5 * time.Minute)
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, sig)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
-	defer host.Close()
+	host := dial(t, addr)
 
 	sendJSON(t, host, SignalEnvelope{
 		Type:     "create_room",
@@ -126,10 +120,7 @@ func TestLargeStarRoom16PeersAndHostOnlyRouting(t *testing.T) {
 	}()
 
 	for i := 1; i <= 15; i++ {
-		g, err := dialWebSocket(addr, "/ws")
-		if err != nil {
-			t.Fatalf("dial guest %d: %v", i, err)
-		}
+		g := dial(t, addr)
 		guests = append(guests, g)
 		peerID := fmt.Sprintf("peer-%02d", i)
 		sendJSON(t, g, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: peerID})
@@ -145,11 +136,7 @@ func TestLargeStarRoom16PeersAndHostOnlyRouting(t *testing.T) {
 	}
 
 	// 17th peer should be rejected because room maxPeers=16
-	overflow, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial overflow: %v", err)
-	}
-	defer overflow.Close()
+	overflow := dial(t, addr)
 	sendJSON(t, overflow, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "peer-16"})
 	errEnv := readJSON(t, overflow)
 	if errEnv.Type != "error" || !strings.Contains(errEnv.Error, "room full") {
@@ -180,14 +167,9 @@ func TestLargeStarRoom16PeersAndHostOnlyRouting(t *testing.T) {
 
 func TestMeshConcurrentJoinAndHostDisconnectNotification(t *testing.T) {
 	sig := NewSignalingServer(5 * time.Minute)
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, sig)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host-mesh"})
 	created := readJSON(t, host)
 
@@ -263,15 +245,9 @@ func TestMalformedJSONAndRoomTTLExpiry(t *testing.T) {
 	clock := newFakeClock(time.Now())
 	sig := NewSignalingServer(1 * time.Minute)
 	sig.nowFunc = clock.Now
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, sig)
 
-	c, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial: %v", err)
-	}
-	defer c.Close()
+	c := dial(t, addr)
 
 	if err := c.WriteText([]byte("{not-json")); err != nil {
 		t.Fatalf("write malformed: %v", err)
@@ -315,9 +291,7 @@ func TestMetricsIceServersAndRateLimiting(t *testing.T) {
 	// Tight per-IP message limiter for deterministic rate-limit testing
 	sig.msgLimiter = newIPRateLimiter(2.0, 0.0, func() time.Time { return sig.nowFunc() })
 
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, sig)
 
 	// 1. /ice-servers returns STUN + ephemeral HMAC TURN entry (never the static password)
 	iceResp, err := http.Get(ts.URL + "/ice-servers")
@@ -336,11 +310,7 @@ func TestMetricsIceServersAndRateLimiting(t *testing.T) {
 	}
 
 	// 2. Per-IP message rate limiter rejects 3rd burst message
-	c, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial: %v", err)
-	}
-	defer c.Close()
+	c := dial(t, addr)
 
 	sendJSON(t, c, SignalEnvelope{Type: "create_room", PeerID: "rate-host"})
 	_ = readJSON(t, c)
@@ -371,15 +341,9 @@ func TestMetricsIceServersAndRateLimiting(t *testing.T) {
 
 func TestRelayEnvelopeAndCapabilities(t *testing.T) {
 	sig := NewSignalingServer(5 * time.Minute)
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, sig)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
-	defer host.Close()
+	host := dial(t, addr)
 
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host-a", Topology: TopologyMesh})
 	created := readJSON(t, host)
@@ -387,11 +351,7 @@ func TestRelayEnvelopeAndCapabilities(t *testing.T) {
 		t.Fatalf("expected relay capability in room_created, got %+v", created.Capabilities)
 	}
 
-	guest, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest: %v", err)
-	}
-	defer guest.Close()
+	guest := dial(t, addr)
 
 	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "guest-b"})
 	joined := readJSON(t, guest)
@@ -413,23 +373,13 @@ func TestRelayEnvelopeAndCapabilities(t *testing.T) {
 
 func TestPublicRoomsDirectory(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, srv)
 
-	privHost, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial privHost: %v", err)
-	}
-	defer privHost.Close()
+	privHost := dial(t, addr)
 	sendJSON(t, privHost, SignalEnvelope{Type: "create_room", PeerID: "priv-1", MaxPeers: 4})
 	_ = readJSON(t, privHost)
 
-	pubHost, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial pubHost: %v", err)
-	}
-	defer pubHost.Close()
+	pubHost := dial(t, addr)
 	sendJSON(t, pubHost, SignalEnvelope{
 		Type:     "create_room",
 		PeerID:   "pub-1",
@@ -459,11 +409,7 @@ func TestPublicRoomsDirectory(t *testing.T) {
 	}
 
 	// Filling the room removes it from open public rooms
-	guest, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest: %v", err)
-	}
-	defer guest.Close()
+	guest := dial(t, addr)
 	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "pub-2"})
 	_ = readJSON(t, guest)
 
@@ -488,9 +434,7 @@ func TestSecurityHardeningMetricsTokenMaxRoomsAndAntiSpoofIP(t *testing.T) {
 	t.Setenv("MAX_ROOMS", "1")
 
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, srv)
 
 	// 1. /metrics rejects missing/invalid token and accepts valid Bearer token
 	unauth, err := http.Get(ts.URL + "/metrics")
@@ -532,21 +476,13 @@ func TestSecurityHardeningMetricsTokenMaxRoomsAndAntiSpoofIP(t *testing.T) {
 	}
 
 	// 3. MAX_ROOMS=1 blocks creating a 2nd concurrent room
-	h1, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial h1: %v", err)
-	}
-	defer h1.Close()
+	h1 := dial(t, addr)
 	sendJSON(t, h1, SignalEnvelope{Type: "create_room", PeerID: "h1"})
 	if r := readJSON(t, h1); r.Type != "room_created" {
 		t.Fatalf("expected room_created, got %+v", r)
 	}
 
-	h2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial h2: %v", err)
-	}
-	defer h2.Close()
+	h2 := dial(t, addr)
 	sendJSON(t, h2, SignalEnvelope{Type: "create_room", PeerID: "h2"})
 	if r := readJSON(t, h2); r.Type != "error" || !strings.Contains(r.Error, "capacity") {
 		t.Fatalf("expected capacity error for 2nd room, got %+v", r)
@@ -570,11 +506,7 @@ func TestSecurityHardeningMetricsTokenMaxRoomsAndAntiSpoofIP(t *testing.T) {
 
 	// 6. Unmasked client WebSocket frame is rejected per RFC 6455
 	srv.connLimiter = newIPRateLimiter(DefaultConnBurst, DefaultConnRefill, func() time.Time { return srv.nowFunc() })
-	rawClient, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial rawClient: %v", err)
-	}
-	defer rawClient.Close()
+	rawClient := dial(t, addr)
 	// Write one raw unmasked text frame (as a non-compliant client would) while the reader stays in client mode.
 	unmasked := []byte(`{"type":"create_room","peerId":"x"}`)
 	if _, err := rawClient.conn.Write(append([]byte{0x81, byte(len(unmasked))}, unmasked...)); err != nil {
@@ -585,27 +517,17 @@ func TestSecurityHardeningMetricsTokenMaxRoomsAndAntiSpoofIP(t *testing.T) {
 
 func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, srv)
 
 	// 1. Live host peerId cannot be hijacked by a second connection joining with the same peerId
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
-	defer host.Close()
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host-id"})
 	created := readJSON(t, host)
 	if created.Type != "room_created" {
 		t.Fatalf("expected room_created, got %+v", created)
 	}
 
-	hijacker, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial hijacker: %v", err)
-	}
-	defer hijacker.Close()
+	hijacker := dial(t, addr)
 	sendJSON(t, hijacker, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "host-id"})
 	resp := readJSON(t, hijacker)
 	if resp.Type != "error" || !strings.Contains(resp.Error, "already active") {
@@ -613,22 +535,14 @@ func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 	}
 
 	// 2. Oversized Ping control frame (>125 bytes) violates RFC 6455 and closes connection
-	badPingClient, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial badPingClient: %v", err)
-	}
-	defer badPingClient.Close()
+	badPingClient := dial(t, addr)
 	_ = badPingClient.writeFrame(opPingFrame, make([]byte, 130))
 	if _, err := badPingClient.ReadText(MaxMessageBytes); err == nil {
 		t.Fatalf("expected server to reject >125B ping control frame")
 	}
 
 	// 3. Consecutive Ping flood (>16 without a text frame) is terminated so it cannot bypass msgLimiter
-	floodClient, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial floodClient: %v", err)
-	}
-	defer floodClient.Close()
+	floodClient := dial(t, addr)
 	for i := 0; i < maxControlFramesPerRead+2; i++ {
 		_ = floodClient.writeFrame(opPingFrame, []byte("p"))
 	}
@@ -680,11 +594,7 @@ func TestActivePeerIdHijackAndControlFrameFloodProtection(t *testing.T) {
 	}
 
 	// 6. Star topology blocks guest-to-guest targeted relay bypass
-	starHost, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial starHost: %v", err)
-	}
-	defer starHost.Close()
+	starHost := dial(t, addr)
 	sendJSON(t, starHost, SignalEnvelope{Type: "create_room", PeerID: "sh", Topology: "star"})
 	starRoom := readJSON(t, starHost).Room
 
@@ -719,21 +629,10 @@ func TestPerIPConnectionCapAndPreJoinIdleTimeout(t *testing.T) {
 	t.Setenv("MAX_CONNS_PER_IP", "2")
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 120 * time.Millisecond
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, srv)
 
-	c1, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial c1: %v", err)
-	}
-	defer c1.Close()
-
-	c2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial c2: %v", err)
-	}
-	defer c2.Close()
+	c1 := dial(t, addr)
+	dial(t, addr)
 
 	// 3rd concurrent socket from same IP is rejected before upgrade (429)
 	if c3, err := dialWebSocket(addr, "/ws"); err == nil {
@@ -750,16 +649,10 @@ func TestPerIPConnectionCapAndPreJoinIdleTimeout(t *testing.T) {
 func TestWebSocketRejectsRsvBitsAndAnswersPreJoinPing(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 180 * time.Millisecond
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, srv)
 
 	// 1. Frame with non-zero RSV1 bit (0xC1 = FIN|RSV1|TEXT) must be rejected immediately
-	badConn, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial badConn: %v", err)
-	}
-	defer badConn.Close()
+	badConn := dial(t, addr)
 	// Masked empty text frame with RSV1 set: 0xC1, 0x80, 4-byte mask
 	if _, err := badConn.conn.Write([]byte{0xC1, 0x80, 0x11, 0x22, 0x33, 0x44}); err != nil {
 		t.Fatalf("write rsv frame: %v", err)
@@ -811,27 +704,17 @@ func TestWebSocketRejectsRsvBitsAndAnswersPreJoinPing(t *testing.T) {
 func TestPreJoinSpamCannotExtendTimeoutAndControlCharsRejected(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
 	srv.preJoinTimeout = 180 * time.Millisecond
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, srv)
 
 	// 1. Control characters in peerId must be rejected
-	c1, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial c1: %v", err)
-	}
-	defer c1.Close()
+	c1 := dial(t, addr)
 	sendJSON(t, c1, SignalEnvelope{Type: "create_room", PeerID: "bad\npeer"})
 	if resp := readJSON(t, c1); resp.Type != "error" {
 		t.Fatalf("expected error for peerId with newline, got %+v", resp)
 	}
 
 	// 2. Repeated invalid pre-join JSON messages must NOT extend preJoinTimeout or stay open past error cap
-	c2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial c2: %v", err)
-	}
-	defer c2.Close()
+	c2 := dial(t, addr)
 	c2.SetReadTimeout(400 * time.Millisecond)
 	closed := false
 	for i := 0; i < 12; i++ {
@@ -887,15 +770,10 @@ func TestHealthzRateLimitingAndRoomCodeGeneration(t *testing.T) {
 
 func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	ts, addr := serve(t, srv)
 
 	// 1. Create public Star room -> receives hostToken
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{
 		Type:     "create_room",
 		PeerID:   "star-host",
@@ -910,11 +788,7 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 		t.Fatalf("expected room_created with hostToken, got %+v", created)
 	}
 
-	guest, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest: %v", err)
-	}
-	defer guest.Close()
+	guest := dial(t, addr)
 	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "star-guest"})
 	_ = readJSON(t, guest)
 	_ = readJSON(t, host) // peer_joined
@@ -956,11 +830,7 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	}
 
 	// Unauthenticated attacker trying to reclaim departed hostID must be rejected
-	impostor, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial impostor: %v", err)
-	}
-	defer impostor.Close()
+	impostor := dial(t, addr)
 	sendJSON(t, impostor, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "star-host", HostToken: "wrong-token"})
 	impErr := readJSON(t, impostor)
 	if impErr.Type != "error" || !strings.Contains(impErr.Error, "hostToken") {
@@ -968,11 +838,7 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	}
 
 	// Legitimate host rejoins with hostToken -> succeeds and notifies waiting guest
-	host2, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host2: %v", err)
-	}
-	defer host2.Close()
+	host2 := dial(t, addr)
 	sendJSON(t, host2, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "star-host", HostToken: created.HostToken})
 	rejoined := readJSON(t, host2)
 	if rejoined.Type != "room_joined" || rejoined.HostID != "star-host" {
@@ -988,11 +854,7 @@ func TestStarHostTokenAuthDelistAndRejoinAndFragmentedText(t *testing.T) {
 	}
 
 	// 2. Fragmented RFC 6455 text message (FIN=0 text + FIN=1 continuation) is accepted
-	fragClient, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial fragClient: %v", err)
-	}
-	defer fragClient.Close()
+	fragClient := dial(t, addr)
 	part1 := []byte(`{"type":"create_room",`)
 	part2 := []byte(`"peerId":"frag-host"}`)
 	// Write masked FIN=0 text frame, then masked FIN=1 continuation frame
@@ -1034,22 +896,12 @@ func TestAllowedOriginsParsing(t *testing.T) {
 // A socket that tries to move to a room that refuses it keeps its current room, and nobody is told it left.
 func TestFailedRoomChangeKeepsTheCurrentRoom(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, srv)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
-	defer host.Close()
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host"})
 	code := readJSON(t, host).Room
-	guest, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial guest: %v", err)
-	}
-	defer guest.Close()
+	guest := dial(t, addr)
 	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: code, PeerID: "guest"})
 	_ = readJSON(t, guest)
 	_ = readJSON(t, host) // peer_joined
@@ -1070,14 +922,9 @@ func TestEmptyRoomGetsItsFullReconnectGrace(t *testing.T) {
 	clock := newFakeClock(time.Now())
 	sig := NewSignalingServer(time.Minute)
 	sig.nowFunc = clock.Now
-	ts := httptest.NewServer(sig.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, sig)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host"})
 	created := readJSON(t, host)
 	clock.Advance(50 * time.Second) // 10s before the idle TTL
@@ -1099,11 +946,7 @@ func TestEmptyRoomGetsItsFullReconnectGrace(t *testing.T) {
 	}
 	clock.Advance(30 * time.Second) // past the idle TTL, well inside the two-minute grace
 
-	back, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial back: %v", err)
-	}
-	defer back.Close()
+	back := dial(t, addr)
 	sendJSON(t, back, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "host", HostToken: created.HostToken})
 	if got := readJSON(t, back); got.Type != "room_joined" {
 		t.Fatalf("expected the host to reclaim its empty room within the grace, got %+v", got)

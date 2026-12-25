@@ -74,17 +74,34 @@ class RelayLink(
     private val safetyCodes = HashMap<String, String>()
     private var nextMsgId = 1
 
+    /** What this browser needs to take back a room it opened, after its connection drops. */
+    class RoomClaim(val roomCode: String, val token: String)
+
+    /** Set once this link has opened a room (or taken one back). */
+    var claim: RoomClaim? = null
+        private set
+
     val isOpen: Boolean get() = socketId != null && !closed
 
     fun safetyCodeFor(peerId: String): String? = safetyCodes[peerId]
 
     override fun connectedPeers(): Set<String> = connected.toSet()
 
-    /** Opens a new star room; [onRoom] gets the 6-character code. */
-    fun host(maxPeers: Int, onRoom: (String) -> Unit, onError: (String) -> Unit) {
+    /**
+     * Opens a new star room; [onRoom] gets the 6-character code. With [reclaim], takes back the room this
+     * browser opened before its connection dropped instead, so everyone in it stays; that fails if the
+     * relay has closed the room ([isRoomGone]).
+     */
+    fun host(maxPeers: Int, onRoom: (String) -> Unit, onError: (String) -> Unit, reclaim: RoomClaim? = null) {
         admitted = false
+        claim = reclaim
         open(onError) {
-            send(JsonText.obj("type" to "create_room", "peerId" to localPeerId, "topology" to "star", "maxPeers" to maxPeers.coerceIn(2, 32)))
+            if (reclaim != null) {
+                roomCode = reclaim.roomCode
+                send(JsonText.obj("type" to "join_room", "room" to reclaim.roomCode, "peerId" to localPeerId, "hostToken" to reclaim.token))
+            } else {
+                send(JsonText.obj("type" to "create_room", "peerId" to localPeerId, "topology" to "star", "maxPeers" to maxPeers.coerceIn(2, 32)))
+            }
         }
         roomReady = { code -> onRoom(code) }
     }
@@ -156,6 +173,7 @@ class RelayLink(
                 roomCode = JsonText.string(text, "room").orEmpty()
                 hostPeerId = JsonText.string(text, "hostId") ?: localPeerId
                 topology = JsonText.string(text, "topology") ?: "mesh"
+                JsonText.string(text, "hostToken")?.takeIf { it.isNotBlank() }?.let { claim = RoomClaim(roomCode, it) }
                 val peers = JsonText.strings(text, "peers")
                 members += peers - localPeerId
                 roomReady(roomCode)
@@ -441,6 +459,11 @@ class RelayLink(
 
     companion object {
         const val DEFAULT_URL = "wss://multiplayer-card-games-signaling.fly.dev/ws"
+
+        /** True when [error] from the relay means the room no longer exists, so trying again can't help. */
+        fun isRoomGone(error: String): Boolean =
+            error.startsWith("room not found") || error.startsWith("room expired") || error.contains("hostToken")
+
         private const val CHUNK = 24 * 1024
         private const val MAX_FRAGMENTS = (2 * 1024 * 1024 + 4096 + CHUNK - 1) / CHUNK
         private const val REPLAY_WINDOW = 4096

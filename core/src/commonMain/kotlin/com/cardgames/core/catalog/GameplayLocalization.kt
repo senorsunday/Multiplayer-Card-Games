@@ -2,6 +2,7 @@ package com.cardgames.core.catalog
 
 import com.cardgames.core.platform.Synchronized
 import com.cardgames.core.platform.formatLocalized
+import kotlin.concurrent.Volatile
 
 /**
  * Pure-Kotlin localization registry for live gameplay table UI, domain enums (families, suits,
@@ -18,7 +19,12 @@ object GameplayLocalization {
         val sections: Map<String, Map<String, String>>
     )
 
-    private val cache = HashMap<String, Bundle>()
+    // Replaced, never changed in place: every line of a table view looks text up here, so reads take no lock.
+    @Volatile
+    private var cache: Map<String, Bundle> = emptyMap()
+
+    private fun bundleFor(localeTag: String): Bundle =
+        cache[CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code] ?: loadBundle(localeTag)
 
     @Suppress("UNCHECKED_CAST")
     @Synchronized
@@ -35,7 +41,7 @@ object GameplayLocalization {
             sections[k] = map.mapValues { it.value?.toString().orEmpty() }
         }
         val parsed = Bundle(locale = lang, sections = sections)
-        cache[lang] = parsed
+        cache = cache + (lang to parsed)
         return parsed
     }
 
@@ -43,9 +49,9 @@ object GameplayLocalization {
     fun text(section: String, key: String, localeTag: String = "en", fallback: String = key): String {
         val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code
         if (lang != "en") {
-            loadBundle(lang).sections[section]?.get(key)?.takeIf { it.isNotBlank() }?.let { return it }
+            bundleFor(lang).sections[section]?.get(key)?.takeIf { it.isNotBlank() }?.let { return it }
         }
-        return loadBundle("en").sections[section]?.get(key)?.takeIf { it.isNotBlank() } ?: fallback
+        return bundleFor("en").sections[section]?.get(key)?.takeIf { it.isNotBlank() } ?: fallback
     }
 
     /** Formats a localized pattern in [section] using the active locale safely. */
@@ -116,6 +122,10 @@ object GameplayLocalization {
     fun balance(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("balance", key, localeTag) else format("balance", key, localeTag, *args)
 
+    /** TV party mode, on the TV and on the phones. */
+    fun party(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("party", key, localeTag) else format("party", key, localeTag, *args)
+
     fun suitGroup(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("suitGroups", key, localeTag) else format("suitGroups", key, localeTag, *args)
 
@@ -181,5 +191,5 @@ object GameplayLocalization {
 
     /** Exposes section keys for verification tests. */
     fun loadedSections(localeTag: String = "en"): Map<String, Map<String, String>> =
-        loadBundle(localeTag).sections
+        bundleFor(localeTag).sections
 }

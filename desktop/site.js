@@ -9,8 +9,9 @@ const path = require('node:path');
  * The game is served inside the app under its published address, so invite and turn links made in
  * the app open for anyone, and the relay sees the origin it already accepts (docs/adr/0003).
  */
+// GitHub Pages matches capitals in the path, unlike github.com, so keep the repository's own spelling.
 const SITE_ORIGIN = 'https://senorsunday.github.io';
-const SITE_PATH = '/multiplayer-card-games/';
+const SITE_PATH = '/Multiplayer-Card-Games/';
 const SITE_URL = SITE_ORIGIN + SITE_PATH;
 const DOWNLOAD_URL = `${SITE_URL}download/`;
 
@@ -59,6 +60,48 @@ function siteFile(root, address) {
   return file.startsWith(base + path.sep) ? file : null;
 }
 
+/** True for the page that holds the game, as opposed to a redirect page or a file it fetches. */
+function isGamePage(address) {
+  const url = parse(address);
+  return isSiteUrl(address) && [SITE_PATH, `${SITE_PATH}index.html`].includes(url.pathname);
+}
+
+/**
+ * Runs in the page. When Chromium's graphics process stops (a driver crash, or the switch to software
+ * drawing just after start), the game's canvas stays blank for good, so load the page again. It gives
+ * up after a few tries in a row, for a computer that can't draw the game at all.
+ */
+function recoverDrawing() {
+  const KEY = 'mcg-desktop-reloads';
+  let reloading = false;
+  const reload = () => {
+    if (reloading) return;
+    const recent = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((time) => Date.now() - time < 60000);
+    if (recent.length >= 5) return;
+    reloading = true;
+    sessionStorage.setItem(KEY, JSON.stringify([...recent, Date.now()]));
+    // Give the new graphics process a moment to start.
+    setTimeout(() => location.reload(), 300);
+  };
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    const context = getContext.call(this, type, ...rest);
+    if (type === 'webgl2') {
+      if (!context) reload();
+      else if (!this.mcgWatched) {
+        this.mcgWatched = true;
+        this.addEventListener('webglcontextlost', () => { if (this.isConnected) reload(); });
+      }
+    }
+    return context;
+  };
+}
+
+/** Adds [recoverDrawing] to the game page ahead of its own scripts. */
+function withDrawingRecovery(html) {
+  return html.replace('<head>', () => `<head>\n  <script>(${recoverDrawing})();</script>`);
+}
+
 function mimeType(file) {
   return MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
@@ -69,4 +112,4 @@ function isExternalUrl(address) {
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, mimeType, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl };

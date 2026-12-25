@@ -1,10 +1,27 @@
 name: Web build & GitHub Pages
 
+# Skips changes that can't affect the site. Later patterns win, and a new folder counts as a change
+# until it's excluded here. Keep this check here and not in a job: a run that only skipped its jobs
+# would still cancel a deploy in progress.
 on:
   push:
     branches: [ main ]
+    paths: &site-paths
+      - '**'
+      - '!*.md'
+      - 'THIRD_PARTY_LICENSES.md'
+      - '!docs/**'
+      - 'docs/pages/**'
+      - '!desktop/**'
+      - '!scripts/**'
+      - '!signaling-server/**'
+      - '!app/src/test/**'
+      - '!core/src/*Test/**'
+      - '!.github/**'
+      - '.github/workflows/pages.yml'
   pull_request:
     branches: [ main, 'feat/**' ]
+    paths: *site-paths
   workflow_dispatch:
 
 permissions:
@@ -36,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           site=web/build/dist/wasmJs/productionExecutable
-          for f in index.html offline-manifest.json cardgames.js mcg-net.js privacy-policy.html join/index.html turn/index.html download/index.html \
+          for f in index.html offline-manifest.json cardgames.js mcg-net.js privacy-policy.html join/index.html tv/index.html turn/index.html download/index.html \
                    catalog/i18n/en.json fonts/fraunces.ttf fonts/plus_jakarta_sans.ttf \
                    licenses/LICENSE.txt licenses/NOTICE.txt licenses/THIRD_PARTY_LICENSES.md \
                    licenses/APACHE-2.0.txt licenses/OFL-1.1.txt licenses/BSD-3-Clause.txt licenses/WEB-NOTICES.txt; do
