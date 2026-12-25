@@ -19,6 +19,7 @@ import com.cardgames.core.storage.LoanBalances
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.DealReplayRecorder
 import com.cardgames.core.storage.PausedMatchSnapshot
+import com.cardgames.core.table.CardPick
 import kotlin.random.Random
 
 data class TableActionButton(
@@ -196,7 +197,11 @@ data class TableUiSnapshot(
     /** Cards each seat holds right now; hand sizes are public at a real table. Empty when the game has no hands. */
     val seatHandCounts: Map<Int, Int> = emptyMap(),
     /** Points each seat has earned so far in this Deal, before they reach [cumulativeScores] (Go Fish books). */
-    val liveDealScores: Map<Int, Int> = emptyMap()
+    val liveDealScores: Map<Int, Int> = emptyMap(),
+    /** Which cards the viewer may pick for the move they can make now. */
+    val cardPick: CardPick = CardPick(),
+    /** How the table may arrange the viewer's hand. */
+    val handOrder: HandOrder = HandOrder.SUIT_OR_RANK
 )
 
 /**
@@ -2553,6 +2558,8 @@ class TableMatchController(
         var hand = emptyList<Card>()
         var legalIds = emptySet<Int>()
         var faceDown = emptySet<Int>()
+        var gameVerb = "verbPlay"
+        var gameCardPick = CardPick()
         val dealPrefix = GameplayLocalization.banner("dealPrefixFormat", loc, dealNumber)
         // Shown instead of a game's own banner when the hand is hidden: many banners describe the hand.
         val publicBanner = "$dealPrefix • ${GameplayLocalization.banner("turnFormat", loc, seatName(active))}"
@@ -2940,7 +2947,12 @@ class TableMatchController(
                 if (!g.over && g.mayAct(viewer)) {
                     val picking = gamePick?.first == viewer
                     if (!picking) legalIds = g.selectable(viewer)
-                    for (o in gameOptions(g, viewer)) {
+                    val listed = gameOptions(g, viewer)
+                    if (!picking) {
+                        gameCardPick = CardPick(g.pickSizes(viewer, listed), g.picksOneRank(viewer))
+                        gameVerb = playVerb(listed, gameCardPick)
+                    }
+                    for (o in listed) {
                         if (picking || o.button) buttons += TableActionButton(o.id, text.render(o.label), o.strong)
                     }
                     if (picking) buttons += TableActionButton(GAME_PICK_CANCEL, GameplayLocalization.action("cancel", loc))
@@ -3195,7 +3207,7 @@ class TableMatchController(
             }
             game != null && game!!.mayAct(viewer) -> {
                 canPlayCardsNow = legalIds.isNotEmpty()
-                playActionLabel = verbPlay
+                playActionLabel = GameplayLocalization.action(gameVerb, loc)
                 cardPlayDisabledHint = if (legalIds.isEmpty()) GameplayLocalization.hint("useButtons", loc) else null
             }
             !isViewerTurn -> {
@@ -3495,6 +3507,7 @@ class TableMatchController(
         val effectiveButtons = if (redactPrivateHand) emptyList() else buttons.toList()
         val effectiveCanPlay = if (redactPrivateHand) false else canPlayCardsNow
         val effectiveDisabledHint = if (redactPrivateHand) null else cardPlayDisabledHint
+        val cardPick = if (!effectiveCanPlay) CardPick() else if (game != null) gameCardPick else legacyCardPick()
         val effectiveRaiseBounds = if (redactPrivateHand) null else raiseBounds
 
         return TableUiSnapshot(
@@ -3550,8 +3563,40 @@ class TableMatchController(
             isSpectatorView = spectating,
             seatHandCounts = seats.associate { it.seatIndex to rawHandForSeat(it.seatIndex).size }
                 .takeIf { counts -> counts.values.any { it > 0 } }.orEmpty(),
-            liveDealScores = if (goFishState != null && !isDealComplete()) GoFishSubEngine.scoreDeal(goFishState!!) else emptyMap()
+            liveDealScores = if (goFishState != null && !isDealComplete()) GoFishSubEngine.scoreDeal(goFishState!!) else emptyMap(),
+            cardPick = cardPick,
+            handOrder = when {
+                game != null -> game!!.handOrder
+                goFishState != null || cheatState != null || speedState != null || ninetyNineState != null -> HandOrder.RANK
+                warState != null || ratscrewState != null || golfState != null -> HandOrder.FIXED
+                else -> HandOrder.SUIT_OR_RANK
+            }
         )
+    }
+
+    /** The cards one move takes in the games that don't play their own [TableGame]. */
+    private fun legacyCardPick(): CardPick = when {
+        heartsPassState != null -> CardPick(setOf(3))
+        pokerState != null -> CardPick((1..PokerVyingEngine.maxDrawDiscards(ruleset)).toSet())
+        cheatState != null -> CardPick((1..ruleset.intRule("maxCardsPerClaim", 4)).toSet())
+        goFishState != null || climbingState != null -> CardPick()
+        rummyState != null && RummyMeldingEngine.supportsTableMelds(ruleset) -> CardPick()
+        else -> CardPick(setOf(1))
+    }
+
+    /** What the play button is called when selecting cards makes one of the [listed] moves. */
+    private fun playVerb(listed: List<Opt>, pick: CardPick): String {
+        val withCards = listed.filter { it.cards.isNotEmpty() }
+        // Moves with a button of their own don't need the play button, unless they are only an example of the move.
+        val played = withCards.filterNot { it.button }.ifEmpty { withCards }
+            // Picking a card can also stand for a move listed without cards, such as asking for its set.
+            .ifEmpty { listed.filter { it.label.key in PLAY_VERBS } }
+        val keys = played.map { it.label.key }.toSet()
+        // One card thrown while other moves take any number means melds can be laid down as well.
+        if ("discardCard" in keys && (keys - "discardCard").let { MELD_LABELS.containsAll(it) && (it.isNotEmpty() || pick.sizes.isEmpty()) }) {
+            return "verbMeldDiscard"
+        }
+        return keys.map { PLAY_VERBS[it] ?: "verbPlay" }.distinct().singleOrNull() ?: "verbPlay"
     }
 
     private fun isPartnershipTable(): Boolean {
@@ -4670,6 +4715,22 @@ class TableMatchController(
 
         /** Drops the card selection a Player was asked to resolve. */
         const val GAME_PICK_CANCEL = "PICK_CANCEL"
+
+        /** Play button names for the moves of a [TableGame] that aren't simply playing a card, by option label. */
+        private val PLAY_VERBS: Map<String, String> = listOf(
+            "verbDiscard" to listOf("discardCard", "discardCards"),
+            "verbPassOn" to listOf("passCard", "passCards", "giveCard", "giveCardTo", "giveAway", "giveBack", "payTribute"),
+            "verbBury" to listOf("buryCards", "buryBid"),
+            "verbDiscardDraw" to listOf("exchangeCards", "stayAndDraw"),
+            "verbSwap" to listOf("swapFor", "replaceWith", "swapAway"),
+            "verbAttack" to listOf("attackWith"),
+            "verbDefend" to listOf("beatWith"),
+            "verbClaim" to listOf("play", "asRank"),
+            "verbAskFor" to listOf("askWithin"),
+            "verbTurnUp" to listOf("turnUp", "turnUpNth"),
+            "verbOffer" to listOf("callOffer", "offerCards")
+        ).flatMap { (verb, labels) -> labels.map { it to verb } }.toMap()
+        private val MELD_LABELS = setOf("layMeld", "layMeldFor", "addToMeld")
         private const val GAME_RNG_SALT = 0x5DEECE66DL
 
         /** Page size for multi-capture Fishing prompts so Cancel and all options stay well under SeatViewCodec's 1,024-button cap. */

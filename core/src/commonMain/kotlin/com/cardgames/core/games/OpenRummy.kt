@@ -81,6 +81,7 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
         hands[seat].forEach { add(discardOpt(it)) }
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         val base = super.match(seat, cards)
         if (!drawn || must != null || caller >= 0 || legal(cards) == null || !hands[seat].containsAll(cards) || base.any { it.id == "MELD" }) return base
@@ -267,6 +268,7 @@ class MachiavelliGame(s: GameSetup) : RummyBase(s) {
         return cache[key]
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>) = if (hands[seat].containsAll(cards) && cards.isNotEmpty() && rebuildCached(cards) != null) listOf(playing(cards)) else emptyList()
     override fun selectable(seat: Int) = hands[seat].map { it.id }.toSet()
 

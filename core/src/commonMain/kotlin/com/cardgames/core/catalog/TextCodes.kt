@@ -255,6 +255,7 @@ object TextCodes {
         games: winsKnock winsLeaster winsOrdago winsPokerPot winsPool winsPot winsPotOf winsPrize winsSeal winsTens
         games: winsWith winsWithPoints wishFor wishStatus wishedStatus wishesFor withOuvert withSchneider withSchwarz
         games: withWild withdrawOffer wonNote wonSweepsNote wrongSnap zetema zetemaStatus zwiccolo zwick
+        actions: verbPassOn verbBury verbTurnUp verbOffer
     """
 
     private val messages: List<Pair<String, String>> by lazy {

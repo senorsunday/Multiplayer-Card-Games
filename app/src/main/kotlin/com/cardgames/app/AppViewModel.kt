@@ -31,7 +31,7 @@ import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
-import com.cardgames.core.table.TableControls
+import com.cardgames.core.table.toggleSelection
 import com.cardgames.core.tutorial.TutorialSessionController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -2678,29 +2678,21 @@ class AppViewModel(
     }
 
     fun toggleCardSelection(card: Card) {
-        val active = _uiState.value.screen as? AppScreen.ActiveTable
-        var controls = TableControls()
-        var hand = emptyList<Card>()
-        if (active != null) {
-            val loc = _uiState.value.effectiveLocale.code
-            val localSeat = localSeatIndexFor(active.controller)
-            val snap = active.controller.snapshot(
-                defaultViewerSeat = localSeat,
-                localeTag = loc,
-                isSpectator = _uiState.value.roomState.isSpectator
-            )
-            if (!snap.canPlayCardsNow) {
-                _uiState.update {
-                    it.copy(tableValidationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", loc))
-                }
-                return
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val loc = _uiState.value.effectiveLocale.code
+        val localSeat = localSeatIndexFor(active.controller)
+        val snap = active.controller.snapshot(
+            defaultViewerSeat = localSeat,
+            localeTag = loc,
+            isSpectator = _uiState.value.roomState.isSpectator
+        )
+        if (!snap.canPlayCardsNow) {
+            _uiState.update {
+                it.copy(tableValidationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", loc))
             }
-            controls = TableControls.forGame(snap.preset, snap.ruleset)
-            hand = snap.handCards
+            return
         }
-        _uiState.update { st ->
-            st.copy(selectedCardIds = controls.toggleSelection(st.selectedCardIds, card, hand), tableValidationMessage = null)
-        }
+        _uiState.update { it.copy(selectedCardIds = snap.toggleSelection(it.selectedCardIds, card), tableValidationMessage = null) }
     }
 
     fun playSelectedCards(): Boolean = withTableMoveLocks { playSelectedCardsLocked() }

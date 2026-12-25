@@ -8,6 +8,7 @@ import kotlin.random.Random
 
 /** Chip games against a bank: the house, or with [seatBank] the Seat dealing. */
 abstract class BankingGame(s: GameSetup, protected val seatBank: Boolean) : TableGame(s) {
+    override val handOrder get() = HandOrder.FIXED
     protected val stake = IntArray(n)
     protected val banker = if (!seatBank) -1 else if (inPlay(dealer)) dealer else nextSeat(dealer)
     protected val players get() = liveSeats.filter { it != banker }
@@ -357,6 +358,7 @@ class AndarBaharGame(s: GameSetup) : BankingGame(s, seatBank = false) {
 
 /** Island Stud: an ante against the house, one dealer card showing; fold or raise twice the ante. */
 class IslandStudGame(s: GameSetup) : BankingGame(s, seatBank = false) {
+    override val handOrder get() = HandOrder.SUIT_OR_RANK
     private val stock = s.deck.toMutableList()
     private val house = mutableListOf<Card>()
     private val raised = BooleanArray(n)
@@ -439,6 +441,7 @@ class ChinesePokerGame(s: GameSetup) : TableGame(s) {
     override fun handView(viewer: Int) = left(viewer)
     override fun selectable(seat: Int) = left(seat).map { it.id }.toSet()
     override fun options(seat: Int): List<Opt> = listOf(Opt("AUTO", Msg("arrangeForMe"), strong = true)) + if (rowsOf[seat].isEmpty()) emptyList() else listOf(Opt("BACK", Msg("startOver")))
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = setOf(if (rowsOf[seat].isEmpty()) 3 else 5)
     override fun match(seat: Int, cards: List<Card>) = when {
         rowsOf[seat].isEmpty() && cards.size == 3 -> listOf(Opt("ROW", Msg("asFrontRow"), cards, button = false))
         rowsOf[seat].size == 1 && cards.size == 5 -> listOf(Opt("ROW", Msg("asMiddleRow"), cards, button = false))

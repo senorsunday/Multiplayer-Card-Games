@@ -105,6 +105,7 @@ class GolfGame(s: GameSetup, private val kind: GolfKind) : TableGame(s) {
     override val lowerWins get() = true
     override val target: Int? get() = null
     override fun table(viewer: Int) = listOfNotNull(discard.lastOrNull(), if (taken || viewer == turn) held else null)
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = (0 until size).map { slot(viewer, it) }
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { x -> SeatRow(x, (0 until size).map { slot(x, it) }, Msg("pointsNote", total(x) { up[x][it] })) }
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = grid[seat].toList() to null
@@ -216,6 +217,7 @@ class OneCardSwapGame(s: GameSetup) : LivesGame(s, s.rules.intRule("lives", 3)) 
         last = if (inPlay(dealer)) dealer else nextSeat(dealer, -1)
     }
 
+    override val handOrder get() = HandOrder.FIXED
     override fun options(seat: Int) = listOf(Opt("STICK", Msg("keepCard", hands[seat][0]), strong = true), if (seat == last) Opt("CUT", Msg("cutStock")) else Opt("SWAP", Msg("swapWithNext", SeatRef(nextSeat(seat)))))
 
     override fun apply(seat: Int, opt: Opt) {

@@ -57,8 +57,11 @@ import com.cardgames.core.engine.ScoringHandInspection
 import com.cardgames.core.engine.ScoringHandInspector
 import com.cardgames.core.engine.TableEventPopup
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.*
 import com.cardgames.core.table.TableControls
+import com.cardgames.core.table.arrangedHand
+import com.cardgames.core.table.canSortHand
 import kotlinx.coroutines.delay
 
 /**
@@ -144,7 +147,7 @@ fun AdaptiveTableScreen(
     }
 
     fun inspectCardGroup(heading: String, cards: List<Card>, extraContext: List<Card> = emptyList()) {
-        if (cards.isEmpty() || !controls.showsScoringHands) return
+        if (cards.isEmpty()) return
         inspectedHand = ScoringHandInspector.inspect(
             heading = heading,
             cards = cards,
@@ -274,15 +277,11 @@ fun AdaptiveTableScreen(
         return
     }
 
-    val sortedHand = remember(snapshot.handCards, sortByRank, controls, snapshot.faceDownHandIndices) {
-        if (snapshot.faceDownHandIndices.isNotEmpty()) {
-            snapshot.handCards
-        } else if (sortByRank || controls.playsByRank) {
-            snapshot.handCards.sortedWith(compareByDescending<Card> { it.rank }.thenBy { it.suit })
-        } else {
-            snapshot.handCards.sortedWith(compareBy<Card> { it.suit }.thenBy { it.rank })
-        }
+    val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.handOrder, snapshot.faceDownHandIndices) {
+        snapshot.arrangedHand(sortByRank)
     }
+    // A game that arranges the hand itself, such as trumps together, switches between that and by rank.
+    val otherSortIsBySuit = snapshot.handOrder != HandOrder.ARRANGED
     val localizedTopTitle = remember(snapshot.preset.id, customTitle, loc) {
         customTitle?.takeIf { it.isNotBlank() }
             ?: CatalogLocalizationRegistry.resolvePreset(snapshot.preset.id, loc)?.displayName
@@ -415,29 +414,25 @@ fun AdaptiveTableScreen(
                             }
                         )
                     }
-                    if (!controls.playsByRank) {
+                    if (snapshot.canSortHand) {
                         IconButton(
                             onClick = {
                                 if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (snapshot.faceDownHandIndices.isNotEmpty()) {
-                                    toolbarFeedback = "Fixed card positions — hand cannot be re-sorted in this game"
+                                val nextSortByRank = !sortByRank
+                                sortByRank = nextSortByRank
+                                onSortByRankChanged(nextSortByRank)
+                                val modeName = if (nextSortByRank) "Rank (High → Low)" else if (otherSortIsBySuit) "Suit" else "the game's own order"
+                                toolbarFeedback = if (snapshot.handCards.size <= 1) {
+                                    "Hand sort set to $modeName (applies with 2+ cards)"
                                 } else {
-                                    val nextSortByRank = !sortByRank
-                                    sortByRank = nextSortByRank
-                                    onSortByRankChanged(nextSortByRank)
-                                    val modeName = if (nextSortByRank) "Rank (High → Low)" else "Suit"
-                                    toolbarFeedback = if (snapshot.handCards.size <= 1) {
-                                        "Hand sort set to $modeName (applies with 2+ cards)"
-                                    } else {
-                                        "Hand sorted by $modeName"
-                                    }
+                                    "Hand sorted by $modeName"
                                 }
                             },
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 imageVector = AppIcons.Sort,
-                                contentDescription = if (sortByRank) "Sort hand by suit" else "Sort hand by rank",
+                                contentDescription = if (!sortByRank) "Sort hand by rank" else if (otherSortIsBySuit) "Sort hand by suit" else "Sort hand in the game's own order",
                                 tint = if (sortByRank) MaterialTheme.colorScheme.primary else LocalContentColor.current
                             )
                         }
@@ -810,7 +805,7 @@ fun AdaptiveTableScreen(
                 ) {
                     val phaseBadge = when (snapshot.phase) {
                         com.cardgames.core.engine.TablePhase.BIDDING -> "Bidding"
-                        com.cardgames.core.engine.TablePhase.PASSING -> "Pass 3"
+                        com.cardgames.core.engine.TablePhase.PASSING -> snapshot.playActionLabel.takeIf { snapshot.canPlayCardsNow }
                         com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION -> "Contract"
                         com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> "Deal Summary"
                         com.cardgames.core.engine.TablePhase.PLAYING -> null
@@ -1260,7 +1255,8 @@ fun AdaptiveTableScreen(
                                     modifier = Modifier.fillMaxWidth().padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Row(
+                                    // Rows without cards, such as points so far, are not board cards or melds and need no heading.
+                                    if (snapshot.preset.id == "go-fish" || snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
@@ -1288,7 +1284,8 @@ fun AdaptiveTableScreen(
                                             "${seatVis.displayName} • ${rowTitle(seatVis)}"
                                         }
                                         val viewerCombined = if (seatVis.isViewer) {
-                                            val faceUpOwnHand = snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
+                                            val faceUpOwnHand = if (controls.scoresWonCardsOnly) emptyList()
+                                            else snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
                                             (faceUpOwnHand + seatVis.cards).distinctBy { it.id }
                                         } else {
                                             seatVis.cards
@@ -1376,6 +1373,7 @@ fun AdaptiveTableScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                         modifier = Modifier.clickable(
+                                            enabled = controls.inspectsTable,
                                             role = Role.Button,
                                             onClickLabel = GameplayLocalization.tableUi("tapTableCardsForHands", loc)
                                         ) {
@@ -1388,14 +1386,16 @@ fun AdaptiveTableScreen(
                                                     card = card,
                                                     skin = skin,
                                                     learnerOverlay = learnerOverlay,
-                                                    onClick = {
-                                                        inspectCardGroup(boardHeading, cardsOnTable)
-                                                    }
+                                                    onClick = if (controls.inspectsTable) {
+                                                        { inspectCardGroup(boardHeading, cardsOnTable) }
+                                                    } else null
                                                 )
                                             }
                                         }
-                                        Text(
-                                            text = GameplayLocalization.tableUi("tapTableCardsForHands", loc),
+                                        if (controls.inspectsTable) Text(
+                                            text = GameplayLocalization.tableUi(
+                                                if (controls.showsScoringHands) "tapTableCardsForHands" else "tapToInspect", loc
+                                            ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1416,6 +1416,7 @@ fun AdaptiveTableScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable(
+                                        enabled = controls.inspectsTable,
                                         role = Role.Button,
                                         onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
                                     ) {
@@ -1437,7 +1438,7 @@ fun AdaptiveTableScreen(
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        Text(
+                                        if (controls.inspectsTable) Text(
                                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
@@ -1456,9 +1457,9 @@ fun AdaptiveTableScreen(
                                                     learnerOverlay = learnerOverlay,
                                                     width = 50.dp,
                                                     height = 70.dp,
-                                                    onClick = {
-                                                        inspectCardGroup(trickHeading, trickCardsOnly)
-                                                    }
+                                                    onClick = if (controls.inspectsTable) {
+                                                        { inspectCardGroup(trickHeading, trickCardsOnly) }
+                                                    } else null
                                                 )
                                                 Text(
                                                     text = playerLabel,
@@ -1669,7 +1670,7 @@ fun AdaptiveTableScreen(
                         }
                         val viewerFaceUpTableCards = snapshot.visibleSeatCards.firstOrNull { it.isViewer }?.cards.orEmpty()
                         val inspectableOwnCards = remember(faceUpOwnCards, viewerFaceUpTableCards) {
-                            (faceUpOwnCards + viewerFaceUpTableCards).distinctBy { it.id }
+                            (if (controls.scoresWonCardsOnly) viewerFaceUpTableCards else faceUpOwnCards + viewerFaceUpTableCards).distinctBy { it.id }
                         }
                         val liveHandPreviewBadge = remember(
                             inspectableOwnCards,
@@ -1688,9 +1689,12 @@ fun AdaptiveTableScreen(
                             } else null
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            val sortLabel = if (!controls.playsByRank && snapshot.faceDownHandIndices.isEmpty() && sortedHand.size > 1) {
-                                if (sortByRank) " • By Rank" else " • By Suit"
-                            } else ""
+                            val sortLabel = when {
+                                !snapshot.canSortHand || sortedHand.size < 2 -> ""
+                                sortByRank -> " • By Rank"
+                                otherSortIsBySuit -> " • By Suit"
+                                else -> ""
+                            }
                             Text(
                                 text = "$viewerName (${sortedHand.size})$sortLabel",
                                 style = MaterialTheme.typography.titleSmall,
@@ -1729,20 +1733,25 @@ fun AdaptiveTableScreen(
                                 val selectedRank = if (controls.playsByRank) {
                                     sortedHand.firstOrNull { it.id in selectedCardIds }?.rank
                                 } else null
+                                val selectedCount = sortedHand.count { it.id in selectedCardIds }
                                 Button(
                                     onClick = {
                                         if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                         TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
                                         onPlaySelected()
                                     },
-                                    enabled = selectedCardIds.isNotEmpty(),
+                                    enabled = selectedCount > 0 &&
+                                        (controls.playsByRank || snapshot.cardPick.allows(selectedCount)),
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
                                     Text(
                                         when {
                                             selectedRank != null ->
                                                 GameplayLocalization.action("askForRankFormat", loc, GoFishSubEngine.rankLabel(selectedRank))
-                                            selectedCardIds.isNotEmpty() -> "${snapshot.playActionLabel} (${selectedCardIds.size})"
+                                            snapshot.cardPick.fixedSize != null ->
+                                                "${snapshot.playActionLabel} (${selectedCount}/${snapshot.cardPick.fixedSize})"
+                                            // Games played one card at a time have nothing to count.
+                                            selectedCount > 1 -> "${snapshot.playActionLabel} (${selectedCount})"
                                             else -> snapshot.playActionLabel
                                         }
                                     )
@@ -1796,7 +1805,7 @@ fun AdaptiveTableScreen(
                                     selected = snapshot.canPlayCardsNow && card.id in selectedCardIds,
                                     highlightedLegal = isLegal,
                                     faceDown = isFaceDown,
-                                    onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.heartsPassDirection == null) {
+                                    onSwipeUpToPlay = if (isLegal && !isFaceDown && snapshot.cardPick.allows(1)) {
                                         {
                                             if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                             TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)

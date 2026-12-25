@@ -80,6 +80,7 @@ class KhanhooGame(s: GameSetup) : RummyBase(s) {
 
     private fun laying(cards: List<Card>, button: Boolean = true) = Opt("MELD", Msg("layMeldFor", cards, worth(cards)), cards, button = button)
     override fun selectable(seat: Int) = if (drawn) hands[seat].map { it.id }.toSet() else emptySet()
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> = when {
         !drawn -> emptyList()
         worth(cards) > 0 && (must == null || must in cards) && hands[seat].containsAll(cards) -> listOf(laying(cards, false))

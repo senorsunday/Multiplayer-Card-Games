@@ -17,10 +17,12 @@ import com.cardgames.core.engine.TablePhase
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.engine.inLanguage
 import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.FairPlayMode
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.RulesetCodec
 import com.cardgames.core.model.Seat
+import com.cardgames.core.table.CardPick
 
 /**
  * Wire format of a Seat View: the table exactly as one Seat (or a Spectator) may see it, which is
@@ -337,6 +339,9 @@ object SeatViewCodec {
         writeBool(47, v.isSpectatorView)
         writeIntMap(48, v.seatHandCounts)
         writeIntMap(49, v.liveDealScores)
+        writePackedInt32(56, v.cardPick.sizes.sorted())
+        writeBool(57, v.cardPick.oneRank)
+        writeInt32(58, v.handOrder.ordinal)
     }
 
     private fun ProtoWriter.writeSummary(s: DealSummary, texts: CodedTextCodec, ref: (Card) -> Int) {
@@ -458,6 +463,9 @@ object SeatViewCodec {
         val visible = mutableListOf<RevealedSeatCards>()
         val trick = mutableListOf<Pair<String, Card>>()
         var trickLabel: String? = null
+        var pickSizes = emptyList<Int>()
+        var pickOneRank = false
+        var handOrder = 0
         val chips = LinkedHashMap<Int, Long>()
         var eliminated = emptyList<Int>()
         val debt = LinkedHashMap<Int, Long>()
@@ -649,6 +657,9 @@ object SeatViewCodec {
                 47 -> spectator = r.readBool()
                 48 -> readIntEntry(r.readSubReader()).let { (k, v) -> handCounts[k] = v }
                 49 -> readIntEntry(r.readSubReader()).let { (k, v) -> live[k] = v }
+                56 -> pickSizes = readInts(r)
+                57 -> pickOneRank = r.readBool()
+                58 -> handOrder = r.readInt32()
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -704,7 +715,9 @@ object SeatViewCodec {
             currentStartingBet = startingBet,
             isSpectatorView = spectator,
             seatHandCounts = handCounts,
-            liveDealScores = live
+            liveDealScores = live,
+            cardPick = CardPick(pickSizes.toSet(), pickOneRank),
+            handOrder = HandOrder.entries.getOrElse(handOrder) { HandOrder.SUIT_OR_RANK }
         )
     }
 }

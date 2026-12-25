@@ -4,7 +4,9 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.families.*
+import com.cardgames.core.games.TableGame
 import com.cardgames.core.model.Ruleset
+import com.cardgames.core.table.TableControls
 
 /**
  * Single detected scoring hand, meld, draw, or point combination within a visible set of cards.
@@ -34,6 +36,13 @@ data class ScoringHandInspection(
  */
 object ScoringHandInspector {
 
+    /** How a hand is made in games whose published Ruleset doesn't say, because the game itself always plays it so. */
+    private val HAND_RULES = mapOf(
+        "plo5-courchevel" to mapOf("exactHoleCards" to "2"),
+        "sviten-special" to mapOf("exactHoleCards" to "2"),
+        "manila-holdem" to mapOf("exactHoleCards" to "2", "rankingSystem" to "SHORT_DECK_6_PLUS")
+    )
+
     fun inspect(
         heading: String,
         cards: List<Card>,
@@ -41,8 +50,10 @@ object ScoringHandInspector {
         preset: PresetMetadata,
         ruleset: Ruleset
     ): ScoringHandInspection {
-        val visible = cards.distinctBy { it.id }
-        val context = extraContextCards.filter { c -> visible.none { it.id == c.id } }
+        val visible = cards.filterNot { TableGame.isFaceDown(it) }.distinctBy { it.id }
+        // Cards on the table that no hand can use, such as a discard pile or the dealer's own card, don't count.
+        val context = if (!TableControls.forGame(preset, ruleset).sharesTableCards) emptyList()
+        else extraContextCards.filter { c -> !TableGame.isFaceDown(c) && visible.none { it.id == c.id } }
 
         if (visible.isEmpty()) {
             return ScoringHandInspection(
@@ -54,13 +65,18 @@ object ScoringHandInspector {
         }
 
         val entries = when (preset.familyId) {
-            PokerVyingEngine.FAMILY_ID -> inspectPoker(visible, context, preset, ruleset)
+            PokerVyingEngine.FAMILY_ID ->
+                if (preset.id == "schwimmen-blitz") inspectThirtyOne(visible, ruleset)
+                else inspectPoker(visible, context, preset, ruleset.copy(houseRules = ruleset.houseRules + HAND_RULES[preset.id].orEmpty()))
             LayoutAddingEngine.FAMILY_ID -> inspectLayoutAndCribbage(visible, context, preset)
             RummyMeldingEngine.FAMILY_ID -> inspectRummy(visible, ruleset)
             TrickTakingEngine.FAMILY_ID -> inspectTrickTaking(visible, preset, ruleset)
             FishingEngine.FAMILY_ID -> inspectFishing(visible, ruleset, preset)
-            MemoryGridEngine.FAMILY_ID -> inspectMemoryGrid(visible, preset, ruleset)
-            else -> inspectGeneralCombinations(visible, prefix = null)
+            MemoryGridEngine.FAMILY_ID ->
+                if (preset.id == "whisky-poker") inspectPoker(visible, context, preset, ruleset)
+                else inspectMemoryGrid(visible, preset, ruleset)
+            // Every combination here is played from a full hand, so cards short of one mean nothing.
+            else -> inspectGeneralCombinations(visible, prefix = null).filter { it.highlighted }
         }
 
         val subtitle = buildString {
@@ -551,14 +567,7 @@ object ScoringHandInspector {
     private fun inspectMemoryGrid(visible: List<Card>, preset: PresetMetadata, ruleset: Ruleset): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
         if (preset.id in ThirtyOneSubEngine.PRESET_IDS || preset.id.contains("thirty-one") || preset.id == "blitz" || preset.id == "scat") {
-            val score = ThirtyOneSubEngine.evaluateHand(visible, ruleset)
-            out += ScoringHandEntry(
-                title = "Thirty-One Hand Score: $score",
-                detail = "Best single-suit total (Ace=11, Face=10; three of a kind = 30.5).",
-                pointsLabel = "$score",
-                cards = visible,
-                highlighted = score >= 28.0
-            )
+            out += inspectThirtyOne(visible, ruleset)
         } else {
             val rows = ruleset.intRule("gridRows", 2).coerceAtLeast(1)
             val cols = ruleset.intRule("gridCols", if (preset.id == "cabo-cambio") 2 else 3).coerceAtLeast(1)
@@ -583,6 +592,17 @@ object ScoringHandInspector {
         }
         out += detectRankGroups(visible)
         return out
+    }
+
+    private fun inspectThirtyOne(visible: List<Card>, ruleset: Ruleset): List<ScoringHandEntry> {
+        val score = ThirtyOneSubEngine.evaluateHand(visible, ruleset)
+        return listOf(ScoringHandEntry(
+            title = "Thirty-One Hand Score: $score",
+            detail = "Best single-suit total (Ace=11, Face=10; three of a kind = 30.5).",
+            pointsLabel = "$score",
+            cards = visible,
+            highlighted = score >= 28.0
+        ))
     }
 
     private fun inspectGeneralCombinations(visible: List<Card>, prefix: String?): List<ScoringHandEntry> {

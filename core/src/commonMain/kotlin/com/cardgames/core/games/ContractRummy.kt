@@ -115,6 +115,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     }
 
     private val moreMelds get() = kind == ContractKind.KALOOKI || kind == ContractKind.TELEFUNKEN
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (swapping || drawn && open[seat] && moreMelds) emptySet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = when {
         swapping -> listOf(exchange(cards))
         drawn && open[seat] && moreMelds && cards.size > 2 && meldRules.meld(cards) != null -> listOf(Opt("MELD", Msg("layMeld", cards), cards, button = false))
