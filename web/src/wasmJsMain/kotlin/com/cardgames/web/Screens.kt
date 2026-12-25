@@ -260,7 +260,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     var ruleset by remember(screen) { mutableStateOf(screen.ruleset) }
     val tempo = preset.playTempo
     val options = remember(tempo) { hubConnectionsFor(tempo) }
-    var seatCount by remember { mutableStateOf(preset.recommendedPlayers.minOrNull()?.coerceIn(preset.minPlayers, preset.maxPlayers) ?: preset.minPlayers) }
+    var seatCount by remember { mutableStateOf((screen.seatCount ?: preset.recommendedPlayers.minOrNull())?.coerceIn(preset.minPlayers, preset.maxPlayers) ?: preset.minPlayers) }
     val seats = remember { mutableStateListOf<LobbySeat>() }
     while (seats.size < seatCount) {
         val i = seats.size
@@ -309,7 +309,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val ruleWarnings = ruleAdvice.filterNot { it.blocking }
     val strings = LocalAppStrings.current
     Page(
-        com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.displayName ?: preset.displayName,
+        com.cardgames.core.catalog.GameBuilder.gameName(preset, ruleset, localeCode),
         onBack = { app.goBack() },
         bottomBar = {
             LobbyStartBar(

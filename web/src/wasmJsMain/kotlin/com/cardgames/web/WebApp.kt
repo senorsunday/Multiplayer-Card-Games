@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.ui.AppStringsCatalog
 import com.cardgames.app.ui.BrowseCatalogScreen
+import com.cardgames.app.ui.GameBuilderScreen
+import com.cardgames.app.ui.GameEditorScreen
 import com.cardgames.app.ui.GlossaryDetailScreen
 import com.cardgames.app.ui.GlossaryIndexScreen
 import com.cardgames.app.ui.LanguagePickerDialog
@@ -40,6 +42,7 @@ import com.cardgames.app.ui.PlayHomeScreen
 import com.cardgames.app.ui.TutorialWalkthroughScreen
 import com.cardgames.app.ui.theme.CardGamesTheme
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.GlossaryCategory
 import com.cardgames.core.catalog.PresetMetadata
@@ -56,7 +59,10 @@ sealed class WebScreen {
     data object Glossary : WebScreen()
     data class GlossaryEntry(val id: String) : WebScreen()
     data class Tutorial(val preset: PresetMetadata, val ruleset: Ruleset) : WebScreen()
-    data class Lobby(val preset: PresetMetadata, val ruleset: Ruleset, val overlay: LearnerOverlayConfig = LearnerOverlayConfig()) : WebScreen()
+    data class Lobby(val preset: PresetMetadata, val ruleset: Ruleset, val overlay: LearnerOverlayConfig = LearnerOverlayConfig(), val seatCount: Int? = null) : WebScreen()
+    /** The Player's own games and the kinds to build new ones from. */
+    data object Builder : WebScreen()
+    data class GameEditor(val game: Ruleset) : WebScreen()
     data class Join(val roomCode: String? = null, val rtcOffer: String? = null) : WebScreen()
     data class Table(val session: TableSession) : WebScreen()
     /** This phone's place in a TV party; [code] is one it was invited to and hasn't joined yet. */
@@ -74,6 +80,9 @@ class WebAppState {
     var languageTag by mutableStateOf(CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG)
     var favorites by mutableStateOf(WebPrefs.favorites())
     var recents by mutableStateOf(WebPrefs.recents())
+    /** The Player's own games from the Game Builder. */
+    var builtGames by mutableStateOf(WebPrefs.builtGames())
+        private set
     var filter by mutableStateOf(BrowseFilterState())
     /** Glossary search and category, kept here so Back from an entry finds the same list. */
     var glossaryQuery by mutableStateOf("")
@@ -317,6 +326,17 @@ class WebAppState {
         WebPrefs.saveFavorites(favorites)
     }
 
+    /** False when the browser doesn't store it; this tab still knows the game then. */
+    fun saveBuiltGame(game: Ruleset): Boolean {
+        builtGames = if (builtGames.any { it.id == game.id }) builtGames.map { if (it.id == game.id) game else it } else builtGames + game
+        return WebPrefs.saveBuiltGames(builtGames)
+    }
+
+    fun deleteBuiltGame(game: Ruleset) {
+        builtGames = builtGames.filterNot { it.id == game.id }
+        WebPrefs.saveBuiltGames(builtGames)
+    }
+
     /** Opens the glossary afresh, without the last visit's search. */
     fun openGlossary() {
         glossaryQuery = ""
@@ -324,10 +344,13 @@ class WebAppState {
         open(WebScreen.Glossary)
     }
 
-    fun openLobby(preset: PresetMetadata, ruleset: Ruleset) {
-        WebPrefs.pushRecent(preset.id)
-        recents = WebPrefs.recents()
-        open(WebScreen.Lobby(preset, ruleset))
+    fun openLobby(preset: PresetMetadata, ruleset: Ruleset, seatCount: Int? = null) {
+        // The kind of a built game doesn't say which game it was, so only catalog games are remembered.
+        if (!GameBuilder.isBuilt(preset.id)) {
+            WebPrefs.pushRecent(preset.id)
+            recents = WebPrefs.recents()
+        }
+        open(WebScreen.Lobby(preset, ruleset, seatCount = seatCount))
     }
 
     /** Deep links: `#join=ROOM`, `#rtc=OFFER`, `#turn=MCGT3:…`. */
@@ -379,16 +402,15 @@ class WebAppState {
 val WebScreen.isTab: Boolean
     get() = this == WebScreen.Home || this == WebScreen.Browse || this == WebScreen.About || (this is WebScreen.Join && roomCode == null && rtcOffer == null)
 
-private fun localName(preset: PresetMetadata, uiLoc: String): String =
-    CatalogLocalizationRegistry.resolvePreset(preset.id, uiLoc)?.displayName ?: preset.displayName
-
 /** Text for the browser tab, so the window list and screen readers say where the player is. */
 fun WebScreen.pageTitle(uiLoc: String): String? = when (this) {
     WebScreen.Home -> null
     WebScreen.Browse -> GameplayLocalization.web("browseGames", uiLoc)
     WebScreen.Glossary, is WebScreen.GlossaryEntry -> AppStringsCatalog.forLocale(uiLoc).glossary
-    is WebScreen.Tutorial -> GameplayLocalization.web("tutorialFormat", uiLoc, localName(preset, uiLoc))
-    is WebScreen.Lobby -> GameplayLocalization.web("lobbyFormat", uiLoc, localName(preset, uiLoc))
+    WebScreen.Builder -> GameBuilder.text("title", uiLoc)
+    is WebScreen.GameEditor -> game.displayName
+    is WebScreen.Tutorial -> GameplayLocalization.web("tutorialFormat", uiLoc, GameBuilder.gameName(preset, ruleset, uiLoc))
+    is WebScreen.Lobby -> GameplayLocalization.web("lobbyFormat", uiLoc, GameBuilder.gameName(preset, ruleset, uiLoc))
     is WebScreen.Join -> GameplayLocalization.web("joinATable", uiLoc)
     is WebScreen.Table -> GameplayLocalization.web("atTheTable", uiLoc)
     is WebScreen.Party, is WebScreen.Tv -> com.cardgames.core.catalog.GameplayLocalization.party("title", uiLoc)
@@ -495,6 +517,7 @@ fun WebApp() {
                                     onSelectPreset = { p, r -> app.openLobby(p, r) },
                                     onOpenTutorial = { p, r -> app.open(WebScreen.Tutorial(p, r)) },
                                     onOpenGlossary = { app.openGlossary() },
+                                    onOpenGameBuilder = { app.open(WebScreen.Builder) },
                                     onToggleFavorite = { app.toggleFavorite(it) }
                                 )
                             }
@@ -535,6 +558,25 @@ fun WebApp() {
                                     preferredSkin = app.skin,
                                     onSelectPreset = { p, r -> app.openLobby(p, r) },
                                     onOpenRelatedTerm = { app.open(WebScreen.GlossaryEntry(it)) },
+                                    onBack = { app.goBack() }
+                                )
+                            }
+                            WebScreen.Builder -> androidx.compose.runtime.key(catalogReady) {
+                                GameBuilderScreen(
+                                    games = app.builtGames,
+                                    onSave = { app.saveBuiltGame(it) },
+                                    onDelete = { app.deleteBuiltGame(it) },
+                                    onEdit = { app.open(WebScreen.GameEditor(it)) },
+                                    onPlay = { p, r -> app.openLobby(p, r) },
+                                    onBack = { app.goBack() }
+                                )
+                            }
+                            is WebScreen.GameEditor -> androidx.compose.runtime.key(screen.game.id) {
+                                GameEditorScreen(
+                                    // Coming back from the lobby, the game is as it was last stored.
+                                    game = app.builtGames.firstOrNull { it.id == screen.game.id } ?: screen.game,
+                                    onSave = { app.saveBuiltGame(it) },
+                                    onPlay = { p, r, seats -> app.openLobby(p, r, seats) },
                                     onBack = { app.goBack() }
                                 )
                             }

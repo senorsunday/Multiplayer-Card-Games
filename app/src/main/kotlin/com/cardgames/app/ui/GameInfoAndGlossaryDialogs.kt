@@ -28,8 +28,10 @@ import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CardGameGlossary
 import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GlossaryCategory
 import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.model.Ruleset
 
 internal fun GlossaryCategory.localizedLabel(strings: AppStrings): String = when (this) {
     GlossaryCategory.TRICK_TAKING -> strings.catTrickTaking
@@ -46,6 +48,8 @@ internal fun GlossaryCategory.localizedLabel(strings: AppStrings): String = when
 @Composable
 fun GameHistoryAndFactsDialog(
     preset: PresetMetadata,
+    /** The rules on the table, which are all there is to tell about a game a Player built. */
+    ruleset: Ruleset = preset.defaultRuleset,
     similarPresets: List<PresetMetadata> = emptyList(),
     onSelectSimilarPreset: ((PresetMetadata) -> Unit)? = null,
     onOpenTutorial: (() -> Unit)? = null,
@@ -59,7 +63,11 @@ fun GameHistoryAndFactsDialog(
     val localized = remember(preset.id, activeLocale.code) {
         CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)
     }
-    val localizedName = localized?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
+    val localizedName = GameBuilder.gameName(preset, ruleset, activeLocale.code)
+    if (GameBuilder.isBuilt(preset.id)) {
+        BuiltGameRulesDialog(localizedName, localized?.summary ?: preset.summary, ruleset, onOpenTutorial, onOpenGlossary, onDismiss)
+        return
+    }
     val localizedRegion = remember(lore.originRegion, activeLocale.code) {
         CatalogLocalizationRegistry.resolveFacetValue(CatalogFacets.REGION, lore.originRegion, activeLocale.code)
     }
@@ -227,6 +235,53 @@ fun GameHistoryAndFactsDialog(
                 onClick = onDismiss,
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) { Text(strings.close) }
+        }
+    )
+}
+
+/** Every rule a Player put into their own game, in place of the history a catalog game has. */
+@Composable
+private fun BuiltGameRulesDialog(
+    name: String,
+    summary: String,
+    ruleset: Ruleset,
+    onOpenTutorial: (() -> Unit)?,
+    onOpenGlossary: (() -> Unit)?,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val loc = LocalAppLocale.current.code
+    val parts = remember(ruleset, loc) { GameBuilder.describe(ruleset, loc) }
+    AlertDialog(
+        modifier = Modifier.keyboardFocusRing(),
+        onDismissRequest = onDismiss,
+        title = { Text("$name • ${strings.houseRules}") },
+        text = {
+            SelectableText {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(summary, style = MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider()
+                    parts.forEach { part ->
+                        Column(Modifier.semantics(mergeDescendants = true) {}) {
+                            Text("${part.title}: ${part.value}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(part.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    DisableSelection {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            onOpenTutorial?.let { open ->
+                                FilledTonalButton(onClick = { onDismiss(); open() }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(strings.tutorial) }
+                            }
+                            onOpenGlossary?.let { open ->
+                                OutlinedButton(onClick = { onDismiss(); open() }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(strings.glossary) }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(strings.close) }
         }
     )
 }

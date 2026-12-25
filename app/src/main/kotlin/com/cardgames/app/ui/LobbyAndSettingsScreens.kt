@@ -26,6 +26,7 @@ import com.cardgames.app.network.lobbyPlayModes
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.families.DefaultFamilyRegistry
@@ -109,8 +110,9 @@ fun LobbySetupScreen(
         com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)?.displayName
             ?: preset.displayName
     }
-    val localizedPresetName = customName?.takeIf { it.isNotBlank() } ?: basePresetName
+    val ownGame = GameBuilder.isBuilt(preset.id)
     var ruleset by remember(initialRuleset) { mutableStateOf(initialRuleset) }
+    val localizedPresetName = if (ownGame) GameBuilder.gameName(preset, ruleset, activeLocale.code) else customName?.takeIf { it.isNotBlank() } ?: basePresetName
     var pickedPlayMode by remember(preset, initialPlayMode) {
         mutableStateOf(
             when {
@@ -270,7 +272,7 @@ fun LobbySetupScreen(
                 },
                 actions = {
                     // Favorite toggle right inside the game page (Issue #37)
-                    IconButton(
+                    if (!ownGame) IconButton(
                         onClick = onToggleFavorite,
                         modifier = Modifier
                             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
@@ -291,14 +293,15 @@ fun LobbySetupScreen(
                         Icon(AppIcons.School, contentDescription = strings.tutorial)
                     }
                     OverflowMenu(
-                        listOf(
+                        listOfNotNull(
                             MenuAction(strings.historyAndFacts, AppIcons.HistoryEdu) { showHistoryDialog = true },
                             MenuAction(strings.glossary, AppIcons.MenuBook) {
                                 if (onOpenGlossary != null) onOpenGlossary() else showGlossaryDialog = true
                             },
+                            // A built game carries its own name, which its maker changes in the Game Builder.
                             MenuAction(GameplayLocalization.ui("rename", activeLocale.code), Icons.Rounded.Edit) {
                                 showRenameDialog = true
-                            }
+                            }.takeIf { !ownGame }
                         )
                     )
                 }
@@ -366,6 +369,7 @@ fun LobbySetupScreen(
         if (showHistoryDialog) {
             GameHistoryAndFactsDialog(
                 preset = preset,
+                ruleset = ruleset,
                 onOpenTutorial = {
                     showHistoryDialog = false
                     onOpenTutorial(preset, ruleset)
@@ -1768,7 +1772,8 @@ fun ProfileStatsAndSettingsScreen(
                 if (pausedMatches.isNotEmpty()) {
                     item { SectionHeading(text = "${strings.pausedMatches} (${pausedMatches.size})") }
                     items(pausedMatches, key = { it.matchId }) { paused ->
-                        val pausedTitle = CatalogLocalizationRegistry.resolvePreset(paused.presetId, activeLocale.code)?.displayName
+                        val pausedTitle = GameBuilder.savedName(paused.presetId, paused.rulesetCode)
+                            ?: CatalogLocalizationRegistry.resolvePreset(paused.presetId, activeLocale.code)?.displayName
                             ?: paused.presetId
                         val dealLabel = GameplayLocalization.banner("dealPrefixFormat", activeLocale.code, paused.dealNumber)
                         Surface(

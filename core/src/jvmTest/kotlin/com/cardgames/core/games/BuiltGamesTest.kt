@@ -1,6 +1,7 @@
 package com.cardgames.core.games
 
 import com.cardgames.core.catalog.BuiltGameCheck
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.engine.TableMatchController
@@ -12,6 +13,7 @@ import com.cardgames.core.model.RulesetCodec
 import com.cardgames.core.model.Seat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -211,5 +213,53 @@ class BuiltGamesTest {
             assertEquals(check.deals, check.dealsDone)
             assertTrue(check.movesPerDeal > 0)
         }
+    }
+
+    @Test
+    @Suppress("UNCHECKED_CAST")
+    fun everyPartIsTranslated() {
+        val catalog = registry.allPresets().flatMap { it.houseRuleSpecs }
+        val missing = sortedSetOf<String>()
+        for (loc in CatalogLocalizationRegistry.supportedLocales.filter { it.code != "en" }) {
+            val root = CatalogLocalizationRegistry.loadJsonObjectResource("catalog/i18n/houserules/${loc.code}.json")!!
+            fun of(key: String) = root[key] as Map<String, Any?>
+            for (p in GameBuilder.kinds.flatMap { it.houseRuleSpecs }) {
+                // A catalog rule with the very same words is translated under its key.
+                val same = catalog.filter { it.key == p.key }
+                if (p.label !in of("texts") && (p.key !in of("titles") || same.none { it.label == p.label })) missing += p.label
+                if (p.description !in of("texts") && (p.key !in of("descriptions") || same.none { it.description == p.description })) missing += p.description
+            }
+            missing += GameBuilder.optionTexts - of("texts").keys
+        }
+        assertEquals("Add these to \"texts\" in houserules/<language>.json:\n${missing.joinToString("\n")}", 0, missing.size)
+        for (game in GameBuilder.kinds) for (loc in CatalogLocalizationRegistry.supportedLocales.filter { it.code != "en" }) {
+            val text = GameBuilder.localized(game.id, loc.code)!!
+            val english = GameBuilder.localized(game.id, "en")!!
+            assertNotEquals("${loc.code} ${game.id}", english.displayName, text.displayName)
+            assertNotEquals("${loc.code} ${game.id}", english.turnFlow, text.turnFlow)
+        }
+        assertEquals(GameBuilder.kinds.first().displayName, GameBuilder.localized("custom-tricks", "en")!!.displayName)
+    }
+
+    @Test
+    fun everyPartHasAPlaceInTheBuilder() {
+        for (k in GameBuilder.kinds) {
+            val groups = GameBuilder.groups(k)
+            assertEquals(k.houseRuleSpecs.map { it.key }.toSet(), groups.flatMap { g -> g.parts.map { it.key } }.toSet())
+            assertEquals(k.houseRuleSpecs.size, groups.sumOf { it.parts.size })
+            for (g in groups) assertTrue(g.id, GameBuilder.text(g.id).isNotBlank())
+        }
+    }
+
+    @Test
+    fun sharedCodesBecomeGamesOfTheirOwn() {
+        val made = game(kind(BuiltRules.RUMMY), "wildRank" to 2).copy(displayName = "Deuce Rummy")
+        val copy = (GameBuilder.import("  " + RulesetCodec.toShareCode(made), "mine") as GameBuilder.Import.Game).ruleset
+        assertEquals(made.copy(id = "mine"), copy)
+        assertEquals("Deuce Rummy", GameBuilder.gameName(kind(BuiltRules.RUMMY), copy, "de"))
+        assertEquals("Deuce Rummy", GameBuilder.savedName(made.presetId, RulesetCodec.toShareCode(made)))
+        assertNull(GameBuilder.savedName("hearts", RulesetCodec.toShareCode(made)))
+        assertEquals(GameBuilder.Import.CatalogGame, GameBuilder.import(RulesetCodec.toShareCode(registry.getPreset("hearts")!!.defaultRuleset), "x"))
+        assertEquals(GameBuilder.Import.Unreadable, GameBuilder.import("MCG1:nonsense", "x"))
     }
 }

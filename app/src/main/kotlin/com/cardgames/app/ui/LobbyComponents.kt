@@ -152,24 +152,7 @@ private fun HouseRuleGroupControls(
                     HouseRuleFormatter.explainSelection(spec, current, loc).takeIf { it.isNotBlank() },
                     note?.takeIf { !transforms }?.let { GameplayLocalization.ui("variantNoteFormat", loc, it) }
                 ).distinct().joinToString("\n")
-                if (HouseRuleGrouper.isBooleanSpec(spec)) {
-                    AccessibleSwitchRow(
-                        title = HouseRuleFormatter.formatRuleTitle(spec, loc),
-                        subtitle = description,
-                        checked = current == "true",
-                        onCheckedChange = { onRulesetChange(ruleset.withHouseRule(spec.key, it.toString())) }
-                    )
-                } else if (spec.allowedValues.isNotEmpty()) {
-                    ChoiceField(
-                        label = HouseRuleFormatter.formatRuleTitle(spec, loc),
-                        options = spec.allowedValues,
-                        selected = current,
-                        optionLabel = { HouseRuleFormatter.formatOptionLabel(spec, it, loc) },
-                        optionDescription = { HouseRuleFormatter.explainSelection(spec, it, loc) },
-                        onSelect = { onRulesetChange(ruleset.withHouseRule(spec.key, it)) },
-                        description = description
-                    )
-                }
+                HouseRuleControl(spec, current, description) { onRulesetChange(ruleset.withHouseRule(spec.key, it)) }
             }
             if (note != null && transforms) {
                 SelectableText {
@@ -182,6 +165,30 @@ private fun HouseRuleGroupControls(
                 }
             }
         }
+    }
+}
+
+/** One house rule on its own: a switch for on/off, a choice for the rest. */
+@Composable
+fun HouseRuleControl(spec: HouseRuleSpec, current: String, description: String?, onChange: (String) -> Unit) {
+    val loc = LocalAppLocale.current.code
+    if (HouseRuleGrouper.isBooleanSpec(spec)) {
+        AccessibleSwitchRow(
+            title = HouseRuleFormatter.formatRuleTitle(spec, loc),
+            subtitle = description,
+            checked = current == "true",
+            onCheckedChange = { onChange(it.toString()) }
+        )
+    } else if (spec.allowedValues.isNotEmpty()) {
+        ChoiceField(
+            label = HouseRuleFormatter.formatRuleTitle(spec, loc),
+            options = spec.allowedValues,
+            selected = current,
+            optionLabel = { HouseRuleFormatter.formatOptionLabel(spec, it, loc) },
+            optionDescription = { HouseRuleFormatter.explainSelection(spec, it, loc) },
+            onSelect = onChange,
+            description = description
+        )
     }
 }
 

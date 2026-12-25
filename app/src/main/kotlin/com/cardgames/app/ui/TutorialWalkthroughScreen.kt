@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.model.LearnerOverlayConfig
@@ -46,7 +47,7 @@ fun TutorialWalkthroughScreen(
     val localizedPreset = remember(preset.id, loc) {
         CatalogLocalizationRegistry.resolvePreset(preset.id, loc)
     }
-    val localizedPresetName = localizedPreset?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
+    val localizedPresetName = GameBuilder.gameName(preset, ruleset, activeLocale.code)
     val session = remember(preset.id, loc) { TutorialSessionController(preset, localeTag = loc) }
     var currentIndex by remember(session) { mutableStateOf(session.currentStepIndex) }
     var visitedCount by remember(session) { mutableStateOf(session.completedStepsCount) }
@@ -121,6 +122,7 @@ fun TutorialWalkthroughScreen(
         if (showHistory) {
             GameHistoryAndFactsDialog(
                 preset = preset,
+                ruleset = ruleset,
                 onOpenGlossary = { showGlossary = true },
                 onDismiss = { showHistory = false }
             )

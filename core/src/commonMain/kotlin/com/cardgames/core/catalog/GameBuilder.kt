@@ -15,6 +15,7 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.PlayTempo
 import com.cardgames.core.model.QuickRules
 import com.cardgames.core.model.Ruleset
+import com.cardgames.core.model.RulesetCodec
 import com.cardgames.core.model.Seat
 import kotlin.random.Random
 
@@ -83,6 +84,25 @@ object GameBuilder {
     /** The catalog game that plays the part [key] of [presetId]; null for plain settings such as the deck. */
     fun sourceOf(presetId: String, key: String): String? = sources[presetId]?.get(key)
 
+    /** Parts shown together in the builder; [id] names the text of the heading. */
+    class PartGroup(val id: String, val parts: List<HouseRuleSpec>)
+
+    private val headings = listOf(
+        "groupCards" to setOf(BuiltRules.DECK, BuiltRules.HAND, "drawAfterTrick", "passCount", "partnersPlay"),
+        "groupTrumps" to setOf("trumpMode", "mustTrumpIn", "mustBreakTrump", "bowersEnabled"),
+        "groupPowers" to BuiltRules.powerKeys.toSet(),
+        "groupCombinations" to setOf("jokersStandIn", "suitsBreakTies", "shortestRun", "pairRuns", "fullHouses", "fourBombs", "meldKinds", "shortestMeld"),
+        "groupScoring" to setOf("trickPoints", "lastTrickBonus", "takeFewest", "exactBids", "goingOut", "climbScore", "closeBonus", "undercut", "rummyScore", "matchTarget"),
+        "groupMatch" to setOf(MatchRules.DEAL_LIMIT, MatchRules.GOLDEN_DEAL, MatchRules.MERCY)
+    )
+
+    /** The parts of [kind] in the order the builder shows them: the cards first, how the Match ends last. */
+    fun groups(kind: PresetMetadata): List<PartGroup> {
+        val byHeading = kind.houseRuleSpecs.groupBy { p -> headings.firstOrNull { p.key in it.second }?.first ?: "groupPlay" }
+        return listOf("groupCards", "groupTrumps", "groupPowers", "groupCombinations", "groupPlay", "groupScoring", "groupMatch")
+            .mapNotNull { id -> byHeading[id]?.let { PartGroup(id, it) } }
+    }
+
     /** A new game of [kind] called [name], with the parts in [rules]. */
     fun create(kind: PresetMetadata, id: String, name: String, rules: Map<String, String> = emptyMap()): Ruleset =
         clean(kind.defaultRuleset.copy(id = id, displayName = name, houseRules = kind.defaultRuleset.houseRules + rules))!!
@@ -119,7 +139,25 @@ object GameBuilder {
     /** What a table of [preset] is called: a built game goes by the name its maker gave it. */
     fun gameName(preset: PresetMetadata, ruleset: Ruleset, localeTag: String = "en"): String = gameName(preset.id, ruleset.displayName, preset.displayName, localeTag)
     fun gameName(presetId: String, rulesetName: String, fallback: String = presetId, localeTag: String = "en"): String =
-        if (isBuilt(presetId) && rulesetName.isNotBlank()) rulesetName else CatalogLocalizationRegistry.resolvePreset(presetId, localeTag)?.displayName ?: fallback
+        (if (isBuilt(presetId)) cleanName(rulesetName) else null) ?: CatalogLocalizationRegistry.resolvePreset(presetId, localeTag)?.displayName ?: fallback
+
+    /** The name a built game was given, read from the [rulesetCode] it was saved with; null for catalog games. */
+    fun savedName(presetId: String, rulesetCode: String): String? =
+        if (!isBuilt(presetId)) null else runCatching { RulesetCodec.fromShareCode(rulesetCode) }.getOrNull()?.let { cleanName(it.displayName) }
+
+    /** What came of adding a shared game. */
+    sealed class Import {
+        class Game(val ruleset: Ruleset) : Import()
+        /** The code is for a game of the catalog, whose rules are changed in its lobby. */
+        data object CatalogGame : Import()
+        data object Unreadable : Import()
+    }
+
+    /** Reads the share code of a built game somebody sent; the copy is called [id] here, so it never replaces another game. */
+    fun import(code: String, id: String): Import {
+        val sent = runCatching { RulesetCodec.fromShareCode(code.trim()) }.getOrNull() ?: return Import.Unreadable
+        return clean(sent.copy(id = id))?.let { Import.Game(it) } ?: Import.CatalogGame
+    }
 
     fun text(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) GameplayLocalization.text(SECTION, key, localeTag) else GameplayLocalization.format(SECTION, key, localeTag, *args)

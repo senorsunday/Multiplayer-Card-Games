@@ -17,6 +17,7 @@ import com.cardgames.app.ui.AppStringsCatalog
 import com.cardgames.core.catalog.AppLocaleOption
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
@@ -55,6 +56,9 @@ sealed class AppScreen {
     object ProfileAndSettings : AppScreen()
     object GlossaryIndex : AppScreen()
     data class GlossaryDetail(val entryId: String) : AppScreen()
+    /** The Player's own games and the kinds to build new ones from. */
+    object GameBuilder : AppScreen()
+    data class GameEditor(val game: Ruleset) : AppScreen()
     data class Tutorial(val preset: PresetMetadata, val ruleset: Ruleset) : AppScreen()
     data class Lobby(
         val preset: PresetMetadata,
@@ -1348,6 +1352,14 @@ class AppViewModel(
         notifyWebStateChanged()
     }
 
+    fun openGameBuilder() {
+        _uiState.update { it.copy(screen = AppScreen.GameBuilder) }
+    }
+
+    fun openGameEditor(game: Ruleset) {
+        _uiState.update { it.copy(screen = AppScreen.GameEditor(game)) }
+    }
+
     fun openGlossary() {
         _uiState.update { it.copy(screen = AppScreen.GlossaryIndex) }
     }
@@ -1385,6 +1397,16 @@ class AppViewModel(
         val saved = runCatching { repository.saveRulesets(updated) }
         saved.exceptionOrNull()?.let { err ->
             reportStorageFailure("Could not save ruleset", err)
+            return false
+        }
+        _uiState.update { it.copy(savedRulesets = updated) }
+        return true
+    }
+
+    fun deleteCustomRuleset(id: String): Boolean {
+        val updated = _uiState.value.savedRulesets.filterNot { it.id == id }
+        runCatching { repository.saveRulesets(updated) }.exceptionOrNull()?.let { err ->
+            reportStorageFailure("Could not delete ruleset", err)
             return false
         }
         _uiState.update { it.copy(savedRulesets = updated) }
@@ -4776,8 +4798,7 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
         val packet = exportCurrentTurnPacket(lastActionSummary) ?: return null
         val loc = _uiState.value.effectiveLocale.code
-        val gameName = CatalogLocalizationRegistry.resolvePreset(active.controller.preset.id, loc)?.displayName
-            ?: active.controller.preset.displayName
+        val gameName = GameBuilder.gameName(active.controller.preset, active.controller.ruleset, loc)
         val nextSeatIdx = active.controller.snapshot(localeTag = loc).activeSeatIndex
         val nextName = active.controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
         return runCatching {
@@ -4810,8 +4831,7 @@ class AppViewModel(
             return
         }
         val loc = _uiState.value.effectiveLocale.code
-        val gameName = CatalogLocalizationRegistry.resolvePreset(controller.preset.id, loc)?.displayName
-            ?: controller.preset.displayName
+        val gameName = GameBuilder.gameName(controller.preset, controller.ruleset, loc)
         val nextSeatIdx = controller.snapshot(localeTag = loc).activeSeatIndex
         val nextName = controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
         val shareText = MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
@@ -5256,7 +5276,7 @@ class AppViewModel(
         } ?: preset.defaultRuleset
         val playMode = playModeFor(transportKind)
         val loc = state.effectiveLocale.code
-        val localizedPresetName = CatalogLocalizationRegistry.resolvePreset(preset.id, loc)?.displayName ?: preset.displayName
+        val localizedPresetName = GameBuilder.gameName(preset, ruleset, loc)
         invalidatePendingHostAttempt()
         val gen = pendingJoinGen.incrementAndGet()
 

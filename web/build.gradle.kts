@@ -25,6 +25,7 @@ val sharedAppUiFiles = listOf(
     "ui/QrCodeView.kt",
     "ui/AdaptiveTableScreen.kt",
     "ui/GameInfoAndGlossaryDialogs.kt",
+    "ui/GameBuilderScreen.kt",
     "ui/TableAudioSynthesizer.kt",
     "ui/BrowseCatalogScreen.kt",
     "ui/HomeComponents.kt",
