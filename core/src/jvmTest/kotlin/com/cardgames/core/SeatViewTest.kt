@@ -143,7 +143,8 @@ class SeatViewTest {
     fun aGuestsViewHoldsNoOtherSeatsHiddenCardsThroughoutADeal() {
         val checked = AtomicInteger()
         // Games without a private hand: the whole layout lies on the table, and Cabo lets a Player peek at a rival's card.
-        val openLayouts = setOf("russian-bank-crapette", "concentration-pairs", "cabo-cambio")
+        // In the square games everybody lays the same called cards, so no card in a grid is a secret.
+        val openLayouts = setOf("russian-bank-crapette", "concentration-pairs", "cabo-cambio", "poker-squares", "cribbage-squares")
         val presets = registry.allPresets().filter { it.id !in openLayouts }
         // Every game's Deals stand alone, so the games are shared out over the machine's cores.
         presets.parallelStream().forEach { preset ->

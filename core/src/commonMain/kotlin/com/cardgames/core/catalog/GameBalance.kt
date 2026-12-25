@@ -279,7 +279,7 @@ object GameBalanceCatalog {
         "poker-squares" to BalanceProfile(4, 7, 0, 0),
         "cribbage-squares" to BalanceProfile(4, 7, 0, 0),
         "commerce" to BalanceProfile(6, 5, 0, 1),
-        "my-ship-sails" to BalanceProfile(8, 2, 1, 0),
+        "my-ship-sails" to BalanceProfile(8, 2, 0, 0),
         "stop-the-bus" to BalanceProfile(6, 5, 0, 2),
         "yellow-dwarf" to BalanceProfile(7, 4, 0, 0),
         "poch" to BalanceProfile(6, 4, 0, 5),

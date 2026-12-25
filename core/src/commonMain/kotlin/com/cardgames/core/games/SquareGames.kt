@@ -72,7 +72,7 @@ class SquareGame(s: GameSetup, private val cribbage: Boolean) : TableGame(s) {
 
     override val target: Int? get() = null
     override fun table(viewer: Int) = if (over) (if (cribbage) listOf(called[cells]) else emptyList()) else listOf(called[round])
-    override fun status(viewer: Int) = if (over) Msg("noMatches") else Msg("placeStatus", called[round], round + 1, cells)
+    override fun status(viewer: Int) = if (over) Msg("pointsNote", points.max()) else Msg("placeStatus", called[round], round + 1, cells)
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = (0 until cells).mapNotNull { grid[seat][it] } to Msg("pointsNote", points[seat])
 
@@ -153,7 +153,7 @@ class ShipGame(s: GameSetup) : TableGame(s) {
     override val target: Int? get() = if (byCount) null else rule("matchTarget", 5)
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ it.suit }, { it.rank }))
     override fun status(viewer: Int) = Msg("waitingForPasses")
-    override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg(if (passing[it] == null) "choosingPass" else "ready")) }
+    override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg(if (passing[it] == null) "stillChoosing" else "ready")) }
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val c = opt.cards[0]
         val by = hands[seat].groupBy { it.suit }
