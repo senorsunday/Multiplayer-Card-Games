@@ -1,5 +1,6 @@
 package com.cardgames.core.model
 
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.DeckSystemIds
@@ -113,6 +114,8 @@ object HouseRuleAdvisor {
     fun review(preset: PresetMetadata, ruleset: Ruleset, seatCount: Int, localeTag: String = "en"): List<RuleAdvice> {
         val result = mutableListOf<RuleAdvice>()
         blockingIssue(preset, ruleset, seatCount, localeTag)?.let { result += it }
+        // A built game has no standard rules its parts could stray from.
+        if (GameBuilder.isBuilt(preset.id)) return result
 
         val defaults = preset.defaultRuleset
         val nativeSuits = AdventurousHouseRules.defaultSuitsForDeck(ruleset.deckSystemId)
@@ -154,6 +157,10 @@ object HouseRuleAdvisor {
         val copies = ruleset.deckCopiesOverride ?: ruleset.houseRules["deckCopies"]?.toIntOrNull() ?: 1
         if (copies > 1 && TableEngineRouting.engineFor(preset, ruleset) == TableEngine.SEVENS) {
             return RuleAdvice("duplicateLayoutCards", blocking = true, message = GameplayLocalization.text(SECTION, "duplicateLayoutCards", localeTag))
+        }
+        GameBuilder.clash(ruleset)?.let { (a, b) ->
+            return RuleAdvice("rankClash", blocking = true, message = GameplayLocalization.format(SECTION, "rankClash", localeTag,
+                HouseRuleFormatter.formatRuleTitle(a, localeTag), HouseRuleFormatter.formatRuleTitle(b, localeTag)))
         }
         val dealError = runCatching {
             TableMatchController(

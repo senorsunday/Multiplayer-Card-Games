@@ -238,7 +238,8 @@ class FamilyRegistry {
 
     fun allPresets(): List<PresetMetadata> = families.values.flatMap { it.presets }
 
-    fun getPreset(presetId: String): PresetMetadata? = allPresets().firstOrNull { it.id == presetId }
+    /** The Preset with that id: one from the catalog, or a kind of game Players build themselves. */
+    fun getPreset(presetId: String): PresetMetadata? = allPresets().firstOrNull { it.id == presetId } ?: GameBuilder.kind(presetId)
 }
 
 data class CatalogFilter(

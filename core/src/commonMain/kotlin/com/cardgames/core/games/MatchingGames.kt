@@ -31,7 +31,11 @@ class CardPowers(
     /** Jokers and the like: fit on anything and leave the next Player free. */
     val free: (Card) -> Boolean = { false },
     /** Cards with which nobody may go out. */
-    val noFinish: (Card) -> Boolean = { false }
+    val noFinish: (Card) -> Boolean = { false },
+    /** Its Player swaps hands with somebody. */
+    val swaps: (Card) -> Boolean = { false },
+    /** All hands move on by one Seat. */
+    val rotates: (Card) -> Boolean = { false }
 )
 
 /** How a matching game is dealt, talked and scored. */
@@ -52,10 +56,12 @@ class MatchStyle(
     /** Going over the target knocks a Player out and the last one left wins. */
     val knockout: Boolean = false,
     /** A Player with this many cards is out of the Deal. */
-    val bust: Int = 0
+    val bust: Int = 0,
+    /** Going out is worth one win, whatever the others are left with. */
+    val countsWins: Boolean = false
 )
 
-enum class MatchKind { EIGHTS, HOLLYWOOD, OCHO, SHIFT, SWITCH, MAU, WHOT, KADI, AGONIA, MACAU, MATATU, INTER, TUTI, CHAHAR, ONE_CARD, BRIDGE }
+enum class MatchKind { EIGHTS, HOLLYWOOD, OCHO, SHIFT, SWITCH, MAU, WHOT, KADI, AGONIA, MACAU, MATATU, INTER, TUTI, CHAHAR, ONE_CARD, BRIDGE, BUILT }
 
 private fun styleOf(kind: MatchKind, s: GameSetup): MatchStyle {
     fun on(key: String, default: Boolean) = s.rules.boolRule(key, default)
@@ -72,7 +78,8 @@ private fun styleOf(kind: MatchKind, s: GameSetup): MatchStyle {
         MatchKind.SHIFT -> MatchStyle(CardPowers(
             wild = { it.suit == "WILD" },
             draws = { when (it.attr("action")) { "DRAW_2" -> 2; "WILD_DRAW_4" -> 4; else -> 0 } },
-            skips = { it.attr("action") == "SKIP" }, reverses = { it.attr("action") == "REVERSE" }),
+            skips = { it.attr("action") == "SKIP" }, reverses = { it.attr("action") == "REVERSE" },
+            swaps = { it.rank == 7 && it.suit != "WILD" && on("sevenSwapHands", false) }, rotates = { it.rank == 0 && on("zeroRotateHands", false) }),
             worth = { if (it.suit == "WILD") 50 else if (it.rank >= 10) 20 else it.rank }, callPenalty = 2)
         MatchKind.SWITCH -> MatchStyle(CardPowers(
             wild = { it.rank == 14 },
@@ -113,6 +120,7 @@ private fun styleOf(kind: MatchKind, s: GameSetup): MatchStyle {
             wild = { it.rank == 12 }, draws = { when { it.rank == 7 -> 2; it.rank == 8 -> 1; it.rank == 13 && it.suit == "SPADES" -> 4; else -> 0 } },
             skips = { it.rank == 14 }, needsCover = { it.rank == 6 }), hand = { if (it > 4) 4 else 5 },
             worth = { when (it.rank) { 11 -> 2; 12 -> if (it.suit == "SPADES") 40 else 20; 13 -> 4; 14 -> 11; 10 -> 10; else -> 0 } }, penalties = true, knockout = true)
+        MatchKind.BUILT -> builtMatchStyle(s)
     }
 }
 
@@ -177,6 +185,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
                 MatchKind.SHIFT -> c.attr("action") == "WILD_DRAW_4" || c.attr("action") == top.attr("action")
                 MatchKind.ONE_CARD, MatchKind.KADI -> p.free(c) || p.free(top) || c.rank == top.rank || c.suit == suit
                 MatchKind.MACAU -> c.rank == top.rank || c.suit == suit
+                MatchKind.BUILT -> true
                 MatchKind.WHOT, MatchKind.SWITCH -> c.rank == top.rank
                 else -> c.rank == top.rank
             }
@@ -355,8 +364,8 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
         if (was > 0 && p.blocks(c, pile[pile.size - 1 - cards.size])) { pending = 0; suit = if (kind == MatchKind.KADI) pile.dropLast(cards.size).lastOrNull { !p.free(it) }?.suit else c.suit; log("blocksPenalty", SeatRef(seat)); return advance(seat, 1) }
         if (p.needsCover(c)) { covering = true; drew = false; return }
         if (p.demands(c)) { ranking = true; return }
-        if (kind == MatchKind.SHIFT && c.rank == 7 && c.suit != "WILD" && rule("sevenSwapHands", false)) { swapping = true; return }
-        if (kind == MatchKind.SHIFT && c.rank == 0 && rule("zeroRotateHands", false)) {
+        if (p.swaps(c)) { swapping = true; return }
+        if (p.rotates(c)) {
             val seats = liveSeats
             val old = seats.associateWith { hands[it].toList() }
             for (x in seats) nextSeat(x, dir).let { hands[it].clear(); hands[it] += old.getValue(x) }
@@ -432,7 +441,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
     }
     override fun carryOut() = if (kind == MatchKind.HOLLYWOOD) columns.joinToString(";") { it.joinToString(",") } else ""
 
-    override val unit get() = if (kind in setOf(MatchKind.TUTI, MatchKind.CHAHAR, MatchKind.KADI, MatchKind.MACAU, MatchKind.ONE_CARD, MatchKind.SWITCH)) "wins" else "pts"
+    override val unit get() = if (style.countsWins || kind in setOf(MatchKind.TUTI, MatchKind.CHAHAR, MatchKind.KADI, MatchKind.MACAU, MatchKind.ONE_CARD, MatchKind.SWITCH)) "wins" else "pts"
     override val lowerWins get() = style.penalties
     override val target: Int? get() = if (style.knockout || kind == MatchKind.HOLLYWOOD) null else goal.takeIf { it > 0 }
 

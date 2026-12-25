@@ -67,11 +67,13 @@ object GameRegistry {
             putAll(noddyGames)
             putAll(partyRoleGames)
             putAll(crossTableGames)
+            putAll(builtGames)
         }.mapValues { (id, spec) -> spec.withMatchRules(MatchRules.specsFor(id)) }
     }
 
     fun spec(presetId: String): GameSpec? = specs[presetId]
     fun has(presetId: String): Boolean = presetId in specs
     fun handColumns(presetId: String): Int? = specs[presetId]?.handColumns
-    val presetIds: Set<String> get() = specs.keys
+    /** The catalog games among them. */
+    val presetIds: Set<String> get() = specs.keys - builtGames.keys
 }
