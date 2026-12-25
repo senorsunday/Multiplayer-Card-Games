@@ -368,6 +368,8 @@
       }
       if (!Array.from(selectedIds).some((id) => id < 0)) selectionVersion = stateVersion;
 
+      // How many cards one move takes; empty when any number may work.
+      const pickSizes = m.pickSizes || [];
       const hc = $('handCards');
       hc.innerHTML = '';
       m.handCards.forEach((c) => {
@@ -381,7 +383,14 @@
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else {
               if (!Array.from(selectedIds).some((id) => id < 0)) selectionVersion = stateVersion;
+              if (m.pickOneRank) {
+                const sameRank = new Set(m.handCards.filter((h) => h.rank === c.rank).map((h) => h.id));
+                Array.from(selectedIds).forEach((id) => { if (!sameRank.has(id)) selectedIds.delete(id); });
+              }
               selectedIds.add(c.id);
+              // Past the most cards a move takes, the card picked first is let go.
+              const most = pickSizes.length ? Math.max(...pickSizes) : Infinity;
+              while (selectedIds.size > most) selectedIds.delete(selectedIds.values().next().value);
             }
             renderState(latestState, { restoreCardId: String(c.id), requestHadToken: Boolean(token) });
           } : null
@@ -397,7 +406,10 @@
 
       const playBtn = $('playSelectedBtn');
       playBtn.style.display = (m.canPlayCardsNow && selectedIds.size > 0) ? 'inline-block' : 'none';
-      playBtn.textContent = `${m.playActionLabel || 'Play'} (${selectedIds.size})`;
+      playBtn.disabled = pickSizes.length > 0 && !pickSizes.includes(selectedIds.size);
+      const fixedSize = pickSizes.length === 1 && pickSizes[0] > 1 ? pickSizes[0] : 0;
+      const count = fixedSize ? ` (${selectedIds.size}/${fixedSize})` : selectedIds.size > 1 ? ` (${selectedIds.size})` : '';
+      playBtn.textContent = `${m.playActionLabel || 'Play'}${count}`;
 
       const ab = $('actionButtons');
       const focusedActionId = (document.activeElement && ab.contains(document.activeElement))

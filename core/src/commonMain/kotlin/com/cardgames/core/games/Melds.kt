@@ -161,6 +161,7 @@ abstract class RummyBase(s: GameSetup) : TableGame(s) {
 
     protected open val recycle get() = true
     override fun table(viewer: Int) = discard.takeLast(1)
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ it.suit == "JOKER" }, { it.suit }, { it.rank }))
     protected fun discardOpt(c: Card) = Opt("TOSS:${c.id}", Msg("discardCard", c), listOf(c), button = false)
     protected fun toss(seat: Int, c: Card) { take(seat, listOf(c)); discard += c; log("discards", SeatRef(seat), c) }

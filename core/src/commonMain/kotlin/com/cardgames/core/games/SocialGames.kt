@@ -32,6 +32,7 @@ class OldMaidGame(s: GameSetup) : TableGame(s) {
         return true
     }
 
+    override val handOrder get() = HandOrder.RANK
     override fun options(seat: Int) = hands[source(seat)].indices.map { Opt("DRAW:$it", Msg("drawNth", it + 1)) }
 
     override fun apply(seat: Int, opt: Opt) {
@@ -295,6 +296,7 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
         if (literature) for (k in open.sorted()) add(Opt("CLAIM:$k", Msg("claimSet", setName(k))))
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = setOf(1)
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         val k = cards.map { setOf[it] }.distinct().singleOrNull() ?: return emptyList()
         return options(seat).filter { it.id == "SET:$k" }

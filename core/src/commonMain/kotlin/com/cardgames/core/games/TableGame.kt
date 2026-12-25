@@ -118,6 +118,18 @@ abstract class TableGame(val s: GameSetup) {
 
     open fun selectable(seat: Int): Set<Int> = options(seat).flatMapTo(HashSet()) { o -> o.cards.map { it.id } }
 
+    /**
+     * How many cards one move of [seat] can take, given its [listed] options; empty when any number may work.
+     * A game whose [match] accepts more than it lists has to say so here, or the table won't let them be picked.
+     */
+    open fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = listed.mapTo(HashSet()) { it.cards.size } - 0
+
+    /** Whether every move of [seat] that takes several cards takes cards of one rank. */
+    open fun picksOneRank(seat: Int): Boolean = false
+
+    /** How the table may arrange the hand [handView] returns. */
+    open val handOrder: HandOrder get() = HandOrder.SUIT_OR_RANK
+
     open fun table(viewer: Int): List<Card> = emptyList()
     open fun status(viewer: Int): Msg = Msg("turnOf", SeatRef(turn))
     open fun rows(viewer: Int): List<SeatRow> = emptyList()
@@ -241,6 +253,18 @@ abstract class LivesGame(s: GameSetup, lives: Int) : TableGame(s) {
     }
 
     protected fun livesRow(seat: Int, cards: List<Card> = emptyList()): SeatRow = SeatRow(seat, cards, Msg("livesLeft", lives.left[seat]))
+}
+
+/** How the table arranges a hand, and so whether sorting it is worth offering. */
+enum class HandOrder {
+    /** By suit or by rank, as the Player likes. */
+    SUIT_OR_RANK,
+    /** The game's own arrangement, such as trumps together or melds first, or by rank. */
+    ARRANGED,
+    /** Suits don't matter in this game, so always by rank. */
+    RANK,
+    /** Always as the game gives it: places in a grid or on piles, or cards by their strength. */
+    FIXED
 }
 
 enum class GamePhase { BIDDING, PASSING, PLAYING }

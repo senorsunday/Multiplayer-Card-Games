@@ -452,6 +452,7 @@ class EcarteGame(s: GameSetup) : TrickGame(s) {
     private fun swap(cards: List<Card>, button: Boolean) = Opt("DRAW", Msg("exchangeCards", cards.size), cards, button = button)
     private val room get() = if (turn == elder) minOf(5, stock.size - 1) else minOf(5, stock.size)
     override fun selectable(seat: Int) = if (stage == "DRAW") hands[seat].map { it.id }.toSet() else super.selectable(seat)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "DRAW") (1..room).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = if (stage == "DRAW") (if (cards.size in 1..room && hands[seat].containsAll(cards)) listOf(swap(cards, false)) else emptyList()) else super.match(seat, cards)
     private fun junk(x: Int) = hands[x].filter { it.suit != trumps && it.rank != 13 }.ifEmpty { listOf(hands[x].minBy { power(it) }) }.sortedBy { power(it) }.take(room)
 

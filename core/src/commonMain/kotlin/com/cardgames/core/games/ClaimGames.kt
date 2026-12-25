@@ -42,6 +42,8 @@ class LiarsDeckGame(s: GameSetup) : LivesGame(s, s.rules.intRule("lives", 3)) {
 
     private fun claim(cards: List<Card>) = Opt("PLAY", Msg("play"), cards, button = false)
 
+    override val handOrder get() = HandOrder.RANK
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (mustCall) emptySet() else (1..3).toSet()
     override fun match(seat: Int, cards: List<Card>) =
         if (mustCall || cards.size !in 1..3 || !hands[seat].containsAll(cards)) emptyList() else listOf(claim(cards))
 
@@ -144,6 +146,8 @@ class PileBluffGame(s: GameSetup, private val oneCardTest: Boolean) : TableGame(
         }
     }
 
+    override val handOrder get() = HandOrder.RANK
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = (1..maxPlay).toSet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         if (cards.size !in 1..maxPlay || !hands[seat].containsAll(cards)) return emptyList()
         return if (lastSeat >= 0) listOf(play(cards, rank)) else ranks.filter { it !in burnt }.map { play(cards, it) }

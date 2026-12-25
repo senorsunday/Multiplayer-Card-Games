@@ -253,6 +253,7 @@ class PalaceGame(s: GameSetup) : TableGame(s) {
         return if (top.rank == 7 && rule("sevenForcesLower", true)) c.rank <= 7 else c.rank >= top.rank
     }
 
+    override val handOrder get() = HandOrder.RANK
     override fun handView(viewer: Int) = when {
         swapping -> hands[viewer] + up[viewer]
         blind(viewer) -> down[viewer].mapIndexed { i, c -> faceDown(i, c) }
@@ -270,6 +271,7 @@ class PalaceGame(s: GameSetup) : TableGame(s) {
         if (pile.isNotEmpty()) add(Opt("TAKE", Msg("takePile", pile.size)))
     }
 
+    override fun picksOneRank(seat: Int) = !swapping
     override fun match(seat: Int, cards: List<Card>) = if (!swapping && !blind(seat) && cards.size > 1 && cards.map { it.rank }.distinct().size == 1 && fits(cards[0]) && source(seat).containsAll(cards)) listOf(Opt("PLAY", Msg("playCards", cards), cards, button = false)) else super.match(seat, cards)
 
     override fun apply(seat: Int, opt: Opt) {
@@ -398,6 +400,7 @@ class LowCallGame(s: GameSetup, private val nepali: Boolean) : TableGame(s) {
         return h.map { listOf(it) } + sets + runs
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>) = if (fresh == null) shape(cards)?.let { listOf(throwing(it)) } ?: emptyList() else emptyList()
     override fun selectable(seat: Int) = if (fresh == null) hands[seat].map { it.id }.toSet() else emptySet()
 
@@ -611,6 +614,7 @@ class SwoopGame(s: GameSetup) : TableGame(s) {
 
     private fun special(c: Card) = c.suit == "JOKER" || c.rank == 10
     private fun open(x: Int) = hands[x] + top[x].filterNotNull()
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = open(viewer) + (0..3).filter { top[viewer][it] == null && mystery[viewer][it] != null }.map { faceDown(it, mystery[viewer][it]!!) }
     private fun climbs(c: Card) = !special(c) && pile.isNotEmpty() && low(c) > low(pile.last())
 
@@ -626,6 +630,7 @@ class SwoopGame(s: GameSetup) : TableGame(s) {
             (0..3).filter { top[seat][it] == null && mystery[seat][it] != null }.map { Opt("MYSTERY:$it", Msg("turnUp"), listOf(faceDown(it, mystery[seat][it]!!)), button = false) }
     }
 
+    override fun picksOneRank(seat: Int) = true
     override fun match(seat: Int, cards: List<Card>) = if (turned == null && cards.size in 2..4 && cards.none { special(it) } && cards.map { it.rank }.distinct().size == 1 && open(seat).containsAll(cards)) listOf(play(cards)) else super.match(seat, cards)
 
     override fun apply(seat: Int, opt: Opt) {
