@@ -11,7 +11,7 @@ mkdir -p "$OUT_DIR/main" "$OUT_DIR/test"
 # :core needs the Kotlin 2.4 compiler that Gradle 9.8 ships with; Kotlin 2.0 can't compile it.
 KOTLIN_STDLIB="$(ls "$GRADLE_LIB"/kotlin-stdlib-2*.jar 2>/dev/null | sort -V | tail -1 || true)"
 # Newer Gradle versions no longer include JUnit, but any earlier build of the project has downloaded it.
-find_jar() { find "$GRADLE_LIB" "$HOME/.gradle/caches/modules-2" -name "$1" 2>/dev/null | head -1; }
+find_jar() { find "$GRADLE_LIB" "$HOME/.gradle/caches/modules-2" -name "$1" 2>/dev/null | head -1 || true; }
 JUNIT_JAR="$(find_jar junit-4.13.2.jar)"
 HAMCREST_JAR="$(find_jar hamcrest-core-1.3.jar)"
 if [[ -z "$KOTLIN_STDLIB" || -z "$JUNIT_JAR" || -z "$HAMCREST_JAR" ]]; then
