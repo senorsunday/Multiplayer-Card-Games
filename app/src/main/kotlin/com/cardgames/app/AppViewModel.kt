@@ -71,6 +71,21 @@ sealed class AppScreen {
     ) : AppScreen()
 }
 
+/** What happens to a table when this device leaves it. */
+enum class LeavingMeans {
+    /** Someone else hosts: the game goes on without this Player. */
+    OTHERS_PLAY_ON,
+    /** Someone else hosts by turn code: this device keeps nothing until their next code. */
+    WAIT_FOR_TURN_CODE,
+    /** This device hosts: the table closes for everyone, and is saved here. */
+    CLOSES_AND_SAVES,
+    /** This device hosts a table that can't be saved. */
+    CLOSES_UNSAVED
+}
+
+/** A question to answer before leaving the table [matchId]. */
+data class LeavePrompt(val matchId: String, val means: LeavingMeans, val otherPlayers: Int = 0)
+
 /**
  * Whether the Turn Timer counts down for the Seat on turn. AI, bot-held, turn-code and waiting
  * Seats never run it; the countdown and its expiry share this one condition.
@@ -96,21 +111,6 @@ fun isTurnTimerEligible(
 /** One join attempt's result: connected ([error] null) or failed. */
 /** How join [attempt] ended: joined ([error] null), failed, or [cancelled] when a later host or join superseded it. */
 data class JoinOutcome(val attempt: Long, val error: String?, val cancelled: Boolean = false)
-
-/** What happens to a table when this device leaves it. */
-enum class LeavingMeans {
-    /** Someone else hosts: the game goes on without this Player. */
-    OTHERS_PLAY_ON,
-    /** Someone else hosts by turn code: this device keeps nothing until their next code. */
-    WAIT_FOR_TURN_CODE,
-    /** This device hosts: the table closes for everyone, and is saved here. */
-    CLOSES_AND_SAVES,
-    /** This device hosts a table that can't be saved. */
-    CLOSES_UNSAVED
-}
-
-/** A question to answer before leaving the table [matchId]. */
-data class LeavePrompt(val matchId: String, val means: LeavingMeans, val otherPlayers: Int = 0)
 
 /** A mixed table's per-player connections, as the Hub's Seat Connections dialog shows them. */
 data class SeatConnectionsView(
