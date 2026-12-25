@@ -766,11 +766,11 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "40-card Spanish/Ecuadorian pack (8s, 9s, 10s removed; sequence jumps directly from 7 → J → Q → K!) dealt 5 cards each per wave to 4 players (2v2) onto an EMPTY table!",
         turnExample = "Opponent plays 4♥ onto a table holding 5♠, 6♣, and 7♦. You drop 4♦—scoring a +2 CAÍDA (instant match of the last play!), sweeping 4+5+6+7 in an ascending chain, AND scoring +2 LIMPIA for clearing the table (+4 pts in 1 card!)",
         signatureRuleTitle = "Caída (+2), Limpia (+2), Consecutive Chain Sweeps & The 38-Point Lock",
-        signatureRuleDetail = "Match a card (or sum) AND automatically scoop every consecutive ascending card sitting on the table above it (7→J→Q→K)! Instant-matching the previous player's card scores +2 'Caída', clearing the board scores +2 'Limpia', and past 38 points ONLY a live Caída/Limpia can reach 40!",
+        signatureRuleDetail = "Match a card (or sum) AND automatically scoop every consecutive ascending card sitting on the table above it (7→J→Q→K)! Instant-matching the previous player's card scores +2 'Caída', clearing the board scores +2 'Limpia', and from 38 points on a Limpia scores nothing, so only a Caída or the card count can reach 40!",
         signatureExample = "Your team sits at 38 points ('Dos por Cuarenta!'): on Wave 2 you hit a 2-point Caída on Seat 2's 6♣ → 40 points ('¡Cuarenta!') Victory!",
         scoringExample = "Three Jacks in your hand score 4 at once, a Caída and a Limpia 2 each, and 24 captured cards 10. First to 40 wins.",
         strategyTip = "Remember 7 connects directly to Jack (J=8, Q=9, K=10 in sequence!)—and never trail a card matching a rank you suspect the next Seat holds, or you'll eat a -2 Caída!",
-        commonMistakes = listOf("Forgetting that 8, 9, and 10 are absent so a 7 chains directly into J-Q-K!", "Thinking end-of-Deal card count can carry you from 38 to 40 (past 38 you MUST score live on the table!).")
+        commonMistakes = listOf("Forgetting that 8, 9, and 10 are absent so a 7 chains directly into J-Q-K!", "Clearing the table to finish from 38: a Limpia no longer scores there, so look for a Caída or the larger pile.")
     ),
     "satte-pe-satta" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt completely around the table to 3–8 players. The player holding the 7 of Hearts ('Badam Satti') ALWAYS opens Turn 1!",
@@ -1003,12 +1003,12 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Thinking you must follow suit (in Aluette, you may play ANY card on ANY trick!).", "Forgetting that 3s and 2s ('Luettes') outrank Kings, Cavaliers, and Aces!")
     ),
     "elewenjewe" to PresetTutorialBlueprint(
-        setupDetail = "54-card pack with two Joker \"Ipalemo\" cards for 2 to 6 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
+        setupDetail = "54-card pack with two Joker \"Ipalemo\" cards for 2 to 5 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
         turnExample = "The palette holds 3♠, 7♥, and Q♦. You drop 10♣ to scoop 3+7 cleanly—then next turn drop a Joker ('Ipalemo!') to sweep EVERY remaining card on the table!",
         signatureRuleTitle = "Strict Distinct-Rank Scoops, Protected 'Esun' Builds & 'Ipalemo' Joker Sweeps!",
         signatureRuleDetail = "Play 1 card to scoop an equal rank OR a distinct-rank sum (A=1..10; K/Q/J match rank only!). Under strict Yorùbá rules, you can't include duplicate ranks in a multi-card scoop (e.g., 7+3=10 is legal, 4+4+2=10 is illegal 'Dodo'!). Optionally lock protected 'Esun' builds you're committed to scoop before the wave ends!",
         signatureExample = "Holding 2, 5, and 10 while 3 and 5 sit on the table, you lock {2+3+5} as an 'Esun' build and scoop all 4 cards with your 10 on your next turn!",
-        scoringExample = "Every scooped card counts 1 point; highest cumulative total across 3 professional (or 4 amateur) rounds wins!",
+        scoringExample = "Every scooped card counts 1 point; highest cumulative total across four rounds wins. Professionals play three rounds without Jokers, which you can choose in the House Rules.",
         strategyTip = "Remember which high ranks you've already scooped (especially when playing without 'Isiwo' stack-peeking!) so you never leave an easy Esun build for your opponent to hijack!",
         commonMistakes = listOf("Trying to scoop duplicate ranks inside a sum under Yorùbá rules (e.g., 4+4+2 with a 10 is illegal 'Dodo'!).", "Building an 'Esun' pile without keeping the matching capturing card in your hand to scoop it before the wave ends!")
     ),

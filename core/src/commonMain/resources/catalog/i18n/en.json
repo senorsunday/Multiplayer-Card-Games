@@ -264,9 +264,9 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, Spades and a trump suit of their choice.",
+      "summary": "Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, a trump suit of their choice and fixed trumps: Spades for three, a turned-up suit for four.",
       "objective": "Beat your quota of tricks by more than your rivals over all the Deals.",
-      "turnFlow": "The dealer picks up the four table cards and gets rid of four. Then the Deal is played in the contract named, following suit, without having to trump.",
+      "turnFlow": "The dealer picks up the four table cards. With three players the dealer then throws away four; with four players cards are passed on until everybody holds 13. Then the Deal is played in the contract named, following suit, without having to trump.",
       "scoringSummary": "For three, one point for each trick above your quota and minus one for each below: 8 for the dealer, 4 for the others. In Misère the quota is 4 for the dealer and 6 for the others, and each trick below it is a point. For four, partners need 8 tricks against 5, or in Misère at most 5 against 8.",
       "history": "Bismarck is Sweden and Finland's classic 3-to-4-player trick-taking compendium—named after the 19th-century German Chancellor—challenging players across Trumps (with a 4-card Kitty exchange), No-Trump, Misère (No Tricks), and Open Choice to beat asymmetric trick quotas!",
       "funFact": "Named after 19th-century German Chancellor Otto von Bismarck, this three-player compendium classic became a staple of Swedish and Finnish households over a century ago.",
@@ -804,7 +804,7 @@
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
       "summary": "Ecuador's beloved national 40-card 2v2 capturing & sequence-chaining classic racing to 40 points via 'Caída' (+2), 'Limpia' (+2), and 'Ronda'!",
-      "objective": "Be the first team to reach 40 points ('Cuarenta!')—remembering that past 38 points ONLY a live Caída or Limpia can carry you to victory!",
+      "objective": "Be the first team to reach 40 points ('Cuarenta!')—from 38 points on a Limpia no longer scores, so only a Caída or the card count can carry you home!",
       "turnFlow": "5 cards dealt per wave onto an empty table; capture matching rank OR sum—AND sweep every consecutive ascending card above it (e.g., match 4 and also scoop 5-6-7)!",
       "scoringSummary": "Caída 2, Limpia 2, Ronda (three of a kind in your hand) 4. The side with more cards scores 6 for 20 cards and 2 more for every two after that, or just 2 when nobody has 20.",
       "history": "Cuarenta ('Forty') is Ecuador's beloved national 40-card partnership card game—highlighted every December by the official Campeonato Mundial de Cuarenta during the Fiestas de Quito—fusing fishing captures with consecutive ascending sequence sweeps!",
@@ -979,13 +979,13 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across 3–4 rounds!",
-      "objective": "Scoop more cards than anybody else over three rounds.",
+      "summary": "Nigeria's centuries-old Yorùbá fishing classic: scoop equal cards or strict distinct-rank sums, lock protected 'Esun' builds, and unleash 'Ipalemo' Joker sweeps across four rounds!",
+      "objective": "Scoop more cards than anybody else over four rounds.",
       "turnFlow": "Deal 4 cards each per wave; scoop equal cards or distinct-rank sums (A=1..10; K/Q/J match rank only), lock protected 'Esun' builds, or drop a Joker ('Ipalemo!') to sweep the whole palette!",
       "scoringSummary": "1 point per captured card; most total cards scooped across all rounds wins!",
       "history": "Eléwénjewé (short for Eléwénjewénómbàjenómbà) is Nigeria's centuries-old Yorùbá fishing classic documented in detail on Pagat.com—played from casual neighborhood gatherings (with wild 'Ipalemo' Jokers) to intense 3-round professional tournaments under strict 'Yorùbá rules'!",
       "funFact": "Eléwénjewé is a traditional Yoruba card game from southwestern Nigeria, celebrated in community gatherings and documented by ethnographic card-game researchers like John McLeod.",
-      "setupDetail": "54-card pack with two Joker \"Ipalemo\" cards for 2 to 6 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
+      "setupDetail": "54-card pack with two Joker \"Ipalemo\" cards for 2 to 5 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Strict Distinct-Rank Scoops, Protected 'Esun' Builds & 'Ipalemo' Joker Sweeps!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "escoba": {
@@ -1485,13 +1485,13 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "One of the oldest rummies, played with two packs and Jokers: meld for points, claim discards out of turn and be the first to go out.",
+      "summary": "One of the oldest rummies, played with a special pack of low cards, the court cards of Spades and a Joker: meld for points, claim discards out of turn and be the first to go out.",
       "objective": "Reach 50 points with melds and by going out.",
       "turnFlow": "Draw a card or claim the discard for a meld that uses it, lay down melds and throw a card. A player further round may take the discard before you with a more valuable meld.",
-      "scoringSummary": "Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, the special threes 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.",
+      "scoringSummary": "Runs of a suit and three Aces 1, a mixed triplet 2, three court cards of Spades 3, a court card of Spades with its own pair 4, Khanhoo 5, double court 10, double triplet 10, double Khanhoo 15. Going out adds 5.",
       "history": "Khanhoo (Kanhu — literally 'Watching the Pot') is one of the most historically pivotal card games on Earth: documented in 1891 by British sinologist Sir William Henry Wilkinson and introduced to generations of Western players in Sid Sackson's Card Games Around the World, it is the direct Chinese draw-and-meld ancestor of BOTH modern Rummy AND Mahjong!",
-      "funFact": "Played with a 15-card hand from a classic Chinese money-suited pack (Coins, Strings, Myriads—mapped cleanly onto our 136-card Mahjong/Money-Suit deck!), players assemble 3-card Sequences, Triplets, and legendary 'Royal' combinations!",
-      "setupDetail": "Two packs with Jokers for 2 or 3 players, four packs for more. Fifteen cards each and one extra for the player who starts.",
+      "funFact": "The Chinese original is played with money-suited cards: Coins, Strings and Myriads. Hearts, Clubs and Diamonds from Ace to 9 stand in for them here, and the court cards of Spades play the part of the special cards.",
+      "setupDetail": "A 61-card pack for 2 or 3 players: two sets of Hearts, Clubs and Diamonds from Ace to 9, two of the Jack, Queen and King of Spades, and one Joker. More players use twice as many cards. Fifteen cards each and one extra for the player who starts.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Khanhoo", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "king": {
@@ -1621,7 +1621,7 @@
       "objective": "Form two 3-of-a-kind sets + one exact identical pair, declare 'Checki!', and snatch the winning 3rd exact copy from any draw or discard!",
       "turnFlow": "Draw 1 from Stock or Discard and discard 1; once you hold 2 triplets + 1 identical rank-and-suit pair, expose the pair ('Checki!')—every rival's Stock draw is now revealed and claimable!",
       "scoringSummary": "Win by claiming a rival's Stock draw = 1×, claiming a discard = 2×, or self-drawing your winning 3rd card = 3×!",
-      "history": "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
+      "history": "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 120-card pack, with four copies of each card, where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
       "funFact": "Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!",
       "setupDetail": "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. Only the A–9 of three suits and the court cards of Clubs are used.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Checki", "Scoring & Winning", "Strategy & Live Practice"]
@@ -2718,7 +2718,7 @@
     "sheepshead": {
       "displayName": "Sheepshead (American Schafkopf)",
       "summary": "Wisconsin & Midwest's iconic 32-card 5-player trick-taking legend with the 2-card Blind, Jack-of-Diamonds partner, and permanent Q/J/♦ trumps!",
-      "objective": "Pick up the 2-card Blind, bury 2 points cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!",
+      "objective": "Pick up the 2-card Blind, bury 2 point cards, team secretly with the Jack of Diamonds (or Called Ace), and capture 61+ of 120 pts!",
       "turnFlow": "All 4 Queens > all 4 Jacks > all Diamonds are 14 permanent trumps!",
       "scoringSummary": "The picker's side needs 61 of 120 points. Everybody else pays or gets 1, 2 for Schneider (91) and 3 for every trick; the picker wins or loses twice what the partner does. When nobody picks, the fewest points win the Deal.",
       "history": "German immigrants settling in Milwaukee and across Wisconsin in the 19th century brought Bavarian Schafkopf and adapted it to French-suited 32-card packs as Sheepshead. In 1983 the Milwaukee Common Council officially named Sheepshead the Official Card Game of Milwaukee!",
