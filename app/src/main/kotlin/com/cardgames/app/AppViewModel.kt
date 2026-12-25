@@ -2849,7 +2849,7 @@ class AppViewModel(
                 sendSeatMove(controller, seatIndex, encoded)
             }
             recordDealReplayIfComplete(controller)
-            val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName}: $actionId"
+            val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName} made a move"
             onLocalMoveCompleted(controller, label, promptAsync = !isLocalChoiceControl)
         }
         return ok
@@ -4781,7 +4781,7 @@ class AppViewModel(
         val nextSeatIdx = active.controller.snapshot(localeTag = loc).activeSeatIndex
         val nextName = active.controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
         return runCatching {
-            MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+            MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName, localeTag = loc)
         }.getOrNull()
     }
 
@@ -4814,7 +4814,7 @@ class AppViewModel(
             ?: controller.preset.displayName
         val nextSeatIdx = controller.snapshot(localeTag = loc).activeSeatIndex
         val nextName = controller.seats.firstOrNull { it.seatIndex == nextSeatIdx }?.displayName
-        val shareText = MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName)
+        val shareText = MessageTurnCodec.formatShareMessage(gameName = gameName, packet = packet, nextPlayerName = nextName, localeTag = loc)
         _uiState.update {
             it.copy(
                 lastTurnMessageCode = code,
@@ -5226,7 +5226,7 @@ class AppViewModel(
                 }
             }
             PlayMode.SMS_MMS_RCS, PlayMode.ULTRASONIC_AUDIO -> {
-                refreshTurnSyncPacket(controller, lastActionSummary = "Switched to ${targetMode.name}", triggerPrompt = false)
+                refreshTurnSyncPacket(controller, lastActionSummary = "Shared current turn", triggerPrompt = false)
             }
             PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.USB_DIRECT_P2P, PlayMode.BLUETOOTH_P2P -> {
                 // Keep active table alive while updating transport kind

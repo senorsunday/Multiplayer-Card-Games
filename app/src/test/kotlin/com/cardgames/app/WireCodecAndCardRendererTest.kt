@@ -2,6 +2,7 @@ package com.cardgames.app
 
 import com.cardgames.app.network.WireCodec
 import com.cardgames.app.ui.CardVisualMapper
+import com.cardgames.app.ui.spokenCardLabel
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.*
@@ -96,12 +97,12 @@ class WireCodecAndCardRendererTest {
         val wild20 = DeckSystems.get(DeckSystemIds.FIVE_SYMBOL_54).buildSinglePack(0, 0).first { it.suit == "WILD_SYMBOL" }
         val wild20Visual = CardVisualMapper.resolve(wild20, RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST)
         assertEquals("W20", wild20Visual.cornerRank)
-        assertEquals("WILD SYMBOL", wild20Visual.learnerBadge)
+        assertEquals("Wild", wild20Visual.learnerBadge)
 
         val crossTwo = DeckSystems.get(DeckSystemIds.FIVE_SYMBOL_54).buildSinglePack(0, 0).first { it.suit == "CROSSES" && it.rank == 2 }
         val crossVisual = CardVisualMapper.resolve(crossTwo, RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST)
         assertEquals("✚", crossVisual.suitGlyph)
-        assertEquals("PICK TWO", crossVisual.learnerBadge)
+        assertEquals("Pick Two", crossVisual.learnerBadge)
     }
 
     @Test
@@ -124,7 +125,7 @@ class WireCodecAndCardRendererTest {
                         skin,
                         LearnerOverlayConfig(showCardPointValues = true, showHanafudaMonthAndTier = true)
                     )
-                    assertTrue("Missing TalkBack spokenLabel for ${card.displayName}", spec.spokenLabel.isNotBlank())
+                    assertTrue("Missing TalkBack label for ${card.displayName}", spokenCardLabel(card, spec, "en").isNotBlank())
                     val inkLum = relativeLuminance(spec.accentColorHex)
                     val ratio = (maxOf(ivoryLum, inkLum) + 0.05) / (minOf(ivoryLum, inkLum) + 0.05)
                     assertTrue(
@@ -150,7 +151,7 @@ class WireCodecAndCardRendererTest {
             val sample = scaled.cards.first { it.suit == suit && it.rank == 14 }
             val spec = CardVisualMapper.resolve(sample, RegionalSuitSkin.FRENCH_CLASSIC)
             assertTrue("Blank glyph for custom suit $suit", spec.suitGlyph.isNotBlank())
-            assertTrue("Blank spoken label for custom suit $suit", spec.spokenLabel.isNotBlank())
+            assertTrue("Blank spoken label for custom suit $suit", spokenCardLabel(sample, spec, "en").isNotBlank())
             glyphs += spec.suitGlyph
         }
         assertEquals("Every one of the 17 custom suits must render a distinct glyph", 17, glyphs.size)

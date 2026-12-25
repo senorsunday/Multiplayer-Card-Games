@@ -16,7 +16,7 @@
 </head>
 <body>
   <div id="loading" role="status">
-    <div>Shuffling the deck…</div>
+    <div id="shuffling">Shuffling the deck…</div>
     <noscript><small>This game needs JavaScript and WebAssembly.</small></noscript>
     <small id="unsupported" hidden>This browser can't run WebAssembly with garbage collection. Please update to a current Chrome, Edge, Firefox or Safari (18.2 or newer).</small>
   </div>
@@ -29,7 +29,37 @@
       }
     })();
   </script>
-  <small id="load-failed" hidden>The game couldn't load. Check your connection and <button type="button" onclick="location.reload()">try again</button>.</small>
+  <small id="load-failed" hidden><span id="failed-text">The game couldn't load. Check your connection and try again.</span>
+    <br><br><button type="button" id="retry" onclick="location.reload()">Try again</button></small>
+  <script>
+    // The game's own texts aren't loaded yet, so this page brings the few it needs: loading, unsupported
+    // browser, failed, retry. The language is chosen as the game does (CatalogLocalizationRegistry).
+    (function () {
+      const texts = {
+        de: ["Karten werden gemischt…", "Dieser Browser unterstützt WebAssembly mit Speicherbereinigung nicht. Bitte aktualisiere auf ein aktuelles Chrome, Edge, Firefox oder Safari (ab 18.2).", "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.", "Noch einmal versuchen"],
+        es: ["Barajando las cartas…", "Este navegador no admite WebAssembly con recolección de basura. Actualiza a una versión reciente de Chrome, Edge, Firefox o Safari (18.2 o posterior).", "No se pudo cargar el juego. Revisa tu conexión e inténtalo de nuevo.", "Reintentar"],
+        fr: ["On bat les cartes…", "Ce navigateur ne prend pas en charge WebAssembly avec ramasse-miettes. Installez une version récente de Chrome, Edge, Firefox ou Safari (18.2 ou plus).", "Le jeu n'a pas pu se charger. Vérifiez votre connexion et réessayez.", "Réessayer"],
+        it: ["Mescoliamo il mazzo…", "Questo browser non supporta WebAssembly con garbage collection. Aggiorna a una versione recente di Chrome, Edge, Firefox o Safari (18.2 o successiva).", "Impossibile caricare il gioco. Controlla la connessione e riprova.", "Riprova"],
+        pt: ["Embaralhando as cartas…", "Este navegador não oferece suporte a WebAssembly com coleta de lixo. Atualize para uma versão recente do Chrome, Edge, Firefox ou Safari (18.2 ou mais recente).", "Não foi possível carregar o jogo. Verifique sua conexão e tente de novo.", "Tentar de novo"],
+        uk: ["Тасуємо колоду…", "Цей браузер не підтримує WebAssembly зі збиранням сміття. Оновіть Chrome, Edge, Firefox або Safari (18.2 чи новішу версію).", "Не вдалося завантажити гру. Перевірте з'єднання та спробуйте ще раз.", "Спробувати ще раз"],
+        ar: ["جارٍ خلط الأوراق…", "لا يدعم هذا المتصفح WebAssembly مع جمع المهملات. يرجى التحديث إلى إصدار حديث من Chrome أو Edge أو Firefox أو Safari (18.2 أو أحدث).", "تعذّر تحميل اللعبة. تحقق من اتصالك وحاول مرة أخرى.", "حاول مرة أخرى"],
+        hi: ["पत्ते फेंटे जा रहे हैं…", "यह ब्राउज़र गार्बेज कलेक्शन वाला WebAssembly नहीं चला सकता। कृपया Chrome, Edge, Firefox या Safari (18.2 या नया) के मौजूदा वर्शन पर अपडेट करें।", "गेम लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।", "फिर कोशिश करें"],
+        tl: ["Binabalasa ang baraha…", "Hindi kaya ng browser na ito ang WebAssembly na may garbage collection. Mag-update sa bagong Chrome, Edge, Firefox o Safari (18.2 o mas bago).", "Hindi ma-load ang laro. Tingnan ang koneksyon mo at subukan ulit.", "Subukan ulit"],
+        ja: ["カードをシャッフルしています…", "このブラウザはガベージコレクション対応のWebAssemblyを実行できません。最新のChrome、Edge、Firefox、またはSafari（18.2以降）に更新してください。", "ゲームを読み込めませんでした。接続を確認して、もう一度お試しください。", "再試行"],
+        ko: ["카드를 섞는 중…", "이 브라우저는 가비지 컬렉션을 지원하는 WebAssembly를 실행할 수 없습니다. 최신 Chrome, Edge, Firefox 또는 Safari(18.2 이상)로 업데이트해 주세요.", "게임을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.", "다시 시도"],
+        zh: ["正在洗牌…", "此浏览器无法运行带垃圾回收的 WebAssembly。请更新到最新版 Chrome、Edge、Firefox 或 Safari（18.2 或更高版本）。", "无法加载游戏。请检查网络连接后重试。", "重试"],
+        yue: ["洗緊牌…", "呢個瀏覽器行唔到有垃圾回收嘅 WebAssembly。請更新到最新版 Chrome、Edge、Firefox 或者 Safari（18.2 或以上）。", "載入唔到遊戲。請檢查連線再試過。", "再試"]
+      };
+      const parts = (navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
+      const lang = parts[0] === 'fil' ? 'tl' : parts[0] === 'zh' && (parts.includes('hk') || parts.includes('mo')) ? 'yue' : parts[0];
+      if (!Object.hasOwn(texts, lang)) return;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      ['shuffling', 'unsupported', 'failed-text', 'retry'].forEach(function (id, i) {
+        document.getElementById(id).textContent = texts[lang][i];
+      });
+    })();
+  </script>
   <script>
     // If the game script or its WebAssembly fails to start, say so instead of shuffling forever.
     function mcgLoadFailed() {
@@ -37,7 +67,7 @@
       const failed = document.getElementById('load-failed');
       if (!loading || !failed) return;
       // Replace "Shuffling the deck…" with the error so the page no longer looks like it is loading.
-      const shuffling = loading.querySelector('div');
+      const shuffling = document.getElementById('shuffling');
       if (shuffling) shuffling.hidden = true;
       loading.appendChild(failed);
       failed.hidden = false;

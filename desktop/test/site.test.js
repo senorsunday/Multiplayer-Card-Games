@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, isExternalUrl } = require('../site');
+const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -60,4 +60,17 @@ test('only web links leave the app', () => {
 test('WebAssembly gets the type that lets it compile while loading', () => {
   assert.strictEqual(mimeType('skiko.wasm'), 'application/wasm');
   assert.strictEqual(mimeType('file.unknown'), 'application/octet-stream');
+});
+
+test('the question before leaving a table is asked in the language of the game', () => {
+  const resources = path.join(__dirname, '../../core/src/commonMain/resources');
+  const read = (file) => fs.readFileSync(path.join(resources, file), 'utf8');
+  const english = leaveQuestion('en', read);
+  assert.deepStrictEqual(english, leaveQuestion('en', () => { throw new Error('missing'); }));
+  for (const lang of fs.readdirSync(path.join(resources, 'catalog/i18n/gameplay')).map((file) => file.replace('.json', ''))) {
+    if (lang === 'en') continue;
+    const question = leaveQuestion(lang, read);
+    for (const part of Object.keys(english)) assert.notStrictEqual(question[part], english[part], `${lang} ${part}`);
+  }
+  assert.deepStrictEqual(leaveQuestion('../secret', read), english);
 });

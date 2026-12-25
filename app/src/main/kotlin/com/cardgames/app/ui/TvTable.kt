@@ -505,13 +505,14 @@ private fun CrowdedSeatCards(rows: List<RevealedSeatCards>, skin: RegionalSuitSk
 /** A card's rank and suit side by side, for where a whole card would be too small to read. */
 @Composable
 private fun MiniCard(card: Card, skin: RegionalSuitSkin) {
+    val uiLoc = LocalAppLocale.current.code
     val visual = CardVisualMapper.resolve(card, skin, LearnerOverlayConfig())
     val ink = Color(visual.accentColorHex)
     Surface(
         shape = RoundedCornerShape(5.dp),
         color = Color(0xFFFFFDF8),
         contentColor = ink,
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = visual.spokenLabel.ifBlank { card.displayName } }
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = spokenCardLabel(card, visual, uiLoc) }
     ) {
         Row(Modifier.height(26.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(visual.cornerRank, style = TvText.medium.copy(fontWeight = FontWeight.Bold), maxLines = 1)

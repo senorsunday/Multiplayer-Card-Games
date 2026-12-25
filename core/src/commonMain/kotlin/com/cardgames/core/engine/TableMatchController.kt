@@ -1750,7 +1750,8 @@ class TableMatchController(
                     val contractId = actionId.removePrefix("CONTRACT_")
                     startCompendiumContract(seatIndex, contractId)
                     compendiumState?.activeContract?.let { chosen ->
-                        emitPopup("Contract: ${chosen.label}", "${seatName(seatIndex)} selected ${chosen.label}.")
+                        val name = resolveCompendiumContract(chosen.id, chosen.label, CodedText.LOCALE)
+                        emitPopup("Contract: $name", "${seatName(seatIndex)} selected $name.")
                     }
                 }
                 actionId == "DOUBLE_DEALER" && compendiumState != null && compendiumState!!.activeContract != null -> {
@@ -2830,7 +2831,7 @@ class TableMatchController(
                 val capturePending = pendingFishingCapture
                 if (capturePending != null && capturePending.seatIndex == viewer) {
                     legalIds = emptySet()
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseFishingCaptureFormat", loc, capturePending.handCard.displayName)}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseFishingCaptureFormat", loc, shown(capturePending.handCard.displayName, loc))}"
                     val totalPages = ((capturePending.options.size + MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE - 1) /
                         MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE).coerceAtLeast(1)
                     val page = capturePending.page.coerceIn(0, totalPages - 1)
@@ -2842,7 +2843,7 @@ class TableMatchController(
                         val cardsText = opt.joinToString(" + ") { it.displayName }
                         buttons += TableActionButton(
                             id = "FISHING_CAPTURE:${capturePending.handCard.id}:$ids:${capturePending.token}",
-                            label = GameplayLocalization.action("captureCardsFormat", loc, cardsText),
+                            label = GameplayLocalization.action("captureCardsFormat", loc, shown(cardsText, loc)),
                             emphasized = idx == startIdx
                         )
                     }
@@ -3572,7 +3573,7 @@ class TableMatchController(
                 warState != null || ratscrewState != null || golfState != null -> HandOrder.FIXED
                 else -> HandOrder.SUIT_OR_RANK
             }
-        )
+        ).withEnglishNotesIn(loc)
     }
 
     /** The cards one move takes in the games that don't play their own [TableGame]. */
@@ -4235,7 +4236,7 @@ class TableMatchController(
             val wonTricks = st.trickWinners.count { it == seatIndex }
             val bonus = st.bonusPointsBySeat[seatIndex] ?: 0
             val label = buildString {
-                append("$wonTricks trick${if (wonTricks == 1) "" else "s"} won")
+                append(if (wonTricks == 1) "$wonTricks trick won" else "$wonTricks tricks won")
                 if (bonus > 0) append(" • +$bonus Envido")
             }
             st.hands[seatIndex].orEmpty() to label
@@ -4306,7 +4307,7 @@ class TableMatchController(
             val sw = st.sweeps[seatIndex] ?: 0
             val label = buildString {
                 append("${cap.size} captured")
-                if (sw > 0) append(" • $sw sweep${if (sw > 1) "s" else ""}")
+                if (sw > 0) append(if (sw == 1) " • $sw sweep" else " • $sw sweeps")
             }
             cap.take(6) to label
         }
