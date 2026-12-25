@@ -593,7 +593,7 @@ Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.
 
 ## Bismarck (Nordic Trick-Quota Compendium)
 
-Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, Spades and a trump suit of their choice.
+Scandinavian quota game for three or four: the dealer takes four extra cards and has to win eight tricks, in No Trumps, Misère, a trump suit of their choice and fixed trumps: Spades for three, a turned-up suit for four.
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -603,7 +603,7 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 
 **Setup.** 52-card pack. Three players get 16 cards each and four cards are left for the dealer; four players sit in partnerships with 12 cards each. Everyone deals four times.
 
-**Your turn.** The dealer picks up the four table cards and gets rid of four. Then the Deal is played in the contract named, following suit, without having to trump.
+**Your turn.** The dealer picks up the four table cards. With three players the dealer then throws away four; with four players cards are passed on until everybody holds 13. Then the Deal is played in the contract named, following suit, without having to trump.
 
 > You are the dealer with three players and win 10 tricks in No Trumps: that is 2 above your quota of 8, so you score 2.
 

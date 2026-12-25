@@ -34,6 +34,7 @@ import com.cardgames.app.ui.theme.DisplayFontFamily
 import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.*
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.LearnerOverlayConfig
@@ -326,6 +327,7 @@ fun GamePresetCardV2(
     showBalance: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val activeLocale = LocalAppLocale.current
     val localizedPreset = remember(card.preset.id, activeLocale.code) {
         CatalogLocalizationRegistry.resolvePreset(card.preset.id, activeLocale.code)
@@ -348,7 +350,7 @@ fun GamePresetCardV2(
             .fillMaxWidth()
             .clickable(
                 role = Role.Button,
-                onClickLabel = "Open $cardTitle lobby and rules",
+                onClickLabel = GameplayLocalization.app("openLobbyAndRulesFormat", uiLoc, cardTitle),
                 onClick = onSelect
             ),
         shape = MaterialTheme.shapes.large,
@@ -459,15 +461,15 @@ fun GamePresetCardV2(
                     modifier = Modifier
                         .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .semantics {
-                            stateDescription = if (card.isFavorite) "Saved to favorites" else "Not saved"
+                            stateDescription = if (card.isFavorite) GameplayLocalization.app("savedToFavorites", uiLoc) else GameplayLocalization.app("notSaved", uiLoc)
                         }
                 ) {
                     Icon(
                         imageVector = if (card.isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
                         contentDescription = if (card.isFavorite) {
-                            "Remove $cardTitle from saved games"
+                            GameplayLocalization.app("removeFromFavoritesFormat", uiLoc, cardTitle)
                         } else {
-                            "Save $cardTitle to favorites"
+                            GameplayLocalization.app("saveToFavoritesFormat", uiLoc, cardTitle)
                         },
                         tint = if (card.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -490,6 +492,7 @@ fun CompactGameCard(
     onToggleFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val activeLocale = LocalAppLocale.current
     val localizedPreset = remember(preset.id, activeLocale.code) {
         CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)
@@ -509,7 +512,7 @@ fun CompactGameCard(
             .width(widthForTextScale(204.dp))
             .clickable(
                 role = Role.Button,
-                onClickLabel = "Open $cardTitle",
+                onClickLabel = GameplayLocalization.app("openFormat", uiLoc, cardTitle),
                 onClick = onSelect
             ),
         shape = MaterialTheme.shapes.large,
@@ -554,15 +557,15 @@ fun CompactGameCard(
                             modifier = Modifier
                                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .semantics {
-                                    stateDescription = if (isFavorite) "Saved to favorites" else "Not saved"
+                                    stateDescription = if (isFavorite) GameplayLocalization.app("savedToFavorites", uiLoc) else GameplayLocalization.app("notSaved", uiLoc)
                                 }
                         ) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Rounded.Star else AppIcons.StarBorder,
                                 contentDescription = if (isFavorite) {
-                                    "Remove $cardTitle from saved games"
+                                    GameplayLocalization.app("removeFromFavoritesFormat", uiLoc, cardTitle)
                                 } else {
-                                    "Save $cardTitle to favorites"
+                                    GameplayLocalization.app("saveToFavoritesFormat", uiLoc, cardTitle)
                                 },
                                 tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)

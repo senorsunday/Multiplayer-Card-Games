@@ -7,6 +7,8 @@ import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.multiplayer.ConnectionBucket
+import com.cardgames.core.multiplayer.ConnectionKind
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -141,6 +143,23 @@ class AppLocalizationAuditTest {
             val unused = stringFields.map { it.name }.filter { name -> !combinedSource.contains(".$name") }
             assertTrue("Unused AppStrings fields found: $unused", unused.isEmpty())
         }
+    }
+
+    /** An unknown key would show the key itself on screen, and an unused one would be translated for nothing. */
+    @Test
+    fun appLabelsUsedInTheAppAndInTheCatalogAreTheSame() {
+        val srcRoot = listOf(File("src/main/kotlin"), File("app/src/main/kotlin")).first { it.isDirectory }
+        val source = srcRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .joinToString("\n") { it.readText(Charsets.UTF_8) }
+        val labels = GameplayLocalization.loadedSections("en").getValue("app").keys
+        val quoted = Regex("GameplayLocalization\\.app\\(\\s*\"([A-Za-z0-9_]+)\"").findAll(source).map { it.groupValues[1] }.toSet()
+        assertEquals("Labels missing from the catalog", emptySet<String>(), quoted - labels)
+
+        val composed = ConnectionKind.entries.map { "connection_${it.name}" } +
+            ConnectionBucket.entries.map { "connectionGroup_${it.name}" } + listOf("wifi", "wifiAndBluetooth")
+        assertEquals("Labels missing from the catalog", emptyList<String>(), composed.filterNot { it in labels })
+        assertEquals("Unused labels", emptySet<String>(), labels - quoted - composed.toSet())
     }
 
     @Test
