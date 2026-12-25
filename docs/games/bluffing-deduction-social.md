@@ -86,13 +86,13 @@ Also known as Liar Deck, Table Bluff, Ace King Queen Bluff.
 
 **Short Pack, Short Lives.** A pack holds four cards of the target rank, and the four Aces count as that rank too unless you switch that off. Most hands cannot stay honest for long. A caught liar or a wrong accuser loses a life.
 
-> Target is Kings. Three players have claimed seven Kings and you hold two Aces yourself: more than the eight cards that can count, so call Liar!
+> Four players, one pack, and the target is Kings. The others have claimed seven Kings and you hold two Aces yourself: more than the eight cards that can count, so call Liar!
 
 **Scoring.** Caught liar or false accuser loses a life token.
 
 > Last surviving player with tokens wins the Match.
 
-**Tip.** Add up the claims and the target cards in your own hand. Past eight (four without wild Aces) somebody must be bluffing.
+**Tip.** Add up the claims and the target cards in your own hand. Past eight with one pack, or sixteen with two, somebody must be bluffing. Without wild Aces the limits are four and eight.
 
 **Avoid these mistakes:**
 

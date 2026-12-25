@@ -241,9 +241,9 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "Play 1–3 cards face-down claiming they all match the round's target rank—or tap 'Call Liar!' on the previous player!",
         signatureRuleTitle = "Short Pack, Short Lives",
         signatureRuleDetail = "A pack holds four cards of the target rank, and the four Aces count as that rank too unless you switch that off. Most hands cannot stay honest for long. A caught liar or a wrong accuser loses a life.",
-        signatureExample = "Target is Kings. Three players have claimed seven Kings and you hold two Aces yourself: more than the eight cards that can count, so call Liar!",
+        signatureExample = "Four players, one pack, and the target is Kings. The others have claimed seven Kings and you hold two Aces yourself: more than the eight cards that can count, so call Liar!",
         scoringExample = "Last surviving player with tokens wins the Match.",
-        strategyTip = "Add up the claims and the target cards in your own hand. Past eight (four without wild Aces) somebody must be bluffing.",
+        strategyTip = "Add up the claims and the target cards in your own hand. Past eight with one pack, or sixteen with two, somebody must be bluffing. Without wild Aces the limits are four and eight.",
         commonMistakes = listOf("Playing all your real target cards on Turn 1 and leaving yourself forced to bluff later.", "Calling Liar impulsively on Turn 1 without card-count evidence.")
     ),
     "court-intrigue" to PresetTutorialBlueprint(
