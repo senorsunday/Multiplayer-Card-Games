@@ -2,6 +2,7 @@ package com.cardgames.app
 
 import com.cardgames.app.network.WireCodec
 import com.cardgames.app.ui.CardVisualMapper
+import com.cardgames.app.ui.spokenCardLabel
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.*
