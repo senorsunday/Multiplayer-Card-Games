@@ -1433,7 +1433,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
             "one-card-korean", "One Card (Korean Action Shedding)", "South Korea's wildly popular 54-card action shedding classic featuring stackable Ace/2/Joker attacks, Shield 3s, Reverse Queens, Skip Jacks, and Repeat-Turn Kings!",
             DeckSystemIds.FRENCH_54_JOKERS, 2, 6, setOf(3, 4), "East Asia", setOf("Free-for-All"), setOf("Wild Cards"),
             mapOf("mode" to "MATCHING_SHEDDING", "jokersAttack" to "true", "threeShieldsAttack" to "true", "kingPlaysAgain" to "true"),
-            "Shout 'One Card!' on your penultimate card and empty your Hand before attack chains bankrupt you!", "Match suit or rank: 2=+2, A=+3 (A♠=+5!), B&W Joker=+5, Color Joker=+7 (stackable—or block with a 3 Shield!), J=skip, Q=reverse, K=play again, 7=change suit!", "First player to 0 cards wins (crossing 20 cards in hand auto-busts you out of the round!).",
+            "Shout 'One Card!' on your penultimate card and empty your Hand before attack chains bankrupt you!", "Match suit or rank: 2=+2, A=+3 (A♠=+5!), B&W Joker=+5, Color Joker=+7 (stackable—or block with a 3 Shield!), J=skip, Q=reverse, K=play again, 7=change suit!", "First player to 0 cards wins (reaching 20 cards in hand auto-busts you out of the round!).",
             setOf("crazy-eights", "mau-mau", "macau-polish")
         ),
         sheddingPreset(
@@ -1454,12 +1454,12 @@ object SheddingClimbingFamily : GameFamilyEngine {
             setOf("durak", "sto-odyn-bridge", "kozel-ukrainian")
         ),
         sheddingPreset(
-            "sto-odyn-bridge", "Sto Odyn (Ukrainian 101 / Czech Bridge)", "Ukraine's beloved 36-card family & overnight-train shedding classic: cover 6s, stack +2 Sevens & +4/5 King of Spades, bend suits with Wild Queens, and hit EXACTLY 101 points to reset your score back to 0!",
+            "sto-odyn-bridge", "Sto Odyn (Ukrainian 101 / Czech Bridge)", "Ukraine's beloved 36-card family & overnight-train shedding classic: cover 6s, stack +2 Sevens & +4 King of Spades, bend suits with Wild Queens, and hit EXACTLY 101 points to reset your score back to 0!",
             DeckSystemIds.STRIPPED_36, 2, 6, setOf(4), "Central/Eastern Europe", setOf("Free-for-All"), setOf("Wild Cards", "Hand Management"),
             mapOf("mode" to "MATCHING_SHEDDING", "wildRank" to "12", "sevensDrawTwo" to "true", "sixMustBeCovered" to "true", "kingOfSpadesDrawFour" to "true", "exact101ResetsZero" to "true"),
             "Stay at or below 101 penalty points across Deals by emptying your Hand fast—or nail EXACTLY 101 to reset your tally to 0!",
-            "Deal 4–5 cards from a 36-card pack (6–A); match suit or rank: 6 must be covered immediately, 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4 (or +5!), and any Queen changes suit!",
-            "Leftover cards score penalty points (6–10=face/0–10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
+            "Deal 4–5 cards from a 36-card pack (6–A); match suit or rank: 6 must be covered immediately, 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4, and any Queen changes suit!",
+            "Leftover cards score penalty points (6–9=0, 10=10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
             setOf("mau-mau", "macau-polish", "crazy-eights", "perevodnoy-durak-kyiv")
         )
     ).map { it.withOwnRules() }

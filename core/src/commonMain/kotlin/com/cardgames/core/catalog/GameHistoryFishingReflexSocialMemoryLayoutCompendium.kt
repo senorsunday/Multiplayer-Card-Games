@@ -243,7 +243,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumHistories(): Map<String, G
         originRegion = "Global",
         history = "Liar's Deck condenses classic Cheat into a razor-sharp stripped-deck survival game where every round assigns a single target rank and players risk elimination tokens whenever they bluff or falsely accuse.",
         funFacts = listOf(
-            "Using a compact 24-card stripped deck makes probability counting razor-sharp—if you hold three Queens yourself, you KNOW your rival's 'two Queens' claim is mathematically impossible!",
+            "Using a compact 24-card stripped deck makes probability counting razor-sharp—every target card in your own hand is one your rivals cannot have!",
             "The stripped-deck survival tension inspired viral digital tabletop adaptations in the 2020s."
         ),
         sources = listOf(HistoricalSources.PAGAT_MAIN, HistoricalSources.PARLETT_PENGUIN)

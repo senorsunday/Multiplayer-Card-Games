@@ -435,7 +435,7 @@ object RealTimeReflexFamily : GameFamilyEngine {
         ),
         PresetMetadata(
             id = "commodity-pit", familyId = familyId, displayName = "Commodity Exchange (Trading Floor)",
-            summary = "Simultaneous 3–12+ player trading floor game where everyone swaps hidden blind bundles of 1–4 cards to corner one suit.",
+            summary = "Simultaneous 3–12+ player trading floor game where everyone swaps hidden blind bundles of 1–4 cards to corner one commodity.",
             minPlayers = 3, maxPlayers = 12, recommendedPlayers = setOf(5, 6, 8),
             playTempo = PlayTempo.REAL_TIME_REFLEX,
             supportedPlayModes = setOf(PlayMode.SOLO_AI, PlayMode.NEARBY_P2P, PlayMode.LAN_TCP_P2P, PlayMode.WEBRTC_P2P),
@@ -584,7 +584,7 @@ object RealTimeReflexFamily : GameFamilyEngine {
             supportedPlayModes = setOf(PlayMode.SOLO_AI, PlayMode.SPLIT_TABLE, PlayMode.NEARBY_P2P, PlayMode.LAN_TCP_P2P, PlayMode.WEBRTC_P2P),
             defaultRuleset = Ruleset("preset-money-floos", familyId, "money-floos", "Money / Floos (Arab Bank-Card Capture)", DeckSystemIds.FRENCH_52, houseRules = mapOf("pictureCardBank" to "true", "sevenDiamondsSweeps" to "true")),
             tags = mapOf(CatalogFacets.FAMILY to setOf(familyId), CatalogFacets.PARTNERSHIP to setOf("Free-for-All"), CatalogFacets.DECK_SYSTEM to setOf(DeckSystemIds.FRENCH_52), CatalogFacets.REGION to setOf("Middle East", "Africa"), CatalogFacets.TEMPO to setOf("Real-Time Reflex", "Split-Table", "Host-Dealt"), CatalogFacets.MECHANICS to setOf("Slap/Grab", "Battle / Flip"), CatalogFacets.SESSION_LENGTH to setOf("Quick (<10 min)"), CatalogFacets.COMPLEXITY to setOf("Easy"), CatalogFacets.SKILL_LUCK to setOf("Light / Party"), CatalogFacets.LANGUAGE_INDEPENDENCE to setOf("Pure Symbols"), CatalogFacets.ACCESSIBILITY to setOf("Color-Independent", "One-Handed Friendly"), CatalogFacets.RELATED_GAMES to setOf("snap", "basra", "beggar-my-neighbor")),
-            quickRules = QuickRules("Capture EVERY numeral card AND every banked King, Queen, and Jack from your opponent!", "Each player banks 2 K, 2 Q, and 2 J face-up and flips 20 numeral cards (A–10) fast onto a shared pile: match the top rank (or 7♦!) to scoop the pile—and spend banked Court cards to buy fresh cards if you run out!", "First player to leave their opponent with zero numeral AND zero bank cards wins!"),
+            quickRules = QuickRules("Capture EVERY numeral card AND every banked King, Queen, and Jack from your opponent!", "Each player banks 2 K, 2 Q, and 2 J face-up and flips 20 numeral cards (A–10) fast onto a shared pile: match the top rank to scoop the pile—and spend banked Court cards to buy fresh cards if you run out!", "First player to leave their opponent with zero numeral AND zero bank cards wins!"),
             houseRuleSpecs = familyHouseRuleSpecs
         ),
         // Batch 12: Ukrainian Traditional Classics

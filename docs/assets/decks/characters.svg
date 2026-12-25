@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" width="36" height="44" role="img" aria-label="role">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#6b3fa0">
+  <path d="M12 2.2L19.2 6.4V15.6L12.0 21.8L4.8 15.6V6.4L12 2.2ZM12 6.2L8.2 8.4V13.8L12.0 17.0L15.8 13.8V8.4L12 6.2Z" fill="currentColor"/>
+  </g>
+</svg>

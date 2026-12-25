@@ -81,19 +81,19 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Jogo tradicional de Blefe e Social (Europa Ocidental) para 4 jogadores com latin_48, seguindo regras clássicas de mesa.",
-      "objective": "Ler os adversários e usar o blefe em Aluette (48-Card Secret-Signal Partnership) para zerar a mão ou flagrar declarações falsas.",
-      "turnFlow": "Jogue cartas viradas para baixo declarando o valor; os rivais podem aceitar ou duvidar.",
-      "scoringSummary": "Um blefe descoberto pune o autor; uma acusação incorreta pune quem duvidou.",
+      "summary": "O lendário jogo em duplas do oeste da França e da costa atlântica, do século XVI: baralho espanhol de 48 cartas, 9 cartas por jogador e parceiros que trocam caretas e sinais secretos dentro das regras, inclusive falsos, para blefar!",
+      "objective": "Faça mais vazas do que qualquer outro jogador na mão: quem consegue pontua para a sua dupla. Cinco pontos vencem a partida.",
+      "turnFlow": "Jogue qualquer carta: não há trunfo e você nunca é obrigado a seguir o naipe. A carta mais alta vence; se as mais altas empatarem, a vaza não é de ninguém. Você pode fazer um sinal ao parceiro por vaza.",
+      "scoringSummary": "A dupla do jogador com mais vazas marca 1 ponto; em caso de empate, vale quem chegou primeiro a esse número. A Mordienne, quando todas essas vazas são feitas em sequência no fim da mão, vale 2.",
       "history": "Variante tradicional de Blefe e Social ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Aluette (48-Card Secret-Signal Partnership), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho espanhol de 48 cartas (Ouros, Copas, Espadas, Bastos) para 4 jogadores em duplas (2v2): distribua 9 cartas para cada um (12 cartas ficam ocultas) — SEM trunfo e SEM obrigação de seguir o naipe!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Blefe e Social",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "As luettes e seus sinais",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "anaconda-poker": {
@@ -115,53 +115,53 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Jogo tradicional de Pôquer e Apostas (Sul da Ásia) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Formar a melhor combinação ou pressionar com fichas virtuais em Andar Bahar (Katti / Mangatha) para conquistar o pote.",
-      "turnFlow": "Passe, pague, aumente ou corra em cada rodada de apostas até a revelação das cartas.",
-      "scoringSummary": "A mão mais forte no showdown ou o último jogador ativo leva o pote principal e potes paralelos.",
+      "summary": "O famoso jogo de palpite do sul da Índia, com 52 cartas e fichas de jogo: escolha Dentro (Andar) ou Fora (Bahar) antes de as cartas saírem, uma para cada lado, até aparecer o valor do Joker!",
+      "objective": "Adivinhe em qual monte vai sair primeiro uma carta do mesmo valor que o 'Joker', a carta do centro: Andar (Dentro) ou Bahar (Fora)!",
+      "turnFlow": "Vire 1 carta no centro, aposte suas fichas em Andar ou Bahar e distribua cartas alternadamente à esquerda e à direita até sair uma do mesmo valor!",
+      "scoringSummary": "O lado vencedor paga um para um, ou nove décimos se foi o primeiro a receber carta. Se a carta do centro for preta, começa-se por Andar; se for vermelha, por Bahar.",
       "history": "Variante tradicional de Pôquer e Apostas ligada a Sul da Ásia, preparada para partidas solo e multijogador.",
       "funFact": "Em Andar Bahar (Katti / Mangatha), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas para 2–10 jogadores. O carteador vira 1 carta-alvo central ('Coringa' / Carta do Meio) para cima e todos fazem apostas em Fichas de Jogo em Andar (Dentro) ou Bahar (Fora).",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pôquer e Apostas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Suspense 50/50, carta a carta (Andar ou Bahar)",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Jogo tradicional de Rummy e Combinações (América do Norte) para 2–4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Arlington (No-Discard 7-Hand Rummy) reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Um rummy diferente, com 105 cartas (2 baralhos + 1 joker) e 13 cartas por jogador: NÃO há descarte, os 2 e o joker valem como curinga e podem ser roubados dos jogos rivais, e o bônus cresce ao longo de 7 mãos!",
+      "objective": "Some o maior total de pontos em 7 mãos, baixando trincas e sequências e roubando os curingas dos adversários!",
+      "turnFlow": "Compre 1 carta do monte (NÃO há descarte!); baixe jogos na mesa ou troque uma carta natural por qualquer 2 ou joker que esteja servindo de curinga no jogo de um adversário!",
+      "scoringSummary": "Bater vale 100 em cada uma das três primeiras mãos e depois 200, 300, 400 e 500. Cada um soma as cartas que baixou e subtrai as que sobraram na mão.",
       "history": "Variante tradicional de Rummy e Combinações ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Arlington (No-Discard 7-Hand Rummy), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 105 cartas (dois baralhos de 52 cartas + 1 Coringa; todos os 2 e o Coringa são curingas!) distribuído com 13 cartas para cada um de 2–4 jogadores (individual ou 2v2). Atenção: NÃO há monte de descarte!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Sem descarte, curingas roubados e bônus crescentes em 7 mãos!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Jogo tradicional de Blefe e Social (Europa Ocidental) para 6–8 jogadores com latin_40, seguindo regras clássicas de mesa.",
-      "objective": "Ler os adversários e usar o blefe em Literature (Half-Suit Team Deduction) para zerar a mão ou flagrar declarações falsas.",
-      "turnFlow": "Jogue cartas viradas para baixo declarando o valor; os rivais podem aceitar ou duvidar.",
-      "scoringSummary": "Um blefe descoberto pune o autor; uma acusação incorreta pune quem duvidou.",
+      "summary": "Clássico de memória e dedução do sul da Ásia e da Grã-Bretanha, para 6 jogadores em equipes, com 48 cartas divididas em oito meios-naipes de 6 cartas!",
+      "objective": "Conquiste com sua equipe de 3 jogadores 5 dos 8 meios-naipes de seis cartas (em cada naipe, o baixo vai de 2 a 7 e o alto, de 9 a A)!",
+      "turnFlow": "Peça a um adversário uma carta exata de um meio-naipe do qual você já tenha alguma carta. Enquanto acertar, você continua pedindo; se errar, a vez passa a quem recebeu o pedido. Para declarar um meio-naipe, diga qual companheiro de equipe tem cada uma das seis cartas.",
+      "scoringSummary": "A declaração certa dá o meio-naipe à sua equipe; a errada o entrega à outra.",
       "history": "Variante tradicional de Blefe e Social ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Literature (Half-Suit Team Deduction), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 48 cartas (todos os quatro 8 removidos) distribuído com 8 cartas para cada um de 6 jogadores em duas equipes de 3 (sentados alternadamente ao redor da mesa).",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Blefe e Social",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Oito meios-naipes de 6 cartas e declarações sem margem de erro",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "baccarat-punto-banco": {
@@ -217,19 +217,19 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "Clássico jogo de vazas com gestão de trunfo e leitura de mesa.",
-      "objective": "Conquistar vazas decisivas e cumprir seu objetivo antes dos rivais.",
-      "turnFlow": "Na sua vez, siga o naipe puxado ou corte com trunfo quando não tiver.",
-      "scoringSummary": "Os pontos das vazas e bônus de contrato são somados ao final de cada mão.",
+      "summary": "Compêndio francês para quatro: cada jogador comanda sete mãos e joga uma vez cada um dos contratos, cinco de evitar cartas, Trunfo e Dominó, com direito a dobrar uns contra os outros.",
+      "objective": "Termine as 28 mãos com o maior total. As penalidades descontam pontos; Trunfo e Dominó somam.",
+      "turnFlow": "O declarante anuncia um contrato que ainda não jogou, os outros podem dobrar, e então se jogam as vazas ou o Dominó. O ás é a carta mais alta e, quando há trunfo, quem não puder seguir o naipe é obrigado a cortar.",
+      "scoringSummary": "Sem vazas: -2 cada; Sem copas: -2 cada e -6 pelo ás; Sem damas: -6 cada; Sem rei de copas: -20; Sem as duas últimas vazas: -10 e -20; Trunfo: +5 por vaza; Dominó: +45, +20, +5 e -5.",
       "history": "Tradicional jogo de cartas muito apreciado em clubes e mesas de amigos.",
       "funFact": "Controlar os trunfos já jogados define quem domina as últimas vazas.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores ao longo de 28 rodadas (cada jogador dá as cartas 7 vezes, escolhendo todos os 7 contratos uma única vez!).",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. O declarante continua por sete mãos seguidas e tem de jogar os sete contratos.",
       "tutorialStepTitles": [
-        "Baralho e preparo",
-        "Aposta e trunfo",
-        "Seguir naipe e cortar",
-        "Pontuação da mão",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Dobrar contra o declarante",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "baseball-poker": {
@@ -251,36 +251,36 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Clássico jogo de captura onde cartas da mão recolhem combinações na mesa.",
-      "objective": "Capturar as cartas mais valiosas e formar combinações de maior pontuação.",
-      "turnFlow": "Jogue uma carta para capturar correspondências na mesa ou deixe-a sobre o tapete.",
-      "scoringSummary": "A pontuação premia cartas especiais, maiorias e limpezas de mesa.",
+      "summary": "Jogo de pesca rápido do Oriente Médio, com 52 cartas: os valetes e o 7♦ varrem a mesa e a Basra feita com uma só carta vale +10!",
+      "objective": "Seja o primeiro a chegar a 101 pontos com Basras, cartas que pontuam e o maior monte de capturas.",
+      "turnFlow": "Capture cartas iguais ou que somem o valor da sua; os valetes e o 7♦ levam todas as cartas da mesa!",
+      "scoringSummary": "Maior número de cartas 30, 10 de ouros 3, 2 de paus 2, cada ás e cada valete 1, e 10 por Basra.",
       "history": "Tradição centenária popular no Mediterrâneo, Ásia e Oriente Médio.",
       "funFact": "Controle o que fica na mesa para não entregar uma limpeza fácil ao adversário.",
       "setupDetail": "Baralho de 52 cartas distribuído com 4 cartas para cada um de 2–4 jogadores + 4 cartas abertas na mesa (nunca começando com um Valete na mesa).",
       "tutorialStepTitles": [
-        "Cartas na mesa",
-        "Captura e soma",
-        "Limpezas e bônus",
-        "Contagem final",
-        "Dicas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cartas que varrem tudo (valetes e 7♦) e Basras de +10/+20",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Jogo tradicional de Vazas (Mediterrâneo) para 4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Batak (Turkish Spades Bidding) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Jogo de leilão turco para quatro: vença a aposta, escolha o trunfo, suba na vaza sempre que puder e nunca afunde.",
+      "objective": "Tenha o maior número de pontos depois de onze mãos.",
+      "turnFlow": "Aposte de cinco vazas para cima ou passe. Quem vence o leilão escolhe o trunfo. Se puder, você é obrigado a superar a melhor carta do naipe puxado, a cortar quando não tiver o naipe e a cobrir o trunfo já jogado. Não se pode sair com trunfo antes que algum tenha sido jogado.",
+      "scoringSummary": "O apostador ganha o valor da aposta se a cumprir e o perde se falhar. Os outros marcam um ponto por vaza, mas quem não fizer nenhuma perde o valor da aposta.",
       "history": "Variante tradicional de Vazas ligada a Mediterrâneo, preparada para partidas solo e multijogador.",
       "funFact": "Em Batak (Turkish Spades Bidding), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores. Dê lances de 5–13 vazas para escolher o Trunfo (ou jogue Batak em Duplas, onde Espadas é sempre trunfo e todos dão lances!).",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. Se todos passarem, o primeiro jogador é obrigado a jogar por quatro.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Afundar",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "beggar-my-neighbor": {
@@ -387,36 +387,36 @@
     },
     "big-two": {
       "displayName": "Grande Dois (Big Two)",
-      "summary": "Jogo dinâmico de descarte onde quem zerar a mão primeiro vence.",
-      "objective": "Esvaziar sua mão antes dos adversários usando sequências e cartas de efeito.",
-      "turnFlow": "Combine naipe ou valor, supere a jogada da mesa ou compre/passe se ficar sem opção.",
-      "scoringSummary": "As cartas restantes nas mãos rivais definem a pontuação da rodada.",
+      "summary": "Clássico jogo de escalada do leste e sudeste da Ásia, em que os 2 são as cartas mais altas e as combinações de pôquer de 5 cartas dominam.",
+      "objective": "Livre-se das 13 cartas antes dos outros, superando cartas simples, pares ou combinações de 5 cartas.",
+      "turnFlow": "Jogue uma combinação mais alta com o mesmo número de cartas ou passe, até a mesa ser limpa.",
+      "scoringSummary": "Quem sai primeiro recebe de todos conforme as cartas que ainda têm na mão: mais por dez cartas e o máximo por todas as treze.",
       "history": "Clássico animado que funciona perfeitamente em qualquer grupo.",
       "funFact": "Guardar cartas curingas para o final evita ficar preso com cartas altas.",
       "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores. Quem tiver o 3 de Ouros inicia a Vaza 1!",
       "tutorialStepTitles": [
-        "Cartas iniciais",
-        "Jogadas válidas",
-        "Cartas especiais",
-        "Vitória e pontos",
-        "Dicas rápidas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O 2 de espadas no topo e as combinações de pôquer de 5 cartas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Jogo tradicional de Rummy e Combinações (Mediterrâneo) para 2–4 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Biriba (Greek Bonus-Suit Buraco) reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Parente do Buraco muito querido na Grécia e em Chipre: 108 cartas, duplas 2 contra 2, dois mortos de 11 cartas (os 'Biribakia'), um naipe de bônus 'Kózi' virado na hora e Biribas completas de 13 cartas!",
+      "objective": "Chegue a 3.050 pontos ou mais pegando o Biribaki de 11 cartas da sua dupla e formando Biribas de 7 ou mais cartas: limpas, sujas e no naipe Kózi!",
+      "turnFlow": "Vire 1 carta para definir o 'Kózi', o naipe de bônus da mão (que rende pontos extras nas Biribas!); compre 1 carta ou pegue todo o descarte, esvazie a mão para pegar um Biribaki e bata!",
+      "scoringSummary": "Bater 100, Biriba limpa 200, suja 100 e sequência completa de treze cartas 500, tudo em dobro no naipe Kózi. A dupla que não pegou o seu Biribaki perde 100. Vence-se com 3.050 pontos.",
       "history": "Variante tradicional de Rummy e Combinações ligada a Mediterrâneo, preparada para partidas solo e multijogador.",
       "funFact": "Em Biriba (Greek Bonus-Suit Buraco), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 108 cartas (dois baralhos de 52 + 4 Coringas; todos os 2 e Coringas são curingas!) para duplas 2v2 (ou 2–3 individual). Distribua 11 cartas para cada um + duas reservas fechadas de 11 cartas ('Biribakia') — e vire 1 carta para definir o naipe bônus 'Kózi' da rodada!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Os 'Biribakia' de 11 cartas e as Biribas em dobro no naipe 'Kózi'!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "bisca": {
@@ -438,19 +438,19 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Ocidental) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Bismarck (Nordic Trick-Quota Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Jogo escandinavo de cotas para três ou quatro: quem dá recebe quatro cartas a mais e precisa fazer oito vazas, jogando Sem trunfo, Misère, Espadas e um trunfo à sua escolha.",
+      "objective": "Ao longo de todas as mãos, supere a sua cota de vazas por mais do que os rivais.",
+      "turnFlow": "Quem dá pega as quatro cartas da mesa e se desfaz de outras quatro. Depois joga-se a mão no contrato anunciado, seguindo o naipe, mas sem obrigação de cortar.",
+      "scoringSummary": "Com três jogadores, um ponto por vaza acima da cota e menos um por vaza abaixo: 8 para quem dá e 4 para os outros. Na Misère a cota é 4 para quem dá e 6 para os outros, e cada vaza abaixo dela vale um ponto. Com quatro, a dupla de quem dá precisa de 8 vazas e a outra de 5; na Misère, de no máximo 5 e 8.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Bismarck (Nordic Trick-Quota Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 3 jogadores (16 cartas cada + bolo de 4 cartas) ou 4 jogadores (13 cartas cada) em rodadas alternadas de Trunfo, Sem Trunfo, Misère e Escolha!",
+      "setupDetail": "Baralho de 52 cartas. Com três jogadores, 16 cartas para cada um e quatro ficam para quem dá; com quatro, joga-se em duplas com 12 cartas cada. Cada jogador dá as cartas quatro vezes.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Os mesmos quatro contratos para todos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "blackjack": {
@@ -540,19 +540,19 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Jogo tradicional de Vazas (América do Norte) para 3–4 jogadores com stripped_24, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Buck Euchre / Dirty Clubs para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Euchre de cada um por si: fique e faça ao menos uma vaza, ou saia antes de as cartas serem jogadas.",
+      "objective": "Chegue primeiro a 25 pontos, ou faça as cinco vazas contra pelo menos um adversário.",
+      "turnFlow": "Aceite como trunfo o naipe da carta virada ou escolha outro. Os demais decidem então se ficam ou saem. Siga o naipe; os maiores trunfos são o valete de trunfo e, em seguida, o outro valete da mesma cor.",
+      "scoringSummary": "Quem fica marca um ponto por vaza. O declarante que não fizer três vazas, ou qualquer outro que não fizer nenhuma, perde 5.",
       "history": "Variante tradicional de Vazas ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Buck Euchre / Dirty Clubs, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de Euchre de 24 cartas (9–A) para 3–4 jogadores, distribuído com 5 cartas para cada um mais 1 carta virada para cima (e um bolo de 3 cartas). Todos começam com 15 pontos e correm PARA BAIXO até 0!",
+      "setupDetail": "Baralho de 24 cartas (do 9 ao ás), 5 para cada um de 3 ou 4 jogadores. A carta seguinte é virada.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Paus sujos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "bull-poker": {
@@ -676,19 +676,19 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Clássico jogo de vazas com gestão de trunfo e leitura de mesa.",
-      "objective": "Conquistar vazas decisivas e cumprir seu objetivo antes dos rivais.",
-      "turnFlow": "Na sua vez, siga o naipe puxado ou corte com trunfo quando não tiver.",
-      "scoringSummary": "Os pontos das vazas e bônus de contrato são somados ao final de cada mão.",
+      "summary": "O jogo sul-asiático da ambição na medida certa: espadas é sempre trunfo e cada jogador declara quantas vazas vai fazer.",
+      "objective": "Tenha o maior número de pontos depois de cinco mãos.",
+      "turnFlow": "Declare pelo menos uma vaza. Siga o naipe e, se puder, supere a melhor carta; sem o naipe, você é obrigado a cortar se isso puder ganhar a vaza.",
+      "scoringSummary": "Cumprir a declaração vale dez por vaza declarada e mais um por vaza extra. Falhar custa dez por vaza declarada.",
       "history": "Tradicional jogo de cartas muito apreciado em clubes e mesas de amigos.",
       "funFact": "Controlar os trunfos já jogados define quem domina as últimas vazas.",
-      "setupDetail": "Distribua todas as 52 cartas (13 cada) para 4 jogadores individuais. Espadas é SEMPRE trunfo. Cada jogador declara seu lance de vazas (1–8) antes da Vaza 1.",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores, todos por conta própria.",
       "tutorialStepTitles": [
-        "Baralho e preparo",
-        "Aposta e trunfo",
-        "Seguir naipe e cortar",
-        "Pontuação da mão",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Décimos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "calypso": {
@@ -710,19 +710,19 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Canadian Salad (6-Hand Avoidance Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Jogo canadense de evitar cartas em seis mãos: sem vazas, sem copas, sem damas, sem rei de espadas, sem a última vaza e, para terminar, tudo ao mesmo tempo.",
+      "objective": "Tenha o menor total depois de seis mãos.",
+      "turnFlow": "Siga o naipe, sem trunfo, e evite o que a mão penaliza.",
+      "scoringSummary": "Vazas 10 cada; copas 10 cada; damas 25 cada; rei de espadas 100; última vaza 100. Na sexta mão, a Salada, valem as cinco penalidades juntas.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Canadian Salad (6-Hand Avoidance Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 4 jogadores (13 cartas cada; retire 2♣/2♦ para 3 ou 5 jogadores, ou embaralhe DOIS baralhos para 6–8 jogadores!) jogado em 6 rodadas fixas Sem Trunfo — vence a MENOR pontuação!",
+      "setupDetail": "Baralho de 52 cartas dividido por igual entre 3 a 8 jogadores; quando a divisão não é exata, algumas cartas baixas ficam de fora.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "A Salada",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "canasta": {
@@ -778,19 +778,19 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Jogo tradicional de Pesca e Captura (África) para 2–4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em South African Casino (Big Build) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "O jeito sul-africano de pescar: dez cartas de uma vez, nenhuma figura e grandes construções disputadas por parceiros e rivais.",
+      "objective": "Chegue a 21 pontos antes do outro lado.",
+      "turnFlow": "Capture cartas do mesmo valor ou grupos que somem o valor da sua, construa um total para o qual você tenha a carta na mão ou deixe uma carta na mesa. As construções podem ser aumentadas até serem dobradas.",
+      "scoringSummary": "Maior número de cartas 2, maior número de espadas 1, 10 de ouros 2, 2 de espadas 1 e cada ás 1. Com montes iguais, os dois pontos das cartas são divididos.",
       "history": "Variante tradicional de Pesca e Captura ligada a África, preparada para partidas solo e multijogador.",
       "funFact": "Em South African Casino (Big Build), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 4 cartas para cada jogador por leva para 4 jogadores (duplas 2v2), com 4 cartas iniciais abertas na mesa.",
+      "setupDetail": "40 cartas, sem valetes, damas e reis. Dez para cada um de 4 jogadores em duplas ou de 2 jogadores, que jogam duas rodadas; com 3 jogadores, 13 para cada um e uma carta na mesa.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Grandes construções",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "casita-robada": {
@@ -829,19 +829,19 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Jogo tradicional de Descarte e Escalada (América do Norte) para 2–7 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Esvaziar a mão primeiro em Haft Khaj (Persian Seven-of-Clubs Shedding) cobrindo ou igualando a jogada ativa na mesa.",
-      "turnFlow": "Jogue uma carta ou combinação válida no seu turno, ou compre/passe quando não puder jogar.",
-      "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
+      "summary": "Clássico iraniano de descarte, rápido e cheio de cartas de efeito, com 52 cartas: os 7 acumulam compras de +2, os 8 dão outra jogada, o ás pula, o 10 inverte o sentido e o valete escolhe o naipe!",
+      "objective": "Grite 'Tak Kart!' ao jogar a penúltima carta e esvazie a mão antes de todos!",
+      "turnFlow": "Jogue uma carta do mesmo naipe ou valor: o 7 faz o próximo jogador comprar duas e pode ser respondido com outro 7, o 8 joga de novo, o ás pula um jogador, o 10 inverte o sentido e o valete escolhe um naipe.",
+      "scoringSummary": "O primeiro a ficar sem cartas vence a mão, e cinco vitórias valem a partida. Esquecer de anunciar a última carta custa duas cartas.",
       "history": "Variante tradicional de Descarte e Escalada ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Haft Khaj (Persian Seven-of-Clubs Shedding), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 7 cartas para cada um de 2–7 jogadores; vire 1 carta inicial para cima ao lado do monte de compra.",
+      "setupDetail": "Baralho de 52 cartas, ou dois em mesas maiores, com 5 cartas para cada um. Uma carta é virada ao lado do monte.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Descarte e Escalada",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "As cartas de efeito persas (7 +2, 8 repete, A pula, 10 inverte, J curinga)",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "cheat": {
@@ -982,36 +982,36 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Jogo tradicional de Sequência e Cribbage (Europa Ocidental) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Encaixar cartas em sequências ou controlar a soma acumulada em Clockwork Race (13-Hour Tableau) sem ficar travado.",
-      "turnFlow": "Adicione uma carta válida à mesa ou ao total corrente no seu turno, ou passe se estiver bloqueado.",
-      "scoringSummary": "Os pontos refletem sequências completas, batidas e penalidades por cartas restantes na mão.",
+      "summary": "A paciência do relógio em forma de corrida: vire uma carta, leve-a à sua hora, vire a próxima dali e continue enquanto o relógio deixar.",
+      "objective": "Chegue a 100 pontos virando o maior número de cartas e completando horas.",
+      "turnFlow": "Escolha uma hora, vire a carta de cima e coloque-a na hora dela. Depois vire a carta de cima dessa hora, e assim por diante. Um rei vai para o centro e encerra a sua vez; o mesmo acontece quando a hora não tem mais cartas fechadas.",
+      "scoringSummary": "Um ponto por carta levada à sua hora e mais cinco quando você vira a quarta carta de uma hora. A mão termina com o quarto rei.",
       "history": "Variante tradicional de Sequência e Cribbage ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Clockwork Race (13-Hour Tableau), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas disposto ao redor de um mostrador de relógio de 12 horas (A=1 hora até Q=12 horas) com um centro de Reis para 2–4 jogadores.",
+      "setupDetail": "Baralho de 52 cartas disposto em 13 montes de quatro, em forma de relógio: ás na uma hora, valete nas onze, dama nas doze e reis no centro.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Sequência e Cribbage",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O quarto rei",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Ocidental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Coiffeur Jass, combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "O Jass longo da Suíça: duas duplas jogam os mesmos dez contratos, cada um uma única vez, e cada contrato multiplica seus pontos por um a dez.",
+      "objective": "Tenha o maior total quando as duas duplas tiverem preenchido as dez linhas.",
+      "turnFlow": "O primeiro jogador anuncia um contrato que sua dupla ainda tenha em aberto ou deixa a escolha para o próximo. Depois jogam-se nove vazas pelas regras desse contrato. Cortar é sempre permitido, mas não com um trunfo menor do que um já jogado.",
+      "scoringSummary": "A dupla que escolheu conta os pontos das suas cartas, de um total de 157, ou 257 se fizer as nove vazas, corta o último dígito e multiplica pela linha: Rosas 1, Escudos 2, Bolotas 3, Guizos 4, Altas vencem 5, Baixas vencem 6, Slalom 7, Gusti 8, Misère 9, Curinga 10.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Coiffeur Jass, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho suíço de Jass de 36 cartas (6–A) distribuído com 9 cartas para cada um de 4 jogadores em 2 duplas ao longo de 10 linhas com multiplicadores crescentes (×1 até ×10)!",
+      "setupDetail": "Baralho suíço de 36 cartas, 9 para cada um dos 4 jogadores em duplas. A partida tem vinte mãos, dez para cada dupla.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Dez linhas, dez multiplicadores",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "coinche": {
@@ -1203,19 +1203,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Clássico atemporal com regras diretas e partidas empolgantes.",
-      "objective": "Superar os adversários com ritmo, memória e decisões certeiras.",
-      "turnFlow": "Na sua vez, faça a jogada ou ação ideal conforme o momento da mesa.",
-      "scoringSummary": "Pontos e vitórias são contabilizados automaticamente ao fim de cada mão.",
+      "summary": "Clássico muito querido para 2 a 4 jogadores, com pegging e combinações na mão: somas de 15, sequências, pares, Crib, bônus de Skunk e Muggins opcional.",
+      "objective": "Seja o primeiro a marcar 121 pontos (ou 61 no jogo curto), somando na contagem até 31 e nas combinações da mão e do Crib.",
+      "turnFlow": "Descarte 2 cartas para o Crib (1 cada na mesa de 4 jogadores), baixe cartas alternadamente contando até 31 e depois pontue as mãos com a carta virada no corte.",
+      "scoringSummary": "Cada 15 = 2, par = 2, sequência = número de cartas, flush = 4/5, His Nobs = 1; terminar abaixo de 91 é Skunk (2×) e abaixo de 61 é Duplo Skunk (4×)!",
       "history": "Favorito tradicional presente em mesas de amigos há gerações.",
       "funFact": "Observe o ritmo da mesa para agir no instante certo.",
       "setupDetail": "Baralho de 52 cartas para 2–4 jogadores. Distribua 6 cartas para cada um (2 jog.), descarte 2 cartas viradas para baixo no Crib de 4 cartas do carteador e depois corte 1 carta inicial ('Starter')!",
       "tutorialStepTitles": [
-        "Preparação",
-        "Turno e ações",
-        "Regra principal",
-        "Pontuação",
-        "Dicas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Contagem até 31, somas de 15, sequências, pares e o Crib",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "cribbage-three-hand": {
@@ -1271,19 +1271,19 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Jogo tradicional de Pesca e Captura (América Latina) para 2–4 jogadores com latin_40, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Cuarenta (Ecuadorian National 40-Card) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "O querido jogo nacional do Equador: 40 cartas, duplas 2 contra 2, capturas que arrastam sequências e corrida até 40 pontos com 'Caída' (+2), 'Limpia' (+2) e 'Ronda'!",
+      "objective": "Sejam a primeira dupla a chegar a 40 pontos ('Cuarenta!'), mas atenção: passando de 38 pontos, SÓ uma Caída ou Limpia feita em jogo dá a vitória!",
+      "turnFlow": "Distribuem-se 5 cartas por vez, com a mesa vazia no início; capture uma carta do mesmo valor OU uma soma, E leve também todas as cartas seguidas acima dela (por exemplo, pegue o 4 e leve junto 5-6-7)!",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (três cartas iguais na mão) 4. A dupla com mais cartas marca 6 por 20 cartas e mais 2 a cada duas além disso, ou só 2 se ninguém chegar a 20.",
       "history": "Variante tradicional de Pesca e Captura ligada a América Latina, preparada para partidas solo e multijogador.",
       "funFact": "Em Cuarenta (Ecuadorian National 40-Card), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho espanhol/equatoriano de 40 cartas (8, 9 e 10 removidos; a sequência salta direto de 7 → J → Q → K!) distribuído com 5 cartas por leva para cada um de 4 jogadores (2v2) sobre uma mesa VAZIA!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Caída (+2), Limpia (+2), capturas em sequência e a trava dos 38 pontos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "cuckoo": {
@@ -1305,36 +1305,36 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 2–7 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Cucumber / Agurk (Nordic Last-Trick Avoidance) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Jogo de evitar, com 7 cartas, muito querido na Dinamarca, na Noruega, na Polônia (Ogórek) e na Finlândia (Rassi): iguale ou supere a carta mais alta OU livre-se da sua mais baixa, só NUNCA ganhe a vaza 7!",
+      "objective": "Fique abaixo de 21 pontos de penalidade evitando ganhar a sétima e última vaza. Na primeira vez que chegar a 21, você leva um pepino e uma segunda chance; na segunda, está fora.",
+      "turnFlow": "Os naipes não importam (o 2 é o mais baixo e o A, o mais alto)! Em cada vaza, jogue uma carta ≥ à mais alta da mesa OU a sua carta MAIS BAIXA; quem jogou a mais alta (ou a última, em caso de empate) sai na próxima!",
+      "scoringSummary": "Quem ganha a última vaza soma o valor da carta vencedora, de 2 a 14. Quem igualou essa carta desconta o mesmo número. Com 21 ou mais, você volta, uma única vez, à pontuação mais alta entre os que continuam no jogo.",
       "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Cucumber / Agurk (Nordic Last-Trick Avoidance), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas distribuído com 7 cartas para cada um de 2–7 jogadores — OS NAIPES NÃO IMPORTAM! A ordem dos valores vai de 2 (menor) até Ás (maior, valendo 14 pontos de penalidade!).",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Iguale ou supere a mais alta, ou solte a mais baixa, e NUNCA ganhe a vaza 7!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Jogo tradicional de Compêndio e Contratos (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Custom Medley, combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Um cardápio para a sua noite de cartas: quem dá escolhe um de sete pratos, cinco de evitar cartas, um com trunfo e um Dominó, e serve cada prato uma vez.",
+      "objective": "Tenha o maior total quando todos os jogadores tiverem servido os sete pratos.",
+      "turnFlow": "Quem dá escolhe um prato que ainda não serviu e, se for Trunfo, define o naipe. Siga o naipe; no Dominó, encoste cartas nas que já estão na mesa, começando pelos oitos.",
+      "scoringSummary": "Sem vazas: -2 cada; Sem copas: -2 cada e -6 pelo ás; Sem damas: -6 cada; Sem rei de copas: -20; Sem as duas últimas vazas: -10 e -20; Trunfo: +5 por vaza; Dominó: +45, +20, +5 e -5 para o último.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Custom Medley, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Escolha qualquer sistema de baralho compatível e monte a playlist rotativa da noite de cartas do seu grupo com contratos registrados e Regras da Casa!",
+      "setupDetail": "Baralho de 52 cartas dividido por igual.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Um só cardápio, à escolha de quem dá",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "daifugo-tycoon": {
@@ -1356,19 +1356,19 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Jogo tradicional de Memória e Grade (África) para 2–4 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Memorizar sua grade oculta em Dam (Cameroonian 3-Quartet Exchange) e trocar cartas altas por cartas baixas ou pares.",
-      "turnFlow": "Compre do monte ou descarte, substitua uma posição da grade ou descarte para ativar seu efeito.",
-      "scoringSummary": "Ao final da rodada todas as cartas são reveladas e vence quem somar menos pontos.",
-      "history": "Variante tradicional de Memória e Grade ligada a África, preparada para partidas solo e multijogador.",
+      "summary": "Clássico camaronês de comprar e trocar, com 54 cartas, para 2 a 4 jogadores: os jokers são curingas e ajudam você a completar três quadras antes dos outros!",
+      "objective": "Seja o primeiro a formar três quadras (12 cartas, com a ajuda de 2 curingas!) para marcar +1 ponto numa partida de 12 pontos!",
+      "turnFlow": "Dê 10 cartas a cada um e jogue em sentido anti-horário: pegue a carta recém-descartada e descarte 1, OU compre do monte e então descarte 1 ou declare 'sem descarte', para aumentar a mão até 12 cartas e formar as três quadras!",
+      "scoringSummary": "O primeiro a completar três quadras marca +1 ponto; o primeiro a chegar a 12 pontos vence a partida!",
+      "history": "O Dam é um jogo camaronês de comprar e descartar, muito querido e documentado na seção de Camarões do Pagat.com. Joga-se em sentido anti-horário com 54 cartas (os dois jokers são curingas!): a mão começa com 10 cartas e cresce até 12, pois quem compra do monte pode optar por não descartar, até formar três quadras completas!",
       "funFact": "Em Dam (Cameroonian 3-Quartet Exchange), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 54 cartas (52 + 2 Coringas curingas!) para 2 ou 4 jogadores: distribua 10 cartas para cada um, empilhe o resto fechado como monte de compra e jogue no SENTIDO ANTI-HORÁRIO — amplie sua mão até 12 cartas declarando 'sem descarte' ao comprar do monte para conseguir formar três quadras de 4 cartas iguais!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Memória e Grade",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Trocas em sentido anti-horário: três quadras com ajuda dos curingas!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "deberts-kharkiv": {
@@ -1492,19 +1492,19 @@
     },
     "durak": {
       "displayName": "Durak",
-      "summary": "Jogo dinâmico de descarte onde quem zerar a mão primeiro vence.",
-      "objective": "Esvaziar sua mão antes dos adversários usando sequências e cartas de efeito.",
-      "turnFlow": "Combine naipe ou valor, supere a jogada da mesa ou compre/passe se ficar sem opção.",
-      "scoringSummary": "As cartas restantes nas mãos rivais definem a pontuação da rodada.",
+      "summary": "O querido jogo russo de ataque e defesa com 36 cartas: perde quem terminar com cartas na mão.",
+      "objective": "Não seja o último jogador com cartas (o Durak) depois que o monte acabar.",
+      "turnFlow": "Ataque o defensor com cartas; ele vence cada uma com carta maior do mesmo naipe ou com trunfo, ou pega tudo o que está na mesa.",
+      "scoringSummary": "Não há pontos: quem for o último com cartas depois que o monte acabar é o Durak, o bobo, e perde a mão.",
       "history": "Clássico animado que funciona perfeitamente em qualquer grupo.",
       "funFact": "Guardar cartas curingas para o final evita ficar preso com cartas altas.",
       "setupDetail": "Baralho reduzido de 36 cartas (6–A) para 2–6 jogadores. Distribua 6 cartas para cada um e coloque 1 carta de Trunfo aberta atravessada sob o monte de compra.",
       "tutorialStepTitles": [
-        "Cartas iniciais",
-        "Jogadas válidas",
-        "Cartas especiais",
-        "Vitória e pontos",
-        "Dicas rápidas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Atacar, defender, juntar cartas e repassar o ataque",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "ecarte": {
@@ -1543,19 +1543,19 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Jogo tradicional de Pesca e Captura (África) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Eléwénjewé (Nigerian Yorùbá Scoop Fishing) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "Clássico jogo de pesca iorubá da Nigéria, com séculos de história: capture cartas iguais ou somas só de valores diferentes, proteja construções 'Esun' e varra a mesa com o curinga 'Ipalemo' ao longo de 3 ou 4 rodadas!",
+      "objective": "Capture mais cartas do que qualquer outro ao longo de três rodadas.",
+      "turnFlow": "Dê 4 cartas a cada um por vez; capture cartas iguais ou somas de valores diferentes (A=1 até 10; K/Q/J só capturam o mesmo valor), monte construções 'Esun' protegidas ou jogue um curinga ('Ipalemo!') para varrer a mesa inteira!",
+      "scoringSummary": "1 ponto por carta capturada; vence quem somar mais cartas em todas as rodadas!",
       "history": "Variante tradicional de Pesca e Captura ligada a África, preparada para partidas solo e multijogador.",
       "funFact": "Em Eléwénjewé (Nigerian Yorùbá Scoop Fishing), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas (mais 2 Coringas 'Ipalemo' curingas em partidas amadoras!) para 2–6 jogadores: distribua 4 cartas por leva para cada um e 4 cartas abertas na 'paleta' central!",
+      "setupDetail": "Baralho de 54 cartas, com dois curingas \"Ipalemo\", para 2 a 6 jogadores: o rei, a dama, o valete e o 9 de ouros começam na mesa, e cada jogador recebe 4 cartas por vez.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Somas só de valores diferentes, construções 'Esun' protegidas e varridas com o curinga 'Ipalemo'!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "escoba": {
@@ -1577,19 +1577,19 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Jogo tradicional de Vazas (Oriente Médio) para 4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Estimation (Egyptian Bidding Whist) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O grande jogo de apostas do Egito e do mundo árabe, para 4 jogadores com 52 cartas: tem o 'Dash' (declarar zero vazas), a soma das apostas que não pode dar 13 e bônus de risco!",
+      "objective": "Vença o leilão do trunfo (4 vazas ou mais, com naipe ou Sans/sem trunfo), acerte exatamente a sua aposta de vazas ao longo de 18 mãos e supere todos os adversários!",
+      "turnFlow": "Quem faz a maior aposta escolhe o trunfo; os outros apostam o número exato de vazas (a soma das apostas NÃO PODE dar 13, então sempre vai sobrar ou faltar vaza!).",
+      "scoringSummary": "Acertando, você marca o valor da aposta; o declarante, quem igualou a aposta dele e o último a apostar, quando está em risco, ganham de 10 a 40 a mais. Errar custa a diferença e uma multa. O Dash vale de 23 a 33, para mais ou para menos, e apostas de oito ou mais contam em dobro.",
       "history": "Variante tradicional de Vazas ligada a Oriente Médio, preparada para partidas solo e multijogador.",
       "funFact": "Em Estimation (Egyptian Bidding Whist), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores individuais ao longo de 18 rodadas. Os jogadores dão lances pelo Trunfo (mínimo de 4 vazas, ou Sans/Sem Trunfo) e depois todos preveem sua contagem exata de vazas!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "A soma que não pode dar 13 e o arriscado 'Dash' (0 vazas)",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "euchre": {
@@ -1900,19 +1900,19 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Jogo tradicional de Memória e Grade (América do Norte) para 2–10 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Memorizar sua grade oculta em 4 / 6 / 9-Card Golf e trocar cartas altas por cartas baixas ou pares.",
-      "turnFlow": "Compre do monte ou descarte, substitua uma posição da grade ou descarte para ativar seu efeito.",
-      "scoringSummary": "Ao final da rodada todas as cartas são reveladas e vence quem somar menos pontos.",
+      "summary": "Jogo de memória com uma grade de cartas fechadas na mesa: colunas iguais se anulam e os reis valem zero.",
+      "objective": "Termine 9 mãos com a menor soma de pontos na grade.",
+      "turnFlow": "Vire 2 cartas no início; a cada vez, compre do monte ou do descarte para trocar uma carta da grade.",
+      "scoringSummary": "Ás 1, de 2 a 10 o valor da carta, valete e dama 10, rei 0, curinga -2; duas cartas iguais numa coluna se anulam e valem 0. Vence o menor total depois de nove buracos.",
       "history": "Variante tradicional de Memória e Grade ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em 4 / 6 / 9-Card Golf, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 54 cartas disposto em uma grade fechada 2×3 (6 cartas por jogador; ou grade de 4/9 cartas nas Regras da Casa). Cada jogador espia/vira 2 cartas iniciais para cima!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Memória e Grade",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Colunas iguais valem ZERO!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "gops-goofspiel": {
@@ -2002,19 +2002,19 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Jogo tradicional de Rummy e Combinações (América do Norte) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Hand & Foot reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "A querida versão americana da Canastra com vários baralhos: cada jogador esvazia uma mão de 11 cartas E um pé de outras 11 para formar canastras limpas e sujas!",
+      "objective": "Some mais pontos que os rivais em 4 mãos com mínimos crescentes para abrir (50/90/120/150), formando canastras de 7 cartas!",
+      "turnFlow": "Compre duas cartas ou pegue até sete do descarte, baixe trincas e descarte uma carta. Sua primeira baixada precisa de 50 pontos na mão 1 e depois de 90, 120 e 150. Quando sua mão acabar, você pega o pé.",
+      "scoringSummary": "Canastra limpa 500, suja 300, bater 100, mais as cartas que você baixou. As cartas que sobram na mão ou no pé descontam pontos; um três vermelho, 300. Depois de quatro mãos, vence o maior total.",
       "history": "Variante tradicional de Rummy e Combinações ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Hand & Foot, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "5 ou mais baralhos de 54 cartas embaralhados (~270+ cartas) para 2–6 jogadores. Cada jogador recebe DUAS pilhas de 11 cartas: uma 'Mão' ativa e um 'Pé' secreto virado para baixo!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Dois montes de 11 cartas e canastras limpas e sujas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "hand-rummy-levant": {
@@ -2053,19 +2053,19 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Central/Oriental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Herzeln (Austrian Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Compêndio austríaco de oito mãos fixas com 32 cartas: evite copas, vazas, damas e o rei de copas, dispute a última vaza e termine com um Dominó.",
+      "objective": "Tenha o maior total depois de oito mãos.",
+      "turnFlow": "Cada mão já tem o seu contrato definido. Siga o naipe; não há trunfo. O dez fica entre o ás e o rei.",
+      "scoringSummary": "Copas descontam o valor das cartas (ás 11, dez 10, rei 4, dama 3, valete 2, as demais 1); Vazas: +10 cada; Sem vazas: -10 cada; Sem damas: -20 cada; Sem rei de copas: -40; Última vaza: +40; Sem a última vaza: -40; Dominó: 0, -10, -20 e -30.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Herzeln (Austrian Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 32 cartas (7–A) distribuído com 8 cartas para cada um de 4 jogadores ao longo de um ciclo alpino de 8 rodadas.",
+      "setupDetail": "Baralho de 32 cartas (do 7 ao ás), 8 para cada um dos 4 jogadores. A partida tem oito mãos.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Oito mãos, oito jogos diferentes",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "hokm": {
@@ -2240,19 +2240,19 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Jogo tradicional de Vazas (América do Norte) para 4 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Kaiser (Troika) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Jogo das pradarias canadenses com 32 cartas: cada vaza vale um ponto, o 5 de copas vale mais cinco e o 3 de espadas tira três.",
+      "objective": "Chegue primeiro a 52 pontos. A partir de 45, uma dupla só pode fechar a partida com a própria aposta.",
+      "turnFlow": "Cada um aposta uma única vez, no mínimo seis, com ou sem trunfo. Quem dá pode ficar com a aposta igualando-a. Siga o naipe se puder.",
+      "scoringSummary": "Um ponto por vaza, +5 pelo 5 de copas, -3 pelo 3 de espadas: dez pontos em cada mão. A dupla que apostou marca o que fizer ou perde o valor da aposta, tudo em dobro sem trunfo. A outra dupla marca o que fizer.",
       "history": "Variante tradicional de Vazas ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Kaiser (Troika), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 32 cartas (7–A, trocando 7♥ e 7♠ por 5♥ e 3♠) distribuído com 8 cartas para cada um de 4 jogadores em 2 duplas.",
+      "setupDetail": "32 cartas: do 7 ao ás, com o 5 de copas e o 3 de espadas no lugar dos 7 desses naipes. Oito cartas para cada um dos 4 jogadores, em duplas.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O cinco e o três",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kalabrias": {
@@ -2274,19 +2274,19 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Jogo tradicional de Rummy e Combinações (América do Norte) para 3–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Kalooki reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Rummy de contratos do Caribe e da Grã-Bretanha, com vários baralhos: trincas e sequências cada vez mais exigentes e regras rígidas contra o excesso de curingas.",
+      "objective": "Cumpra o contrato de cada rodada (por exemplo, 3-3, 3-4, 4-4) e livre-se de todas as cartas para ficar com 0 pontos de penalidade.",
+      "turnFlow": "São nove mãos cada vez mais exigentes: três trincas; duas trincas e uma sequência; uma trinca e duas sequências; três sequências; quatro trincas; e assim por diante, até quatro sequências. Compre, baixe o contrato, encaixe cartas em qualquer jogo da mesa e descarte uma.",
+      "scoringSummary": "Baixar e bater na mesma vez (Super Kalooki) dobra as penalidades dos adversários.",
       "history": "Variante tradicional de Rummy e Combinações ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Kalooki, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Múltiplos baralhos de 54 cartas distribuídos com 9 cartas para cada um (ou 13 no Super Kalooki) de 3–6 jogadores em rodadas de contrato crescentes.",
+      "setupDetail": "Dois ou três baralhos com curingas. Nove cartas para cada um na primeira mão e uma a mais em quase todas as seguintes.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Sem curingas lado a lado, e o Super Kalooki em dobro!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kemps": {
@@ -2325,53 +2325,53 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Jogo tradicional de Rummy e Combinações (Ásia Oriental) para 2–5 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Um dos rummies mais antigos, jogado com dois baralhos e curingas: baixe jogos para pontuar, pegue descartes fora da vez e seja o primeiro a bater.",
+      "objective": "Chegue a 50 pontos baixando jogos e batendo.",
+      "turnFlow": "Compre uma carta ou pegue o descarte para um jogo que o use, baixe jogos e descarte uma carta. Um jogador mais adiante na mesa pode levar o descarte antes de você se tiver um jogo mais valioso.",
+      "scoringSummary": "Sequências do mesmo naipe e três ases 1, trinca de naipes diferentes 2, as três figuras de espadas 3, os trios especiais 4, Khanhoo 5, figuras em dobro 10, trinca em dobro 10, Khanhoo em dobro 15. Bater soma mais 5.",
       "history": "Variante tradicional de Rummy e Combinações ligada a Ásia Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Khanhoo / Kanhu (Classic Chinese Rummy Ancestor), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho clássico chinês de Naipes de Dinheiro / Cartas de Mahjong (136 cartas entre Moedas, Cordões, Miríades e Tesouros de Honra!) distribuído com 15 cartas para cada um de 2–5 jogadores!",
+      "setupDetail": "Dois baralhos com curingas para 2 ou 3 jogadores, quatro para mais. Quinze cartas para cada um e uma extra para quem começa.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O Khanhoo",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Ocidental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de King, combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Jogo de contratos para quatro em dez mãos: seis para evitar vazas, copas, valetes e reis, damas, as duas últimas vazas e o rei de copas, e depois quatro com trunfo para recuperar tudo.",
+      "objective": "Tenha o maior total depois de dez mãos.",
+      "turnFlow": "Cada mão já tem o seu contrato definido. Nas seis primeiras, siga o naipe e tente não ganhar o que é penalizado. Nas quatro últimas, cada jogador, um por mão, escolhe um naipe de trunfo, ou sem trunfo, e toda vaza é bem-vinda.",
+      "scoringSummary": "Sem vazas: -20 cada; Sem copas: -20 cada; Sem valetes e reis: -30 por valete ou rei; Sem damas: -50 cada; Sem as duas últimas vazas: -90 cada; Sem rei de copas: -160; Trunfos: +25 por vaza.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em King, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores em um ciclo fixo de 10 contratos (6 contratos negativos de fuga + 4 contratos positivos de trunfo).",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. A partida tem sempre dez mãos.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Seis para perder, quatro para ganhar",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Central/Oriental) para 2–6 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Rıfkı / Turkish King (20-Deal Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "O King turco de 20 mãos para quatro: cada jogador declara cinco vezes, três contratos de penalidade e dois de trunfo, e o rei de copas é o temido Rıfkı.",
+      "objective": "Termine as 20 mãos acima de zero, ou pelo menos com o maior total.",
+      "turnFlow": "O declarante anuncia um contrato e jogam-se 13 vazas. Numa mão de penalidade, você é obrigado a soltar uma carta penalizada assim que não puder seguir o naipe, e a colocá-la debaixo de uma carta mais alta quando for possível. Numa mão de trunfo, é obrigado a cortar quando não puder seguir o naipe.",
+      "scoringSummary": "Sem vazas: -50 cada; Sem copas: -30 cada; Sem valetes e reis: -60 por valete ou rei; Sem damas: -100 cada; Sem as duas últimas vazas: -180 cada; Rıfkı: -320; Trunfos: +50 por vaza.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Rıfkı / Turkish King (20-Deal Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores individuais ao longo de um compêndio de 20 rodadas! Cada jogador escolhe 3 contratos de Penalidade e 2 contratos positivos de Trunfo na partida.",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. Quem tem o 2 de ouros declara primeiro, e depois a vez de declarar roda pela mesa.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Três penalidades e dois trunfos para cada um",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kings-in-the-corner": {
@@ -2495,53 +2495,53 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Jogo tradicional de Vazas (África) para 2–6 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Spa / Spar (West African 5-Trick) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Jogo de cinco vazas da África Ocidental em que só a última conta, e ganhá-la com um seis ou um sete rende mais.",
+      "objective": "Chegue a 10 pontos ganhando a última vaza das mãos.",
+      "turnFlow": "Siga o naipe se puder. Não há trunfo, então só o naipe puxado pode ganhar. Quem ganha a vaza sai na próxima.",
+      "scoringSummary": "Ganhar a última vaza vale 1 ponto; com um 7, vale 2, e com um 6, vale 3. Se você ganhar várias vazas seguidas com essas cartas no fim da mão, os valores se somam.",
       "history": "Variante tradicional de Vazas ligada a África, preparada para partidas solo e multijogador.",
       "funFact": "Em Spa / Spar (West African 5-Trick), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 32 cartas (6–K, sem Ases no Spa tradicional — ou 7–A) distribuído com 5 cartas para cada um de 2–6 jogadores. NÃO existe naipe de trunfo!",
+      "setupDetail": "35 cartas, do 6 para cima, sem o ás de espadas. Cinco para cada um de 2 a 6 jogadores.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cartas secas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Jogo tradicional de Vazas (Oriente Médio) para 6 jogadores com latin_48, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Kout Bo 6 (Kuwaiti 6-Player 3v3) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O jogo nacional do Kuwait, para seis em duas equipes: aposte de cinco a nove vazas, escolha o trunfo e fique de olho nos dois curingas.",
+      "objective": "Chegue a 101 pontos com a sua equipe de três.",
+      "turnFlow": "Aposte mais alto que o último jogador ou passe. Quem vence o leilão escolhe o trunfo e responde sozinho pelo contrato. Siga o naipe se puder; um curinga pode ser jogado a qualquer momento.",
+      "scoringSummary": "A aposta cumprida vale as vazas que sua equipe fez, ou 36 no Bawan, as nove vazas. A aposta falhada dá aos outros o dobro do valor dela, ou 5 quando o último jogador foi obrigado a assumi-la.",
       "history": "Variante tradicional de Vazas ligada a Oriente Médio, preparada para partidas solo e multijogador.",
       "funFact": "Em Kout Bo 6 (Kuwaiti 6-Player 3v3), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 48 cartas (todos os quatro 2 removidos!) distribuído com 8 cartas para cada um de 6 jogadores sentados em duas equipes alternadas de 3 (Equipe A: Assentos 0-2-4 vs. Equipe B: Assentos 1-3-5).",
+      "setupDetail": "Baralho de 54 cartas, com os dois curingas, 9 para cada um dos 6 jogadores. Os companheiros de equipe sentam-se alternados.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Os curingas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Jogo tradicional de Rummy e Combinações (Europa Ocidental) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Kowah (Javanese Checki Rummy) reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Rummy indonésio cheio de suspense, apresentado por Sid Sackson em Card Games Around the World, com 8 cartas e vários baralhos: quem declara 'Checki!' obriga os rivais a mostrar cada carta comprada do monte!",
+      "objective": "Forme duas trincas e um par exatamente idêntico, declare 'Checki!' e agarre a terceira carta idêntica, a da vitória, em qualquer compra ou descarte!",
+      "turnFlow": "Compre 1 carta do monte ou do descarte e descarte 1; quando tiver 2 trincas + 1 par idêntico em valor e naipe, mostre o par ('Checki!'): a partir daí, toda carta que um rival comprar do monte é revelada e você pode pegá-la!",
+      "scoringSummary": "Vencer com a carta que um rival comprou do monte = 1×, com um descarte = 2×, ou comprando você mesmo a terceira carta = 3×!",
       "history": "Variante tradicional de Rummy e Combinações ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Kowah (Javanese Checki Rummy), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho duplo de 104 cartas (dois baralhos de 52 embaralhados juntos) distribuído com 8 cartas para cada um de 2–6 jogadores; vire 1 carta ao lado do monte para abrir o descarte!",
+      "setupDetail": "Quatro baralhos de 52 cartas, para que sempre possa aparecer uma terceira cópia de qualquer carta, com 8 cartas para cada um. Uma carta é virada ao lado do monte.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Checki",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "kozel-ukrainian": {
@@ -2648,53 +2648,53 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Jogo tradicional de Vazas (América do Norte) para 3–8 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Linger Longer para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Um engenhoso jogo de vazas da Bicycle que inverte a lógica do descarte: ganhar uma vaza permite COMPRAR uma carta do monte, e vence o ÚLTIMO jogador que ainda tiver cartas!",
+      "objective": "Dure mais que todos os outros, ganhando vazas para repor a mão: quem fica sem cartas é eliminado!",
+      "turnFlow": "Dê a cada um tantas cartas quantos forem os jogadores e mostre a última carta de quem dá, que define o trunfo; quem ganha uma vaza compra 1 carta do monte!",
+      "scoringSummary": "O último jogador com cartas vence a mão e marca um ponto por carta que ainda tiver.",
       "history": "Variante tradicional de Vazas ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Linger Longer, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas para 3–8 jogadores. Distribua tantas cartas para cada jogador quantos forem os assentos (ex.: 5 jogadores = 5 cartas cada), revelando a última carta do carteador para cima para definir o Trunfo!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Descarte ao contrário: ganhe vazas para sobreviver, mão vazia = eliminado!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Central/Oriental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Carioca (Chilean Multi-Contract Rummy), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "O rummy de contratos do Chile: sete mãos cada vez mais exigentes, de duas trincas a três sequências, com jokers como curingas.",
+      "objective": "Tenha o menor total de cartas encalhadas depois de sete mãos.",
+      "turnFlow": "Compre uma carta, baixe o contrato inteiro da mão quando o tiver, encaixe cartas nos jogos da mesa e descarte uma.",
+      "scoringSummary": "Quem bate não marca nada. Os outros contam o que sobrou na mão: o valor da carta, 10 pelas figuras, 20 por ás e 50 por curinga.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Carioca (Chilean Multi-Contract Rummy), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Dois baralhos de 54 cartas (108 cartas com 4 Coringas) distribuídos com 12 cartas para cada um de 2–6 jogadores ao longo de 10 contratos crescentes de Rummy!",
+      "setupDetail": "Dois baralhos com quatro curingas para 2 a 4 jogadores. Onze cartas para cada um, doze na última mão.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Sete contratos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Lora (Balkan & Libyan 32-Card Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Compêndio dos Bálcãs e da Líbia com 32 cartas: cada jogador, ao dar, tem sete contratos, de Sem vazas até a Lora, e todo ponto é ruim.",
+      "objective": "Tenha o menor total depois de 28 mãos.",
+      "turnFlow": "Quem dá anuncia um dos seus contratos, e segue-se o naipe, sem trunfo. Na Lora, a primeira carta define o valor inicial, e cada naipe é montado dali para cima, passando do ás para o 7.",
+      "scoringSummary": "Sem vazas: 1 cada; Mais vazas: tira 1 por vaza; Sem damas: 2 cada; Sem copas: 1 cada, mas tira 8 de quem levar todas; Sem valete de paus: 8; Rei de copas 4 e última vaza 4; Lora: tira 8 do vencedor e soma 1 por carta que sobrar na mão dos outros.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Lora (Balkan & Libyan 32-Card Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de Skat de 32 cartas (7–A) distribuído com 8 cartas para cada um de 4 jogadores ao longo de 24–28 rodadas alternadas (6–7 contratos por carteador) — vence a MENOR pontuação total de penalidade!",
+      "setupDetail": "Baralho de 32 cartas (do 7 ao ás), 8 para cada um dos 4 jogadores. Cada jogador dá as cartas sete vezes.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "A Lora na mesa",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "macau-polish": {
@@ -2784,36 +2784,36 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Jogo tradicional de Descarte e Escalada (Ásia Oriental) para 3–10 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Esvaziar a mão primeiro em Mao (Secret-Rule Shedding) cobrindo ou igualando a jogada ativa na mesa.",
-      "turnFlow": "Jogue uma carta ou combinação válida no seu turno, ou compre/passe quando não puder jogar.",
-      "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
+      "summary": "O jogo de descarte cujas regras ninguém explica: leis com frases obrigatórias e penalidades valem desde o começo, e cada vencedor cria outra em segredo.",
+      "objective": "Livre-se das suas cartas, descubra as leis e seja o primeiro a vencer cinco mãos.",
+      "turnFlow": "Jogue uma carta do mesmo naipe ou valor da última, ou um valete para escolher o naipe, e depois diga o que as leis exigem, ou não diga nada. Se não puder jogar, compre uma carta.",
+      "scoringSummary": "O primeiro a sair vence a mão e cria uma nova lei. Cinco vitórias valem a partida.",
       "history": "Variante tradicional de Descarte e Escalada ligada a Ásia Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Mao (Secret-Rule Shedding), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 3–6 jogadores (combine dois baralhos para 7–10 jogadores), 7 cartas distribuídas para cada um; vire 1 carta inicial. O jogo segue combinações de Mau-Mau/Oito Maluco com Valetes curinga.",
+      "setupDetail": "Baralho de 52 cartas, dois para seis ou mais jogadores. Sete cartas para cada um, cinco quando há mais de sete jogadores. Uma carta é virada.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Descarte e Escalada",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "As leis se descobrem, não se contam",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 4 jogadores com stripped_36, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Marjapussi (Finnish Bidding & Marriages) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O jogo finlandês de duplas e casamentos: dispute o contrato, passe três cartas ao parceiro e receba três de volta, e mude o trunfo no meio do jogo anunciando rei e dama.",
+      "objective": "Chegue a 500 pontos antes da outra dupla.",
+      "turnFlow": "Siga o naipe, supere a melhor carta se puder e, quando não tiver o naipe, corte ou jogue um trunfo mais alto. Depois de ganhar uma vaza em que você saiu, pode declarar um rei e uma dama, pedir um casamento ao parceiro ou pedir a metade que falta para o seu.",
+      "scoringSummary": "Ases e dez 10, reis, damas e valetes 5, última vaza 20. Casamentos: copas 100, ouros 80, paus 60, espadas 40. A dupla que apostou marca ou perde exatamente o contrato; a outra marca o que fizer, ou perde o valor da aposta se não ganhar nenhuma vaza.",
       "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Marjapussi (Finnish Bidding & Marriages), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 36 cartas (6–A) distribuído com 9 cartas para cada um de 4 jogadores em 2 duplas opostas na mesa. Dê lances de 5 em 5 pontos (começando em 115); a dupla vencedora troca 4 cartas viradas para baixo antes da Vaza 1!",
+      "setupDetail": "Baralho de 36 cartas (do 6 ao ás), 9 para cada um dos 4 jogadores, em duplas. As apostas começam em 50. O parceiro do apostador passa três cartas; o apostador pode aumentar o contrato e devolve três.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O casamento faz o trunfo",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "marriage-nepali": {
@@ -2852,53 +2852,53 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 2 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Mate (Capellen's 1915 Card Chess) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
-      "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
+      "summary": "O duelo de 'xadrez com cartas' criado por G. Capellen em 1915, para 2 jogadores e com informação completa, resgatado por Sid Sackson em A Gamut of Games: encurrale o adversário com uma carta que ele não possa acompanhar NEM no naipe NEM no valor!",
+      "objective": "Some mais pontos que o rival em 4 jogos, com troca de mãos, dando 'Mate!': sair com uma carta que ele não consiga responder em naipe NEM em valor!",
+      "turnFlow": "Baralho de 20 cartas (A-10-K-Q-7; ordem dos naipes ♣ > ♠ > ♥ > ♦), 10 cartas para cada um; siga o naipe se puder, senão siga o valor; a carta mais alta (ou o naipe mais alto, se o valor for igual) sai na próxima! O 'Foreplace' opcional põe 1 carta à parte para multiplicar o prêmio!",
+      "scoringSummary": "Dar mate vale o valor da carta do mate (A=11, 10=10, K=4, Q=3, 7=7) × o número da jogada (+1, ou ×22 no Overmate, se você usou o Foreplace!); se ninguém der mate nas 10 jogadas, é empate!",
+      "history": "O Mate ('Schach-Kartenspiel') foi inventado em 1915 por Georg Capellen e resgatado para os jogadores de hoje no clássico livro A Gamut of Games, de Sid Sackson, de 1969: um duelo afiado de vazas para 2 jogadores com 20 cartas, inspirado abertamente no xeque-mate do xadrez!",
       "funFact": "Em Mate (Capellen's 1915 Card Chess), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de Skat de 32 cartas (7–A) distribuído com 10 cartas para cada um de 2 jogadores (12 cartas ficam separadas ocultas) — cada vaza funciona como uma troca tática de Xadrez em que encurralar o oponente vence na hora!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Xadrez com cartas: siga o naipe, proteja a linha do seu rei e force o 'Mate!'",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Jogo dinâmico de descarte onde quem zerar a mão primeiro vence.",
-      "objective": "Esvaziar sua mão antes dos adversários usando sequências e cartas de efeito.",
-      "turnFlow": "Combine naipe ou valor, supere a jogada da mesa ou compre/passe se ficar sem opção.",
-      "scoringSummary": "As cartas restantes nas mãos rivais definem a pontuação da rodada.",
+      "summary": "O clássico da Europa Central com 32 cartas, ancestral do Oito Maluco: o 7 faz comprar 2, o 8 pula a vez e o valete escolhe o naipe!",
+      "objective": "Livre-se de todas as cartas antes dos outros e diga 'Mau' na última carta (e 'Mau-Mau' ao vencer com um valete)!",
+      "turnFlow": "Jogue cartas do mesmo naipe ou valor com um baralho de 32; os 7 acumulam compras de +2, os 8 pulam a vez e os valetes são curingas.",
+      "scoringSummary": "Os outros contam o que ainda têm na mão: valete 20, ás 11, dez 10, rei 4, dama 3 e nada pelo resto. Bater com um valete é Mau-Mau e dobra a conta. A partida termina em 100 e vence o menor total.",
       "history": "Clássico animado que funciona perfeitamente em qualquer grupo.",
       "funFact": "Guardar cartas curingas para o final evita ficar preso com cartas altas.",
-      "setupDetail": "Baralho de 32 cartas (7–A) para 2–4 jogadores (combine baralhos extras para 5–8 jogadores), 7 cartas distribuídas para cada um; vire 1 carta inicial.",
+      "setupDetail": "Baralho de 32 cartas (do 7 ao ás) para 2 a 4 jogadores, com baralhos extras para 5 a 8. Cinco cartas para cada um e uma virada para começar.",
       "tutorialStepTitles": [
-        "Cartas iniciais",
-        "Jogadas válidas",
-        "Cartas especiais",
-        "Vitória e pontos",
-        "Dicas rápidas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O trio de efeito do baralho de 32 (7, 8 e valete)",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Jogo tradicional de Vazas (Sul da Ásia) para 4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Mendikot (Dehla Pakad / Ten-Capture) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Clássico indiano de vazas, emocionante, com 52 cartas e duplas 2 contra 2: capturar os quatro dez (os 'Mendis') decide a mão, e levar os quatro é um Mendikot!",
+      "objective": "Capture 3 ou 4 dos quatro dez do baralho (os 'Mendis'), ou faça 7 ou mais vazas se eles ficarem divididos em 2 a 2!",
+      "turnFlow": "A primeira carta jogada fora do naipe puxado define o trunfo ou, como regra da casa, um jogador esconde uma carta de trunfo antes de começar. Siga sempre o naipe e proteja os seus dez.",
+      "scoringSummary": "Três dez vencem a mão e valem 1 ponto, os quatro são um Mendikot e valem 2, e fazer as 13 vazas vale 3. Com dois dez para cada lado, sete vazas decidem.",
       "history": "Variante tradicional de Vazas ligada a Sul da Ásia, preparada para partidas solo e multijogador.",
       "funFact": "Em Mendikot (Dehla Pakad / Ten-Capture), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores em 2 duplas opostas. O parceiro do carteador define um trunfo oculto fechado ('Band Hukum') ou deixa o primeiro descarte fora de naipe definir o trunfo!",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores, em 2 duplas sentadas frente a frente. Não há trunfo até alguém não poder seguir o naipe.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "A caça aos quatro dez ('Mendis') e o trunfo escondido",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "mentiroso": {
@@ -2920,19 +2920,19 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Jogo tradicional de Rummy e Combinações (América do Norte) para 3–9 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Michigan Rummy (Boodle) reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Jogo de família em três atos: fichas nas cartas premiadas, uma mão de pôquer com pote próprio e depois sequências com paradas até alguém ficar sem cartas.",
+      "objective": "Ganhe o maior número de fichas com as cartas premiadas, o pote do pôquer e a caixa.",
+      "turnFlow": "Quem dá pode trocar a sua mão pela mão de reserva. Cada um decide se aposta duas fichas na sua melhor mão de pôquer. Depois alguém sai com a menor carta de um naipe e quem tiver a seguinte a joga, até a sequência parar e se sair com outro naipe.",
+      "scoringSummary": "O 10, o valete, a dama, o rei e o ás de copas, o rei e a dama de copas juntos, e 8-9-10 do mesmo naipe ganham os seus potes. O primeiro a sair leva a caixa e uma ficha por carta que sobrar em cada mão dos outros.",
       "history": "Variante tradicional de Rummy e Combinações ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Michigan Rummy (Boodle), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 3–9 jogadores mais um tabuleiro de 5 potes de Fichas de Jogo (10♠, J♦, Q♣, K♥, A♠). Distribua todas as cartas para cada assento MAIS uma mão extra fechada ('Morta/Viúva')!",
+      "setupDetail": "Baralho de 52 cartas distribuído entre 3 a 9 jogadores e uma mão de reserva. No começo de cada mão, todos põem uma ficha em cada um dos oito potes.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Três jogos com uma só mão",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "mighty": {
@@ -3549,36 +3549,36 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 2 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Polish Bézique (Capture-to-Meld) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "A variante de Bézique favorita de Sid Sackson, do livro Card Games Around the World: você NÃO PODE fazer combinações com a mão; todo casamento, Bézique ou sequência tem de sair só das cartas CAPTURADAS em vazas!",
+      "objective": "Seja o primeiro a chegar a 2.000 pontos, ganhando as cartas de que precisa para as suas combinações.",
+      "turnFlow": "Jogue Bézique com 2 baralhos (A-10-K-Q-J-9-8-7), deixando abertas as vazas ganhas; depois de ganhar uma vaza, você pode declarar até 2 combinações usando as 2 cartas recém-capturadas e outras capturadas antes, mesmo depois que o monte acabar!",
+      "scoringSummary": "Bézique duplo = 500, sequência real = 250, 4 ases = 100, 4 reis = 80, 4 damas = 60, Bézique = 40, brisques (A/10) = 10!",
       "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Polish Bézique (Capture-to-Meld), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho duplo de Skat de 64 cartas (dois baralhos 7–A) distribuído com 8 cartas para cada um de 2 jogadores; vire a 17ª carta para cima sob o monte de compra para definir o Trunfo!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "PRIMEIRO capture, DEPOIS combine: só valem cartas ganhas em vazas!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Jogo tradicional de Sequência e Cribbage (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Encaixar cartas em sequências ou controlar a soma acumulada em Pope Joan / Newmarket (Stops) sem ficar travado.",
-      "turnFlow": "Adicione uma carta válida à mesa ou ao total corrente no seu turno, ou passe se estiver bloqueado.",
-      "scoringSummary": "Os pontos refletem sequências completas, batidas e penalidades por cartas restantes na mão.",
+      "summary": "Jogo de salão vitoriano com um tabuleiro de oito potes: jogue sequências crescentes do mesmo naipe, limpe potes com as honras de trunfo e cace o Papa, o 9 de ouros.",
+      "objective": "Junte mais fichas do que todos, ganhando potes e saindo primeiro.",
+      "turnFlow": "Saia com a sua menor carta de qualquer naipe. Quem tiver a carta seguinte do naipe é obrigado a jogá-la, e assim por diante, até ninguém poder continuar e a sequência parar. Quem jogou a última carta sai de novo.",
+      "scoringSummary": "Os potes vão para quem joga o ás, o rei, a dama ou o valete de trunfo ou o 9 de ouros. Rei e dama da mesma mão ganham o Casamento; dama e valete ganham a Intriga. O primeiro a sair leva o pote Jogo e uma ficha por carta que sobrar na mão dos outros.",
       "history": "Variante tradicional de Sequência e Cribbage ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Pope Joan / Newmarket (Stops), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas (sem o 8♦!) distribuído para 3–8 jogadores MAIS uma mão fechada 'Morta/Paradas'. Coloque Fichas de Jogo de ante nos 5 potes do tabuleiro (Papa 9♦, A♥, K♣, Q♦, J♠).",
+      "setupDetail": "Baralho de 52 cartas sem o 8 de ouros, distribuído entre 3 a 8 jogadores e uma mão morta. A última carta da mão morta é virada e define o trunfo. Quem dá abastece o tabuleiro: 6 no Papa, 2 no Casamento, 2 na Intriga e 1 em cada um dos outros.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Sequência e Cribbage",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Os potes se acumulam",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "preferans": {
@@ -3600,19 +3600,19 @@
     },
     "president": {
       "displayName": "Presidente",
-      "summary": "Jogo dinâmico de descarte onde quem zerar a mão primeiro vence.",
-      "objective": "Esvaziar sua mão antes dos adversários usando sequências e cartas de efeito.",
-      "turnFlow": "Combine naipe ou valor, supere a jogada da mesa ou compre/passe se ficar sem opção.",
-      "scoringSummary": "As cartas restantes nas mãos rivais definem a pontuação da rodada.",
+      "summary": "Jogo de escalada com hierarquia: quem sai primeiro vira Presidente e recebe as melhores cartas do último colocado na mão seguinte.",
+      "objective": "Saia primeiro para virar Presidente e ficar com as melhores cartas da Escória na mão seguinte.",
+      "turnFlow": "Supere a jogada anterior com o mesmo número de cartas de valor mais alto, ou passe.",
+      "scoringSummary": "O primeiro a sair marca 2 e o segundo, em mesas maiores, 1; 11 pontos vencem a partida. A ordem de saída também decide quem entrega as melhores cartas a quem na mão seguinte.",
       "history": "Clássico animado que funciona perfeitamente em qualquer grupo.",
       "funFact": "Guardar cartas curingas para o final evita ficar preso com cartas altas.",
       "setupDetail": "Baralho de 52 cartas distribuído igualmente entre 3–12 jogadores. A ordem de chegada concede títulos: de Presidente (1º) até Escória (último)!",
       "tutorialStepTitles": [
-        "Cartas iniciais",
-        "Jogadas válidas",
-        "Cartas especiais",
-        "Vitória e pontos",
-        "Dicas rápidas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O imposto de cartas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "pusoy-dos": {
@@ -3753,19 +3753,19 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Rentz (Romanian 8-Contract Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "A noite de contratos da Romênia, para três a seis jogadores: cada um declara uma vez cada um dos oito contratos, do Rei de copas aos Totais, ao Dez de paus e ao Rentz.",
+      "objective": "Tenha o maior total quando todos os jogadores tiverem declarado os oito contratos.",
+      "turnFlow": "O declarante anuncia um contrato que ainda não jogou. Siga o naipe; não há trunfo. No Rentz, os naipes são montados na mesa a partir de um valor do meio, o ás dá direito a jogar de novo e a carta mais baixa faz o próximo jogador perder a vez.",
+      "scoringSummary": "Rei de copas -200; Damas -40 cada; Ouros -30 cada; Vazas -50 cada; os Totais contam os quatro de uma vez; Dez de paus +200; Whist +50 por vaza; Rentz +400, +200, +100 e nada para os demais.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Rentz (Romanian 8-Contract Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 32 cartas (8 cartas por jogador em 4 jogadores; ajuste de 24–48 cartas para 3–6 jogadores) ao longo de 8 contratos contrastantes escolhidos por cada carteador!",
+      "setupDetail": "Oito cartas para cada um. O baralho é reduzido conforme a mesa: 24 cartas para 3 jogadores, 32 para 4, 40 para 5 e 48 para 6.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Totais",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "reverse-hearts": {
@@ -3889,19 +3889,19 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Jogo tradicional de Pesca e Captura (América do Norte) para 2–4 jogadores com hanafuda_48, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Sakura (Hawaiian Hanafuda) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "Querido jogo havaiano de pesca com 48 cartas Hanafuda, para 2 a 4 jogadores, com seus próprios Yaku e cartas que valem pontos diretos.",
+      "objective": "Some o maior total com os pontos das cartas capturadas e os bônus de 50 pontos dos Yaku!",
+      "turnFlow": "Combine cartas do mesmo mês, da mão e do monte; o jogo segue até todas as cartas serem jogadas (não dá para encerrar antes).",
+      "scoringSummary": "Brilhantes 20, animais 10 e fitas 5. Cada Yaku que você completa tira 50 pontos de cada adversário.",
       "history": "Variante tradicional de Pesca e Captura ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Sakura (Hawaiian Hanafuda), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho Hanafuda de 48 cartas para 2–4 jogadores. Distribua 7 cartas para cada um (em 3 jog.) ou 8 (2 jog.) + 6 cartas abertas na mesa.",
+      "setupDetail": "Baralho Hanafuda de 48 cartas para 2 a 4 jogadores: 8 cartas para cada um em dois, 7 em três e 5 em quatro, com algumas cartas abertas na mesa.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Valores diretos das cartas e Yaku que tiram 50 pontos",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "samba-canasta": {
@@ -3923,36 +3923,36 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Jogo tradicional de Descarte e Escalada (Europa Central/Oriental) para 2–8 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Esvaziar a mão primeiro em Sampen (Asian Duplicate-Match Shedder) cobrindo ou igualando a jogada ativa na mesa.",
-      "turnFlow": "Jogue uma carta ou combinação válida no seu turno, ou compre/passe quando não puder jogar.",
-      "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
+      "summary": "Jogo de descarte chinês e javanês, leve e rápido, para 2 a 8 jogadores com dois baralhos, apresentado por Sid Sackson em Card Games Around the World: quem tem a cópia EXATA da carta virada joga a sua na mesa e escolhe o próximo alvo!",
+      "objective": "Seja o primeiro a esvaziar a mão, encontrando cópias exatas em valor e naipe!",
+      "turnFlow": "Vire 1 carta do monte de dois baralhos; quem tiver a gêmea EXATA (mesmo valor e naipe!) a descarta e escolhe QUALQUER carta da própria mão como próximo alvo (se ninguém tiver, vire outra carta do monte!).",
+      "scoringSummary": "O primeiro a descartar a última carta vence a mão na hora!",
       "history": "Variante tradicional de Descarte e Escalada ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Sampen (Asian Duplicate-Match Shedder), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho duplo de 104 cartas (dois baralhos idênticos de 52 embaralhados juntos!) distribuído igualmente (ou 8 cartas cada + monte) para 2–8 jogadores — cada carta no jogo tem uma gêmea exata!",
+      "setupDetail": "Dois baralhos de 52 cartas embaralhados juntos, para que toda carta tenha uma gêmea. Sete cartas para cada um; quatro baralhos nas mesas maiores.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Descarte e Escalada",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Ache a gêmea EXATA (mesmo valor E mesmo naipe!) e livre-se logo das cartas!",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Jogo tradicional de Sequência e Cribbage (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Encaixar cartas em sequências ou controlar a soma acumulada em Satte Pe Satta (Indian Seven on Seven) sem ficar travado.",
-      "turnFlow": "Adicione uma carta válida à mesa ou ao total corrente no seu turno, ou passe se estiver bloqueado.",
-      "scoringSummary": "Os pontos refletem sequências completas, batidas e penalidades por cartas restantes na mão.",
+      "summary": "Clássico familiar que toda a Índia adora, para 3 a 8 jogadores com 52 cartas: abre-se sempre com o 7 de copas (7♥) e as sequências sobem até o K e descem até o A!",
+      "objective": "Esvazie a mão primeiro, segurando com malícia as cartas de ligação do meio para obrigar os rivais a passar!",
+      "turnFlow": "Quem tem o 7♥ abre o jogo; coloque outros 7 ou continue um naipe aberto em ±1 valor (8→K para cima, 6→A para baixo), ou passe se não tiver jogada!",
+      "scoringSummary": "O primeiro a sair não marca nada, e os outros contam as cartas que têm na mão. A partida termina em 50 e vence o menor total.",
       "history": "Variante tradicional de Sequência e Cribbage ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Satte Pe Satta (Indian Seven on Seven), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas distribuído inteiramente pela mesa para 3–8 jogadores. Quem tiver o 7 de Copas ('Badam Satti') SEMPRE abre o Turno 1!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Sequência e Cribbage",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O 7♥ abre a mesa, e como travar as pontas dos rivais",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "scala-40": {
@@ -3974,19 +3974,19 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Jogo tradicional de Vazas (Europa Central/Oriental) para 4 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Schafkopf para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O grande jogo de vazas da Baviera, com 32 cartas de naipes alemães e parceiro chamado, em que os 4 Obers e os 4 Unters são sempre trunfo.",
+      "objective": "Chame um ás para ter um parceiro secreto (ou declare Solo) e faça 61 ou mais dos 120 pontos das cartas.",
+      "turnFlow": "As 4 damas (Obers), os 4 valetes (Unters) e todas as cartas de copas são trunfo.",
+      "scoringSummary": "Damas 3, valetes 2, reis 4, dez 10, ases 11: 61 de 120 vencem. O jogo com ás chamado vale 1 ficha, e um Solo ou Wenz, 5 de cada adversário, com mais 1 por Schneider, 1 por Schwarz e 1 por cada um dos maiores trunfos em série sem falhas.",
       "history": "Variante tradicional de Vazas ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Schafkopf, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 32 cartas (naipes alemães ou franceses) distribuído com 8 cartas para cada um de 4 jogadores.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "14 trunfos permanentes (Obers, Unters e copas)",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "schnapsen": {
@@ -4025,19 +4025,19 @@
     },
     "scopa": {
       "displayName": "Escopa italiana",
-      "summary": "Clássico jogo de captura onde cartas da mão recolhem combinações na mesa.",
-      "objective": "Capturar as cartas mais valiosas e formar combinações de maior pontuação.",
-      "turnFlow": "Jogue uma carta para capturar correspondências na mesa ou deixe-a sobre o tapete.",
-      "scoringSummary": "A pontuação premia cartas especiais, maiorias e limpezas de mesa.",
+      "summary": "Clássico italiano de captura por soma, com baralho latino de 40 cartas, limpezas de mesa e o Settebello.",
+      "objective": "Capture cartas do mesmo valor ou somando cartas da mesa, e marque pontos com as limpezas (Scopa) e com cada categoria.",
+      "turnFlow": "Jogue 1 carta da mão para capturar uma de mesmo valor ou uma soma; quem limpa a mesa faz uma Scopa!",
+      "scoringSummary": "Um ponto por cada item: maior número de cartas, maior número de ouros, 7 de ouros e melhor Primiera; e mais um por Scopa.",
       "history": "Tradição centenária popular no Mediterrâneo, Ásia e Oriente Médio.",
       "funFact": "Controle o que fica na mesa para não entregar uma limpeza fácil ao adversário.",
       "setupDetail": "Baralho latino de 40 cartas (Ouros, Copas, Espadas, Bastos) para 2–4 jogadores. Distribua 3 cartas para cada um e 4 cartas abertas na mesa.",
       "tutorialStepTitles": [
-        "Cartas na mesa",
-        "Captura e soma",
-        "Limpezas e bônus",
-        "Contagem final",
-        "Dicas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Prioridade da carta igual, somas e Scopas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "scopa-d-assi": {
@@ -4059,19 +4059,19 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Jogo tradicional de Pesca e Captura (Mediterrâneo) para 4 jogadores com latin_40, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Scopone formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "Variante italiana e estratégica para 4 jogadores em duplas, com baralho latino de 40 cartas: tudo é distribuído no início e a sorte na compra não existe.",
+      "objective": "Supere a dupla adversária em Scopas, maior número de cartas, maior número de ouros, Settebello e Primiera.",
+      "turnFlow": "Cada um recebe nove cartas de uma vez, quatro ficam na mesa e não sobra nada para comprar, então dá para contar todas as cartas.",
+      "scoringSummary": "Um ponto por cada item: maior número de cartas, maior número de ouros, 7 de ouros e melhor Primiera; e mais um por cada Scopa feita.",
       "history": "Variante tradicional de Pesca e Captura ligada a Mediterrâneo, preparada para partidas solo e multijogador.",
       "funFact": "Em Scopone, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho latino de 40 cartas distribuído DE UMA SÓ VEZ — 10 cartas para cada um de 4 jogadores em 2 duplas opostas na mesa (zero cartas na mesa no Scopone Scientifico!).",
+      "setupDetail": "Baralho latino de 40 cartas: nove para cada um dos 4 jogadores, em duplas, e quatro na mesa. Como regra da casa (Scopone científico), distribuem-se as dez e a mesa começa vazia.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Contar cartas em dupla, com tudo distribuído",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "screw-your-neighbor": {
@@ -4110,36 +4110,36 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Jogo tradicional de Pôquer e Apostas (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Formar a melhor combinação ou pressionar com fichas virtuais em Seka (3-Card Vying) para conquistar o pote.",
-      "turnFlow": "Passe, pague, aumente ou corra em cada rodada de apostas até a revelação das cartas.",
-      "scoringSummary": "A mão mais forte no showdown ou o último jogador ativo leva o pote principal e potes paralelos.",
+      "summary": "Clássico eletrizante de apostas da Ásia Central e do Leste Europeu, com 36 cartas e 3 por jogador: aumentos no escuro, empates que viram Svara e trinca de ases de 33 pontos!",
+      "objective": "Tenha a maior soma de pontos num só naipe (ou uma trinca) e leve o pote de fichas!",
+      "turnFlow": "Pague o ante; aumente no escuro ou depois de ver as cartas, dando a volta na mesa até a abertura das mãos (em caso de empate, decide-se numa Svara!).",
+      "scoringSummary": "Ás 11, figuras e dez 10, as demais pelo seu valor, somadas num só naipe; dois ases 22 e três ases 33. Mãos empatadas vão para uma Svara, na qual quem tinha desistido pode pagar para entrar.",
       "history": "Variante tradicional de Pôquer e Apostas ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Seka (3-Card Vying), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho reduzido de 36 cartas (6–A) para 2–10 jogadores. Coloque os Antes e receba 3 cartas fechadas.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pôquer e Apostas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Somas no mesmo naipe e empates com Svara",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 3 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de 3-5-8 (Sergeant Major) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Querido jogo britânico de vazas para 3 jogadores com 52 cartas, com cotas que se revezam (quem dá 8, o seguinte 5, o terceiro 3) e imposto de cartas na mão seguinte!",
+      "objective": "Faça mais vazas que a sua cota de 8, 5 ou 3. Doze vazas numa só mão vencem a partida na hora.",
+      "turnFlow": "Quem dá escolhe o trunfo e troca 4 cartas com o monte; na mão seguinte, quem passou da cota cobra as melhores cartas de quem ficou abaixo dela!",
+      "scoringSummary": "Pontos = vazas feitas menos a cota do seu lugar (+1 por vaza a mais, -1 por vaza a menos).",
       "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em 3-5-8 (Sergeant Major), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 52 cartas distribuído com 16 cartas para cada um de 3 jogadores, deixando um bolo fechado de 4 cartas. Meta do carteador = 8 vazas, Esquerda = 5 vazas, Direita = 3 vazas!",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cotas que se revezam (8 / 5 / 3) e imposto de cartas na mão seguinte",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "seven-bridge": {
@@ -4195,19 +4195,19 @@
     },
     "sevens": {
       "displayName": "Setes",
-      "summary": "Jogo dinâmico de descarte onde quem zerar a mão primeiro vence.",
-      "objective": "Esvaziar sua mão antes dos adversários usando sequências e cartas de efeito.",
-      "turnFlow": "Combine naipe ou valor, supere a jogada da mesa ou compre/passe se ficar sem opção.",
-      "scoringSummary": "As cartas restantes nas mãos rivais definem a pontuação da rodada.",
+      "summary": "Jogo de descarte no estilo dominó, em que os naipes crescem para cima e para baixo a partir do 7.",
+      "objective": "Esvazie a mão primeiro, encaixando cartas vizinhas na sequência de cada naipe na mesa.",
+      "turnFlow": "Jogue um 7 para abrir um naipe ou continue um naipe aberto em ±1; passe se não puder.",
+      "scoringSummary": "Os outros marcam um ponto de penalidade por carta que ainda tiverem. A partida termina em 50 e vence o menor total.",
       "history": "Clássico animado que funciona perfeitamente em qualquer grupo.",
       "funFact": "Guardar cartas curingas para o final evita ficar preso com cartas altas.",
       "setupDetail": "Baralho de 52 cartas distribuído inteiramente para 3–8 jogadores. Quem tiver o 7 de Ouros (ou qualquer 7) abre a disposição central!",
       "tutorialStepTitles": [
-        "Cartas iniciais",
-        "Jogadas válidas",
-        "Cartas especiais",
-        "Vitória e pontos",
-        "Dicas rápidas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Travar as fileiras de naipes, como no dominó",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "shasta-sam": {
@@ -4229,19 +4229,19 @@
     },
     "sheepshead": {
       "displayName": "Sheepshead",
-      "summary": "Clássico jogo de vazas com gestão de trunfo e leitura de mesa.",
-      "objective": "Conquistar vazas decisivas e cumprir seu objetivo antes dos rivais.",
-      "turnFlow": "Na sua vez, siga o naipe puxado ou corte com trunfo quando não tiver.",
-      "scoringSummary": "Os pontos das vazas e bônus de contrato são somados ao final de cada mão.",
+      "summary": "Lenda dos jogos de vazas de Wisconsin e do Meio-Oeste americano, com 32 cartas para 5 jogadores: Blind de 2 cartas, o valete de ouros como parceiro e Q/J/♦ sempre trunfo!",
+      "objective": "Pegue o Blind de 2 cartas, enterre 2 cartas com pontos, forme dupla secreta com o valete de ouros (ou com o ás chamado) e capture 61 ou mais dos 120 pontos!",
+      "turnFlow": "As 4 damas > os 4 valetes > todos os ouros: são 14 trunfos permanentes!",
+      "scoringSummary": "O lado do tomador precisa de 61 dos 120 pontos. Cada um dos outros paga ou recebe 1, 2 com Schneider (91) e 3 quando um lado faz todas as vazas; o tomador ganha ou perde o dobro do parceiro. Se ninguém pegar o Blind, quem fizer menos pontos vence a mão.",
       "history": "Tradicional jogo de cartas muito apreciado em clubes e mesas de amigos.",
       "funFact": "Controlar os trunfos já jogados define quem domina as últimas vazas.",
       "setupDetail": "Baralho de 32 cartas (7–A) para 5 jogadores (ideal!). Distribua 6 cartas para cada um mais um monte cego ('Blind') fechado de 2 cartas no centro.",
       "tutorialStepTitles": [
-        "Baralho e preparo",
-        "Aposta e trunfo",
-        "Seguir naipe e cortar",
-        "Pontuação da mão",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "14 trunfos permanentes (Q > J > ♦) e um parceiro secreto",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "shelem-persian": {
@@ -4654,36 +4654,36 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Jogo tradicional de Descarte e Escalada (Europa Ocidental) para 2–10 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Esvaziar a mão primeiro em Switch (Last Card) cobrindo ou igualando a jogada ativa na mesa.",
-      "turnFlow": "Jogue uma carta ou combinação válida no seu turno, ou compre/passe quando não puder jogar.",
-      "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
+      "summary": "O jogo dos pubs britânicos: siga o naipe ou o valor, mude de naipe com um ás e nunca se esqueça de dizer última carta.",
+      "objective": "Seja o primeiro a vencer cinco mãos.",
+      "turnFlow": "Jogue uma carta do mesmo naipe ou valor, ou um ás sobre qualquer carta para escolher o naipe. Se não puder jogar, compre uma carta.",
+      "scoringSummary": "O primeiro jogador a ficar sem cartas vence a mão.",
       "history": "Variante tradicional de Descarte e Escalada ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Switch (Last Card), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 7 cartas para cada um de 2–10 jogadores; vire 1 carta para iniciar o monte de descarte.",
+      "setupDetail": "Baralho de 52 cartas, 7 para cada um, com um segundo baralho em mesas grandes. Uma carta é virada para começar.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Descarte e Escalada",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "As cartas de efeito",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Jogo tradicional de Descarte e Escalada (América do Norte) para 3–8 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Esvaziar a mão primeiro em Swoop (Multi-Deck Equal-or-Lower Shedder) cobrindo ou igualando a jogada ativa na mesa.",
-      "turnFlow": "Jogue uma carta ou combinação válida no seu turno, ou compre/passe quando não puder jogar.",
-      "scoringSummary": "Quem fica sem cartas vence a mão; as cartas restantes dos rivais geram pontos ou penalidades.",
+      "summary": "Parente norte-americano do Palace em que sempre dá para jogar, mas subir o valor significa pegar o monte.",
+      "objective": "Livre-se da mão, das suas quatro cartas abertas e das quatro misteriosas. Quando alguém chega a 500 pontos, vence o menor total.",
+      "turnFlow": "Jogue uma ou mais cartas do mesmo valor. Se for igual ou menor que a carta de cima do monte, não custa nada; se for maior, você pega o monte inteiro. Um dez, um curinga ou quatro iguais no topo levam o monte embora e dão a você outra jogada.",
+      "scoringSummary": "Quem sai não marca nada. Os outros contam suas cartas: o valor de cada uma, 10 pelas figuras, 1 por ás e 50 por dez ou curinga.",
       "history": "Variante tradicional de Descarte e Escalada ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Swoop (Multi-Deck Equal-or-Lower Shedder), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Múltiplos baralhos de 54 cartas (2 baralhos para 3–5 jogadores, 3 para 6–8). Cada jogador recebe 4 cartas Misteriosas fechadas, 4 cartas abertas sobre elas e 11 cartas na Mão! Ases = 1 (BAIXO!), Reis = 13 (ALTO!).",
+      "setupDetail": "Baralhos de 54 cartas, dois para 3 ou 4 jogadores e mais um a cada dois jogadores adicionais. Cada um recebe quatro cartas misteriosas fechadas, quatro abertas sobre elas e 11 cartas na mão. O ás é o mais baixo e o rei, o mais alto.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Descarte e Escalada",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cartas misteriosas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "tablanette": {
@@ -4722,19 +4722,19 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Jogo tradicional de Vazas (Sul da Ásia) para 3 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de 3-2-5 (Teen Do Paanch) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Famoso jogo de vazas da Índia e do Nepal para 3 jogadores com 30 cartas: cotas de 5/3/2 vazas que se revezam, trunfo escolhido com 5 cartas e cartas puxadas dos rivais na mão seguinte!",
+      "objective": "Supere a sua cota nas 10 vazas (5 para quem escolhe o trunfo, 3 para o segundo, 2 para quem dá) e, na mão seguinte, puxe cartas fortes de quem ficou devendo!",
+      "turnFlow": "Quem escolhe o trunfo decide depois de ver 5 cartas; siga sempre o naipe ao longo das 10 vazas.",
+      "scoringSummary": "Cada vaza acima ou abaixo da cota vale um ponto a mais ou a menos. Na mão seguinte, você pode pegar dos jogadores que ficaram abaixo tantas cartas quantas vazas fez acima da cota.",
       "history": "Variante tradicional de Vazas ligada a Sul da Ásia, preparada para partidas solo e multijogador.",
       "funFact": "Em 3-2-5 (Teen Do Paanch), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
       "setupDetail": "Baralho de 30 cartas (8–A nos 4 naipes mais 7♠ e 7♥) distribuído com 10 cartas para cada um de 3 jogadores! As cotas giram no sentido horário a cada rodada: quem escolhe o Trunfo precisa de 5 vazas, o Segundo precisa de 3 e o Carteador precisa de 2.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cotas e dívidas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "teen-patti": {
@@ -4756,19 +4756,19 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Jogo tradicional de Compêndio e Contratos (Europa Central/Oriental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Vencer os contratos rotativos de Telefunken (Ecuadorian 7-Contract Compendium), combinando vazas, evasão e sequências numa mesma partida.",
-      "turnFlow": "A cada mão o carteador escolhe ou avança para o próximo contrato com suas regras específicas.",
-      "scoringSummary": "Os pontos positivos e negativos de cada contrato somam-se até o fim do ciclo completo.",
+      "summary": "Rummy de contratos do Equador em sete mãos, com uma reserva de sete fichas de compra para a partida inteira.",
+      "objective": "Tenha o menor total depois de sete mãos.",
+      "turnFlow": "Compre uma carta, baixe o contrato quando o tiver, encaixe cartas em outros jogos e descarte uma. Fora da sua vez, você pode comprar o descarte, o que custa uma ficha e uma carta extra.",
+      "scoringSummary": "O primeiro a bater não marca nada; os outros contam as cartas que sobraram na mão.",
       "history": "Variante tradicional de Compêndio e Contratos ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Telefunken (Ecuadorian 7-Contract Compendium), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Dois baralhos de 54 cartas (108 cartas com Coringas) distribuídos com 9 cartas para cada um (11 na Rodada 7) de 2–6 jogadores ao longo de 7 contratos equatorianos fixos — cada jogador recebe exatamente 7 fichas de 'Compra' para toda a partida!",
+      "setupDetail": "Dois baralhos com quatro curingas para 2 a 4 jogadores, onze cartas para cada um.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Compêndio e Contratos",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Sete contratos, sete fichas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "texas-holdem": {
@@ -4790,19 +4790,19 @@
     },
     "thirty-one": {
       "displayName": "Trinta e Um (31)",
-      "summary": "Clássico atemporal com regras diretas e partidas empolgantes.",
-      "objective": "Superar os adversários com ritmo, memória e decisões certeiras.",
-      "turnFlow": "Na sua vez, faça a jogada ou ação ideal conforme o momento da mesa.",
-      "scoringSummary": "Pontos e vitórias são contabilizados automaticamente ao fim de cada mão.",
+      "summary": "Jogo rápido de comprar e descartar com 3 cartas, em busca de 31 num só naipe (ou 30,5 com uma trinca), com fichas de vida.",
+      "objective": "Não fique com a mão mais baixa quando a rodada terminar e proteja as suas 3 vidas.",
+      "turnFlow": "Compre 1 e descarte 1, ou bata para dar a cada um dos outros uma última vez.",
+      "scoringSummary": "Sua mão vale o seu melhor naipe (ás 11, figuras 10), e uma trinca vale 30,5. A mão mais baixa perde uma vida; se for a de quem bateu, perde duas; e um 31 custa uma vida a todos os outros. Quem fica sem vidas tem uma última chance.",
       "history": "Favorito tradicional presente em mesas de amigos há gerações.",
       "funFact": "Observe o ritmo da mesa para agir no instante certo.",
       "setupDetail": "Baralho de 52 cartas distribuído com 3 cartas para cada um de 2–9 jogadores, cada um começando com 3 fichas de vida; vire 1 carta de descarte.",
       "tutorialStepTitles": [
-        "Preparação",
-        "Turno e ações",
-        "Regra principal",
-        "Pontuação",
-        "Dicas"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "31 num só naipe (Blitz) e a trinca de 30,5",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "three-card-brag": {
@@ -4841,19 +4841,19 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Jogo tradicional de Vazas (Sul da Ásia) para 4 jogadores com stripped_24, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Thunee (Durban 24-Card Trick-Taking) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O jogo de duplas de Durban com 24 cartas: valetes e noves mandam, declaram-se pontos para ganhar o direito de escolher o trunfo, e um Thunee promete todas as vazas.",
+      "objective": "Seja a primeira dupla a ganhar 12 bolas.",
+      "turnFlow": "Declare pontos para ficar com a escolha do trunfo, feita com as quatro primeiras cartas. Depois vêm as duas últimas. Siga o naipe; se não puder, não é permitido jogar um trunfo menor do que um já jogado, a menos que não reste outra carta.",
+      "scoringSummary": "Valete 30, 9 20, ás 11, 10 10, rei 3, dama 2, última vaza 10. A dupla que não fez o trunfo precisa de 105, contando os seus Jodhis e a declaração. A mão vale 1 bola, ou 2 contra uma declaração; Thunee vale 4, e um Double ou Khanak falhado custa 4.",
       "history": "Variante tradicional de Vazas ligada a Sul da Ásia, preparada para partidas solo e multijogador.",
       "funFact": "Em Thunee (Durban 24-Card Trick-Taking), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 24 cartas (9, 10, J, Q, K, A) distribuído primeiro com 4 cartas para 4 jogadores (2v2). Dê lances de 10 em 10 (até 100+) para escolher o Trunfo, e depois todos recebem suas 2 cartas finais (6 vazas no total)!",
+      "setupDetail": "Baralho de 24 cartas (do 9 ao ás) para 4 jogadores em duplas: quatro cartas para cada um, escolha do trunfo e depois mais duas.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O Thunee",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "tien-len": {
@@ -4909,36 +4909,36 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Jogo tradicional de Rummy e Combinações (América do Norte) para 2–5 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Organizar sua mão em trincas e sequências válidas em Tonk reduzindo cartas soltas ao mínimo.",
-      "turnFlow": "Compre do monte ou do descarte, baixe jogos válidos quando permitido e descarte uma carta.",
-      "scoringSummary": "Ao bater, as cartas não combinadas dos adversários definem os pontos ou penalidades da mão.",
+      "summary": "Rummy rápido de cinco cartas, valendo aposta: bata, baixe a mão com o menor total ou receba um tonk logo na distribuição.",
+      "objective": "Ganhe a aposta de cada adversário batendo ou tendo o menor total quando alguém baixar a mão.",
+      "turnFlow": "No início da sua vez, você pode baixar a mão. Se não, compre, ponha na mesa jogos de três ou mais cartas, encaixe cartas nos jogos da mesa e descarte uma.",
+      "scoringSummary": "O vencedor recebe 1 aposta de cada adversário, 2 com um tonk. Se você baixar a mão e não tiver sozinho o menor total, paga uma segunda aposta ao vencedor.",
       "history": "Variante tradicional de Rummy e Combinações ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Tonk, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com apenas 5 cartas para cada um de 2–5 jogadores; vire 1 carta de descarte.",
+      "setupDetail": "Baralho de 52 cartas, 5 para cada um de 2 a 5 jogadores, ou 7 como regra da casa. Figuras contam 10 e ases, 1.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Rummy e Combinações",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O tonk",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Jogo tradicional de Pesca e Captura (Ásia Oriental) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Totit (Javanese Identical-Pair Fishing) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "Jogo de pesca javanês em que só pares de cartas realmente idênticas pontuam.",
+      "objective": "Junte o maior número de pares idênticos. Quando todos tiverem dado as cartas uma vez, vence o maior total.",
+      "turnFlow": "Jogue uma carta e pegue da mesa uma carta do mesmo valor, ou deixe a sua ali. Na sua primeira vez, só pode pegar a carta exatamente igual, em valor e naipe.",
+      "scoringSummary": "Um ponto a cada duas cartas idênticas entre as que você ganhou.",
       "history": "Variante tradicional de Pesca e Captura ligada a Ásia Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Totit (Javanese Identical-Pair Fishing), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho duplo de 104 cartas (dois baralhos idênticos de 52!) para 2–6 jogadores: distribua 7 cartas para cada assento e disponha 18 cartas abertas pela mesa central!",
+      "setupDetail": "Dois baralhos reduzidos a 60 cartas: do ás ao 9 em três naipes, mais o valete, a dama e o rei de espadas. Dezoito cartas na mesa e 7 para cada um, ou 11 para cada um com dois jogadores.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Ás, valete, dama e rei contam como um só valor",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "tranca-brazil": {
@@ -4960,19 +4960,19 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Jogo tradicional de Memória e Grade (América do Norte) para 2–6 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Memorizar sua grade oculta em Trash / Garbage (10-Card Flip Race) e trocar cartas altas por cartas baixas ou pares.",
-      "turnFlow": "Compre do monte ou descarte, substitua uma posição da grade ou descarte para ativar seu efeito.",
-      "scoringSummary": "Ao final da rodada todas as cartas são reveladas e vence quem somar menos pontos.",
+      "summary": "Corrida rápida para a família: ponha as cartas em ordem do ás ao dez. Compre, coloque, vire a próxima e, cada vez que completar, siga com uma fila mais curta.",
+      "objective": "Complete a sua fila do ás ao dez. Cada vez que conseguir, a próxima fila terá uma carta a menos, e o primeiro a completar uma fila de uma só carta vence a partida.",
+      "turnFlow": "Compre uma carta e coloque-a no lugar dela na fila. Pegue a carta que estava ali e coloque-a também, até virar uma que não sirva, que você descarta.",
+      "scoringSummary": "Não se contam pontos: completar uma fila tira um lugar da sua próxima. Depois que a primeira fila é completada, cada um dos outros tem uma última vez.",
       "history": "Variante tradicional de Memória e Grade ligada a América do Norte, preparada para partidas solo e multijogador.",
       "funFact": "Em Trash / Garbage (10-Card Flip Race), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas para 2–4 jogadores (combine dois baralhos para 5–6 jogadores). Distribua uma grade de 10 cartas em duas fileiras de 5 para cada jogador, com 2 cartas iniciais reveladas e o restante virado para baixo.",
+      "setupDetail": "Baralho de 52 cartas para 2 jogadores e mais um baralho a cada dois jogadores adicionais. Dez cartas fechadas para cada um, em duas linhas de cinco.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Memória e Grade",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Os valetes são curingas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "tressette": {
@@ -4994,19 +4994,19 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Clássico jogo de vazas com gestão de trunfo e leitura de mesa.",
-      "objective": "Conquistar vazas decisivas e cumprir seu objetivo antes dos rivais.",
-      "turnFlow": "Na sua vez, siga o naipe puxado ou corte com trunfo quando não tiver.",
-      "scoringSummary": "Os pontos das vazas e bônus de contrato são somados ao final de cada mão.",
+      "summary": "O favorito do Levante e do Golfo: quatro reinos de cinco mãos, em que o rei joga uma vez cada contrato: Rei de copas, Ouros, Damas, Vazas e Trix.",
+      "objective": "Tenha o maior total depois de 20 mãos.",
+      "turnFlow": "O rei do reino anuncia um dos contratos que lhe restam. Quem tem o rei de copas ou damas pode expô-los antes da primeira saída. Siga o naipe; não há trunfo. No Trix, as cartas são dispostas na mesa por naipe, a partir dos valetes.",
+      "scoringSummary": "Rei de copas -75; Ouros -10 cada; Damas -25 cada; Vazas -15 cada; Trix +200, +150, +100 e +50 conforme a ordem de saída dos jogadores.",
       "history": "Tradicional jogo de cartas muito apreciado em clubes e mesas de amigos.",
       "funFact": "Controlar os trunfos já jogados define quem domina as últimas vazas.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores ao longo de quatro 'Reinos' de 5 rodadas (20 rodadas no total).",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. O primeiro reino é de quem tem o 7 de copas, e cada rei continua por cinco mãos.",
       "tutorialStepTitles": [
-        "Baralho e preparo",
-        "Aposta e trunfo",
-        "Seguir naipe e cortar",
-        "Pontuação da mão",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Cartas expostas contam em dobro",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "truco": {
@@ -5130,19 +5130,19 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Jogo tradicional de Vazas (Europa Central/Oriental) para 3 jogadores com stripped_32, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Ulti (Hungarian Point-Trick) para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "O grande jogo húngaro para três: pegue o talão, aposte contratos cada vez mais altos, do Simples ao Durchmars, e ganhe a última vaza com o sete de trunfo.",
+      "objective": "Ganhe fichas cumprindo os seus contratos e derrubando os dos outros.",
+      "turnFlow": "Pegue as duas cartas do talão, separe outras duas e aposte. O próximo jogador só pode pegar o talão se fizer uma aposta mais alta. Depois siga o naipe, supere a melhor carta se puder e, quando não tiver o naipe, corte ou jogue um trunfo mais alto.",
+      "scoringSummary": "Ases, dez e a última vaza contam 10 cada, 90 no total; rei e dama, 20, ou 40 em trunfo. As apostas valem de 1, no Simples, a 4, no 40-100, 5 no Betli e 6 no Durchmars, e o dobro em copas. Cada adversário paga ou recebe.",
       "history": "Variante tradicional de Vazas ligada a Europa Central/Oriental, preparada para partidas solo e multijogador.",
       "funFact": "Em Ulti (Hungarian Point-Trick), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho alemão/francês de 32 cartas (7–A) para 3 jogadores. O carteador dá 12 cartas ao Primeiro (Forehand) e 10 a cada um dos outros; o Primeiro descarta 2 cartas fechadas para iniciar o leilão do Talon.",
+      "setupDetail": "Baralho de 32 cartas para 3 jogadores: 10 cartas para cada um e mais duas para o primeiro a apostar, que começa separando duas.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "O Ulti",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "verish-ne-verish": {
@@ -5232,19 +5232,19 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Jogo tradicional de Vazas (Europa Ocidental) para 4 jogadores com french_52, seguindo regras clássicas de mesa.",
-      "objective": "Ganhar ou evitar vazas conforme o contrato de Solo Whist para superar os adversários no placar.",
-      "turnFlow": "Um jogador puxa um naipe e os demais seguem o naipe se puderem; trunfo ou carta maior leva a vaza.",
-      "scoringSummary": "Os pontos vêm de vazas conquistadas, cartas valiosas ou cumprimento exato da aposta.",
+      "summary": "Whist com leilão para quatro jogadores, cada um por si: peça um parceiro, jogue solo, prometa não fazer nenhuma vaza ou declare abundância.",
+      "objective": "Ganhe mais fichas do que perde, cumprindo as suas apostas.",
+      "turnFlow": "Aposte na sua vez: Proposta e Aceitação, Solo, Misère, Abundância, Abundância em trunfo, Misère aberta, Abundância declarada. Siga o naipe se puder.",
+      "scoringSummary": "Por adversário: Proposta e Aceitação 5, Solo 10, Misère 20, Abundância 30, Misère aberta 40, Abundância declarada 60. Cada vaza a mais ou a menos acrescenta 1 na Proposta e 2 nas outras.",
       "history": "Variante tradicional de Vazas ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Solo Whist, você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 52 cartas distribuído com 13 cartas para cada um de 4 jogadores; a 13ª carta do carteador é virada para cima para definir o trunfo. Os jogadores dão lances em sentido horário por um contrato de rodada única.",
+      "setupDetail": "Baralho de 52 cartas, 13 para cada um dos 4 jogadores. A última carta é virada e define o trunfo.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Vazas",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "As sete apostas",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     },
     "yaniv": {
@@ -5300,19 +5300,19 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Jogo tradicional de Pesca e Captura (Europa Ocidental) para 2–6 jogadores com french_54_jokers, seguindo regras clássicas de mesa.",
-      "objective": "Capturar cartas da mesa em Zwickern (North German Joker Fishing) formando pares ou somas exatas para acumular mais pontos.",
-      "turnFlow": "Baixe uma carta da mão para capturar combinações compatíveis da mesa ou deixe-a exposta.",
-      "scoringSummary": "A pontuação soma cartas capturadas, maiorias, combinações especiais e limpezas de mesa.",
+      "summary": "Jogo de pesca do norte da Alemanha com curingas que valem 15, 20 e 25, cartas que contam alto ou baixo e montes construídos para cima ou para baixo.",
+      "objective": "Chegue primeiro a 50 pontos, capturando cartas que pontuam e limpando a mesa.",
+      "turnFlow": "Pegue cartas que somem um dos valores da sua, construa um monte para cima ou para baixo até um valor que você tenha na mão, ou deixe a sua carta na mesa. Limpar a mesa é um Zwick.",
+      "scoringSummary": "Zwick 1, maior número de cartas 3, 10 de ouros 3, 10 de espadas, 2 de espadas e cada ás 1. Os curingas valem 5, 6 e 7 pontos; com seis curingas, de 5 a 20.",
       "history": "Variante tradicional de Pesca e Captura ligada a Europa Ocidental, preparada para partidas solo e multijogador.",
       "funFact": "Em Zwickern (North German Joker Fishing), você pode personalizar regras da casa antes de dar as cartas e alternar estilos de naipes.",
-      "setupDetail": "Baralho de 54 cartas (com 2 Coringas) distribuído com 4 cartas por leva para cada um de 2–6 jogadores, com 4 cartas iniciais abertas na mesa.",
+      "setupDetail": "Baralho de 52 cartas e três curingas para até 4 jogadores, seis curingas para mais. Quatro cartas por vez, e algumas cartas na mesa para começar.",
       "tutorialStepTitles": [
-        "Baralho e distribuição",
-        "Fluxo do turno",
-        "Regra central de Pesca e Captura",
-        "Pontuação e encerramento",
-        "Dicas de estratégia"
+        "Baralho e preparação da mesa",
+        "Como se joga",
+        "Alto ou baixo",
+        "Pontuação e vitória",
+        "Estratégia e prática"
       ]
     }
   }
