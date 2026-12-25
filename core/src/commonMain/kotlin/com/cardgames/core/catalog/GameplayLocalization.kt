@@ -116,6 +116,10 @@ object GameplayLocalization {
     fun balance(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("balance", key, localeTag) else format("balance", key, localeTag, *args)
 
+    /** TV party mode, on the TV and on the phones. */
+    fun party(key: String, localeTag: String = "en", vararg args: Any?): String =
+        if (args.isEmpty()) text("party", key, localeTag) else format("party", key, localeTag, *args)
+
     fun suitGroup(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("suitGroups", key, localeTag) else format("suitGroups", key, localeTag, *args)
 
