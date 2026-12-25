@@ -1,6 +1,7 @@
 package com.cardgames.core.engine
 
 import com.cardgames.core.platform.currentTimeMillis
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.BalanceHouseRules
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.CodedText
@@ -1256,7 +1257,7 @@ class TableMatchController(
             rng = Random(currentDealSeed xor GAME_RNG_SALT)
         )
         game = GameRegistry.spec(preset.id)!!.create(setup)
-        val presetArg = LogArg.Preset(preset.id, preset.displayName)
+        val presetArg = if (GameBuilder.isBuilt(preset.id)) LogArg.Literal(ruleset.displayName) else LogArg.Preset(preset.id, preset.displayName)
         when (val trump = game?.trump) {
             null, "NONE" -> logKey("dealStartedFormat", dealNumber, presetArg)
             else -> logKey("dealStartedTrumpFormat", dealNumber, presetArg, LogArg.Suit(trump))

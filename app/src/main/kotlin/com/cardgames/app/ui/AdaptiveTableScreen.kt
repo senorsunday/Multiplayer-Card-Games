@@ -48,6 +48,7 @@ import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.LocalReduceMotion
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.DealScoreEntry
@@ -297,9 +298,8 @@ fun AdaptiveTableScreen(
     // A game that arranges the hand itself, such as trumps together, switches between that and by rank.
     val otherSortIsBySuit = snapshot.handOrder != HandOrder.ARRANGED
     val localizedTopTitle = remember(snapshot.preset.id, customTitle, loc) {
-        customTitle?.takeIf { it.isNotBlank() }
-            ?: CatalogLocalizationRegistry.resolvePreset(snapshot.preset.id, loc)?.displayName
-            ?: snapshot.ruleset.displayName
+        customTitle?.takeIf { it.isNotBlank() && !GameBuilder.isBuilt(snapshot.preset.id) }
+            ?: GameBuilder.gameName(snapshot.preset, snapshot.ruleset, loc)
     }
 
     Scaffold(
@@ -1899,8 +1899,7 @@ fun AdaptiveTableScreen(
         val localizedPreset = remember(snapshot.preset.id, activeLocale.code) {
             CatalogLocalizationRegistry.resolvePreset(snapshot.preset.id, activeLocale.code)
         }
-        val localizedPresetName = localizedPreset?.displayName?.takeIf { it.isNotBlank() }
-            ?: snapshot.preset.displayName
+        val localizedPresetName = GameBuilder.gameName(snapshot.preset, snapshot.ruleset, activeLocale.code)
         val displayObjective = localizedPreset?.objective?.takeIf { it.isNotBlank() }
             ?: snapshot.preset.quickRules.objective
         val displayTurnFlow = localizedPreset?.turnFlow?.takeIf { it.isNotBlank() }
@@ -1973,7 +1972,7 @@ fun AdaptiveTableScreen(
                             ) {
                                 Icon(AppIcons.HistoryEdu, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(strings.historyAndFacts)
+                                Text(if (GameBuilder.isBuilt(snapshot.preset.id)) strings.houseRules else strings.historyAndFacts)
                             }
                         }
                         item(key = "table-glossary-btn") {
@@ -2015,6 +2014,7 @@ fun AdaptiveTableScreen(
     if (showHistoryDialog) {
         GameHistoryAndFactsDialog(
             preset = snapshot.preset,
+            ruleset = snapshot.ruleset,
             onOpenTutorial = onOpenTutorial,
             onOpenGlossary = { showGlossaryDialog = true },
             onDismiss = { showHistoryDialog = false }

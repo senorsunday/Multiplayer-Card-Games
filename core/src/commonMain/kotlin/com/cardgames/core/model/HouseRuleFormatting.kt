@@ -2,6 +2,7 @@ package com.cardgames.core.model
 
 import com.cardgames.core.platform.Synchronized
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.games.MatchRules
 
@@ -140,6 +141,7 @@ object HouseRuleFormatter {
         }
         val canonical = canonicalOptionKey(rawValue)
         val bundle = loadLocalizedBundle(localeTag)
+        GameBuilder.optionLabel(spec.key, rawValue, localeTag) { text -> bundle?.texts?.get(text)?.takeIf { it.isNotBlank() } ?: text }?.let { return it }
         bundle?.keyOptionLabels?.get(spec.key)?.get(canonical)?.takeIf { it.isNotBlank() }?.let { return it }
         bundle?.keyOptionLabels?.get(spec.key)?.get(rawValue)?.takeIf { it.isNotBlank() }?.let { return it }
         bundle?.optionLabels?.get(canonical)?.takeIf { it.isNotBlank() }?.let { return it }

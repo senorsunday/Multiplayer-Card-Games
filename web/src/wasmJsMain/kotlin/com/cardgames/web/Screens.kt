@@ -347,7 +347,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val ruleWarnings = ruleAdvice.filterNot { it.blocking }
     val strings = LocalAppStrings.current
     Page(
-        com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.displayName ?: preset.displayName,
+        com.cardgames.core.catalog.GameBuilder.gameName(preset, ruleset, localeCode),
         onBack = { app.goBack() },
         bottomBar = {
             LobbyStartBar(

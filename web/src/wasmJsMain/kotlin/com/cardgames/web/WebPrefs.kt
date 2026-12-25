@@ -3,9 +3,12 @@ package com.cardgames.web
 import com.cardgames.app.data.AppThemeMode
 import com.cardgames.app.data.CardBackPattern
 import com.cardgames.app.data.TableFeltTheme
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.PlayerProfile
+import com.cardgames.core.model.Ruleset
+import com.cardgames.core.model.RulesetCodec
 import com.cardgames.web.net.RelayLink
 
 /** Everything the browser keeps between visits lives in localStorage under these keys. */
@@ -16,6 +19,7 @@ object WebPrefs {
     private const val RELAY_URL = "mcg.relayUrl.v1"
     private const val AI_PACE = "mcg.aiPace.v1"
     private const val SOUND = "mcg.sound.v1"
+    private const val BUILT_GAMES = "mcg.builtGames.v1"
     private const val DISPLAY = "mcg.display.v1"
 
     /**
@@ -47,6 +51,12 @@ object WebPrefs {
 
     fun recents(): List<String> = Browser.storageGet(RECENTS)?.split(',')?.filter { it.isNotBlank() } ?: emptyList()
     fun pushRecent(id: String) = Browser.storageSet(RECENTS, (listOf(id) + recents().filter { it != id }).take(12).joinToString(","))
+
+    /** The Player's own games from the Game Builder, as share codes. One that can't be read is left out. */
+    fun builtGames(): List<Ruleset> = Browser.storageGet(BUILT_GAMES)?.split('\n').orEmpty()
+        .mapNotNull { code -> runCatching { RulesetCodec.fromShareCode(code) }.getOrNull()?.let(GameBuilder::clean) }
+    /** False when this browser refuses to store them. */
+    fun saveBuiltGames(games: List<Ruleset>): Boolean = Browser.storageTrySet(BUILT_GAMES, games.joinToString("\n") { RulesetCodec.toShareCode(it) })
 
     val relayUrl: String
         get() = Browser.storageGet(RELAY_URL)?.takeIf { it.isNotBlank() } ?: RelayLink.DEFAULT_URL

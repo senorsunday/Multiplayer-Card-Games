@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.DealSummary
@@ -91,7 +92,7 @@ internal fun TvTableView(
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                CatalogLocalizationRegistry.resolvePreset(table.preset.id, loc)?.displayName ?: table.ruleset.displayName,
+                GameBuilder.gameName(table.preset, table.ruleset, loc),
                 style = TvText.large,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
