@@ -1103,7 +1103,7 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
         originRegion = "Indonesia (Java, Southeast Asia)",
         history = "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
         funFacts = listOf(
-            "Unlike Western Rummy where every card is unique, Kowah's double-deck 104-card engine makes EXACT duplicate twins (like two 7♥s!) prized building blocks alongside traditional sets and runs!",
+            "Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!",
             "Going out cleanly with a full 9-card completed hand ('Kowah!') earns bonus points from every seated rival—with extra multipliers for identical-suit hands!"
         ),
         sources = listOf(HistoricalSources.SACKSON_CARD_GAMES_WORLD, HistoricalSources.PAGAT_RUMMY)

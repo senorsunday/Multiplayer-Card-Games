@@ -4,7 +4,7 @@ import com.cardgames.core.deck.DeckSystemIds
 
 /** Bluffing, deduction and party games that play their own rules. */
 internal val bluffingGames: Map<String, GameSpec> = mapOf(
-    "liars-deck" to GameSpec(packs = { _, n -> if (n > 4) 2 else 1 }, houseRules = listOf(GameRules.lives(3, 1, 3, 5), GameRules.flag("liarWildAces", true, "Jokers Wild", "Jokers count as the table's target rank.")), drops = setOf("challengePenaltyWholePile", "autoBurnFourOfAKind")) { LiarsDeckGame(it) },
+    "liars-deck" to GameSpec(packs = { _, n -> if (n > 4) 2 else 1 }, houseRules = listOf(GameRules.lives(3, 1, 3, 5), GameRules.flag("liarWildAces", true, "Aces Wild", "Aces count as the table's target rank.")), drops = setOf("challengePenaltyWholePile", "autoBurnFourOfAKind")) { LiarsDeckGame(it) },
     "court-intrigue" to GameSpec(houseRules = listOf(GameRules.pick("startingTokens", 2, listOf(2, 3, 4), "Starting Tokens", "Tokens each Player begins with."), GameRules.pick("forcedCoupTokens", 10, listOf(7, 10), "Forced Coup", "Holding this many tokens, you must launch a Coup."), GameRules.target(3, 1, 3, 5)), drops = setOf("forcedEliminationTokens")) { CourtIntrigueGame(it) },
     "royal-courier" to GameSpec(houseRules = listOf(GameRules.pick("tokensToWin", 0, listOf(0, 3, 4, 7), "Favours To Win", "Favour tokens that win the Match. 0 sets it by table size."))) { RoyalCourierGame(it) },
     "kemps" to GameSpec(houseRules = listOf(GameRules.target(5, 3, 5, 10), GameRules.pick("stopKempsPenalty", 1, listOf(0, 1, 2), "Wrong Stop Penalty", "Points lost for calling Stop Kemps on a side that holds no four of a kind."))) { KempsGame(it) },

@@ -70,6 +70,25 @@ CI shows coverage totals on each run's summary page and attaches the full `core`
 - **Avoid trademarked game names.** Give such games an original name.
 - **Keep the three copies of the privacy policy in step:** `docs/PRIVACY_POLICY.md`, `docs/pages/privacy-policy.html` and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
 
+## Game guides
+
+The pages in [`docs/games/`](games/README.md) are generated from the text the app shows. To correct or extend one, change the text in the code:
+
+| Text | Where |
+| :--- | :--- |
+| Setup, examples, tips and common mistakes | `core/.../tutorial/TutorialBlueprints*.kt` |
+| Summary, goal, turn and scoring | `core/.../families/*Family.kt` |
+| History, fun facts and sources | `core/.../catalog/GameHistory*.kt` |
+| House rules | `core/.../games/*.kt`, or the family file for the few games on older engines |
+
+Then rewrite the guides and the English catalog bundle (`catalog/i18n/en.json`):
+
+```bash
+./gradlew :core:jvmTest --tests '*GameGuideDocsTest' -PupdateGameGuides
+```
+
+Without the last option the same test only checks, so CI fails when the guides are out of date. The setup texts in the other 13 languages are translated by hand in the same folder.
+
 ## Continuous integration
 
 | Workflow | On a pull request to `main` | After merging to `main` |
