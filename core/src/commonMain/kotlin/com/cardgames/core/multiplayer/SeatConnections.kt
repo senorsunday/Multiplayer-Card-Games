@@ -47,6 +47,7 @@ enum class ConnectionKind(
     SAME_WIFI("Same Wi-Fi (LAN)", ConnectionBucket.SAME_ROOM, ConnectionCadence.LIVE, setOf(ClientPlatform.ANDROID)),
     WIFI_BROWSER_HOST("Wi-Fi Browser Host", ConnectionBucket.SAME_ROOM, ConnectionCadence.LIVE, setOf(ClientPlatform.ANDROID, ClientPlatform.BROWSER)),
     NEARBY("Nearby", ConnectionBucket.SAME_ROOM, ConnectionCadence.LIVE, setOf(ClientPlatform.ANDROID)),
+    BLUETOOTH("Bluetooth", ConnectionBucket.SAME_ROOM, ConnectionCadence.LIVE, setOf(ClientPlatform.ANDROID)),
     USB_CABLE("USB cable", ConnectionBucket.SAME_ROOM, ConnectionCadence.LIVE, setOf(ClientPlatform.ANDROID)),
     NFC_TAP("NFC tap", ConnectionBucket.SAME_ROOM, ConnectionCadence.TURN_BY_TURN, setOf(ClientPlatform.ANDROID, ClientPlatform.BROWSER)),
     QR_SCAN("QR scan", ConnectionBucket.SAME_ROOM, ConnectionCadence.TURN_BY_TURN, setOf(ClientPlatform.ANDROID, ClientPlatform.BROWSER)),
@@ -84,6 +85,7 @@ enum class ConnectionKind(
             PlayMode.LAN_TCP_P2P -> SAME_WIFI
             PlayMode.WEBRTC_P2P -> RELAY_ROOM_CODE
             PlayMode.USB_DIRECT_P2P -> USB_CABLE
+            PlayMode.BLUETOOTH_P2P -> BLUETOOTH
             PlayMode.LOCAL_WEB_HOST -> WIFI_BROWSER_HOST
             PlayMode.SMS_MMS_RCS -> MESSENGER_TURN_CODES
             PlayMode.ULTRASONIC_AUDIO -> AUDIO_MODEM

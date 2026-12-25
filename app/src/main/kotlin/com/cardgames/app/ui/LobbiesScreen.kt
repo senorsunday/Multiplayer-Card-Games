@@ -34,6 +34,7 @@ import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.RegionalSuitSkin
 
 /**
@@ -93,15 +94,7 @@ fun LobbiesScreen(
         )
     }
 
-    val lanCount = remember(discoveredLobbies) {
-        discoveredLobbies.count { it.channel == TransportChannelKind.LOCAL_LAN }
-    }
-    val nearbyCount = remember(discoveredLobbies) {
-        discoveredLobbies.count { it.channel == TransportChannelKind.OFFLINE_NEARBY }
-    }
-    val internetCount = remember(discoveredLobbies) {
-        discoveredLobbies.count { it.channel == TransportChannelKind.INTERNET_WEBRTC }
-    }
+    val counts = remember(discoveredLobbies) { discoveredLobbies.groupingBy { it.channel }.eachCount() }
     val filteredLobbies = remember(discoveredLobbies, selectedChannel) {
         if (selectedChannel == null) discoveredLobbies
         else discoveredLobbies.filter { it.channel == selectedChannel }
@@ -233,9 +226,7 @@ fun LobbiesScreen(
                     item(key = "channel-status") {
                         ConnectionChannelsStatusCard(
                             channelStatuses = channelStatuses,
-                            lanCount = lanCount,
-                            nearbyCount = nearbyCount,
-                            internetCount = internetCount,
+                            counts = counts,
                             isScanning = isScanning,
                             autoScanWifiAndBluetooth = autoScanWifiAndBluetooth,
                             onToggleAutoScan = onToggleAutoScan,
@@ -256,9 +247,7 @@ fun LobbiesScreen(
                             shownCount = filteredLobbies.size,
                             selectedChannel = selectedChannel,
                             totalCount = discoveredLobbies.size,
-                            lanCount = lanCount,
-                            nearbyCount = nearbyCount,
-                            internetCount = internetCount,
+                            counts = counts,
                             onSelectChannel = onSelectChannel
                         )
                     }
@@ -341,9 +330,7 @@ fun LobbiesScreen(
                 item(key = "channel-status") {
                     ConnectionChannelsStatusCard(
                         channelStatuses = channelStatuses,
-                        lanCount = lanCount,
-                        nearbyCount = nearbyCount,
-                        internetCount = internetCount,
+                        counts = counts,
                         isScanning = isScanning,
                         autoScanWifiAndBluetooth = autoScanWifiAndBluetooth,
                         onToggleAutoScan = onToggleAutoScan,
@@ -357,9 +344,7 @@ fun LobbiesScreen(
                         shownCount = filteredLobbies.size,
                         selectedChannel = selectedChannel,
                         totalCount = discoveredLobbies.size,
-                        lanCount = lanCount,
-                        nearbyCount = nearbyCount,
-                        internetCount = internetCount,
+                        counts = counts,
                         onSelectChannel = onSelectChannel
                     )
                 }
@@ -442,7 +427,7 @@ private fun ActiveRoomBannerCard(
                         "connectedChannelFormat",
                         activeLocale.code,
                         roomState.connectedPeers.size,
-                        channelShortLabel(roomState.transportKind, strings)
+                        channelShortLabel(roomState.transportKind, strings, activeLocale.code)
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
@@ -475,7 +460,7 @@ private fun InlineJoinByCodeCard(
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
-    val joinableChannels = joinableChannels(LocalNearbyAvailable.current)
+    val joinableChannels = joinableChannels(LocalRadiosAvailable.current)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -530,7 +515,7 @@ private fun InlineJoinByCodeCard(
                 label = GameplayLocalization.ui("connectionLabel", activeLocale.code),
                 options = joinableChannels,
                 selected = joinTransportKind,
-                optionLabel = { channelShortLabel(it, strings) },
+                optionLabel = { channelShortLabel(it, strings, activeLocale.code) },
                 onSelect = onSelectJoinTransport
             )
             AccessibleSwitchRow(
@@ -585,9 +570,7 @@ private fun OpenTablesHeading(
     shownCount: Int,
     selectedChannel: TransportChannelKind?,
     totalCount: Int,
-    lanCount: Int,
-    nearbyCount: Int,
-    internetCount: Int,
+    counts: Map<TransportChannelKind, Int>,
     onSelectChannel: (TransportChannelKind?) -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -600,7 +583,7 @@ private fun OpenTablesHeading(
                 liveRegion = LiveRegionMode.Polite
             }
         )
-        ConnectionChannelFilterMenu(selectedChannel, totalCount, lanCount, nearbyCount, internetCount, onSelectChannel)
+        ConnectionChannelFilterMenu(selectedChannel, totalCount, counts, onSelectChannel)
     }
 }
 
@@ -608,23 +591,18 @@ private fun OpenTablesHeading(
 private fun ConnectionChannelFilterMenu(
     selectedChannel: TransportChannelKind?,
     totalCount: Int,
-    lanCount: Int,
-    nearbyCount: Int,
-    internetCount: Int,
+    counts: Map<TransportChannelKind, Int>,
     onSelectChannel: (TransportChannelKind?) -> Unit
 ) {
     val strings = LocalAppStrings.current
+    val localeTag = LocalAppLocale.current.code
     CompactChoice(
         label = strings.openTables,
-        options = listOf(null) + discoveryChannels(LocalNearbyAvailable.current),
+        options = listOf(null) + discoveryChannels(LocalRadiosAvailable.current),
         selected = selectedChannel,
         optionLabel = { channel ->
-            when (channel) {
-                null -> "${strings.allConnections} ($totalCount)"
-                TransportChannelKind.LOCAL_LAN -> "${strings.sameWifi} ($lanCount)"
-                TransportChannelKind.OFFLINE_NEARBY -> "${strings.nearbyOffline} ($nearbyCount)"
-                else -> "${strings.internetRooms} ($internetCount)"
-            }
+            if (channel == null) "${strings.allConnections} ($totalCount)"
+            else "${channelShortLabel(channel, strings, localeTag)} (${counts[channel] ?: 0})"
         },
         onSelect = onSelectChannel,
         icon = AppIcons.Tune
@@ -634,9 +612,7 @@ private fun ConnectionChannelFilterMenu(
 @Composable
 private fun ConnectionChannelsStatusCard(
     channelStatuses: Map<TransportChannelKind, String>,
-    lanCount: Int,
-    nearbyCount: Int,
-    internetCount: Int,
+    counts: Map<TransportChannelKind, Int>,
     isScanning: Boolean,
     autoScanWifiAndBluetooth: Boolean,
     onToggleAutoScan: (Boolean) -> Unit,
@@ -644,7 +620,7 @@ private fun ConnectionChannelsStatusCard(
     onStopScan: () -> Unit
 ) {
     val strings = LocalAppStrings.current
-    val nearbyAvailable = LocalNearbyAvailable.current
+    val radios = LocalRadiosAvailable.current
     val activeLocale = LocalAppLocale.current
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -656,13 +632,9 @@ private fun ConnectionChannelsStatusCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            for (channel in discoveryChannels(nearbyAvailable)) {
-                val label = channelShortLabel(channel, strings)
-                val count = when (channel) {
-                    TransportChannelKind.LOCAL_LAN -> lanCount
-                    TransportChannelKind.OFFLINE_NEARBY -> nearbyCount
-                    else -> internetCount
-                }
+            for (channel in discoveryChannels(radios)) {
+                val label = channelShortLabel(channel, strings, activeLocale.code)
+                val count = counts[channel] ?: 0
                 val statusText = GameplayLocalization.discoveryStatus(
                     rawStatus = channelStatuses[channel],
                     isScanning = isScanning,
@@ -714,7 +686,7 @@ private fun ConnectionChannelsStatusCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
             AccessibleSwitchRow(
-                title = "Auto-scan ${scannedRadios(nearbyAvailable)}",
+                title = "Auto-scan ${scannedRadios(radios)}",
                 subtitle = "Scans nearby automatically when Lobbies opens. Off by default: tap Scan when you want to search nearby.",
                 checked = autoScanWifiAndBluetooth,
                 onCheckedChange = onToggleAutoScan
@@ -730,7 +702,7 @@ private fun ConnectionChannelsStatusCard(
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isScanning) if (nearbyAvailable) "Rescan Nearby" else "Rescan Wi-Fi" else "Scan ${scannedRadios(nearbyAvailable)}")
+                    Text(if (isScanning) if (radios.any) "Rescan Nearby" else "Rescan Wi-Fi" else "Scan ${scannedRadios(radios)}")
                 }
                 if (isScanning) {
                     OutlinedButton(
@@ -809,7 +781,7 @@ private fun DiscoveredLobbyCard(
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = channelShortLabel(lobby.channel, strings).uppercase(),
+                        text = channelShortLabel(lobby.channel, strings, activeLocale.code).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
@@ -943,11 +915,15 @@ private fun EmptyLobbiesCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            val nearbyAvailable = LocalNearbyAvailable.current
-            val subtitle = if (nearbyAvailable) strings.noOpenTablesSubtitle else strings.noOpenTablesSubtitleWithoutNearby
+            val radios = LocalRadiosAvailable.current
+            val subtitle = when {
+                radios.nearby -> strings.noOpenTablesSubtitle
+                radios.bluetooth -> strings.noOpenTablesSubtitleBluetooth
+                else -> strings.noOpenTablesSubtitleWithoutNearby
+            }
             Text(
                 text = if (!isScanning && !autoScanWifiAndBluetooth) {
-                    "$subtitle\n\n${scannedRadios(nearbyAvailable)} auto-scan is off by default. Tap \"${strings.scanForTables}\" to request permission and search nearby."
+                    "$subtitle\n\n${scannedRadios(radios)} auto-scan is off by default. Tap \"${strings.scanForTables}\" to request permission and search nearby."
                 } else {
                     subtitle
                 },
@@ -978,7 +954,7 @@ private fun EmptyLobbiesCard(
 
 private fun channelIcon(channel: TransportChannelKind): ImageVector = when (channel) {
     TransportChannelKind.LOCAL_LAN -> AppIcons.Wifi
-    TransportChannelKind.OFFLINE_NEARBY -> AppIcons.Sensors
+    TransportChannelKind.OFFLINE_NEARBY, TransportChannelKind.BLUETOOTH -> AppIcons.Sensors
     TransportChannelKind.INTERNET_WEBRTC -> AppIcons.Language
     TransportChannelKind.USB_DIRECT -> AppIcons.Link
     TransportChannelKind.LOCAL_WEB_HOST -> AppIcons.OpenInNew
@@ -986,10 +962,11 @@ private fun channelIcon(channel: TransportChannelKind): ImageVector = when (chan
     TransportChannelKind.ULTRASONIC_AUDIO -> AppIcons.SignalCellularAlt
 }
 
-private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings): String = when (channel) {
+private fun channelShortLabel(channel: TransportChannelKind, strings: AppStrings, localeTag: String): String = when (channel) {
     TransportChannelKind.LOCAL_LAN -> strings.sameWifi
     TransportChannelKind.OFFLINE_NEARBY -> strings.nearbyOffline
     TransportChannelKind.INTERNET_WEBRTC -> strings.internetRooms
+    TransportChannelKind.BLUETOOTH -> GameplayLocalization.playModeLabel(PlayMode.BLUETOOTH_P2P.name, localeTag)
     TransportChannelKind.USB_DIRECT -> "USB Cable"
     TransportChannelKind.LOCAL_WEB_HOST -> "Web Host"
     TransportChannelKind.SMS_MMS_RCS -> "SMS / Chat"

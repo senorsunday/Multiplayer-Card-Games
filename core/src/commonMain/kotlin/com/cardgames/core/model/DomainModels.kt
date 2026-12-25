@@ -24,14 +24,17 @@ enum class PlayMode {
     USB_DIRECT_P2P,
     LOCAL_WEB_HOST,
     SMS_MMS_RCS,
-    ULTRASONIC_AUDIO;
+    ULTRASONIC_AUDIO,
+    /** Android's own Bluetooth, without Google Play services. Sent as an ordinal, so new modes go last. */
+    BLUETOOTH_P2P;
 
-    /** True for live multi-device transports (Internet Relay, LAN, Nearby, USB Cable, Local Web Host). */
+    /** True for live multi-device transports (Internet Relay, LAN, Nearby, Bluetooth, USB Cable, Local Web Host). */
     val isLiveNetworked: Boolean
         get() = this == WEBRTC_P2P ||
             this == LAN_TCP_P2P ||
             this == NEARBY_P2P ||
             this == USB_DIRECT_P2P ||
+            this == BLUETOOTH_P2P ||
             this == LOCAL_WEB_HOST
 
     /** True for asynchronous turn-by-turn exchange modes (SMS/MMS/RCS/QR/NFC or Ultrasonic/Phone Audio). */

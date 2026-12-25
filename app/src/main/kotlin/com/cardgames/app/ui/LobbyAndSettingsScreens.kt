@@ -96,8 +96,8 @@ fun LobbySetupScreen(
 ) {
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
-    val nearbyAvailable = LocalNearbyAvailable.current
-    val allModes = remember(preset.id, nearbyAvailable) { preset.allSupportedPlayModes().offeredOnThisDevice(nearbyAvailable) }
+    val radios = LocalRadiosAvailable.current
+    val allModes = remember(preset.id, radios) { preset.allSupportedPlayModes().offeredOnThisDevice(radios) }
     val basePresetName = remember(preset.id, activeLocale.code) {
         com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, activeLocale.code)?.displayName
             ?: preset.displayName
@@ -211,6 +211,7 @@ fun LobbySetupScreen(
     val isP2pMode = selectedPlayMode == PlayMode.WEBRTC_P2P ||
         selectedPlayMode == PlayMode.LAN_TCP_P2P ||
         selectedPlayMode == PlayMode.NEARBY_P2P ||
+        selectedPlayMode == PlayMode.BLUETOOTH_P2P ||
         selectedPlayMode == PlayMode.USB_DIRECT_P2P
     val activeTransformation = remember(preset, ruleset) {
         HouseRuleTransformationCatalog.activeTransformation(preset, ruleset)
@@ -1629,7 +1630,7 @@ fun ProfileStatsAndSettingsScreen(
     showBackButton: Boolean = true,
     registry: FamilyRegistry = DefaultFamilyRegistry.create()
 ) {
-    val nearbyAvailable = LocalNearbyAvailable.current
+    val radios = LocalRadiosAvailable.current
     val strings = LocalAppStrings.current
     val activeLocale = LocalAppLocale.current
     var displayName by remember(profile) { mutableStateOf(profile.displayName) }
@@ -1892,8 +1893,8 @@ fun ProfileStatsAndSettingsScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SectionHeading(text = "Privacy, Security & Discovery")
                             AccessibleSwitchRow(
-                                title = "Auto-scan ${scannedRadios(nearbyAvailable)}",
-                                subtitle = "Automatically scan local ${scannedRadios(nearbyAvailable)} for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
+                                title = "Auto-scan ${scannedRadios(radios)}",
+                                subtitle = "Automatically scan local ${scannedRadios(radios)} for nearby tables when opening Lobbies. Off by default; you can always tap Scan manually.",
                                 checked = networkSettings.autoScanWifiAndBluetooth,
                                 onCheckedChange = { enable ->
                                     if (!enable) {
@@ -1901,10 +1902,10 @@ fun ProfileStatsAndSettingsScreen(
                                         onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
                                     } else {
                                         permissionGate.runWithPermissions(
-                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(nearbyAvailable = nearbyAvailable),
+                                            permissions = AppPermissions.lobbyScanPermissionsForSdk(radios = radios),
                                             onDenied = { missing ->
                                                 val desc = AppPermissions.describeMissingPermissions(missing)
-                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning ${scannedRadios(nearbyAvailable)}."
+                                                discoveryPermissionNotice = "$desc permission is required before auto-scanning ${scannedRadios(radios)}."
                                                 onUpdateNetworkSettings(networkSettings.copy(autoScanWifiAndBluetooth = false))
                                             },
                                             onGranted = {
@@ -2263,7 +2264,7 @@ fun ProfileStatsAndSettingsScreen(
                             SectionHeading(text = "About & Legal")
                             Text(
                                 text = "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1)" +
-                                    (if (nearbyAvailable) ", Apache-2.0 open-source libraries, and Google Play Services Nearby" else " and Apache-2.0 open-source libraries") +
+                                    (if (radios.nearby) ", Apache-2.0 open-source libraries, and Google Play Services Nearby" else " and Apache-2.0 open-source libraries") +
                                     ". Independent open-source project; not affiliated with any commercial game publisher.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant

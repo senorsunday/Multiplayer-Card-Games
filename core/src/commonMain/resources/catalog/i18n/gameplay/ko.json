@@ -60,6 +60,7 @@
     "PASS_AND_PLAY": "기기 돌려가며 플레이",
     "SPLIT_TABLE": "화면 분할 (1대 대결)",
     "NEARBY_P2P": "근거리 오프라인",
+    "BLUETOOTH_P2P": "블루투스",
     "LAN_TCP_P2P": "같은 Wi-Fi (LAN)",
     "WEBRTC_P2P": "인터넷 방 코드",
     "STRUCTURED": "정규 경기 (규칙 고정)",

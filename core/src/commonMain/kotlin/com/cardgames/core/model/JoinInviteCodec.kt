@@ -16,6 +16,7 @@ import com.cardgames.core.protocol.ProtoWriter
  *  - Direct USB Cable IP + port
  *  - Local Wi-Fi Browser Host HTTP URL
  *  - Offline Nearby Proximity
+ *  - Bluetooth
  *  - Async SMS/MMS/RCS turn exchange
  *  - Ultrasonic / Audible / Phone-Call Acoustic Modem
  *  - QR Code / NFC Tap handoff
@@ -40,7 +41,8 @@ object JoinInviteCodec {
         SMS_MMS_RCS,
         ULTRASONIC_AUDIO,
         QR_CODE,
-        NFC_TAP
+        NFC_TAP,
+        BLUETOOTH
     }
 
     data class JoinInvite(
