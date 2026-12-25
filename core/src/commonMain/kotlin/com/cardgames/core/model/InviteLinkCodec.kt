@@ -130,6 +130,23 @@ object InviteLinkCodec {
         )
     }
 
+    /** The code in a browser invite (`…/#join=CODE`, `#party=`, `#tv=` or `…/join/#CODE`). */
+    private val WEB_LINK_CODE_REGEX = Regex("(?:#(?:join|party|tv)=|/join/?(?:#|\\?c=))([A-Za-z0-9]{4,8})(?![A-Za-z0-9])")
+
+    /**
+     * What a room code field should hold after [typed] was typed or pasted into it: the code out of an
+     * invite link, since the app's Copy button copies the link, or else the letters and digits typed.
+     */
+    fun roomCodeFromInput(typed: String): String {
+        if (typed.length <= MAX_URI_LENGTH) {
+            WEB_LINK_CODE_REGEX.find(typed)?.let { return it.groupValues[1].uppercase() }
+            decode(typed)?.let { return it.roomCode }
+        }
+        return typed.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(MAX_ROOM_CODE_INPUT)
+    }
+
+    private const val MAX_ROOM_CODE_INPUT = 8
+
     private fun percentEncode(value: String): String = buildString(value.length + 8) {
         for (b in value.encodeToByteArray()) {
             val ch = b.toInt() and 0xFF

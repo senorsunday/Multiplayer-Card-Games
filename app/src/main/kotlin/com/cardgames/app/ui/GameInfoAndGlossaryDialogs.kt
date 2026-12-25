@@ -1,5 +1,6 @@
 package com.cardgames.app.ui
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import com.cardgames.app.ui.theme.keyboardFocusRing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -78,137 +79,143 @@ fun GameHistoryAndFactsDialog(
         onDismissRequest = onDismiss,
         title = { Text("$localizedName • ${strings.historyAndFacts}") },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "$localizedRegion • ${lore.originPeriod}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(displayHistory, style = MaterialTheme.typography.bodyMedium)
-
-                if (displayFunFacts.isNotEmpty()) {
-                    HorizontalDivider()
+            SelectableText {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
-                        text = strings.culturalFunFacts,
+                        text = "$localizedRegion • ${lore.originPeriod}",
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.semantics { heading() }
+                        color = MaterialTheme.colorScheme.primary
                     )
-                    displayFunFacts.forEach { fact ->
-                        Text("• $fact", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+                    Text(displayHistory, style = MaterialTheme.typography.bodyMedium)
 
-                if (lore.sources.isNotEmpty()) {
-                    HorizontalDivider()
-                    Text(
-                        text = strings.sources,
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    lore.sources.forEach { src ->
-                        val yearPart = src.year?.let { " ($it)" } ?: ""
-                        val clickableUrl = src.url?.trim()?.takeIf {
-                            it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+                    if (displayFunFacts.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text(
+                            text = strings.culturalFunFacts,
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        displayFunFacts.forEach { fact ->
+                            Text("• $fact", style = MaterialTheme.typography.bodySmall)
                         }
-                        if (clickableUrl != null) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .clickable(
-                                        role = Role.Button,
-                                        onClickLabel = "${strings.opensExternalLink}: ${src.title}"
-                                    ) {
-                                        runCatching { uriHandler.openUri(clickableUrl) }
-                                    }
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                    }
+
+                    if (lore.sources.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text(
+                            text = strings.sources,
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        lore.sources.forEach { src ->
+                            val yearPart = src.year?.let { " ($it)" } ?: ""
+                            val clickableUrl = src.url?.trim()?.takeIf {
+                                it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+                            }
+                            if (clickableUrl != null) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .clickable(
+                                            role = Role.Button,
+                                            onClickLabel = "${strings.opensExternalLink}: ${src.title}"
+                                        ) {
+                                            runCatching { uriHandler.openUri(clickableUrl) }
+                                        }
                                 ) {
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(
-                                            text = "${src.title} — ${src.authorOrOrg}$yearPart",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = clickableUrl,
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                textDecoration = TextDecoration.Underline
-                                            ),
-                                            color = MaterialTheme.colorScheme.primary
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(
+                                                text = "${src.title} — ${src.authorOrOrg}$yearPart",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = clickableUrl,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    textDecoration = TextDecoration.Underline
+                                                ),
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Spacer(Modifier.width(8.dp))
+                                        Icon(
+                                            imageVector = AppIcons.OpenInNew,
+                                            contentDescription = strings.opensExternalLink,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
-                                    Spacer(Modifier.width(8.dp))
-                                    Icon(
-                                        imageVector = AppIcons.OpenInNew,
-                                        contentDescription = strings.opensExternalLink,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
+                                }
+                            } else {
+                                Text(
+                                    text = "• ${src.title} — ${src.authorOrOrg}$yearPart",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (similarPresets.isNotEmpty() && onSelectSimilarPreset != null) {
+                        HorizontalDivider()
+                        Text(strings.similarGames, style = MaterialTheme.typography.labelLarge)
+                        DisableSelection {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(similarPresets, key = { it.id }) { sim ->
+                                    val simName = CatalogLocalizationRegistry.resolvePreset(sim.id, activeLocale.code)?.displayName
+                                        ?: sim.displayName
+                                    AssistChip(
+                                        onClick = { onSelectSimilarPreset(sim) },
+                                        label = { Text(simName) },
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                     )
                                 }
                             }
-                        } else {
-                            Text(
-                                text = "• ${src.title} — ${src.authorOrOrg}$yearPart",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
-                }
 
-                if (similarPresets.isNotEmpty() && onSelectSimilarPreset != null) {
-                    HorizontalDivider()
-                    Text(strings.similarGames, style = MaterialTheme.typography.labelLarge)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(similarPresets, key = { it.id }) { sim ->
-                            val simName = CatalogLocalizationRegistry.resolvePreset(sim.id, activeLocale.code)?.displayName
-                                ?: sim.displayName
-                            AssistChip(
-                                onClick = { onSelectSimilarPreset(sim) },
-                                label = { Text(simName) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            )
-                        }
-                    }
-                }
-
-                if (onOpenTutorial != null || onOpenGlossary != null) {
-                    HorizontalDivider()
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (onOpenTutorial != null) {
-                            FilledTonalButton(
-                                onClick = {
-                                    onDismiss()
-                                    onOpenTutorial()
-                                },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(AppIcons.School, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.tutorial)
-                            }
-                        }
-                        if (onOpenGlossary != null) {
-                            OutlinedButton(
-                                onClick = {
-                                    onDismiss()
-                                    onOpenGlossary()
-                                },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Icon(AppIcons.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.glossary)
+                    if (onOpenTutorial != null || onOpenGlossary != null) {
+                        HorizontalDivider()
+                        DisableSelection {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (onOpenTutorial != null) {
+                                    FilledTonalButton(
+                                        onClick = {
+                                            onDismiss()
+                                            onOpenTutorial()
+                                        },
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        Icon(AppIcons.School, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.tutorial)
+                                    }
+                                }
+                                if (onOpenGlossary != null) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            onDismiss()
+                                            onOpenGlossary()
+                                        },
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) {
+                                        Icon(AppIcons.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.glossary)
+                                    }
+                                }
                             }
                         }
                     }
@@ -310,55 +317,59 @@ fun CardGlossaryDialog(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 border = cardBorderStroke()
                             ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                                SelectableText {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text(
-                                            text = entry.term,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.weight(1f).semantics { heading() }
-                                        )
-                                        Text(
-                                            text = entry.category.localizedLabel(strings),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    Text(
-                                        text = entry.definition,
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                    Text(
-                                        text = "${strings.examplePrefix}: ${entry.example}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontStyle = FontStyle.Italic,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    if (entry.relatedTermIds.isNotEmpty()) {
-                                        LazyRow(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            modifier = Modifier.padding(top = 4.dp)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            items(entry.relatedTermIds, key = { "${entry.id}-rel-$it" }) { relId ->
-                                                val rel = CardGameGlossary.getById(relId, activeLocale.code)
-                                                if (rel != null) {
-                                                    AssistChip(
-                                                        onClick = {
-                                                            selectedCategory = null
-                                                            query = rel.term
-                                                        },
-                                                        label = { Text(rel.term) },
-                                                        modifier = Modifier.semantics {
-                                                            contentDescription = rel.term
+                                            Text(
+                                                text = entry.term,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f).semantics { heading() }
+                                            )
+                                            Text(
+                                                text = entry.category.localizedLabel(strings),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Text(
+                                            text = entry.definition,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(
+                                            text = "${strings.examplePrefix}: ${entry.example}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontStyle = FontStyle.Italic,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        if (entry.relatedTermIds.isNotEmpty()) {
+                                            DisableSelection {
+                                                LazyRow(
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    modifier = Modifier.padding(top = 4.dp)
+                                                ) {
+                                                    items(entry.relatedTermIds, key = { "${entry.id}-rel-$it" }) { relId ->
+                                                        val rel = CardGameGlossary.getById(relId, activeLocale.code)
+                                                        if (rel != null) {
+                                                            AssistChip(
+                                                                onClick = {
+                                                                    selectedCategory = null
+                                                                    query = rel.term
+                                                                },
+                                                                label = { Text(rel.term) },
+                                                                modifier = Modifier.semantics {
+                                                                    contentDescription = rel.term
+                                                                }
+                                                            )
                                                         }
-                                                    )
+                                                    }
                                                 }
                                             }
                                         }

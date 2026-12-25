@@ -126,14 +126,16 @@ fun HintLabel(
             if (hint != null && !alwaysShown) HintButton(label, open) { open = !open }
         }
         if (hint != null && (alwaysShown || open)) {
-            Text(
-                text = hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .padding(top = 2.dp, bottom = 4.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-            )
+            SelectableText {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .padding(top = 2.dp, bottom = 4.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
         }
     }
 }
@@ -516,11 +518,13 @@ fun ExpandableSettingsGroup(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (description != null && LocalShowDescriptions.current) {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        SelectableText {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     content()
                 }

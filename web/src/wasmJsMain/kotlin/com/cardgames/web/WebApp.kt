@@ -34,6 +34,7 @@ import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.LocalAppStrings
 import com.cardgames.app.ui.LocalWindowLayout
 import com.cardgames.app.ui.ProvideWindowLayout
+import com.cardgames.app.ui.SelectableText
 import com.cardgames.app.ui.WidthClass
 import com.cardgames.app.ui.PlayHomeScreen
 import com.cardgames.app.ui.TutorialWalkthroughScreen
@@ -502,14 +503,14 @@ fun WebApp() {
                             AlertDialog(
                                 onDismissRequest = { app.notice = null },
                                 confirmButton = { TextButton(onClick = { app.notice = null }) { Text("OK") } },
-                                text = { Text(msg) }
+                                text = { SelectableText { Text(msg) } }
                             )
                         }
                         if (app.confirmLeaveTable) {
                             AlertDialog(
                                 onDismissRequest = { app.confirmLeaveTable = false },
                                 title = { Text("Leave this table?") },
-                                text = { Text("The game ends for this browser, and anyone connected through it is disconnected.") },
+                                text = { SelectableText { Text("The game ends for this browser, and anyone connected through it is disconnected.") } },
                                 confirmButton = { TextButton(onClick = { app.goBack() }) { Text("Leave table") } },
                                 dismissButton = { TextButton(onClick = { app.confirmLeaveTable = false }) { Text("Stay") } }
                             )

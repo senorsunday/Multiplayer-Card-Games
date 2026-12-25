@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.multiplayer.TvParty
@@ -157,11 +158,15 @@ private fun TvLobby(
                     CircularProgressIndicator()
                     Text(t("openingRoom"), style = MaterialTheme.typography.titleMedium)
                     state.roomProblem?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        SelectableText {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 } else {
                     QrCodeView(payload = joinUrl(code), caption = t("scanToJoin"), sizeDp = 220.dp)
-                    Text(t("orOpen", ltr(siteLabel)), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    SelectableText {
+                        Text(t("orOpen", ltr(siteLabel)), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    }
                     Text(t("enterCode"), style = MaterialTheme.typography.bodyMedium)
                     TvCode(code)
                 }
@@ -210,7 +215,7 @@ private fun TvLobby(
                     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
                     OutlinedTextField(
                         value = typed,
-                        onValueChange = { raw -> typed = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8) },
+                        onValueChange = { raw -> typed = InviteLinkCodec.roomCodeFromInput(raw) },
                         label = { Text(t("tableCode")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
@@ -242,7 +247,7 @@ private fun TvTable(state: TvScreenState, skin: RegionalSuitSkin, onExit: () -> 
                 }
                 CircularProgressIndicator()
                 Text(t("openingTable"), style = MaterialTheme.typography.titleMedium)
-                state.tableProblem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                state.tableProblem?.let { SelectableText { Text(it, color = MaterialTheme.colorScheme.error) } }
                 // Without a party there is no host to bring the TV back here, so offer the way out.
                 if (state.players.isEmpty()) TextButton(onClick = onExit) { Text(t("cancel")) }
             }
@@ -297,14 +302,16 @@ private fun ltr(text: String) = "\u2066$text\u2069"
 @Composable
 private fun TvCode(code: String) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(
-            code,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 44.sp,
-            letterSpacing = 6.sp,
-            color = MaterialTheme.colorScheme.primary
-        )
+        SelectableText {
+            Text(
+                code,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 44.sp,
+                letterSpacing = 6.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 
@@ -323,7 +330,9 @@ fun PartyPlayerChip(name: String, isHost: Boolean, isAway: Boolean = false) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isHost) Icon(AppIcons.EmojiEvents, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+            SelectableText {
+                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+            }
             val note = when {
                 isAway -> GameplayLocalization.party("away", loc)
                 isHost -> GameplayLocalization.party("host", loc)

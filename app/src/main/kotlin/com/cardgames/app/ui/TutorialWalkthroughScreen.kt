@@ -139,42 +139,44 @@ fun TutorialWalkthroughScreen(
                 // Progress & Quick Facts Header (polite live region announces step updates)
                 item {
                     val stepHeader = GameplayLocalization.ui("tutorialStepOfFormat", loc, step.stepNumber, walkthrough.steps.size, localizedDifficulty)
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.semantics {
-                            liveRegion = LiveRegionMode.Polite
-                        }
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    SelectableText {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            }
                         ) {
-                            Text(
-                                text = stepHeader,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stepHeader,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = GameplayLocalization.ui("tutorialMinViewedFormat", loc, walkthrough.estimatedMinutes, visitedCount, walkthrough.steps.size),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(8.dp)
+                                    .semantics {
+                                        contentDescription = stepHeader
+                                    }
                             )
                             Text(
-                                text = GameplayLocalization.ui("tutorialMinViewedFormat", loc, walkthrough.estimatedMinutes, visitedCount, walkthrough.steps.size),
-                                style = MaterialTheme.typography.labelMedium,
+                                text = walkthrough.deckAndSetupOverview,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .semantics {
-                                    contentDescription = stepHeader
-                                }
-                        )
-                        Text(
-                            text = walkthrough.deckAndSetupOverview,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
 
@@ -205,109 +207,111 @@ fun TutorialWalkthroughScreen(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         border = cardBorderStroke(emphasized = true)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = GameplayLocalization.ui("tutorialStepPrefixFormat", loc, step.stepNumber, stepTitle),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.semantics { heading() }
-                            )
-                            Text(
-                                text = step.headline,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = step.explanation,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-
-                            // Concrete Example Scenario
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = MaterialTheme.shapes.medium,
-                                border = cardBorderStroke(),
-                                modifier = Modifier.fillMaxWidth()
+                        SelectableText {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                Text(
+                                    text = GameplayLocalization.ui("tutorialStepPrefixFormat", loc, step.stepNumber, stepTitle),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.semantics { heading() }
+                                )
+                                Text(
+                                    text = step.headline,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = step.explanation,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                                // Concrete Example Scenario
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = MaterialTheme.shapes.medium,
+                                    border = cardBorderStroke(),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Icon(
-                                            imageVector = AppIcons.Lightbulb,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.Lightbulb,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = if (currentIndex == walkthrough.steps.lastIndex) {
+                                                    GameplayLocalization.ui("tutorialCommonMistakes", loc)
+                                                } else {
+                                                    GameplayLocalization.ui("tutorialExampleScenario", loc)
+                                                },
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        }
                                         Text(
-                                            text = if (currentIndex == walkthrough.steps.lastIndex) {
-                                                GameplayLocalization.ui("tutorialCommonMistakes", loc)
-                                            } else {
-                                                GameplayLocalization.ui("tutorialExampleScenario", loc)
-                                            },
-                                            style = MaterialTheme.typography.titleSmall,
+                                            text = step.exampleScenario,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                     }
-                                    Text(
-                                        text = step.exampleScenario,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                                    )
                                 }
-                            }
 
-                            // Coach Tip
-                            Surface(
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                shape = MaterialTheme.shapes.medium,
-                                border = cardBorderStroke(),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                // Coach Tip
+                                Surface(
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                                    shape = MaterialTheme.shapes.medium,
+                                    border = cardBorderStroke(),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Icon(
-                                            imageVector = AppIcons.TipsAndUpdates,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.TipsAndUpdates,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = GameplayLocalization.ui("tutorialCoachTip", loc),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                                            )
+                                        }
                                         Text(
-                                            text = GameplayLocalization.ui("tutorialCoachTip", loc),
-                                            style = MaterialTheme.typography.titleSmall,
+                                            text = step.coachTip,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onTertiaryContainer
                                         )
                                     }
+                                }
+
+                                step.practicePrompt?.let { prompt ->
+                                    HorizontalDivider()
                                     Text(
-                                        text = step.coachTip,
+                                        text = prompt,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
-                            }
-
-                            step.practicePrompt?.let { prompt ->
-                                HorizontalDivider()
-                                Text(
-                                    text = prompt,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
                             }
                         }
                     }
@@ -374,11 +378,13 @@ fun TutorialWalkthroughScreen(
                         ) {
                             SectionHeading(text = GameplayLocalization.ui("tutorialStartPractice", loc))
                             if (overlayLabels.isNotEmpty()) {
-                                Text(
-                                    text = overlayLabels.joinToString(" • "),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                SelectableText {
+                                    Text(
+                                        text = overlayLabels.joinToString(" • "),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             Button(
                                 onClick = {
