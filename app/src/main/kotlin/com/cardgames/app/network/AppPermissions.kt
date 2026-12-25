@@ -15,6 +15,9 @@ import com.cardgames.core.model.PlayMode
 interface LocalDiscoveryPermissionChecker {
     fun hasWifiDiscoveryPermission(): Boolean
     fun hasNearbyPermission(): Boolean
+
+    /** Whether Nearby can work on this device at all, whatever the permissions. */
+    fun isNearbyAvailable(): Boolean = true
 }
 
 /** Always-granted checker for pure-JVM unit tests. */
@@ -27,6 +30,7 @@ object AllowAllPermissionChecker : LocalDiscoveryPermissionChecker {
 class AndroidPermissionChecker(private val appContext: Context) : LocalDiscoveryPermissionChecker {
     override fun hasWifiDiscoveryPermission(): Boolean = AppPermissions.hasWifiDiscoveryPermissions(appContext)
     override fun hasNearbyPermission(): Boolean = AppPermissions.hasNearbyPermissions(appContext)
+    override fun isNearbyAvailable(): Boolean = GooglePlayServices.isPresent(appContext)
 }
 
 /**
@@ -78,9 +82,15 @@ object AppPermissions {
 
     /**
      * Combined runtime permissions required for full local lobby scanning (Wi-Fi LAN + Bluetooth Nearby).
+     * Without [nearbyAvailable] only Wi-Fi is scanned, so Bluetooth isn't asked for.
      */
-    fun lobbyScanPermissionsForSdk(sdkInt: Int = Build.VERSION.SDK_INT): List<String> =
-        (wifiDiscoveryPermissionsForSdk(sdkInt) + nearbyPermissionsForSdk(sdkInt)).distinct()
+    fun lobbyScanPermissionsForSdk(
+        sdkInt: Int = Build.VERSION.SDK_INT,
+        nearbyAvailable: Boolean = true
+    ): List<String> {
+        val wifi = wifiDiscoveryPermissionsForSdk(sdkInt)
+        return if (nearbyAvailable) (wifi + nearbyPermissionsForSdk(sdkInt)).distinct() else wifi
+    }
 
     /**
      * Runtime permissions for posting the Local Wi-Fi Browser Host foreground service notification
@@ -131,10 +141,13 @@ object AppPermissions {
      */
     fun requiredPermissionsForJoinInvite(
         invite: JoinInviteCodec.JoinInvite,
-        sdkInt: Int = Build.VERSION.SDK_INT
+        sdkInt: Int = Build.VERSION.SDK_INT,
+        nearbyAvailable: Boolean = true
     ): List<String> = when {
         // An invite carrying a turn imports that turn without connecting, so it needs no radio.
         invite.turnCode.isNotBlank() -> emptyList()
+        // Refused with an explanation, so there is nothing to ask permission for.
+        invite.channel == JoinInviteCodec.JoinChannel.OFFLINE_NEARBY && !nearbyAvailable -> emptyList()
         else -> requiredPermissionsForInviteChannel(invite, sdkInt)
     }
 
@@ -173,9 +186,6 @@ object AppPermissions {
 
     fun hasWifiDiscoveryPermissions(context: Context): Boolean =
         hasAllPermissions(context, wifiDiscoveryPermissionsForSdk())
-
-    fun hasLobbyScanPermissions(context: Context): Boolean =
-        hasAllPermissions(context, lobbyScanPermissionsForSdk())
 
     fun hasNotificationPermission(context: Context): Boolean =
         hasAllPermissions(context, notificationPermissionsForSdk())

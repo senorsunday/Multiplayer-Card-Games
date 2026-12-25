@@ -9,7 +9,7 @@ This reference document captures the card-game research, extensible **Catalog Ta
 Multiplayer architecture designed for 2-player duels, standard 4–10 player tables, larger party tables (>10 players), and real-time play:
 
 - **Local Play Modes**: `Solo vs AI` (1–10 difficulty tiers), `Pass-and-Play` (single device with privacy handoff), and `Same-Device Split-Table` (2–4 players sharing one screen for real-time Speed/Slap games).
-- **Offline Proximity P2P**: Google Nearby Connections (Bluetooth + Wi-Fi Direct, no internet/router needed).
+- **Offline Proximity P2P**: Google Nearby Connections (Bluetooth + Wi-Fi Direct, no internet/router needed). It runs on Google Play services, so the app hides every Nearby option, and never asks for Bluetooth, on devices without it.
 - **Same-Wi-Fi P2P (No Play Services)**: Android NSD + length-prefixed TCP sockets.
 - **Internet P2P**: End-to-end encrypted game messages relayed through a stateless Go WebSocket relay (6-character Room Codes, up to 32 peers), plus a zero-server `MCG2` invite/reply code exchange (QR or copyable text) that opens a direct encrypted link using STUN-discovered UDP endpoints with a direct TCP fallback. Signaling and STUN URLs are user-configurable; TURN settings are saved but not yet used by any transport, so there is no TURN relay fallback.
 - **Identity**: Local Ed25519 **Player Profiles** (zero central accounts, signed actions, local per-Family/Preset/head-to-head stats).

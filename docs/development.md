@@ -1,0 +1,112 @@
+# Development guide
+
+How to set up, build, test and release the project. For how the code is organized, see [Architecture](architecture.md).
+
+## What you need
+
+| To work on | Install |
+| :--- | :--- |
+| Game rules (`core`) and the browser version (`web`) | JDK 21 |
+| The Android app (`app`) | JDK 21, and the Android SDK with platform 35. Android Studio includes both. |
+| The Windows, Mac and Linux apps (`desktop`) | JDK 21, and Node.js 22.12 or newer |
+| The relay (`signaling-server`) | Go 1.24 or newer |
+
+Use the included `./gradlew` (`gradlew.bat` on Windows), which downloads the right version of Gradle. The first build also downloads Kotlin, Node.js and WebAssembly tools, so it needs internet and takes several minutes.
+
+Gradle configures every module, but you don't need the Android SDK to build `:core` or `:web`. For Android, set `ANDROID_HOME`, or let Android Studio write the SDK's path to `local.properties`.
+
+## Common tasks
+
+| Task | Command |
+| :--- | :--- |
+| Run the browser version, with a local server | `./gradlew :web:wasmJsBrowserDevelopmentRun` |
+| Build the website into `web/build/dist/wasmJs/productionExecutable` | `./gradlew :web:wasmJsBrowserDistribution` |
+| Build the Android app into `app/build/outputs/apk/debug` | `./gradlew :app:assembleDebug` |
+| Install it on a connected device | `./gradlew :app:installDebug` |
+| Test the engine on the JVM | `./gradlew :core:jvmTest` |
+| Run one test class | `./gradlew :core:jvmTest --tests 'com.cardgames.core.GoFishTest'` |
+| Test the engine on the JVM and WebAssembly | `./gradlew :core:allTests` |
+| Test the Android app, with no device needed | `./gradlew :app:testDebugUnitTest` |
+| Build or run the desktop apps | See the [desktop guide](../desktop/README.md) |
+| Test the relay | `cd signaling-server && go test -race -v ./...` |
+
+### Try a table with two players locally
+
+1. Start the browser version and note its address, such as `http://localhost:8080`.
+2. In another terminal, start the relay with that address allowed:
+
+   ```bash
+   cd signaling-server
+   PORT=8090 ALLOWED_ORIGINS=http://localhost:8080 go run .
+   ```
+
+3. Open the game in a normal window and in a private one, so that each gets its own Player identity.
+4. In both, go to **Settings → Connection**, set the relay address to `ws://localhost:8090/ws`, and save.
+5. Host a game with a **Relay room code** Seat in one window, and join it from the other.
+
+## Which tests to run
+
+| You changed | Run |
+| :--- | :--- |
+| Rules, catalog or messages in `core/` | `:core:allTests`. Code that passes on the JVM can still fail on WebAssembly. |
+| A shared screen | `:app:testDebugUnitTest` and `:web:wasmJsBrowserDistribution`, because both apps compile it |
+| Android connections or storage | `:app:testDebugUnitTest` |
+| Text or translations | `:core:jvmTest` and `:app:testDebugUnitTest`, which compare all 14 languages |
+| The relay | `go test -race ./...` |
+
+Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest` when it should also run on WebAssembly.
+
+## Things to know before you change code
+
+- **Rules code must be deterministic.** Pausing, resuming and replays all depend on it. See [`TableMatchController`](architecture.md#tablematchcontroller).
+- **`core` has no dependencies.** Anything the JVM and WebAssembly do differently goes in its `platform` package.
+- **Guests must never receive hidden cards.** Send table state through `SeatViews`, which leaves out everything a Seat shouldn't see.
+- **Don't reuse message field numbers.** `mcg_wire.proto` lists the rules for changing messages.
+- **Use the glossary's words.** The [glossary](../GLOSSARY.md) defines terms such as Seat, Deal and Match, and names the ones to avoid.
+- **Avoid trademarked game names.** Give such games an original name.
+- **Keep the three copies of the privacy policy in step:** `docs/PRIVACY_POLICY.md`, `docs/pages/privacy-policy.html` and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
+
+## Continuous integration
+
+| Workflow | On a pull request to `main` | After merging to `main` |
+| :--- | :--- | :--- |
+| [`android.yml`](../.github/workflows/android.yml) | Tests `core` and `app`, and builds a debug APK you can download from the run | The same |
+| [`pages.yml`](../.github/workflows/pages.yml) | Builds the website and checks that its files are there | Also publishes it to GitHub Pages |
+| [`desktop.yml`](../.github/workflows/desktop.yml) | Builds and opens the desktop apps, if `desktop/` changed | Nothing. Releases are started by hand or by a `v` tag. |
+| [`signaling-server.yml`](../.github/workflows/signaling-server.yml) | Tests and builds the relay, if it changed | Also publishes a Docker image. GitHub currently refuses the upload, so this step fails. |
+
+## Releasing the Android app
+
+Pushing a tag that starts with `v` builds a signed APK and an app bundle, which you can download from the workflow run. The workflow stops if any of these repository secrets is missing:
+
+- `RELEASE_KEYSTORE_BASE64`, the keystore file encoded as Base64
+- `RELEASE_KEYSTORE_PASSWORD`
+- `RELEASE_KEY_ALIAS`
+- `RELEASE_KEY_PASSWORD`
+
+The same tag also publishes the desktop apps as a GitHub release. To release only those, follow the [desktop guide](../desktop/README.md#publish-a-version).
+
+Before you tag, raise `versionCode` and `versionName` in [`app/build.gradle.kts`](../app/build.gradle.kts).
+
+To sign a release on your own computer, create `keystore.properties` in the project's root folder. Git ignores it.
+
+```properties
+storeFile=/path/to/upload.keystore
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+Then run `./gradlew :app:bundleRelease`. Without signing details, the release build is unsigned. The [Play Console checklist](PLAY_CONSOLE_CHECKLIST.md) covers the rest of publishing.
+
+## Troubleshooting
+
+| Problem | What to do |
+| :--- | :--- |
+| `SDK location not found` | Set `ANDROID_HOME`, or add `sdk.dir=/path/to/sdk` to `local.properties`. |
+| `Could not find …jar` from Maven Central, for a file that exists | Run the build again. If it keeps happening, use a Maven Central mirror in a personal Gradle init script, and don't commit it. |
+| Out of memory during a build | Raise `-Xmx3g` in your own `~/.gradle/gradle.properties` with `org.gradle.jvmargs=-Xmx4g`. |
+| The browser says it can't run WebAssembly with garbage collection | Update it. Safari needs 18.2 or newer. |
+| The relay refuses a local browser | Make `ALLOWED_ORIGINS` match the page's address exactly, including the port. |
+| A `kotlin-js-store/` folder appears after a web build | Gradle created it. Leave it out of your commit. |
+| `scripts/run-core-tests-offline.sh` fails with `unresolved reference 'test'` | One test needs a library that the script doesn't provide. Use `./gradlew :core:jvmTest`. |
