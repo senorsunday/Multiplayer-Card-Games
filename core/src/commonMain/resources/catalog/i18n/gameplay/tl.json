@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "Walang kapalit ang maling hampas, kaya mas panalo ang walang tigil na paghampas kaysa pagbabantay sa tumpok.",
     "noLimitBetting": "Sa No Limit, puwedeng magpasya ng laban ang isang all-in na taya, kaya lamang ang malalaking stack at matatapang na manlalaro.",
     "wildCards": "Pinadadalas ng wild card ang malalakas na kamay at madadaling meld, kaya mas malaki ang papel ng suwerte at mas maagang natatapos ang deal.",
-    "duplicateLayoutCards": "Sa Sevens, isang baraha lang bawat ranggo ang nailalatag sa bawat suit, kaya ang ikalawang deck ay nag-iiwan ng dobleng baraha na hindi kailanman malalaro. Gumamit ng iisang deck."
+    "duplicateLayoutCards": "Sa Sevens, isang baraha lang bawat ranggo ang nailalatag sa bawat suit, kaya ang ikalawang deck ay nag-iiwan ng dobleng baraha na hindi kailanman malalaro. Gumamit ng iisang deck.",
+    "goldenDeal": "Doble ang bilang ng golden deal, kaya kayang baligtarin ng isang masuwerteng baraha ang lamang na inipon sa ilang deal.",
+    "catchUp": "May tulong ang nahuhuli sa bawat deal, kaya lumiliit ang lamang at mas mababa ang halaga ng maingat na laro.",
+    "shortMatch": "Sa apat na deal lang, kulang ang panahon para pumantay ang suwerte, kaya mas magandang baraha ang nagpapasya kaysa galing."
   },
   "transformations": {
     "defaultNote": "Aktibo ang variant ng house-rule"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s. Turno na ni %2$s.",
     "matchVictoryFormat": "Panalo sa Laban: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Skunk (2×)!",
-    "matchVictoryDoubleSkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Double-Skunk (4×)!"
+    "matchVictoryDoubleSkunkFormat": "Panalo sa Laban: %1$s (%2$d %3$s) — Double-Skunk (4×)!",
+    "goldenDealStarts": "Gintong Deal: doble ang lahat.",
+    "goldenDealScored": "Gintong Deal: dinoble ang puntos ng Deal na ito.",
+    "catchUpGainFormat": "Panghabol: %2$d ang dagdag kay %1$s.",
+    "catchUpReliefFormat": "Panghabol: %2$d ang bawas sa parusa ni %1$s.",
+    "dealLimitFormat": "Si %1$s ang nangunguna matapos ang Deal #%2$d at panalo sa Laban.",
+    "mercyRuleFormat": "Hindi na maaabutan si %1$s at panalo na sa Laban matapos ang Deal #%2$d."
   },
   "events": {
     "pileWonTitle": "Nakuha ang tumpok!",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "Ideklara ang 31",
     "claimWasFalse": "Nag-bluff si %1$s: wala roon ang %2$s",
     "claimWasTrue": "Totoo ang sinabi ni %1$s: naroon ang %2$s",
+    "setCancelled": "Walang makakakuha ng %1$s",
     "claimWrong": "Mali ang lagay ni %1$s sa %2$s",
     "claimsCards": "Tumira si %1$s ng %2$s baraha bilang %3$s",
     "claimsChow": "Kinuha ni %1$s ang %2$s para sa chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Walang tumalo: si %1$s ang unang titira",
     "leadsOrFollows": "Si %1$s ang titira · %2$s manlalaro pa",
     "leaveTurned": "Iwan ang %1$s",
+    "leftWithOddCard": "Naiwan kay %1$s ang barahang walang kapares, %2$s",
     "leftWithJoker": "Naiwan kay %1$s ang barahang walang kapares",
     "letItGo": "Pabayaan",
     "lettersNote": "Mga letra: %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "Nagba-bluff lang si %1$s",
     "wedding": "Kasalan",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "Si %1$s ang titira · Kontrata: %2$s",

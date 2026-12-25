@@ -273,7 +273,34 @@
     "minimumTotal": "Total minimal des annonces",
     "highBidsDouble": "Les grosses annonces comptent double",
     "oteaEnabled": "Otea",
-    "lowScoreDouble": "Un petit score paie double"
+    "lowScoreDouble": "Un petit score paie double",
+    "dealLimit": "Limite de donnes",
+    "goldenDeal": "Donne en or",
+    "catchUp": "Bonus de rattrapage",
+    "mercyRule": "Règle de clémence",
+    "mysteryOddCard": "Carte seule mystère",
+    "missPassesLeft": "L'erreur passe à gauche",
+    "misplacedClaimVoid": "Erreur de répartition nulle",
+    "tribute": "Tribut",
+    "finalLevel": "Niveau final",
+    "dumpPenalties": "Défausse forcée",
+    "openKitty": "Talon visible",
+    "contractsEach": "Contrats par joueur",
+    "equalMultipliers": "Contrats égaux",
+    "geierAllowed": "Geier",
+    "withoutNines": "Sans les neuf",
+    "secondTenWins": "Le second dix bat le premier",
+    "piglets": "Petits cochons",
+    "petiteAllowed": "Petite",
+    "handfulBonus": "Poignées",
+    "trischakenAllowed": "Trischaken",
+    "propAndCop": "Proposition et acceptation",
+    "jinkAllowed": "Jinking",
+    "blindPlay": "Jouer à l'aveugle",
+    "pickerLeads": "Ramasser et entamer",
+    "playWithTrumps": "Atouts",
+    "finalTurns": "Derniers tours",
+    "acesFifteen": "Les as coûtent 15"
   },
   "descriptions": {
     "trumpMode": "Comment la couleur d'atout est choisie à chaque donne.",
@@ -549,7 +576,34 @@
     "minimumTotal": "Si les quatre annonces font moins, on redonne.",
     "highBidsDouble": "Les annonces de sept ou plus gagnent ou perdent le double.",
     "oteaEnabled": "Avant la retourne, les adversaires du donneur peuvent montrer une carte ; la bonne couleur l'échange contre la carte retournée.",
-    "lowScoreDouble": "Le gagnant marque 2 si un perdant a pris moins de 10 points par joueur."
+    "lowScoreDouble": "Le gagnant marque 2 si un perdant a pris moins de 10 points par joueur.",
+    "dealLimit": "Le match se termine au plus tard après ce nombre de donnes, et celui qui mène gagne. En cas d'égalité en tête, on joue une donne de plus. 0 : pas de limite.",
+    "goldenDeal": "Une donne sur trois ou sur cinq compte double. 0 désactive la règle.",
+    "catchUp": "Celui qui est dernier au début d'une donne marque moitié plus, ou ne prend que la moitié des pénalités.",
+    "mercyRule": "Le match se termine aussi quand le premier a cette avance sur tous les autres, en pourcentage du score du match. 0 désactive la règle.",
+    "mysteryOddCard": "Les deux jokers sont retirés, ainsi qu'une carte cachée : personne ne sait quelle carte restera sans paire.",
+    "missPassesLeft": "Après une mauvaise demande, c'est au joueur suivant. Désactivé : le joueur interrogé prend la main.",
+    "misplacedClaimVoid": "Si un camp détient toute la série mais se trompe de mains, personne ne la marque. Désactivé : l'autre camp la marque.",
+    "tribute": "Le dernier de la donne précédente donne sa meilleure carte au premier et reçoit une petite carte en retour.",
+    "finalLevel": "Le niveau qu'un camp doit battre pour gagner le match. 14 représente l'as.",
+    "dumpPenalties": "Qui peut se débarrasser d'une carte de pénalité doit le faire aussitôt.",
+    "openKitty": "Tout le monde voit le talon avant le choix du contrat. Désactivé : il reste caché jusqu'à ce qu'on le ramasse.",
+    "contractsEach": "Combien de contrats chaque donneur choisit avant la fin du match.",
+    "equalMultipliers": "Chaque contrat compte une fois, sans être multiplié par son rang dans la liste.",
+    "geierAllowed": "Ajoute le Geier, un solo où seuls les quatre Ober sont atouts. Il a le même rang que le Wenz.",
+    "withoutNines": "Les neuf sont retirés, chacun joue avec dix cartes.",
+    "secondTenWins": "Si les deux dix de cœur tombent dans le même pli, le second l'emporte.",
+    "piglets": "Qui reçoit les deux as de carreau détient les deux plus forts atouts.",
+    "petiteAllowed": "Le contrat le plus bas est permis. Désactivé : les enchères commencent à la garde.",
+    "handfulBonus": "Un joueur qui a beaucoup d'atouts peut les montrer pour une prime.",
+    "trischakenAllowed": "Le premier joueur peut choisir le Trischaken, où chacun joue pour soi et évite les points.",
+    "propAndCop": "Deux joueurs peuvent s'associer pour faire huit plis. Désactivé : chaque annonce se joue seul.",
+    "jinkAllowed": "Après les trois premiers plis gagnés, on peut viser les cinq, pour gagner plus ou perdre le pot. Désactivé : trois plis prennent le pot aussitôt.",
+    "blindPlay": "Dans la première moitié, on peut retourner la première carte du talon au lieu de jouer une carte de sa main.",
+    "pickerLeads": "Qui ramasse un pli entame le suivant. Désactivé : c'est le joueur d'après.",
+    "playWithTrumps": "La dernière carte distribuée fixe l'atout. Désactivé : la plus forte carte de la couleur demandée gagne toujours.",
+    "finalTurns": "Quand quelqu'un sort, les autres jouent encore un tour. Désactivé : la donne s'arrête aussitôt.",
+    "acesFifteen": "Un as resté en main coûte quinze points au lieu d'un."
   },
   "groupTitles": {
     "betting": "Mises et règles de main",
@@ -558,7 +612,8 @@
     "action-rules": "Règles d'action spéciales",
     "trump-trick": "Atouts et jeu de plis",
     "scoring": "Scores et bonus",
-    "table-rules": "Règles de table"
+    "table-rules": "Règles de table",
+    "match-rules": "Règles du match"
   },
   "groupSubtitles": {
     "betting": "Configurez limites de mise, classements et options de table.",
@@ -567,7 +622,8 @@
     "action-rules": "Activez variantes festives, cumuls et inversions de rang.",
     "trump-trick": "Contrôlez l'atout, la fourniture et l'ordre des cartes.",
     "scoring": "Personnalisez seuils, pénalités et multiplicateurs.",
-    "table-rules": "Règles maison supplémentaires pour ce jeu."
+    "table-rules": "Règles maison supplémentaires pour ce jeu.",
+    "match-rules": "Comment le match se termine et comment les donnes s'additionnent."
   },
   "shortLabels": {
     "deucesWild": "Les 2 jokers",
@@ -965,6 +1021,10 @@
     "Demon Pile": "Pile démon",
     "Times Through the List": "Passages de la liste",
     "How often the whole list of Deals is played.": "Combien de fois on joue la liste entière des donnes.",
-    "Number of Deals in a Match.": "Nombre de donnes du match."
+    "Number of Deals in a Match.": "Nombre de donnes du match.",
+    "How often everybody deals before the Match ends.": "Combien de fois chacun donne avant la fin du match.",
+    "Cards each Player starts with. 0 deals the usual number.": "Cartes distribuées à chacun au départ. 0 : le nombre habituel.",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "Les quatre cartes d'une même valeur quittent le jeu dès qu'une main les réunit.",
+    "The most cards one play may put face down.": "Le nombre maximal de cartes posées face cachée en un coup."
   }
 }

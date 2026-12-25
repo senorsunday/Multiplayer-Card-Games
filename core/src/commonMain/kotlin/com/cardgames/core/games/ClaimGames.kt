@@ -92,7 +92,7 @@ class LiarsDeckGame(s: GameSetup) : LivesGame(s, s.rules.intRule("lives", 3)) {
  *    it. A trusted true card retires the pile from play.
  */
 class PileBluffGame(s: GameSetup, private val oneCardTest: Boolean) : TableGame(s) {
-    private val maxPlay = if (oneCardTest) 4 else 3
+    private val maxPlay = rule("maxCardsPerClaim", if (oneCardTest) 4 else 3)
     private val burn = rule("autoBurnFourOfAKind", true)
     private val pile = mutableListOf<Card>()
     private var last: List<Card> = emptyList()

@@ -273,7 +273,34 @@
     "minimumTotal": "Soma mínima dos lances",
     "highBidsDouble": "Lances altos valem o dobro",
     "oteaEnabled": "Otea",
-    "lowScoreDouble": "Poucos pontos pagam em dobro"
+    "lowScoreDouble": "Poucos pontos pagam em dobro",
+    "dealLimit": "Limite de mãos",
+    "goldenDeal": "Mão de ouro",
+    "catchUp": "Bônus de recuperação",
+    "mercyRule": "Regra da misericórdia",
+    "mysteryOddCard": "Carta sem par secreta",
+    "missPassesLeft": "O erro passa à esquerda",
+    "misplacedClaimVoid": "Posições erradas não pontuam",
+    "tribute": "Tributo",
+    "finalLevel": "Nível final",
+    "dumpPenalties": "Descarte forçado",
+    "openKitty": "Monte aberto",
+    "contractsEach": "Contratos por jogador",
+    "equalMultipliers": "Contratos iguais",
+    "geierAllowed": "Geier",
+    "withoutNines": "Sem noves",
+    "secondTenWins": "O segundo dez vence o primeiro",
+    "piglets": "Porquinhos",
+    "petiteAllowed": "Petite",
+    "handfulBonus": "Punhados",
+    "trischakenAllowed": "Trischaken",
+    "propAndCop": "Proposta e aceitação",
+    "jinkAllowed": "Jinking",
+    "blindPlay": "Jogada às cegas",
+    "pickerLeads": "Recolher e sair",
+    "playWithTrumps": "Trunfos",
+    "finalTurns": "Últimos turnos",
+    "acesFifteen": "Ases custam 15"
   },
   "descriptions": {
     "trumpMode": "Como o naipe de trunfo é definido em cada mão.",
@@ -549,7 +576,34 @@
     "minimumTotal": "Se os quatro lances somarem menos, as cartas são dadas de novo.",
     "highBidsDouble": "Lances de sete ou mais ganham ou perdem o dobro.",
     "oteaEnabled": "Antes de virar o trunfo, os adversários de quem dá podem mostrar uma carta; se o naipe acertar, ela é trocada pela carta virada.",
-    "lowScoreDouble": "O vencedor marca 2 se um perdedor fez menos de 10 pontos por jogador."
+    "lowScoreDouble": "O vencedor marca 2 se um perdedor fez menos de 10 pontos por jogador.",
+    "dealLimit": "A partida termina no máximo depois deste número de mãos, e vence quem lidera. Com empate no primeiro lugar, joga-se mais uma mão. 0 tira o limite.",
+    "goldenDeal": "Cada terceira ou quinta mão vale o dobro. 0 desativa a regra.",
+    "catchUp": "Quem está em último no começo de uma mão marca metade a mais, ou leva só metade dos pontos de penalidade.",
+    "mercyRule": "A partida também termina quando o líder abre esta vantagem sobre todos os outros, em porcentagem da meta da partida. 0 desativa a regra.",
+    "mysteryOddCard": "Os dois curingas saem, e uma carta oculta também: ninguém sabe qual carta ficará sem par.",
+    "missPassesLeft": "Depois de um pedido errado, pergunta o próximo jogador. Desligado: assume quem foi perguntado.",
+    "misplacedClaimVoid": "Se um lado tem o conjunto inteiro mas aponta as mãos erradas, ninguém fica com ele. Desligado: o outro lado pontua.",
+    "tribute": "O último da mão anterior dá a melhor carta ao primeiro e recebe uma baixa em troca.",
+    "finalLevel": "O nível que um lado precisa superar para vencer a partida. 14 é o ás.",
+    "dumpPenalties": "Quem pode se livrar de uma carta de penalidade tem que fazer isso na hora.",
+    "openKitty": "Todos veem o monte antes de o declarante escolher o contrato. Desligado: fica fechado até ser recolhido.",
+    "contractsEach": "Quantos contratos cada carteador escolhe antes de a partida acabar.",
+    "equalMultipliers": "Cada contrato conta uma vez, sem ser multiplicado pela posição na lista.",
+    "geierAllowed": "Acrescenta o Geier, um solo em que só os quatro Ober são trunfo. Vale o mesmo que o Wenz.",
+    "withoutNines": "Os noves saem e cada um joga com dez cartas.",
+    "secondTenWins": "Se os dois dez de copas caem na mesma vaza, o segundo leva.",
+    "piglets": "Quem recebe os dois ases de ouros tem os dois maiores trunfos.",
+    "petiteAllowed": "O contrato mais baixo é permitido. Desligado: o leilão começa em Garde.",
+    "handfulBonus": "Quem tem muitos trunfos pode mostrá-los e ganhar um bônus.",
+    "trischakenAllowed": "O primeiro a jogar pode escolher Trischaken, em que cada um joga por si e evita pontos.",
+    "propAndCop": "Dois jogadores podem se unir para fazer oito vazas. Desligado: toda declaração é jogada sozinho.",
+    "jinkAllowed": "Depois de vencer as três primeiras vazas, pode-se tentar as cinco, para ganhar mais ou perder o pote. Desligado: três vazas levam o pote na hora.",
+    "blindPlay": "Na primeira metade, pode-se virar a carta de cima do monte em vez de jogar uma da mão.",
+    "pickerLeads": "Quem recolhe uma vaza sai na próxima. Desligado: sai o jogador seguinte.",
+    "playWithTrumps": "A última carta distribuída define o trunfo. Desligado: vence sempre a maior carta do naipe puxado.",
+    "finalTurns": "Quando alguém bate, os outros ainda têm um turno. Desligado: a mão acaba na hora.",
+    "acesFifteen": "Um ás que sobra na mão custa quinze pontos em vez de um."
   },
   "groupTitles": {
     "betting": "Apostas e regras de mão",
@@ -558,7 +612,8 @@
     "action-rules": "Regras especiais de ação",
     "trump-trick": "Trunfo e vazas",
     "scoring": "Pontuação e bônus",
-    "table-rules": "Regras de mesa"
+    "table-rules": "Regras de mesa",
+    "match-rules": "Regras da partida"
   },
   "groupSubtitles": {
     "betting": "Configure limites de aposta, rankings e opções de mesa.",
@@ -567,7 +622,8 @@
     "action-rules": "Ative reviravoltas, acúmulo de compras e inversão de cartas.",
     "trump-trick": "Controle trunfo, obrigação de naipe e hierarquia.",
     "scoring": "Personalize metas, penalidades e multiplicadores.",
-    "table-rules": "Regras da casa adicionais para este jogo."
+    "table-rules": "Regras da casa adicionais para este jogo.",
+    "match-rules": "Como a partida termina e como as mãos se somam."
   },
   "shortLabels": {
     "deucesWild": "Dois (2)",
@@ -965,6 +1021,10 @@
     "Demon Pile": "Monte demônio",
     "Times Through the List": "Voltas pela lista",
     "How often the whole list of Deals is played.": "Quantas vezes se joga a lista inteira de mãos.",
-    "Number of Deals in a Match.": "Número de mãos da partida."
+    "Number of Deals in a Match.": "Número de mãos da partida.",
+    "How often everybody deals before the Match ends.": "Quantas vezes cada um dá as cartas antes de a partida acabar.",
+    "Cards each Player starts with. 0 deals the usual number.": "Cartas com que cada jogador começa. 0 dá a quantidade habitual.",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "As quatro cartas de um valor saem do jogo assim que uma mão as reúne.",
+    "The most cards one play may put face down.": "O máximo de cartas que uma jogada pode pôr viradas para baixo."
   }
 }

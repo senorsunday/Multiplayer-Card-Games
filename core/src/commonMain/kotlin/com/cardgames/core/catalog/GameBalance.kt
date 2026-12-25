@@ -15,6 +15,7 @@ import com.cardgames.core.families.RealTimeReflexEngine
 import com.cardgames.core.families.RummyMeldingEngine
 import com.cardgames.core.families.SheddingClimbingEngine
 import com.cardgames.core.families.TrickTakingEngine
+import com.cardgames.core.games.MatchRules
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.HouseRuleFormatter
 import com.cardgames.core.model.PlayTempo
@@ -651,6 +652,17 @@ object GameBalanceEstimator {
         if (has("goFishNoBluff") && !ruleset.boolRule("goFishNoBluff", true)) {
             out.add("goFishNoBluff", title("goFishNoBluff", "goFishNoBluff"), BalanceDelta(bluffing = 3))
         }
+
+        // Match rules: doubled and cut-short Matches hang on fewer Deals, and help for the last seat undoes a lead.
+        if (intOf(MatchRules.GOLDEN_DEAL, 0) > 0) out.add(MatchRules.GOLDEN_DEAL, title(MatchRules.GOLDEN_DEAL, MatchRules.GOLDEN_DEAL), BalanceDelta(luck = 1))
+        if (intOf(MatchRules.DEAL_LIMIT, 0) in 1..4) out.add(MatchRules.DEAL_LIMIT, title(MatchRules.DEAL_LIMIT, MatchRules.DEAL_LIMIT), BalanceDelta(luck = 1))
+        if (on(MatchRules.CATCH_UP)) out.add(MatchRules.CATCH_UP, title(MatchRules.CATCH_UP, MatchRules.CATCH_UP), BalanceDelta(luck = 1, strategy = -1))
+
+        // Seeing the kitty first is worth planning for; a card nobody has looked at is not.
+        if (on("openKitty")) out.add("openKitty", title("openKitty", "openKitty"), BalanceDelta(strategy = 1))
+        if (on("blindPlay")) out.add("blindPlay", title("blindPlay", "blindPlay"), BalanceDelta(luck = 1))
+        // Penalties that must be thrown leave no choice of when or on whom.
+        if (on("dumpPenalties")) out.add("dumpPenalties", title("dumpPenalties", "dumpPenalties"), BalanceDelta(strategy = -1))
 
         // Shorter matches leave more to a single lucky deal.
         if (has("cribbageTarget")) {

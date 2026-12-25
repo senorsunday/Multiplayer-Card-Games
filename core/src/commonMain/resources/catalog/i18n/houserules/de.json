@@ -273,7 +273,34 @@
     "minimumTotal": "Kleinste Summe der Ansagen",
     "highBidsDouble": "Hohe Ansagen zählen doppelt",
     "oteaEnabled": "Otea",
-    "lowScoreDouble": "Wenige Punkte zahlen doppelt"
+    "lowScoreDouble": "Wenige Punkte zahlen doppelt",
+    "dealLimit": "Rundenlimit",
+    "goldenDeal": "Goldene Runde",
+    "catchUp": "Aufholbonus",
+    "mercyRule": "Gnadenregel",
+    "mysteryOddCard": "Geheime Einzelkarte",
+    "missPassesLeft": "Fehlgriff geht nach links",
+    "misplacedClaimVoid": "Falsch verteilte Ansage zählt nicht",
+    "tribute": "Tribut",
+    "finalLevel": "Letzte Stufe",
+    "dumpPenalties": "Abwurfzwang",
+    "openKitty": "Offener Talon",
+    "contractsEach": "Spiele pro Geber",
+    "equalMultipliers": "Gleichwertige Spiele",
+    "geierAllowed": "Geier",
+    "withoutNines": "Ohne Neunen",
+    "secondTenWins": "Zweite Dulle sticht die erste",
+    "piglets": "Schweinchen",
+    "petiteAllowed": "Petite",
+    "handfulBonus": "Trumpfansage",
+    "trischakenAllowed": "Trischaken",
+    "propAndCop": "Proposal und Annahme",
+    "jinkAllowed": "Jinken",
+    "blindPlay": "Blind spielen",
+    "pickerLeads": "Aufnehmen und ausspielen",
+    "playWithTrumps": "Trumpf",
+    "finalTurns": "Letzte Züge",
+    "acesFifteen": "Asse kosten 15"
   },
   "descriptions": {
     "trumpMode": "Wie die Trumpffarbe in jeder Runde bestimmt wird.",
@@ -549,7 +576,34 @@
     "minimumTotal": "Ergeben die vier Ansagen weniger, werden die Karten neu gegeben.",
     "highBidsDouble": "Ansagen ab sieben gewinnen oder verlieren das Doppelte.",
     "oteaEnabled": "Bevor Trumpf aufgedeckt wird, dürfen die Gegner des Gebers eine Karte zeigen. Stimmt die Farbe, wird sie gegen die aufgedeckte Karte getauscht.",
-    "lowScoreDouble": "Der Sieger bekommt 2, wenn ein Verlierer weniger als 10 Punkte je Mitspieler hat."
+    "lowScoreDouble": "Der Sieger bekommt 2, wenn ein Verlierer weniger als 10 Punkte je Mitspieler hat.",
+    "dealLimit": "Das Match endet spätestens nach so vielen Runden, und wer führt, gewinnt. Bei Gleichstand an der Spitze folgt eine weitere Runde. 0 heißt kein Limit.",
+    "goldenDeal": "Jede dritte oder fünfte Runde zählt doppelt. 0 schaltet die Regel aus.",
+    "catchUp": "Wer zu Beginn einer Runde Letzter ist, bekommt anderthalbmal so viele Punkte oder nur die Hälfte der Strafpunkte.",
+    "mercyRule": "Das Match endet auch, sobald der Führende so weit vor allen anderen liegt, in Prozent des Matchziels. 0 schaltet die Regel aus.",
+    "mysteryOddCard": "Beide Joker bleiben draußen, stattdessen wird eine verdeckte Karte entfernt. So weiß niemand, welche Karte kein Paar findet.",
+    "missPassesLeft": "Nach einer falschen Frage ist der nächste Spieler der Reihe nach dran. Aus: Der Gefragte übernimmt.",
+    "misplacedClaimVoid": "Hält eine Seite den ganzen Satz, nennt aber die falschen Hände, bekommt ihn niemand. Aus: Die andere Seite bekommt ihn.",
+    "tribute": "Der Letzte der vorigen Runde gibt dem Ersten seine beste Karte und bekommt eine niedrige zurück.",
+    "finalLevel": "Die Stufe, die eine Seite schlagen muss, um das Match zu gewinnen. 14 steht für das Ass.",
+    "dumpPenalties": "Wer eine Strafkarte loswerden kann, muss es sofort tun.",
+    "openKitty": "Alle sehen den Talon, bevor der Alleinspieler das Spiel ansagt. Aus: Er bleibt bis zur Aufnahme verdeckt.",
+    "contractsEach": "Wie viele Spiele jeder Geber auswählt, bevor das Match endet.",
+    "equalMultipliers": "Jedes Spiel zählt einfach, statt mit seinem Platz auf der Liste multipliziert zu werden.",
+    "geierAllowed": "Zusätzlich gibt es den Geier, ein Solo, bei dem nur die vier Ober Trumpf sind. Er steht auf einer Stufe mit dem Wenz.",
+    "withoutNines": "Die Neunen bleiben draußen, jeder hat zehn Karten.",
+    "secondTenWins": "Fallen beide Herz-Zehnen in einen Stich, gewinnt ihn die zweite.",
+    "piglets": "Wer beide Karo-Asse bekommt, hält die zwei höchsten Trümpfe.",
+    "petiteAllowed": "Das niedrigste Gebot ist erlaubt. Aus: Das Reizen beginnt bei Garde.",
+    "handfulBonus": "Wer viele Trümpfe hat, darf sie für einen Bonus zeigen.",
+    "trischakenAllowed": "Die Vorhand darf Trischaken wählen: Jeder spielt für sich und meidet Punkte.",
+    "propAndCop": "Zwei Spieler dürfen gemeinsam auf acht Stiche spielen. Aus: Jede Ansage wird allein gespielt.",
+    "jinkAllowed": "Nach drei gewonnenen Stichen zu Beginn darf man auf alle fünf weiterspielen, für mehr Gewinn oder den Verlust des Pots. Aus: Drei Stiche holen den Pot sofort.",
+    "blindPlay": "In der ersten Hälfte darf man statt einer Handkarte die oberste Karte des Stapels aufdecken.",
+    "pickerLeads": "Wer einen Stich aufnimmt, spielt den nächsten an. Aus: Der Spieler danach spielt an.",
+    "playWithTrumps": "Die zuletzt gegebene Karte bestimmt die Trumpffarbe. Aus: Immer gewinnt die höchste Karte der angespielten Farbe.",
+    "finalTurns": "Macht jemand Schluss, haben alle anderen noch einen Zug. Aus: Die Runde endet sofort.",
+    "acesFifteen": "Ein Ass auf der Hand kostet fünfzehn Punkte statt einem."
   },
   "groupTitles": {
     "betting": "Einsätze & Handregeln",
@@ -558,7 +612,8 @@
     "action-rules": "Spezial-Aktionsregeln",
     "trump-trick": "Trumpf & Stichspiel",
     "scoring": "Wertung & Boni",
-    "table-rules": "Tischregeln"
+    "table-rules": "Tischregeln",
+    "match-rules": "Matchregeln"
   },
   "groupSubtitles": {
     "betting": "Setzlimits, Handwertungen und Tischoptionen einstellen.",
@@ -567,7 +622,8 @@
     "action-rules": "Party-Regeln, Ziehkarten-Stapeln und Rangumkehr aktivieren.",
     "trump-trick": "Trumpfwahl, Farbzwang und Kartenfolge festlegen.",
     "scoring": "Rundenlimits, Strafen und Multiplikatoren anpassen.",
-    "table-rules": "Zusätzliche Hausregeln für dieses Spiel."
+    "table-rules": "Zusätzliche Hausregeln für dieses Spiel.",
+    "match-rules": "Wie das Match endet und wie die Runden zusammenzählen."
   },
   "shortLabels": {
     "deucesWild": "Zweien (2er)",
@@ -965,6 +1021,10 @@
     "Demon Pile": "Dämonenstapel",
     "Times Through the List": "Durchgänge durch die Liste",
     "How often the whole list of Deals is played.": "Wie oft die ganze Liste der Runden gespielt wird.",
-    "Number of Deals in a Match.": "Anzahl der Runden in einem Match."
+    "Number of Deals in a Match.": "Anzahl der Runden in einem Match.",
+    "How often everybody deals before the Match ends.": "Wie oft jeder gibt, bevor das Match endet.",
+    "Cards each Player starts with. 0 deals the usual number.": "Karten, mit denen jeder beginnt. 0 gibt die übliche Zahl aus.",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "Alle vier Karten eines Werts verlassen das Spiel, sobald eine Hand sie hält.",
+    "The most cards one play may put face down.": "Die meisten Karten, die man auf einmal verdeckt ablegen darf."
   }
 }

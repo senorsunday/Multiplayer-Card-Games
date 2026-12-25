@@ -19,7 +19,10 @@ class GameSpec(
     /** Width of the grid the hand lies in, for games whose cards keep their places; null shows a fan. */
     val handColumns: Int? = null,
     val create: (GameSetup) -> TableGame
-)
+) {
+    internal fun withMatchRules(rules: List<HouseRuleSpec>): GameSpec =
+        if (rules.isEmpty()) this else GameSpec(packs, deck, houseRules + rules, keeps, drops, chips, handColumns, create)
+}
 
 /** Presets that play their own [TableGame], keyed by preset id. */
 object GameRegistry {
@@ -64,7 +67,7 @@ object GameRegistry {
             putAll(noddyGames)
             putAll(partyRoleGames)
             putAll(crossTableGames)
-        }
+        }.mapValues { (id, spec) -> spec.withMatchRules(MatchRules.specsFor(id)) }
     }
 
     fun spec(presetId: String): GameSpec? = specs[presetId]

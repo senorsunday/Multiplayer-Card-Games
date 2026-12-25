@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "お手つきにペナルティがないため、山札を見るより叩き続ける方が有利になります。",
     "noLimitBetting": "ノーリミットでは1回のオールインで勝負が決まることがあり、チップの多いプレイヤーや大胆なプレイヤーが有利になります。",
     "wildCards": "ワイルドカードで強い役や簡単なメルドが出やすくなり、運の要素が増えてディールが早く終わります。",
-    "duplicateLayoutCards": "七並べは各スートに同じランクのカードを1枚しか並べられないため、2組目のデッキを使うと出せない重複カードが残ります。デッキは1組にしてください。"
+    "duplicateLayoutCards": "七並べは各スートに同じランクのカードを1枚しか並べられないため、2組目のデッキを使うと出せない重複カードが残ります。デッキは1組にしてください。",
+    "goldenDeal": "ゴールデンディールは2倍なので、運のいい1回の手札で数ディール分のリードがひっくり返ることがあります。",
+    "catchUp": "最下位は毎ディール助けられるため差が縮まり、長いマッチを丁寧に戦う価値が下がります。",
+    "shortMatch": "4ディールだけでは運の偏りがならされず、腕前より手札の良さで決まりやすくなります。"
   },
   "transformations": {
     "defaultNote": "ハウスルール変則が有効"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s。次は %2$s の番。",
     "matchVictoryFormat": "マッチ勝利: %1$s (%2$d %3$s)！",
     "matchVictorySkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — スカンク (2×)！",
-    "matchVictoryDoubleSkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — ダブルスカンク (4×)！"
+    "matchVictoryDoubleSkunkFormat": "マッチ勝利: %1$s (%2$d %3$s) — ダブルスカンク (4×)！",
+    "goldenDealStarts": "ゴールデンディール：すべて2倍になります。",
+    "goldenDealScored": "ゴールデンディール：このディールの点が2倍になりました。",
+    "catchUpGainFormat": "追い上げ：%1$sに%2$d点を追加。",
+    "catchUpReliefFormat": "追い上げ：%1$sの失点を%2$d点軽減。",
+    "dealLimitFormat": "ディール #%2$d 終了時に首位の%1$sがマッチに勝利。",
+    "mercyRuleFormat": "%1$sにはもう追いつけません。ディール #%2$d でマッチに勝利。"
   },
   "events": {
     "pileWonTitle": "山を獲得！",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "31を宣言",
     "claimWasFalse": "%1$sはブラフ：%2$sはなかった",
     "claimWasTrue": "%1$sは本当だった：%2$sがあった",
+    "setCancelled": "%1$sは誰の得点にもならない",
     "claimWrong": "%1$sが%2$sを間違えて置いた",
     "claimsCards": "%1$sが%2$s枚を%3$sとして出した",
     "claimsChow": "%1$sが%2$sをチー",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "誰も倒せず：%1$sがリード",
     "leadsOrFollows": "%1$sの番 · 残り%2$s人",
     "leaveTurned": "%1$sを残す",
+    "leftWithOddCard": "%1$sに半端な札 %2$s が残った",
     "leftWithJoker": "%1$sに半端な札が残った",
     "letItGo": "見送る",
     "lettersNote": "文字：%1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$sはブラフだった",
     "wedding": "結婚",
     "wellington": "ウェリントン",
+    "geier": "ガイアー",
     "wenz": "ヴェンツ",
     "whist": "ホイスト",
     "whistStatus": "%1$sの番 · コントラクト：%2$s",

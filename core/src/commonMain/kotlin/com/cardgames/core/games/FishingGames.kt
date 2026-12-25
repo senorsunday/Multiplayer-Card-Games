@@ -343,7 +343,7 @@ class TotitGame(s: GameSetup) : TableGame(s) {
         for (x in 0 until n) points[x] = won[x].groupBy { it.suit to it.rank }.values.sumOf { it.size / 2 }
         over = true
         // Everyone deals once; a tie for the lead is played off.
-        if (s.dealNumber >= n) {
+        if (s.dealNumber >= n * rule("roundsPerMatch", 1)) {
             val total = (0 until n).map { s.scores[it] + points[it] }
             champion = total.indices.filter { total[it] == total.max() }.singleOrNull()
         }
@@ -379,5 +379,5 @@ internal val fishingGames: Map<String, GameSpec> = mapOf(
         GameRules.pick("roundsPerMatch", 3, listOf(3, 4), "Rounds", "Rounds whose captured cards are added up."))) { CasinoGame(it, CasinoKind.YORUBA) },
     "casita-robada" to GameSpec(drops = setOf("initialHandSize", "initialTableSize"), houseRules = listOf(
         GameRules.flag("stealOpponentBundle", true, "Steal Bundles", "Match the top of a rival's bundle to take all of it."), GameRules.target(3, 1, 3, 5))) { BundleGame(it) },
-    "totit" to GameSpec(packs = { _, _ -> 2 }, drops = setOf("initialHandSize", "initialTableSize", "identicalPairScoringOnly", "deckCopies")) { TotitGame(it) }
+    "totit" to GameSpec(packs = { _, _ -> 2 }, drops = setOf("initialHandSize", "initialTableSize", "identicalPairScoringOnly", "deckCopies"), houseRules = listOf(GameRules.pick("roundsPerMatch", 1, listOf(1, 2, 3), "Rounds", "How often everybody deals before the Match ends."))) { TotitGame(it) }
 )

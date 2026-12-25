@@ -273,7 +273,34 @@
     "minimumTotal": "비딩 합계 하한",
     "highBidsDouble": "높은 비딩 두 배",
     "oteaEnabled": "오테아",
-    "lowScoreDouble": "낮은 점수는 두 배"
+    "lowScoreDouble": "낮은 점수는 두 배",
+    "dealLimit": "딜 제한",
+    "goldenDeal": "골든 딜",
+    "catchUp": "따라잡기 보너스",
+    "mercyRule": "자비 규칙",
+    "mysteryOddCard": "비밀의 짝 없는 카드",
+    "missPassesLeft": "틀리면 왼쪽으로",
+    "misplacedClaimVoid": "위치가 틀리면 무효",
+    "tribute": "조공",
+    "finalLevel": "최종 레벨",
+    "dumpPenalties": "강제 버리기",
+    "openKitty": "공개 키티",
+    "contractsEach": "1인당 계약 수",
+    "equalMultipliers": "동일 배수 계약",
+    "geierAllowed": "가이어",
+    "withoutNines": "9 제외",
+    "secondTenWins": "두 번째 10이 이김",
+    "piglets": "새끼 돼지",
+    "petiteAllowed": "프티트",
+    "handfulBonus": "으뜸패 공개",
+    "trischakenAllowed": "트리샤켄",
+    "propAndCop": "제안과 수락",
+    "jinkAllowed": "징크",
+    "blindPlay": "안 보고 내기",
+    "pickerLeads": "가져간 사람이 리드",
+    "playWithTrumps": "으뜸패",
+    "finalTurns": "마지막 차례",
+    "acesFifteen": "에이스 15점"
   },
   "descriptions": {
     "trumpMode": "매 딜마다 으뜸패 무늬를 정하는 방식입니다.",
@@ -549,7 +576,34 @@
     "minimumTotal": "네 명의 비딩 합이 이보다 적으면 카드를 다시 나눕니다.",
     "highBidsDouble": "7 이상의 비딩은 성공과 실패 모두 두 배입니다.",
     "oteaEnabled": "으뜸패를 뒤집기 전에 딜러의 상대가 카드를 보일 수 있고, 무늬가 맞으면 뒤집힌 카드와 바꿉니다.",
-    "lowScoreDouble": "패자의 점수가 한 사람당 10점보다 적으면 승자가 2점을 얻습니다."
+    "lowScoreDouble": "패자의 점수가 한 사람당 10점보다 적으면 승자가 2점을 얻습니다.",
+    "dealLimit": "늦어도 이만큼의 딜 뒤에는 매치가 끝나고 선두가 이깁니다. 공동 선두면 한 딜을 더 합니다. 0이면 제한이 없습니다.",
+    "goldenDeal": "세 번째 또는 다섯 번째 딜마다 점수가 두 배입니다. 0이면 사용하지 않습니다.",
+    "catchUp": "딜을 시작할 때 꼴찌인 사람은 점수를 1.5배로 얻거나 벌점을 절반만 받습니다.",
+    "mercyRule": "선두가 다른 모두를 이만큼 앞서도 매치가 끝납니다. 매치 목표에 대한 백분율입니다. 0이면 사용하지 않습니다.",
+    "mysteryOddCard": "조커 두 장을 빼고 숨겨진 카드 한 장도 제거해, 어떤 카드가 남을지 아무도 모릅니다.",
+    "missPassesLeft": "잘못 물으면 순서상 다음 사람이 묻습니다. 끄면 질문받은 사람이 차례를 가져갑니다.",
+    "misplacedClaimVoid": "편이 세트를 모두 가졌지만 누가 들었는지 틀리면 아무도 얻지 못합니다. 끄면 상대 편이 얻습니다.",
+    "tribute": "지난 딜의 꼴찌가 1등에게 가장 좋은 카드를 주고 낮은 카드를 돌려받습니다.",
+    "finalLevel": "매치에서 이기려면 넘어야 하는 레벨입니다. 14는 에이스입니다.",
+    "dumpPenalties": "벌점 카드를 버릴 수 있으면 바로 버려야 합니다.",
+    "openKitty": "계약을 고르기 전에 모두가 키티를 봅니다. 끄면 가져갈 때까지 가려 둡니다.",
+    "contractsEach": "매치가 끝나기 전에 딜러마다 고르는 계약의 수입니다.",
+    "equalMultipliers": "모든 계약을 목록 순위로 곱하지 않고 한 배로 계산합니다.",
+    "geierAllowed": "오버 네 장만 으뜸패인 솔로 '가이어'를 추가합니다. 벤츠와 같은 등급입니다.",
+    "withoutNines": "9를 모두 빼고 각자 열 장으로 합니다.",
+    "secondTenWins": "하트 10 두 장이 한 트릭에 나오면 나중 카드가 이깁니다.",
+    "piglets": "다이아몬드 에이스 두 장을 모두 받은 사람은 가장 높은 으뜸패 두 장을 가집니다.",
+    "petiteAllowed": "가장 낮은 계약을 부를 수 있습니다. 끄면 가르드부터 시작합니다.",
+    "handfulBonus": "으뜸패가 많은 사람은 공개하고 보너스를 받을 수 있습니다.",
+    "trischakenAllowed": "첫 번째 사람이 트리샤켄을 고를 수 있습니다. 각자 혼자 겨루며 점수를 피합니다.",
+    "propAndCop": "두 사람이 힘을 합쳐 여덟 트릭을 노릴 수 있습니다. 끄면 모든 선언을 혼자 합니다.",
+    "jinkAllowed": "처음 세 트릭을 이기면 다섯 트릭 모두에 도전해 더 따거나 판돈을 잃을 수 있습니다. 끄면 세 트릭으로 바로 판돈을 가져갑니다.",
+    "blindPlay": "전반에는 손패 대신 더미 맨 위 카드를 뒤집어 낼 수 있습니다.",
+    "pickerLeads": "트릭을 가져간 사람이 다음 트릭을 시작합니다. 끄면 그다음 사람이 시작합니다.",
+    "playWithTrumps": "마지막으로 나눈 카드가 으뜸패를 정합니다. 끄면 항상 리드된 무늬의 가장 높은 카드가 이깁니다.",
+    "finalTurns": "누군가 나가면 나머지도 한 번씩 더 합니다. 끄면 딜이 바로 끝납니다.",
+    "acesFifteen": "손에 남은 에이스는 1점이 아니라 15점의 벌점입니다."
   },
   "groupTitles": {
     "betting": "베팅 및 족보 규칙",
@@ -558,7 +612,8 @@
     "action-rules": "특수 액션 규칙",
     "trump-trick": "으뜸패 및 트릭",
     "scoring": "득점 및 보너스",
-    "table-rules": "테이블 규칙"
+    "table-rules": "테이블 규칙",
+    "match-rules": "매치 규칙"
   },
   "groupSubtitles": {
     "betting": "베팅 한도, 족보 방식 및 테이블 옵션을 설정합니다.",
@@ -567,7 +622,8 @@
     "action-rules": "벌칙 누적, 손패 교환, 혁명 등 파티 규칙을 켭니다.",
     "trump-trick": "으뜸패 결정, 무늬 따르기, 서열을 조정합니다.",
     "scoring": "목표 점수, 벌점, 배수를 맞춤 설정합니다.",
-    "table-rules": "이 게임의 추가 하우스 룰입니다."
+    "table-rules": "이 게임의 추가 하우스 룰입니다.",
+    "match-rules": "매치가 끝나는 방식과 딜 점수를 합산하는 방식입니다."
   },
   "shortLabels": {
     "deucesWild": "2 와일드",
@@ -965,6 +1021,10 @@
     "Demon Pile": "데몬 더미",
     "Times Through the List": "목록 반복 횟수",
     "How often the whole list of Deals is played.": "딜 목록 전체를 몇 번 플레이할지 정합니다.",
-    "Number of Deals in a Match.": "매치의 딜 수입니다."
+    "Number of Deals in a Match.": "매치의 딜 수입니다.",
+    "How often everybody deals before the Match ends.": "매치가 끝날 때까지 각자 몇 번씩 딜하는지 정합니다.",
+    "Cards each Player starts with. 0 deals the usual number.": "각자 시작할 때 받는 카드 수입니다. 0이면 평소 수만큼 나눕니다.",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "한 사람이 같은 숫자 네 장을 모으면 바로 게임에서 빠집니다.",
+    "The most cards one play may put face down.": "한 번에 엎어 놓을 수 있는 최대 카드 수입니다."
   }
 }

@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "Wrong slaps cost nothing, so slapping constantly beats watching the pile.",
     "noLimitBetting": "No Limit lets one all-in bet decide the match, which favours big stacks and bold players.",
     "wildCards": "Wild cards make big hands and easy melds common, so luck counts for more and deals end sooner.",
-    "duplicateLayoutCards": "Sevens lays out one card of each rank per suit, so a second deck leaves duplicate cards that can never be played. Use a single deck."
+    "duplicateLayoutCards": "Sevens lays out one card of each rank per suit, so a second deck leaves duplicate cards that can never be played. Use a single deck.",
+    "goldenDeal": "Golden Deals count double, so one lucky hand can overturn a lead built over several Deals.",
+    "catchUp": "The last player gets help every Deal, so leads shrink and careful play over a long Match counts for less.",
+    "shortMatch": "With only four Deals there is little time for luck to even out, so good cards decide more than skill."
   },
   "transformations": {
     "defaultNote": "House-rule variant active"
@@ -675,6 +678,12 @@
     "contractSelectedFormat": "Deal #%1$d contract selected: %2$s",
     "reboughtChipsFormat": "%1$s rebought %2$d Play-Chips",
     "sandbagPenaltyFormat": "Sandbag Penalty! %1$s hit 10 bags (-100 pts)!",
+    "goldenDealStarts": "Golden Deal: everything counts double.",
+    "goldenDealScored": "Golden Deal: the points of this Deal are doubled.",
+    "catchUpGainFormat": "Catch-up: %1$s scores %2$d extra.",
+    "catchUpReliefFormat": "Catch-up: %1$s takes %2$d less.",
+    "dealLimitFormat": "%1$s leads after Deal #%2$d and wins the Match.",
+    "mercyRuleFormat": "%1$s is too far ahead to catch and wins the Match after Deal #%2$d.",
     "bustedOutFormat": "%1$s busted out (eliminated)!",
     "heartsPassSelectedFormat": "%1$s selected 3 cards to pass (%2$s)",
     "heartsPassesExchangedFormat": "All Hearts passes exchanged (%1$s)! %2$s leads 2♣.",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "Claim 31",
     "claimWasFalse": "%1$s bluffed: %2$s is not there",
     "claimWasTrue": "%1$s told the truth: %2$s is there",
+    "setCancelled": "%1$s counts for nobody",
     "claimWrong": "%1$s places %2$s wrongly",
     "claimsCards": "%1$s plays %2$s cards as %3$s",
     "claimsChow": "%1$s claims %2$s for a chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Nobody beat it: %1$s leads",
     "leadsOrFollows": "%1$s to play · %2$s players left",
     "leaveTurned": "Leave %1$s",
+    "leftWithOddCard": "%1$s is left with the odd card, %2$s",
     "leftWithJoker": "%1$s is left with the odd card",
     "letItGo": "Let it go",
     "lettersNote": "Letters: %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s was only bluffing",
     "wedding": "Wedding",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "%1$s to play · Contract: %2$s",

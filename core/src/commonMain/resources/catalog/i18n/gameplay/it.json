@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "I colpi sbagliati non costano nulla, quindi colpire di continuo batte osservare il mazzo.",
     "noLimitBetting": "Con No Limit un solo all-in può decidere la partita, favorendo chi ha più fiches e i giocatori audaci.",
     "wildCards": "Le carte jolly rendono comuni le mani forti e le combinazioni facili: la fortuna conta di più e le mani finiscono prima.",
-    "duplicateLayoutCards": "In Sevens ogni seme ospita una sola carta per valore, quindi un secondo mazzo lascia doppioni che non si possono mai giocare. Usa un solo mazzo."
+    "duplicateLayoutCards": "In Sevens ogni seme ospita una sola carta per valore, quindi un secondo mazzo lascia doppioni che non si possono mai giocare. Usa un solo mazzo.",
+    "goldenDeal": "Le mani dorate valgono doppio: una sola mano fortunata può ribaltare un vantaggio costruito in più mani.",
+    "catchUp": "L'ultimo riceve un aiuto a ogni mano: i vantaggi si riducono e giocare con cura per tutta la partita conta meno.",
+    "shortMatch": "Con sole quattro mani la fortuna non fa in tempo a compensarsi: le buone carte contano più dell'abilità."
   },
   "transformations": {
     "defaultNote": "Variante regole personalizzate attiva"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s. Tocca a %2$s.",
     "matchVictoryFormat": "Vittoria partita: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Vittoria partita: %1$s (%2$d %3$s) — Skunk (2×)!",
-    "matchVictoryDoubleSkunkFormat": "Vittoria partita: %1$s (%2$d %3$s) — Doppio Skunk (4×)!"
+    "matchVictoryDoubleSkunkFormat": "Vittoria partita: %1$s (%2$d %3$s) — Doppio Skunk (4×)!",
+    "goldenDealStarts": "Mano d'oro: tutto vale il doppio.",
+    "goldenDealScored": "Mano d'oro: i punti di questa mano raddoppiano.",
+    "catchUpGainFormat": "Rimonta: %1$s segna %2$d in più.",
+    "catchUpReliefFormat": "Rimonta: %1$s prende %2$d in meno.",
+    "dealLimitFormat": "%1$s è in testa dopo la mano #%2$d e vince la partita.",
+    "mercyRuleFormat": "%1$s è ormai irraggiungibile e vince la partita dopo la mano #%2$d."
   },
   "events": {
     "pileWonTitle": "Mazzo vinto!",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "Dichiara 31",
     "claimWasFalse": "%1$s bluffava: %2$s non c'è",
     "claimWasTrue": "%1$s diceva il vero: %2$s c'è",
+    "setCancelled": "%1$s non conta per nessuno",
     "claimWrong": "%1$s mette %2$s al posto sbagliato",
     "claimsCards": "%1$s gioca %2$s carte come %3$s",
     "claimsChow": "%1$s prende %2$s per un chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Nessuno l'ha battuto: apre %1$s",
     "leadsOrFollows": "Tocca a %1$s · %2$s giocatori rimasti",
     "leaveTurned": "Lascia %1$s",
+    "leftWithOddCard": "%1$s resta con la carta spaiata, %2$s",
     "leftWithJoker": "%1$s resta con la carta spaiata",
     "letItGo": "Lascia andare",
     "lettersNote": "Lettere: %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s stava solo bluffando",
     "wedding": "Matrimonio",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "Tocca a %1$s · Contratto: %2$s",

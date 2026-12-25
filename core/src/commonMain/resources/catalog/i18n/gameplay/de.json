@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "Falsches Schlagen kostet nichts, ständiges Schlagen schlägt aufmerksames Beobachten.",
     "noLimitBetting": "Bei No Limit kann ein einziger All-in die Partie entscheiden; große Stacks und mutige Spieler sind im Vorteil.",
     "wildCards": "Joker und Wildkarten machen starke Blätter und leichte Meldungen häufig, Glück zählt mehr und Runden enden früher.",
-    "duplicateLayoutCards": "Bei Sevens liegt pro Farbe jeder Rang nur einmal aus, ein zweites Deck lässt also doppelte Karten zurück, die nie gespielt werden können. Nutze ein einzelnes Deck."
+    "duplicateLayoutCards": "Bei Sevens liegt pro Farbe jeder Rang nur einmal aus, ein zweites Deck lässt also doppelte Karten zurück, die nie gespielt werden können. Nutze ein einzelnes Deck.",
+    "goldenDeal": "Goldene Runden zählen doppelt, ein einziges Glücksblatt kann also einen Vorsprung aus mehreren Runden kippen.",
+    "catchUp": "Der Letzte bekommt in jeder Runde Hilfe: Vorsprünge schrumpfen und sorgfältiges Spiel über eine lange Partie zählt weniger.",
+    "shortMatch": "In nur vier Runden gleicht sich Glück kaum aus, gute Karten entscheiden also mehr als Können."
   },
   "transformations": {
     "defaultNote": "Hausregel-Variante aktiv"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s. %2$s ist dran.",
     "matchVictoryFormat": "Matchsieg: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Skunk (2×)!",
-    "matchVictoryDoubleSkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Doppel-Skunk (4×)!"
+    "matchVictoryDoubleSkunkFormat": "Matchsieg: %1$s (%2$d %3$s) — Doppel-Skunk (4×)!",
+    "goldenDealStarts": "Goldene Runde: Alles zählt doppelt.",
+    "goldenDealScored": "Goldene Runde: Die Punkte dieser Runde werden verdoppelt.",
+    "catchUpGainFormat": "Aufholbonus: %1$s bekommt %2$d zusätzlich.",
+    "catchUpReliefFormat": "Aufholbonus: %1$s bekommt %2$d weniger angeschrieben.",
+    "dealLimitFormat": "%1$s führt nach Runde #%2$d und gewinnt das Match.",
+    "mercyRuleFormat": "%1$s ist nicht mehr einzuholen und gewinnt das Match nach Runde #%2$d."
   },
   "events": {
     "pileWonTitle": "Stapel gewonnen!",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "31 ansagen",
     "claimWasFalse": "%1$s hat geblufft: %2$s ist nicht da",
     "claimWasTrue": "%1$s hat recht: %2$s ist da",
+    "setCancelled": "%1$s zählt für niemanden",
     "claimWrong": "%1$s ordnet %2$s falsch zu",
     "claimsCards": "%1$s legt %2$s Karten als %3$s",
     "claimsChow": "%1$s nimmt %2$s für einen Chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Niemand hat gestochen: %1$s spielt aus",
     "leadsOrFollows": "%1$s spielt · Noch %2$s Spieler",
     "leaveTurned": "%1$s liegen lassen",
+    "leftWithOddCard": "%1$s bleibt auf der einzelnen Karte %2$s sitzen",
     "leftWithJoker": "%1$s bleibt auf der Einzelkarte sitzen",
     "letItGo": "Durchgehen lassen",
     "lettersNote": "Buchstaben: %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s hat nur geblufft",
     "wedding": "Hochzeit",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "%1$s spielt · Kontrakt: %2$s",

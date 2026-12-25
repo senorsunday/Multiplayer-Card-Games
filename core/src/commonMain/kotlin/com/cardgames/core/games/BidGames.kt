@@ -818,8 +818,9 @@ class ShengJiGame(s: GameSetup) : TrickGame(s) {
         val side: Int
         if (taken < 80) { side = home; up = if (taken == 0) 3 else if (taken < 40) 2 else 1 } else { side = 1 - home; up = (taken - 80) / 40 }
         // The game is won by climbing past the Ace.
-        if (levels[side] + up > 14) champion = side
-        levels[side] = minOf(levels[side] + up, 14)
+        val end = rule("finalLevel", 14)
+        if (levels[side] + up > end) champion = side
+        levels[side] = minOf(levels[side] + up, end)
         for (x in teams[side]) points[x] = up
         log("levelsUp", teams[side].map { SeatRef(it) }, up, taken)
     }
@@ -870,7 +871,7 @@ internal val bidGames: Map<String, GameSpec> = mapOf(
         GameRules.pick("poolSize", 10, listOf(10, 20, 30), "Pool Size", "Pool points every Player has to fill before the Match ends."),
         GameRules.flag("stalingrad", true, "Stalingrad", "Six Spades has to be whisted by both defenders."),
         GameRules.flag("risingAllPass", true, "Rising All-Pass", "All-pass Deals in a row cost two, then three points a trick."))) { PreferansGame(it) },
-    "sheng-ji" to GameSpec(packs = { _, _ -> 2 }, drops = oldTricks) { ShengJiGame(it) }
+    "sheng-ji" to GameSpec(packs = { _, _ -> 2 }, drops = oldTricks, houseRules = listOf(GameRules.pick("finalLevel", 14, listOf(8, 10, 14), "Final Level", "The level a side has to beat to win the Match. 14 stands for the Ace."))) { ShengJiGame(it) }
 )
 
 /** The 53-card pack: one Joker is left out. */

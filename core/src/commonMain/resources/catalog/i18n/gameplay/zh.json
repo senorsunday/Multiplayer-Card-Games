@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "拍错没有惩罚，一直拍比盯着牌堆更有利。",
     "noLimitBetting": "无限注时一次全下就可能决定整场比赛，筹码多和胆子大的玩家更占优势。",
     "wildCards": "百搭牌让大牌型和简单组合变得常见，运气占比更大，牌局结束得更快。",
-    "duplicateLayoutCards": "排七每种花色的每个点数只能摆一张，加第二副牌会留下永远出不了的重复牌。请只用一副牌。"
+    "duplicateLayoutCards": "排七每种花色的每个点数只能摆一张，加第二副牌会留下永远出不了的重复牌。请只用一副牌。",
+    "goldenDeal": "黄金局得分翻倍，一手好牌就可能推翻几局积累的领先。",
+    "catchUp": "最后一名每局都有加成，领先优势会缩小，长局中稳扎稳打的价值降低。",
+    "shortMatch": "只打四局，运气来不及拉平，好牌比牌技更能决定胜负。"
   },
   "transformations": {
     "defaultNote": "已启用自定义房规变体"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s。轮到 %2$s。",
     "matchVictoryFormat": "整局胜利：%1$s（%2$d %3$s）！",
     "matchVictorySkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Skunk（2×）！",
-    "matchVictoryDoubleSkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Double-Skunk（4×）！"
+    "matchVictoryDoubleSkunkFormat": "整局胜利：%1$s（%2$d %3$s）— Double-Skunk（4×）！",
+    "goldenDealStarts": "黄金局：所有分数翻倍。",
+    "goldenDealScored": "黄金局：本局得分已翻倍。",
+    "catchUpGainFormat": "追赶加成：%1$s 多得 %2$d 分。",
+    "catchUpReliefFormat": "追赶加成：%1$s 少罚 %2$d 分。",
+    "dealLimitFormat": "第 #%2$d 局后 %1$s 领先，赢得比赛。",
+    "mercyRuleFormat": "%1$s 已无法追上，第 #%2$d 局后赢得比赛。"
   },
   "events": {
     "pileWonTitle": "赢得牌堆！",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "宣告31",
     "claimWasFalse": "%1$s虚张声势：没有%2$s",
     "claimWasTrue": "%1$s说的是真话：有%2$s",
+    "setCancelled": "%1$s不归任何人",
     "claimWrong": "%1$s把%2$s放错了",
     "claimsCards": "%1$s把%2$s张牌当作%3$s打出",
     "claimsChow": "%1$s吃%2$s",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "无人压过：%1$s领出",
     "leadsOrFollows": "轮到%1$s · 剩%2$s名玩家",
     "leaveTurned": "留下%1$s",
+    "leftWithOddCard": "%1$s手里剩下单张 %2$s",
     "leftWithJoker": "%1$s手里剩下单张",
     "letItGo": "放过",
     "lettersNote": "字母：%1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s只是虚张声势",
     "wedding": "婚礼",
     "wellington": "威灵顿",
+    "geier": "盖尔",
     "wenz": "Wenz",
     "whist": "惠斯特",
     "whistStatus": "轮到%1$s · 合约：%2$s",

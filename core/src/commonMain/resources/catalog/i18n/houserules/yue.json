@@ -273,7 +273,34 @@
     "minimumTotal": "叫牌最低合計",
     "highBidsDouble": "高叫牌雙倍",
     "oteaEnabled": "奧特亞",
-    "lowScoreDouble": "低分畀雙倍"
+    "lowScoreDouble": "低分畀雙倍",
+    "dealLimit": "局數上限",
+    "goldenDeal": "黃金局",
+    "catchUp": "追趕加分",
+    "mercyRule": "仁慈規則",
+    "mysteryOddCard": "神秘單張",
+    "missPassesLeft": "問錯輪到下家",
+    "misplacedClaimVoid": "講錯位置唔計分",
+    "tribute": "進貢",
+    "finalLevel": "最後級數",
+    "dumpPenalties": "強制甩牌",
+    "openKitty": "公開底牌",
+    "contractsEach": "每人合約數",
+    "equalMultipliers": "合約同倍",
+    "geierAllowed": "蓋爾",
+    "withoutNines": "唔用 9",
+    "secondTenWins": "第二張 10 食第一張",
+    "piglets": "豬仔",
+    "petiteAllowed": "細約",
+    "handfulBonus": "晒王牌",
+    "trischakenAllowed": "特里沙肯",
+    "propAndCop": "提議同應承",
+    "jinkAllowed": "加打",
+    "blindPlay": "盲打",
+    "pickerLeads": "執牌先出",
+    "playWithTrumps": "有王牌",
+    "finalTurns": "最後一輪",
+    "acesFifteen": "A 計 15 分"
   },
   "descriptions": {
     "trumpMode": "決定每一局點樣揀王牌花色。",
@@ -549,7 +576,34 @@
     "minimumTotal": "四個人叫牌合計少過呢個數就重新派牌。",
     "highBidsDouble": "叫七墩或以上時，得失都加倍。",
     "oteaEnabled": "翻王牌之前，派牌者嘅對手可以亮一張牌；估中花色就換走翻開嗰張。",
-    "lowScoreDouble": "如果有輸家平均每人唔夠10分，贏家得2分。"
+    "lowScoreDouble": "如果有輸家平均每人唔夠10分，贏家得2分。",
+    "dealLimit": "最多玩咁多局就完場，領先嗰個贏。第一名打和就加玩一局。0 即係冇上限。",
+    "goldenDeal": "每第三局或者第五局計雙倍。0 即係唔用。",
+    "catchUp": "開局嗰陣包尾嘅人攞多一半分，或者只係食一半罰分。",
+    "mercyRule": "領先嗰個拋離晒其他人咁多嘅時候都會完場，以比賽目標嘅百分比計。0 即係唔用。",
+    "mysteryOddCard": "兩隻鬼都唔用，再暗中抽走一張牌，冇人知邊張牌會冇得配對。",
+    "missPassesLeft": "問錯咗就由下一位問。閂咗：輪到畀人問嗰個。",
+    "misplacedClaimVoid": "成組牌都喺自己嗰邊但係講錯喺邊個手，就冇人攞分。閂咗：對面攞分。",
+    "tribute": "上一局包尾嗰個將最大嘅牌畀第一名，換返一張細牌。",
+    "finalLevel": "要打過呢一級先至贏到比賽。14 即係 A。",
+    "dumpPenalties": "甩得走罰分牌就要即刻甩。",
+    "openKitty": "揀合約之前個個都睇到底牌。閂咗：攞起之前都冚住。",
+    "contractsEach": "完場之前每個莊家揀幾多個合約。",
+    "equalMultipliers": "每個合約都計一倍，唔使乘佢喺表入面嘅位置。",
+    "geierAllowed": "加入「蓋爾」：淨係四張 Ober 做王牌嘅單打，級數同文茨一樣。",
+    "withoutNines": "抽走晒啲 9，每人十張牌。",
+    "secondTenWins": "兩張紅心 10 落喺同一墩，後出嗰張贏。",
+    "piglets": "派到兩張階磚 A 嘅人有齊最大嗰兩張王牌。",
+    "petiteAllowed": "可以叫最低嘅合約。閂咗：由 Garde 開始叫。",
+    "handfulBonus": "有好多王牌嘅玩家可以攤出嚟攞獎分。",
+    "trischakenAllowed": "頭家可以揀特里沙肯：各自為戰，盡量避開分數。",
+    "propAndCop": "兩個玩家可以夾手攞八墩。閂咗：每次叫牌都係一個人打。",
+    "jinkAllowed": "贏咗頭三墩之後可以搏埋全部五墩，贏多啲或者輸走個底池。閂咗：三墩即刻攞底池。",
+    "blindPlay": "前半場可以翻開牌疊頂嗰張，代替手上嘅牌。",
+    "pickerLeads": "執起一墩嘅人先出下一墩。閂咗：由佢下家先出。",
+    "playWithTrumps": "最後派嗰張牌決定王牌花色。閂咗：永遠係首出花色最大嗰張贏。",
+    "finalTurns": "有人出晒牌之後，其他人仲有一次機會。閂咗：即刻完局。",
+    "acesFifteen": "手上剩低嘅 A 罰十五分，唔係一分。"
   },
   "groupTitles": {
     "betting": "下注與牌型規則",
@@ -558,7 +612,8 @@
     "action-rules": "特別行動規則",
     "trump-trick": "王牌與食墩",
     "scoring": "計分與獎分",
-    "table-rules": "牌枱規則"
+    "table-rules": "牌枱規則",
+    "match-rules": "比賽規則"
   },
   "groupSubtitles": {
     "betting": "設定注碼上限、牌型大細同牌枱選項。",
@@ -567,7 +622,8 @@
     "action-rules": "開啟疊加罰抽、換牌同革命等刺激玩法。",
     "trump-trick": "調整王牌決定、跟花同牌力大小。",
     "scoring": "自訂目標分、罰分同加倍規則。",
-    "table-rules": "呢隻遊戲嘅額外自訂枱規。"
+    "table-rules": "呢隻遊戲嘅額外自訂枱規。",
+    "match-rules": "場比賽點樣完，每局分數點樣計埋。"
   },
   "shortLabels": {
     "deucesWild": "2仔百搭",
@@ -965,6 +1021,10 @@
     "Demon Pile": "魔鬼牌堆",
     "Times Through the List": "成套打幾多次",
     "How often the whole list of Deals is played.": "成套牌局打幾多次。",
-    "Number of Deals in a Match.": "一場比賽嘅局數。"
+    "Number of Deals in a Match.": "一場比賽嘅局數。",
+    "How often everybody deals before the Match ends.": "完場之前每人派幾多次牌。",
+    "Cards each Player starts with. 0 deals the usual number.": "每個玩家開局嘅牌數。0 即係派平時嘅張數。",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "同一點數嘅四張牌一齊喺一個人手上，就即刻離場。",
+    "The most cards one play may put face down.": "一次最多可以冚住出幾多張牌。"
   }
 }

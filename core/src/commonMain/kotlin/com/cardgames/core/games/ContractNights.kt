@@ -94,8 +94,8 @@ class SaladGame(s: GameSetup, private val medley: Boolean) : TrickGame(s) {
 
     private fun finish() {
         over = true
-        if (!medley) { if (s.dealNumber % 6 == 0) champion = (0 until n).minBy { s.scores[it] + points[it] } }
-        else if (s.dealNumber >= menu.size * n) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (!medley) { if (s.dealNumber >= 6 * rule("roundsPerMatch", 1)) champion = (0 until n).minBy { s.scores[it] + points[it] } }
+        else if (s.dealNumber >= rule("contractsEach", menu.size) * n) champion = (0 until n).maxBy { s.scores[it] + points[it] }
     }
 
     override fun carryOut() = if (!medley) "" else (0 until n).joinToString("|") { x -> (if (x == dealer) (spent[x] + (dish?.ordinal ?: 0)).let { if (it.size == menu.size) emptySet() else it } else spent[x]).joinToString(",") }
@@ -185,7 +185,7 @@ class CoiffeurGame(s: GameSetup) : TrickGame(s) {
     }
 
     override val phase get() = if (stage == "PLAY") GamePhase.PLAYING else GamePhase.BIDDING
-    private fun multiple(k: Kind) = k.ordinal + 1
+    private fun multiple(k: Kind) = if (rule("equalMultipliers", false)) 1 else k.ordinal + 1
 
     override fun options(seat: Int): List<Opt> = when (stage) {
         "CHOOSE" -> (if (asked < 4) listOf(Opt("PASS", Msg("pass"), strong = true)) else emptyList()) + left(seat % 2).map { Opt("PICK:${it.ordinal}", Msg("coiffeurPick", Msg("jass_${it.name}"), multiple(it))) }
@@ -266,7 +266,7 @@ class CoiffeurGame(s: GameSetup) : TrickGame(s) {
 private val nightDrops = setOf("dealerChoosesContract", "doublingEnabled", "contractCount")
 
 internal val nightGames: Map<String, GameSpec> = mapOf(
-    "canadian-salad" to GameSpec(drops = nightDrops) { SaladGame(it, medley = false) },
-    "custom-medley" to GameSpec(drops = nightDrops) { SaladGame(it, medley = true) },
-    "coiffeur-jass" to GameSpec(drops = nightDrops) { CoiffeurGame(it) }
+    "canadian-salad" to GameSpec(drops = nightDrops, houseRules = listOf(GameRules.pick("roundsPerMatch", 1, listOf(1, 2, 3), "Times Through the List", "How often the whole list of Deals is played."))) { SaladGame(it, medley = false) },
+    "custom-medley" to GameSpec(drops = nightDrops, houseRules = listOf(GameRules.pick("contractsEach", 7, listOf(3, 5, 7), "Contracts Each", "How many contracts every dealer picks before the Match ends."))) { SaladGame(it, medley = true) },
+    "coiffeur-jass" to GameSpec(drops = nightDrops, houseRules = listOf(GameRules.flag("equalMultipliers", false, "Equal Contracts", "Every contract counts once instead of being multiplied by its place on the list."))) { CoiffeurGame(it) }
 )

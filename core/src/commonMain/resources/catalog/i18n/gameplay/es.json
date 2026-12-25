@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "Los golpes equivocados no cuestan nada, así que golpear sin parar vence a vigilar el montón.",
     "noLimitBetting": "Sin límite, una sola apuesta con todo puede decidir la partida, lo que favorece a las pilas grandes y a los jugadores atrevidos.",
     "wildCards": "Los comodines hacen comunes las manos grandes y las combinaciones fáciles, así que la suerte pesa más y las manos terminan antes.",
-    "duplicateLayoutCards": "En Sevens cada palo tiene una sola carta de cada valor, así que un segundo mazo deja cartas duplicadas que nunca se pueden jugar. Usa un solo mazo."
+    "duplicateLayoutCards": "En Sevens cada palo tiene una sola carta de cada valor, así que un segundo mazo deja cartas duplicadas que nunca se pueden jugar. Usa un solo mazo.",
+    "goldenDeal": "Las rondas doradas valen el doble, así que una mano con suerte puede tumbar una ventaja de varias rondas.",
+    "catchUp": "El último recibe ayuda en cada ronda: las ventajas se reducen y jugar con cuidado toda la partida cuenta menos.",
+    "shortMatch": "Con solo cuatro rondas la suerte no llega a compensarse, así que las buenas cartas deciden más que la habilidad."
   },
   "transformations": {
     "defaultNote": "Variante de reglas caseras activa"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s. Turno de %2$s.",
     "matchVictoryFormat": "¡Victoria de partida: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Skunk (2×)!",
-    "matchVictoryDoubleSkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Doble Skunk (4×)!"
+    "matchVictoryDoubleSkunkFormat": "¡Victoria de partida: %1$s (%2$d %3$s) — Doble Skunk (4×)!",
+    "goldenDealStarts": "Mano de oro: todo vale el doble.",
+    "goldenDealScored": "Mano de oro: los puntos de esta mano se duplican.",
+    "catchUpGainFormat": "Remontada: %1$s suma %2$d más.",
+    "catchUpReliefFormat": "Remontada: %1$s recibe %2$d menos.",
+    "dealLimitFormat": "%1$s va en cabeza tras la mano #%2$d y gana la partida.",
+    "mercyRuleFormat": "%1$s ya es inalcanzable y gana la partida tras la mano #%2$d."
   },
   "events": {
     "pileWonTitle": "¡Montón ganado!",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "Cantar 31",
     "claimWasFalse": "%1$s mintió: %2$s no está",
     "claimWasTrue": "%1$s dijo la verdad: %2$s está",
+    "setCancelled": "%1$s no cuenta para nadie",
     "claimWrong": "%1$s ubica %2$s mal",
     "claimsCards": "%1$s juega %2$s cartas como %3$s",
     "claimsChow": "%1$s reclama %2$s para un chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Nadie lo superó: sale %1$s",
     "leadsOrFollows": "Juega %1$s · Quedan %2$s jugadores",
     "leaveTurned": "Dejar %1$s",
+    "leftWithOddCard": "%1$s se queda con la carta suelta, %2$s",
     "leftWithJoker": "%1$s se queda con la carta suelta",
     "letItGo": "Dejarlo pasar",
     "lettersNote": "Letras: %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s solo fingía",
     "wedding": "Boda",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "Juega %1$s · Contrato: %2$s",

@@ -267,6 +267,8 @@ object TextCodes {
         games: setAside setTied shipBecalmed shipSails showsRole slapsLast slapsWrong snapNow snapStatus starterIs
         games: stillChoosing swapUnseen sweepsBox tendido term_hundred term_lorum term_noJacks term_quads term_train
         games: threeSets tookEverything widowGrows widowIs winsSet
+        games: geier leftWithOddCard setCancelled
+        logs: goldenDealStarts goldenDealScored catchUpGainFormat catchUpReliefFormat dealLimitFormat mercyRuleFormat
     """
 
     private val messages: List<Pair<String, String>> by lazy {

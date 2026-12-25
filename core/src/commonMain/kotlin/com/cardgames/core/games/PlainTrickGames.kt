@@ -525,7 +525,7 @@ class SoloWhistGame(s: GameSetup) : TrickGame(s) {
         "BID" -> buildList {
             add(Opt("PASS", Msg("pass"), strong = true))
             if (seat != proposer) {
-                if (bid == 0) add(Opt("BID:1", Msg("propose")))
+                if (bid == 0 && rule("propAndCop", true)) add(Opt("BID:1", Msg("propose")))
                 if (bid == 1 && pal < 0) add(Opt("ACCEPT", Msg("acceptProposal")))
             }
             for (k in maxOf(2, bid + 1)..7) if (pal < 0 || k > 1) add(Opt("BID:$k", Msg(names[k])))
@@ -799,7 +799,7 @@ class IrishFiveGame(s: GameSetup, private val spoil: Boolean) : TrickGame(s) {
         for ((x, c) in cards) if (isTrump(c) && (bestTrump == null || power(c) > power(bestTrump!!.second))) bestTrump = x to c
         if (spoil) {
             if (jinking >= 0) { if (winner != jinking) { log("jinkFails", SeatRef(jinking)); over = true } else if (tricks[winner] == 5) wins(winner, true); return }
-            if (tricks[winner] == 3) { if (tricksPlayed == 3 && hands.any { it.isNotEmpty() }) stage = "JINK" else wins(winner, false); return }
+            if (tricks[winner] == 3) { if (tricksPlayed == 3 && hands.any { it.isNotEmpty() } && rule("jinkAllowed", true)) stage = "JINK" else wins(winner, false); return }
             if (hands.all { it.isEmpty() } || tricks.none { it + hands[0].size >= 3 }) { log("isSpoiled", pot); over = true }
             return
         }
@@ -892,14 +892,14 @@ internal val plainTrickGames: Map<String, GameSpec> = mapOf(
     "omi-sri-lanka" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(10, 5, 10, 0))) { OmiGame(it) },
     "mendikot" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(5, 3, 5, 7, 0), GameRules.pick("trumpChoice", "CUT", listOf("CUT", "CLOSED"), "Trump Choice", "Cut: the first card thrown on another suit makes trumps. Closed: a Player hides a trump card before play and others may ask for it."))) { MendikotGame(it) },
     "ecarte" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(5, 5, 10))) { EcarteGame(it) },
-    "whist-solo" to GameSpec(drops = staleTrickKeys) { SoloWhistGame(it) },
+    "whist-solo" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("propAndCop", true, "Proposal and Acceptance", "Two Players may join up to win eight tricks. Off: every call is played alone."))) { SoloWhistGame(it) },
     "napoleon-nap" to GameSpec(drops = staleTrickKeys, houseRules = listOf(
         GameRules.flag("misereBid", true, "Misère Bid", "A Player may bid to win no trick at all, ranked between three and four."),
         GameRules.flag("wellington", false, "Wellington and Blücher", "Nap can be outbid by staking double, then double again."),
         GameRules.flag("dealerMustBid", false, "Dealer Must Bid", "When everybody passes, the dealer has to bid."))) { NapGame(it, NapGame.Kind.NAP) },
     "peep-nap" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("misereBid", false, "Misère Bid", "A Player may bid to win no trick at all, ranked between three and four."))) { NapGame(it, NapGame.Kind.PEEP) },
     "sir-garnet" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("misereBid", false, "Misère Bid", "A Player may bid to win no trick at all, ranked between three and four."))) { NapGame(it, NapGame.Kind.GARNET) },
-    "spoil-five" to GameSpec(drops = staleTrickKeys) { IrishFiveGame(it, true) },
+    "spoil-five" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("jinkAllowed", true, "Jinking", "After winning the first three tricks a Player may go on for all five, winning extra or losing the pot. Off: three tricks take the pot at once."))) { IrishFiveGame(it, true) },
     "forty-five" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(45, 25, 45, 110), GameRules.pick("fortyFiveScoring", "TRICK", listOf("TRICK", "SIDE"), "Scoring", "Trick: 5 points a trick and 5 for the best trump. Side: 5 points for three or four tricks, 10 for all five."))) { IrishFiveGame(it, false) },
     "konkian-ghana-spar" to GameSpec(deck = { _, _ -> "stripped-36" }, drops = staleTrickKeys, houseRules = listOf(GameRules.target(10, 5, 10, 15), GameRules.flag("dryCards", true, "Dry Cards", "Showing a Six or Seven early and winning the last trick with it doubles its points."))) { SparGame(it) }
 )

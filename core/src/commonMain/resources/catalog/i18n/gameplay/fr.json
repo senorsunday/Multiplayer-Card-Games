@@ -639,7 +639,10 @@
     "noFalseSlapPenalty": "Une mauvaise tape ne coûte rien : taper sans arrêt bat le fait de surveiller la pile.",
     "noLimitBetting": "En No Limit, un seul tapis peut décider de la partie, ce qui favorise les gros tapis et les joueurs audacieux.",
     "wildCards": "Les cartes libres rendent courantes les grosses mains et les combinaisons faciles : la chance compte plus et les donnes finissent plus tôt.",
-    "duplicateLayoutCards": "Au Sept, chaque couleur ne reçoit qu'une carte de chaque rang : un second paquet laisse des doublons impossibles à jouer. Utilisez un seul paquet."
+    "duplicateLayoutCards": "Au Sept, chaque couleur ne reçoit qu'une carte de chaque rang : un second paquet laisse des doublons impossibles à jouer. Utilisez un seul paquet.",
+    "goldenDeal": "Les manches dorées comptent double : une seule main chanceuse peut renverser une avance bâtie sur plusieurs manches.",
+    "catchUp": "Le dernier reçoit une aide à chaque manche : les écarts se réduisent et la régularité compte moins.",
+    "shortMatch": "En quatre manches, la chance n'a guère le temps de s'équilibrer : les bonnes cartes comptent plus que le talent."
   },
   "transformations": {
     "defaultNote": "Variante de règles maison active"
@@ -767,7 +770,13 @@
     "goFishNextUpFormat": "%1$s. Au tour de %2$s.",
     "matchVictoryFormat": "Victoire du match : %1$s (%2$d %3$s) !",
     "matchVictorySkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Skunk (2×) !",
-    "matchVictoryDoubleSkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Double Skunk (4×) !"
+    "matchVictoryDoubleSkunkFormat": "Victoire du match : %1$s (%2$d %3$s) — Double Skunk (4×) !",
+    "goldenDealStarts": "Donne en or : tout compte double.",
+    "goldenDealScored": "Donne en or : les points de cette donne sont doublés.",
+    "catchUpGainFormat": "Rattrapage : %1$s marque %2$d de plus.",
+    "catchUpReliefFormat": "Rattrapage : %1$s prend %2$d de moins.",
+    "dealLimitFormat": "%1$s mène après la donne #%2$d et gagne le match.",
+    "mercyRuleFormat": "%1$s ne peut plus être rattrapé et gagne le match après la donne #%2$d."
   },
   "events": {
     "pileWonTitle": "Tas gagné !",
@@ -1097,6 +1106,7 @@
     "claimThirtyOne": "Annoncer 31",
     "claimWasFalse": "%1$s bluffait : %2$s n'y est pas",
     "claimWasTrue": "%1$s disait vrai : %2$s y est",
+    "setCancelled": "%1$s ne compte pour personne",
     "claimWrong": "%1$s place mal %2$s",
     "claimsCards": "%1$s joue %2$s cartes comme %3$s",
     "claimsChow": "%1$s prend %2$s pour un chow",
@@ -1645,6 +1655,7 @@
     "leadsAgain": "Personne n'a battu : %1$s entame",
     "leadsOrFollows": "À %1$s de jouer · %2$s joueurs restants",
     "leaveTurned": "Laisser %1$s",
+    "leftWithOddCard": "%1$s reste avec la carte seule, %2$s",
     "leftWithJoker": "%1$s reste avec la carte seule",
     "letItGo": "Laisser passer",
     "lettersNote": "Lettres : %1$s",
@@ -2494,6 +2505,7 @@
     "wasFake": "%1$s ne faisait que bluffer",
     "wedding": "Mariage",
     "wellington": "Wellington",
+    "geier": "Geier",
     "wenz": "Wenz",
     "whist": "Whist",
     "whistStatus": "À %1$s de jouer · Contrat : %2$s",

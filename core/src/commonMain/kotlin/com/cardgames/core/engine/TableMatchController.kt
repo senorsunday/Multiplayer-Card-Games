@@ -1258,6 +1258,7 @@ class TableMatchController(
             null, "NONE" -> logKey("dealStartedFormat", dealNumber, presetArg)
             else -> logKey("dealStartedTrumpFormat", dealNumber, presetArg, LogArg.Suit(trump))
         }
+        if (MatchRules.isGolden(ruleset, dealNumber)) logKey("goldenDealStarts")
         drainGameLog()
     }
 
@@ -3981,11 +3982,12 @@ class TableMatchController(
         } else {
             if (!usesPersistentBetting) {
                 dealStartScores = seats.associate { it.seatIndex to (cumulativeScores[it.seatIndex] ?: 0) }
-                for ((seat, delta) in rawDeltas) {
+                val scored = if (game != null) applyMatchRules(rawDeltas) else rawDeltas
+                for ((seat, delta) in scored) {
                     cumulativeScores[seat] = (cumulativeScores[seat] ?: 0) + delta
                 }
-            }
-            rawDeltas
+                scored
+            } else rawDeltas
         }
 
         val unitLabel = when {
@@ -4037,13 +4039,14 @@ class TableMatchController(
 
         val gameChampion = game?.champion
         if (matchVictory == null && gameChampion != null && matchChampionSeat == null) {
-            val side = game!!.teams?.indexOfFirst { gameChampion in it }?.takeIf { it >= 0 }
-            matchVictory = MatchVictoryRecord(
-                winnerSeatIndex = gameChampion,
-                winnerTeamName = side?.let { computePartnershipScores(CodedText.LOCALE)[it].first },
-                score = cumulativeScores[gameChampion] ?: 0,
-                unitKey = unitLabel
-            )
+            matchVictory = gameVictory(game!!, gameChampion, unitLabel)
+        }
+        if (matchVictory == null && matchChampionSeat == null && game != null) {
+            val g = game!!
+            MatchRules.ending(ruleset, dealNumber, seats.map { cumulativeScores[it.seatIndex] ?: 0 }, lowerIsBetter, target, g.teams)?.let { end ->
+                logKey(if (end.byMercy) "mercyRuleFormat" else "dealLimitFormat", LogArg.Seat(end.winner), dealNumber)
+                matchVictory = gameVictory(g, end.winner, unitLabel)
+            }
         }
 
         // Golf rounds are played over nine Deals ("holes"): the lowest cumulative score after the ninth wins the match.
@@ -4167,6 +4170,29 @@ class TableMatchController(
             )
         }
         eventLog += headlineLogEntry
+    }
+
+    /** The points of a finished [game] Deal after the house rules about the whole Match. */
+    private fun applyMatchRules(raw: Map<Int, Int>): Map<Int, Int> {
+        val points = seats.map { raw[it.seatIndex] ?: 0 }
+        val scored = MatchRules.settle(ruleset, dealNumber, seats.map { cumulativeScores[it.seatIndex] ?: 0 }, points, isLowerScoreBetter)
+        val golden = if (MatchRules.isGolden(ruleset, dealNumber)) 2 else 1
+        if (golden == 2 && points.any { it != 0 }) logKey("goldenDealScored")
+        for (seat in seats) {
+            val change = scored[seat.seatIndex] - points[seat.seatIndex] * golden
+            if (change != 0) logKey(if (change > 0) "catchUpGainFormat" else "catchUpReliefFormat", LogArg.Seat(seat.seatIndex), kotlin.math.abs(change))
+        }
+        return seats.associate { it.seatIndex to scored[it.seatIndex] }
+    }
+
+    private fun gameVictory(g: TableGame, winner: Int, unit: String): MatchVictoryRecord {
+        val side = g.teams?.indexOfFirst { winner in it }?.takeIf { it >= 0 }
+        return MatchVictoryRecord(
+            winnerSeatIndex = winner,
+            winnerTeamName = side?.let { computePartnershipScores(CodedText.LOCALE)[it].first },
+            score = cumulativeScores[winner] ?: 0,
+            unitKey = unit
+        )
     }
 
     /** Applies a finished [game] Deal to stacks or carries, and returns each Seat's change. */

@@ -490,7 +490,7 @@ class SkitgubbeGame(s: GameSetup) : TableGame(s) {
     override fun options(seat: Int): List<Opt> = buildList {
         val top = trick.lastOrNull()
         hands[seat].filter { !second || top == null || beats(it, top) }.forEach { add(Opt("PLAY:${it.id}", Msg("playCard", it), listOf(it), button = false)) }
-        if (!second && stock.size > 1) add(Opt("BLIND", Msg("playBlind")))
+        if (!second && stock.size > 1 && rule("blindPlay", true)) add(Opt("BLIND", Msg("playBlind")))
         if (second && top != null) add(Opt("TAKE", Msg("takeCard", top)))
     }
 
@@ -700,6 +700,6 @@ internal val sheddingGames: Map<String, GameSpec> = mapOf(
     "dhumbal-jhyap" to GameSpec(drops = setOf("mode"), houseRules = listOf(
         GameRules.pick("jhyapThreshold", 5, listOf(5, 7), "Call Limit", "The highest hand total you may call with."),
         GameRules.target(100, 50, 100, 200))) { LowCallGame(it, nepali = true) },
-    "skitgubbe" to GameSpec(drops = setOf("mode", "twoPhaseDuel")) { SkitgubbeGame(it) },
+    "skitgubbe" to GameSpec(drops = setOf("mode", "twoPhaseDuel"), houseRules = listOf(GameRules.flag("blindPlay", true, "Blind Plays", "In the first half a Player may turn up the top card of the stock instead of playing one from the hand."))) { SkitgubbeGame(it) },
     "swoop" to GameSpec(packs = { _, n -> (n + 1) / 2 + if (n < 3) 1 else 0 }, drops = setOf("mode", "deckCopies", "equalOrLowerPlay", "mysteryCardsCount"), houseRules = listOf(GameRules.target(500, 200, 300, 500))) { SwoopGame(it) }
 )

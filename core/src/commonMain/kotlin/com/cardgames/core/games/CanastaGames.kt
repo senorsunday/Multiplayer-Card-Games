@@ -362,7 +362,7 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
             for (x in seats) points[x] = k
             log("sideScores", seats.map { SeatRef(it) }, k)
         }
-        if (foot && s.dealNumber >= 4) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (foot && s.dealNumber >= rule("dealsPerMatch", 4)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
     }
 
     override val target: Int? get() = if (foot) null else rule("matchTarget", 5000)
@@ -405,7 +405,7 @@ internal val canastaGames: Map<String, GameSpec> = mapOf(
     "canasta" to canasta(CanastaKind.CLASSIC, { if (it > 4) 3 else 2 }, GameRules.flag("drawTwo", true, "Draw Two", "Draw two cards from the stock each turn. Off: one card with three or more Players."), GameRules.pick("canastasToGoOut", 1, listOf(1, 2), "Canastas To Go Out", "Finished canastas a side needs before anyone may go out."), GameRules.target(5000, 3000, 5000, 8500)),
     "samba-canasta" to canasta(CanastaKind.SAMBA, { 3 }, GameRules.target(10000, 5000, 10000)),
     "bolivia-canasta" to canasta(CanastaKind.BOLIVIA, { 3 }, GameRules.target(15000, 7500, 15000)),
-    "hand-and-foot" to canasta(CanastaKind.HAND_AND_FOOT, { it + 1 }),
+    "hand-and-foot" to canasta(CanastaKind.HAND_AND_FOOT, { it + 1 }, GameRules.pick("dealsPerMatch", 4, listOf(2, 4, 6), "Deals per Match", "Number of Deals in a Match.")),
     "buraco" to canasta(CanastaKind.BURACO, { 2 }, GameRules.target(3000, 1500, 2000, 3000)),
     "tranca-brazil" to GameSpec(packs = { _, _ -> 2 }, drops = canastaKeys, houseRules = listOf(GameRules.target(3000, 1500, 3000, 5000))) { CanastaGame(it, CanastaKind.TRANCA) },
     "biriba-greek" to canasta(CanastaKind.BIRIBA, { 2 }, GameRules.flag("koziBonusSuit", true, "Kozi Suit", "A run in the turned-up suit is worth double."), GameRules.flag("setsAllowed", true, "Sets Allowed", "Melds of one rank count. Off: runs only."), GameRules.pick("matchTarget", 3050, listOf(2050, 3050, 5050), "Match Target", "Total score that ends the Match. 0 plays on until you stop."))

@@ -75,7 +75,7 @@ class RollingStoneGame(s: GameSetup) : TrickGame(s) {
             hands[seat] += trick.map { it.second }
             lastTrick = trick.toList()
             trick.clear()
-            turn = seat
+            turn = if (rule("pickerLeads", true)) seat else nextSeat(seat)
             return
         }
         val c = opt.cards.single()
@@ -107,8 +107,7 @@ class LingerLongerGame(s: GameSetup) : TrickGame(s) {
         dealFrom(stock, n)
         // The dealer's last card shows trumps.
         val up = hands[dealer].last()
-        trumps = up.suit
-        log("trumpIs", SuitRef(up.suit))
+        if (rule("playWithTrumps", true)) { trumps = up.suit; log("trumpIs", SuitRef(up.suit)) } else log("noTrumpsThisTime")
         turn = nextSeat(dealer)
         size = n
     }
@@ -653,8 +652,8 @@ class BoorayGame(s: GameSetup) : TrickGame(s) {
 
 internal val smallTrickGames: Map<String, GameSpec> = mapOf(
     "cucumber-agurk" to GameSpec(drops = setOf("avoidLastTrick", "cardsPerSeat", "trumpMode", "mustFollowSuit"), houseRules = listOf(GameRules.pick("cucumberLimit", 21, listOf(21, 30), "Cucumber At", "Penalty points that cost a Player their Cucumber."))) { CucumberGame(it) },
-    "rolling-stone" to GameSpec(deck = { _, n -> if (n <= 4) com.cardgames.core.deck.DeckSystemIds.STRIPPED_32 else com.cardgames.core.deck.DeckSystemIds.FRENCH_52 }, drops = setOf("pickupTrickOnVoid", "trumpMode", "mustFollowSuit")) { RollingStoneGame(it) },
-    "linger-longer" to GameSpec(packs = { _, n -> if (n <= 6) 1 else 2 }, drops = setOf("winnerDrawsFromStock", "trumpMode", "mustFollowSuit")) { LingerLongerGame(it) },
+    "rolling-stone" to GameSpec(deck = { _, n -> if (n <= 4) com.cardgames.core.deck.DeckSystemIds.STRIPPED_32 else com.cardgames.core.deck.DeckSystemIds.FRENCH_52 }, drops = setOf("pickupTrickOnVoid", "trumpMode", "mustFollowSuit"), houseRules = listOf(GameRules.flag("pickerLeads", true, "Pick Up and Lead", "Whoever picks up a trick leads the next one. Off: the Player after them leads."))) { RollingStoneGame(it) },
+    "linger-longer" to GameSpec(packs = { _, n -> if (n <= 6) 1 else 2 }, drops = setOf("winnerDrawsFromStock", "trumpMode", "mustFollowSuit"), houseRules = listOf(GameRules.flag("playWithTrumps", true, "Trumps", "The last card dealt makes its suit trumps. Off: the highest card of the suit led always wins."))) { LingerLongerGame(it) },
     "mate-capellen" to GameSpec(drops = setOf("foreplacingEnabled", "followRankWhenVoid", "cardsPerSeat", "trumpMode", "mustFollowSuit"), houseRules = listOf(GameRules.flag("foreplacing", true, "Foreplacing", "Each Player may set one card aside before the first move for a higher score."))) { MateGame(it) },
     "calypso" to GameSpec(packs = { _, _ -> 4 }, drops = setOf("personalTrumpPerSeat", "trumpMode", "mustFollowSuit")) { CalypsoGame(it) },
     "reverse-hearts" to GameSpec(drops = setOf("reverseHeartsPositive", "trumpMode", "mustFollowSuit"), houseRules = listOf(

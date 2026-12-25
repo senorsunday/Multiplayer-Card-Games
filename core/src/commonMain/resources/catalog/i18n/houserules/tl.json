@@ -273,7 +273,34 @@
     "minimumTotal": "Pinakamababang Kabuuan ng Bid",
     "highBidsDouble": "Doble ang Matataas na Bid",
     "oteaEnabled": "Otea",
-    "lowScoreDouble": "Doble ang Bayad sa Mababang Puntos"
+    "lowScoreDouble": "Doble ang Bayad sa Mababang Puntos",
+    "dealLimit": "Limitasyon ng Deal",
+    "goldenDeal": "Gintong Deal",
+    "catchUp": "Bonus na Panghabol",
+    "mercyRule": "Patakaran ng Awa",
+    "mysteryOddCard": "Lihim na Barahang Walang Kapares",
+    "missPassesLeft": "Sa Kaliwa Kapag Mali",
+    "misplacedClaimVoid": "Walang Puntos sa Maling Kamay",
+    "tribute": "Buwis",
+    "finalLevel": "Huling Antas",
+    "dumpPenalties": "Sapilitang Tapon",
+    "openKitty": "Bukas na Kitty",
+    "contractsEach": "Kontrata Bawat Isa",
+    "equalMultipliers": "Pantay na Kontrata",
+    "geierAllowed": "Geier",
+    "withoutNines": "Walang Siyam",
+    "secondTenWins": "Talo ng Ikalawang Sampu ang Una",
+    "piglets": "Mga Biik",
+    "petiteAllowed": "Petite",
+    "handfulBonus": "Dakot ng Trumpo",
+    "trischakenAllowed": "Trischaken",
+    "propAndCop": "Alok at Pagtanggap",
+    "jinkAllowed": "Jinking",
+    "blindPlay": "Larong Bulag",
+    "pickerLeads": "Pulot at Lead",
+    "playWithTrumps": "Mga Trumpo",
+    "finalTurns": "Mga Huling Turno",
+    "acesFifteen": "Alas ay 15"
   },
   "descriptions": {
     "trumpMode": "Paano itinatakda ang trump suit sa bawat round.",
@@ -549,7 +576,34 @@
     "minimumTotal": "Kung mas mababa ang kabuuan ng apat na bid, magde-deal ulit.",
     "highBidsDouble": "Ang bid na pito pataas ay panalo o talo nang doble.",
     "oteaEnabled": "Bago ibuklat ang trumpo, maaaring magpakita ng baraha ang mga kalaban ng dealer; kung tama ang suit, ipapalit ito sa nabuklat.",
-    "lowScoreDouble": "May 2 ang nanalo kung ang isang talo ay kulang sa 10 puntos bawat manlalaro."
+    "lowScoreDouble": "May 2 ang nanalo kung ang isang talo ay kulang sa 10 puntos bawat manlalaro.",
+    "dealLimit": "Matatapos ang Laban pagkaraan ng ganito karaming Deal, at panalo ang nangunguna. Kapag tabla sa una, maglalaro ng isa pang Deal. Sa 0, walang limitasyon.",
+    "goldenDeal": "Doble ang bawat ikatlo o ikalimang Deal. 0 para patayin.",
+    "catchUp": "Ang huli sa simula ng Deal ay may dagdag na kalahati sa puntos, o kalahati lang ng parusa.",
+    "mercyRule": "Matatapos din ang Laban kapag ganito na kalayo ang lamang ng nangunguna sa lahat, bilang porsiyento ng target ng Laban. 0 para patayin.",
+    "mysteryOddCard": "Inaalis ang dalawang Joker at isang nakatagong baraha, kaya walang nakakaalam kung alin ang maiiwang mag-isa.",
+    "missPassesLeft": "Kapag mali ang hula, ang susunod na manlalaro ang magtatanong. Kapag patay: ang tinanong ang papalit.",
+    "misplacedClaimVoid": "Kung hawak ng panig ang buong set pero mali ang tinukoy na mga kamay, walang makakakuha nito. Kapag patay: sa kabilang panig ang puntos.",
+    "tribute": "Ibinibigay ng huli sa nakaraang Deal ang pinakamagandang baraha sa una at mababa ang isusukli.",
+    "finalLevel": "Ang antas na dapat malampasan ng panig para manalo sa Laban. 14 ang Alas.",
+    "dumpPenalties": "Ang puwedeng magtapon ng barahang may parusa ay dapat gawin ito agad.",
+    "openKitty": "Nakikita ng lahat ang kitty bago pumili ng kontrata. Kapag patay: nakatago ito hanggang kunin.",
+    "contractsEach": "Ilang kontrata ang pipiliin ng bawat dealer bago matapos ang Laban.",
+    "equalMultipliers": "Isang beses lang ang bilang ng bawat kontrata at hindi pinararami ayon sa puwesto sa listahan.",
+    "geierAllowed": "Idinadagdag ang Geier, solo na ang apat na Ober lang ang trumpo. Kapantay ito ng Wenz.",
+    "withoutNines": "Inaalis ang mga Siyam kaya tigsasampung baraha ang lahat.",
+    "secondTenWins": "Kapag sabay sa isang trick ang dalawang Sampu ng Puso, ang ikalawa ang panalo.",
+    "piglets": "Ang nabigyan ng dalawang Alas ng Diyamante ang may dalawang pinakamataas na trumpo.",
+    "petiteAllowed": "Puwede ang pinakamababang kontrata. Kapag patay: sa Garde nagsisimula ang tawad.",
+    "handfulBonus": "Ang may maraming trumpo ay puwedeng magpakita nito para sa bonus.",
+    "trischakenAllowed": "Puwedeng piliin ng unang kamay ang Trischaken, kung saan kanya-kanya ang laro at iniiwasan ang puntos.",
+    "propAndCop": "Puwedeng magsanib ang dalawang manlalaro para makakuha ng walong trick. Kapag patay: mag-isa ang bawat tawag.",
+    "jinkAllowed": "Matapos makuha ang unang tatlong trick, puwedeng ituloy sa lahat ng lima para sa dagdag na panalo o mawala ang pot. Kapag patay: tatlong trick ang agad na kukuha ng pot.",
+    "blindPlay": "Sa unang kalahati, puwedeng buksan ang ibabaw ng bunton sa halip na maglaro mula sa kamay.",
+    "pickerLeads": "Ang pumulot ng trick ang magsisimula ng susunod. Kapag patay: ang kasunod na manlalaro.",
+    "playWithTrumps": "Ang huling barahang ipinamigay ang nagtatakda ng trumpo. Kapag patay: laging panalo ang pinakamataas sa suit na inilabas.",
+    "finalTurns": "Kapag may lumabas na, may tig-isa pang turno ang iba. Kapag patay: tapos agad ang Deal.",
+    "acesFifteen": "Labinlimang puntos sa halip na isa ang Alas na naiwan sa kamay."
   },
   "groupTitles": {
     "betting": "Tayaan at Patakaran ng Kamay",
@@ -558,7 +612,8 @@
     "action-rules": "Espesyal na Action Rules",
     "trump-trick": "Trump at Trick Play",
     "scoring": "Pag-iskor at Mga Bonus",
-    "table-rules": "Mga Patakaran sa Mesa"
+    "table-rules": "Mga Patakaran sa Mesa",
+    "match-rules": "Mga Patakaran ng Laban"
   },
   "groupSubtitles": {
     "betting": "Itakda ang limitasyon ng taya, ranggo ng kamay, at opsyon ng mesa.",
@@ -567,7 +622,8 @@
     "action-rules": "I-on ang patong-patong na draw, palitan ng kamay, at revolution.",
     "trump-trick": "Kontrolin ang trump, pagsunod sa suit, at ayos ng baraha.",
     "scoring": "I-customize ang target na puntos, parusa, at bonus.",
-    "table-rules": "Karagdagang sariling patakaran para sa larong ito."
+    "table-rules": "Karagdagang sariling patakaran para sa larong ito.",
+    "match-rules": "Kung paano nagtatapos ang Laban at paano nagsusuma ang mga Deal."
   },
   "shortLabels": {
     "deucesWild": "Mga Dos (2)",
@@ -965,6 +1021,10 @@
     "Demon Pile": "Tumpok na Demon",
     "Times Through the List": "Ulit ng Listahan",
     "How often the whole list of Deals is played.": "Ilang beses lalaruin ang buong listahan ng mga deal.",
-    "Number of Deals in a Match.": "Bilang ng mga deal sa laban."
+    "Number of Deals in a Match.": "Bilang ng mga deal sa laban.",
+    "How often everybody deals before the Match ends.": "Ilang beses mamimigay ang bawat isa bago matapos ang Laban.",
+    "Cards each Player starts with. 0 deals the usual number.": "Mga barahang hawak ng bawat isa sa simula. Sa 0, karaniwang bilang.",
+    "All four cards of a rank leave the game as soon as one hand holds them.": "Umaalis sa laro ang apat na barahang magkakapareho ng ranggo kapag nabuo sa isang kamay.",
+    "The most cards one play may put face down.": "Pinakamaraming barahang puwedeng ilapag nang nakataob sa isang laro."
   }
 }
