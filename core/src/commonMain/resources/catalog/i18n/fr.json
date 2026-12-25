@@ -98,19 +98,19 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Jeu traditionnel de Bluff et ambiance (Europe de l'Ouest) pour 4 joueurs avec latin_48, fidèle aux règles de table.",
-      "objective": "Déjouer les adversaires et maîtriser le bluff dans Aluette (48-Card Secret-Signal Partnership) pour se débarrasser de ses cartes sans être pris.",
-      "turnFlow": "Posez des cartes face cachée en annonçant leur valeur ; les adversaires peuvent laisser passer ou contester.",
-      "scoringSummary": "Un bluff démasqué renvoie la pile au bluffeur ; une contestation ratée pénalise l'accusateur.",
+      "summary": "Le jeu légendaire de l'Ouest de la France et de la côte atlantique, né au XVIe siècle : 48 cartes espagnoles, deux équipes de deux, 9 plis, et des partenaires qui ont le droit de s'envoyer des mimiques secrètes, vraies ou fausses !",
+      "objective": "Faites plus de plis que n'importe quel autre joueur pendant la donne : c'est le camp de ce joueur qui marque. Il faut cinq points pour gagner la partie.",
+      "turnFlow": "Jouez la carte que vous voulez : il n'y a pas d'atout et on n'est jamais obligé de fournir. La carte la plus forte gagne ; si les plus fortes sont à égalité, le pli est gâché pour tout le monde. Vous pouvez faire un signe à votre partenaire une fois par pli.",
+      "scoringSummary": "Le camp du joueur qui a le plus de plis marque 1 point ; en cas d'égalité, c'est le premier arrivé à ce nombre qui l'emporte. Une mordienne, c'est-à-dire tous ces plis faits d'affilée à la fin de la donne, vaut 2 points.",
       "history": "Variante classique de Bluff et ambiance issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Aluette (48-Card Secret-Signal Partnership), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu espagnol de 48 cartes (Deniers, Coupes, Épées, Bâtons) pour 4 joueurs en équipes 2 contre 2 : distribuez 9 cartes chacun (12 cartes restent cachées) — AUCUN atout et AUCUNE obligation de fournir à la couleur !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Bluff et ambiance)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les luettes et leurs signes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "anaconda-poker": {
@@ -132,53 +132,53 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Jeu traditionnel de Poker et mises (Asie du Sud) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Former la meilleure combinaison ou bluffer avec vos jetons virtuels dans Andar Bahar (Katti / Mangatha) pour remporter le pot.",
-      "turnFlow": "Parole, suivre, relancer ou se coucher à chaque tour d'enchères jusqu'à l'abattage.",
-      "scoringSummary": "La meilleure main à l'abattage ou le dernier joueur en lice empoche le pot principal et les pots annexes.",
+      "summary": "Le grand jeu de pronostic du sud de l'Inde, avec 52 cartes et des jetons : misez sur l'intérieur (Andar) ou l'extérieur (Bahar), puis les cartes tombent d'un côté et de l'autre jusqu'à retrouver le rang du Joker !",
+      "objective": "Devinez de quel côté tombera la première carte du même rang que le « Joker » central : Andar (intérieur) ou Bahar (extérieur) !",
+      "turnFlow": "On retourne 1 carte au centre, chacun mise ses jetons sur Andar ou Bahar, puis on distribue tour à tour à gauche et à droite jusqu'à ce qu'une carte du même rang apparaisse !",
+      "scoringSummary": "Le côté gagnant paie à égalité, ou neuf dixièmes de la mise si c'est lui qui a reçu la première carte. Si la carte du milieu est noire, on commence par Andar ; si elle est rouge, par Bahar.",
       "history": "Variante classique de Poker et mises issue de Asie du Sud, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Andar Bahar (Katti / Mangatha), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes pour 2 à 10 joueurs. Le donneur retourne 1 carte cible centrale (« Joker » / carte du milieu) face visible, puis chacun mise ses jetons sur Andar (Intérieur) ou Bahar (Extérieur).",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Poker et mises)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Andar ou Bahar : le suspense à 50/50",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Amérique du Nord) pour 2 à 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Arlington (No-Discard 7-Hand Rummy) afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Un rami original à 105 cartes (2 jeux + 1 Joker) et 13 cartes en main, SANS défausse : les 2 et le Joker remplacent n'importe quelle carte, se volent dans les combinaisons adverses, et les primes montent au fil des 7 donnes !",
+      "objective": "Totalisez le plus de points en 7 donnes en posant brelans et suites et en volant les jokers de vos adversaires !",
+      "turnFlow": "Piochez 1 carte au talon (il n'y a PAS de défausse !) ; posez des combinaisons, ou donnez la carte naturelle correspondante pour voler un 2 ou le Joker qui sert de joker dans une combinaison adverse !",
+      "scoringSummary": "Sortir rapporte 100 dans chacune des trois premières donnes, puis 200, 300, 400 et 500. Chacun ajoute la valeur des cartes qu'il a posées et retire celle des cartes qui lui restent en main.",
       "history": "Variante classique de Rami et combinaisons issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Arlington (No-Discard 7-Hand Rummy), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 105 cartes (deux jeux de 52 cartes + 1 Joker ; tous les 2 et le Joker sont libres !), 13 cartes distribuées à chacun de 2 à 4 joueurs (solo ou 2 contre 2). Attention : il n'y a PAS de défausse !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Pas de défausse, jokers volés et primes croissantes sur 7 donnes !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Jeu traditionnel de Bluff et ambiance (Europe de l'Ouest) pour 6 à 8 joueurs avec latin_40, fidèle aux règles de table.",
-      "objective": "Déjouer les adversaires et maîtriser le bluff dans Literature (Half-Suit Team Deduction) pour se débarrasser de ses cartes sans être pris.",
-      "turnFlow": "Posez des cartes face cachée en annonçant leur valeur ; les adversaires peuvent laisser passer ou contester.",
-      "scoringSummary": "Un bluff démasqué renvoie la pile au bluffeur ; une contestation ratée pénalise l'accusateur.",
+      "summary": "Un classique de mémoire et de déduction d'Asie du Sud et de Grande-Bretagne : 6 joueurs en deux équipes, 48 cartes et huit demi-couleurs de 6 cartes !",
+      "objective": "Avec votre équipe de 3, gagnez 5 des 8 demi-couleurs de six cartes (basse de 2 à 7, haute de 9 à A dans chaque couleur) !",
+      "turnFlow": "Demandez à un adversaire une carte précise d'une demi-couleur dont vous avez au moins une carte. Tant que vous tombez juste, vous continuez ; sinon, c'est au joueur interrogé de jouer. Pour annoncer une demi-couleur, dites quel membre de votre équipe détient chacune de ses six cartes.",
+      "scoringSummary": "Une annonce juste donne la demi-couleur à votre équipe, une annonce fausse la donne à l'autre camp.",
       "history": "Variante classique de Bluff et ambiance issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Literature (Half-Suit Team Deduction), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 48 cartes (les quatre 8 retirés), 8 cartes distribuées à chacun des 6 joueurs répartis en deux équipes de 3 (assis en alternance autour de la table).",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Bluff et ambiance)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Huit demi-couleurs de 6 cartes et des annonces sans la moindre erreur",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "baccarat-punto-banco": {
@@ -234,19 +234,19 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "Jeu classique de plis alliant gestion d'atout et lecture de table.",
-      "objective": "Remporter les plis décisifs et réussir votre contrat avant les adversaires.",
-      "turnFlow": "À votre tour, fournissez à la couleur demandée ou coupez à l'atout si vous en manquez.",
-      "scoringSummary": "Les points des plis et primes de contrat sont comptabilisés à la fin de chaque donne.",
+      "summary": "Le compendium français à quatre : chaque joueur mène sept donnes et y joue une fois chacun cinq contrats d'évitement, l'Atout et la Réussite, avec des contres entre joueurs.",
+      "objective": "Terminez les 28 donnes avec le total le plus élevé. Les pénalités comptent contre vous, l'Atout et la Réussite comptent pour vous.",
+      "turnFlow": "Le déclarant choisit un contrat qu'il n'a pas encore joué, les autres peuvent contrer, puis on joue les plis ou la Réussite. L'as est la carte la plus forte. S'il y a un atout, un joueur qui ne peut pas fournir doit couper.",
+      "scoringSummary": "Pas de plis : -2 par pli ; Pas de cœurs : -2 par cœur et -6 pour l'as ; Pas de dames : -6 par dame ; Pas de roi de cœur : -20 ; Pas les deux derniers plis : -10 et -20 ; Atout : +5 par pli ; Réussite : +45, +20, +5 et -5.",
       "history": "Grand classique des jeux de plis joué en famille et en club.",
       "funFact": "Compter les atouts tombés donne un avantage majeur sur les derniers plis.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs sur 28 donnes (chaque joueur donne 7 fois et choisit une seule fois chacun des 7 contrats !).",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. Le déclarant le reste pendant sept donnes d'affilée et doit jouer les sept contrats.",
       "tutorialStepTitles": [
         "Paquet et mise en place",
-        "Enchères et atout",
-        "Fournir et couper",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Déroulement d'un tour",
+        "Contrer le déclarant",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "baseball-poker": {
@@ -268,36 +268,36 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Jeu traditionnel de pêche consistant à capturer les cartes posées au centre.",
-      "objective": "Capturer les cartes précieuses et combinaisons de la table avant vos adversaires.",
-      "turnFlow": "Jouez une carte pour capturer son équivalent ou une somme au centre, sinon posez-la.",
-      "scoringSummary": "Le score récompense les cartes clés, les majorités et les nettoyages de table.",
+      "summary": "Un jeu de pêche rapide du Moyen-Orient à 52 cartes : les valets et le 7♦ raflent toute la table, et chaque Basra faite avec une seule carte rapporte +10 !",
+      "objective": "Soyez le premier à 101 points grâce aux Basras, aux cartes qui valent des points et au plus gros tas.",
+      "turnFlow": "Prenez une carte de même valeur ou plusieurs cartes dont la somme correspond ; les valets et le 7♦ ramassent toutes les cartes de la table !",
+      "scoringSummary": "Le plus de cartes 30, 10 de carreau 3, 2 de trèfle 2, chaque as et chaque valet 1, et 10 par Basra.",
       "history": "Tradition séculaire répandue autour de la Méditerranée et en Asie.",
       "funFact": "Évitez de laisser une somme facile qui offrirait un balayage gratuit à l'adversaire.",
       "setupDetail": "Jeu de 52 cartes, 4 cartes distribuées à chacun de 2 à 4 joueurs + 4 cartes visibles sur la table (sans jamais commencer avec un Valet sur la table).",
       "tutorialStepTitles": [
-        "Mise en place",
-        "Captures sur table",
-        "Balayages et primes",
-        "Fin de donne",
-        "Conseils"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Les cartes qui raflent tout (valets et 7♦) et les Basras à +10/+20",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Jeu traditionnel de Jeux de plis (Méditerranée) pour 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Batak (Turkish Spades Bidding) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le jeu d'enchères turc à quatre : gagnez l'enchère, choisissez l'atout, montez toujours quand vous le pouvez et ne coulez jamais.",
+      "objective": "Ayez le plus de points après onze donnes.",
+      "turnFlow": "Annoncez au moins cinq plis ou passez. Le gagnant de l'enchère choisit l'atout. Vous devez battre la meilleure carte de la couleur demandée si vous le pouvez, couper quand vous ne pouvez pas fournir, et surcouper. On ne peut pas entamer atout avant qu'un atout ait été joué.",
+      "scoringSummary": "Le preneur marque son annonce s'il la réussit et la perd s'il échoue. Les autres marquent un point par pli, mais un joueur sans aucun pli perd le montant de l'annonce.",
       "history": "Variante classique de Jeux de plis issue de Méditerranée, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Batak (Turkish Spades Bidding), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs. Enchérissez de 5 à 13 plis pour choisir l'atout (ou jouez au Batak en paires, où Pique est toujours atout et tout le monde annonce !).",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. Si tout le monde passe, le premier joueur doit jouer quatre plis.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Couler",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "beggar-my-neighbor": {
@@ -404,36 +404,36 @@
     },
     "big-two": {
       "displayName": "Grand Deux (Big Two)",
-      "summary": "Jeu rapide de défausse où le premier sans cartes l'emporte.",
-      "objective": "Vider votre main avant les autres grâce aux bonnes combinaisons et cartes spéciales.",
-      "turnFlow": "Jouez une carte compatible ou plus forte, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Les points dépendent des cartes restant dans les mains adverses à la fin de la manche.",
+      "summary": "Le classique de l'escalade en Asie de l'Est et du Sud-Est : les 2 sont les plus forts et les combinaisons de poker à 5 cartes font la loi.",
+      "objective": "Débarrassez-vous le premier de vos 13 cartes en battant les cartes seules, paires ou combinaisons de 5 cartes déjà jouées.",
+      "turnFlow": "Jouez une combinaison plus forte avec le même nombre de cartes, ou passez jusqu'à ce que la table soit vidée.",
+      "scoringSummary": "Le premier sorti est payé par chacun selon les cartes qui lui restent : davantage à partir de dix cartes, et le maximum pour les treize.",
       "history": "Classique convivial au rythme vif, idéal entre amis ou en famille.",
       "funFact": "Conserver vos jokers ou cartes hautes pour la fin facilite la sortie gagnante.",
       "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs. Le détenteur du 3 de Carreau entame le 1er pli !",
       "tutorialStepTitles": [
-        "Distribution",
-        "Coups autorisés",
-        "Cartes spéciales",
-        "Fin de manche",
-        "Astuces tactiques"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Le 2 de pique au sommet et les combinaisons de poker à 5 cartes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Méditerranée) pour 2 à 4 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Biriba (Greek Bonus-Suit Buraco) afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Le Buraco adoré en Grèce et à Chypre : 108 cartes, deux équipes de deux, deux réserves de 11 cartes (les « Biribakia »), une couleur bonus retournée (le « Kózi ») et des Biribas complètes de 13 cartes !",
+      "objective": "Atteignez 3050 points ou plus : prenez le Biribaki de 11 cartes de votre équipe et formez des Biribas de 7 cartes ou plus, pures, mixtes ou en couleur Kózi !",
+      "turnFlow": "On retourne 1 carte pour fixer le « Kózi », la couleur bonus de la donne (ses Biribas rapportent plus !) ; piochez 1 carte ou ramassez la défausse, videz votre main pour prendre un Biribaki, puis sortez !",
+      "scoringSummary": "Sortir 100, une Biriba pure 200, une mixte 100 et une suite complète de treize cartes 500, le tout doublé dans la couleur Kózi. Un camp qui n'a jamais pris son Biribaki perd 100. On gagne à 3050 points.",
       "history": "Variante classique de Rami et combinaisons issue de Méditerranée, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Biriba (Greek Bonus-Suit Buraco), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 108 cartes (deux jeux de 52 cartes + 4 Jokers ; tous les 2 et Jokers sont libres !) pour 2 équipes de 2 (ou 2–3 en solo). Distribuez 11 cartes chacun + deux réserves « Biribakia » de 11 cartes face cachée, et retournez 1 carte pour définir la couleur bonus « Kózi » de la donne !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les réserves « Biribakia » de 11 cartes et les Biribas doublées en couleur « Kózi » !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "bisca": {
@@ -455,19 +455,19 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe de l'Ouest) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Bismarck (Nordic Trick-Quota Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un jeu de quotas scandinave à trois ou quatre : le donneur prend quatre cartes de plus et doit faire huit plis, en Sans atout, en Misère, à Pique et dans un atout de son choix.",
+      "objective": "Dépassez votre quota de plis plus largement que vos rivaux sur l'ensemble des donnes.",
+      "turnFlow": "Le donneur prend les quatre cartes de la table et en écarte quatre. On joue ensuite la donne selon le contrat annoncé : il faut fournir, mais on n'est pas obligé de couper.",
+      "scoringSummary": "À trois, un point par pli au-dessus de votre quota et moins un par pli en dessous : 8 pour le donneur, 4 pour les autres. En Misère, le quota est de 4 pour le donneur et 6 pour les autres, et chaque pli en dessous vaut un point. À quatre, l'équipe du donneur doit faire 8 plis et l'autre 5 ; en Misère, au plus 5 et 8.",
       "history": "Variante classique de Compendium et contrats issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Bismarck (Nordic Trick-Quota Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 3 joueurs (16 cartes chacun + chien de 4 cartes) ou 4 joueurs (13 cartes chacun) à travers des manches alternant Atout, Sans-Atout, Misère et Choix !",
+      "setupDetail": "Jeu de 52 cartes. À trois, chacun reçoit 16 cartes et il en reste quatre pour le donneur ; à quatre, on joue en équipes de deux avec 12 cartes chacun. Tout le monde donne quatre fois.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les quatre mêmes contrats pour tous",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "blackjack": {
@@ -557,19 +557,19 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Jeu traditionnel de Jeux de plis (Amérique du Nord) pour 3 à 4 joueurs avec stripped_24, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Buck Euchre / Dirty Clubs pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "L'Euchre en chacun pour soi : restez et faites au moins un pli, ou retirez-vous avant qu'on joue les cartes.",
+      "objective": "Atteignez 25 points le premier, ou gagnez les cinq plis contre au moins un autre joueur.",
+      "turnFlow": "Prenez la couleur retournée comme atout ou nommez-en une autre. Les autres choisissent ensuite de rester ou de se retirer. Il faut fournir à la couleur ; les plus forts atouts sont le valet d'atout, puis l'autre valet de la même teinte.",
+      "scoringSummary": "Ceux qui jouent marquent un point par pli. Le preneur qui n'a pas trois plis, ou tout autre joueur qui n'en a aucun, chute et perd 5 points.",
       "history": "Variante classique de Jeux de plis issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Buck Euchre / Dirty Clubs, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu d'Euchre de 24 cartes (9–A) pour 3 à 4 joueurs, 5 cartes chacun plus 1 carte retournée (et un chien de 3 cartes). Chaque joueur commence à 15 points et doit descendre jusqu'à 0 !",
+      "setupDetail": "Jeu de 24 cartes (du 9 à l'as), 5 cartes chacun pour 3 ou 4 joueurs. On retourne la carte suivante.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Trèfles sales",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "bull-poker": {
@@ -693,19 +693,19 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Jeu classique de plis alliant gestion d'atout et lecture de table.",
-      "objective": "Remporter les plis décisifs et réussir votre contrat avant les adversaires.",
-      "turnFlow": "À votre tour, fournissez à la couleur demandée ou coupez à l'atout si vous en manquez.",
-      "scoringSummary": "Les points des plis et primes de contrat sont comptabilisés à la fin de chaque donne.",
+      "summary": "Le jeu d'Asie du Sud où il faut bien mesurer ses ambitions : pique est toujours atout et chacun annonce les plis qu'il va faire.",
+      "objective": "Ayez le plus de points après cinq donnes.",
+      "turnFlow": "Annoncez au moins un pli. Fournissez à la couleur et montez sur la meilleure carte si vous le pouvez ; si vous n'avez pas la couleur, vous devez couper quand cela peut gagner le pli.",
+      "scoringSummary": "Une annonce réussie rapporte dix points par pli annoncé et un par pli supplémentaire. Une annonce ratée coûte dix points par pli annoncé.",
       "history": "Grand classique des jeux de plis joué en famille et en club.",
       "funFact": "Compter les atouts tombés donne un avantage majeur sur les derniers plis.",
-      "setupDetail": "Distribuez les 52 cartes (13 chacun) à 4 joueurs individuels. Pique est TOUJOURS atout. Avant le 1er pli, chacun annonce son contrat de plis (1 à 8).",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs, chacun pour soi.",
       "tutorialStepTitles": [
         "Paquet et mise en place",
-        "Enchères et atout",
-        "Fournir et couper",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Déroulement d'un tour",
+        "Les dixièmes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "calypso": {
@@ -727,19 +727,19 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Canadian Salad (6-Hand Avoidance Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Une soirée d'évitement à la canadienne en six donnes : pas de plis, pas de cœurs, pas de dames, pas de roi de pique, pas le dernier pli, et pour finir tout à la fois.",
+      "objective": "Ayez le total le plus bas après six donnes.",
+      "turnFlow": "Fournissez à la couleur, sans atout, et évitez ce que la donne pénalise.",
+      "scoringSummary": "Plis 10 chacun ; cœurs 10 chacun ; dames 25 chacune ; roi de pique 100 ; dernier pli 100. La sixième donne, la Salade, compte les cinq à la fois.",
       "history": "Variante classique de Compendium et contrats issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Canadian Salad (6-Hand Avoidance Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 4 joueurs (13 cartes chacun ; retirez 2♣/2♦ à 3 ou 5 joueurs, ou mélangez DEUX jeux pour 6 à 8 joueurs !) joué sur 6 donnes fixes Sans-Atout — le score le PLUS BAS gagne !",
+      "setupDetail": "Jeu de 52 cartes distribué à parts égales entre 3 à 8 joueurs ; si le compte ne tombe pas juste, on retire quelques petites cartes.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La Salade",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "canasta": {
@@ -795,19 +795,19 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Jeu traditionnel de Pêche et captures (Afrique) pour 2 à 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans South African Casino (Big Build) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "La pêche à la sud-africaine : dix cartes d'un coup, aucune figure, et de grosses constructions que partenaires et rivaux se disputent.",
+      "objective": "Atteignez 21 points avant l'autre camp.",
+      "turnFlow": "Prenez des cartes de même valeur ou des groupes dont la somme égale votre carte, construisez un total dont vous avez la carte en main, ou laissez une carte sur la table. On peut augmenter une construction tant qu'elle n'est pas doublée.",
+      "scoringSummary": "Le plus de cartes 2, le plus de piques 1, 10 de carreau 2, 2 de pique 1 et chaque as 1. Si les tas sont égaux, on partage les deux points des cartes.",
       "history": "Variante classique de Pêche et captures issue de Afrique, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans South African Casino (Big Build), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 4 cartes distribuées par vague à chacun des 4 joueurs (équipes 2 contre 2) avec 4 cartes de départ face visible sur la table.",
+      "setupDetail": "40 cartes, sans valets, dames ni rois. Dix chacun à 4 joueurs en équipes de deux, ou à 2 joueurs, qui jouent deux manches ; à 3 joueurs, 13 chacun et une carte sur la table.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les grosses constructions",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "casita-robada": {
@@ -846,19 +846,19 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Jeu traditionnel de Défausse et escalade (Amérique du Nord) pour 2 à 7 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Vider sa main en premier dans Haft Khaj (Persian Seven-of-Clubs Shedding) en couvrant ou en suivant la combinaison posée sur la table.",
-      "turnFlow": "Jouez une carte ou combinaison valide à votre tour, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
+      "summary": "Le jeu de défausse iranien à 52 cartes, rapide et plein d'effets : les 7 cumulent les +2, les 8 font rejouer, les as font sauter un tour, les 10 inversent le sens et les valets choisissent la couleur !",
+      "objective": "Criez « Tak Kart ! » en jouant votre avant-dernière carte et videz votre main avant tout le monde !",
+      "turnFlow": "Suivez la couleur ou le rang : un 7 fait piocher deux cartes au joueur suivant, qui peut répondre par un autre 7 ; un 8 fait rejouer, un as fait sauter un tour, un 10 inverse le sens du jeu et un valet choisit une couleur.",
+      "scoringSummary": "Le premier joueur sans cartes gagne la donne, et cinq victoires donnent la partie. Oublier d'annoncer sa dernière carte coûte deux cartes.",
       "history": "Variante classique de Défausse et escalade issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Haft Khaj (Persian Seven-of-Clubs Shedding), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 7 cartes distribuées à chacun de 2 à 7 joueurs ; retournez 1 carte de départ face visible à côté de la pioche.",
+      "setupDetail": "Jeu de 52 cartes, deux pour les grandes tables, 5 cartes chacun. On retourne une carte à côté du talon.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Défausse et escalade)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les cartes à effet persanes (7 : +2, 8 : rejouer, A : sauter, 10 : inverser, J : couleur au choix)",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "cheat": {
@@ -1016,36 +1016,36 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Jeu traditionnel de Placement et Cribbage (Europe de l'Ouest) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Construire les suites ou gérer le total cumulé dans Clockwork Race (13-Hour Tableau) sans se retrouver bloqué.",
-      "turnFlow": "Ajoutez une carte valide au tableau central ou au total courant, ou passez si aucun coup n'est légal.",
-      "scoringSummary": "Les points sanctionnent les cartes non posées ou récompensent les combinaisons et fins de manche.",
+      "summary": "La réussite de l'horloge en version course : retournez une carte, envoyez-la à son heure, retournez-y la suivante, et continuez tant que l'horloge le permet.",
+      "objective": "Atteignez 100 points en retournant le plus de cartes et en complétant des heures.",
+      "turnFlow": "Choisissez une heure, retournez sa carte du dessus et placez-la à sa propre heure. Retournez ensuite la carte du dessus de cette heure-là, et ainsi de suite. Un roi va au centre et termine votre tour, tout comme une heure qui n'a plus de cartes cachées.",
+      "scoringSummary": "Un point par carte envoyée à son heure, et cinq de plus quand vous retournez la quatrième carte d'une heure. La donne se termine au quatrième roi.",
       "history": "Variante classique de Placement et Cribbage issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Clockwork Race (13-Hour Tableau), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes disposé autour d'un cadran de 12 heures (A=1 h jusqu'à D=12 h) avec un moyeu central des Rois pour 2 à 4 joueurs.",
+      "setupDetail": "Jeu de 52 cartes disposé en 13 piles de quatre autour d'une horloge : l'as à une heure, le valet à onze, la dame à douze, les rois au centre.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Placement et Cribbage)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le quatrième roi",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe de l'Ouest) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Coiffeur Jass mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Le grand Jass suisse au long cours : deux équipes jouent les dix mêmes contrats, une fois chacun, et chaque contrat multiplie ses points par un à dix.",
+      "objective": "Ayez le total le plus élevé quand les deux camps ont rempli leurs dix lignes.",
+      "turnFlow": "Le premier joueur choisit un contrat que son camp n'a pas encore joué, ou laisse le choix au suivant. On joue ensuite neuf plis selon les règles de ce contrat. On a toujours le droit de couper, mais pas de sous-couper un atout déjà joué.",
+      "scoringSummary": "Le camp qui a choisi compte ses points de cartes sur 157, ou 257 s'il fait les neuf plis, supprime le dernier chiffre et multiplie par la ligne : Roses 1, Écussons 2, Glands 3, Grelots 4, Les fortes gagnent 5, Les faibles gagnent 6, Slalom 7, Gusti 8, Misère 9, Joker 10.",
       "history": "Variante classique de Compendium et contrats issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Coiffeur Jass, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de Jass suisse de 36 cartes (6–A), 9 cartes distribuées à chacun des 4 joueurs en 2 équipes sur 10 lignes à multiplicateurs pondérés (×1 à ×10) !",
+      "setupDetail": "Jeu suisse de 36 cartes, 9 pour chacun des 4 joueurs en équipes de deux. Une partie compte vingt donnes, dix par camp.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Dix lignes, dix multiplicateurs",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "coinche": {
@@ -1254,19 +1254,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Classique intemporel aux règles limpides et au rythme captivant.",
-      "objective": "Devancer vos adversaires grâce à votre vivacité, mémoire et sens tactique.",
-      "turnFlow": "À votre tour, jouez la carte ou l'action adaptée selon l'état de la table.",
-      "scoringSummary": "Les scores et manches gagnées sont calculés automatiquement en fin de donne.",
+      "summary": "Un classique indémodable pour 2 à 4 joueurs, entre course sur la piste et combinaisons en main : 15, suites, paires, Crib, bonus de Skunk et Muggins en option.",
+      "objective": "Soyez le premier à 121 points (61 en partie courte) grâce au jeu jusqu'à 31 et au décompte des mains et du Crib.",
+      "turnFlow": "Écartez 2 cartes dans le Crib (1 chacun à une table de 4), posez vos cartes à tour de rôle jusqu'à 31, puis comptez les mains avec la carte retournée à la coupe.",
+      "scoringSummary": "15 = 2, paire = 2, suite = sa longueur, couleur = 4/5, valet de la couleur retournée (His Nobs) = 1 ; un adversaire sous 91 est Skunk (2×), sous 61 c'est un double Skunk (4×) !",
       "history": "Jeu culte apprécié depuis des générations à travers le monde.",
       "funFact": "Restez attentif aux cartes passées pour saisir le bon moment.",
       "setupDetail": "Jeu de 52 cartes pour 2 à 4 joueurs. Distribuez 6 cartes chacun (à 2 joueurs), écartez 2 cartes face cachée dans le Crib de 4 cartes du donneur, puis coupez 1 carte « Starter » !",
       "tutorialStepTitles": [
-        "Mise en place",
-        "Tour de jeu",
-        "Mécanique clé",
-        "Décompte",
-        "Conseils"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Le jeu jusqu'à 31, les 15, suites, paires et le Crib",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "cribbage-squares": {
@@ -1339,19 +1339,19 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Jeu traditionnel de Pêche et captures (Amérique latine) pour 2 à 4 joueurs avec latin_40, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Cuarenta (Ecuadorian National 40-Card) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "Le jeu national de l'Équateur : 40 cartes, deux équipes de deux, des captures qui s'enchaînent en suite et une course aux 40 points à coups de « Caída » (+2), « Limpia » (+2) et « Ronda » !",
+      "objective": "Soyez la première équipe à 40 points (« Cuarenta ! »), sans oublier qu'une fois à 38 points, SEULE une Caída ou une Limpia en cours de jeu peut vous donner la victoire !",
+      "turnFlow": "On distribue 5 cartes à la fois, la table étant vide au départ ; prenez une carte de même valeur OU une somme, ET ramassez toutes les cartes qui se suivent juste au-dessus (par exemple, prenez le 4 et emportez aussi 5-6-7) !",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (un brelan dans votre main) 4. Le camp qui a le plus de cartes marque 6 pour 20 cartes et 2 de plus par tranche de deux cartes au-delà, ou seulement 2 si personne n'en a 20.",
       "history": "Variante classique de Pêche et captures issue de Amérique latine, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Cuarenta (Ecuadorian National 40-Card), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu espagnol/équatorien de 40 cartes (8, 9 et 10 retirés ; la suite saute directement de 7 → V → D → R !), 5 cartes distribuées par vague à 4 joueurs (2 contre 2) sur une table VIDE !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Caída (+2), Limpia (+2), captures en chaîne et le verrou des 38 points",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "cuckoo": {
@@ -1373,36 +1373,36 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 2 à 7 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Cucumber / Agurk (Nordic Last-Trick Avoidance) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le jeu d'évitement à 7 cartes apprécié au Danemark, en Norvège, en Pologne (Ogórek) et en Finlande (Rassi) : égalez ou battez la plus forte carte jouée, OU lâchez votre plus petite, mais ne gagnez JAMAIS le 7e pli !",
+      "objective": "Restez sous 21 points de pénalité en évitant de gagner le septième et dernier pli. La première fois que vous atteignez 21, vous recevez un concombre et une seconde chance ; la deuxième fois, vous êtes éliminé.",
+      "turnFlow": "Les couleurs ne comptent pas (du 2, le plus faible, à l'A, le plus fort) ! À chaque pli, jouez une carte ≥ à la plus forte du moment OU votre carte la PLUS BASSE ; la plus forte (la dernière jouée en cas d'égalité) entame ensuite !",
+      "scoringSummary": "Le gagnant du dernier pli ajoute à son score la valeur de la carte gagnante, de 2 à 14. Ceux qui ont égalé cette carte retirent ce même nombre. À 21 ou plus, vous redescendez, une seule fois, au score le plus élevé encore en jeu.",
       "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Cucumber / Agurk (Nordic Last-Trick Avoidance), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes, 7 cartes distribuées à chacun de 2 à 7 joueurs — LES COULEURS NE COMPTENT PAS ! L'ordre des rangs va du 2 (plus faible) à l'As (plus fort, qui vaut 14 points de pénalité !).",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Égalez ou battez la plus forte, sinon lâchez la plus petite, et ne gagnez JAMAIS le 7e pli !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Jeu traditionnel de Compendium et contrats (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Custom Medley mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un menu pour votre soirée cartes : chaque donneur choisit parmi sept plats, cinq donnes d'évitement, une à l'atout et une Réussite, et joue chaque plat une fois.",
+      "objective": "Ayez le total le plus élevé quand chaque joueur a servi les sept plats.",
+      "turnFlow": "Le donneur choisit un plat qu'il n'a pas encore servi et, si c'est Atout, nomme la couleur d'atout. Fournissez à la couleur ; dans la Réussite, posez vos cartes à côté de celles déjà en place, en partant des huit.",
+      "scoringSummary": "Pas de plis : -2 par pli ; Pas de cœurs : -2 par cœur et -6 pour l'as ; Pas de dames : -6 par dame ; Pas de roi de cœur : -20 ; Pas les deux derniers plis : -10 et -20 ; Atout : +5 par pli ; Réussite : +45, +20, +5 et -5 pour le dernier.",
       "history": "Variante classique de Compendium et contrats issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Custom Medley, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Choisissez n'importe quel système de jeu compatible et composez la playlist rotative de votre soirée cartes à partir des contrats enregistrés et des règles maison !",
+      "setupDetail": "Jeu de 52 cartes entièrement distribué, à parts égales.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Un seul menu, au choix du donneur",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "daifugo-tycoon": {
@@ -1424,19 +1424,19 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Jeu traditionnel de Mémoire et grille (Afrique) pour 2 à 4 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Mémoriser sa grille cachée dans Dam (Cameroonian 3-Quartet Exchange) et échanger ses cartes fortes contre des valeurs faibles.",
-      "turnFlow": "Piochez une carte, remplacez une case de votre grille ou défaussez-la pour déclencher son effet.",
-      "scoringSummary": "En fin de manche, toutes les cartes sont révélées et le total le plus bas l'emporte.",
-      "history": "Variante classique de Mémoire et grille issue de Afrique, adaptée au jeu hors ligne et multijoueur.",
+      "summary": "Un jeu de pioche et d'échange très apprécié au Cameroun, pour 2 à 4 joueurs et 54 cartes : aidez-vous des Jokers pour réunir le premier trois carrés complets !",
+      "objective": "Soyez le premier à réunir trois carrés (12 cartes, avec l'aide des 2 Jokers !) pour marquer +1 point ; la partie se joue en 12 points !",
+      "turnFlow": "On distribue 10 cartes chacun et on joue dans le sens inverse des aiguilles d'une montre : prenez la carte qui vient d'être défaussée et défaussez-en 1, OU piochez au talon puis défaussez 1 carte ou annoncez « je ne défausse pas », pour porter votre main aux 12 cartes de trois carrés !",
+      "scoringSummary": "Le premier à compléter trois carrés marque +1 point ; le premier à 12 points gagne la partie !",
+      "history": "Le Dam est un jeu camerounais de pioche et de défausse très apprécié, décrit dans les pages de Pagat.com consacrées au Cameroun. On y joue dans le sens inverse des aiguilles d'une montre avec 54 cartes (les deux Jokers remplacent n'importe quelle carte !), et les joueurs font passer leur main de 10 à 12 cartes en piochant au talon sans défausser, pour former trois carrés complets !",
       "funFact": "Dans Dam (Cameroonian 3-Quartet Exchange), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 54 cartes (52 + 2 Jokers libres !) pour 2 ou 4 joueurs : distribuez 10 cartes chacun, empilez le reste face cachée en pioche et jouez DANS LE SENS ANTIHORAIRE — faites grandir votre main jusqu'à 12 cartes en déclarant « sans défausse » lorsque vous piochez afin de réunir trois carrés de 4 cartes !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Mémoire et grille)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Échanges en sens inverse : formez trois carrés avec l'aide des Jokers !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "deberts-kharkiv": {
@@ -1577,19 +1577,19 @@
     },
     "durak": {
       "displayName": "Dourak",
-      "summary": "Jeu rapide de défausse où le premier sans cartes l'emporte.",
-      "objective": "Vider votre main avant les autres grâce aux bonnes combinaisons et cartes spéciales.",
-      "turnFlow": "Jouez une carte compatible ou plus forte, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Les points dépendent des cartes restant dans les mains adverses à la fin de la manche.",
+      "summary": "Le célèbre jeu russe d'attaque et de défense à 36 cartes, où le dernier joueur qui a encore des cartes a perdu.",
+      "objective": "Une fois le talon épuisé, ne soyez pas le dernier à avoir des cartes en main (le Dourak).",
+      "turnFlow": "Attaquez le défenseur avec des cartes ; il doit battre chacune avec une carte plus forte de la même couleur ou avec un atout, sinon il ramasse tout.",
+      "scoringSummary": "Il n'y a pas de points : quand le talon est vide, le dernier joueur qui a encore des cartes est le Dourak, l'idiot, et perd la donne.",
       "history": "Classique convivial au rythme vif, idéal entre amis ou en famille.",
       "funFact": "Conserver vos jokers ou cartes hautes pour la fin facilite la sortie gagnante.",
       "setupDetail": "Jeu réduit de 36 cartes (6–A) pour 2 à 6 joueurs. Distribuez 6 cartes chacun et placez 1 carte d'atout face visible en travers sous la pioche.",
       "tutorialStepTitles": [
-        "Distribution",
-        "Coups autorisés",
-        "Cartes spéciales",
-        "Fin de manche",
-        "Astuces tactiques"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Attaquer, défendre, ajouter des cartes et transmettre l'attaque",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "ecarte": {
@@ -1628,19 +1628,19 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Jeu traditionnel de Pêche et captures (Afrique) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Eléwénjewé (Nigerian Yorùbá Scoop Fishing) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "Le jeu de pêche yorùbá du Nigeria, vieux de plusieurs siècles : prenez des cartes égales ou des sommes de rangs tous différents, protégez vos constructions « Esun » et raflez la table avec un Joker « Ipalemo », en 3 à 4 manches !",
+      "objective": "Ramassez plus de cartes que tous les autres en trois manches.",
+      "turnFlow": "On distribue 4 cartes à la fois ; prenez des cartes égales ou des sommes de rangs différents (A=1 jusqu'à 10 ; K/Q/J ne prennent que leur propre rang), verrouillez des constructions « Esun » protégées, ou jouez un Joker (« Ipalemo ! ») pour rafler toute la table !",
+      "scoringSummary": "1 point par carte prise ; celui qui a ramassé le plus de cartes sur l'ensemble des manches gagne !",
       "history": "Variante classique de Pêche et captures issue de Afrique, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Eléwénjewé (Nigerian Yorùbá Scoop Fishing), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes (plus 2 Jokers libres « Ipalemo » en partie amicale !) pour 2 à 6 joueurs : distribuez 4 cartes chacun par vague et 4 cartes face visible sur la « palette » centrale !",
+      "setupDetail": "Jeu de 54 cartes avec deux Jokers « Ipalemo », pour 2 à 6 joueurs : le roi, la dame, le valet et le 9 de carreau sont sur la table au départ, et chacun reçoit 4 cartes à la fois.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Sommes de rangs tous différents, constructions « Esun » protégées et rafles du Joker « Ipalemo » !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "escoba": {
@@ -1662,19 +1662,19 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Jeu traditionnel de Jeux de plis (Moyen-Orient) pour 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Estimation (Egyptian Bidding Whist) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le grand jeu d'enchères d'Égypte et du monde arabe, à quatre avec 52 cartes : l'annonce « Dash » (aucun pli), un total d'annonces qui ne peut jamais faire 13, et des primes de risque !",
+      "objective": "Gagnez l'enchère d'atout (4 plis ou plus, dans une couleur ou en Sans atout), faites exactement les plis annoncés au fil des 18 donnes et dépassez tous vos adversaires !",
+      "turnFlow": "Le plus offrant choisit l'atout ; les autres annoncent un nombre exact de plis (le total des annonces NE PEUT PAS faire 13 : il y aura forcément trop ou trop peu de plis demandés !).",
+      "scoringSummary": "Votre annonce compte si vous la faites exactement ; le preneur, ceux qui ont annoncé autant que lui et le dernier annonceur en situation de risque touchent 10 à 40 de plus. Une annonce ratée coûte l'écart plus une amende. Le Dash vaut de 23 à 33, en gain ou en perte, et les annonces de huit ou plus comptent double.",
       "history": "Variante classique de Jeux de plis issue de Moyen-Orient, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Estimation (Egyptian Bidding Whist), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs solo sur 18 donnes. Les joueurs enchérissent pour l'atout (minimum 4 plis, ou Sans-Atout), puis chacun prédit son nombre exact de plis !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Un total jamais égal à 13 et l'annonce risquée du « Dash » (0 pli)",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "euchre": {
@@ -2002,19 +2002,19 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Jeu traditionnel de Mémoire et grille (Amérique du Nord) pour 2 à 10 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Mémoriser sa grille cachée dans 4 / 6 / 9-Card Golf et échanger ses cartes fortes contre des valeurs faibles.",
-      "turnFlow": "Piochez une carte, remplacez une case de votre grille ou défaussez-la pour déclencher son effet.",
-      "scoringSummary": "En fin de manche, toutes les cartes sont révélées et le total le plus bas l'emporte.",
+      "summary": "Un jeu de mémoire avec une grille de cartes cachées, où les colonnes de cartes identiques s'annulent et où les rois valent zéro.",
+      "objective": "Terminez les 9 donnes avec le total le plus bas.",
+      "turnFlow": "Retournez 2 cartes au départ ; à chaque tour, piochez au talon ou à la défausse pour remplacer une carte de votre grille.",
+      "scoringSummary": "As 1, de 2 à 10 leur valeur, valet et dame 10, roi 0, Joker -2 ; deux cartes de même rang dans une colonne s'annulent et comptent 0. Le total le plus bas après neuf trous gagne.",
       "history": "Variante classique de Mémoire et grille issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans 4 / 6 / 9-Card Golf, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 54 cartes disposé en grille face cachée de 2×3 (6 cartes par joueur ; ou grille de 4/9 cartes en règles maison). Chaque joueur retourne 2 cartes de départ face visible !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Mémoire et grille)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les colonnes identiques tombent à ZÉRO !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "gops-goofspiel": {
@@ -2104,19 +2104,19 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Amérique du Nord) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Hand & Foot afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "La version américaine de la Canasta à plusieurs jeux de cartes : chacun vide une Main de 11 cartes PUIS un Pied de 11 cartes en formant des canastas naturelles et mixtes !",
+      "objective": "Dépassez vos rivaux en 4 donnes au minimum de pose croissant (50/90/120/150) en formant des canastas de 7 cartes !",
+      "turnFlow": "Piochez deux cartes ou prenez jusqu'à sept cartes de la pile, posez des groupes de même rang et défaussez une carte. Vos premières combinaisons doivent valoir 50 points à la donne 1, puis 90, 120 et 150. Quand votre main est vide, vous prenez votre pied.",
+      "scoringSummary": "Canasta naturelle 500, mixte 300, sortir 100, plus la valeur des cartes posées. Les cartes restées dans la main ou le pied comptent contre vous, dont 300 pour un trois rouge. Après quatre donnes, le total le plus élevé gagne.",
       "history": "Variante classique de Rami et combinaisons issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Hand & Foot, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "5 jeux de 54 cartes ou plus mélangés (~270+ cartes) pour 2 à 6 joueurs. Chaque joueur reçoit DEUX paquets de 11 cartes : une « Main » active et un « Pied » (Foot) secret face cachée !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Deux paquets de 11 cartes, des canastas naturelles et mixtes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "hand-rummy-levant": {
@@ -2155,19 +2155,19 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe centrale/Est) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Herzeln (Austrian Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un compendium autrichien de huit donnes fixes avec 32 cartes : évitez les cœurs, les plis, les dames et le roi de cœur, disputez le dernier pli et finissez par une Réussite.",
+      "objective": "Ayez le total le plus élevé après huit donnes.",
+      "turnFlow": "Le contrat est fixé par la donne. Fournissez à la couleur, sans atout. Le dix se place entre l'as et le roi.",
+      "scoringSummary": "Les cœurs coûtent leur valeur (as 11, dix 10, roi 4, dame 3, valet 2, les autres 1) ; Gagner des plis : +10 par pli ; Pas de plis : -10 par pli ; Pas de dames : -20 par dame ; Pas de roi de cœur : -40 ; Gagner le dernier pli : +40 ; Pas le dernier pli : -40 ; Réussite : 0, -10, -20 et -30.",
       "history": "Variante classique de Compendium et contrats issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Herzeln (Austrian Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 32 cartes (7–A), 8 cartes distribuées à chacun des 4 joueurs sur un cycle alpin de 8 donnes.",
+      "setupDetail": "Jeu de 32 cartes (du 7 à l'as), 8 pour chacun des 4 joueurs. Une partie compte huit donnes.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Huit donnes, huit jeux différents",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "hokm": {
@@ -2359,19 +2359,19 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Jeu traditionnel de Jeux de plis (Amérique du Nord) pour 4 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Kaiser (Troika) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Un jeu des Prairies canadiennes à 32 cartes : chaque pli vaut un point, le 5 de cœur en rapporte cinq de plus et le 3 de pique en coûte trois.",
+      "objective": "Atteignez 52 points les premiers. À partir de 45, un camp ne peut conclure que sur sa propre annonce.",
+      "turnFlow": "Chacun annonce une seule fois, au moins six, avec ou sans atout. Le donneur peut prendre l'enchère en l'égalant. Fournissez à la couleur si vous le pouvez.",
+      "scoringSummary": "Un point par pli, +5 pour le 5 de cœur, -3 pour le 3 de pique : dix points par donne. Les preneurs marquent ce qu'ils font ou perdent leur annonce, le tout doublé en Sans atout. L'autre camp marque ce qu'il prend.",
       "history": "Variante classique de Jeux de plis issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Kaiser (Troika), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 32 cartes (7–A, avec le 5♥ et le 3♠ remplaçant le 7♥ et le 7♠), 8 cartes distribuées à chacun des 4 joueurs en 2 équipes.",
+      "setupDetail": "32 cartes : du 7 à l'as, avec le 5 de cœur et le 3 de pique à la place des 7 de ces couleurs. Huit cartes pour chacun des 4 joueurs, en équipes de deux.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le cinq et le trois",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kalabrias": {
@@ -2393,19 +2393,19 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Amérique du Nord) pour 3 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Kalooki afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Un rami à contrats des Caraïbes et de Grande-Bretagne, à plusieurs jeux de cartes, avec des brelans et suites de plus en plus exigeants et un usage des jokers strictement limité.",
+      "objective": "Remplissez le contrat de chaque manche (par exemple 3-3, 3-4, 4-4) et posez toutes vos cartes pour ne prendre aucun point (0).",
+      "turnFlow": "Neuf donnes de plus en plus exigeantes : trois brelans ; deux brelans et une suite ; un brelan et deux suites ; trois suites ; quatre brelans ; et ainsi de suite jusqu'à quatre suites. Piochez, posez le contrat, complétez n'importe quelle combinaison de la table et défaussez une carte.",
+      "scoringSummary": "Tout poser en un seul tour (Super Kalooki) double les pénalités des adversaires.",
       "history": "Variante classique de Rami et combinaisons issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Kalooki, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Plusieurs jeux de 54 cartes, 9 cartes distribuées chacun (ou 13 en Super Kalooki) à 3 à 6 joueurs sur des manches à contrats croissants.",
+      "setupDetail": "Deux ou trois jeux avec Jokers. Neuf cartes chacun à la première donne, puis une de plus à presque chaque donne suivante.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Jamais deux jokers côte à côte, et le Super Kalooki double tout !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kein-stich": {
@@ -2461,53 +2461,53 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Asie de l'Est) pour 2 à 5 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "L'un des plus anciens ramis, avec deux jeux et des Jokers : posez des combinaisons qui rapportent, prenez les défausses hors de votre tour et soyez le premier à sortir.",
+      "objective": "Atteignez 50 points grâce à vos combinaisons et en sortant.",
+      "turnFlow": "Piochez une carte ou prenez la défausse si elle entre aussitôt dans une combinaison, posez vos combinaisons et défaussez une carte. Un joueur placé plus loin peut prendre la défausse avant vous avec une combinaison de plus grande valeur.",
+      "scoringSummary": "Suite d'une couleur ou trois as 1, brelan de couleurs différentes 2, les trois figures de pique 3, les trios spéciaux 4, Khanhoo 5, doubles figures 10, double brelan 10, double Khanhoo 15. Sortir ajoute 5.",
       "history": "Variante classique de Rami et combinaisons issue de Asie de l'Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Khanhoo / Kanhu (Classic Chinese Rummy Ancestor), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu traditionnel chinois aux enseignes monétaires / cartes Mahjong (136 cartes : Sapèques, Ligatures, Myriades et Trésors d'Honneur !), 15 cartes distribuées à chacun de 2 à 5 joueurs !",
+      "setupDetail": "Deux jeux avec Jokers à 2 ou 3 joueurs, quatre jeux au-delà. Quinze cartes chacun, et une de plus pour le joueur qui commence.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le Khanhoo",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe de l'Ouest) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de King mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un jeu de contrats à quatre en dix donnes : six où l'on évite les plis, les cœurs, les valets et les rois, les dames, les deux derniers plis et le roi de cœur, puis quatre à l'atout pour tout regagner.",
+      "objective": "Ayez le total le plus élevé après dix donnes.",
+      "turnFlow": "Le contrat est fixé par la donne. Dans les six premières, fournissez à la couleur et évitez de gagner ce qui est pénalisé. Dans les quatre dernières, chaque joueur choisit à son tour une couleur d'atout, ou Sans atout, et chaque pli est bon à prendre.",
+      "scoringSummary": "Pas de plis : -20 par pli ; Pas de cœurs : -20 par cœur ; Ni rois ni valets : -30 par roi ou valet ; Pas de dames : -50 par dame ; Pas les deux derniers plis : -90 chacun ; Pas de roi de cœur : -160 ; Atout : +25 par pli.",
       "history": "Variante classique de Compendium et contrats issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans King, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs sur un cycle fixe de 10 contrats (6 contrats négatifs d'évitement + 4 contrats positifs à l'atout).",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. La partie dure toujours dix donnes.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Six pour perdre, quatre pour gagner",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe centrale/Est) pour 2 à 6 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Rıfkı / Turkish King (20-Deal Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Le King turc à quatre, en 20 donnes : chacun déclare cinq fois, trois contrats de pénalité et deux à l'atout, et le roi de cœur est le redouté Rıfkı.",
+      "objective": "Terminez les 20 donnes au-dessus de zéro, ou au moins avec le total le plus élevé.",
+      "turnFlow": "Le déclarant choisit un contrat et l'on joue 13 plis. Dans une donne de pénalité, vous devez jeter une carte pénalisée dès que vous ne pouvez pas fournir, et en glisser une sous une carte plus forte quand c'est possible. Dans une donne à l'atout, vous devez couper quand vous ne pouvez pas fournir.",
+      "scoringSummary": "Pas de plis : -50 par pli ; Pas de cœurs : -30 par cœur ; Ni rois ni valets : -60 par roi ou valet ; Pas de dames : -100 par dame ; Pas les deux derniers plis : -180 chacun ; Rıfkı : -320 ; Atout : +50 par pli.",
       "history": "Variante classique de Compendium et contrats issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Rıfkı / Turkish King (20-Deal Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs solo sur un barbu/compendium de 20 donnes ! Chaque joueur choisit 3 contrats à pénalités et 2 contrats positifs à l'atout au cours de la partie.",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. Le détenteur du 2 de carreau déclare en premier, puis la déclaration passe de joueur en joueur.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Trois pénalités et deux atouts chacun",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kings-in-the-corner": {
@@ -2648,53 +2648,53 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Jeu traditionnel de Jeux de plis (Afrique) pour 2 à 6 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Spa / Spar (West African 5-Trick) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Un jeu d'Afrique de l'Ouest en cinq plis où seul le dernier compte, et où le gagner avec un six ou un sept rapporte plus.",
+      "objective": "Atteignez 10 points en gagnant le dernier pli des donnes.",
+      "turnFlow": "Fournissez à la couleur si vous le pouvez. Il n'y a pas d'atout : seule la couleur demandée peut gagner. Le gagnant de chaque pli entame le suivant.",
+      "scoringSummary": "Gagner le dernier pli rapporte 1 point, 2 avec un 7 et 3 avec un 6. Si vous gagnez plusieurs plis d'affilée avec ces cartes en fin de donne, leurs points s'additionnent.",
       "history": "Variante classique de Jeux de plis issue de Afrique, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Spa / Spar (West African 5-Trick), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 32 cartes (6–R, sans As dans le Spa traditionnel — ou 7–A), 5 cartes distribuées à chacun de 2 à 6 joueurs. Il n'existe AUCUNE couleur d'atout !",
+      "setupDetail": "35 cartes à partir du 6, sans l'as de pique. Cinq chacun, pour 2 à 6 joueurs.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les cartes sèches",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Jeu traditionnel de Jeux de plis (Moyen-Orient) pour 6 joueurs avec latin_48, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Kout Bo 6 (Kuwaiti 6-Player 3v3) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le jeu national du Koweït, à six en deux équipes : annoncez de cinq à neuf plis, choisissez l'atout et méfiez-vous des deux Jokers.",
+      "objective": "Atteignez 101 points avec votre équipe de trois.",
+      "turnFlow": "Annoncez plus que le joueur précédent ou passez. Le gagnant de l'enchère choisit l'atout et répond seul du contrat. Fournissez à la couleur si vous le pouvez ; un Joker peut être joué à tout moment.",
+      "scoringSummary": "Une annonce réussie rapporte les plis gagnés par votre équipe, ou 36 pour Bawn, c'est-à-dire les neuf plis. Une annonce ratée donne aux autres le double de l'annonce, ou 5 si le dernier joueur était obligé de la prendre.",
       "history": "Variante classique de Jeux de plis issue de Moyen-Orient, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Kout Bo 6 (Kuwaiti 6-Player 3v3), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 48 cartes (les quatre 2 retirés !), 8 cartes distribuées à chacun des 6 joueurs répartis en deux équipes de 3 en alternance (Équipe A : places 0-2-4 contre Équipe B : places 1-3-5).",
+      "setupDetail": "Jeu de 54 cartes avec les deux Jokers, 9 pour chacun des 6 joueurs. Les équipiers sont assis en alternance.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les Jokers",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Europe de l'Ouest) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Kowah (Javanese Checki Rummy) afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Présenté dans Card Games Around the World de Sid Sackson : un rami indonésien plein de suspense, à 8 cartes et plusieurs jeux, où annoncer « Checki ! » oblige les rivaux à montrer chaque carte piochée au talon !",
+      "objective": "Formez deux brelans (3 cartes de même rang) + une paire de cartes identiques, annoncez « Checki ! » et attrapez la 3e carte identique, celle de la victoire, dans une pioche ou une défausse !",
+      "turnFlow": "Piochez 1 carte au talon ou à la défausse et défaussez-en 1 ; dès que vous avez 2 brelans + 1 paire de même rang et même couleur, montrez la paire (« Checki ! ») : chaque carte que vos rivaux piochent au talon est désormais montrée, et vous pouvez la réclamer !",
+      "scoringSummary": "Réclamer la carte qu'un rival pioche au talon = 1×, réclamer une défausse = 2×, piocher vous-même la 3e carte gagnante = 3× !",
       "history": "Variante classique de Rami et combinaisons issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Kowah (Javanese Checki Rummy), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Double jeu de 104 cartes (deux jeux de 52 cartes mélangés), 8 cartes distribuées à chacun de 2 à 6 joueurs ; retournez 1 carte à côté de la pioche pour ouvrir la défausse !",
+      "setupDetail": "Quatre jeux de 52 cartes, pour qu'un troisième exemplaire de chaque carte puisse apparaître, et 8 cartes chacun. On retourne une carte à côté du talon.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Checki",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "kozel-ukrainian": {
@@ -2801,53 +2801,53 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Jeu traditionnel de Jeux de plis (Amérique du Nord) pour 3 à 8 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Linger Longer pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Un malin jeu de plis à l'envers, signé Bicycle : gagner un pli vous fait PIOCHER une carte au talon, et c'est le DERNIER joueur à avoir encore des cartes qui gagne !",
+      "objective": "Tenez plus longtemps que tous les autres en gagnant des plis pour regarnir votre main : sans cartes, vous êtes éliminé !",
+      "turnFlow": "Chacun reçoit autant de cartes qu'il y a de joueurs, et la dernière carte du donneur, montrée à tous, fixe l'atout ; le gagnant de chaque pli pioche 1 carte au talon !",
+      "scoringSummary": "Le dernier joueur à avoir des cartes gagne la donne et marque un point par carte qui lui reste en main.",
       "history": "Variante classique de Jeux de plis issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Linger Longer, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes pour 3 à 8 joueurs. Distribuez à chaque joueur autant de cartes qu'il y a de participants (ex. 5 joueurs = 5 cartes chacun), en montrant la dernière carte du donneur face visible pour désigner l'atout !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La défausse à l'envers : gagnez des plis pour survivre, main vide = éliminé !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe centrale/Est) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Carioca (Chilean Multi-Contract Rummy) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Le rami à contrats du Chili : sept donnes de plus en plus exigeantes, de deux brelans à trois suites, avec des Jokers qui remplacent n'importe quelle carte.",
+      "objective": "Ayez le total de cartes restantes le plus bas après sept donnes.",
+      "turnFlow": "Piochez une carte, posez le contrat complet de la donne dès que vous l'avez, complétez les combinaisons de la table et défaussez une carte.",
+      "scoringSummary": "Celui qui sort ne marque rien. Les autres comptent ce qui leur reste en main : la valeur des cartes, 10 par figure, 20 par as et 50 par Joker.",
       "history": "Variante classique de Compendium et contrats issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Carioca (Chilean Multi-Contract Rummy), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Deux jeux de 54 cartes (108 cartes avec 4 Jokers), 12 cartes distribuées à chacun de 2 à 6 joueurs sur 10 contrats de Rami croissants !",
+      "setupDetail": "Deux jeux avec quatre Jokers, pour 2 à 4 joueurs. Onze cartes chacun, douze à la dernière donne.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Sept contrats",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Lora (Balkan & Libyan 32-Card Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un compendium des Balkans et de Libye à 32 cartes : chaque donneur a sept contrats, de Pas de plis à la Réussite de la Lora, et chaque point est un mauvais point.",
+      "objective": "Ayez le total le plus bas après 28 donnes.",
+      "turnFlow": "Le donneur choisit un de ses contrats et l'on fournit à la couleur, sans atout. Dans la Lora, la première carte fixe le rang de départ, puis chaque couleur monte à partir de là, en passant de l'as au 7.",
+      "scoringSummary": "Pas de plis : 1 par pli ; Gagner des plis : 1 de moins par pli ; Pas de dames : 2 par dame ; Pas de cœurs : 1 par cœur, mais 8 de moins si vous les prenez tous ; Pas de valet de trèfle : 8 ; roi de cœur 4 et dernier pli 4 ; Lora : 8 de moins pour le gagnant et 1 de plus pour les autres par carte restée en main.",
       "history": "Variante classique de Compendium et contrats issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Lora (Balkan & Libyan 32-Card Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de Skat de 32 cartes (7–A), 8 cartes distribuées à chacun des 4 joueurs sur 24 à 28 donnes rotatives (6 à 7 contrats par donneur) — le PLUS BAS total de pénalités l'emporte !",
+      "setupDetail": "Jeu de 32 cartes (du 7 à l'as), 8 pour chacun des 4 joueurs. Chacun donne sept fois.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La Réussite de la Lora",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "lorum": {
@@ -2954,36 +2954,36 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Jeu traditionnel de Défausse et escalade (Asie de l'Est) pour 3 à 10 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Vider sa main en premier dans Mao (Secret-Rule Shedding) en couvrant ou en suivant la combinaison posée sur la table.",
-      "turnFlow": "Jouez une carte ou combinaison valide à votre tour, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
+      "summary": "Le jeu de défausse dont personne n'explique les règles : des lois, avec phrases à dire et pénalités, s'appliquent dès le début, et chaque gagnant en ajoute une autre en secret.",
+      "objective": "Débarrassez-vous de vos cartes, repérez les lois et soyez le premier à gagner cinq donnes.",
+      "turnFlow": "Jouez une carte de la même couleur ou du même rang que la précédente, ou un valet pour choisir une couleur, puis dites ce que les lois exigent, ou ne dites rien. Si vous ne pouvez pas jouer, piochez une carte.",
+      "scoringSummary": "Le premier sorti gagne la donne et crée une nouvelle loi. Cinq victoires donnent la partie.",
       "history": "Variante classique de Défausse et escalade issue de Asie de l'Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Mao (Secret-Rule Shedding), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 3 à 6 joueurs (combine deux jeux pour 7 à 10 joueurs), 7 cartes distribuées à chacun ; retournez 1 carte de départ. Le jeu suit les correspondances du Mau-Mau / 8 américain avec les Valets jokers.",
+      "setupDetail": "Jeu de 52 cartes, deux jeux à partir de six joueurs. Sept cartes chacun, cinq à plus de sept joueurs. On retourne une carte.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Défausse et escalade)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les lois se devinent, elles ne s'expliquent pas",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 4 joueurs avec stripped_36, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Marjapussi (Finnish Bidding & Marriages) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le jeu de mariages finlandais en équipes : disputez l'enchère, échangez trois cartes avec votre partenaire et changez l'atout en pleine donne en annonçant un roi et une dame.",
+      "objective": "Atteignez 500 points avant l'autre camp.",
+      "turnFlow": "Fournissez à la couleur, battez la meilleure carte si vous le pouvez, et coupez ou surcoupez quand vous ne pouvez pas fournir. Après avoir gagné un pli que vous avez entamé, vous pouvez annoncer un roi et une dame, demander un mariage à votre partenaire, ou lui demander l'autre moitié d'un mariage.",
+      "scoringSummary": "As et dix 10, rois, dames et valets 5, dernier pli 20. Mariages : cœur 100, carreau 80, trèfle 60, pique 40. Les preneurs marquent ou perdent exactement leur contrat ; l'autre camp marque ce qu'il prend, ou perd le montant de l'annonce s'il ne fait aucun pli.",
       "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Marjapussi (Finnish Bidding & Marriages), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 36 cartes (6–A), 9 cartes distribuées à chacun des 4 joueurs en 2 équipes face à face. Enchères par paliers de 5 points (dès 115) ; l'équipe gagnante échange 4 cartes face cachée avant le 1er pli !",
+      "setupDetail": "Jeu de 36 cartes (du 6 à l'as), 9 pour chacun des 4 joueurs en équipes de deux. Les enchères commencent à 50. Le partenaire du preneur lui passe trois cartes ; le preneur peut augmenter le contrat, puis en rend trois.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les mariages font l'atout",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "marriage-nepali": {
@@ -3022,53 +3022,53 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 2 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Mate (Capellen's 1915 Card Chess) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
-      "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
+      "summary": "Le duel d'« échecs aux cartes » de G. Capellen (1915), à information complète et pour 2 joueurs, remis à l'honneur par Sid Sackson dans A Gamut of Games : piégez l'adversaire avec une carte à laquelle il ne peut répondre NI par la couleur NI par le rang !",
+      "objective": "Dépassez votre rival en 4 manches, où l'on échange les mains, en réussissant le « Mat ! » : entamez une carte à laquelle il ne peut répondre NI par la couleur NI par le rang !",
+      "turnFlow": "Jeu de 20 cartes (A-10-K-Q-7 ; ordre des couleurs ♣ > ♠ > ♥ > ♦), 10 cartes chacun ; fournissez à la couleur si vous le pouvez, sinon au rang. La carte la plus forte (ou la couleur la plus forte à rang égal) entame ensuite ! En option, on peut mettre 1 carte de côté avant de commencer (« Foreplace ») pour augmenter le multiplicateur !",
+      "scoringSummary": "Un Mat rapporte la valeur de la carte qui mate (A=11, 10=10, K=4, Q=3, 7=7) × le numéro du coup (+1 si vous avez mis une carte de côté, ou ×22 pour un Surmat !) ; si l'adversaire tient les 10 coups, la manche est nulle !",
+      "history": "Le Mate (« Schach-Kartenspiel ») a été inventé en 1915 par Georg Capellen, puis sauvé de l'oubli par Sid Sackson dans son livre devenu classique, A Gamut of Games (1969) : un duel de plis très affûté, à 2 joueurs et 20 cartes, directement inspiré de l'échec et mat !",
       "funFact": "Dans Mate (Capellen's 1915 Card Chess), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de Skat de 32 cartes (7–A), 10 cartes distribuées à chacun des 2 joueurs (12 cartes restent écartées sans être vues) — chaque pli se joue comme un échange tactique d'échecs où coincer l'adversaire fait gagner sur-le-champ !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les échecs aux cartes : fournissez, protégez vos rois et forcez le « Mat ! »",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Jeu rapide de défausse où le premier sans cartes l'emporte.",
-      "objective": "Vider votre main avant les autres grâce aux bonnes combinaisons et cartes spéciales.",
-      "turnFlow": "Jouez une carte compatible ou plus forte, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Les points dépendent des cartes restant dans les mains adverses à la fin de la manche.",
+      "summary": "Le classique de la défausse en Europe centrale, à 32 cartes, ancêtre du 8 américain : le 7 fait piocher 2 cartes, le 8 fait sauter un tour et le valet choisit la couleur !",
+      "objective": "Débarrassez-vous le premier de toutes vos cartes et annoncez « Mau » à votre dernière carte (et « Mau-Mau » si vous gagnez avec un valet) !",
+      "turnFlow": "Avec un jeu de 32 cartes, jouez une carte de même couleur ou de même rang ; les 7 cumulent des pénalités de +2, les 8 font sauter un tour, les valets se jouent sur tout.",
+      "scoringSummary": "Les autres comptent ce qui leur reste en main : valet 20, as 11, dix 10, roi 4, dame 3 et rien pour le reste. Finir avec un valet est un Mau-Mau et double le compte. La partie s'arrête à 100 et le total le plus bas gagne.",
       "history": "Classique convivial au rythme vif, idéal entre amis ou en famille.",
       "funFact": "Conserver vos jokers ou cartes hautes pour la fin facilite la sortie gagnante.",
-      "setupDetail": "Jeu de 32 cartes (7–A) pour 2 à 4 joueurs (combine des jeux supplémentaires pour 5 à 8 joueurs), 7 cartes distribuées à chacun ; retournez 1 carte de départ.",
+      "setupDetail": "Jeu de 32 cartes (du 7 à l'as) pour 2 à 4 joueurs, jeux supplémentaires de 5 à 8 joueurs. Cinq cartes chacun et une carte retournée pour commencer.",
       "tutorialStepTitles": [
-        "Distribution",
-        "Coups autorisés",
-        "Cartes spéciales",
-        "Fin de manche",
-        "Astuces tactiques"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Le trio de cartes à effet du jeu de 32 (7, 8, valet)",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Jeu traditionnel de Jeux de plis (Asie du Sud) pour 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Mendikot (Dehla Pakad / Ten-Capture) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Un jeu de plis indien palpitant, à 52 cartes et deux équipes de deux : la capture des quatre 10 (les « Mendis ») décide de la donne, et les prendre tous les quatre fait un Mendikot !",
+      "objective": "Prenez 3 ou 4 des quatre dix du jeu (les « Mendis »), ou gagnez 7 plis ou plus si les dix sont partagés 2-2 !",
+      "turnFlow": "La première carte jouée dans une autre couleur que celle demandée fixe l'atout ; selon une règle maison, un joueur cache plutôt une carte d'atout avant le début. Il faut fournir à la couleur, et bien protéger vos 10.",
+      "scoringSummary": "Trois dix gagnent la donne pour 1 point, les quatre font un Mendikot pour 2, et les 13 plis rapportent 3. Avec deux dix partout, sept plis font la décision.",
       "history": "Variante classique de Jeux de plis issue de Asie du Sud, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Mendikot (Dehla Pakad / Ten-Capture), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs en 2 équipes face à face. Le partenaire du donneur fixe soit un atout caché face dessous (« Band Hukum »), soit laisse la première défausse hors couleur définir l'atout !",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs, en 2 équipes assises face à face. Il n'y a pas d'atout tant que tout le monde peut fournir.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La chasse aux quatre dix (« Mendis ») et l'atout caché",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "mentiroso": {
@@ -3090,19 +3090,19 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Amérique du Nord) pour 3 à 9 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Michigan Rummy (Boodle) afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Un jeu familial en trois actes : des jetons sur les cartes payantes, une main de poker avec son propre pot, puis des suites à dérouler jusqu'à ce que quelqu'un n'ait plus de cartes.",
+      "objective": "Gagnez le plus de jetons grâce aux cartes payantes, au pot de poker et à la cagnotte.",
+      "turnFlow": "Le donneur peut échanger sa main contre la main en plus. Chacun décide s'il mise deux jetons sur sa meilleure main de poker. On entame ensuite la plus petite carte d'une couleur, et celui qui a la suivante la joue, jusqu'à ce que la suite s'arrête et qu'on entame une autre couleur.",
+      "scoringSummary": "Le 10, le valet, la dame, le roi et l'as de cœur, le roi et la dame de cœur réunis, et 8-9-10 d'une même couleur gagnent leurs pots. Le premier sorti prend la cagnotte et un jeton par carte restant dans chaque autre main.",
       "history": "Variante classique de Rami et combinaisons issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Michigan Rummy (Boodle), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 3 à 9 joueurs plus un plateau à 5 pots de jetons (10♠, V♦, D♣, R♥, A♠). Distribuez toutes les cartes aux joueurs PLUS une main « Morte/Veuve » face cachée supplémentaire !",
+      "setupDetail": "Jeu de 52 cartes distribué à 3 à 9 joueurs, plus une main supplémentaire. Au début de chaque donne, chacun met un jeton sur chacun des huit pots.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Trois jeux avec une seule main",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "mighty": {
@@ -3787,36 +3787,36 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 2 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Polish Bézique (Capture-to-Meld) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "La variante de bézique préférée de Sid Sackson, tirée de Card Games Around the World : on ne peut RIEN combiner depuis sa main ; mariages, béziques et suites se forment uniquement avec les cartes PRISES dans les plis !",
+      "objective": "Soyez le premier à 2000 points en gagnant les cartes nécessaires à vos combinaisons.",
+      "turnFlow": "On joue au bézique à 2 jeux (A-10-K-Q-J-9-8-7) en laissant les plis gagnés face visible ; après avoir gagné un pli, vous pouvez annoncer jusqu'à 2 combinaisons avec les 2 cartes que vous venez de prendre et vos prises précédentes, même une fois le talon épuisé !",
+      "scoringSummary": "Double bézique = 500, suite royale = 250, 4 as = 100, 4 rois = 80, 4 dames = 60, bézique = 40, brisques (A/10) = 10 !",
       "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Polish Bézique (Capture-to-Meld), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Double jeu de Skat de 64 cartes (deux paquets 7–A), 8 cartes distribuées à chacun des 2 joueurs ; retournez la 17e carte face visible sous la pioche pour déterminer l'atout !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Prendre D'ABORD, combiner ENSUITE : seules les cartes des plis gagnés comptent !",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Jeu traditionnel de Placement et Cribbage (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Construire les suites ou gérer le total cumulé dans Pope Joan / Newmarket (Stops) sans se retrouver bloqué.",
-      "turnFlow": "Ajoutez une carte valide au tableau central ou au total courant, ou passez si aucun coup n'est légal.",
-      "scoringSummary": "Les points sanctionnent les cartes non posées ou récompensent les combinaisons et fins de manche.",
+      "summary": "Un jeu de salon victorien avec un plateau de huit poules : montez les cartes d'une couleur, raflez les poules avec les honneurs d'atout et traquez le Pape, le 9 de carreau.",
+      "objective": "Amassez plus de jetons que tous les autres en gagnant des poules et en sortant le premier.",
+      "turnFlow": "Entamez la plus petite carte que vous avez dans la couleur de votre choix. Celui qui a la carte suivante de la couleur doit la jouer, et ainsi de suite jusqu'à ce que personne ne puisse, ce qui arrête la suite. Celui qui a joué la dernière carte entame à nouveau.",
+      "scoringSummary": "Les poules vont à ceux qui jouent l'as, le roi, la dame ou le valet d'atout, ou le 9 de carreau. Roi et dame de la même main gagnent le Mariage, dame et valet l'Intrigue. Le premier sorti prend la poule du Jeu et un jeton par carte restant dans les autres mains.",
       "history": "Variante classique de Placement et Cribbage issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Pope Joan / Newmarket (Stops), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes (sans le 8♦ !) distribué à 3 à 8 joueurs PLUS une main « Morte/Arrêts » face cachée. Placez vos jetons d'ante sur les 5 pots du tapis (Pape 9♦, A♥, R♣, D♦, V♠).",
+      "setupDetail": "Jeu de 52 cartes sans le 8 de carreau, distribué à 3 à 8 joueurs et une main morte. La dernière carte de la main morte est retournée et fixe l'atout. Le donneur garnit le plateau : 6 sur le Pape, 2 sur le Mariage, 2 sur l'Intrigue et 1 sur chacune des autres poules.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Placement et Cribbage)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les poules se reportent",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "porrazo": {
@@ -3855,19 +3855,19 @@
     },
     "president": {
       "displayName": "Président (Trouduc)",
-      "summary": "Jeu rapide de défausse où le premier sans cartes l'emporte.",
-      "objective": "Vider votre main avant les autres grâce aux bonnes combinaisons et cartes spéciales.",
-      "turnFlow": "Jouez une carte compatible ou plus forte, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Les points dépendent des cartes restant dans les mains adverses à la fin de la manche.",
+      "summary": "Un jeu d'escalade avec sa hiérarchie : le premier sorti devient Président et reçoit les meilleures cartes du dernier à la donne suivante.",
+      "objective": "Sortez le premier pour devenir Président et récupérer les meilleures cartes du Trouduc à la donne suivante.",
+      "turnFlow": "Battez le coup précédent avec le même nombre de cartes d'un rang plus élevé, ou passez.",
+      "scoringSummary": "Le premier sorti marque 2, le deuxième 1 si la table est plus grande, et 11 points donnent la partie. L'ordre d'arrivée décide aussi qui donne ses meilleures cartes à qui à la donne suivante.",
       "history": "Classique convivial au rythme vif, idéal entre amis ou en famille.",
       "funFact": "Conserver vos jokers ou cartes hautes pour la fin facilite la sortie gagnante.",
       "setupDetail": "Jeu de 52 cartes distribué équitablement à 3 à 12 joueurs. L'ordre d'arrivée attribue les titres : du Président (1er) jusqu'au Trouduc/Dernier !",
       "tutorialStepTitles": [
-        "Distribution",
-        "Coups autorisés",
-        "Cartes spéciales",
-        "Fin de manche",
-        "Astuces tactiques"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "L'impôt sur les cartes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "pusoy-dos": {
@@ -4025,19 +4025,19 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Rentz (Romanian 8-Contract Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "La soirée de contrats à la roumaine, pour trois à six joueurs : chacun déclare une fois chacun des huit contrats, du roi de cœur à la Totale, au dix de trèfle et au Rentz.",
+      "objective": "Ayez le total le plus élevé quand chaque joueur a déclaré les huit contrats.",
+      "turnFlow": "Le déclarant choisit un contrat qu'il n'a pas encore joué. Fournissez à la couleur, sans atout. Au Rentz, on aligne les couleurs à partir d'un rang du milieu ; un as vous fait rejouer et la carte la plus basse fait passer son tour au joueur suivant.",
+      "scoringSummary": "Roi de cœur -200 ; dames -40 chacune ; carreaux -30 chacun ; plis -50 chacun ; la Totale compte les quatre à la fois ; dix de trèfle +200 ; Whist +50 par pli ; Rentz +400, +200, +100 et rien pour les autres.",
       "history": "Variante classique de Compendium et contrats issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Rentz (Romanian 8-Contract Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 32 cartes (8 cartes par joueur à 4 ; adapté de 24 à 48 cartes pour 3 à 6 joueurs) sur 8 contrats contrastés choisis par chaque donneur !",
+      "setupDetail": "Huit cartes chacun. On réduit le jeu selon la table : 24 cartes à 3 joueurs, 32 à 4, 40 à 5 et 48 à 6.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La Totale",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "reverse-hearts": {
@@ -4178,19 +4178,19 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Jeu traditionnel de Pêche et captures (Amérique du Nord) pour 2 à 4 joueurs avec hanafuda_48, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Sakura (Hawaiian Hanafuda) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "Le jeu de pêche hawaïen au Hanafuda de 48 cartes, pour 2 à 4 joueurs, avec ses propres Yaku et des cartes qui rapportent directement leurs points.",
+      "objective": "Faites le meilleur total avec les points des cartes capturées et les primes de 50 points des Yaku !",
+      "turnFlow": "Associez les cartes du même mois, depuis votre main et depuis le talon ; on joue jusqu'à la dernière carte (sans pouvoir s'arrêter avant).",
+      "scoringSummary": "Brillants 20, animaux 10 et rubans 5. Chaque Yaku complété prend 50 points à chaque adversaire.",
       "history": "Variante classique de Pêche et captures issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Sakura (Hawaiian Hanafuda), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu Hanafuda de 48 cartes pour 2 à 4 joueurs. Distribuez 7 cartes chacun (à 3 joueurs) ou 8 (à 2) + 6 cartes face visible sur la table.",
+      "setupDetail": "Jeu de Hanafuda de 48 cartes pour 2 à 4 joueurs : 8 cartes chacun à deux, 7 à trois et 5 à quatre, avec quelques cartes face visible sur la table.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "La valeur des cartes et les Yaku à 50 points",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "samba-canasta": {
@@ -4212,36 +4212,36 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Jeu traditionnel de Défausse et escalade (Europe centrale/Est) pour 2 à 8 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Vider sa main en premier dans Sampen (Asian Duplicate-Match Shedder) en couvrant ou en suivant la combinaison posée sur la table.",
-      "turnFlow": "Jouez une carte ou combinaison valide à votre tour, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
+      "summary": "Présenté dans Card Games Around the World de Sid Sackson : un jeu de défausse sino-javanais léger, à deux jeux de cartes et pour 2 à 8 joueurs. Si vous avez la jumelle EXACTE de la carte retournée, jetez-la et choisissez la prochaine cible !",
+      "objective": "Videz votre main le premier en repérant les cartes jumelles, de même rang et de même couleur !",
+      "turnFlow": "On retourne 1 carte du talon de deux jeux ; celui qui a sa jumelle EXACTE (même rang et même couleur !) la défausse et choisit N'IMPORTE quelle carte de sa main comme prochaine cible (si personne ne l'a, on retourne une nouvelle carte du talon !).",
+      "scoringSummary": "Le premier joueur qui défausse sa dernière carte gagne aussitôt la donne !",
       "history": "Variante classique de Défausse et escalade issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Sampen (Asian Duplicate-Match Shedder), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Double jeu de 104 cartes (deux jeux de 52 cartes identiques mélangés !), distribué équitablement (ou 8 cartes chacun + pioche) à 2 à 8 joueurs — chaque carte du jeu a sa jumelle exacte !",
+      "setupDetail": "Deux jeux de 52 cartes mélangés, pour que chaque carte ait une jumelle. Sept cartes chacun, quatre jeux pour les plus grandes tables.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Défausse et escalade)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Trouvez la jumelle EXACTE (même rang ET même couleur !) pour vider votre main",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Jeu traditionnel de Placement et Cribbage (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Construire les suites ou gérer le total cumulé dans Satte Pe Satta (Indian Seven on Seven) sans se retrouver bloqué.",
-      "turnFlow": "Ajoutez une carte valide au tableau central ou au total courant, ou passez si aucun coup n'est légal.",
-      "scoringSummary": "Les points sanctionnent les cartes non posées ou récompensent les combinaisons et fins de manche.",
+      "summary": "Le classique familial que toute l'Inde adore, pour 3 à 8 joueurs et 52 cartes : on commence obligatoirement par le 7 de cœur (7♥), puis on monte jusqu'au K et on descend jusqu'à l'A !",
+      "objective": "Videz votre main le premier, tout en gardant au bon moment les cartes du milieu pour forcer vos rivaux à passer !",
+      "turnFlow": "Celui qui a le 7♥ ouvre la partie ; posez les autres 7 ou prolongez une couleur ouverte de ±1 rang (8→K vers le haut, 6→A vers le bas), ou passez si vous êtes bloqué !",
+      "scoringSummary": "Le premier sorti ne marque rien et les autres comptent leurs cartes restantes. La partie s'arrête à 50 et le total le plus bas gagne.",
       "history": "Variante classique de Placement et Cribbage issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Satte Pe Satta (Indian Seven on Seven), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes distribué intégralement autour de la table à 3 à 8 joueurs. Le joueur qui détient le 7 de Cœur (« Badam Satti ») ouvre TOUJOURS le 1er tour !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Placement et Cribbage)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le 7♥ ouvre le jeu : bloquez les cartes extrêmes de vos rivaux",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "scala-40": {
@@ -4263,19 +4263,19 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe centrale/Est) pour 4 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Schafkopf pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le grand jeu de plis bavarois à 32 cartes allemandes, où l'on appelle un partenaire et où les 4 Obers et les 4 Unters sont toujours atout.",
+      "objective": "Appelez un as pour trouver votre partenaire secret (ou annoncez un Solo) et faites au moins 61 des 120 points de cartes.",
+      "turnFlow": "Les 4 dames (Obers), les 4 valets (Unters) et tous les cœurs sont atouts.",
+      "scoringSummary": "Dames 3, valets 2, rois 4, dix 10, as 11 : il faut 61 points sur 120 pour gagner. Un jeu à l'as appelé vaut 1 jeton, un Solo ou un Wenz 5 par adversaire, avec 1 de plus pour Schneider, 1 pour Schwarz et 1 par atout maître d'une série ininterrompue.",
       "history": "Variante classique de Jeux de plis issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Schafkopf, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 32 cartes (enseignes allemandes ou françaises), 8 cartes distribuées à chacun des 4 joueurs.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "14 atouts permanents (Obers, Unters et cœurs)",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "schnapsen": {
@@ -4314,19 +4314,19 @@
     },
     "scopa": {
       "displayName": "Scopa italienne",
-      "summary": "Jeu traditionnel de pêche consistant à capturer les cartes posées au centre.",
-      "objective": "Capturer les cartes précieuses et combinaisons de la table avant vos adversaires.",
-      "turnFlow": "Jouez une carte pour capturer son équivalent ou une somme au centre, sinon posez-la.",
-      "scoringSummary": "Le score récompense les cartes clés, les majorités et les nettoyages de table.",
+      "summary": "Le classique italien à 40 cartes latines, où l'on capture des cartes par addition, avec les balayages de table et le Settebello.",
+      "objective": "Capturez des cartes de même valeur ou dont la somme correspond, et marquez des points grâce aux balayages (Scopa) et aux différentes catégories.",
+      "turnFlow": "Jouez 1 carte de votre main pour prendre une carte de même valeur ou une somme ; si vous videz la table, c'est une Scopa !",
+      "scoringSummary": "Un point chacun pour le plus de cartes, le plus de deniers, le 7 de deniers et la meilleure Primiera, et un point par Scopa.",
       "history": "Tradition séculaire répandue autour de la Méditerranée et en Asie.",
       "funFact": "Évitez de laisser une somme facile qui offrirait un balayage gratuit à l'adversaire.",
       "setupDetail": "Jeu latin de 40 cartes (Deniers, Coupes, Épées, Bâtons) pour 2 à 4 joueurs. Distribuez 3 cartes chacun et 4 cartes visibles sur la table.",
       "tutorialStepTitles": [
-        "Mise en place",
-        "Captures sur table",
-        "Balayages et primes",
-        "Fin de donne",
-        "Conseils"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Priorité à la carte égale, sommes et Scopa",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "scopa-d-assi": {
@@ -4348,19 +4348,19 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Jeu traditionnel de Pêche et captures (Méditerranée) pour 4 joueurs avec latin_40, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Scopone par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "La variante stratégique de la Scopa, à 4 joueurs en deux équipes et 40 cartes latines : tout le jeu est distribué d'emblée, sans aucune chance à la pioche.",
+      "objective": "Dépassez l'équipe adverse aux Scopas, au plus de cartes, au plus de deniers, au Settebello et à la Primiera.",
+      "turnFlow": "On distribue neuf cartes chacun en une fois, quatre sont sur la table et il n'y a rien à piocher : vous pouvez donc compter toutes les cartes.",
+      "scoringSummary": "Un point chacun pour le plus de cartes, le plus de deniers, le 7 de deniers et la meilleure Primiera, plus un point par Scopa.",
       "history": "Variante classique de Pêche et captures issue de Méditerranée, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Scopone, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu latin de 40 cartes distribué EN UNE SEULE FOIS — 10 cartes à chacun des 4 joueurs en 2 équipes face à face (aucune carte sur la table au départ en Scopone Scientifico !).",
+      "setupDetail": "Jeu latin de 40 cartes : neuf pour chacun des 4 joueurs en équipes de deux et quatre sur la table. Selon une règle maison (Scopone Scientifico), on distribue dix cartes à chacun et la table est vide au départ.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Compter les cartes en équipe, sans rien laisser au hasard",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "screw-your-neighbor": {
@@ -4399,36 +4399,36 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Jeu traditionnel de Poker et mises (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Former la meilleure combinaison ou bluffer avec vos jetons virtuels dans Seka (3-Card Vying) pour remporter le pot.",
-      "turnFlow": "Parole, suivre, relancer ou se coucher à chaque tour d'enchères jusqu'à l'abattage.",
-      "scoringSummary": "La meilleure main à l'abattage ou le dernier joueur en lice empoche le pot principal et les pots annexes.",
+      "summary": "Un jeu de mises électrique d'Asie centrale et d'Europe de l'Est, avec 36 cartes et 3 cartes en main : relances sans voir, égalités réglées par une Svara et brelan d'as à 33 points !",
+      "objective": "Ayez le plus fort total dans une même couleur (ou un brelan) et gagnez le pot de jetons !",
+      "turnFlow": "Payez l'ante, puis relancez sans voir vos cartes (« dans le noir ») ou après les avoir regardées, à tour de rôle jusqu'à l'abattage (une égalité déclenche une Svara !).",
+      "scoringSummary": "As 11, figures et dix 10, les autres à leur valeur, additionnés dans une seule couleur ; deux as 22 et trois as 33. À égalité, on passe à une Svara, où les joueurs couchés peuvent revenir en payant.",
       "history": "Variante classique de Poker et mises issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Seka (3-Card Vying), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu réduit de 36 cartes (6–A) pour 2 à 10 joueurs. Versez les antes et recevez 3 cartes privatives.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Poker et mises)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Total dans une couleur et égalités en Svara",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 3 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de 3-5-8 (Sergeant Major) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Un jeu de plis britannique très apprécié, à 3 joueurs et 52 cartes, avec des quotas qui tournent (donneur 8, premier en main 5, troisième 3) et un impôt en cartes à la donne suivante !",
+      "objective": "Faites plus de plis que votre quota de 8, 5 ou 3. Douze plis dans une même donne gagnent la partie sur-le-champ.",
+      "turnFlow": "Le donneur choisit l'atout et échange 4 cartes avec le chien ; à la donne suivante, les joueurs en excédent prennent leurs meilleures cartes à ceux qui étaient en déficit !",
+      "scoringSummary": "Score = plis gagnés moins le quota de votre place (+1 par pli en plus, -1 par pli manquant).",
       "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans 3-5-8 (Sergeant Major), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 52 cartes, 16 cartes distribuées à chacun des 3 joueurs avec un chien de 4 cartes face cachée. Objectif du donneur = 8 plis, gauche = 5 plis, droite = 3 plis !",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Quotas tournants (8 / 5 / 3) et impôt en cartes à la donne suivante",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "seven-bridge": {
@@ -4484,19 +4484,19 @@
     },
     "sevens": {
       "displayName": "Sept (Fan Tan)",
-      "summary": "Jeu rapide de défausse où le premier sans cartes l'emporte.",
-      "objective": "Vider votre main avant les autres grâce aux bonnes combinaisons et cartes spéciales.",
-      "turnFlow": "Jouez une carte compatible ou plus forte, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Les points dépendent des cartes restant dans les mains adverses à la fin de la manche.",
+      "summary": "Un jeu de défausse façon dominos : on aligne les couleurs vers le haut et vers le bas à partir des 7.",
+      "objective": "Videz votre main le premier en posant des cartes qui prolongent la suite de chaque couleur sur la table.",
+      "turnFlow": "Jouez un 7 pour ouvrir une couleur, ou prolongez une couleur ouverte de ±1 ; passez si vous ne pouvez pas.",
+      "scoringSummary": "Les autres prennent un point de pénalité par carte qui leur reste. La partie s'arrête à 50 et le total le plus bas gagne.",
       "history": "Classique convivial au rythme vif, idéal entre amis ou en famille.",
       "funFact": "Conserver vos jokers ou cartes hautes pour la fin facilite la sortie gagnante.",
       "setupDetail": "Jeu de 52 cartes distribué intégralement à 3 à 8 joueurs. Le détenteur du 7 de Carreau (ou de n'importe quel 7) ouvre le tableau central !",
       "tutorialStepTitles": [
-        "Distribution",
-        "Coups autorisés",
-        "Cartes spéciales",
-        "Fin de manche",
-        "Astuces tactiques"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "Bloquer les rangées de couleur",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "shasta-sam": {
@@ -4518,19 +4518,19 @@
     },
     "sheepshead": {
       "displayName": "Schafkopf (Sheepshead)",
-      "summary": "Jeu classique de plis alliant gestion d'atout et lecture de table.",
-      "objective": "Remporter les plis décisifs et réussir votre contrat avant les adversaires.",
-      "turnFlow": "À votre tour, fournissez à la couleur demandée ou coupez à l'atout si vous en manquez.",
-      "scoringSummary": "Les points des plis et primes de contrat sont comptabilisés à la fin de chaque donne.",
+      "summary": "La légende des jeux de plis du Wisconsin et du Midwest, à 5 joueurs et 32 cartes : un Blind de 2 cartes, un partenaire désigné par le valet de carreau et des atouts permanents, Q, J et ♦ !",
+      "objective": "Prenez le Blind de 2 cartes, écartez 2 cartes qui valent des points, faites équipe en secret avec le valet de carreau (ou l'as appelé) et prenez au moins 61 des 120 points !",
+      "turnFlow": "Les 4 dames > les 4 valets > tous les carreaux : 14 atouts permanents !",
+      "scoringSummary": "Le camp du preneur a besoin de 61 points sur 120. Chacun des autres paie ou reçoit 1, 2 pour Schneider (91) et 3 pour tous les plis ; le preneur gagne ou perd deux fois plus que son partenaire. Si personne ne prend, c'est le moins de points qui gagne la donne.",
       "history": "Grand classique des jeux de plis joué en famille et en club.",
       "funFact": "Compter les atouts tombés donne un avantage majeur sur les derniers plis.",
       "setupDetail": "Jeu de 32 cartes (7–A) pour 5 joueurs (configuration idéale !). Distribuez 6 cartes chacun plus un écart (Blind) de 2 cartes face cachée au centre.",
       "tutorialStepTitles": [
         "Paquet et mise en place",
-        "Enchères et atout",
-        "Fournir et couper",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Déroulement d'un tour",
+        "14 atouts permanents (Q > J > ♦) et partenaire secret",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "shelem-persian": {
@@ -4960,36 +4960,36 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Jeu traditionnel de Défausse et escalade (Europe de l'Ouest) pour 2 à 10 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Vider sa main en premier dans Switch (Last Card) en couvrant ou en suivant la combinaison posée sur la table.",
-      "turnFlow": "Jouez une carte ou combinaison valide à votre tour, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
+      "summary": "Le jeu de pub britannique : suivez la couleur ou le rang, changez de couleur avec un as et n'oubliez jamais de dire « dernière carte ».",
+      "objective": "Soyez le premier à gagner cinq donnes.",
+      "turnFlow": "Jouez une carte de même couleur ou de même rang, ou un as sur n'importe quoi pour choisir une couleur. Si vous ne pouvez pas jouer, piochez une carte.",
+      "scoringSummary": "Le premier joueur sans cartes gagne la donne.",
       "history": "Variante classique de Défausse et escalade issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Switch (Last Card), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 7 cartes distribuées à chacun de 2 à 10 joueurs ; retournez 1 carte pour démarrer la défausse.",
+      "setupDetail": "Jeu de 52 cartes, 7 cartes chacun, avec un second jeu pour les grandes tables. On retourne une carte pour commencer.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Défausse et escalade)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les cartes à effet",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Jeu traditionnel de Défausse et escalade (Amérique du Nord) pour 3 à 8 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Vider sa main en premier dans Swoop (Multi-Deck Equal-or-Lower Shedder) en couvrant ou en suivant la combinaison posée sur la table.",
-      "turnFlow": "Jouez une carte ou combinaison valide à votre tour, sinon piochez ou passez votre tour.",
-      "scoringSummary": "Le premier joueur sans carte gagne la manche ; les cartes restantes en main comptent comme pénalités.",
+      "summary": "Un cousin nord-américain du Palace où l'on peut toujours jouer, mais où monter oblige à ramasser la pile.",
+      "objective": "Débarrassez-vous de votre main, de vos quatre cartes visibles et de vos quatre cartes mystère. Quand un joueur atteint 500 points, le total le plus bas gagne.",
+      "turnFlow": "Jouez une ou plusieurs cartes de même rang. Une valeur égale ou inférieure au dessus de la pile passe sans frais ; une carte plus forte vous fait prendre toute la pile. Un dix, un Joker ou un carré au sommet fait « swoop » : la pile disparaît et vous rejouez.",
+      "scoringSummary": "Celui qui sort ne marque rien. Les autres comptent leurs cartes : leur valeur, 10 par figure, 1 par as et 50 par dix et par Joker.",
       "history": "Variante classique de Défausse et escalade issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Swoop (Multi-Deck Equal-or-Lower Shedder), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Plusieurs jeux de 54 cartes (2 jeux pour 3–5 joueurs, 3 pour 6–8). Chaque joueur reçoit 4 cartes Mystère face cachée, 4 cartes visibles par-dessus et 11 cartes en main ! As = 1 (FAIBLE !), Rois = 13 (FORT !).",
+      "setupDetail": "Jeux de 54 cartes : deux pour 3 ou 4 joueurs, puis un de plus par tranche de deux joueurs. Chacun reçoit quatre cartes mystère face cachée, quatre cartes visibles par-dessus et 11 cartes en main. L'as est le plus faible, le roi le plus fort.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Défausse et escalade)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les cartes mystère",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "tablanette": {
@@ -5028,19 +5028,19 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Jeu traditionnel de Jeux de plis (Asie du Sud) pour 3 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de 3-2-5 (Teen Do Paanch) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le célèbre jeu de plis d'Inde et du Népal, à 3 joueurs et 30 cartes : des quotas de 5/3/2 plis qui tournent, un atout choisi sur 5 cartes et des cartes à prendre aux autres à la donne suivante !",
+      "objective": "Dépassez votre quota tournant sur 10 plis (5 si vous choisissez l'atout, 3 pour le deuxième, 2 pour le donneur) et prenez de bonnes cartes aux rivaux en déficit à la donne suivante !",
+      "turnFlow": "Un joueur choisit l'atout après avoir vu 5 cartes ; on joue ensuite 10 plis en fournissant obligatoirement à la couleur.",
+      "scoringSummary": "Chaque pli au-dessus ou au-dessous de votre quota vaut un point en plus ou en moins. À la donne suivante, vous pouvez prendre aux joueurs en déficit autant de cartes que vous aviez de plis d'avance.",
       "history": "Variante classique de Jeux de plis issue de Asie du Sud, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans 3-2-5 (Teen Do Paanch), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
       "setupDetail": "Jeu de 30 cartes (8–A dans les 4 couleurs plus 7♠ et 7♥), 10 cartes distribuées à chacun des 3 joueurs ! Les quotas tournent dans le sens horaire à chaque donne : l'appeleur d'atout doit faire 5 plis, le deuxième 3, le donneur 2.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Quotas et dettes",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "teen-patti": {
@@ -5062,19 +5062,19 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Jeu traditionnel de Compendium et contrats (Europe centrale/Est) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Maîtriser l'ensemble des contrats variés de Telefunken (Ecuadorian 7-Contract Compendium) mêlant plis, évitement et séquences.",
-      "turnFlow": "Chaque donne applique un nouveau contrat choisi par le donneur ou suivi dans l'ordre du cycle.",
-      "scoringSummary": "Les scores positifs et négatifs de chaque contrat se cumulent jusqu'au terme du cycle complet.",
+      "summary": "Un rami à contrats d'Équateur, en sept donnes, avec une bourse de sept jetons d'achat pour toute la partie.",
+      "objective": "Ayez le total le plus bas après sept donnes.",
+      "turnFlow": "Piochez une carte, posez le contrat quand vous l'avez, complétez les autres combinaisons et défaussez une carte. Hors de votre tour, vous pouvez acheter la défausse : cela coûte un jeton et vous prenez une carte en plus.",
+      "scoringSummary": "Le premier sorti ne marque rien, les autres comptent les cartes qui leur restent en main.",
       "history": "Variante classique de Compendium et contrats issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Telefunken (Ecuadorian 7-Contract Compendium), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Deux jeux de 54 cartes (108 cartes avec Jokers), 9 cartes distribuées chacun (11 à la donne 7) à 2 à 6 joueurs sur 7 contrats équatoriens fixes — chaque joueur reçoit exactement 7 jetons « Achat » pour toute la partie !",
+      "setupDetail": "Deux jeux avec quatre Jokers, pour 2 à 4 joueurs, onze cartes chacun.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Compendium et contrats)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Sept contrats, sept jetons",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "texas-holdem": {
@@ -5096,19 +5096,19 @@
     },
     "thirty-one": {
       "displayName": "Trente-et-un (31)",
-      "summary": "Classique intemporel aux règles limpides et au rythme captivant.",
-      "objective": "Devancer vos adversaires grâce à votre vivacité, mémoire et sens tactique.",
-      "turnFlow": "À votre tour, jouez la carte ou l'action adaptée selon l'état de la table.",
-      "scoringSummary": "Les scores et manches gagnées sont calculés automatiquement en fin de donne.",
+      "summary": "Un jeu rapide de pioche et de défausse à 3 cartes : visez 31 dans une seule couleur (ou 30,5 avec un brelan) et préservez vos vies.",
+      "objective": "Évitez d'avoir la main la plus faible à la fin d'une donne et protégez vos 3 vies.",
+      "turnFlow": "Piochez 1 carte et défaussez-en 1, ou frappez pour laisser un dernier tour à tous les autres.",
+      "scoringSummary": "Votre main vaut le total de sa meilleure couleur (as 11, figures 10), et un brelan 30,5. La main la plus faible perd une vie ; celui qui a frappé et se retrouve le plus bas en perd deux ; un 31 en coûte une à tous les autres. Un joueur sans vie a droit à une dernière chance.",
       "history": "Jeu culte apprécié depuis des générations à travers le monde.",
       "funFact": "Restez attentif aux cartes passées pour saisir le bon moment.",
       "setupDetail": "Jeu de 52 cartes, 3 cartes distribuées à chacun de 2 à 9 joueurs, chacun commençant avec 3 jetons de vie ; retournez 1 carte de défausse.",
       "tutorialStepTitles": [
-        "Mise en place",
-        "Tour de jeu",
-        "Mécanique clé",
-        "Décompte",
-        "Conseils"
+        "Paquet et mise en place",
+        "Déroulement d'un tour",
+        "31 dans une couleur (Blitz) et brelan à 30,5",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "three-card-brag": {
@@ -5147,19 +5147,19 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Jeu traditionnel de Jeux de plis (Asie du Sud) pour 4 joueurs avec stripped_24, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Thunee (Durban 24-Card Trick-Taking) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le jeu de Durban à 24 cartes, en équipes : les valets et les neuf dominent, l'autre camp enchérit pour obtenir le choix de l'atout, et un Thunee promet tous les plis.",
+      "objective": "Soyez le premier camp à gagner 12 balles.",
+      "turnFlow": "Annoncez des points pour prendre le choix de l'atout, qui se fait sur les quatre premières cartes. Les deux dernières arrivent ensuite. Fournissez à la couleur ; si vous ne pouvez pas, vous n'avez pas le droit de jouer un atout plus faible que celui déjà posé, sauf s'il ne vous reste rien d'autre.",
+      "scoringSummary": "Valet 30, 9 20, as 11, 10 10, roi 3, dame 2, dernier pli 10. Le camp qui n'a pas choisi l'atout doit atteindre 105 avec ses Jodhis et l'annonce. Une donne vaut 1 balle, ou 2 contre une annonce ; Thunee 4 ; un Double ou un Khanak raté coûte 4.",
       "history": "Variante classique de Jeux de plis issue de Asie du Sud, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Thunee (Durban 24-Card Trick-Taking), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 24 cartes (9, 10, V, D, R, A), d'abord 4 cartes distribuées à chacun des 4 joueurs (2 contre 2). Enchérissez par paliers de 10 (jusqu'à 100+) pour nommer l'atout, puis chacun reçoit ses 2 dernières cartes (6 plis au total) !",
+      "setupDetail": "Jeu de 24 cartes (du 9 à l'as) pour 4 joueurs en équipes de deux : quatre cartes chacun, choix de l'atout, puis deux de plus.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le Thunee",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "tien-len": {
@@ -5215,36 +5215,36 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Jeu traditionnel de Rami et combinaisons (Amérique du Nord) pour 2 à 5 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Organiser sa main en brelans et suites dans Tonk afin de réduire ses points morts au minimum.",
-      "turnFlow": "Piochez au talon ou à la défausse, posez vos combinaisons valides et terminez en défaussant une carte.",
-      "scoringSummary": "À la clôture, les cartes non combinées des adversaires déterminent le score de la manche.",
+      "summary": "Un rami rapide à cinq cartes avec des mises : sortez, abattez avec la main la plus basse, ou recevez un tonk à la distribution.",
+      "objective": "Gagnez la mise de chaque adversaire en sortant ou en ayant la main la plus basse quand quelqu'un abat.",
+      "turnFlow": "Au début de votre tour, vous pouvez abattre votre main. Sinon, piochez, posez des combinaisons de trois cartes ou plus, complétez celles de la table et défaussez une carte.",
+      "scoringSummary": "Le gagnant reçoit 1 mise de chaque adversaire, 2 pour un tonk. Si vous abattez sans être seul au plus bas, le gagnant reçoit de vous une seconde mise.",
       "history": "Variante classique de Rami et combinaisons issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Tonk, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, seulement 5 cartes distribuées à chacun de 2 à 5 joueurs ; retournez 1 carte de défausse.",
+      "setupDetail": "Jeu de 52 cartes, 5 cartes chacun pour 2 à 5 joueurs, ou 7 selon une règle maison. Les figures comptent 10, les as 1.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Rami et combinaisons)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Le tonk",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Jeu traditionnel de Pêche et captures (Asie de l'Est) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Totit (Javanese Identical-Pair Fishing) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "Un jeu de pêche javanais où seules les paires de cartes vraiment identiques rapportent.",
+      "objective": "Réunissez le plus de paires identiques. Quand chacun a donné une fois, le meilleur total gagne.",
+      "turnFlow": "Jouez une carte et prenez sur la table une carte du même rang, ou laissez la vôtre. À votre premier tour, vous ne pouvez prendre que la carte exactement identique, de même rang et de même couleur.",
+      "scoringSummary": "Un point pour deux cartes identiques parmi celles que vous avez gagnées.",
       "history": "Variante classique de Pêche et captures issue de Asie de l'Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Totit (Javanese Identical-Pair Fishing), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Double jeu de 104 cartes (deux jeux de 52 cartes identiques !) pour 2 à 6 joueurs : distribuez 7 cartes à chaque joueur et étalez 18 cartes face visible au centre de la table !",
+      "setupDetail": "Deux jeux réduits à 60 cartes : de l'as au 9 dans trois couleurs, plus le valet, la dame et le roi de pique. Dix-huit cartes sur la table, 7 chacun, ou 11 chacun à deux joueurs.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "As, valet, dame et roi : un seul et même rang",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "tranca-brazil": {
@@ -5266,19 +5266,19 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Jeu traditionnel de Mémoire et grille (Amérique du Nord) pour 2 à 6 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Mémoriser sa grille cachée dans Trash / Garbage (10-Card Flip Race) et échanger ses cartes fortes contre des valeurs faibles.",
-      "turnFlow": "Piochez une carte, remplacez une case de votre grille ou défaussez-la pour déclencher son effet.",
-      "scoringSummary": "En fin de manche, toutes les cartes sont révélées et le total le plus bas l'emporte.",
+      "summary": "Une course familiale rapide pour ranger les cartes de l'as au dix : piochez, placez, retournez la carte suivante, et continuez avec une rangée plus courte à chaque fois que vous en terminez une.",
+      "objective": "Remplissez votre rangée de l'as au dix. À chaque fois, votre rangée suivante compte une carte de moins, et le premier à finir une rangée d'une seule carte gagne la partie.",
+      "turnFlow": "Piochez une carte et mettez-la à sa place dans la rangée. Prenez la carte qui s'y trouvait et placez-la à son tour, jusqu'à retourner une carte inutilisable, que vous défaussez.",
+      "scoringSummary": "On ne compte pas de points : remplir une rangée enlève une place à la suivante. Quand une première rangée est remplie, tous les autres ont un dernier tour.",
       "history": "Variante classique de Mémoire et grille issue de Amérique du Nord, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Trash / Garbage (10-Card Flip Race), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes pour 2 à 4 joueurs (combine deux jeux pour 5 à 6 joueurs). Distribuez à chaque joueur une grille de 10 cartes en deux rangées de 5, avec 2 cartes de départ révélées et les autres face cachée.",
+      "setupDetail": "Un jeu de 52 cartes à 2 joueurs, puis un jeu de plus par tranche de deux joueurs. Dix cartes face cachée chacun, en deux lignes de cinq.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Mémoire et grille)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les valets sont jokers",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "tressette": {
@@ -5300,19 +5300,19 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Jeu classique de plis alliant gestion d'atout et lecture de table.",
-      "objective": "Remporter les plis décisifs et réussir votre contrat avant les adversaires.",
-      "turnFlow": "À votre tour, fournissez à la couleur demandée ou coupez à l'atout si vous en manquez.",
-      "scoringSummary": "Les points des plis et primes de contrat sont comptabilisés à la fin de chaque donne.",
+      "summary": "Le jeu favori du Levant et du Golfe : quatre royaumes de cinq donnes, où le roi joue une fois chacun le Roi de cœur, les Carreaux, les Dames, les Plis et le Trix.",
+      "objective": "Ayez le total le plus élevé après 20 donnes.",
+      "turnFlow": "Le roi du royaume choisit un des contrats qui lui restent. Ceux qui ont le roi de cœur ou des dames peuvent les montrer avant la première entame. Fournissez à la couleur ; il n'y a pas d'atout. Au Trix, on aligne les cartes par couleur à partir des valets.",
+      "scoringSummary": "Roi de cœur -75 ; Carreaux -10 chacun ; Dames -25 chacune ; Plis -15 par pli ; Trix +200, +150, +100 et +50 dans l'ordre d'arrivée des joueurs.",
       "history": "Grand classique des jeux de plis joué en famille et en club.",
       "funFact": "Compter les atouts tombés donne un avantage majeur sur les derniers plis.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs sur quatre « Royaumes » de 5 donnes (20 donnes au total).",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. Le premier royaume revient à celui qui a le 7 de cœur, et chaque roi règne pendant cinq donnes.",
       "tutorialStepTitles": [
         "Paquet et mise en place",
-        "Enchères et atout",
-        "Fournir et couper",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Déroulement d'un tour",
+        "Les cartes montrées comptent double",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "truco": {
@@ -5436,19 +5436,19 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe centrale/Est) pour 3 joueurs avec stripped_32, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Ulti (Hungarian Point-Trick) pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le grand jeu hongrois à trois : prenez le talon, montez les enchères du Simple jusqu'au Durchmars et gagnez le dernier pli avec le sept d'atout.",
+      "objective": "Gagnez des jetons en réussissant vos contrats et en faisant chuter ceux des autres.",
+      "turnFlow": "Prenez les deux cartes du talon, écartez-en deux et annoncez. Le joueur suivant ne peut prendre le talon que pour une annonce plus haute. Ensuite, fournissez à la couleur, battez la meilleure carte si vous le pouvez, et coupez ou surcoupez quand vous ne pouvez pas fournir.",
+      "scoringSummary": "Les as, les dix et le dernier pli comptent 10 chacun, soit 90 en tout ; un roi et une dame valent 20, ou 40 à l'atout. Les annonces valent de 1 pour le Simple à 4 pour le 40-100, 5 pour le Betli et 6 pour le Durchmars, le double à cœur. Chaque adversaire paie ou est payé.",
       "history": "Variante classique de Jeux de plis issue de Europe centrale/Est, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Ulti (Hungarian Point-Trick), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu allemand/français de 32 cartes (7–A) pour 3 joueurs. Le donneur donne 12 cartes au premier en parole et 10 à chacun des deux autres ; le premier écarte 2 cartes face cachée pour ouvrir les enchères du talon.",
+      "setupDetail": "Jeu de 32 cartes pour 3 joueurs : 10 cartes chacun et deux de plus pour le premier annonceur, qui commence par en écarter deux.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "L'Ulti",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "verish-ne-verish": {
@@ -5538,19 +5538,19 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Jeu traditionnel de Jeux de plis (Europe de l'Ouest) pour 4 joueurs avec french_52, fidèle aux règles de table.",
-      "objective": "Remporter ou éviter les plis selon le contrat de Solo Whist pour devancer vos adversaires.",
-      "turnFlow": "Le premier joueur entame une couleur et les autres doivent fournir ; l'atout ou la plus forte carte gagne le pli.",
-      "scoringSummary": "Les points récompensent les plis réalisés, les cartes à valeur ou la réussite exacte des annonces.",
+      "summary": "Le Whist avec enchères, à quatre et chacun pour soi : cherchez un partenaire, partez en solo, promettez de ne rien prendre ou visez l'abondance.",
+      "objective": "Gagnez plus de jetons que vous n'en perdez en réussissant vos annonces.",
+      "turnFlow": "Annoncez à tour de rôle : Association (proposée puis acceptée), Solo, Misère, Abondance, Abondance en atout, Misère ouverte, Abondance déclarée. Fournissez à la couleur si vous le pouvez.",
+      "scoringSummary": "Par adversaire : Association 5, Solo 10, Misère 20, Abondance 30, Misère ouverte 40, Abondance déclarée 60. Chaque pli en plus ou en moins ajoute 1 en Association et 2 dans les autres contrats.",
       "history": "Variante classique de Jeux de plis issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Solo Whist, vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs ; la 13e carte du donneur est retournée pour l'atout proposé. Les joueurs enchérissent dans le sens horaire pour un contrat sur une donne.",
+      "setupDetail": "Jeu de 52 cartes, 13 pour chacun des 4 joueurs. La dernière carte est retournée et fixe l'atout.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Jeux de plis)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Les sept annonces",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     },
     "yaniv": {
@@ -5623,19 +5623,19 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Jeu traditionnel de Pêche et captures (Europe de l'Ouest) pour 2 à 6 joueurs avec french_54_jokers, fidèle aux règles de table.",
-      "objective": "Capturer les cartes de la table dans Zwickern (North German Joker Fishing) par paires ou sommes exactes pour accumuler le maximum de points.",
-      "turnFlow": "Posez une carte de votre main pour rafler les cartes compatibles du tapis ou laissez-la en jeu.",
-      "scoringSummary": "Les points proviennent des cartes capturées, majorités, combinaisons spéciales et balayages de table.",
+      "summary": "Un jeu de pêche du nord de l'Allemagne avec des Jokers qui valent 15, 20 et 25, des cartes qui comptent haut ou bas et des piles que l'on construit en montant ou en descendant.",
+      "objective": "Atteignez 50 points le premier en capturant des cartes qui rapportent et en vidant la table.",
+      "turnFlow": "Prenez des cartes dont la somme égale une valeur de votre carte, construisez une pile en montant ou en descendant jusqu'à une valeur que vous avez en main, ou posez simplement votre carte. Vider la table fait un Zwick.",
+      "scoringSummary": "Zwick 1, le plus de cartes 3, 10 de carreau 3, 10 de pique, 2 de pique et chaque as 1. Les Jokers rapportent 5, 6 et 7 ; quand il y en a six, de 5 à 20.",
       "history": "Variante classique de Pêche et captures issue de Europe de l'Ouest, adaptée au jeu hors ligne et multijoueur.",
       "funFact": "Dans Zwickern (North German Joker Fishing), vous pouvez personnaliser les règles maison avant la donne et changer d'habillage de couleurs.",
-      "setupDetail": "Jeu de 54 cartes (avec 2 Jokers), 4 cartes distribuées par vague à chacun de 2 à 6 joueurs avec 4 cartes de départ face visible sur la table.",
+      "setupDetail": "Jeu de 52 cartes et trois Jokers jusqu'à 4 joueurs, six Jokers au-delà. Quatre cartes à la fois, et quelques cartes sur la table au départ.",
       "tutorialStepTitles": [
-        "Jeu et distribution",
+        "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Mécanique clé (Pêche et captures)",
-        "Décompte des points",
-        "Conseils tactiques"
+        "Haut ou bas",
+        "Décompte et victoire",
+        "Stratégie et entraînement"
       ]
     }
   }

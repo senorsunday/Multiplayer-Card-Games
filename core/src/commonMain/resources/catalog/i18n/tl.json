@@ -98,17 +98,17 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Tradisyonal na larong Pambobola at Panlipunan (Kanlurang Europa) para sa 4 manlalaro gamit ang latin_48.",
-      "objective": "Basahin ang kalaban at gumamit ng matalinong bluff sa Aluette (48-Card Secret-Signal Partnership) para maubos ang baraha o mahuli ang sinungaling.",
-      "turnFlow": "Maglapag ng nakataob na baraha at ideklara ang halaga; maaaring tanggapin o hamunin ito ng iba.",
-      "scoringSummary": "Ang nahuling bluff ay parurusahan ng tumpok; ang maling hinala ay babalik sa naghamon.",
+      "summary": "Maalamat na larong 2v2 mula sa kanlurang Pransiya at baybaying Atlantiko noong ika-16 na siglo, gamit ang 48-barahang Espanyol at 9 na baraha bawat kamay. Legal dito ang lihim na senyas ng mukha sa kasosyo, pati ang pekeng senyas!",
+      "objective": "Makakuha ng mas maraming trick kaysa sinumang ibang manlalaro sa deal: ang panig niya ang may puntos. Limang puntos ang panalo sa laban.",
+      "turnFlow": "Itira ang kahit anong baraha: walang trumpo at hindi kailangang sumunod sa suit. Panalo ang pinakamataas na baraha, at kapag may magkapantay na pinakamataas, walang nakakakuha ng trick. Isang beses kang puwedeng sumenyas sa kasosyo mo sa bawat trick.",
+      "scoringSummary": "May 1 puntos ang panig ng manlalarong may pinakamaraming trick; kapag tabla, panalo ang unang nakaabot sa bilang na iyon. Ang Mordienne, kung saan sunod-sunod at tuloy hanggang dulo ang lahat ng trick na iyon, ay 2 puntos.",
       "history": "Klasikong bersyon ng Pambobola at Panlipunan mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Aluette (48-Card Secret-Signal Partnership), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 48 barahang Espanyol (Oros, Kopas, Espada, Bastos) para sa 4 manlalaro sa 2v2 na magkakampi: magbigay ng tig-9 baraha (12 baraha ang hindi tinitingnan)—WALANG trump at HINDI kailangang sumunod sa suit!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pambobola at Panlipunan)",
+        "Ang mga Luette at ang Kanilang mga Senyas",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -132,51 +132,51 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Tradisyonal na larong Poker at Pustahan (Timog Asya) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Bumuo ng pinakamalakas na kombinasyon o mag-bluff gamit ang Play-Chips sa Andar Bahar (Katti / Mangatha) para makuha ang pot.",
-      "turnFlow": "Mag-check, call, raise, o fold sa bawat round ng tayaan hanggang sa showdown.",
-      "scoringSummary": "Ang pinakamalakas na kamay o huling natitirang manlalaro ang makakakuha ng pot.",
+      "summary": "Sikat na larong hulaan ng South India na may 52 baraha at Play-Chips: piliin ang Loob (Andar) o Labas (Bahar) bago salitang ipamigay ang mga baraha hanggang lumabas ang karanggo ng Joker!",
+      "objective": "Hulaan kung saang tumpok unang lalabas ang karanggo ng barahang 'Joker' sa gitna: sa Andar (Loob) o sa Bahar (Labas)!",
+      "turnFlow": "Magbukas ng 1 baraha sa gitna, itaya ang Play-Chips sa Andar o Bahar, saka salitang magbigay sa kaliwa at kanan hanggang lumabas ang kaparehong ranggo!",
+      "scoringSummary": "Kasinlaki ng taya ang panalo ng tamang panig, o siyam na ikasampu ng taya kung iyon ang unang binigyan ng baraha. Kapag itim ang barahang nasa gitna, sa Andar nagsisimula; kapag pula, sa Bahar.",
       "history": "Klasikong bersyon ng Poker at Pustahan mula sa Timog Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Andar Bahar (Katti / Mangatha), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha para sa 2–10 manlalaro. Ititihaya ng Dealer ang 1 target na baraha sa gitna ('Joker' / Gitnang Baraha), pagkatapos ay tataya ang lahat ng Play-Chips sa Andar (Loob) o Bahar (Labas).",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Poker at Pustahan)",
+        "50/50 na Abangan ng Karanggo (Andar o Bahar)",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Hilagang Amerika) para sa 2–4 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Arlington (No-Discard 7-Hand Rummy) upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Kakaibang Rummy na may 105 baraha (2 deck + 1 Joker) at tig-13 baraha: WALANG tapunan, puwedeng agawin ang wild na 2 o Joker sa meld ng kalaban, at palaki nang palaki ang bonus sa loob ng 7 deal!",
+      "objective": "Makaipon ng pinakamaraming puntos sa 7 deal sa pagbaba ng mga set at run at pag-agaw sa mga wild ng kalaban!",
+      "turnFlow": "Bumunot ng 1 sa stock (WALANG tapunan!); magbaba ng meld sa mesa, o ipalit ang tunay na baraha para maagaw ang 2 o Joker na ginamit na wild sa meld ng kalaban!",
+      "scoringSummary": "Ang makaubos ng baraha ay may 100 sa bawat isa sa unang tatlong deal, saka 200, 300, 400 at 500. Idinadagdag ng lahat ang halaga ng mga na-meld na baraha at ibinabawas ang mga natira sa kamay.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Arlington (No-Discard 7-Hand Rummy), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 105 baraha (dalawang 52-barahang deck + 1 Joker; wild ang lahat ng 2 at ang Joker!) na binibigay nang tig-13 baraha sa 2–4 manlalaro (solo o 2v2). Tandaan: WALANG tapunan (discard pile)!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Walang Tapunan, Agawan ng Wild at Lumalaking Bonus sa 7 Deal!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Tradisyonal na larong Pambobola at Panlipunan (Kanlurang Europa) para sa 6–8 manlalaro gamit ang latin_40.",
-      "objective": "Basahin ang kalaban at gumamit ng matalinong bluff sa Literature (Half-Suit Team Deduction) para maubos ang baraha o mahuli ang sinungaling.",
-      "turnFlow": "Maglapag ng nakataob na baraha at ideklara ang halaga; maaaring tanggapin o hamunin ito ng iba.",
-      "scoringSummary": "Ang nahuling bluff ay parurusahan ng tumpok; ang maling hinala ay babalik sa naghamon.",
+      "summary": "Klasikong larong pangkoponan ng South Asia at Britanya para sa 6 na manlalaro at 48 baraha: labanan ng memorya at hinuha para sa walong half-suit na may tig-6 na baraha!",
+      "objective": "Makuha ng koponan ninyong 3 ang 5 sa 8 half-suit na may tig-anim na baraha (Mababa 2–7 at Mataas 9–A sa bawat suit)!",
+      "turnFlow": "Humingi sa isang kalaban ng tiyak na baraha mula sa half-suit na may hawak kang kahit isang baraha. Tuloy ang paghingi mo hangga't tama ka; kapag mali, ang hiningan mo ang susunod. Para ideklara ang isang half-suit, sabihin kung sinong kakampi ang may hawak ng bawat isa sa anim na baraha nito.",
+      "scoringSummary": "Kapag tama ang deklarasyon, sa koponan ninyo ang half-suit; kapag mali, mapupunta ito sa kabila.",
       "history": "Klasikong bersyon ng Pambobola at Panlipunan mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Literature (Half-Suit Team Deduction), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 48 baraha (tinanggal ang apat na 8) na binibigay nang tig-8 baraha sa 6 manlalaro sa dalawang koponang tig-3 (nakaupo nang salitan sa paligid ng mesa).",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pambobola at Panlipunan)",
+        "Walong Half-Suit na Tig-6 at Deklarasyong Bawal Magkamali",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -234,19 +234,19 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "Klasikong larong trick-taking na may madiskarteng trumpo at pagbabasa ng baraha.",
-      "objective": "Manalo ng mahahalagang trick at maabot ang target na iskor bago ang kalaban.",
-      "turnFlow": "Sa turno mo, sundan ang suit na ibinaba o gumamit ng trumpo kung wala ka nito.",
-      "scoringSummary": "Kinukuwenta ang puntos ng mga trick at bonus pagkatapos ng bawat deal.",
+      "summary": "Pinagsamang mga kontrata mula sa Pransiya para sa apat: pitong beses na deal ang bawat manlalaro, at tig-isang beses niyang lalaruin ang limang kontratang umiiwas, ang Trumpo at ang Domino. Puwedeng magdoblehan ang mga manlalaro.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan pagkatapos ng 28 deal. Bawas ang mga parusa, dagdag ang Trumpo at Domino.",
+      "turnFlow": "Pumipili ang tagadeklara ng isang kontratang hindi pa niya nalalaro, puwedeng magdoble ang iba, saka lalaruin ang mga trick o ang latag ng Domino. Mataas ang Alas, at kapag may trumpo, dapat mag-trumpo ang hindi makasunod sa suit.",
+      "scoringSummary": "Walang Trick: -2 bawat isa; Walang Puso: -2 bawat isa at -6 ang Alas; Walang Reyna: -6 bawat isa; Walang Hari ng Puso: -20; Hindi ang Huling Dalawang Trick: -10 at -20; Trumpo: +5 bawat trick; Domino: +45, +20, +5 at -5.",
       "history": "Matagal nang sikat na larong baraha sa mga pagtitipon at paligsahan.",
       "funFact": "Ang pagbibilang ng mga lumabas na trumpo ang susi sa panalo sa huling rounds.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro sa loob ng 28 Deal (bawat manlalaro ay magde-deal nang 7 beses at pipiliin nang tig-iisang beses ang lahat ng 7 kontrata!).",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Pitong sunod-sunod na deal ang tagadeklara at dapat niyang laruin ang lahat ng pitong kontrata.",
       "tutorialStepTitles": [
-        "Baraha at paghahanda",
-        "Pagtaya at trumpo",
-        "Pagsunod sa suit",
-        "Pag-iskor",
-        "Diskarte sa laro"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Pagdoble sa Tagadeklara",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "baseball-poker": {
@@ -268,34 +268,34 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Tradisyonal na larong panghuhuli ng mga tugmang baraha sa gitna ng mesa.",
-      "objective": "Makakuha ng mahahalagang baraha, kombinasyon, at malilinis na sweep.",
-      "turnFlow": "Magbaba ng baraha upang huliin ang katugma nito sa mesa o iwan ito sa gitna.",
-      "scoringSummary": "Binibigyan ng puntos ang mga espesyal na baraha, dami ng huli, at sweep.",
+      "summary": "Mabilis na larong pamingwit ng Gitnang Silangan na may 52 baraha: nililimas ng mga Jack at 7♦ ang mesa, at +10 ang bawat Basra na nakuha gamit ang isang baraha!",
+      "objective": "Maunang umabot sa 101 puntos sa pamamagitan ng mga Basra, mga barahang may puntos at mas maraming nakuhang baraha.",
+      "turnFlow": "Kumuha ng kaparehong baraha o ng mga barahang katumbas ang suma; kinukuha ng mga Jack at 7♦ ang lahat ng baraha sa mesa!",
+      "scoringSummary": "Pinakamaraming baraha 30, 10 ng Diyamante 3, 2 ng Trebol 2, bawat Alas at Jack 1, at 10 sa bawat Basra.",
       "history": "Isa sa mga pinakamatandang tradisyon ng baraha sa Europa at Asya.",
       "funFact": "Iwasang mag-iwan ng madaling kombinasyon na maaaring i-sweep ng kalaban.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-4 baraha sa 2–4 manlalaro + 4 nakatihayang baraha sa mesa (hindi kailanman nagsisimula nang may Jack sa mesa).",
       "tutorialStepTitles": [
-        "Ayos ng mesa",
-        "Paghuli ng baraha",
-        "Sweep at bonus",
-        "Pag-iskor",
-        "Mga tip"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Mga Panlimas ng Mesa (Jack at 7♦) + Basra na +10/+20",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Mediteraneo) para sa 4 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Batak (Turkish Spades Bidding) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Larong subasta ng Turkey para sa apat: manalo sa tawaran, pumili ng trumpo, laging tumira nang mas mataas kung kaya, at huwag na huwag lulubog.",
+      "objective": "Magkaroon ng pinakamaraming puntos pagkatapos ng labing-isang deal.",
+      "turnFlow": "Tumawad mula limang trick pataas, o pumasa. Ang nanalo ang pipili ng trumpo. Kung kaya mo, dapat mong talunin ang pinakamataas na baraha ng suit na inilabas; kung hindi ka makasunod, dapat kang mag-trumpo at higitan ang trumpong nauna. Bawal mag-lead ng trumpo hangga't wala pang naititirang trumpo.",
+      "scoringSummary": "Nakukuha ng nanalo sa tawaran ang halaga ng tawad niya kapag naabot, at ibinabawas naman ito kapag nabigo. May isang puntos ang iba sa bawat trick, pero ang walang nakuhang kahit isang trick ay mababawasan ng halaga ng tawad.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Mediteraneo, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Batak (Turkish Spades Bidding), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro. Tumawad ng 5–13 trick para pumili ng Trump (o maglaro ng Paired Batak kung saan laging trump ang Espada ♠ at lahat ay tumatawad!).",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Kapag pumasa ang lahat, kailangang laruin ng unang manlalaro ang apat.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Paglubog",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -404,34 +404,34 @@
     },
     "big-two": {
       "displayName": "Big Two (Pusoy Dos)",
-      "summary": "Mabilis na larong pagbabawas ng baraha kung saan panalo ang unang maubusan.",
-      "objective": "Maubos ang lahat ng baraha sa kamay bago ang ibang manlalaro.",
-      "turnFlow": "Magbaba ng kaparehong suit/numero o mas mataas na kumbinasyon, o bumunot/pumasa.",
-      "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
+      "summary": "Klasikong akyatan ng Silangan at Timog-Silangang Asya: 2 ang pinakamataas at naghahari ang mga 5-barahang kombinasyong pang-poker.",
+      "objective": "Maunang maubos ang 13 baraha sa pagtalo sa naunang solo, pares o 5-barahang kombinasyon.",
+      "turnFlow": "Tumira ng mas mataas na kombinasyong pareho ang bilang ng baraha, o pumasa hanggang malinis ang mesa.",
+      "scoringSummary": "Sinisingil ng unang nakaubos ang lahat ayon sa dami ng barahang hawak pa nila: mas mahal kapag sampu, at pinakamahal kapag labintatlo pa.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro. Ang may hawak ng 3 ng Diyamante (3♦) ang mangunguna sa Unang Trick!",
       "tutorialStepTitles": [
-        "Pagbibigay ng baraha",
-        "Legal na tira",
-        "Espesyal na baraha",
-        "Pagtatapos at iskor",
-        "Mga diskarte"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Pinakamataas ang 2 ng Espada + mga 5-Barahang Kombinasyon",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Mediteraneo) para sa 2–4 manlalaro gamit ang french_54_jokers.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Biriba (Greek Bonus-Suit Buraco) upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Minamahal na 2v2 na Buraco ng Gresya at Cyprus na may 108 baraha: dalawang reserbang 'Biribakia' na tig-11 baraha, bonus na suit na 'Kózi' at buong Biriba na may 13 baraha!",
+      "objective": "Umabot sa 3,050 puntos o higit pa: kunin ang 11-barahang Biribaki ng koponan ninyo at bumuo ng malinis, may wild at Kózi na mga Biriba na may 7 baraha pataas!",
+      "turnFlow": "Magbukas ng 1 baraha para malaman ang bonus na suit na 'Kózi' ng deal (may dagdag na puntos ang Biriba nito!); bumunot ng 1 o kunin ang buong tapunan, ubusin ang kamay para makuha ang Biribaki, at tapusin ang deal!",
+      "scoringSummary": "Pag-ubos ng baraha 100, malinis na biriba 200, may wild 100, at buong run na may labintatlong baraha 500; doble ang mga biriba sa suit na Kózi. Bawas ng 100 ang panig na hindi nakakuha ng Biribaki nito. 3,050 puntos ang panalo.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Mediteraneo, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Biriba (Greek Bonus-Suit Buraco), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 108 baraha (dalawang 52-barahang deck + 4 Joker; wild ang lahat ng 2 at Joker!) para sa 2v2 na koponan (o 2–3 solo). Magbigay ng tig-11 baraha + dalawang nakataob na 11-barahang reserbang 'Biribakia'—at itihaya ang 1 baraha para itakda ang bonus na 'Kózi' suit ng Deal!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "11-Barahang Reserbang 'Biribakia' at Dobleng Biriba sa Bonus na Suit na 'Kózi'!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -455,17 +455,17 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Bismarck (Nordic Trick-Quota Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Larong may quota mula sa Scandinavia para sa tatlo o apat: kumukuha ang dealer ng apat na dagdag na baraha at kailangan niya ng walong trick, sa Walang Trumpo, Misère, Espada at trumpong siya ang pipili.",
+      "objective": "Lampasan ang quota mo sa trick nang mas malaki kaysa sa mga kalaban sa kabuuan ng lahat ng deal.",
+      "turnFlow": "Kinukuha ng dealer ang apat na baraha sa mesa at nagbibitaw ng apat. Saka lalaruin ang deal ayon sa kontrata: sundan ang suit, pero hindi sapilitan ang pag-trumpo.",
+      "scoringSummary": "Sa tatluhan, isang puntos sa bawat trick na lampas sa quota at bawas na isa sa bawat kulang: 8 sa dealer, 4 sa iba. Sa Misère, 4 ang quota ng dealer at 6 ang sa iba, at isang puntos ang bawat trick na mas mababa rito. Sa apatan, kailangan ng magkasosyo ang 8 trick laban sa 5, o sa Misère ay hanggang 5 lang laban sa 8.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Bismarck (Nordic Trick-Quota Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 3 manlalaro (tig-16 baraha + 4-barahang Kitty) o 4 manlalaro (tig-13 baraha) sa umiikot na mga round ng Trump, Walang Trump, Misère, at Choice!",
+      "setupDetail": "52 baraha. Sa tatlong manlalaro, tig-16 ang bawat isa at apat ang natitira para sa dealer; sa apat, magkakasosyo ang magkaharap at tig-12 ang bawat isa. Apat na beses magiging dealer ang bawat isa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Parehong Apat na Kontrata Para sa Lahat",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -557,17 +557,17 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Hilagang Amerika) para sa 3–4 manlalaro gamit ang stripped_24.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Buck Euchre / Dirty Clubs upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Euchre na kanya-kanya ang laban: manatili at kumuha ng kahit isang trick, o umalis bago magsimula ang tirahan.",
+      "objective": "Maunang umabot sa 25 puntos, o kunin ang lahat ng limang trick laban sa kahit isa pang manlalaro.",
+      "turnFlow": "Tanggapin bilang trumpo ang nakabukas na baraha (order up) o pumili ng ibang suit. Saka magpapasya ang iba kung mananatili o aalis. Sundan ang suit; ang Jack ng trumpo at ang isa pang Jack na kakulay nito ang pinakamataas na trumpo.",
+      "scoringSummary": "May isang puntos bawat trick ang mga naglalaro. Ang pumili ng trumpo na hindi umabot sa tatlong trick, o ang sinumang iba na walang nakuhang kahit isa, ay 'bucked' at bawas ng 5.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Buck Euchre / Dirty Clubs, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "24-barahang Euchre deck (9–A) para sa 3–4 manlalaro, binibigay nang tig-5 baraha plus 1 nakatihayang baraha (at 3-barahang Kitty). Lahat ay nagsisimula sa 15 puntos at nag-uunahang bumaba sa 0!",
+      "setupDetail": "24 na baraha (9 hanggang Alas), tig-5 sa 3 o 4 na manlalaro. Ibubukas ang kasunod na baraha.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Dirty Clubs",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -693,19 +693,19 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Klasikong larong trick-taking na may madiskarteng trumpo at pagbabasa ng baraha.",
-      "objective": "Manalo ng mahahalagang trick at maabot ang target na iskor bago ang kalaban.",
-      "turnFlow": "Sa turno mo, sundan ang suit na ibinaba o gumamit ng trumpo kung wala ka nito.",
-      "scoringSummary": "Kinukuwenta ang puntos ng mga trick at bonus pagkatapos ng bawat deal.",
+      "summary": "Laro ng South Asia na sukatan ng tamang tantiya: laging Espada ang trumpo at sinasabi ng bawat manlalaro kung ilang trick ang makukuha niya.",
+      "objective": "Magkaroon ng pinakamaraming puntos pagkatapos ng limang deal.",
+      "turnFlow": "Tumawag ng kahit isang trick. Sundan ang suit at tumira nang mas mataas sa nangungunang baraha kung kaya mo; kung wala ka ng suit, dapat kang mag-trumpo kung mananalo iyon.",
+      "scoringSummary": "Kapag naabot ang tawag, sampu sa bawat trick na tinawag at isa sa bawat sobrang trick. Kapag nabigo, bawas ng sampu sa bawat trick na tinawag.",
       "history": "Matagal nang sikat na larong baraha sa mga pagtitipon at paligsahan.",
       "funFact": "Ang pagbibilang ng mga lumabas na trumpo ang susi sa panalo sa huling rounds.",
-      "setupDetail": "Ipamahagi ang lahat ng 52 baraha (tig-13) sa 4 indibidwal na manlalaro. LAGING trump ang Espada (♠). Idinedeklara ng lahat ang kanilang tawad na trick (1–8) bago ang Unang Trick.",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro, kanya-kanya ang laban.",
       "tutorialStepTitles": [
-        "Baraha at paghahanda",
-        "Pagtaya at trumpo",
-        "Pagsunod sa suit",
-        "Pag-iskor",
-        "Diskarte sa laro"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Mga Ikasampu",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "calypso": {
@@ -727,17 +727,17 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Canadian Salad (6-Hand Avoidance Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Larong iwasan ng Canada sa anim na deal: walang trick, walang Puso, walang Reyna, walang Hari ng Espada, hindi ang huling trick, at sa dulo ay lahat nang sabay.",
+      "objective": "Magkaroon ng pinakamababang kabuuan pagkatapos ng anim na deal.",
+      "turnFlow": "Sundan ang suit, walang trumpo, at iwasan ang anumang may parusa sa deal na iyon.",
+      "scoringSummary": "Bawat trick 10; bawat Puso 10; bawat Reyna 25; Hari ng Espada 100; huling trick 100. Sa ikaanim na deal, ang Salad, sabay-sabay na binibilang ang lahat ng lima.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Canadian Salad (6-Hand Avoidance Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 4 manlalaro (tig-13 baraha; tanggalin ang 2♣/2♦ para sa 3 o 5 manlalaro, o pagsamahin ang DALAWANG deck para sa 6–8 manlalaro!) na nilalaro sa 6 nakatakdang Deal na walang trump—PINAKAMABABANG iskor ang panalo!",
+      "setupDetail": "52 baraha na pantay na ipinamimigay sa 3 hanggang 8 manlalaro; inaalis ang ilang mababang baraha kapag hindi pantay ang hatian.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Ang Salad",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -795,17 +795,17 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Aprika) para sa 2–4 manlalaro gamit ang french_52.",
-      "objective": "Manghuli ng mga baraha sa mesa sa South African Casino (Big Build) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Pamingwit na istilong South Africa: sampung baraha agad, walang mga pigura, at malalaking build na pinag-aagawan ng magkasosyo at magkalaban.",
+      "objective": "Umabot sa 21 puntos bago ang kabilang panig.",
+      "turnFlow": "Kumuha ng mga barahang kapareho ng ranggo o mga grupong katumbas ng baraha mo ang suma, gumawa ng build na may hawak kang barahang katumbas, o mag-iwan ng baraha sa mesa. Puwedeng taasan ang build hangga't hindi pa ito nadodoble.",
+      "scoringSummary": "Pinakamaraming baraha 2, pinakamaraming Espada 1, 10 ng Diyamante 2, 2 ng Espada 1 at bawat Alas 1. Kapag pantay ang dami ng baraha, hati sa dalawang puntos para rito.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Aprika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa South African Casino (Big Build), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-4 baraha bawat bugso sa 4 manlalaro (2v2 magkakampi) na may 4 nakatihayang panimulang baraha sa mesa.",
+      "setupDetail": "40 baraha na walang Jack, Reyna at Hari. Tig-10 sa 4 na manlalarong magkakasosyo, o sa 2 manlalaro na maglalaro ng dalawang round; tig-13 sa 3 manlalaro at isang baraha sa mesa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Malalaking Build",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -846,17 +846,17 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Tradisyonal na larong Ubusan at Akyatan (Hilagang Amerika) para sa 2–7 manlalaro gamit ang french_52.",
-      "objective": "Unang maubos ang baraha sa kamay sa Haft Khaj (Persian Seven-of-Clubs Shedding) sa pamamagitan ng pagtapat o paglampas sa nasa mesa.",
-      "turnFlow": "Maglaro ng wastong baraha o kombinasyon sa iyong tira, o bumunot/pumasa kung walang mailapag.",
-      "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
+      "summary": "Mabilis na ubusan ng baraha mula sa Iran na may 52 baraha: napapatong ang bunot na +2 ng mga 7, tira ulit sa 8, laktaw sa Alas, baligtad sa 10, at pumipili ng suit ang Jack!",
+      "objective": "Isigaw ang 'Tak Kart!' kapag itinira mo ang pangalawa sa huli mong baraha, at ubusin ang kamay mo bago ang lahat!",
+      "turnFlow": "Itugma ang suit o ranggo: pinabubunot ng dalawa ng 7 ang susunod na manlalaro, na puwedeng sumagot ng isa pang 7; tira ulit ang 8, laktaw ang Alas, binabaligtad ng 10 ang direksiyon at pumipili ng suit ang Jack.",
+      "scoringSummary": "Panalo sa deal ang unang maubusan ng baraha, at limang panalo ang kailangan sa laban. Dalawang baraha ang parusa kapag nakalimutang ianunsiyo ang huling baraha.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Haft Khaj (Persian Seven-of-Clubs Shedding), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-7 baraha sa 2–7 manlalaro; itihaya ang 1 panimulang baraha sa tabi ng Stock.",
+      "setupDetail": "52 baraha, dalawang deck sa mas malalaking mesa, tig-5 baraha. May isang barahang nakabukas sa tabi ng stock.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Ubusan at Akyatan)",
+        "Mga Barahang May Aksyon (7 +2, 8 Tira Ulit, A Laktaw, 10 Baligtad, J Wild)",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1016,34 +1016,34 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Tradisyonal na larong Latag, Suma at Cribbage (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Magdagdag ng baraha sa sunod-sunod na hanay o kontrolin ang kabuuang bilang sa Clockwork Race (13-Hour Tableau) nang hindi nahaharang.",
-      "turnFlow": "Maglagay ng wastong baraha sa layout ng mesa o sa aktibong bilang, o pumasa kung walang legal na tira.",
-      "scoringSummary": "Nakukuha ang puntos sa nabuong hanay, mabilis na pag-ubos, at multa sa natitirang baraha.",
+      "summary": "Ang clock solitaire na ginawang karera: magbukas ng baraha, dalhin ito sa oras nito, buksan ang kasunod doon, at magpatuloy hangga't pinapayagan ng orasan.",
+      "objective": "Umabot sa 100 puntos sa pagbukas ng pinakamaraming baraha at pagkumpleto ng mga oras.",
+      "turnFlow": "Pumili ng oras, buksan ang ibabaw na baraha nito at ilagay sa sarili nitong oras. Saka buksan ang ibabaw na baraha ng oras na iyon, at tuloy-tuloy na. Napupunta sa gitna ang Hari at tapos na ang turno mo; ganoon din kapag wala nang nakataob na baraha ang isang oras.",
+      "scoringSummary": "Isang puntos sa bawat barahang nadala mo sa oras nito, at lima pa kapag ikaw ang nagbukas ng ikaapat na baraha ng isang oras. Natatapos ang deal sa ikaapat na Hari.",
       "history": "Klasikong bersyon ng Latag, Suma at Cribbage mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Clockwork Race (13-Hour Tableau), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na nakaayos sa palibot ng 12-oras na orasan (A=ala-1 hanggang Q=alas-12) na may gitnang sentro ng mga Hari para sa 2–4 manlalaro.",
+      "setupDetail": "52 baraha na nakalatag sa 13 tumpok na tig-apat na parang orasan: Alas sa ala-una, Jack sa alas-onse, Reyna sa alas-dose, at mga Hari sa gitna.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Latag, Suma at Cribbage)",
+        "Ang Ikaapat na Hari",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Coiffeur Jass na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Ang mahabang Jass ng Switzerland: tig-isang beses lalaruin ng dalawang magkatunggaling pares ang parehong sampung kontrata, at pinararami ng bawat kontrata ang puntos nito nang isa hanggang sampung beses.",
+      "objective": "Magkaroon ng mas mataas na kabuuan kapag napunan na ng dalawang panig ang lahat ng sampung linya.",
+      "turnFlow": "Pipili ang unang manlalaro ng kontratang bukas pa sa panig niya, o ipapasa ito sa kasosyo. Saka lalaruin ang siyam na trick ayon sa tuntunin ng kontratang iyon. Laging puwedeng mag-trumpo, pero hindi mas mababa sa trumpong nakatira na.",
+      "scoringSummary": "Binibilang ng panig na pumili ang puntos ng mga baraha nito mula sa 157, o 257 kung nakuha ang lahat ng siyam na trick, tinatanggal ang huling digit at pinararami ayon sa linya: Rosas 1, Kalasag 2, Acorn 3, Kampana 4, Panalo ang Matataas 5, Panalo ang Mabababa 6, Slalom 7, Gusti 8, Misère 9, Joker 10.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Coiffeur Jass, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "36-barahang Swiss Jass deck (6–A) na binibigay nang tig-9 baraha sa 4 manlalaro sa 2 magkakampi sa loob ng 10 hanay na may tumataas na multiplier (×1 hanggang ×10)!",
+      "setupDetail": "36 na barahang Swiso, tig-9 sa 4 na manlalarong magkakasosyo. Dalawampung deal ang isang laban, sampu sa bawat panig.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Sampung Linya, Sampung Multiplier",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1254,19 +1254,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Walang-kupas na klasikong larong baraha na madaling sundan at masayang laruin.",
-      "objective": "Taluin ang mga kalaban gamit ang bilis, memorya, at tamang desisyon.",
-      "turnFlow": "Sa iyong turno, gawin ang naaangkop na galaw o tira ayon sa mesa.",
-      "scoringSummary": "Awtomatikong binibilang ang iskor pagkatapos ng bawat round.",
+      "summary": "Paboritong klasiko para sa 2–4 na manlalaro na may pegging at mga kombinasyon sa kamay: 15, run, pares, crib, bonus sa Skunk at opsyonal na Muggins.",
+      "objective": "Maunang umabot sa 121 puntos (o 61 sa maikling laro) sa pegging hanggang 31 at sa puntos ng kamay at crib.",
+      "turnFlow": "Magtapon ng 2 baraha sa crib (tig-1 kapag 4 ang manlalaro), salitang mag-peg hanggang 31, saka bilangin ang mga kamay kasama ang starter.",
+      "scoringSummary": "15 = 2, pares = 2, run = haba nito, flush = 4/5, His Nobs = 1; Skunk (2×) kapag wala pang 91 ang kalaban at Double Skunk (4×) kapag wala pang 61!",
       "history": "Matagal nang paboritong laro ng mga pamilya at magkakaibigan.",
       "funFact": "Manatiling alerto sa takbo ng mesa para makalamang sa bawat turno.",
       "setupDetail": "Deck na may 52 baraha para sa 2–4 manlalaro. Magbigay ng tig-6 baraha (2 manlalaro), magtapon ng 2 nakataob na baraha sa 4-barahang Crib ng Dealer, tapos mag-cut ng 1 'Starter' na baraha!",
       "tutorialStepTitles": [
-        "Paghahanda",
-        "Galaw sa turno",
-        "Pangunahing tuntunin",
-        "Iskor",
-        "Mga tip"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Pegging Hanggang 31 + mga 15, Run, Pares at ang Crib",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "cribbage-squares": {
@@ -1339,17 +1339,17 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Latin Amerika) para sa 2–4 manlalaro gamit ang latin_40.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Cuarenta (Ecuadorian National 40-Card) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Pambansang larong 2v2 ng Ecuador na may 40 baraha: hulihan at sunod-sunod na pagkuha, karera hanggang 40 puntos sa tulong ng 'Caída' (+2), 'Limpia' (+2) at 'Ronda'!",
+      "objective": "Maging unang koponang umabot sa 40 puntos ('Cuarenta!'), pero tandaan: paglampas ng 38 puntos, Caída o Limpia LANG sa mismong laro ang makapagpapanalo sa inyo!",
+      "turnFlow": "Tig-5 baraha ang bawat bigayan at walang laman ang mesa sa simula; kumuha ng kaparehong ranggo O ng suma, AT isama ang bawat kasunod na pataas na baraha (hal. kunin ang 4 at isama ang 5-6-7)!",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (tatlong magkakapareho sa kamay mo) 4. Ang panig na mas maraming baraha ay may 6 para sa 20 baraha at 2 pa sa bawat dalawang kasunod, o 2 lang kapag walang umabot sa 20.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Latin Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Cuarenta (Ecuadorian National 40-Card), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "40-barahang deck na Espanyol/Ecuadorian (tinanggal ang 8, 9, 10; diretsong tumatalon ang sunod mula 7 → J → Q → K!) na binibigay nang tig-5 baraha bawat bugso sa 4 manlalaro (2v2) sa WALANG LAMANG mesa!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Caída (+2), Limpia (+2), Sunod-Sunod na Pagkuha at ang Harang sa 38 Puntos",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1373,34 +1373,34 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 2–7 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Cucumber / Agurk (Nordic Last-Trick Avoidance) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Minamahal na 7-barahang larong iwasan ng Denmark, Norway, Poland (Ogórek) at Finland (Rassi): talunin o tapatan ang pinakamataas na barahang nakatira, O itapon ang pinakamababa mo, basta HUWAG na huwag kunin ang ika-7 trick!",
+      "objective": "Manatiling mas mababa sa 21 puntos ng parusa sa pag-iwas sa ikapito at huling trick. Sa unang pag-abot mo sa 21, may pipino ka at isa pang pagkakataon; sa ikalawa, tanggal ka na.",
+      "turnFlow": "Walang halaga ang suit (2 mababa → A mataas)! Sa bawat trick, tumira ng barahang ≥ sa kasalukuyang pinakamataas O ng iyong nag-iisang PINAKAMABABANG baraha; ang pinakamataas (o ang huli sa mga tabla) ang susunod na maglalabas!",
+      "scoringSummary": "Idinadagdag sa nanalo sa huling trick ang ranggo ng panalong baraha, 2 hanggang 14. Ganoon din kalaki ang bawas sa sinumang tumapat sa barahang iyon. Sa 21 o higit pa, ibababa ka sa pinakamataas na iskor ng mga natitira pa sa laro, isang beses lang.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Cucumber / Agurk (Nordic Last-Trick Avoidance), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-7 baraha sa 2–7 manlalaro—HINDI MAHALAGA ANG SUIT! Ang ranggo ay mula 2 (pinakamababa) hanggang Alas (pinakamataas, may 14 puntos na parusa!).",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Talunin o Tapatan ang Mataas, o Itapon ang Pinakamababa, at HUWAG Kunin ang Ika-7 Trick!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Custom Medley na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Menu para sa sarili ninyong gabi ng baraha: pumipili ang bawat dealer ng isa sa pitong putahe, limang deal na umiiwas, isang may trumpo at isang latag ng Domino, at tig-isang beses niyang ihahain ang bawat isa.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan kapag naihain na ng bawat manlalaro ang lahat ng pitong putahe.",
+      "turnFlow": "Pumipili ang dealer ng putaheng hindi pa niya naihahain, at pumipili ng suit ng trumpo kung Trumpo ito. Sundan ang suit; sa Domino, idugtong ang mga baraha sa mga nakalatag na, simula sa mga 8.",
+      "scoringSummary": "Walang Trick: -2 bawat isa; Walang Puso: -2 bawat isa at -6 ang Alas; Walang Reyna: -6 bawat isa; Walang Hari ng Puso: -20; Hindi ang Huling Dalawang Trick: -10 at -20; Trumpo: +5 bawat trick; Domino: +45, +20, +5 at -5 sa huli.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Custom Medley, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Pumili ng anumang tugmang Deck System at bumuo ng sariling umiikot na playlist ng laro ng inyong grupo mula sa mga rehistradong kontrata at House Rules!",
+      "setupDetail": "52 baraha na pantay na ipinamimigay.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Dealer ang Pumipili sa Iisang Menu",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1424,17 +1424,17 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Tradisyonal na larong Memorya at Grid (Aprika) para sa 2–4 manlalaro gamit ang french_54_jokers.",
-      "objective": "Tandaan ang nakataob mong grid sa Dam (Cameroonian 3-Quartet Exchange) at palitan ang matataas na baraha ng mabababa.",
-      "turnFlow": "Bumunot ng baraha, ipalit sa isang puwesto sa grid, o itapon upang gamitin ang espesyal na epekto.",
-      "scoringSummary": "Sa dulo ng round, ibubunyag lahat ng grid at panalo ang may pinakamababang kabuuang puntos.",
-      "history": "Klasikong bersyon ng Memorya at Grid mula sa Aprika, handa para sa solo AI at multiplayer na laro.",
+      "summary": "Paboritong bunot-at-palit ng Cameroon para sa 2–4 na manlalaro na may 54 baraha: tumutulong ang mga wild na Joker para maunang makabuo ng tatlong kumpletong set na tig-apat na magkakapareho!",
+      "objective": "Maunang makabuo ng tatlong set na tig-apat na magkakapareho (12 baraha, puwedeng gamitin ang 2 wild na Joker!) para sa +1 puntos sa labang hanggang 12 puntos!",
+      "turnFlow": "Tig-10 baraha ang bigay; pakontra sa orasan ang laro: kunin ang bagong tapon at magtapon ng 1, O bumunot sa stock at magtapon ng 1 o magsabing 'hindi magtatapon' para lumaki ang kamay mo hanggang 12 baraha para sa tatlong apatan!",
+      "scoringSummary": "+1 puntos ang unang makakumpleto ng tatlong set na tig-apat na magkakapareho; panalo sa laban ang unang umabot sa 12 puntos!",
+      "history": "Ang Dam ay minamahal na larong bunot, tapon at palit ng Cameroon na nakatala sa pahina ng Pagat.com para sa Cameroon. Nilalaro ito nang pakontra sa orasan gamit ang 54 baraha (wild ang dalawang Joker!), at mula sa 10 barahang panimula ay pinalalaki ng mga manlalaro ang kamay hanggang 12 sa pagbunot sa stock nang hindi nagtatapon, para makabuo ng tatlong kumpletong set na tig-apat na magkakapareho!",
       "funFact": "Sa Dam (Cameroonian 3-Quartet Exchange), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 54 baraha (52 + 2 wild na Joker!) para sa 2 o 4 manlalaro: magbigay ng tig-10 baraha, ipatong nang nakataob ang natira bilang Stock, at maglaro nang PA-COUNTER-CLOCKWISE—palakihin ang iyong kamay sa 12 baraha sa pamamagitan ng pagdeklarang 'walang tapon' sa bunot mula sa Stock para makabuo ng tatlong tig-4 na magkakapareho (quartets)!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Memorya at Grid)",
+        "Palitang Pakontra sa Orasan: Bumuo ng Tatlong Apatan sa Tulong ng mga Wild na Joker!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1577,19 +1577,19 @@
     },
     "durak": {
       "displayName": "Durak",
-      "summary": "Mabilis na larong pagbabawas ng baraha kung saan panalo ang unang maubusan.",
-      "objective": "Maubos ang lahat ng baraha sa kamay bago ang ibang manlalaro.",
-      "turnFlow": "Magbaba ng kaparehong suit/numero o mas mataas na kumbinasyon, o bumunot/pumasa.",
-      "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
+      "summary": "Minamahal na larong Ruso ng atake at depensa na may 36 na baraha: ang huling may hawak ng baraha ang talo.",
+      "objective": "Huwag maging huling manlalarong may baraha (ang Durak) kapag ubos na ang stock.",
+      "turnFlow": "Umatake sa tagadepensa gamit ang mga baraha; tinatalo niya ang bawat isa ng mas mataas na kasuit o ng trumpo, o kinukuha niya ang lahat ng nasa mesa.",
+      "scoringSummary": "Walang puntos: ang huling may hawak ng baraha kapag ubos na ang stock ang Durak, ang hangal, at talo sa deal.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
       "setupDetail": "Pinaikling 36-barahang deck (6–A) para sa 2–6 manlalaro. Magbigay ng tig-6 baraha at ilagay nang pahalang at nakatihaya ang 1 barahang Trump sa ilalim ng Stock.",
       "tutorialStepTitles": [
-        "Pagbibigay ng baraha",
-        "Legal na tira",
-        "Espesyal na baraha",
-        "Pagtatapos at iskor",
-        "Mga diskarte"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Pagdagdag sa Atake at Pagpasa ng Atake",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "ecarte": {
@@ -1628,17 +1628,17 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Aprika) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Eléwénjewé (Nigerian Yorùbá Scoop Fishing) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Daan-daang taon nang larong pamingwit ng mga Yorùbá sa Nigeria: kumuha ng kaparehong baraha o ng sumang iba-iba ang ranggo, protektahan ang mga build na 'Esun', at limasin ang mesa gamit ang Joker na 'Ipalemo' sa loob ng 3–4 na round!",
+      "objective": "Makakuha ng mas maraming baraha kaysa sinuman sa loob ng tatlong round.",
+      "turnFlow": "Tig-4 na baraha ang bawat bigayan; kumuha ng mga kaparehong baraha o ng sumang iba-iba ang ranggo (A=1 hanggang 10=10; sa karanggo lang tumutugma ang K/Q/J), ikandado ang mga protektadong build na 'Esun', o itira ang Joker ('Ipalemo!') para limasin ang buong mesa!",
+      "scoringSummary": "1 puntos sa bawat nakuhang baraha; panalo ang may pinakamaraming nakuha sa lahat ng round!",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Aprika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Eléwénjewé (Nigerian Yorùbá Scoop Fishing), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha (plus 2 wild na 'Ipalemo' Joker sa kaswal na laro!) para sa 2–6 manlalaro: magbigay ng tig-4 baraha bawat bugso at 4 nakatihayang baraha sa gitnang 'palette'!",
+      "setupDetail": "54 baraha na may dalawang Joker na \"Ipalemo\" para sa 2 hanggang 6 na manlalaro: nasa mesa sa simula ang Hari, Reyna, Jack at 9 ng Diyamante, at tig-4 na baraha ang lahat sa bawat bigayan.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Sumang Iba-iba ang Ranggo, Protektadong 'Esun' at Limas ng Joker na 'Ipalemo'!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -1662,17 +1662,17 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Gitnang Silangan) para sa 4 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Estimation (Egyptian Bidding Whist) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Nangungunang larong tawaran ng Ehipto at mundong Arabo para sa 4 na may 52 baraha: may tawag na 'Dash' (walang trick), bawal maging 13 ang kabuuan ng mga tawad, at may bonus sa Risk!",
+      "objective": "Manalo sa subasta ng trumpo (4+ trick, may trumpo o Sans/walang trumpo), makuha ang eksaktong bilang ng trick na tinawad mo sa 18 deal, at lampasan ang puntos ng lahat ng kalaban!",
+      "turnFlow": "Pumipili ng trumpo ang may pinakamataas na tawad; eksaktong bilang ng trick ang tinatawad ng iba (BAWAL maging 13 ang kabuuan, kaya laging may sobra o kulang!).",
+      "scoringSummary": "May halaga ang tawad mo kapag eksakto mo itong nakuha, at may dagdag na 10 hanggang 40 ang tumawag, ang sinumang kapantay ng tumawag at ang huling tumawad na nasa Risk. Kapag sumablay, bawas ang diperensiya at may multa pa. 23 hanggang 33 ang Dash, panalo man o talo; doble ang mga tawad na walo pataas.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Gitnang Silangan, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Estimation (Egyptian Bidding Whist), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 solo manlalaro sa loob ng 18 Deal. Tumatawad ang mga manlalaro para sa Trump (minimum na 4 trick, o Sans/Walang Trump), saka huhulaan ng lahat ang eksaktong bilang ng kanilang trick!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Bawal ang Kabuuang 13 at ang Mapangahas na 'Dash' (0 Trick)",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2002,17 +2002,17 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Tradisyonal na larong Memorya at Grid (Hilagang Amerika) para sa 2–10 manlalaro gamit ang french_52.",
-      "objective": "Tandaan ang nakataob mong grid sa 4 / 6 / 9-Card Golf at palitan ang matataas na baraha ng mabababa.",
-      "turnFlow": "Bumunot ng baraha, ipalit sa isang puwesto sa grid, o itapon upang gamitin ang espesyal na epekto.",
-      "scoringSummary": "Sa dulo ng round, ibubunyag lahat ng grid at panalo ang may pinakamababang kabuuang puntos.",
+      "summary": "Larong memorya na may nakatagong grid sa mesa: nagiging zero ang magkaparehong hanay, at zero rin ang Hari.",
+      "objective": "Tapusin ang 9 na deal nang may pinakamababang kabuuang iskor sa grid.",
+      "turnFlow": "Magbukas ng 2 baraha sa simula; sa bawat turno, kumuha sa stock o tapunan para ipalit sa isang puwesto sa grid.",
+      "scoringSummary": "Alas 1, 2 hanggang 10 ayon sa numero, Jack at Reyna 10, Hari 0, Joker -2; nagiging 0 ang dalawang magkapareho sa isang hanay. Panalo ang pinakamababang kabuuan pagkatapos ng siyam na hole.",
       "history": "Klasikong bersyon ng Memorya at Grid mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa 4 / 6 / 9-Card Golf, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 54 baraha na inilatag sa nakataob na 2×3 grid (6 baraha bawat manlalaro; o 4/9-barahang grid sa House Rules). Bawat manlalaro ay magtitihaya ng 2 panimulang baraha!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Memorya at Grid)",
+        "ZERO ang Magkaparehong Hanay!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2104,17 +2104,17 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Tradisyonal na larong Rummy at Meld (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Hand & Foot upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Paboritong bersyong Amerikano ng Canasta na gumagamit ng maraming deck: inuubos ng bawat manlalaro ang 11-barahang Hand AT ang 11-barahang Foot para bumuo ng malinis at maruming Book!",
+      "objective": "Lampasan ang puntos ng mga kalaban sa 4 na deal na pataas ang kailangang unang meld (50/90/120/150) sa pagbuo ng mga Book na may 7 baraha!",
+      "turnFlow": "Bumunot ng dalawang baraha o kumuha ng hanggang pito sa tumpok, magbaba ng mga set at magtapon ng isang baraha. Kailangan ng 50 puntos ang unang meld mo sa Deal 1, saka 90, 120 at 150. Kapag naubos ang kamay mo, kukunin mo ang foot mo.",
+      "scoringSummary": "Malinis na canasta 500, may wild 300, pag-ubos ng baraha 100, at ang halaga ng mga na-meld mo. Bawas ang mga barahang natira sa kamay o foot, at 300 ang bawas sa pulang 3. Pagkatapos ng apat na deal, panalo ang pinakamataas na kabuuan.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Hand & Foot, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "5 o higit pang pinagsamang 54-barahang deck (~270+ baraha) para sa 2–6 manlalaro. Bawat manlalaro ay makakakuha ng DALAWANG 11-barahang bunton: isang aktibong 'Hand' at isang lihim na nakataob na 'Foot'!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Dalawang Tumpok na Tig-11 + Malinis at Maruming Book",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2155,17 +2155,17 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Gitnang/Silangang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Herzeln (Austrian Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Pinagsamang larong Austriyano na may walong nakatakdang deal at 32 baraha: iwasan ang Puso, mga trick, mga Reyna at Hari ng Puso, pag-agawan ang huling trick, at magtapos sa latag ng Domino.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan pagkatapos ng walong deal.",
+      "turnFlow": "Nakatakda ang kontrata sa bawat deal. Sundan ang suit, walang trumpo. Nasa pagitan ng Alas at Hari ang ranggo ng 10.",
+      "scoringSummary": "Bawas sa bawat Puso ang halaga ng baraha (Alas 11, 10 = 10, Hari 4, Reyna 3, Jack 2, iba pa 1); Kumuha ng Tricks: +10 bawat isa; Walang Trick: -10 bawat isa; Walang Reyna: -20 bawat isa; Walang Hari ng Puso: -40; Kunin ang Huling Trick: +40; Hindi ang Huling Trick: -40; Domino: 0, -10, -20 at -30.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Herzeln (Austrian Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 32 baraha (7–A) na binibigay nang tig-8 baraha sa 4 manlalaro sa loob ng 8-Deal na siklong Alpine.",
+      "setupDetail": "32 baraha (7 hanggang Alas), tig-8 sa 4 na manlalaro. Walong deal ang isang laban.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Walong Deal, Walong Magkakaibang Laro",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2359,17 +2359,17 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Hilagang Amerika) para sa 4 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Kaiser (Troika) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Laro ng mga kapatagan ng Canada na may 32 baraha: isang puntos ang bawat trick, lima pa ang 5 ng Puso, at bawas ng tatlo ang 3 ng Espada.",
+      "objective": "Maunang umabot sa 52 puntos. Mula 45 pataas, sa sariling tawad lang puwedeng magtapos ang isang panig.",
+      "turnFlow": "Isang beses tumatawad ang bawat isa, anim pataas, may trumpo o wala. Puwedeng kunin ng dealer ang tawad sa pagtapat dito. Sundan ang suit kung kaya mo.",
+      "scoringSummary": "Isang puntos bawat trick, +5 sa 5 ng Puso, -3 sa 3 ng Espada: sampung puntos sa bawat deal. Nakukuha ng nanalo sa tawaran ang puntos na nakuha nila, o nababawasan sila ng halaga ng tawad; parehong doble kapag walang trumpo. Puntos ng kabilang panig ang anumang nakuha nito.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Kaiser (Troika), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 32 baraha (7–A, kung saan ipinalit ang 5♥ at 3♠ sa 7♥ at 7♠) na binibigay nang tig-8 baraha sa 4 manlalaro sa 2 koponan.",
+      "setupDetail": "32 baraha: 7 hanggang Alas, na may 5 ng Puso at 3 ng Espada kapalit ng mga 7 ng mga suit na iyon. Tig-8 sa 4 na manlalarong magkakasosyo.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Ang Lima at ang Tatlo",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2393,17 +2393,17 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Tradisyonal na larong Rummy at Meld (Hilagang Amerika) para sa 3–6 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Kalooki upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Contract Rummy ng Caribbean at Britanya na gumagamit ng maraming deck: pahirap nang pahirap ang mga set at run na ibababa, at mahigpit ang tuntunin laban sa sobrang wild.",
+      "objective": "Kumpletuhin ang kontrata ng bawat round (hal. 3-3, 3-4, 4-4) at ubusin ang lahat ng baraha para sa 0 puntos ng parusa.",
+      "turnFlow": "Siyam na deal na pabigat nang pabigat ang hinihingi: tatlong set; dalawang set at isang run; isang set at dalawang run; tatlong run; apat na set; at tuloy-tuloy hanggang apat na run. Bumunot, ibaba ang kontrata, magdagdag sa alinmang meld sa mesa at magtapon ng baraha.",
+      "scoringSummary": "Kapag naubos mo ang baraha sa iisang turno (Super Kalooki), doble ang parusa ng mga kalaban.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Kalooki, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Maraming 54-barahang deck na binibigay nang tig-9 baraha (o tig-13 sa Super Kalooki) sa 3–6 manlalaro sa mga papataas na round ng kontrata.",
+      "setupDetail": "Dalawa o tatlong deck na may mga Joker. Tig-siyam na baraha sa unang deal at may dagdag na isa sa halos bawat deal pagkatapos niyon.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Bawal ang Magkatabing Wild at Doble sa Super Kalooki!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2461,51 +2461,51 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Silangang Asya) para sa 2–5 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Isa sa pinakamatatandang rummy, nilalaro gamit ang dalawang deck at mga Joker: mag-meld para sa puntos, kunin ang mga tapon kahit hindi mo turno, at maunang makaubos ng baraha.",
+      "objective": "Umabot sa 50 puntos sa mga meld at sa pag-ubos ng baraha.",
+      "turnFlow": "Bumunot ng baraha o kunin ang tapon para sa meld na gagamit dito, magbaba ng mga meld at magtapon ng baraha. Puwedeng maunahan ka sa tapon ng manlalarong mas huli pa ang turno kung mas mahalaga ang meld niya.",
+      "scoringSummary": "Run ng iisang suit at tatlong Alas 1, tatlong magkakapareho na iba-iba ang suit 2, tatlong pigura ng Espada 3, mga espesyal na tatluhan 4, Khanhoo 5, dobleng pigura 10, dobleng tatluhang magkakapareho 10, dobleng Khanhoo 15. May dagdag na 5 ang pag-ubos ng baraha.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Silangang Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Khanhoo / Kanhu (Classic Chinese Rummy Ancestor), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Klasikong deck na Chinese Money-Suited / Mahjong-Card (136 baraha sa Barya, Tali, Laksa at Kayamanang Pandangal!) na binibigay nang tig-15 baraha sa 2–5 manlalaro!",
+      "setupDetail": "Dalawang deck na may mga Joker para sa 2 o 3 manlalaro, apat na deck kapag mas marami. Tig-15 baraha, at isang dagdag sa mauuna.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Khanhoo",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng King na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Larong kontrata na may sampung deal para sa apat: anim na deal ng pag-iwas sa mga trick, Puso, Jack at Hari, Reyna, huling dalawang trick at Hari ng Puso, saka apat na deal na may trumpo para makabawi.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan pagkatapos ng sampung deal.",
+      "turnFlow": "Nakatakda ang kontrata sa bawat deal. Sa unang anim na deal, sundan ang suit at iwasang makuha ang may parusa. Sa huling apat, salitang pumipili ang bawat manlalaro ng suit ng trumpo, o walang trumpo, at may puntos ang bawat trick.",
+      "scoringSummary": "Walang Trick: -20 bawat isa; Walang Puso: -20 bawat isa; Walang Hari o Jack: -30 bawat Jack at Hari; Walang Reyna: -50 bawat isa; Hindi ang Huling Dalawang Trick: -90 bawat isa; Walang Hari ng Puso: -160; Trumpo: +25 bawat trick.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa King, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro sa loob ng nakatakdang 10-kontratang siklo (6 negatibong kontratang pag-iwas + 4 positibong kontratang trump).",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Laging sampung deal ang isang laban.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Anim na Pang-iwas, Apat na Pambawi",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Gitnang/Silangang Europa) para sa 2–6 manlalaro gamit ang stripped_32.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Rıfkı / Turkish King (20-Deal Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "King ng Turkey na may 20 deal para sa apat: limang beses na tagadeklara ang bawat manlalaro, tatlong kontratang may parusa at dalawang may trumpo, at ang Hari ng Puso ang kinatatakutang Rıfkı.",
+      "objective": "Tapusin ang 20 deal nang higit sa zero, o kahit man lang may pinakamataas na kabuuan.",
+      "turnFlow": "Pumipili ng kontrata ang tagadeklara at 13 trick ang lalaruin ng lahat. Sa deal na may parusa, dapat mong itapon ang barahang may parusa sa sandaling hindi ka makasunod sa suit, at isuot ito sa ilalim ng mas mataas na baraha kapag kaya. Sa deal na may trumpo, dapat kang mag-trumpo kapag hindi ka makasunod.",
+      "scoringSummary": "Walang Trick: -50 bawat isa; Walang Puso: -30 bawat isa; Walang Hari o Jack: -60 bawat Jack at Hari; Walang Reyna: -100 bawat isa; Hindi ang Huling Dalawang Trick: -180 bawat isa; Rıfkı: -320; Trumpo: +50 bawat trick.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Rıfkı / Turkish King (20-Deal Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 solo manlalaro sa 20-Deal na Compendium! Bawat manlalaro ay pipili ng 3 kontratang Parusa at 2 positibong kontratang Trump sa buong Laban.",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Unang tagadeklara ang may hawak ng 2 ng Diyamante, saka umiikot ang pagdedeklara.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Tatlong Parusa at Dalawang Trumpo Bawat Isa",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2648,51 +2648,51 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Aprika) para sa 2–6 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Spa / Spar (West African 5-Trick) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Larong may limang trick mula sa West Africa kung saan ang huling trick lang ang mahalaga, at mas malaki ang puntos kapag 6 o 7 ang ipinanalo rito.",
+      "objective": "Umabot sa 10 puntos sa pagkuha ng huling trick ng deal.",
+      "turnFlow": "Sundan ang suit kung kaya mo. Walang trumpo, kaya ang suit na unang inilabas lang ang puwedeng manalo. Ang nanalo sa bawat trick ang maglalabas sa kasunod.",
+      "scoringSummary": "1 puntos ang pagkuha ng huling trick, 2 kapag 7 ang gamit at 3 kapag 6. Kapag sunod-sunod na trick sa dulo ang nakuha mo gamit ang ganitong mga baraha, pinagsasama-sama ang puntos.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Aprika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Spa / Spar (West African 5-Trick), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 32 baraha (6–K, walang Alas sa tradisyonal na Spa—o 7–A) na binibigay nang tig-5 baraha sa 2–6 manlalaro. WALANG trump suit sa larong ito!",
+      "setupDetail": "35 baraha mula 6 pataas, walang Alas ng Espada. Tig-5 para sa 2 hanggang 6 na manlalaro.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Mga Tuyong Baraha",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Gitnang Silangan) para sa 6 manlalaro gamit ang latin_48.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Kout Bo 6 (Kuwaiti 6-Player 3v3) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Pambansang laro ng Kuwait para sa anim sa dalawang koponan: tumawad ng lima hanggang siyam na trick, pumili ng trumpo at mag-ingat sa dalawang Joker.",
+      "objective": "Umabot sa 101 puntos kasama ang koponan ninyong tatlo.",
+      "turnFlow": "Tumawad nang mas mataas kaysa sa huling tumawad, o pumasa. Ang nanalo ang pipili ng trumpo at siya lang ang may pananagutan sa kontrata. Sundan ang suit kung kaya mo; puwedeng itira ang Joker anumang oras.",
+      "scoringSummary": "Kapag naabot ang tawad, puntos ang mga trick na nakuha ng koponan ninyo, o 36 para sa Bawan, ang lahat ng siyam. Kapag nabigo, makukuha ng kabila ang doble ng tawad, o 5 kapag napilitan lang ang huling manlalaro na kunin ito.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Gitnang Silangan, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Kout Bo 6 (Kuwaiti 6-Player 3v3), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 48 baraha (tinanggal ang apat na 2!) na binibigay nang tig-8 baraha sa 6 manlalaro na nakaupo sa dalawang salitang koponang tig-3 (Koponan A: Puwesto 0-2-4 laban sa Koponan B: Puwesto 1-3-5).",
+      "setupDetail": "54 baraha kasama ang dalawang Joker, tig-9 sa 6 na manlalaro. Salitan ang upuan ng magkakakampi at magkakalaban.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Ang mga Joker",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Kowah (Javanese Checki Rummy) upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Tampok sa Card Games Around the World ni Sid Sackson: kapana-panabik na 8-barahang Rummy ng Indonesia na gumagamit ng maraming deck. Kapag may nagdeklara ng 'Checki!', kailangang ipakita ng mga kalaban ang bawat bunot nila sa stock!",
+      "objective": "Bumuo ng dalawang set na tig-3 magkakapareho + isang pares na eksaktong magkapareho, ideklara ang 'Checki!', at agawin ang ika-3 eksaktong kopya mula sa anumang bunot o tapon para manalo!",
+      "turnFlow": "Bumunot ng 1 sa stock o tapunan at magtapon ng 1; kapag may hawak ka nang 2 tatluhan + 1 pares na pareho ang ranggo at suit, ilantad ang pares ('Checki!'), at mula noon ay nakabukas na at puwede mong kunin ang bawat bunot ng mga kalaban sa stock!",
+      "scoringSummary": "Panalo sa pagkuha ng bunot ng kalaban sa stock = 1×, sa pagkuha ng tapon = 2×, o kapag ikaw mismo ang nakabunot ng panalong ika-3 baraha = 3×!",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Kowah (Javanese Checki Rummy), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Dobleng deck na may 104 baraha (dalawang 52-barahang deck na pinaghalo) na binibigay nang tig-8 baraha sa 2–6 manlalaro; itihaya ang 1 baraha sa tabi ng Stock upang simulan ang tapunan!",
+      "setupDetail": "Apat na deck na tig-52, para puwedeng lumabas ang ikatlong kopya ng anumang baraha, tig-8 baraha. May isang barahang nakabukas sa tabi ng stock.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Checki",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2801,51 +2801,51 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Hilagang Amerika) para sa 3–8 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Linger Longer upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Matalinong baligtad na ubusan mula sa Bicycle: kapag nakakuha ka ng trick, BUBUNOT ka ng baraha sa stock, at ang HULING manlalarong may hawak pang baraha ang panalo!",
+      "objective": "Magtagal nang higit sa lahat ng ibang manlalaro sa pagkuha ng mga trick para madagdagan ang kamay mo; kapag naubusan ka ng baraha, tanggal ka!",
+      "turnFlow": "Tig-N baraha ang bigay (kapareho ng bilang ng manlalaro) at ipinapakita ang huling baraha ng dealer bilang trumpo; bumubunot ng 1 baraha sa stock ang bawat nananalo ng trick!",
+      "scoringSummary": "Panalo sa deal ang huling manlalarong may baraha, at may isang puntos siya sa bawat barahang nasa kamay pa.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Linger Longer, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha para sa 3–8 manlalaro. Magbigay sa bawat manlalaro ng barahang kasingdami ng bilang ng puwesto (hal., 5 manlalaro = tig-5 baraha), at itihaya ang huling baraha ng Dealer upang itakda ang Trump!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Baligtad na Ubusan: Kumuha ng Trick Para Manatili, Tanggal Kapag Ubos ang Kamay!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Gitnang/Silangang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Carioca (Chilean Multi-Contract Rummy) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Rummy na may kontrata mula sa Chile: pitong deal na pabigat nang pabigat ang hinihingi, mula dalawang trio hanggang tatlong escalera, at wild ang mga Joker.",
+      "objective": "Magkaroon ng pinakamababang kabuuan ng mga natirang baraha pagkatapos ng pitong deal.",
+      "turnFlow": "Bumunot ng baraha, ibaba ang buong kontrata ng deal kapag kumpleto na, magdagdag sa mga meld sa mesa at magtapon ng isang baraha.",
+      "scoringSummary": "Walang puntos ang nakaubos ng baraha. Binibilang ng iba ang natira sa kamay nila: ayon sa numero, 10 sa mga pigura, 20 sa Alas at 50 sa Joker.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Carioca (Chilean Multi-Contract Rummy), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Dalawang 54-barahang deck (108 baraha na may 4 Joker) na binibigay nang tig-12 baraha sa 2–6 manlalaro sa loob ng 10 papataas na kontrata ng Rummy!",
+      "setupDetail": "Dalawang deck na may apat na Joker para sa 2 hanggang 4 na manlalaro. Tig-11 baraha, tig-12 sa huling deal.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Pitong Kontrata",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Lora (Balkan & Libyan 32-Card Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Pinagsamang laro ng Balkans at Libya na may 32 baraha: may pitong kontrata ang bawat dealer, mula Walang Trick hanggang sa latag ng Lora, at masama ang bawat puntos.",
+      "objective": "Magkaroon ng pinakamababang kabuuan pagkatapos ng 28 deal.",
+      "turnFlow": "Pumipili ang dealer ng isa sa mga kontrata niya, at susunod kayo sa suit nang walang trumpo. Sa Lora, ang unang baraha ang nagtatakda ng simulang ranggo, saka binubuo pataas ang bawat suit, at mula Alas ay tutuloy sa 7.",
+      "scoringSummary": "Walang Trick: 1 bawat isa; Kumuha ng Tricks: bawas ng 1 sa bawat isa; Walang Reyna: 2 bawat isa; Walang Puso: 1 bawat isa, pero bawas ng 8 kapag nakuha lahat; Walang Jack ng Trebol: 8; Hari ng Puso 4 at huling trick 4; sa Lora, bawas ng 8 sa nanalo at dagdag na 1 sa iba sa bawat barahang natira sa kamay nila.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Lora (Balkan & Libyan 32-Card Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "32-barahang Skat deck (7–A) na binibigay nang tig-8 baraha sa 4 manlalaro sa loob ng 24–28 umiikot na Deal (6–7 kontrata bawat Dealer)—PINAKAMABABANG kabuuang parusang iskor ang panalo!",
+      "setupDetail": "32 baraha (7 hanggang Alas), tig-8 sa 4 na manlalaro. Pitong beses magiging dealer ang bawat isa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Ang Latag ng Lora",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2954,34 +2954,34 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Tradisyonal na larong Ubusan at Akyatan (Silangang Asya) para sa 3–10 manlalaro gamit ang french_52.",
-      "objective": "Unang maubos ang baraha sa kamay sa Mao (Secret-Rule Shedding) sa pamamagitan ng pagtapat o paglampas sa nasa mesa.",
-      "turnFlow": "Maglaro ng wastong baraha o kombinasyon sa iyong tira, o bumunot/pumasa kung walang mailapag.",
-      "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
+      "summary": "Ang ubusan ng baraha na walang nagpapaliwanag ng mga tuntunin: may mga batas na may kasamang sasabihin at parusa sa simula pa lang, at lihim na nagdaragdag ng isa pa ang bawat nananalo.",
+      "objective": "Ubusin ang baraha mo, tuklasin ang mga batas, at maunang manalo ng limang deal.",
+      "turnFlow": "Tumira ng barahang kapareho ng suit o ranggo ng huli, o ng Jack para pumili ng suit, saka sabihin ang hinihingi ng mga batas, o huwag magsalita. Kung hindi ka makatira, bumunot ng baraha.",
+      "scoringSummary": "Panalo sa deal ang unang maubusan at siya ang gagawa ng bagong batas. Limang panalo ang kailangan sa laban.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Silangang Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Mao (Secret-Rule Shedding), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 3–6 manlalaro (pagsamahin ang dalawang deck para sa 7–10 manlalaro), tig-7 baraha bawat isa; itihaya ang 1 panimulang baraha. Sumusunod ang laro sa pagtutugma ng Mau-Mau/Crazy Eights na may mga wild na Jack.",
+      "setupDetail": "52 baraha, dalawang deck kapag anim o higit pa ang manlalaro. Tig-7 baraha, tig-5 kapag lampas pito ang naglalaro. May isang barahang nakabukas.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Ubusan at Akyatan)",
+        "Tinutuklas ang mga Batas, Hindi Sinasabi",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 4 manlalaro gamit ang stripped_36.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Marjapussi (Finnish Bidding & Marriages) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Laro ng magkasosyo mula sa Finland na nakasalalay sa mga pares: tumawad para sa kontrata, magpasa ng tatlong baraha sa kasosyo at pabalik, at palitan ang trumpo sa gitna ng laro sa pagdeklara ng Hari at Reyna.",
+      "objective": "Umabot sa 500 puntos bago ang kabilang panig.",
+      "turnFlow": "Sundan ang suit, talunin ang nangungunang baraha kung kaya, at mag-trumpo o higitan ang trumpo kapag hindi ka makasunod. Kapag nakuha mo ang trick na ikaw ang naglabas, puwede kang magdeklara ng Hari at Reyna, magtanong sa kasosyo kung may pares siya, o hingin ang kalahati ng isang pares.",
+      "scoringSummary": "Mga Alas at 10 ay 10, mga Hari, Reyna at Jack ay 5, huling trick 20. Mga pares: Puso 100, Diyamante 80, Trebol 60, Espada 40. Eksaktong halaga ng kontrata ang dagdag o bawas sa nanalo sa tawaran; puntos ng kabila ang nakuha nito, o bawas ang halaga ng tawad kapag wala itong nakuhang trick.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Marjapussi (Finnish Bidding & Marriages), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 36 baraha (6–A) na binibigay nang tig-9 baraha sa 4 manlalaro sa 2 magkaharap na magkakampi. Tumawad nang tig-5 puntos (simula sa 115); ang nanalong koponan sa bidding ay magpapalitan ng 4 nakataob na baraha bago ang Unang Trick!",
+      "setupDetail": "36 na baraha (6 hanggang Alas), tig-9 sa 4 na manlalarong magkakasosyo. Nagsisimula sa 50 ang tawaran. Nagpapasa ng tatlong baraha ang kasosyo ng nanalo sa tawaran; puwede namang taasan ng nanalo ang kontrata, saka siya magbabalik ng tatlo.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Mga Pares ang Nagtatakda ng Trumpo",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -3022,51 +3022,51 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 2 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Mate (Capellen's 1915 Card Chess) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
-      "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
+      "summary": "Duwelong 'chess sa baraha' ni G. Capellen noong 1915 para sa 2, walang nakatagong impormasyon at binuhay muli sa A Gamut of Games ni Sid Sackson: sukulin ang kalaban gamit ang barahang hindi niya matutugma sa SUIT MAN O SA RANGGO!",
+      "objective": "Lampasan ang puntos ng kalaban sa 4 na larong nagpapalitan ng kamay sa pagbigay ng 'Mate!': maglabas ng barahang hindi niya masasagot sa suit O sa ranggo!",
+      "turnFlow": "20 baraha (A-10-K-Q-7; ranggo ng suit ♣ > ♠ > ♥ > ♦), tig-10; sundan ang suit kung kaya, kung hindi ay sundan ang ranggo. Ang mas mataas na baraha (o mas mataas na suit kapag magkaranggo) ang maglalabas sa kasunod! Sa opsyonal na 'Foreplace', nagtatabi ng 1 baraha para sa mas malaking multiplier!",
+      "scoringSummary": "Ang Mate ay may puntos na halaga ng barahang nag-mate (A=11, 10=10, K=4, Q=3, 7=7) × bilang ng tira (+1 sa bilang, o ×22 sa Overmate, kapag nag-Foreplace!); tabla kapag nakaraos sa lahat ng 10 tira!",
+      "history": "Ang Mate ('Schach-Kartenspiel') ay inimbento ni Georg Capellen noong 1915 at iniligtas para sa mga manlalaro ngayon ng klasikong aklat ni Sid Sackson noong 1969, ang A Gamut of Games. Isa itong matalas na duwelo ng 2 manlalaro sa trick gamit ang 20 baraha, na sadyang ibinatay sa checkmate ng chess!",
       "funFact": "Sa Mate (Capellen's 1915 Card Chess), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "32-barahang Skat deck (7–A) na binibigay nang tig-10 baraha sa 2 manlalaro (12 baraha ang itinatabi nang hindi tinitingnan)—bawat trick ay parang taktikal na labanan sa Ahedres kung saan panalo ka agad kapag naipit ang kalaban!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Chess sa Baraha: Sundan ang Suit, Bantayan ang Hanay ng Hari Mo at Ipilit ang 'Mate!'",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Mabilis na larong pagbabawas ng baraha kung saan panalo ang unang maubusan.",
-      "objective": "Maubos ang lahat ng baraha sa kamay bago ang ibang manlalaro.",
-      "turnFlow": "Magbaba ng kaparehong suit/numero o mas mataas na kumbinasyon, o bumunot/pumasa.",
-      "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
+      "summary": "Klasikong ubusan ng Gitnang Europa na may 32 baraha at ninuno ng Crazy Eights: bunot 2 sa 7, laktaw sa 8, at pumipili ng suit ang Jack!",
+      "objective": "Maunang maubos ang lahat ng baraha at ideklara ang 'Mau' sa huling baraha mo (at 'Mau-Mau' kapag Jack ang ipinanalo)!",
+      "turnFlow": "Tumira ng kaparehong suit o ranggo mula sa 32 baraha; napapatong ang parusang +2 ng mga 7, laktaw ang 8, wild ang mga Jack.",
+      "scoringSummary": "Binibilang ng iba ang hawak pa nila: Jack 20, Alas 11, 10 = 10, Hari 4, Reyna 3 at zero ang iba pa. Ang pagtatapos gamit ang Jack ay Mau-Mau at dinodoble ito. Natatapos ang laban sa 100 at panalo ang pinakamababang kabuuan.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
-      "setupDetail": "Deck na may 32 baraha (7–A) para sa 2–4 manlalaro (pagsamahin ang dagdag na deck para sa 5–8 manlalaro), tig-7 baraha bawat isa; itihaya ang 1 panimulang baraha.",
+      "setupDetail": "32 baraha (7 hanggang Alas) para sa 2 hanggang 4 na manlalaro, may dagdag na deck para sa 5 hanggang 8. Tig-5 baraha at isang nakabukas na baraha sa simula.",
       "tutorialStepTitles": [
-        "Pagbibigay ng baraha",
-        "Legal na tira",
-        "Espesyal na baraha",
-        "Pagtatapos at iskor",
-        "Mga diskarte"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Tatlong Klasikong May Aksyon sa 32 Baraha (7, 8, Jack)",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Timog Asya) para sa 4 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Mendikot (Dehla Pakad / Ten-Capture) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Kapana-panabik na larong 2v2 ng India na may 52 baraha: ang paghuli sa apat na 10 (mga 'Mendi') ang nagpapasya sa deal, at Mendikot kapag nakuha ang lahat ng apat!",
+      "objective": "Hulihin ang 3 o 4 sa apat na 10 ng deck (mga 'Mendi'), o kumuha ng 7+ trick kapag hati sa 2–2 ang mga 10!",
+      "turnFlow": "Ang unang barahang itinira sa ibang suit ang nagtatakda ng trumpo, o, ayon sa house rule, may isang manlalarong magtatago ng nakataob na barahang trumpo bago ang laro. Mahigpit na sundan ang suit at protektahan ang mga 10 ninyo.",
+      "scoringSummary": "Panalo sa deal ang tatlong 10 para sa 1 puntos, Mendikot ang lahat ng apat para sa 2, at 3 ang lahat ng 13 trick. Kapag tigdalawa ang 10, pitong trick ang magpapasya.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Timog Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Mendikot (Dehla Pakad / Ten-Capture), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro sa 2 magkaharap na magkakampi. Ang kakampi ng Dealer ay maaaring maglagay ng nakataob na lihim na trump ('Band Hukum') o hayaang ang unang tapong ibang suit ang magtakda ng trump!",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro sa 2 pares na magkaharap ang magkasosyo. Walang trumpo hangga't walang hindi makasunod sa suit.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Hulihin ang Apat na 10 (mga 'Mendi') at Ilabas ang Nakatagong Trumpo",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -3090,17 +3090,17 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Tradisyonal na larong Rummy at Meld (Hilagang Amerika) para sa 3–9 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Michigan Rummy (Boodle) upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Larong pampamilya na may tatlong yugto: mga chip sa mga barahang may bayad, kamay ng poker para sa sarili nitong pot, at sunod-sunod na tirang Stops hanggang may maubusan ng baraha.",
+      "objective": "Manalo ng pinakamaraming chip mula sa mga barahang may bayad, sa pot ng poker at sa kitty.",
+      "turnFlow": "Puwedeng ipalit ng dealer ang kamay niya sa ekstrang kamay. Magpapasya ang bawat isa kung tataya ng dalawa sa pinakamagandang kamay niya sa poker. Saka ilalabas ang pinakamababang baraha ng isang suit at ititira ng may hawak ang kasunod, hanggang tumigil ang sunuran at maglabas ng ibang suit.",
+      "scoringSummary": "Nananalo ng kani-kanilang pot ang 10, Jack, Reyna, Hari at Alas ng Puso, ang magkasamang Hari at Reyna ng Puso, at ang 8-9-10 ng iisang suit. Kinukuha ng unang makaubos ang kitty at isang chip sa bawat barahang natira sa kamay ng iba.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Michigan Rummy (Boodle), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 3–9 manlalaro plus 5-pot na Play-Chips board (10♠, J♦, Q♣, K♥, A♠). Ipamahagi ang lahat ng baraha sa bawat puwesto PLUS isang dagdag na nakataob na kamay na 'Dead/Widow'!",
+      "setupDetail": "52 baraha na ipinamimigay sa 3 hanggang 9 na manlalaro at sa isang ekstrang kamay. Sa simula ng bawat deal, naglalagay ang bawat manlalaro ng isang chip sa bawat isa sa walong pot.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Tatlong Laro sa Iisang Kamay",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -3787,34 +3787,34 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 2 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Polish Bézique (Capture-to-Meld) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Paboritong bersyon ng Bézique ni Sid Sackson mula sa Card Games Around the World: HINDI ka puwedeng mag-meld mula sa kamay; ang bawat kasal, Bézique at sequence ay dapat buuin mula lang sa mga barahang NAKUHA sa mga trick!",
+      "objective": "Maunang umabot sa 2,000 puntos sa pagkuha ng mga barahang kailangan mo sa mga meld mo.",
+      "turnFlow": "Maglaro ng Bézique na may 2 deck (A-10-K-Q-J-9-8-7) at iwang nakabukas ang mga nakuhang trick; pagkatapos manalo ng trick, puwede kang magdeklara ng hanggang 2 meld gamit ang 2 bagong kuhang baraha at ang mga nauna mong nakuha, kahit sarado na ang stock!",
+      "scoringSummary": "Double Bézique = 500, Royal Sequence = 250, 4 na Alas = 100, 4 na Hari = 80, 4 na Reyna = 60, Bézique = 40, mga Brisque (A/10) = 10!",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Polish Bézique (Capture-to-Meld), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "64-barahang dobleng Skat deck (dalawang 7–A deck) na binibigay nang tig-8 baraha sa 2 manlalaro; itihaya ang ika-17 baraha sa ilalim ng Stock upang itakda ang Trump!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Kumuha MUNA, Mag-Meld PAGKATAPOS: Barahang Napanalunan sa Trick Lang ang Puwede!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Tradisyonal na larong Latag, Suma at Cribbage (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Magdagdag ng baraha sa sunod-sunod na hanay o kontrolin ang kabuuang bilang sa Pope Joan / Newmarket (Stops) nang hindi nahaharang.",
-      "turnFlow": "Maglagay ng wastong baraha sa layout ng mesa o sa aktibong bilang, o pumasa kung walang legal na tira.",
-      "scoringSummary": "Nakukuha ang puntos sa nabuong hanay, mabilis na pag-ubos, at multa sa natitirang baraha.",
+      "summary": "Larong pansala noong panahong Victorian na may board ng walong pool: ituloy pataas ang mga baraha ng isang suit, kunin ang mga pool gamit ang matataas na trumpo, at habulin ang Pope, ang 9 ng Diyamante.",
+      "objective": "Makaipon ng mas maraming chip kaysa sinuman sa pagpanalo ng mga pool at sa unang pag-ubos ng baraha.",
+      "turnFlow": "Ilabas ang pinakamababang baraha mo sa alinmang suit. Dapat itira ng may hawak ang kasunod na baraha ng suit na iyon, at tuloy-tuloy hanggang wala nang makatira, na siyang nagpapatigil sa sunuran. Ang nagtira ng huling baraha ang muling maglalabas.",
+      "scoringSummary": "Napupunta ang mga pool sa nagtira ng Alas, Hari, Reyna o Jack ng trumpo, o ng 9 ng Diyamante. Matrimony ang panalo ng Hari at Reyna mula sa iisang kamay, at Intrigue ang sa Reyna at Jack. Kinukuha ng unang makaubos ang pool na Game at isang chip sa bawat barahang natira sa kamay ng iba.",
       "history": "Klasikong bersyon ng Latag, Suma at Cribbage mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Pope Joan / Newmarket (Stops), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha (tinanggal ang 8♦!) na binibigay sa 3–8 manlalaro PLUS isang nakataob na kamay na 'Dead/Stops'. Maglagay ng ante na Play-Chips sa 5 pot sa banig (Pope 9♦, A♥, K♣, Q♦, J♠).",
+      "setupDetail": "52 baraha na walang 8 ng Diyamante, ipinamimigay sa 3 hanggang 8 manlalaro at sa isang patay na kamay. Binubuksan ang huling baraha ng patay na kamay para sa trumpo. Ang dealer ang naglalagay ng chip sa board: 6 sa Pope, tig-2 sa Matrimony at Intrigue at tig-1 sa iba pa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Latag, Suma at Cribbage)",
+        "Naiipon ang mga Pool",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -3855,19 +3855,19 @@
     },
     "president": {
       "displayName": "President",
-      "summary": "Mabilis na larong pagbabawas ng baraha kung saan panalo ang unang maubusan.",
-      "objective": "Maubos ang lahat ng baraha sa kamay bago ang ibang manlalaro.",
-      "turnFlow": "Magbaba ng kaparehong suit/numero o mas mataas na kumbinasyon, o bumunot/pumasa.",
-      "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
+      "summary": "Akyatang may antas ang bawat isa: ang unang makaubos ang magiging President at bibigyan siya ng pinakamagagandang baraha ng nahuli sa susunod na deal.",
+      "objective": "Maunang makaubos para maging President at kunin ang pinakamagagandang baraha ng Scum sa susunod na deal.",
+      "turnFlow": "Talunin ang naunang tira gamit ang parehong bilang ng barahang mas mataas ang ranggo, o pumasa.",
+      "scoringSummary": "2 ang unang makaubos, 1 ang pangalawa kapag mas marami ang manlalaro, at 11 puntos ang panalo sa laban. Ang pagkakasunod-sunod din ang nagpapasya kung sino ang magbibigay ng pinakamagagandang baraha kanino sa susunod na deal.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
       "setupDetail": "Deck na may 52 baraha na ipinamamahagi nang pantay sa 3–12 manlalaro. Ang pagkakasunod ng pagtatapos ay nagbibigay ng titulo: mula President (una) hanggang Scum (huli)!",
       "tutorialStepTitles": [
-        "Pagbibigay ng baraha",
-        "Legal na tira",
-        "Espesyal na baraha",
-        "Pagtatapos at iskor",
-        "Mga diskarte"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Ang Buwis sa Baraha",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "pusoy-dos": {
@@ -4025,17 +4025,17 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Rentz (Romanian 8-Contract Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Gabi ng mga kontrata mula sa Romania para sa tatlo hanggang anim na manlalaro: tig-isang beses idedeklara ng bawat isa ang walong kontrata, mula Hari ng Puso hanggang Lahat Nang Sabay, 10 ng Trebol at Rentz.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan kapag naideklara na ng bawat manlalaro ang lahat ng walong kontrata.",
+      "turnFlow": "Pumipili ang tagadeklara ng kontratang hindi pa niya nalalaro. Sundan ang suit, walang trumpo. Sa Rentz, inilalatag ang mga suit mula sa gitnang ranggo; tira ulit kapag Alas, at nalalaktawan ang susunod na manlalaro sa pinakamababang baraha.",
+      "scoringSummary": "Hari ng Puso: -200; Reyna: -40 bawat isa; Diyamante: -30 bawat isa; Trick: -50 bawat isa; Lahat Nang Sabay: binibilang ang apat na ito nang sabay-sabay; 10 ng Trebol: +200; Whist: +50 bawat trick; Rentz: +400, +200, +100 at wala na sa iba.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Rentz (Romanian 8-Contract Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 32 baraha (8 baraha bawat manlalaro para sa 4 manlalaro; 24–48 baraha para sa 3–6 manlalaro) sa loob ng 8 magkakaibang kontrata na pipiliin ng bawat Dealer!",
+      "setupDetail": "Tig-walong baraha. Binabawasan ang deck ayon sa dami ng manlalaro: 24 na baraha para sa 3 manlalaro, 32 para sa 4, 40 para sa 5 at 48 para sa 6.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Lahat Nang Sabay",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4178,17 +4178,17 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Hilagang Amerika) para sa 2–4 manlalaro gamit ang hanafuda_48.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Sakura (Hawaiian Hanafuda) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Paboritong larong pamingwit ng Hawaii para sa 2–4 na manlalaro na may 48 barahang Hanafuda, sariling mga yaku ng Sakura at tuwirang puntos ng bawat baraha.",
+      "objective": "Makuha ang pinakamataas na kabuuan mula sa puntos ng mga nakuhang baraha at sa mga yaku na may bonus na tig-50 puntos!",
+      "turnFlow": "Itugma ang mga baraha ng parehong buwan mula sa kamay at stock; tuloy ang laro hanggang maitira ang lahat ng baraha (walang paghinto).",
+      "scoringSummary": "Mga bright 20, mga hayop 10 at mga laso 5. Bawat yaku na nakumpleto mo ay kumukuha ng 50 puntos sa bawat kalaban.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Sakura (Hawaiian Hanafuda), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "48-barahang Hanafuda deck para sa 2–4 manlalaro. Magbigay ng tig-7 baraha (sa 3 manlalaro) o tig-8 (sa 2 manlalaro) + 6 nakatihayang baraha sa mesa.",
+      "setupDetail": "48 barahang Hanafuda para sa 2 hanggang 4 na manlalaro: tig-8 baraha sa dalawahan, tig-7 sa tatluhan at tig-5 sa apatan, at may ilang barahang nakabukas sa mesa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Tuwirang Puntos ng Baraha + Bawas na 50 Puntos sa Bawat Yaku",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4212,34 +4212,34 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Tradisyonal na larong Ubusan at Akyatan (Gitnang/Silangang Europa) para sa 2–8 manlalaro gamit ang french_52.",
-      "objective": "Unang maubos ang baraha sa kamay sa Sampen (Asian Duplicate-Match Shedder) sa pamamagitan ng pagtapat o paglampas sa nasa mesa.",
-      "turnFlow": "Maglaro ng wastong baraha o kombinasyon sa iyong tira, o bumunot/pumasa kung walang mailapag.",
-      "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
+      "summary": "Tampok sa Card Games Around the World ni Sid Sackson: magaang na ubusan mula sa Tsina at Java para sa 2–8 manlalaro na may dobleng deck. Kapag hawak mo ang EKSAKTONG kambal ng nakabukas na baraha, ibagsak ito at piliin ang susunod na target!",
+      "objective": "Maunang maubos ang kamay mo sa pagtukoy ng mga eksaktong kambal, pareho ang ranggo at suit!",
+      "turnFlow": "Magbukas ng 1 baraha mula sa stock na may dobleng deck; itatapon ng may hawak ng EKSAKTONG kambal nito (parehong ranggo at suit!) ang baraha at pipili siya ng KAHIT ANONG baraha sa kamay niya bilang susunod na target (kung walang may hawak, magbukas ng bagong baraha sa stock!).",
+      "scoringSummary": "Panalo agad sa deal ang unang makapagtapon ng huling baraha niya!",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Sampen (Asian Duplicate-Match Shedder), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Dobleng deck na may 104 baraha (dalawang magkaparehong 52-barahang deck na pinaghalo!) na ipinamamahagi nang pantay (o tig-8 baraha + Stock) sa 2–8 manlalaro—bawat baraha sa laro ay may eksaktong kambal!",
+      "setupDetail": "Dalawang deck na tig-52 na binalasa nang magkasama, kaya may kambal ang bawat baraha. Tig-pitong baraha, at apat na deck sa pinakamalalaking mesa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Ubusan at Akyatan)",
+        "Itugma ang EKSAKTONG Kambal (Parehong Ranggo AT Suit!) Para Mabilis Maubos!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Tradisyonal na larong Latag, Suma at Cribbage (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Magdagdag ng baraha sa sunod-sunod na hanay o kontrolin ang kabuuang bilang sa Satte Pe Satta (Indian Seven on Seven) nang hindi nahaharang.",
-      "turnFlow": "Maglagay ng wastong baraha sa layout ng mesa o sa aktibong bilang, o pumasa kung walang legal na tira.",
-      "scoringSummary": "Nakukuha ang puntos sa nabuong hanay, mabilis na pag-ubos, at multa sa natitirang baraha.",
+      "summary": "Larong pampamilyang mahal ng buong India para sa 3–8 manlalaro na may 52 baraha: laging 7 ng Puso (7♥) ang simula ng latag, saka dinudugtungan pataas hanggang K at pababa hanggang A!",
+      "objective": "Maunang maubos ang kamay mo habang matalinong pinipigil ang mga barahang pandugtong sa gitna para mapilitang pumasa ang mga kalaban!",
+      "turnFlow": "Ang may hawak ng 7♥ ang magsisimula; ilatag ang ibang 7 o dugtungan ang alinmang bukas na suit ng ±1 ranggo (8→K pataas, 6→A pababa), o pumasa kapag walang maititira!",
+      "scoringSummary": "Walang puntos ang unang makaubos, at binibilang ng iba ang mga barahang hawak nila. Natatapos ang laban sa 50 at panalo ang pinakamababang kabuuan.",
       "history": "Klasikong bersyon ng Latag, Suma at Cribbage mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Satte Pe Satta (Indian Seven on Seven), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha na ipinamamahagi nang buo sa 3–8 manlalaro. Ang manlalarong may hawak ng 7 ng Puso ('Badam Satti') ang LAGING nagbubukas ng Unang Turno!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Latag, Suma at Cribbage)",
+        "7♥ ang Simula at Pagharang sa mga Dulong Baraha ng Kalaban",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4263,17 +4263,17 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Gitnang/Silangang Europa) para sa 4 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Schafkopf upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Tanyag na larong trick-taking ng Bavaria na may 32 barahang Aleman kung saan tinatawag ang kasosyo, at laging trumpo ang lahat ng 4 na Ober at 4 na Unter.",
+      "objective": "Tumawag ng Alas para mahanap ang lihim mong kasosyo (o magdeklara ng Solo) at makakuha ng 61+ sa 120 puntos ng baraha.",
+      "turnFlow": "Trumpo ang lahat ng 4 na Reyna (mga Ober), lahat ng 4 na Jack (mga Unter) at ang mga Puso.",
+      "scoringSummary": "Reyna 3, Jack 2, Hari 4, 10 = 10, Alas 11: panalo ang 61 sa 120. 1 chip ang larong may tinawag na Alas at 5 mula sa bawat kalaban ang Solo o Wenz, may dagdag na 1 sa Schneider, 1 sa Schwarz at 1 sa bawat pinakamataas na trumpong walang patid ang pagkakasunod.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Schafkopf, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 32 baraha (suit na Aleman o Pranses) na binibigay nang tig-8 baraha sa 4 manlalaro.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "14 na Permanenteng Trumpo (Ober, Unter at Puso)",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4314,19 +4314,19 @@
     },
     "scopa": {
       "displayName": "Scopa",
-      "summary": "Tradisyonal na larong panghuhuli ng mga tugmang baraha sa gitna ng mesa.",
-      "objective": "Makakuha ng mahahalagang baraha, kombinasyon, at malilinis na sweep.",
-      "turnFlow": "Magbaba ng baraha upang huliin ang katugma nito sa mesa o iwan ito sa gitna.",
-      "scoringSummary": "Binibigyan ng puntos ang mga espesyal na baraha, dami ng huli, at sweep.",
+      "summary": "Klasikong larong Italyano na may 40 barahang Latin: kumuha ayon sa suma, limasin ang mesa at habulin ang Settebello.",
+      "objective": "Kumuha ng baraha sa eksaktong ranggo o sa suma ng mga baraha sa mesa, at umani ng puntos sa mga paglimas (Scopa) at sa bawat kategorya.",
+      "turnFlow": "Tumira ng 1 baraha mula sa kamay para kunin ang karanggo nito o ang katumbas na suma; Scopa kapag nalimas mo ang mesa!",
+      "scoringSummary": "Tig-isang puntos ang pinakamaraming baraha, pinakamaraming Barya, 7 ng Barya at pinakamagandang Primiera, at isa sa bawat Scopa.",
       "history": "Isa sa mga pinakamatandang tradisyon ng baraha sa Europa at Asya.",
       "funFact": "Iwasang mag-iwan ng madaling kombinasyon na maaaring i-sweep ng kalaban.",
       "setupDetail": "40-barahang deck na Latin (Oros, Kopas, Espada, Bastos) para sa 2–4 manlalaro. Magbigay ng tig-3 baraha at 4 nakatihayang baraha sa mesa.",
       "tutorialStepTitles": [
-        "Ayos ng mesa",
-        "Paghuli ng baraha",
-        "Sweep at bonus",
-        "Pag-iskor",
-        "Mga tip"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Una ang Eksaktong Tugma, saka Suma at Scopa",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "scopa-d-assi": {
@@ -4348,17 +4348,17 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Mediteraneo) para sa 4 manlalaro gamit ang latin_40.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Scopone sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Mas malalim na bersyong Italyano na 2v2 para sa 4 na manlalaro at 40 barahang Latin: ipinamimigay agad ang buong deck, kaya walang suwerte sa pagbunot.",
+      "objective": "Lampasan ang puntos ng kalabang pares sa mga Scopa, pinakamaraming baraha, pinakamaraming Barya, Settebello at Primiera.",
+      "turnFlow": "Tig-siyam na baraha ang sabay na ibinibigay, apat ang nasa mesa, at walang natitirang mabubunot, kaya mabibilang mo ang bawat baraha.",
+      "scoringSummary": "Tig-isang puntos ang pinakamaraming baraha, pinakamaraming Barya, 7 ng Barya at pinakamagandang Primiera, at isa sa bawat Scopa.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Mediteraneo, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Scopone, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "40-barahang deck na Latin na ipinamamahagi NANG SABAY-SABAY—tig-10 baraha sa 4 manlalaro sa 2 magkaharap na magkakampi (walang baraha sa mesa sa Scopone Scientifico!).",
+      "setupDetail": "40 barahang Latin: tig-siyam sa 4 na manlalarong magkakasosyo at apat sa mesa. Ayon sa house rule (Scopone Scientifico), tig-sampu ang ibinibigay at walang laman ang mesa sa simula.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Pagbibilang ng Baraha Kasama ang Kasosyo",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4399,34 +4399,34 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Tradisyonal na larong Poker at Pustahan (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Bumuo ng pinakamalakas na kombinasyon o mag-bluff gamit ang Play-Chips sa Seka (3-Card Vying) para makuha ang pot.",
-      "turnFlow": "Mag-check, call, raise, o fold sa bawat round ng tayaan hanggang sa showdown.",
-      "scoringSummary": "Ang pinakamalakas na kamay o huling natitirang manlalaro ang makakakuha ng pot.",
+      "summary": "Mainit na pustahan ng Gitnang Asya at Silangang Europa na may 36 na baraha at tig-3 baraha: may taya sa dilim, Svara kapag tabla, at 33 puntos ang tatlong Alas!",
+      "objective": "Hawakan ang pinakamataas na kabuuan sa iisang suit (o tatlong magkakapareho) at kunin ang pot ng Play-Chips!",
+      "turnFlow": "Maglagay ng ante; magtaas nang hindi tumitingin ('sa dilim') o pagkakita ng baraha, paikot sa mesa hanggang showdown (Svara ang kasunod kapag tabla!).",
+      "scoringSummary": "Alas 11, mga pigura at 10 ay 10, ayon sa numero ang iba, pinagsasama sa iisang suit; 22 ang dalawang Alas at 33 ang tatlong Alas. Tuloy sa Svara ang magkakapantay na kamay, at puwedeng magbayad para makasali rito ang mga nag-fold na.",
       "history": "Klasikong bersyon ng Poker at Pustahan mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Seka (3-Card Vying), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Pinaikling 36-barahang deck (6–A) para sa 2–10 manlalaro. Maglagay ng Ante at tumanggap ng 3 pribadong baraha.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Poker at Pustahan)",
+        "Kabuuan sa Iisang Suit at Svara Kapag Tabla",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 3 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng 3-5-8 (Sergeant Major) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Paboritong larong trick-taking ng Britanya para sa 3 na may 52 baraha: umiikot ang quota sa trick (Dealer 8, una sa kaliwa niya 5, ikatlo 3) at may buwis sa baraha sa susunod na deal!",
+      "objective": "Kumuha ng mas maraming trick kaysa sa quota mong 8, 5 o 3. Panalo agad sa laban ang labindalawang trick sa isang deal.",
+      "turnFlow": "Pumipili ng trumpo ang dealer at nagpapalit ng 4 na baraha sa kitty; sa susunod na deal, ang mga lumampas sa quota ay maniningil ng pinakamagagandang baraha sa mga nagkulang!",
+      "scoringSummary": "Iskor = trick na nakuha bawas ang quota ng puwesto mo (+1 bawat sobra, -1 bawat kulang).",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa 3-5-8 (Sergeant Major), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-16 baraha sa 3 manlalaro, na may naiiwang 4-barahang nakataob na Kitty. Target ng Dealer = 8 trick, Kaliwa = 5 trick, Kanan = 3 trick!",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Umiikot na Quota (8 / 5 / 3) at Buwis sa Baraha sa Susunod na Deal",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -4484,19 +4484,19 @@
     },
     "sevens": {
       "displayName": "Sevens",
-      "summary": "Mabilis na larong pagbabawas ng baraha kung saan panalo ang unang maubusan.",
-      "objective": "Maubos ang lahat ng baraha sa kamay bago ang ibang manlalaro.",
-      "turnFlow": "Magbaba ng kaparehong suit/numero o mas mataas na kumbinasyon, o bumunot/pumasa.",
-      "scoringSummary": "Ang natirang baraha ng mga kalaban ang basehan ng puntos sa dulo ng round.",
+      "summary": "Ubusan ng baraha na parang domino: pinagdurugtong ang bawat suit pataas at pababa mula sa mga 7.",
+      "objective": "Maunang maubos ang kamay mo sa pagdugtong ng mga barahang katabi ng nakalatag na sunuran ng bawat suit.",
+      "turnFlow": "Tumira ng 7 para simulan ang isang suit, o dugtungan ng ±1 ang bukas na suit; pumasa kung hindi kaya.",
+      "scoringSummary": "May isang puntos ng parusa ang iba sa bawat barahang hawak pa nila. Natatapos ang laban sa 50 at panalo ang pinakamababang kabuuan.",
       "history": "Paboritong panggrupo na puno ng bilis at gulatan.",
       "funFact": "Itabi ang malalakas o wild na baraha para sa huling bahagi ng laban.",
       "setupDetail": "Deck na may 52 baraha na ipinamamahagi nang buo sa 3–8 manlalaro. Ang may hawak ng 7 ng Diyamante (o anumang 7) ang magbubukas ng latag sa gitna!",
       "tutorialStepTitles": [
-        "Pagbibigay ng baraha",
-        "Legal na tira",
-        "Espesyal na baraha",
-        "Pagtatapos at iskor",
-        "Mga diskarte"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Pagharang sa Hanay ng Suit na Parang Domino",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "shasta-sam": {
@@ -4518,19 +4518,19 @@
     },
     "sheepshead": {
       "displayName": "Sheepshead",
-      "summary": "Klasikong larong trick-taking na may madiskarteng trumpo at pagbabasa ng baraha.",
-      "objective": "Manalo ng mahahalagang trick at maabot ang target na iskor bago ang kalaban.",
-      "turnFlow": "Sa turno mo, sundan ang suit na ibinaba o gumamit ng trumpo kung wala ka nito.",
-      "scoringSummary": "Kinukuwenta ang puntos ng mga trick at bonus pagkatapos ng bawat deal.",
+      "summary": "Maalamat na larong trick-taking ng Wisconsin at Midwest para sa 5 na may 32 baraha: 2-barahang blind, Jack ng Diyamante bilang kasosyo, at laging trumpo ang mga Q/J/♦!",
+      "objective": "Kunin ang 2-barahang blind, magbaon ng 2 barahang may puntos, lihim na makipagtambal sa may Jack ng Diyamante (o sa tinawag na Alas), at kumuha ng 61+ sa 120 puntos!",
+      "turnFlow": "Lahat ng 4 na Reyna > lahat ng 4 na Jack > lahat ng Diyamante: ito ang 14 na permanenteng trumpo!",
+      "scoringSummary": "Kailangan ng panig ng picker ang 61 sa 120 puntos. Ang bawat isa sa iba ay nagbabayad o tumatanggap ng 1, 2 sa Schneider (91) at 3 kapag nakuha ang lahat ng trick; doble ng sa kasosyo ang panalo o talo ng picker. Kapag walang kumuha ng blind, panalo sa deal ang may pinakakaunting puntos.",
       "history": "Matagal nang sikat na larong baraha sa mga pagtitipon at paligsahan.",
       "funFact": "Ang pagbibilang ng mga lumabas na trumpo ang susi sa panalo sa huling rounds.",
       "setupDetail": "Deck na may 32 baraha (7–A) para sa 5 manlalaro (pinakamainam!). Magbigay ng tig-6 baraha plus 2-barahang nakataob na Blind sa gitna.",
       "tutorialStepTitles": [
-        "Baraha at paghahanda",
-        "Pagtaya at trumpo",
-        "Pagsunod sa suit",
-        "Pag-iskor",
-        "Diskarte sa laro"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "14 na Permanenteng Trumpo (Q > J > ♦) + Lihim na Kasosyo",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "shelem-persian": {
@@ -4960,34 +4960,34 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Tradisyonal na larong Ubusan at Akyatan (Kanlurang Europa) para sa 2–10 manlalaro gamit ang french_52.",
-      "objective": "Unang maubos ang baraha sa kamay sa Switch (Last Card) sa pamamagitan ng pagtapat o paglampas sa nasa mesa.",
-      "turnFlow": "Maglaro ng wastong baraha o kombinasyon sa iyong tira, o bumunot/pumasa kung walang mailapag.",
-      "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
+      "summary": "Laro sa mga pub ng Britanya: itugma ang suit o ranggo, magpalit ng suit gamit ang Alas, at huwag kalimutang magsabi ng 'huling baraha'.",
+      "objective": "Maunang manalo ng limang deal.",
+      "turnFlow": "Tumira ng barahang kapareho ng suit o ranggo, o ng Alas sa kahit ano para pumili ng suit. Kung hindi ka makatira, bumunot ng isang baraha.",
+      "scoringSummary": "Panalo sa deal ang unang manlalarong maubusan ng baraha.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Switch (Last Card), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-7 baraha sa 2–10 manlalaro; itihaya ang 1 baraha upang simulan ang tapunan.",
+      "setupDetail": "52 baraha, tig-7, may ikalawang deck sa malalaking mesa. May isang barahang nakabukas sa simula.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Ubusan at Akyatan)",
+        "Mga Barahang May Aksyon",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Tradisyonal na larong Ubusan at Akyatan (Hilagang Amerika) para sa 3–8 manlalaro gamit ang french_54_jokers.",
-      "objective": "Unang maubos ang baraha sa kamay sa Swoop (Multi-Deck Equal-or-Lower Shedder) sa pamamagitan ng pagtapat o paglampas sa nasa mesa.",
-      "turnFlow": "Maglaro ng wastong baraha o kombinasyon sa iyong tira, o bumunot/pumasa kung walang mailapag.",
-      "scoringSummary": "Panalo ang unang maubusan; ang natitirang baraha ng kalaban ay nagbibigay ng puntos o multa.",
+      "summary": "Kamag-anak ng Palace mula sa North America: lagi kang puwedeng tumira, pero kapag mas mataas ang tira mo, kukunin mo ang tumpok.",
+      "objective": "Ubusin ang kamay mo, ang apat mong nakabukas na baraha at ang apat mong mahiwagang baraha. Kapag may umabot sa 500 puntos, panalo ang pinakamababang kabuuan.",
+      "turnFlow": "Tumira ng isa o higit pang baraha ng iisang ranggo. Libre ang kapantay o mas mababa sa ibabaw ng tumpok; kapag mas mataas, kukunin mo ang buong tumpok. Ang 10, Joker o apat na magkakapareho sa ibabaw ay swoop: lilinisin nito ang tumpok at titira ka ulit.",
+      "scoringSummary": "Walang puntos ang nakaubos. Binibilang ng iba ang mga baraha nila: ayon sa numero, 10 sa mga pigura, 1 sa Alas at 50 sa bawat 10 at Joker.",
       "history": "Klasikong bersyon ng Ubusan at Akyatan mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Swoop (Multi-Deck Equal-or-Lower Shedder), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Maraming 54-barahang deck (2 deck para sa 3–5 manlalaro, 3 para sa 6–8). Bawat manlalaro ay may 4 nakataob na Mystery card, 4 nakatihayang baraha sa ibabaw nito, at 11 baraha sa Kamay! Alas = 1 (MABABA!), Hari = 13 (MATAAS!).",
+      "setupDetail": "Mga deck na may 54 na baraha, dalawa para sa 3 o 4 na manlalaro at dagdag na isa sa bawat dalawa pang manlalaro. May apat na nakataob na mahiwagang baraha ang bawat isa, apat na nakabukas sa ibabaw ng mga ito at 11 baraha sa kamay. Mababa ang Alas, mataas ang Hari.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Ubusan at Akyatan)",
+        "Mga Mahiwagang Baraha",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5028,17 +5028,17 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Timog Asya) para sa 3 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng 3-2-5 (Teen Do Paanch) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Tanyag na larong trick-taking ng India at Nepal para sa 3 na may 30 baraha: umiikot ang quota na 5/3/2 trick, pinipili ang trumpo mula sa 5 baraha, at may hugutan ng baraha sa susunod na deal!",
+      "objective": "Lampasan ang umiikot mong quota sa 10 trick (5 ang pumipili ng trumpo, 3 ang ikalawa, 2 ang dealer) at humugot ng malalakas na baraha sa mga nagkulang sa susunod na deal!",
+      "turnFlow": "Ang tagapili ng trumpo ang nagtatakda nito pagkakita sa 5 baraha; mahigpit na sundan ang suit sa loob ng 10 trick.",
+      "scoringSummary": "Isang puntos na dagdag o bawas ang bawat trick na lampas o kulang sa quota mo. Sa susunod na deal, puwede kang kumuha sa mga nagkulang ng kasindaming baraha ng inilampas mo.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Timog Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa 3-2-5 (Teen Do Paanch), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
       "setupDetail": "30-barahang deck (8–A sa lahat ng 4 na suit plus 7♠ at 7♥) na binibigay nang tig-10 baraha sa 3 manlalaro! Umiikot nang pa-clockwise ang quota bawat Deal: Trump-Caller ay kailangan ng 5 trick, Pangalawa ay 3, at Dealer ay 2.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Mga Quota at Utang",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5062,17 +5062,17 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Tradisyonal na larong Pinagsamang Kontrata (Gitnang/Silangang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Pagtagumpayan ang lahat ng umiikot na kontrata ng Telefunken (Ecuadorian 7-Contract Compendium) na pinagsasama ang trick, pag-iwas, at hanay.",
-      "turnFlow": "Sa bawat deal, pipili o uusad ang dealer sa susunod na kontrata na may sariling tuntunin.",
-      "scoringSummary": "Pinagsasama ang positibo at negatibong puntos ng bawat kontrata hanggang matapos ang buong siklo.",
+      "summary": "Rummy na may kontrata mula sa Ecuador na may pitong deal, at pitong token na pambili para sa buong laban.",
+      "objective": "Magkaroon ng pinakamababang kabuuan pagkatapos ng pitong deal.",
+      "turnFlow": "Bumunot ng baraha, ibaba ang kontrata kapag hawak mo na, magdagdag sa ibang meld at magtapon ng isang baraha. Kahit hindi mo turno, puwede mong bilhin ang tapon kapalit ng isang token at isang dagdag na baraha.",
+      "scoringSummary": "Walang puntos ang unang makaubos; binibilang ng iba ang mga barahang natira sa kamay nila.",
       "history": "Klasikong bersyon ng Pinagsamang Kontrata mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Telefunken (Ecuadorian 7-Contract Compendium), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Dalawang 54-barahang deck (108 baraha na may Joker) na binibigay nang tig-9 baraha (11 sa Deal 7) sa 2–6 manlalaro sa loob ng 7 nakatakdang kontratang Ecuadorian—bawat manlalaro ay may eksaktong 7 'Buy' token para sa buong Laban!",
+      "setupDetail": "Dalawang deck na may apat na Joker para sa 2 hanggang 4 na manlalaro, tig-labing-isang baraha.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pinagsamang Kontrata)",
+        "Pitong Kontrata, Pitong Token",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5096,19 +5096,19 @@
     },
     "thirty-one": {
       "displayName": "Thirty-One (31)",
-      "summary": "Walang-kupas na klasikong larong baraha na madaling sundan at masayang laruin.",
-      "objective": "Taluin ang mga kalaban gamit ang bilis, memorya, at tamang desisyon.",
-      "turnFlow": "Sa iyong turno, gawin ang naaangkop na galaw o tira ayon sa mesa.",
-      "scoringSummary": "Awtomatikong binibilang ang iskor pagkatapos ng bawat round.",
+      "summary": "Mabilis na bunot-at-tapon na may 3 baraha: habulin ang 31 sa iisang suit (o 30.5 sa tatlong magkakapareho) habang binabantayan ang mga buhay mo.",
+      "objective": "Iwasang magkaroon ng pinakamababang kamay sa pagtatapos ng deal at protektahan ang 3 buhay mo.",
+      "turnFlow": "Bumunot ng 1 at magtapon ng 1, o kumatok para mabigyan ng tig-isang huling turno ang lahat ng iba.",
+      "scoringSummary": "Ang pinakamagandang suit mo ang halaga ng kamay mo (Alas 11, mga pigura 10), at 30.5 ang tatlong magkakapareho. Nawawalan ng isang buhay ang pinakamababang kamay, dalawa kung siya ang kumatok, at isa ang nawawala sa lahat ng iba kapag may 31. May isa pang huling pagkakataon ang manlalarong wala nang buhay.",
       "history": "Matagal nang paboritong laro ng mga pamilya at magkakaibigan.",
       "funFact": "Manatiling alerto sa takbo ng mesa para makalamang sa bawat turno.",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-3 baraha sa 2–9 manlalaro, at bawat isa ay nagsisimula na may 3 token ng buhay; itihaya ang 1 tapong baraha.",
       "tutorialStepTitles": [
-        "Paghahanda",
-        "Galaw sa turno",
-        "Pangunahing tuntunin",
-        "Iskor",
-        "Mga tip"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "31 sa Iisang Suit (Blitz) at 30.5 sa Tatlong Magkakapareho",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "three-card-brag": {
@@ -5147,17 +5147,17 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Timog Asya) para sa 4 manlalaro gamit ang stripped_24.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Thunee (Durban 24-Card Trick-Taking) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Larong pangmagkasosyo ng Durban na may 24 na baraha: naghahari ang mga Jack at 9, tumatawag ang kabilang panig para sa karapatang pumili ng trumpo, at ang Thunee ay pangakong kukunin ang bawat trick.",
+      "objective": "Maging unang panig na manalo ng 12 bola.",
+      "turnFlow": "Tumawag ng puntos para makuha ang trumpo, na pinipili mula sa unang apat na baraha. Kasunod nito ang huling dalawang baraha. Sundan ang suit; kung hindi mo kaya, bawal tumira ng trumpong mas mababa sa nakatira na maliban kung wala ka nang iba.",
+      "scoringSummary": "Jack 30, 9 = 20, Alas 11, 10 = 10, Hari 3, Reyna 2, huling trick 10. Kailangan ng panig na hindi pumili ng trumpo ang 105, kasama ang mga Jodhi nito at ang tawag. 1 bola ang isang deal, o 2 laban sa isang tawag; 4 ang Thunee, at 4 ang bayad sa bigong Double o Khanak.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Timog Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Thunee (Durban 24-Card Trick-Taking), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "24-barahang deck (9, 10, J, Q, K, A) na unang binibigay nang tig-4 baraha sa 4 manlalaro (2v2). Tumawad nang tig-10 (hanggang 100+) upang pumili ng Trump, saka tatanggap ang lahat ng huling 2 baraha (6 trick kabuuan)!",
+      "setupDetail": "24 na baraha (9 hanggang Alas) para sa 4 na manlalarong magkakasosyo: tig-apat na baraha, ang trumpo, saka tigdalawa pa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Thunee",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5215,34 +5215,34 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Tradisyonal na larong Rummy at Meld (Hilagang Amerika) para sa 2–5 manlalaro gamit ang french_52.",
-      "objective": "Ayusin ang kamay sa wastong set at run sa Tonk upang mapababa nang husto ang natirang deadwood.",
-      "turnFlow": "Bumunot sa stock o discard, maglapag ng wastong meld kapag maaari, at magtapon ng isang baraha.",
-      "scoringSummary": "Kapag may nagsara, ang natirang walang meld ng mga kalaban ang magtatakda ng iskor.",
+      "summary": "Mabilis na rummy na may limang baraha at pusta: ubusin ang baraha, mag-drop nang may pinakamababang kamay, o mabigyan agad ng tonk.",
+      "objective": "Manalo ng pusta mula sa bawat kalaban sa pag-ubos ng baraha o sa pagiging pinakamababa kapag may nag-drop.",
+      "turnFlow": "Sa simula ng turno mo, puwede kang mag-drop. Kung hindi, bumunot, magbaba ng mga meld na may tatlo o higit pang baraha, magsapaw sa mga meld sa mesa at magtapon ng baraha.",
+      "scoringSummary": "Nakakakuha ang nanalo ng 1 pusta mula sa bawat kalaban, 2 kapag tonk. Kapag nag-drop ka at hindi ikaw lang ang pinakamababa, may ikalawang pustang makukuha sa iyo ang nanalo.",
       "history": "Klasikong bersyon ng Rummy at Meld mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Tonk, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-5 baraha lamang sa 2–5 manlalaro; itihaya ang 1 tapong baraha.",
+      "setupDetail": "52 baraha, tig-5 sa 2 hanggang 5 manlalaro, o tig-7 ayon sa house rule. 10 ang bilang ng mga pigura, 1 ang Alas.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Rummy at Meld)",
+        "Tonk",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Silangang Asya) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Totit (Javanese Identical-Pair Fishing) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Larong pamingwit ng Java kung saan mga pares lang ng talagang magkaparehong baraha ang may puntos.",
+      "objective": "Makaipon ng pinakamaraming magkaparehong pares. Kapag tig-isang beses nang naging dealer ang lahat, panalo ang pinakamataas na kabuuan.",
+      "turnFlow": "Tumira ng baraha at kumuha ng isang barahang karanggo nito sa mesa, o iwan doon ang baraha mo. Sa unang turno mo, ang mismong kaparehong baraha lang, sa ranggo at suit, ang puwedeng kunin.",
+      "scoringSummary": "Isang puntos sa bawat dalawang magkaparehong baraha sa mga nakuha mo.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Silangang Asya, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Totit (Javanese Identical-Pair Fishing), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Dobleng deck na may 104 baraha (dalawang magkaparehong 52-barahang deck!) para sa 2–6 manlalaro: magbigay ng tig-7 baraha sa bawat puwesto at maglatag ng 18 nakatihayang baraha sa gitna ng mesa!",
+      "setupDetail": "Dalawang deck na binawasan hanggang 60 baraha: Alas hanggang 9 sa tatlong suit, at ang Jack, Reyna at Hari ng Espada. Labingwalong baraha sa mesa, tig-7 ang bawat isa, o tig-11 kapag dalawa ang manlalaro.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Iisang Ranggo ang Alas, Jack, Reyna at Hari",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5266,17 +5266,17 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Tradisyonal na larong Memorya at Grid (Hilagang Amerika) para sa 2–6 manlalaro gamit ang french_52.",
-      "objective": "Tandaan ang nakataob mong grid sa Trash / Garbage (10-Card Flip Race) at palitan ang matataas na baraha ng mabababa.",
-      "turnFlow": "Bumunot ng baraha, ipalit sa isang puwesto sa grid, o itapon upang gamitin ang espesyal na epekto.",
-      "scoringSummary": "Sa dulo ng round, ibubunyag lahat ng grid at panalo ang may pinakamababang kabuuang puntos.",
+      "summary": "Mabilis na karerang pampamilya sa pag-aayos ng Alas hanggang 10: bumunot, ilagay sa puwesto, buksan ang kasunod na baraha, at magpatuloy nang may mas maikling hanay tuwing makakatapos ka.",
+      "objective": "Punuin ang hanay mo mula Alas hanggang 10. Tuwing magagawa mo ito, mas maikli nang isang baraha ang susunod mong hanay, at panalo sa laban ang unang makatapos ng hanay na may isang baraha.",
+      "turnFlow": "Bumunot ng baraha at ilagay ito sa sarili nitong puwesto sa hanay. Kunin ang barahang nakalagay roon at ilagay rin iyon, hanggang makabukas ka ng barahang hindi mo magagamit, na itatapon mo.",
+      "scoringSummary": "Walang binibilang na puntos: bawat napunong hanay ay bawas ng isang puwesto sa susunod mong hanay. Kapag napuno ang unang hanay, may tig-isang huling turno ang lahat ng iba.",
       "history": "Klasikong bersyon ng Memorya at Grid mula sa Hilagang Amerika, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Trash / Garbage (10-Card Flip Race), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha para sa 2–4 manlalaro (pagsamahin ang dalawang deck para sa 5–6 manlalaro). Magbigay ng 10-barahang grid sa dalawang hanay ng 5 sa bawat manlalaro, na may 2 panimulang barahang nakatihaya at nakataob ang iba.",
+      "setupDetail": "52 baraha para sa 2, at dagdag na isang deck sa bawat dalawa pang manlalaro. Tig-sampung nakataob na baraha, sa dalawang hilerang tig-lima.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Memorya at Grid)",
+        "Wild ang mga Jack",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5300,19 +5300,19 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Klasikong larong trick-taking na may madiskarteng trumpo at pagbabasa ng baraha.",
-      "objective": "Manalo ng mahahalagang trick at maabot ang target na iskor bago ang kalaban.",
-      "turnFlow": "Sa turno mo, sundan ang suit na ibinaba o gumamit ng trumpo kung wala ka nito.",
-      "scoringSummary": "Kinukuwenta ang puntos ng mga trick at bonus pagkatapos ng bawat deal.",
+      "summary": "Paborito ng Levant at ng Gulpo: apat na kaharian na tiglimang deal, kung saan tig-isang beses lalaruin ng hari ang Hari ng Puso, Diyamante, Reyna, Collections at Trix.",
+      "objective": "Magkaroon ng pinakamataas na kabuuan pagkatapos ng 20 deal.",
+      "turnFlow": "Pumipili ang hari ng kaharian ng isa sa mga natitira niyang kontrata. Puwedeng ilantad ng mga may hawak ng Hari ng Puso o ng mga Reyna ang mga ito bago ang unang labas. Sundan ang suit; walang trumpo. Sa Trix, inilalatag ang mga baraha ayon sa suit simula sa mga Jack.",
+      "scoringSummary": "Hari ng Puso: -75; Diyamante: -10 bawat isa; Reyna: -25 bawat isa; Collections: -15 bawat trick; Trix: +200, +150, +100 at +50 ayon sa pagkakasunod ng pag-ubos ng mga manlalaro.",
       "history": "Matagal nang sikat na larong baraha sa mga pagtitipon at paligsahan.",
       "funFact": "Ang pagbibilang ng mga lumabas na trumpo ang susi sa panalo sa huling rounds.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro sa loob ng apat na 5-Deal na 'Kaharian' (20 Deal kabuuan).",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Sa may hawak ng 7 ng Puso ang unang kaharian, at limang deal na mananatili ang bawat hari.",
       "tutorialStepTitles": [
-        "Baraha at paghahanda",
-        "Pagtaya at trumpo",
-        "Pagsunod sa suit",
-        "Pag-iskor",
-        "Diskarte sa laro"
+        "Deck at Pamimigay",
+        "Daloy ng Tira",
+        "Doble ang mga Inilantad na Baraha",
+        "Iskoran at Pagtatapos",
+        "Mga Tip sa Diskarte"
       ]
     },
     "truco": {
@@ -5436,17 +5436,17 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Gitnang/Silangang Europa) para sa 3 manlalaro gamit ang stripped_32.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Ulti (Hungarian Point-Trick) upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Ang dakilang larong tatluhan ng Hungary: kunin ang talon, tumawad ng pataas nang pataas na kontrata mula Simple hanggang Durchmars, at kunin ang huling trick gamit ang 7 ng trumpo.",
+      "objective": "Manalo ng mga chip sa pagtupad ng mga kontrata mo at sa pagpapabagsak ng kontrata ng iba.",
+      "turnFlow": "Kunin ang dalawang baraha ng talon, magtabi ng dalawa at tumawad. Makukuha lang ng susunod na manlalaro ang talon kung mas mataas ang tawad niya. Saka sundan ang suit, talunin ang nangungunang baraha kung kaya, at mag-trumpo o higitan ang trumpo kapag hindi ka makasunod.",
+      "scoringSummary": "Tig-10 ang mga Alas, 10 at huling trick, 90 lahat-lahat; 20 ang Hari at Reyna, o 40 kung trumpo. Mula 1 sa Simple hanggang 4 sa 40-100 ang halaga ng mga tawad, 5 sa Betli at 6 sa Durchmars, at doble kapag Puso. Nagbabayad o binabayaran ang bawat kalaban.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Gitnang/Silangang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Ulti (Hungarian Point-Trick), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "32-barahang deck na Aleman/Pranses (7–A) para sa 3 manlalaro. Magbibigay ang Dealer ng 12 baraha sa Forehand at tig-10 sa dalawa pa; magtatapon ang Forehand ng 2 nakataob na baraha para simulan ang bidding sa Talon.",
+      "setupDetail": "32 baraha para sa 3 manlalaro: tig-10 baraha at dalawa pa sa unang tatawad, na magsisimula sa pagtatabi ng dalawa.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Ulti",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5538,17 +5538,17 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Tradisyonal na larong Larong Trick-Taking (Kanlurang Europa) para sa 4 manlalaro gamit ang french_52.",
-      "objective": "Manalo o umiwas sa mga trick ayon sa kontrata ng Solo Whist upang manguna sa iskor.",
-      "turnFlow": "Maglalabas ng suit ang una at susunod ang iba kung kaya; trump o pinakamataas na baraha ang panalo.",
-      "scoringSummary": "Nakabatay ang puntos sa napanalunang trick, mahahalagang baraha, o eksaktong taya/bid.",
+      "summary": "Whist na may subasta para sa apat na kanya-kanyang manlalaro: humingi ng kasosyo, mag-solo, mangakong walang kukuning trick, o ideklara ang abundance.",
+      "objective": "Manalo ng mas maraming chip kaysa sa natatalo mo sa pagtupad ng mga tawad mo.",
+      "turnFlow": "Salitang tumawad: Proposal at Acceptance, Solo, Misère, Abundance, Abundance sa Trumpo, Bukas na Misère, Idineklarang Abundance. Sundan ang suit kung kaya mo.",
+      "scoringSummary": "Sa bawat kalaban: Proposal at Acceptance 5, Solo 10, Misère 20, Abundance 30, Bukas na Misère 40, Idineklarang Abundance 60. May dagdag na tig-1 ang bawat sobra o kulang na trick sa Proposal at tig-2 sa iba.",
       "history": "Klasikong bersyon ng Larong Trick-Taking mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Solo Whist, maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 manlalaro; ititihaya ang ika-13 baraha ng Dealer upang itakda ang trump. Tumatawad ang mga manlalaro nang pa-clockwise para sa kontrata ng isang Deal.",
+      "setupDetail": "52 baraha, tig-13 sa 4 na manlalaro. Binubuksan ang huling baraha para sa trumpo.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Larong Trick-Taking)",
+        "Ang Pitong Tawad",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -5623,17 +5623,17 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Tradisyonal na larong Pamingwit at Hulihan (Kanlurang Europa) para sa 2–6 manlalaro gamit ang french_54_jokers.",
-      "objective": "Manghuli ng mga baraha sa mesa sa Zwickern (North German Joker Fishing) sa pamamagitan ng pares o eksaktong kabuuan.",
-      "turnFlow": "Maglapag ng baraha mula sa kamay upang kunin ang katugmang baraha sa mesa, o iwan itong nakabukas.",
-      "scoringSummary": "Binibilang ang nahuling baraha, mayorya ng suit, espesyal na kombinasyon, at pagwawalis ng mesa.",
+      "summary": "Larong pamingwit ng Hilagang Alemanya na may mga Joker na nagkakahalaga ng 15, 20 at 25, mga barahang puwedeng mataas o mababa ang bilang, at mga tumpok na binubuo pataas o pababa.",
+      "objective": "Maunang umabot sa 50 puntos sa paghuli ng mga barahang may puntos at paglinis ng mesa.",
+      "turnFlow": "Kumuha ng mga barahang ang suma ay katumbas ng isang halaga ng baraha mo, bumuo ng tumpok pataas o pababa hanggang sa halagang hawak mo, o ilapag ang baraha mo. Zwick ang tawag kapag nalinis ang mesa.",
+      "scoringSummary": "Zwick 1, pinakamaraming baraha 3, 10 ng Diyamante 3, 10 ng Espada, 2 ng Espada at bawat Alas tig-1. 5, 6 at 7 ang puntos ng mga Joker; kapag anim ang Joker, 5 hanggang 20.",
       "history": "Klasikong bersyon ng Pamingwit at Hulihan mula sa Kanlurang Europa, handa para sa solo AI at multiplayer na laro.",
       "funFact": "Sa Zwickern (North German Joker Fishing), maaari mong baguhin ang house rules bago mamigay at pumili ng rehiyonal na disenyo ng suit.",
-      "setupDetail": "Deck na may 54 baraha (may 2 Joker) na binibigay nang tig-4 baraha bawat bugso sa 2–6 manlalaro na may 4 nakatihayang panimulang baraha sa mesa.",
+      "setupDetail": "52 baraha at tatlong Joker para sa hanggang 4 na manlalaro, anim na Joker kapag mas marami. Tig-apat na baraha bawat bigayan, at may ilang baraha sa mesa sa simula.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Pangunahing Tuntunin (Pamingwit at Hulihan)",
+        "Mataas o Mababa",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]

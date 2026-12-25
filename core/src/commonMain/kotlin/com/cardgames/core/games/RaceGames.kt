@@ -62,6 +62,7 @@ class PatienceRaceGame(s: GameSetup, private val posts: Boolean, private val ref
     private fun wins(c: Card) = low(c) == 1 || pile(c) >= 0
     private fun tops(x: Int) = listOfNotNull(demon[x].lastOrNull(), waste[x].lastOrNull()) + columns[x].mapNotNull { it.lastOrNull() }
 
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int): List<Card> =
         listOfNotNull(demon[viewer].lastOrNull(), waste[viewer].lastOrNull()) + columns[viewer].flatten()
 
@@ -190,6 +191,7 @@ class CommodityGame(s: GameSetup) : RaceGame(s) {
         if (offers[seat] != null) add(Opt("CANCEL", Msg("withdrawOffer")))
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = (1..rule("maxTradeSize", 4)).toSet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> {
         if (!valid(cards) || !hands[seat].containsAll(cards)) return emptyList()
         return (0 until n).filter { it != seat && offers[it]?.size == cards.size }.map { Opt("TRADE:$it", Msg("tradeWith", cards.size, SeatRef(it)), cards, button = false) } +
@@ -229,6 +231,7 @@ class CommodityGame(s: GameSetup) : RaceGame(s) {
     override val target: Int? get() = rule("matchTarget", 500)
     override fun status(viewer: Int) = Msg("pitStatus")
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), offers[x]?.let { Msg("offering", it.size) } ?: Msg("noOffer")) }
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = hands[viewer].sortedBy { it.rank }
     override fun reveal(seat: Int) = hands[seat] to null
 
@@ -269,6 +272,7 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
 
     private fun done(p: List<Card>) = p.map { it.rank }.distinct().size == 1
 
+    override val handOrder get() = HandOrder.RANK
     override fun handView(viewer: Int): List<Card> = open[viewer].let { if (it < 0) emptyList() else packets[viewer][it] }
 
     override fun options(seat: Int): List<Opt> = buildList {
@@ -373,6 +377,7 @@ class CaliforniaSpeedGame(s: GameSetup) : RaceGame(s) {
         return true
     }
 
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int): List<Card> = piles.mapNotNull { it.lastOrNull() }
     override fun options(seat: Int): List<Opt> = open.sorted().map { Opt("COVER:$it", Msg("coverCard", piles[it].last()), listOf(piles[it].last()), button = false) }
 
@@ -449,6 +454,7 @@ class SpitGame(s: GameSetup) : RaceGame(s) {
     }
 
     override fun mayAct(seat: Int) = !over
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int): List<Card> = tops(viewer)
 
     override fun options(seat: Int): List<Opt> = buildList {

@@ -98,17 +98,17 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Classico gioco di Bluff e party (Europa Occidentale) per 4 giocatori con latin_48, fedele alle regole tradizionali.",
-      "objective": "Leggere gli avversari e gestire il bluff in Aluette (48-Card Secret-Signal Partnership) per liberarti delle carte o smascherare bugie.",
-      "turnFlow": "Cala carte coperte dichiarandone il valore; gli altri giocatori possono fidarsi o dubitare.",
-      "scoringSummary": "Un bluff scoperto penalizza chi ha giocato; un dubbio errato ricade sullo sfidante.",
+      "summary": "Leggendario gioco a coppie della Francia occidentale e della costa atlantica, nato nel XVI secolo: 48 carte spagnole, 2 contro 2, 9 prese a testa. I compagni possono scambiarsi di nascosto segnali con il viso, anche falsi per ingannare gli avversari!",
+      "objective": "Fai più prese di chiunque altro nella mano: segna la coppia di quel giocatore. Con cinque punti si vince la partita.",
+      "turnFlow": "Gioca la carta che vuoi: non c'è briscola e non sei mai obbligato a rispondere al seme. Vince la carta più alta; se le più alte sono pari, la presa è nulla per tutti. Puoi fare un segnale al compagno una volta per presa.",
+      "scoringSummary": "La coppia del giocatore con più prese segna 1 punto; in caso di parità vince chi ci è arrivato per primo. La Mordienne, cioè tutte quelle prese fatte di fila a fine mano, vale 2.",
       "history": "Variante tradizionale di Bluff e party originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Aluette (48-Card Secret-Signal Partnership) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo spagnolo da 48 carte (Denari, Coppe, Spade, Bastoni) per 4 giocatori a coppie (2v2): distribuisci 9 carte a testa (12 carte restano coperte) — NESSUN atout e NESSUN obbligo di rispondere al seme!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Bluff e party)",
+        "Le luettes e i loro segnali",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -132,51 +132,51 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Classico gioco di Poker e puntate (Asia Meridionale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Comporre la mano migliore o bluffare con le fiches virtuali in Andar Bahar (Katti / Mangatha) per aggiudicarsi il piatto.",
-      "turnFlow": "Fai check, vedi, rilancia o passa in ogni giro di puntate fino allo showdown.",
-      "scoringSummary": "La combinazione migliore o l'ultimo giocatore in gioco incassa il piatto principale e gli eventuali piatti secondari.",
+      "summary": "Celebre gioco di pronostici dell'India del Sud, con 52 carte e fiche: scegli Andar (dentro) o Bahar (fuori) prima che le carte vengano distribuite a turno sui due lati, finché ne esce una dello stesso valore del Joker!",
+      "objective": "Indovina se la carta dello stesso valore del «Joker» centrale uscirà prima sul mucchio Andar (dentro) o Bahar (fuori)!",
+      "turnFlow": "Si scopre 1 carta al centro, si puntano le fiche su Andar o Bahar, poi si danno carte alternando sinistra e destra finché ne esce una dello stesso valore!",
+      "scoringSummary": "Il lato vincente paga alla pari, oppure nove decimi se è quello che ha ricevuto la prima carta. Se la carta centrale è nera si comincia da Andar, se è rossa da Bahar.",
       "history": "Variante tradizionale di Poker e puntate originaria di Asia Meridionale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Andar Bahar (Katti / Mangatha) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte per 2–10 giocatori. Il mazziere scopre 1 carta bersaglio centrale ('Jolly' / Carta Centrale), poi tutti puntano Fiches di Gioco su Andar (Dentro) o Bahar (Fuori).",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Poker e puntate)",
+        "Suspense 50/50: Andar o Bahar?",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Classico gioco di Ramino e combinazioni (Nord America) per 2–4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Arlington (No-Discard 7-Hand Rummy) riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Ramino particolare con 105 carte (2 mazzi + 1 jolly) e 13 carte a testa: NIENTE pila degli scarti, i 2 e il jolly sono matte che si possono rubare dalle combinazioni avversarie, e i premi crescono nel corso delle 7 mani!",
+      "objective": "Totalizza più punti di tutti in 7 mani calando gruppi e scale e rubando le matte agli avversari!",
+      "turnFlow": "Pesca 1 carta dal mazzo (NON c'è pila degli scarti!); cala combinazioni sul tavolo oppure metti la carta naturale al posto di un 2 o di un jolly usato come matta in una combinazione avversaria e prenditi la matta!",
+      "scoringSummary": "Chiudere vale 100 in ciascuna delle prime tre mani, poi 200, 300, 400 e 500. Ognuno somma le carte calate e sottrae quelle rimaste in mano.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Arlington (No-Discard 7-Hand Rummy) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 105 carte (due mazzi da 52 carte + 1 Jolly; tutti i 2 e il Jolly sono matte!) distribuito 13 carte a testa per 2–4 giocatori (singolo o 2v2). Attenzione: NON c'è pila degli scarti!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Niente scarti, matte da rubare e premi crescenti in 7 mani!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Classico gioco di Bluff e party (Europa Occidentale) per 6–8 giocatori con latin_40, fedele alle regole tradizionali.",
-      "objective": "Leggere gli avversari e gestire il bluff in Literature (Half-Suit Team Deduction) per liberarti delle carte o smascherare bugie.",
-      "turnFlow": "Cala carte coperte dichiarandone il valore; gli altri giocatori possono fidarsi o dubitare.",
-      "scoringSummary": "Un bluff scoperto penalizza chi ha giocato; un dubbio errato ricade sullo sfidante.",
+      "summary": "Classico di memoria e deduzione a squadre, amato in Asia meridionale e in Gran Bretagna: 6 giocatori, 48 carte e otto mezzi semi da 6 carte!",
+      "objective": "Conquista con la tua squadra di 3 giocatori 5 degli 8 mezzi semi da sei carte (in ogni seme, basso 2–7 e alto 9–A)!",
+      "turnFlow": "Chiedi a un avversario una carta precisa di un mezzo seme di cui hai almeno una carta. Finché indovini continui a chiedere; altrimenti tocca al giocatore a cui hai chiesto. Per dichiarare un mezzo seme devi dire quale compagno ha ognuna delle sue sei carte.",
+      "scoringSummary": "Una dichiarazione esatta assegna il mezzo seme alla tua squadra, una sbagliata lo dà agli avversari.",
       "history": "Variante tradizionale di Bluff e party originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Literature (Half-Suit Team Deduction) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 48 carte (tutti e quattro gli 8 rimossi) distribuito 8 carte a testa a 6 giocatori in due squadre da 3 (seduti alternati attorno al tavolo).",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Bluff e party)",
+        "Otto mezzi semi da 6 carte e dichiarazioni senza errori",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -234,18 +234,18 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "Classico gioco di prese basato su briscola strategica e memoria.",
-      "objective": "Vincere le prese decisive e raggiungere il punteggio obiettivo per primi.",
-      "turnFlow": "A turno rispondi al seme giocato o taglia di briscola se ne sei sprovvisto.",
-      "scoringSummary": "I punti delle prese e gli eventuali bonus vengono sommati a fine mano.",
+      "summary": "Compendio francese per quattro: ognuno è dichiarante per sette mani e gioca una volta ciascuno cinque contratti in cui evitare le penalità, la briscola e il domino. I giocatori possono contrarsi a vicenda.",
+      "objective": "Chiudi le 28 mani con il totale più alto. Le penalità contano contro di te, briscola e domino a tuo favore.",
+      "turnFlow": "Il dichiarante sceglie un contratto che non ha ancora giocato, gli altri possono contrare, poi si giocano le prese o il domino. L'asso è alto e, se c'è briscola, chi non può rispondere al seme deve tagliare.",
+      "scoringSummary": "Niente prese -2 ciascuna; Niente cuori -2 ciascuno e -6 per l'asso; Niente donne -6 ciascuna; Niente re di cuori -20; Non le ultime due prese -10 e -20; Briscola +5 a presa; Domino +45, +20, +5 e -5.",
       "history": "Grande classico delle carte giocato da generazioni tra amici e circoli.",
       "funFact": "Tenere il conto delle briscole uscite è la chiave per dominare il finale.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori su 28 smazzate (ogni giocatore dà le carte 7 volte, scegliendo tutti e 7 i contratti una sola volta!).",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. Il dichiarante resta tale per sette mani di fila e deve giocare tutti e sette i contratti.",
       "tutorialStepTitles": [
-        "Mazzo e preparazione",
-        "Dichiarazione e briscola",
-        "Rispondere e tagliare",
-        "Conteggio punti",
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Contrare il dichiarante",
+        "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
@@ -268,34 +268,34 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Tradizionale gioco di presa a terra basato su abbinamenti e somme sul tavolo.",
-      "objective": "Catturare le carte più preziose e totalizzare scope e maggioranze.",
-      "turnFlow": "Gioca una carta per prendere una o più carte sul tavolo, oppure lasciala scoperta.",
-      "scoringSummary": "I punti premiano le carte chiave, la maggioranza di carte e le scope.",
+      "summary": "Veloce gioco di pesca mediorientale con 52 carte: i fanti e il 7♦ spazzano il tavolo e ogni Basra, la presa che lo svuota con una sola carta, vale +10!",
+      "objective": "Arriva per primo a 101 punti con le Basra, le carte che valgono punti e il mucchio più grande.",
+      "turnFlow": "Prendi carte dello stesso valore o che sommate danno il valore della tua; i fanti e il 7♦ raccolgono tutte le carte sul tavolo!",
+      "scoringSummary": "Più carte 30, 10 di quadri 3, 2 di fiori 2, ogni asso e ogni fante 1, e 10 per ogni Basra.",
       "history": "Antica tradizione di carte amata dal Mediterraneo all'Estremo Oriente.",
       "funFact": "Attenzione a non lasciare sul tavolo somme facili che regalino una scopa all'avversario.",
       "setupDetail": "Mazzo da 52 carte distribuito 4 carte a testa per 2–4 giocatori + 4 carte scoperte in tavola (mai iniziare con un Fante sul tavolo).",
       "tutorialStepTitles": [
-        "Carte a terra",
-        "Prese e somme",
-        "Scope e punti",
-        "Fine smazzata",
-        "Strategia"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Le carte che spazzano (fanti e 7♦) e le Basra da +10/+20",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Classico gioco di Giochi di prese (Mediterraneo) per 4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Batak (Turkish Spades Bidding) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il gioco turco con asta per quattro giocatori: vinci l'asta, scegli la briscola, supera sempre se puoi e non andare mai a fondo.",
+      "objective": "Avere più punti di tutti dopo undici mani.",
+      "turnFlow": "Dichiara da cinque prese in su oppure passa. Chi vince l'asta sceglie la briscola. Se puoi, devi superare la carta più alta del seme uscito; se non puoi rispondere devi tagliare, e superare le briscole già giocate. Non si può aprire di briscola finché non ne è stata giocata una.",
+      "scoringSummary": "Il dichiarante segna il valore della dichiarazione se la mantiene e lo perde se fallisce. Gli altri segnano un punto a presa, ma chi non ne fa nessuna perde il valore della dichiarazione.",
       "history": "Variante tradizionale di Giochi di prese originaria di Mediterraneo, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Batak (Turkish Spades Bidding) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori. Dichiara 5–13 prese per scegliere l'Atout (oppure gioca a Batak a Coppie, dove Picche è sempre atout e tutti dichiarano!).",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. Se passano tutti, il primo giocatore deve giocare per quattro prese.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Andare a fondo",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -404,34 +404,34 @@
     },
     "big-two": {
       "displayName": "Big Two",
-      "summary": "Gioco veloce di scarto in cui vince chi finisce per primo le carte.",
-      "objective": "Svuotare la mano prima degli avversari sfruttando combinazioni ed effetti.",
-      "turnFlow": "Gioca una carta compatibile o più alta, oppure pesca o passa il turno.",
-      "scoringSummary": "Al termine della mano le carte rimaste agli avversari determinano il punteggio.",
+      "summary": "Classico gioco di scalata dell'Asia orientale e sudorientale, dove i 2 sono le carte più alte e dominano le combinazioni da poker di 5 carte.",
+      "objective": "Liberati per primo di tutte le 13 carte superando le carte singole, le coppie o le combinazioni di 5 carte già giocate.",
+      "turnFlow": "Gioca una combinazione più alta con lo stesso numero di carte, oppure passa finché il tavolo non viene liberato.",
+      "scoringSummary": "Il primo che finisce incassa da tutti gli altri in base alle carte che hanno ancora: di più se sono dieci, il massimo se sono ancora tutte e tredici.",
       "history": "Classico vivace amatissimo per partite rapide in compagnia.",
       "funFact": "Tenere le carte speciali per gli ultimi turni rende più semplice chiudere.",
       "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori. Chi ha il 3 di Quadri apre la Presa 1!",
       "tutorialStepTitles": [
-        "Distribuzione",
-        "Carte giocabili",
-        "Effetti speciali",
-        "Chiusura e punti",
-        "Consigli utili"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Il 2 di picche è il più alto + combinazioni da poker di 5 carte",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Classico gioco di Ramino e combinazioni (Mediterraneo) per 2–4 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Biriba (Greek Bonus-Suit Buraco) riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Il burraco amato in Grecia e a Cipro: 108 carte, 2 contro 2, con due pozzetti da 11 carte (i «Biribakia»), un seme bonus «Kózi» scoperto a inizio mano e Biribe complete da 13 carte!",
+      "objective": "Arriva a 3.050 punti o più prendendo il Biribaki da 11 carte della tua coppia e formando Biribe da 7 o più carte: pulite, sporche e nel seme Kózi!",
+      "turnFlow": "Si scopre 1 carta per stabilire il seme bonus «Kózi» della mano (le sue Biribe valgono di più!); pesca 1 carta o raccogli tutti gli scarti, svuota la mano per prendere un Biribaki e poi chiudi!",
+      "scoringSummary": "Chiudere 100, Biriba pulita 200, sporca 100, scala completa di tredici carte 500; le Biribe nel seme Kózi valgono il doppio. La coppia che non ha mai preso il suo Biribaki perde 100. Si vince a 3.050 punti.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Mediterraneo, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Biriba (Greek Bonus-Suit Buraco) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 108 carte (due mazzi da 52 + 4 Jolly; tutti i 2 e i Jolly sono matte!) per coppie 2v2 (o 2–3 in singolo). Distribuisci 11 carte a testa + due riserve coperte da 11 carte ('Biribakia') — e scopri 1 carta per fissare il seme bonus 'Kózi' della smazzata!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "I «Biribakia» da 11 carte e le Biribe doppie nel seme «Kózi»!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -455,17 +455,17 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Europa Occidentale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Bismarck (Nordic Trick-Quota Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Gioco scandinavo a quote per tre o quattro: il mazziere prende quattro carte in più e deve fare otto prese, giocando senza briscola, a misère, con briscola picche e con una briscola a sua scelta.",
+      "objective": "Nel complesso delle mani, supera la tua quota di prese più di quanto facciano gli avversari.",
+      "turnFlow": "Il mazziere prende le quattro carte sul tavolo e ne scarta quattro. Poi si gioca la mano secondo il contratto annunciato: bisogna rispondere al seme, ma non c'è obbligo di tagliare.",
+      "scoringSummary": "In tre: un punto per ogni presa sopra la quota e uno in meno per ogni presa sotto; la quota è 8 per il mazziere e 4 per gli altri. A misère la quota è 4 per il mazziere e 6 per gli altri, e ogni presa in meno vale un punto. In quattro: a una coppia servono 8 prese e all'altra 5; a misère ne può fare al massimo 5 la prima e 8 la seconda.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Bismarck (Nordic Trick-Quota Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 3 giocatori (16 carte a testa + monte da 4 carte) o 4 giocatori (13 carte a testa) attraverso manche a rotazione di Atout, Senza Atout, Misère e Scelta!",
+      "setupDetail": "Mazzo da 52 carte. In tre si ricevono 16 carte a testa e ne restano quattro per il mazziere; in quattro si gioca a coppie con 12 carte a testa. Ognuno dà le carte quattro volte.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Gli stessi quattro contratti per tutti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -557,17 +557,17 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Classico gioco di Giochi di prese (Nord America) per 3–4 giocatori con stripped_24, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Buck Euchre / Dirty Clubs per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Euchre in cui ognuno gioca per sé: resta in gioco e fai almeno una presa, oppure ritirati prima che si giochino le carte.",
+      "objective": "Arriva per primo a 25 punti, oppure fai tutte e cinque le prese contro almeno un avversario.",
+      "turnFlow": "Accetta come briscola il seme della carta scoperta o scegline un altro. Gli altri decidono poi se restare o ritirarsi. Bisogna rispondere al seme; le briscole più alte sono il fante di briscola e l'altro fante dello stesso colore.",
+      "scoringSummary": "Chi gioca segna un punto a presa. Chi ha scelto la briscola e non fa tre prese, o chiunque altro non ne faccia nemmeno una, perde 5 punti.",
       "history": "Variante tradizionale di Giochi di prese originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Buck Euchre / Dirty Clubs puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da Euchre di 24 carte (9–A) per 3–4 giocatori, distribuito 5 carte a testa più 1 carta scoperta (e un tallone di 3 carte). Ogni giocatore parte da 15 punti e scende verso 0!",
+      "setupDetail": "Mazzo da 24 carte (dal 9 all'asso), 5 a testa per 3 o 4 giocatori. La carta successiva viene scoperta.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Fiori sporchi",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -693,18 +693,18 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Classico gioco di prese basato su briscola strategica e memoria.",
-      "objective": "Vincere le prese decisive e raggiungere il punteggio obiettivo per primi.",
-      "turnFlow": "A turno rispondi al seme giocato o taglia di briscola se ne sei sprovvisto.",
-      "scoringSummary": "I punti delle prese e gli eventuali bonus vengono sommati a fine mano.",
+      "summary": "Il gioco dell'Asia meridionale in cui bisogna saper valutare la propria mano: picche è sempre briscola e ognuno dichiara quante prese farà.",
+      "objective": "Avere più punti di tutti dopo cinque mani.",
+      "turnFlow": "Dichiara almeno una presa. Rispondi al seme e, se puoi, supera la carta più alta; se non hai il seme devi tagliare, se così puoi vincere la presa.",
+      "scoringSummary": "Una dichiarazione mantenuta vale dieci punti per ogni presa dichiarata e uno per ogni presa in più. Una dichiarazione fallita costa dieci punti per ogni presa dichiarata.",
       "history": "Grande classico delle carte giocato da generazioni tra amici e circoli.",
       "funFact": "Tenere il conto delle briscole uscite è la chiave per dominare il finale.",
-      "setupDetail": "Distribuisci tutte le 52 carte (13 a testa) a 4 giocatori singoli. Picche è SEMPRE atout. Tutti dichiarano la propria chiamata di prese (1–8) prima della Presa 1.",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori, ognuno per sé.",
       "tutorialStepTitles": [
-        "Mazzo e preparazione",
-        "Dichiarazione e briscola",
-        "Rispondere e tagliare",
-        "Conteggio punti",
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "I decimi",
+        "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
@@ -727,17 +727,17 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Canadian Salad (6-Hand Avoidance Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Sei mani canadesi in cui conta evitare: niente prese, niente cuori, niente donne, niente re di picche, non l'ultima presa e, per finire, tutto insieme.",
+      "objective": "Avere il totale più basso dopo sei mani.",
+      "turnFlow": "Rispondi al seme, senza briscola, ed evita ciò che la mano penalizza.",
+      "scoringSummary": "Prese 10 ciascuna; cuori 10 ciascuno; donne 25 ciascuna; re di picche 100; ultima presa 100. Nella sesta mano, l'Insalata, contano tutte e cinque le penalità insieme.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Canadian Salad (6-Hand Avoidance Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 4 giocatori (13 carte a testa; togli 2♣/2♦ per 3 o 5 giocatori, oppure mescola DUE mazzi per 6–8 giocatori!) giocato su 6 smazzate fisse Senza Atout — vince il punteggio PIÙ BASSO!",
+      "setupDetail": "Mazzo da 52 carte distribuito in parti uguali a 3-8 giocatori; se non è divisibile si tolgono alcune carte basse.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "L'Insalata",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -795,17 +795,17 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Classico gioco di Pesca e prese (Africa) per 2–4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in South African Casino (Big Build) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "Il gioco di pesca alla sudafricana: dieci carte in una volta, niente figure e grandi costruzioni che compagni e avversari si contendono.",
+      "objective": "Arriva a 21 punti prima degli avversari.",
+      "turnFlow": "Prendi carte dello stesso valore o gruppi che sommati danno la tua carta, costruisci un totale di cui hai in mano la carta, oppure lascia una carta sul tavolo. Una costruzione può essere aumentata finché non viene raddoppiata.",
+      "scoringSummary": "Più carte 2, più picche 1, 10 di quadri 2, 2 di picche 1 e ogni asso 1. Se i mucchi sono pari, i due punti delle carte si dividono.",
       "history": "Variante tradizionale di Pesca e prese originaria di Africa, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In South African Casino (Big Build) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 4 carte a testa per mano a 4 giocatori (coppie 2v2) con 4 carte iniziali scoperte in tavola.",
+      "setupDetail": "40 carte, senza fanti, donne e re. Dieci a testa per 4 giocatori a coppie, o per 2 giocatori, che fanno due giri; in 3 se ne danno 13 a testa e una va sul tavolo.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Grandi costruzioni",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -846,17 +846,17 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Classico gioco di Scarto e scalata (Nord America) per 2–7 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Esaurire per primo le carte in mano in Haft Khaj (Persian Seven-of-Clubs Shedding) superando o seguendo la giocata al centro.",
-      "turnFlow": "Gioca una carta o combinazione valida nel tuo turno, oppure pesca o passa se non puoi rispondere.",
-      "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
+      "summary": "Classico iraniano di scarto, veloce e pieno di effetti, con 52 carte: i 7 fanno pescare +2 e si accumulano, gli 8 danno un altro turno, gli assi saltano, i 10 invertono il giro e i fanti scelgono il seme!",
+      "objective": "Grida «Tak Kart!» quando giochi la penultima carta e svuota la mano prima di tutti!",
+      "turnFlow": "Gioca una carta dello stesso seme o valore: il 7 fa pescare due carte al giocatore seguente, che può rispondere con un altro 7; l'8 fa giocare ancora, l'asso salta un turno, il 10 inverte il giro e il fante sceglie il seme.",
+      "scoringSummary": "Il primo che resta senza carte vince la mano; con cinque mani vinte ci si aggiudica la partita. Se dimentichi di annunciare l'ultima carta ne peschi due.",
       "history": "Variante tradizionale di Scarto e scalata originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Haft Khaj (Persian Seven-of-Clubs Shedding) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 7 carte a testa per 2–7 giocatori; scopri 1 carta iniziale accanto al tallone.",
+      "setupDetail": "Mazzo da 52 carte, due mazzi per i tavoli più grandi, 5 carte a testa. Si scopre una carta accanto al mazzo.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scarto e scalata)",
+        "Le carte speciali persiane (7 +2, 8 ripete, A salta, 10 inverte, J matta)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1016,34 +1016,34 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Classico gioco di Scala e Cribbage (Europa Occidentale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Disporre carte in sequenza o gestire il conteggio cumulativo in Clockwork Race (13-Hour Tableau) senza restare bloccato.",
-      "turnFlow": "Aggiungi una carta valida allo schema centrale o al totale attivo, oppure passa se non hai mosse.",
-      "scoringSummary": "I punti premiano sequenze completate, chiusure rapide e penalizzano le carte rimaste.",
+      "summary": "Il solitario dell'orologio trasformato in gara: gira una carta, mettila alla sua ora, gira la successiva da lì e continua finché l'orologio te lo permette.",
+      "objective": "Arriva a 100 punti girando più carte di tutti e completando le ore.",
+      "turnFlow": "Scegli un'ora, gira la carta in cima e mettila alla sua ora. Poi gira la carta in cima a quell'ora, e così via. Un re va al centro e chiude il tuo turno; lo chiude anche un'ora che non ha più carte coperte.",
+      "scoringSummary": "Un punto per ogni carta mandata alla sua ora e altri cinque quando giri la quarta carta di un'ora. La mano finisce con il quarto re.",
       "history": "Variante tradizionale di Scala e Cribbage originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Clockwork Race (13-Hour Tableau) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte disposto attorno a un quadrante d'orologio da 12 ore (A=ore 1 fino a Q=ore 12) con un centro di Re per 2–4 giocatori.",
+      "setupDetail": "Mazzo da 52 carte disposto in 13 pile da quattro intorno a un orologio: asso all'una, fante alle undici, donna alle dodici, re al centro.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scala e Cribbage)",
+        "Il quarto re",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Classico gioco di Compendio e contratti (Europa Occidentale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Coiffeur Jass alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Il lungo Jass svizzero: due coppie giocano gli stessi dieci contratti, una volta ciascuno, e ogni contratto moltiplica i suoi punti da uno a dieci.",
+      "objective": "Avere il totale più alto quando entrambe le coppie hanno riempito tutte e dieci le righe.",
+      "turnFlow": "Il primo giocatore sceglie un contratto ancora libero per la sua coppia o lascia la scelta al successivo. Poi si giocano nove prese con le regole di quel contratto. Tagliare è sempre permesso, ma non con una briscola più bassa di una già giocata.",
+      "scoringSummary": "La coppia che ha scelto conta i punti delle sue carte su 157, o 257 se fa tutte e nove le prese, toglie l'ultima cifra e moltiplica per la riga: Rose 1, Scudi 2, Ghiande 3, Campanelli 4, Vincono le alte 5, Vincono le basse 6, Slalom 7, Gusti 8, Misère 9, Jolly 10.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Coiffeur Jass puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo svizzero da Jass di 36 carte (6–A) distribuito 9 carte a testa a 4 giocatori in 2 coppie su 10 righe con moltiplicatori crescenti (da ×1 a ×10)!",
+      "setupDetail": "Mazzo svizzero da 36 carte, 9 a testa per 4 giocatori a coppie. Una partita dura venti mani, dieci per coppia.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Dieci righe, dieci moltiplicatori",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1254,19 +1254,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Classico senza tempo dalle regole chiare e dal ritmo coinvolgente.",
-      "objective": "Superare gli avversari grazie a tempismo, memoria e scelte mirate.",
-      "turnFlow": "Al tuo turno gioca la carta o l'azione più vantaggiosa sul tavolo.",
-      "scoringSummary": "Punteggi e vittorie vengono aggiornati automaticamente a fine mano.",
+      "summary": "Amatissimo classico per 2–4 giocatori, tra pegging e combinazioni: 15, scale, coppie, crib, bonus Skunk e Muggins opzionale.",
+      "objective": "Arriva per primo a 121 punti (o 61 nella partita breve) con il pegging fino a 31 e il conteggio di mano e crib.",
+      "turnFlow": "Scarta 2 carte nel crib (1 a testa in 4 giocatori), cala una carta a turno senza superare 31, poi conta la mano insieme alla carta tagliata (starter).",
+      "scoringSummary": "15 = 2, coppia = 2, scala = numero di carte, colore = 4/5, His Nobs = 1; lasciare il rivale sotto 91 è uno Skunk (2×), sotto 61 un Doppio Skunk (4×)!",
       "history": "Gioco tradizionale amato da generazioni in tutto il mondo.",
       "funFact": "Restare concentrati sul ritmo del tavolo fa spesso la differenza.",
       "setupDetail": "Mazzo da 52 carte per 2–4 giocatori. Distribuisci 6 carte a testa (2 gioc.), scarta 2 carte coperte nel Crib da 4 carte del mazziere, poi taglia 1 carta 'Starter'!",
       "tutorialStepTitles": [
-        "Preparazione",
-        "Turno di gioco",
-        "Regola chiave",
-        "Punteggio",
-        "Consigli"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Pegging fino a 31 + 15, scale, coppie e il crib",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "cribbage-squares": {
@@ -1339,17 +1339,17 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Classico gioco di Pesca e prese (America Latina) per 2–4 giocatori con latin_40, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Cuarenta (Ecuadorian National 40-Card) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "L'amato gioco nazionale dell'Ecuador: 40 carte, 2 contro 2, si prende dal tavolo proseguendo in scala e si corre verso i 40 punti con «Caída» (+2), «Limpia» (+2) e «Ronda»!",
+      "objective": "Siate la prima coppia ad arrivare a 40 punti («Cuarenta!»), ma attenzione: oltre i 38 punti SOLO una Caída o una Limpia fatta in gioco può portarvi alla vittoria!",
+      "turnFlow": "Si danno 5 carte per volta, con il tavolo vuoto all'inizio; prendi una carta dello stesso valore O carte che sommate lo danno, E raccogli anche tutte le carte consecutive sopra di essa (per esempio, con un 4 prendi il 4 e anche 5-6-7)!",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (un tris in mano) 4. La coppia con più carte segna 6 se ne ha 20 e altri 2 ogni due carte in più, oppure solo 2 se nessuno arriva a 20.",
       "history": "Variante tradizionale di Pesca e prese originaria di America Latina, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Cuarenta (Ecuadorian National 40-Card) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo spagnolo/ecuadoriano da 40 carte (8, 9 e 10 rimossi; la scala salta direttamente da 7 → J → Q → K!) distribuito 5 carte a testa per mano a 4 giocatori (2v2) su un tavolo VUOTO!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Caída (+2), Limpia (+2), prese in scala e il blocco dei 38 punti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1373,34 +1373,34 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 2–7 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Cucumber / Agurk (Nordic Last-Trick Avoidance) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Amato gioco a evitare di Danimarca, Norvegia, Polonia (Ogórek) e Finlandia (Rassi), con 7 carte: uguaglia o supera la carta più alta, OPPURE liberati della tua più bassa, ma non vincere MAI la presa 7!",
+      "objective": "Resta sotto i 21 punti di penalità evitando di vincere la settima e ultima presa. La prima volta che arrivi a 21 ricevi un cetriolo e una seconda possibilità, la seconda sei eliminato.",
+      "turnFlow": "I semi non contano (dal 2, il più basso, all'asso, il più alto)! A ogni presa gioca una carta ≥ della più alta sul tavolo OPPURE la tua carta PIÙ BASSA; apre la presa successiva chi ha giocato la più alta (o l'ultima, se sono pari)!",
+      "scoringSummary": "Chi vince l'ultima presa aggiunge al suo punteggio il valore della carta vincente, da 2 a 14. Chi l'aveva uguagliata toglie lo stesso numero. Con 21 o più scendi, una sola volta, al punteggio più alto fra quelli ancora in gioco.",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Cucumber / Agurk (Nordic Last-Trick Avoidance) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte distribuito 7 carte a testa per 2–7 giocatori — I SEMI NON CONTANO! L'ordine va dal 2 (più basso) all'Asso (più alto, che vale 14 punti di penalità!).",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Uguaglia o supera, oppure gioca la più bassa: e non vincere MAI la presa 7!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Classico gioco di Compendio e contratti (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Custom Medley alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Un menù per la tua serata di carte: ogni mazziere sceglie uno di sette piatti, cinque mani in cui evitare le penalità, una con briscola e un domino, e serve ogni piatto una volta.",
+      "objective": "Avere il totale più alto quando ogni giocatore ha servito tutti e sette i piatti.",
+      "turnFlow": "Il mazziere sceglie un piatto che non ha ancora servito e, se è Briscola, decide il seme di briscola. Bisogna rispondere al seme; nel Domino si aggiungono carte accanto a quelle sul tavolo, partendo dagli otto.",
+      "scoringSummary": "Niente prese -2 ciascuna; Niente cuori -2 ciascuno e -6 per l'asso; Niente donne -6 ciascuna; Niente re di cuori -20; Non le ultime due prese -10 e -20; Briscola +5 a presa; Domino +45, +20, +5 e -5 per l'ultimo.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Custom Medley puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Scegli qualsiasi sistema di mazzo compatibile e componi la scaletta a rotazione della serata carte del tuo gruppo con contratti registrati e Regole della Casa!",
+      "setupDetail": "Mazzo da 52 carte distribuito in parti uguali.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Un solo menù, sceglie il mazziere",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1424,17 +1424,17 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Classico gioco di Memoria e griglia (Africa) per 2–4 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Ricordare la propria griglia coperta in Dam (Cameroonian 3-Quartet Exchange) e sostituire le carte alte con valori bassi.",
-      "turnFlow": "Pesca dal mazzo o dagli scarti, scambia una carta nella griglia o usa il potere dello scarto.",
-      "scoringSummary": "A fine mano tutte le griglie si scoprono e vince chi totalizza il punteggio più basso.",
-      "history": "Variante tradizionale di Memoria e griglia originaria di Africa, adatta a sfide in solitaria e multigiocatore.",
+      "summary": "Amato classico camerunese di pesca e scambio per 2–4 giocatori con 54 carte: con l'aiuto dei jolly matti, completa per primo tre gruppi di 4 carte uguali!",
+      "objective": "Forma per primo tre gruppi di 4 carte dello stesso valore (12 carte, con 2 jolly come matte!) e segna +1 punto: la partita è a 12 punti!",
+      "turnFlow": "Si danno 10 carte a testa e si gioca in senso antiorario: prendi l'ultimo scarto e scarta 1 carta, OPPURE pesca dal mazzo e poi scarta 1 carta o dichiara che non scarti, per far crescere la mano fino alle 12 carte dei tre gruppi!",
+      "scoringSummary": "Chi completa per primo tre gruppi di 4 carte uguali segna +1 punto; il primo a 12 punti vince la partita!",
+      "history": "Il Dam è un amato gioco camerunese di pesca e scarto, documentato nell'archivio dedicato al Camerun di Pagat.com: si gioca in senso antiorario con 54 carte (due jolly matti!) e si passa dalle 10 carte iniziali a 12 pescando dal mazzo senza scartare, fino a formare tre gruppi completi di 4 carte uguali!",
       "funFact": "In Dam (Cameroonian 3-Quartet Exchange) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 54 carte (52 + 2 Jolly matte!) per 2 o 4 giocatori: distribuisci 10 carte a testa, impila il resto coperto come tallone e gioca in SENSO ANTIORARIO — porta la tua mano a 12 carte dichiarando 'nessuno scarto' quando peschi dal tallone per riuscire a tenere tre quartetti di 4 carte uguali!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Memoria e griglia)",
+        "Scambi in senso antiorario: tre gruppi di 4 carte uguali con i jolly matti!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1577,19 +1577,19 @@
     },
     "durak": {
       "displayName": "Durak",
-      "summary": "Gioco veloce di scarto in cui vince chi finisce per primo le carte.",
-      "objective": "Svuotare la mano prima degli avversari sfruttando combinazioni ed effetti.",
-      "turnFlow": "Gioca una carta compatibile o più alta, oppure pesca o passa il turno.",
-      "scoringSummary": "Al termine della mano le carte rimaste agli avversari determinano il punteggio.",
+      "summary": "Amatissimo gioco russo di attacco e difesa con 36 carte: perde chi resta per ultimo con le carte in mano.",
+      "objective": "Non restare l'ultimo con carte in mano (il Durak) quando il mazzo è finito.",
+      "turnFlow": "Attacca il difensore con le carte; lui deve battere ognuna con una più alta dello stesso seme o con una briscola, oppure raccogliere tutto dal tavolo.",
+      "scoringSummary": "Non ci sono punti: chi resta per ultimo con carte in mano a mazzo finito è il Durak, lo sciocco, e perde la mano.",
       "history": "Classico vivace amatissimo per partite rapide in compagnia.",
       "funFact": "Tenere le carte speciali per gli ultimi turni rende più semplice chiudere.",
       "setupDetail": "Mazzo ridotto da 36 carte (6–A) per 2–6 giocatori. Distribuisci 6 carte a testa e posa 1 carta di Atout scoperta di traverso sotto il tallone.",
       "tutorialStepTitles": [
-        "Distribuzione",
-        "Carte giocabili",
-        "Effetti speciali",
-        "Chiusura e punti",
-        "Consigli utili"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Aggiungere carte e trasferire l'attacco",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "ecarte": {
@@ -1628,17 +1628,17 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Classico gioco di Pesca e prese (Africa) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Eléwénjewé (Nigerian Yorùbá Scoop Fishing) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "Classico gioco di pesca yorùbá della Nigeria, vecchio di secoli: prendi carte uguali o somme di valori tutti diversi, proteggi i mucchi «Esun» e spazza il tavolo con il jolly «Ipalemo», in 3–4 giri!",
+      "objective": "Raccogli più carte di tutti in tre giri.",
+      "turnFlow": "Si danno 4 carte a testa per volta; prendi carte uguali o somme di valori diversi (A = 1, fino a 10; K/Q/J si prendono solo con carte dello stesso valore), forma mucchi «Esun» protetti oppure gioca un jolly («Ipalemo!») per spazzare tutto il tavolo!",
+      "scoringSummary": "1 punto per ogni carta presa; vince chi ne ha raccolte di più in tutti i giri!",
       "history": "Variante tradizionale di Pesca e prese originaria di Africa, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Eléwénjewé (Nigerian Yorùbá Scoop Fishing) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte (più 2 Jolly 'Ipalemo' matte nelle partite amatoriali!) per 2–6 giocatori: distribuisci 4 carte a testa per mano e 4 carte scoperte sulla 'tavolozza' centrale!",
+      "setupDetail": "Mazzo da 54 carte con due jolly «Ipalemo», per 2-6 giocatori: re, donna, fante e 9 di quadri partono sul tavolo e ognuno riceve 4 carte alla volta.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Somme di valori diversi, mucchi «Esun» protetti e il jolly «Ipalemo»!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -1662,17 +1662,17 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Classico gioco di Giochi di prese (Medio Oriente) per 4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Estimation (Egyptian Bidding Whist) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il grande classico con dichiarazioni dell'Egitto e del mondo arabo, per 4 giocatori con 52 carte: la dichiarazione «Dash» (zero prese), il divieto di arrivare a 13 in totale e i premi per il rischio!",
+      "objective": "Vinci l'asta per la briscola (4 o più prese, oppure Sans, cioè senza briscola), centra esattamente le prese dichiarate nel corso di 18 mani e supera tutti gli avversari!",
+      "turnFlow": "Chi dichiara di più sceglie la briscola; gli altri dichiarano le prese esatte (il totale NON può essere 13, quindi ci saranno sempre prese di troppo o di meno!).",
+      "scoringSummary": "Se la centri, segni la tua dichiarazione; il dichiarante, chi ha dichiarato quanto lui e l'ultimo a dichiarare, se è a rischio, ricevono da 10 a 40 punti in più. Se sbagli paghi la differenza e una multa. Il Dash vale da 23 a 33, in più o in meno; le dichiarazioni da otto in su contano doppio.",
       "history": "Variante tradizionale di Giochi di prese originaria di Medio Oriente, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Estimation (Egyptian Bidding Whist) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori singoli su 18 smazzate. I giocatori fanno offerte per l'Atout (minimo 4 prese, o Sans/Senza Atout), poi tutti prevedono il proprio numero esatto di prese!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Totale mai uguale a 13 e il rischioso «Dash» (0 prese)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2002,17 +2002,17 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Classico gioco di Memoria e griglia (Nord America) per 2–10 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Ricordare la propria griglia coperta in 4 / 6 / 9-Card Golf e sostituire le carte alte con valori bassi.",
-      "turnFlow": "Pesca dal mazzo o dagli scarti, scambia una carta nella griglia o usa il potere dello scarto.",
-      "scoringSummary": "A fine mano tutte le griglie si scoprono e vince chi totalizza il punteggio più basso.",
+      "summary": "Gioco di memoria con una griglia di carte coperte: le colonne uguali si annullano e i re valgono zero.",
+      "objective": "Chiudi 9 mani con il punteggio totale più basso.",
+      "turnFlow": "All'inizio scopri 2 carte; a ogni turno pesca dal mazzo o dagli scarti per sostituire una carta della griglia.",
+      "scoringSummary": "Asso 1, dal 2 al 10 il loro valore, fante e donna 10, re 0, jolly -2; due carte uguali in una colonna si annullano e valgono 0. Vince il totale più basso dopo nove buche.",
       "history": "Variante tradizionale di Memoria e griglia originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In 4 / 6 / 9-Card Golf puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 54 carte disposto in una griglia coperta 2×3 (6 carte a giocatore; o griglia da 4/9 carte nelle Regole della Casa). Ogni giocatore sbircia/scopre 2 carte iniziali!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Memoria e griglia)",
+        "Le colonne uguali valgono ZERO!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2104,17 +2104,17 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Classico gioco di Ramino e combinazioni (Nord America) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Hand & Foot riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Amata evoluzione americana della Canasta con più mazzi: ognuno deve svuotare una mano da 11 carte E un piede da 11 carte, formando canaste pure e impure!",
+      "objective": "Fai più punti dei rivali in 4 mani dal minimo d'apertura crescente (50/90/120/150), formando canaste da 7 carte!",
+      "turnFlow": "Pesca due carte oppure prendine fino a sette dagli scarti, cala gruppi e scarta una carta. Per la prima calata servono 50 punti nella mano 1, poi 90, 120 e 150. Quando hai svuotato la mano prendi il piede.",
+      "scoringSummary": "Canasta pura 500, impura 300, chiudere 100, più le carte calate. Le carte rimaste nella mano o nel piede si sottraggono, 300 per ogni tre rosso. Dopo quattro mani vince il totale più alto.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Hand & Foot puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "5 o più mazzi da 54 carte mescolati (~270+ carte) per 2–6 giocatori. Ogni giocatore riceve DUE mazzetti da 11 carte: una 'Mano' attiva e un 'Piede' segreto coperto!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Due pile da 11 carte + canaste pure e impure",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2155,17 +2155,17 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Europa Centrale/Orientale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Herzeln (Austrian Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Compendio austriaco di otto mani fisse con il mazzo da 32 carte: evita cuori, prese, donne e re di cuori, contendi l'ultima presa e concludi con un domino.",
+      "objective": "Avere il totale più alto dopo otto mani.",
+      "turnFlow": "Il contratto dipende dalla mano. Rispondi al seme, senza briscola. Il dieci sta tra l'asso e il re.",
+      "scoringSummary": "I cuori costano il valore della carta (asso 11, dieci 10, re 4, donna 3, fante 2, gli altri 1); Vinci prese +10 ciascuna; Niente prese -10 ciascuna; Niente donne -20 ciascuna; Niente re di cuori -40; Vinci l'ultima presa +40; Non l'ultima presa -40; Domino 0, -10, -20 e -30.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Herzeln (Austrian Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 32 carte (7–A) distribuito 8 carte a testa a 4 giocatori su un ciclo alpino di 8 smazzate.",
+      "setupDetail": "Mazzo da 32 carte (dal 7 all'asso), 8 a testa per 4 giocatori. Una partita dura otto mani.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Otto mani, otto giochi diversi",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2359,17 +2359,17 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Classico gioco di Giochi di prese (Nord America) per 4 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Kaiser (Troika) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Gioco delle praterie canadesi con 32 carte: ogni presa vale un punto, il 5 di cuori ne dà altri cinque e il 3 di picche ne costa tre.",
+      "objective": "Arriva per primo a 52 punti. Da 45 in poi una coppia può chiudere solo con una propria dichiarazione.",
+      "turnFlow": "Ognuno dichiara una volta sola, almeno sei, con o senza briscola. Il mazziere può aggiudicarsi l'asta anche solo pareggiando la dichiarazione più alta. Rispondi al seme se puoi.",
+      "scoringSummary": "Un punto a presa, +5 per il 5 di cuori, -3 per il 3 di picche: dieci punti in ogni mano. I dichiaranti segnano i punti fatti oppure perdono il valore della dichiarazione, in entrambi i casi raddoppiato se si gioca senza briscola. Gli avversari segnano i punti che fanno.",
       "history": "Variante tradizionale di Giochi di prese originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Kaiser (Troika) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 32 carte (7–A, con 5♥ e 3♠ al posto di 7♥ e 7♠) distribuito 8 carte a testa a 4 giocatori in 2 coppie.",
+      "setupDetail": "32 carte: dal 7 all'asso, con il 5 di cuori e il 3 di picche al posto dei 7 di quei semi. Otto carte a testa per 4 giocatori a coppie.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Il cinque e il tre",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2393,17 +2393,17 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Classico gioco di Ramino e combinazioni (Nord America) per 3–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Kalooki riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Ramino a contratti dei Caraibi e della Gran Bretagna, con più mazzi: gruppi e scale da calare sempre più impegnativi e limiti severi all'uso delle matte.",
+      "objective": "Completa il contratto di ogni mano (per esempio 3-3, 3-4, 4-4) e liberati di tutte le carte per avere 0 punti di penalità.",
+      "turnFlow": "Nove mani sempre più difficili: tre gruppi; due gruppi e una scala; un gruppo e due scale; tre scale; quattro gruppi; e così via fino a quattro scale. Pesca, cala il contratto, attacca carte a qualsiasi combinazione sul tavolo e scarta una carta.",
+      "scoringSummary": "Chiudere in un solo turno (Super Kalooki) raddoppia le penalità degli avversari.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Kalooki puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Più mazzi da 54 carte distribuiti 9 carte a testa (o 13 nel Super Kalooki) per 3–6 giocatori su manche a contratto crescenti.",
+      "setupDetail": "Due o tre mazzi con jolly. Nove carte a testa nella prima mano e una in più in quasi tutte le mani successive.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Mai due matte vicine e il Super Kalooki che raddoppia!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2461,51 +2461,51 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Classico gioco di Ramino e combinazioni (Asia Orientale) per 2–5 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Uno dei ramini più antichi, giocato con due mazzi e jolly: cala combinazioni per fare punti, prendi gli scarti fuori turno e chiudi per primo.",
+      "objective": "Arriva a 50 punti con le combinazioni e le chiusure.",
+      "turnFlow": "Pesca una carta oppure prendi lo scarto per una combinazione che lo usa, cala combinazioni e scarta una carta. Un giocatore più avanti nel giro può prendere lo scarto prima di te se ha una combinazione che vale di più.",
+      "scoringSummary": "Scala dello stesso seme e tre assi 1, tris misto 2, tre figure di picche 3, tris speciali 4, Khanhoo 5, doppia scala di figure 10, doppio tris 10, doppio Khanhoo 15. Chiudere vale altri 5 punti.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Asia Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Classico mazzo cinese a Semi di Denaro / Carte Mahjong (136 carte tra Monete, Cordoni, Miriadi e Tesori d'Onore!) distribuito 15 carte a testa per 2–5 giocatori!",
+      "setupDetail": "Due mazzi con jolly per 2 o 3 giocatori, quattro mazzi se si è di più. Quindici carte a testa e una in più per chi comincia.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Khanhoo",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Classico gioco di Compendio e contratti (Europa Occidentale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di King alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Gioco a contratti per quattro in dieci mani: sei in cui evitare prese, cuori, fanti e re, donne, le ultime due prese e il re di cuori, poi quattro con briscola per rifarsi.",
+      "objective": "Avere il totale più alto dopo dieci mani.",
+      "turnFlow": "Il contratto dipende dalla mano. Nelle prime sei rispondi al seme e cerca di non prendere ciò che è penalizzato. Nelle ultime quattro ogni giocatore, a turno, sceglie la briscola oppure Senza briscola, e ogni presa fa guadagnare punti.",
+      "scoringSummary": "Niente prese -20 ciascuna; Niente cuori -20 ciascuno; Niente re o fanti -30 per ogni fante e re; Niente donne -50 ciascuna; Non le ultime due prese -90 ciascuna; Niente re di cuori -160; Briscola +25 a presa.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In King puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori su un ciclo fisso di 10 contratti (6 contratti negativi da evitare + 4 contratti positivi con atout).",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. La partita dura sempre dieci mani.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Sei per perdere, quattro per vincere",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Europa Centrale/Orientale) per 2–6 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Rıfkı / Turkish King (20-Deal Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Il King turco per quattro in 20 mani: ognuno è dichiarante cinque volte, con tre contratti a penalità e due con briscola, e il re di cuori è il temuto Rıfkı.",
+      "objective": "Chiudi le 20 mani sopra lo zero, o almeno con il totale più alto.",
+      "turnFlow": "Il dichiarante sceglie un contratto e si giocano 13 prese. Nelle mani a penalità, appena non puoi rispondere al seme devi scartare una carta penalizzata, e devi metterne una sotto una carta più alta quando puoi. Nelle mani con briscola devi tagliare se non puoi rispondere.",
+      "scoringSummary": "Niente prese -50 ciascuna; Niente cuori -30 ciascuno; Niente re o fanti -60 per ogni fante e re; Niente donne -100 ciascuna; Non le ultime due prese -180 ciascuna; Rıfkı -320; Briscola +50 a presa.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Rıfkı / Turkish King (20-Deal Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori singoli in un compendio da 20 smazzate! Ogni giocatore sceglie 3 contratti di Penalità e 2 contratti positivi con Atout nell'arco della partita.",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. Dichiara per primo chi ha il 2 di quadri, poi la dichiarazione passa al giocatore seguente.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Tre penalità e due briscole a testa",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2648,51 +2648,51 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Classico gioco di Giochi di prese (Africa) per 2–6 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Spa / Spar (West African 5-Trick) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Gioco dell'Africa occidentale in cinque prese in cui conta solo l'ultima, e vincerla con un sei o un sette rende di più.",
+      "objective": "Arriva a 10 punti vincendo l'ultima presa delle mani.",
+      "turnFlow": "Rispondi al seme se puoi. Non c'è briscola, quindi può vincere solo il seme uscito. Chi vince una presa apre la successiva.",
+      "scoringSummary": "Vincere l'ultima presa vale 1 punto, 2 con un 7 e 3 con un 6. Se a fine mano vinci più prese di fila con queste carte, i loro punti si sommano.",
       "history": "Variante tradizionale di Giochi di prese originaria di Africa, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Spa / Spar (West African 5-Trick) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 32 carte (6–K, senza Assi nello Spa tradizionale — oppure 7–A) distribuito 5 carte a testa per 2–6 giocatori. NON esiste alcun seme di atout!",
+      "setupDetail": "35 carte dal 6 in su, senza l'asso di picche. Cinque a testa per 2-6 giocatori.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Carte secche",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Classico gioco di Giochi di prese (Medio Oriente) per 6 giocatori con latin_48, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Kout Bo 6 (Kuwaiti 6-Player 3v3) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il gioco nazionale del Kuwait per sei giocatori in due squadre: dichiara da cinque a nove prese, scegli la briscola e tieni d'occhio i due jolly.",
+      "objective": "Arriva a 101 punti con la tua squadra di tre.",
+      "turnFlow": "Dichiara più dell'ultimo giocatore oppure passa. Chi vince l'asta sceglie la briscola ed è l'unico responsabile del contratto. Rispondi al seme se puoi; un jolly si può giocare in qualsiasi momento.",
+      "scoringSummary": "Una dichiarazione mantenuta vale le prese fatte dalla squadra, oppure 36 per il Bawan, cioè tutte e nove. Una dichiarazione fallita dà agli avversari il doppio del suo valore, oppure 5 punti se l'ultimo giocatore era stato obbligato a dichiarare.",
       "history": "Variante tradizionale di Giochi di prese originaria di Medio Oriente, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Kout Bo 6 (Kuwaiti 6-Player 3v3) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 48 carte (tutti e quattro i 2 rimossi!) distribuito 8 carte a testa a 6 giocatori seduti in due squadre alternate da 3 (Squadra A: Posti 0-2-4 vs. Squadra B: Posti 1-3-5).",
+      "setupDetail": "Mazzo da 54 carte con entrambi i jolly, 9 a testa per 6 giocatori. I compagni siedono alternati agli avversari.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "I jolly",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Classico gioco di Ramino e combinazioni (Europa Occidentale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Kowah (Javanese Checki Rummy) riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Presentato da Sid Sackson in Card Games Around the World: ramino indonesiano a 8 carte con più mazzi, pieno di suspense, in cui dichiarare «Checki!» obbliga i rivali a mostrare ogni carta pescata dal mazzo!",
+      "objective": "Forma due tris + una coppia di carte identiche, dichiara «Checki!» e aggiudicati la terza copia identica da una pescata o da uno scarto!",
+      "turnFlow": "Pesca 1 carta dal mazzo o dagli scarti e scartane 1; quando hai 2 tris + 1 coppia identica per valore e seme, scopri la coppia («Checki!»): da quel momento ogni carta che i rivali pescano dal mazzo viene mostrata e puoi prenderla!",
+      "scoringSummary": "Vincere con la carta pescata dal mazzo da un rivale = 1×, con uno scarto = 2×, pescando da te la terza carta vincente = 3×!",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Kowah (Javanese Checki Rummy) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Doppio mazzo da 104 carte (due mazzi da 52 mescolati insieme) distribuito 8 carte a testa per 2–6 giocatori; scopri 1 carta accanto al tallone per aprire la pila degli scarti!",
+      "setupDetail": "Quattro mazzi da 52 carte, così di ogni carta può uscire una terza copia, 8 carte a testa. Si scopre una carta accanto al mazzo.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Checki",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2801,51 +2801,51 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Classico gioco di Giochi di prese (Nord America) per 3–8 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Linger Longer per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Un'idea ingegnosa di Bicycle, un gioco di prese alla rovescia: chi vince una presa PESCA una carta dal mazzo, e vince l'ULTIMO giocatore che ha ancora carte!",
+      "objective": "Resisti più a lungo di tutti vincendo prese per rifornire la mano: chi resta senza carte è eliminato!",
+      "turnFlow": "Si danno a ciascuno tante carte quanti sono i giocatori e l'ultima carta del mazziere, mostrata a tutti, indica la briscola; chi vince una presa pesca 1 carta dal mazzo!",
+      "scoringSummary": "L'ultimo giocatore con carte vince la mano e segna un punto per ogni carta che ha ancora.",
       "history": "Variante tradizionale di Giochi di prese originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Linger Longer puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte per 3–8 giocatori. Distribuisci a ogni giocatore tante carte quanti sono i posti al tavolo (es. 5 giocatori = 5 carte a testa), mostrando scoperta l'ultima carta del mazziere per fissare l'Atout!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Scarto alla rovescia: fai prese per restare in gioco, a mano vuota sei fuori!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Classico gioco di Compendio e contratti (Europa Centrale/Orientale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Carioca (Chilean Multi-Contract Rummy) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Il ramino a contratti cileno: sette mani sempre più impegnative, da due tris a tre scale, con i jolly come matte.",
+      "objective": "Avere il totale più basso di carte rimaste in mano dopo sette mani.",
+      "turnFlow": "Pesca una carta, cala l'intero contratto della mano appena ce l'hai, attacca carte alle combinazioni sul tavolo e scarta una carta.",
+      "scoringSummary": "Chi chiude non segna nulla. Gli altri contano ciò che resta in mano: il valore della carta, 10 per le figure, 20 per un asso e 50 per un jolly.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Carioca (Chilean Multi-Contract Rummy) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Due mazzi da 54 carte (108 carte con 4 Jolly) distribuiti 12 carte a testa per 2–6 giocatori su 10 contratti crescenti di Ramino!",
+      "setupDetail": "Due mazzi con quattro jolly per 2-4 giocatori. Undici carte a testa, dodici nell'ultima mano.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Sette contratti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Lora (Balkan & Libyan 32-Card Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Compendio balcanico e libico con 32 carte: ogni mazziere ha sette contratti, da Niente prese fino al domino chiamato Lora, e ogni punto è un punto cattivo.",
+      "objective": "Avere il totale più basso dopo 28 mani.",
+      "turnFlow": "Il mazziere sceglie uno dei suoi contratti e si risponde al seme, senza briscola. Nella Lora la prima carta stabilisce il valore di partenza; poi ogni seme si costruisce verso l'alto, passando dall'asso al 7.",
+      "scoringSummary": "Niente prese 1 ciascuna; Vinci prese toglie 1 per ogni presa; Niente donne 2 ciascuna; Niente cuori 1 ciascuno, ma chi li prende tutti toglie 8; Niente fante di fiori 8; re di cuori 4 e ultima presa 4; la Lora toglie 8 a chi vince e aggiunge 1 per ogni carta rimasta in mano agli altri.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Lora (Balkan & Libyan 32-Card Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da Skat di 32 carte (7–A) distribuito 8 carte a testa a 4 giocatori su 24–28 smazzate a rotazione (6–7 contratti per mazziere) — vince il punteggio di penalità totale PIÙ BASSO!",
+      "setupDetail": "Mazzo da 32 carte (dal 7 all'asso), 8 a testa per 4 giocatori. Ognuno dà le carte sette volte.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Il domino della Lora",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2954,34 +2954,34 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Classico gioco di Scarto e scalata (Asia Orientale) per 3–10 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Esaurire per primo le carte in mano in Mao (Secret-Rule Shedding) superando o seguendo la giocata al centro.",
-      "turnFlow": "Gioca una carta o combinazione valida nel tuo turno, oppure pesca o passa se non puoi rispondere.",
-      "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
+      "summary": "Il gioco di scarto di cui nessuno spiega le regole: fin dall'inizio valgono leggi con frasi da dire e penalità, e ogni vincitore ne aggiunge un'altra in segreto.",
+      "objective": "Liberati delle carte, scopri le leggi e vinci per primo cinque mani.",
+      "turnFlow": "Gioca una carta dello stesso seme o valore dell'ultima, oppure un fante per scegliere il seme, poi di' ciò che chiedono le leggi, oppure non dire nulla. Se non puoi giocare, pesca una carta.",
+      "scoringSummary": "Il primo che finisce le carte vince la mano e crea una nuova legge. Con cinque mani vinte ci si aggiudica la partita.",
       "history": "Variante tradizionale di Scarto e scalata originaria di Asia Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Mao (Secret-Rule Shedding) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 3–6 giocatori (unisci due mazzi per 7–10 giocatori), 7 carte distribuite a testa; scopri 1 carta iniziale. Il gioco segue gli abbinamenti di Mau-Mau/Otto Matto con i Fanti jolly.",
+      "setupDetail": "Mazzo da 52 carte, due mazzi da sei giocatori in su. Sette carte a testa, cinque se si è più di sette. Si scopre una carta.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scarto e scalata)",
+        "Le leggi si scoprono, non si spiegano",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 4 giocatori con stripped_36, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Marjapussi (Finnish Bidding & Marriages) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il gioco finlandese a coppie basato sui matrimoni: vinci l'asta, scambia tre carte con il compagno e cambia la briscola a gioco in corso annunciando re e donna.",
+      "objective": "Arriva a 500 punti prima degli avversari.",
+      "turnFlow": "Rispondi al seme, supera la carta migliore se puoi; se non puoi rispondere, taglia o supera la briscola già giocata. Dopo aver vinto una presa che hai aperto tu, puoi dichiarare re e donna, chiedere un matrimonio al compagno o chiedergli l'altra metà di uno.",
+      "scoringSummary": "Assi e dieci 10, re, donne e fanti 5, ultima presa 20. Matrimoni: cuori 100, quadri 80, fiori 60, picche 40. I dichiaranti segnano o perdono esattamente il loro contratto; gli avversari segnano i punti che fanno, oppure perdono il valore della dichiarazione se non vincono nessuna presa.",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Marjapussi (Finnish Bidding & Marriages) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 36 carte (6–A) distribuito 9 carte a testa a 4 giocatori in 2 coppie sedute di fronte. Dichiara a scatti di 5 punti (da 115 in su); la coppia vincitrice si scambia 4 carte coperte prima della Presa 1!",
+      "setupDetail": "Mazzo da 36 carte (dal 6 all'asso), 9 a testa per 4 giocatori a coppie. L'asta parte da 50. Il compagno del dichiarante passa tre carte; il dichiarante può alzare il contratto e ne restituisce tre.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "I matrimoni fanno la briscola",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3022,51 +3022,51 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 2 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Mate (Capellen's 1915 Card Chess) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
-      "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
+      "summary": "Gli «scacchi con le carte» di G. Capellen (1915), un duello per 2 giocatori a informazione completa riproposto da Sid Sackson in A Gamut of Games: metti in trappola l'avversario con una carta a cui non può rispondere NÉ per seme NÉ per valore!",
+      "objective": "Fai più punti del rivale in 4 partite a mani scambiate dando «matto!»: apri con una carta a cui non può rispondere né per seme NÉ per valore!",
+      "turnFlow": "Mazzo da 20 carte (A-10-K-Q-7; ordine dei semi ♣ > ♠ > ♥ > ♦), 10 a testa; rispondi al seme se puoi, altrimenti al valore. Apre la presa successiva chi ha giocato la carta più alta (o il seme più alto, se il valore è uguale)! Con l'opzione «Carta da parte» togli 1 carta dalla mano per una posta più alta!",
+      "scoringSummary": "Il matto vale la carta con cui lo dai (A=11, 10=10, K=4, Q=3, 7=7) × il numero della mossa (+1 se avevi messo una carta da parte, oppure ×22 per l'Overmate, il matto alla decima mossa!); se si arriva in fondo a tutte le 10 mosse è patta!",
+      "history": "Mate («Schach-Kartenspiel») fu inventato nel 1915 da Georg Capellen e riscoperto per i giocatori moderni nel classico di Sid Sackson del 1969, A Gamut of Games: un serratissimo duello di prese per 2 giocatori con 20 carte, ispirato apertamente allo scacco matto!",
       "funFact": "In Mate (Capellen's 1915 Card Chess) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da Skat di 32 carte (7–A) distribuito 10 carte a testa a 2 giocatori (12 carte restano messe da parte coperte) — ogni presa si gioca come uno scambio tattico di Scacchi dove intrappolare l'avversario fa vincere all'istante!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Scacchi con le carte: rispondi al seme, proteggi i re e dai «matto!»",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Gioco veloce di scarto in cui vince chi finisce per primo le carte.",
-      "objective": "Svuotare la mano prima degli avversari sfruttando combinazioni ed effetti.",
-      "turnFlow": "Gioca una carta compatibile o più alta, oppure pesca o passa il turno.",
-      "scoringSummary": "Al termine della mano le carte rimaste agli avversari determinano il punteggio.",
+      "summary": "Classico gioco di scarto dell'Europa centrale con 32 carte, antenato di Otto matto: i 7 fanno pescare 2 carte, gli 8 saltano il turno e i fanti scelgono il seme!",
+      "objective": "Finisci per primo tutte le carte e di' «Mau» quando resti con l'ultima (e «Mau-Mau» se vinci con un fante)!",
+      "turnFlow": "Gioca carte dello stesso seme o valore con il mazzo da 32; i 7 accumulano penalità di +2, gli 8 saltano il turno, i fanti sono matte.",
+      "scoringSummary": "Gli altri contano le carte rimaste in mano: fante 20, asso 11, dieci 10, re 4, donna 3 e niente per le altre. Chiudere con un fante è un Mau-Mau e raddoppia il conto. La partita finisce a 100 e vince il totale più basso.",
       "history": "Classico vivace amatissimo per partite rapide in compagnia.",
       "funFact": "Tenere le carte speciali per gli ultimi turni rende più semplice chiudere.",
-      "setupDetail": "Mazzo da 32 carte (7–A) per 2–4 giocatori (unisci mazzi extra per 5–8 giocatori), 7 carte distribuite a testa; scopri 1 carta iniziale.",
+      "setupDetail": "Mazzo da 32 carte (dal 7 all'asso) per 2-4 giocatori, altri mazzi da 5 a 8. Cinque carte a testa e una scoperta per cominciare.",
       "tutorialStepTitles": [
-        "Distribuzione",
-        "Carte giocabili",
-        "Effetti speciali",
-        "Chiusura e punti",
-        "Consigli utili"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Le tre carte speciali del mazzo da 32 (7, 8, fante)",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Classico gioco di Giochi di prese (Asia Meridionale) per 4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Mendikot (Dehla Pakad / Ten-Capture) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Avvincente classico indiano di prese, 52 carte e 2 contro 2: decide la mano chi cattura i quattro 10 (i «Mendi»), e prenderli tutti e quattro è un Mendikot!",
+      "objective": "Cattura 3 o 4 dei quattro dieci del mazzo (i «Mendi»), oppure fai almeno 7 prese se i dieci sono divisi 2–2!",
+      "turnFlow": "La prima carta giocata di un altro seme stabilisce la briscola; oppure, come regola della casa, un giocatore nasconde una carta di briscola coperta prima di cominciare. Rispondere al seme è obbligatorio; proteggi i tuoi 10.",
+      "scoringSummary": "Tre dieci danno la mano e 1 punto, tutti e quattro sono un Mendikot e valgono 2, tutte e 13 le prese valgono 3. Con due dieci per parte decidono sette prese.",
       "history": "Variante tradizionale di Giochi di prese originaria di Asia Meridionale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Mendikot (Dehla Pakad / Ten-Capture) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori in 2 coppie sedute di fronte. Il compagno del mazziere fissa un atout coperto segreto ('Band Hukum') oppure lascia che il primo scarto fuori seme definisca l'atout!",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori in 2 coppie sedute di fronte. Non c'è briscola finché qualcuno non può rispondere al seme.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "A caccia dei quattro dieci («Mendi») e la briscola nascosta",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3090,17 +3090,17 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Classico gioco di Ramino e combinazioni (Nord America) per 3–9 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Michigan Rummy (Boodle) riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Gioco di famiglia in tre atti: fiche sulle carte pagate, una mano di poker con un piatto tutto suo e poi le scale, finché qualcuno finisce le carte.",
+      "objective": "Vinci più fiche di tutti con le carte pagate, il piatto del poker e la cassa.",
+      "turnFlow": "Il mazziere può scambiare la sua mano con quella di riserva. Ognuno decide se puntare due fiche sulla propria migliore mano di poker. Poi si apre con la carta più bassa di un seme e chi ha la successiva la gioca, finché la scala si ferma e si apre con un altro seme.",
+      "scoringSummary": "Vincono il loro piatto il 10, il fante, la donna, il re e l'asso di cuori, il re e la donna di cuori insieme, e 8-9-10 di uno stesso seme. Chi finisce per primo prende la cassa e una fiche per ogni carta rimasta in mano agli altri.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Michigan Rummy (Boodle) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 3–9 giocatori più un tabellone da 5 piatti di Fiches di Gioco (10♠, J♦, Q♣, K♥, A♠). Distribuisci tutte le carte a ogni posto PIÙ una mano extra coperta ('Morta/Vedova')!",
+      "setupDetail": "Mazzo da 52 carte distribuito a 3-9 giocatori più una mano di riserva. All'inizio di ogni mano ognuno mette una fiche su ciascuno degli otto piatti.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Tre giochi con una sola mano",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3787,34 +3787,34 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 2 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Polish Bézique (Capture-to-Meld) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "La variante del Bézique preferita da Sid Sackson, da Card Games Around the World: NON puoi calare combinazioni dalla mano; ogni matrimonio, Bézique e sequenza va formato solo con le carte VINTE nelle prese!",
+      "objective": "Arriva per primo a 2.000 punti vincendo le carte che ti servono per le combinazioni.",
+      "turnFlow": "Si gioca a Bézique con 2 mazzi (A-10-K-Q-J-9-8-7), lasciando scoperte le prese vinte; dopo aver vinto una presa puoi dichiarare fino a 2 combinazioni usando le 2 carte appena vinte insieme a quelle vinte prima, anche dopo la fine del mazzo!",
+      "scoringSummary": "Doppio Bézique = 500, sequenza reale = 250, 4 assi = 100, 4 re = 80, 4 donne = 60, Bézique = 40, brisque (A/10) = 10!",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Polish Bézique (Capture-to-Meld) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Doppio mazzo da Skat di 64 carte (due mazzi 7–A) distribuito 8 carte a testa a 2 giocatori; scopri la 17ª carta sotto il tallone per stabilire l'Atout!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "PRIMA vinci, POI combini: contano solo le carte delle tue prese!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Classico gioco di Scala e Cribbage (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Disporre carte in sequenza o gestire il conteggio cumulativo in Pope Joan / Newmarket (Stops) senza restare bloccato.",
-      "turnFlow": "Aggiungi una carta valida allo schema centrale o al totale attivo, oppure passa se non hai mosse.",
-      "scoringSummary": "I punti premiano sequenze completate, chiusure rapide e penalizzano le carte rimaste.",
+      "summary": "Gioco da salotto vittoriano con un tabellone di otto piatti: prosegui le scale di seme verso l'alto, vinci i piatti con gli onori di briscola e dai la caccia al Papa, il 9 di quadri.",
+      "objective": "Raccogli più fiche di tutti vincendo piatti e finendo le carte per primo.",
+      "turnFlow": "Apri con la carta più bassa che hai in un seme a scelta. Chi ha la carta successiva di quel seme deve giocarla, e così via finché nessuno può più: allora la scala si ferma. Chi ha giocato l'ultima carta apre di nuovo.",
+      "scoringSummary": "I piatti vanno a chi gioca l'asso, il re, la donna o il fante di briscola, oppure il 9 di quadri. Re e donna dalla stessa mano vincono il Matrimonio, donna e fante l'Intrigo. Chi finisce per primo prende il piatto Gioco e una fiche per ogni carta rimasta in mano agli altri.",
       "history": "Variante tradizionale di Scala e Cribbage originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Pope Joan / Newmarket (Stops) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte (senza l'8♦!) distribuito a 3–8 giocatori PIÙ una mano coperta 'Morta/Fermi'. Versa Fiches di Gioco sui 5 piatti del tappeto (Papa 9♦, A♥, K♣, Q♦, J♠).",
+      "setupDetail": "Mazzo da 52 carte senza l'8 di quadri, distribuito a 3-8 giocatori e a una mano morta. L'ultima carta della mano morta si scopre e indica la briscola. Il mazziere riempie il tabellone: 6 fiche sul Papa, 2 ciascuno su Matrimonio e Intrigo e 1 sugli altri.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scala e Cribbage)",
+        "I piatti si accumulano",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3855,19 +3855,19 @@
     },
     "president": {
       "displayName": "Presidente",
-      "summary": "Gioco veloce di scarto in cui vince chi finisce per primo le carte.",
-      "objective": "Svuotare la mano prima degli avversari sfruttando combinazioni ed effetti.",
-      "turnFlow": "Gioca una carta compatibile o più alta, oppure pesca o passa il turno.",
-      "scoringSummary": "Al termine della mano le carte rimaste agli avversari determinano il punteggio.",
+      "summary": "Gioco di scalata con una gerarchia: chi finisce per primo diventa Presidente e nella mano successiva riceve le carte migliori dell'ultimo.",
+      "objective": "Finisci per primo per diventare Presidente e ricevere le carte migliori dell'ultimo nella mano successiva.",
+      "turnFlow": "Supera la giocata precedente con lo stesso numero di carte di valore più alto, oppure passa.",
+      "scoringSummary": "Il primo che finisce segna 2 punti, il secondo 1 se si è in tanti, e con 11 punti si vince la partita. L'ordine d'arrivo decide anche chi cede le carte migliori a chi nella mano successiva.",
       "history": "Classico vivace amatissimo per partite rapide in compagnia.",
       "funFact": "Tenere le carte speciali per gli ultimi turni rende più semplice chiudere.",
       "setupDetail": "Mazzo da 52 carte distribuito equamente a 3–12 giocatori. L'ordine di arrivo assegna i titoli: da Presidente (1°) fino a Feccia (ultimo)!",
       "tutorialStepTitles": [
-        "Distribuzione",
-        "Carte giocabili",
-        "Effetti speciali",
-        "Chiusura e punti",
-        "Consigli utili"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "La tassa di carte",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "pusoy-dos": {
@@ -4025,17 +4025,17 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Rentz (Romanian 8-Contract Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "La serata a contratti della Romania per tre-sei giocatori: ognuno dichiara una volta otto contratti, dal re di cuori a Tutto insieme, al 10 di fiori e al Rentz.",
+      "objective": "Avere il totale più alto quando ogni giocatore ha dichiarato tutti e otto i contratti.",
+      "turnFlow": "Il dichiarante sceglie un contratto che non ha ancora giocato. Rispondi al seme, senza briscola. Nel Rentz i semi si dispongono sul tavolo a partire da un valore centrale; un asso ti fa giocare ancora e la carta più bassa fa saltare un turno al giocatore seguente.",
+      "scoringSummary": "Re di cuori -200; donne -40 ciascuna; quadri -30 ciascuno; prese -50 ciascuna; Tutto insieme conta tutte e quattro le penalità; 10 di fiori +200; Vinci prese (Whist) +50 a presa; Rentz +400, +200, +100 e niente per gli altri.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Rentz (Romanian 8-Contract Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 32 carte (8 carte a testa in 4 giocatori; scala da 24–48 carte per 3–6 giocatori) su 8 contratti contrastanti scelti da ciascun mazziere!",
+      "setupDetail": "Otto carte a testa. Il mazzo si riduce in base ai giocatori: 24 carte in 3, 32 in 4, 40 in 5 e 48 in 6.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Tutto insieme",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4178,17 +4178,17 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Classico gioco di Pesca e prese (Nord America) per 2–4 giocatori con hanafuda_48, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Sakura (Hawaiian Hanafuda) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "Amato gioco di pesca hawaiano per 2–4 giocatori con le 48 carte Hanafuda, con Yaku propri del Sakura e punti che dipendono direttamente dalle carte.",
+      "objective": "Ottieni il totale più alto con i punti delle carte prese e i premi da 50 punti degli Yaku!",
+      "turnFlow": "Abbina le carte dello stesso mese dalla mano e dal mazzo; si continua finché tutte le carte sono state giocate (non ci si può fermare prima).",
+      "scoringSummary": "Luminose 20, animali 10 e nastri 5. Ogni Yaku che completi toglie 50 punti a ciascun avversario.",
       "history": "Variante tradizionale di Pesca e prese originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Sakura (Hawaiian Hanafuda) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo Hanafuda da 48 carte per 2–4 giocatori. Distribuisci 7 carte a testa (in 3 gioc.) o 8 (in 2 gioc.) + 6 carte scoperte in tavola.",
+      "setupDetail": "Mazzo Hanafuda da 48 carte per 2-4 giocatori: 8 carte a testa in due, 7 in tre e 5 in quattro, più alcune carte scoperte sul tavolo.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Valore diretto delle carte + 50 punti tolti per ogni Yaku",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4212,34 +4212,34 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Classico gioco di Scarto e scalata (Europa Centrale/Orientale) per 2–8 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Esaurire per primo le carte in mano in Sampen (Asian Duplicate-Match Shedder) superando o seguendo la giocata al centro.",
-      "turnFlow": "Gioca una carta o combinazione valida nel tuo turno, oppure pesca o passa se non puoi rispondere.",
-      "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
+      "summary": "Presentato da Sid Sackson in Card Games Around the World: un leggero gioco di scarto cinese e giavanese per 2–8 giocatori con doppio mazzo, in cui chi ha la copia ESATTA della carta scoperta la cala e sceglie il prossimo bersaglio!",
+      "objective": "Svuota la mano per primo riconoscendo le carte identiche per valore e seme!",
+      "turnFlow": "Si scopre 1 carta dal doppio mazzo; chi ha la sua gemella ESATTA (stesso valore e stesso seme!) la scarta e sceglie una carta QUALSIASI della propria mano come prossimo bersaglio (se nessuno ha la gemella, si scopre un'altra carta dal mazzo!).",
+      "scoringSummary": "Il primo che scarta l'ultima carta vince subito la mano!",
       "history": "Variante tradizionale di Scarto e scalata originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Sampen (Asian Duplicate-Match Shedder) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Doppio mazzo da 104 carte (due mazzi identici da 52 mescolati insieme!) distribuito equamente (o 8 carte a testa + Tallone) per 2–8 giocatori — ogni singola carta in gioco ha una gemella esatta!",
+      "setupDetail": "Due mazzi da 52 carte mescolati insieme, così ogni carta ha una gemella. Sette carte a testa, quattro mazzi per i tavoli più numerosi.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scarto e scalata)",
+        "Trova la gemella ESATTA (stesso valore E stesso seme!) e finisci in fretta!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Classico gioco di Scala e Cribbage (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Disporre carte in sequenza o gestire il conteggio cumulativo in Satte Pe Satta (Indian Seven on Seven) senza restare bloccato.",
-      "turnFlow": "Aggiungi una carta valida allo schema centrale o al totale attivo, oppure passa se non hai mosse.",
-      "scoringSummary": "I punti premiano sequenze completate, chiusure rapide e penalizzano le carte rimaste.",
+      "summary": "Il classico di famiglia che tutta l'India ama, per 3–8 giocatori con 52 carte: si apre obbligatoriamente con il 7 di cuori (7♥) e si prosegue in fila su fino al K e giù fino all'A!",
+      "objective": "Svuota la mano per primo, trattenendo con astuzia le carte centrali di collegamento per costringere i rivali a passare!",
+      "turnFlow": "Chi ha il 7♥ apre il primo turno; metti giù gli altri 7 o prolunga di ±1 un seme già aperto (8→K verso l'alto, 6→A verso il basso), oppure passa se sei bloccato!",
+      "scoringSummary": "Il primo che finisce non segna nulla, gli altri contano le carte rimaste in mano. La partita finisce a 50 e vince il totale più basso.",
       "history": "Variante tradizionale di Scala e Cribbage originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Satte Pe Satta (Indian Seven on Seven) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte distribuito interamente attorno al tavolo a 3–8 giocatori. Chi possiede il 7 di Cuori ('Badam Satti') apre SEMPRE il Turno 1!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scala e Cribbage)",
+        "Apre il 7♥: blocca le carte estreme dei rivali",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4263,17 +4263,17 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Classico gioco di Giochi di prese (Europa Centrale/Orientale) per 4 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Schafkopf per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il gioco di prese simbolo della Baviera, con 32 carte dai semi tedeschi e un compagno da chiamare: i 4 Ober e i 4 Unter sono sempre briscole.",
+      "objective": "Chiama un asso per trovare il tuo compagno segreto (o dichiara un Solo) e fai almeno 61 dei 120 punti delle carte.",
+      "turnFlow": "Sono briscole le 4 donne (Ober), i 4 fanti (Unter) e i cuori.",
+      "scoringSummary": "Donne 3, fanti 2, re 4, dieci 10, assi 11: si vince con 61 su 120. Una partita con asso chiamato vale 1 fiche, un Solo o un Wenz 5 da ogni avversario, più 1 per lo Schneider, 1 per lo Schwarz e 1 per ogni briscola più alta in fila ininterrotta.",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Schafkopf puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 32 carte (semi tedeschi o francesi) distribuito 8 carte a testa a 4 giocatori.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "14 briscole fisse (Ober, Unter e cuori)",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4314,19 +4314,19 @@
     },
     "scopa": {
       "displayName": "Scopa",
-      "summary": "Tradizionale gioco di presa a terra basato su abbinamenti e somme sul tavolo.",
-      "objective": "Catturare le carte più preziose e totalizzare scope e maggioranze.",
-      "turnFlow": "Gioca una carta per prendere una o più carte sul tavolo, oppure lasciala scoperta.",
-      "scoringSummary": "I punti premiano le carte chiave, la maggioranza di carte e le scope.",
+      "summary": "Il classico italiano con 40 carte: si prende per somma, con le scope e il settebello.",
+      "objective": "Prendi carte dello stesso valore o che sommate danno il valore della tua, per fare scope e conquistare i punti di mazzo.",
+      "turnFlow": "Gioca 1 carta dalla mano per prenderne una dello stesso valore o più carte che la sommano; se svuoti il tavolo fai scopa!",
+      "scoringSummary": "Un punto ciascuno per più carte, più denari, settebello e miglior primiera, e uno per ogni scopa.",
       "history": "Antica tradizione di carte amata dal Mediterraneo all'Estremo Oriente.",
       "funFact": "Attenzione a non lasciare sul tavolo somme facili che regalino una scopa all'avversario.",
       "setupDetail": "Mazzo latino da 40 carte (Denari, Coppe, Spade, Bastoni) per 2–4 giocatori. Distribuisci 3 carte a testa e 4 carte scoperte in tavola.",
       "tutorialStepTitles": [
-        "Carte a terra",
-        "Prese e somme",
-        "Scope e punti",
-        "Fine smazzata",
-        "Strategia"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Prima la carta uguale, poi le somme, e le scope",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "scopa-d-assi": {
@@ -4348,17 +4348,17 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Classico gioco di Pesca e prese (Mediterraneo) per 4 giocatori con latin_40, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Scopone per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "La variante strategica della Scopa per 4 giocatori, 2 contro 2, con 40 carte italiane: si distribuisce subito tutto il mazzo, quindi la fortuna della pescata non c'entra.",
+      "objective": "Fate più punti della coppia avversaria con scope, più carte, più denari, settebello e primiera.",
+      "turnFlow": "Si danno subito nove carte a testa e quattro vanno sul tavolo; non resta nulla da pescare, quindi puoi contare tutte le carte.",
+      "scoringSummary": "Un punto ciascuno per più carte, più denari, settebello e miglior primiera, e uno per ogni scopa.",
       "history": "Variante tradizionale di Pesca e prese originaria di Mediterraneo, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Scopone puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo latino da 40 carte distribuito TUTTO IN UNA VOLTA — 10 carte a testa a 4 giocatori in 2 coppie sedute di fronte (zero carte in tavola nello Scopone Scientifico!).",
+      "setupDetail": "Mazzo italiano da 40 carte: nove a testa per 4 giocatori a coppie e quattro sul tavolo. Con la regola della casa (Scopone scientifico) se ne danno dieci a testa e il tavolo parte vuoto.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Contare le carte in coppia",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4399,34 +4399,34 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Classico gioco di Poker e puntate (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Comporre la mano migliore o bluffare con le fiches virtuali in Seka (3-Card Vying) per aggiudicarsi il piatto.",
-      "turnFlow": "Fai check, vedi, rilancia o passa in ogni giro di puntate fino allo showdown.",
-      "scoringSummary": "La combinazione migliore o l'ultimo giocatore in gioco incassa il piatto principale e gli eventuali piatti secondari.",
+      "summary": "Elettrizzante classico di puntate dell'Asia centrale e dell'Europa orientale, con 36 carte e 3 a testa: rilanci al buio, pareggi che portano alla Svara e il tris d'assi da 33 punti!",
+      "objective": "Avere il totale più alto in uno stesso seme (o un tris) e vincere il piatto di fiche!",
+      "turnFlow": "Metti l'invito; poi, a giro, rilancia al buio o dopo aver visto le carte, fino allo showdown (i pareggi portano alla Svara!).",
+      "scoringSummary": "Asso 11, figure e dieci 10, le altre il loro valore, sommate in un solo seme; due assi 22 e tre assi 33. Le mani pari vanno alla Svara, in cui può rientrare pagando anche chi aveva lasciato.",
       "history": "Variante tradizionale di Poker e puntate originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Seka (3-Card Vying) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo ridotto da 36 carte (6–A) per 2–10 giocatori. Versa gli Ante e ricevi 3 carte coperte.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Poker e puntate)",
+        "Totali nello stesso seme e pareggi con la Svara",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 3 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di 3-5-8 (Sergeant Major) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Amato gioco di prese britannico per 3 giocatori con 52 carte: quote di prese a rotazione (mazziere 8, primo di mano 5, terzo 3) e tassa di carte nella mano successiva!",
+      "objective": "Fai più prese della tua quota di 8, 5 o 3. Dodici prese in una mano fanno vincere subito la partita.",
+      "turnFlow": "Il mazziere sceglie la briscola e scambia 4 carte con il monte; nella mano successiva chi ha superato la quota si prende le carte migliori di chi non l'ha raggiunta!",
+      "scoringSummary": "Punti = prese fatte meno la quota del tuo posto (+1 per ogni presa in più, -1 per ogni presa in meno).",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In 3-5-8 (Sergeant Major) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 52 carte distribuito 16 carte a testa a 3 giocatori, lasciando un Kitty coperto di 4 carte. Obiettivo Mazziere = 8 prese, Sinistra = 5 prese, Destra = 3 prese!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Quote a rotazione (8 / 5 / 3) e tassa di carte nella mano successiva",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -4484,19 +4484,19 @@
     },
     "sevens": {
       "displayName": "Sette (Fan Tan)",
-      "summary": "Gioco veloce di scarto in cui vince chi finisce per primo le carte.",
-      "objective": "Svuotare la mano prima degli avversari sfruttando combinazioni ed effetti.",
-      "turnFlow": "Gioca una carta compatibile o più alta, oppure pesca o passa il turno.",
-      "scoringSummary": "Al termine della mano le carte rimaste agli avversari determinano il punteggio.",
+      "summary": "Gioco di scarto in stile domino: si collegano le carte di ogni seme salendo e scendendo a partire dai 7.",
+      "objective": "Svuota la mano per primo attaccando le carte vicine alla fila di ogni seme sul tavolo.",
+      "turnFlow": "Gioca un 7 per aprire un seme oppure prolunga di ±1 un seme già aperto; passa se non puoi.",
+      "scoringSummary": "Gli altri segnano un punto di penalità per ogni carta rimasta in mano. La partita finisce a 50 e vince il totale più basso.",
       "history": "Classico vivace amatissimo per partite rapide in compagnia.",
       "funFact": "Tenere le carte speciali per gli ultimi turni rende più semplice chiudere.",
       "setupDetail": "Mazzo da 52 carte distribuito interamente a 3–8 giocatori. Chi ha il 7 di Quadri (o qualsiasi 7) apre lo schema centrale!",
       "tutorialStepTitles": [
-        "Distribuzione",
-        "Carte giocabili",
-        "Effetti speciali",
-        "Chiusura e punti",
-        "Consigli utili"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Bloccare le file dei semi",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "shasta-sam": {
@@ -4518,18 +4518,18 @@
     },
     "sheepshead": {
       "displayName": "Schafkopf",
-      "summary": "Classico gioco di prese basato su briscola strategica e memoria.",
-      "objective": "Vincere le prese decisive e raggiungere il punteggio obiettivo per primi.",
-      "turnFlow": "A turno rispondi al seme giocato o taglia di briscola se ne sei sprovvisto.",
-      "scoringSummary": "I punti delle prese e gli eventuali bonus vengono sommati a fine mano.",
+      "summary": "Il leggendario gioco di prese del Wisconsin e del Midwest per 5 giocatori con 32 carte: un Blind di 2 carte, il fante di quadri come compagno e briscole fisse Q/J/♦!",
+      "objective": "Prendi il Blind di 2 carte, metti da parte 2 carte che valgono punti, gioca con un compagno segreto (il fante di quadri o l'asso chiamato) e fai almeno 61 punti su 120!",
+      "turnFlow": "Le 4 donne > i 4 fanti > tutti i quadri: sono 14 briscole fisse!",
+      "scoringSummary": "A chi prende il Blind e al suo compagno servono 61 punti su 120. Ogni altro giocatore paga o riceve 1, 2 con lo Schneider (91) e 3 con tutte le prese; chi ha preso il Blind vince o perde il doppio del compagno. Se nessuno lo prende, vince la mano chi fa meno punti.",
       "history": "Grande classico delle carte giocato da generazioni tra amici e circoli.",
       "funFact": "Tenere il conto delle briscole uscite è la chiave per dominare il finale.",
       "setupDetail": "Mazzo da 32 carte (7–A) per 5 giocatori (ideale!). Distribuisci 6 carte a testa più un Blind coperto di 2 carte al centro.",
       "tutorialStepTitles": [
-        "Mazzo e preparazione",
-        "Dichiarazione e briscola",
-        "Rispondere e tagliare",
-        "Conteggio punti",
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "14 briscole fisse (Q > J > ♦) + compagno segreto",
+        "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
@@ -4960,34 +4960,34 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Classico gioco di Scarto e scalata (Europa Occidentale) per 2–10 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Esaurire per primo le carte in mano in Switch (Last Card) superando o seguendo la giocata al centro.",
-      "turnFlow": "Gioca una carta o combinazione valida nel tuo turno, oppure pesca o passa se non puoi rispondere.",
-      "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
+      "summary": "Il gioco dei pub britannici: gioca lo stesso seme o valore, cambia seme con un asso e non dimenticare mai di dire «ultima carta».",
+      "objective": "Vinci per primo cinque mani.",
+      "turnFlow": "Gioca una carta dello stesso seme o valore, oppure un asso su qualsiasi carta per scegliere il seme. Se non puoi giocare, pesca una carta.",
+      "scoringSummary": "Il primo che resta senza carte vince la mano.",
       "history": "Variante tradizionale di Scarto e scalata originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Switch (Last Card) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 7 carte a testa per 2–10 giocatori; scopri 1 carta per iniziare la pila degli scarti.",
+      "setupDetail": "Mazzo da 52 carte, 7 a testa, con un secondo mazzo per i tavoli numerosi. Si scopre una carta per cominciare.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scarto e scalata)",
+        "Le carte speciali",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Classico gioco di Scarto e scalata (Nord America) per 3–8 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Esaurire per primo le carte in mano in Swoop (Multi-Deck Equal-or-Lower Shedder) superando o seguendo la giocata al centro.",
-      "turnFlow": "Gioca una carta o combinazione valida nel tuo turno, oppure pesca o passa se non puoi rispondere.",
-      "scoringSummary": "Chi resta senza carte vince la mano; le carte rimaste agli avversari determinano punti o penalità.",
+      "summary": "Parente nordamericano di Palace in cui puoi sempre giocare, ma se vai più in alto devi raccogliere il mucchio.",
+      "objective": "Liberati della mano, delle quattro carte scoperte e delle quattro carte misteriose. Quando qualcuno arriva a 500 punti, vince il totale più basso.",
+      "turnFlow": "Gioca una o più carte dello stesso valore. Se il valore è uguale o inferiore a quello in cima al mucchio, la giocata è libera; se è più alto devi prendere tutto il mucchio. Un dieci, un jolly o quattro carte uguali in cima fanno swoop: il mucchio viene eliminato e giochi ancora.",
+      "scoringSummary": "Chi finisce le carte non segna nulla. Gli altri contano le proprie: il valore della carta, 10 per le figure, 1 per un asso e 50 per ogni dieci e jolly.",
       "history": "Variante tradizionale di Scarto e scalata originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Swoop (Multi-Deck Equal-or-Lower Shedder) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Più mazzi da 54 carte (2 mazzi per 3–5 giocatori, 3 per 6–8). Ogni giocatore riceve 4 carte Mistero coperte, 4 carte scoperte sopra di esse e 11 carte in Mano! Assi = 1 (BASSO!), Re = 13 (ALTO!).",
+      "setupDetail": "Mazzi da 54 carte, due per 3 o 4 giocatori e uno in più ogni due giocatori aggiunti. Ognuno riceve quattro carte misteriose coperte, quattro carte scoperte sopra di esse e 11 carte in mano. L'asso è basso, il re è alto.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Scarto e scalata)",
+        "Carte misteriose",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5028,17 +5028,17 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Classico gioco di Giochi di prese (Asia Meridionale) per 3 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di 3-2-5 (Teen Do Paanch) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Celebre gioco di prese di India e Nepal per 3 giocatori con 30 carte: quote a rotazione di 5/3/2 prese, briscola scelta dopo 5 carte e carte tolte agli avversari nella mano successiva!",
+      "objective": "Supera la tua quota a rotazione sulle 10 prese (5 per chi sceglie la briscola, 3 per il secondo, 2 per il mazziere) e nella mano successiva prendi carte forti a chi è rimasto sotto!",
+      "turnFlow": "Chi sceglie la briscola la annuncia dopo aver visto 5 carte; nelle 10 prese rispondere al seme è obbligatorio.",
+      "scoringSummary": "Ogni presa sopra o sotto la quota vale un punto in più o in meno. Nella mano successiva puoi prendere, a chi è rimasto sotto, tante carte quante sono le prese che hai fatto in più.",
       "history": "Variante tradizionale di Giochi di prese originaria di Asia Meridionale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In 3-2-5 (Teen Do Paanch) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
       "setupDetail": "Mazzo da 30 carte (8–A nei 4 semi più 7♠ e 7♥) distribuito 10 carte a testa a 3 giocatori! Le quote ruotano in senso orario ogni smazzata: chi chiama l'Atout deve fare 5 prese, il Secondo 3 e il Mazziere 2.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Quote e debiti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5062,17 +5062,17 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Classico gioco di Compendio e contratti (Europa Centrale/Orientale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Affrontare tutti i contratti a rotazione di Telefunken (Ecuadorian 7-Contract Compendium) alternando prese, evitamento e sequenze.",
-      "turnFlow": "A ogni mano il mazziere seleziona o avanza al contratto successivo applicandone le regole dedicate.",
-      "scoringSummary": "I punteggi positivi e negativi di ogni contratto si sommano fino al termine del ciclo.",
+      "summary": "Ramino a contratti dell'Ecuador in sette mani, con una dotazione di sette gettoni d'acquisto per tutta la partita.",
+      "objective": "Avere il totale più basso dopo sette mani.",
+      "turnFlow": "Pesca una carta, cala il contratto quando ce l'hai, attacca carte alle altre combinazioni e scarta una carta. Fuori turno puoi comprare lo scarto: ti costa un gettone e una carta in più.",
+      "scoringSummary": "Il primo che chiude non segna nulla, gli altri contano le carte rimaste in mano.",
       "history": "Variante tradizionale di Compendio e contratti originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Telefunken (Ecuadorian 7-Contract Compendium) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Due mazzi da 54 carte (108 carte con Jolly) distribuiti 9 carte a testa (11 nella Smazzata 7) per 2–6 giocatori su 7 contratti ecuadoriani fissi — ogni giocatore riceve esattamente 7 gettoni 'Acquisto' per l'intera partita!",
+      "setupDetail": "Due mazzi con quattro jolly per 2-4 giocatori, undici carte a testa.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Compendio e contratti)",
+        "Sette contratti, sette gettoni",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5096,19 +5096,19 @@
     },
     "thirty-one": {
       "displayName": "Trentuno (31)",
-      "summary": "Classico senza tempo dalle regole chiare e dal ritmo coinvolgente.",
-      "objective": "Superare gli avversari grazie a tempismo, memoria e scelte mirate.",
-      "turnFlow": "Al tuo turno gioca la carta o l'azione più vantaggiosa sul tavolo.",
-      "scoringSummary": "Punteggi e vittorie vengono aggiornati automaticamente a fine mano.",
+      "summary": "Veloce gioco di pesca e scarto con 3 carte: insegui 31 in un solo seme (o 30,5 con un tris) e difendi le tue vite.",
+      "objective": "Evita di avere il totale più basso a fine mano e proteggi le tue 3 vite.",
+      "turnFlow": "Pesca 1 carta e scartane 1, oppure bussa per lasciare a tutti gli altri un ultimo turno.",
+      "scoringSummary": "La mano vale il suo seme migliore (asso 11, figure 10); un tris vale 30,5. La mano più bassa perde una vita, chi ha bussato ed è il più basso ne perde due, e un 31 ne costa una a tutti gli altri. Chi resta senza vite ha un'ultima possibilità.",
       "history": "Gioco tradizionale amato da generazioni in tutto il mondo.",
       "funFact": "Restare concentrati sul ritmo del tavolo fa spesso la differenza.",
       "setupDetail": "Mazzo da 52 carte distribuito 3 carte a testa per 2–9 giocatori, ognuno con 3 gettoni vita iniziali; scopri 1 carta di scarto.",
       "tutorialStepTitles": [
-        "Preparazione",
-        "Turno di gioco",
-        "Regola chiave",
-        "Punteggio",
-        "Consigli"
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "31 in un solo seme (Blitz) e il tris da 30,5",
+        "Punteggio e chiusura",
+        "Consigli strategici"
       ]
     },
     "three-card-brag": {
@@ -5147,17 +5147,17 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Classico gioco di Giochi di prese (Asia Meridionale) per 4 giocatori con stripped_24, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Thunee (Durban 24-Card Trick-Taking) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il gioco a coppie di Durban con 24 carte: comandano fanti e nove, gli avversari possono offrire punti per avere il diritto di scegliere la briscola, e un Thunee promette tutte le prese.",
+      "objective": "Siate la prima coppia a vincere 12 «ball».",
+      "turnFlow": "Offri punti per ottenere la scelta della briscola, che si fa sulle prime quattro carte. Poi arrivano le ultime due. Rispondi al seme; se non puoi, non è permesso giocare una briscola più bassa di una già sul tavolo, a meno che non ti resti altro.",
+      "scoringSummary": "Fante 30, 9 20, asso 11, 10 10, re 3, donna 2, ultima presa 10. Alla coppia che non ha scelto la briscola servono 105 punti, contando i suoi jodhi e l'offerta. Una mano vale 1 ball, o 2 contro un'offerta; il Thunee ne vale 4, e un raddoppio o un Khanak fallito ne costa 4.",
       "history": "Variante tradizionale di Giochi di prese originaria di Asia Meridionale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Thunee (Durban 24-Card Trick-Taking) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 24 carte (9, 10, J, Q, K, A) distribuito prima 4 carte a testa a 4 giocatori (2v2). Offri a scatti di 10 (fino a 100+) per nominare l'Atout, poi tutti ricevono le ultime 2 carte (6 prese totali)!",
+      "setupDetail": "Mazzo da 24 carte (dal 9 all'asso) per 4 giocatori a coppie: quattro carte a testa, la briscola, poi altre due.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Thunee",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5215,34 +5215,34 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Classico gioco di Ramino e combinazioni (Nord America) per 2–5 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Organizzare la mano in tris e scale in Tonk riducendo al minimo le carte sciolte.",
-      "turnFlow": "Pesca dal tallone o dagli scarti, cala combinazioni valide quando previsto e scarta una carta.",
-      "scoringSummary": "Alla chiusura, le carte non legate in mano agli avversari determinano punti o penalità.",
+      "summary": "Veloce ramino a cinque carte con poste in palio: chiudi, cala con la mano più bassa oppure ricevi un tonk già servito.",
+      "objective": "Vinci poste da ogni avversario chiudendo o avendo la mano più bassa quando qualcuno cala.",
+      "turnFlow": "All'inizio del turno puoi calare la mano e fermare il gioco. Altrimenti pesca, metti giù combinazioni di tre o più carte, attacca carte a quelle sul tavolo e scarta una carta.",
+      "scoringSummary": "Chi vince riceve 1 posta da ogni avversario, 2 con un tonk. Se cali la mano e non sei l'unico con il totale più basso, il vincitore riceve da te una seconda posta.",
       "history": "Variante tradizionale di Ramino e combinazioni originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Tonk puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito solo 5 carte a testa per 2–5 giocatori; scopri 1 carta di scarto.",
+      "setupDetail": "Mazzo da 52 carte, 5 a testa per 2-5 giocatori, o 7 come regola della casa. Le figure valgono 10, gli assi 1.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Ramino e combinazioni)",
+        "Tonk",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Classico gioco di Pesca e prese (Asia Orientale) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Totit (Javanese Identical-Pair Fishing) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "Gioco di pesca giavanese in cui danno punti solo le coppie di carte davvero identiche.",
+      "objective": "Raccogli più coppie identiche di tutti. Quando ognuno ha dato le carte una volta, vince il totale migliore.",
+      "turnFlow": "Gioca una carta e prendine una dello stesso valore dal tavolo, oppure lascia lì la tua. Al primo turno puoi prendere solo la carta identica, per valore e seme.",
+      "scoringSummary": "Un punto ogni due carte identiche tra quelle che hai vinto.",
       "history": "Variante tradizionale di Pesca e prese originaria di Asia Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Totit (Javanese Identical-Pair Fishing) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Doppio mazzo da 104 carte (due mazzi identici da 52!) per 2–6 giocatori: distribuisci 7 carte a ogni posto e stendi 18 carte scoperte al centro del tavolo!",
+      "setupDetail": "Due mazzi ridotti a 60 carte: dall'asso al 9 in tre semi, più fante, donna e re di picche. Diciotto carte sul tavolo, 7 a testa, o 11 a testa in due.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Asso, fante, donna e re hanno lo stesso valore",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5266,17 +5266,17 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Classico gioco di Memoria e griglia (Nord America) per 2–6 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Ricordare la propria griglia coperta in Trash / Garbage (10-Card Flip Race) e sostituire le carte alte con valori bassi.",
-      "turnFlow": "Pesca dal mazzo o dagli scarti, scambia una carta nella griglia o usa il potere dello scarto.",
-      "scoringSummary": "A fine mano tutte le griglie si scoprono e vince chi totalizza il punteggio più basso.",
+      "summary": "Veloce gara di famiglia per mettere in ordine le carte dall'asso al dieci: pesca, sistema, scopri la carta successiva e, ogni volta che completi la fila, continua con una più corta.",
+      "objective": "Riempi la tua fila dall'asso al dieci. Ogni volta che ci riesci, la fila successiva ha una carta in meno; vince la partita chi completa per primo una fila da una carta.",
+      "turnFlow": "Pesca una carta e mettila al suo posto nella fila. Prendi la carta che c'era e sistema anche quella, finché ne scopri una che non puoi usare e la scarti.",
+      "scoringSummary": "Non si contano punti: completare una fila toglie un posto alla tua fila successiva. Quando qualcuno completa per primo la sua, tutti gli altri hanno un ultimo turno.",
       "history": "Variante tradizionale di Memoria e griglia originaria di Nord America, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Trash / Garbage (10-Card Flip Race) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte per 2–4 giocatori (unisci due mazzi per 5–6 giocatori). Distribuisci a ogni giocatore una griglia da 10 carte in due file da 5, con 2 carte iniziali scoperte e le altre coperte.",
+      "setupDetail": "Mazzo da 52 carte in 2, più un mazzo ogni due giocatori aggiunti. Dieci carte coperte a testa, in due righe da cinque.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Memoria e griglia)",
+        "I fanti sono matte",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5300,18 +5300,18 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Classico gioco di prese basato su briscola strategica e memoria.",
-      "objective": "Vincere le prese decisive e raggiungere il punteggio obiettivo per primi.",
-      "turnFlow": "A turno rispondi al seme giocato o taglia di briscola se ne sei sprovvisto.",
-      "scoringSummary": "I punti delle prese e gli eventuali bonus vengono sommati a fine mano.",
+      "summary": "Il preferito del Levante e del Golfo: quattro regni da cinque mani, in cui il re del regno gioca una volta ciascuno Re di cuori, Quadri, Donne, Prese e Trix.",
+      "objective": "Avere il totale più alto dopo 20 mani.",
+      "turnFlow": "Il re del regno sceglie uno dei contratti che gli restano. Chi ha il re di cuori o delle donne può esporli prima dell'apertura della prima presa. Rispondi al seme; non c'è briscola. Nel Trix le carte si dispongono sul tavolo per seme, a partire dai fanti.",
+      "scoringSummary": "Re di cuori -75; quadri -10 ciascuno; donne -25 ciascuna; Prese -15 a presa; Trix +200, +150, +100 e +50 secondo l'ordine d'arrivo.",
       "history": "Grande classico delle carte giocato da generazioni tra amici e circoli.",
       "funFact": "Tenere il conto delle briscole uscite è la chiave per dominare il finale.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori su quattro 'Regni' da 5 smazzate ciascuno (20 smazzate totali).",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. Il primo regno spetta a chi ha il 7 di cuori, e ogni re resta in carica per cinque mani.",
       "tutorialStepTitles": [
-        "Mazzo e preparazione",
-        "Dichiarazione e briscola",
-        "Rispondere e tagliare",
-        "Conteggio punti",
+        "Mazzo e distribuzione",
+        "Svolgimento del turno",
+        "Le carte esposte contano doppio",
+        "Punteggio e chiusura",
         "Consigli strategici"
       ]
     },
@@ -5436,17 +5436,17 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Classico gioco di Giochi di prese (Europa Centrale/Orientale) per 3 giocatori con stripped_32, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Ulti (Hungarian Point-Trick) per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Il grande gioco ungherese per tre: prendi il tallone, dichiara contratti sempre più alti, dal Semplice al Durchmars, e vinci l'ultima presa con il sette di briscola.",
+      "objective": "Vinci fiche mantenendo i tuoi contratti e facendo fallire quelli degli altri.",
+      "turnFlow": "Prendi le due carte del tallone, mettine via due e dichiara. Il giocatore seguente può prendere il tallone solo per una dichiarazione più alta. Poi rispondi al seme, supera la carta migliore se puoi e, se non puoi rispondere, taglia o supera la briscola già giocata.",
+      "scoringSummary": "Assi, dieci e ultima presa valgono 10 ciascuno, 90 in tutto; re e donna insieme 20, o 40 di briscola. Le dichiarazioni valgono da 1 per il Semplice a 4 per il quaranta-cento, 5 per il Betli e 6 per il Durchmars, il doppio a cuori. Ogni avversario paga o viene pagato.",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Centrale/Orientale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Ulti (Hungarian Point-Trick) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo tedesco/francese da 32 carte (7–A) per 3 giocatori. Il Mazziere dà 12 carte al Primo di mano e 10 a ciascuno degli altri; il Primo scarta 2 carte coperte per avviare l'asta del Tallone.",
+      "setupDetail": "Mazzo da 32 carte per 3 giocatori: 10 a testa e altre due al primo dichiarante, che comincia mettendone via due.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Ulti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5538,17 +5538,17 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Classico gioco di Giochi di prese (Europa Occidentale) per 4 giocatori con french_52, fedele alle regole tradizionali.",
-      "objective": "Conquistare o evitare prese secondo il contratto di Solo Whist per superare gli avversari.",
-      "turnFlow": "Il primo di mano gioca un seme e gli altri rispondono se possono; briscola o carta più alta vince la presa.",
-      "scoringSummary": "I punti premiano prese vinte, carte di valore o il rispetto esatto della dichiarazione.",
+      "summary": "Whist con asta per quattro giocatori, ognuno per sé: cerca un compagno, gioca da solo, prometti di non fare nessuna presa o dichiara l'abbondanza.",
+      "objective": "Vinci più fiche di quante ne perdi mantenendo le tue dichiarazioni.",
+      "turnFlow": "Si dichiara a turno: Società (proposta e accettazione), Solo, Misère, Abbondanza, Abbondanza a briscola, Misère scoperta, Abbondanza dichiarata. Rispondi al seme se puoi.",
+      "scoringSummary": "Per ogni avversario: Società 5, Solo 10, Misère 20, Abbondanza 30, Misère scoperta 40, Abbondanza dichiarata 60. Ogni presa in più o in meno vale 1 nella Società e 2 nelle altre.",
       "history": "Variante tradizionale di Giochi di prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Solo Whist puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori; la 13ª carta del mazziere si scopre per fissare l'atout. I giocatori dichiarano in senso orario per un contratto su singola smazzata.",
+      "setupDetail": "Mazzo da 52 carte, 13 a testa per 4 giocatori. L'ultima carta si scopre e indica la briscola.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Giochi di prese)",
+        "Le sette dichiarazioni",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -5623,17 +5623,17 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Classico gioco di Pesca e prese (Europa Occidentale) per 2–6 giocatori con french_54_jokers, fedele alle regole tradizionali.",
-      "objective": "Catturare carte dal tavolo in Zwickern (North German Joker Fishing) per coppia o somma esatta accumulando il punteggio più alto.",
-      "turnFlow": "Gioca una carta dalla mano per raccogliere carte compatibili sul tavolo o lasciala scoperta.",
-      "scoringSummary": "Il punteggio premia carte raccolte, maggioranze di seme, combinazioni speciali e scope.",
+      "summary": "Gioco di pesca della Germania del Nord con jolly che valgono 15, 20 e 25, carte che contano alte o basse e mucchi costruiti in su o in giù.",
+      "objective": "Arriva per primo a 50 punti prendendo le carte che valgono punti e svuotando il tavolo.",
+      "turnFlow": "Prendi carte che sommate danno un valore della tua carta, costruisci un mucchio in su o in giù fino a un valore che hai in mano, oppure lascia la carta sul tavolo. Svuotare il tavolo è uno Zwick.",
+      "scoringSummary": "Zwick 1, più carte 3, 10 di quadri 3, 10 di picche, 2 di picche e ogni asso 1. I jolly danno 5, 6 e 7 punti; con sei jolly danno da 5 a 20.",
       "history": "Variante tradizionale di Pesca e prese originaria di Europa Occidentale, adatta a sfide in solitaria e multigiocatore.",
       "funFact": "In Zwickern (North German Joker Fishing) puoi personalizzare le regole locali prima della distribuzione e cambiare stile dei semi.",
-      "setupDetail": "Mazzo da 54 carte (con 2 Jolly) distribuito 4 carte a testa per mano a 2–6 giocatori con 4 carte iniziali scoperte sul tavolo.",
+      "setupDetail": "Mazzo da 52 carte e tre jolly fino a 4 giocatori, sei jolly se si è di più. Quattro carte alla volta, e alcune carte sul tavolo per cominciare.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Regola chiave (Pesca e prese)",
+        "Alta o bassa",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]

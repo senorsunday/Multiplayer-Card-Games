@@ -65,6 +65,7 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
     }
 
     private fun slots(x: Int) = row[x].indices.filter { row[x][it] != null }
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = slots(viewer).map { view(viewer, viewer, it) }
 
     override fun mayAct(seat: Int): Boolean = !over && (seat == turn || (snapOpen && step == Step.DRAW && seat != caller))
@@ -213,9 +214,9 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
                 return
             }
         } else {
-            // A wrong snap leaves the card where it was and adds a face-down card.
+            // A wrong snap leaves the card where it was and adds a face-down card, unless that would leave nothing to draw.
             log("wrongSnap", SeatRef(seat))
-            row[seat] += draw()
+            if (stock.size + discard.size > 2) row[seat] += draw()
         }
         turn = snappers.firstOrNull() ?: mover
     }
@@ -305,6 +306,7 @@ class ConcentrationGame(s: GameSetup) : TableGame(s) {
     private fun slot(i: Int) = if (i in up) grid[i] else faceDown(i, grid[i])
     private fun matches(a: Card, b: Card) = a.rank == b.rank && (!rule("matchColorRequired", false) || isRed(a) == isRed(b))
 
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = grid.indices.filter { !gone[it] }.map { slot(it) }
     override fun options(seat: Int) = grid.indices.filter { !gone[it] && (settled || it !in up) }.map { val c = slot(it); Opt("TURN:$it", Msg("turnUp"), listOf(c), button = false) }
 
@@ -377,6 +379,7 @@ class TrashGame(s: GameSetup) : TableGame(s) {
     }
 
     private fun slot(x: Int, i: Int) = if (up[x][i]) row[x][i] else faceDown(x * 20 + i, row[x][i])
+    override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = row[viewer].indices.map { slot(viewer, it) }
 
     override fun options(seat: Int): List<Opt> {
@@ -516,6 +519,7 @@ class DamGame(s: GameSetup) : TableGame(s) {
 
     override val target: Int? get() = rule("matchTarget", 12)
     override fun table(viewer: Int) = discard.takeLast(1)
+    override val handOrder get() = HandOrder.RANK
     override fun handView(viewer: Int) = hands[viewer].sortedBy { it.rank }
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
 

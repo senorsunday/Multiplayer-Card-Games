@@ -98,17 +98,17 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Clásico juego de Farol y Social (Europa Occidental) para 4 jugadores con latin_48, con reglas tradicionales de mesa.",
-      "objective": "Leer a tus oponentes y gestionar el engaño en Aluette (48-Card Secret-Signal Partnership) para deshacerte de tus cartas o descubrir faroles.",
-      "turnFlow": "Juega cartas boca abajo declarando un valor o acción; los rivales pueden aceptar la jugada o desafiarla.",
-      "scoringSummary": "Un desafío acertado penaliza al farolero; si el desafío falla, quien dudó asume la pila o penalización.",
+      "summary": "Legendario juego por parejas del oeste de Francia y la costa atlántica, del siglo XVI, con baraja española de 48 cartas: los compañeros pueden hacerse señas secretas con la cara, y también señas falsas, durante 9 bazas.",
+      "objective": "Gana más bazas que ningún otro jugador en la mano: puntúa la pareja de ese jugador. Con cinco puntos se gana la partida.",
+      "turnFlow": "Juega la carta que quieras: no hay triunfo y nunca es obligatorio asistir al palo. Gana la carta más alta, y si las más altas empatan, nadie se lleva la baza. Puedes hacerle una seña a tu compañero una vez por baza.",
+      "scoringSummary": "La pareja del jugador con más bazas suma 1 punto; en caso de empate, gana quien llegó primero a ese número. Una Mordienne, es decir, ganar todas esas bazas seguidas y al final de la mano, vale 2.",
       "history": "Variante tradicional de Farol y Social arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Aluette (48-Card Secret-Signal Partnership) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja española de 48 cartas (Oros, Copas, Espadas, Bastos) para 4 jugadores en parejas 2 contra 2: se reparten 9 cartas a cada uno (12 quedan sin ver); ¡SIN triunfos y SIN obligación de asistir al palo!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Farol y Social",
+        "Las Luettes y sus señas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -132,51 +132,51 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Clásico juego de Póker y Apuestas (Asia Meridional) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Construir la combinación más fuerte o presionar con fichas virtuales en Andar Bahar (Katti / Mangatha) para llevarte el pozo.",
-      "turnFlow": "Apuesta, iguala, sube o retírate en cada ronda de apuestas hasta revelar manos en el showdown.",
-      "scoringSummary": "El ganador de la mano o último jugador activo se lleva el pozo principal y los pozos paralelos.",
+      "summary": "El célebre juego de predicción del sur de la India, con 52 cartas y fichas: elige dentro (Andar) o fuera (Bahar) antes de que se repartan cartas alternando los lados hasta que salga una del mismo valor que el Joker.",
+      "objective": "Acierta en qué montón saldrá primero una carta del mismo valor que la carta central, el «Joker»: Andar (dentro) o Bahar (fuera).",
+      "turnFlow": "Se voltea 1 carta en el centro, apuestas tus fichas a Andar o a Bahar y luego se reparten cartas alternando izquierda y derecha hasta que sale una del mismo valor.",
+      "scoringSummary": "El lado ganador paga 1 a 1, o nueve décimos si fue el primero en recibir carta. Si la carta central es negra se empieza por Andar; si es roja, por Bahar.",
       "history": "Variante tradicional de Póker y Apuestas arraigada en Asia Meridional y adaptada para partidas locales y en línea.",
       "funFact": "En Andar Bahar (Katti / Mangatha) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas para 2–10 jugadores. El crupier voltea 1 carta objetivo en el centro («Joker» / carta central) boca arriba y todos apuestan fichas a Andar (Adentro) o Bahar (Afuera).",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Póker y Apuestas",
+        "Suspense al 50/50: ¿Andar o Bahar?",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Norteamérica) para 2–4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Arlington (No-Discard 7-Hand Rummy) reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Un rummy de 13 cartas muy particular, con 105 naipes (2 barajas + 1 Joker): SIN pila de descarte, con doses y Joker comodines que puedes robar de las combinaciones rivales y con premios que crecen a lo largo de 7 manos.",
+      "objective": "Suma más puntos que nadie en 7 manos bajando tríos y escaleras y quitándoles los comodines a tus rivales.",
+      "turnFlow": "Roba 1 carta del mazo (¡no hay pila de descarte!), baja combinaciones a la mesa o cambia una carta natural por cualquier 2 o Joker que haga de comodín en una combinación rival para quedártelo.",
+      "scoringSummary": "Cerrar vale 100 en cada una de las tres primeras manos y luego 200, 300, 400 y 500. Cada jugador suma las cartas que ha combinado y resta las que le quedan en la mano.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Arlington (No-Discard 7-Hand Rummy) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 105 cartas (dos barajas de 52 cartas + 1 comodín; ¡todos los 2 y el comodín son comodines!), 13 cartas repartidas a cada uno de 2–4 jugadores (solo o 2 contra 2). ¡Atención: NO hay pila de descarte!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Sin descarte, robo de comodines y premios crecientes en 7 manos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Clásico juego de Farol y Social (Europa Occidental) para 6–8 jugadores con latin_40, con reglas tradicionales de mesa.",
-      "objective": "Leer a tus oponentes y gestionar el engaño en Literature (Half-Suit Team Deduction) para deshacerte de tus cartas o descubrir faroles.",
-      "turnFlow": "Juega cartas boca abajo declarando un valor o acción; los rivales pueden aceptar la jugada o desafiarla.",
-      "scoringSummary": "Un desafío acertado penaliza al farolero; si el desafío falla, quien dudó asume la pila o penalización.",
+      "summary": "Clásico de memoria y deducción por equipos del sur de Asia y Gran Bretaña, para 6 jugadores y 48 cartas repartidas en ocho medios palos de 6 cartas.",
+      "objective": "Con tu equipo de 3, gana 5 de los 8 medios palos de seis cartas (bajos, del 2 al 7, y altos, del 9 al As, en cada palo).",
+      "turnFlow": "Pide a un rival una carta concreta de un medio palo del que tengas al menos una carta. Mientras aciertes, sigues pidiendo; si fallas, le toca al jugador al que preguntaste. Para declarar un medio palo, di qué compañero tiene cada una de sus seis cartas.",
+      "scoringSummary": "Si la declaración es correcta, tu equipo gana el medio palo; si es errónea, se lo lleva el otro.",
       "history": "Variante tradicional de Farol y Social arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Literature (Half-Suit Team Deduction) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 48 cartas (se retiran los cuatro 8), 8 cartas repartidas a cada uno de 6 jugadores en dos equipos de 3 (sentados de forma alternada alrededor de la mesa).",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Farol y Social",
+        "Ocho medios palos de 6 cartas y declaraciones sin margen de error",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -234,19 +234,19 @@
     },
     "barbu": {
       "displayName": "Barbu (Compendio)",
-      "summary": "Juego clásico de bazas con triunfo estratégico y lectura de cartas.",
-      "objective": "Ganar bazas clave y cumplir tu contrato antes que tus rivales.",
-      "turnFlow": "Por turnos, sigue el palo de salida o corta con triunfo cuando no tengas.",
-      "scoringSummary": "Se suman los puntos de bazas ganadas y bonos de contrato al cierre de cada mano.",
+      "summary": "Compendio francés para cuatro: cada jugador es declarante siete veces y juega una vez cada uno de los cinco contratos de evasión, Triunfo y Dominó, y los jugadores pueden doblarse entre sí.",
+      "objective": "Termina las 28 manos con el total más alto. Las penalizaciones te restan; Triunfo y Dominó te suman.",
+      "turnFlow": "El declarante elige un contrato que aún no haya jugado, los demás pueden doblar y después se juegan las bazas o el Dominó. El As es la carta más alta, y quien no pueda asistir debe fallar si hay triunfo.",
+      "scoringSummary": "Sin bazas, -2 por baza; Sin Corazones, -2 por carta y -6 por el As; Sin Damas, -6 por cada una; Sin Rey de Corazones, -20; No las dos últimas bazas, -10 y -20; Triunfo, +5 por baza; Dominó, +45, +20, +5 y -5.",
       "history": "Clásico tradicional de bazas muy popular en mesas familiares y clubes.",
       "funFact": "Contar los triunfos jugados te permite controlar el final de cada mano.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores a lo largo de 28 manos (¡cada jugador reparte 7 veces y elige cada uno de los 7 contratos una sola vez!).",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. El declarante lo es durante siete manos seguidas y tiene que jugar los siete contratos.",
       "tutorialStepTitles": [
-        "Baraja y preparación",
-        "Puja y triunfo",
-        "Seguir palo y cortar",
-        "Puntuación de la mano",
-        "Estrategia clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Doblar al declarante",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "baseball-poker": {
@@ -268,34 +268,34 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Juego tradicional de captura sobre el tapete emparejando cartas de mesa.",
-      "objective": "Capturar las cartas y combinaciones más valiosas del centro de la mesa.",
-      "turnFlow": "Juega una carta de tu mano para capturar coincidencias en la mesa o déjala en el tapete.",
-      "scoringSummary": "Se puntúan las cartas especiales capturadas, mayorías y barridas de mesa.",
+      "summary": "Ágil juego de pesca de Oriente Medio con 52 cartas: las Jotas y el 7♦ barren la mesa, y cada Basra vale +10.",
+      "objective": "Llega antes que nadie a 101 puntos con Basras, cartas que puntúan y el montón más grande.",
+      "turnFlow": "Captura cartas del mismo valor o que sumen el de la tuya; las Jotas y el 7♦ se llevan todas las cartas de la mesa.",
+      "scoringSummary": "Más cartas, 30; 10 de Diamantes, 3; 2 de Tréboles, 2; cada As y cada Jota, 1; y 10 por cada Basra.",
       "history": "Una de las tradiciones de cartas más antiguas de Europa, Asia y Medio Oriente.",
       "funFact": "Evita dejar combinaciones fáciles en el tapete que permitan al rival hacer barrida.",
       "setupDetail": "Baraja de 52 cartas, 4 cartas repartidas a cada uno de 2–4 jugadores + 4 cartas boca arriba en la mesa (nunca se empieza con una Jota sobre la mesa).",
       "tutorialStepTitles": [
-        "Preparación de mesa",
-        "Emparejar y capturar",
-        "Barridas y bonos",
-        "Cierre de mano",
-        "Táctica de mesa"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Las que barren todo (Jotas y 7♦) y Basras de +10/+20",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Clásico juego de Bazas (Mediterráneo) para 4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Batak (Turkish Spades Bidding) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Juego turco de subasta para cuatro: gana la puja, elige el triunfo, supera siempre la carta más alta si puedes y no te hundas.",
+      "objective": "Ten más puntos que nadie después de once manos.",
+      "turnFlow": "Puja a partir de cinco bazas o pasa. Quien gana la subasta elige el triunfo. Si puedes, debes superar la mejor carta del palo de salida; si no puedes asistir, debes fallar, y con un triunfo más alto si ya han fallado. No se puede salir de triunfo hasta que se haya jugado uno.",
+      "scoringSummary": "Quien ganó la subasta suma su puja si la cumple y la pierde si no. Los demás suman un punto por baza, pero quien no gane ninguna pierde el valor de la puja.",
       "history": "Variante tradicional de Bazas arraigada en Mediterráneo y adaptada para partidas locales y en línea.",
       "funFact": "En Batak (Turkish Spades Bidding) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores. Subasta de 5 a 13 bazas para elegir el triunfo (¡o juega Batak en parejas, donde Picas siempre es triunfo y todos anuncian!).",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. Si todos pasan, el primer jugador tiene que jugar por cuatro bazas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Hundirse",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -404,34 +404,34 @@
     },
     "big-two": {
       "displayName": "Gran Dos (Big Two)",
-      "summary": "Juego ágil de descarte donde el primero en vaciar su mano gana.",
-      "objective": "Quedarte sin cartas antes que los demás usando combinaciones o cartas especiales.",
-      "turnFlow": "Iguala el palo o valor, supera la jugada anterior o roba/pasa si no puedes jugar.",
-      "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
+      "summary": "Clásico de escalada de Asia oriental y el sudeste asiático donde los 2 son las cartas más altas y mandan las combinaciones de póker de 5 cartas.",
+      "objective": "Deshazte antes que nadie de tus 13 cartas superando cartas sueltas, parejas o combinaciones de 5 cartas.",
+      "turnFlow": "Juega una combinación más alta con el mismo número de cartas o pasa, hasta que se limpie la mesa.",
+      "scoringSummary": "El primero en quedarse sin cartas cobra a todos según las que aún tengan: más si les quedan diez y el máximo si les quedan las trece.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
       "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores. ¡Quien tenga el 3 de Diamantes abre la 1.ª baza!",
       "tutorialStepTitles": [
-        "Reparto inicial",
-        "Jugadas legales",
-        "Cartas especiales",
-        "Cierre y puntuación",
-        "Trucos de ritmo"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "El 2 de Picas es la más alta y combinaciones de póker de 5 cartas",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Mediterráneo) para 2–4 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Biriba (Greek Bonus-Suit Buraco) reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Variante de Buraco muy querida en Grecia y Chipre, para 2 contra 2 con 108 cartas: dos montones de reserva de 11 cartas («Biribakia»), un palo de bonificación «Kózi» y Biribas completas de 13 cartas.",
+      "objective": "Llega a 3050 puntos o más tomando el Biribaki de 11 cartas de tu pareja y formando Biribas de 7 cartas o más, limpias, sucias y del palo Kózi.",
+      "turnFlow": "Se voltea 1 carta que marca el palo Kózi de la mano (sus Biribas valen más). Roba 1 carta o toma toda la pila de descarte, quédate sin cartas para recoger un Biribaki y, al final, cierra.",
+      "scoringSummary": "Cerrar, 100; Biriba limpia, 200; mixta, 100; escalera completa de trece cartas, 500; todas las Biribas valen el doble en el palo Kózi. La pareja que no haya tomado su Biribaki pierde 100. Se gana con 3050 puntos.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Mediterráneo y adaptada para partidas locales y en línea.",
       "funFact": "En Biriba (Greek Bonus-Suit Buraco) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 108 cartas (dos barajas de 52 + 4 comodines; ¡todos los 2 y comodines son comodines!) para parejas 2 contra 2 (o 2–3 en solitario). Reparte 11 cartas a cada uno + dos reservas «Biribakia» de 11 cartas boca abajo, ¡y voltea 1 carta para fijar el palo de bonificación «Kózi» de la mano!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Reservas «Biribakia» de 11 cartas y Biribas dobles en el palo «Kózi»",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -455,17 +455,17 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Occidental) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Bismarck (Nordic Trick-Quota Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Juego escandinavo de cuotas para tres o cuatro: el repartidor toma cuatro cartas extra y tiene que ganar ocho bazas, en Sin triunfo, Misère, Picas y un triunfo a su elección.",
+      "objective": "Al cabo de todas las manos, supera tu cuota de bazas por más margen que tus rivales.",
+      "turnFlow": "El repartidor recoge las cuatro cartas de la mesa y se descarta de cuatro. Después se juega la mano con el contrato indicado; hay que asistir al palo, pero no es obligatorio fallar.",
+      "scoringSummary": "Con tres jugadores, un punto por cada baza por encima de tu cuota y menos uno por cada baza por debajo: 8 para el repartidor y 4 para los demás. En Misère la cuota es 4 para el repartidor y 6 para los demás, y cada baza por debajo vale un punto. Con cuatro, la pareja del repartidor necesita 8 bazas y la otra 5; en Misère, como máximo 5 y 8.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Bismarck (Nordic Trick-Quota Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 3 jugadores (16 cartas cada uno + pozo de 4 cartas) o 4 jugadores (13 cartas cada uno) en rondas rotativas de Triunfo, Sin Triunfo, Miseria y Elección.",
+      "setupDetail": "Baraja de 52 cartas. Con tres jugadores se reparten 16 a cada uno y quedan cuatro para el repartidor; con cuatro se juega por parejas, con 12 cartas cada uno. Todos reparten cuatro veces.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Los mismos cuatro contratos para todos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -557,17 +557,17 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Clásico juego de Bazas (Norteamérica) para 3–4 jugadores con stripped_24, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Buck Euchre / Dirty Clubs para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Euchre todos contra todos: sigue dentro y gana alguna baza, o abandona antes de que se jueguen las cartas.",
+      "objective": "Llega antes que nadie a 25 puntos, o gana las cinco bazas contra al menos un rival.",
+      "turnFlow": "Acepta como triunfo el palo de la carta volteada o nombra otro. Los demás deciden entonces si siguen o abandonan. Hay que asistir al palo; la Jota de triunfo y la otra Jota de su color son los triunfos más altos.",
+      "scoringSummary": "Quien juega suma un punto por baza. Si quien eligió el triunfo no llega a tres bazas, o cualquier otro no gana ninguna, retrocede y pierde 5.",
       "history": "Variante tradicional de Bazas arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Buck Euchre / Dirty Clubs puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de Euchre de 24 cartas (9–A) para 3–4 jugadores, 5 cartas a cada uno más 1 carta volteada (y un pozo de 3 cartas). ¡Cada jugador empieza con 15 puntos y compite por bajar hasta 0!",
+      "setupDetail": "Baraja de 24 cartas (del 9 al As), 5 para cada uno de los 3 o 4 jugadores. La carta siguiente se voltea.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Tréboles sucios",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -693,19 +693,19 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Juego clásico de bazas con triunfo estratégico y lectura de cartas.",
-      "objective": "Ganar bazas clave y cumplir tu contrato antes que tus rivales.",
-      "turnFlow": "Por turnos, sigue el palo de salida o corta con triunfo cuando no tengas.",
-      "scoringSummary": "Se suman los puntos de bazas ganadas y bonos de contrato al cierre de cada mano.",
+      "summary": "El juego del sur de Asia en el que hay que medir bien la ambición: las Picas son siempre triunfo y cada jugador anuncia las bazas que ganará.",
+      "objective": "Ten más puntos que nadie después de cinco manos.",
+      "turnFlow": "Anuncia al menos una baza. Asiste al palo y supera la mejor carta si puedes; si no tienes el palo, debes fallar siempre que así puedas ganar.",
+      "scoringSummary": "Si cumples, sumas diez por cada baza anunciada y uno por cada baza de más. Si no cumples, pierdes diez por cada baza anunciada.",
       "history": "Clásico tradicional de bazas muy popular en mesas familiares y clubes.",
       "funFact": "Contar los triunfos jugados te permite controlar el final de cada mano.",
-      "setupDetail": "Reparte las 52 cartas (13 a cada uno) entre 4 jugadores individuales. Picas es SIEMPRE triunfo. Antes de la 1.ª baza, cada jugador declara su pronóstico de bazas (1–8).",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores, que juegan todos por su cuenta.",
       "tutorialStepTitles": [
-        "Baraja y preparación",
-        "Puja y triunfo",
-        "Seguir palo y cortar",
-        "Puntuación de la mano",
-        "Estrategia clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Las décimas",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "calypso": {
@@ -727,17 +727,17 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Canadian Salad (6-Hand Avoidance Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Juego de evasión canadiense en seis manos: sin bazas, sin Corazones, sin Damas, sin Rey de Picas, sin la última baza y, para terminar, todo a la vez.",
+      "objective": "Ten el total más bajo después de seis manos.",
+      "turnFlow": "Asiste al palo, sin triunfo, y evita lo que se penalice en esa mano.",
+      "scoringSummary": "Bazas, 10 cada una; Corazones, 10 cada uno; Damas, 25 cada una; Rey de Picas, 100; última baza, 100. En la sexta mano, la Ensalada, cuentan las cinco penalizaciones juntas.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Canadian Salad (6-Hand Avoidance Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 4 jugadores (13 cartas cada uno; retira 2♣/2♦ para 3 o 5 jugadores, ¡o mezcla DOS barajas para 6–8 jugadores!), jugada en 6 manos fijas Sin Triunfo: ¡gana la puntuación MÁS BAJA!",
+      "setupDetail": "Baraja de 52 cartas repartida por igual entre 3 a 8 jugadores; si no sale exacto, se apartan unas pocas cartas bajas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "La Ensalada",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -795,17 +795,17 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Clásico juego de Pesca y Captura (África) para 2–4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en South African Casino (Big Build) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "La pesca a la sudafricana: diez cartas de una vez, sin figuras y con grandes construcciones que se disputan compañeros y rivales.",
+      "objective": "Llega a 21 puntos antes que el otro bando.",
+      "turnFlow": "Captura cartas del mismo valor o grupos que sumen el de tu carta, construye un total para el que tengas la carta en la mano o deja una carta en la mesa. Las construcciones se pueden subir hasta que se doblan.",
+      "scoringSummary": "Más cartas, 2; más Picas, 1; 10 de Diamantes, 2; 2 de Picas, 1; y cada As, 1. Si hay empate a cartas, se reparten los dos puntos.",
       "history": "Variante tradicional de Pesca y Captura arraigada en África y adaptada para partidas locales y en línea.",
       "funFact": "En South African Casino (Big Build) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 4 cartas repartidas por ronda a cada uno de 4 jugadores (parejas 2 contra 2) con 4 cartas iniciales boca arriba en la mesa.",
+      "setupDetail": "40 cartas, sin Jotas, Damas ni Reyes. Diez para cada uno de los 4 jugadores por parejas, o para cada uno de 2 jugadores, que juegan dos rondas; con 3 jugadores, 13 para cada uno y una carta en la mesa.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Grandes construcciones",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -846,17 +846,17 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Clásico juego de Descarte y Escalada (Norteamérica) para 2–7 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Vaciar tu mano primero en Haft Khaj (Persian Seven-of-Clubs Shedding) superando o igualando la jugada activa en el centro de la mesa.",
-      "turnFlow": "Juega una carta o combinación válida por turno, o roba/pasa cuando no puedas mejorar la mesa.",
-      "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
+      "summary": "Trepidante clásico iraní de descarte con 52 cartas: los 7 hacen robar +2 y se acumulan, los 8 repiten turno, los Ases saltan, los 10 invierten el sentido y las Jotas eligen palo.",
+      "objective": "Grita «¡Tak Kart!» al jugar tu penúltima carta y quédate sin cartas antes que nadie.",
+      "turnFlow": "Iguala el palo o el valor: con un 7 el siguiente roba dos, y puede responder con otro 7; un 8 te da otro turno, un As salta al siguiente, un 10 invierte el sentido y una Jota elige palo.",
+      "scoringSummary": "El primero en quedarse sin cartas gana la mano, y con cinco victorias se gana la partida. Olvidarse de anunciar la última carta cuesta dos cartas.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Haft Khaj (Persian Seven-of-Clubs Shedding) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 7 cartas repartidas a cada uno de 2–7 jugadores; voltea 1 carta inicial boca arriba junto al mazo.",
+      "setupDetail": "Baraja de 52 cartas, dos en mesas más grandes, con 5 cartas para cada jugador. Se voltea una carta junto al mazo.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Descarte y Escalada",
+        "Cartas de acción persas (7: +2, 8: repite, A: salta, 10: invierte, J: comodín)",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1016,34 +1016,34 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Clásico juego de Disposición y Cribbage (Europa Occidental) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Colocar cartas estratégicamente en secuencias o totales acumulados en Clockwork Race (13-Hour Tableau) sin quedar bloqueado.",
-      "turnFlow": "En tu turno añade una carta válida a la disposición de la mesa o al conteo activo, o pasa si estás bloqueado.",
-      "scoringSummary": "Se puntúan secuencias completadas, cierres de mano y penalizaciones por cartas retenidas al final.",
+      "summary": "El solitario del reloj convertido en carrera: voltea una carta, llévala a su hora, voltea allí la siguiente y sigue mientras el reloj te deje.",
+      "objective": "Llega a 100 puntos volteando más cartas que nadie y completando horas.",
+      "turnFlow": "Elige una hora, voltea su carta superior y ponla en la hora que le corresponde. Luego voltea la carta superior de esa hora, y así sucesivamente. Un Rey va al centro y termina tu turno, igual que una hora a la que ya no le quedan cartas boca abajo.",
+      "scoringSummary": "Un punto por cada carta que lleves a su hora y cinco más si volteas la cuarta carta de una hora. La mano termina con el cuarto Rey.",
       "history": "Variante tradicional de Disposición y Cribbage arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Clockwork Race (13-Hour Tableau) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas dispuesta alrededor de una esfera de reloj de 12 horas (A=1 en punto hasta Q=12 en punto) con un centro de Reyes para 2–4 jugadores.",
+      "setupDetail": "Baraja de 52 cartas colocada en 13 montones de cuatro en forma de reloj: el As en la una, la Jota en las once, la Dama en las doce y los Reyes en el centro.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Disposición y Cribbage",
+        "El cuarto Rey",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Occidental) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Coiffeur Jass combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "El Jass largo de Suiza: dos parejas juegan los mismos diez contratos, una vez cada uno, y cada contrato multiplica sus puntos por un número del uno al diez.",
+      "objective": "Ten el total más alto cuando las dos parejas hayan completado sus diez líneas.",
+      "turnFlow": "El primer jugador elige un contrato que su pareja aún tenga libre o deja la elección al siguiente. Después se juegan nueve bazas con las reglas de ese contrato. Siempre se puede fallar, pero no con un triunfo más bajo que otro ya jugado.",
+      "scoringSummary": "La pareja que eligió cuenta los puntos de sus cartas sobre 157, o 257 si gana las nueve bazas, elimina la última cifra y multiplica por el valor de la línea: Rosas 1, Escudos 2, Bellotas 3, Cascabeles 4, Ganan las altas 5, Ganan las bajas 6, Slalom 7, Gusti 8, Misère 9, Joker 10.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Coiffeur Jass puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja suiza de Jass de 36 cartas (6–A), 9 cartas repartidas a cada uno de 4 jugadores en 2 parejas a lo largo de 10 filas con multiplicadores ponderados (¡×1 hasta ×10!).",
+      "setupDetail": "Baraja suiza de 36 cartas, 9 para cada uno de los 4 jugadores, por parejas. Una partida son veinte manos, diez para cada pareja.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Diez líneas, diez multiplicadores",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1254,19 +1254,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Clásico atemporal con reglas claras y ritmo envolvente para cualquier mesa.",
-      "objective": "Superar a tus rivales dominando el ritmo, la memoria y las decisiones clave.",
-      "turnFlow": "En tu turno realiza la jugada o acción indicada y adapta tu táctica a la mesa.",
-      "scoringSummary": "Los puntos y victorias se registran automáticamente al finalizar cada mano.",
+      "summary": "Entrañable clásico para 2–4 jugadores: suma puntos mientras se juegan las cartas y con las combinaciones de la mano, con quinces, escaleras, parejas, la Cuna, premios por Skunk y Muggins opcional.",
+      "objective": "Llega antes que nadie a 121 puntos (o a 61 en la partida corta) sumando durante el juego hasta 31 y con las manos y la Cuna.",
+      "turnFlow": "Descarta 2 cartas a la Cuna (1 cada uno si son 4 jugadores), juega cartas por turnos sumando hasta 31 y después cuenta tu mano junto con la carta de corte.",
+      "scoringSummary": "15 = 2, pareja = 2, escalera = su longitud, color = 4/5, His Nobs = 1. Dejar al rival por debajo de 91 es un Skunk (2×) y por debajo de 61, un Doble Skunk (4×).",
       "history": "Favorito clásico jugado durante generaciones en todo el mundo.",
       "funFact": "Mantén la atención en el ritmo de la mesa para aprovechar cada oportunidad.",
       "setupDetail": "Baraja de 52 cartas para 2–4 jugadores. Reparte 6 cartas a cada uno (a 2 jugadores), descarta 2 cartas boca abajo al Crib de 4 cartas del repartidor y luego corta 1 carta inicial («Starter»).",
       "tutorialStepTitles": [
-        "Preparación",
-        "Turno y acciones",
-        "Regla especial",
-        "Puntuación",
-        "Consejos clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "El juego hasta 31, quinces, escaleras, parejas y la Cuna",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "cribbage-squares": {
@@ -1339,17 +1339,17 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Clásico juego de Pesca y Captura (América Latina) para 2–4 jugadores con latin_40, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Cuarenta (Ecuadorian National 40-Card) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "El querido juego nacional de Ecuador, 2 contra 2 con 40 cartas: captura, encadena secuencias y corre hasta los 40 puntos con la Caída (+2), la Limpia (+2) y la Ronda.",
+      "objective": "Llega con tu pareja a 40 puntos («¡Cuarenta!») antes que los rivales. Ojo: a partir de los 38 puntos, SOLO una Caída o una Limpia durante el juego puede dar la victoria.",
+      "turnFlow": "Se reparten 5 cartas por ronda y la mesa empieza vacía. Captura una carta del mismo valor O varias que sumen el de la tuya, Y llévate también todas las cartas consecutivas que suban a partir de ella (por ejemplo, capturas un 4 y te llevas además 5-6-7).",
+      "scoringSummary": "Caída, 2; Limpia, 2; Ronda (tres cartas iguales en la mano), 4. La pareja con más cartas suma 6 si tiene 20 y 2 más por cada dos cartas adicionales, o solo 2 si nadie llega a 20.",
       "history": "Variante tradicional de Pesca y Captura arraigada en América Latina y adaptada para partidas locales y en línea.",
       "funFact": "En Cuarenta (Ecuadorian National 40-Card) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja española/ecuatoriana de 40 cartas (sin 8, 9 ni 10; ¡la secuencia salta directamente de 7 → J → Q → K!), 5 cartas repartidas por ronda a 4 jugadores (2 contra 2) sobre una mesa VACÍA.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Caída (+2), Limpia (+2), secuencias y el bloqueo de los 38 puntos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1373,34 +1373,34 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 2–7 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Cucumber / Agurk (Nordic Last-Trick Avoidance) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Popular juego de evasión con 7 cartas de Dinamarca, Noruega, Polonia (Ogórek) y Finlandia (Rassi): supera o iguala la carta más alta O suelta tu carta más baja, pero NUNCA ganes la baza 7.",
+      "objective": "Mantente por debajo de 21 puntos de penalización sin ganar la séptima y última baza. La primera vez que llegues a 21 recibes un pepino y una segunda oportunidad; la segunda vez quedas eliminado.",
+      "turnFlow": "Los palos no importan (el 2 es la más baja y el As la más alta). En cada baza juega una carta ≥ que la más alta de la mesa O tu carta MÁS BAJA; quien jugó la más alta (o la última, si hay empate) sale en la siguiente.",
+      "scoringSummary": "Quien gana la última baza suma el valor de la carta ganadora, de 2 a 14. Quien haya igualado esa carta resta la misma cantidad. Al llegar a 21 o más vuelves, una sola vez, a la puntuación más alta de los que siguen en juego.",
       "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Cucumber / Agurk (Nordic Last-Trick Avoidance) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas, 7 cartas repartidas a cada uno de 2–7 jugadores: ¡LOS PALOS NO IMPORTAN! El orden de valores va del 2 (más bajo) al As (más alto, ¡que vale 14 puntos de penalización!).",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Supera o iguala la carta más alta, o suelta la más baja, ¡y NUNCA ganes la baza 7!",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Clásico juego de Compendio y Contratos (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Custom Medley combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Un menú para tu propia noche de cartas: cada repartidor elige uno de siete platos (cinco manos de evasión, una con triunfo y una de Dominó) y sirve cada plato una sola vez.",
+      "objective": "Ten el total más alto cuando todos los jugadores hayan repartido los siete platos.",
+      "turnFlow": "El repartidor elige un plato que aún no haya servido y, si es Triunfo, nombra el palo. Hay que asistir al palo; en el Dominó se añaden cartas junto a las ya colocadas, empezando por los Ochos.",
+      "scoringSummary": "Sin bazas, -2 por baza; Sin Corazones, -2 por carta y -6 por el As; Sin Damas, -6 por cada una; Sin Rey de Corazones, -20; No las dos últimas bazas, -10 y -20; Triunfo, +5 por baza; Dominó, +45, +20, +5 y -5 para el último.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Custom Medley puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Elige cualquier sistema de baraja compatible y arma la lista rotativa de tu noche de cartas con los contratos registrados y las reglas de la casa.",
+      "setupDetail": "Baraja de 52 cartas repartida por igual.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "El repartidor elige del menú común",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1424,17 +1424,17 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Clásico juego de Memoria y Cuadrícula (África) para 2–4 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Memorizar tu cuadrícula oculta en Dam (Cameroonian 3-Quartet Exchange) y reemplazar cartas altas por cartas bajas o parejas.",
-      "turnFlow": "Roba del mazo o descarte, intercambia una carta de tu cuadrícula o descarta usando su poder especial.",
-      "scoringSummary": "Cuando termina la ronda se revelan todas las cuadrículas y gana la puntuación total más baja.",
-      "history": "Variante tradicional de Memoria y Cuadrícula arraigada en África y adaptada para partidas locales y en línea.",
+      "summary": "Apreciado juego camerunés de robar y descartar para 2–4 jugadores con 54 cartas: los Jokers son comodines y te ayudan a completar tres cuartetos antes que nadie.",
+      "objective": "Sé el primero en reunir tres cuartetos de cartas del mismo valor (12 cartas, con 2 Jokers comodines) para sumar +1 punto; la partida se gana con 12.",
+      "turnFlow": "Se reparten 10 cartas a cada uno y se juega en sentido antihorario: toma la carta recién descartada y descarta 1, O roba del mazo y descarta 1 o declara «no descarto», para ir aumentando tu mano hasta las 12 cartas de los tres cuartetos.",
+      "scoringSummary": "El primero en completar tres cuartetos suma +1 punto; el primero en llegar a 12 puntos gana la partida.",
+      "history": "El Dam es un juego muy querido en Camerún, de robar, descartar e intercambiar, documentado en la sección de Camerún de Pagat.com. Se juega en sentido antihorario con una baraja de 54 cartas (con los dos Jokers como comodines), y los jugadores pasan de 10 cartas iniciales a 12 robando del mazo sin descartar, hasta formar tres cuartetos completos.",
       "funFact": "En Dam (Cameroonian 3-Quartet Exchange) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 54 cartas (¡52 + 2 comodines!) para 2 o 4 jugadores: reparte 10 cartas a cada uno, deja el resto boca abajo como mazo y juega EN SENTIDO ANTIHORARIO; ¡amplía tu mano hasta 12 cartas declarando «sin descarte» al robar del mazo para reunir tres cuartetos de cartas iguales!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Memoria y Cuadrícula",
+        "En sentido antihorario: tres cuartetos con Jokers comodines",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1577,19 +1577,19 @@
     },
     "durak": {
       "displayName": "Durak",
-      "summary": "Juego ágil de descarte donde el primero en vaciar su mano gana.",
-      "objective": "Quedarte sin cartas antes que los demás usando combinaciones o cartas especiales.",
-      "turnFlow": "Iguala el palo o valor, supera la jugada anterior o roba/pasa si no puedes jugar.",
-      "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
+      "summary": "Popular juego ruso de ataque y defensa con 36 cartas en el que pierde el último que se queda con cartas.",
+      "objective": "No seas el último con cartas en la mano (el Durak) cuando se acabe el mazo.",
+      "turnFlow": "Ataca al defensor con cartas; el defensor debe matar cada una con otra más alta del mismo palo o con un triunfo, o recoger las cartas de la mesa.",
+      "scoringSummary": "No hay puntos: el último que se queda con cartas una vez agotado el mazo es el Durak, el tonto, y pierde la mano.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
       "setupDetail": "Baraja reducida de 36 cartas (6–A) para 2–6 jugadores. Reparte 6 cartas a cada uno y coloca 1 carta de triunfo boca arriba atravesada debajo del mazo.",
       "tutorialStepTitles": [
-        "Reparto inicial",
-        "Jugadas legales",
-        "Cartas especiales",
-        "Cierre y puntuación",
-        "Trucos de ritmo"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Ataque y defensa, añadir cartas y pasar el ataque",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "ecarte": {
@@ -1628,17 +1628,17 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Clásico juego de Pesca y Captura (África) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Eléwénjewé (Nigerian Yorùbá Scoop Fishing) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "Clásico yoruba de pesca de Nigeria con siglos de historia: captura cartas iguales o sumas de valores distintos, protege tus montones «Esun» y barre la mesa con los Jokers «Ipalemo» a lo largo de 3–4 rondas.",
+      "objective": "Captura más cartas que nadie en tres rondas.",
+      "turnFlow": "Se reparten 4 cartas a cada uno por tanda. Captura cartas iguales o sumas de valores distintos (A=1..10; K/Q/J solo se emparejan por valor), aparta un montón «Esun» protegido o juega un Joker («¡Ipalemo!») para llevarte toda la mesa.",
+      "scoringSummary": "1 punto por carta capturada; gana quien haya capturado más cartas entre todas las rondas.",
       "history": "Variante tradicional de Pesca y Captura arraigada en África y adaptada para partidas locales y en línea.",
       "funFact": "En Eléwénjewé (Nigerian Yorùbá Scoop Fishing) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas (¡más 2 comodines «Ipalemo» en partidas amistosas!) para 2–6 jugadores: ¡reparte 4 cartas por ronda a cada uno y 4 cartas boca arriba sobre la «paleta» central!",
+      "setupDetail": "Baraja de 54 cartas con dos Jokers «Ipalemo» para 2 a 6 jugadores: el Rey, la Dama, la Jota y el 9 de Diamantes empiezan en la mesa y todos reciben 4 cartas cada vez.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Sumas de valores distintos, montones «Esun» protegidos y barridas «Ipalemo»",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -1662,17 +1662,17 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Clásico juego de Bazas (Oriente Medio) para 4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Estimation (Egyptian Bidding Whist) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "El gran clásico de subasta de Egipto y el mundo árabe, para 4 jugadores y 52 cartas: con el canto «Dash» (cero bazas), pujas que no pueden sumar 13 y premios por riesgo.",
+      "objective": "Gana la subasta del triunfo (4 bazas o más, con palo o Sin triunfo), cumple tu puja exacta a lo largo de 18 manos y supera a todos tus rivales.",
+      "turnFlow": "Quien más puja elige el triunfo; los demás anuncian cuántas bazas exactas harán (el total de pujas NO puede ser 13, así que siempre sobrarán o faltarán bazas).",
+      "scoringSummary": "Si aciertas, sumas tu puja, y el declarante, quien lo iguale y el último en pujar si está en riesgo reciben de 10 a 40 más. Si fallas, pierdes la diferencia y una multa. El Dash vale de 23 a 33, a favor o en contra, y las pujas de ocho o más cuentan doble.",
       "history": "Variante tradicional de Bazas arraigada en Oriente Medio y adaptada para partidas locales y en línea.",
       "funFact": "En Estimation (Egyptian Bidding Whist) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores individuales durante 18 manos. Se subasta por el triunfo (mínimo 4 bazas, o Sans/Sin Triunfo) y luego todos predicen su número exacto de bazas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "El total no puede ser 13 y el arriesgado «Dash» (0 bazas)",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2002,17 +2002,17 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Clásico juego de Memoria y Cuadrícula (Norteamérica) para 2–10 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Memorizar tu cuadrícula oculta en 4 / 6 / 9-Card Golf y reemplazar cartas altas por cartas bajas o parejas.",
-      "turnFlow": "Roba del mazo o descarte, intercambia una carta de tu cuadrícula o descarta usando su poder especial.",
-      "scoringSummary": "Cuando termina la ronda se revelan todas las cuadrículas y gana la puntuación total más baja.",
+      "summary": "Juego de memoria con una cuadrícula de cartas ocultas en el que las columnas iguales se anulan y los Reyes valen cero.",
+      "objective": "Termina 9 manos con la puntuación acumulada más baja.",
+      "turnFlow": "Voltea 2 cartas al empezar; en cada turno roba del mazo o del descarte para reemplazar una carta de tu cuadrícula.",
+      "scoringSummary": "As, 1; del 2 al 10, su valor; Jota y Dama, 10; Rey, 0; Joker, -2; dos cartas iguales en una columna se anulan y valen 0. Gana el total más bajo después de nueve hoyos.",
       "history": "Variante tradicional de Memoria y Cuadrícula arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En 4 / 6 / 9-Card Golf puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 54 cartas dispuesta en una cuadrícula boca abajo de 2×3 (6 cartas por jugador; o cuadrícula de 4/9 cartas en reglas de la casa). ¡Cada jugador voltea 2 cartas iniciales boca arriba!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Memoria y Cuadrícula",
+        "¡Las columnas iguales valen CERO!",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2104,17 +2104,17 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Clásico juego de Rummy y Combinaciones (Norteamérica) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Hand & Foot reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Popular evolución estadounidense de la Canasta con varias barajas: cada jugador debe vaciar una mano de 11 cartas Y un pie de 11 cartas mientras forma canastas limpias y sucias.",
+      "objective": "Supera a tus rivales en 4 manos con un mínimo de apertura creciente (50/90/120/150) formando canastas de 7 cartas.",
+      "turnFlow": "Roba dos cartas o toma hasta siete de la pila, baja grupos y descarta una carta. Tus primeras combinaciones deben sumar 50 puntos en la mano 1 y luego 90, 120 y 150. Cuando te quedas sin cartas en la mano, recoges tu pie.",
+      "scoringSummary": "Canasta limpia, 500; mixta, 300; cerrar, 100; más las cartas que hayas bajado. Las cartas que queden en la mano o en el pie restan, y un Tres rojo resta 300. Después de cuatro manos gana el total más alto.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Hand & Foot puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "5 o más barajas de 54 cartas mezcladas (~270+ cartas) para 2–6 jugadores. ¡Cada jugador recibe DOS montones de 11 cartas: una «Mano» activa y un «Pie» (Foot) secreto boca abajo!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Dos montones de 11 cartas y canastas limpias y sucias",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2155,17 +2155,17 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Central/Este) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Herzeln (Austrian Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Compendio austriaco de ocho manos fijas con 32 cartas: evita los Corazones, las bazas, las Damas y el Rey de Corazones, lucha por la última baza y termina con un Dominó.",
+      "objective": "Ten el total más alto después de ocho manos.",
+      "turnFlow": "Cada mano tiene su contrato fijo. Hay que asistir al palo y no hay triunfo. El Diez va entre el As y el Rey.",
+      "scoringSummary": "Los Corazones restan su valor (As 11, Diez 10, Rey 4, Dama 3, Jota 2, los demás 1); Ganar bazas, +10 por baza; Sin bazas, -10 por baza; Sin Damas, -20 por cada una; Sin Rey de Corazones, -40; Ganar la última baza, +40; No la última baza, -40; Dominó, 0, -10, -20 y -30.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Herzeln (Austrian Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 32 cartas (7–A), 8 cartas repartidas a cada uno de 4 jugadores en un ciclo alpino de 8 manos.",
+      "setupDetail": "Baraja de 32 cartas (del 7 al As), 8 para cada uno de los 4 jugadores. Una partida son ocho manos.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Ocho manos, ocho juegos distintos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2359,17 +2359,17 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Clásico juego de Bazas (Norteamérica) para 4 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Kaiser (Troika) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Juego de las praderas canadienses con 32 cartas: cada baza vale un punto, el 5 de Corazones suma cinco más y el 3 de Picas resta tres.",
+      "objective": "Llega antes que nadie a 52 puntos. A partir de 45, una pareja solo puede ganar la partida con su propia puja.",
+      "turnFlow": "Cada jugador puja una sola vez, seis como mínimo, con o sin triunfo. El repartidor puede quedarse con la puja igualándola. Asiste al palo si puedes.",
+      "scoringSummary": "Un punto por baza, +5 por el 5 de Corazones y -3 por el 3 de Picas: diez puntos en cada mano. La pareja que ganó la subasta suma lo que consigue o pierde su puja, y en ambos casos se dobla si es Sin triunfo. La otra pareja suma lo que consigue.",
       "history": "Variante tradicional de Bazas arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Kaiser (Troika) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 32 cartas (7–A, cambiando 7♥ y 7♠ por 5♥ y 3♠), 8 cartas repartidas a cada uno de 4 jugadores en 2 parejas.",
+      "setupDetail": "32 cartas: del 7 al As, con el 5 de Corazones y el 3 de Picas en lugar de los 7 de esos palos. Ocho para cada uno de los 4 jugadores, por parejas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "El Cinco y el Tres",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2393,17 +2393,17 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Clásico juego de Rummy y Combinaciones (Norteamérica) para 3–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Kalooki reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Rummy de contratos caribeño y británico con varias barajas, contratos cada vez más difíciles y límites estrictos al uso de comodines.",
+      "objective": "Completa el contrato de cada ronda (p. ej., 3-3, 3-4, 4-4) y deshazte de todas tus cartas para tener 0 puntos de penalización.",
+      "turnFlow": "Son nueve manos cada vez más exigentes: tres tríos; dos tríos y una escalera; un trío y dos escaleras; tres escaleras; cuatro tríos; y así hasta cuatro escaleras. Roba, baja el contrato, añade cartas a cualquier combinación de la mesa y descarta una.",
+      "scoringSummary": "Bajarse y cerrar en un solo turno (Súper Kalooki) dobla la penalización de los rivales.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Kalooki puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Varias barajas de 54 cartas, 9 cartas repartidas a cada uno (o 13 en Super Kalooki) para 3–6 jugadores a lo largo de rondas con contratos crecientes.",
+      "setupDetail": "Dos o tres barajas con Jokers. Nueve cartas para cada uno en la primera mano y una más en casi todas las siguientes.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Sin comodines contiguos y Súper Kalooki doble",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2461,51 +2461,51 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Asia Oriental) para 2–5 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Uno de los rummies más antiguos, con dos barajas y Jokers: combina cartas para puntuar, reclama descartes fuera de turno y sé el primero en cerrar.",
+      "objective": "Llega a 50 puntos con tus combinaciones y cerrando.",
+      "turnFlow": "Roba una carta o reclama el descarte si lo usas en una combinación, baja combinaciones y descarta una carta. Un jugador posterior en el turno puede quitarte el descarte si tiene una combinación más valiosa.",
+      "scoringSummary": "Escaleras del mismo palo y tres Ases, 1; trío de palos distintos, 2; las tres figuras de Picas, 3; los tríos especiales, 4; Khanhoo, 5; figuras dobles, 10; trío doble, 10; Khanhoo doble, 15. Cerrar suma 5.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Asia Oriental y adaptada para partidas locales y en línea.",
       "funFact": "En Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja tradicional china de palos monetarios / cartas Mahjong (¡136 cartas entre Monedas, Cuerdas, Miríadas y Tesoros de Honor!), 15 cartas repartidas a cada uno de 2–5 jugadores.",
+      "setupDetail": "Dos barajas con Jokers para 2 o 3 jugadores, cuatro barajas si son más. Quince cartas para cada uno y una extra para quien empieza.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Khanhoo",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Occidental) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de King combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Juego de contratos en diez manos para cuatro: seis manos para evitar bazas, Corazones, Jotas y Reyes, Damas, las dos últimas bazas y el Rey de Corazones, y luego cuatro manos con triunfo para recuperarlo todo.",
+      "objective": "Ten el total más alto después de diez manos.",
+      "turnFlow": "Cada mano tiene su contrato fijo. En las seis primeras hay que asistir al palo e intentar no ganar lo que se penaliza. En las cuatro últimas, cada jugador elige por turno un palo de triunfo, o Sin triunfo, y todas las bazas suman.",
+      "scoringSummary": "Sin bazas, -20 por baza; Sin Corazones, -20 por carta; Sin Reyes ni Jotas, -30 por cada uno; Sin Damas, -50 por cada una; No las dos últimas bazas, -90 por cada una; Sin Rey de Corazones, -160; Triunfo, +25 por baza.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En King puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores en un ciclo fijo de 10 contratos (6 contratos negativos de evitación + 4 contratos positivos con triunfo).",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. La partida siempre dura diez manos.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Seis para perder, cuatro para ganar",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Central/Este) para 2–6 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Rıfkı / Turkish King (20-Deal Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "El King turco de 20 manos para cuatro: cada jugador declara cinco veces, tres contratos de castigo y dos de triunfo, y el Rey de Corazones es el temido Rıfkı.",
+      "objective": "Termina las 20 manos por encima de cero o, al menos, con el total más alto.",
+      "turnFlow": "El declarante elige un contrato y se juegan 13 bazas. En una mano de castigo debes soltar una carta penalizada en cuanto no puedas asistir al palo, y colarla debajo de otra más alta cuando sea posible. En una mano de triunfo debes fallar si no puedes asistir.",
+      "scoringSummary": "Sin bazas, -50 por baza; Sin Corazones, -30 por carta; Sin Reyes ni Jotas, -60 por cada uno; Sin Damas, -100 por cada una; No las dos últimas bazas, -180 por cada una; Rıfkı, -320; Triunfo, +50 por baza.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Rıfkı / Turkish King (20-Deal Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores individuales en un compendio de 20 manos. Cada jugador elige 3 contratos de penalización y 2 contratos positivos con triunfo durante la partida.",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. Declara primero quien tenga el 2 de Diamantes y después el turno de declarar va rotando.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Tres castigos y dos triunfos para cada uno",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2648,51 +2648,51 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Clásico juego de Bazas (África) para 2–6 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Spa / Spar (West African 5-Trick) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Juego de África occidental a cinco bazas en el que solo cuenta la última, y ganarla con un Seis o un Siete vale más.",
+      "objective": "Llega a 10 puntos ganando la última baza de la mano.",
+      "turnFlow": "Asiste al palo si puedes. No hay triunfo, así que solo puede ganar el palo de salida. Quien gana una baza sale en la siguiente.",
+      "scoringSummary": "Ganar la última baza vale 1 punto; con un 7 vale 2 y con un 6, 3. Si ganas varias bazas seguidas al final con esas cartas, sus puntos se suman.",
       "history": "Variante tradicional de Bazas arraigada en África y adaptada para partidas locales y en línea.",
       "funFact": "En Spa / Spar (West African 5-Trick) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 32 cartas (6–K, sin Ases en el Spa tradicional, o 7–A), 5 cartas repartidas a cada uno de 2–6 jugadores. ¡NO existe ningún palo de triunfo!",
+      "setupDetail": "35 cartas, del 6 en adelante, sin el As de Picas. Cinco para cada uno, de 2 a 6 jugadores.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Cartas secas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Clásico juego de Bazas (Oriente Medio) para 6 jugadores con latin_48, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Kout Bo 6 (Kuwaiti 6-Player 3v3) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "El juego nacional de Kuwait, para seis en dos equipos: puja de cinco a nueve bazas, elige el triunfo y cuidado con los dos Jokers.",
+      "objective": "Llega a 101 puntos con tu equipo de tres.",
+      "turnFlow": "Puja más que el jugador anterior o pasa. Quien gana la subasta elige el triunfo y es el único responsable del contrato. Asiste al palo si puedes; un Joker se puede jugar en cualquier momento.",
+      "scoringSummary": "Una puja cumplida suma las bazas que ganó tu equipo, o 36 por Bawan, las nueve. Una puja fallida da a los rivales el doble de la puja, o 5 si el último jugador se vio obligado a aceptarla.",
       "history": "Variante tradicional de Bazas arraigada en Oriente Medio y adaptada para partidas locales y en línea.",
       "funFact": "En Kout Bo 6 (Kuwaiti 6-Player 3v3) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 48 cartas (¡se retiran los cuatro 2!), 8 cartas repartidas a cada uno de 6 jugadores sentados en dos equipos alternados de 3 (Equipo A: asientos 0-2-4 contra Equipo B: asientos 1-3-5).",
+      "setupDetail": "Baraja de 54 cartas con los dos Jokers, 9 para cada uno de los 6 jugadores. Los compañeros se sientan alternados.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Los Jokers",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Europa Occidental) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Kowah (Javanese Checki Rummy) reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Incluido en Card Games Around the World, de Sid Sackson: un rummy indonesio lleno de suspense, con 8 cartas y varias barajas, en el que declarar «¡Checki!» obliga a los rivales a mostrar cada carta que roban del mazo.",
+      "objective": "Forma dos tríos y una pareja de cartas idénticas, declara «¡Checki!» y hazte con la tercera copia exacta, venga de un robo o de un descarte.",
+      "turnFlow": "Roba 1 carta del mazo o del descarte y descarta 1. Cuando tengas 2 tríos y 1 pareja idéntica en valor y palo, muestra la pareja («¡Checki!»): desde entonces, cada carta que los rivales roben del mazo queda a la vista y puedes reclamarla.",
+      "scoringSummary": "Ganar reclamando la carta que un rival roba del mazo = 1×; reclamando un descarte = 2×; robando tú mismo la tercera carta = 3×.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Kowah (Javanese Checki Rummy) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja doble de 104 cartas (dos barajas de 52 cartas mezcladas), 8 cartas repartidas a cada uno de 2–6 jugadores; voltea 1 carta junto al mazo para abrir la pila de descarte.",
+      "setupDetail": "Cuatro barajas de 52 cartas, para que pueda aparecer una tercera copia de cualquier carta, con 8 para cada jugador. Se voltea una carta junto al mazo.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Checki",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2801,51 +2801,51 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Clásico juego de Bazas (Norteamérica) para 3–8 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Linger Longer para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Ingenioso juego de bazas de Bicycle que funciona al revés que los de descarte: ganar una baza te permite ROBAR una carta del mazo, y gana el ÚLTIMO jugador al que le queden cartas.",
+      "objective": "Aguanta más que los demás ganando bazas para reponer tu mano: si te quedas sin cartas, quedas eliminado.",
+      "turnFlow": "Se reparten a cada uno tantas cartas como jugadores haya, y la última carta del repartidor se muestra para fijar el triunfo. Quien gana una baza roba 1 carta del mazo.",
+      "scoringSummary": "El último jugador con cartas gana la mano y suma un punto por cada carta que le quede.",
       "history": "Variante tradicional de Bazas arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Linger Longer puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas para 3–8 jugadores. Reparte a cada jugador tantas cartas como asientos haya (p. ej., 5 jugadores = 5 cartas cada uno), ¡mostrando boca arriba la última carta del repartidor para fijar el triunfo!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Descarte al revés: gana bazas para seguir vivo; sin cartas, eliminado",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Central/Este) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Carioca (Chilean Multi-Contract Rummy) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "El rummy de contratos chileno: siete manos cada vez más exigentes, de dos tríos a tres escaleras, con los Jokers como comodines.",
+      "objective": "Ten el total más bajo de cartas sobrantes después de siete manos.",
+      "turnFlow": "Roba una carta, baja el contrato completo de la mano cuando lo tengas, añade cartas a las combinaciones de la mesa y descarta una.",
+      "scoringSummary": "Quien cierra no suma nada. Los demás cuentan lo que les queda en la mano: su valor, 10 por figura, 20 por As y 50 por Joker.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Carioca (Chilean Multi-Contract Rummy) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Dos barajas de 54 cartas (108 cartas con 4 comodines), 12 cartas repartidas a cada uno de 2–6 jugadores a lo largo de 10 contratos progresivos de Rummy.",
+      "setupDetail": "Dos barajas con cuatro Jokers para 2 a 4 jugadores. Once cartas para cada uno, doce en la última mano.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Siete contratos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Lora (Balkan & Libyan 32-Card Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Compendio balcánico y libio con 32 cartas: cada repartidor tiene siete contratos, desde Sin bazas hasta el tapete de Lora, y todos los puntos son malos.",
+      "objective": "Ten el total más bajo después de 28 manos.",
+      "turnFlow": "El repartidor elige uno de sus contratos y se asiste al palo, sin triunfo. En Lora, la primera carta fija el valor inicial y cada palo se construye hacia arriba desde ahí, pasando del As al 7.",
+      "scoringSummary": "Sin bazas, 1 por baza; Más bazas resta 1 por cada una; Sin Damas, 2 por cada una; Sin Corazones, 1 por carta, pero resta 8 quien se los lleve todos; Sin Jota de Tréboles, 8; Rey de Corazones, 4, y última baza, 4; Lora resta 8 al ganador y suma 1 por cada carta que les quede a los demás.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Lora (Balkan & Libyan 32-Card Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de Skat de 32 cartas (7–A), 8 cartas repartidas a cada uno de 4 jugadores a lo largo de 24–28 manos rotativas (6–7 contratos por repartidor): ¡gana quien tenga MENOS puntos de penalización!",
+      "setupDetail": "Baraja de 32 cartas (del 7 al As), 8 para cada uno de los 4 jugadores. Todos reparten siete veces.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "El tapete de Lora",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2954,34 +2954,34 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Clásico juego de Descarte y Escalada (Asia Oriental) para 3–10 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Vaciar tu mano primero en Mao (Secret-Rule Shedding) superando o igualando la jugada activa en el centro de la mesa.",
-      "turnFlow": "Juega una carta o combinación válida por turno, o roba/pasa cuando no puedas mejorar la mesa.",
-      "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
+      "summary": "El juego de descarte cuyas reglas nadie explica: desde el principio rigen leyes con frases y castigos, y cada ganador añade otra en secreto.",
+      "objective": "Deshazte de tus cartas, descubre las leyes y sé el primero en ganar cinco manos.",
+      "turnFlow": "Juega una carta del mismo palo o valor que la última, o una Jota para elegir palo, y después di lo que exijan las leyes, o no digas nada. Si no puedes jugar, roba una carta.",
+      "scoringSummary": "El primero en quedarse sin cartas gana la mano y crea una ley nueva. Con cinco victorias se gana la partida.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Asia Oriental y adaptada para partidas locales y en línea.",
       "funFact": "En Mao (Secret-Rule Shedding) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 3–6 jugadores (combina dos barajas para 7–10 jugadores), 7 cartas repartidas a cada uno; voltea 1 carta inicial. El juego sigue las coincidencias de Mau-Mau / Ocho Loco con Jotas comodín.",
+      "setupDetail": "Baraja de 52 cartas, dos si son seis jugadores o más. Siete cartas para cada uno, cinco si juegan más de siete. Se voltea una carta.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Descarte y Escalada",
+        "Las leyes se descubren, no se cuentan",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 4 jugadores con stripped_36, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Marjapussi (Finnish Bidding & Marriages) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Juego finlandés por parejas en torno a los matrimonios: puja por el contrato, intercambia tres cartas con tu compañero y cambia el triunfo en plena mano cantando Rey y Dama.",
+      "objective": "Llega a 500 puntos antes que la otra pareja.",
+      "turnFlow": "Asiste al palo, supera la mejor carta si puedes y, si no puedes asistir, falla o pon un triunfo más alto. Tras ganar una baza en la que saliste tú, puedes cantar un Rey y Dama, pedirle un matrimonio a tu compañero o pedirle la otra mitad de uno.",
+      "scoringSummary": "Ases y Dieces, 10; Reyes, Damas y Jotas, 5; última baza, 20. Matrimonios: Corazones 100, Diamantes 80, Tréboles 60, Picas 40. La pareja que ganó la subasta suma o pierde exactamente su contrato; la otra suma lo que consigue, o pierde el valor de la puja si no gana ninguna baza.",
       "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Marjapussi (Finnish Bidding & Marriages) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 36 cartas (6–A), 9 cartas repartidas a cada uno de 4 jugadores en 2 parejas frente a frente. Subasta en incrementos de 5 puntos (desde 115); ¡el equipo ganador intercambia 4 cartas boca abajo antes de la 1.ª baza!",
+      "setupDetail": "Baraja de 36 cartas (del 6 al As), 9 para cada uno de los 4 jugadores, por parejas. La subasta empieza en 50. El compañero de quien la gana le pasa tres cartas; este puede subir el contrato y le devuelve tres.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Los matrimonios hacen triunfo",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3022,51 +3022,51 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 2 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Mate (Capellen's 1915 Card Chess) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
-      "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
+      "summary": "El duelo de «ajedrez con cartas» para 2 jugadores y con información completa que G. Capellen creó en 1915, recuperado en A Gamut of Games, de Sid Sackson: atrapa a tu rival con una carta a la que no pueda responder NI en palo NI en valor.",
+      "objective": "Supera a tu rival en 4 partidas, intercambiando las manos, dando «¡Mate!»: sal con una carta a la que no pueda responder ni en palo ni en valor.",
+      "turnFlow": "Baraja de 20 cartas (A-10-K-Q-7; orden de palos ♣ > ♠ > ♥ > ♦), 10 para cada uno. Asiste al palo si puedes; si no, responde con el mismo valor. La carta más alta (o el palo más alto si el valor es el mismo) sale en la siguiente. Opcional: «Foreplace», apartar 1 carta antes de empezar para multiplicar la ganancia.",
+      "scoringSummary": "Dar mate vale los puntos de la carta que lo da (A=11, 10=10, K=4, Q=3, 7=7) × el número de jugada (si apartaste una carta, +1 al multiplicador, o ×22 en un Overmate). Si nadie da mate en las 10 jugadas, son tablas.",
+      "history": "Mate («Schach-Kartenspiel») lo inventó Georg Capellen en 1915 y lo rescató para los jugadores modernos Sid Sackson en su clásico libro de 1969 A Gamut of Games: un afilado duelo de bazas para 2 jugadores y 20 cartas, inspirado expresamente en el jaque mate del ajedrez.",
       "funFact": "En Mate (Capellen's 1915 Card Chess) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de Skat de 32 cartas (7–A), 10 cartas repartidas a cada uno de 2 jugadores (12 cartas quedan aparte sin ver): ¡cada baza se juega como un intercambio táctico de ajedrez donde atrapar al rival gana al instante!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Ajedrez con cartas: asiste al palo, protege tu línea del Rey y fuerza el «¡Mate!»",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Juego ágil de descarte donde el primero en vaciar su mano gana.",
-      "objective": "Quedarte sin cartas antes que los demás usando combinaciones o cartas especiales.",
-      "turnFlow": "Iguala el palo o valor, supera la jugada anterior o roba/pasa si no puedes jugar.",
-      "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
+      "summary": "El clásico centroeuropeo de descarte con 32 cartas, antepasado del Ocho Loco: los 7 hacen robar 2, los 8 saltan turno y las Jotas eligen palo.",
+      "objective": "Deshazte de todas tus cartas antes que nadie y di «Mau» cuando te quede una (y «Mau-Mau» si ganas con una Jota).",
+      "turnFlow": "Con una baraja de 32 cartas, juega una del mismo palo o valor; los 7 acumulan penalizaciones de +2, los 8 saltan turno y las Jotas son comodines.",
+      "scoringSummary": "Los demás cuentan lo que aún tienen: Jota 20, As 11, Diez 10, Rey 4, Dama 3 y nada por el resto. Cerrar con una Jota es un Mau-Mau y lo dobla. La partida termina al llegar a 100 y gana el total más bajo.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
-      "setupDetail": "Baraja de 32 cartas (7–A) para 2–4 jugadores (combina barajas adicionales para 5–8 jugadores), 7 cartas repartidas a cada uno; voltea 1 carta inicial.",
+      "setupDetail": "Baraja de 32 cartas (del 7 al As) para 2 a 4 jugadores, con barajas extra para 5 a 8. Cinco cartas para cada uno y una volteada para empezar.",
       "tutorialStepTitles": [
-        "Reparto inicial",
-        "Jugadas legales",
-        "Cartas especiales",
-        "Cierre y puntuación",
-        "Trucos de ritmo"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Las tres cartas de acción clásicas de la baraja de 32 (7, 8 y Jota)",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Clásico juego de Bazas (Asia Meridional) para 4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Mendikot (Dehla Pakad / Ten-Capture) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Emocionante clásico indio de bazas, 2 contra 2 con 52 cartas, donde capturar los cuatro 10 («Mendis») decide la mano, y llevarse los cuatro es un Mendikot.",
+      "objective": "Captura 3 o 4 de los cuatro Dieces («Mendis») de la baraja, o gana 7 bazas o más si los Dieces quedan 2–2.",
+      "turnFlow": "La primera carta que se juegue de otro palo fija el triunfo o, según la regla de la casa, un jugador esconde una carta de triunfo boca abajo antes de empezar. Es obligatorio asistir al palo; protege tus 10.",
+      "scoringSummary": "Con tres Dieces se gana la mano y 1 punto; los cuatro son un Mendikot y valen 2; las 13 bazas valen 3. Con dos Dieces por pareja, deciden las siete bazas.",
       "history": "Variante tradicional de Bazas arraigada en Asia Meridional y adaptada para partidas locales y en línea.",
       "funFact": "En Mendikot (Dehla Pakad / Ten-Capture) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores en 2 parejas frente a frente. El compañero del repartidor fija un triunfo oculto boca abajo («Band Hukum») o deja que el primer descarte fuera de palo defina el triunfo.",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores, en 2 parejas sentadas frente a frente. No hay triunfo hasta que alguien no pueda asistir al palo.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "A la caza de los cuatro Dieces («Mendis») y el triunfo oculto",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3090,17 +3090,17 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Clásico juego de Rummy y Combinaciones (Norteamérica) para 3–9 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Michigan Rummy (Boodle) reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Juego familiar en tres actos: fichas sobre las cartas con premio, una mano de póker por su propio pozo y después series de cartas seguidas hasta que alguien se queda sin cartas.",
+      "objective": "Gana más fichas que nadie con las cartas con premio, el pozo de póker y el bote.",
+      "turnFlow": "El repartidor puede cambiar su mano por la sobrante. Cada uno decide si apuesta dos fichas a su mejor mano de póker. Después se sale con la carta más baja de un palo y quien tenga la siguiente la juega, hasta que la serie se detiene y se sale de otro palo.",
+      "scoringSummary": "El 10, la Jota, la Dama, el Rey y el As de Corazones, el Rey y la Dama de Corazones juntos, y 8-9-10 del mismo palo ganan sus pozos. El primero en quedarse sin cartas se lleva el bote y una ficha por cada carta que les quede a los demás.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Michigan Rummy (Boodle) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 3–9 jugadores más un tablero de 5 botes de fichas (10♠, J♦, Q♣, K♥, A♠). Reparte todas las cartas entre los asientos MÁS una mano adicional «Muerta/Viuda» boca abajo.",
+      "setupDetail": "Baraja de 52 cartas repartida entre 3 a 9 jugadores y una mano sobrante. Al empezar cada mano, todos ponen una ficha en cada uno de los ocho pozos.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Tres juegos con una sola mano",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3787,34 +3787,34 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 2 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Polish Bézique (Capture-to-Meld) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "La variante de Bézique favorita de Sid Sackson, de Card Games Around the World: NO puedes combinar cartas de tu mano; cada Matrimonio, Bézique y Escalera debe formarse solo con cartas CAPTURADAS en bazas.",
+      "objective": "Llega antes que nadie a 2000 puntos ganando las cartas que necesitas para tus combinaciones.",
+      "turnFlow": "Se juega al Bézique con 2 barajas (A-10-K-Q-J-9-8-7) y las bazas ganadas quedan boca arriba. Tras ganar una baza puedes declarar hasta 2 combinaciones con las 2 cartas recién capturadas y otras capturadas antes, incluso cuando se ha agotado el mazo.",
+      "scoringSummary": "Doble Bézique = 500, Escalera Real = 250, 4 Ases = 100, 4 Reyes = 80, 4 Damas = 60, Bézique = 40, Briscas (A/10) = 10.",
       "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Polish Bézique (Capture-to-Meld) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja doble de Skat de 64 cartas (dos mazos 7–A), 8 cartas repartidas a cada uno de 2 jugadores; ¡voltea la 17.ª carta boca arriba debajo del mazo para fijar el triunfo!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "PRIMERO captura, DESPUÉS combina: solo valen las cartas ganadas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Clásico juego de Disposición y Cribbage (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Colocar cartas estratégicamente en secuencias o totales acumulados en Pope Joan / Newmarket (Stops) sin quedar bloqueado.",
-      "turnFlow": "En tu turno añade una carta válida a la disposición de la mesa o al conteo activo, o pasa si estás bloqueado.",
-      "scoringSummary": "Se puntúan secuencias completadas, cierres de mano y penalizaciones por cartas retenidas al final.",
+      "summary": "Juego de salón victoriano con un tablero de ocho fondos: juega series ascendentes de un palo, llévate fondos con los honores del triunfo y ve a por el Papa, el 9 de Diamantes.",
+      "objective": "Reúne más fichas que nadie ganando fondos y quedándote sin cartas el primero.",
+      "turnFlow": "Sal con tu carta más baja de cualquier palo. Quien tenga la siguiente carta del palo debe jugarla, y así hasta que nadie pueda, lo que detiene la serie. Quien jugó la última carta vuelve a salir.",
+      "scoringSummary": "Los fondos son para quien juega el As, el Rey, la Dama o la Jota de triunfo o el 9 de Diamantes. Rey y Dama de la misma mano ganan Matrimonio; Dama y Jota ganan Intriga. El primero en quedarse sin cartas se lleva el fondo Juego y una ficha por cada carta que les quede a los demás.",
       "history": "Variante tradicional de Disposición y Cribbage arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Pope Joan / Newmarket (Stops) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas (¡sin el 8♦!) repartida entre 3–8 jugadores MÁS una mano «Muerta/Topes» boca abajo. Pon fichas de apuesta inicial en los 5 botes del tapete (Papa 9♦, A♥, K♣, Q♦, J♠).",
+      "setupDetail": "Baraja de 52 cartas sin el 8 de Diamantes, repartida entre 3 a 8 jugadores y una mano muerta. La última carta de la mano muerta se voltea y marca el triunfo. El repartidor llena el tablero: 6 en Papa, 2 en Matrimonio, 2 en Intriga y 1 en cada uno de los demás.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Disposición y Cribbage",
+        "Los fondos se acumulan",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3855,19 +3855,19 @@
     },
     "president": {
       "displayName": "Presidente (Culo)",
-      "summary": "Juego ágil de descarte donde el primero en vaciar su mano gana.",
-      "objective": "Quedarte sin cartas antes que los demás usando combinaciones o cartas especiales.",
-      "turnFlow": "Iguala el palo o valor, supera la jugada anterior o roba/pasa si no puedes jugar.",
-      "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
+      "summary": "Juego de escalada con jerarquía: el primero en quedarse sin cartas es el Presidente y en la mano siguiente recibe las mejores cartas del último.",
+      "objective": "Termina primero para ser Presidente y quedarte con las mejores cartas de la Escoria en la mano siguiente.",
+      "turnFlow": "Supera la jugada anterior con el mismo número de cartas de un valor más alto, o pasa.",
+      "scoringSummary": "El primero en salir suma 2, el segundo 1 si hay más jugadores, y con 11 puntos se gana la partida. El orden también decide quién entrega sus mejores cartas a quién en la mano siguiente.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
       "setupDetail": "Baraja de 52 cartas repartida por igual entre 3–12 jugadores. ¡El orden de salida otorga títulos: desde Presidente (1.º) hasta Escoria (último)!",
       "tutorialStepTitles": [
-        "Reparto inicial",
-        "Jugadas legales",
-        "Cartas especiales",
-        "Cierre y puntuación",
-        "Trucos de ritmo"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "El impuesto de cartas",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "pusoy-dos": {
@@ -4025,17 +4025,17 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Rentz (Romanian 8-Contract Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Velada de contratos rumana para tres a seis jugadores: cada uno declara una vez ocho contratos, desde el Rey de Corazones hasta los Totales, el Diez de Tréboles y Rentz.",
+      "objective": "Ten el total más alto cuando todos los jugadores hayan declarado los ocho contratos.",
+      "turnFlow": "El declarante elige un contrato que no haya jugado. Hay que asistir al palo y no hay triunfo. En Rentz, los palos se colocan en la mesa a partir de un valor intermedio, un As te da otro turno y la carta más baja hace perder el turno al siguiente.",
+      "scoringSummary": "Rey de Corazones, -200; Damas, -40 cada una; Diamantes, -30 cada uno; Bazas, -50 cada una; en Totales cuentan las cuatro cosas a la vez; Diez de Tréboles, +200; Whist, +50 por baza; Rentz, +400, +200, +100 y nada para el resto.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Rentz (Romanian 8-Contract Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 32 cartas (8 cartas por jugador a 4 jugadores; escalable de 24 a 48 cartas para 3–6 jugadores) en 8 contratos contrastantes elegidos por cada repartidor.",
+      "setupDetail": "Ocho cartas para cada uno. La baraja se ajusta al número de jugadores: 24 cartas para 3, 32 para 4, 40 para 5 y 48 para 6.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Totales",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4178,17 +4178,17 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Clásico juego de Pesca y Captura (Norteamérica) para 2–4 jugadores con hanafuda_48, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Sakura (Hawaiian Hanafuda) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "Apreciado juego hawaiano de pesca con las 48 cartas de Hanafuda, para 2–4 jugadores, con sus propios Yaku de Sakura y puntos directos por carta.",
+      "objective": "Consigue el total más alto con los puntos de tus cartas capturadas y los premios de 50 puntos por Yaku.",
+      "turnFlow": "Empareja cartas del mismo mes con las de tu mano y las del mazo; se sigue hasta jugar todas las cartas (no se puede parar antes).",
+      "scoringSummary": "Brillantes, 20; animales, 10; cintas, 5. Cada Yaku que completes les quita 50 puntos a cada rival.",
       "history": "Variante tradicional de Pesca y Captura arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Sakura (Hawaiian Hanafuda) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja Hanafuda de 48 cartas para 2–4 jugadores. Reparte 7 cartas cada uno (a 3 jugadores) u 8 (a 2) + 6 cartas boca arriba sobre la mesa.",
+      "setupDetail": "Baraja Hanafuda de 48 cartas para 2 a 4 jugadores: 8 para cada uno si son dos, 7 si son tres y 5 si son cuatro, con algunas cartas boca arriba en la mesa.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Puntos directos por carta y Yaku que restan 50 puntos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4212,34 +4212,34 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Clásico juego de Descarte y Escalada (Europa Central/Este) para 2–8 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Vaciar tu mano primero en Sampen (Asian Duplicate-Match Shedder) superando o igualando la jugada activa en el centro de la mesa.",
-      "turnFlow": "Juega una carta o combinación válida por turno, o roba/pasa cuando no puedas mejorar la mesa.",
-      "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
+      "summary": "Incluido en Card Games Around the World, de Sid Sackson: un ligero juego de descarte chino-javanés con dos barajas para 2–8 jugadores, en el que tener la copia EXACTA de la carta volteada te permite soltarla y elegir el siguiente objetivo.",
+      "objective": "Sé el primero en quedarte sin cartas detectando copias exactas, en valor y palo.",
+      "turnFlow": "Se voltea 1 carta del mazo de dos barajas; quien tenga su gemela EXACTA (mismo valor y mismo palo) la descarta y elige CUALQUIER carta de su mano como siguiente objetivo (si nadie la tiene, se voltea otra carta del mazo).",
+      "scoringSummary": "El primero en descartar su última carta gana la mano de inmediato.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Sampen (Asian Duplicate-Match Shedder) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja doble de 104 cartas (¡dos barajas idénticas de 52 cartas mezcladas!), repartida por igual (u 8 cartas cada uno + mazo) entre 2–8 jugadores: ¡cada carta del juego tiene una gemela exacta!",
+      "setupDetail": "Dos barajas de 52 cartas mezcladas, para que cada carta tenga su gemela. Siete cartas para cada uno; cuatro barajas en las mesas más grandes.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Descarte y Escalada",
+        "Encuentra la gemela EXACTA (mismo valor Y mismo palo) para descartarte rápido",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Clásico juego de Disposición y Cribbage (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Colocar cartas estratégicamente en secuencias o totales acumulados en Satte Pe Satta (Indian Seven on Seven) sin quedar bloqueado.",
-      "turnFlow": "En tu turno añade una carta válida a la disposición de la mesa o al conteo activo, o pasa si estás bloqueado.",
-      "scoringSummary": "Se puntúan secuencias completadas, cierres de mano y penalizaciones por cartas retenidas al final.",
+      "summary": "El clásico familiar que gusta en toda la India, para 3–8 jugadores y 52 cartas: se abre siempre con el 7 de Corazones (7♥) y se encadena hacia arriba hasta el K y hacia abajo hasta el A.",
+      "objective": "Quédate sin cartas antes que nadie, reteniendo con astucia las cartas intermedias para obligar a tus rivales a pasar.",
+      "turnFlow": "Quien tiene el 7♥ abre en el turno 1; coloca otros 7 o amplía cualquier palo abierto en ±1 valor (8→K hacia arriba, 6→A hacia abajo), o pasa si no puedes jugar.",
+      "scoringSummary": "El primero en quedarse sin cartas no suma nada y los demás cuentan las que les quedan. La partida termina al llegar a 50 y gana el total más bajo.",
       "history": "Variante tradicional de Disposición y Cribbage arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Satte Pe Satta (Indian Seven on Seven) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas repartida por completo alrededor de la mesa entre 3–8 jugadores. ¡Quien tenga el 7 de Corazones («Badam Satti») SIEMPRE abre el 1.er turno!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Disposición y Cribbage",
+        "El 7♥ abre la mesa y bloqueo de las cartas extremas de tus rivales",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4263,17 +4263,17 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Clásico juego de Bazas (Europa Central/Este) para 4 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Schafkopf para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "El gran juego de bazas de Baviera, con 32 cartas de palos alemanes y compañero secreto, donde los 4 Obers y los 4 Unters son siempre triunfo.",
+      "objective": "Llama a un As para encontrar a tu compañero secreto (o declara Solo) y consigue 61 o más de los 120 puntos.",
+      "turnFlow": "Son triunfo las 4 Damas (Obers), las 4 Jotas (Unters) y los Corazones.",
+      "scoringSummary": "Damas 3, Jotas 2, Reyes 4, Dieces 10, Ases 11: se gana con 61 de 120. Una partida con As llamado vale 1 ficha, y un Solo o un Wenz, 5 de cada rival; se suma 1 más por Schneider, 1 por Schwarz y 1 por cada triunfo alto de una serie ininterrumpida desde el más alto.",
       "history": "Variante tradicional de Bazas arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Schafkopf puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 32 cartas (palos alemanes o franceses), 8 cartas repartidas a cada uno de 4 jugadores.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "14 triunfos fijos (Obers, Unters y Corazones)",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4314,19 +4314,19 @@
     },
     "scopa": {
       "displayName": "Escoba italiana (Scopa)",
-      "summary": "Juego tradicional de captura sobre el tapete emparejando cartas de mesa.",
-      "objective": "Capturar las cartas y combinaciones más valiosas del centro de la mesa.",
-      "turnFlow": "Juega una carta de tu mano para capturar coincidencias en la mesa o déjala en el tapete.",
-      "scoringSummary": "Se puntúan las cartas especiales capturadas, mayorías y barridas de mesa.",
+      "summary": "Clásico italiano de captura por sumas con baraja latina de 40 cartas, famoso por sus escobas y el Settebello.",
+      "objective": "Captura cartas del mismo valor o cartas de la mesa que sumen el de la tuya, y consigue escobas (Scopa) y los puntos de cada categoría.",
+      "turnFlow": "Juega 1 carta de tu mano para capturar otra del mismo valor o varias que lo sumen; si limpias la mesa, haces Scopa.",
+      "scoringSummary": "Un punto por cada una de estas categorías: más cartas, más Oros, el 7 de Oros y la mejor Primiera; y uno más por cada Scopa.",
       "history": "Una de las tradiciones de cartas más antiguas de Europa, Asia y Medio Oriente.",
       "funFact": "Evita dejar combinaciones fáciles en el tapete que permitan al rival hacer barrida.",
       "setupDetail": "Baraja latina de 40 cartas (Oros, Copas, Espadas, Bastos) para 2–4 jugadores. Reparte 3 cartas a cada uno y 4 cartas boca arriba en la mesa.",
       "tutorialStepTitles": [
-        "Preparación de mesa",
-        "Emparejar y capturar",
-        "Barridas y bonos",
-        "Cierre de mano",
-        "Táctica de mesa"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Prioridad de la carta igual, sumas y Scopas",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "scopa-d-assi": {
@@ -4348,17 +4348,17 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Clásico juego de Pesca y Captura (Mediterráneo) para 4 jugadores con latin_40, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Scopone formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "Variante estratégica italiana para 4 jugadores, 2 contra 2, con baraja latina de 40 cartas: se reparte todo desde el principio y no hay suerte en el robo.",
+      "objective": "Supera a la pareja rival en escobas, más cartas, más Oros, Settebello y Primiera.",
+      "turnFlow": "Se reparten nueve cartas a cada uno de una vez, hay cuatro en la mesa y no queda nada que robar, así que puedes llevar la cuenta de todas las cartas.",
+      "scoringSummary": "Un punto por cada una de estas categorías: más cartas, más Oros, el 7 de Oros y la mejor Primiera; y uno más por cada Scopa.",
       "history": "Variante tradicional de Pesca y Captura arraigada en Mediterráneo y adaptada para partidas locales y en línea.",
       "funFact": "En Scopone puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja latina de 40 cartas repartida DE UNA SOLA VEZ: 10 cartas a cada uno de 4 jugadores en 2 parejas frente a frente (¡cero cartas iniciales en la mesa en Scopone Scientifico!).",
+      "setupDetail": "Baraja latina de 40 cartas: nueve para cada uno de los 4 jugadores, por parejas, y cuatro en la mesa. Con la regla de la casa Scopone Scientifico se reparten las diez y la mesa empieza vacía.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Contar cartas en pareja con toda la baraja repartida",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4399,34 +4399,34 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Clásico juego de Póker y Apuestas (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Construir la combinación más fuerte o presionar con fichas virtuales en Seka (3-Card Vying) para llevarte el pozo.",
-      "turnFlow": "Apuesta, iguala, sube o retírate en cada ronda de apuestas hasta revelar manos en el showdown.",
-      "scoringSummary": "El ganador de la mano o último jugador activo se lleva el pozo principal y los pozos paralelos.",
+      "summary": "Electrizante clásico de apuestas a 3 cartas de Asia central y Europa del Este, con 36 naipes, subidas a oscuras, empates que van a Svara y tres Ases que valen 33 puntos.",
+      "objective": "Ten el total más alto en un mismo palo (o tres cartas iguales) y llévate el pozo de fichas.",
+      "turnFlow": "Pon el ante y sube la apuesta por turnos, a oscuras o habiendo visto tus cartas, hasta el showdown (los empates llevan a una Svara).",
+      "scoringSummary": "As, 11; figuras y Dieces, 10; el resto, su valor; se suman las cartas de un mismo palo. Dos Ases valen 22 y tres Ases, 33. Las manos empatadas van a una Svara, en la que pueden entrar pagando los jugadores que se habían retirado.",
       "history": "Variante tradicional de Póker y Apuestas arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Seka (3-Card Vying) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja reducida de 36 cartas (6–A) para 2–10 jugadores. Pon las apuestas iniciales y recibe 3 cartas privadas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Póker y Apuestas",
+        "Totales en un mismo palo y empates con Svara",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 3 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de 3-5-8 (Sergeant Major) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Popular juego británico de bazas para 3 jugadores y 52 cartas, con cuotas que rotan (repartidor 8, jugador siguiente 5, tercero 3) e impuesto de cartas en la mano siguiente.",
+      "objective": "Gana más bazas que tu cuota de 8, 5 o 3. Doce bazas en una sola mano ganan la partida en el acto.",
+      "turnFlow": "El repartidor elige el triunfo y cambia 4 cartas con el pozo; en la mano siguiente, quienes superaron su cuota les quitan sus mejores cartas a quienes no llegaron.",
+      "scoringSummary": "Puntos = bazas ganadas menos la cuota de tu puesto (+1 por cada baza de más, -1 por cada baza de menos).",
       "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En 3-5-8 (Sergeant Major) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 52 cartas, 16 cartas repartidas a cada uno de 3 jugadores dejando un pozo de 4 cartas boca abajo. ¡Objetivo del repartidor = 8 bazas, izquierda = 5 bazas, derecha = 3 bazas!",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Cuotas rotativas (8 / 5 / 3) e impuesto de cartas en la mano siguiente",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -4484,19 +4484,19 @@
     },
     "sevens": {
       "displayName": "Sietes (Fan Tan)",
-      "summary": "Juego ágil de descarte donde el primero en vaciar su mano gana.",
-      "objective": "Quedarte sin cartas antes que los demás usando combinaciones o cartas especiales.",
-      "turnFlow": "Iguala el palo o valor, supera la jugada anterior o roba/pasa si no puedes jugar.",
-      "scoringSummary": "El ganador de la mano suma puntos por las cartas restantes en manos rivales.",
+      "summary": "Juego de descarte al estilo del dominó en el que cada palo se construye hacia arriba y hacia abajo desde los 7.",
+      "objective": "Quédate sin cartas antes que nadie colocando las contiguas a la serie de cada palo en la mesa.",
+      "turnFlow": "Juega un 7 para abrir un palo o amplía un palo abierto en ±1; si no puedes, pasa.",
+      "scoringSummary": "Los demás suman un punto de penalización por cada carta que les quede. La partida termina al llegar a 50 y gana el total más bajo.",
       "history": "Clásico veloz y social perfecto para partidas dinámicas en grupo.",
       "funFact": "Guardar cartas de control o comodines para el tramo final evita quedarte bloqueado.",
       "setupDetail": "Baraja de 52 cartas repartida por completo entre 3–8 jugadores. ¡Quien tenga el 7 de Diamantes (o cualquier 7) abre el tablero central!",
       "tutorialStepTitles": [
-        "Reparto inicial",
-        "Jugadas legales",
-        "Cartas especiales",
-        "Cierre y puntuación",
-        "Trucos de ritmo"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Bloquear las filas de cada palo",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "shasta-sam": {
@@ -4518,19 +4518,19 @@
     },
     "sheepshead": {
       "displayName": "Schafkopf (Sheepshead)",
-      "summary": "Juego clásico de bazas con triunfo estratégico y lectura de cartas.",
-      "objective": "Ganar bazas clave y cumplir tu contrato antes que tus rivales.",
-      "turnFlow": "Por turnos, sigue el palo de salida o corta con triunfo cuando no tengas.",
-      "scoringSummary": "Se suman los puntos de bazas ganadas y bonos de contrato al cierre de cada mano.",
+      "summary": "La leyenda de Wisconsin y el Medio Oeste: juego de bazas para 5 con 32 cartas, un Blind de 2, la Jota de Diamantes como compañera y Q/J/♦ siempre triunfo.",
+      "objective": "Recoge el Blind de 2 cartas, entierra 2 cartas con puntos, forma equipo en secreto con la Jota de Diamantes (o el As llamado) y captura 61 o más de los 120 puntos.",
+      "turnFlow": "Hay 14 triunfos fijos: las 4 Damas > las 4 Jotas > todos los Diamantes.",
+      "scoringSummary": "El bando del declarante necesita 61 de los 120 puntos. Cada uno de los demás paga o cobra 1, 2 con Schneider (91) y 3 si se ganan todas las bazas; el declarante gana o pierde el doble que su compañero. Si nadie recoge el Blind, gana la mano quien tenga menos puntos.",
       "history": "Clásico tradicional de bazas muy popular en mesas familiares y clubes.",
       "funFact": "Contar los triunfos jugados te permite controlar el final de cada mano.",
       "setupDetail": "Baraja de 32 cartas (7–A) para 5 jugadores (¡la mejor modalidad!). Reparte 6 cartas a cada uno más un Blind de 2 cartas boca abajo en el centro.",
       "tutorialStepTitles": [
-        "Baraja y preparación",
-        "Puja y triunfo",
-        "Seguir palo y cortar",
-        "Puntuación de la mano",
-        "Estrategia clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "14 triunfos fijos (Q > J > ♦) y compañero secreto",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "shelem-persian": {
@@ -4960,34 +4960,34 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Clásico juego de Descarte y Escalada (Europa Occidental) para 2–10 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Vaciar tu mano primero en Switch (Last Card) superando o igualando la jugada activa en el centro de la mesa.",
-      "turnFlow": "Juega una carta o combinación válida por turno, o roba/pasa cuando no puedas mejorar la mesa.",
-      "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
+      "summary": "El juego de los pubs británicos: iguala el palo o el valor, cambia de palo con un As y no olvides nunca decir «última carta».",
+      "objective": "Sé el primero en ganar cinco manos.",
+      "turnFlow": "Juega una carta del mismo palo o valor, o un As sobre cualquier carta para elegir palo. Si no puedes jugar, roba una carta.",
+      "scoringSummary": "El primer jugador que se queda sin cartas gana la mano.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Switch (Last Card) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 7 cartas repartidas a cada uno de 2–10 jugadores; voltea 1 carta para iniciar la pila de descarte.",
+      "setupDetail": "Baraja de 52 cartas, 7 para cada jugador, y una segunda baraja en mesas grandes. Se voltea una carta para empezar.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Descarte y Escalada",
+        "Las cartas especiales",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Clásico juego de Descarte y Escalada (Norteamérica) para 3–8 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Vaciar tu mano primero en Swoop (Multi-Deck Equal-or-Lower Shedder) superando o igualando la jugada activa en el centro de la mesa.",
-      "turnFlow": "Juega una carta o combinación válida por turno, o roba/pasa cuando no puedas mejorar la mesa.",
-      "scoringSummary": "Quien se queda sin cartas gana la ronda; las cartas sobrantes de los rivales otorgan puntos o penalizaciones.",
+      "summary": "Pariente norteamericano de Palace en el que siempre puedes jugar, pero si juegas una carta más alta te llevas la pila.",
+      "objective": "Deshazte de tu mano, de tus cuatro cartas descubiertas y de tus cuatro cartas misteriosas. Cuando alguien llega a 500 puntos, gana el total más bajo.",
+      "turnFlow": "Juega una o más cartas del mismo valor. Si es igual o más bajo que el de la carta superior de la pila, no pasa nada; si es más alto, te llevas toda la pila. Un Diez, un Joker o cuatro cartas iguales encima limpian la pila y te dan otro turno.",
+      "scoringSummary": "Quien se queda sin cartas no suma nada. Los demás cuentan las suyas: su valor, 10 por figura, 1 por As y 50 por cada Diez y cada Joker.",
       "history": "Variante tradicional de Descarte y Escalada arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Swoop (Multi-Deck Equal-or-Lower Shedder) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Varias barajas de 54 cartas (2 barajas para 3–5 jugadores, 3 para 6–8). ¡Cada jugador recibe 4 cartas Misterio boca abajo, 4 cartas boca arriba encima y 11 cartas en mano! Ases = 1 (¡BAJOS!), Reyes = 13 (¡ALTOS!).",
+      "setupDetail": "Barajas de 54 cartas: dos para 3 o 4 jugadores y una más por cada dos jugadores adicionales. Cada uno recibe cuatro cartas misteriosas boca abajo, cuatro descubiertas encima de ellas y 11 en la mano. Los Ases son las más bajas y los Reyes las más altas.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Descarte y Escalada",
+        "Cartas misteriosas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5028,17 +5028,17 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Clásico juego de Bazas (Asia Meridional) para 3 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de 3-2-5 (Teen Do Paanch) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Emblemático juego de bazas de la India y Nepal para 3 jugadores y 30 cartas, con cuotas rotativas de 5/3/2 bazas, triunfo elegido con 5 cartas y robo de cartas en la mano siguiente.",
+      "objective": "Supera tu cuota rotativa de las 10 bazas (5 si eliges el triunfo, 3 si eres el segundo, 2 si repartes) y quítales cartas fuertes en la mano siguiente a los rivales que no llegaron.",
+      "turnFlow": "Quien elige el triunfo lo nombra tras ver 5 cartas; es obligatorio asistir al palo durante las 10 bazas.",
+      "scoringSummary": "Cada baza por encima o por debajo de tu cuota es un punto más o menos. En la mano siguiente puedes tomar de los jugadores que se quedaron cortos tantas cartas como bazas de más hiciste.",
       "history": "Variante tradicional de Bazas arraigada en Asia Meridional y adaptada para partidas locales y en línea.",
       "funFact": "En 3-2-5 (Teen Do Paanch) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
       "setupDetail": "Baraja de 30 cartas (8–A en los 4 palos más 7♠ y 7♥), ¡10 cartas repartidas a cada uno de 3 jugadores! Las cuotas rotan en sentido horario cada mano: quien canta triunfo necesita 5 bazas, el segundo 3 y el repartidor 2.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Cuotas y deudas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5062,17 +5062,17 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Clásico juego de Compendio y Contratos (Europa Central/Este) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Superar todos los contratos rotativos de Telefunken (Ecuadorian 7-Contract Compendium) combinando bazas, evasión y secuencias en una sola partida.",
-      "turnFlow": "En cada mano el repartidor elige o avanza al siguiente contrato disponible y todos juegan con sus reglas específicas.",
-      "scoringSummary": "Cada contrato suma positivos o negativos según su objetivo; gana el mejor acumulado tras completar el ciclo.",
+      "summary": "Rummy de contratos ecuatoriano en siete manos, con una bolsa de siete fichas de compra para toda la partida.",
+      "objective": "Ten el total más bajo después de siete manos.",
+      "turnFlow": "Roba una carta, baja el contrato cuando lo tengas, añade cartas a otras combinaciones y descarta una. Fuera de tu turno puedes comprar el descarte, lo que cuesta una ficha y una carta extra.",
+      "scoringSummary": "El primero en cerrar no suma nada; los demás cuentan las cartas que les quedan en la mano.",
       "history": "Variante tradicional de Compendio y Contratos arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Telefunken (Ecuadorian 7-Contract Compendium) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Dos barajas de 54 cartas (108 cartas con comodines), 9 cartas repartidas a cada uno (11 en la mano 7) para 2–6 jugadores en 7 contratos ecuatorianos fijos: ¡cada jugador recibe exactamente 7 fichas de «Compra» para toda la partida!",
+      "setupDetail": "Dos barajas con cuatro Jokers para 2 a 4 jugadores, once cartas para cada uno.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Compendio y Contratos",
+        "Siete contratos, siete fichas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5096,19 +5096,19 @@
     },
     "thirty-one": {
       "displayName": "Treinta y uno (31)",
-      "summary": "Clásico atemporal con reglas claras y ritmo envolvente para cualquier mesa.",
-      "objective": "Superar a tus rivales dominando el ritmo, la memoria y las decisiones clave.",
-      "turnFlow": "En tu turno realiza la jugada o acción indicada y adapta tu táctica a la mesa.",
-      "scoringSummary": "Los puntos y victorias se registran automáticamente al finalizar cada mano.",
+      "summary": "Juego rápido de robar y descartar con 3 cartas en busca de 31 en un solo palo (o 30,5 con tres cartas iguales), con vidas.",
+      "objective": "Evita tener el total más bajo cuando termine la mano y protege tus 3 vidas.",
+      "turnFlow": "Roba 1 y descarta 1, o golpea para dar a los demás un último turno.",
+      "scoringSummary": "Tu mano vale lo que sume su mejor palo (As 11, figuras 10), y tres cartas iguales valen 30,5. La mano más baja pierde una vida; si es la de quien golpeó, pierde dos; y un 31 les cuesta una a todos los demás. Quien se queda sin vidas tiene una última oportunidad.",
       "history": "Favorito clásico jugado durante generaciones en todo el mundo.",
       "funFact": "Mantén la atención en el ritmo de la mesa para aprovechar cada oportunidad.",
       "setupDetail": "Baraja de 52 cartas, 3 cartas repartidas a cada uno de 2–9 jugadores, cada uno empezando con 3 fichas de vida; voltea 1 carta de descarte.",
       "tutorialStepTitles": [
-        "Preparación",
-        "Turno y acciones",
-        "Regla especial",
-        "Puntuación",
-        "Consejos clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "31 en un solo palo (Blitz) y 30,5 con tres iguales",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "three-card-brag": {
@@ -5147,17 +5147,17 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Clásico juego de Bazas (Asia Meridional) para 4 jugadores con stripped_24, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Thunee (Durban 24-Card Trick-Taking) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "El juego de Durban por parejas con 24 cartas: mandan las Jotas y los Nueves, la otra pareja puja por el derecho a elegir el triunfo y un Thunee promete todas las bazas.",
+      "objective": "Gana 12 bolas con tu pareja antes que los rivales.",
+      "turnFlow": "Puja puntos para quedarte con el triunfo, que se elige con las cuatro primeras cartas. Después se reparten las dos últimas. Asiste al palo; si no puedes, no puedes jugar un triunfo más bajo que otro ya jugado, salvo que no te quede otra cosa.",
+      "scoringSummary": "Jota, 30; 9, 20; As, 11; 10, 10; Rey, 3; Dama, 2; última baza, 10. La pareja que no eligió el triunfo necesita 105, contando sus Jodhis y la puja. Una mano vale 1 bola, o 2 si se gana contra una puja; un Thunee, 4; un Doble o un Khanak fallido cuesta 4.",
       "history": "Variante tradicional de Bazas arraigada en Asia Meridional y adaptada para partidas locales y en línea.",
       "funFact": "En Thunee (Durban 24-Card Trick-Taking) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 24 cartas (9, 10, J, Q, K, A), primero se reparten 4 cartas a cada uno de 4 jugadores (2 contra 2). Puja en incrementos de 10 (hasta 100+) para elegir triunfo y luego todos reciben sus 2 cartas finales (6 bazas en total).",
+      "setupDetail": "Baraja de 24 cartas (del 9 al As) para 4 jugadores por parejas: cuatro cartas para cada uno, elección del triunfo y luego dos más.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Thunee",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5215,34 +5215,34 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Clásico juego de Rummy y Combinaciones (Norteamérica) para 2–5 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Agrupar tu mano en tríos y escaleras válidas en Tonk reduciendo tus puntos muertos al mínimo.",
-      "turnFlow": "Roba una carta del mazo o del descarte, baja combinaciones válidas cuando corresponda y descarta una carta.",
-      "scoringSummary": "Al cerrar la mano, las cartas sin combinar de los rivales suman puntos para el ganador o penalizaciones.",
+      "summary": "Rummy rápido de cinco cartas con apuestas: cierra, bájate con la mano más baja o recibe un Tonk de salida.",
+      "objective": "Gana la apuesta de cada rival quedándote sin cartas o teniendo la mano más baja cuando alguien se baja.",
+      "turnFlow": "Al empezar tu turno puedes bajarte y terminar la mano. Si no, roba, baja combinaciones de tres cartas o más, añade cartas a las de la mesa y descarta una.",
+      "scoringSummary": "El ganador recibe 1 apuesta de cada rival, o 2 por un Tonk. Si te bajas y no eres el único con la mano más baja, le pagas al ganador una segunda apuesta.",
       "history": "Variante tradicional de Rummy y Combinaciones arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Tonk puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, solo 5 cartas repartidas a cada uno de 2–5 jugadores; voltea 1 carta de descarte.",
+      "setupDetail": "Baraja de 52 cartas, 5 para cada uno de los 2 a 5 jugadores, o 7 según la regla de la casa. Las figuras valen 10 y los Ases, 1.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Rummy y Combinaciones",
+        "Tonk",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Clásico juego de Pesca y Captura (Asia Oriental) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Totit (Javanese Identical-Pair Fishing) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "Juego javanés de pesca en el que solo puntúan las parejas de cartas realmente idénticas.",
+      "objective": "Reúne el mayor número de parejas idénticas. Cuando todos han repartido una vez, gana el mejor total.",
+      "turnFlow": "Juega una carta y toma de la mesa una del mismo valor, o deja allí la tuya. En tu primer turno solo puedes tomar la carta idéntica, en valor y palo.",
+      "scoringSummary": "Un punto por cada dos cartas idénticas entre las que hayas ganado.",
       "history": "Variante tradicional de Pesca y Captura arraigada en Asia Oriental y adaptada para partidas locales y en línea.",
       "funFact": "En Totit (Javanese Identical-Pair Fishing) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja doble de 104 cartas (¡dos barajas idénticas de 52 cartas!) para 2–6 jugadores: ¡reparte 7 cartas a cada asiento y despliega 18 cartas boca arriba en el centro de la mesa!",
+      "setupDetail": "Dos barajas reducidas a 60 cartas: del As al 9 en tres palos y la Jota, la Dama y el Rey de Picas. Dieciocho cartas en la mesa y 7 para cada uno, u 11 si son dos jugadores.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "As, Jota, Dama y Rey cuentan como un mismo valor",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5266,17 +5266,17 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Clásico juego de Memoria y Cuadrícula (Norteamérica) para 2–6 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Memorizar tu cuadrícula oculta en Trash / Garbage (10-Card Flip Race) y reemplazar cartas altas por cartas bajas o parejas.",
-      "turnFlow": "Roba del mazo o descarte, intercambia una carta de tu cuadrícula o descarta usando su poder especial.",
-      "scoringSummary": "Cuando termina la ronda se revelan todas las cuadrículas y gana la puntuación total más baja.",
+      "summary": "Carrera familiar rápida para ordenar del As al Diez: roba, coloca, voltea la carta siguiente y sigue con una fila más corta cada vez que termines.",
+      "objective": "Completa tu fila del As al Diez. Cada vez que lo logres, tu fila siguiente tendrá una carta menos, y el primero en completar una fila de una sola carta gana la partida.",
+      "turnFlow": "Roba una carta y ponla en su lugar de la fila. Toma la que había allí y coloca también esa, hasta que voltees una que no puedas usar, que se descarta.",
+      "scoringSummary": "No se cuentan puntos: completar una fila le quita un lugar a la siguiente. Cuando alguien completa la primera fila, todos los demás tienen un último turno.",
       "history": "Variante tradicional de Memoria y Cuadrícula arraigada en Norteamérica y adaptada para partidas locales y en línea.",
       "funFact": "En Trash / Garbage (10-Card Flip Race) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas para 2–4 jugadores (combina dos barajas para 5–6 jugadores). Reparte una cuadrícula de 10 cartas en dos filas de 5 a cada jugador, con 2 cartas iniciales boca arriba y el resto boca abajo.",
+      "setupDetail": "Baraja de 52 cartas para 2, y una más por cada dos jugadores adicionales. Diez cartas boca abajo para cada uno, en dos filas de cinco.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Memoria y Cuadrícula",
+        "Las Jotas son comodines",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5300,19 +5300,19 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Juego clásico de bazas con triunfo estratégico y lectura de cartas.",
-      "objective": "Ganar bazas clave y cumplir tu contrato antes que tus rivales.",
-      "turnFlow": "Por turnos, sigue el palo de salida o corta con triunfo cuando no tengas.",
-      "scoringSummary": "Se suman los puntos de bazas ganadas y bonos de contrato al cierre de cada mano.",
+      "summary": "Favorito del Levante y del Golfo: cuatro reinos de cinco manos en los que el rey juega una vez cada contrato: Rey de Corazones, Diamantes, Damas, Bazas y Trix.",
+      "objective": "Ten el total más alto después de 20 manos.",
+      "turnFlow": "El rey del reino elige uno de los contratos que le quedan. Quien tenga el Rey de Corazones o alguna Dama puede mostrar esas cartas antes de la primera salida. Hay que asistir al palo y no hay triunfo. En Trix, las cartas se colocan por palos a partir de las Jotas.",
+      "scoringSummary": "Rey de Corazones, -75; Diamantes, -10 cada uno; Damas, -25 cada una; Bazas, -15 por baza; Trix, +200, +150, +100 y +50 según el orden en que terminan los jugadores.",
       "history": "Clásico tradicional de bazas muy popular en mesas familiares y clubes.",
       "funFact": "Contar los triunfos jugados te permite controlar el final de cada mano.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores en cuatro «Reinos» de 5 manos (20 manos en total).",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. El primer reino es de quien tenga el 7 de Corazones, y cada rey lo es durante cinco manos.",
       "tutorialStepTitles": [
-        "Baraja y preparación",
-        "Puja y triunfo",
-        "Seguir palo y cortar",
-        "Puntuación de la mano",
-        "Estrategia clave"
+        "Baraja y reparto",
+        "Estructura del turno",
+        "Las cartas mostradas cuentan doble",
+        "Puntuación y cierre",
+        "Consejos tácticos"
       ]
     },
     "truco": {
@@ -5436,17 +5436,17 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Clásico juego de Bazas (Europa Central/Este) para 3 jugadores con stripped_32, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Ulti (Hungarian Point-Trick) para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "El gran juego húngaro para tres: toma el talón, puja contratos cada vez más altos, de Simple a Durchmars, y gana la última baza con el Siete de triunfo.",
+      "objective": "Gana fichas cumpliendo tus contratos y haciendo fallar los de los demás.",
+      "turnFlow": "Recoge las dos cartas del talón, aparta dos y puja. El siguiente jugador solo puede tomar el talón si puja más alto. Después asiste al palo, supera la mejor carta si puedes y, si no puedes asistir, falla o pon un triunfo más alto.",
+      "scoringSummary": "Los Ases, los Dieces y la última baza valen 10 cada uno, 90 en total; un Rey y Dama, 20, o 40 si son de triunfo. Las pujas valen desde 1 por Simple hasta 4 por 40-100, 5 por Betli y 6 por Durchmars, y el doble en Corazones. Cada rival paga o cobra.",
       "history": "Variante tradicional de Bazas arraigada en Europa Central/Este y adaptada para partidas locales y en línea.",
       "funFact": "En Ulti (Hungarian Point-Trick) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja alemana/francesa de 32 cartas (7–A) para 3 jugadores. El repartidor da 12 cartas al mano y 10 a cada uno de los otros dos; el mano descarta 2 boca abajo para iniciar la subasta del talón.",
+      "setupDetail": "Baraja de 32 cartas para 3 jugadores: 10 para cada uno y dos más para el primero en pujar, que empieza apartando dos.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Ulti",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5538,17 +5538,17 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Clásico juego de Bazas (Europa Occidental) para 4 jugadores con french_52, con reglas tradicionales de mesa.",
-      "objective": "Ganar o evitar bazas según el contrato de Solo Whist para superar a los rivales al final de la partida.",
-      "turnFlow": "El líder abre con un palo y los demás siguen el palo si pueden; el triunfo o la carta más alta gana la baza.",
-      "scoringSummary": "Los puntos se suman por bazas ganadas, cartas con valor o cumplimiento exacto de la puja.",
+      "summary": "Whist con subasta para cuatro jugadores individuales: busca pareja, juega solo, promete no ganar nada o anuncia abundancia.",
+      "objective": "Gana más fichas de las que pierdes cumpliendo tus pujas.",
+      "turnFlow": "Se puja por turnos: Pareja (propuesta y aceptación), Solo, Misère, Abundancia, Abundancia en triunfo, Misère abierta, Abundancia declarada. Asiste al palo si puedes.",
+      "scoringSummary": "Por rival: Pareja (propuesta y aceptación), 5; Solo, 10; Misère, 20; Abundancia, 30; Misère abierta, 40; Abundancia declarada, 60. Cada baza de más o de menos añade 1 en Pareja y 2 en las demás.",
       "history": "Variante tradicional de Bazas arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Solo Whist puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores; la 13.ª carta del repartidor se voltea como triunfo inicial. Los jugadores subastan en sentido horario por un contrato de una sola mano.",
+      "setupDetail": "Baraja de 52 cartas, 13 para cada uno de los 4 jugadores. La última carta se voltea y marca el triunfo.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Bazas",
+        "Las siete pujas",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -5623,17 +5623,17 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Clásico juego de Pesca y Captura (Europa Occidental) para 2–6 jugadores con french_54_jokers, con reglas tradicionales de mesa.",
-      "objective": "Capturar cartas de la mesa en Zwickern (North German Joker Fishing) formando parejas o sumas exactas para acumular la mayor puntuación.",
-      "turnFlow": "Juega una carta de tu mano para capturar cartas compatibles de la mesa o déjala expuesta en el centro.",
-      "scoringSummary": "Se puntúan las cartas capturadas, mayorías de palo/cartas, combinaciones especiales y barridas de mesa.",
+      "summary": "Juego de pesca del norte de Alemania con Jokers que valen 15, 20 y 25, cartas con valor alto o bajo y montones que se construyen hacia arriba o hacia abajo.",
+      "objective": "Llega antes que nadie a 50 puntos capturando cartas que puntúan y limpiando la mesa.",
+      "turnFlow": "Toma cartas que sumen un valor de la tuya, construye un montón hacia arriba o hacia abajo hasta un valor que tengas en la mano, o deja tu carta en la mesa. Limpiar la mesa es un Zwick.",
+      "scoringSummary": "Zwick, 1; más cartas, 3; 10 de Diamantes, 3; 10 de Picas, 2 de Picas y cada As, 1. Los Jokers valen 5, 6 y 7 puntos; si se juega con seis Jokers, valen de 5 a 20.",
       "history": "Variante tradicional de Pesca y Captura arraigada en Europa Occidental y adaptada para partidas locales y en línea.",
       "funFact": "En Zwickern (North German Joker Fishing) puedes personalizar reglas locales antes de repartir y alternar entre estilos de palos regionales.",
-      "setupDetail": "Baraja de 54 cartas (con 2 comodines), 4 cartas repartidas por ronda a cada uno de 2–6 jugadores con 4 cartas iniciales boca arriba en la mesa.",
+      "setupDetail": "Baraja de 52 cartas y tres Jokers para hasta 4 jugadores; seis Jokers si son más. Se reparten cuatro cartas cada vez y hay unas pocas en la mesa al empezar.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Regla clave de Pesca y Captura",
+        "Alto o bajo",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]

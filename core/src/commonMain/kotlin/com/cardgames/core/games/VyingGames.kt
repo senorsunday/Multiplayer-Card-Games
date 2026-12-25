@@ -118,6 +118,7 @@ class MusGame(s: GameSetup) : TableGame(s) {
     }
 
     private fun throwOut(cards: List<Card>) = Opt("THROW", Msg("exchangeCards", cards.size), cards, button = false)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (discarding) (1..4).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = if (discarding && cards.size in 1..4) listOf(throwOut(cards)) else emptyList()
 
     override fun apply(seat: Int, opt: Opt) {

@@ -219,6 +219,10 @@
     "verbDiscard": "棄牌",
     "verbClaim": "報牌",
     "verbSwap": "交換",
+    "verbPassOn": "傳出",
+    "verbBury": "埋牌",
+    "verbTurnUp": "翻開",
+    "verbOffer": "提供",
     "verbDefend": "防守",
     "verbAttack": "進攻",
     "verbToCrib": "放入底牌箱",
@@ -261,7 +265,8 @@
     "cardCannotPlay": "張牌而家唔出得。",
     "chooseAskTarget": "喺上面揀問邊個要牌",
     "chooseCaptureOption": "揀要攞邊啲牌。",
-    "chooseNinetyNineValue": "揀呢張牌嘅數值。"
+    "chooseNinetyNineValue": "揀呢張牌嘅數值。",
+    "useButtons": "請用上面嘅掣"
   },
   "banners": {
     "dealPrefixFormat": "第 %d 局",
@@ -763,6 +768,32 @@
     "matchVictoryFormat": "整場勝利：%1$s（%2$d %3$s）！",
     "matchVictorySkunkFormat": "整場勝利：%1$s（%2$d %3$s）— Skunk（2×）！",
     "matchVictoryDoubleSkunkFormat": "整場勝利：%1$s（%2$d %3$s）— Double-Skunk（4×）！"
+  },
+  "events": {
+    "pileWonTitle": "贏咗成疊！",
+    "falseSlapTitle": "拍錯咗！",
+    "bluffCaughtTitle": "斷正吹水！",
+    "claimTruthfulTitle": "講嘅係真㗎！",
+    "street2": "第2街",
+    "street3": "第3街",
+    "street4": "第4街",
+    "street5": "第5街",
+    "street6": "第6街",
+    "street7": "第7街",
+    "eliminated": "出局",
+    "allIn": "全押",
+    "studCardsFormat": "暗牌 %1$d 張 • 明牌 %2$d 張",
+    "teamFormat": "%1$s 隊（%2$s）",
+    "communityBoard": "公牌",
+    "starterCard": "起始牌",
+    "cribOfFormat": "%1$s 嘅底牌箱",
+    "cribOfScoreFormat": "%1$s 嘅底牌箱（%2$d 分）",
+    "debtFormat": "欠債：%1$d",
+    "foldedHidden": "已棄牌（底牌唔公開）",
+    "wonUncontested": "冇人跟，贏咗個底池",
+    "showPointsFormat": "攤牌計分：%1$d 分",
+    "lowball": "低牌局",
+    "badugiFormat": "%1$d 張巴杜吉"
   },
   "balance": {
     "axis_luck": "運氣",

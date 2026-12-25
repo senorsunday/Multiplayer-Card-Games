@@ -51,6 +51,12 @@ object Browser {
      */
     fun copyToClipboard(text: String, done: (Boolean) -> Unit = {}) = jsCopy(text) { ok -> done(ok) }
 
+    /**
+     * True where the page has no Clipboard API because it came over plain HTTP. Compose hides Copy from
+     * its menus there, so this also puts a stand-in in place that copies the older way.
+     */
+    fun installClipboardStandIn(): Boolean = jsInstallClipboardStandIn { text -> copyToClipboard(text) }
+
     /** How [shareOrCopy] ended. */
     enum class ShareResult { SHARED, COPIED, CANCELLED, FAILED }
 
@@ -185,11 +191,15 @@ private external fun jsLanguage(): String
     """(t, done) => {
         const fallback = () => {
             try {
+                // Copying this way moves the focus, so give it back to the field or text that had it.
+                let had = document.activeElement;
+                while (had && had.shadowRoot && had.shadowRoot.activeElement) had = had.shadowRoot.activeElement;
                 const area = document.createElement('textarea');
                 area.value = t; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
                 document.body.appendChild(area); area.select();
                 const ok = document.execCommand('copy');
                 document.body.removeChild(area);
+                if (had && had.focus) had.focus({ preventScroll: true });
                 done(!!ok);
             } catch (e) { done(false); }
         };
@@ -201,6 +211,15 @@ private external fun jsLanguage(): String
     }"""
 )
 private external fun jsCopy(text: String, done: (Boolean) -> Unit)
+
+@JsFun("""(copy) => {
+    if (navigator.clipboard) return false;
+    try {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { copy(t); return Promise.resolve(); } } });
+        return true;
+    } catch (e) { return false; }
+}""")
+private external fun jsInstallClipboardStandIn(copy: (String) -> Unit): Boolean
 
 // 1 shared, 2 cancelled by the user, 0 no share sheet or it failed.
 @JsFun("""(title, text, done) => {

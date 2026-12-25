@@ -546,7 +546,7 @@
       "history": "Known across regions as Cheat, I Doubt It, Bullshit, Verish-Ne-Verish (Russia), and Bluff, this classic face-down claim-and-challenge shedding game thrives wherever 3 to 16+ players gather with a deck of cards.",
       "funFact": "Known as 'Cheat' in Britain, 'I Doubt It' in polite Victorian parlors, and 'Bullshit' in American college dorms, this bluffing classic dates back to the 19th century.",
       "setupDetail": "52-card pack (auto-scaled up to 16+ seats!) dealt evenly to all players.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Face-Down Claims & Cryptographic Reveal", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Face-Down Claims & Challenges", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "chinchon": {
       "displayName": "Chinchón (Conga)",
@@ -633,7 +633,7 @@
       "scoringSummary": "Melded cards add points; leftover Hand cards subtract when someone goes out.",
       "history": "Straight Rummy and Rummy 500 (500 Rum / Pinochle Rummy) grew directly out of Mexican Conquián in the early 1900s, introducing the iconic 'deep discard-pile pickup' where players can scoop buried discards as long as they immediately meld the deepest card taken.",
       "funFact": "In Rummy 500, cards left in your hand subtract from your melded score when someone goes out—so hoarding high Aces and Kings hoping for a big meld can backfire spectacularly!",
-      "setupDetail": "52-card pack dealt 7 cards each to 3–6 players (10 cards for 2 players); flip 1 starter discard.",
+      "setupDetail": "52-card pack (two for 5 or 6 players) dealt 7 cards each, or 13 each with 2 players; flip 1 starter discard.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Deep Discard Pickup & Open Table Layoffs", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "clockwork-race": {
@@ -693,13 +693,13 @@
     },
     "commodity-pit": {
       "displayName": "Commodity Exchange (Trading Floor)",
-      "summary": "Simultaneous 3–12+ player trading floor game where everyone swaps hidden blind bundles of 1–4 cards to corner one suit.",
+      "summary": "Simultaneous 3–12+ player trading floor game where everyone swaps hidden blind bundles of 1–4 cards to corner one commodity.",
       "objective": "Corner all cards of a single rank/commodity and ring the bell first.",
       "turnFlow": "Simultaneously offer 1–4 identical cards face-down and match trade counts with any player.",
       "scoringSummary": "Cornering a commodity scores its face value; first to 500 wins.",
       "history": "Inspired by the chaotic open-outcry trading floor of the Chicago Board of Trade (wheat, corn, oats, flax), this simultaneous blind-bundle trading game was patented in 1903–1904 and became an enduring party classic for 3 to 12+ players.",
       "funFact": "Inspired by the historic open-outcry grain and commodities trading pits of the Chicago Board of Trade, this style of simultaneous trading game was popularized by Parker Brothers' 'Pit' in 1904.",
-      "setupDetail": "52-card pack (9 cards per suit/commodity for each seat, scaled for 3–12+ players). Everyone starts with 9 mixed cards.",
+      "setupDetail": "Nine cards of one commodity for each player: 5 players trade in 5 commodities, 45 cards in all. Everybody starts with 9 mixed cards. The ranks stand for the commodities.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Simultaneous Blind Bundle Swapping", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "concentration-pairs": {
@@ -732,7 +732,7 @@
       "scoringSummary": "Winner scores 0; rivals score leftover deadwood (Jokers = 50, Aces = 20, face = 10).",
       "history": "Continental Rummy (widely called 'May I?' in North America and Carioca in Chile) is the classic multi-deck progressive Contract Rummy whose polite out-of-turn 'May I?' discard-claiming rule keeps every player glued to every single discard.",
       "funFact": "If you call 'May I?' for a card discarded to another player and they decline it, you claim the discard PLUS one extra penalty card from the stock—often exploding your hand to 18+ cards!",
-      "setupDetail": "Multi-deck 54-card packs dealt 11 cards each to 3–8 players across 7 progressive Contract Deals.",
+      "setupDetail": "Multi-deck 54-card packs dealt 11 cards each to 3–8 players across 7 progressive Contract Deals (13 in the last one).",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Out-of-Turn 'May I?' Claims", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "contract-bridge": {
@@ -754,7 +754,7 @@
       "scoringSummary": "Cards left in hand score penalty points when a player goes out.",
       "history": "Contract Rummy (also known as Shanghai Rummy, Progressive Rummy, or Liverpool Rummy) was popularized in the 1930s (with early rules published by Ely Culbertson), organizing a Match into escalating rounds where every Deal requires a tougher fixed contract of Sets and Runs.",
       "funFact": "Its multi-round progressive-contract structure directly inspired both Caribbean Kalooki and modern commercial phase-melding card games.",
-      "setupDetail": "Multi-deck 54-card packs dealt 10–12 cards each to 3–8 players across 7 progressive Contract Deals.",
+      "setupDetail": "Multi-deck 54-card packs for 3–8 players across 7 progressive Contract Deals: 10 cards each in the first four, 12 in the last three.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "7 Escalating Round Contracts", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "court-intrigue": {
@@ -776,7 +776,7 @@
       "scoringSummary": "Winner scores points for cards left in opponents' Hands.",
       "history": "Crazy Eights evolved in the 1930s United States from Central European Eights/Mau-Mau (originally called 'Eights' before adopting 'Crazy Eights' in the 1940s—a military slang term of the era). Its wild-8 suit-changing mechanic spawned an entire global family of action-shedding games.",
       "funFact": "Crazy Eights is the direct ancestor of both British Switch and modern 4-color 108-card commercial shedding decks.",
-      "setupDetail": "52-card pack (auto-scaled to 2–3 decks for 6–16+ seats). Deal 7 cards each (5 for large groups) and flip 1 starter card face-up.",
+      "setupDetail": "52-card pack (auto-scaled to 2–3 decks for 6–16+ seats). Deal 5 cards each (7 with 2 players) and flip 1 starter card face-up.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Wild Eights & Customizable Power Cards", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "crazy-pineapple": {
@@ -826,9 +826,9 @@
     "crown-57": {
       "displayName": "Crown 57",
       "summary": "Original 57-card 4-color auction trick-taking game with a 5-card Nest and a single High Wild Crown worth 20 points.",
-      "objective": "Bid to capture points out of 180 (or 200) using the 5-card Nest and reach 500 first.",
+      "objective": "Bid to capture points out of 200 using the 5-card Nest and reach 500 first.",
       "turnFlow": "Follow color if able; the Wild Crown beats every trump and scores 20 points.",
-      "scoringSummary": "5=5 pts, 10/14=10 pts, 1=15 pts, Wild Crown=20 pts.",
+      "scoringSummary": "5=5 pts, 10/14=10 pts, 1=15 pts, Wild Crown=20 pts, most tricks=20 pts.",
       "history": "Crown 57 carries forward the beloved early-20th-century North American 4-color numbered trick-taking tradition (56 numbered cards 1–14 across four distinct colors plus one 20-point High Wild Trump and a 5-card Nest), popularized in communities that preferred non-traditional suits.",
       "funFact": "Using four distinct colorblind-safe colors (Crimson, Cobalt, Emerald, Amber) with 1–14 numbering lets players jump straight into point-trick bidding without traditional court-card ambiguity.",
       "setupDetail": "57-card 4-color pack (1–14 in Crimson, Cobalt, Emerald, Amber + 1 High Wild Crown). Deal 13 cards each to 4 players in 2 teams + 5-card Nest.",
@@ -842,7 +842,7 @@
       "scoringSummary": "Last player to slap down takes a Donkey penalty mark; lowest marks after the session wins!",
       "history": "Csapd le Csacsi (Hungarian for 'Drop It, Donkey!') is a beloved Central European and Transylvanian children's party game documented on Pagat.com—blending the simultaneous passing rhythm of Pig/Donkey with flush-building and hilarious table-slapping fake-outs!",
       "funFact": "Unlike American Spoons or Pig where you chase 4-of-a-kind by rank, Csapd le Csacsi challenges players to assemble an ALL-ONE-SUIT flush before slapping their cards down shouting 'Csapd le!'",
-      "setupDetail": "52-card pack for 3–8 players: deal 4 cards (or 8 for small tables) to every seat—everyone plays simultaneously!",
+      "setupDetail": "52-card pack for 3–8 players: deal 4 cards to every seat—everyone plays simultaneously!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Pass 1 Card Right Every Beat—Build a Single-Suit Flush & Shout 'Csapd le!'", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "cuarenta-ecuador": {
@@ -858,7 +858,7 @@
     },
     "cuckoo": {
       "displayName": "Cuckoo / Chase the Ace",
-      "summary": "Single-card 3–16+ player European passing game: swap your lone card right to avoid holding the lowest rank.",
+      "summary": "Single-card 3–16+ player European passing game: swap your lone card with the player on your left to avoid holding the lowest rank.",
       "objective": "Don't hold the lowest single card when everyone flips!",
       "turnFlow": "Keep your single card or swap with your neighbor (Kings block swaps).",
       "scoringSummary": "Lowest card loses a life token; last player standing wins.",
@@ -990,7 +990,7 @@
     },
     "double-deck-pinochle": {
       "displayName": "Double-Deck Pinochle (80-Card)",
-      "summary": "High-powered 80-card quadruple 10–A Partnership Pinochle with 20-card Hands, 1,500-point Double Runs, and zero 9s!",
+      "summary": "High-powered 80-card quadruple 10–A Partnership Pinochle with 20-card Hands, 150-point Double Runs, and zero 9s!",
       "objective": "Bid 50+, pass 4 cards with your Partner, declare massive melds, and win A/10/K counters across 20 tricks!",
       "turnFlow": "Strictly follow suit, trump when void, and head the trick whenever possible.",
       "scoringSummary": "Double Run = 150, Double Pinochle = 30, 8 Aces = 100; A/10/K = 1 pt each + 2 last trick = 50.",
@@ -1139,7 +1139,7 @@
       "scoringSummary": "Remaining unmatched cards score face value (wilds = 20 pts) after someone goes out.",
       "history": "Five-suit playing cards first sparked a brief 1938 transatlantic sensation (adding green 'Eagles' in the U.S. and 'Royals/Crowns' in the U.K. for Five-Suit Bridge). Five-Star Progressive Rummy pairs a 65-card five-suit pack (adding Stars ★) with an 11-round progressive wild-rank ladder from 3 cards up to 13 cards.",
       "funFact": "In 1938, Viennese physician Dr. Walter Marseille helped spark the famous five-suit Bridge craze—and King George VI even bought two five-suit packs at the British Industries Fair!",
-      "setupDetail": "Double 65-card Five-Suit pack (Spades ♠, Hearts ♥, Diamonds ♦, Clubs ♣, Stars ★) dealt progressively from 3 cards in Deal 1 up to 13 cards in Deal 11!",
+      "setupDetail": "Two packs of 3 to King in five suits (Spades ♠, Hearts ♥, Diamonds ♦, Clubs ♣, Stars ★) plus six Jokers, dealt progressively from 3 cards in Deal 1 up to 13 cards in Deal 11!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "5th Suit (Stars ★) + Rotating Deal-Count Wilds", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "follow-the-queen": {
@@ -1321,13 +1321,13 @@
     "haggle-sackson": {
       "displayName": "Haggle (Secret-Rule Trading Party Game)",
       "summary": "Sid Sackson's famous 1963 public-domain party negotiation game from A Gamut of Games: every player gets resource cards + 2 secret scoring rules and haggles to uncover the hidden economy!",
-      "objective": "Uncover hidden scoring rules through shrewd information trades and assemble the highest-scoring hand of cards before time runs out!",
-      "turnFlow": "Everyone starts with 10 resource cards plus 2 secret rule clues (from a 12–15 rule scenario); freely trade cards AND share/bluff rule clues until the deadline!",
-      "scoringSummary": "Submit your final hand to the Moderator/Host for automated scoring across all hidden rules—highest total wins!",
+      "objective": "Uncover hidden scoring rules through shrewd information trades and assemble the highest-scoring hand in six rounds of trading!",
+      "turnFlow": "Everyone starts with 10 resource cards plus 2 scraps of a 13-rule scoring sheet. On your turn, offer cards of one color for cards of another, or swap a rule for a rule.",
+      "scoringSummary": "After six rounds the whole sheet is laid open and every hand is scored by it. The highest total wins.",
       "history": "Haggle was created by legendary American game designer Sid Sackson in 1963 and featured as the grand party finale of A Gamut of Games (1969)—and Sackson famously placed Haggle directly into the public domain so anyone could invent custom rule slips and host wild 6-to-12-player trading sessions!",
       "funFact": "Inspired by Sid Sackson's famous 1969 party-game invention 'Haggle' from 'A Gamut of Games', hidden-value trading games pioneered the modern genre of secret-information negotiation.",
-      "setupDetail": "54-card pack (with 2 Jokers; add a 2nd pack for 9–12 players!) dealt evenly to 6–12 players—PLUS each seat receives ONE SECRET SCORING RULE slip that nobody else starts out knowing!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Free-Form Trading of BOTH Cards AND Secret Scoring Rules!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "54-card pack with 2 Jokers (two packs from 6 players, three from 11). Everybody gets 10 cards and two scraps of the secret rule sheet. The suits stand for colors: ♦ orange, ♠ blue, ♥ red, ♣ yellow, and Jokers are white.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Trade Cards and Rules", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "hanafuda-koi-koi": {
       "displayName": "Hanafuda Koi-Koi",
@@ -1403,7 +1403,7 @@
       "scoringSummary": "8s = 20 pts, Aces = 15, Face cards = 10, pip cards = face value; first to 100 wins each open column!",
       "history": "Hollywood Eights pairs the timeless rules of Crazy Eights with the 1940s Hollywood club scoring system made famous by Hollywood Gin—running three simultaneous 100-point games on one score sheet!",
       "funFact": "Crazy Eights itself was originally called 'Eights' or 'Swedish Rummy' in the 1930s before U.S. military slang ('Section 8' for eccentric behavior) gave us the famous name 'Crazy Eights' in the 1940s!",
-      "setupDetail": "52-card pack dealt 5 cards each to 2–6 players; turn 1 Starter card face-up (burying any 8) and open a 3-column Hollywood scorecard!",
+      "setupDetail": "52-card pack dealt 5 cards each to 2–6 players (7 with 2 players); turn 1 Starter card face-up (burying any 8) and open a 3-column Hollywood scorecard!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Wild 8s + Three-Column Cascading Hollywood Scoring!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "hollywood-gin": {
@@ -1458,7 +1458,7 @@
       "scoringSummary": "Winner scores 0; rivals sum leftover cards (J=20, A=11, K/Q/10=10, 2–9=face). Crossing 151 eliminates you!",
       "history": "Inter (also called 151 or Cent Cinquante-et-Un) is Cameroon and Central Africa's favorite social shedding card game, combining stackable +2 Sevens, Skip Aces, and Wild Jacks with an elimination threshold at 151 penalty points.",
       "funFact": "Inter (also known as 'Interrogatoire' or 'Check Games' in Francophone West and Central Africa) is a hugely popular modern Cameroonian card game played from Douala to Yaoundé.",
-      "setupDetail": "52-card pack dealt 5–7 cards each to 2–7 players; flip 1 starter card face-up and leave the rest as Stock.",
+      "setupDetail": "52-card pack dealt 5 cards each to 2–7 players; flip 1 starter card face-up and leave the rest as Stock.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Stackable 7s (+2), Skip Aces, 20-Point Wild Jacks & 151 Limit", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "irish-snap": {
@@ -1480,7 +1480,7 @@
       "scoringSummary": "Players must use cards from ONLY ONE arm (horizontal OR vertical, both sharing the center card!); optional wild center or High-Low split!",
       "history": "Iron Cross (featured on Pagat.com's Community Card Poker variant pages) deals 5 community cards in a '+' cross shape (top, bottom, left, right, and center pivot)—challenging players to combine their hole cards with EITHER the horizontal row OR the vertical column, never both!",
       "funFact": "Iron Cross (and its sibling 'Fiery Cross') became a classic 1960s–70s American home-game community-card variant, named for its unmistakable five-card plus-sign layout in the center of the table.",
-      "setupDetail": "52-card pack for 2–8 players. Deal 4 (or 5) private hole cards each, plus 5 face-down community cards arranged in a '+' cross (North, South, East, West, and Center pivot)!",
+      "setupDetail": "52-card pack for 2–7 players. Deal 4 (or 5) private hole cards each, plus 5 face-down community cards arranged in a '+' cross (North, South, East, West, and Center pivot)!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Pick Horizontal OR Vertical Cross Line (Sharing the Center Pivot!)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "island-stud": {
@@ -1634,7 +1634,7 @@
       "scoringSummary": "Trump J=20, Trump 9=14, A=11, 10=10, K=4, Q=3, J=2 (+10 last trick = 162); failing your call = Nat (0 pts).",
       "history": "The national card game of the Netherlands, Klaverjas ('Club Jack') is the patriarch of the entire Jass/Belote/Klaberjass family. Mentioned in Dutch sources from the 17th–18th centuries, it split into two famous regional rule schools: strict Rotterdam rules and partner-friendly Amsterdam rules.",
       "funFact": "Although any suit can be trump today, the game's name literally means 'Jack of Clubs'—preserving an era when Clubs were always permanent trumps.",
-      "setupDetail": "32-card pack (7–A) dealt 8 cards each to 4 players in 2 teams. Flip 1 card (or bid freely in Utrecht rules) to name trump.",
+      "setupDetail": "32-card pack (7–A) dealt 8 cards each to 4 players in 2 teams. One suit is picked at random, and each player in turn may make it trump or pass.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Jas (20), Nel (14), Roem & Going Nat", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "klawerjas-sa": {
@@ -1721,8 +1721,8 @@
       "turnFlow": "Draw 1 from Stock or Discard and discard 1; once you hold 2 triplets + 1 identical rank-and-suit pair, expose the pair ('Checki!')—every rival's Stock draw is now revealed and claimable!",
       "scoringSummary": "Win by claiming a rival's Stock draw = 1×, claiming a discard = 2×, or self-drawing your winning 3rd card = 3×!",
       "history": "Kowah (featured in Sid Sackson's Card Games Around the World) is a beloved Javanese double-deck Rummy classic descended from traditional Peranakan Chinese-Indonesian Checki—dealing 8-card hands from a 104-card pack where players hunt exact identical-card pairs and 3-card melds to declare 'Kowah!'",
-      "funFact": "Unlike Western Rummy where every card is unique, Kowah's double-deck 104-card engine makes EXACT duplicate twins (like two 7♥s!) prized building blocks alongside traditional sets and runs!",
-      "setupDetail": "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. One card is turned up beside the stock.",
+      "funFact": "Unlike Western Rummy where every card is unique, Kowah mixes several packs together, which makes EXACT duplicate twins (like two 7♥s!) the prized building block!",
+      "setupDetail": "Four 52-card packs, so that a third copy of any card can turn up, dealt 8 cards each. Only the A–9 of three suits and the court cards of Clubs are used.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Checki", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "kozel-ukrainian": {
@@ -1765,9 +1765,9 @@
       "turnFlow": "Each round sets a target rank; play 1–3 cards face-down or call Liar on the prior player.",
       "scoringSummary": "Caught liar or false accuser loses a life token.",
       "history": "Liar's Deck condenses classic Cheat into a razor-sharp stripped-deck survival game where every round assigns a single target rank and players risk elimination tokens whenever they bluff or falsely accuse.",
-      "funFact": "Using a compact 24-card stripped deck makes probability counting razor-sharp—if you hold three Queens yourself, you KNOW your rival's 'two Queens' claim is mathematically impossible!",
-      "setupDetail": "24-card Stripped pack (9–A) for 2–8 players, each starting with survival tokens. Each round locks ONE target rank (e.g., Queens).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Tight 24-Card Odds & Survival Elimination", "Scoring & Winning", "Strategy & Live Practice"]
+      "funFact": "Using a compact 24-card stripped deck makes probability counting razor-sharp—every target card in your own hand is one your rivals cannot have!",
+      "setupDetail": "24-card stripped pack (9–A) for 2–4 players, two packs for 5–8. Five cards each, and everyone starts with 3 lives. Each round has one target rank, for example Queens.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Short Pack, Short Lives", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "liars-poker-escalation": {
       "displayName": "Liar's Poker (Collective Bid)",
@@ -1788,7 +1788,7 @@
       "scoringSummary": "+1 pt per center card you played, -2 pts per card left in your Blitz stack; first to 75 wins!",
       "history": "Born in 1960 in Pennsylvania Dutch country from traditional Nertz/Racing Demon, the 4-color 1-to-10 simultaneous Blitz race simplified Solitaire suits into four bright colors so families could play frantic 10-card Blitz-pile sprints together.",
       "funFact": "Simultaneous multi-player solitaire races—known across North America as Nertz, Pounce, or Dutch Blitz—have been family-reunion classics since the mid-20th century.",
-      "setupDetail": "108-card 4-Color pack for 2–8 players. Each seat starts with a 10-card Blitz pile, 3 personal Post cards, and a draw stack.",
+      "setupDetail": "Every player has their own 4-color pack, for 2–8 players. Each seat starts with a 10-card Blitz pile, 3 personal Post cards, and a draw stack.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "10-Card Blitz Sprint & 4-Color Stacking", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "linger-longer": {
@@ -1799,7 +1799,7 @@
       "scoringSummary": "The last player with cards wins the Deal and scores one point for each card still in hand.",
       "history": "Linger Longer flips normal shedding upside down: instead of racing to empty your hand, every trick winner draws a fresh card from the Stock—and the LAST player still holding cards wins!",
       "funFact": "Linger Longer is a traditional English parlor and family trick-taking game documented by British card authors in the mid-20th century.",
-      "setupDetail": "52-card pack for 3–8 players. Deal as many cards to each player as there are seats (e.g., 5 players = 5 cards each), flashing the dealer's last card face-up to set Trump!",
+      "setupDetail": "52-card pack for 3–8 players (two packs for 7 or 8). Deal as many cards to each player as there are seats (e.g., 5 players = 5 cards each), flashing the dealer's last card face-up to set Trump!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Reverse Shedding — Win Tricks to Stay Alive, Empty Hand = Eliminated!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "loba-carioca": {
@@ -1942,8 +1942,8 @@
       "scoringSummary": "Delivering Mate scores mating card value (A=11, 10=10, K=4, Q=3, 7=7) × moves (+1 or ×22 Overmate if Foreplaced!); surviving all 10 moves is a Draw!",
       "history": "Mate ('Schach-Kartenspiel') was invented in 1915 by Georg Capellen and rescued for modern players in Sid Sackson's classic 1969 book A Gamut of Games—a razor-sharp 2-player 20-card trick-taking duel explicitly modeled on Chess checkmate!",
       "funFact": "Instead of just trying to win tricks, you are hunting your opponent's exposed cards: whenever you force your rival to play a card they CANNOT legally follow or beat under checkmate rules, you declare 'Mate!' and win on the spot!",
-      "setupDetail": "32-card Skat pack (7–A) dealt 10 cards each to 2 players (12 cards remain set aside unseen)—each trick plays like a tactical Chess exchange where trapping your opponent wins instantly!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Card Chess: Follow Suit, Protect Your King-Line & Force 'Mate!'", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "20 cards from a 32-card pack: the A, 10, K, Q and 7 of every suit. Both players get 10, so you can work out exactly what your opponent holds. A Match is 4 games, and each hand is played twice with the cards swapped.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Give Mate", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
@@ -2004,7 +2004,7 @@
       "displayName": "Money / Floos (Arab Bank-Card Capture)",
       "summary": "Egypt, Jordan & Syria's lively 2-player kids' reflex-capture duel: snap matching numeral flips fast, and spend your banked Kings, Queens & Jacks to buy back cards whenever you run dry!",
       "objective": "Capture EVERY numeral card AND every banked King, Queen, and Jack from your opponent!",
-      "turnFlow": "Each player banks 2 K, 2 Q, and 2 J face-up and flips 20 numeral cards (A–10) fast onto a shared pile: match the top rank (or 7♦!) to scoop the pile—and spend banked Court cards to buy fresh cards if you run out!",
+      "turnFlow": "Each player banks 2 K, 2 Q, and 2 J face-up and flips 20 numeral cards (A–10) fast onto a shared pile: match the top rank to scoop the pile—and spend banked Court cards to buy fresh cards if you run out!",
       "scoringSummary": "First player to leave their opponent with zero numeral AND zero bank cards wins!",
       "history": "Known as Floos ('Money') in Egypt, Money in Jordan, and Buying-Selling in Syria, this wonderfully inventive 2-player Arab children's game pairs Snap-fast rank matching with an ingenious Court-card economy where Kings, Queens, and Jacks act as bank currency to buy back numeral cards!",
       "funFact": "Before the Deal begins, each player extracts 2 Kings, 2 Queens, and 2 Jacks face-up into their personal 'Money Bank'—leaving 40 numeral cards (A–10) split 20-and-20 for rapid flipping!",
@@ -2214,10 +2214,10 @@
       "summary": "South Korea's wildly popular 54-card action shedding classic featuring stackable Ace/2/Joker attacks, Shield 3s, Reverse Queens, Skip Jacks, and Repeat-Turn Kings!",
       "objective": "Shout 'One Card!' on your penultimate card and empty your Hand before attack chains bankrupt you!",
       "turnFlow": "Match suit or rank: 2=+2, A=+3 (A♠=+5!), B&W Joker=+5, Color Joker=+7 (stackable—or block with a 3 Shield!), J=skip, Q=reverse, K=play again, 7=change suit!",
-      "scoringSummary": "First player to 0 cards wins (crossing 20 cards in hand auto-busts you out of the round!).",
+      "scoringSummary": "First player to 0 cards wins (reaching 20 cards in hand auto-busts you out of the round!).",
       "history": "One Card (Won-Kadeu) is South Korea's universally played 54-card schoolyard and café shedding game—evolving Crazy Eights into a high-octane battle of escalating Ace/2/Joker attack chains, Shield 3s, Repeat-Turn Kings, and 20-card hand-bust elimination!",
       "funFact": "Known in Korea as 'Wonkadeu' (from English 'One Card'), this vibrant shedding game has been the go-to school-break and family-trip pastime across South Korea since the 1980s!",
-      "setupDetail": "54-card pack (with Black & White Joker and Color Joker) dealt 7 cards each to 2–6 players; flip 1 Starter card face-up beside the Stock!",
+      "setupDetail": "54-card pack (with Black & White Joker and Color Joker) dealt 7 cards each to 2–6 players (5 each with 5 or 6); flip 1 Starter card face-up beside the Stock!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Stackable Attack Chains, 3-Shield Defense, Action Royals & 20-Card Bust!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "page-one": {
@@ -2310,13 +2310,13 @@
     },
     "pife-cacheta": {
       "displayName": "Cacheta / Pife (Brazilian 9-Card Rummy)",
-      "summary": "Brazil's beloved 104-card 9-card Rummy with a flipped 'Vira' wildcard indicator (next rank up in same color is wild!) racing to 3 crisp melds!",
+      "summary": "Brazil's beloved 104-card 9-card Rummy with a flipped 'Vira' wildcard indicator (the next card up in its suit is wild!) racing to 3 crisp melds!",
       "objective": "Complete three valid 3-card sets/runs (9 cards total!) first and call 'Bati!' before anyone else!",
-      "turnFlow": "Flip 1 Vira card (the next rank up in the same color becomes Wild!); draw 1 and discard 1 until all 9 cards form 3 clean melds!",
+      "turnFlow": "Flip 1 Vira card (the next card up in the same suit becomes Wild!); draw 1 and discard 1 until all 9 cards form 3 clean melds!",
       "scoringSummary": "Winner escapes intact; every other player loses 1 life token (last survivor wins the pot!).",
       "history": "Cacheta (also widely played across Brazil as Pife or Pif-Paf) is Brazil's fast-paced double-deck 9-card Rummy classic—famous for its flipped 'Vira' card that dynamically designates the next rank up of the same color as Wild!",
       "funFact": "Known as 'Pife' (or 'Pif-Paf') and 'Cacheta' across Brazil, this brisk 9-card rummy classic has been a Brazilian household staple for generations.",
-      "setupDetail": "Two 52-card packs (104 cards) dealt 9 cards each to 2–8 players. Flip 1 'Vira' card face-up beneath the Stock: the NEXT rank up of the SAME color becomes Wild!",
+      "setupDetail": "Two 52-card packs (three for 7 or 8 players) dealt 9 cards each to 2–8 players. Flip 1 'Vira' card face-up beneath the Stock: the NEXT card up in the SAME suit becomes Wild!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Dynamic 'Vira' Wildcards & Blazing-Fast 9-Card 'Bati!' Melds", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "pig-race": {
@@ -2382,7 +2382,7 @@
       "scoringSummary": "1 pt each for High trump, Low trump, Jack of trump, and Game (10=10, A=4, K=3, Q=2, J=1); missing bid sets you back.",
       "history": "Pitch (also called Setback or High-Low-Jack) is the direct American auction descendant of the 17th-century English game All Fours, which Charles Cotton described in 'The Compleat Gamester' (1674) as 'a game very much played in Kent'.",
       "funFact": "The English idiom 'on all fours' (meaning exact correspondence) and the phrase 'high, low, jack, and the game' both come straight from this 350-year-old trick-taker!",
-      "setupDetail": "52-card pack dealt 6 cards each to 2–6 players (best 4 in 2 teams). Players bid 2, 3, or 4 points (or 'Smudge'/Shoot the Moon).",
+      "setupDetail": "52-card pack dealt 6 cards each to 2–6 players, everyone for themselves. Bid 2, 3, or 4 points or pass; the Dealer has to take 2 when nobody bids.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "High, Low, Jack & Game (All Fours)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "play-or-pay": {
@@ -2514,7 +2514,7 @@
       "scoringSummary": "Winner collects the full point value of their OWN melded Hand from every opponent (so high-card melds beat low-card melds!).",
       "history": "Queen City Rum takes its name from Cincinnati—the 'Queen City' where the United States Playing Card Company founded Bicycle Cards in 1885—flipping Rummy scoring upside down so the winner collects the point value of THEIR OWN melded hand from every opponent!",
       "funFact": "Named after Cincinnati—historically nicknamed 'The Queen City of the West' and headquarters of Bicycle Playing Cards!—Queen City Rum was documented in classic mid-century American Hoyle guides.",
-      "setupDetail": "52-card pack dealt 7 cards each to 2–6 players (10 for 2 players). Flip 1 upcard beside the Stock—no partial melds allowed until you Go Rummy!",
+      "setupDetail": "52-card pack dealt 7 cards each to 2–6 players (two packs for 5 or 6). Flip 1 upcard beside the Stock—no partial melds allowed until you Go Rummy!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Go Rummy All At Once & Collect YOUR OWN Hand's Value!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "racing-demon": {
@@ -2547,7 +2547,7 @@
       "scoringSummary": "Player with the most captured cards (or last remaining deck) wins!",
       "history": "Rang Milanti (Bengali for 'Suit Matching') is traditionally the very first card game taught to children across Bangladesh, West Bengal, Assam, and Tripura—invented so kids could play alongside adults using the leftover 2s through 6s removed from packs for Twenty-Nine!",
       "funFact": "Ranks don't matter at all—a humble 2♥ beats nothing and matches a King of Hearts just the same, making Rang Milanti effortlessly playable for kids as young as 4!",
-      "setupDetail": "52-card pack (mix two packs for 5–8 players!) dealt evenly face-down to 2–8 players—ONLY SUITS MATTER (ignore numbers completely)!",
+      "setupDetail": "52-card pack dealt evenly face-down to 2–8 players—ONLY SUITS MATTER (ignore numbers completely)!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Match the Top SUIT to Scoop the Whole Pile & Flip Again!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "razz": {
@@ -2654,7 +2654,7 @@
       "summary": "Original 16-card 1-card-hand deduction race with 8 ranked Courier roles.",
       "objective": "Hold the highest-ranked Courier at deck end or be the last player active.",
       "turnFlow": "Draw 1 card to hold 2, play 1 card to trigger its deduction effect, keep 1.",
-      "scoringSummary": "Round winner earns a seal token; first to 4 seals wins.",
+      "scoringSummary": "Round winner earns a seal token; first to 4 seals wins (5 with three players, 7 with two).",
       "history": "Royal Courier pays tribute to the celebrated 2012 Japanese 16-card micro-deduction movement (draw 1, hold 2, play 1), proving that an entire evening of tense deduction and elimination fits inside just 16 ranked cards!",
       "funFact": "Inspired by the Renaissance court-intrigue microgame renaissance of the 2010s, 16-card deduction formats showed how a tiny pocket deck can create rich bluffing.",
       "setupDetail": "16-card Royal Courier pack (Ranks 1–8) for 2–6 players. Set 1 card aside face-down, then deal 1 private card to each seat.",
@@ -2713,7 +2713,7 @@
       "history": "Sampen (collected in Sid Sackson's Card Games Around the World) is a breezy, family-friendly Southeast Asian double-deck shedding game where players race to empty their hands by matching exact duplicate cards (same rank AND same suit!)—turning a 104-card pack into a lively table-wide memory and tempo race!",
       "funFact": "Because two identical 52-card decks are shuffled together, EVERY card in the deck has an exact twin—spotting when your twin hits the table lets you shed immediately!",
       "setupDetail": "Two 52-card packs shuffled together, so that every card has a twin. Seven cards each, four packs for the largest tables.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Match the EXACT Twin (Same Rank AND Same Suit!) to Shed Fast!", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Find the Twin", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
@@ -3086,7 +3086,7 @@
       "scoringSummary": "First to empty their Payoff stack wins the Match.",
       "history": "Spite and Malice (also called Cat and Mouse) is a classic late-19th-century turn-based competitive double-deck solitaire duel where players race to empty their personal 20-card Payoff stack onto shared Ace-to-Queen center piles (with Kings wild).",
       "funFact": "Spite and Malice is the direct public-domain ancestor of the commercially published 1967 game Skip-Bo!",
-      "setupDetail": "Two 52-card packs combined (104 cards) for 2–4 players. Each player gets a 20-card Payoff stack (top card face-up), 5 Hand cards, and 4 personal side discard piles.",
+      "setupDetail": "One 52-card pack for each of 2–4 players, shuffled together. Each player gets a 20-card Payoff stack (top card face-up), 5 Hand cards, and 4 personal side discard piles.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "20-Card Payoff Race & Wild Kings", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "spoil-five": {
@@ -3119,15 +3119,15 @@
       "scoringSummary": "First player to complete 4-of-a-kind in every packet shouts 'Complete!' and wins on the spot!",
       "history": "Spy Swap (traditionally played as a 6-packet real-time quartet race documented on Pagat.com and wikiHow's Easy Card Games) turns classic Commerce into a frantic 2-to-3-player tabletop sprint: peek ONE of your six 4-card packets at a time and swap 1-for-1 with 4 face-up center cards until every single packet holds 4-of-a-kind!",
       "funFact": "Featured by legendary American game designer Sid Sackson in 'Card Games Around the World', this clever packet-swapping race turns ordinary four-of-a-kind collecting into a taut memory duel.",
-      "setupDetail": "52-card pack for 2 players (2 decks for 3). Deal SIX face-down 4-card packets in front of each player plus 4 face-up trading cards in the center—NO turns, play simultaneously!",
+      "setupDetail": "52-card pack for 2 or 3 players. Deal six face-down 4-card packets in front of each player (four each with 3 players) plus 4 face-up trading cards in the center—NO turns, play simultaneously!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Peek ONLY 1 Packet at a Time & Trade 1-for-1 Until All 6 Are Quartets!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "sto-odyn-bridge": {
       "displayName": "Sto Odyn (Ukrainian 101 / Czech Bridge)",
-      "summary": "Ukraine's beloved 36-card family & overnight-train shedding classic: cover 6s, stack +2 Sevens & +4/5 King of Spades, bend suits with Wild Queens, and hit EXACTLY 101 points to reset your score back to 0!",
+      "summary": "Ukraine's beloved 36-card family & overnight-train shedding classic: cover 6s, stack +2 Sevens & +4 King of Spades, bend suits with Wild Queens, and hit EXACTLY 101 points to reset your score back to 0!",
       "objective": "Stay at or below 101 penalty points across Deals by emptying your Hand fast—or nail EXACTLY 101 to reset your tally to 0!",
-      "turnFlow": "Deal 4–5 cards from a 36-card pack (6–A); match suit or rank: 6 must be covered immediately, 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4 (or +5!), and any Queen changes suit!",
-      "scoringSummary": "Leftover cards score penalty points (6–10=face/0–10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
+      "turnFlow": "Deal 4–5 cards from a 36-card pack (6–A); match suit or rank: 6 must be covered immediately, 7=+2 draw, 8=+1 & skip, Ace=skip, King of Spades=+4, and any Queen changes suit!",
+      "scoringSummary": "Leftover cards score penalty points (6–9=0, 10=10, J=2, Q=20 [Q♠=40!], K=4, A=11); finishing on a Queen SUBTRACTS 20 (-40 for Q♠!), and exceeding 101 eliminates you!",
       "history": "Known across Ukraine as Sto Odyn (Сто один — 'One Hundred One'), Czech Durak, or colloquially 'Bridge' (despite being a shedding game!), this brisk 36-card cousin of German Mau-Mau and Polish Makao became an essential fixture of Ukrainian family holidays, school breaks, and Black Sea beach vacations.",
       "funFact": "In Ukrainian table slang, landing on EXACTLY 101 points to wipe your entire score back to zero is celebrated like a miracle comeback—earning the game its unforgettable name!",
       "setupDetail": "36-card pack (6–A) for 2–6 players: deal 4 or 5 cards each, flip 1 starter card beside the Stock, and track cumulative penalty points across Deals—staying at or under 101!",
@@ -3306,7 +3306,7 @@
       "scoringSummary": "Winner scores 0; rivals score unmatched card values (A=1, 2–10=face, J/Q/K=10)!",
       "history": "Three Thirteen (closely related to Five Crowns and Continental Rummy) is a beloved 11-round North American family Rummy marathon where Round 1 deals 3 cards with 3s wild, Round 2 deals 4 cards with 4s wild, all the way up to Round 11's epic 13-card finale with Kings wild!",
       "funFact": "Three Thirteen (also known as 'Progressive Rummy' or 'Five Crowns' in commercial 5-suit form) became a North American family-reunion staple in the late 20th century.",
-      "setupDetail": "52-card pack (2 packs for 5–6 players) across 11 progressive Deals: Deal 1 gives 3 cards (3s wild!), Deal 2 gives 4 cards (4s wild!), climbing all the way to Deal 11 (13 cards, Kings wild!).",
+      "setupDetail": "52-card pack for 2 players (2 packs for 3–4, 3 packs for 5–6) across 11 progressive Deals: Deal 1 gives 3 cards (3s wild!), Deal 2 gives 4 cards (4s wild!), climbing all the way to Deal 11 (13 cards, Kings wild!).",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "11 Escalating Rounds Where Every Round's Card Count Becomes Wild!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "thunee": {
@@ -3438,7 +3438,7 @@
       "scoringSummary": "First player to shed their final card wins the Deal.",
       "history": "Hez2 (Moroccan Arabic for 'Pick Up Two!', also played as Carta or Ronda-family café games) is Morocco's universally loved 40-card Spanish-deck shedding game, pairing brisk matching play with stackable Twos, Skip Aces, and Wild Sevens.",
       "funFact": "Played with the traditional 40-card Moroccan/Spanish deck (Coins, Cups, Swords, Batons—no 8s or 9s), 7s take over the classic Wild Eight suit-changing role!",
-      "setupDetail": "40-card Moroccan/Spanish pack (Coins, Cups, Swords, Batons; 1–7, 10=Sota, 11=Caballo, 12=Rey) dealt 4–5 cards each to 2–6 players!",
+      "setupDetail": "40-card Moroccan/Spanish pack (Coins, Cups, Swords, Batons; 1–7, 10=Sota, 11=Caballo, 12=Rey) dealt 4 cards each to 2–6 players!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "40-Card Spanish Deck Action Ranks (2=Hez2, 1=Skip, 7=Wild Suit)", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "tute": {
@@ -3537,7 +3537,7 @@
       "scoringSummary": "Leftover cards count face value (Stars count double!).",
       "history": "Originally designed in 1935 in England by William Henry Storey with a distinctive 54-card five-symbol deck (Circles, Triangles, Crosses, Squares, Stars plus five Wild 20s), this matching-shedding format took deep cultural root in Nigeria and West Africa, where it evolved its celebrated Pick-2, Pick-3, Hold-On, Suspension, and General Market House Rules.",
       "funFact": "West African shape-and-number shedding games—inspired by the beloved Nigerian classic 'Whot!' originally created by William Henry Storey in 1935 Britain—became Nigeria's national family card game!",
-      "setupDetail": "54-card West African Five-Symbol pack (Circles ●, Triangles ▲, Crosses ✚, Squares ■, Stars ★ + 5 Wild 20s) dealt 5 or 6 cards each to 2–8 players.",
+      "setupDetail": "54-card West African Five-Symbol pack (Circles ●, Triangles ▲, Crosses ✚, Squares ■, Stars ★ + 5 Wild 20s) dealt 5 cards each to 2–8 players.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Action Numbers (1, 2, 5, 8, 14) & Double-Cost Stars", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "whisky-poker": {
@@ -3603,8 +3603,8 @@
       "scoringSummary": "5-card Zetema (5th copy of a rank!) = 5–50 pts (Jacks=20, A/5=15); Marriages cascade 10 → 30 → 60 → 100 → 150 pts!",
       "history": "Zetema (Greek for 'The Quest', first published in Victorian England in 1871 and lovingly revived in Sid Sackson's A Gamut of Games) is one of history's most original card games—combining a 52-card pack plus an extra 13-card 5th suit (65 cards total!) in an intricate race of Marriage, Flush, Sequence, and Four-of-a-Kind melds!",
       "funFact": "Long before Canasta or Gin Rummy existed, 1871 Zetema featured a 65-card five-suit pack (adding a 5th suit—originally extra Spades, mapped cleanly onto our 65-card Five-Suit Eagle deck!) where laying down 'Zetema' (all five cards of one rank!) scores massive bonus points!",
-      "setupDetail": "65-card Five-Suit pack (standard 52 cards + a full 13-card 5th Eagle suit!) dealt 6 cards each to 2–6 players—plus an open discard line where you can capture matching ranks!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "65-Card Five-Suit Quest: Marriages, Flushes, Runs & 5-of-a-Kind 'Zetema'!", "Scoring & Winning", "Strategy & Live Practice"]
+      "setupDetail": "65-card pack: the usual 52 cards plus a second set of Spades. Six cards each, or five with 5 or 6 players. There are 13 piles, one for each rank.",
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "The Fifth Card", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "zheng-shangyou": {
       "displayName": "Zheng Shangyou (Run Fast / Pao De Kuai)",

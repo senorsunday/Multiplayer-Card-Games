@@ -8,6 +8,7 @@ import kotlin.random.Random
 abstract class FlipGame(s: GameSetup) : TableGame(s) {
     protected val packs = List(n) { mutableListOf<Card>() }
     protected val pile = mutableListOf<Card>()
+    override val handOrder get() = HandOrder.FIXED
     protected var flips = 0
     protected open fun holding(x: Int) = packs[x].size
 
@@ -286,6 +287,7 @@ class RowsGame(s: GameSetup, private val anchor: Int, private val starter: Strin
     override fun table(viewer: Int) = laid.groupBy { it.suit }.values.flatMap { r -> listOf(r.minBy { place(it) }, r.maxBy { place(it) }).distinct() }
     override fun status(viewer: Int) = if (pot) Msg("potStatus", SeatRef(turn), stake) else Msg("turnOf", SeatRef(turn))
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ it.suit }, { place(it) }))
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         if (opt.id == "HOLD") return -50.0

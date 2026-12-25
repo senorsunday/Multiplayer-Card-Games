@@ -70,6 +70,7 @@ class SquareGame(s: GameSetup, private val cribbage: Boolean) : TableGame(s) {
         }
     }
 
+    override val handOrder get() = HandOrder.FIXED
     override val target: Int? get() = null
     override fun table(viewer: Int) = if (over) (if (cribbage) listOf(called[cells]) else emptyList()) else listOf(called[round])
     override fun status(viewer: Int) = if (over) Msg("pointsNote", points.max()) else Msg("placeStatus", called[round], round + 1, cells)

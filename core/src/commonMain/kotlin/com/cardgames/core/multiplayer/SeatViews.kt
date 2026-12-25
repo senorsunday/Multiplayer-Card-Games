@@ -1,5 +1,6 @@
 package com.cardgames.core.multiplayer
 
+import com.cardgames.core.catalog.CodedText
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.protocol.MessageTurnCodec
@@ -25,12 +26,12 @@ object SeatViews {
      * The Seat View the Hub sends the Guest at [seatIndex] ([SPECTATOR] for a Spectator). With
      * [ownerKey], that Seat shows the Guest's key (and no other Seat does), so the Guest finds its
      * Seat by its own key, as on a Hub that keeps Guests' keys in its Seats. Without [shareKeys]
-     * no Seat shows a key (for turn codes, where every byte counts).
+     * no Seat shows a key (for turn codes, where every byte counts). Its texts are codes that the
+     * Guest's device writes out in the Guest's language.
      */
     fun forSeat(
         controller: TableMatchController,
         seatIndex: Int,
-        localeTag: String = controller.localeTag,
         ownerKey: String? = null,
         logLines: Int = 60,
         shareKeys: Boolean = true
@@ -39,14 +40,14 @@ object SeatViews {
         val spectator = seatIndex !in controller.seats.indices
         fun capture() = controller.snapshot(
             defaultViewerSeat = if (spectator) 0 else seatIndex,
-            localeTag = localeTag,
+            localeTag = CodedText.LOCALE,
             isSpectator = spectator,
             forceViewerSeat = true
         ).let { snap ->
             // A snapshot leaves its viewing Seat out of the cards Seats have shown; a Spectator
             // views from Seat 0, so add what Seat 0 has shown from another Seat's angle.
             if (!spectator || controller.seats.size < 2) snap else {
-                val seatZero = controller.snapshot(defaultViewerSeat = 1, localeTag = localeTag, isSpectator = true, forceViewerSeat = true)
+                val seatZero = controller.snapshot(defaultViewerSeat = 1, localeTag = CodedText.LOCALE, isSpectator = true, forceViewerSeat = true)
                     .visibleSeatCards.filter { it.seatIndex == 0 }
                 snap.copy(visibleSeatCards = (seatZero + snap.visibleSeatCards.filter { it.seatIndex != 0 }).sortedBy { it.seatIndex })
             }
@@ -99,7 +100,7 @@ object SeatViews {
         if (current != null && shownAt != null && current.matchId == message.matchId &&
             (message.dealNumber < current.dealNumber || (message.dealNumber == current.dealNumber && message.position < shownAt))
         ) return current
-        val view = SeatViewCodec.decode(message.view)
+        val view = SeatViewCodec.decodeCoded(message.view)
         require(view.matchId == message.matchId) { "Seat View for another Match" }
         if (current != null && current.isSeatViewMirror && current.applySeatView(view, message.position)) return current
         return TableMatchController.mirrorOf(view, message.position, playMode).also { table ->

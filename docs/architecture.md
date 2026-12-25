@@ -151,16 +151,25 @@ People can also pass information along as text, a QR code, an NFC tap or a link.
 | :--- | :--- | :--- |
 | `MCG1:` | A ruleset | Android |
 | `MCGJ2:` | An invitation to join a table | Android |
-| `MCGT2:` | One turn, signed by its sender | Android and browser |
-| `MCGT2Q:` | The same turn, packed more tightly for QR codes | Android and browser |
+| `MCGT3:` | One turn from the Hub, signed by it | Android and browser |
+| `MCGT2:` | A Guest's reply, signed by the Guest. Turns from older versions also start this way and are still read. | Android and browser |
+| `MCGT3Q:`, `MCGT2Q:` | The same, packed more tightly for QR codes | Android and browser |
 | `MCG2:` | A direct connection offer or reply | Android |
 | `MCGW1O:`, `MCGW1A:` | A browser-to-browser offer and its answer | Browser |
+
+### Text in a Seat View
+
+A Seat View carries no sentences. The log, banner, popup, buttons and Deal summary are sent as message numbers with their arguments, such as a Seat or a card, and each Guest's device writes them out in its own language. This also keeps turn codes small enough for an easy QR code.
+
+- [`CodedText`](../core/src/commonMain/kotlin/com/cardgames/core/catalog/CodedText.kt) is table text before it has a language. The Hub gets it by taking a snapshot with `CodedText.LOCALE` as the language.
+- [`TextCodes`](../core/src/commonMain/kotlin/com/cardgames/core/catalog/TextCodes.kt) lists every message's number. Only add to its end, because other devices rely on the numbers.
+- Use a message from the bundles for anything the table shows. Text written directly in Kotlin still arrives, but in English and at full length.
 
 ## Adding a game to an existing family
 
 1. Add the preset to its family in `core/src/commonMain/kotlin/com/cardgames/core/families/`. Give it player counts, tags, a rules summary and a default ruleset.
-2. Write its rules as a `TableGame` in `core/src/commonMain/kotlin/com/cardgames/core/games/`, extending the closest base class, and register it in that file's map, which `GameRegistry` collects. A preset that isn't registered falls back to its family's default engine, which won't play your game's rules.
-3. Add every new message and house rule to the bundles in `catalog/i18n/gameplay/` and `catalog/i18n/houserules/`, in all 14 languages.
+2. Write its rules as a `TableGame` in `core/src/commonMain/kotlin/com/cardgames/core/games/`, extending the closest base class, and register it in that file's map, which `GameRegistry` collects. A preset that isn't registered falls back to its family's default engine, which won't play your game's rules. If its `match` accepts selections that `options` doesn't list, override `pickSizes` too, or the table won't let players pick them. If its hands score as poker hands, melds or marriages, add it to `TableControls` so the Hands button shows.
+3. Add every new message and house rule to the bundles in `catalog/i18n/gameplay/` and `catalog/i18n/houserules/`, in all 14 languages. Then add the new messages to the end of `TextCodes`; `TextCodesTest` prints the lines to add.
 4. Add its details: difficulty and age in `PresetClassificationCatalog`, a history with sources in one of the `GameHistory…` files, and a walkthrough in one of the `TutorialBlueprints…` files. Tests fail if any of these is missing.
 5. Add its text to `core/src/commonMain/resources/catalog/i18n/en.json`. `CatalogJsonExporterMain` can regenerate that file from the Kotlin catalog. Then add the translations in the same folder.
 6. Update the catalog totals that tests check, such as `assertEquals(329, …)`.

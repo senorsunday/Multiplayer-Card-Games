@@ -98,19 +98,19 @@
     },
     "aluette-signals": {
       "displayName": "Aluette (48-Card Secret-Signal Partnership)",
-      "summary": "Klassisches Bluff & Gesellschaft-Spiel (Westeuropa) für 4 Spieler mit latin_48 nach traditionellen Tischregeln.",
-      "objective": "Gegner durchschauen und geschickt bluffen, um in Aluette (48-Card Secret-Signal Partnership) die Hand zu leeren oder Lügner zu entlarven.",
-      "turnFlow": "Lege Karten verdeckt mit angesagtem Rang ab; andere Spieler können glauben oder anzweifeln.",
-      "scoringSummary": "Ein entlarvter Bluff bestraft den Ausspieler; ein falscher Zweifel zwingt den Herausforderer zum Aufnehmen.",
+      "summary": "Legendäres Partnerspiel aus dem 16. Jahrhundert, von der französischen Westküste am Atlantik: 2 gegen 2 mit 48 spanischen Karten und 9 Stichen. Partner dürfen sich heimlich Zeichen mit dem Gesicht geben – und auch falsche!",
+      "objective": "Mach in der Runde mehr Stiche als jeder andere Spieler: Dann punktet deine Seite. Fünf Punkte gewinnen die Partie.",
+      "turnFlow": "Spiel eine beliebige Karte: Es gibt keinen Trumpf und keinen Farbzwang. Die höchste Karte gewinnt; liegen gleich hohe Karten vorn, ist der Stich für alle verdorben. Einmal pro Stich darfst du deinem Partner ein Zeichen geben.",
+      "scoringSummary": "Die Seite des Spielers mit den meisten Stichen bekommt 1 Punkt; bei Gleichstand gewinnt, wer die Zahl zuerst erreicht hat. Eine Mordienne – alle diese Stiche ohne Unterbrechung am Ende der Runde – zählt 2.",
       "history": "Traditionelle Bluff & Gesellschaft-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Aluette (48-Card Secret-Signal Partnership) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "48-Karten-Deck mit spanischen Farben (Münzen, Kelche, Schwerter, Stäbe) für 4 Spieler in 2-gegen-2-Teams: je 9 Karten austeilen (12 Karten bleiben ungesehen) – KEINE Trümpfe und KEIN Farbzwang!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Bluff & Gesellschaft)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Luettes und ihre Zeichen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "anaconda-poker": {
@@ -132,53 +132,53 @@
     },
     "andar-bahar": {
       "displayName": "Andar Bahar (Katti / Mangatha)",
-      "summary": "Klassisches Poker & Wetten-Spiel (Südasien) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die stärkste Hand bilden oder Gegner in Andar Bahar (Katti / Mangatha) mit virtuellen Spielchips aus dem Pot drängen.",
-      "turnFlow": "In jeder Setzrunde schieben, mitgehen, erhöhen oder passen bis zum abschließenden Showdown.",
-      "scoringSummary": "Die beste Kombination oder der letzte aktive Spieler gewinnt Hauptpot und Nebenpots.",
+      "summary": "Der Tippspiel-Klassiker aus Südindien mit 52 Karten und Spielchips: Setz auf innen (Andar) oder außen (Bahar), dann wird abwechselnd ausgeteilt, bis der Rang des Jokers noch einmal kommt!",
+      "objective": "Sag voraus, ob die Karte mit dem gleichen Rang wie der „Joker“ in der Mitte zuerst bei Andar (innen) oder bei Bahar (außen) landet!",
+      "turnFlow": "1 Karte wird in der Mitte aufgedeckt. Setz Spielchips auf Andar oder Bahar, dann wird abwechselnd links und rechts ausgeteilt, bis der gleiche Rang fällt!",
+      "scoringSummary": "Die Gewinnerseite zahlt 1:1, oder neun Zehntel, wenn sie die erste Karte bekommen hat. Bei einer schwarzen Karte in der Mitte beginnt Andar, bei einer roten Bahar.",
       "history": "Traditionelle Poker & Wetten-Variante aus Südasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Andar Bahar (Katti / Mangatha) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck für 2–10 Spieler. Der Geber deckt 1 Zielkarte („Joker“ / Mittelkarte) in der Mitte offen auf, danach setzen alle ihre Spielchips auf Andar (Innen) oder Bahar (Außen).",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Poker & Wetten)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Fifty-fifty-Spannung bis zum gleichen Rang (Andar gegen Bahar)",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "arlington-rummy": {
       "displayName": "Arlington (No-Discard 7-Hand Rummy)",
-      "summary": "Klassisches Rommé & Melden-Spiel (Nordamerika) für 2–4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Arlington (No-Discard 7-Hand Rummy) zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Ein besonderes Rommé mit 105 Karten (2 Decks + 1 Joker) und 13 Handkarten: ganz OHNE Ablagestapel, mit Zweien und Joker als Wildcards, die man den Gegnern aus ihren Meldungen klauen kann, und mit steigenden Boni über 7 Runden!",
+      "objective": "Hol über 7 Runden die meisten Punkte, indem du Sätze und Straßen meldest und den Gegnern ihre Wildcards abnimmst!",
+      "turnFlow": "Zieh 1 Karte vom Stapel (es gibt KEINEN Ablagestapel!). Leg Meldungen aus oder tausch eine echte Karte gegen eine Zwei oder einen Joker, der in einer gegnerischen Meldung als Wildcard liegt!",
+      "scoringSummary": "Ausmachen bringt in den ersten drei Runden je 100 Punkte, danach 200, 300, 400 und 500. Alle zählen ihre gemeldeten Karten zusammen und ziehen die Karten ab, die sie noch auf der Hand haben.",
       "history": "Traditionelle Rommé & Melden-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Arlington (No-Discard 7-Hand Rummy) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "105-Karten-Deck (zwei 52-Karten-Decks + 1 Joker; alle 2er und der Joker sind Wildcards!), je 13 Karten an 2–4 Spieler (solo oder 2 gegen 2) ausgeteilt. Wichtig: Es gibt KEINEN Ablagestapel!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Kein Ablagestapel, geklaute Wildcards & steigende Boni über 7 Runden!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "authors-literature": {
       "displayName": "Literature (Half-Suit Team Deduction)",
-      "summary": "Klassisches Bluff & Gesellschaft-Spiel (Westeuropa) für 6–8 Spieler mit latin_40 nach traditionellen Tischregeln.",
-      "objective": "Gegner durchschauen und geschickt bluffen, um in Literature (Half-Suit Team Deduction) die Hand zu leeren oder Lügner zu entlarven.",
-      "turnFlow": "Lege Karten verdeckt mit angesagtem Rang ab; andere Spieler können glauben oder anzweifeln.",
-      "scoringSummary": "Ein entlarvter Bluff bestraft den Ausspieler; ein falscher Zweifel zwingt den Herausforderer zum Aufnehmen.",
+      "summary": "Der kluge Klassiker aus Südasien und Großbritannien für 6 Spieler in Teams: Mit 48 Karten, Gedächtnis und Kombinationsgabe geht es um acht Halbfarben zu je 6 Karten!",
+      "objective": "Gewinn mit deinem Dreierteam 5 der 8 Halbfarben zu je sechs Karten (in jeder Farbe tief 2–7 und hoch 9–A)!",
+      "turnFlow": "Frag einen Gegner nach einer bestimmten Karte aus einer Halbfarbe, von der du selbst eine Karte hast. Solange du richtigliegst, fragst du weiter; sonst ist der Gefragte an der Reihe. Um eine Halbfarbe zu beanspruchen, sagst du für jede ihrer sechs Karten, wer aus deinem Team sie hat.",
+      "scoringSummary": "Stimmt die Ansage, bekommt dein Team die Halbfarbe; ist sie falsch, geht sie an die Gegenseite.",
       "history": "Traditionelle Bluff & Gesellschaft-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Literature (Half-Suit Team Deduction) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "48-Karten-Deck (alle vier 8er entfernt), je 8 Karten an 6 Spieler in zwei 3er-Teams (abwechselnd um den Tisch sitzend).",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Bluff & Gesellschaft)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Acht Halbfarben zu 6 Karten & fehlerfreie Team-Ansagen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "baccarat-punto-banco": {
@@ -234,19 +234,19 @@
     },
     "barbu": {
       "displayName": "Barbu",
-      "summary": "Klassisches Stichspiel mit strategischem Trumpfeinsatz und Kartenlesen.",
-      "objective": "Entscheidende Stiche gewinnen und das eigene Ziel vor den Gegnern erreichen.",
-      "turnFlow": "Bedienpflicht beachten: Farbe bedienen oder mangels Farbe mit Trumpf stechen.",
-      "scoringSummary": "Stichpunkte und Vertragsboni werden am Ende jeder Runde abgerechnet.",
+      "summary": "Französisches Kompendium für vier: Jeder gibt siebenmal und spielt dabei fünf Vermeidungskontrakte sowie je einmal Trumpf und Domino. Die Spieler können einander doppeln.",
+      "objective": "Hab nach 28 Runden die höchste Gesamtpunktzahl. Strafpunkte zählen gegen dich, Trumpf und Domino für dich.",
+      "turnFlow": "Der Ansager nennt einen Kontrakt, den er noch nicht gespielt hat, die anderen dürfen doppeln, dann wird das Stichspiel oder die Domino-Auslage gespielt. Asse sind hoch, und wer nicht bedienen kann, muss trumpfen, falls es Trumpf gibt.",
+      "scoringSummary": "Keine Stiche: je -2; Keine Herzen: je -2, das Ass -6; Keine Damen: je -6; Kein Herzkönig: -20; Nicht die letzten zwei Stiche: -10 und -20; Trumpf: +5 pro Stich; Domino: +45, +20, +5 und -5.",
       "history": "Traditionsreicher Stichspiel-Klassiker für gesellige Runden und Vereine.",
       "funFact": "Wer gespielte Trümpfe mitzählt, kontrolliert souverän das Endspiel.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler über 28 Runden ausgeteilt (jeder Spieler gibt 7-mal und wählt jeden der 7 Kontrakte genau einmal!).",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Der Ansager bleibt sieben Runden hintereinander im Amt und muss alle sieben Kontrakte spielen.",
       "tutorialStepTitles": [
-        "Deck & Aufbau",
-        "Reizen & Trumpf",
-        "Bedienen & Stechen",
-        "Wertung",
-        "Strategie-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Den Ansager doppeln",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "baseball-poker": {
@@ -268,36 +268,36 @@
     },
     "basra": {
       "displayName": "Basra",
-      "summary": "Traditionelles Fangspiel, bei dem passende Karten aus der Tischmitte erobert werden.",
-      "objective": "Wertvolle Karten, Mehrheiten und Kombinationen vom Tisch einsammeln.",
-      "turnFlow": "Eine Handkarte ausspielen, um passende Tischkarten zu fangen – sonst offen ablegen.",
-      "scoringSummary": "Punkte gibt es für Sonderkarten, Kartenmehrheiten und leere Tische (Sweeps).",
+      "summary": "Schnelles Fischspiel aus dem Nahen Osten mit 52 Karten: Buben und 7♦ räumen den Tisch ab, und eine Basra mit einer einzigen Karte bringt +10!",
+      "objective": "Erreich als Erster 101 Punkte: mit Basras, Punktkarten und dem größeren Kartenhaufen.",
+      "turnFlow": "Nimm gleiche Karten oder solche, die zusammen deinen Kartenwert ergeben. Buben und 7♦ nehmen alle Karten vom Tisch!",
+      "scoringSummary": "Meiste Karten 30, Karo-10 3, Kreuz-2 2, jedes Ass und jeder Bube 1 und jede Basra 10.",
       "history": "Jahrhundertealte Spieltradition vom Mittelmeer bis nach Ostasien.",
       "funFact": "Lege möglichst keine Karten ab, die dem Gegner einen einfachen Tisch-Sweep ermöglichen.",
       "setupDetail": "52-Karten-Deck, je 4 Karten an 2–4 Spieler + 4 offene Tischkarten (zu Beginn darf niemals ein Bube auf dem Tisch liegen).",
       "tutorialStepTitles": [
-        "Tischaufbau",
-        "Karten fangen",
-        "Sweeps & Boni",
-        "Auswertung",
-        "Taktik-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Abräumer (Buben & 7♦) + Basras für +10/+20",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
-      "summary": "Klassisches Stichspiele-Spiel (Mittelmeer) für 4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Batak (Turkish Spades Bidding) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Das türkische Reizspiel für vier: Ersteigere das Spiel, bestimm Trumpf, spiel immer höher, wenn du kannst, und geh niemals unter.",
+      "objective": "Hab nach elf Runden die meisten Punkte.",
+      "turnFlow": "Biete ab fünf Stichen aufwärts oder passe. Der Gewinner bestimmt Trumpf. Du musst die höchste Karte der angespielten Farbe überbieten, wenn du kannst, trumpfen, wenn du nicht bedienen kannst, und übertrumpfen. Trumpf darf erst angespielt werden, wenn schon einer gefallen ist.",
+      "scoringSummary": "Wer das Spiel ersteigert hat, bekommt sein Gebot gutgeschrieben, wenn er es erfüllt, und verliert es, wenn nicht. Die anderen bekommen einen Punkt pro Stich; wer aber gar keinen Stich macht, verliert die Höhe des Gebots.",
       "history": "Traditionelle Stichspiele-Variante aus Mittelmeer, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Batak (Turkish Spades Bidding) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler ausgeteilt. 5–13 Stiche reizen, um Trumpf zu bestimmen (oder Paar-Batak spielen, bei dem Pik immer Trumpf ist und alle ansagen!).",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Passen alle, muss der erste Spieler vier spielen.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Untergehen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "beggar-my-neighbor": {
@@ -404,36 +404,36 @@
     },
     "big-two": {
       "displayName": "Big Two",
-      "summary": "Flottes Ablegespiel: Wer zuerst alle Handkarten loswird, gewinnt.",
-      "objective": "Die eigene Hand durch geschicktes Ablegen und Sonderkarten zuerst leeren.",
-      "turnFlow": "Passende Farbe oder höheren Wert ausspielen – sonst ziehen oder passen.",
-      "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
+      "summary": "Der Kletterspiel-Klassiker aus Ost- und Südostasien, in dem Zweien am höchsten sind und Pokerkombinationen aus 5 Karten den Ton angeben.",
+      "objective": "Werde als Erster alle 13 Karten los, indem du Einzelkarten, Paare oder 5-Karten-Kombinationen überbietest.",
+      "turnFlow": "Spiel eine höhere Kombination aus gleich vielen Karten oder passe, bis der Tisch frei wird.",
+      "scoringSummary": "Wer zuerst fertig ist, kassiert von allen anderen je nach ihren restlichen Karten: ab zehn mehr und am meisten für alle dreizehn.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
       "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler ausgeteilt. Wer die Karo-3 hält, eröffnet den 1. Stich!",
       "tutorialStepTitles": [
-        "Startkarten",
-        "Erlaubte Züge",
-        "Sonderkarten",
-        "Rundenende",
-        "Tempo-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Pik-2 ist die Höchste + Pokerkombinationen aus 5 Karten",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "biriba-greek": {
       "displayName": "Biriba (Greek Bonus-Suit Buraco)",
-      "summary": "Klassisches Rommé & Melden-Spiel (Mittelmeer) für 2–4 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Biriba (Greek Bonus-Suit Buraco) zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Das beliebte Buraco aus Griechenland und Zypern, 2 gegen 2 mit 108 Karten: zwei Reservepäckchen zu 11 Karten („Biribakia“), eine aufgedeckte Bonusfarbe („Kózi“) und volle Biribas aus 13 Karten!",
+      "objective": "Erreich mindestens 3.050 Punkte: Hol das Biribaki deines Teams mit 11 Karten und bau reine, gemischte und Kózi-Biribas aus mindestens 7 Karten!",
+      "turnFlow": "1 aufgedeckte Karte bestimmt die Bonusfarbe „Kózi“ der Runde (Biribas in dieser Farbe zählen mehr!). Zieh 1 Karte oder nimm den ganzen Ablagestapel, spiel deine Hand leer, um ein Biribaki zu bekommen, und mach aus!",
+      "scoringSummary": "Ausmachen 100, eine reine Biriba 200, eine gemischte 100 und eine volle Straße aus dreizehn Karten 500; in der Kózi-Farbe zählen Biribas doppelt. Eine Seite, die ihr Biribaki nie genommen hat, verliert 100. 3.050 Punkte gewinnen.",
       "history": "Traditionelle Rommé & Melden-Variante aus Mittelmeer, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Biriba (Greek Bonus-Suit Buraco) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "108-Karten-Deck (zwei 52-Karten-Decks + 4 Joker; alle 2er und Joker sind wild!) für 2-gegen-2-Teams (oder 2–3 solo). Je 11 Karten + zwei verdeckte 11-Karten-„Biribakia“-Reserven austeilen – und 1 Karte aufdecken, um die „Kózi“-Bonusfarbe der Runde festzulegen!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Reservepäckchen „Biribakia“ mit 11 Karten & doppelte Biribas in der Bonusfarbe „Kózi“!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "bisca": {
@@ -455,19 +455,19 @@
     },
     "bismarck-swedish": {
       "displayName": "Bismarck (Nordic Trick-Quota Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Westeuropa) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Bismarck (Nordic Trick-Quota Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Skandinavisches Spiel mit Stichsoll für drei oder vier: Der Geber nimmt vier zusätzliche Karten und muss acht Stiche machen – ohne Trumpf, in Misère, mit Pik als Trumpf und mit einer Trumpffarbe seiner Wahl.",
+      "objective": "Übertriff dein Stichsoll über alle Runden deutlicher als deine Gegner.",
+      "turnFlow": "Der Geber nimmt die vier Karten vom Tisch auf und trennt sich von vier Karten. Dann wird im angesagten Kontrakt gespielt: Es herrscht Farbzwang, aber kein Trumpfzwang.",
+      "scoringSummary": "Zu dritt gibt es einen Punkt für jeden Stich über deinem Soll und einen Minuspunkt für jeden darunter: 8 für den Geber, 4 für die anderen. In Misère liegt das Soll bei 4 für den Geber und 6 für die anderen, und jeder Stich darunter ist ein Punkt. Zu viert brauchen die Partner 8 Stiche gegen 5, in Misère höchstens 5 gegen 8.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Bismarck (Nordic Trick-Quota Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 3 Spieler (je 16 Karten + 4-Karten-Kitty) oder 4 Spieler (je 13 Karten) über wechselnde Trumpf-, Ohne-Trumpf-, Misère- und Wahlrunden!",
+      "setupDetail": "52 Karten. Drei Spieler bekommen je 16 Karten, vier Karten bleiben für den Geber; vier Spieler sitzen in Partnerschaften mit je 12 Karten. Jeder gibt viermal.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die gleichen vier Kontrakte für alle",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "blackjack": {
@@ -557,19 +557,19 @@
     },
     "buck-euchre": {
       "displayName": "Buck Euchre / Dirty Clubs",
-      "summary": "Klassisches Stichspiele-Spiel (Nordamerika) für 3–4 Spieler mit stripped_24 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Buck Euchre / Dirty Clubs das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Euchre, jeder gegen jeden: Bleib dabei und mach einen Stich – oder steig aus, bevor gespielt wird.",
+      "objective": "Erreich als Erster 25 Punkte oder mach gegen mindestens einen Mitspieler alle fünf Stiche.",
+      "turnFlow": "Lass die aufgedeckte Karte aufnehmen oder nenn eine andere Farbe. Die anderen bleiben dann dabei oder steigen aus. Es herrscht Farbzwang; der Trumpfbube und der andere Bube gleicher Kartenfarbe (rot oder schwarz) sind die höchsten Trümpfe.",
+      "scoringSummary": "Wer mitspielt, bekommt einen Punkt pro Stich. Wer Trumpf gemacht hat und keine drei Stiche schafft, oder wer sonst ohne einen einzigen Stich bleibt, fällt zurück und verliert 5.",
       "history": "Traditionelle Stichspiele-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Buck Euchre / Dirty Clubs lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "24-Karten-Euchre-Deck (9–A) für 3–4 Spieler, je 5 Karten plus 1 aufgedeckte Karte (und 3-Karten-Kitty). Jeder startet bei 15 Punkten und spielt HERUNTER auf 0!",
+      "setupDetail": "24 Karten (9 bis Ass), je 5 an 3 oder 4 Spieler. Die nächste Karte wird aufgedeckt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Dreckige Kreuz",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "bull-poker": {
@@ -693,19 +693,19 @@
     },
     "call-break": {
       "displayName": "Call Break",
-      "summary": "Klassisches Stichspiel mit strategischem Trumpfeinsatz und Kartenlesen.",
-      "objective": "Entscheidende Stiche gewinnen und das eigene Ziel vor den Gegnern erreichen.",
-      "turnFlow": "Bedienpflicht beachten: Farbe bedienen oder mangels Farbe mit Trumpf stechen.",
-      "scoringSummary": "Stichpunkte und Vertragsboni werden am Ende jeder Runde abgerechnet.",
+      "summary": "Südasiens Spiel um die richtige Ansage: Pik ist immer Trumpf, und jeder sagt an, wie viele Stiche er macht.",
+      "objective": "Hab nach fünf Runden die meisten Punkte.",
+      "turnFlow": "Sag mindestens einen Stich an. Bediene die Farbe und spiel höher als die beste Karte, wenn du kannst; ohne die Farbe musst du trumpfen, wenn das den Stich gewinnen kann.",
+      "scoringSummary": "Eine erfüllte Ansage bringt zehn Punkte pro angesagtem Stich und einen für jeden weiteren. Eine verfehlte Ansage kostet zehn pro angesagtem Stich.",
       "history": "Traditionsreicher Stichspiel-Klassiker für gesellige Runden und Vereine.",
       "funFact": "Wer gespielte Trümpfe mitzählt, kontrolliert souverän das Endspiel.",
-      "setupDetail": "Alle 52 Karten (je 13) an 4 Einzelspieler austeilen. Pik ist IMMER Trumpf. Vor dem 1. Stich sagt jeder seine erwartete Stichzahl (1–8) an.",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Jeder spielt für sich.",
       "tutorialStepTitles": [
-        "Deck & Aufbau",
-        "Reizen & Trumpf",
-        "Bedienen & Stechen",
-        "Wertung",
-        "Strategie-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Zehntel",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "calypso": {
@@ -727,19 +727,19 @@
     },
     "canadian-salad": {
       "displayName": "Canadian Salad (6-Hand Avoidance Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Canadian Salad (6-Hand Avoidance Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Kanadischer Vermeidungsabend in sechs Runden: keine Stiche, keine Herzen, keine Damen, kein Pikkönig, nicht der letzte Stich – und zum Schluss alles auf einmal.",
+      "objective": "Hab nach sechs Runden die niedrigste Gesamtpunktzahl.",
+      "turnFlow": "Bediene die Farbe, es gibt keinen Trumpf, und vermeide alles, was in dieser Runde Strafpunkte bringt.",
+      "scoringSummary": "Stiche je 10; Herzen je 10; Damen je 25; Pikkönig 100; letzter Stich 100. In der sechsten Runde, dem Salat, zählen alle fünf zusammen.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Canadian Salad (6-Hand Avoidance Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 4 Spieler (je 13 Karten; 2♣/2♦ für 3 oder 5 Spieler entfernen, oder ZWEI Decks für 6–8 Spieler mischen!), gespielt über 6 feste Ohne-Trumpf-Runden – die NIEDRIGSTE Punktzahl gewinnt!",
+      "setupDetail": "52 Karten, gleichmäßig an 3 bis 8 Spieler verteilt; geht es nicht auf, bleiben ein paar niedrige Karten draußen.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Der Salat",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "canasta": {
@@ -795,19 +795,19 @@
     },
     "casino-south-africa": {
       "displayName": "South African Casino (Big Build)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Afrika) für 2–4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in South African Casino (Big Build) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Fischen auf südafrikanische Art: zehn Karten auf einmal, keine Bilder und große Bauten, um die sich Partner und Gegner streiten.",
+      "objective": "Erreich 21 Punkte vor der Gegenseite.",
+      "turnFlow": "Nimm Karten vom gleichen Rang oder Gruppen, die zusammen deinen Kartenwert ergeben, bau eine Summe, für die du die passende Karte hast, oder leg eine Karte auf den Tisch. Bauten dürfen erhöht werden, bis sie verdoppelt sind.",
+      "scoringSummary": "Meiste Karten 2, meiste Pik 1, Karo-10 2, Pik-2 1 und jedes Ass 1. Bei gleich vielen Karten werden die zwei Punkte dafür geteilt.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Afrika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In South African Casino (Big Build) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, in jeder Welle je 4 Karten an 4 Spieler (2-gegen-2-Teams) mit 4 offenen Startkarten auf dem Tisch.",
+      "setupDetail": "40 Karten ohne Buben, Damen und Könige. Je zehn für 4 Spieler in Partnerschaften oder für 2 Spieler, die zwei Durchgänge spielen; je 13 für 3 Spieler und eine Karte auf den Tisch.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Große Bauten",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "casita-robada": {
@@ -846,19 +846,19 @@
     },
     "chahar-barg-persian": {
       "displayName": "Haft Khaj (Persian Seven-of-Clubs Shedding)",
-      "summary": "Klassisches Ablegen & Klettern-Spiel (Nordamerika) für 2–7 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die eigene Hand in Haft Khaj (Persian Seven-of-Clubs Shedding) als Erster ablegen, indem man die aktuelle Tischkarte bedient oder überbietet.",
-      "turnFlow": "Spiele pro Zug eine gültige Karte oder Kombination, oder ziehe bzw. passe bei fehlender Option.",
-      "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
+      "summary": "Irans flottes Ablegespiel mit 52 Karten voller Aktionen: Siebenen lassen +2 ziehen und stapeln sich, mit einer 8 spielst du noch einmal, Asse setzen aus, Zehnen drehen die Richtung und Buben wünschen eine Farbe!",
+      "objective": "Ruf bei deiner vorletzten Karte „Tak Kart!“ und spiel deine Hand vor allen anderen leer!",
+      "turnFlow": "Bediene Farbe oder Rang: Bei einer 7 muss der Nächste zwei Karten ziehen, er kann aber mit einer weiteren 7 antworten. Mit einer 8 spielst du noch einmal, ein Ass lässt aussetzen, eine 10 dreht die Richtung um, und mit einem Buben wünschst du eine Farbe.",
+      "scoringSummary": "Wer zuerst keine Karten mehr hat, gewinnt die Runde; fünf Siege gewinnen die Partie. Wer vergisst, seine letzte Karte anzusagen, muss zwei Karten ziehen.",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Haft Khaj (Persian Seven-of-Clubs Shedding) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 7 Karten an 2–7 Spieler ausgeteilt; 1 Startkarte offen neben den Nachziehstapel legen.",
+      "setupDetail": "52 Karten, bei größeren Runden zwei Decks, je 5 Karten pro Spieler. Neben dem Stapel wird eine Karte aufgedeckt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Ablegen & Klettern)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Persische Aktionskarten (7 +2, 8 nochmal, A aussetzen, 10 Richtung, Bube Farbwahl)",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "cheat": {
@@ -1016,36 +1016,36 @@
     },
     "clockwork-race": {
       "displayName": "Clockwork Race (13-Hour Tableau)",
-      "summary": "Klassisches Anlegen & Cribbage-Spiel (Westeuropa) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Karten klug in Reihen anlegen oder den laufenden Gesamtwert in Clockwork Race (13-Hour Tableau) steuern, ohne zu überziehen.",
-      "turnFlow": "Lege eine regelkonforme Karte an das Auslagefeld oder den Zählstapel an, oder passe falls blockiert.",
-      "scoringSummary": "Punkte vergeben sich für fertige Folgen, Rundensiege und übrige Handkarten am Schluss.",
+      "summary": "Die Uhr-Patience als Wettrennen: Deck eine Karte auf, leg sie zu ihrer Stunde, deck dort die nächste auf und mach weiter, solange die Uhr dich lässt.",
+      "objective": "Erreich 100 Punkte, indem du möglichst viele Karten aufdeckst und Stunden vervollständigst.",
+      "turnFlow": "Wähl eine Stunde, deck ihre oberste Karte auf und leg sie zu ihrer eigenen Stunde. Dann deckst du dort die oberste Karte auf und so weiter. Ein König kommt in die Mitte und beendet deinen Zug, ebenso eine Stunde ohne verdeckte Karten.",
+      "scoringSummary": "Ein Punkt für jede Karte, die du zu ihrer Stunde legst, und fünf zusätzlich, wenn du die vierte Karte einer Stunde aufdeckst. Die Runde endet mit dem vierten König.",
       "history": "Traditionelle Anlegen & Cribbage-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Clockwork Race (13-Hour Tableau) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck rund um ein 12-Stunden-Zifferblatt angeordnet (A=1 Uhr bis D=12 Uhr) mit einer zentralen König-Nabe für 2–4 Spieler.",
+      "setupDetail": "52 Karten in 13 Stapeln zu vier rund um eine Uhr: das Ass bei eins, der Bube bei elf, die Dame bei zwölf, die Könige in der Mitte.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Anlegen & Cribbage)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Der vierte König",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "coiffeur-jass": {
       "displayName": "Coiffeur Jass",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Westeuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Coiffeur Jass meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Der lange Jass aus der Schweiz: Zwei Partnerschaften spielen die gleichen zehn Kontrakte, jeden einmal, und jeder Kontrakt vervielfacht seine Punkte mit eins bis zehn.",
+      "objective": "Hab die höhere Gesamtpunktzahl, wenn beide Seiten alle zehn Zeilen gefüllt haben.",
+      "turnFlow": "Der erste Spieler nennt einen Kontrakt, der für seine Seite noch offen ist, oder schiebt die Wahl weiter. Dann werden neun Stiche nach den Regeln dieses Kontrakts gespielt. Trumpfen ist immer erlaubt, aber nicht unter einen schon gespielten Trumpf.",
+      "scoringSummary": "Die Seite, die gewählt hat, zählt ihre Kartenpunkte von 157, oder 257 bei allen neun Stichen, streicht die letzte Ziffer und multipliziert mit dem Faktor der Zeile: Rosen 1, Schilten 2, Eicheln 3, Schellen 4, Hohe Karten gewinnen (Obenabe) 5, Niedrige Karten gewinnen (Undenufe) 6, Slalom 7, Gusti 8, Misère 9, Joker 10.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Coiffeur Jass lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "36-Karten-Schweizer-Jass-Deck (6–A), je 9 Karten an 4 Spieler in 2 Teams über 10 gewichtete Multiplikator-Zeilen (×1 bis ×10) ausgeteilt!",
+      "setupDetail": "36 Schweizer Karten, je 9 an 4 Spieler in Partnerschaften. Eine Partie hat zwanzig Runden, zehn für jede Seite.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Zehn Zeilen, zehn Faktoren",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "coinche": {
@@ -1254,19 +1254,19 @@
     },
     "cribbage": {
       "displayName": "Cribbage",
-      "summary": "Zeitloser Klassiker mit klaren Regeln und packendem Spieltempo.",
-      "objective": "Die Gegner durch Timing, Gedächtnis und kluge Züge übertreffen.",
-      "turnFlow": "Führe in deinem Zug die passende Aktion oder Kartenauslage aus.",
-      "scoringSummary": "Punkte und Rundensiege werden am Ende jeder Runde automatisch verbucht.",
+      "summary": "Beliebter Klassiker für 2–4 Spieler, bei dem beim Auslegen und mit der Hand gepunktet wird: mit 15ern, Folgen, Paaren, Crib, Skunk-Boni und auf Wunsch Muggins.",
+      "objective": "Erreich als Erster 121 Punkte (im kurzen Spiel 61): beim Auslegen bis 31 (Pegging) und mit den Punkten aus Hand und Crib.",
+      "turnFlow": "Leg 2 Karten in den Crib (zu viert je 1), spielt abwechselnd Karten bis 31 aus und wertet dann die Hände zusammen mit der aufgedeckten Starterkarte.",
+      "scoringSummary": "15er = 2, Paare = 2, Folgen = ihre Länge, Flush = 4/5, His Nobs = 1; unter 91 ist ein Skunk (2×) und unter 61 ein Doppel-Skunk (4×)!",
       "history": "Beliebter Kartenklassiker für schnelle wie abendfüllende Runden.",
       "funFact": "Wer Tempo und Kartenfluss im Blick behält, liegt stets einen Schritt voraus.",
       "setupDetail": "52-Karten-Deck für 2–4 Spieler. Je 6 Karten austeilen (zu zweit), 2 Karten verdeckt in den 4-Karten-Crib des Gebers abwerfen und dann 1 „Starter“-Karte abheben!",
       "tutorialStepTitles": [
-        "Aufbau",
-        "Zugablauf",
-        "Kernregel",
-        "Wertung",
-        "Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Pegging bis 31 + 15er, Folgen, Paare & der Crib",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "cribbage-squares": {
@@ -1339,19 +1339,19 @@
     },
     "cuarenta-ecuador": {
       "displayName": "Cuarenta (Ecuadorian National 40-Card)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Lateinamerika) für 2–4 Spieler mit latin_40 nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Cuarenta (Ecuadorian National 40-Card) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Ecuadors beliebtes Nationalspiel, 2 gegen 2 mit 40 Karten: Karten fangen, ganze Folgen mitnehmen und mit „Caída“ (+2), „Limpia“ (+2) und „Ronda“ um die Wette auf 40 Punkte!",
+      "objective": "Erreich mit deinem Team zuerst 40 Punkte („Cuarenta!“) – aber denk daran: Ab 38 Punkten bringt dich NUR noch eine Caída oder Limpia im laufenden Spiel zum Sieg!",
+      "turnFlow": "Jeder bekommt pro Durchgang 5 Karten, der Tisch ist anfangs leer. Nimm den gleichen Rang ODER eine passende Summe – UND dazu alle direkt aufsteigend folgenden Karten (z. B. mit der 4 auch gleich 5-6-7)!",
+      "scoringSummary": "Caída 2, Limpia 2, Ronda (drei gleiche Karten auf deiner Hand) 4. Die Seite mit mehr Karten bekommt 6 für 20 Karten und 2 mehr für je zwei weitere, oder nur 2, wenn niemand 20 hat.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Lateinamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Cuarenta (Ecuadorian National 40-Card) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "40-Karten-Deck (spanisch/ecuadorianisch; 8er, 9er, 10er entfernt – die Folge springt direkt von 7 → B → D → K!), je 5 Karten pro Welle an 4 Spieler (2 gegen 2) auf einen LEEREN Tisch!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Caída (+2), Limpia (+2), ganze Folgen mitnehmen & die 38-Punkte-Sperre",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "cuckoo": {
@@ -1373,36 +1373,36 @@
     },
     "cucumber-agurk": {
       "displayName": "Cucumber / Agurk (Nordic Last-Trick Avoidance)",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 2–7 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Cucumber / Agurk (Nordic Last-Trick Avoidance) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Das beliebte Vermeidungsspiel mit 7 Karten aus Dänemark, Norwegen, Polen (Ogórek) und Finnland (Rassi): Spiel mindestens so hoch wie die höchste Karte ODER wirf deine niedrigste ab – nur Stich 7 darfst du NIE gewinnen!",
+      "objective": "Bleib unter 21 Strafpunkten, indem du den siebten und letzten Stich nicht gewinnst. Erreichst du zum ersten Mal 21, bekommst du eine Gurke und eine zweite Chance; beim zweiten Mal bist du raus.",
+      "turnFlow": "Farben spielen keine Rolle (2 niedrig → A hoch)! Spiel in jedem Stich entweder eine Karte, die ≥ der bisher höchsten ist, ODER deine NIEDRIGSTE Karte. Wer die höchste Karte gelegt hat (bei Gleichstand die letzte), spielt als Nächster aus!",
+      "scoringSummary": "Wer den letzten Stich gewinnt, bekommt den Rang seiner Karte als Strafpunkte, 2 bis 14. Wer die gleiche Karte gelegt hat, zieht sich ebenso viel ab. Mit 21 oder mehr fällst du einmal auf den höchsten Punktestand zurück, der noch im Spiel ist.",
       "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Cucumber / Agurk (Nordic Last-Trick Avoidance) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck, je 7 Karten an 2–7 Spieler ausgeteilt – FARBEN SPIELEN KEINE ROLLE! Die Rangfolge geht von 2 (niedrigste) bis Ass (höchste, 14 Strafpunkte wert!).",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Höchste Karte erreichen oder niedrigste abwerfen – und NIE Stich 7 gewinnen!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "custom-medley": {
       "displayName": "Custom Medley",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Custom Medley meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Eine Speisekarte für euren eigenen Kartenabend: Jeder Geber wählt eines von sieben Gerichten – fünf Vermeidungsrunden, eine mit Trumpf und eine Domino-Auslage – und spielt jedes einmal.",
+      "objective": "Hab die höchste Gesamtpunktzahl, wenn jeder alle sieben Gerichte ausgeteilt hat.",
+      "turnFlow": "Der Geber wählt ein Gericht, das er noch nicht serviert hat, und bestimmt bei „Trumpf“ die Trumpffarbe. Es herrscht Farbzwang; beim Domino legst du Karten an die ausgelegten an, angefangen bei den Achten.",
+      "scoringSummary": "Keine Stiche: je -2; Keine Herzen: je -2 und -6 für das Ass; Keine Damen: je -6; Kein Herzkönig: -20; Nicht die letzten zwei Stiche: -10 und -20; Trumpf: +5 pro Stich; Domino: +45, +20, +5 und -5 für den Letzten.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Custom Medley lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Wähle ein beliebiges kompatibles Kartensystem und stelle aus den verfügbaren Kontrakten und Hausregeln die eigene rotierende Spieleabend-Playlist deiner Runde zusammen!",
+      "setupDetail": "52 Karten, gleichmäßig verteilt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Der Geber wählt von einer Karte",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "daifugo-tycoon": {
@@ -1424,19 +1424,19 @@
     },
     "dam-cameroon": {
       "displayName": "Dam (Cameroonian 3-Quartet Exchange)",
-      "summary": "Klassisches Gedächtnis & Raster-Spiel (Afrika) für 2–4 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Das verdeckte Kartenraster in Dam (Cameroonian 3-Quartet Exchange) merken und hohe Karten durch niedrige Werte oder Paare ersetzen.",
-      "turnFlow": "Ziehe eine Karte, tausche sie mit einer Rasterkarte oder nutze ihren Sonder-Effekt beim Abwerfen.",
-      "scoringSummary": "Am Rundenende werden alle Raster aufgedeckt; die niedrigste Gesamtpunktzahl gewinnt.",
-      "history": "Traditionelle Gedächtnis & Raster-Variante aus Afrika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
+      "summary": "Kameruns beliebtes Zieh- und Tauschspiel für 2–4 Spieler mit 54 Karten: Sammle als Erster drei komplette Vierlinge – die Joker helfen dir dabei!",
+      "objective": "Stell als Erster drei Vierlinge zusammen (12 Karten, 2 Joker ersetzen beliebige Karten!) und hol dir +1 Punkt auf dem Weg zu einer Partie bis 12 Punkte!",
+      "turnFlow": "Jeder bekommt 10 Karten; gespielt wird gegen den Uhrzeigersinn. Nimm die gerade abgeworfene Karte und wirf 1 ab, ODER zieh vom Stapel und wirf entweder 1 ab oder sag „kein Abwurf“, damit deine Hand auf 12 Karten für drei Vierlinge wächst!",
+      "scoringSummary": "Wer zuerst drei Vierlinge zusammenhat, bekommt +1 Punkt; wer zuerst 12 Punkte hat, gewinnt die Partie!",
+      "history": "Dam ist ein beliebtes Zieh- und Abwurfspiel aus Kamerun, dokumentiert in der Kamerun-Sammlung von Pagat.com. Gespielt wird gegen den Uhrzeigersinn mit 54 Karten (zwei Joker sind wild!): Wer vom Stapel zieht, darf auf das Abwerfen verzichten und seine Hand so von 10 auf 12 Karten vergrößern, um drei komplette Vierlinge zu bilden!",
       "funFact": "In Dam (Cameroonian 3-Quartet Exchange) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "54-Karten-Deck (52 + 2 wilde Joker!) für 2 oder 4 Spieler: je 10 Karten austeilen, den Rest verdeckt als Nachziehstapel ablegen und GEGEN DEN UHRZEIGERSINN spielen – erweitere deine Hand auf 12 Karten, indem du beim Ziehen vom Stapel „kein Abwurf“ ansagst, um drei Vierlinge (Quartette) zu sammeln!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Gedächtnis & Raster)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Tauschen gegen den Uhrzeigersinn: drei Vierlinge mit Jokern bauen!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "deberts-kharkiv": {
@@ -1577,19 +1577,19 @@
     },
     "durak": {
       "displayName": "Durak",
-      "summary": "Flottes Ablegespiel: Wer zuerst alle Handkarten loswird, gewinnt.",
-      "objective": "Die eigene Hand durch geschicktes Ablegen und Sonderkarten zuerst leeren.",
-      "turnFlow": "Passende Farbe oder höheren Wert ausspielen – sonst ziehen oder passen.",
-      "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
+      "summary": "Beliebtes russisches Spiel um Angriff und Abwehr mit 36 Karten: Wer am Ende als Letzter noch Karten hat, verliert.",
+      "objective": "Sei nicht der Letzte, der noch Karten hat (der Durak), wenn der Stapel aufgebraucht ist.",
+      "turnFlow": "Greif den Verteidiger mit Karten an; er schlägt jede mit einer höheren Karte derselben Farbe oder mit Trumpf – oder nimmt alles vom Tisch auf.",
+      "scoringSummary": "Es gibt keine Punkte: Wer bei leerem Stapel als Letzter noch Karten hat, ist der Durak, der Dummkopf, und verliert die Runde.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
       "setupDetail": "Verkürztes 36-Karten-Deck (6–A) für 2–6 Spieler. Je 6 Karten austeilen und 1 Trumpfkarte quer offen unter den Nachziehstapel legen.",
       "tutorialStepTitles": [
-        "Startkarten",
-        "Erlaubte Züge",
-        "Sonderkarten",
-        "Rundenende",
-        "Tempo-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Karten dazuwerfen & Angriffe weitergeben",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "ecarte": {
@@ -1628,19 +1628,19 @@
     },
     "elewenjewe": {
       "displayName": "Eléwénjewé (Nigerian Yorùbá Scoop Fishing)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Afrika) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Eléwénjewé (Nigerian Yorùbá Scoop Fishing) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Nigerias jahrhundertealtes Fischspiel der Yorùbá: Nimm gleiche Karten oder Summen aus lauter verschiedenen Rängen, sichere geschützte „Esun“-Stapel und räum mit dem Joker „Ipalemo“ ab, und das über 3–4 Durchgänge!",
+      "objective": "Sammle über drei Durchgänge mehr Karten als alle anderen.",
+      "turnFlow": "Pro Austeilen bekommt jeder 4 Karten. Nimm gleiche Karten oder Summen aus verschiedenen Rängen (A = 1 bis 10; K/D/B nur mit gleichem Rang), sichere geschützte „Esun“-Stapel oder leg einen Joker („Ipalemo!“) und räum den ganzen Tisch ab!",
+      "scoringSummary": "1 Punkt pro gefangener Karte; wer über alle Durchgänge die meisten Karten sammelt, gewinnt!",
       "history": "Traditionelle Fischen & Rauben-Variante aus Afrika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Eléwénjewé (Nigerian Yorùbá Scoop Fishing) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck (plus 2 wilde „Ipalemo“-Joker in Freizeitrunden!) für 2–6 Spieler: je 4 Karten pro Welle austeilen und 4 offene Karten auf die mittlere „Palette“ legen!",
+      "setupDetail": "54 Karten mit zwei Jokern („Ipalemo“) für 2 bis 6 Spieler: König, Dame, Bube und 9 in Karo liegen anfangs auf dem Tisch, und jeder bekommt jeweils 4 Karten.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Nur verschiedene Ränge, geschützte „Esun“-Stapel & Abräumen mit dem Joker „Ipalemo“!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "escoba": {
@@ -1662,19 +1662,19 @@
     },
     "estimation-egypt": {
       "displayName": "Estimation (Egyptian Bidding Whist)",
-      "summary": "Klassisches Stichspiele-Spiel (Naher Osten) für 4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Estimation (Egyptian Bidding Whist) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Der große Ansageklassiker aus Ägypten und der arabischen Welt für 4 Spieler mit 52 Karten: mit „Dash“ (null Stiche), einer Ansagesumme, die nie 13 sein darf, und Risiko-Boni!",
+      "objective": "Ersteigere Trumpf (mindestens 4 Stiche, auch Sans/ohne Trumpf), triff in 18 Runden genau deine Stichansage und hol mehr Punkte als alle Gegner!",
+      "turnFlow": "Der Höchstbietende bestimmt Trumpf; die anderen sagen ihre genaue Stichzahl an (die Summe aller Ansagen darf NICHT 13 sein – es sind also immer zu viele oder zu wenige!).",
+      "scoringSummary": "Triffst du deine Ansage, zählt sie; der Ansager, jeder mit gleich hoher Ansage und der letzte Bieter im Risiko bekommen 10 bis 40 dazu. Daneben kostet die Differenz und eine Strafe. Dash zählt 23 bis 33 in beide Richtungen, Ansagen ab acht zählen doppelt.",
       "history": "Traditionelle Stichspiele-Variante aus Naher Osten, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Estimation (Egyptian Bidding Whist) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Einzelspieler über 18 Runden ausgeteilt. Spieler reizen um Trumpf (mindestens 4 Stiche, oder Sans/Ohne Trumpf), danach sagt jeder seine exakte Stichzahl voraus!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Summe nie 13 & riskante „Dash“-Ansagen (0 Stiche)",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "euchre": {
@@ -2002,19 +2002,19 @@
     },
     "golf-grid": {
       "displayName": "4 / 6 / 9-Card Golf",
-      "summary": "Klassisches Gedächtnis & Raster-Spiel (Nordamerika) für 2–10 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Das verdeckte Kartenraster in 4 / 6 / 9-Card Golf merken und hohe Karten durch niedrige Werte oder Paare ersetzen.",
-      "turnFlow": "Ziehe eine Karte, tausche sie mit einer Rasterkarte oder nutze ihren Sonder-Effekt beim Abwerfen.",
-      "scoringSummary": "Am Rundenende werden alle Raster aufgedeckt; die niedrigste Gesamtpunktzahl gewinnt.",
+      "summary": "Merkspiel mit verdecktem Kartenraster: Gleiche Karten in einer Spalte heben sich auf, und Könige zählen null.",
+      "objective": "Hab nach 9 Runden die niedrigste Gesamtpunktzahl in deinem Raster.",
+      "turnFlow": "Deck zu Beginn 2 Karten auf; zieh in jedem Zug vom Stapel oder von der Ablage, um eine Karte im Raster zu ersetzen.",
+      "scoringSummary": "Ass 1, 2 bis 10 nach Wert, Bube und Dame 10, König 0, Joker -2; zwei gleiche Karten in einer Spalte zählen 0. Nach neun Löchern gewinnt die niedrigste Gesamtpunktzahl.",
       "history": "Traditionelle Gedächtnis & Raster-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In 4 / 6 / 9-Card Golf lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "54-Karten-Deck verdeckt in einem 2×3-Raster ausgelegt (6 Karten pro Spieler; oder 4/9-Karten-Raster nach Hausregeln). Jeder Spieler deckt zu Beginn 2 Karten offen auf!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Gedächtnis & Raster)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Gleiche Spalten zählen NULL!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "gops-goofspiel": {
@@ -2104,19 +2104,19 @@
     },
     "hand-and-foot": {
       "displayName": "Hand & Foot",
-      "summary": "Klassisches Rommé & Melden-Spiel (Nordamerika) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Hand & Foot zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Die beliebte amerikanische Canasta-Variante mit mehreren Decks: Jeder spielt erst eine Hand mit 11 Karten UND dann einen Fuß mit 11 Karten leer und bildet dabei reine und gemischte Canastas!",
+      "objective": "Hol in 4 Runden mit steigender Mindestmeldung (50/90/120/150) mehr Punkte als deine Gegner, indem du Canastas aus 7 Karten baust!",
+      "turnFlow": "Zieh zwei Karten oder nimm bis zu sieben von der Ablage, leg Sätze aus und wirf eine Karte ab. Deine Erstmeldung braucht in Runde 1 50 Punkte, danach 90, 120 und 150. Ist deine Hand leer, nimmst du deinen Fuß auf.",
+      "scoringSummary": "Reine Canasta 500, gemischte 300, Ausmachen 100, dazu die gemeldeten Karten. Restkarten in Hand oder Fuß zählen gegen dich, eine rote Drei 300. Nach vier Runden gewinnt die höchste Gesamtpunktzahl.",
       "history": "Traditionelle Rommé & Melden-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Hand & Foot lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "5+ zusammengemischte 54-Karten-Decks (~270+ Karten) für 2–6 Spieler. Jeder Spieler erhält ZWEI 11-Karten-Stapel: eine aktive „Hand“ und einen geheimen verdeckten „Fuß“ (Foot)!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Zwei Päckchen zu 11 Karten + reine & gemischte Canastas",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "hand-rummy-levant": {
@@ -2155,19 +2155,19 @@
     },
     "herzeln": {
       "displayName": "Herzeln (Austrian Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Mittel-/Osteuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Herzeln (Austrian Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Österreichisches Kompendium aus acht festen Runden mit 32 Karten: Vermeide Herzen, Stiche, Damen und den Herzkönig, kämpf um den letzten Stich und spiel zum Schluss Domino.",
+      "objective": "Hab nach acht Runden die höchste Gesamtpunktzahl.",
+      "turnFlow": "Der Kontrakt steht für jede Runde fest. Es herrscht Farbzwang, Trumpf gibt es nicht. Die Zehn steht zwischen Ass und König.",
+      "scoringSummary": "Herzen kosten ihren Kartenwert (Ass 11, Zehn 10, König 4, Dame 3, Bube 2, andere 1); Stiche machen: je +10; Keine Stiche: je -10; Keine Damen: je -20; Kein Herzkönig: -40; Letzter Stich: +40; Nicht der letzte Stich: -40; Domino: 0, -10, -20 und -30.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Herzeln (Austrian Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Deck (7–A), je 8 Karten an 4 Spieler über einen 8-Runden-Alpen-Kompendium-Zyklus ausgeteilt.",
+      "setupDetail": "32 Karten (7 bis Ass), je 8 an 4 Spieler. Eine Partie hat acht Runden.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Acht Runden, acht verschiedene Spiele",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "hokm": {
@@ -2359,19 +2359,19 @@
     },
     "kaiser": {
       "displayName": "Kaiser (Troika)",
-      "summary": "Klassisches Stichspiele-Spiel (Nordamerika) für 4 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Kaiser (Troika) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Spiel aus der kanadischen Prärie mit 32 Karten: Jeder Stich zählt einen Punkt, die Herz-5 fünf zusätzlich, und die Pik-3 kostet drei.",
+      "objective": "Erreich als Erster 52 Punkte. Ab 45 kann eine Seite nur noch mit einem eigenen Gebot gewinnen.",
+      "turnFlow": "Jeder bietet einmal, mindestens sechs, mit oder ohne Trumpf. Der Geber darf das Gebot übernehmen, indem er gleich hoch bietet. Bediene die Farbe, wenn du kannst.",
+      "scoringSummary": "Ein Punkt pro Stich, +5 für die Herz-5, -3 für die Pik-3: zusammen zehn Punkte pro Runde. Die Bieter bekommen, was sie holen, oder verlieren ihr Gebot; ohne Trumpf zählt beides doppelt. Die Gegenseite bekommt, was sie holt.",
       "history": "Traditionelle Stichspiele-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Kaiser (Troika) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Deck (7–A, wobei 5♥ und 3♠ die 7♥ und 7♠ ersetzen), je 8 Karten an 4 Spieler in 2 Teams ausgeteilt.",
+      "setupDetail": "32 Karten: 7 bis Ass, wobei die Herz-5 und die Pik-3 die 7 ihrer Farbe ersetzen. Je acht Karten an 4 Spieler in Partnerschaften.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Fünf und die Drei",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kalabrias": {
@@ -2393,19 +2393,19 @@
     },
     "kalooki": {
       "displayName": "Kalooki",
-      "summary": "Klassisches Rommé & Melden-Spiel (Nordamerika) für 3–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Kalooki zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Kontrakt-Rommé aus der Karibik und Großbritannien mit mehreren Decks, immer schwereren Auslagen aus Sätzen und Straßen und strengen Regeln gegen zu viele Joker.",
+      "objective": "Erfülle den Kontrakt jeder Runde (z. B. 3-3, 3-4, 4-4) und werde alle Karten los, damit du 0 Strafpunkte bekommst.",
+      "turnFlow": "Neun Runden verlangen immer mehr: drei Sätze; zwei Sätze und eine Straße; ein Satz und zwei Straßen; drei Straßen; vier Sätze; und so weiter bis zu vier Straßen. Zieh, leg den Kontrakt aus, leg an beliebige Meldungen auf dem Tisch an und wirf eine Karte ab.",
+      "scoringSummary": "Wer in einem einzigen Zug ausmacht (Super-Kalooki), verdoppelt die Strafpunkte der Gegner.",
       "history": "Traditionelle Rommé & Melden-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Kalooki lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Mehrere 54-Karten-Decks, je 9 Karten (oder 13 in Super Kalooki) an 3–6 Spieler über steigende Kontraktrunden ausgeteilt.",
+      "setupDetail": "Zwei oder drei Decks mit Jokern. In der ersten Runde je neun Karten, danach in fast jeder Runde eine mehr.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Keine Joker nebeneinander & Super-Kalooki zählt doppelt!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kein-stich": {
@@ -2461,53 +2461,53 @@
     },
     "khanhoo": {
       "displayName": "Khanhoo / Kanhu (Classic Chinese Rummy Ancestor)",
-      "summary": "Klassisches Rommé & Melden-Spiel (Ostasien) für 2–5 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Eines der ältesten Rommé-Spiele, mit zwei Decks und Jokern: Meld für Punkte, nimm Abwürfe außer der Reihe und mach als Erster aus.",
+      "objective": "Erreich 50 Punkte mit Meldungen und durch Ausmachen.",
+      "turnFlow": "Zieh eine Karte oder nimm die abgeworfene für eine Meldung, in der du sie verwendest, leg Meldungen aus und wirf eine Karte ab. Ein Spieler, der erst später dran ist, darf dir den Abwurf mit einer wertvolleren Meldung wegnehmen.",
+      "scoringSummary": "Straßen in einer Farbe und drei Asse 1, ein gemischter Drilling 2, drei Pik-Bilder 3, die besonderen Dreier 4, Khanhoo 5, doppelte Bilder 10, doppelter Drilling 10, doppeltes Khanhoo 15. Ausmachen bringt 5 dazu.",
       "history": "Traditionelle Rommé & Melden-Variante aus Ostasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Khanhoo / Kanhu (Classic Chinese Rummy Ancestor) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Klassisches chinesisches Geld-Farben- / Mahjong-Kartendeck (136 Karten aus Münzen, Schnüren, Myriaden & Ehren-Schätzen!), je 15 Karten an 2–5 Spieler ausgeteilt!",
+      "setupDetail": "Zwei Decks mit Jokern für 2 oder 3 Spieler, vier Decks für mehr. Je fünfzehn Karten und eine zusätzliche für den Spieler, der beginnt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Khanhoo",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "king": {
       "displayName": "King",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Westeuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in King meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Kontraktspiel für vier in zehn Runden: In sechs vermeidest du Stiche, Herzen, Buben und Könige, Damen, die letzten zwei Stiche und den Herzkönig; in vier Trumpfrunden holst du alles zurück.",
+      "objective": "Hab nach zehn Runden die höchste Gesamtpunktzahl.",
+      "turnFlow": "Der Kontrakt steht für jede Runde fest. In den ersten sechs Runden bedienst du die Farbe und versuchst, nichts zu gewinnen, was Strafpunkte bringt. In den letzten vier nennt reihum jeder eine Trumpffarbe oder „Ohne Trumpf“, und jeder Stich ist gut.",
+      "scoringSummary": "Keine Stiche: je -20; Keine Herzen: je -20; Keine Könige und Buben: je -30; Keine Damen: je -50; Nicht die letzten zwei Stiche: je -90; Kein Herzkönig: -160; Trumpf: +25 pro Stich.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In King lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler über einen festen 10-Kontrakte-Zyklus (6 negative Vermeidungskontrakte + 4 positive Trumpfkontrakte) ausgeteilt.",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Die Partie dauert immer zehn Runden.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Sechsmal vermeiden, viermal gewinnen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "king-rifki-turkish": {
       "displayName": "Rıfkı / Turkish King (20-Deal Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Mittel-/Osteuropa) für 2–6 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Rıfkı / Turkish King (20-Deal Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Das türkische King für vier in 20 Runden: Jeder sagt fünfmal an, drei Strafkontrakte und zwei Trumpfkontrakte, und der Herzkönig ist der gefürchtete Rıfkı.",
+      "objective": "Beende die 20 Runden über null oder zumindest mit der höchsten Gesamtpunktzahl.",
+      "turnFlow": "Der Ansager nennt einen Kontrakt, dann werden 13 Stiche gespielt. In einer Strafrunde musst du eine Strafkarte abwerfen, sobald du nicht bedienen kannst, und sie unter eine höhere Karte legen, wenn das geht. In einer Trumpfrunde musst du trumpfen, wenn du nicht bedienen kannst.",
+      "scoringSummary": "Keine Stiche: je -50; Keine Herzen: je -30; Keine Könige und Buben: je -60; Keine Damen: je -100; Nicht die letzten zwei Stiche: je -180; Rıfkı: -320; Trumpf: +50 pro Stich.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Rıfkı / Turkish King (20-Deal Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Einzelspieler über ein 20-Runden-Kompendium! Jeder Spieler wählt im Verlauf des Matches 3 Strafkontrakte und 2 positive Trumpfkontrakte.",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Wer die Karo-2 hat, sagt zuerst an; danach geht die Ansage reihum.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Drei Strafen und zwei Trümpfe für jeden",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kings-in-the-corner": {
@@ -2648,53 +2648,53 @@
     },
     "konkian-ghana-spar": {
       "displayName": "Spa / Spar (West African 5-Trick)",
-      "summary": "Klassisches Stichspiele-Spiel (Afrika) für 2–6 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Spa / Spar (West African 5-Trick) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Westafrikanisches Spiel mit fünf Stichen, in dem nur der letzte zählt – und mit einer Sechs oder Sieben gewonnen bringt er mehr.",
+      "objective": "Erreich 10 Punkte, indem du den letzten Stich einer Runde gewinnst.",
+      "turnFlow": "Bediene die Farbe, wenn du kannst. Trumpf gibt es nicht, also gewinnt nur die angespielte Farbe. Wer den Stich macht, spielt zum nächsten aus.",
+      "scoringSummary": "Der letzte Stich bringt 1 Punkt, mit einer 7 sind es 2 und mit einer 6 sind es 3. Gewinnst du am Ende mehrere Stiche hintereinander mit solchen Karten, werden sie zusammengezählt.",
       "history": "Traditionelle Stichspiele-Variante aus Afrika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Spa / Spar (West African 5-Trick) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Deck (6–K, Asse im traditionellen Spa weggelassen – oder 7–A), je 5 Karten an 2–6 Spieler ausgeteilt. Es gibt überhaupt KEINE Trumpffarbe!",
+      "setupDetail": "35 Karten ab der 6, ohne das Pik-Ass. Je fünf für 2 bis 6 Spieler.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Trockene Karten",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kout-bo-6": {
       "displayName": "Kout Bo 6 (Kuwaiti 6-Player 3v3)",
-      "summary": "Klassisches Stichspiele-Spiel (Naher Osten) für 6 Spieler mit latin_48 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Kout Bo 6 (Kuwaiti 6-Player 3v3) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Kuwaits Nationalspiel für sechs in zwei Teams: Biete fünf bis neun Stiche, bestimm Trumpf und hab die zwei Joker im Blick.",
+      "objective": "Erreich mit deinem Dreierteam 101 Punkte.",
+      "turnFlow": "Biete höher als der letzte Spieler oder passe. Der Gewinner bestimmt Trumpf und ist allein für den Kontrakt verantwortlich. Bediene die Farbe, wenn du kannst; ein Joker darf jederzeit gespielt werden.",
+      "scoringSummary": "Ein erfülltes Gebot bringt so viele Punkte, wie dein Team Stiche gemacht hat, oder 36 für Bawn, alle neun. Ein verfehltes Gebot gibt den anderen das doppelte Gebot, oder 5, wenn der letzte Spieler es nehmen musste.",
       "history": "Traditionelle Stichspiele-Variante aus Naher Osten, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Kout Bo 6 (Kuwaiti 6-Player 3v3) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "48-Karten-Deck (alle vier 2er entfernt!), je 8 Karten an 6 Spieler ausgeteilt, die in zwei abwechselnden 3er-Teams sitzen (Team A: Plätze 0-2-4 gegen Team B: Plätze 1-3-5).",
+      "setupDetail": "54 Karten mit beiden Jokern, je 9 an 6 Spieler. Die Teams sitzen abwechselnd.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Joker",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kowah": {
       "displayName": "Kowah (Javanese Checki Rummy)",
-      "summary": "Klassisches Rommé & Melden-Spiel (Westeuropa) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Kowah (Javanese Checki Rummy) zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Bekannt aus Sid Sacksons „Card Games Around the World“: Indonesiens spannendes Rommé mit 8 Handkarten und mehreren Decks. Wer „Checki!“ sagt, zwingt die Gegner, jede vom Stapel gezogene Karte zu zeigen!",
+      "objective": "Sammle zwei Drillinge + ein exakt identisches Paar, sag „Checki!“ und schnapp dir die dritte identische Karte, sobald sie gezogen oder abgeworfen wird!",
+      "turnFlow": "Zieh 1 Karte vom Stapel oder von der Ablage und wirf 1 ab. Hast du 2 Drillinge + 1 Paar mit gleichem Rang und gleicher Farbe, leg das Paar offen („Checki!“) – ab jetzt wird jede Karte, die ein Gegner vom Stapel zieht, gezeigt, und du kannst sie beanspruchen!",
+      "scoringSummary": "Gewinnst du mit einer Karte, die ein Gegner vom Stapel gezogen hat, zählt es 1×, mit einem Abwurf 2×, und wenn du die dritte Karte selbst ziehst, 3×!",
       "history": "Traditionelle Rommé & Melden-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Kowah (Javanese Checki Rummy) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "104-Karten-Doppeldeck (zwei zusammengemischte 52-Karten-Decks), je 8 Karten an 2–6 Spieler ausgeteilt; 1 Karte neben dem Nachziehstapel aufdecken, um den Ablagestapel zu starten!",
+      "setupDetail": "Vier Decks zu 52 Karten, damit jede Karte ein drittes Mal auftauchen kann, je 8 Karten pro Spieler. Neben dem Stapel wird eine Karte aufgedeckt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Checki",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "kozel-ukrainian": {
@@ -2801,53 +2801,53 @@
     },
     "linger-longer": {
       "displayName": "Linger Longer",
-      "summary": "Klassisches Stichspiele-Spiel (Nordamerika) für 3–8 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Linger Longer das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Ein pfiffiges Stichspiel aus den Bicycle-Regeln, das das Ablegen umkehrt: Wer einen Stich macht, darf eine Karte vom Stapel ZIEHEN – und wer als LETZTER noch Karten hat, gewinnt!",
+      "objective": "Halt länger durch als alle anderen, indem du Stiche machst und deine Hand auffüllst – wer keine Karten mehr hat, scheidet aus!",
+      "turnFlow": "Jeder bekommt so viele Karten, wie Spieler am Tisch sitzen; die letzte Karte des Gebers wird gezeigt und bestimmt Trumpf. Wer einen Stich gewinnt, zieht 1 Karte vom Stapel!",
+      "scoringSummary": "Wer als Letzter noch Karten hat, gewinnt die Runde und bekommt einen Punkt für jede Karte, die er noch auf der Hand hat.",
       "history": "Traditionelle Stichspiele-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Linger Longer lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck für 3–8 Spieler. Jeder Spieler erhält so viele Karten, wie Plätze besetzt sind (z. B. 5 Spieler = je 5 Karten), und die letzte Karte des Gebers wird offen gezeigt, um Trumpf festzulegen!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Ablegen verkehrt: Stiche halten dich im Spiel, leere Hand = raus!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "loba-carioca": {
       "displayName": "Carioca (Chilean Multi-Contract Rummy)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Mittel-/Osteuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Carioca (Chilean Multi-Contract Rummy) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Chiles Kontrakt-Rommé: sieben Runden, die immer mehr verlangen, von zwei Drillingen bis zu drei Straßen, mit Jokern als Ersatz.",
+      "objective": "Hab nach sieben Runden die wenigsten Punkte aus übrig gebliebenen Karten.",
+      "turnFlow": "Zieh eine Karte, leg den ganzen Kontrakt der Runde aus, sobald du ihn hast, leg an Meldungen auf dem Tisch an und wirf eine Karte ab.",
+      "scoringSummary": "Wer ausmacht, bekommt nichts angeschrieben. Die anderen zählen ihre Restkarten: Zahlenwert, 10 für Bilder, 20 für ein Ass und 50 für einen Joker.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Carioca (Chilean Multi-Contract Rummy) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Zwei 54-Karten-Decks (108 Karten mit 4 Jokern), je 12 Karten an 2–6 Spieler über 10 steigende Rommé-Kontrakte ausgeteilt!",
+      "setupDetail": "Zwei Decks mit vier Jokern für 2 bis 4 Spieler. Je elf Karten, in der letzten Runde zwölf.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Sieben Kontrakte",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "lora-balkan": {
       "displayName": "Lora (Balkan & Libyan 32-Card Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Lora (Balkan & Libyan 32-Card Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Kompendium vom Balkan und aus Libyen mit 32 Karten: Jeder Geber hat sieben Kontrakte, von „Keine Stiche“ bis zur Lora-Auslage, und jeder Punkt ist ein schlechter Punkt.",
+      "objective": "Hab nach 28 Runden die niedrigste Gesamtpunktzahl.",
+      "turnFlow": "Der Geber nennt einen seiner Kontrakte, dann wird mit Farbzwang und ohne Trumpf gespielt. Bei Lora bestimmt die erste Karte den Startrang; jede Farbe wird von dort aufwärts gelegt, nach dem Ass geht es mit der 7 weiter.",
+      "scoringSummary": "Keine Stiche: je 1; Meiste Stiche: je 1 Punkt Abzug; Keine Damen: je 2; Keine Herzen: je 1, aber 8 Punkte Abzug, wenn du alle nimmst; Kein Kreuzbube: 8; Herzkönig 4 und letzter Stich 4; Lora: 8 Punkte Abzug für den Sieger und dazu 1 Punkt für jede Karte, die in den anderen Händen übrig ist.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Lora (Balkan & Libyan 32-Card Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Skatblatt (7–A), je 8 Karten an 4 Spieler über 24–28 rotierende Runden ausgeteilt (6–7 Kontrakte pro Geber) – die NIEDRIGSTE Gesamtstrafpunktzahl gewinnt!",
+      "setupDetail": "32 Karten (7 bis Ass), je 8 an 4 Spieler. Jeder gibt siebenmal.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Lora-Auslage",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "lorum": {
@@ -2954,36 +2954,36 @@
     },
     "mao": {
       "displayName": "Mao (Secret-Rule Shedding)",
-      "summary": "Klassisches Ablegen & Klettern-Spiel (Ostasien) für 3–10 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die eigene Hand in Mao (Secret-Rule Shedding) als Erster ablegen, indem man die aktuelle Tischkarte bedient oder überbietet.",
-      "turnFlow": "Spiele pro Zug eine gültige Karte oder Kombination, oder ziehe bzw. passe bei fehlender Option.",
-      "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
+      "summary": "Das Ablegespiel, dessen Regeln niemand erklärt: Von Anfang an gelten Gesetze mit Sprüchen und Strafen, und jeder Sieger fügt heimlich eines hinzu.",
+      "objective": "Werde deine Karten los, komm hinter die Gesetze und gewinn als Erster fünf Runden.",
+      "turnFlow": "Spiel eine Karte mit gleicher Farbe oder gleichem Rang wie die letzte, oder einen Buben, um eine Farbe zu wünschen. Sag dann, was die Gesetze verlangen – oder nichts. Kannst du nicht legen, zieh eine Karte.",
+      "scoringSummary": "Wer zuerst fertig ist, gewinnt die Runde und macht ein neues Gesetz. Fünf Siege gewinnen die Partie.",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Ostasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Mao (Secret-Rule Shedding) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 3–6 Spieler (zwei Decks für 7–10 Spieler kombinieren), je 7 Karten ausgeteilt; 1 Startkarte offen aufdecken. Das Spiel folgt Mau-Mau-/Crazy-Eights-Regeln mit Buben als Joker.",
+      "setupDetail": "52 Karten, ab sechs Spielern zwei Decks. Je sieben Karten, bei mehr als sieben Spielern fünf. Eine Karte wird aufgedeckt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Ablegen & Klettern)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Gesetze findet man heraus, niemand verrät sie",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "marjapussi": {
       "displayName": "Marjapussi (Finnish Bidding & Marriages)",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 4 Spieler mit stripped_36 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Marjapussi (Finnish Bidding & Marriages) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Finnlands Partnerspiel um Hochzeiten: Reiz um den Kontrakt, gib drei Karten an deinen Partner und bekomm drei zurück, und wechsle mitten im Spiel den Trumpf, indem du König und Dame ansagst.",
+      "objective": "Erreich 500 Punkte vor der Gegenseite.",
+      "turnFlow": "Bediene die Farbe, überbiete die beste Karte, wenn du kannst, und trumpf oder übertrumpf, wenn du nicht bedienen kannst. Hast du einen Stich gewonnen, den du selbst angespielt hast, darfst du König und Dame ansagen, deinen Partner nach einer Hochzeit fragen oder nach der fehlenden Hälfte einer Hochzeit.",
+      "scoringSummary": "Asse und Zehnen 10, Könige, Damen und Buben 5, letzter Stich 20. Hochzeiten: Herz 100, Karo 80, Kreuz 60, Pik 40. Die Bieter gewinnen oder verlieren genau ihren Kontrakt; die Gegenseite bekommt, was sie holt, oder verliert das Gebot, wenn sie keinen Stich macht.",
       "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Marjapussi (Finnish Bidding & Marriages) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "36-Karten-Deck (6–A), je 9 Karten an 4 Spieler in 2 gegenübersitzenden Teams ausgeteilt. Reizung in 5-Punkte-Schritten (ab 115); das Siegerteam tauscht vor Stich 1 verdeckt 4 Karten aus!",
+      "setupDetail": "36 Karten (6 bis Ass), je 9 an 4 Spieler in Partnerschaften. Das Reizen beginnt bei 50. Der Partner des Bieters gibt ihm drei Karten; der Bieter darf den Kontrakt erhöhen und gibt drei zurück.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Hochzeiten machen Trumpf",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "marriage-nepali": {
@@ -3022,53 +3022,53 @@
     },
     "mate-capellen": {
       "displayName": "Mate (Capellen's 1915 Card Chess)",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 2 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Mate (Capellen's 1915 Card Chess) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
-      "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
+      "summary": "G. Capellens „Kartenschach“ von 1915 für 2 Spieler ohne verborgene Informationen, wiederbelebt in Sid Sacksons „A Gamut of Games“: Setz deinen Gegner mit einer Karte matt, die er WEDER in Farbe NOCH im Rang bedienen kann!",
+      "objective": "Hol über 4 Spiele mit getauschten Blättern mehr Punkte als dein Gegner, indem du ihn mattsetzt: Spiel eine Karte aus, auf die er weder mit der Farbe noch mit dem Rang antworten kann!",
+      "turnFlow": "20 Karten (A-10-K-D-7; Farben in der Reihenfolge ♣ > ♠ > ♥ > ♦), je 10. Bediene die Farbe, wenn du kannst, sonst den Rang – wer die höhere Karte legt (bei gleichem Rang die höhere Farbe), spielt als Nächster aus! Beim „Vorlegen“, das du wählen darfst, legst du 1 Karte beiseite und spielst um einen höheren Faktor!",
+      "scoringSummary": "Ein Matt bringt den Wert der Mattkarte (A = 11, 10 = 10, K = 4, D = 3, 7 = 7) × Zahl der Züge (mit Vorlegen +1, beim Übermatt ×22!); sind alle 10 Züge überstanden, endet das Spiel remis!",
+      "history": "Mate („Schach-Kartenspiel“) wurde 1915 von Georg Capellen erfunden und durch Sid Sacksons Klassiker „A Gamut of Games“ von 1969 für heutige Spieler gerettet – ein messerscharfes Stichduell für 2 Spieler mit 20 Karten, ausdrücklich dem Schachmatt nachempfunden!",
       "funFact": "In Mate (Capellen's 1915 Card Chess) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "32-Karten-Skatblatt (7–A), je 10 Karten an 2 Spieler ausgeteilt (12 Karten bleiben ungesehen zur Seite gelegt) – jeder Stich spielt sich wie ein taktischer Schachzug, bei dem das Einkesseln des Gegners sofort gewinnt!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Kartenschach: Farbe bedienen, die Königslinie schützen & „Matt!“ erzwingen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "mau-mau": {
       "displayName": "Mau-Mau",
-      "summary": "Flottes Ablegespiel: Wer zuerst alle Handkarten loswird, gewinnt.",
-      "objective": "Die eigene Hand durch geschicktes Ablegen und Sonderkarten zuerst leeren.",
-      "turnFlow": "Passende Farbe oder höheren Wert ausspielen – sonst ziehen oder passen.",
-      "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
+      "summary": "Mitteleuropas Ablegeklassiker mit 32 Karten, ein Vorfahre von Crazy Eights: Bei der 7 zwei ziehen, bei der 8 aussetzen, und Buben wünschen eine Farbe!",
+      "objective": "Werde als Erster alle Karten los und sag bei deiner letzten Karte „Mau“ (und „Mau-Mau“, wenn du mit einem Buben gewinnst)!",
+      "turnFlow": "Leg mit 32 Karten passend nach Farbe oder Rang; Siebenen stapeln sich zu je +2 Strafkarten, bei Achten wird ausgesetzt, und Buben passen immer.",
+      "scoringSummary": "Die anderen zählen ihre Restkarten: Bube 20, Ass 11, Zehn 10, König 4, Dame 3 und alle übrigen nichts. Mit einem Buben ausmachen heißt Mau-Mau und verdoppelt das. Die Partie endet bei 100, und die niedrigste Gesamtpunktzahl gewinnt.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
-      "setupDetail": "32-Karten-Deck (7–A) für 2–4 Spieler (weitere Decks für 5–8 Spieler kombinieren), je 7 Karten ausgeteilt; 1 Startkarte offen aufdecken.",
+      "setupDetail": "32 Karten (7 bis Ass) für 2 bis 4 Spieler, zusätzliche Decks für 5 bis 8. Je fünf Karten, und eine Karte wird zum Start aufgedeckt.",
       "tutorialStepTitles": [
-        "Startkarten",
-        "Erlaubte Züge",
-        "Sonderkarten",
-        "Rundenende",
-        "Tempo-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die drei klassischen Aktionskarten (7, 8, Bube)",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "mendikot": {
       "displayName": "Mendikot (Dehla Pakad / Ten-Capture)",
-      "summary": "Klassisches Stichspiele-Spiel (Südasien) für 4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Mendikot (Dehla Pakad / Ten-Capture) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Indiens spannender Stichspiel-Klassiker, 2 gegen 2 mit 52 Karten: Die vier Zehnen („Mendis“) entscheiden die Runde – und wer alle vier holt, hat ein Mendikot!",
+      "objective": "Hol 3 oder 4 der vier Zehnen („Mendis“) im Spiel – oder mindestens 7 Stiche, wenn die Zehnen 2:2 stehen!",
+      "turnFlow": "Die erste Karte, die auf eine andere Farbe abgeworfen wird, bestimmt Trumpf; als Hausregel legt stattdessen ein Spieler vor Beginn eine Trumpfkarte verdeckt hin. Es herrscht strenger Farbzwang. Schütz deine Zehnen!",
+      "scoringSummary": "Drei Zehnen gewinnen die Runde für 1 Punkt, alle vier sind ein Mendikot für 2, und alle 13 Stiche bringen 3. Haben beide zwei Zehnen, entscheiden sieben Stiche.",
       "history": "Traditionelle Stichspiele-Variante aus Südasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Mendikot (Dehla Pakad / Ten-Capture) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler in 2 gegenübersitzenden Teams ausgeteilt. Der Partner des Gebers legt entweder einen verdeckten Trumpf („Band Hukum“) fest oder lässt den ersten Abwurf außerhalb der Farbe den Trumpf bestimmen!",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler in 2 Partnerschaften, die sich gegenübersitzen. Trumpf gibt es erst, wenn jemand nicht bedienen kann.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Jagd auf die vier Zehnen („Mendis“) & der verdeckte Trumpf",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "mentiroso": {
@@ -3090,19 +3090,19 @@
     },
     "michigan-rummy": {
       "displayName": "Michigan Rummy (Boodle)",
-      "summary": "Klassisches Rommé & Melden-Spiel (Nordamerika) für 3–9 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Michigan Rummy (Boodle) zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Familienspiel in drei Akten: Chips auf den Bonuskarten, ein Pokerblatt um einen eigenen Topf und dann Kartenreihen mit Stopps, bis jemand keine Karten mehr hat.",
+      "objective": "Gewinn die meisten Chips von den Bonuskarten, aus dem Pokertopf und aus dem Kitty.",
+      "turnFlow": "Der Geber darf sein Blatt gegen das übrige tauschen. Jeder entscheidet, ob er zwei Chips auf sein bestes Pokerblatt setzt. Dann wird die niedrigste Karte einer Farbe ausgespielt, und wer die nächste hat, legt sie, bis die Reihe stoppt und eine andere Farbe ausgespielt wird.",
+      "scoringSummary": "10, Bube, Dame, König und Ass in Herz, Herzkönig und Herzdame zusammen sowie 8-9-10 einer Farbe gewinnen ihre Töpfe. Wer zuerst fertig ist, bekommt den Kitty und einen Chip für jede Karte, die in den anderen Händen übrig ist.",
       "history": "Traditionelle Rommé & Melden-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Michigan Rummy (Boodle) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 3–9 Spieler plus ein 5-Pot-Spielchips-Brett (10♠, B♦, D♣, K♥, A♠). Alle Karten an die Plätze PLUS eine zusätzliche verdeckte „Tote/Witwen“-Hand austeilen!",
+      "setupDetail": "52 Karten für 3 bis 9 Spieler und ein übriges Blatt. Zu Beginn jeder Runde legt jeder Spieler einen Chip in jeden der acht Töpfe.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Drei Spiele mit einem Blatt",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "mighty": {
@@ -3787,36 +3787,36 @@
     },
     "polish-bezique": {
       "displayName": "Polish Bézique (Capture-to-Meld)",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 2 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Polish Bézique (Capture-to-Meld) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Sid Sacksons liebste Bézique-Variante aus „Card Games Around the World“: Aus der Hand darfst du NICHT melden – jede Hochzeit, jede Bézique und jede Sequenz muss ganz aus Karten bestehen, die du in Stichen GEWONNEN hast!",
+      "objective": "Erreich als Erster 2.000 Punkte, indem du die Karten für deine Meldungen gewinnst.",
+      "turnFlow": "Spielt Bézique mit 2 Decks (A-10-K-D-B-9-8-7) und lasst gewonnene Stiche offen liegen. Nach einem gewonnenen Stich darfst du bis zu 2 Meldungen aus den 2 neuen Karten und früher gewonnenen machen – auch noch, wenn der Stapel aufgebraucht ist!",
+      "scoringSummary": "Doppelte Bézique = 500, Königssequenz = 250, 4 Asse = 100, 4 Könige = 80, 4 Damen = 60, Bézique = 40, Brisques (A/10) = 10!",
       "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Polish Bézique (Capture-to-Meld) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "64-Karten-Doppel-Skatblatt (zwei 7–A-Decks), je 8 Karten an 2 Spieler ausgeteilt; die 17. Karte wird offen unter den Nachziehstapel gelegt, um Trumpf festzulegen!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "ERST gewinnen, DANN melden – nur Karten aus deinen Stichen zählen!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "pope-joan-stops": {
       "displayName": "Pope Joan / Newmarket (Stops)",
-      "summary": "Klassisches Anlegen & Cribbage-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Karten klug in Reihen anlegen oder den laufenden Gesamtwert in Pope Joan / Newmarket (Stops) steuern, ohne zu überziehen.",
-      "turnFlow": "Lege eine regelkonforme Karte an das Auslagefeld oder den Zählstapel an, oder passe falls blockiert.",
-      "scoringSummary": "Punkte vergeben sich für fertige Folgen, Rundensiege und übrige Handkarten am Schluss.",
+      "summary": "Viktorianisches Gesellschaftsspiel mit einem Brett aus acht Pools: Spielt Karten einer Farbe aufwärts, räum mit den hohen Trümpfen Pools ab und jag den Papst, die Karo-9.",
+      "objective": "Sammle mehr Chips als alle anderen, indem du Pools gewinnst und als Erster fertig wirst.",
+      "turnFlow": "Spiel die niedrigste Karte aus, die du in einer beliebigen Farbe hast. Wer die nächste Karte dieser Farbe hat, muss sie legen, und so weiter, bis niemand mehr kann und die Reihe stoppt. Wer die letzte Karte gelegt hat, spielt wieder aus.",
+      "scoringSummary": "Pools gehen an den, der Ass, König, Dame oder Bube in Trumpf oder die Karo-9 spielt. König und Dame aus einer Hand gewinnen die Hochzeit, Dame und Bube die Intrige. Wer zuerst fertig ist, bekommt den Pool „Spiel“ und einen Chip für jede Karte, die in den anderen Händen übrig ist.",
       "history": "Traditionelle Anlegen & Cribbage-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Pope Joan / Newmarket (Stops) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck (ohne 8♦!), an 3–8 Spieler PLUS eine verdeckte „Tote/Stopp“-Hand ausgeteilt. Spielchips als Ante auf die 5 Matten-Pots setzen (Papst 9♦, A♥, K♣, D♦, B♠).",
+      "setupDetail": "52 Karten ohne die Karo-8, verteilt an 3 bis 8 Spieler und ein totes Blatt. Die letzte Karte des toten Blatts wird aufgedeckt und bestimmt Trumpf. Der Geber bestückt das Brett: 6 auf den Papst, je 2 auf Hochzeit und Intrige und 1 auf die anderen.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Anlegen & Cribbage)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Nicht gewonnene Pools bleiben stehen",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "porrazo": {
@@ -3855,19 +3855,19 @@
     },
     "president": {
       "displayName": "Präsident (Arschloch)",
-      "summary": "Flottes Ablegespiel: Wer zuerst alle Handkarten loswird, gewinnt.",
-      "objective": "Die eigene Hand durch geschicktes Ablegen und Sonderkarten zuerst leeren.",
-      "turnFlow": "Passende Farbe oder höheren Wert ausspielen – sonst ziehen oder passen.",
-      "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
+      "summary": "Kletterspiel mit Rangordnung: Wer zuerst fertig ist, wird Präsident und bekommt in der nächsten Runde die besten Karten des Letzten.",
+      "objective": "Werde als Erster fertig und damit Präsident, dann stehen dir in der nächsten Runde die besten Karten des Arschlochs zu.",
+      "turnFlow": "Überbiete den letzten Zug mit gleich vielen Karten eines höheren Rangs oder passe.",
+      "scoringSummary": "Der Erste bekommt 2 Punkte, in größeren Runden der Zweite 1, und 11 Punkte gewinnen die Partie. Die Reihenfolge entscheidet auch, wer in der nächsten Runde wem die besten Karten gibt.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
       "setupDetail": "52-Karten-Deck gleichmäßig an 3–12 Spieler ausgeteilt. Die Reihenfolge des Ausscheidens vergibt Titel: vom Präsidenten (1.) bis zum Bettler (Letzter)!",
       "tutorialStepTitles": [
-        "Startkarten",
-        "Erlaubte Züge",
-        "Sonderkarten",
-        "Rundenende",
-        "Tempo-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Kartensteuer",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "pusoy-dos": {
@@ -4025,19 +4025,19 @@
     },
     "rentz-romanian": {
       "displayName": "Rentz (Romanian 8-Contract Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Rentz (Romanian 8-Contract Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Rumäniens Kontraktabend für drei bis sechs Spieler: Jeder sagt acht Kontrakte je einmal an, vom Herzkönig über „Alles auf einmal“ und die Kreuz-10 bis zu Rentz.",
+      "objective": "Hab die höchste Gesamtpunktzahl, wenn jeder alle acht Kontrakte angesagt hat.",
+      "turnFlow": "Der Ansager nennt einen Kontrakt, den er noch nicht gespielt hat. Es herrscht Farbzwang, Trumpf gibt es nicht. Bei Rentz werden die Farben von einem mittleren Rang aus ausgelegt; mit einem Ass spielst du noch einmal, und nach der niedrigsten Karte muss der nächste Spieler aussetzen.",
+      "scoringSummary": "Herzkönig: -200; Damen: je -40; Karos: je -30; Stiche: je -50; bei „Alles auf einmal“ zählen alle vier zugleich; Kreuz-10: +200; Whist: +50 pro Stich; Rentz: +400, +200, +100 und nichts für die Übrigen.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Rentz (Romanian 8-Contract Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Deck (8 Karten pro Spieler bei 4 Spielern; skalierbar auf 24–48 Karten für 3–6 Spieler) über 8 gegensätzliche Kontrakte, die jeder Geber wählt!",
+      "setupDetail": "Je acht Karten. Das Deck wird passend verkleinert: 24 Karten für 3 Spieler, 32 für 4, 40 für 5 und 48 für 6.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Alles auf einmal",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "reverse-hearts": {
@@ -4178,19 +4178,19 @@
     },
     "sakura-hanafuda": {
       "displayName": "Sakura (Hawaiian Hanafuda)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Nordamerika) für 2–4 Spieler mit hanafuda_48 nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Sakura (Hawaiian Hanafuda) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Beliebtes Hanafuda-Fischspiel aus Hawaii für 2–4 Spieler mit 48 Karten, eigenen Sakura-Yaku und direkten Punktwerten für jede Karte.",
+      "objective": "Hol die höchste Punktzahl aus den Werten deiner gefangenen Karten und den Yaku-Boni zu 50 Punkten!",
+      "turnFlow": "Kombiniere Karten des gleichen Monats aus der Hand und vom Stapel; gespielt wird, bis alle Karten weg sind (kein vorzeitiges Aufhören).",
+      "scoringSummary": "Lichter 20, Tiere 10 und Bänder 5. Jedes vollendete Yaku nimmt jedem Gegner 50 Punkte ab.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Sakura (Hawaiian Hanafuda) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "48-Karten-Hanafuda-Deck für 2–4 Spieler. Je 7 Karten (bei 3 Spielern) oder 8 (zu zweit) + 6 offene Tischkarten austeilen.",
+      "setupDetail": "48 Hanafuda-Karten für 2 bis 4 Spieler: zu zweit je 8 Karten, zu dritt 7 und zu viert 5; einige Karten liegen offen auf dem Tisch.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Direkte Kartenwerte + 50 Punkte Abzug durch Yaku",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "samba-canasta": {
@@ -4212,36 +4212,36 @@
     },
     "sampen": {
       "displayName": "Sampen (Asian Duplicate-Match Shedder)",
-      "summary": "Klassisches Ablegen & Klettern-Spiel (Mittel-/Osteuropa) für 2–8 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die eigene Hand in Sampen (Asian Duplicate-Match Shedder) als Erster ablegen, indem man die aktuelle Tischkarte bedient oder überbietet.",
-      "turnFlow": "Spiele pro Zug eine gültige Karte oder Kombination, oder ziehe bzw. passe bei fehlender Option.",
-      "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
+      "summary": "Bekannt aus Sid Sacksons „Card Games Around the World“: ein lockeres chinesisch-javanisches Ablegespiel für 2–8 Spieler mit zwei Decks. Hast du den EXAKTEN Zwilling der offenen Karte, wirfst du ihn ab und bestimmst die nächste Zielkarte!",
+      "objective": "Spiel als Erster deine Hand leer, indem du exakte Zwillinge mit gleichem Rang und gleicher Farbe entdeckst!",
+      "turnFlow": "Deck 1 Karte vom Stapel aus zwei Decks auf. Wer ihren EXAKTEN Zwilling hat (gleicher Rang & gleiche Farbe!), wirft ihn ab und legt eine BELIEBIGE Handkarte als nächste Zielkarte hin (hat ihn niemand, wird eine neue Karte vom Stapel aufgedeckt!).",
+      "scoringSummary": "Wer zuerst seine letzte Karte abwirft, gewinnt sofort die Runde!",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Sampen (Asian Duplicate-Match Shedder) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "104-Karten-Doppeldeck (zwei identische 52-Karten-Decks zusammengemischt!), gleichmäßig (oder je 8 Karten + Nachziehstapel) an 2–8 Spieler ausgeteilt – jede einzelne Karte im Spiel hat einen exakten Zwilling!",
+      "setupDetail": "Zwei Decks zu 52 Karten, zusammengemischt, damit jede Karte einen Zwilling hat. Je sieben Karten, für die größten Runden vier Decks.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Ablegen & Klettern)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Finde den EXAKTEN Zwilling (gleicher Rang UND gleiche Farbe!) und leg schnell ab!",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "satte-pe-satta": {
       "displayName": "Satte Pe Satta (Indian Seven on Seven)",
-      "summary": "Klassisches Anlegen & Cribbage-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Karten klug in Reihen anlegen oder den laufenden Gesamtwert in Satte Pe Satta (Indian Seven on Seven) steuern, ohne zu überziehen.",
-      "turnFlow": "Lege eine regelkonforme Karte an das Auslagefeld oder den Zählstapel an, oder passe falls blockiert.",
-      "scoringSummary": "Punkte vergeben sich für fertige Folgen, Rundensiege und übrige Handkarten am Schluss.",
+      "summary": "Indiens überall beliebtes Familien-Legespiel für 3–8 Spieler mit 52 Karten: Es beginnt immer mit der Herz-7 (7♥), dann geht es hinauf bis zum K und hinunter bis zum A!",
+      "objective": "Spiel deine Hand zuerst leer und halt geschickt mittlere Anschlusskarten zurück, damit deine Gegner passen müssen!",
+      "turnFlow": "Wer die 7♥ hat, beginnt in Zug 1. Leg weitere Siebenen dazu oder verlänger eine offene Farbe um ±1 Rang (8→K aufwärts, 6→A abwärts), oder passe, wenn nichts geht!",
+      "scoringSummary": "Der Erste bekommt keine Punkte, die anderen zählen ihre restlichen Karten. Die Partie endet bei 50, und die niedrigste Gesamtpunktzahl gewinnt.",
       "history": "Traditionelle Anlegen & Cribbage-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Satte Pe Satta (Indian Seven on Seven) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck vollständig reihum an 3–8 Spieler ausgeteilt. Wer die Herz-7 („Badam Satti“) hält, eröffnet IMMER Zug 1!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Anlegen & Cribbage)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "7♥ eröffnet & die Endkarten der Gegner blockieren",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "scala-40": {
@@ -4263,19 +4263,19 @@
     },
     "schafkopf": {
       "displayName": "Schafkopf",
-      "summary": "Klassisches Stichspiele-Spiel (Mittel-/Osteuropa) für 4 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Schafkopf das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Bayerns Kultspiel mit 32 deutschen Karten: ein Stichspiel mit gerufenem Partner, in dem alle 4 Ober und 4 Unter immer Trumpf sind.",
+      "objective": "Ruf ein Ass, um deinen geheimen Partner zu finden (oder spiel Solo), und hol mindestens 61 der 120 Augen.",
+      "turnFlow": "Alle 4 Damen (Ober), alle 4 Buben (Unter) und alle Herzen sind Trumpf.",
+      "scoringSummary": "Damen 3, Buben 2, Könige 4, Zehnen 10, Asse 11: 61 von 120 gewinnen. Ein Rufspiel zählt 1 Chip, ein Solo oder Wenz 5 von jedem Gegner, dazu 1 für Schneider, 1 für Schwarz und je 1 für jeden Laufenden, also die höchsten Trümpfe in lückenloser Reihe.",
       "history": "Traditionelle Stichspiele-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Schafkopf lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "32-Karten-Deck (deutsches oder französisches Blatt), je 8 Karten an 4 Spieler ausgeteilt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "14 feste Trümpfe (Ober, Unter & Herz)",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "schnapsen": {
@@ -4314,19 +4314,19 @@
     },
     "scopa": {
       "displayName": "Scopa",
-      "summary": "Traditionelles Fangspiel, bei dem passende Karten aus der Tischmitte erobert werden.",
-      "objective": "Wertvolle Karten, Mehrheiten und Kombinationen vom Tisch einsammeln.",
-      "turnFlow": "Eine Handkarte ausspielen, um passende Tischkarten zu fangen – sonst offen ablegen.",
-      "scoringSummary": "Punkte gibt es für Sonderkarten, Kartenmehrheiten und leere Tische (Sweeps).",
+      "summary": "Italienischer Klassiker mit 40 lateinischen Karten: Fang Karten über Summen, räum den Tisch ab und hol dir den Settebello.",
+      "objective": "Fang Tischkarten mit gleichem Rang oder passender Summe und sammle Punkte für jede Scopa (den leer geräumten Tisch) und in den einzelnen Wertungen.",
+      "turnFlow": "Spiel 1 Handkarte und nimm damit den gleichen Rang oder die passende Summe; räumst du den Tisch leer, ist das eine Scopa!",
+      "scoringSummary": "Je ein Punkt für die meisten Karten, die meisten Münzen, die Münz-7 und die beste Primiera, dazu einer für jede Scopa.",
       "history": "Jahrhundertealte Spieltradition vom Mittelmeer bis nach Ostasien.",
       "funFact": "Lege möglichst keine Karten ab, die dem Gegner einen einfachen Tisch-Sweep ermöglichen.",
       "setupDetail": "40-Karten-Deck mit lateinischen Farben (Münzen, Kelche, Schwerter, Stäbe) für 2–4 Spieler. Je 3 Karten austeilen und 4 Karten offen auf den Tisch legen.",
       "tutorialStepTitles": [
-        "Tischaufbau",
-        "Karten fangen",
-        "Sweeps & Boni",
-        "Auswertung",
-        "Taktik-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Gleicher Rang geht vor, passende Summen & Scopas",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "scopa-d-assi": {
@@ -4348,19 +4348,19 @@
     },
     "scopone": {
       "displayName": "Scopone",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Mittelmeer) für 4 Spieler mit latin_40 nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Scopone durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Strategische italienische Variante für 4 Spieler, 2 gegen 2, mit 40 lateinischen Karten: Das ganze Deck wird gleich zu Beginn verteilt, Ziehglück gibt es nicht.",
+      "objective": "Hol mehr Punkte als die gegnerische Partnerschaft: mit Scopas, den meisten Karten, den meisten Münzen, dem Settebello und der Primiera.",
+      "turnFlow": "Jeder bekommt sofort neun Karten, vier liegen auf dem Tisch, und nichts bleibt zum Ziehen übrig – du kannst also jede Karte mitzählen.",
+      "scoringSummary": "Je ein Punkt geht an die meisten Karten, die meisten Münzen, die Münz-7 und die beste Primiera; jede Scopa bringt einen weiteren.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Mittelmeer, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Scopone lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "40-Karten-Deck mit lateinischen Farben AUF EINMAL ausgeteilt – je 10 Karten an 4 Spieler in 2 gegenübersitzenden Teams (bei Scopone Scientifico liegen anfangs null Karten auf dem Tisch!).",
+      "setupDetail": "40 lateinische Karten: je neun an 4 Spieler in Partnerschaften und vier auf den Tisch. Nach der Hausregel Scopone Scientifico werden alle zehn ausgeteilt, und der Tisch ist anfangs leer.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Mitzählen mit dem Partner",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "screw-your-neighbor": {
@@ -4399,36 +4399,36 @@
     },
     "seka-three-card": {
       "displayName": "Seka (3-Card Vying)",
-      "summary": "Klassisches Poker & Wetten-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die stärkste Hand bilden oder Gegner in Seka (3-Card Vying) mit virtuellen Spielchips aus dem Pot drängen.",
-      "turnFlow": "In jeder Setzrunde schieben, mitgehen, erhöhen oder passen bis zum abschließenden Showdown.",
-      "scoringSummary": "Die beste Kombination oder der letzte aktive Spieler gewinnt Hauptpot und Nebenpots.",
+      "summary": "Packender Setzklassiker aus Zentralasien und Osteuropa mit 36 Karten und 3 Handkarten: blind („im Dunkeln“) erhöhen, Svara bei Gleichstand und 33 Punkte für drei Asse!",
+      "objective": "Hab die höchste Punktsumme in einer Farbe (oder einen Drilling) und gewinn den Topf mit den Spielchips!",
+      "turnFlow": "Zahl deinen Grundeinsatz; dann wird reihum blind („im Dunkeln“) oder nach Ansehen der Karten erhöht, bis zum Showdown (bei Gleichstand folgt eine Svara!).",
+      "scoringSummary": "Ass 11, Bilder und Zehnen 10, der Rest nach Zahlenwert, zusammengezählt in einer Farbe; zwei Asse 22 und drei Asse 33. Bei gleichen Blättern kommt es zur Svara, in die sich auch Spieler einkaufen können, die schon gepasst hatten.",
       "history": "Traditionelle Poker & Wetten-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Seka (3-Card Vying) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "Verkürztes 36-Karten-Deck (6–A) für 2–10 Spieler. Grundeinsatz (Ante) zahlen und 3 verdeckte Karten erhalten.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Poker & Wetten)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Punktsummen in einer Farbe & Svara bei Gleichstand",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "sergeant-major-358": {
       "displayName": "3-5-8 (Sergeant Major)",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 3 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in 3-5-8 (Sergeant Major) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Beliebtes britisches Stichspiel für 3 Spieler mit 52 Karten, wechselndem Stichsoll (Geber 8, Vorhand 5, Dritter 3) und Kartensteuer in der nächsten Runde!",
+      "objective": "Mach mehr Stiche als dein Soll von 8, 5 oder 3. Zwölf Stiche in einer Runde gewinnen die Partie sofort.",
+      "turnFlow": "Der Geber bestimmt Trumpf und tauscht 4 Karten mit dem Kitty; wer über seinem Soll lag, nimmt in der nächsten Runde denen darunter gute Karten ab!",
+      "scoringSummary": "Punkte = gemachte Stiche minus Soll deines Platzes (+1 pro Stich darüber, -1 pro Stich darunter).",
       "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In 3-5-8 (Sergeant Major) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "52-Karten-Deck, je 16 Karten an 3 Spieler ausgeteilt, dazu eine verdeckte 4-Karten-Kitty. Ziel des Gebers = 8 Stiche, links = 5 Stiche, rechts = 3 Stiche!",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Wechselndes Soll (8 / 5 / 3) & Kartensteuer in der nächsten Runde",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "seven-bridge": {
@@ -4484,19 +4484,19 @@
     },
     "sevens": {
       "displayName": "Siebener (Elfer raus)",
-      "summary": "Flottes Ablegespiel: Wer zuerst alle Handkarten loswird, gewinnt.",
-      "objective": "Die eigene Hand durch geschicktes Ablegen und Sonderkarten zuerst leeren.",
-      "turnFlow": "Passende Farbe oder höheren Wert ausspielen – sonst ziehen oder passen.",
-      "scoringSummary": "Verbleibende Karten auf den gegnerischen Händen zählen als Punkte am Rundenende.",
+      "summary": "Legespiel nach Domino-Art: Von den Siebenen aus werden die Farben auf- und abwärts angelegt.",
+      "objective": "Spiel deine Hand als Erster leer, indem du Karten an die Reihen der einzelnen Farben anlegst.",
+      "turnFlow": "Eröffne eine Farbe mit einer 7 oder verlänger eine offene Farbe um ±1; passe, wenn nichts geht.",
+      "scoringSummary": "Die anderen bekommen einen Strafpunkt für jede Karte, die sie noch haben. Die Partie endet bei 50, und die niedrigste Gesamtpunktzahl gewinnt.",
       "history": "Temporeicher Spieleabend-Klassiker für kleine und große Runden.",
       "funFact": "Hebe dir starke Karten oder Joker für die entscheidenden letzten Züge auf.",
       "setupDetail": "52-Karten-Deck vollständig an 3–8 Spieler ausgeteilt. Wer die Karo-7 (oder eine beliebige 7) hält, eröffnet die Tischauslage!",
       "tutorialStepTitles": [
-        "Startkarten",
-        "Erlaubte Züge",
-        "Sonderkarten",
-        "Rundenende",
-        "Tempo-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Farbreihen blockieren wie beim Domino",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "shasta-sam": {
@@ -4518,19 +4518,19 @@
     },
     "sheepshead": {
       "displayName": "Schafkopf",
-      "summary": "Klassisches Stichspiel mit strategischem Trumpfeinsatz und Kartenlesen.",
-      "objective": "Entscheidende Stiche gewinnen und das eigene Ziel vor den Gegnern erreichen.",
-      "turnFlow": "Bedienpflicht beachten: Farbe bedienen oder mangels Farbe mit Trumpf stechen.",
-      "scoringSummary": "Stichpunkte und Vertragsboni werden am Ende jeder Runde abgerechnet.",
+      "summary": "Die Stichspiel-Legende aus Wisconsin und dem Mittleren Westen für 5 Spieler mit 32 Karten: mit einem Blind aus 2 Karten, dem Karobuben als Partner und Damen, Buben und ♦ als festen Trümpfen!",
+      "objective": "Nimm den Blind mit 2 Karten auf, drück 2 Karten mit Punkten, spiel mit dem Karobuben (oder dem gerufenen Ass) als geheimem Partner und hol mindestens 61 von 120 Punkten!",
+      "turnFlow": "Alle 4 Damen > alle 4 Buben > alle Karos: Das sind 14 feste Trümpfe!",
+      "scoringSummary": "Die Seite des Spielers, der den Blind genommen hat, braucht 61 von 120 Punkten. Alle anderen zahlen oder bekommen 1, bei Schneider (91) 2 und bei allen Stichen 3; er selbst gewinnt oder verliert doppelt so viel wie sein Partner. Nimmt niemand den Blind, gewinnen die wenigsten Punkte die Runde.",
       "history": "Traditionsreicher Stichspiel-Klassiker für gesellige Runden und Vereine.",
       "funFact": "Wer gespielte Trümpfe mitzählt, kontrolliert souverän das Endspiel.",
       "setupDetail": "32-Karten-Deck (7–A) für 5 Spieler (ideal!). Je 6 Karten plus einen verdeckten 2-Karten-Blind in der Mitte austeilen.",
       "tutorialStepTitles": [
-        "Deck & Aufbau",
-        "Reizen & Trumpf",
-        "Bedienen & Stechen",
-        "Wertung",
-        "Strategie-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "14 feste Trümpfe (D > B > ♦) + geheimer Partner",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "shelem-persian": {
@@ -4960,36 +4960,36 @@
     },
     "switch-last-card": {
       "displayName": "Switch (Last Card)",
-      "summary": "Klassisches Ablegen & Klettern-Spiel (Westeuropa) für 2–10 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die eigene Hand in Switch (Last Card) als Erster ablegen, indem man die aktuelle Tischkarte bedient oder überbietet.",
-      "turnFlow": "Spiele pro Zug eine gültige Karte oder Kombination, oder ziehe bzw. passe bei fehlender Option.",
-      "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
+      "summary": "Das britische Pub-Spiel: Bediene Farbe oder Rang, wechsle mit einem Ass die Farbe und vergiss nie, „letzte Karte“ zu sagen.",
+      "objective": "Gewinn als Erster fünf Runden.",
+      "turnFlow": "Spiel eine Karte mit gleicher Farbe oder gleichem Rang, oder ein Ass auf jede beliebige Karte, um eine Farbe zu wünschen. Kannst du nicht legen, zieh eine Karte.",
+      "scoringSummary": "Wer zuerst keine Karten mehr hat, gewinnt die Runde.",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Switch (Last Card) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 7 Karten an 2–10 Spieler ausgeteilt; 1 Karte für den Start des Ablagestapels aufdecken.",
+      "setupDetail": "52 Karten, je 7 pro Spieler, für große Runden ein zweites Deck. Eine Karte wird zum Start aufgedeckt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Ablegen & Klettern)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die Aktionskarten",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "swoop": {
       "displayName": "Swoop (Multi-Deck Equal-or-Lower Shedder)",
-      "summary": "Klassisches Ablegen & Klettern-Spiel (Nordamerika) für 3–8 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Die eigene Hand in Swoop (Multi-Deck Equal-or-Lower Shedder) als Erster ablegen, indem man die aktuelle Tischkarte bedient oder überbietet.",
-      "turnFlow": "Spiele pro Zug eine gültige Karte oder Kombination, oder ziehe bzw. passe bei fehlender Option.",
-      "scoringSummary": "Wer zuerst alle Karten loswird, gewinnt die Runde; verbleibende Handkarten zählen als Minuspunkte.",
+      "summary": "Nordamerikanischer Verwandter von Palace, in dem du immer legen darfst – aber wer höher legt, muss den Stapel aufnehmen.",
+      "objective": "Werde deine Hand, deine vier offenen und deine vier geheimen Karten los. Sobald jemand 500 Punkte erreicht, gewinnt die niedrigste Gesamtpunktzahl.",
+      "turnFlow": "Spiel eine oder mehrere Karten eines Rangs. Gleich hoch oder niedriger als die oberste Karte kostet nichts; legst du höher, musst du den ganzen Stapel nehmen. Eine Zehn, ein Joker oder vier Gleiche obenauf räumen den Stapel ab (Swoop), und du bist noch einmal dran.",
+      "scoringSummary": "Wer ausmacht, bekommt nichts angeschrieben. Die anderen zählen ihre Karten: Zahlenwert, 10 für Bilder, 1 für ein Ass und 50 für jede Zehn und jeden Joker.",
       "history": "Traditionelle Ablegen & Klettern-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Swoop (Multi-Deck Equal-or-Lower Shedder) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Mehrere 54-Karten-Decks (2 Decks für 3–5 Spieler, 3 für 6–8). Jeder Spieler erhält 4 verdeckte Geheimkarten, 4 offene Tischkarten darüber und 11 Handkarten! Asse = 1 (NIEDRIG!), Könige = 13 (HOCH!).",
+      "setupDetail": "Decks zu 54 Karten, zwei für 3 oder 4 Spieler und eines mehr für je zwei weitere. Jeder bekommt vier geheime Karten verdeckt, darauf vier offene, und 11 Karten auf die Hand. Asse sind niedrig, Könige hoch.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Ablegen & Klettern)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Geheime Karten",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "tablanette": {
@@ -5028,19 +5028,19 @@
     },
     "teen-do-paanch": {
       "displayName": "3-2-5 (Teen Do Paanch)",
-      "summary": "Klassisches Stichspiele-Spiel (Südasien) für 3 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in 3-2-5 (Teen Do Paanch) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Das berühmte Stichspiel aus Indien und Nepal für 3 Spieler mit 30 Karten: wechselndes Stichsoll 5/3/2, Trumpfwahl nach 5 Karten und Kartenziehen beim Gegner in der nächsten Runde!",
+      "objective": "Übertriff dein wechselndes Soll bei 10 Stichen (5 als Trumpfansager, 3 als Zweiter, 2 als Geber) und zieh in der nächsten Runde starke Karten von Gegnern, die ihr Soll verfehlt haben!",
+      "turnFlow": "Der Trumpfansager bestimmt Trumpf, nachdem er 5 Karten gesehen hat; in allen 10 Stichen herrscht strenger Farbzwang.",
+      "scoringSummary": "Jeder Stich über oder unter deinem Soll ist ein Punkt mehr oder weniger. In der nächsten Runde darfst du den Spielern, die ihr Soll verfehlt haben, so viele Karten abnehmen, wie du darüber lagst.",
       "history": "Traditionelle Stichspiele-Variante aus Südasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In 3-2-5 (Teen Do Paanch) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
       "setupDetail": "30-Karten-Deck (8–A in allen 4 Farben plus 7♠ und 7♥), je 10 Karten an 3 Spieler ausgeteilt! Die Stichvorgaben rotieren jede Runde im Uhrzeigersinn: Trumpf-Ansager braucht 5 Stiche, Zweiter 3, Geber 2.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Soll und Schulden",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "teen-patti": {
@@ -5062,19 +5062,19 @@
     },
     "telefunken": {
       "displayName": "Telefunken (Ecuadorian 7-Contract Compendium)",
-      "summary": "Klassisches Kompendium & Kontrakte-Spiel (Mittel-/Osteuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Alle wechselnden Teilspiele in Telefunken (Ecuadorian 7-Contract Compendium) meistern, von Stichrunden bis zu Vermeidungs- und Legespielen.",
-      "turnFlow": "Jede Runde wählt der Geber einen noch offenen Kontrakt oder folgt der festen Kontraktfolge.",
-      "scoringSummary": "Positive und negative Kontraktwertungen werden über das gesamte Turnier hinweg aufsummiert.",
+      "summary": "Kontrakt-Rommé aus Ecuador in sieben Runden, mit sieben Kaufmarken für die ganze Partie.",
+      "objective": "Hab nach sieben Runden die niedrigste Gesamtpunktzahl.",
+      "turnFlow": "Zieh eine Karte, leg den Kontrakt aus, wenn du ihn hast, leg an andere Meldungen an und wirf eine Karte ab. Außer der Reihe darfst du die abgeworfene Karte kaufen; das kostet eine Marke und eine zusätzliche Karte.",
+      "scoringSummary": "Der Erste bekommt nichts angeschrieben, die anderen zählen die Karten, die sie noch auf der Hand haben.",
       "history": "Traditionelle Kompendium & Kontrakte-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Telefunken (Ecuadorian 7-Contract Compendium) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "Zwei 54-Karten-Decks (108 Karten mit Jokern), je 9 Karten (11 in Runde 7) an 2–6 Spieler über 7 feste ecuadorianische Kontrakte ausgeteilt – jeder Spieler erhält genau 7 „Kauf“-Marken für das gesamte Match!",
+      "setupDetail": "Zwei Decks mit vier Jokern für 2 bis 4 Spieler, je elf Karten.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Kompendium & Kontrakte)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Sieben Kontrakte, sieben Marken",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "texas-holdem": {
@@ -5096,19 +5096,19 @@
     },
     "thirty-one": {
       "displayName": "Schwimmen (31)",
-      "summary": "Zeitloser Klassiker mit klaren Regeln und packendem Spieltempo.",
-      "objective": "Die Gegner durch Timing, Gedächtnis und kluge Züge übertreffen.",
-      "turnFlow": "Führe in deinem Zug die passende Aktion oder Kartenauslage aus.",
-      "scoringSummary": "Punkte und Rundensiege werden am Ende jeder Runde automatisch verbucht.",
+      "summary": "Schnelles Zieh- und Abwurfspiel mit 3 Karten: Jag die 31 in einer Farbe (oder 30,5 mit einem Drilling) und verteidige deine Leben.",
+      "objective": "Hab am Ende der Runde nicht das niedrigste Blatt und schütz deine 3 Leben.",
+      "turnFlow": "Zieh 1 Karte und wirf 1 ab, oder klopf: Dann haben alle anderen noch genau einen Zug.",
+      "scoringSummary": "Dein Blatt zählt so viel wie seine beste Farbe (Ass 11, Bilder 10), ein Drilling 30,5. Das niedrigste Blatt verliert ein Leben, wer geklopft hat und am niedrigsten liegt, zwei, und eine 31 kostet alle anderen eines. Wer kein Leben mehr hat, schwimmt und bekommt eine letzte Chance.",
       "history": "Beliebter Kartenklassiker für schnelle wie abendfüllende Runden.",
       "funFact": "Wer Tempo und Kartenfluss im Blick behält, liegt stets einen Schritt voraus.",
       "setupDetail": "52-Karten-Deck, je 3 Karten an 2–9 Spieler ausgeteilt, jeder beginnt mit 3 Lebensmarken; 1 Ablagekarte offen aufdecken.",
       "tutorialStepTitles": [
-        "Aufbau",
-        "Zugablauf",
-        "Kernregel",
-        "Wertung",
-        "Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "31 in einer Farbe (Blitz) & 30,5 mit dem Drilling",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "three-card-brag": {
@@ -5147,19 +5147,19 @@
     },
     "thunee": {
       "displayName": "Thunee (Durban 24-Card Trick-Taking)",
-      "summary": "Klassisches Stichspiele-Spiel (Südasien) für 4 Spieler mit stripped_24 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Thunee (Durban 24-Card Trick-Taking) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Durbans Partnerspiel mit 24 Karten: Buben und Neunen regieren, die Gegenseite reizt um das Recht, Trumpf zu machen, und ein Thunee verspricht alle Stiche.",
+      "objective": "Gewinn mit deiner Seite zuerst 12 Bälle.",
+      "turnFlow": "Biete Punkte, um den Trumpf zu übernehmen; er wird nach den ersten vier Karten gewählt. Danach kommen die letzten zwei Karten. Bediene die Farbe; kannst du das nicht, darfst du keinen Trumpf spielen, der niedriger ist als ein schon liegender, es sei denn, du hast nichts anderes mehr.",
+      "scoringSummary": "Bube 30, 9 20, Ass 11, 10 10, König 3, Dame 2, letzter Stich 10. Die Seite, die nicht Trumpf gemacht hat, braucht 105, wobei ihre Jodhis und das Gebot mitzählen. Eine Runde bringt 1 Ball, gegen ein Gebot 2; Thunee 4, ein verfehltes Doppeln oder Khanak kostet 4.",
       "history": "Traditionelle Stichspiele-Variante aus Südasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Thunee (Durban 24-Card Trick-Taking) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "24-Karten-Deck (9, 10, B, D, K, A), erst je 4 Karten an 4 Spieler (2 gegen 2) ausgeteilt. In 10er-Schritten reizen (bis 100+), um Trumpf zu bestimmen, danach erhält jeder die letzten 2 Karten (6 Stiche insgesamt)!",
+      "setupDetail": "24 Karten (9 bis Ass) für 4 Spieler in Partnerschaften: je vier Karten, Trumpfwahl, dann noch zwei.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Thunee",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "tien-len": {
@@ -5215,36 +5215,36 @@
     },
     "tonk": {
       "displayName": "Tonk",
-      "summary": "Klassisches Rommé & Melden-Spiel (Nordamerika) für 2–5 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Die Hand in Tonk zu gültigen Sätzen und Folgen verbinden und ungebundene Kartenpunkte minimieren.",
-      "turnFlow": "Ziehe vom Stapel oder Ablagestapel, lege gültige Meldungen aus und wirf eine Karte ab.",
-      "scoringSummary": "Bei Rundenende zählen ungemeldete Handkarten der Gegner als Punkte oder Strafpunkte.",
+      "summary": "Schnelles Rommé mit fünf Karten um Einsätze: Mach aus, leg mit dem niedrigsten Blatt ab oder bekomm gleich einen Tonk auf die Hand.",
+      "objective": "Gewinn Einsätze von allen Gegnern, indem du ausmachst oder am niedrigsten liegst, wenn jemand sein Blatt ablegt.",
+      "turnFlow": "Zu Beginn deines Zugs darfst du dein ganzes Blatt ablegen und so die Runde beenden. Sonst ziehst du, legst Meldungen aus drei oder mehr Karten aus, legst an Meldungen auf dem Tisch an und wirfst eine Karte ab.",
+      "scoringSummary": "Der Sieger bekommt 1 Einsatz von jedem Gegner, bei einem Tonk 2. Legst du dein Blatt ab und liegst nicht allein am niedrigsten, bekommt der Sieger von dir einen zweiten Einsatz.",
       "history": "Traditionelle Rommé & Melden-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Tonk lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, nur je 5 Karten an 2–5 Spieler ausgeteilt; 1 Ablagekarte offen aufdecken.",
+      "setupDetail": "52 Karten, je 5 an 2 bis 5 Spieler, als Hausregel 7. Bilder zählen 10, Asse 1.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Rommé & Melden)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Tonk",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "totit": {
       "displayName": "Totit (Javanese Identical-Pair Fishing)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Ostasien) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Totit (Javanese Identical-Pair Fishing) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Javanisches Fischspiel, in dem nur Paare aus völlig identischen Karten punkten.",
+      "objective": "Sammle die meisten identischen Paare. Hat jeder einmal gegeben, gewinnt die höchste Gesamtpunktzahl.",
+      "turnFlow": "Spiel eine Karte und nimm damit eine Karte vom gleichen Rang vom Tisch, oder lass deine Karte dort liegen. In deinem ersten Zug darfst du nur genau die gleiche Karte nehmen, in Rang und Farbe.",
+      "scoringSummary": "Ein Punkt für je zwei identische Karten unter denen, die du gewonnen hast.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Ostasien, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Totit (Javanese Identical-Pair Fishing) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "104-Karten-Doppeldeck (zwei identische 52-Karten-Decks!) für 2–6 Spieler: je 7 Karten an jeden Platz austeilen und 18 Karten offen in der Tischmitte auslegen!",
+      "setupDetail": "Zwei Decks, auf 60 Karten verkleinert: Ass bis 9 in drei Farben sowie Bube, Dame und König in Pik. Achtzehn Karten auf dem Tisch, je 7 pro Spieler, zu zweit je 11.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Ass, Bube, Dame und König sind ein Rang",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "tranca-brazil": {
@@ -5266,19 +5266,19 @@
     },
     "trash-garbage": {
       "displayName": "Trash / Garbage (10-Card Flip Race)",
-      "summary": "Klassisches Gedächtnis & Raster-Spiel (Nordamerika) für 2–6 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Das verdeckte Kartenraster in Trash / Garbage (10-Card Flip Race) merken und hohe Karten durch niedrige Werte oder Paare ersetzen.",
-      "turnFlow": "Ziehe eine Karte, tausche sie mit einer Rasterkarte oder nutze ihren Sonder-Effekt beim Abwerfen.",
-      "scoringSummary": "Am Rundenende werden alle Raster aufgedeckt; die niedrigste Gesamtpunktzahl gewinnt.",
+      "summary": "Schnelles Familienrennen, bei dem Ass bis Zehn in die richtige Reihenfolge kommen: ziehen, einsortieren, die nächste Karte aufdecken und nach jeder fertigen Reihe mit einer kürzeren weiterspielen.",
+      "objective": "Füll deine Reihe vom Ass bis zur Zehn. Jedes Mal wird deine nächste Reihe um eine Karte kürzer; wer zuerst eine Reihe aus einer einzigen Karte schafft, gewinnt die Partie.",
+      "turnFlow": "Zieh eine Karte und leg sie an ihren Platz in der Reihe. Nimm die Karte, die dort lag, und leg auch sie an ihren Platz, bis du eine Karte aufdeckst, die du nicht brauchen kannst; die wirfst du ab.",
+      "scoringSummary": "Punkte werden nicht gezählt: Jede gefüllte Reihe macht deine nächste um einen Platz kürzer. Ist die erste Reihe voll, haben alle anderen noch einen letzten Zug.",
       "history": "Traditionelle Gedächtnis & Raster-Variante aus Nordamerika, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Trash / Garbage (10-Card Flip Race) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck für 2–4 Spieler (zwei Decks für 5–6 Spieler kombinieren). Jedem Spieler ein 10-Karten-Raster in zwei 5er-Reihen austeilen, davon 2 Startkarten offen und die übrigen verdeckt.",
+      "setupDetail": "52 Karten für 2, danach ein Deck mehr für je zwei weitere Spieler. Jeder hat zehn verdeckte Karten in zwei Reihen zu fünf.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Gedächtnis & Raster)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Buben sind Joker",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "tressette": {
@@ -5300,19 +5300,19 @@
     },
     "trix": {
       "displayName": "Trix",
-      "summary": "Klassisches Stichspiel mit strategischem Trumpfeinsatz und Kartenlesen.",
-      "objective": "Entscheidende Stiche gewinnen und das eigene Ziel vor den Gegnern erreichen.",
-      "turnFlow": "Bedienpflicht beachten: Farbe bedienen oder mangels Farbe mit Trumpf stechen.",
-      "scoringSummary": "Stichpunkte und Vertragsboni werden am Ende jeder Runde abgerechnet.",
+      "summary": "Das Lieblingsspiel der Levante und der Golfregion: vier Königreiche zu fünf Runden, in denen der jeweilige König Herzkönig, Karos, Damen, Stiche und Trix je einmal spielt.",
+      "objective": "Hab nach 20 Runden die höchste Gesamtpunktzahl.",
+      "turnFlow": "Der König des Königreichs nennt einen seiner noch offenen Kontrakte. Wer den Herzkönig oder Damen hat, darf sie vor dem ersten Ausspiel offen zeigen. Es herrscht Farbzwang, Trumpf gibt es nicht. Bei Trix werden die Karten nach Farben ausgelegt, angefangen bei den Buben.",
+      "scoringSummary": "Herzkönig: -75; Karos: je -10; Damen: je -25; Stiche: je -15; Trix: +200, +150, +100 und +50 in der Reihenfolge, in der die Spieler fertig werden.",
       "history": "Traditionsreicher Stichspiel-Klassiker für gesellige Runden und Vereine.",
       "funFact": "Wer gespielte Trümpfe mitzählt, kontrolliert souverän das Endspiel.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler über vier 5-Runden-„Königreiche“ (insgesamt 20 Runden) ausgeteilt.",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Das erste Königreich gehört dem Spieler mit der Herz-7, und jeder König bleibt fünf Runden im Amt.",
       "tutorialStepTitles": [
-        "Deck & Aufbau",
-        "Reizen & Trumpf",
-        "Bedienen & Stechen",
-        "Wertung",
-        "Strategie-Tipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Offen gezeigte Karten zählen doppelt",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "truco": {
@@ -5436,19 +5436,19 @@
     },
     "ulti": {
       "displayName": "Ulti (Hungarian Point-Trick)",
-      "summary": "Klassisches Stichspiele-Spiel (Mittel-/Osteuropa) für 3 Spieler mit stripped_32 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Ulti (Hungarian Point-Trick) das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Ungarns großes Spiel zu dritt: Nimm den Talon, reiz immer höhere Kontrakte von Einfach bis Durchmars und gewinn den letzten Stich mit der Trumpf-Sieben.",
+      "objective": "Gewinn Chips, indem du deine Kontrakte erfüllst und die der anderen zu Fall bringst.",
+      "turnFlow": "Nimm die zwei Talonkarten auf, leg zwei weg und biete. Der nächste Spieler darf den Talon nur mit einem höheren Gebot nehmen. Danach gilt: Farbe bedienen, die beste Karte überbieten, wenn du kannst, und trumpfen oder übertrumpfen, wenn du nicht bedienen kannst.",
+      "scoringSummary": "Asse, Zehnen und der letzte Stich zählen je 10, zusammen 90; König und Dame 20, in Trumpf 40. Gebote sind von 1 für Einfach bis 4 für 40-100 wert, 5 für Betli und 6 für Durchmars, in Herz doppelt so viel. Jeder Gegner zahlt oder wird bezahlt.",
       "history": "Traditionelle Stichspiele-Variante aus Mittel-/Osteuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Ulti (Hungarian Point-Trick) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "32-Karten-Deck (deutsches/französisches Blatt, 7–A) für 3 Spieler. Der Geber teilt 12 Karten an Vorhand und je 10 an die anderen aus; Vorhand wirft 2 Karten verdeckt ab, um die Talon-Reizung zu starten.",
+      "setupDetail": "32 Karten für 3 Spieler: je 10 Karten und zwei zusätzliche für den ersten Bieter, der zu Beginn zwei weglegt.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Ulti",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "verish-ne-verish": {
@@ -5538,19 +5538,19 @@
     },
     "whist-solo": {
       "displayName": "Solo Whist",
-      "summary": "Klassisches Stichspiele-Spiel (Westeuropa) für 4 Spieler mit french_52 nach traditionellen Tischregeln.",
-      "objective": "Stiche gezielt gewinnen oder vermeiden, um in Solo Whist das Rundenziel vor den Gegnern zu erreichen.",
-      "turnFlow": "Eine Farbe wird ausgespielt und muss nach Möglichkeit bedient werden; Trumpf oder die höchste Karte sticht.",
-      "scoringSummary": "Punkte ergeben sich aus gewonnenen Stichen, Kartenaugen oder exakt erfüllten Ansagen.",
+      "summary": "Whist mit Reizen für vier Einzelspieler: Such dir einen Partner, spiel solo, versprich gar keinen Stich oder sag eine Abondance an.",
+      "objective": "Gewinn mehr Chips, als du verlierst, indem du deine Gebote erfüllst.",
+      "turnFlow": "Bietet reihum: Partnerschaft (Vorschlag und Annahme), Solo, Misère, Abondance, Abondance in Trumpf, Offene Misère, Angesagte Abondance. Bediene die Farbe, wenn du kannst.",
+      "scoringSummary": "Pro Gegner: Partnerschaft 5, Solo 10, Misère 20, Abondance 30, Offene Misère 40, Angesagte Abondance 60. Jeder Stich darüber oder darunter zählt bei der Partnerschaft 1 und bei den anderen 2 dazu.",
       "history": "Traditionelle Stichspiele-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Solo Whist lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Spieler ausgeteilt; die 13. Karte des Gebers wird als Trumpf aufgedeckt. Die Spieler reizen im Uhrzeigersinn auf einen Einzelrunden-Kontrakt.",
+      "setupDetail": "52 Karten, je 13 an 4 Spieler. Die letzte Karte wird aufgedeckt und bestimmt Trumpf.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Stichspiele)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Die sieben Gebote",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     },
     "yaniv": {
@@ -5623,19 +5623,19 @@
     },
     "zwickern": {
       "displayName": "Zwickern (North German Joker Fishing)",
-      "summary": "Klassisches Fischen & Rauben-Spiel (Westeuropa) für 2–6 Spieler mit french_54_jokers nach traditionellen Tischregeln.",
-      "objective": "Tischkarten in Zwickern (North German Joker Fishing) durch Paare oder exakte Summen einfangen und die meisten Punkte sammeln.",
-      "turnFlow": "Spiele eine Handkarte, um passende Auslagekarten aufzunehmen, oder lege sie offen auf den Tisch.",
-      "scoringSummary": "Gewertet werden gefangene Karten, Karten- und Farbmehrheiten, Sonderkombinationen und Tischräumer.",
+      "summary": "Norddeutsches Fischspiel mit Jokern im Wert von 15, 20 und 25, Karten, die hoch oder niedrig zählen, und Stapeln, die auf- oder abwärts gebaut werden.",
+      "objective": "Erreich als Erster 50 Punkte, indem du Punktkarten nimmst und den Tisch leer räumst.",
+      "turnFlow": "Nimm Karten, die zusammen einen Wert deiner Karte ergeben, bau einen Stapel auf- oder abwärts auf einen Wert, den du auf der Hand hast, oder leg deine Karte einfach hin. Den Tisch leer räumen ist ein Zwick.",
+      "scoringSummary": "Zwick 1, meiste Karten 3, Karo-10 3, Pik-10, Pik-2 und jedes Ass je 1. Die Joker zählen 5, 6 und 7; bei sechs Jokern sind es 5 bis 20.",
       "history": "Traditionelle Fischen & Rauben-Variante aus Westeuropa, aufbereitet für Solo-KI und Mehrspieler-Runden.",
       "funFact": "In Zwickern (North German Joker Fishing) lassen sich Hausregeln vor dem Austeilen anpassen und regionale Farbblätter frei wählen.",
-      "setupDetail": "54-Karten-Deck (mit 2 Jokern), je 4 Karten pro Welle an 2–6 Spieler mit 4 offenen Startkarten auf dem Tisch.",
+      "setupDetail": "52 Karten und drei Joker für bis zu 4 Spieler, sechs Joker für mehr. Es gibt jeweils vier Karten, und zu Beginn liegen ein paar Karten auf dem Tisch.",
       "tutorialStepTitles": [
-        "Blatt & Austeilen",
-        "Zugablauf",
-        "Kernmechanik (Fischen & Rauben)",
-        "Wertung & Rundenende",
-        "Strategietipps"
+        "Karten & Aufbau",
+        "Spielablauf",
+        "Hoch oder niedrig",
+        "Wertung & Sieg",
+        "Strategie & Übungsspiel"
       ]
     }
   }

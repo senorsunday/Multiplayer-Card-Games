@@ -623,6 +623,7 @@ class PiquetGame(s: GameSetup) : TrickGame(s) {
     private fun swap(cards: List<Card>, button: Boolean) = Opt("DRAW", if (cards.isEmpty()) Msg("standPat") else Msg("exchangeCards", cards.size), cards, button = button)
     private fun okay(x: Int, k: Int) = k <= room && (k >= 1 || x == dealer)
     override fun selectable(seat: Int) = if (stage == "DRAW") hands[seat].map { it.id }.toSet() else super.selectable(seat)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "DRAW") (1..room).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = if (stage == "DRAW") (if (okay(seat, cards.size) && hands[seat].containsAll(cards)) listOf(swap(cards, false)) else emptyList()) else super.match(seat, cards)
     private fun junk(x: Int): List<Card> {
         val h = hands[x]

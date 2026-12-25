@@ -35,11 +35,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.PartyPlayerChip
+import com.cardgames.app.ui.SelectableText
 import com.cardgames.app.ui.TvScreen
 import com.cardgames.app.ui.TvScreenState
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.model.BotIdentityCatalog
+import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.multiplayer.TvParty
 import com.cardgames.core.multiplayer.TvPartyLink
 import com.cardgames.core.protocol.TableMessage
@@ -212,7 +214,7 @@ fun PartyScreen(app: WebAppState, invitedTo: String?) {
                 var name by remember { mutableStateOf(app.profile.displayName.takeIf { it != "Player" }.orEmpty()) }
                 var code by remember(invitedTo) { mutableStateOf(invitedTo.orEmpty()) }
                 OutlinedTextField(name, { name = it.take(24) }, label = { Text(t("yourName")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(code, { code = it.uppercase().take(8) }, label = { Text(t("tableCode")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(code, { code = InviteLinkCodec.roomCodeFromInput(it) }, label = { Text(t("tableCode")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Button(
                     onClick = {
                         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(name, "Player"))
@@ -234,26 +236,30 @@ fun PartyScreen(app: WebAppState, invitedTo: String?) {
                     }
                 }
             }
-            Text(
-                when {
-                    party.ended -> if (state == null) party.problem ?: t("partyEnded") else t("partyEnded")
-                    !party.connected -> if (state == null) t("connecting") else t("tvReconnecting")
-                    state == null -> t("connecting")
-                    party.isHost -> t("youAreHost")
-                    party.tableFull -> t("tableFull")
-                    state.tableRoomCode.isNotEmpty() -> t("openingTable")
-                    else -> t("waitingForFormat", state.hostName.orEmpty())
-                },
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            )
+            SelectableText {
+                Text(
+                    when {
+                        party.ended -> if (state == null) party.problem ?: t("partyEnded") else t("partyEnded")
+                        !party.connected -> if (state == null) t("connecting") else t("tvReconnecting")
+                        state == null -> t("connecting")
+                        party.isHost -> t("youAreHost")
+                        party.tableFull -> t("tableFull")
+                        state.tableRoomCode.isNotEmpty() -> t("openingTable")
+                        else -> t("waitingForFormat", state.hostName.orEmpty())
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
             if (!party.ended && state != null) {
                 if (party.isHost) {
                     Button(onClick = { app.open(WebScreen.Browse) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t("chooseGame")) }
                 } else if (state.tableRoomCode.isNotEmpty()) {
                     OutlinedButton(onClick = { party.joinTable() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(t("goToTable")) }
                 }
-                Text(t("tvPrivacy"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SelectableText {
+                    Text(t("tvPrivacy"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             TextButton(onClick = { app.leaveParty() }) { Text(t("leaveParty")) }
         }
@@ -267,7 +273,9 @@ fun UseAsTvCard(app: WebAppState) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(GameplayLocalization.party("title", loc), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-            Text(GameplayLocalization.party("useAsTvHelp", loc), style = MaterialTheme.typography.bodyMedium)
+            SelectableText {
+                Text(GameplayLocalization.party("useAsTvHelp", loc), style = MaterialTheme.typography.bodyMedium)
+            }
             OutlinedButton(onClick = { app.open(WebScreen.Tv()) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(GameplayLocalization.party("useAsTv", loc)) }
         }
     }

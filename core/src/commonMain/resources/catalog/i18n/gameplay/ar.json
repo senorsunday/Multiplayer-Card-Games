@@ -219,6 +219,10 @@
     "verbDiscard": "ارمِ",
     "verbClaim": "ادّعِ",
     "verbSwap": "بدّل",
+    "verbPassOn": "مرر",
+    "verbBury": "ادفن",
+    "verbTurnUp": "اكشف",
+    "verbOffer": "اعرض",
     "verbDefend": "دافع",
     "verbAttack": "هاجم",
     "verbToCrib": "إلى الكريب",
@@ -261,7 +265,8 @@
     "cardCannotPlay": "لا يمكن لعب هذه الورقة الآن.",
     "chooseAskTarget": "اختر في الأعلى من تطلب منه",
     "chooseCaptureOption": "اختر البطاقات التي تريد التقاطها.",
-    "chooseNinetyNineValue": "اختر قيمة لهذه البطاقة."
+    "chooseNinetyNineValue": "اختر قيمة لهذه البطاقة.",
+    "useButtons": "استخدم الأزرار أعلاه"
   },
   "banners": {
     "dealPrefixFormat": "الجولة #%d",
@@ -763,6 +768,32 @@
     "matchVictoryFormat": "فوز بالمباراة: %1$s (%2$d %3$s)!",
     "matchVictorySkunkFormat": "فوز بالمباراة: %1$s (%2$d %3$s) — فوز مضاعف (2×)!",
     "matchVictoryDoubleSkunkFormat": "فوز بالمباراة: %1$s (%2$d %3$s) — فوز رباعي (4×)!"
+  },
+  "events": {
+    "pileWonTitle": "ربح الكومة!",
+    "falseSlapTitle": "ضربة خاطئة!",
+    "bluffCaughtTitle": "انكشف الخداع!",
+    "claimTruthfulTitle": "كان الادعاء صحيحًا!",
+    "street2": "الشارع 2",
+    "street3": "الشارع 3",
+    "street4": "الشارع 4",
+    "street5": "الشارع 5",
+    "street6": "الشارع 6",
+    "street7": "الشارع 7",
+    "eliminated": "خرج من اللعبة",
+    "allIn": "كل الرصيد",
+    "studCardsFormat": "%1$d مغلقة • %2$d مكشوفة",
+    "teamFormat": "الفريق %1$s (%2$s)",
+    "communityBoard": "أوراق الطاولة",
+    "starterCard": "ورقة البداية",
+    "cribOfFormat": "كريب %1$s",
+    "cribOfScoreFormat": "كريب %1$s (%2$d نقطة)",
+    "debtFormat": "الدين: %1$d",
+    "foldedHidden": "انسحب (أوراقه مخفية)",
+    "wonUncontested": "ربح الرهان دون منافس",
+    "showPointsFormat": "العرض: %1$d نقطة",
+    "lowball": "لوبول",
+    "badugiFormat": "بادوجي من %1$d أوراق"
   },
   "balance": {
     "axis_luck": "الحظ",

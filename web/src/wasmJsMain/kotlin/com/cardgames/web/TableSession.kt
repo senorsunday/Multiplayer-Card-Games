@@ -20,7 +20,7 @@ import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
-import com.cardgames.core.table.TableControls
+import com.cardgames.core.table.toggleSelection
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
 import com.cardgames.web.net.RelayLink
@@ -73,7 +73,7 @@ abstract class TableSession(val profile: PlayerProfile) {
             validationMessage = snap.cardPlayDisabledHint ?: GameplayLocalization.hint("cardsCannotPlay", localeTag)
             return
         }
-        selectedCardIds = TableControls.forGame(snap.preset, snap.ruleset).toggleSelection(selectedCardIds, card, snap.handCards)
+        selectedCardIds = snap.toggleSelection(selectedCardIds, card)
         validationMessage = null
     }
 
@@ -759,10 +759,10 @@ class HubSession(
      * because only that Seat carries their key.
      */
     private fun viewFor(seat: Int, ownerKey: String): TableMessage.SeatView =
-        SeatViews.forSeat(controller, seat, localeTag, ownerKey)
+        SeatViews.forSeat(controller, seat, ownerKey)
 
     private fun sendView(link: PeerLink, peer: String, seat: Int, force: Boolean = false) {
-        val view = if (seat == SeatViews.SPECTATOR) SeatViews.forSeat(controller, seat, localeTag)
+        val view = if (seat == SeatViews.SPECTATOR) SeatViews.forSeat(controller, seat)
         else viewFor(seat, seatOwner[seat] ?: (if (link is RtcLink) link.remotePeerId else peer))
         val key = (view.view.contentHashCode() * 31 + view.position) * 31 + view.dealNumber
         val linkKey = "${link.linkId}:$peer"
@@ -785,7 +785,7 @@ class HubSession(
             "Your turn: ${seatName(seat)}"
         }
         val packet = MessageTurnCodec.createViewPacket(
-            view = SeatViews.forSeat(controller, seat, localeTag, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false),
+            view = SeatViews.forSeat(controller, seat, logLines = SeatViews.TURN_CODE_LOG_LINES, shareKeys = false),
             presetId = controller.preset.id,
             profile = profile,
             turnSequence = turnSequence,

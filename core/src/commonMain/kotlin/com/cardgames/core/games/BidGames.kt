@@ -244,6 +244,7 @@ class OmbreGame(s: GameSetup) : TrickGame(s) {
     private val suits = listOf("COINS", "CUPS", "SWORDS", "BATONS")
     private fun swap(cards: List<Card>, button: Boolean) = Opt("DRAW", if (cards.isEmpty()) Msg("standPat") else Msg("exchangeCards", cards.size), cards, button = button)
     override fun selectable(seat: Int) = if (stage == "DRAW") hands[seat].map { it.id }.toSet() else super.selectable(seat)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "DRAW") (1..minOf(stock.size, hands[seat].size)).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = if (stage == "DRAW") (if (cards.size <= stock.size && hands[seat].containsAll(cards)) listOf(swap(cards, false)) else emptyList()) else super.match(seat, cards)
     private fun junk(x: Int) = hands[x].filter { !(suitOf(it) == trumps) && it.rank != 10 }.sortedBy { power(it) }.take(minOf(stock.size, if (x == man) 9 else maxOf(5, stock.size / 2)))
 
@@ -687,6 +688,7 @@ class ShengJiGame(s: GameSetup) : TrickGame(s) {
     override fun selectable(seat: Int) = if (stage == "DECLARE") declareOpts(seat).flatMap { o -> o.cards.map { it.id } }.toSet() else hands[seat].map { it.id }.toSet()
     private fun bury(cards: List<Card>, button: Boolean) = Opt("BURY", Msg("buryCards", cards), cards, button = button)
     private fun play(cards: List<Card>, button: Boolean = false) = Opt("PLAY", if (cards.size == 1) Msg("playCard", cards[0]) else Msg("playCards", cards), cards, button = button)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "PLAY" && plays.isEmpty()) emptySet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>): List<Opt> = when {
         stage == "DECLARE" -> super.match(seat, cards)
         !hands[seat].containsAll(cards) || cards.isEmpty() -> emptyList()

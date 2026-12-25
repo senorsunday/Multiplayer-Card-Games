@@ -125,6 +125,44 @@ class MeldRules(
         return best to hand.filter { it !in used }
     }
 
+    /**
+     * Splits [cards] into melds with nothing left over and no wild cards, or null when that can't be done. The card
+     * with the fewest melds to go in is placed first, so a hopeless card ends the search at once. Gives up after [budget] steps.
+     */
+    fun split(cards: List<Card>, budget: Int): List<List<Card>>? {
+        // The same card from another pack is interchangeable, so the search only counts how many of each are left.
+        val copies = cards.groupBy { it.code }.values.map { it.toMutableList() }
+        val kind = HashMap<String, Int>().also { k -> copies.forEachIndexed { i, c -> k[c[0].code] = i } }
+        val left = IntArray(copies.size) { copies[it].size }
+        val with = copies.map { c -> meldsWith(c[0], cards.distinctBy { it.code }, emptyList()).sortedByDescending { it.size }.map { m -> IntArray(m.size) { kind.getValue(m[it].code) } } }
+        val hopeless = HashSet<List<Int>>()
+        val picked = mutableListOf<IntArray>()
+        var steps = 0
+        fun fits(m: IntArray) = m.all { left[it] > 0 }
+        fun go(): Boolean {
+            var next = -1
+            var fewest = Int.MAX_VALUE
+            for (k in left.indices) if (left[k] > 0) {
+                val ways = with[k].count(::fits)
+                if (ways == 0) return false
+                if (ways < fewest) { fewest = ways; next = k }
+            }
+            if (next < 0) return true
+            val key = left.toList()
+            if (key in hopeless || ++steps > budget) return false
+            for (m in with[next]) if (fits(m)) {
+                for (k in m) left[k]--
+                picked += m
+                if (go()) return true
+                picked.removeAt(picked.size - 1)
+                for (k in m) left[k]++
+            }
+            hopeless += key
+            return false
+        }
+        return if (go()) picked.map { m -> m.map { k -> copies[k].removeAt(0) } } else null
+    }
+
     /** How well [c] fits the rest of a hand, for choosing discards. */
     fun fit(c: Card, hand: List<Card>): Double {
         if (wild(c)) return 50.0
@@ -161,6 +199,7 @@ abstract class RummyBase(s: GameSetup) : TableGame(s) {
 
     protected open val recycle get() = true
     override fun table(viewer: Int) = discard.takeLast(1)
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ it.suit == "JOKER" }, { it.suit }, { it.rank }))
     protected fun discardOpt(c: Card) = Opt("TOSS:${c.id}", Msg("discardCard", c), listOf(c), button = false)
     protected fun toss(seat: Int, c: Card) { take(seat, listOf(c)); discard += c; log("discards", SeatRef(seat), c) }

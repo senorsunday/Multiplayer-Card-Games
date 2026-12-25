@@ -79,6 +79,8 @@ class DurakGame(s: GameSetup, private val kyiv: Boolean) : TableGame(s) {
         if (table.isNotEmpty()) add(Opt("DONE", Msg(if (taking || seat != attacker) "nothingToAdd" else "endAttack"), strong = true))
     }
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (seat == attacker && table.isEmpty()) (1..limit).toSet() else super.pickSizes(seat, listed)
+    override fun picksOneRank(seat: Int) = true
     override fun match(seat: Int, cards: List<Card>): List<Opt> =
         // A lead may be several cards of one rank.
         if (seat == attacker && table.isEmpty() && cards.size in 2..limit && cards.map { it.rank }.distinct().size == 1) listOf(Opt("ATTACK", Msg("playCards", cards), cards, button = false)) else super.match(seat, cards)
@@ -159,6 +161,7 @@ class DurakGame(s: GameSetup, private val kyiv: Boolean) : TableGame(s) {
     override fun table(viewer: Int) = (if (stock.isNotEmpty()) listOf(trumpCard) else emptyList()) + table.flatMap { listOfNotNull(it.attack, it.beaten) }
     override fun status(viewer: Int) = if (taking) Msg("durakTaking", SeatRef(defender), SeatRef(turn)) else if (turn == defender) Msg("durakDefends", SeatRef(turn), open.map { it.attack }) else Msg("durakAttacks", SeatRef(turn), SeatRef(defender))
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, table.filter { it.by == x }.map { it.attack }, if (alive(x)) Msg("cardCount", hands[x].size) else Msg("outNote")) }
+    override val handOrder get() = HandOrder.ARRANGED
     override fun handView(viewer: Int) = hands[viewer].sortedWith(compareBy({ it.suit == trumpSuit }, { it.suit }, { it.rank }))
 
     private fun worth(c: Card) = c.rank + (if (c.suit == trumpSuit) 12 else 0)

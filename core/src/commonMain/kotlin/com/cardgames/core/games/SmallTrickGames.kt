@@ -595,6 +595,7 @@ class BoorayGame(s: GameSetup) : TrickGame(s) {
 
     private fun swap(cards: List<Card>, button: Boolean) = Opt("DRAW", if (cards.isEmpty()) Msg("stayAndKeep") else Msg("stayAndDraw", cards.size), cards, button = button, strong = button)
     override fun selectable(seat: Int) = if (deciding) hands[seat].map { it.id }.toSet() else super.selectable(seat)
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (deciding) (1..hands[seat].size).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) = if (deciding) (if (hands[seat].containsAll(cards)) listOf(swap(cards, false)) else emptyList()) else super.match(seat, cards)
     private fun junk(x: Int) = hands[x].filter { !isTrump(it) && it.rank < 13 }
     override fun options(seat: Int): List<Opt> {

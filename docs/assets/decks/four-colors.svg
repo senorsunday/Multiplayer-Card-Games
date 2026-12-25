@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 44" width="172" height="44" role="img" aria-label="circles, triangles, squares, diamonds, crown">
+  <rect x="1" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(5.5 11) scale(0.92)" color="#c0392b">
+  <path d="M12 2.8A9.2 9.2 0 1 0 12 21.2A9.2 9.2 0 1 0 12 2.8Z" fill="currentColor"/>
+  <path d="M12 7.2A4.8 4.8 0 1 1 12 16.8A4.8 4.8 0 1 1 12 7.2Z" fill="currentColor" fill-opacity="0.25"/>
+  </g>
+  <rect x="35" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(39.5 11) scale(0.92)" color="#1d5fa8">
+  <path d="M12 2.6L21.6 19.8H2.4L12 2.6Z" fill="currentColor"/>
+  </g>
+  <rect x="69" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(73.5 11) scale(0.92)" color="#2e7d32">
+  <path d="M3.6 3.6H20.4V20.4H3.6V3.6Z" fill="currentColor"/>
+  </g>
+  <rect x="103" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(107.5 11) scale(0.92)" color="#b7791f">
+  <path d="M12 2.0C14.1 6.2 16.8 9.4 20.6 12.0C16.8 14.6 14.1 17.8 12.0 22.0C9.9 17.8 7.2 14.6 3.4 12.0C7.2 9.4 9.9 6.2 12.0 2.0Z" fill="currentColor"/>
+  </g>
+  <rect x="137" y="1" width="31" height="42" rx="4" fill="#fffdf7" stroke="#8a948f"/>
+  <g transform="translate(141.5 11) scale(0.92)" color="#6b3fa0">
+  <path d="M3.0 18.6L4.6 7.4L9.2 11.8L12.0 5.0L14.8 11.8L19.4 7.4L21.0 18.6H3.0ZM4.0 20.0H20.0V21.6H4.0V20.0Z" fill="currentColor"/>
+  </g>
+</svg>

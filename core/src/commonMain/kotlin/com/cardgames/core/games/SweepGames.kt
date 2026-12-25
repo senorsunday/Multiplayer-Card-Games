@@ -197,7 +197,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     /** Cards standing in unbroken order above [c]. */
     private fun run(c: Card): List<Card> = generateSequence(c.rank + 1) { it + 1 }.take(12).map { r -> floor.firstOrNull { it.rank == if (porrazo && r > 14) r - 13 else r } }.takeWhile { it != null }.map { it!! }.toList()
     /** Ronda with three or more: a third or fourth equal card snatches what was just taken. */
-    private fun chainable(c: Card) = (porrazo || kind == SweepKind.RONDA && n > 2) && chain in 1..2 && chained.first().rank == c.rank
+    private fun chainable(c: Card) = (porrazo || kind == SweepKind.RONDA && n > 2) && chain in 1..2 && chained.last().rank == c.rank
 
     /** Taking is voluntary in some of the games. */
     private val optional = kind == SweepKind.PASUR || kind == SweepKind.TABLANETTE || kind == SweepKind.CUARENTA

@@ -301,29 +301,31 @@ private fun BalanceRadar(balance: AdjustedBalance, modifier: Modifier) {
 @Composable
 private fun BalanceValueList(balance: AdjustedBalance, modifier: Modifier) {
     val loc = LocalAppLocale.current.code
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (axis in AXES) {
-            val now = balance.adjusted[axis]
-            val was = balance.base[axis]
-            val valueText = if (now != was) {
-                GameplayLocalization.balance("valueChangedFormat", loc, now, BalanceProfile.MAX, was)
-            } else {
-                GameplayLocalization.balance("valueFormat", loc, now, BalanceProfile.MAX)
-            }
-            Column(
-                Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(axis.label(loc), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    Text(valueText, style = MaterialTheme.typography.labelLarge)
+    SelectableText(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (axis in AXES) {
+                val now = balance.adjusted[axis]
+                val was = balance.base[axis]
+                val valueText = if (now != was) {
+                    GameplayLocalization.balance("valueChangedFormat", loc, now, BalanceProfile.MAX, was)
+                } else {
+                    GameplayLocalization.balance("valueFormat", loc, now, BalanceProfile.MAX)
                 }
-                ValueBar(now, was)
-                Text(
-                    axis.explanation(loc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(
+                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(axis.label(loc), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(valueText, style = MaterialTheme.typography.labelLarge)
+                    }
+                    ValueBar(now, was)
+                    Text(
+                        axis.explanation(loc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

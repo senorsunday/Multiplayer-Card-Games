@@ -172,12 +172,14 @@ private fun HouseRuleGroupControls(
                 }
             }
             if (note != null && transforms) {
-                Text(
-                    text = GameplayLocalization.ui("activeVariantFormat", loc, note),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
+                SelectableText {
+                    Text(
+                        text = GameplayLocalization.ui("activeVariantFormat", loc, note),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
             }
         }
     }
@@ -301,9 +303,11 @@ fun LobbyStartBar(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (problems.isNotEmpty()) {
-                Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-                    problems.forEach {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                SelectableText {
+                    Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+                        problems.forEach {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }

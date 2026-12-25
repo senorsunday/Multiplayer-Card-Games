@@ -593,6 +593,7 @@ class HaggleGame(s: GameSetup) : TableGame(s) {
 
     private fun pick(cards: List<Card>) = Opt("PICK", Msg("offerCards"), cards, button = false)
 
+    override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (offer == null && give.isEmpty()) (1..4).toSet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>) =
         if (offer != null || give.isNotEmpty() || cards.size > 4 || !hands[seat].containsAll(cards)) emptyList() else listOf(pick(cards))
 

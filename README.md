@@ -80,7 +80,8 @@ The rules live in one place, so a game behaves the same on a phone and in a brow
 | Run your own relay | [Relay server](signaling-server/README.md) |
 | Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
 | Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md), [ADR 4: TV party mode](docs/adr/0004-tv-party-mode-is-a-meeting-room-and-a-spectator.md) |
-| Read about the games | [Catalog and house rules](docs/catalog-and-house-rules.md), [tutorials](docs/game-tutorials.md), [histories and sources](docs/game-histories-and-sources.md) |
+| Learn a game | [Game guides](docs/games/README.md): rules, tips, house rules and history of all 329 games |
+| Find the right game, or change its rules | [Catalog and house rules](docs/catalog-and-house-rules.md) |
 | Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |
 
 ## License and trademarks
