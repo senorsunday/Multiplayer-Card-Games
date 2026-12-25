@@ -266,6 +266,10 @@ class TableMatchController(
             if (golfState != null) return true
             game?.let { return it.lowerWins }
             if (!isSeatViewMirror) return false
+            if (GameRegistry.has(preset.id)) {
+                // A Guest's table runs no deal, so a throwaway one tells which way this game scores.
+                return TableMatchController("score-direction", preset, ruleset, PlayMode.SOLO_AI, seats, Random(1)).isLowerScoreBetter
+            }
             val engine = TableEngineRouting.engineFor(preset, ruleset)
             return (ruleset.familyId == TrickTakingEngine.FAMILY_ID &&
                 ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name) ||

@@ -1487,6 +1487,9 @@ fun AdaptiveTableScreen(
                                             SuitVectorIcons.iconKeyForSuit(btn.id.removePrefix("TRUMP_"), skin)
                                         btn.id.startsWith("WILD_SUIT:") ->
                                             SuitVectorIcons.iconKeyForSuit(btn.id.removePrefix("WILD_SUIT:"), skin)
+                                        (btn.id.startsWith("TRUMP:") || btn.id.startsWith("SUIT:")) &&
+                                            AdventurousHouseRules.ALL_SUIT_OPTIONS.any { it.id == btn.id.substringAfter(':') } ->
+                                            SuitVectorIcons.iconKeyForSuit(btn.id.substringAfter(':'), skin)
                                         else -> null
                                     }
                                 }

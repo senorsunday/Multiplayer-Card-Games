@@ -67,41 +67,32 @@ class ExtendedMultiplayerAppTest {
             val guestSees = guest.snapshot().let { it.handCards + it.tableCards + it.visibleSeatCards.flatMap { s -> s.cards } }
             assertTrue("Alice's hand must not reach Bob's device", guestSees.none { it in aliceHand })
 
-            // Host takes Seat 0's turn -> the Guest's next view shows it
-            val hostSnap = host.snapshot(defaultViewerSeat = 0)
-            val legalCard = hostSnap.handCards.firstOrNull { it.id in hostSnap.legalCardIds }
-            if (legalCard != null) {
-                hostVm.toggleCardSelection(legalCard)
-                assertTrue(hostVm.playSelectedCards())
-                val wildBtn = host.snapshot(defaultViewerSeat = 0).actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
-                if (wildBtn != null) {
-                    assertTrue(hostVm.triggerTableAction(wildBtn.id))
-                }
-            } else {
-                val act = hostSnap.actionButtons.first().id
-                assertTrue(hostVm.triggerTableAction(act))
-            }
-            assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
-            assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).tableCards, guest.snapshot().tableCards)
-
-            // Bob's move goes to the Hub, which applies it and answers with a new view.
-            val guestSnap = guest.snapshot()
-            if (guestSnap.activeSeatIndex == 1 && !guestSnap.dealComplete) {
+            // Each Player moves on their own device, whoever starts. The Hub applies the move and the
+            // Guest's next view shows it.
+            var hostMoved = false
+            var guestMoved = false
+            var guard = 0
+            while (!(hostMoved && guestMoved) && !host.isDealComplete() && guard++ < 80) {
+                val active = host.snapshot().activeSeatIndex
+                val vm = if (active == 0) hostVm else guestVm
+                val snap = if (active == 0) host.snapshot(defaultViewerSeat = 0) else guest.snapshot()
+                assertEquals("both devices agree whose turn it is", active, guest.snapshot().activeSeatIndex)
                 val before = host.currentActionHistory().size
-                val card = guestSnap.handCards.firstOrNull { it.id in guestSnap.legalCardIds }
+                val card = snap.handCards.firstOrNull { it.id in snap.legalCardIds }
                 if (card != null) {
-                    guestVm.toggleCardSelection(card)
-                    assertTrue(guestVm.playSelectedCards())
+                    vm.toggleCardSelection(card)
+                    assertTrue(vm.playSelectedCards())
                 } else {
-                    assertTrue(guestVm.triggerTableAction(guestSnap.actionButtons.first().id))
+                    assertTrue(vm.triggerTableAction(snap.actionButtons.first().id))
                 }
-                // A wild card asks its Player for a suit, as on the Hub's own screen.
-                guest.snapshot().actionButtons.firstOrNull { it.id.startsWith("WILD_SUIT:") }
-                    ?.let { assertTrue(guestVm.triggerTableAction(it.id)) }
-                assertTrue("the Hub applied Bob's move", host.currentActionHistory().size > before)
+                assertTrue("the Hub applied the move", host.currentActionHistory().size > before)
                 assertEquals(host.currentActionHistory().size, guest.currentActionHistory().size)
-                assertEquals(host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true).handCards, guest.snapshot().handCards)
+                val bobOnHub = host.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
+                assertEquals(bobOnHub.tableCards, guest.snapshot().tableCards)
+                assertEquals(bobOnHub.handCards, guest.snapshot().handCards)
+                if (active == 0) hostMoved = true else guestMoved = true
             }
+            assertTrue("both Players moved", hostMoved && guestMoved)
         } finally {
             hostDir.deleteRecursively()
             guestDir.deleteRecursively()
@@ -135,39 +126,39 @@ class ExtendedMultiplayerAppTest {
     }
 
     @Test
-    fun aWildCardsSuitPickerSentByTurnCodeReachesTheGuest() {
+    fun aValuePickerSentByTurnCodeReachesTheGuest() {
         val (aliceVm, aliceDir) = newViewModel("Alice")
         val (bobVm, bobDir) = newViewModel("Bob")
         try {
-            val preset = aliceVm.registry.getPreset("crazy-eights")!!
+            val preset = aliceVm.registry.getPreset("ninety-nine")!!
             val seats = listOf(
                 Seat(0, aliceVm.uiState.value.profile.publicKeyHex, "Alice"),
                 Seat(1, bobVm.uiState.value.profile.publicKeyHex, "Bob")
             )
-            // Deal until Bob is on turn holding an 8 (always playable, and it asks for a suit).
-            var eight: com.cardgames.core.deck.Card? = null
+            // Deal until Bob is on turn holding an Ace, which counts 1 or 11.
+            var chooser: com.cardgames.core.deck.Card? = null
             var hub: com.cardgames.core.engine.TableMatchController? = null
-            for (attempt in 0 until 40) {
+            for (attempt in 0 until 200) {
                 aliceVm.startMatch(preset, preset.defaultRuleset, PlayMode.SMS_MMS_RCS, seats)
                 val ctrl = (aliceVm.uiState.value.screen as AppScreen.ActiveTable).controller
                 var guard = 0
                 while (ctrl.snapshot().activeSeatIndex == 0 && guard++ < 60) ctrl.stepSeatZero()
-                if (ctrl.snapshot().activeSeatIndex != 1) continue
                 val bobSnap = ctrl.snapshot(defaultViewerSeat = 1, forceViewerSeat = true)
-                eight = bobSnap.handCards.firstOrNull { it.rank == 8 && it.id in bobSnap.legalCardIds && bobSnap.handCards.size > 1 }
-                if (eight != null) { hub = ctrl; break }
+                if (bobSnap.activeSeatIndex != 1) continue
+                chooser = bobSnap.handCards.firstOrNull { it.rank == 14 && it.id in bobSnap.legalCardIds }
+                if (chooser != null) { hub = ctrl; break }
             }
-            val hubCtrl = requireNotNull(hub) { "no deal gave Bob an 8 on turn" }
+            val hubCtrl = requireNotNull(hub) { "no deal gave Bob an Ace on turn" }
             assertNotNull(bobVm.importTurnCode(aliceVm.exportCurrentTurnCode("Bob's turn")!!))
             val position = hubCtrl.currentActionCount()
 
-            // Bob's 8 reaches the Hub, which asks him for a suit without advancing its moves.
-            assertTrue(hubCtrl.applySerializedAction("PLAY:1:${eight!!.id}"))
+            // Bob's Ace reaches the Hub, which asks him for its value without advancing its moves.
+            assertTrue(hubCtrl.applySerializedAction("PLAY:1:${chooser!!.id}"))
             assertEquals(position, hubCtrl.currentActionCount())
-            val pickerCode = aliceVm.exportCurrentTurnCode("Pick a suit")!!
-            assertNotNull("the same-position turn with the suit picker is new to Bob", bobVm.importTurnCode(pickerCode))
+            val pickerCode = aliceVm.exportCurrentTurnCode("Pick a value")!!
+            assertNotNull("the same-position turn with the picker is new to Bob", bobVm.importTurnCode(pickerCode))
             val bobCtrl = (bobVm.uiState.value.screen as AppScreen.ActiveTable).controller
-            assertTrue(bobCtrl.snapshot().actionButtons.any { it.id.startsWith("WILD_SUIT:") })
+            assertTrue(bobCtrl.snapshot().actionButtons.any { it.id.startsWith("NN_VALUE:") })
             assertNull("the same turn twice is old news", bobVm.importTurnCode(pickerCode))
         } finally {
             aliceDir.deleteRecursively()
@@ -287,7 +278,7 @@ class ExtendedMultiplayerAppTest {
             assertEquals(1, bobTable.controller.snapshot(defaultViewerSeat = 1).activeSeatIndex)
 
             // Bob places his bid on Seat 1 -> automatically refreshes signed turn prompt!
-            assertTrue(bobVm.triggerTableAction("BID_3"))
+            assertTrue(bobVm.triggerTableAction("BID:3"))
             assertTrue(bobVm.uiState.value.pendingTurnSyncPrompt)
 
             // Switch Bob to ULTRASONIC_AUDIO and export compressed binary turn packet -> Alice imports bytes
@@ -427,7 +418,7 @@ class ExtendedMultiplayerAppTest {
                 assertEquals(13, matchObj.getJSONArray("handCards").length())
 
                 val actResp = JSONObject(
-                    httpPost("http://127.0.0.1:$boundPort/api/action", """{"token":"$token","actionId":"BID_4"}""")
+                    httpPost("http://127.0.0.1:$boundPort/api/action", """{"token":"$token","actionId":"BID:4"}""")
                 )
                 assertTrue("Browser guest bid must succeed", actResp.getBoolean("ok"))
             } finally {

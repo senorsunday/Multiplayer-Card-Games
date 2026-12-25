@@ -60,7 +60,7 @@ class AppViewModelAndMultiplayerTest {
             )
             val controller = TableMatchController("m-save-1", spades, customRules, PlayMode.SOLO_AI, seats)
             val bidder = controller.snapshot().activeSeatIndex
-            assertTrue("Opening bid must be legal", controller.triggerAction(bidder, "BID_3"))
+            assertTrue("Opening bid must be legal", controller.triggerAction(bidder, "BID:3"))
             val paused = controller.exportPausedSnapshot()
             assertTrue("History must hold the bid before the round trip", paused.dealActionHistory.isNotEmpty())
             repo.savePausedMatch(paused)
