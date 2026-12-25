@@ -2,9 +2,7 @@ package com.cardgames.web
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -15,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import com.cardgames.app.ui.ChoiceField
 import com.cardgames.core.platform.Base64Url
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.UltrasonicAcousticModem
@@ -30,9 +29,13 @@ private val BANDS = listOf(
 
 @Composable
 private fun BandPicker(band: UltrasonicAcousticModem.AcousticBand, onPick: (UltrasonicAcousticModem.AcousticBand) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((b, label) in BANDS) FilterChip(selected = b == band, onClick = { onPick(b) }, label = { Text(label) })
-    }
+    ChoiceField(
+        label = "Sound",
+        options = BANDS.map { it.first },
+        selected = band,
+        optionLabel = { b -> BANDS.first { it.first == b }.second },
+        onSelect = onPick
+    )
 }
 
 /** "Play by sound" for a turn code: the same bursts the Android app sends and listens for. */

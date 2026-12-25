@@ -15,3 +15,6 @@ keystore.properties
 google-services.json
 signaling-server/signaling-server
 signaling-server/coverage.out
+desktop/node_modules/
+desktop/dist/
+!desktop/build/

@@ -82,6 +82,15 @@ The web build bundles the shared `:core` engine and Compose screens with the lib
 - **Google public STUN server** (`stun:stun.l.google.com:19302`): used by browser direct invites only to discover a public address, under Google's Terms of Service and Privacy Policy. No game data passes through it.
 - **GitHub Pages:** hosts the static site under GitHub's Terms of Service.
 
+## 2b. Desktop App Runtime Dependencies (`desktop/`)
+
+The Windows, Mac and Linux apps package the web build above, plus:
+
+### Electron (`electron:45.8.2`)
+- **Copyright:** Copyright (c) Electron contributors; Copyright (c) 2013–2020 GitHub Inc.
+- **License:** MIT License
+- **Includes:** Chromium, Node.js, FFmpeg and their dependencies. Every app ships their full notices as `LICENSES.chromium.html`, next to `LICENSE.electron.txt`.
+
 ---
 
 ## 3. Build, Test & Server Tooling (Not Shipped in Android APK)

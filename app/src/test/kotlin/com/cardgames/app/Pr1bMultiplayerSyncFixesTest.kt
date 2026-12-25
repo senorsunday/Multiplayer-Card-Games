@@ -583,20 +583,16 @@ class Pr1bMultiplayerSyncFixesTest {
                 coordB.roomState.value.hostPeerId
             )
 
-            // 3. Original Mesh host H now reconnects to the lobby after its outage -> reconciles to elected host A
+            // 3. Original Mesh host H now reconnects to the lobby after its outage -> takes it back, and A steps down
             tA.handlePeerJoined(hostProf.publicKeyHex)
             tB.handlePeerJoined(hostProf.publicKeyHex)
             hostT.handleReconnectRoomReady(hostProf.publicKeyHex, "mesh", allIds)
             drainAll()
-            assertFalse(
-                "Original Mesh lobby host returning after outage must yield to higher-term elected host",
-                hostCoord.roomState.value.isHost
-            )
-            assertEquals(
-                "Original Mesh lobby host must converge on elected host A",
-                guestAProf.publicKeyHex,
-                hostCoord.roomState.value.hostPeerId
-            )
+            assertTrue("A returning lobby host keeps the lobby it never gave up", hostCoord.roomState.value.isHost)
+            assertFalse("The stand-in host must step down", coordA.roomState.value.isHost)
+            for (coord in listOf(hostCoord, coordA, coordB)) {
+                assertEquals("Everyone must agree on the original host", hostProf.publicKeyHex, coord.roomState.value.hostPeerId)
+            }
         } finally {
             hostT.closeAll()
             tA.closeAll()

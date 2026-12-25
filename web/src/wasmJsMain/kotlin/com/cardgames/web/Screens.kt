@@ -1,6 +1,5 @@
 package com.cardgames.web
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -8,35 +7,37 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.cardgames.app.data.AppThemeMode
-import com.cardgames.app.data.CardBackPattern
-import com.cardgames.app.data.TableFeltTheme
 import com.cardgames.app.ui.AccessibleSwitchRow
+import com.cardgames.app.ui.AiPaceField
+import com.cardgames.app.ui.AppearanceSettings
+import com.cardgames.app.ui.ChoiceField
+import com.cardgames.app.ui.ExpandableSettingsGroup
+import com.cardgames.app.ui.HouseRulesGroup
+import com.cardgames.app.ui.LobbyStartBar
+import com.cardgames.app.ui.NumberStepper
+import com.cardgames.app.ui.SeatRosterRow
+import com.cardgames.app.ui.SettingsGroup
+import com.cardgames.app.ui.TurnTimerField
 import com.cardgames.app.ui.AppIcons
+import com.cardgames.app.ui.LanguageSettings
 import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.LocalAppStrings
-import com.cardgames.app.ui.SectionHeading
 import com.cardgames.app.ui.widthForTextScale
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.RegionalSuitSkin
 import kotlin.math.roundToInt
@@ -56,15 +57,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
@@ -92,7 +90,6 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.ClientPlatform
 import com.cardgames.core.multiplayer.ConnectionBucket
-import com.cardgames.core.multiplayer.ConnectionCadence
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.SeatConnectionPolicy
 import com.cardgames.core.protocol.TableMessage
@@ -169,46 +166,41 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-/** A readable column with a heading that screen readers can jump to, and a labelled Back button. */
+/**
+ * A readable column with a heading that screen readers can jump to, and a labelled Back button.
+ * [bottomBar] stays in view under the scrolling content.
+ */
 @Composable
-private fun Page(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+private fun Page(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottomBar: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
                     }
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f).semantics { heading() }
+                    )
                 }
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).semantics { heading() }
-                )
+                content()
+                Spacer(Modifier.height(16.dp))
             }
-            content()
-            Spacer(Modifier.height(16.dp))
         }
-    }
-}
-
-/** A titled group inside a [Page], announced as a heading. */
-@Composable
-private fun PageSection(title: String, content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeading(title)
-            content()
-        }
+        bottomBar?.invoke()
     }
 }
 
@@ -227,11 +219,10 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     val tempo = preset.playTempo
     val options = remember(tempo) { hubConnectionsFor(tempo) }
     var seatCount by remember { mutableStateOf(preset.recommendedPlayers.minOrNull()?.coerceIn(preset.minPlayers, preset.maxPlayers) ?: preset.minPlayers) }
-    var myName by remember { mutableStateOf(app.profile.displayName) }
     val seats = remember { mutableStateListOf<LobbySeat>() }
     while (seats.size < seatCount) {
         val i = seats.size
-        seats += if (i == 0) LobbySeat(myName, false, ConnectionKind.PASS_AND_PLAY) else LobbySeat(BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()), true, null)
+        seats += if (i == 0) LobbySeat(app.profile.displayName, false, ConnectionKind.PASS_AND_PLAY) else LobbySeat(BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()), true, null)
     }
     while (seats.size > seatCount) seats.removeAt(seats.lastIndex)
 
@@ -253,160 +244,99 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         }
     }
 
-    Page(preset.displayName, onBack = { app.goBack() }) {
-        Text(preset.summary, style = MaterialTheme.typography.bodyMedium)
+    val blockedRules = ruleAdvice.filter { it.blocking }
+    val ruleWarnings = ruleAdvice.filterNot { it.blocking }
+    val strings = LocalAppStrings.current
+    Page(
+        com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.displayName ?: preset.displayName,
+        onBack = { app.goBack() },
+        bottomBar = {
+            LobbyStartBar(
+                label = strings.startTable,
+                enabled = problems.isEmpty() && blockedRules.isEmpty(),
+                problems = blockedRules.map { it.message } + problems,
+                onStart = {
+                    // Seat 1 is this browser's own Player, unless a Bot was put there.
+                    seats.first().takeIf { !it.isAi }?.let { me ->
+                        app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(me.name, "Player"))
+                        WebPrefs.saveProfile(app.profile)
+                    }
+                    startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
+                }
+            )
+        }
+    ) {
+        Text(
+            com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeCode)?.summary ?: preset.summary,
+            style = MaterialTheme.typography.bodyMedium
+        )
         if (simplifiedNotice != null) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode), fontWeight = FontWeight.SemiBold)
+                    Text(GameplayLocalization.text("ruleAdvice", "simplifiedBadge", localeCode), fontWeight = FontWeight.SemiBold)
                     Text(simplifiedNotice, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-        OutlinedTextField(
-            value = myName,
-            onValueChange = { myName = it.take(24); seats.firstOrNull()?.name = myName },
-            label = { Text("Your name") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                "Players: $seatCount",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
+        SettingsGroup(
+            title = strings.playersFilter,
+            icon = AppIcons.Groups,
+            description = "Pick how each human Player connects. Local means this device; Same-room and Remote Players join from their own device. " +
+                "You can change a Seat's connection mid-Match; it takes effect at that Seat's next Safe Point."
+        ) {
+            NumberStepper(
+                label = strings.tableSeats,
+                value = seatCount,
+                range = preset.minPlayers..preset.maxPlayers,
+                onChange = { seatCount = it },
+                decreaseLabel = GameplayLocalization.ui("fewerPlayers", localeCode),
+                increaseLabel = GameplayLocalization.ui("morePlayers", localeCode)
             )
-            OutlinedButton(
-                onClick = { seatCount-- },
-                enabled = seatCount > preset.minPlayers,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = "Fewer players" }
-            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
-            OutlinedButton(
-                onClick = { seatCount++ },
-                enabled = seatCount < preset.maxPlayers,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = "More players" }
-            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
-        }
-        Text(
-            "Pick how each human Player connects. Local means this device; Same-room and Remote Players join from their own device. " +
-                "You can change a Seat's connection mid-Match; it takes effect at that Seat's next Safe Point.",
-            style = MaterialTheme.typography.bodySmall
-        )
-        seats.forEachIndexed { index, seat ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AccessibleSwitchRow(
-                        title = "Seat ${index + 1}",
-                        subtitle = if (seat.isAi) "AI Player. Switch on for a human Player." else "Human Player. Switch off for an AI Player.",
-                        checked = !seat.isAi,
-                        onCheckedChange = { human ->
-                            seat.isAi = !human
-                            seat.kind = if (human) (seat.kind ?: ConnectionKind.PASS_AND_PLAY) else null
-                            if (human && BotIdentityCatalog.isBotDisplayName(seat.name)) seat.name = "Player ${index + 1}"
-                            if (!human) seat.name = BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet())
+            seats.forEachIndexed { index, seat ->
+                SeatRosterRow(
+                    seatIndex = index,
+                    name = seat.name,
+                    isAi = seat.isAi,
+                    isHost = index == 0,
+                    onNameChange = { seat.name = it.take(24) },
+                    onShuffleBotName = { seat.name = BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet()) },
+                    onSetAi = { ai ->
+                        if (ai != seat.isAi) {
+                            seat.isAi = ai
+                            seat.kind = if (ai) null else (seat.kind ?: ConnectionKind.PASS_AND_PLAY)
+                            seat.name = when {
+                                ai -> BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet())
+                                index == 0 -> app.profile.displayName
+                                else -> GameplayLocalization.ui("playerNumberFormat", localeCode, index + 1)
+                            }
                         }
-                    )
-                    if (!seat.isAi) {
-                        OutlinedTextField(
-                            value = seat.name,
-                            onValueChange = { seat.name = it.take(24) },
-                            label = { Text("Name (guests can rename themselves)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        ConnectionPicker(seat.kind, options, tempo) { seat.kind = it }
-                    } else {
-                        Text(seat.name, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                    },
+                    below = if (!seat.isAi) {
+                        { ConnectionPicker(seat.kind, options, tempo) { seat.kind = it } }
+                    } else null
+                )
             }
         }
-        com.cardgames.app.ui.GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
-        RulesSection(preset, ruleset, localeCode) { ruleset = it }
-        val blockedRules = ruleAdvice.filter { it.blocking }
-        val ruleWarnings = ruleAdvice.filterNot { it.blocking }
-        if (blockedRules.isNotEmpty() || ruleWarnings.isNotEmpty()) {
+        if (tempo == com.cardgames.core.model.PlayTempo.TURN_BASED) {
+            SettingsGroup(title = GameplayLocalization.ui("tableOptions", localeCode), icon = AppIcons.Schedule) {
+                TurnTimerField(
+                    ruleset = ruleset,
+                    onRulesetChange = { ruleset = it },
+                    description = "When a live Player's time runs out, the host plays a safe move for them. Turn-code Players aren't timed."
+                )
+            }
+        }
+        HouseRulesGroup(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+        if (ruleWarnings.isNotEmpty()) {
             Column(
                 Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                if (blockedRules.isNotEmpty()) {
-                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "blockedHeading", localeCode), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
-                    blockedRules.forEach { Text("• ${it.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                }
-                if (ruleWarnings.isNotEmpty()) {
-                    Text(com.cardgames.core.catalog.GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
-                    ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
-                }
+                Text(GameplayLocalization.text("ruleAdvice", "warningsHeading", localeCode), fontWeight = FontWeight.SemiBold)
+                ruleWarnings.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall) }
             }
         }
-        if (problems.isNotEmpty()) {
-            Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-                problems.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        }
-        Button(
-            onClick = {
-                app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(myName, "Player"))
-                WebPrefs.saveProfile(app.profile)
-                startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
-            },
-            enabled = problems.isEmpty() && ruleAdvice.none { it.blocking },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-        ) { Text("Start Match", style = MaterialTheme.typography.titleMedium) }
-    }
-}
-
-/** House rules and the Turn Timer, collapsed until opened so the seat list stays in view. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun RulesSection(preset: com.cardgames.core.catalog.PresetMetadata, ruleset: com.cardgames.core.model.Ruleset, loc: String, onChange: (com.cardgames.core.model.Ruleset) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    // Only house rules that change play for this preset.
-    val specs = remember(preset.id) { com.cardgames.core.model.HouseRuleAdvisor.visibleSpecs(preset) }
-    val turnBased = preset.playTempo == com.cardgames.core.model.PlayTempo.TURN_BASED
-    if (specs.isEmpty() && !turnBased) return
-    OutlinedButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth()) {
-        Text(if (open) "Hide house rules" else "House rules" + (if (specs.isNotEmpty()) " (${specs.size})" else "") + (if (turnBased) " and Turn Timer" else ""))
-    }
-    if (!open) return
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (spec in specs) {
-                val current = ruleset.houseRules[spec.key] ?: spec.defaultValue
-                Text(com.cardgames.core.model.HouseRuleFormatter.formatRuleTitle(spec, loc), fontWeight = FontWeight.SemiBold)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (value in spec.allowedValues) {
-                        androidx.compose.material3.FilterChip(
-                            selected = value == current,
-                            onClick = { onChange(ruleset.withHouseRule(spec.key, value)) },
-                            label = { Text(com.cardgames.core.model.HouseRuleFormatter.formatOptionLabel(spec, value, loc)) }
-                        )
-                    }
-                }
-                Text(
-                    com.cardgames.core.model.HouseRuleFormatter.explainSelection(spec, current, loc),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            if (turnBased) {
-                Text(com.cardgames.core.catalog.GameplayLocalization.ui("turnTimerLabel", loc), fontWeight = FontWeight.SemiBold)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (secs in com.cardgames.core.catalog.BalanceHouseRules.TURN_TIMER_CHOICES) {
-                        val t = ruleset.turnTimer
-                        androidx.compose.material3.FilterChip(
-                            selected = if (secs == 0) !t.enabled else t.enabled && t.secondsPerTurn == secs,
-                            onClick = { onChange(ruleset.copy(turnTimer = t.copy(enabled = secs > 0, secondsPerTurn = if (secs > 0) secs else 30))) },
-                            label = { Text(if (secs == 0) com.cardgames.core.catalog.GameplayLocalization.ui("timerOff", loc) else "${secs}s") }
-                        )
-                    }
-                }
-                Text(
-                    "When a live Player's time runs out, the host plays a safe move for them. Turn-code Players aren't timed.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
+        com.cardgames.app.ui.GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
     }
 }
 
@@ -441,30 +371,22 @@ private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Trip
 
 @Composable
 fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, tempo: com.cardgames.core.model.PlayTempo, onPick: (ConnectionKind) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }) {
-            Text(current?.let { "${it.bucket.label}: ${it.label}" } ?: "Choose a connection")
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            for (bucket in ConnectionBucket.entries) {
-                val inBucket = options.filter { it.bucket == bucket }
-                if (inBucket.isEmpty()) continue
-                Text(bucket.label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                inBucket.forEach { kind ->
-                    DropdownMenuItem(
-                        text = { Text(kind.label + if (kind.isLatencySensitiveIn(tempo)) "  (latency-sensitive)" else "") },
-                        onClick = { onPick(kind); open = false }
-                    )
-                }
-                HorizontalDivider()
-            }
-        }
-    }
+    val ordered = remember(options) { ConnectionBucket.entries.flatMap { bucket -> options.filter { it.bucket == bucket } } }
+    ChoiceField(
+        label = GameplayLocalization.ui("connectionLabel", LocalAppLocale.current.code),
+        options = ordered,
+        selected = current,
+        optionLabel = { kind -> kind?.let { "${it.bucket.label}: ${it.label}" } ?: "Choose a connection" },
+        optionDescription = { if (it != null && it.isLatencySensitiveIn(tempo)) LATENCY_NOTE else null },
+        optionGroup = { it?.bucket?.label.orEmpty() },
+        onSelect = { kind -> kind?.let(onPick) }
+    )
     if (current != null && current.isLatencySensitiveIn(tempo)) {
-        AssistChip(onClick = {}, label = { Text("Latency-sensitive: the host judges races by arrival order") })
+        Text(LATENCY_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+private const val LATENCY_NOTE = "Latency-sensitive: the host judges races by arrival order"
 
 // ---- Join ----------------------------------------------------------------------------------
 
@@ -504,7 +426,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            PageSection("Remote: relay room code") {
+            SettingsGroup("Remote: relay room code") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = room, onValueChange = { room = it.uppercase().take(8) }, label = { Text("Room code") }, singleLine = true, modifier = Modifier.weight(1f))
                     Button(onClick = {
@@ -515,7 +437,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 }
             }
 
-            PageSection("Remote: browser direct invite") {
+            SettingsGroup("Remote: browser direct invite") {
                 OutlinedTextField(value = offer, onValueChange = {
                     val next = it.trim()
                     if (next != offer) { answerAttempt++; answerCode = null; status = null }
@@ -536,7 +458,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 answerCode?.let { CodeBlock("Reply code for the host", it) }
             }
 
-            PageSection("Turn code (messenger, QR, NFC)") {
+            SettingsGroup("Turn code (messenger, QR, NFC)") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(value = turn, onValueChange = { turn = it }, label = { Text("Paste a turn code or link") }, maxLines = 2, modifier = Modifier.weight(1f))
                     Button(onClick = { saveName(); app.openTurnCode(turn) }, enabled = MessageTurnCodec.extractCode(turn) != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open") }
@@ -550,7 +472,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                 SoundListen { saveName(); app.openTurnCode(it) }
             }
 
-            PageSection("Same Wi-Fi") {
+            SettingsGroup("Same Wi-Fi") {
                 Text(
                     "With an Android host, open the address the Android app shows under Wi-Fi Browser Host. " +
                         "That page runs from the phone itself, no internet needed.",
@@ -585,7 +507,9 @@ private class GuestWiring(val app: WebAppState, val onStatus: (String) -> Unit) 
         if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
         onStatus("Connected. Waiting for the host to seat you…")
-        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName))
+        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName, signsBallots = false, isBrowserGuest = true, followsHandover = true))
+        // Mid-match this is the table's new Hub: ask it for this Seat's view.
+        session?.followHub(peerId)
     }
 
     override fun onPeerDisconnected(link: PeerLink, peerId: String) {
@@ -924,30 +848,8 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
 
 // ---- Settings, about & licenses -------------------------------------------------------------
 
-/** A single-choice group of chips that screen readers hear as radio buttons with a group label. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> ChoiceChips(label: String, options: List<T>, selected: T, optionLabel: (T) -> String, onSelect: (T) -> Unit) {
-    Text(label, style = MaterialTheme.typography.labelLarge)
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        options.forEach { option ->
-            val isSelected = option == selected
-            FilterChip(
-                selected = isSelected,
-                onClick = { onSelect(option) },
-                label = { Text(optionLabel(option)) },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp).semantics { role = Role.RadioButton; this.selected = isSelected }
-            )
-        }
-    }
-}
-
-@Composable
-fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
+fun SettingsScreen(app: WebAppState, wide: Boolean) {
     var licenseText by remember { mutableStateOf<Pair<String, String>?>(null) }
     var relayUrl by remember { mutableStateOf(WebPrefs.relayUrl) }
     var relaySaved by remember { mutableStateOf(false) }
@@ -966,106 +868,68 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
     }
     WebShell(app, wide) {
         Page("Settings", onBack = null) {
-            PageSection(strings.accessibilityAndDisplay) {
-                ChoiceChips(
-                    label = strings.themeAppearance,
-                    options = AppThemeMode.entries,
-                    selected = display.themeMode,
-                    optionLabel = {
-                        when (it) {
-                            AppThemeMode.SYSTEM -> GameplayLocalization.settings("themeSystem", lang)
-                            AppThemeMode.DARK -> GameplayLocalization.settings("themeDark", lang)
-                            AppThemeMode.LIGHT -> GameplayLocalization.settings("themeLight", lang)
-                        }
-                    },
-                    onSelect = { app.updateDisplay(display.copy(themeMode = it)) }
+            LanguageSettings(
+                languageTag = app.languageTag,
+                detectedSystemLocale = CatalogLocalizationRegistry.resolveEffectiveLocale(
+                    CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG, Browser.language()
+                ),
+                onSelect = { app.languageTag = it }
+            )
+
+            SettingsGroup(strings.accessibilityAndDisplay, icon = AppIcons.AccessibilityNew) {
+                val highContrast = display.highContrast ?: browserWantsContrast
+                val reduceMotion = display.reduceMotion || Browser.prefersReducedMotion()
+                AccessibleSwitchRow(
+                    title = GameplayLocalization.settings("maxAccessibility", lang),
+                    subtitle = GameplayLocalization.settings("maxAccessibilitySub", lang),
+                    checked = highContrast && reduceMotion && display.showDescriptions,
+                    onCheckedChange = { app.updateDisplay(display.withMaxAccessibility(it)) }
+                )
+                HorizontalDivider()
+                AccessibleSwitchRow(
+                    title = GameplayLocalization.settings("showDescriptions", lang),
+                    subtitle = GameplayLocalization.settings("showDescriptionsSub", lang),
+                    checked = display.showDescriptions,
+                    onCheckedChange = { app.updateDisplay(display.copy(showDescriptions = it)) }
                 )
                 AccessibleSwitchRow(
                     title = strings.highContrastMode,
-                    subtitle = GameplayLocalization.settings("highContrastSub", lang) +
-                        if (display.highContrast == null) " Following your browser's contrast setting." else "",
-                    checked = display.highContrast ?: browserWantsContrast,
+                    subtitle = GameplayLocalization.settings("highContrastSub", lang),
+                    status = if (display.highContrast == null) "Following your browser's contrast setting." else null,
+                    checked = highContrast,
                     onCheckedChange = { app.updateDisplay(display.copy(highContrast = it)) }
                 )
-                HorizontalDivider()
                 AccessibleSwitchRow(
                     title = strings.reduceMotion,
-                    subtitle = GameplayLocalization.settings("reduceMotionSub", lang) +
-                        if (Browser.prefersReducedMotion()) " Your browser already asks for less motion." else "",
-                    checked = display.reduceMotion || Browser.prefersReducedMotion(),
+                    subtitle = GameplayLocalization.settings("reduceMotionSub", lang),
+                    status = if (Browser.prefersReducedMotion()) "Your browser already asks for less motion." else null,
+                    checked = reduceMotion,
                     onCheckedChange = { app.updateDisplay(display.copy(reduceMotion = it)) }
                 )
-                HorizontalDivider()
-                ChoiceChips(
+                ChoiceField(
                     label = "Text size",
                     options = WebDisplayPrefs.TEXT_SCALES,
                     selected = display.textScale,
                     optionLabel = { "${(it * 100).roundToInt()}%" },
                     onSelect = { app.updateDisplay(display.copy(textScale = it)) }
                 )
-                Text(
-                    "Sample: The Ace of Spades takes the trick.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                HorizontalDivider()
-                val colorblind = display.skin == RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST || display.skin == RegionalSuitSkin.FOUR_COLOR_TOURNAMENT
-                AccessibleSwitchRow(
-                    title = strings.colorblindSuits,
-                    subtitle = GameplayLocalization.settings("colorblindSub", lang),
-                    checked = colorblind,
-                    onCheckedChange = { on ->
-                        app.updateDisplay(display.copy(skin = if (on) RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST else RegionalSuitSkin.FRENCH_CLASSIC))
-                    }
-                )
-                ChoiceChips(
-                    label = GameplayLocalization.settings("regionalSuitSkin", lang),
-                    options = RegionalSuitSkin.entries,
-                    selected = display.skin,
-                    optionLabel = { skin ->
-                        val fallback = skin.name.lowercase().split("_").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
-                        GameplayLocalization.skinName(skin.name, lang, fallback)
-                    },
-                    onSelect = { app.updateDisplay(display.copy(skin = it)) }
-                )
-                ChoiceChips(
-                    label = GameplayLocalization.settings("tableFeltTheme", lang),
-                    options = TableFeltTheme.entries,
-                    selected = display.felt,
-                    optionLabel = { GameplayLocalization.feltThemeName(it.name, lang, it.defaultLabel) },
-                    onSelect = { app.updateDisplay(display.copy(felt = it)) }
-                )
-                ChoiceChips(
-                    label = GameplayLocalization.settings("cardBackPattern", lang),
-                    options = CardBackPattern.entries,
-                    selected = display.cardBack,
-                    optionLabel = { GameplayLocalization.cardBackName(it.name, lang, it.defaultLabel) },
-                    onSelect = { app.updateDisplay(display.copy(cardBack = it)) }
+            }
+
+            SettingsGroup(GameplayLocalization.settings("appearanceGroup", lang), icon = AppIcons.Palette) {
+                AppearanceSettings(
+                    themeMode = display.themeMode,
+                    skin = display.skin,
+                    felt = display.felt,
+                    cardBack = display.cardBack,
+                    onThemeMode = { app.updateDisplay(display.copy(themeMode = it)) },
+                    onSkin = { app.updateDisplay(display.copy(skin = it)) },
+                    onFelt = { app.updateDisplay(display.copy(felt = it)) },
+                    onCardBack = { app.updateDisplay(display.copy(cardBack = it)) }
                 )
             }
 
-            PageSection(strings.language) {
-                OutlinedButton(onClick = onLanguage, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(AppIcons.Language, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(locale.nativeLabel)
-                }
-            }
-
-            PageSection("Table") {
-                ChoiceChips(
-                    label = GameplayLocalization.settings("paceLabel", lang),
-                    options = listOf(750L, 380L, 120L),
-                    selected = aiPace,
-                    optionLabel = {
-                        when (it) {
-                            750L -> GameplayLocalization.settings("paceRelaxed", lang)
-                            120L -> GameplayLocalization.settings("paceFast", lang)
-                            else -> GameplayLocalization.settings("paceNormal", lang)
-                        }
-                    },
-                    onSelect = { aiPace = it; WebPrefs.aiPaceMs = it }
-                )
+            SettingsGroup(GameplayLocalization.settings("atTheTable", lang), icon = AppIcons.GridView) {
+                AiPaceField(paceMs = aiPace, onSelect = { aiPace = it; WebPrefs.aiPaceMs = it })
                 AccessibleSwitchRow(
                     title = strings.tableSoundEffects,
                     subtitle = GameplayLocalization.settings("soundSub", lang),
@@ -1074,7 +938,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
                 )
             }
 
-            PageSection("Connection") {
+            ExpandableSettingsGroup("Connection", icon = AppIcons.Wifi) {
                 OutlinedTextField(
                     value = relayUrl,
                     onValueChange = { relayUrl = it; relaySaved = false; relaySaveFailed = false },
@@ -1103,7 +967,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
                 Text("Your Player ID: ${app.profile.publicKeyHex.take(16)}…", style = MaterialTheme.typography.bodySmall)
             }
 
-            PageSection("About & licenses") {
+            ExpandableSettingsGroup("About & licenses", icon = AppIcons.MenuBook) {
                 Text(
                     "Multiplayer Card Games for the web, built from the same Kotlin game engine and Compose screens as the Android app. " +
                         "Free, no ads, no accounts. Your identity key stays in this browser.",
@@ -1127,6 +991,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean, onLanguage: () -> Unit) {
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                         )
                     }
+                }
+                TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}download/") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Download for Windows, Mac and Linux")
+                    Spacer(Modifier.width(6.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = "(opens in a new tab)", modifier = Modifier.size(16.dp))
                 }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}privacy-policy.html") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Privacy policy")
