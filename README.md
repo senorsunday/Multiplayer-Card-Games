@@ -1,73 +1,89 @@
 # Multiplayer Card Games
 
-An MIT-licensed multiplayer card game platform for Android (Kotlin + Jetpack Compose) with a **pure-Kotlin `:core` engine** and **stateless 32-peer Go WebRTC signaling server**, supporting classic 52-card and global non-52-card decks across local, offline P2P, and internet P2P play.
+**310 card games from around the world, for one player or a whole room, on Android and in the browser.** Play against AI Players, pass one device around, or mix people in the same room with people far away at the same table. It is free and open source (MIT), with no ads, no accounts and no real money.
 
-## Architecture & Domain Docs
+### [▶ Play in your browser](https://senorsunday.github.io/Multiplayer-Card-Games/)
 
-- [GLOSSARY.md](./GLOSSARY.md) — Canonical domain vocabulary
-- [docs/catalog-and-house-rules.md](./docs/catalog-and-house-rules.md) — 10 seeded Game Families, 300 Presets, 14 extensible Catalog Tag facets (including Estimated Game Time, Difficulty & Suggested Minimum Age), 22 Deck Systems, and per-Family House-Rule matrices
-- [docs/game-histories-and-sources.md](./docs/game-histories-and-sources.md) — Historical origins, fun facts, and verified bibliographic citations for all 300 games (also browsable in-app)
-- [docs/game-tutorials.md](./docs/game-tutorials.md) — Tailored 5-step interactive tutorial walkthroughs, common mistakes, and recommended Learner Overlays for all 300 games (synced with in-app Guided Practice Mode)
+Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 18.2 or newer. Released Windows, Mac and Linux apps are on the [download page](https://senorsunday.github.io/Multiplayer-Card-Games/download/).
 
-## Privacy & Google Play Documentation
+![A Hearts table: two clubs have been played, and the player's legal cards are highlighted](docs/assets/screenshots/hearts-table.png)
 
-- [docs/PRIVACY_POLICY.md](./docs/PRIVACY_POLICY.md) & [docs/pages/privacy-policy.html](./docs/pages/privacy-policy.html) — Privacy Policy (Markdown + standalone responsive HTML ready for GitHub Pages; also viewable in-app under **Profile & Settings → About & Legal**)
-- [docs/PLAY_STORE_LISTING.md](./docs/PLAY_STORE_LISTING.md) — Google Play Store listing copy, release notes, and graphic asset specs
-- [docs/DATA_SAFETY_AND_PERMISSIONS.md](./docs/DATA_SAFETY_AND_PERMISSIONS.md) — Data Safety form guide, `FOREGROUND_SERVICE_SPECIAL_USE` declaration + demo script, and full manifest permission audit
-- [docs/PLAY_CONSOLE_CHECKLIST.md](./docs/PLAY_CONSOLE_CHECKLIST.md) — Step-by-step Play Console pre-upload and policy submission checklist
+## What you can do
 
-## Modules
+- **Find a game.** Browse ten families, from Trick-Taking to Fishing, and filter by player count, duration, difficulty, age and how much luck or strategy is involved.
+- **Learn it.** Every game has a five-step walkthrough, a rules sheet and a short history. Practice tables have a coach that suggests moves.
+- **Make it yours.** Change house rules, turn timers and decks, and in the Android app share the ruleset as a code or QR code. The lobby warns you when rules don't work together.
+- **Play with anyone.** Each human Player picks their own connection, so one table can mix a shared screen, the same Wi-Fi and the internet.
+- **Read the cards your way.** Choose regional suits, four-color or high-contrast cards, 14 languages and light or dark themes.
 
-- **`:core`** — Pure-Kotlin, zero-dependency engine containing:
-  - Canonical domain models, jargon-free `FairPlayResolver`, `RulesetCodec` (`MCG1:...` portable share codes), unified `TableMatchController`, and `LocalCardStore` / `DealReplayRecorder` (concurrent paused Matches, folded-hand redaction, per-Family/Preset/head-to-head stats)
-  - 22 `DeckSystem` packs (French 52/54, Five-Suit 65, West African Five-Symbol 54, Stripped 24/32/36, Swiss 36, Latin 40/48, Japanese Kabufuda 40, Doubled 48, Double-Deck Pinochle 80, Hanafuda 48, Central European Tarock 54, 4-Color 57-Card Crown, Tarot 78, 4-Color Action 108, Special Climbing 56, Mahjong-Card 136, Micro-Decks 15/16) + `DeckScaler` auto-multi-deck scaling
-  - Open `FamilyRegistry` SPI, extensible 14-facet `CatalogBrowser` (with Lobby Seat-count, Region, Estimated Game Time, Difficulty, and Suggested Minimum Age auto-filtering & live counts), `GameHistoryCatalog` (origin stories, fun facts, and verified citations for every Preset), and `GameTutorialCatalog` / `TutorialSessionController` (5-step walkthroughs + live Guided Practice Coach Hints for all 300 games)
-  - Pure-Kotlin RFC 8032 Ed25519 identity, Private Shuffling (joint shuffle, draw, public reveal, private card passing, folded-hand secrecy, signed Commit-Reveal), Host-Dealt Star-Arbiter commitment/race arbitration/post-Deal audit, `CardTableSession` Two-Tier protocol coordinator, universal multi-channel `JoinInviteCodec` (`MCGJ2:`), Ed25519-signed async `MessageTurnCodec` (`MCGT2:`, Base45 `MCGT2Q:` for QR), high-capacity `QrCodeEncoder` (Versions 1–40, byte and alphanumeric modes), pure-Kotlin DEFLATE with preset dictionaries, and 4-FSK `UltrasonicAcousticModem` (Silent Ultrasonic, Audible, and Narrowband Phone-Call Voice bands)
-  - **All 10 Seeded Game Families (300 Curated Presets) + 1–10 Tier AI Players**: Trick-Taking, Poker & Vying, Shedding & Climbing, Rummy & Melding, Fishing & Capturing, Real-Time & Reflex, Bluffing/Deduction & Social, Memory/Grid & Exchange, Layout/Connecting & Adding, and Compendium / Multi-Contract
-- **`:app`** — Android 8.0+ (API 26+) Jetpack Compose + Material 3 app featuring Procedural MIT Card Canvas Renderer (`RegionalSuitSkin` + `LearnerOverlay`), Main Menu Family Hubs + 14-Facet Browser (Region, Estimated Game Time, Difficulty, Minimum Age & live counts) + Jargon-Free Fair-Play badges, Interactive 5-Step Tutorial Walkthroughs with live Guided Practice AI Coach, House-Rule Editor, Adaptive Table UI (7+ Seat strip, Smart Hand Fan, Quick Rules sheet, callouts), full multi-channel multiplayer & turn sync (Google Nearby Connections, LAN NSD+TCP with direct IP:port, Encrypted Internet P2P Relay + STUN/TCP/UDP, Direct USB Cable Accessory/Tethered TCP, zero-install Local Wi-Fi Browser Host with embedded HTTP/long-poll server, NFC HCE phone-to-phone tap & NDEF tags, Ultrasonic/Audible/Phone-Call Acoustic Modem, SMS/MMS/RCS + QR turn-by-turn exchange, and live mid-match sync-method switching), and atomic local persistence.
-- **`:web`** — The same game in the browser (Kotlin/Wasm + Compose Multiplatform), published to GitHub Pages at <https://senorsunday.github.io/multiplayer-card-games/>. It compiles `:core` and the platform-free Compose screens from `:app` (home, browse, glossary, tutorials, the table) and adds a browser lobby where every human Seat picks its own connection, grouped into **Local** (Pass-and-Play, Split Table), **Same-room** (QR scan, Web NFC tap) and **Remote** (relay room code, browser-to-browser WebRTC invite, messenger turn codes). See [GLOSSARY.md](./GLOSSARY.md) and [docs/adr/0001](./docs/adr/0001-per-seat-connections-through-a-hub.md).
-- **`desktop/`** — Unsigned Windows, Mac and Linux apps (Electron) that package the `:web` build, with downloads at <https://senorsunday.github.io/multiplayer-card-games/download/>. See [desktop/README.md](./desktop/README.md) and [docs/adr/0003](./docs/adr/0003-desktop-apps-package-the-web-build.md).
-- **`signaling-server/`** — Zero-dependency stateless Go WebSocket relay supporting 6-character Room Codes up to **32 peers** in both **Mesh** and **Star** signaling topologies, with distroless `Dockerfile`, `fly.toml`, and GitHub Actions CI.
+| Browse and filter 310 games | Regional decks, here in Scopa |
+| :---: | :---: |
+| ![The Browse screen, with filters on the left and game cards on the right](docs/assets/screenshots/browse.png) | ![A Scopa table played with Italian coins, cups, swords and batons](docs/assets/screenshots/scopa-table.png) |
 
-## Running Tests
+Some games still play by the rules of a closely related game while their own engine is being built. The app marks each of them as simplified before you start and names the game whose rules it uses.
 
-### Pure-Kotlin Core Engine
+## Ways to play together
+
+One device, the **Hub**, runs the table. Everyone else connects to it in whichever way suits them.
+
+| Where the Player is | Ways to connect |
+| :--- | :--- |
+| **Local**, on the Hub's screen | Pass-and-Play, Split Table |
+| **Same-room**, on their own device | Same Wi-Fi, a browser page served by the host's phone, Nearby (Bluetooth and Wi-Fi Direct), USB cable, NFC tap, QR scan, sound |
+| **Remote**, anywhere else | Room code, direct invite with no game server, turn codes sent through any messaging app |
+
+Android and the browser don't support the same set. The [multiplayer guide](docs/multiplayer.md) says which works where, what each one encrypts, and what happens when someone drops out.
+
+## Build it yourself
+
+You need JDK 21. The Android app also needs the Android SDK, and the relay server needs Go 1.24 or newer.
+
 ```bash
-# With Gradle:
-gradle :core:allTests   # JVM + WebAssembly (Node.js)
+git clone https://github.com/senorsunday/Multiplayer-Card-Games.git
+cd Multiplayer-Card-Games
 
-# Offline targeted core seam subset (6 JUnit 4 seam test classes, no Gradle required):
-./scripts/run-core-tests-offline.sh
+./gradlew :web:wasmJsBrowserDevelopmentRun   # run the browser version locally
+./gradlew :app:assembleDebug                 # build the Android app
+./gradlew :core:jvmTest                      # test the game engine
 ```
 
-### Web Build
-```bash
-gradle :web:wasmJsBrowserDistribution   # static site in web/build/dist/wasmJs/productionExecutable
-gradle :web:wasmJsBrowserDevelopmentRun # local dev server
+The [development guide](docs/development.md) covers setup, tests, releases and common problems.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    core["<b>:core</b><br/>rules, AI, catalog, wire formats<br/>(Kotlin Multiplatform)"]
+    app["<b>:app</b><br/>Android app"]
+    web["<b>:web</b><br/>browser app<br/>(Kotlin/Wasm)"]
+    desktop["<b>desktop</b><br/>Windows, Mac and Linux<br/>(Electron)"]
+    relay["<b>signaling-server</b><br/>room-code relay (Go)"]
+    core --> app
+    core --> web
+    web -- "packaged as" --> desktop
+    app -. "shares Compose screens" .-> web
+    app <-. "encrypted moves" .-> relay
+    web <-. "encrypted moves" .-> relay
 ```
-The Android app's Local Wi-Fi Browser Host also offers the full browser version at `http://<phone>:<port>/play/`. By default that address redirects guests to the GitHub Pages site. With **Keep the full web version on this phone** turned on in the Browser Host card, the app downloads the site once, checks every file against the `offline-manifest.json` that the `:web` build writes, and serves the copy itself, so guests can load it with no internet. Served this way over plain HTTP, the page is not a secure context, so browsers block camera QR scanning and Web NFC there, and the relay refuses room codes from it because its origin is the phone's address, not the Pages site. Local play and turn codes don't depend on either.
 
-The site needs a browser with WebAssembly GC (current Chrome, Edge, Firefox, or Safari 18.2+). Room codes use the relay at `wss://multiplayer-card-games-signaling.fly.dev/ws` by default; change it under **About** in the web app. The relay accepts browsers only from the origins in its `ALLOWED_ORIGINS` setting (default `https://senorsunday.github.io`).
+The rules live in one place, so a game behaves the same on a phone and in a browser. The relay only passes encrypted messages between devices and never runs a game.
 
-### Go WebRTC Signaling Server
-```bash
-cd signaling-server
-go test -race -v ./...
-```
+## Documentation
 
-### Android Debug APK & App Unit Tests
-```bash
-gradle :app:testDebugUnitTest :app:assembleDebug
-```
+| If you want to… | Read |
+| :--- | :--- |
+| Set up a table, or understand connections and privacy | [Multiplayer guide](docs/multiplayer.md) |
+| Find your way around the code, or add a game | [Architecture](docs/architecture.md) |
+| Build, test or release | [Development guide](docs/development.md) |
+| Build or publish the Windows, Mac and Linux apps | [Desktop apps](desktop/README.md) |
+| Run your own relay | [Relay server](signaling-server/README.md) |
+| Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
+| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md) |
+| Read about the games | [Catalog and house rules](docs/catalog-and-house-rules.md), [tutorials](docs/game-tutorials.md), [histories and sources](docs/game-histories-and-sources.md) |
+| Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |
 
-## Licenses, Attributions & Trademarks
+## License and trademarks
 
-- **Source Code & Original Artwork:** Licensed under the [MIT License](./LICENSE).
-- **Third-Party Software & Bundled Fonts:** See [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) and [NOTICE](./NOTICE) for complete attributions and license texts, including:
-  - **Fraunces** & **Plus Jakarta Sans** fonts under the **SIL Open Font License 1.1 (OFL-1.1)**
-  - **AndroidX / Jetpack**, **Kotlin / Kotlinx**, **OkHttp / Okio**, and **Guava ListenableFuture** under the **Apache License 2.0**
-  - **Google Play Services Nearby** under the **Google APIs Terms of Service**
-  - Web build only: **Compose Multiplatform**, **Skiko** and **kotlinx-datetime** under the **Apache License 2.0**; **Skia** and **js-joda** under the **BSD 3-Clause License**. The web app lists them under **About** and ships every license text in `/licenses/`.
-  - All notices and verbatim OFL-1.1 / Apache-2.0 texts are also viewable in-app under **Profile & Settings → About & Legal**.
-- **Trademarks & Non-Affiliation:** Multiplayer Card Games is an independent open-source project and is not affiliated with or endorsed by any commercial game publisher, playing-card manufacturer, or platform vendor. QR Code® is a registered trademark of DENSO WAVE INCORPORATED. Bluetooth® is a registered trademark of Bluetooth SIG, Inc. Wi-Fi® and Wi-Fi Direct® are registered trademarks of Wi-Fi Alliance®. Android™ and Google Play™ are trademarks of Google LLC.
+The source code and original artwork are under the [MIT License](LICENSE). Bundled fonts and libraries keep their own licenses, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [NOTICE](NOTICE), and in the app under **Profile & Settings → About & Legal** (**Settings** in the browser version).
 
+This is an independent project, not affiliated with or endorsed by any game publisher, playing-card maker or platform vendor. QR Code® is a registered trademark of DENSO WAVE INCORPORATED. Bluetooth® is a registered trademark of Bluetooth SIG, Inc. Wi-Fi® and Wi-Fi Direct® are registered trademarks of Wi-Fi Alliance®. Android™ and Google Play™ are trademarks of Google LLC.

@@ -105,7 +105,7 @@ A Match setting that freezes House Rules once play begins—enabled by default i
 _Avoid_: Rule freeze, lock mode
 
 **Fair-Play Mode**:
-The plain-language shuffling and network trust tier displayed during game selection and Lobby setup: either Private Shuffling (mesh table for 2–10 Peers) or Host-Dealt (star-relayed host arbiter for real-time reflex play or tables exceeding 10 players). Live tables in both modes currently deal from a host-generated shared seed that is broadcast to every Peer, so players must trust their tablemates not to inspect it; the trustless Mental Poker shuffle and signed post-deal audit primitives exist in `:core` (`PrivateShuffling`, `CardTableSession`, `HostDealtAudit`) but are not yet wired into live deals.
+The plain-language shuffling and network trust tier displayed during game selection and Lobby setup: either Private Shuffling (mesh table for 2–10 Peers) or Host-Dealt (star-relayed host arbiter for real-time reflex play or tables exceeding 10 players). In both modes the Hub currently deals and sends each Guest only its own Seat View, so players must trust the Hub not to look at other hands; the trustless Mental Poker shuffle and signed post-deal audit primitives exist in `:core` (`PrivateShuffling`, `CardTableSession`, `HostDealtAudit`) but live deals don't use them yet.
 _Avoid_: Consensus mode, P2P topology, Mental Poker mode
 
 ### Multiplayer Connections

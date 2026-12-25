@@ -1,0 +1,164 @@
+# Multiplayer guide
+
+Every human Player at a table chooses how they connect. Two people can share the host's screen, a third can join over the same Wi-Fi, and a fourth can play from another country, all in one Match. This guide explains the choices, what each one protects, and what happens when a connection fails.
+
+## Quick start: a room code in the browser
+
+1. Open [the browser version](https://senorsunday.github.io/Multiplayer-Card-Games/) and choose a game.
+2. In the lobby, change the second Seat from **Bot** to **Human**. Open its **Connection** menu and choose **Remote: Relay room code**.
+3. Press **Start Table**. The Connections window shows a six-character code, a QR code and a link.
+4. The other Player opens the link, scans the QR code, or enters the code on the **Join** screen.
+
+| Choose a connection for each Seat | Then share the room code |
+| :---: | :---: |
+| ![The lobby's connection menu, grouped into Local, Same-room and Remote](assets/screenshots/connection-picker.png) | ![The Connections window, with a room code, QR code and link](assets/screenshots/room-code.png) |
+
+## One Hub, many connections
+
+```mermaid
+flowchart TB
+    hub(["Hub: the host's device<br/>holds the deal and checks every move"])
+    subgraph local["Local"]
+        a["Player on the Hub's screen"]
+    end
+    subgraph room["Same-room"]
+        b["Phone on the same Wi-Fi"]
+        c["Laptop browser"]
+    end
+    subgraph remote["Remote"]
+        d["Player with a room code"]
+        e["Player swapping turn codes"]
+    end
+    a --- hub
+    b <--> hub
+    c <--> hub
+    d <-->|"through the relay"| hub
+    e <-.->|"one turn at a time"| hub
+```
+
+The Hub keeps the deck. Each guest receives only a view of their own Seat: their hand, the face-up cards and the public state. Guests don't need to reach one another, which is why different connections can mix at one table.
+
+## Choosing a connection
+
+**Live** connections carry moves as they happen. **Turn-by-turn** connections carry one turn at a time as a code, so they work in turn-based games only. Pass-and-Play is also limited to turn-based games.
+
+| Connection | Pace | Host from Android | Host from a browser | Good for |
+| :--- | :--- | :---: | :---: | :--- |
+| **Local** | | | | |
+| Pass-and-Play | Take turns on one screen | ✓ | ✓ | One device. A handoff screen hides each hand. |
+| Split Table | Live, one screen | ✓ | ✓ | Fast games, with up to four people around one device |
+| **Same-room** | | | | |
+| Same Wi-Fi | Live | ✓ | | Everyone has the Android app |
+| Wi-Fi Browser Host | Live | ✓ | | Guests with any phone or laptop, and nothing to install |
+| Nearby | Live | ✓ | | No Wi-Fi network. Uses Bluetooth and Wi-Fi Direct. |
+| USB cable | Live | ✓ | | Two Android devices and a cable |
+| NFC tap | Turn-by-turn | ✓ | ✓ (if the browser has Web NFC) | Phones close together |
+| QR scan | Turn-by-turn | ✓ | ✓ | Any two devices with a screen and camera |
+| Sound | Turn-by-turn | ✓ | | Devices in earshot, or even on a phone call |
+| **Remote** | | | | |
+| Room code | Live | ✓ | ✓ | Most games with people elsewhere |
+| Direct invite | Live | ✓ (whole table only) | ✓ | Playing without a relay |
+| Messenger turn codes | Turn-by-turn | ✓ | ✓ | Slow games over any messaging app |
+
+Some details matter when you choose:
+
+- **Android and browser direct invites don't mix.** Android uses its own direct link and browsers use WebRTC. Use a room code between the two.
+- **On Android, a direct invite applies to the whole table.** It isn't offered for individual Seats yet.
+- **Local Seats share one mode.** Everyone on the Hub's screen uses Pass-and-Play, or everyone uses Split Table.
+- **Fast games over the internet favor whoever has less delay.** The browser lobby marks these connections as latency-sensitive in reflex games.
+
+### Wi-Fi Browser Host
+
+The host's Android phone serves a small web page to others on the same Wi-Fi. Guests scan a QR code that includes a four-digit PIN, and play in their browser.
+
+The host can also offer the full browser version at `/play/` on the same address. That normally redirects to the published website. If the host turns on **Keep the full web version on this phone**, the phone downloads the site once, checks every file, and serves its own copy without internet.
+
+A page served this way uses plain HTTP, which has two effects: browsers block camera and NFC access on it, and the relay refuses room codes from it. Local play and turn codes still work.
+
+## Changing connection during a Match
+
+A Player can switch, for example from Wi-Fi to a room code when they leave the house. The switch waits for a **Safe Point**:
+
+- in a turn-based game, any time it isn't that Seat's turn
+- in a real-time or simultaneous game, between Deals
+
+```mermaid
+stateDiagram-v2
+    state "Seat is playing" as Playing
+    state "Switch is waiting" as Waiting
+    state "Seat is held" as Held
+    state "AI plays for the Seat" as AI
+    [*] --> Playing
+    Playing --> Waiting: asks to switch
+    Waiting --> Held: Safe Point (live)
+    Waiting --> Playing: Safe Point (not live)
+    Playing --> Held: connection drops
+    Held --> Playing: Player connects
+    Held --> AI: 60 seconds pass
+    AI --> Playing: Hub gives the Seat back
+```
+
+While a Seat is held, its turn timer stops and no AI moves for it. Every change is written to the table's connection log.
+
+### When someone disconnects
+
+| Who drops out | What happens |
+| :--- | :--- |
+| A guest with a live connection | Their Seat is held for 60 seconds. After that an AI plays for them until the Seat is given back. |
+| Every human Player | The Match pauses. It never carries on with AI Players alone. |
+| The Hub, during a Match | The Match waits for the Hub to return. Only the Hub has the deal, so no guest can take over. |
+| The host, before a Match | In a room for a turn-based game with up to 10 Seats, another Player in the Android app becomes host. The first host gets the lobby back on returning, unless a Match has started. In every other lobby, everyone waits for the host. |
+
+### Changing the host
+
+A host who is still connected can pass the table to another Player. This works between Android apps in a room-code room. Browser Players can follow the table to its new host, but can't become host themselves.
+
+| When | How | What happens |
+| :--- | :--- | :--- |
+| Before a Match | Press **Change host** in the lobby | The chosen Player becomes host and you stay as a guest. Leaving the lobby also passes it on. |
+| During a Match | Open **Sync & Join Methods** and press **Change host** | The chosen Player's device takes over the Match and you keep your Seat. Leaving doesn't pass a Match on. |
+
+**Passing on a Match gives the new host's device everyone's cards.** The app warns you before it does this.
+
+You won't see the button when the table can't move:
+
+- The table uses Wi-Fi, Nearby or USB, or mixes several connections.
+- During a Match, someone at the table has an app too old to follow the change.
+- The game is real-time or has more than 10 Seats, and the relay hasn't been updated to support changing hosts. The public relay may not support it yet.
+
+## Privacy and fair play
+
+| Connection | Protection between devices |
+| :--- | :--- |
+| Same Wi-Fi | Encrypted, and each device proves its identity key |
+| Room code | Encrypted end to end. The relay sees who is in a room, but not the cards or moves. |
+| Direct invite | Encrypted end to end on Android; encrypted by WebRTC between browsers |
+| Nearby | Encrypted by Google's Nearby Connections, with an identity check |
+| Wi-Fi Browser Host | **Not encrypted.** Use it only on Wi-Fi you trust. |
+| USB cable | **Not encrypted**, including its manual TCP/IP option |
+| Turn codes, by any method | **Signed but not encrypted.** Anyone who gets the code can read that Player's hand. |
+
+**Encryption can't confirm who someone is the first time you meet.** In principle, a dishonest relay could put itself in the middle of a first connection. When you host from a browser, the Connections window shows a six-digit safety code for each room-code Player. Compare it out loud; if it matches, nobody is in between. Android doesn't show this code yet.
+
+**You are trusting the host.** The Hub shuffles and holds every hand, so a host with a modified app could look. The code includes building blocks for shuffling without a trusted dealer (`PrivateShuffling`) and for checking a deal afterwards (`HostDealtAudit`), but live tables don't use them yet. This is true of both labels you may see, **Peer Table** and **Host-Dealt**. The first is for turn-based games with up to 10 Seats, and the second is for real-time games and larger tables.
+
+The [privacy policy](PRIVACY_POLICY.md) covers what data leaves your device.
+
+## The relay
+
+A room code connects devices through a small server that keeps rooms in memory and stores nothing. A room holds up to 32 devices and ends after an hour without activity, or two minutes after the last device leaves.
+
+You can use your own relay. Change its address in **Settings** (under **Connection** in the browser version), and see the [relay server guide](../signaling-server/README.md) for how to run one. Everyone at the table must use the same relay.
+
+## In the code
+
+| Topic | File |
+| :--- | :--- |
+| The list of connections and which are allowed together | [`SeatConnections.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/SeatConnections.kt) |
+| Safe Points, holds and pauses | [`ConnectionSwitching.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/ConnectionSwitching.kt) |
+| Checks on incoming moves | [`RemoteMoveGate.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/RemoteMoveGate.kt) |
+| What each guest is allowed to see | [`SeatViews.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/SeatViews.kt) |
+| Android connections | [`app/…/network/`](../app/src/main/kotlin/com/cardgames/app/network) |
+| Browser connections | [`web/…/net/`](../web/src/wasmJsMain/kotlin/com/cardgames/web/net) |
+
+[ADR 1](adr/0001-per-seat-connections-through-a-hub.md) explains why the design uses a Hub.

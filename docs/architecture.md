@@ -1,0 +1,175 @@
+# Architecture
+
+This guide is for people changing the code. It explains where things live, how a move travels through the system, and what to touch when you add a game. Terms such as **Hub**, **Seat** and **Deal** are defined in the [glossary](../GLOSSARY.md).
+
+## The big picture
+
+```mermaid
+flowchart TB
+    subgraph core[":core (Kotlin Multiplatform: JVM and Wasm)"]
+        catalog["Catalog<br/>presets, tags, history, translations"]
+        families["Families<br/>presets and their rules"]
+        engine["Engine<br/>TableMatchController"]
+        protocol["Protocol<br/>messages, turn codes"]
+        multi["Multiplayer rules<br/>seat connections, move checks"]
+    end
+    subgraph app[":app (Android)"]
+        vm["AppViewModel"]
+        aui["Compose screens"]
+        transports["Transports<br/>LAN, Nearby, USB, relay, web host"]
+        store["Local storage"]
+    end
+    subgraph web[":web (browser)"]
+        sessions["TableSession"]
+        wui["Lobby, Join, Settings"]
+        links["Links<br/>relay, WebRTC"]
+    end
+    families --> catalog
+    families --> engine
+    engine --> protocol
+    engine --> multi
+    core --> vm
+    core --> sessions
+    aui <--> vm
+    vm <--> transports
+    vm <--> store
+    wui <--> sessions
+    sessions <--> links
+```
+
+| Module | What it is | Main dependencies |
+| :--- | :--- | :--- |
+| [`core/`](../core) | Everything about the games: rules, AI Players, catalog, translations, scoring, wire formats and signing. No user interface and no network access. | Kotlin standard library only |
+| [`app/`](../app) | The Android app (Android 8.0 and newer). | Jetpack Compose, OkHttp, Google Play services Nearby |
+| [`web/`](../web) | The browser app, compiled to WebAssembly and published to GitHub Pages. | Compose Multiplatform |
+| [`desktop/`](../desktop) | Windows, Mac and Linux apps that package the `:web` build, so they have no game code of their own. [ADR 3](adr/0003-desktop-apps-package-the-web-build.md) explains why. | Electron |
+| [`signaling-server/`](../signaling-server) | The relay behind room codes. It never sees rules or cards. | Go standard library only |
+
+### How the web build shares the Android screens
+
+The table, browse, home, glossary and tutorial screens exist once, in `app/`. When `:web` builds, its `syncSharedAppUi` task copies a fixed list of files from `app/` and compiles them with the browser code.
+
+This has two consequences:
+
+- A file in that list can't use Android APIs. The list is `sharedAppUiFiles` in [`web/build.gradle.kts`](../web/build.gradle.kts).
+- A change to one of those screens changes both apps, so build both before you merge.
+
+Where a shared screen needs something platform-specific, such as sound or haptics, `web/` has its own file with the same name and package. The web build also copies the catalog text, fonts and license files from where Android keeps them.
+
+## Inside `:core`
+
+All packages are under `com.cardgames.core`.
+
+| Package | Responsibility | Start reading at |
+| :--- | :--- | :--- |
+| `model` | Seats, rulesets, house rules, QR codes and invite codes | `DomainModels.kt` |
+| `deck` | The 22 deck systems, and adding packs for large tables | `DeckSystems.kt` |
+| `families` | The ten game families: their presets, rules and house-rule options | `DefaultFamilyRegistry.kt` |
+| `engine` | Running a Match: turns, scoring, AI moves, pause and resume | `TableMatchController.kt` |
+| `catalog` | Search and filters, tags, history, glossary, balance charts, translations | `CatalogAndTags.kt` |
+| `tutorial` | Walkthroughs and the practice coach | `TutorialWalkthroughCatalog.kt` |
+| `multiplayer` | Rules for mixed connections, Seat Views and checks on incoming moves | `SeatConnections.kt` |
+| `protocol` | Messages between devices, turn codes and the sound modem | `TwoTierSession.kt` |
+| `crypto` | Ed25519 identity, plus shuffling and audit primitives | `IdentityCrypto.kt` |
+| `storage` | Shapes of saved matches, replays and statistics | `LocalMatchStore.kt` |
+| `platform` | The few things that differ between the JVM and Wasm | `Platform.kt` |
+
+### From a catalog entry to a playable game
+
+A **Preset** is one named game. It carries a default **Ruleset**, and several presets can share one engine, set up differently by their rulesets.
+
+```mermaid
+flowchart LR
+    preset["Preset<br/>(Scopa)"] --> ruleset["Ruleset<br/>deck, house rules, timer"]
+    ruleset --> routing{"TableEngineRouting"}
+    routing --> trick["Trick"]
+    routing --> fishing["Fishing"]
+    routing --> poker["Poker"]
+    routing --> more["…18 more"]
+    trick & fishing & poker & more --> controller["TableMatchController"]
+```
+
+[`TableEngineRouting`](../core/src/commonMain/kotlin/com/cardgames/core/engine/TableEngineRouting.kt) is the only place that decides which engine a preset runs. The table, lobby and tutorials all ask it, so they can't disagree.
+
+Some presets borrow a related game's engine until they have their own. [`RulesFidelityCatalog`](../core/src/commonMain/kotlin/com/cardgames/core/catalog/RulesFidelityCatalog.kt) lists them, and the apps show a notice based on that list.
+
+### `TableMatchController`
+
+This class runs one Match. The user interface and the network code both use it, and neither works out rules for itself.
+
+- **`snapshot()`** returns everything a screen needs to draw the table for one Seat: the hand, legal cards, action buttons, scores and log.
+- **`playSelectedCardsWithResult()`** and **`triggerAction()`** make a move. A refused card play comes back with a reason the screen can show.
+- **`stepAiTurnIfNeeded()`** plays one turn for an AI Player.
+
+A Deal is fully described by its shuffle seed and the ordered list of moves. That is how pause and resume work: the app saves the seed and moves, then replays them. **Engines must therefore be deterministic.** The same seed and moves must always give the same table, so never read the clock or an unseeded random source in rules code.
+
+## The life of a move
+
+Here a guest on another device plays a card.
+
+```mermaid
+sequenceDiagram
+    participant G as Guest's device
+    participant H as Hub
+    participant O as Other guests
+    G->>G: Player taps a card
+    G->>H: PLAY:2:17, with the table position it was made from
+    H->>H: RemoteMoveGate: right Seat? right position?
+    alt Move is accepted
+        H->>H: TableMatchController applies it
+        H-->>G: New Seat View
+        H-->>O: Each gets a view of their own Seat
+    else Guest was behind
+        H-->>G: Current Seat View
+    end
+```
+
+1. Moves are short strings. `PLAY:2:17` means Seat index 2 plays the card with ID 17, and `ACT:2:…` is any other action. Seat indexes start at 0.
+2. Each move carries its position in the Match, calculated as `deal number × 1,000,000 + moves so far`. The Hub can then recognise a move made from an out-of-date table.
+3. The Hub alone holds the deal. It answers with a **Seat View**: one Player's hand, the face-up cards and the public state. Guests never receive the shuffle seed, the move history or anyone else's hand.
+
+Local moves and AI moves skip the network but go through the same controller. The [multiplayer guide](multiplayer.md) covers connections, dropouts and encryption.
+
+## What gets saved
+
+Nothing is stored on a server.
+
+| Where | What |
+| :--- | :--- |
+| Android, `mcg_store/` | Profile name and color, saved rulesets, favorites, paused matches, replays, statistics and settings. Android may include it in the user's own device backup. |
+| Android, `mcg_secrets/` | The private signing key and any TURN password, encrypted with Android Keystore and left out of backups. |
+| Browser, `localStorage` | Profile, favorites, recent games, relay address and display settings. |
+
+The browser version doesn't save matches: closing the tab ends the table.
+
+## Messages and codes
+
+Devices exchange Protocol Buffers messages, described in [`mcg_wire.proto`](../core/src/commonMain/proto/mcg_wire.proto). The Kotlin code is written by hand and not generated from that file, so when you change a message, update both the codec and the `.proto`.
+
+People can also pass information along as text, a QR code, an NFC tap or a link. The prefix says what kind it is:
+
+| Prefix | Carries | Used by |
+| :--- | :--- | :--- |
+| `MCG1:` | A ruleset | Android |
+| `MCGJ2:` | An invitation to join a table | Android |
+| `MCGT2:` | One turn, signed by its sender | Android and browser |
+| `MCGT2Q:` | The same turn, packed more tightly for QR codes | Android and browser |
+| `MCG2:` | A direct connection offer or reply | Android |
+| `MCGW1O:`, `MCGW1A:` | A browser-to-browser offer and its answer | Browser |
+
+## Adding a game to an existing family
+
+1. Add the preset to its family in `core/src/commonMain/kotlin/com/cardgames/core/families/`. Give it player counts, tags, a rules summary and a default ruleset.
+2. Check `TableEngineRouting`. A preset with no route of its own gets its family's default engine, which may not play your game's rules.
+3. If it only approximates the real rules, add it to `RulesFidelityCatalog`, so players are told.
+4. Add its details: difficulty and age in `PresetClassificationCatalog`, a history with sources in one of the `GameHistory…` files, and a walkthrough in one of the `TutorialBlueprints…` files. Tests fail if any of these is missing.
+5. Add its text to `core/src/commonMain/resources/catalog/i18n/en.json`. `CatalogJsonExporterMain` can regenerate that file from the Kotlin catalog. Then add the translations in the same folder.
+6. Update the catalog totals that tests check, such as `assertEquals(310, …)`.
+7. Run `./gradlew :core:allTests`. `AllGamesPlaythroughAndRulesTest` plays every game to the end, pauses and resumes it, and tries its house rules.
+
+A new **family** implements `GameFamilyEngine` and is registered in `DefaultFamilyRegistry`. It also needs an engine, a route and support in `TableMatchController`.
+
+## Decisions on record
+
+- [ADR 1: Per-seat connections through a Hub](adr/0001-per-seat-connections-through-a-hub.md)
+- [ADR 2: Kotlin Multiplatform core and a WebAssembly build](adr/0002-kotlin-multiplatform-core-and-web-build.md)

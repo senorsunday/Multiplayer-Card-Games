@@ -9,8 +9,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** Where the published browser version lives, and where browser players are sent when no copy is kept. */
-const val PUBLISHED_WEB_BUILD_URL = "https://senorsunday.github.io/multiplayer-card-games/"
+/**
+ * Where the published browser version lives, and where browser players are sent when no copy is kept.
+ * GitHub Pages matches the repository name exactly, capitals included, so the lowercase address fails.
+ */
+const val PUBLISHED_WEB_BUILD_URL = "https://senorsunday.github.io/Multiplayer-Card-Games/"
 
 /** One file of the web build, as listed in the site's `offline-manifest.json`. */
 data class OfflineWebBuildFile(val path: String, val size: Long, val sha256: String)
