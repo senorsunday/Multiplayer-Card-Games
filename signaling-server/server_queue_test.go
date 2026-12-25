@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"net"
-	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -17,32 +16,18 @@ import (
 // overflows it is disconnected.
 func TestStalledPeerDoesNotDelayHealthyRelayRecipients(t *testing.T) {
 	srv := NewSignalingServer(time.Minute)
-	ts := httptest.NewServer(srv.Handler())
-	defer ts.Close()
-	addr := strings.TrimPrefix(ts.URL, "http://")
+	_, addr := serve(t, srv)
 
-	host, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial host: %v", err)
-	}
-	defer host.Close()
+	host := dial(t, addr)
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host"})
 	code := readJSON(t, host).Room
 
-	stalled, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial stalled: %v", err)
-	}
-	defer stalled.Close()
+	stalled := dial(t, addr)
 	sendJSON(t, stalled, SignalEnvelope{Type: "join_room", Room: code, PeerID: "stalled"})
 	_ = readJSON(t, stalled)
 	_ = readJSON(t, host) // peer_joined stalled
 
-	healthy, err := dialWebSocket(addr, "/ws")
-	if err != nil {
-		t.Fatalf("dial healthy: %v", err)
-	}
-	defer healthy.Close()
+	healthy := dial(t, addr)
 	sendJSON(t, healthy, SignalEnvelope{Type: "join_room", Room: code, PeerID: "healthy"})
 	_ = readJSON(t, healthy)
 	_ = readJSON(t, host) // peer_joined healthy

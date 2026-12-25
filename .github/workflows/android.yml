@@ -52,6 +52,22 @@ jobs:
       - name: Run Android :app unit tests & assemble Debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
 
+      # The tests above already ran, so this only merges their coverage into one report.
+      - name: Report :core and :app test coverage
+        run: |
+          set -o pipefail
+          ./gradlew koverHtmlReport koverXmlReport
+          echo "### Test coverage" >> "$GITHUB_STEP_SUMMARY"
+          for module in :core :app; do
+            ./gradlew "$module:koverLog" | sed -n "s/^application line coverage/- \`$module\` line coverage/p" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: build/reports/kover
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:

@@ -5,9 +5,9 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import kotlin.random.Random
-import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 class Pr1cdUiStatsAndScoringFixesTest {
 
@@ -23,18 +23,18 @@ class Pr1cdUiStatsAndScoringFixesTest {
 
         val hearts = registry.getPreset("hearts")!!
         val heartsCtrl = TableMatchController("m-hearts", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats, Random(1))
-        assertTrue(heartsCtrl.isLowerScoreBetter, "Hearts should mark lower cumulative score as winning")
+        assertTrue("Hearts should mark lower cumulative score as winning", heartsCtrl.isLowerScoreBetter)
 
         val golf = registry.getPreset("six-card-golf")!!
         val golfCtrl = TableMatchController("m-golf", golf, golf.defaultRuleset, PlayMode.SOLO_AI, seats, Random(2))
-        assertTrue(golfCtrl.isLowerScoreBetter, "Six-Card Golf should mark lower cumulative score as winning")
+        assertTrue("Six-Card Golf should mark lower cumulative score as winning", golfCtrl.isLowerScoreBetter)
 
         val spades = registry.getPreset("spades")!!
         val spadesCtrl = TableMatchController("m-spades", spades, spades.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
-        assertFalse(spadesCtrl.isLowerScoreBetter, "Spades should mark higher cumulative score as winning")
+        assertFalse("Spades should mark higher cumulative score as winning", spadesCtrl.isLowerScoreBetter)
 
         val thirtyOne = registry.getPreset("thirty-one")!!
         val thirtyOneCtrl = TableMatchController("m-31", thirtyOne, thirtyOne.defaultRuleset, PlayMode.SOLO_AI, seats, Random(4))
-        assertFalse(thirtyOneCtrl.isLowerScoreBetter, "Thirty-One should not be marked lower-score-wins")
+        assertFalse("Thirty-One should not be marked lower-score-wins", thirtyOneCtrl.isLowerScoreBetter)
     }
 }

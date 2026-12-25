@@ -80,6 +80,7 @@ object CatalogLocalizationRegistry {
         } else {
             preferredTag
         }
+        localesByCode[raw]?.let { return it }
         val code = normalizeLocale(raw)
         return localesByCode[code] ?: localesByCode.getValue("en")
     }

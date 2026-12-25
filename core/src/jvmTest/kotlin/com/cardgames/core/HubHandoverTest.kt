@@ -7,11 +7,10 @@ import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class HubHandoverTest {
     private val registry = DefaultFamilyRegistry.create()
@@ -31,26 +30,26 @@ class HubHandoverTest {
         val packed = HubHandover.pack(table, "p9", emptyList()) ?: return null
         val message = TableMessage.TableHandover(table.matchId, "h", packed.state, packed.pendingRulesetCode)
         val received = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(message)) as TableMessage.TableHandover
-        val copy = assertNotNull(HubHandover.unpack(received, registry, table.playMode), "${table.preset.id} arrived but can't be rebuilt")
-        assertEquals(packed.fingerprint, HubHandover.fingerprint(copy), table.preset.id)
+        val copy = checkNotNull(HubHandover.unpack(received, registry, table.playMode)) { "${table.preset.id} arrived but can't be rebuilt" }
+        assertEquals(table.preset.id, packed.fingerprint, HubHandover.fingerprint(copy))
         return copy
     }
 
     @Test
     fun everyGameCanMoveMidDeal() {
         val stuck = registry.allPresets().map { it.id }.filter { id -> moved(table(id, moves = 9)) == null }
-        assertEquals(emptyList(), stuck)
+        assertEquals(emptyList<String>(), stuck)
     }
 
     @Test
     fun finishedDealMovesWithItsScoresAndGoesOn() {
         for (id in listOf("spades", "hearts", "gin-rummy", "cribbage")) {
             val table = table(id, moves = 2_000)
-            assertTrue(table.isDealComplete(), id)
-            val copy = assertNotNull(moved(table), id)
-            assertEquals(table.cumulativeScores.toMap(), copy.cumulativeScores.toMap(), id)
+            assertTrue(id, table.isDealComplete())
+            val copy = checkNotNull(moved(table)) { id }
+            assertEquals(id, table.cumulativeScores.toMap(), copy.cumulativeScores.toMap())
             copy.startNewDeal(explicitSeed = 5L)
-            assertEquals(table.dealNumber + 1, copy.dealNumber, id)
+            assertEquals(id, table.dealNumber + 1, copy.dealNumber)
         }
     }
 

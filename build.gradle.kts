@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.compose.multiplatform) apply false
+    alias(libs.plugins.kover)
+}
+
+// `./gradlew koverHtmlReport` merges the JVM test coverage of :core and :app into build/reports/kover.
+dependencies {
+    kover(project(":core"))
+    kover(project(":app"))
 }
 
 // Supply-chain guard: fail fast if known RCE-prone server Java libraries
