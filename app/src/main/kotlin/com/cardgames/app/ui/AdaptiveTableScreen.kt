@@ -125,6 +125,7 @@ fun AdaptiveTableScreen(
     /** The sync mode the table currently uses (may differ from [TableUiSnapshot.playMode] after a switch). */
     activeSyncMode: PlayMode? = null
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val haptics = LocalHapticFeedback.current
     val reduceMotion = LocalReduceMotion.current
     val strings = LocalAppStrings.current
@@ -311,7 +312,7 @@ fun AdaptiveTableScreen(
                     ) {
                         Icon(
                             imageVector = AppIcons.Pause,
-                            contentDescription = "Pause and exit match"
+                            contentDescription = GameplayLocalization.app("pauseAndExitMatch", uiLoc)
                         )
                     }
                 },
@@ -353,7 +354,7 @@ fun AdaptiveTableScreen(
                         ) {
                             Icon(
                                 imageVector = AppIcons.Sensors,
-                                contentDescription = "Sync and join methods",
+                                contentDescription = GameplayLocalization.app("syncAndJoinMethods", uiLoc),
                                 tint = if (isNetworked || snapshot.playMode.isAsyncTurnExchange) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -387,7 +388,7 @@ fun AdaptiveTableScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Undo last move"
+                                contentDescription = GameplayLocalization.app("undoLastMove", uiLoc)
                             )
                         }
                     }
@@ -396,18 +397,18 @@ fun AdaptiveTableScreen(
                             if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             val available = CardVisualMapper.cycleableSkinsFor(snapshot.ruleset.deckSystemId)
                             if (available.size <= 1) {
-                                toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(skin)} (fixed for this deck)"
+                                toolbarFeedback = GameplayLocalization.app("cardStyleFixedForThisFormat", uiLoc, GameplayLocalization.skinName(skin.name, uiLoc))
                             } else {
                                 val nextSkin = available[(available.indexOf(skin) + 1) % available.size]
                                 onCycleSkin()
-                                toolbarFeedback = "Card Style: ${CardVisualMapper.skinDisplayName(nextSkin)}"
+                                toolbarFeedback = GameplayLocalization.app("cardStyleFormat", uiLoc, GameplayLocalization.skinName(nextSkin.name, uiLoc))
                             }
                         },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = AppIcons.Palette,
-                            contentDescription = "Cycle card suit skin",
+                            contentDescription = GameplayLocalization.app("cycleCardSuitSkin", uiLoc),
                             tint = if (skin != RegionalSuitSkin.FRENCH_CLASSIC) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -422,18 +423,18 @@ fun AdaptiveTableScreen(
                                 val nextSortByRank = !sortByRank
                                 sortByRank = nextSortByRank
                                 onSortByRankChanged(nextSortByRank)
-                                val modeName = if (nextSortByRank) "Rank (High → Low)" else if (otherSortIsBySuit) "Suit" else "the game's own order"
-                                toolbarFeedback = if (snapshot.handCards.size <= 1) {
-                                    "Hand sort set to $modeName (applies with 2+ cards)"
-                                } else {
-                                    "Hand sorted by $modeName"
+                                val sorted = when {
+                                    nextSortByRank -> GameplayLocalization.app("handSortedByRankHigh", uiLoc)
+                                    otherSortIsBySuit -> GameplayLocalization.app("handSortedBySuit", uiLoc)
+                                    else -> GameplayLocalization.app("handSortedInTheGames", uiLoc)
                                 }
+                                toolbarFeedback = if (snapshot.handCards.size <= 1) GameplayLocalization.app("appliesWith2CardsFormat", uiLoc, sorted) else sorted
                             },
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 imageVector = AppIcons.Sort,
-                                contentDescription = if (!sortByRank) "Sort hand by rank" else if (otherSortIsBySuit) "Sort hand by suit" else "Sort hand in the game's own order",
+                                contentDescription = if (!sortByRank) GameplayLocalization.app("sortHandByRank", uiLoc) else if (otherSortIsBySuit) GameplayLocalization.app("sortHandBySuit", uiLoc) else GameplayLocalization.app("sortHandInTheGames", uiLoc),
                                 tint = if (sortByRank) MaterialTheme.colorScheme.primary else LocalContentColor.current
                             )
                         }
@@ -444,7 +445,7 @@ fun AdaptiveTableScreen(
                     ) {
                         Icon(
                             imageVector = AppIcons.MenuBook,
-                            contentDescription = "Open quick rules and history"
+                            contentDescription = GameplayLocalization.app("openQuickRulesAndHistory", uiLoc)
                         )
                     }
                 }
@@ -481,7 +482,7 @@ fun AdaptiveTableScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (pendingTurnSyncPrompt) "Turn ready — send to opponent" else "Turn-by-Turn Sync",
+                                text = if (pendingTurnSyncPrompt) GameplayLocalization.app("turnReadySendToOpponent", uiLoc) else GameplayLocalization.app("turnByTurnSync", uiLoc),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -493,14 +494,14 @@ fun AdaptiveTableScreen(
                                         onClick = onSendTurn,
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                         modifier = Modifier.defaultMinSize(minHeight = 36.dp)
-                                    ) { Text("Send Turn", style = MaterialTheme.typography.labelSmall) }
+                                    ) { Text(GameplayLocalization.app("sendTurn", uiLoc), style = MaterialTheme.typography.labelSmall) }
                                 }
                                 if (onImportTurn != null) {
                                     OutlinedButton(
                                         onClick = onImportTurn,
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                         modifier = Modifier.defaultMinSize(minHeight = 36.dp)
-                                    ) { Text("Import", style = MaterialTheme.typography.labelSmall) }
+                                    ) { Text(GameplayLocalization.app("import", uiLoc), style = MaterialTheme.typography.labelSmall) }
                                 }
                             }
                         }
@@ -582,9 +583,9 @@ fun AdaptiveTableScreen(
                                 .defaultMinSize(minHeight = 40.dp)
                                 .semantics(mergeDescendants = true) {
                                     stateDescription = when {
-                                        isEliminated -> "Eliminated"
-                                        isActive -> "Active turn"
-                                        else -> "Waiting"
+                                        isEliminated -> GameplayLocalization.app("eliminated", uiLoc)
+                                        isActive -> GameplayLocalization.app("activeTurn", uiLoc)
+                                        else -> GameplayLocalization.app("waiting", uiLoc)
                                     }
                                 }
                         ) {
@@ -805,10 +806,10 @@ fun AdaptiveTableScreen(
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 ) {
                     val phaseBadge = when (snapshot.phase) {
-                        com.cardgames.core.engine.TablePhase.BIDDING -> "Bidding"
+                        com.cardgames.core.engine.TablePhase.BIDDING -> GameplayLocalization.app("bidding", uiLoc)
                         com.cardgames.core.engine.TablePhase.PASSING -> snapshot.playActionLabel.takeIf { snapshot.canPlayCardsNow }
-                        com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION -> "Contract"
-                        com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> "Deal Summary"
+                        com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION -> GameplayLocalization.app("contract", uiLoc)
+                        com.cardgames.core.engine.TablePhase.DEAL_COMPLETE -> GameplayLocalization.app("dealSummary", uiLoc)
                         com.cardgames.core.engine.TablePhase.PLAYING -> null
                     }
                     Row(
@@ -1022,7 +1023,7 @@ fun AdaptiveTableScreen(
                             color = MaterialTheme.colorScheme.inverseSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.Button, onClickLabel = "Dismiss feedback") { toolbarFeedback = null }
+                                .clickable(role = Role.Button, onClickLabel = GameplayLocalization.app("dismissFeedback", uiLoc)) { toolbarFeedback = null }
                         ) {
                             Text(
                                 text = msg,
@@ -1048,7 +1049,7 @@ fun AdaptiveTableScreen(
                             border = cardBorderStroke(emphasized = true),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.Button, onClickLabel = "Dismiss message") { onDismissValidation() }
+                                .clickable(role = Role.Button, onClickLabel = GameplayLocalization.app("dismissMessage", uiLoc)) { onDismissValidation() }
                                 .semantics { liveRegion = LiveRegionMode.Assertive }
                         ) {
                             Row(
@@ -1237,8 +1238,8 @@ fun AdaptiveTableScreen(
                         // Publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
                         if (snapshot.visibleSeatCards.isNotEmpty()) {
                             val ruleRowsTitle = when {
-                                snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> "Table Melds"
-                                snapshot.preset.id == "blackjack" -> "Blackjack Table Hands"
+                                snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> GameplayLocalization.app("tableMelds", uiLoc)
+                                snapshot.preset.id == "blackjack" -> GameplayLocalization.app("blackjackTableHands", uiLoc)
                                 snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
                                 else -> GameplayLocalization.tableUi("boardCards", loc)
                             }
@@ -1408,7 +1409,7 @@ fun AdaptiveTableScreen(
                         // Visual Last Completed Trick Strip so players can see what won the previous trick (Issue #40)
                         if (snapshot.lastCompletedTrickCards.isNotEmpty()) {
                             val trickCardsOnly = snapshot.lastCompletedTrickCards.map { it.second }
-                            val trickHeading = snapshot.lastCompletedTrickLabel ?: "Last Trick"
+                            val trickHeading = snapshot.lastCompletedTrickLabel ?: GameplayLocalization.app("lastTrick", uiLoc)
                             Spacer(Modifier.height(10.dp))
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
@@ -1692,8 +1693,8 @@ fun AdaptiveTableScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             val sortLabel = when {
                                 !snapshot.canSortHand || sortedHand.size < 2 -> ""
-                                sortByRank -> " • By Rank"
-                                otherSortIsBySuit -> " • By Suit"
+                                sortByRank -> " • " + GameplayLocalization.app("byRank", uiLoc)
+                                otherSortIsBySuit -> " • " + GameplayLocalization.app("bySuit", uiLoc)
                                 else -> ""
                             }
                             Text(
@@ -2043,6 +2044,7 @@ private fun RankStack(
     height: Dp = LocalCardSize.current.height,
     onSwipeUpToPlay: (() -> Unit)? = null
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val step = width * 0.36f
     val lift by selectedCardLift(selected)
     val description = cards.joinToString(", ") {
@@ -2057,9 +2059,9 @@ private fun RankStack(
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 stateDescription = when {
-                    selected -> "Selected"
-                    highlightedLegal -> "Playable"
-                    else -> "Not playable this turn"
+                    selected -> GameplayLocalization.app("selected", uiLoc)
+                    highlightedLegal -> GameplayLocalization.app("playable", uiLoc)
+                    else -> GameplayLocalization.app("notPlayableThisTurn", uiLoc)
                 }
                 this.selected = selected
             }
@@ -3133,6 +3135,7 @@ private fun TabletFourSideSplitTableScreen(
     onPlaySeatCard: (Int, Card) -> Unit,
     onExit: () -> Unit
 ) {
+    val uiLoc = LocalAppLocale.current.code
     val controls = remember(snapshot.preset.id, snapshot.ruleset) { TableControls.forGame(snapshot.preset, snapshot.ruleset) }
     val loc = LocalAppLocale.current.code
     var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
@@ -3272,7 +3275,7 @@ private fun TabletFourSideSplitTableScreen(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onExit) {
-                        Icon(AppIcons.Pause, contentDescription = "Pause and exit")
+                        Icon(AppIcons.Pause, contentDescription = GameplayLocalization.app("pauseAndExit", uiLoc))
                     }
                 }
 

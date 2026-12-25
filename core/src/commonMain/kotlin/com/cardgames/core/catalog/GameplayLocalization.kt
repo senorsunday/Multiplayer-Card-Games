@@ -125,6 +125,9 @@ object GameplayLocalization {
     fun ui(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("ui", key, localeTag) else format("ui", key, localeTag, *args)
 
+    fun app(key: String, localeTag: String = "en", vararg args: Any?): String =
+        format("app", key, localeTag, *args)
+
     fun settings(key: String, localeTag: String = "en", vararg args: Any?): String =
         if (args.isEmpty()) text("settings", key, localeTag) else format("settings", key, localeTag, *args)
 
