@@ -77,6 +77,7 @@ fun PlayHomeScreen(
     onSelectPreset: (PresetMetadata, Ruleset) -> Unit,
     onOpenTutorial: (PresetMetadata, Ruleset) -> Unit,
     onOpenGlossary: () -> Unit,
+    onOpenGameBuilder: () -> Unit,
     onToggleFavorite: (String) -> Unit,
     pausedMatchRestoreError: String? = null,
     onDismissPausedMatchRestoreError: () -> Unit = {}
@@ -103,7 +104,8 @@ fun PlayHomeScreen(
     val recentPresets = remember(registry, recentPresetIds, pausedMatches) {
         val pausedIds = pausedMatches.mapTo(hashSetOf()) { it.presetId }
         recentPresetIds
-            .filterNot { it in pausedIds }
+            // Players find their own games in the Game Builder; the kind alone wouldn't say which one it was.
+            .filterNot { it in pausedIds || GameBuilder.isBuilt(it) }
             .mapNotNull { registry.getPreset(it) }
             .take(8)
     }
@@ -189,7 +191,7 @@ fun PlayHomeScreen(
                         )
                     }
                     item(key = "shortcuts") {
-                        HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGlossary = onOpenGlossary)
+                        HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGameBuilder = onOpenGameBuilder, onOpenGlossary = onOpenGlossary)
                     }
                 }
                 },
@@ -371,14 +373,15 @@ fun PlayHomeScreen(
                 }
 
                 item(key = "shortcuts") {
-                    HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGlossary = onOpenGlossary)
+                    HomeShortcutsCard(onSurpriseMe = onSurpriseMe, onOpenGameBuilder = onOpenGameBuilder, onOpenGlossary = onOpenGlossary)
                 }
             }
         }
     }
 
     confirmDeleteMatch?.let { toDelete ->
-        val delTitle = customGameNames[toDelete.presetId]
+        val delTitle = GameBuilder.savedName(toDelete.presetId, toDelete.rulesetCode)
+            ?: customGameNames[toDelete.presetId]
             ?: CatalogLocalizationRegistry.resolvePreset(toDelete.presetId, activeLocale.code)?.displayName
             ?: registry.getPreset(toDelete.presetId)?.displayName
             ?: toDelete.presetId
@@ -579,7 +582,7 @@ private fun ContinueHeroCarousel(
             val baseTitle = preset?.let {
                 CatalogLocalizationRegistry.resolvePreset(it.id, activeLocale.code)?.displayName ?: it.displayName
             } ?: paused.presetId
-            val title = customGameNames[paused.presetId] ?: baseTitle
+            val title = GameBuilder.savedName(paused.presetId, paused.rulesetCode) ?: customGameNames[paused.presetId] ?: baseTitle
             val humanSeats = paused.seats.count { !it.isAi }
             val isMultiplayer = paused.playMode != PlayMode.SOLO_AI || humanSeats > 1
             val deckSystemId = preset?.defaultRuleset?.deckSystemId ?: DeckSystemIds.FRENCH_52
@@ -1032,7 +1035,8 @@ private fun HorizontalPresetSection(
 
 /** Smaller ways in, as rows of one card so they don't compete with the main actions above. */
 @Composable
-private fun HomeShortcutsCard(onSurpriseMe: () -> Unit, onOpenGlossary: () -> Unit) {
+private fun HomeShortcutsCard(onSurpriseMe: () -> Unit, onOpenGameBuilder: () -> Unit, onOpenGlossary: () -> Unit) {
+    val loc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -1043,10 +1047,12 @@ private fun HomeShortcutsCard(onSurpriseMe: () -> Unit, onOpenGlossary: () -> Un
         Column {
             ShortcutRow(AppIcons.Shuffle, strings.surpriseMe, strings.surpriseMeSubtitle, onSurpriseMe)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ShortcutRow(AppIcons.Tune, GameBuilder.text("title", loc), GameBuilder.text("homeSubtitle", loc), onOpenGameBuilder)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ShortcutRow(
                 AppIcons.MenuBook,
                 strings.cardGameGlossary,
-                GameplayLocalization.ui("glossaryCardSubtitleFormat", LocalAppLocale.current.code, CardGameGlossary.entries.size),
+                GameplayLocalization.ui("glossaryCardSubtitleFormat", loc, CardGameGlossary.entries.size),
                 onOpenGlossary
             )
         }

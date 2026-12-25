@@ -12,6 +12,7 @@ Needs a browser with WebAssembly GC: current Chrome, Edge or Firefox, or Safari 
 
 - **Find a game.** Browse ten families, from Trick-Taking to Fishing, and filter by player count, duration, difficulty, age and how much luck or strategy is involved.
 - **Learn it.** Every game has a five-step walkthrough, a rules sheet and a short history. Practice tables have a coach that suggests moves.
+- **Build your own game.** The Game Builder puts a new game together from rules the catalog games already play. AI Players can test it and play it with you.
 - **Make it yours.** Change house rules, turn timers and decks, and in the Android app share the ruleset as a code or QR code. The lobby warns you when rules don't work together.
 - **Play with anyone.** Each human Player picks their own connection, so one table can mix a shared screen, the same Wi-Fi and the internet.
 - **Put the table on a TV.** Open the [TV page](https://senorsunday.github.io/Multiplayer-Card-Games/tv/) or the app on Android TV, and players join by scanning its QR code. The first to join picks the games, and hands stay on the phones.

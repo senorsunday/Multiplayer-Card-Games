@@ -37,6 +37,7 @@ import com.cardgames.app.ui.*
 import com.cardgames.app.ui.theme.CardGamesTheme
 import com.cardgames.app.ui.theme.LocalReduceMotion
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystems
@@ -276,6 +277,8 @@ class MainActivity : ComponentActivity() {
                             AppScreen.ProfileAndSettings -> viewModel.navigateHome(HomeTab.PLAY)
                             AppScreen.GlossaryIndex -> viewModel.navigateHome()
                             is AppScreen.GlossaryDetail -> viewModel.openGlossary()
+                            AppScreen.GameBuilder -> viewModel.navigateHome()
+                            is AppScreen.GameEditor -> viewModel.openGameBuilder()
                             is AppScreen.Tutorial -> viewModel.navigateHome()
                             is AppScreen.Lobby -> viewModel.navigateHome()
                             is AppScreen.ActiveTable -> viewModel.requestLeaveTable()
@@ -298,6 +301,8 @@ class MainActivity : ComponentActivity() {
                                 AppScreen.ProfileAndSettings -> "profile"
                                 AppScreen.GlossaryIndex -> "glossary-index"
                                 is AppScreen.GlossaryDetail -> "glossary-detail-${screen.entryId}"
+                                AppScreen.GameBuilder -> "game-builder"
+                                is AppScreen.GameEditor -> "game-editor-${screen.game.id}"
                                 is AppScreen.Tutorial -> "tutorial-${screen.preset.id}"
                                 is AppScreen.Lobby -> "lobby-${screen.preset.id}"
                                 is AppScreen.ActiveTable -> "table-${screen.controller.matchId}"
@@ -367,6 +372,7 @@ class MainActivity : ComponentActivity() {
                                     onSelectPresetWithSeats = { preset, rs, seats -> viewModel.openLobby(preset, rs, initialSeatCount = seats) },
                                     onOpenTutorial = { preset, rs -> viewModel.openTutorial(preset, rs) },
                                     onOpenGlossary = { viewModel.openGlossary() },
+                                    onOpenGameBuilder = { viewModel.openGameBuilder() },
                                     onOpenJoinLobby = { viewModel.openJoinDialog() },
                                     onOpenLanguagePicker = { viewModel.openLanguageDialog() },
                                     onUpdateProfileName = { viewModel.updateProfileName(it) },
@@ -393,6 +399,22 @@ class MainActivity : ComponentActivity() {
                                     onEraseAllLocalData = { viewModel.eraseAllLocalData(applicationContext) }
                                 )
                             }
+
+                            AppScreen.GameBuilder -> GameBuilderScreen(
+                                games = state.savedRulesets.filter { GameBuilder.isBuilt(it.presetId) },
+                                onSave = { viewModel.saveCustomRuleset(it) },
+                                onDelete = { viewModel.deleteCustomRuleset(it.id) },
+                                onEdit = { viewModel.openGameEditor(it) },
+                                onPlay = { preset, rs -> viewModel.openLobby(preset, rs) },
+                                onBack = { viewModel.navigateHome() }
+                            )
+
+                            is AppScreen.GameEditor -> GameEditorScreen(
+                                game = current.game,
+                                onSave = { viewModel.saveCustomRuleset(it) },
+                                onPlay = { preset, rs, seats -> viewModel.openLobby(preset, rs, initialSeatCount = seats) },
+                                onBack = { viewModel.openGameBuilder() }
+                            )
 
                             AppScreen.GlossaryIndex -> {
                                 GlossaryIndexScreen(
@@ -924,7 +946,8 @@ class MainActivity : ComponentActivity() {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(GameplayLocalization.ui("savedLimitBody", loc))
                                     for (saved in state.pausedMatches.sortedBy { it.savedAtEpochMs }.take(5)) {
-                                        val title = state.customGameNames[saved.presetId]
+                                        val title = GameBuilder.savedName(saved.presetId, saved.rulesetCode)
+                                            ?: state.customGameNames[saved.presetId]
                                             ?: CatalogLocalizationRegistry.resolvePreset(saved.presetId, loc)?.displayName
                                             ?: viewModel.registry.getPreset(saved.presetId)?.displayName
                                             ?: saved.presetId

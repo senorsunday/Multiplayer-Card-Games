@@ -90,6 +90,8 @@ flowchart LR
 
 Most presets play a [`TableGame`](../core/src/commonMain/kotlin/com/cardgames/core/games/TableGame.kt): a class that knows one game's deal, legal moves, scoring and AI. Related games share a base class, such as `TrickGame` for anything played in tricks, and override whatever they do differently. [`GameRegistry`](../core/src/commonMain/kotlin/com/cardgames/core/games/GameRegistry.kt) maps each preset to its class, deck and house rules.
 
+The Game Builder adds no engine of its own. A built game is a Ruleset on one of four Presets that [`GameBuilder`](../core/src/commonMain/kotlin/com/cardgames/core/catalog/GameBuilder.kt) keeps out of the catalog, and the rules a Player combines are the House Rules of that Preset. [`BuiltGames.kt`](../core/src/commonMain/kotlin/com/cardgames/core/games/BuiltGames.kt) reads them on top of the same base classes as the catalog games. That is why share codes, Seat Views, AI Players, paused Matches and replays need nothing extra. `BuiltGamesTest` lets AI Players play every pair of settings.
+
 House rules about the Match as a whole, such as a Deal limit, live in [`MatchRules`](../core/src/commonMain/kotlin/com/cardgames/core/games/MatchRules.kt), which lists the presets that offer each one. `TableMatchController` applies them after a Deal is scored, so the games themselves never see them.
 
 The other 20 presets (eleven poker games, Cribbage for two and three, Ninety-Nine, Go Fish, Cheat, Snap, Slapjack, Speed and Egyptian Ratscrew) run on the engines in `engine`, chosen by [`TableEngineRouting`](../core/src/commonMain/kotlin/com/cardgames/core/engine/TableEngineRouting.kt).
@@ -139,7 +141,7 @@ Nothing is stored on a server.
 | :--- | :--- |
 | Android, `mcg_store/` | Profile name and color, saved rulesets, favorites, paused matches, replays, statistics and settings. Android may include it in the user's own device backup. |
 | Android, `mcg_secrets/` | The private signing key and any TURN password, encrypted with Android Keystore and left out of backups. |
-| Browser, `localStorage` | Profile, favorites, recent games, relay address and display settings. |
+| Browser, `localStorage` | Profile, favorites, recent games, games from the Game Builder, relay address and display settings. |
 
 The browser version doesn't save matches: closing the tab ends the table.
 

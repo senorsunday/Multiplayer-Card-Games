@@ -26,6 +26,10 @@ _Avoid_: Config, settings, variant
 A configurable rule override toggled on top of a Preset or saved into a custom Ruleset.
 _Avoid_: Mod, mutator, tweak
 
+**Built Game**:
+A Ruleset a Player put together in the Game Builder from rules that catalog games already play. It has a name of its own and belongs to one of four kinds: trick, matching, climbing or rummy.
+_Avoid_: Mod, custom preset, homebrew
+
 **Deck System**:
 A structural card pack definition specifying suits, ranks, special cards, and copy counts (such as French 52, Latin 40, Stripped 32, Hanafuda 48, Tarot 78, Mahjong-Card 136/144, or 4-Color Action 108).
 _Avoid_: Deck type, card pack, skin

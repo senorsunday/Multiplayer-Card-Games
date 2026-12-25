@@ -94,6 +94,7 @@ fun HomeShellScreen(
     onSelectPresetWithSeats: (PresetMetadata, Ruleset, Int) -> Unit = { preset, rs, _ -> onSelectPreset(preset, rs, null) },
     onOpenTutorial: (PresetMetadata, Ruleset) -> Unit,
     onOpenGlossary: () -> Unit,
+    onOpenGameBuilder: () -> Unit,
     onOpenJoinLobby: () -> Unit,
     onOpenLanguagePicker: () -> Unit,
     onUpdateProfileName: (String) -> Unit,
@@ -203,6 +204,7 @@ fun HomeShellScreen(
                         onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) },
                         onOpenTutorial = onOpenTutorial,
                         onOpenGlossary = onOpenGlossary,
+                        onOpenGameBuilder = onOpenGameBuilder,
                         onToggleFavorite = onToggleFavorite
                     )
 

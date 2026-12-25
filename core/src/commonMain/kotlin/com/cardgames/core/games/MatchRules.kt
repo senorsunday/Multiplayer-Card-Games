@@ -82,6 +82,7 @@ object MatchRules {
         in ownCount -> listOf(limit, mercy)
         in openPoints -> listOf(limit, golden, catchUp)
         in openWins -> listOf(limit, golden)
+        in BuiltRules.specs -> listOf(limit, golden, mercy)
         else -> emptyList()
     }.let { specs -> if (presetId in penaltyRaces) specs - mercy else specs }
 

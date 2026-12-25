@@ -104,6 +104,7 @@ object CatalogLocalizationRegistry {
     private var synthesizedEnglish: CatalogLocalizationBundle? = null
 
     fun resolvePreset(presetId: String, localeTag: String = "en"): LocalizedPresetText? {
+        GameBuilder.localized(presetId, localeTag)?.let { return it }
         val base = loadBundle("en").presets[presetId]
         val lang = normalizeLocale(localeTag)
         if (lang == "en") return base
