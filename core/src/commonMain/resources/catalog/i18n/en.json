@@ -2810,7 +2810,7 @@
       "turnFlow": "Phase 1: win 3-card stock clashes (or draw blind). Phase 2: beat led cards in suit or trump, or pick up the trick!",
       "scoringSummary": "All players who shed their Hand escape; last holder loses.",
       "history": "Skitgubbe (along with its close cousin Vändtia, the direct ancestor of Palace/Castle) is a cherished Swedish two-phase card game combining a 1-vs-1 trick-collection opening phase with a ruthless Durak-like trick-beating shedding finale.",
-      "funFact": "In Phase 1 you actually WANT to win bad cards—Wait: no, you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
+      "funFact": "In Phase 1 you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
       "setupDetail": "52-card pack dealt 3 cards each to 2–6 players; remaining cards form the Phase 1 stock.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Two-Phase Transformation", "Scoring & Winning", "Strategy & Live Practice"]
     },

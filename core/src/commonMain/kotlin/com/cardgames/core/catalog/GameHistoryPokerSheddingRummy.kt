@@ -381,7 +381,7 @@ internal fun pokerSheddingRummyHistories(): Map<String, GameHistoryAndLore> = ma
         originRegion = "Sweden & Scandinavia",
         history = "Skitgubbe (along with its close cousin Vändtia, the direct ancestor of Palace/Castle) is a cherished Swedish two-phase card game combining a 1-vs-1 trick-collection opening phase with a ruthless Durak-like trick-beating shedding finale.",
         funFacts = listOf(
-            "In Phase 1 you actually WANT to win bad cards—Wait: no, you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
+            "In Phase 1 you fight to collect high trumps and strong cards from the stock to prepare for Phase 2's brutal survival battle!",
             "Just like Russian Durak, Skitgubbe crowns no champion—only the sole unlucky loser left holding cards at the end."
         ),
         sources = listOf(HistoricalSources.PARLETT_PENGUIN, HistoricalSources.PAGAT_MAIN)
