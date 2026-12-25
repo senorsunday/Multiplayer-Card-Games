@@ -97,12 +97,12 @@ class WireCodecAndCardRendererTest {
         val wild20 = DeckSystems.get(DeckSystemIds.FIVE_SYMBOL_54).buildSinglePack(0, 0).first { it.suit == "WILD_SYMBOL" }
         val wild20Visual = CardVisualMapper.resolve(wild20, RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST)
         assertEquals("W20", wild20Visual.cornerRank)
-        assertEquals("WILD SYMBOL", wild20Visual.learnerBadge)
+        assertEquals("Wild", wild20Visual.learnerBadge)
 
         val crossTwo = DeckSystems.get(DeckSystemIds.FIVE_SYMBOL_54).buildSinglePack(0, 0).first { it.suit == "CROSSES" && it.rank == 2 }
         val crossVisual = CardVisualMapper.resolve(crossTwo, RegionalSuitSkin.COLORBLIND_HIGH_CONTRAST)
         assertEquals("✚", crossVisual.suitGlyph)
-        assertEquals("PICK TWO", crossVisual.learnerBadge)
+        assertEquals("Pick Two", crossVisual.learnerBadge)
     }
 
     @Test
