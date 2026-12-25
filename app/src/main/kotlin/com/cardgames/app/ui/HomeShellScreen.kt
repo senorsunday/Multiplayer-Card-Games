@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -138,6 +139,11 @@ fun HomeShellScreen(
         )
     }
 
+    // Each tab keeps its place in its lists while another tab, a lobby or a table is open.
+    val places = rememberSaveableStateHolder()
+    // A family or "fits your lobby" opens another list, which starts at its top.
+    val browseFromTop = { places.removeState(HomeTab.BROWSE.name) }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val windowLayout = LocalWindowLayout.current
         val useRail = windowLayout.useNavigationRail
@@ -153,7 +159,7 @@ fun HomeShellScreen(
                 },
                 label = "homeTabTransition"
             ) { tab ->
-                when (tab) {
+                places.SaveableStateProvider(tab.name) { when (tab) {
                     HomeTab.PLAY -> PlayHomeScreen(
                         registry = registry,
                         profile = profile,
@@ -185,8 +191,14 @@ fun HomeShellScreen(
                             )
                             if (pick != null) onSelectPreset(pick, pick.defaultRuleset, null)
                         },
-                        onOpenBrowseFamily = onOpenBrowseWithFamily,
-                        onOpenBrowseForLobby = onOpenBrowseForLobby,
+                        onOpenBrowseFamily = { family ->
+                            browseFromTop()
+                            onOpenBrowseWithFamily(family)
+                        },
+                        onOpenBrowseForLobby = {
+                            browseFromTop()
+                            onOpenBrowseForLobby()
+                        },
                         onOpenProfileTab = { onSelectTab(HomeTab.PROFILE) },
                         onOpenLanguagePicker = onOpenLanguagePicker,
                         onSelectPreset = { preset, rs -> onSelectPreset(preset, rs, null) },
@@ -273,7 +285,7 @@ fun HomeShellScreen(
                         showBackButton = false,
                         registry = registry
                     )
-                }
+                } }
             }
         }
 

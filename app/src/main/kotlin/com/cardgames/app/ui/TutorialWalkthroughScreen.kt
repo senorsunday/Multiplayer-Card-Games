@@ -37,8 +37,10 @@ fun TutorialWalkthroughScreen(
     preset: PresetMetadata,
     ruleset: Ruleset,
     onBack: () -> Unit,
-    onStartGuidedPractice: (PresetMetadata, Ruleset, LearnerOverlayConfig) -> Unit,
-    onOpenLobby: (PresetMetadata, Ruleset) -> Unit
+    /** Null when a practice game would take the place of a running one: the button is left out. */
+    onStartGuidedPractice: ((PresetMetadata, Ruleset, LearnerOverlayConfig) -> Unit)?,
+    /** Null when the lobby, or a game that came from it, is already open under this screen. */
+    onOpenLobby: ((PresetMetadata, Ruleset) -> Unit)?
 ) {
     val uiLoc = LocalAppLocale.current.code
     val strings = LocalAppStrings.current
@@ -347,19 +349,22 @@ fun TutorialWalkthroughScreen(
                                 if (session.nextStep()) {
                                     currentIndex = session.currentStepIndex
                                     visitedCount = session.completedStepsCount
-                                } else {
+                                } else if (onStartGuidedPractice != null) {
                                     onStartGuidedPractice(preset, ruleset, walkthrough.recommendedLearnerOverlay)
+                                } else {
+                                    onBack()
                                 }
                             },
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 52.dp)
                         ) {
                             Text(
-                                if (isLast) GameplayLocalization.ui("tutorialStartPractice", loc)
+                                if (isLast && onStartGuidedPractice == null) strings.close
+                                else if (isLast) GameplayLocalization.ui("tutorialStartPractice", loc)
                                 else GameplayLocalization.ui("tutorialNextStep", loc)
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
-                                imageVector = if (isLast) Icons.Rounded.PlayArrow else Icons.AutoMirrored.Rounded.ArrowForward,
+                                imageVector = if (isLast && onStartGuidedPractice == null) Icons.Rounded.Close else if (isLast) Icons.Rounded.PlayArrow else Icons.AutoMirrored.Rounded.ArrowForward,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -368,7 +373,7 @@ fun TutorialWalkthroughScreen(
                 }
 
                 // Recommended Learner Overlays & Direct Launch Actions
-                item {
+                if (onStartGuidedPractice != null || onOpenLobby != null) item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
@@ -379,7 +384,7 @@ fun TutorialWalkthroughScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            SectionHeading(text = GameplayLocalization.ui("tutorialStartPractice", loc))
+                            if (onStartGuidedPractice != null) SectionHeading(text = GameplayLocalization.ui("tutorialStartPractice", loc))
                             if (overlayLabels.isNotEmpty()) {
                                 SelectableText {
                                     Text(
@@ -389,7 +394,7 @@ fun TutorialWalkthroughScreen(
                                     )
                                 }
                             }
-                            Button(
+                            if (onStartGuidedPractice != null) Button(
                                 onClick = {
                                     onStartGuidedPractice(preset, ruleset, walkthrough.recommendedLearnerOverlay)
                                 },
@@ -399,7 +404,7 @@ fun TutorialWalkthroughScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text("${GameplayLocalization.ui("tutorialStartPractice", loc)} (${strings.playVsAi})")
                             }
-                            OutlinedButton(
+                            if (onOpenLobby != null) OutlinedButton(
                                 onClick = { onOpenLobby(preset, ruleset) },
                                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                             ) {

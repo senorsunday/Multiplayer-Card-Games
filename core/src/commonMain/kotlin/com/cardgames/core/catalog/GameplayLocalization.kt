@@ -139,11 +139,13 @@ object GameplayLocalization {
      */
     fun status(line: String, localeTag: String = "en"): String {
         if (CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag).code == "en") return line
+        CardNames.translate(line, localeTag)?.let { return it }
         val english = bundleFor("en").sections
         StatusText.find(line, english["status"].orEmpty())?.let { found ->
             val args = found.args.map { if (it is String) status(it, localeTag) else it }
             return format("status", found.key, localeTag, *args.toTypedArray())
         }
+        if (line in english["suits"].orEmpty()) return suitName(line, localeTag)
         for ((section, isName) in STATUS_NAMES) {
             val key = english[section]?.entries?.firstOrNull { isName(it.key) && it.value == line }?.key
             if (key != null) return text(section, key, localeTag, fallback = line)
@@ -159,7 +161,9 @@ object GameplayLocalization {
     /** Names that status lines are filled in with, by the section and keys that translate them. */
     private val STATUS_NAMES: List<Pair<String, (String) -> Boolean>> = listOf(
         "app" to { it.startsWith("connection_") },
-        "fairPlay" to { it.endsWith("_badge") }
+        "fairPlay" to { it.endsWith("_badge") },
+        "suits" to { true },
+        "tableUi" to { it.startsWith("passDirection") }
     )
 
     fun settings(key: String, localeTag: String = "en", vararg args: Any?): String =

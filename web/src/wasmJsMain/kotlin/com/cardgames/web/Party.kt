@@ -373,13 +373,19 @@ fun TvModeScreen(app: WebAppState, tableCode: String?) {
             tv.party.tick(Browser.nowMs())
         }
     }
+    val shown = state ?: TvScreenState.of(tv.party)
+    LaunchedEffect(shown.players.isNotEmpty()) { app.tvHasPlayers = shown.players.isNotEmpty() }
+    DisposableEffect(Unit) { onDispose { app.tvHasPlayers = false } }
     TvScreen(
-        state = state ?: TvScreenState.of(tv.party),
+        state = shown,
         joinUrl = { "${Browser.siteBase()}#party=$it" },
         siteLabel = Browser.siteBase().substringAfter("://").trimEnd('/'),
         skin = app.skin,
-        onShowTable = { app.open(WebScreen.Tv(it)) },
+        onShowTable = { code -> app.askToEndParty { app.open(WebScreen.Tv(code)) } },
         onFullScreen = if (Browser.canGoFullScreen()) ({ Browser.toggleFullScreen() }) else null,
-        onExit = { app.open(WebScreen.Home) }
+        onExit = { app.askToEndParty { app.open(WebScreen.Home) } },
+        askingToEnd = app.confirmEndParty,
+        onEndParty = { app.leaveAnyway() },
+        onKeepParty = { app.stay() }
     )
 }

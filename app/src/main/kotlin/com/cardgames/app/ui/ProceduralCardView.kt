@@ -38,6 +38,7 @@ import com.cardgames.app.data.CardBackPattern
 import com.cardgames.app.ui.theme.LocalCardBackPattern
 import com.cardgames.app.ui.theme.LocalHighContrast
 import com.cardgames.app.ui.theme.LocalReduceMotion
+import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
@@ -52,7 +53,6 @@ data class CardVisualSpec(
     val accentColorHex: Long,
     val learnerBadge: String? = null,
     val vectorMotif: String = "DIAMOND",
-    val spokenLabel: String = "",
     val suitIconKey: String = "stars",
     val centerArtKey: String? = null
 )
@@ -75,18 +75,20 @@ object CardVisualMapper {
     fun resolve(
         card: Card,
         skin: RegionalSuitSkin,
-        learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig()
+        learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
+        /** The language of the learner's badge. */
+        loc: String = "en"
     ): CardVisualSpec {
         if (card.deckSystemId == DeckSystemIds.HANAFUDA_48) {
             val month = card.attr("month") ?: card.rank.toString()
             val monthInt = month.toIntOrNull() ?: card.rank
             val flower = card.attr("flower") ?: "Flower"
             val tier = card.attr("tier") ?: "CHAFF"
-            val tierBadge = when (tier) {
-                "BRIGHT" -> "★ Bright"
-                "ANIMAL" -> "◆ Animal"
-                "RIBBON" -> "▬ Ribbon"
-                else -> "• Chaff"
+            val tierSign = when (tier) {
+                "BRIGHT" -> "★"
+                "ANIMAL" -> "◆"
+                "RIBBON" -> "▬"
+                else -> "•"
             }
             val color = when (tier) {
                 "BRIGHT" -> INK_CRIMSON
@@ -110,9 +112,8 @@ object CardVisualMapper {
                 cornerRank = "M$month",
                 suitGlyph = flower.take(3),
                 accentColorHex = color,
-                learnerBadge = if (learnerOverlay.showHanafudaMonthAndTier) "M$month $tierBadge" else null,
+                learnerBadge = if (learnerOverlay.showHanafudaMonthAndTier) "${CardNames.format("monthBadgeFormat", loc, monthInt)} $tierSign ${CardNames.flowerKind(tier, loc)}" else null,
                 vectorMotif = motif,
-                spokenLabel = "Month $month $flower, ${tier.lowercase()} card",
                 suitIconKey = iconKey,
                 centerArtKey = SuitVectorIcons.hanafudaMonthKey(monthInt)
             )
@@ -131,9 +132,8 @@ object CardVisualMapper {
                 cornerRank = rankText.take(4),
                 suitGlyph = glyph,
                 accentColorHex = color,
-                learnerBadge = card.attr("action"),
+                learnerBadge = card.attr("action")?.let { CardNames.action(it, loc) ?: it },
                 vectorMotif = motif,
-                spokenLabel = "${card.suit.lowercase()} ${rankText.replace('_', ' ')}",
                 suitIconKey = SuitVectorIcons.iconKeyForSuit(card.suit, skin)
             )
         }
@@ -143,9 +143,8 @@ object CardVisualMapper {
                 cornerRank = card.rank.toString(),
                 suitGlyph = "札",
                 accentColorHex = if (card.rank == 9) INK_CRIMSON else INK_COBALT,
-                learnerBadge = if (learnerOverlay.showCardPointValues) "Val ${card.rank}" else null,
+                learnerBadge = if (learnerOverlay.showCardPointValues) CardNames.format("valueFormat", loc, card.rank) else null,
                 vectorMotif = "HANA_RIBBON",
-                spokenLabel = "Kabufuda ${card.rank}",
                 suitIconKey = "kabu"
             )
         }
@@ -159,14 +158,13 @@ object CardVisualMapper {
                 else -> Triple("♛", INK_PURPLE, "STAR")
             }
             val pts = card.attr("points")?.takeIf { it != "0" }
-            val badge = if (learnerOverlay.showCardPointValues && pts != null) "${pts}pt" else null
+            val badge = if (learnerOverlay.showCardPointValues && pts != null) CardNames.format("pointsFormat", loc, pts.toString()) else null
             return CardVisualSpec(
                 cornerRank = if (card.suit == "CROWN") "♛" else card.rank.toString(),
                 suitGlyph = glyph,
                 accentColorHex = color,
                 learnerBadge = badge,
                 vectorMotif = motif,
-                spokenLabel = if (card.suit == "CROWN") "Crown wild card" else "${card.rank} of ${card.suit.lowercase()}",
                 suitIconKey = SuitVectorIcons.iconKeyForSuit(card.suit, skin)
             )
         }
@@ -180,14 +178,13 @@ object CardVisualMapper {
                 "STARS" -> Triple("★", INK_PURPLE, "STAR")
                 else -> Triple("✦", INK_PURPLE, "STAR")
             }
-            val actionBadge = card.attr("action")?.replace('_', ' ')
+            val actionBadge = card.attr("action")?.let { CardNames.action(it, loc) ?: it }
             return CardVisualSpec(
                 cornerRank = if (card.suit == "WILD_SYMBOL") "W20" else card.rank.toString(),
                 suitGlyph = glyph,
                 accentColorHex = color,
                 learnerBadge = actionBadge,
                 vectorMotif = motif,
-                spokenLabel = if (card.suit == "WILD_SYMBOL") "Wild 20" else "${card.rank} of ${card.suit.lowercase()}",
                 suitIconKey = SuitVectorIcons.iconKeyForSuit(card.suit, skin)
             )
         }
@@ -205,9 +202,8 @@ object CardVisualMapper {
                 cornerRank = rankText,
                 suitGlyph = glyph,
                 accentColorHex = color,
-                learnerBadge = card.attr("honor"),
+                learnerBadge = card.attr("honor")?.let { CardNames.name(card, loc) },
                 vectorMotif = motif,
-                spokenLabel = "${card.attr("honor") ?: card.rank} of ${card.suit.lowercase()}",
                 suitIconKey = SuitVectorIcons.iconKeyForSuit(card.suit, skin)
             )
         }
@@ -246,38 +242,23 @@ object CardVisualMapper {
             when (card.deckSystemId) {
                 DeckSystemIds.LATIN_40 -> {
                     val pts = TrickTakingEngine.briscolaCardPoints(card)
-                    if (pts > 0) "${pts}pt" else null
+                    if (pts > 0) CardNames.format("pointsFormat", loc, pts.toString()) else null
                 }
                 DeckSystemIds.TAROT_78 -> {
                     val hp = TrickTakingEngine.tarotHalfPoints(card)
-                    "${hp / 2.0}pt"
+                    CardNames.format("pointsFormat", loc, (hp / 2.0).toString())
                 }
-                DeckSystemIds.TAROCK_54 -> card.attr("tarockPoints")?.let { "${it}pt" }
+                DeckSystemIds.TAROCK_54 -> card.attr("tarockPoints")?.let { CardNames.format("pointsFormat", loc, it) }
                 else -> null
             }
         } else null
 
-        val spokenRank = when (rankText) {
-            "A" -> "Ace"
-            "K" -> "King"
-            "Q" -> "Queen"
-            "J" -> "Jack"
-            "Kn" -> "Knight"
-            "Cv" -> "Cavalier"
-            "U" -> "Under"
-            "O" -> "Ober"
-            "JK" -> "Joker"
-            else -> rankText
-        }
-        val spokenSuit = card.suit.lowercase().replace('_', ' ')
-        val spokenPoints = learnerBadge?.let { ", $it" } ?: ""
         return CardVisualSpec(
             cornerRank = rankText,
             suitGlyph = glyph,
             accentColorHex = color,
             learnerBadge = learnerBadge,
             vectorMotif = motif,
-            spokenLabel = "$spokenRank of $spokenSuit$spokenPoints",
             suitIconKey = SuitVectorIcons.iconKeyForSuit(card.suit, skin),
             centerArtKey = SuitVectorIcons.courtRegaliaKeyForRank(rankText)
         )
@@ -489,6 +470,16 @@ private fun DrawScope.drawCardBack(pattern: CardBackPattern) {
     }
 }
 
+/** What a screen reader says for a face-up card: its name, then the learner's badge if it adds something. */
+internal fun spokenCardLabel(card: Card, visual: CardVisualSpec, loc: String): String {
+    val name = CardNames.name(card, loc)
+    val points = visual.learnerBadge?.takeIf { card.deckSystemId in POINT_BADGE_DECKS }
+    return if (points == null) name else "$name, $points"
+}
+
+/** Packs whose badge is what the card is worth; the other badges repeat the card's name. */
+private val POINT_BADGE_DECKS = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.TAROT_78, DeckSystemIds.TAROCK_54, DeckSystemIds.FOUR_SUIT_ROOK_57)
+
 /** How far a selected card, or stack of cards, rises out of the hand. */
 @Composable
 internal fun selectedCardLift(selected: Boolean): State<Dp> {
@@ -533,7 +524,7 @@ fun ProceduralCardView(
     val cornerScale = (width / 80.dp) * density.fontScale.coerceIn(1f, 1.3f)
     val cornerTextSize = with(density) { (13.dp * cornerScale).coerceIn(11.dp, 24.dp).toSp() }
     val cornerIconSize = (13.dp * cornerScale).coerceIn(11.dp, 24.dp)
-    val visual = CardVisualMapper.resolve(card, skin, learnerOverlay)
+    val visual = CardVisualMapper.resolve(card, skin, learnerOverlay, uiLoc)
     val accent = Color(visual.accentColorHex)
     val highContrast = LocalHighContrast.current
     val cardBackPattern = LocalCardBackPattern.current
@@ -543,7 +534,7 @@ fun ProceduralCardView(
     val cardDescription = if (faceDown) {
         GameplayLocalization.app("faceDownCard", uiLoc)
     } else {
-        visual.spokenLabel.ifBlank { card.displayName }
+        spokenCardLabel(card, visual, uiLoc)
     }
     val playabilityState = when {
         faceDown -> GameplayLocalization.app("hidden", uiLoc)

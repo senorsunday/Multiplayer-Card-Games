@@ -85,13 +85,14 @@ object CodedText {
 
     /** [text] in the language [localeTag], with Seats named by [seatName]. */
     fun render(text: String, localeTag: String, seatName: (Int) -> String): String =
-        if (localeTag == LOCALE || !isCoded(text)) text else render(parse(text), localeTag, seatName)
+        if (localeTag == LOCALE) text else render(parse(text), localeTag, seatName)
 
     private fun render(parts: List<Part>, loc: String, seatName: (Int) -> String): String =
         parts.joinToString("") { render(it, loc, seatName) }
 
     private fun render(part: Part, loc: String, seatName: (Int) -> String): String = when (part) {
-        is Part.Literal -> part.text
+        // Card names are written in English, whether a table sends them or reads its own.
+        is Part.Literal -> CardNames.translate(part.text, loc) ?: part.text
         is Part.Seat -> seatName(part.index)
         is Part.Preset -> CatalogLocalizationRegistry.resolvePreset(part.id, loc)?.displayName ?: part.id
         is Part.Alternate -> when {

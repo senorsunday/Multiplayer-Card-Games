@@ -93,6 +93,32 @@ class LeaveAndKeepTableTest {
     }
 
     @Test
+    fun aFinishedMatchIsNotKeptToGoOnWith() = withViewModel { vm, repo ->
+        val truco = vm.registry.getPreset("truco")!!
+        val seats = listOf(Seat(0, vm.id(), "You"), Seat(1, "ai-1", "Bot 1", isAi = true))
+        fun finished(leave: () -> Unit) {
+            vm.startMatch(truco, truco.defaultRuleset, PlayMode.SOLO_AI, seats)
+            val table = vm.table()
+            vm.autoSaveActiveMatchIfNeeded()
+            assertTrue("Saved while it is played", repo.loadPausedMatches().any { it.matchId == table.matchId })
+            // The bot holds this Player's Seat too, so the Match plays itself to the end.
+            table.setSeatBotTakeover(0, true)
+            var moves = 0
+            while (!table.snapshot().isMatchOver && moves++ < 20_000) {
+                if (table.isDealComplete()) table.triggerAction(0, "NEXT_DEAL") else assertTrue(table.stepAiTurnIfNeeded())
+            }
+            assertTrue(table.snapshot().isMatchOver)
+            leave()
+            assertTrue(repo.loadPausedMatches().none { it.matchId == table.matchId })
+            assertTrue(vm.uiState.value.pausedMatches.none { it.matchId == table.matchId })
+        }
+        finished { vm.requestLeaveTable() }
+        assertEquals(AppScreen.Home, vm.uiState.value.screen)
+        finished { vm.switchGameKeepingRoom(vm.registry.getPreset("hearts")!!) }
+        finished { vm.autoSaveActiveMatchIfNeeded() }
+    }
+
+    @Test
     fun aSoloGameIsKeptWhenAHostsTableTakesItsPlace() = withViewModel { host, _ ->
         withViewModel { guest, _ ->
             val spades = host.registry.getPreset("spades")!!
