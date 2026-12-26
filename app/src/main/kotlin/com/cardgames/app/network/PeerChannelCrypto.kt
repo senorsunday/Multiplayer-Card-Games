@@ -174,30 +174,7 @@ internal object PeerChannelCrypto {
         pubKeyA: String,
         peerIdB: String,
         pubKeyB: String
-    ): String {
-        val (firstId, firstPub, secondId, secondPub) = if (peerIdA <= peerIdB) {
-            listOf(peerIdA, pubKeyA, peerIdB, pubKeyB)
-        } else {
-            listOf(peerIdB, pubKeyB, peerIdA, pubKeyA)
-        }
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update("MCG-SAS-V1:".toByteArray(Charsets.UTF_8))
-        digest.update(firstId.toByteArray(Charsets.UTF_8))
-        digest.update(0)
-        digest.update(firstPub.toByteArray(Charsets.UTF_8))
-        digest.update(0)
-        digest.update(secondId.toByteArray(Charsets.UTF_8))
-        digest.update(0)
-        digest.update(secondPub.toByteArray(Charsets.UTF_8))
-        val hash = digest.digest()
-        val num = (((hash[0].toInt() and 0x7F) shl 24) or
-            ((hash[1].toInt() and 0xFF) shl 16) or
-            ((hash[2].toInt() and 0xFF) shl 8) or
-            (hash[3].toInt() and 0xFF)) % 1_000_000
-        // Locale-independent ASCII digits: both peers must compare byte-identical strings.
-        val padded = num.toString().padStart(6, '0')
-        return "${padded.substring(0, 3)}-${padded.substring(3, 6)}"
-    }
+    ): String = com.cardgames.core.crypto.SafetyCode.of(peerIdA, pubKeyA, peerIdB, pubKeyB)
 
     private fun hexToBytes(hex: String): ByteArray {
         val out = ByteArray(hex.length / 2)

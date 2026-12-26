@@ -3001,6 +3001,7 @@
     "seatFormat": "座位 %d：%s",
     "switchingToAtThisFormat": "将在此座位的下一个安全时机切换到 %s",
     "safetyCodeCompareItFormat": "安全码 %s：请与 %s 口头核对",
+    "safetyCodeCompareWithHostFormat": "安全码 %s：请与房主口头核对",
     "createInvite": "创建邀请",
     "inviteForFormat": "给 %s 的邀请",
     "theirReplyCode": "对方的回复代码",

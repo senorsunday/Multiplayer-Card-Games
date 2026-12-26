@@ -184,6 +184,16 @@ class MultiplayerSessionCoordinator(
     private val _roomState = MutableStateFlow(MultiplayerRoomState())
     val roomState: StateFlow<MultiplayerRoomState> = _roomState.asStateFlow()
 
+    private val _safetyCodes = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** The safety code for each device with a secure channel to this one, by peer ID ([SafetyCodeSource]). */
+    val safetyCodes: StateFlow<Map<String, String>> = _safetyCodes.asStateFlow()
+    private val safetyCodesLock = Any()
+
+    /** Reads and publishes as one step, so an older reading can't replace a newer one. */
+    private fun refreshSafetyCodes() = synchronized(safetyCodesLock) {
+        _safetyCodes.value = (transport as? SafetyCodeSource)?.safetyCodes().orEmpty()
+    }
+
     @Volatile
     var tableSession: CardTableSession? = null
         private set
@@ -295,6 +305,8 @@ class MultiplayerSessionCoordinator(
                 }
             }
         }
+        (newTransport as? SafetyCodeSource)?.setSafetyCodesListener { refreshSafetyCodes() }
+        refreshSafetyCodes()
         _roomState.update { it.copy(transportKind = kind) }
     }
 
@@ -757,6 +769,7 @@ class MultiplayerSessionCoordinator(
         localVoteRevisions.clear()
         moveSeqCounter = 0
         _roomState.value = MultiplayerRoomState()
+        refreshSafetyCodes()
     }
 
     /**
@@ -792,6 +805,7 @@ class MultiplayerSessionCoordinator(
                     lastError = errorMessage
                 )
             }
+            refreshSafetyCodes()
         }
     }
 

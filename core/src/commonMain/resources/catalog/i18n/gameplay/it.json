@@ -3001,6 +3001,7 @@
     "seatFormat": "Posto %d: %s",
     "switchingToAtThisFormat": "Cambio al prossimo momento opportuno: %s",
     "safetyCodeCompareItFormat": "Codice di sicurezza %s: confrontalo a voce con %s",
+    "safetyCodeCompareWithHostFormat": "Codice di sicurezza %s: confrontalo a voce con l'host",
     "createInvite": "Crea invito",
     "inviteForFormat": "Invito per %s",
     "theirReplyCode": "Il suo codice di risposta",

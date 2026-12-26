@@ -3001,6 +3001,7 @@
     "seatFormat": "Lugar %d: %s",
     "switchingToAtThisFormat": "A conexão mudará para %s no próximo momento justo deste lugar",
     "safetyCodeCompareItFormat": "Código de segurança %s: compare em voz alta com %s",
+    "safetyCodeCompareWithHostFormat": "Código de segurança %s: compare em voz alta com o anfitrião",
     "createInvite": "Criar convite",
     "inviteForFormat": "Convite para %s",
     "theirReplyCode": "Código de resposta recebido",

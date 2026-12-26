@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Members can be added or removed mid-Match when a Player switches connection.
  */
-class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
+class CompositePeerTransport(override val localPeerId: String) : PeerTransport, SafetyCodeSource {
     private val members = ConcurrentHashMap<TransportChannelKind, PeerTransport>()
     private val heardOn = ConcurrentHashMap<String, TransportChannelKind>()
     /**
@@ -35,6 +35,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
     @Volatile private var messageListener: (String, TableMessage) -> Unit = { _, _ -> }
     @Volatile private var onPeerDisconnected: (String) -> Unit = {}
     @Volatile private var onReconnected: () -> Unit = {}
+    @Volatile private var safetyCodesListener: () -> Unit = {}
 
     /**
      * Adds (or replaces) the member for [kind]. A replaced member is returned so the caller can stop it.
@@ -53,11 +54,13 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
             // A Seat's placeholder is not anyone's key: a link claiming one is never heard.
             if (MixedSeatHub.isPlaceholderPeerId(from)) return@setMessageListener
             if (from.isNotBlank()) {
+                var moved = false
                 val admitted = synchronized(routeLock) {
                     val pin = pinned[from]
-                    (pin == null || pin == kind).also { if (it) heardOn[from] = kind }
+                    (pin == null || pin == kind).also { if (it) moved = heardOn.put(from, kind) != kind }
                 }
                 if (!admitted) return@setMessageListener
+                if (moved) safetyCodesListener()
             }
             messageListener(from, msg)
         }
@@ -84,6 +87,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
                         true
                     }
                 }
+                safetyCodesListener()
                 if (gone) onPeerDisconnected(peer)
             },
             onReconnected = {
@@ -94,6 +98,8 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         if (previous != null && previous !== member) {
             heardOn.entries.removeIf { it.value == kind }
         }
+        (member as? SafetyCodeSource)?.setSafetyCodesListener { if (members[kind] === member) safetyCodesListener() }
+        safetyCodesListener()
         return previous?.takeIf { it !== member }
     }
 
@@ -101,6 +107,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         val removed = members.remove(kind) ?: return null
         starMembers -= kind
         heardOn.entries.removeIf { it.value == kind }
+        safetyCodesListener()
         return removed
     }
 
@@ -113,6 +120,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
             pinned[peerId] = kind
             heardOn[peerId] = kind
         }
+        safetyCodesListener()
     }
 
     /**
@@ -124,11 +132,13 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
             for ((peer, kind) in pinned) heardOn.remove(peer, kind)
             pinned.clear()
         }
+        safetyCodesListener()
     }
 
     /** [peerId]'s Seat moved on or was handed on: it may be admitted on another connection again. */
     fun unpinRoute(peerId: String) {
         synchronized(routeLock) { pinned.remove(peerId) }
+        safetyCodesListener()
     }
 
     /**
@@ -148,6 +158,15 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport {
         pinned[peerId]?.let { return it.takeIf { k -> members.containsKey(k) } }
         return heardOn[peerId]?.takeIf { members.containsKey(it) }
             ?: members.entries.firstOrNull { peerId in it.value.connectedPeerIds() }?.key
+    }
+
+    /** Each device's code comes from the connection it plays on, so it matches the one that device shows. */
+    override fun safetyCodes(): Map<String, String> = members.entries.flatMap { (kind, member) ->
+        (member as? SafetyCodeSource)?.safetyCodes().orEmpty().filterKeys { kindOf(it) == kind }.toList()
+    }.toMap()
+
+    override fun setSafetyCodesListener(listener: () -> Unit) {
+        safetyCodesListener = listener
     }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {

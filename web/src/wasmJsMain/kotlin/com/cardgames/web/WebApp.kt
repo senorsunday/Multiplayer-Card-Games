@@ -189,7 +189,11 @@ class WebAppState {
     fun replacePendingGuestLink(link: com.cardgames.web.net.PeerLink?) {
         pendingGuestLink?.takeIf { it !== link }?.close()
         pendingGuestLink = link
+        pendingSafetyCode = null
     }
+
+    /** The code to compare with the host while [pendingGuestLink] waits for its Seat. */
+    var pendingSafetyCode by mutableStateOf<String?>(null)
 
     /** The TV party this phone is in, whatever screen it shows. */
     var party by mutableStateOf<PartyMember?>(null)

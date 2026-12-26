@@ -1097,6 +1097,9 @@ class GuestSession(
     /** The room this table is in, or null without one: a direct invite or a Bluetooth table. */
     val roomCode: String? get() = (link as? RelayLink)?.roomCode?.takeIf { it.isNotBlank() }
 
+    /** The code to compare out loud with the host, on a room-code table. */
+    val safetyCode: String? get() = (link as? RelayLink)?.safetyCodeFor(hubPeerId)
+
     override fun leavingMeans(): String = roomCode?.let {
         "The game goes on without you. Your Seat is held for a minute, and room code $it brings you back."
     } ?: link.leavingNotice

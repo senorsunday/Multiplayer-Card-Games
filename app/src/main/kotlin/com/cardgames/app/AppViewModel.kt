@@ -189,6 +189,8 @@ data class AppUiState(
     val pendingPauseEviction: PausedMatchSnapshot? = null,
     val pausedMatchRestoreError: String? = null,
     val roomState: MultiplayerRoomState = MultiplayerRoomState(),
+    /** The code to compare with each connected device, by peer ID; see [com.cardgames.app.network.safetyCodesToCompare]. */
+    val safetyCodes: Map<String, String> = emptyMap(),
     /** The table to offer a way back to while no room is open; null when there is none. */
     val leftTable: LeftTable? = null,
     val pendingInviteNotice: String? = null,
@@ -942,6 +944,9 @@ class AppViewModel(
                     )
                 }
             }
+        }
+        roomStateMirrorScope.launch {
+            sessionCoordinator.safetyCodes.collect { codes -> _uiState.update { it.copy(safetyCodes = codes) } }
         }
         sessionCoordinator.onLobbySynced = { sync -> handleIncomingLobbySync(sync) }
         sessionCoordinator.acceptRemoteSeatMove = { matchId, seatIndex, encoded, sequence ->

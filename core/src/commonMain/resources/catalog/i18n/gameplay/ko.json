@@ -3001,6 +3001,7 @@
     "seatFormat": "좌석 %d: %s",
     "switchingToAtThisFormat": "이 좌석의 다음 안전한 시점에 연결이 전환됩니다: %s",
     "safetyCodeCompareItFormat": "안전 코드 %s: %s님과 소리 내어 비교하세요",
+    "safetyCodeCompareWithHostFormat": "안전 코드 %s: 호스트와 소리 내어 비교하세요",
     "createInvite": "초대 만들기",
     "inviteForFormat": "%s님에게 보낼 초대",
     "theirReplyCode": "상대의 답장 코드",
