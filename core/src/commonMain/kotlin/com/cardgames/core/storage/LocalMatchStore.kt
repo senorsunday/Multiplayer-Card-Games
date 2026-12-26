@@ -32,7 +32,9 @@ data class PausedMatchSnapshot(
     /** Last accepted non-committing turn-code reply guard at the paused position, preserved across restarts. */
     val acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null,
     /** Lives, levels or pots the paused Deal of a preset with its own rules started from. */
-    val gameCarry: String = ""
+    val gameCarry: String = "",
+    /** How Players on other devices get back to the table; null when everyone plays on this screen. */
+    val hosted: HostedTable? = null
 )
 
 /**
