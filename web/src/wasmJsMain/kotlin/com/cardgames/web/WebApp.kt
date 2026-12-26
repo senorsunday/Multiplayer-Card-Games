@@ -225,9 +225,9 @@ class WebAppState {
         val closing = from.table?.takeIf { it !== screen.table }
         if (closing != null) closeTable(closing)
         if (screen is WebScreen.Table) {
+            screen.session.records = PlayRecords
             leftRoom = null
             (screen.session as? HubSession)?.savedMatches = SavedMatches
-            screen.session.records = PlayRecords
         }
         // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
         // opened from it already took the link.

@@ -92,11 +92,6 @@
       </ul>
       <p>We do not have access to this data. You can rotate your Ed25519 key or erase all local data anytime in <strong>Profile &amp; Settings &rarr; Privacy, Security &amp; Discovery</strong>, or via Android Settings (Clear Data / Uninstall).</p>
 
-      <h3>In the Browser and Desktop Versions</h3>
-      <p>
-        The website and the Windows, Mac and Linux apps keep the same kinds of data in the browser's or app's own storage for the site, on that device only: your Player Profile and its key, favorite and recent games, games you built, unfinished Matches, win/loss statistics, Deal replays, and settings. None of it is sent to us. <strong>Settings &rarr; Clear statistics and replays</strong> erases those records; clearing the site's data in your browser erases everything.
-      </p>
-
       <h3>Optional Android Auto Backup</h3>
       <p>
         The app permits standard Android OS Auto Backup (<code>android:allowBackup="true"</code>) for non-secret gameplay files (<code>mcg_store/</code>) if Android Backup is enabled in system settings. Device-bound secrets (<code>mcg_secrets/</code>, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are <strong>explicitly excluded</strong> from cloud backup and device transfer via <code>data_extraction_rules.xml</code> and <code>full_backup_content.xml</code>.
@@ -122,6 +117,7 @@
         <li><strong>Browser direct invites (WebRTC):</strong> invite and reply codes are passed by you (copy, share, QR or NFC). The browser asks Google's public STUN server (<code>stun:stun.l.google.com:19302</code>) for your public address, which transiently observes your IP address; game data then flows directly between the two browsers, encrypted by WebRTC (DTLS).</li>
         <li><strong>Turn codes, QR and NFC:</strong> stay on your devices. Turn links keep the code after <code>#</code>, which browsers never send to the web server. The camera (QR scanning) and NFC are used only while you have the scanner open, and nothing is recorded or uploaded.</li>
         <li><strong>Same Wi-Fi with an Android host:</strong> the lightweight table page is served by the Android phone itself, as described under Local Wi-Fi Browser Host. The full browser version at <code>/play/</code> also comes from the phone if its owner chose to keep a copy; otherwise it opens the published site on GitHub Pages, which needs internet and lets GitHub see your IP address like any website visit.</li>
+        <li><strong>Statistics and replays:</strong> your win/loss statistics and recorded Deals are kept in this site's <code>localStorage</code> too, and never sent to us. <strong>Settings &rarr; Clear statistics and replays</strong> erases them. The Windows, Mac and Linux apps package this web version and keep the same things in the app's own storage.</li>
       </ul>
 
       <h2>3. Device Permissions</h2>

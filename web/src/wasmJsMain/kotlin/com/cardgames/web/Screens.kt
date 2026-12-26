@@ -1149,21 +1149,6 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 )
             }
 
-            var stats by remember { mutableStateOf(PlayRecords.stats()) }
-            var replays by remember { mutableStateOf(PlayRecords.replays()) }
-            PlayRecordCard(
-                stats = stats,
-                dealHistory = replays,
-                skin = display.skin,
-                registry = app.registry,
-                notice = if (PlayRecords.isStored) null else GameplayLocalization.settings("recordsNotStored", lang),
-                onClear = {
-                    PlayRecords.clear()
-                    stats = PlayRecords.stats()
-                    replays = PlayRecords.replays()
-                }
-            )
-
             ExpandableSettingsGroup(GameplayLocalization.ui("connectionLabel", lang), icon = AppIcons.Wifi) {
                 OutlinedTextField(
                     value = relayUrl,
@@ -1196,6 +1181,21 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                     Text(GameplayLocalization.web("yourPlayerIdFormat", lang, app.profile.publicKeyHex.take(16)), style = MaterialTheme.typography.bodySmall)
                 }
             }
+
+            var stats by remember { mutableStateOf(PlayRecords.stats()) }
+            var replays by remember { mutableStateOf(PlayRecords.replays()) }
+            PlayRecordCard(
+                stats = stats,
+                dealHistory = replays,
+                skin = display.skin,
+                registry = app.registry,
+                notice = if (PlayRecords.isStored) null else GameplayLocalization.settings("recordsNotStored", lang),
+                onClear = {
+                    PlayRecords.clear()
+                    stats = PlayRecords.stats()
+                    replays = PlayRecords.replays()
+                }
+            )
 
             ExpandableSettingsGroup(GameplayLocalization.web("aboutLicenses", lang), icon = AppIcons.MenuBook) {
                 SelectableText {

@@ -141,7 +141,8 @@ Nothing is stored on a server.
 | :--- | :--- |
 | Android, `mcg_store/` | Profile name and color, saved rulesets, favorites, paused matches, replays, statistics and settings. Android may include it in the user's own device backup. |
 | Android, `mcg_secrets/` | The private signing key and any TURN password, encrypted with Android Keystore and left out of backups. |
-| Browser, `localStorage` | Profile, favorites, recent games, unfinished matches, statistics, replays, games from the Game Builder, relay address and display settings. |
+| Browser, `localStorage` (records) | Statistics and Deal replays. |
+| Browser, `localStorage` | Profile, favorites, recent games, unfinished matches, games from the Game Builder, relay address and display settings. |
 
 The browser version saves a match after every move when everyone plays on its own screen, and offers it under **Continue Playing**. It keeps the latest 20. A table with Players on other devices isn't saved, because a saved match doesn't keep their connections: closing the tab ends it.
 

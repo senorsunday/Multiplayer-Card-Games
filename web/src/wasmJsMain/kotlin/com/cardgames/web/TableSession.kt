@@ -2,6 +2,7 @@ package com.cardgames.web
 
 import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.multiplayer.RemoteMoveGate
+import com.cardgames.core.storage.LocalMatchOutcome
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,7 +22,6 @@ import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
-import com.cardgames.core.storage.LocalMatchOutcome
 import com.cardgames.core.table.toggleSelection
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
