@@ -48,13 +48,12 @@ The next release then carries the apt repository, and the download page shows th
 
 ### Snap Store
 
-1. Create a free account at <https://snapcraft.io/> and accept the developer terms.
-2. Reserve the name and store the login, limited to this snap, as the `SNAPCRAFT_STORE_CREDENTIALS` secret:
+1. Create a free account at <https://snapcraft.io/account>.
+2. Register the name `multiplayer-card-games` at <https://dashboard.snapcraft.io/register-snap/>. The store may review a new name by hand, so this can take a few days. (`snapcraft register` does the same, but fails on a computer without a keyring to keep the login in.)
+3. Once the name is yours, store a login that is limited to this snap as the `SNAPCRAFT_STORE_CREDENTIALS` secret. Run these one at a time:
 
 ```bash
 sudo snap install snapcraft --classic
-snapcraft login
-snapcraft register multiplayer-card-games
 snapcraft export-login --snaps=multiplayer-card-games --acls=package_access,package_push,package_update,package_release snap-login.txt
 gh secret set SNAPCRAFT_STORE_CREDENTIALS --repo senorsunday/multiplayer-card-games < snap-login.txt
 rm snap-login.txt
