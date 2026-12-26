@@ -8,13 +8,18 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
 
 - [ ] **Verify Application ID availability (`com.cardgames.app`):**
   > **IMPORTANT:** Generic package names like `com.cardgames.app` are frequently already claimed on Google Play. Before your first AAB upload, create the app entry in Play Console or test uploading an internal-track AAB. If `com.cardgames.app` is taken, update `applicationId` in `app/build.gradle.kts` (for example, `io.github.senorsunday.cardgames`) **and** update the package name listed in [PRIVACY_POLICY.md](./PRIVACY_POLICY.md), [privacy-policy.html](./pages/privacy-policy.html), and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
-- [ ] **Replace contact placeholders** across all privacy files:
-  - Replace `[DEVELOPER_NAME]` with your Play Console developer display name.
-  - Replace `[PRIVACY_CONTACT_EMAIL]` with your public support/privacy email (must match your Play Console Store Listing email).
-  - Files to update:
-    - `docs/PRIVACY_POLICY.md`
-    - `docs/pages/privacy-policy.html`
-    - `app/src/main/assets/licenses/PRIVACY_POLICY.txt`
+- [ ] **Check the contact details** in all three copies of the privacy policy:
+  - The policy names **Alex Palson** as the developer. Your Play Console developer display name must match it.
+  - Each place has its own contact address, so you can tell where a message came from. They all reach the `multiplayercardgames@gmail.com` inbox, because Gmail ignores the plus sign and what follows it:
+
+    | Where people see it | Address |
+    | :--- | :--- |
+    | Website (`docs/pages/privacy-policy.html`) | `multiplayercardgames+website@gmail.com` |
+    | Android app (`app/src/main/assets/licenses/PRIVACY_POLICY.txt`) | `multiplayercardgames+android@gmail.com` |
+    | GitHub (`docs/PRIVACY_POLICY.md`) | `multiplayercardgames+github@gmail.com` |
+    | Google Play listing (entered in Play Console) | `multiplayercardgames+play@gmail.com` |
+
+  - In `mailto:` links, write the plus sign as `%2B`. Some mail apps turn a bare `+` into a space.
 - [ ] **Publish Privacy Policy URL via GitHub Pages:**
   - The Pages workflow (`.github/workflows/pages.yml`, Pages source **GitHub Actions**) publishes the browser build with `docs/pages/privacy-policy.html` copied to the site root, so it is served at `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`.
   - Confirm the URL returns HTTP `200 OK` without login walls and renders cleanly on mobile.
@@ -60,7 +65,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
 - [ ] Paste App Name, Short Description, Full Description, and Release Notes from [PLAY_STORE_LISTING.md](./PLAY_STORE_LISTING.md).
 - [ ] Upload App Icon (512×512), Feature Graphic (1024×500), and 2–8 Phone Screenshots.
 - [ ] Set **App category:** `Games → Card` and add up to 5 tags.
-- [ ] Enter Developer contact email (same as `[PRIVACY_CONTACT_EMAIL]`) and optional GitHub website URL.
+- [ ] Enter Developer contact email (`multiplayercardgames+play@gmail.com`, or `multiplayercardgames@gmail.com` if Play Console refuses the plus sign) and optional GitHub website URL.
 - [ ] If using a **personal Play Developer account created after November 2023**, complete the required **Closed Testing** track (12+ testers opted in for 14 continuous days) before applying for Production access.
 
 ---
