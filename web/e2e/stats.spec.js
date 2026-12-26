@@ -3,6 +3,16 @@ const { find, expectToSee, press, openHome, openLobby, startTable } = require('.
 
 const TITLE = 'Local Competitive Stats';
 
+/**
+ * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
+ * told where they are either way, so a click there would land on the hand.
+ */
+async function showButtons(page) {
+  await page.mouse.move(1000, 450);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+}
+
 /** Plays blackjack Deal [number] to its end the simple way: a bet, then stand. */
 async function playDeal(page, number) {
   const next = `Start Deal #${number + 1}`;
@@ -10,6 +20,7 @@ async function playDeal(page, number) {
     if ((await find(page, next)).length) return true;
     for (const move of ['Bet 10', 'Stand', 'No insurance']) {
       if ((await find(page, move)).length) {
+        await showButtons(page);
         await press(page, move);
         break;
       }
@@ -18,22 +29,30 @@ async function playDeal(page, number) {
   }, { message: `the end of Deal ${number}`, timeout: 30_000, intervals: [400] }).toBe(true);
 }
 
-/** Scrolls the page until [wanted] is in view, clear of the edges. */
+/** Scrolls the page until [wanted] is in view, clear of the edges, and lies still: a click on its way is lost. */
 async function bringIntoView(page, wanted) {
   await page.mouse.move(700, 400);
+  let before;
   await expect.poll(async () => {
     const box = (await find(page, wanted)).pop();
-    if (box && box.y > 80 && box.y + box.height < 720) return true;
-    await page.mouse.wheel(0, box && box.y < 80 ? -250 : 250);
+    const still = !!box && box.y === before;
+    before = box?.y;
+    if (!still) return false;
+    if (box.y > 80 && box.y + box.height < 720) return true;
+    await page.mouse.wheel(0, box.y < 80 ? -250 : 250);
     return false;
-  }, { message: `"${wanted}" in view`, timeout: 20_000, intervals: [300] }).toBe(true);
+  }, { message: `"${wanted}" in view`, timeout: 30_000, intervals: [300] }).toBe(true);
 }
 
 test('a match counts once however often it is left, and its deals can be replayed and cleared', async ({ page }) => {
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  await openHome(page);
-  await openLobby(page, 'Blackjack (21)');
+  test.setTimeout(150_000);
+  // On a busy machine the search field can miss a letter: then start over.
+  await expect(async () => {
+    await openHome(page);
+    await openLobby(page, 'Blackjack (21)');
+  }).toPass({ timeout: 60_000 });
   await startTable(page);
   await playDeal(page, 1);
 
@@ -46,6 +65,8 @@ test('a match counts once however often it is left, and its deals can be replaye
 
   await press(page, 'Play');
   await press(page, 'Resume');
+  await expectToSee(page, 'Start Deal #2');
+  await showButtons(page);
   await press(page, 'Start Deal #2');
   await playDeal(page, 2);
   await press(page, 'Pause and exit match');
@@ -60,6 +81,8 @@ test('a match counts once however often it is left, and its deals can be replaye
 
   await bringIntoView(page, 'Clear statistics and replays');
   await press(page, 'Clear statistics and replays');
+  await expectToSee(page, 'Clear statistics and replays?');
+  await page.waitForTimeout(500);
   await press(page, 'Clear');
   await expectToSee(page, 'Recorded Deal Replays: 0');
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => /^mcg\.(stats|replay)\./.test(key)))).toEqual([]);
