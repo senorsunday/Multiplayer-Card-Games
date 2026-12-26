@@ -14,6 +14,13 @@ object CardNames {
     /** The full name of [card], as a screen reader says it. */
     fun name(card: Card, loc: String): String = name(card, loc, short = false)
 
+    /** The rank of [card] on its own, such as "King" or "7", as a hand like a pair of kings is named after. */
+    fun rank(card: Card, loc: String): String =
+        courtRank(card)?.let { GameplayLocalization.text("hands", "rank_$it", loc) } ?: card.rank.toString()
+
+    /** [card] as logs and tables name it, in the language [loc]. */
+    fun shortName(card: Card, loc: String): String = translate(card.displayName, loc) ?: card.displayName
+
     /** What a flower card counts as: a bright, an animal, a ribbon or chaff. */
     fun flowerKind(tier: String, loc: String): String = text("kind_$tier", loc, fallback = "kind_CHAFF")
 
