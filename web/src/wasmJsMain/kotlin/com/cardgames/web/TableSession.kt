@@ -193,6 +193,8 @@ class HubSession(
     var relayRoomCode by mutableStateOf<String?>(null)
         private set
     var relayError by mutableStateOf<String?>(null)
+    /** Why the room code isn't the one the Players had, until the Hub has seen it. */
+    var roomNotice by mutableStateOf<String?>(null)
     /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
     var joinNotice by mutableStateOf<String?>(null)
         private set
@@ -709,7 +711,7 @@ class HubSession(
         relayClaim = link.claim
         keepMatch()
         returningToRoom?.takeIf { it != code }?.let {
-            joinNotice = "The old room has closed. Send everyone this new room code."
+            roomNotice = "The old room has closed. Send everyone this new room code."
             showConnections = true
         }
         returningToRoom = null

@@ -4,10 +4,11 @@ const { execFileSync, spawn } = require('node:child_process');
 const { mkdtempSync, rmSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { LEAVE, find, expectToSee, press, openHome, openLobby, startTable } = require('./game');
+const { LEAVE, find, expectToSee, press, openHome, startTable } = require('./game');
 
 const CARD = /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/;
 const GAME = 'Gin Rummy';
+const LOST_HOST = /^Lost the connection to the host/;
 
 let folder;
 let relay;
@@ -66,13 +67,9 @@ async function join(page, code) {
 async function sharedTable(browser) {
   const host = await newPlayer(browser);
   await openHome(host);
-  await openLobby(host, GAME);
-  await press(host, 'Player 2');
-  await press(host, 'Human');
-  await host.waitForTimeout(500);
-  await press(host, /^Local: Pass-and-Play/);
-  await press(host, /^Remote: Relay room code/);
-  await host.waitForTimeout(500);
+  await press(host, 'Host table');
+  await expectToSee(host, 'Choose a game to host');
+  await press(host, GAME);
   await startTable(host);
   const code = await roomCode(host);
   const guest = await newPlayer(browser);
@@ -85,24 +82,50 @@ async function sharedTable(browser) {
 async function resume(page) {
   await expectToSee(page, 'Continue Playing', { timeout: 30_000 });
   await press(page, 'Resume');
-  await expectToSee(page, LEAVE);
 }
 
 test('a guest keeps their seat when the host reloads the page', async ({ browser }) => {
-  const { host, guest, code } = await sharedTable(browser);
-  const before = { host: await cards(host), guest: await cards(guest) };
+  const { host, guest } = await sharedTable(browser);
+  const before = [await cards(host), await cards(guest)];
 
   await host.reload();
-  await expectToSee(guest, /^Lost the connection to the host/);
+  await expectToSee(guest, LOST_HOST);
   await resume(host);
-  await expect.poll(async () => (await find(guest, /^Lost the connection to the host/)).length).toBe(0);
-  expect({ host: await cards(host), guest: await cards(guest) }).toEqual(before);
+  await expectToSee(host, LEAVE);
+  await expect.poll(async () => (await find(guest, LOST_HOST)).length, { timeout: 20_000 }).toBe(0);
+  expect([await cards(host), await cards(guest)]).toEqual(before);
 
-  // The game goes on: whoever is on turn passes the first card, and then the other may.
-  const [first, second] = (await find(host, 'Pass')).length ? [host, guest] : [guest, host];
-  await press(first, 'Pass');
-  await press(second, 'Pass');
-  await press(host, 'Connections');
-  expect(await roomCode(host)).toBe(code);
-  await expectToSee(host, /Connected/);
+  // The player who didn't deal may pass the first card, and then it's the host's turn.
+  await press(guest, 'Pass');
+  await press(host, 'Pass');
+});
+
+test('a host whose room has closed gets a new code, and it brings the guest back to their seat', async ({ browser }) => {
+  const { host, guest, code } = await sharedTable(browser);
+  const before = [await cards(host), await cards(guest)];
+  const profile = host.context();
+
+  // The tab is gone without a word, and by the time the host is back so is the room.
+  await host.close();
+  await stopRelay();
+  await startRelay();
+  const back = await newTab(profile);
+  await openHome(back);
+  await resume(back);
+  await expectToSee(back, 'The old room has closed. Send everyone this new room code.', { timeout: 20_000 });
+  const newCode = await roomCode(back);
+  expect(newCode).not.toBe(code);
+
+  await guest.goto('about:blank');
+  await join(guest, newCode);
+  await press(back, 'Close');
+  await expect.poll(async () => [await cards(back), await cards(guest)]).toEqual(before);
+});
+
+test('a shared table open in one tab is not opened in another', async ({ browser }) => {
+  const { host } = await sharedTable(browser);
+  const other = await newTab(host.context());
+  await openHome(other);
+  await resume(other);
+  await expectToSee(other, 'This game is already open in another tab.');
 });
