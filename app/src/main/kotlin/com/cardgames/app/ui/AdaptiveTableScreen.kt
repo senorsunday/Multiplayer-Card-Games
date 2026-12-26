@@ -1086,9 +1086,9 @@ fun AdaptiveTableScreen(
                                 )
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = strings.close,
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(16.dp).spokenAsText(strings.close)
                                 )
                             }
                         }

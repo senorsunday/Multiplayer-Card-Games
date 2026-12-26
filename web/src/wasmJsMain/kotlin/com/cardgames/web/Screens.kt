@@ -42,6 +42,7 @@ import com.cardgames.app.ui.LocalAppLocale
 import com.cardgames.app.ui.LocalAppStrings
 import com.cardgames.app.ui.connectionBucketLabel
 import com.cardgames.app.ui.connectionLabel
+import com.cardgames.app.ui.spokenAsText
 import com.cardgames.app.ui.widthForTextScale
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
@@ -1267,22 +1268,22 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}download/") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.web("downloadForWindowsMac", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp).spokenAsText(GameplayLocalization.web("opensInANew", lang)))
                 }
                 TextButton(onClick = { Browser.openUrl(ProjectLinks.REPOSITORY) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.app("sourceCode", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp).spokenAsText(GameplayLocalization.web("opensInANew", lang)))
                 }
                 TextButton(onClick = { Browser.openUrl(ProjectLinks.REPORT_PROBLEM) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.app("reportProblem", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp).spokenAsText(GameplayLocalization.web("opensInANew", lang)))
                 }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}privacy-policy.html") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.app("privacyPolicy", lang))
                     Spacer(Modifier.width(6.dp))
-                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp).spokenAsText(GameplayLocalization.web("opensInANew", lang)))
                 }
             }
         }
