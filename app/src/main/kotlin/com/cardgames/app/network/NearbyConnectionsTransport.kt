@@ -197,7 +197,7 @@ class NearbyConnectionsTransport(
             if (result.status.isSuccess) {
                 connectedEndpoints.add(endpointId)
                 sendIdentityProof(endpointId)
-                // If running without Ed25519 key (legacy/test), complete callback immediately;
+                // If running without Ed25519 key (as in tests), complete callback immediately;
                 // otherwise callback completes as soon as peer's identity proof verifies, or fails
                 // (and the endpoint is released) if no valid proof arrives in time.
                 if (!requiresVerifiedIdentity) {

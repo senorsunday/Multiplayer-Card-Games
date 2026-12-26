@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "呢個唔係回覆代碼，請用對方傳返嚟嘅回覆",
     "noPendingInviteFound": "冇等緊回覆嘅邀請；請先建立邀請代碼",
     "inviteTokenExceedsMax": "邀請代碼超出容許嘅大小",
-    "legacyWebrtcMcgSdp1": "唔再支援舊版 WebRTC MCG-SDP1 代碼；兩部裝置都要用更新咗嘅應用程式。",
     "unrecognizedInviteTokenFormat": "認唔到邀請代碼嘅格式",
     "invalidInvitePeerid": "邀請入面嘅 peerId 無效",
     "invalidInviteTokenType": "邀請代碼嘅類型無效",

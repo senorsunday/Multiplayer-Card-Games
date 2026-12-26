@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "Se esperaba un código de respuesta",
     "noPendingInviteFound": "No hay ninguna invitación pendiente; crea primero un código de invitación",
     "inviteTokenExceedsMax": "El código de invitación supera el tamaño máximo permitido",
-    "legacyWebrtcMcgSdp1": "Los códigos WebRTC antiguos (MCG-SDP1) ya no son compatibles; ambos dispositivos deben usar la app actualizada.",
     "unrecognizedInviteTokenFormat": "No se reconoce el formato del código de invitación",
     "invalidInvitePeerid": "El peerId de la invitación no es válido",
     "invalidInviteTokenType": "El tipo de código de invitación no es válido",

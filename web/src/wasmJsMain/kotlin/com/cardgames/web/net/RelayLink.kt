@@ -30,7 +30,6 @@ class RelayLink(
     private var socketId: String? = null
     private var keyPairId = ""
     private var localPub = ""
-    private var supportsRelayType = false
     private var closed = false
 
     var roomCode: String = ""
@@ -169,7 +168,6 @@ class RelayLink(
         when (JsonText.string(text, "type")) {
             "room_created", "room_joined" -> {
                 admitted = true
-                supportsRelayType = "relay" in JsonText.strings(text, "capabilities")
                 roomCode = JsonText.string(text, "room").orEmpty()
                 hostPeerId = JsonText.string(text, "hostId") ?: localPeerId
                 topology = JsonText.string(text, "topology") ?: "mesh"
@@ -208,7 +206,7 @@ class RelayLink(
                 deriving.forget(left)
                 if (connected.remove(left) && speaksForTable(left)) listener.onPeerDisconnected(this, left)
             }
-            "relay", "ice" -> {
+            "relay" -> {
                 val from = JsonText.string(text, "peerId").orEmpty()
                 if (from.isBlank() || from == localPeerId) return
                 val payload = JsonText.objectAt(text, "payload") ?: return
@@ -239,7 +237,7 @@ class RelayLink(
     }
 
     private fun sendEnvelope(target: String, payloadJson: String): Boolean =
-        send(JsonText.obj("type" to if (supportsRelayType) "relay" else "ice", "target" to target, "payload" to JsonText.raw(payloadJson)))
+        send(JsonText.obj("type" to "relay", "target" to target, "payload" to JsonText.raw(payloadJson)))
 
     private fun onKeyExchange(from: String, payload: String) {
         val remotePub = JsonText.string(payload, "pub")?.trim().orEmpty()

@@ -155,9 +155,8 @@ People can also pass information along as text, a QR code, an NFC tap or a link.
 | :--- | :--- | :--- |
 | `MCG1:` | A ruleset | Android |
 | `MCGJ2:` | An invitation to join a table | Android |
-| `MCGT3:` | One turn from the Hub, signed by it | Android and browser |
-| `MCGT2:` | A Guest's reply, signed by the Guest. Turns from older versions also start this way and are still read. | Android and browser |
-| `MCGT3Q:`, `MCGT2Q:` | The same, packed more tightly for QR codes | Android and browser |
+| `MCGT3:` | One turn: the Hub's, or a Guest's reply, signed by its sender | Android and browser |
+| `MCGT3Q:` | The same, packed more tightly for QR codes | Android and browser |
 | `MCG2:` | A direct connection offer or reply | Android |
 | `MCGW1O:`, `MCGW1A:` | A browser-to-browser offer and its answer | Browser |
 

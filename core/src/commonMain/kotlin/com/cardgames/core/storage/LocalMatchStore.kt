@@ -12,7 +12,6 @@ data class PausedMatchSnapshot(
     val presetId: String,
     val fairPlayMode: FairPlayMode,
     val dealNumber: Int,
-    val seatScores: Map<String, Int>, // peerPublicKeyHex -> cumulative score
     val savedAtEpochMs: Long,
     val playMode: PlayMode = PlayMode.SOLO_AI,
     val seats: List<Seat> = emptyList(),

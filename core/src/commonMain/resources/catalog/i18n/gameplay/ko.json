@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "답장 코드가 아닙니다. 상대가 보낸 답장을 사용하세요",
     "noPendingInviteFound": "대기 중인 초대가 없습니다. 먼저 초대 코드를 만드세요",
     "inviteTokenExceedsMax": "초대 코드가 허용 크기를 초과합니다",
-    "legacyWebrtcMcgSdp1": "이전 방식의 WebRTC MCG-SDP1 코드는 더 이상 지원되지 않습니다. 두 기기 모두 업데이트된 앱을 사용해야 합니다.",
     "unrecognizedInviteTokenFormat": "초대 코드 형식을 인식할 수 없습니다",
     "invalidInvitePeerid": "초대의 peerId가 잘못되었습니다",
     "invalidInviteTokenType": "초대 코드 유형이 잘못되었습니다",

@@ -7,7 +7,6 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.Seat
 import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
-import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -282,17 +281,17 @@ class LobbyHostTransferTest {
     }
 
     @Test
-    fun starRoomMovesOnlyThroughARelayThatCan() {
+    fun starRoomMovesThroughTheRelay() {
         val room = room(3, topology = "star")
         val (host, a, b) = room.peers
         room.peers.forEach { room.join(it) }
-        assertTrue("Today's relay can't move a star room", host.coordinator.hostTransferTargets().isEmpty())
+        assertEquals(setOf(a.id, b.id), host.coordinator.hostTransferTargets().keys)
         room.drop(host)
         assertFalse(a.state.isHost || b.state.isHost)
         room.enter(host)
         room.deliver()
 
-        // What a newer relay does: move the seat, then carry the Host's handoff.
+        // What the relay does: move the seat, then carry the Host's handoff.
         val handoff = HostHandoffAuth.grant(host.profile, room.code, a.id, host.state.hostTerm + 1)
         room.moveHostSeat(a.id)
         host.transport.sendToPeer(a.id, handoff)
@@ -304,7 +303,7 @@ class LobbyHostTransferTest {
     }
 
     @Test
-    fun newFieldsSurviveBothCodecsAndOldAppsReadAsUnableToVote() {
+    fun handoffsAndGreetingsSurviveTheWire() {
         val p = Ed25519.createProfile("P")
         val messages = listOf(
             HostHandoffAuth.grant(p, "ROOM01", "next", 3, listOf("x", "y")),
@@ -312,13 +311,10 @@ class LobbyHostTransferTest {
         )
         for (m in messages) {
             assertEquals(m, WireCodec.decode(WireCodec.encode(m)))
-            assertEquals(m, WireCodec.decodeLegacyJson(WireCodec.encodeLegacyJson(m)))
         }
         val grant = messages[0] as TableMessage.HostMigration
         assertTrue(HostHandoffAuth.verify(grant, "ROOM01"))
         assertFalse("A handoff is for one room", HostHandoffAuth.verify(grant.copy(matchId = "ROOM02"), "ROOM02"))
         assertFalse(HostHandoffAuth.verify(grant.copy(replacedHostPeerIds = listOf("x")), "ROOM01"))
-        val old = JSONObject().put("t", "peer_hello").put("room", "R").put("peerId", "p").put("name", "Old")
-        assertFalse((WireCodec.decodeLegacyJson(old.toString().toByteArray()) as TableMessage.PeerHello).signsBallots)
     }
 }

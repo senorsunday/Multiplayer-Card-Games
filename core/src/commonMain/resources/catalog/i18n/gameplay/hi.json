@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "यह जवाब कोड नहीं है। यहाँ आमंत्रण का जवाब कोड चाहिए",
     "noPendingInviteFound": "कोई बाकी आमंत्रण नहीं मिला; पहले आमंत्रण कोड बनाएँ",
     "inviteTokenExceedsMax": "आमंत्रण कोड तय सीमा से बड़ा है",
-    "legacyWebrtcMcgSdp1": "पुराना WebRTC कोड (MCG-SDP1) अब काम नहीं करता; दोनों डिवाइस पर अपडेट किया हुआ ऐप होना चाहिए।",
     "unrecognizedInviteTokenFormat": "आमंत्रण कोड का प्रारूप पहचाना नहीं गया",
     "invalidInvitePeerid": "आमंत्रण की peerId अमान्य है",
     "invalidInviteTokenType": "आमंत्रण कोड का प्रकार अमान्य है",

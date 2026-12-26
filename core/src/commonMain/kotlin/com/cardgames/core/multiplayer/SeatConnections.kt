@@ -76,8 +76,8 @@ enum class ConnectionKind(
         fun availableOn(platform: ClientPlatform, tempo: PlayTempo): List<ConnectionKind> =
             entries.filter { platform in it.platforms && it.isAllowedFor(tempo) }
 
-        /** The connection a legacy table-wide [PlayMode] implies for every human Seat. */
-        fun fromLegacyPlayMode(mode: PlayMode): ConnectionKind? = when (mode) {
+        /** The connection a table-wide [PlayMode] implies for every human Seat. */
+        fun fromPlayMode(mode: PlayMode): ConnectionKind? = when (mode) {
             PlayMode.SOLO_AI -> null
             PlayMode.PASS_AND_PLAY -> PASS_AND_PLAY
             PlayMode.SPLIT_TABLE -> SPLIT_TABLE

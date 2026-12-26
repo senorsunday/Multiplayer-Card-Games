@@ -648,7 +648,7 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
         if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
         onStatus("Connected. Waiting for the host to seat you…")
-        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName, signsBallots = false, isBrowserGuest = true, followsHandover = true))
+        link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName, signsBallots = false, isBrowserGuest = true))
         // Mid-match this is the table's new Hub: ask it for this Seat's view.
         session?.followHub(peerId)
     }

@@ -136,7 +136,6 @@ class ProtobufCodecTest {
                 presetId = "spades",
                 fairPlayMode = FairPlayMode.PRIVATE_SHUFFLING,
                 dealNumber = 4,
-                seatScores = mapOf("peer-a" to 140, "peer-b" to -100),
                 savedAtEpochMs = 1750000000000L,
                 playMode = PlayMode.WEBRTC_P2P,
                 seats = listOf(
@@ -218,7 +217,7 @@ class ProtobufCodecTest {
             // Expected
         }
 
-        // 2. Oversized MCGT2 / MCGJ2 inputs are rejected before Base64 decoding
+        // 2. Oversized MCGT3 / MCGJ2 inputs are rejected before Base64 decoding
         val hugeTurn = MessageTurnCodec.PREFIX + "A".repeat(MessageTurnCodec.MAX_ENCODED_CHARS + 10)
         assertNull(MessageTurnCodec.extractCode(hugeTurn))
         try {

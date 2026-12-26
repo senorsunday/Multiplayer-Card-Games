@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "这不是回复代码，请使用对方发回的回复",
     "noPendingInviteFound": "没有待处理的邀请；请先创建邀请代码",
     "inviteTokenExceedsMax": "邀请代码超出允许的大小",
-    "legacyWebrtcMcgSdp1": "不再支持旧版 WebRTC MCG-SDP1 代码；两台设备都必须使用更新后的应用。",
     "unrecognizedInviteTokenFormat": "无法识别邀请代码的格式",
     "invalidInvitePeerid": "邀请中的 peerId 无效",
     "invalidInviteTokenType": "邀请代码的类型无效",

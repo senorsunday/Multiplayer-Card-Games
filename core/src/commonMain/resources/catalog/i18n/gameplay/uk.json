@@ -3202,7 +3202,6 @@
     "expectedAReplyAnswer": "Тут потрібен код відповіді",
     "noPendingInviteFound": "Немає запрошення, що очікує на відповідь; спершу створіть код запрошення",
     "inviteTokenExceedsMax": "Код запрошення перевищує дозволений розмір",
-    "legacyWebrtcMcgSdp1": "Старі коди WebRTC (MCG-SDP1) більше не підтримуються; на обох пристроях має бути оновлений застосунок.",
     "unrecognizedInviteTokenFormat": "Невідомий формат коду запрошення",
     "invalidInvitePeerid": "Недійсний peerId у запрошенні",
     "invalidInviteTokenType": "Недійсний тип коду запрошення",

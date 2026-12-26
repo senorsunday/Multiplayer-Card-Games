@@ -27,16 +27,6 @@ object HouseRuleFormatter {
 
     private val bundleCache = HashMap<String, LocalizedHouseRuleBundle>()
 
-    private val legacyOptionAliases: Map<String, String> = mapOf(
-        "ACE_TO_FIVE_LOWBALL" to "LOWBALL_A_TO_5",
-        "DEUCE_TO_SEVEN_LOWBALL" to "LOWBALL_2_TO_7",
-        "HI_LO_EIGHT_OR_BETTER" to "HI_LO_8_OR_BETTER",
-        "TEEN_PATTI" to "THREE_CARD_TEEN_PATTI"
-    )
-
-    private fun canonicalOptionKey(rawValue: String): String =
-        legacyOptionAliases[rawValue] ?: rawValue
-
     @Suppress("UNCHECKED_CAST")
     @Synchronized
     private fun loadLocalizedBundle(localeTag: String): LocalizedHouseRuleBundle? {
@@ -80,13 +70,9 @@ object HouseRuleFormatter {
         "STANDARD_HIGH" to "Standard High",
         "SHORT_DECK_6_PLUS" to "Short Deck (6+)",
         "LOWBALL_A_TO_5" to "Ace-to-5 Lowball",
-        "ACE_TO_FIVE_LOWBALL" to "Ace-to-5 Lowball",
         "LOWBALL_2_TO_7" to "2-to-7 Lowball",
-        "DEUCE_TO_SEVEN_LOWBALL" to "2-to-7 Lowball",
         "HI_LO_8_OR_BETTER" to "Hi-Lo Split (8 or Better)",
-        "HI_LO_EIGHT_OR_BETTER" to "Hi-Lo Split (8 or Better)",
         "THREE_CARD_TEEN_PATTI" to "Teen Patti (3-Card)",
-        "TEEN_PATTI" to "Teen Patti (3-Card)",
         "BADUGI" to "Badugi (4-Suit Low)",
         // Bankruptcy & Borrowing Modes
         "ELIMINATE" to "Eliminate on Bust",
@@ -139,12 +125,9 @@ object HouseRuleFormatter {
             MatchRules.DEAL_LIMIT, MatchRules.GOLDEN_DEAL -> if (rawValue == "0") return GameplayLocalization.ui("timerOff", localeTag)
             MatchRules.MERCY -> return if (rawValue == "0") GameplayLocalization.ui("timerOff", localeTag) else "$rawValue%"
         }
-        val canonical = canonicalOptionKey(rawValue)
         val bundle = loadLocalizedBundle(localeTag)
         GameBuilder.optionLabel(spec.key, rawValue, localeTag) { text -> bundle?.texts?.get(text)?.takeIf { it.isNotBlank() } ?: text }?.let { return it }
-        bundle?.keyOptionLabels?.get(spec.key)?.get(canonical)?.takeIf { it.isNotBlank() }?.let { return it }
         bundle?.keyOptionLabels?.get(spec.key)?.get(rawValue)?.takeIf { it.isNotBlank() }?.let { return it }
-        bundle?.optionLabels?.get(canonical)?.takeIf { it.isNotBlank() }?.let { return it }
         bundle?.optionLabels?.get(rawValue)?.takeIf { it.isNotBlank() }?.let { return it }
 
         val keySpecific = when (spec.key) {
@@ -177,7 +160,6 @@ object HouseRuleFormatter {
             else -> null
         }
         if (keySpecific != null) return keySpecific
-        exactOptionLabels[canonical]?.let { return it }
         exactOptionLabels[rawValue]?.let { return it }
 
         // Generic fallback: convert SNAKE_CASE and single CAPS words into readable Title Case
@@ -195,11 +177,7 @@ object HouseRuleFormatter {
      * Explains in clear, deeper detail what the currently selected House Rule value does at the table.
      */
     fun explainSelection(spec: HouseRuleSpec, selectedValue: String, localeTag: String = "en"): String {
-        val canonical = canonicalOptionKey(selectedValue)
         val bundle = loadLocalizedBundle(localeTag)
-        bundle?.explanations?.get(spec.key)?.get(canonical)
-            ?.takeIf { it.isNotBlank() }
-            ?.let { return it }
         bundle?.explanations?.get(spec.key)?.get(selectedValue)
             ?.takeIf { it.isNotBlank() }
             ?.let { return it }
@@ -263,10 +241,10 @@ object HouseRuleFormatter {
             "rankingSystem" -> when (selectedValue) {
                 "STANDARD_HIGH" -> "Standard High: Classic 5-card poker hierarchy from High Card up to Royal Flush; the highest hand wins the pot."
                 "SHORT_DECK_6_PLUS" -> "Short Deck (6+) ranking: a Flush beats a Full House and A-6-7-8-9 plays as the lowest straight. This changes hand ranking only; pick the 36-card deck as well to remove the 2s through 5s."
-                "LOWBALL_A_TO_5", "ACE_TO_FIVE_LOWBALL" -> "Ace-to-5 Lowball: The lowest unpaired hand wins; Aces count low and straights/flushes do NOT hurt you, making A-2-3-4-5 ('The Wheel') unbeatable."
-                "LOWBALL_2_TO_7", "DEUCE_TO_SEVEN_LOWBALL" -> "2-to-7 Lowball: Strict lowest-hand poker where Aces are always high and straights/flushes count against you, making 7-5-4-3-2 offsuit the best possible hand."
-                "HI_LO_8_OR_BETTER", "HI_LO_EIGHT_OR_BETTER" -> "Hi-Lo Split (8+): Half the pot goes to the best High hand and half to the best unpaired Low hand of 8-or-lower (A–5). If nobody qualifies for Low, High scoops the entire pot."
-                "THREE_CARD_TEEN_PATTI", "TEEN_PATTI" -> "Teen Patti (3-Card): Classic South Asian 3-card rankings where Trail (Three of a Kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card."
+                "LOWBALL_A_TO_5" -> "Ace-to-5 Lowball: The lowest unpaired hand wins; Aces count low and straights/flushes do NOT hurt you, making A-2-3-4-5 ('The Wheel') unbeatable."
+                "LOWBALL_2_TO_7" -> "2-to-7 Lowball: Strict lowest-hand poker where Aces are always high and straights/flushes count against you, making 7-5-4-3-2 offsuit the best possible hand."
+                "HI_LO_8_OR_BETTER" -> "Hi-Lo Split (8+): Half the pot goes to the best High hand and half to the best unpaired Low hand of 8-or-lower (A–5). If nobody qualifies for Low, High scoops the entire pot."
+                "THREE_CARD_TEEN_PATTI" -> "Teen Patti (3-Card): Classic South Asian 3-card rankings where Trail (Three of a Kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card."
                 "BADUGI" -> "Badugi (4-Suit Low): A 4-card draw format aiming for four low cards of four DIFFERENT suits (best hand: A-2-3-4 rainbow). Duplicate suits or ranks are ignored, reducing hand size."
                 else -> null
             }

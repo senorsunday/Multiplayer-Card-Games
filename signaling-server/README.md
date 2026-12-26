@@ -78,9 +78,9 @@ sequenceDiagram
 ```
 
 - **Topology** decides who can talk to whom. In a `mesh` room everyone reaches everyone. In a `star` room guests reach only the host. The default is `mesh`.
-- **`relay`** carries an encrypted payload to `target`, or to everyone the sender can reach when there is no target. `offer`, `answer` and `ice` are routed the same way.
+- **`relay`** carries an encrypted payload to `target`, or to everyone the sender can reach when there is no target.
 - **`hostToken`** is a secret given only to the host, who sends it with `join_room` to reclaim the room after a dropped connection. The relay keeps a place free for them.
-- **`transfer_host`** makes another device in the room its host. Only the current host can send it. Everyone gets `host_changed`, and only the new host's copy has a new `hostToken`; the old token stops working. Relays that support this list `host_transfer` in the `capabilities` of `room_created` and `room_joined`.
+- **`transfer_host`** makes another device in the room its host. Only the current host can send it. Everyone gets `host_changed`, and only the new host's copy has a new `hostToken`; the old token stops working.
 - **`error`** reports a refused message and says why.
 
 The full message is `SignalEnvelope` in [`server.go`](server.go).

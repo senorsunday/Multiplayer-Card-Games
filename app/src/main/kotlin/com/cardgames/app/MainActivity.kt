@@ -565,7 +565,7 @@ class MainActivity : ComponentActivity() {
                                             // Ask once for every radio the chosen connections need; a refused one reports its own error.
                                             val perms = kinds.values.toSet().flatMap { kind ->
                                                 PlayMode.entries
-                                                    .firstOrNull { com.cardgames.core.multiplayer.ConnectionKind.fromLegacyPlayMode(it) == kind }
+                                                    .firstOrNull { com.cardgames.core.multiplayer.ConnectionKind.fromPlayMode(it) == kind }
                                                     ?.let { AppPermissions.requiredPermissionsForPlayMode(it) }
                                                     .orEmpty()
                                             }.distinct()

@@ -276,7 +276,7 @@ class EnhancedGameplayAndBotIdentityTest {
 
         // Pause & Resume must replay the named suit deterministically with identical hand & banner
         val paused = ctrl.exportPausedSnapshot()
-        val restored = TableMatchController.fromPausedSnapshot(paused, preset, preset.defaultRuleset, seats)
+        val restored = TableMatchController.fromPausedSnapshot(paused, preset, preset.defaultRuleset)
         assertEquals(ctrl.snapshot(0).handCards.map { it.id }, restored.snapshot(0).handCards.map { it.id })
         assertEquals(ctrl.snapshot(0).statusBanner, restored.snapshot(0).statusBanner)
     }

@@ -54,7 +54,7 @@ class RelayRoom(val peers: List<RelayPeer>, val topology: String = "mesh") {
         }
     }
 
-    /** What a relay that supports it does when the host asks to move the room's host seat. */
+    /** What the relay does when the host asks to move the room's host seat. */
     fun moveHostSeat(to: String) {
         hostId = to
         for (p in present.toList()) p.transport.handleHostChanged(to, if (p.id == to) "token" else "", ids())

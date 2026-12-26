@@ -25,9 +25,6 @@ func TestTransferHostMovesTheHostSeat(t *testing.T) {
 	defer host.Close()
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "h", Topology: TopologyStar, MaxPeers: 4})
 	created := readJSON(t, host)
-	if !strings.Contains(strings.Join(created.Capabilities, ","), "host_transfer") {
-		t.Fatalf("room_created must advertise host_transfer, got %+v", created.Capabilities)
-	}
 	a, b := dial(), dial()
 	defer a.Close()
 	defer b.Close()

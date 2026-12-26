@@ -33,9 +33,7 @@ import com.cardgames.core.table.CardPick
  * Each card is written once in a table at the front and referred to by its position after that.
  *
  * Texts travel as message numbers and arguments ([CodedText], packed by [CodedTextCodec]), and each
- * Guest's device writes them out in its own language. Views from before that carried the Hub's
- * finished sentences, in fields 11, 19, 22, 23, 28 and 39 and in parts of 16, 24, 25, 26, 27 and 37;
- * those are still read, and never written.
+ * Guest's device writes them out in its own language.
  */
 object SeatViewCodec {
     private val registry by lazy { DefaultFamilyRegistry.create() }
@@ -265,9 +263,6 @@ object SeatViewCodec {
 
     private fun ProtoReader.readText(texts: CodedTextCodec): String = texts.decode(readBytes())
 
-    /** A finished sentence from an older Hub, as text without codes. */
-    private fun ProtoReader.readOldText(): String = CodedText.clean(readString())
-
     private fun ProtoWriter.writeCards(field: Int, cards: List<Card>, ref: (Card) -> Int) =
         writePackedInt32(field, cards.map(ref))
 
@@ -386,9 +381,7 @@ object SeatViewCodec {
             val tag = r.readTag()
             when (tag ushr 3) {
                 1 -> deal = r.readInt32()
-                2 -> headline = r.readOldText()
                 9 -> headline = r.readText(texts)
-                3 -> unit = r.readOldText()
                 10 -> unit = r.readText(texts)
                 4 -> {
                     val s = r.readSubReader()
@@ -405,14 +398,12 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> seat = s.readSInt32()
-                            2 -> name = s.readOldText()
                             10 -> name = s.readText(texts)
                             3 -> ai = s.readBool()
                             4 -> delta = s.readSInt32()
                             5 -> total = s.readSInt32()
                             6 -> winner = s.readBool()
                             7 -> revealed = readCards(s, card)
-                            8 -> desc = s.readOldText()
                             11 -> desc = s.readText(texts)
                             9 -> net = s.readSInt64()
                             else -> s.skipField(t and 0x07)
@@ -421,10 +412,8 @@ object SeatViewCodec {
                     if (rows.size < MAX_ITEMS) rows += DealSeatSummary(seat, name, ai, delta, total, winner, revealed, desc, net)
                 }
                 5 -> board = readCards(r, card)
-                6 -> boardLabel = r.readOldText()
                 11 -> boardLabel = r.readText(texts)
                 7 -> extra = readCards(r, card)
-                8 -> extraLabel = r.readOldText()
                 12 -> extraLabel = r.readText(texts)
                 else -> r.skipField(tag and 0x07)
             }
@@ -500,7 +489,6 @@ object SeatViewCodec {
                 8 -> viewing = r.readSInt32()
                 9 -> active = r.readSInt32()
                 10 -> handoff = r.readSInt32()
-                11 -> banner = r.readOldText()
                 50 -> banner = r.readText(texts)
                 12 -> table = readCards(r, card)
                 13 -> hand = readCards(r, card)
@@ -515,7 +503,6 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> id = s.readString()
-                            2 -> label = s.readOldText()
                             4 -> label = s.readText(texts)
                             3 -> emph = s.readBool()
                             else -> s.skipField(t and 0x07)
@@ -525,13 +512,10 @@ object SeatViewCodec {
                 }
                 17 -> readIntEntry(r.readSubReader()).let { (k, v) -> scores[k] = v }
                 18 -> complete = r.readBool()
-                19 -> r.readOldText().let { if (log.size < MAX_ITEMS) log += it }
                 51 -> r.readText(texts).let { if (log.size < MAX_ITEMS) log += it }
                 20 -> phase = r.readInt32()
                 21 -> canPlay = r.readBool()
-                22 -> playLabel = r.readOldText()
                 52 -> playLabel = r.readText(texts)
-                23 -> disabledHint = r.readOldText()
                 53 -> disabledHint = r.readText(texts)
                 24 -> summary = readSummary(r.readSubReader(), texts, card)
                 25 -> {
@@ -543,9 +527,7 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> id = s.readInt64()
-                            2 -> title = s.readOldText()
                             4 -> title = s.readText(texts)
-                            3 -> detail = s.readOldText()
                             5 -> detail = s.readText(texts)
                             else -> s.skipField(t and 0x07)
                         }
@@ -564,10 +546,8 @@ object SeatViewCodec {
                         val t = s.readTag()
                         when (t ushr 3) {
                             1 -> seat = s.readSInt32()
-                            2 -> name = s.readOldText()
                             7 -> name = s.readText(texts)
                             3 -> cards = readCards(s, card)
-                            4 -> note = s.readOldText()
                             8 -> note = s.readText(texts)
                             5 -> isViewer = s.readBool()
                             6 -> isOpenHand = s.readBool()
@@ -583,7 +563,6 @@ object SeatViewCodec {
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
-                            1 -> label = s.readOldText()
                             3 -> label = s.readText(texts)
                             2 -> ref = s.readInt32()
                             else -> s.skipField(t and 0x07)
@@ -591,7 +570,6 @@ object SeatViewCodec {
                     }
                     if (trick.size < MAX_ITEMS) trick += label to card(ref)
                 }
-                28 -> trickLabel = r.readOldText()
                 54 -> trickLabel = r.readText(texts)
                 29 -> readLongEntry(r.readSubReader()).let { (k, v) -> chips[k] = v }
                 30 -> eliminated = readInts(r)
@@ -621,7 +599,6 @@ object SeatViewCodec {
                     while (s.hasMore()) {
                         val t = s.readTag()
                         when (t ushr 3) {
-                            1 -> name = s.readOldText()
                             3 -> name = s.readText(texts)
                             2 -> score = s.readSInt32()
                             else -> s.skipField(t and 0x07)
@@ -630,7 +607,6 @@ object SeatViewCodec {
                     if (partnerships.size < MAX_ITEMS) partnerships += name to score
                 }
                 38 -> target = r.readSInt32()
-                39 -> winnerHeadline = r.readOldText()
                 55 -> winnerHeadline = r.readText(texts)
                 40 -> cribTarget = r.readSInt32()
                 41 -> {

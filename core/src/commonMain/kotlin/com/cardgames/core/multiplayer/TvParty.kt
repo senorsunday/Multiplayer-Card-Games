@@ -176,7 +176,7 @@ class TvParty(private val link: TvPartyLink, private val onChange: () -> Unit) {
         TableMessage.PeerHello(
             roomCode, tvPeerId, tvName, isSpectator = true,
             // A TV never votes or hosts, and it stays with a table that moves to another Hub.
-            signsBallots = false, isBrowserGuest = true, followsHandover = true
+            signsBallots = false, isBrowserGuest = true
         ),
         table?.let { TableMessage.ResyncRequest(it.matchId, tvPeerId, tvName) }
     )

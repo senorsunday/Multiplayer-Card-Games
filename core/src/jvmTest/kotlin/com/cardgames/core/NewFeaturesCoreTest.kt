@@ -215,7 +215,7 @@ class NewFeaturesCoreTest {
 
         val resync = TableMessageProtobufCodec.decode(TableMessageProtobufCodec.encode(host.exportResyncState())) as TableMessage.ResyncState
         val resynced = TableMatchController.fromResyncState(resync, hearts, PlayMode.WEBRTC_P2P)
-        val paused = TableMatchController.fromPausedSnapshot(host.exportPausedSnapshot(nowMs = 1L), hearts, hearts.defaultRuleset, seats)
+        val paused = TableMatchController.fromPausedSnapshot(host.exportPausedSnapshot(nowMs = 1L), hearts, hearts.defaultRuleset)
         for ((label, restored) in listOf("resync" to resynced, "paused" to paused)) {
             assertTrue("$label deal must be complete", restored.isDealComplete())
             assertEquals("$label totals", host.cumulativeScores, restored.cumulativeScores)

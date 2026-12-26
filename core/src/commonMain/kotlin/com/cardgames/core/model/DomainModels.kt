@@ -44,15 +44,6 @@ enum class PlayMode {
     /** True for any multi-device multiplayer mode (live or turn-by-turn). */
     val isMultiDevice: Boolean
         get() = isLiveNetworked || isAsyncTurnExchange
-
-    companion object {
-        /** Parses a persisted [PlayMode] name, mapping the legacy `UHF_RADIO` name to [ULTRASONIC_AUDIO]. */
-        fun fromSerializedName(name: String, default: PlayMode = SOLO_AI): PlayMode =
-            when (name) {
-                "UHF_RADIO" -> ULTRASONIC_AUDIO
-                else -> runCatching { valueOf(name) }.getOrDefault(default)
-            }
-    }
 }
 
 enum class PlayTempo {

@@ -18,7 +18,7 @@ class SeatConnectionsTest {
         )
         assertTrue(ConnectionKind.QR_SCAN.bucket == ConnectionBucket.SAME_ROOM)
         assertTrue(ConnectionKind.MESSENGER_TURN_CODES.bucket == ConnectionBucket.REMOTE)
-        for (mode in PlayMode.entries) ConnectionKind.fromLegacyPlayMode(mode) // every legacy mode maps
+        for (mode in PlayMode.entries) ConnectionKind.fromPlayMode(mode) // every mode maps
     }
 
     @Test

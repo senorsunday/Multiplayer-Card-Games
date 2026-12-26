@@ -420,7 +420,6 @@ data class CribbageDealState(
     val passedSeatsInPegRun: Set<Int> = emptySet(),
     val lastPegPlayerSeat: Int? = null,
     /** Seat that received the +1 last-card pegging point, if awarded on the final card of pegging. */
-    val lastCardPointSeat: Int? = null,
     /** Match totals before this deal; with [matchTarget] they end the deal as soon as a seat counts out. */
     val matchScoresBefore: Map<Int, Int> = emptyMap(),
     val matchTarget: Int? = null
@@ -568,8 +567,7 @@ object CribbageSubEngine {
                         pegPile = nextPile,
                         pegTotal = nextTotal,
                         pegScores = lastBonus,
-                        lastPegPlayerSeat = seatIndex,
-                        lastCardPointSeat = if (awardedLastCard) seatIndex else null
+                        lastPegPlayerSeat = seatIndex
                     )
                     if (lastBonus.any { (seat, pts) -> reachesTarget(state, seat, pts) }) pegged else finishShow(pegged)
                 } else if (resetPeg) {

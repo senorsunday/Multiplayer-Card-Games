@@ -342,8 +342,7 @@ class AllGamesPlaythroughAndRulesTest {
                 val restored = TableMatchController.fromPausedSnapshot(
                     snapshot = paused,
                     preset = preset,
-                    ruleset = preset.defaultRuleset,
-                    fallbackSeats = seats
+                    ruleset = preset.defaultRuleset
                 )
                 val snapAfter = restored.snapshot(defaultViewerSeat = 0)
 

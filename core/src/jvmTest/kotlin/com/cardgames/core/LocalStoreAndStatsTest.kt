@@ -14,10 +14,10 @@ class LocalStoreAndStatsTest {
 
         // Pause two concurrent Structured Matches
         store.savePausedMatch(
-            PausedMatchSnapshot("match-a", "MCG1:aaa", "trick-taking", "spades", FairPlayMode.PRIVATE_SHUFFLING, 4, mapOf("p1" to 210), 1000L)
+            PausedMatchSnapshot("match-a", "MCG1:aaa", "trick-taking", "spades", FairPlayMode.PRIVATE_SHUFFLING, 4, 1000L)
         )
         store.savePausedMatch(
-            PausedMatchSnapshot("match-b", "MCG1:bbb", "fishing-capturing", "hanafuda-koi-koi", FairPlayMode.PRIVATE_SHUFFLING, 6, mapOf("p1" to 14), 2000L)
+            PausedMatchSnapshot("match-b", "MCG1:bbb", "fishing-capturing", "hanafuda-koi-koi", FairPlayMode.PRIVATE_SHUFFLING, 6, 2000L)
         )
         assertEquals(listOf("match-b", "match-a"), store.listPausedMatches().map { it.matchId })
 

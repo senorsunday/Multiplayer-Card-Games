@@ -32,7 +32,7 @@ data class ParsedBeacon(
 
 /**
  * Encodes and parses compact table metadata inside LAN mDNS service names and Nearby endpoint names
- * (<= 63 UTF-8 bytes for DNS-SD compatibility) while remaining backwards-compatible with legacy "MCG-<host>" names.
+ * (<= 63 UTF-8 bytes, the DNS-SD limit).
  */
 object LobbyBeaconCodec {
     private const val PREFIX = "MCG|"
@@ -89,18 +89,16 @@ object LobbyBeaconCodec {
         return substring(0, offsetByCodePoints(0, n))
     }
 
-    fun parse(rawLabel: String): ParsedBeacon {
+    /** The table [rawLabel] advertises, or null when it isn't one of ours. */
+    fun parse(rawLabel: String): ParsedBeacon? {
         val trimmed = rawLabel.filter { !it.isISOControl() }.trim()
-        if (trimmed.startsWith(PREFIX)) {
-            val parts = trimmed.removePrefix(PREFIX).split("|")
-            val host = parts.getOrNull(0)?.trim()?.takeCodePoints(32)?.ifBlank { "Host" } ?: "Host"
-            val preset = parts.getOrNull(1)?.trim()?.take(48)?.ifBlank { null }
-            val seats = parts.getOrNull(2)?.trim()?.toIntOrNull()?.takeIf { it in 2..32 }
-            val code = parts.getOrNull(3)?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(16)?.ifBlank { null }
-            return ParsedBeacon(hostName = host, presetId = preset, maxPlayers = seats, roomCode = code)
-        }
-        val legacyHost = trimmed.removePrefix("MCG-").trim().takeCodePoints(32).ifBlank { "Local Host" }
-        return ParsedBeacon(hostName = legacyHost)
+        if (!trimmed.startsWith(PREFIX)) return null
+        val parts = trimmed.removePrefix(PREFIX).split("|")
+        val host = parts.getOrNull(0)?.trim()?.takeCodePoints(32)?.ifBlank { "Host" } ?: "Host"
+        val preset = parts.getOrNull(1)?.trim()?.take(48)?.ifBlank { null }
+        val seats = parts.getOrNull(2)?.trim()?.toIntOrNull()?.takeIf { it in 2..32 }
+        val code = parts.getOrNull(3)?.trim()?.uppercase()?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(16)?.ifBlank { null }
+        return ParsedBeacon(hostName = host, presetId = preset, maxPlayers = seats, roomCode = code)
     }
 }
 
@@ -170,7 +168,7 @@ class AndroidLobbyDiscoveryCoordinator(
                 lan.startDiscovery(
                     onLobbyFound = { found ->
                         if (lanGeneration != lanScanGeneration.get()) return@startDiscovery
-                        val parsed = LobbyBeaconCodec.parse(found.serviceName)
+                        val parsed = LobbyBeaconCodec.parse(found.serviceName) ?: return@startDiscovery
                         val hostAddr = found.host.hostAddress ?: return@startDiscovery
                         if (found.port !in 1..65535 || !LocalWebHostServer.isStrictLocalIpOrLoopback(hostAddr)) {
                             return@startDiscovery
@@ -221,7 +219,7 @@ class AndroidLobbyDiscoveryCoordinator(
                 listener.onChannelStatus(TransportChannelKind.OFFLINE_NEARBY, "Scanning Nearby...")
                 nearby.startDiscovery(
                     onEndpointFound = { endpointId, endpointName ->
-                        val parsed = LobbyBeaconCodec.parse(endpointName)
+                        val parsed = LobbyBeaconCodec.parse(endpointName) ?: return@startDiscovery
                         listener.onLobbyDiscovered(
                             DiscoveredLobby(
                                 id = "nearby:$endpointId",

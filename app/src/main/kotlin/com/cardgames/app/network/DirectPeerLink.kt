@@ -47,7 +47,6 @@ internal class DirectPeerLink(
 ) {
     companion object {
         private const val TOKEN_PREFIX_V2 = "MCG2:"
-        private const val TOKEN_PREFIX_LEGACY = "MCG-SDP1:"
         private const val STUN_MAGIC_COOKIE = 0x2112A442
         private const val STUN_BINDING_REQUEST = 0x0001
         private const val STUN_BINDING_SUCCESS = 0x0101
@@ -990,9 +989,6 @@ internal class DirectPeerLink(
     internal fun decodeToken(token: String): InvitePayload {
         val trimmed = token.trim()
         require(trimmed.length <= MAX_INVITE_TOKEN_CHARS) { "Invite token exceeds max allowed size" }
-        if (trimmed.startsWith(TOKEN_PREFIX_LEGACY)) {
-            error("Legacy WebRTC MCG-SDP1 token is no longer supported; both devices must use the updated app.")
-        }
         require(trimmed.startsWith(TOKEN_PREFIX_V2)) { "Unrecognized invite token format" }
         val encoded = trimmed.removePrefix(TOKEN_PREFIX_V2)
         val json = JSONObject(Base64.getUrlDecoder().decode(encoded).toString(Charsets.UTF_8))

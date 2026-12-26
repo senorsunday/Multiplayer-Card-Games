@@ -83,7 +83,7 @@ class PrFiveNetworkReviewFixesTest {
 
     @Test
     fun spacePaddedQrTextIsRejectedQuickly() {
-        val text = "MCGT2Q:" + "  0".repeat(100_000)
+        val text = "MCGT3Q:" + "  0".repeat(100_000)
         val started = System.nanoTime()
         MessageTurnCodec.extractCode(text)
         val ms = (System.nanoTime() - started) / 1_000_000

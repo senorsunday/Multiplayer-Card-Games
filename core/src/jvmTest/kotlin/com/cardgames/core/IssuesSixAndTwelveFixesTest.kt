@@ -144,7 +144,7 @@ class IssuesSixAndTwelveFixesTest {
             .copy(dealActionHistory = listOf("ACT:0:FUTURE_UNSUPPORTED_ACTION"))
 
         val failedPaused = runCatching {
-            TableMatchController.fromPausedSnapshot(paused, scopa, scopa.defaultRuleset, seats)
+            TableMatchController.fromPausedSnapshot(paused, scopa, scopa.defaultRuleset)
         }.exceptionOrNull()
         assertNotNull("fromPausedSnapshot must reject unrecognized actions instead of silently skipping them", failedPaused)
 
@@ -278,7 +278,7 @@ class IssuesSixAndTwelveFixesTest {
                 )
             ).single()
             assertTrue("Paused snapshot must persist dealStartScoresBySeat", paused.dealStartScoresBySeat.isNotEmpty())
-            val fromPaused = TableMatchController.fromPausedSnapshot(paused, cribbage, cribbage.defaultRuleset, seats)
+            val fromPaused = TableMatchController.fromPausedSnapshot(paused, cribbage, cribbage.defaultRuleset)
             assertCribbageRestoreMatches("Paused(seed=$seed)", ctrl, fromPaused)
 
             val resync = com.cardgames.core.protocol.TableMessageProtobufCodec.decode(
@@ -299,15 +299,14 @@ class IssuesSixAndTwelveFixesTest {
             val badPaused = paused.copy(dealActionHistory = paused.dealActionHistory + "ACT:0:FUTURE_UNSUPPORTED")
             assertNotNull(
                 "Unsupported action in Cribbage snapshot must still be rejected",
-                runCatching { TableMatchController.fromPausedSnapshot(badPaused, cribbage, cribbage.defaultRuleset, seats) }.exceptionOrNull()
+                runCatching { TableMatchController.fromPausedSnapshot(badPaused, cribbage, cribbage.defaultRuleset) }.exceptionOrNull()
             )
         }
         assertEquals(4, checkedMatches)
 
         // Deterministic peg-out cutoff fixture: start a Cribbage match near 121 where a player pegs out
         // before Show/crib so Show is skipped. Restoring from paused/resync MUST preserve the peg-out
-        // deltas & summary rows (never counting the crib), and a legacy save without pre-deal scores
-        // fails closed if peg-out vs crib totals are ambiguous.
+        // deltas & summary rows (never counting the crib).
         var foundPegOut = false
         for (seed in 1L..300L) {
             // Probe a normal deal first to find one where pegging awards points AND Show/crib would award more
@@ -327,7 +326,6 @@ class IssuesSixAndTwelveFixesTest {
                 presetId = cribbage.id,
                 fairPlayMode = FairPlayMode.PRIVATE_SHUFFLING,
                 dealNumber = 1,
-                seatScores = mapOf("ai-0" to pre0, "ai-1" to 50),
                 savedAtEpochMs = 1_700_000_000_000L,
                 playMode = PlayMode.SOLO_AI,
                 seats = seats,
@@ -336,7 +334,7 @@ class IssuesSixAndTwelveFixesTest {
                 dealActionHistory = emptyList(),
                 dealStartScoresBySeat = preScores
             )
-            val live = TableMatchController.fromPausedSnapshot(nearWin, cribbage, cribbage.defaultRuleset, seats)
+            val live = TableMatchController.fromPausedSnapshot(nearWin, cribbage, cribbage.defaultRuleset)
             var stepGuard = 0
             while (!live.isDealComplete() && stepGuard++ < 400) live.stepAiTurnIfNeeded()
             val liveEntry = live.snapshot(0).dealScoreLedger.single()
@@ -347,7 +345,7 @@ class IssuesSixAndTwelveFixesTest {
                 val pausedPegOut = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(
                     com.cardgames.core.protocol.PausedMatchProtobufCodec.encodeList(listOf(live.exportPausedSnapshot(1_700_000_000_000L)))
                 ).single()
-                val restoredPaused = TableMatchController.fromPausedSnapshot(pausedPegOut, cribbage, cribbage.defaultRuleset, seats)
+                val restoredPaused = TableMatchController.fromPausedSnapshot(pausedPegOut, cribbage, cribbage.defaultRuleset)
                 assertCribbageRestoreMatches("PegOutPaused(seed=$seed)", live, restoredPaused)
 
                 val resyncPegOut = live.exportResyncState().copy(dealScoreLedger = emptyList())
@@ -395,7 +393,7 @@ class IssuesSixAndTwelveFixesTest {
         )
         val decodedPaused = com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(pausedBytes).single()
         assertTrue("Paused snapshot must persist the contracts already used", decodedPaused.gameCarry.isNotEmpty())
-        val fromPaused = TableMatchController.fromPausedSnapshot(decodedPaused, barbu, barbu.defaultRuleset, seats)
+        val fromPaused = TableMatchController.fromPausedSnapshot(decodedPaused, barbu, barbu.defaultRuleset)
         assertEquals(ctrl.cumulativeScores, fromPaused.cumulativeScores)
         assertEquals(ctrl.snapshot().activeSeatIndex, fromPaused.snapshot().activeSeatIndex)
         assertEquals(ctrl.currentActionHistory(), fromPaused.currentActionHistory())
@@ -419,7 +417,7 @@ class IssuesSixAndTwelveFixesTest {
         val badPaused = decodedPaused.copy(dealActionHistory = decodedPaused.dealActionHistory + "ACT:1:FUTURE_UNSUPPORTED")
         assertNotNull(
             "Unsupported action in Compendium restore must still fail closed",
-            runCatching { TableMatchController.fromPausedSnapshot(badPaused, barbu, barbu.defaultRuleset, seats) }.exceptionOrNull()
+            runCatching { TableMatchController.fromPausedSnapshot(badPaused, barbu, barbu.defaultRuleset) }.exceptionOrNull()
         )
     }
 

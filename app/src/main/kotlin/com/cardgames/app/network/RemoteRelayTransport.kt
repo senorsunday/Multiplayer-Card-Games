@@ -73,7 +73,6 @@ data class NetworkSettings(
  *  1. 1-step 6-char Room Codes via the stateless 32-peer Go WebSocket signaling/relay server
  *     in either "mesh" (2-10 Private Shuffling) or "star" (Real-Time / >10 Host-Dealt) topology,
  *     with Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM encryption and transparent payload chunking.
- *     Uses `"relay"` envelopes when advertised by the server, falling back to `"ice"` on older servers.
  *  2. Zero-server manual MCG2 invite/reply code exchange via [DirectPeerLink] (STUN + UDP
  *     hole-punching + direct TCP fallback, E2E encrypted).
  */
@@ -137,11 +136,6 @@ class RemoteRelayTransport(
 
                 override fun onResponse(call: okhttp3.Call, response: Response) {
                     response.use { res ->
-                        if (res.code == 404) {
-                            // Older signaling server without /rooms support
-                            onResult(emptyList())
-                            return
-                        }
                         if (!res.isSuccessful) {
                             onError("Signaling directory HTTP ${res.code}")
                             return
@@ -306,14 +300,11 @@ class RemoteRelayTransport(
     }
     /** While a reconnect notification is pending, the peer whose key exchange must finish first (the host). */
     @Volatile private var reconnectNotifyPeerId: String? = null
-    @Volatile private var serverSupportsRelayType: Boolean = false
     @Volatile private var activeTopology: String = "mesh"
     internal val isStarTopology: Boolean get() = activeTopology == "star"
     override val guestsReachOnlyHost: Boolean get() = isStarTopology
     /** Set while this device's own relay link is down, when nobody's membership is known. Guarded by [reconnectDepartureLock]. */
     private var linkDown = false
-    /** Whether the relay can move the room's host seat ("host_transfer"). Relays from before it can't. */
-    @Volatile internal var supportsHostTransfer: Boolean = false
     private class HostTransfer(val targetPeerId: String, val onResult: (Boolean) -> Unit)
     private val pendingHostTransfer = AtomicReference<HostTransfer?>(null)
     @Volatile private var activeHostId: String = ""
@@ -372,7 +363,7 @@ class RemoteRelayTransport(
     /**
      * Asks the relay to make [targetPeerId] the room's host, so it can be listed, reclaimed and (in a
      * Star room) routed through them. [onResult] gets false if the relay refuses or doesn't answer; a
-     * late answer still reports true. Only call it when [supportsHostTransfer].
+     * late answer still reports true.
      */
     internal fun requestHostTransfer(targetPeerId: String, targetName: String, onResult: (Boolean) -> Unit) {
         val request = HostTransfer(targetPeerId, onResult)
@@ -852,8 +843,6 @@ class RemoteRelayTransport(
         if (isReconnect || relaySocket != null) rotateRelayKey()
 
         val previousSocket = relaySocket
-        serverSupportsRelayType = false
-        supportsHostTransfer = false
         val gen = relayGeneration.incrementAndGet()
 
         val listener = object : WebSocketListener() {
@@ -871,15 +860,6 @@ class RemoteRelayTransport(
                 when (json.optString("type")) {
                     "room_created", "room_joined" -> {
                         reconnectAttempt.set(0)
-                        val capsArr = json.optJSONArray("capabilities")
-                        if (capsArr != null) {
-                            for (i in 0 until capsArr.length()) {
-                                if (capsArr.optString(i) == "relay") {
-                                    serverSupportsRelayType = true
-                                }
-                                if (capsArr.optString(i) == "host_transfer") supportsHostTransfer = true
-                            }
-                        }
                         val code = json.getString("room")
                         val hostId = json.optString("hostId", localPeerId)
                         val topology = json.optString("topology", "mesh")
@@ -927,7 +907,7 @@ class RemoteRelayTransport(
                         )
                     }
 
-                    "relay", "ice" -> {
+                    "relay" -> {
                         val from = json.optString("peerId")
                         if (from.isBlank() || from == localPeerId) return
                         if (activeTopology == "star" && activeHostId.isNotBlank() &&
@@ -1223,9 +1203,8 @@ class RemoteRelayTransport(
         relayEnvelopeSenderForTests?.let { return it(targetPeerId, payload) }
         val (ws, gen) = synchronized(relayLock) { relaySocket to relaySocketGen }
         if (ws == null) return false
-        val envelopeType = if (serverSupportsRelayType) "relay" else "ice"
         val sent = ws.send(JSONObject().apply {
-            put("type", envelopeType)
+            put("type", "relay")
             put("target", targetPeerId)
             put("payload", payload)
         }.toString())
