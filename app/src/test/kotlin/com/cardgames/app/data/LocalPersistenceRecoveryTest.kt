@@ -43,7 +43,7 @@ class LocalPersistenceRecoveryTest {
     private fun paused(id: String, vararg peers: String, savedAt: Long = 1L) = PausedMatchSnapshot(
         matchId = id, rulesetCode = "MCG1:x", familyId = "trick-taking", presetId = "spades",
         fairPlayMode = FairPlayMode.HOST_DEALT, dealNumber = 1,
-        seatScores = peers.associateWith { 10 }, savedAtEpochMs = savedAt,
+        savedAtEpochMs = savedAt,
         seats = peers.mapIndexed { i, p -> Seat(i, p, "P$i") }
     )
 
@@ -80,19 +80,6 @@ class LocalPersistenceRecoveryTest {
         val loaded = relaunch().loadOrCreateProfile()
         assertEquals(profile, loaded)
         assertEquals(profile.publicKeyHex, JSONObject(profileFile.readText()).getString("publicKeyHex"))
-    }
-
-    @Test
-    fun anOldProfileWithAPlainTextKeyIsMovedToTheEncryptedStore() {
-        val old = Ed25519.createProfile("Old Timer")
-        store.mkdirs()
-        profileFile.writeText(
-            JSONObject().put("displayName", old.displayName).put("publicKeyHex", old.publicKeyHex).put("privateKeyHex", old.privateKeyHex).toString()
-        )
-        assertEquals(old.privateKeyHex, relaunch().loadOrCreateProfile().privateKeyHex)
-        assertFalse(old.privateKeyHex in profileFile.readText())
-        val next = relaunch().loadOrCreateProfile()
-        assertEquals("Old Timer" to old.privateKeyHex, next.displayName to next.privateKeyHex)
     }
 
     @Test
@@ -133,7 +120,6 @@ class LocalPersistenceRecoveryTest {
         assertEquals("Ana" to 0xFF112233L, restored.displayName to restored.avatarColorHex)
         val match = repo.loadPausedMatches().single()
         assertEquals(listOf(restored.publicKeyHex, "friend"), match.seats.map { it.peerId })
-        assertEquals(mapOf(restored.publicKeyHex to 10, "friend" to 10), match.seatScores)
         assertFalse(repo.hasUnfinishedRebind(restored.publicKeyHex))
     }
 
@@ -217,16 +203,6 @@ class LocalPersistenceRecoveryTest {
 
         repo.saveCustomGameNames(mapOf("hearts" to "  Black Lady ", "spades" to "   "))
         assertEquals(mapOf("hearts" to "Black Lady"), relaunch().loadCustomGameNames())
-    }
-
-    @Test
-    fun aTurnPasswordInTheOldPlainFileIsMovedOutOfIt() {
-        savedProfile()
-        File(store, "network.json").writeText("""{"turnUrl":"turn:t.example","turnUsername":"u","turnCredential":"hunter2"}""")
-        assertEquals("hunter2", relaunch().loadNetworkSettings().turnCredential)
-        assertFalse("hunter2" in File(store, "network.json").readText())
-        val next = relaunch().loadNetworkSettings()
-        assertEquals(listOf("turn:t.example", "u", "hunter2"), listOf(next.turnUrl, next.turnUsername, next.turnCredential))
     }
 
     @Test

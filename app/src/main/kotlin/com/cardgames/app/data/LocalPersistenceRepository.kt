@@ -182,7 +182,6 @@ class LocalPersistenceRepository(
     private val customNamesFile = File(baseDir, "custom_names.json")
     private val networkFile = File(baseDir, "network.json")
     private val pausedMatchesPbFile = File(baseDir, "paused_matches.pb")
-    private val pausedMatchesFile = File(baseDir, "paused_matches.json")
     private val replayHistoryFile = File(baseDir, "deal_history.json")
     private val statsFile = File(baseDir, "stats.json")
     private val prefsFile = File(baseDir, "ui_prefs.json")
@@ -334,7 +333,6 @@ class LocalPersistenceRepository(
                 val displayName = parsedObj.optString("displayName", "Player").ifBlank { "Player" }
                 val avatarColorHex = parsedObj.optLong("avatarColorHex", 0xFF1565C0L)
                 val filePublicKey = parsedObj.optString("publicKeyHex", "")
-                val legacyPrivateKey = parsedObj.optString("privateKeyHex", "")
 
                 if (secretPrivateKey.isNotBlank()) {
                     // Authoritative private key is in encrypted device storage; derive/verify its
@@ -349,7 +347,7 @@ class LocalPersistenceRepository(
                         publicKeyHex = authoritativePub,
                         privateKeyHex = secretPrivateKey
                     )
-                    if (legacyPrivateKey.isNotBlank() || filePublicKey != authoritativePub) {
+                    if (filePublicKey != authoritativePub) {
                         runCatching { writeProfileJsonOnly(profile) }
                     }
                     if (secretPublicKey != authoritativePub) {
@@ -360,20 +358,6 @@ class LocalPersistenceRepository(
                     }
                     completePendingRebind(authoritativePub)
                     return profile
-                }
-
-                if (legacyPrivateKey.isNotBlank()) {
-                    val authoritativePub = deriveAuthoritativePublicKeyHex(legacyPrivateKey, filePublicKey)
-                    val legacyProfile = PlayerProfile(
-                        displayName = displayName,
-                        avatarColorHex = avatarColorHex,
-                        publicKeyHex = authoritativePub,
-                        privateKeyHex = legacyPrivateKey
-                    )
-                    // Commit encrypted secrets BEFORE stripping the legacy key from profile.json;
-                    // if encryption fails transiently, retain the legacy profile for retry next launch.
-                    runCatching { saveProfile(legacyProfile) }
-                    return legacyProfile
                 }
 
                 // Restored from cloud backup on a new device where mcg_secrets/ was excluded:
@@ -416,7 +400,7 @@ class LocalPersistenceRepository(
         secrets.put("privateKeyHex", normalized.privateKeyHex)
         secrets.put("publicKeyHex", normalized.publicKeyHex)
         // Commit the complete encrypted keypair BEFORE updating backup-eligible profile.json
-        // so an interrupted write or legacy migration can never leave a torn pair or drop the key.
+        // so an interrupted write can never leave a torn pair or drop the key.
         saveSecretsJson(secrets)
         // The encrypted write is the commit point: the identity is saved now, and the next load
         // repairs profile.json from it. Report a failed profile.json write separately.
@@ -505,63 +489,11 @@ class LocalPersistenceRepository(
      * archive go through this, so an unreadable archive is never replaced by a list missing its matches.
      */
     private fun readPausedArchive(): List<PausedMatchSnapshot> {
-        val pbExists = pausedMatchesPbFile.exists()
-        val pbBytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
-        if (pbBytes != null) {
-            val decoded = runCatching {
-                com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(pbBytes)
-            }.getOrNull()
-            if (decoded != null) return decoded
-        }
-        // An unreadable protobuf archive is newer than any legacy JSON left beside it; that JSON may be
-        // stale, so refuse rather than let a save or rebind overwrite newer matches from it.
-        if (pbExists) throw java.io.IOException("The paused-match archive couldn't be read")
-        if (!pausedMatchesFile.exists()) return emptyList()
-        val legacyRaw = readBoundedText(pausedMatchesFile, MAX_LARGE_FILE_BYTES)
+        if (!pausedMatchesPbFile.exists()) return emptyList()
+        val bytes = readBoundedBytes(pausedMatchesPbFile, MAX_LARGE_FILE_BYTES, allowEmpty = true)
             ?: throw java.io.IOException("The paused-match archive couldn't be read")
-        return runCatching {
-            val arr = JSONArray(legacyRaw)
-            (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
-                val scoreObj = o.getJSONObject("seatScores")
-                val scores = scoreObj.keys().asSequence().associateWith { scoreObj.getInt(it) }
-                val cumObj = o.optJSONObject("cumulativeScoresBySeat")
-                val cumScores = if (cumObj == null) emptyMap() else cumObj.keys().asSequence()
-                    .mapNotNull { k -> k.toIntOrNull()?.let { it to cumObj.getInt(k) } }.toMap()
-                val seatsArr = o.optJSONArray("seats")
-                val seats = if (seatsArr == null) emptyList() else (0 until seatsArr.length()).map { idx ->
-                    val s = seatsArr.getJSONObject(idx)
-                    Seat(
-                        seatIndex = s.getInt("seatIndex"),
-                        peerId = s.getString("peerId"),
-                        displayName = s.getString("displayName"),
-                        isAi = s.optBoolean("isAi", false),
-                        aiDifficultyTier = s.optInt("aiDifficultyTier", 5),
-                        aiRunnerPeerId = s.optString("aiRunnerPeerId", "").takeIf { it.isNotBlank() }
-                    )
-                }
-                val histArr = o.optJSONArray("dealActionHistory")
-                val actionHistory = if (histArr == null) emptyList() else (0 until histArr.length()).map { histArr.getString(it) }
-                val evArr = o.optJSONArray("recentEvents")
-                val recentEvents = if (evArr == null) emptyList() else (0 until evArr.length()).map { evArr.getString(it) }
-                PausedMatchSnapshot(
-                    matchId = o.getString("matchId"),
-                    rulesetCode = o.getString("rulesetCode"),
-                    familyId = o.getString("familyId"),
-                    presetId = o.getString("presetId"),
-                    fairPlayMode = FairPlayMode.valueOf(o.getString("fairPlayMode")),
-                    dealNumber = o.getInt("dealNumber"),
-                    seatScores = scores,
-                    savedAtEpochMs = o.getLong("savedAtEpochMs"),
-                    playMode = PlayMode.fromSerializedName(o.optString("playMode", PlayMode.SOLO_AI.name), PlayMode.SOLO_AI),
-                    seats = seats,
-                    cumulativeScoresBySeat = cumScores,
-                    dealSeed = o.optLong("dealSeed", 0L),
-                    dealActionHistory = actionHistory,
-                    recentEvents = recentEvents
-                )
-            }.sortedByDescending { it.savedAtEpochMs }
-        }.getOrElse { throw java.io.IOException("The paused-match archive couldn't be read", it) }
+        return runCatching { com.cardgames.core.protocol.PausedMatchProtobufCodec.decodeList(bytes) }
+            .getOrElse { throw java.io.IOException("The paused-match archive couldn't be read", it) }
     }
 
     /** Encodes and commits the whole archive in one write, refusing archives the reader would reject. */
@@ -571,7 +503,6 @@ class LocalPersistenceRepository(
             "Paused matches would exceed the ${MAX_LARGE_FILE_BYTES / (1024 * 1024)} MiB storage limit; delete a paused match and try again"
         }
         writeAtomicallyBytes(pausedMatchesPbFile, encoded)
-        if (pausedMatchesFile.exists()) runCatching { pausedMatchesFile.delete() }
     }
 
     override fun savePausedMatch(snapshot: PausedMatchSnapshot) {
@@ -609,21 +540,7 @@ class LocalPersistenceRepository(
                     seat
                 }
             }
-            // Legacy snapshots without seat-indexed scores keep scores keyed by peer ID; move them with the seat.
-            val updatedScores = if (oldPeerId in snap.seatScores) {
-                changed = true
-                val moved = LinkedHashMap(snap.seatScores)
-                val score = moved.remove(oldPeerId)
-                if (score != null && !moved.containsKey(newPeerId)) moved[newPeerId] = score
-                moved
-            } else {
-                snap.seatScores
-            }
-            if (updatedSeats != snap.seats || updatedScores != snap.seatScores) {
-                snap.copy(seats = updatedSeats, seatScores = updatedScores)
-            } else {
-                snap
-            }
+            if (updatedSeats != snap.seats) snap.copy(seats = updatedSeats) else snap
         }
         if (changed) {
             writePausedMatches(rebound)
@@ -896,30 +813,21 @@ class LocalPersistenceRepository(
             val stuns = obj.optJSONArray("stunUrls")?.let { arr ->
                 (0 until minOf(arr.length(), 16)).map { arr.getString(it) }
             } ?: NetworkSettings().stunUrls
-            val legacyTurnCred = obj.optString("turnCredential", "")
             val secretsRes = loadSecretsResult()
             turnCredentialUnknown = secretsRes is SecretsLoadResult.Failed
             val secretsJson = (secretsRes as? SecretsLoadResult.Loaded)?.json
-            val secretTurnCred = secretsJson?.optString("turnCredential", "") ?: ""
-            val resolvedTurnCred = secretTurnCred.ifBlank { legacyTurnCred }
             // The encrypted store keeps the TURN URL and username together with their credential as one
             // record, so an interrupted save can never pair one server's credential with another's endpoint.
             val bindsTurnConfig = secretsJson != null && secretsJson.has("turnUrl")
-            val loaded = NetworkSettings(
+            NetworkSettings(
                 signalingServerUrl = obj.optString("signalingServerUrl", NetworkSettings().signalingServerUrl),
                 stunUrls = stuns,
                 turnUrl = if (bindsTurnConfig) secretsJson.optString("turnUrl", "") else obj.optString("turnUrl", ""),
                 turnUsername = if (bindsTurnConfig) secretsJson.optString("turnUsername", "") else obj.optString("turnUsername", ""),
-                turnCredential = resolvedTurnCred,
+                turnCredential = secretsJson?.optString("turnCredential", "").orEmpty(),
                 autoScanWifiAndBluetooth = obj.optBoolean("autoScanWifiAndBluetooth", false),
                 autoRefreshOnlineRooms = obj.optBoolean("autoRefreshOnlineRooms", false)
             )
-            // Migrate legacy plaintext TURN credential out of backup-eligible network.json
-            // only when encrypted secrets store is healthy; on failure keep legacy copy for retry.
-            if (legacyTurnCred.isNotBlank() && secretsRes !is SecretsLoadResult.Failed) {
-                runCatching { saveNetworkSettings(loaded) }
-            }
-            loaded
         }.getOrDefault(NetworkSettings())
     }
 
@@ -930,10 +838,8 @@ class LocalPersistenceRepository(
         }
         val secrets = (secretsRes as? SecretsLoadResult.Loaded)?.json ?: JSONObject()
         val storedCredential = secrets.optString("turnCredential", "")
-        val sameTurnConfig = !secrets.has("turnUrl") || (
-            secrets.optString("turnUrl", "") == settings.turnUrl &&
-                secrets.optString("turnUsername", "") == settings.turnUsername
-            )
+        val sameTurnConfig = secrets.optString("turnUrl", "") == settings.turnUrl &&
+            secrets.optString("turnUsername", "") == settings.turnUsername
         // A blank credential that only reflects an earlier failed read must not erase the stored one.
         val keepStoredCredential = settings.turnCredential.isBlank() && turnCredentialUnknown &&
             storedCredential.isNotBlank() && sameTurnConfig
@@ -957,8 +863,8 @@ class LocalPersistenceRepository(
         require(networkText.toByteArray(Charsets.UTF_8).size <= MAX_SMALL_FILE_BYTES) {
             "These network settings are too large to save; the previous settings were kept"
         }
-        // Commit encrypted secrets (credential + its TURN URL/username in one record) BEFORE stripping any
-        // legacy turnCredential from network.json. saveSecretsJson refuses an oversized record itself.
+        // Commit encrypted secrets (credential + its TURN URL/username in one record) BEFORE network.json.
+        // saveSecretsJson refuses an oversized record itself.
         saveSecretsJson(secrets)
         if (settings.turnCredential.isNotBlank()) turnCredentialUnknown = false
         writeAtomically(networkFile, networkText)

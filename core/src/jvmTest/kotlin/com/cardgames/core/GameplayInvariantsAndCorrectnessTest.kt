@@ -358,7 +358,7 @@ class GameplayInvariantsAndCorrectnessTest {
             repeat(2) { assertTrue(original.stepAiTurnIfNeeded()) }
             val paused = original.exportPausedSnapshot(nowMs = 1_700_000_000_000L + dealNum)
             if (carriesBags(paused.gameCarry)) sawCarriedBags = true
-            val restored = TableMatchController.fromPausedSnapshot(paused, spades, rules, seats)
+            val restored = TableMatchController.fromPausedSnapshot(paused, spades, rules)
             assertEquals("deal $dealNum carried bags", paused.gameCarry, restored.exportPausedSnapshot().gameCarry)
 
             // Finish both tables with the same actions and compare the scored deal.

@@ -94,12 +94,10 @@ sealed class TableMessage {
         val peerId: String,
         val displayName: String,
         val isSpectator: Boolean = false,
-        /** Whether this device signs its house-rule ballots. Older apps don't say, which reads as false. */
+        /** Whether this device signs its house-rule ballots. Browsers and TVs don't. */
         val signsBallots: Boolean = true,
         /** A browser guest: it can play at the table but can't host the room. */
-        val isBrowserGuest: Boolean = false,
-        /** Whether this device can follow a Match whose Hub hands the table to another Player. Older apps can't. */
-        val followsHandover: Boolean = false
+        val isBrowserGuest: Boolean = false
     ) : TableMessage()
 
     data class SeatMove(

@@ -43,8 +43,8 @@ data class MultiplayerRoomState(
     val peersWithoutBallots: Set<String> = emptySet(),
     /** Players in a browser, who can't take over as Host. */
     val browserPeers: Set<String> = emptySet(),
-    /** Devices that can follow a Match in progress to a new Hub. */
-    val handoverPeers: Set<String> = emptySet(),
+    /** Devices that greeted this one through the app or a room link, so they can follow a Match to a new Hub. */
+    val greetedPeers: Set<String> = emptySet(),
     val disconnectedPeerIds: Set<String> = emptySet(),
     val botHeldSeats: Set<Int> = emptySet(),
     val activeRuleProposals: List<ActiveRuleProposal> = emptyList(),
@@ -459,8 +459,7 @@ class MultiplayerSessionCoordinator(
         roomCode = room.roomCode,
         peerId = localPeerId,
         displayName = profile.displayName,
-        isSpectator = room.isSpectator,
-        followsHandover = true
+        isSpectator = room.isSpectator
     )
 
     /** Interactive pre-game lobby ready check & optional guest seat claiming (Issue #60). */
@@ -945,7 +944,7 @@ class MultiplayerSessionCoordinator(
                     state.copy(
                         peersWithoutBallots = if (msg.signsBallots || msg.isSpectator) state.peersWithoutBallots - msg.peerId else state.peersWithoutBallots + msg.peerId,
                         browserPeers = if (msg.isBrowserGuest) state.browserPeers + msg.peerId else state.browserPeers - msg.peerId,
-                        handoverPeers = if (msg.followsHandover) state.handoverPeers + msg.peerId else state.handoverPeers - msg.peerId
+                        greetedPeers = state.greetedPeers + msg.peerId
                     )
                 }
                 // Under the takeover lock too, so a Seat bind's check can't read the role mid-change.
@@ -1229,7 +1228,7 @@ class MultiplayerSessionCoordinator(
         val room = _roomState.value
         val live = transport ?: return emptyMap()
         if (!room.isActive || !room.isHost) return emptyMap()
-        if (live.guestsReachOnlyHost && (live as? RemoteRelayTransport)?.supportsHostTransfer != true) return emptyMap()
+        if (live.guestsReachOnlyHost && live !is RemoteRelayTransport) return emptyMap()
         val reachable = live.connectedPeerIds()
         if (activeMatchId != null) return tableTransferTargets(room, reachable)
         return hostCandidates().filter { it in reachable }.associateWith { room.connectedPeers[it].orEmpty() }
@@ -1237,13 +1236,13 @@ class MultiplayerSessionCoordinator(
 
     /**
      * [hostTransferTargets] during a Match: seated Players in the app. Empty if anyone at the table, here or
-     * expected back, couldn't follow it to a new Hub (a browser on this device's Wi-Fi page, say, or an older app).
+     * expected back, couldn't follow it to a new Hub (a browser on this device's Wi-Fi page, say).
      */
     private fun tableTransferTargets(room: MultiplayerRoomState, reachable: Set<String>): Map<String, String> {
         if (tableHandover?.canMove() != true) return emptyMap()
         val players = activeSeats.filter { !it.isAi && it.peerId != localPeerId }
         val everyone = players.map { it.peerId } + room.spectators.map { it.peerId } + reachable
-        if (everyone.any { it != localPeerId && it !in room.handoverPeers }) return emptyMap()
+        if (everyone.any { it != localPeerId && it !in room.greetedPeers }) return emptyMap()
         return players
             .filter { !it.sittingOut && it.peerId in reachable && it.peerId !in room.disconnectedPeerIds && it.peerId !in room.browserPeers }
             .associate { it.peerId to it.displayName }
@@ -1267,8 +1266,8 @@ class MultiplayerSessionCoordinator(
             return true
         }
         if (!handOver(peerId)) return false
-        // Keeps the relay's room listing and host seat in step. An older relay can't, and doesn't need to.
-        if (relay?.supportsHostTransfer == true) relay.requestHostTransfer(peerId, name) {}
+        // Keeps the relay's room listing and host seat in step.
+        relay?.requestHostTransfer(peerId, name) {}
         return true
     }
 
@@ -1293,7 +1292,7 @@ class MultiplayerSessionCoordinator(
         val successor = targets.keys.minOrNull() ?: return
         val relay = transport as? RemoteRelayTransport
         // No answer to wait for: the relay handles this before the handoff that follows on the same link.
-        if (relay?.supportsHostTransfer == true) relay.requestHostTransfer(successor, targets[successor].orEmpty()) {}
+        relay?.requestHostTransfer(successor, targets[successor].orEmpty()) {}
         handOver(successor)
     }
 
@@ -1351,7 +1350,7 @@ class MultiplayerSessionCoordinator(
             return
         }
         if (!stillReaches(offer.peerId)) return handoverFailed("${offer.name} disconnected, so you're still the host.")
-        if (handOverTable(offer) && relay?.supportsHostTransfer == true) relay.requestHostTransfer(offer.peerId, offer.name) {}
+        if (handOverTable(offer)) relay?.requestHostTransfer(offer.peerId, offer.name) {}
     }
 
     /** Sends the table as it is now to its new Hub. This device is a Guest from here on. */

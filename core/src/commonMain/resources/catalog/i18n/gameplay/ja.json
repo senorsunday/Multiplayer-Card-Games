@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "返信コードではありません。相手から届いた返信を使ってください",
     "noPendingInviteFound": "返信待ちの招待がありません。先に招待コードを作成してください",
     "inviteTokenExceedsMax": "招待コードが大きすぎます",
-    "legacyWebrtcMcgSdp1": "旧形式のWebRTC MCG-SDP1コードには対応していません。両方の端末で最新のアプリを使ってください。",
     "unrecognizedInviteTokenFormat": "招待コードの形式を認識できません",
     "invalidInvitePeerid": "招待のpeerIdが無効です",
     "invalidInviteTokenType": "招待コードの種類が無効です",

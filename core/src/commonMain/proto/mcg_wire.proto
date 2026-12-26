@@ -71,9 +71,8 @@ message SeatViewProto {
   bytes view = 5;
 }
 
-// The body of an MCGT3 or MCGT2 turn code, after its frame header (preset id, dictionary fingerprint,
+// The body of an MCGT3 turn code, after its frame header (preset id, dictionary fingerprint,
 // CRC-32). From the Hub it carries the Guest's Seat View; a Guest's reply carries only its moves.
-// The Hub sends MCGT3 and Guests reply with MCGT2. They differ in the frame's first byte and dictionary.
 message TurnPacketProto {
   string match_id = 1;
   int32 deal_number = 2;
@@ -239,7 +238,6 @@ message PeerHelloProto {
   bool is_spectator = 4;
   bool signs_ballots = 5;
   bool is_browser_guest = 6;
-  bool follows_handover = 7; // can follow a match whose Hub hands the table on
 }
 
 message SeatMoveProto {
@@ -343,7 +341,6 @@ message PausedMatchSnapshotProto {
   string preset_id = 4;
   int32 fair_play_mode_ordinal = 5;
   int32 deal_number = 6;
-  map<string, sint32> seat_scores = 7;
   int64 saved_at_epoch_ms = 8;
   int32 play_mode_ordinal = 9;
   repeated SeatProto seats = 10;

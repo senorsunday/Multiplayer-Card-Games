@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "Hier wird ein Antwortcode erwartet",
     "noPendingInviteFound": "Keine offene Einladung gefunden; erstelle zuerst einen Einladungscode",
     "inviteTokenExceedsMax": "Der Einladungscode ist zu groß",
-    "legacyWebrtcMcgSdp1": "Alte WebRTC-Codes (MCG-SDP1) werden nicht mehr unterstützt; beide Geräte brauchen die aktuelle App.",
     "unrecognizedInviteTokenFormat": "Unbekanntes Format des Einladungscodes",
     "invalidInvitePeerid": "Ungültige peerId in der Einladung",
     "invalidInviteTokenType": "Ungültige Art von Einladungscode",

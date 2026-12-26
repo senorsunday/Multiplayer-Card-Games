@@ -143,25 +143,25 @@ func TestLargeStarRoom16PeersAndHostOnlyRouting(t *testing.T) {
 		t.Fatalf("expected room full error, got %+v", errEnv)
 	}
 
-	// Untargeted offer from guest in star mode routes strictly to host
+	// Untargeted message from guest in star mode routes strictly to host
 	sendJSON(t, guests[0], SignalEnvelope{
-		Type:    "offer",
-		Payload: json.RawMessage(`{"sdp":"star-offer"}`),
+		Type:    "relay",
+		Payload: json.RawMessage(`{"from":"guest"}`),
 	})
-	offerAtHost := readJSON(t, host)
-	if offerAtHost.Type != "offer" || offerAtHost.PeerID != "peer-01" {
-		t.Fatalf("expected offer from peer-01 at host, got %+v", offerAtHost)
+	atHost := readJSON(t, host)
+	if atHost.Type != "relay" || atHost.PeerID != "peer-01" {
+		t.Fatalf("expected a message from peer-01 at host, got %+v", atHost)
 	}
 
-	// Targeted answer from host reaches peer-01 cleanly
+	// Targeted message from host reaches peer-01 cleanly
 	sendJSON(t, host, SignalEnvelope{
-		Type:    "answer",
+		Type:    "relay",
 		Target:  "peer-01",
-		Payload: json.RawMessage(`{"sdp":"star-answer"}`),
+		Payload: json.RawMessage(`{"from":"host"}`),
 	})
-	ans := readJSON(t, guests[0])
-	if ans.Type != "answer" || ans.PeerID != "host-0" {
-		t.Fatalf("expected answer from host-0 at peer-01, got %+v", ans)
+	atGuest := readJSON(t, guests[0])
+	if atGuest.Type != "relay" || atGuest.PeerID != "host-0" {
+		t.Fatalf("expected a message from host-0 at peer-01, got %+v", atGuest)
 	}
 }
 
@@ -314,8 +314,8 @@ func TestMetricsIceServersAndRateLimiting(t *testing.T) {
 
 	sendJSON(t, c, SignalEnvelope{Type: "create_room", PeerID: "rate-host"})
 	_ = readJSON(t, c)
-	sendJSON(t, c, SignalEnvelope{Type: "offer", Payload: json.RawMessage(`{"sdp":"1"}`)})
-	sendJSON(t, c, SignalEnvelope{Type: "offer", Payload: json.RawMessage(`{"sdp":"2"}`)})
+	sendJSON(t, c, SignalEnvelope{Type: "relay", Payload: json.RawMessage(`{"sdp":"1"}`)})
+	sendJSON(t, c, SignalEnvelope{Type: "relay", Payload: json.RawMessage(`{"sdp":"2"}`)})
 	rlErr := readJSON(t, c)
 	if rlErr.Type != "error" || !strings.Contains(rlErr.Error, "rate limit") {
 		t.Fatalf("expected rate limit error on 3rd burst message, got %+v", rlErr)
@@ -347,18 +347,12 @@ func TestRelayEnvelopeAndCapabilities(t *testing.T) {
 
 	sendJSON(t, host, SignalEnvelope{Type: "create_room", PeerID: "host-a", Topology: TopologyMesh})
 	created := readJSON(t, host)
-	if len(created.Capabilities) == 0 || created.Capabilities[0] != "relay" {
-		t.Fatalf("expected relay capability in room_created, got %+v", created.Capabilities)
-	}
 
 	guest := dial(t, addr)
 
 	sendJSON(t, guest, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "guest-b"})
-	joined := readJSON(t, guest)
-	if len(joined.Capabilities) == 0 || joined.Capabilities[0] != "relay" {
-		t.Fatalf("expected relay capability in room_joined, got %+v", joined.Capabilities)
-	}
-	_ = readJSON(t, host) // peer_joined
+	_ = readJSON(t, guest) // room_joined
+	_ = readJSON(t, host)  // peer_joined
 
 	sendJSON(t, host, SignalEnvelope{
 		Type:    "relay",

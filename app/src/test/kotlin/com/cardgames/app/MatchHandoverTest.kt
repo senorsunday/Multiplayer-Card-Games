@@ -38,10 +38,9 @@ class MatchHandoverTest {
     }
 
     /** A Match of Spades between three devices and one AI Player, at the first hub's table. */
-    private fun startMatch(topology: String = "mesh"): Triple<Device, Device, Device> {
+    private fun startMatch(topology: String = "mesh", bystander: Device? = null): Triple<Device, Device, Device> {
         val devices = List(3) { Device() }
-        val room = RelayRoom(devices.map { it.peer }, topology).also { room = it }
-        devices.forEach { it.peer.transport.supportsHostTransfer = topology == "star" }
+        val room = RelayRoom((devices + listOfNotNull(bystander)).map { it.peer }, topology).also { room = it }
         devices.forEach { room.join(it.peer) }
         val (hub, a, b) = devices
         val preset = hub.vm.registry.getPreset("spades")!!
@@ -170,13 +169,16 @@ class MatchHandoverTest {
 
     @Test
     fun noHandoverWhileAnyoneAtTheTableCouldNotFollow() {
-        val (hub, a, b) = startMatch()
-        // An older app greets without saying it can follow.
-        a.peer.transport.sendToPeer(hub.id, TableMessage.PeerHello(room!!.code, a.id, "Ana"))
+        val bystander = Device()
+        val (hub, a, b) = startMatch(bystander = bystander)
+        assertEquals(setOf(a.id, b.id), hub.vm.hostTransferTargets().keys)
+        // Connected to the Hub, but it never greets, so nothing says it can follow the table.
+        room!!.enter(bystander.peer)
         room!!.deliver()
         assertTrue(hub.vm.hostTransferTargets().isEmpty())
         hub.vm.transferHost(b.id)
         room!!.deliver()
+        room!!.drop(bystander.peer)
         assertHub(hub, a, b)
     }
 
@@ -282,8 +284,7 @@ class MatchHandoverTest {
         assertEquals(full, WireCodec.decode(WireCodec.encode(full)))
         val answer = TableMessage.TableHandover("m-1", "h", fingerprint = packed.fingerprint)
         assertEquals(answer, WireCodec.decode(WireCodec.encode(answer)))
-        val hello = TableMessage.PeerHello("ROOM01", p.publicKeyHex, "P", followsHandover = true)
+        val hello = TableMessage.PeerHello("ROOM01", p.publicKeyHex, "P")
         assertEquals(hello, WireCodec.decode(WireCodec.encode(hello)))
-        assertEquals(hello, WireCodec.decodeLegacyJson(WireCodec.encodeLegacyJson(hello)))
     }
 }

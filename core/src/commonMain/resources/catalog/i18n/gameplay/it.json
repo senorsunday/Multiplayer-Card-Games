@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "Qui serve un codice di risposta",
     "noPendingInviteFound": "Nessun invito in sospeso; crea prima un codice d'invito",
     "inviteTokenExceedsMax": "Il codice d'invito supera la dimensione massima",
-    "legacyWebrtcMcgSdp1": "I vecchi codici WebRTC (MCG-SDP1) non sono più supportati; entrambi i dispositivi devono usare l'app aggiornata.",
     "unrecognizedInviteTokenFormat": "Formato del codice d'invito non riconosciuto",
     "invalidInvitePeerid": "peerId dell'invito non valido",
     "invalidInviteTokenType": "Tipo di codice d'invito non valido",

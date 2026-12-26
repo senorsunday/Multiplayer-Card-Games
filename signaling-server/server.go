@@ -38,22 +38,21 @@ const (
 )
 
 type SignalEnvelope struct {
-	Type         string          `json:"type"`                   // create_room | join_room | transfer_host | relay | offer | answer | ice | room_created | room_joined | peer_joined | peer_left | host_changed | error
-	Room         string          `json:"room,omitempty"`         // 6-char Room Code
-	PeerID       string          `json:"peerId,omitempty"`       // Sender's peer ID
-	HostID       string          `json:"hostId,omitempty"`       // Room creator's peer ID
-	HostToken    string          `json:"hostToken,omitempty"`    // Secret token issued to room creator to authenticate Star host reclaim
-	Target       string          `json:"target,omitempty"`       // Destination peer ID for relay/SDP/ICE, or the new host for transfer_host
-	Topology     string          `json:"topology,omitempty"`     // mesh | star
-	MaxPeers     int             `json:"maxPeers,omitempty"`     // Optional room capacity (2..32)
-	Payload      json.RawMessage `json:"payload,omitempty"`      // Opaque E2E-encrypted relay payload or legacy SDP/ICE JSON
-	Peers        []string        `json:"peers,omitempty"`        // Peer IDs currently in room
-	Capabilities []string        `json:"capabilities,omitempty"` // Server-supported features (e.g. ["relay", "rooms"])
-	IsPublic     bool            `json:"public,omitempty"`       // Opt-in public room listing on GET /rooms
-	PresetID     string          `json:"presetId,omitempty"`     // Optional game preset ID for public discovery
-	HostName     string          `json:"hostName,omitempty"`     // Optional host display name for public discovery
-	HostLeft     bool            `json:"hostLeft,omitempty"`     // Set on peer_left if host disconnected
-	Error        string          `json:"error,omitempty"`
+	Type      string          `json:"type"`                // create_room | join_room | transfer_host | relay | room_created | room_joined | peer_joined | peer_left | host_changed | error
+	Room      string          `json:"room,omitempty"`      // 6-char Room Code
+	PeerID    string          `json:"peerId,omitempty"`    // Sender's peer ID
+	HostID    string          `json:"hostId,omitempty"`    // Room creator's peer ID
+	HostToken string          `json:"hostToken,omitempty"` // Secret token issued to room creator to authenticate Star host reclaim
+	Target    string          `json:"target,omitempty"`    // Destination peer ID for relay, or the new host for transfer_host
+	Topology  string          `json:"topology,omitempty"`  // mesh | star
+	MaxPeers  int             `json:"maxPeers,omitempty"`  // Optional room capacity (2..32)
+	Payload   json.RawMessage `json:"payload,omitempty"`   // Opaque E2E-encrypted relay payload
+	Peers     []string        `json:"peers,omitempty"`     // Peer IDs currently in room
+	IsPublic  bool            `json:"public,omitempty"`    // Opt-in public room listing on GET /rooms
+	PresetID  string          `json:"presetId,omitempty"`  // Optional game preset ID for public discovery
+	HostName  string          `json:"hostName,omitempty"`  // Optional host display name for public discovery
+	HostLeft  bool            `json:"hostLeft,omitempty"`  // Set on peer_left if host disconnected
+	Error     string          `json:"error,omitempty"`
 }
 
 type PublicRoomInfo struct {
@@ -694,7 +693,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: currentRoom, Error: transferErr})
 			}
 
-		case "relay", "offer", "answer", "ice":
+		case "relay":
 			if currentRoom == "" || currentPeerID == "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Error: "must join a room first"})
 				preJoinErrors++
@@ -784,15 +783,14 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 		}
 		if _, exists := s.rooms[code]; !exists {
 			if err := s.sendEnvelope(conn, SignalEnvelope{
-				Type:         "room_created",
-				Room:         code,
-				PeerID:       peerID,
-				HostID:       peerID,
-				HostToken:    hostToken,
-				Topology:     topology,
-				MaxPeers:     maxPeers,
-				Peers:        []string{peerID},
-				Capabilities: []string{"relay", "rooms", "host_transfer"},
+				Type:      "room_created",
+				Room:      code,
+				PeerID:    peerID,
+				HostID:    peerID,
+				HostToken: hostToken,
+				Topology:  topology,
+				MaxPeers:  maxPeers,
+				Peers:     []string{peerID},
 			}); err != nil {
 				return "", "connection closed"
 			}
@@ -904,14 +902,13 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 	sort.Strings(peerIDs)
 	// The acknowledgement is queued first; a socket that can't take it is not admitted or announced.
 	if err := s.sendEnvelope(conn, SignalEnvelope{
-		Type:         "room_joined",
-		Room:         code,
-		PeerID:       peerID,
-		HostID:       rm.hostID,
-		Topology:     rm.topology,
-		MaxPeers:     rm.maxPeers,
-		Peers:        peerIDs,
-		Capabilities: []string{"relay", "host_transfer"},
+		Type:     "room_joined",
+		Room:     code,
+		PeerID:   peerID,
+		HostID:   rm.hostID,
+		Topology: rm.topology,
+		MaxPeers: rm.maxPeers,
+		Peers:    peerIDs,
 	}); err != nil {
 		return "connection closed"
 	}

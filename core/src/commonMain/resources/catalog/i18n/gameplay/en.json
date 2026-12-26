@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "Expected a reply answer token",
     "noPendingInviteFound": "No pending invite found; create an invite code first",
     "inviteTokenExceedsMax": "Invite token exceeds max allowed size",
-    "legacyWebrtcMcgSdp1": "Legacy WebRTC MCG-SDP1 token is no longer supported; both devices must use the updated app.",
     "unrecognizedInviteTokenFormat": "Unrecognized invite token format",
     "invalidInvitePeerid": "Invalid invite peerId",
     "invalidInviteTokenType": "Invalid invite token type",

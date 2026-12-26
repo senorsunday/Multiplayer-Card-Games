@@ -1329,7 +1329,7 @@ class ExtendedMultiplayerAppTest {
             assertNull("Stripped-signature turn packet from Ed25519 sender must be rejected", bobVm.importTurnCode(strippedCode))
 
             // 2. LobbyBeaconCodec & RemoteRelayTransport.parsePublicRoomsJson strip control chars and cap room count
-            val parsedBeacon = com.cardgames.app.network.LobbyBeaconCodec.parse("MCG|Evil\n\r\u0007Host|spades\t|4")
+            val parsedBeacon = com.cardgames.app.network.LobbyBeaconCodec.parse("MCG|Evil\n\r\u0007Host|spades\t|4")!!
             assertEquals("EvilHost", parsedBeacon.hostName)
             assertEquals("spades", parsedBeacon.presetId)
 
@@ -1639,7 +1639,7 @@ class ExtendedMultiplayerAppTest {
             )
             assertNotNull("Expected fetchPublicRooms to reject insecure remote ws:// URL", relayError)
 
-            // 4. WireCodec rejects oversized payloads and caps legacy JSON arrays
+            // 4. WireCodec rejects oversized payloads
             try {
                 com.cardgames.app.network.WireCodec.decode(ByteArray(com.cardgames.app.network.WireCodec.MAX_WIRE_MESSAGE_BYTES + 1))
                 fail("Expected WireCodec.decode to reject >2 MB message")
@@ -1816,22 +1816,22 @@ class ExtendedMultiplayerAppTest {
             )
             assertEquals("Safety code must not change on unauthenticated kx overwrite", initialSafetyCode, aliceTransport.safetyCodeForPeer(bob.publicKeyHex))
 
-            // Unauthenticated legacy peer: once established, unsolicited second kx must be rejected
-            val legacyTransport = com.cardgames.app.network.RemoteRelayTransport(localPeerId = "peer-local")
+            // Unauthenticated peer: once established, unsolicited second kx must be rejected
+            val unsignedTransport = com.cardgames.app.network.RemoteRelayTransport(localPeerId = "peer-local")
             try {
-                legacyTransport.handleRelayPayload(
-                    "peer-legacy",
+                unsignedTransport.handleRelayPayload(
+                    "peer-unsigned",
                     org.json.JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", bobPub)
                 )
-                val legacyCode = legacyTransport.safetyCodeForPeer("peer-legacy")
-                assertNotNull(legacyCode)
-                legacyTransport.handleRelayPayload(
-                    "peer-legacy",
+                val unsignedCode = unsignedTransport.safetyCodeForPeer("peer-unsigned")
+                assertNotNull(unsignedCode)
+                unsignedTransport.handleRelayPayload(
+                    "peer-unsigned",
                     org.json.JSONObject().put("mcg_relay", true).put("k", "kx").put("pub", roguePub)
                 )
-                assertEquals("Legacy peer key must remain pinned until disconnect", legacyCode, legacyTransport.safetyCodeForPeer("peer-legacy"))
+                assertEquals("Peer key must remain pinned until disconnect", unsignedCode, unsignedTransport.safetyCodeForPeer("peer-unsigned"))
             } finally {
-                legacyTransport.closeAll()
+                unsignedTransport.closeAll()
             }
 
             // Build a genuinely encrypted relay data frame from Bob -> Alice using msgId = 42
@@ -1948,7 +1948,7 @@ class ExtendedMultiplayerAppTest {
             "Beacon UTF-8 byte length must be <= 63, was ${beacon.toByteArray(Charsets.UTF_8).size}",
             beacon.toByteArray(Charsets.UTF_8).size <= 63
         )
-        val parsedBeacon = com.cardgames.app.network.LobbyBeaconCodec.parse(beacon)
+        val parsedBeacon = com.cardgames.app.network.LobbyBeaconCodec.parse(beacon)!!
         assertEquals("AB12CD", parsedBeacon.roomCode)
         assertEquals(4, parsedBeacon.maxPlayers)
 
@@ -2105,7 +2105,7 @@ class ExtendedMultiplayerAppTest {
             malloryDir.deleteRecursively()
         }
 
-        // 5. Deleting last paused match retires legacy JSON & empty pb is authoritative (#16),
+        // 5. Deleting last paused match leaves an empty archive (#16),
         //    and restoring backed-up profile.json + paused_matches.pb without secrets rebinds local seat (#25)
         val persistDir = java.nio.file.Files.createTempDirectory("mcg-cr-persist").toFile()
         try {
@@ -2119,7 +2119,6 @@ class ExtendedMultiplayerAppTest {
                 presetId = preset.id,
                 fairPlayMode = com.cardgames.core.model.FairPlayMode.HOST_DEALT,
                 dealNumber = 1,
-                seatScores = mapOf("0" to 0, "1" to 0),
                 savedAtEpochMs = System.currentTimeMillis(),
                 playMode = PlayMode.SOLO_AI,
                 seats = listOf(
@@ -2140,11 +2139,8 @@ class ExtendedMultiplayerAppTest {
                 restoredProfile.publicKeyHex,
                 restoredMatches.first().seats.first { it.seatIndex == 1 }.peerId
             )
-            // Deleting the last paused match writes 0-byte pb and returns empty even if a legacy JSON file existed
-            java.io.File(persistDir, "paused_matches.json").writeText("""[{"matchId":"stale"}]""")
             repo2.removePausedMatch("restore-m1")
-            assertTrue("Empty paused_matches.pb must be authoritative", repo2.loadPausedMatches().isEmpty())
-            assertFalse("Legacy paused_matches.json must be retired", java.io.File(persistDir, "paused_matches.json").exists())
+            assertTrue(repo2.loadPausedMatches().isEmpty())
         } finally {
             persistDir.deleteRecursively()
         }

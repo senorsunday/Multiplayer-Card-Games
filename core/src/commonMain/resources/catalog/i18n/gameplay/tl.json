@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "Hindi ito reply code. Kailangan ang reply code sa imbitasyon",
     "noPendingInviteFound": "Walang nakabinbing imbitasyon; gumawa muna ng code ng imbitasyon",
     "inviteTokenExceedsMax": "Lampas sa pinapayagang laki ang code ng imbitasyon",
-    "legacyWebrtcMcgSdp1": "Hindi na suportado ang lumang WebRTC code na MCG-SDP1; kailangang i-update ang app sa parehong device.",
     "unrecognizedInviteTokenFormat": "Hindi kilala ang format ng code ng imbitasyon",
     "invalidInvitePeerid": "Hindi wasto ang peerId ng imbitasyon",
     "invalidInviteTokenType": "Hindi wasto ang uri ng code ng imbitasyon",

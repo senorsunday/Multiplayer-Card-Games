@@ -25,7 +25,7 @@ class ExtendedMultiplayerCoreTest {
                 lanPort = 41929,
                 presetId = "spades",
                 rulesetCode = "MCG1:test",
-                turnCode = if (channel == JoinInviteCodec.JoinChannel.SMS_MMS_RCS) "MCGT2:sampletoken" else "",
+                turnCode = if (channel == JoinInviteCodec.JoinChannel.SMS_MMS_RCS) "MCGT3:sampletoken" else "",
                 audioBandOrdinal = 2,
                 matchId = "mcg-12345678",
                 manualSdp = "CW2:manual"
@@ -191,7 +191,7 @@ class ExtendedMultiplayerCoreTest {
 
     @Test
     fun qrCodeEncoderSupportsHighCapacityTurnPayloads() {
-        val largePayload = "mcg://turn?data=MCGT2:" + "AbCdEf0123456789-_".repeat(22)
+        val largePayload = "mcg://turn?data=MCGT3:" + "AbCdEf0123456789-_".repeat(22)
         assertTrue(largePayload.length > 350)
         val qr = QrCodeEncoder.encode(largePayload)
         assertTrue("Expected version >= 10 for large payload", qr.version >= 10)
@@ -367,9 +367,9 @@ class ExtendedMultiplayerCoreTest {
         val samples = listOf(
             "mcg://j?r=AB1" to 1, // V1
             textForVersion("MCGJ2:", 7, 3) to 7, // V7 (version info + 3x3 alignment grid)
-            textForVersion("MCGT2:", 11, 5) to 11, // V11 (16-bit byte length + multi-group RS)
-            textForVersion("MCGT2:", 16, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
-            textForVersion("MCGT2:", 20, 11) to 20 // V20
+            textForVersion("MCGT3:", 11, 5) to 11, // V11 (16-bit byte length + multi-group RS)
+            textForVersion("MCGT3:", 16, 7) to 16, // V16 (4x4 alignment grid + multi-group RS)
+            textForVersion("MCGT3:", 20, 11) to 20 // V20
         )
         for ((text, expectedVersion) in samples) {
             val matrix = com.cardgames.core.model.QrCodeEncoder.encode(text)

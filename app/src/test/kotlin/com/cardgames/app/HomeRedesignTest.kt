@@ -185,14 +185,12 @@ class HomeRedesignTest {
     fun beaconCodecAndPublicRoomsJsonParseCleanly() {
         val encoded = LobbyBeaconCodec.encode("Sam", "hanafuda-koi-koi", 2)
         assertTrue(encoded.length <= 60)
-        val parsed = LobbyBeaconCodec.parse(encoded)
+        val parsed = LobbyBeaconCodec.parse(encoded)!!
         assertEquals("Sam", parsed.hostName)
         assertEquals("hanafuda-koi-koi", parsed.presetId)
         assertEquals(2, parsed.maxPlayers)
 
-        val legacy = LobbyBeaconCodec.parse("MCG-Jordan")
-        assertEquals("Jordan", legacy.hostName)
-        assertNull(legacy.presetId)
+        assertNull("Not a table of ours", LobbyBeaconCodec.parse("Jordan's printer"))
 
         assertEquals(
             "https://multiplayer-card-games-signaling.fly.dev/rooms",

@@ -346,7 +346,6 @@ object TableMessageProtobufCodec {
                 writeBool(4, message.isSpectator)
                 writeBool(5, message.signsBallots)
                 writeBool(6, message.isBrowserGuest)
-                writeBool(7, message.followsHandover)
             }
             is TableMessage.SeatMove -> writeMessage(19) {
                 writeString(1, message.matchId)
@@ -1021,10 +1020,8 @@ object TableMessageProtobufCodec {
         var peerId = ""
         var name = ""
         var isSpectator = false
-        // An app from before these fields signs no ballots and is not a browser.
         var signsBallots = false
         var isBrowserGuest = false
-        var followsHandover = false
         while (r.hasMore()) {
             val tag = r.readTag()
             when (tag ushr 3) {
@@ -1034,11 +1031,10 @@ object TableMessageProtobufCodec {
                 4 -> isSpectator = r.readBool()
                 5 -> signsBallots = r.readBool()
                 6 -> isBrowserGuest = r.readBool()
-                7 -> followsHandover = r.readBool()
                 else -> r.skipField(tag and 0x07)
             }
         }
-        return TableMessage.PeerHello(room, peerId, name, isSpectator, signsBallots, isBrowserGuest, followsHandover)
+        return TableMessage.PeerHello(room, peerId, name, isSpectator, signsBallots, isBrowserGuest)
     }
 
     private fun readTableHandover(r: ProtoReader): TableMessage.TableHandover {
@@ -1505,12 +1501,6 @@ object PausedMatchProtobufCodec {
                 writeString(4, m.presetId)
                 writeInt32(5, m.fairPlayMode.ordinal)
                 writeInt32(6, m.dealNumber)
-                for ((peer, score) in m.seatScores) {
-                    writeMessage(7) {
-                        writeString(1, peer)
-                        writeSInt32(2, score, writeDefault = true)
-                    }
-                }
                 writeInt64(8, m.savedAtEpochMs)
                 writeInt32(9, m.playMode.ordinal)
                 for (seat in m.seats) {
@@ -1583,7 +1573,6 @@ object PausedMatchProtobufCodec {
         var presetId = ""
         var fairPlayOrd = 0
         var dealNumber = 0
-        val seatScores = linkedMapOf<String, Int>()
         var savedAt = 0L
         var playModeOrd = 0
         val seats = mutableListOf<Seat>()
@@ -1608,20 +1597,6 @@ object PausedMatchProtobufCodec {
                 4 -> presetId = r.readString()
                 5 -> fairPlayOrd = r.readInt32()
                 6 -> dealNumber = r.readInt32()
-                7 -> {
-                    val entry = r.readSubReader()
-                    var k = ""
-                    var v = 0
-                    while (entry.hasMore()) {
-                        val et = entry.readTag()
-                        when (et ushr 3) {
-                            1 -> k = entry.readString()
-                            2 -> v = entry.readSInt32()
-                            else -> entry.skipField(et and 0x07)
-                        }
-                    }
-                    if (seatScores.size < MAX_PAUSED_SEATS || seatScores.containsKey(k)) seatScores[k] = v
-                }
                 8 -> savedAt = r.readInt64()
                 9 -> playModeOrd = r.readInt32()
                 10 -> {
@@ -1719,7 +1694,6 @@ object PausedMatchProtobufCodec {
             presetId = presetId,
             fairPlayMode = FairPlayMode.entries.getOrElse(fairPlayOrd) { FairPlayMode.PRIVATE_SHUFFLING },
             dealNumber = dealNumber,
-            seatScores = seatScores,
             savedAtEpochMs = savedAt,
             playMode = PlayMode.entries.getOrElse(playModeOrd) { PlayMode.SOLO_AI },
             seats = seats,

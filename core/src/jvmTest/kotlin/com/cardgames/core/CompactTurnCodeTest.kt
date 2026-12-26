@@ -130,9 +130,9 @@ class CompactTurnCodeTest {
             assertEquals("suffix '$suffix'", packet, MessageTurnCodec.decode("$qr$suffix"))
         }
         // A code-like name before the real link doesn't hide the link.
-        assertEquals(packet, MessageTurnCodec.decode("Next: MCGT2Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
+        assertEquals(packet, MessageTurnCodec.decode("Next: MCGT3Q:ABCDEFGH\n${MessageTurnCodec.buildDeepLink(code)}"))
         // Nor does it take the link's place in a QR code made from the share message.
-        val share = "Next: MCGT2:AAAAAAAA\n${MessageTurnCodec.buildDeepLink(code)}"
+        val share = "Next: MCGT3:AAAAAAAA\n${MessageTurnCodec.buildDeepLink(code)}"
         assertEquals(packet, MessageTurnCodec.decode(MessageTurnCodec.qrPayload(share)))
     }
 
@@ -172,38 +172,13 @@ class CompactTurnCodeTest {
     }
 
     @Test
-    fun repliesKeepTheOldFormatSoOlderHubsReadThem() {
+    fun repliesSurviveACodeAndAQrCode() {
         val reply = MessageTurnCodec.createReplyPacket("mcg-1a2b3c4d", "hearts", 1, 12, 1, listOf("PLAY:1:3"), guest, 4)
         val code = MessageTurnCodec.encode(reply)
-        assertTrue(code.startsWith("MCGT2:"))
-        assertEquals(0x5C.toByte(), MessageTurnCodec.encodeCompressedBytes(reply)[0])
+        assertTrue(code.startsWith("MCGT3:"))
+        assertEquals(reply, MessageTurnCodec.decode(code))
         val qr = MessageTurnCodec.qrPayload(MessageTurnCodec.buildDeepLink(code))
-        assertTrue(qr.startsWith("MCGT2Q:"))
+        assertTrue(qr.startsWith("MCGT3Q:"))
         assertEquals(reply, MessageTurnCodec.decode("$qr and thanks"))
-    }
-
-    @Test
-    fun turnsFromOlderHubsStillOpen() {
-        // A Seat View made before message numbers, with the Hub's English sentences in it.
-        val view = com.cardgames.core.platform.Base64Url.decode(OLD_VIEW)
-        val message = com.cardgames.core.protocol.TableMessage.SeatView("mcg-1a2b3c4d", 1, 1, 6, view)
-        val packet = MessageTurnCodec.createViewPacket(message, "gin-rummy", host, 3, "Your turn")
-        val code = MessageTurnCodec.codeOf(MessageTurnCodec.encodeOldCompressedBytes(packet))
-        assertTrue(code.startsWith("MCGT2:"))
-        val opened = MessageTurnCodec.decode(code)
-        assertEquals(packet, opened)
-        assertTrue(opened.verifySignature())
-        val table = SeatViews.guestTable(null, opened.seatView()!!, PlayMode.SMS_MMS_RCS)
-        val shown = table.snapshot(localeTag = "es")
-        // It says what the Hub wrote, in the Hub's language.
-        assertEquals("Deal #1 • Guest to play · Left in your hand: 42", shown.statusBanner)
-        assertEquals("Host discards J♦", shown.recentLog.last())
-        assertEquals(listOf("Draw from the stock", "Take J♦"), shown.actionButtons.map { it.label })
-        assertEquals(10, shown.handCards.size)
-    }
-
-    private companion object {
-        const val OLD_VIEW =
-            "GglmcmVuY2gtNTIiISQjAAMCACopABAPACsqADAvABwbACMiABIRABoZAAYFABLtBQoMbWNnLTFhMmIzYzRkEAEaCWdpbi1ydW1teSLLAmlkPXByZXNldC1naW4tcnVtbXkKZmFtaWx5SWQ9cnVtbXktbWVsZGluZwpwcmVzZXRJZD1naW4tcnVtbXkKZGlzcGxheU5hbWU9R2luIFJ1bW15CmRlY2tTeXN0ZW1JZD1mcmVuY2gtNTIKZGVja0NvcGllc092ZXJyaWRlPQptYXRjaE1vZGU9U1RSVUNUVVJFRApydWxlTG9ja0VuYWJsZWQ9dHJ1ZQp0aW1lckVuYWJsZWQ9ZmFsc2UKdGltZXJTZWNvbmRzPTMwCnRpbWVyRXNjYWxhdGlvbj0Kc3RhcnRpbmdQbGF5Q2hpcHM9MApoci5iaWdHaW49dHJ1ZQpoci5naW5Cb251cz0yNQpoci5rbm9ja1RocmVzaG9sZD0xMApoci5tYXRjaFRhcmdldD0xMDAKaHIudW5kZXJjdXRCb251cz0yNQooATAAOhIKEBIGc2VhdC0wGgRIb3N0KAU6FQoTCAESBnNlYXQtMRoFR3Vlc3QoBUACSAJaMkRlYWwgIzEg4oCiIEd1ZXN0IHRvIHBsYXkgwrcgTGVmdCBpbiB5b3VyIGhhbmQ6IDQyYgEAagoBAgMEBQYHCAkKggEeCgVTVE9DSxITRHJhdyBmcm9tIHRoZSBzdG9jaxgBggERCgRUQUtFEglUYWtlIErimaaKAQQIABAAigEECAIQAJoBKEhvc3QgdHVybiB0aW1lciBleHBpcmVkIOKAlCBhdXRvLXBsYXlpbmeaARlIb3N0IGRyYXdzIGZyb20gdGhlIHN0b2NrmgEoSG9zdCB0dXJuIHRpbWVyIGV4cGlyZWQg4oCUIGF1dG8tcGxheWluZ5oBEkhvc3QgZGlzY2FyZHMgSuKZpqABA6gBALIBBFBsYXm6AQp1c2VCdXR0b25z0gESCAASBEhvc3QiCDEwIGNhcmRzsALIAegCAYIDBAgAEBSCAwQIAhAU"
     }
 }

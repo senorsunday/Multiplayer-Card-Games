@@ -59,7 +59,6 @@ class Pr1aAppWireAndPersistenceFixesTest {
                 presetId = "spades",
                 fairPlayMode = FairPlayMode.HOST_DEALT,
                 dealNumber = 1,
-                seatScores = emptyMap(),
                 savedAtEpochMs = 1_000L
             )
             try {

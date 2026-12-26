@@ -18,59 +18,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.cardgames.app.BrowseFilterState
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
-import com.cardgames.core.catalog.FamilyRegistry
 import com.cardgames.core.catalog.GameTimeEstimator
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.model.HouseRuleFormatter
-import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Ruleset
-
-/**
- * Backwards-compatible catalog entry point delegating to [BrowseCatalogScreen].
- * Main app navigation now uses [HomeShellScreen] (Play, Browse, Learn, Profile).
- */
-@Composable
-fun CatalogHomeScreen(
-    registry: FamilyRegistry,
-    favoritePresetIds: Set<String>,
-    savedRulesets: List<Ruleset>,
-    currentLobbySeatCount: Int?,
-    pausedMatchCount: Int = 0,
-    pausedMatches: List<com.cardgames.core.storage.PausedMatchSnapshot> = emptyList(),
-    recentPresetIds: List<String> = emptyList(),
-    customGameNames: Map<String, String> = emptyMap(),
-    onResumePausedMatch: (com.cardgames.core.storage.PausedMatchSnapshot) -> Unit = {},
-    onDeletePausedMatch: (String) -> Unit = {},
-    onToggleFavorite: (String) -> Unit,
-    onSelectPreset: (PresetMetadata, Ruleset) -> Unit,
-    onOpenTutorial: (PresetMetadata, Ruleset) -> Unit = { _, _ -> },
-    onOpenGlossary: () -> Unit = {},
-    onOpenJoinLobby: () -> Unit,
-    onOpenLanguagePicker: () -> Unit = {},
-    onOpenProfileAndSettings: () -> Unit = {}
-) {
-    var filterState by remember { mutableStateOf(BrowseFilterState()) }
-    BrowseCatalogScreen(
-        registry = registry,
-        filterState = filterState,
-        favoritePresetIds = favoritePresetIds,
-        savedRulesets = savedRulesets,
-        recentPresetIds = recentPresetIds,
-        customGameNames = customGameNames,
-        currentLobbySeatCount = currentLobbySeatCount,
-        preferredSkin = RegionalSuitSkin.FRENCH_CLASSIC,
-        showPermanentFilterPane = false,
-        onUpdateFilter = { transform -> filterState = transform(filterState) },
-        onClearFilters = { filterState = filterState.cleared() },
-        onToggleFavorite = onToggleFavorite,
-        onSelectPreset = onSelectPreset
-    )
-}
 
 /**
  * Preset House-Rule Editor & Custom Ruleset Builder with portable share-code display.

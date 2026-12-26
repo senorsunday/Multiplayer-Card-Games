@@ -81,14 +81,14 @@ class QrAndTurnCompressionTest {
 
     @Test
     fun alphanumericModeIsDenserThanByteMode() {
-        val alnum = "MCGT2Q:" + Base45.encode(ByteArray(600) { (it * 31).toByte() })
+        val alnum = "MCGT3Q:" + Base45.encode(ByteArray(600) { (it * 31).toByte() })
         val asBytes = alnum.lowercase()
         assertTrue(QrCodeEncoder.encode(alnum).version < QrCodeEncoder.encode(asBytes).version)
     }
 
     @Test
     fun cameraDecoderCorrectsPerspectiveOnDenseCodes() {
-        val text = "MCGT2Q:" + Base45.encode(ByteArray(300) { (it * 37 + 11).toByte() })
+        val text = "MCGT3Q:" + Base45.encode(ByteArray(300) { (it * 37 + 11).toByte() })
         val m = QrCodeEncoder.encode(text)
         assertTrue(m.version >= 10)
         // A phone held below and to one side: the far edge of the code is about a fifth narrower.

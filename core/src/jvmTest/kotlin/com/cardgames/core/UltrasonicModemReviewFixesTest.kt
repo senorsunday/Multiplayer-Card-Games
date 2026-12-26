@@ -36,10 +36,7 @@ class UltrasonicModemReviewFixesTest {
     }
 
     @Test
-    fun ultrasonicNamingPreservesWireOrdinalsLegacySavesAndLocalization() {
-        // Legacy persisted JSON paused matches saved under "UHF_RADIO" must still load cleanly.
-        assertEquals(PlayMode.ULTRASONIC_AUDIO, PlayMode.fromSerializedName("UHF_RADIO"))
-        assertEquals(PlayMode.ULTRASONIC_AUDIO, PlayMode.fromSerializedName("ULTRASONIC_AUDIO"))
+    fun ultrasonicNamingPreservesWireOrdinalsAndLocalization() {
         assertEquals(9, PlayMode.ULTRASONIC_AUDIO.ordinal)
         assertEquals(6, JoinInviteCodec.JoinChannel.ULTRASONIC_AUDIO.ordinal)
         assertEquals(0, UltrasonicAcousticModem.AcousticBand.NEAR_ULTRASONIC.ordinal)

@@ -123,7 +123,7 @@ class RemoteRelayTransportTest {
     }
 
     @Test
-    fun networkSettingsDerivesIceServersUrlAndTransportHandlesLegacyTokenError() {
+    fun networkSettingsDerivesIceServersUrlAndTransportRejectsUnknownTokens() {
         val settings = NetworkSettings(signalingServerUrl = "wss://relay.example.org/ws")
         assertEquals("https://relay.example.org/ice-servers", settings.iceServersEndpointUrl())
 
@@ -131,8 +131,8 @@ class RemoteRelayTransportTest {
         try {
             assertEquals("https://relay.example.org/ice-servers", transport.iceServersEndpointUrl())
             assertTrue(transport.connectedPeerIds().isEmpty())
-            assertThrows(IllegalStateException::class.java) {
-                transport.acceptZeroServerOfferAndCreateAnswerToken("MCG-SDP1:legacy") { _, _ -> }
+            assertThrows(IllegalArgumentException::class.java) {
+                transport.acceptZeroServerOfferAndCreateAnswerToken("not-an-invite") { _, _ -> }
             }
         } finally {
             transport.closeAll()

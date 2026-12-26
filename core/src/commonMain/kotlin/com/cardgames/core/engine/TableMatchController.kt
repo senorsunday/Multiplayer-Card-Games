@@ -227,7 +227,7 @@ class TableMatchController(
 ) {
     val fairPlayMode: FairPlayMode = FairPlayResolver.resolve(preset.playTempo, seats.size)
 
-    /** Active UI locale code (defaults to English for backwards compatibility with core tests). */
+    /** Active UI locale code (English until the app sets it). */
     var localeTag: String = "en"
 
     var dealNumber: Int = 0
@@ -441,8 +441,6 @@ class TableMatchController(
     private var dealStartCompendiumState: CompendiumMatchState? = null
     private var pendingCompendiumDeck: List<Card> = emptyList()
     private var isExecutingAutomatedTurn: Boolean = false
-    private var suppressCribbageCountOutDuringRestore: Boolean = false
-    private var replayedTotalsBeforeClamping: Map<Int, Int> = emptyMap()
     private val spadesBagsByTeam: MutableMap<Int, Int> = mutableMapOf(0 to 0, 1 to 0)
     private var dealStartSpadesBags: Map<Int, Int> = spadesBagsByTeam.toMap()
     private var dealStartScores: Map<Int, Int> = emptyMap()
@@ -1178,7 +1176,7 @@ class TableMatchController(
                     when {
                         engine == TableEngine.CRIBBAGE -> {
                             // Individual Cribbage ends the moment a seat counts out; partnership totals are checked after the deal.
-                            val countOut = !isPartnershipTable() && !suppressCribbageCountOutDuringRestore
+                            val countOut = !isPartnershipTable()
                             cribbageState = CribbageSubEngine.createDeal(
                                 ruleset, n, shuffled, dealerSeat = dealerSeat,
                                 matchScoresBefore = if (countOut) cumulativeScores.toMap() else emptyMap(),
@@ -3693,7 +3691,6 @@ class TableMatchController(
         presetId = ruleset.presetId,
         fairPlayMode = fairPlayMode,
         dealNumber = dealNumber,
-        seatScores = seats.associate { it.peerId to (cumulativeScores[it.seatIndex] ?: 0) },
         savedAtEpochMs = nowMs,
         playMode = playMode,
         seats = seats.map { seat ->
@@ -4645,60 +4642,6 @@ class TableMatchController(
      * Applies a serialized action (`PLAY:<seat>:<id1,id2>` or `ACT:<seat>:<actionId>`) from
      * either a paused snapshot replay or a live P2P [TableMessage.SeatMove] (Issues #13, #15).
      */
-    /** Totals a restore loaded before replaying the current deal's actions. */
-    private var restoredTotalsBeforeReplay: Map<Int, Int> = emptyMap()
-
-    /**
-     * A snapshot taken after the current deal was scored already includes that deal's deltas, so
-     * replaying the deal scores it a second time (and can raise a false match victory). Returns the
-     * pre-deal totals to restore from in that case, or null when the replay did not score the deal.
-     */
-    private fun preDealScoresIfReplayRescored(restoredTotals: Map<Int, Int>): Map<Int, Int>? {
-        if (!dealScored) return null
-        val entry = dealScoreLedger.lastOrNull { it.dealNumber == dealNumber } ?: return null
-        return restoredTotals.mapValues { (seat, total) -> total - (entry.deltasBySeat[seat] ?: 0) }
-    }
-
-    /**
-     * Candidate pre-deal Cribbage totals derived from a count-out-suppressed probe replay of the
-     * current deal, covering full Show, partial Show cutoffs in official show order, and peg-out.
-     */
-    private fun cribbagePreDealCandidates(savedTotals: Map<Int, Int>): List<Map<Int, Int>> {
-        val st = cribbageState ?: return emptyList()
-        val candidates = mutableListOf<Map<Int, Int>>()
-        fun addSubtracting(deltas: Map<Int, Int>) {
-            val pre = savedTotals.mapValues { (seat, total) -> total - (deltas[seat] ?: 0) }
-            if (pre !in candidates) candidates += pre
-        }
-        if (dealScored) {
-            preDealScoresIfReplayRescored(savedTotals)?.let { candidates += it }
-            val starter = st.starter
-            if (starter != null) {
-                val running = st.pegScores.toMutableMap()
-                for (offset in 1..st.seatCount) {
-                    val s = (st.dealerSeat + offset) % st.seatCount
-                    val h4 = st.originalFourCardHands[s] ?: continue
-                    val pts = if (h4.size == 4) LayoutAddingEngine.scoreCribbageHand(h4, starter, isCrib = false) else 0
-                    running[s] = (running[s] ?: 0) + pts
-                    addSubtracting(running)
-                }
-                if (st.crib.size == 4) {
-                    running[st.dealerSeat] = (running[st.dealerSeat] ?: 0) +
-                        LayoutAddingEngine.scoreCribbageHand(st.crib, starter, isCrib = true)
-                    addSubtracting(running)
-                }
-            }
-            addSubtracting(st.pegScores)
-            val lastCardSeat = st.lastCardPointSeat
-            if (lastCardSeat != null && (st.pegScores[lastCardSeat] ?: 0) > 0) {
-                addSubtracting(st.pegScores + (lastCardSeat to (st.pegScores.getValue(lastCardSeat) - 1)))
-            }
-        } else {
-            addSubtracting(st.pegScores)
-        }
-        return candidates
-    }
-
     fun applySerializedAction(encoded: String, recordInHistory: Boolean = true): Boolean {
         // A Guest's table doesn't run moves; the Hub's next Seat View shows them.
         if (mirror != null) return false
@@ -4908,118 +4851,43 @@ class TableMatchController(
         fun fromPausedSnapshot(
             snapshot: PausedMatchSnapshot,
             preset: PresetMetadata,
-            ruleset: Ruleset,
-            fallbackSeats: List<Seat> = emptyList()
+            ruleset: Ruleset
         ): TableMatchController {
-            if (snapshot.dealStartScoresBySeat.isNotEmpty()) {
-                return buildFromPausedSnapshot(
-                    snapshot, preset, ruleset, fallbackSeats,
-                    preDealScores = snapshot.dealStartScoresBySeat,
-                    suppressCribbageCountOut = false
-                )
-            }
-            val needsCribbageProbe = TableEngineRouting.engineFor(preset, ruleset) == TableEngine.CRIBBAGE &&
-                snapshot.dealActionHistory.isNotEmpty()
-            val restored = buildFromPausedSnapshot(
-                snapshot, preset, ruleset, fallbackSeats,
-                preDealScores = null,
-                suppressCribbageCountOut = needsCribbageProbe
-            )
-            if (needsCribbageProbe) {
-                val savedTotals = restored.restoredTotalsBeforeReplay
-                val target = LayoutAddingEngine.cribbageTargetScore(ruleset)
-                if (!restored.isPartnershipTable() && savedTotals.values.any { it >= target }) {
-                    val matchesByDelta = LinkedHashMap<Map<Int, Int>, TableMatchController>()
-                    for (candidate in restored.cribbagePreDealCandidates(savedTotals)) {
-                        val attempt = runCatching {
-                            buildFromPausedSnapshot(
-                                snapshot, preset, ruleset, fallbackSeats,
-                                preDealScores = candidate,
-                                suppressCribbageCountOut = false
-                            )
-                        }.getOrNull() ?: continue
-                        if (attempt.dealScored && attempt.replayedTotalsBeforeClamping == savedTotals) {
-                            val deltas = attempt.dealScoreLedger.lastOrNull { it.dealNumber == attempt.dealNumber }?.deltasBySeat
-                                ?: candidate.mapValues { (s, pre) -> (savedTotals[s] ?: 0) - pre }
-                            if (deltas !in matchesByDelta) matchesByDelta[deltas] = attempt
-                        }
-                    }
-                    require(matchesByDelta.size == 1) {
-                        if (matchesByDelta.size > 1) {
-                            "Ambiguous legacy Cribbage snapshot: multiple pre-deal scores match saved totals."
-                        } else {
-                            "Could not reconstruct exact pre-deal scores for legacy Cribbage snapshot."
-                        }
-                    }
-                    return matchesByDelta.values.single()
-                }
-                val preDeal = restored.preDealScoresIfReplayRescored(savedTotals)
-                return buildFromPausedSnapshot(
-                    snapshot, preset, ruleset, fallbackSeats,
-                    preDealScores = preDeal,
-                    suppressCribbageCountOut = false
-                )
-            }
-            val preDeal = restored.preDealScoresIfReplayRescored(restored.restoredTotalsBeforeReplay) ?: return restored
-            return buildFromPausedSnapshot(snapshot, preset, ruleset, fallbackSeats, preDealScores = preDeal)
-        }
-
-        private fun buildFromPausedSnapshot(
-            snapshot: PausedMatchSnapshot,
-            preset: PresetMetadata,
-            ruleset: Ruleset,
-            fallbackSeats: List<Seat>,
-            preDealScores: Map<Int, Int>?,
-            suppressCribbageCountOut: Boolean = false
-        ): TableMatchController {
-            val restoredSeats = snapshot.seats.ifEmpty { fallbackSeats }.ifEmpty {
-                val n = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
-                (0 until n).map { idx -> Seat(idx, "seat-$idx", "Player ${idx + 1}", isAi = idx > 0) }
-            }
             val controller = TableMatchController(
                 matchId = snapshot.matchId,
                 preset = preset,
                 ruleset = ruleset,
                 playMode = snapshot.playMode,
-                seats = restoredSeats,
+                seats = snapshot.seats,
                 rng = Random(snapshot.dealSeed),
                 autoStartFirstDeal = false
             )
             // Restore scores and persistent chip stacks BEFORE replaying current deal's events
             if (controller.usesPersistentChips() && snapshot.seats.any { it.playChips > 0L }) {
-                for (seat in restoredSeats) {
+                for (seat in snapshot.seats) {
                     controller.seatChipStacks[seat.seatIndex] = seat.playChips
                 }
             }
-            for (seat in restoredSeats) {
-                val score = preDealScores?.get(seat.seatIndex)
+            for (seat in snapshot.seats) {
+                val score = snapshot.dealStartScoresBySeat[seat.seatIndex]
                     ?: snapshot.cumulativeScoresBySeat[seat.seatIndex]
-                    ?: snapshot.seatScores[seat.peerId]
                     ?: 0
                 controller.cumulativeScores[seat.seatIndex] = score
             }
-            controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
             controller.turnSequenceHighWaterMark = snapshot.turnSequenceHighWaterMark.coerceAtLeast(0)
             for ((team, bags) in snapshot.spadesBagsByTeam) controller.spadesBagsByTeam[team] = bags
-            controller.restoreLoans(snapshot.loans, restoredSeats.indices)
+            controller.restoreLoans(snapshot.loans, snapshot.seats.indices)
             controller.gameCarry = snapshot.gameCarry
             snapshot.compendiumState?.let { savedComp ->
-                controller.compendiumState = restoreCompendiumState(savedComp, ruleset, restoredSeats, controller.cumulativeScores)
+                controller.compendiumState = restoreCompendiumState(savedComp, ruleset, snapshot.seats, controller.cumulativeScores)
             }
-            val seed = if (snapshot.dealSeed != 0L) snapshot.dealSeed else snapshot.savedAtEpochMs
-            controller.suppressCribbageCountOutDuringRestore = suppressCribbageCountOut
-            try {
-                controller.startNewDeal(explicitSeed = seed, explicitDealNumber = snapshot.dealNumber.coerceAtLeast(1))
-            } finally {
-                controller.suppressCribbageCountOutDuringRestore = false
-            }
+            controller.startNewDeal(explicitSeed = snapshot.dealSeed, explicitDealNumber = snapshot.dealNumber.coerceAtLeast(1))
             for ((idx, entry) in snapshot.dealActionHistory.withIndex()) {
                 require(controller.applySerializedAction(entry, recordInHistory = false)) {
                     "Unsupported or illegal saved action at index $idx: $entry"
                 }
                 controller.dealActionHistory += entry
             }
-            controller.replayedTotalsBeforeClamping = controller.cumulativeScores.toMap()
             // Ensure restored cumulative scores match snapshot exactly even if deal was already scored before pausing
             if (snapshot.cumulativeScoresBySeat.isNotEmpty()) {
                 for ((k, v) in snapshot.cumulativeScoresBySeat) controller.cumulativeScores[k] = v
@@ -5107,75 +4975,6 @@ class TableMatchController(
         ): TableMatchController {
             val ruleset = runCatching { RulesetCodec.fromShareCode(resync.rulesetCode) }
                 .getOrElse { preset.defaultRuleset }
-            if (resync.dealStartScoresBySeat.isNotEmpty()) {
-                return buildFromResyncState(
-                    resync, preset, playMode,
-                    preDealScores = resync.dealStartScoresBySeat,
-                    suppressCribbageCountOut = false
-                )
-            }
-            val ledgerEntry = resync.dealScoreLedger.lastOrNull { it.dealNumber == resync.dealNumber }
-            if (ledgerEntry != null && resync.cumulativeScores.isNotEmpty()) {
-                val knownPreDeal = resync.cumulativeScores.mapValues { (seat, total) ->
-                    total - (ledgerEntry.deltasBySeat[seat] ?: 0)
-                }
-                return buildFromResyncState(resync, preset, playMode, preDealScores = knownPreDeal, suppressCribbageCountOut = false)
-            }
-            val needsCribbageProbe = TableEngineRouting.engineFor(preset, ruleset) == TableEngine.CRIBBAGE &&
-                resync.actionHistory.isNotEmpty()
-            val restored = buildFromResyncState(
-                resync, preset, playMode,
-                preDealScores = null,
-                suppressCribbageCountOut = needsCribbageProbe
-            )
-            if (needsCribbageProbe) {
-                val savedTotals = restored.restoredTotalsBeforeReplay
-                val target = LayoutAddingEngine.cribbageTargetScore(ruleset)
-                if (!restored.isPartnershipTable() && savedTotals.values.any { it >= target }) {
-                    val matchesByDelta = LinkedHashMap<Map<Int, Int>, TableMatchController>()
-                    for (candidate in restored.cribbagePreDealCandidates(savedTotals)) {
-                        val attempt = runCatching {
-                            buildFromResyncState(
-                                resync, preset, playMode,
-                                preDealScores = candidate,
-                                suppressCribbageCountOut = false
-                            )
-                        }.getOrNull() ?: continue
-                        if (attempt.dealScored && attempt.replayedTotalsBeforeClamping == savedTotals) {
-                            val deltas = attempt.dealScoreLedger.lastOrNull { it.dealNumber == attempt.dealNumber }?.deltasBySeat
-                                ?: candidate.mapValues { (s, pre) -> (savedTotals[s] ?: 0) - pre }
-                            if (deltas !in matchesByDelta) matchesByDelta[deltas] = attempt
-                        }
-                    }
-                    require(matchesByDelta.size == 1) {
-                        if (matchesByDelta.size > 1) {
-                            "Ambiguous legacy Cribbage resync: multiple pre-deal scores match saved totals."
-                        } else {
-                            "Could not reconstruct exact pre-deal scores for legacy Cribbage resync."
-                        }
-                    }
-                    return matchesByDelta.values.single()
-                }
-                val preDeal = restored.preDealScoresIfReplayRescored(savedTotals)
-                return buildFromResyncState(
-                    resync, preset, playMode,
-                    preDealScores = preDeal,
-                    suppressCribbageCountOut = false
-                )
-            }
-            val preDeal = restored.preDealScoresIfReplayRescored(restored.restoredTotalsBeforeReplay) ?: return restored
-            return buildFromResyncState(resync, preset, playMode, preDealScores = preDeal)
-        }
-
-        private fun buildFromResyncState(
-            resync: TableMessage.ResyncState,
-            preset: PresetMetadata,
-            playMode: PlayMode,
-            preDealScores: Map<Int, Int>?,
-            suppressCribbageCountOut: Boolean = false
-        ): TableMatchController {
-            val ruleset = runCatching { RulesetCodec.fromShareCode(resync.rulesetCode) }
-                .getOrElse { preset.defaultRuleset }
             val restoredSeats = resync.seats.take(32).ifEmpty {
                 val n = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
                 (0 until n).map { idx -> Seat(idx, "seat-$idx", "Player ${idx + 1}", isAi = idx > 0) }
@@ -5196,10 +4995,9 @@ class TableMatchController(
             }
             for ((k, v) in resync.cumulativeScores) {
                 if (k in restoredSeats.indices) {
-                    controller.cumulativeScores[k] = preDealScores?.get(k) ?: v
+                    controller.cumulativeScores[k] = resync.dealStartScoresBySeat[k] ?: v
                 }
             }
-            controller.restoredTotalsBeforeReplay = controller.cumulativeScores.toMap()
             controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
             for (entry in resync.dealScoreLedger) {
                 if (controller.dealScoreLedger.none { it.dealNumber == entry.dealNumber }) {
@@ -5216,12 +5014,7 @@ class TableMatchController(
             resync.compendiumState?.let { savedComp ->
                 controller.compendiumState = restoreCompendiumState(savedComp, ruleset, restoredSeats, controller.cumulativeScores)
             }
-            controller.suppressCribbageCountOutDuringRestore = suppressCribbageCountOut
-            try {
-                controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
-            } finally {
-                controller.suppressCribbageCountOutDuringRestore = false
-            }
+            controller.startNewDeal(explicitSeed = resync.dealSeed, explicitDealNumber = resync.dealNumber.coerceIn(1, 100_000))
             // Replay the whole accepted history (the decoder already caps it at MAX_PROTO_ACTIONS).
             for ((idx, entry) in resync.actionHistory.take(com.cardgames.core.protocol.TableMessageProtobufCodec.MAX_PROTO_ACTIONS).withIndex()) {
                 require(controller.applySerializedAction(entry, recordInHistory = false)) {
@@ -5229,7 +5022,6 @@ class TableMatchController(
                 }
                 controller.dealActionHistory += entry
             }
-            controller.replayedTotalsBeforeClamping = controller.cumulativeScores.toMap()
             if (resync.cumulativeScores.isNotEmpty()) {
                 for ((k, v) in resync.cumulativeScores) {
                     if (k in restoredSeats.indices) controller.cumulativeScores[k] = v

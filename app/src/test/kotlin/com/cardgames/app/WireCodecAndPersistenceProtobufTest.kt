@@ -17,7 +17,7 @@ import java.nio.file.Files
 class WireCodecAndPersistenceProtobufTest {
 
     @Test
-    fun wireCodecEncodesSmallerProtobufAndDecodesBothProtobufAndLegacyJson() {
+    fun wireCodecRoundTripsMessages() {
         val messages = listOf(
             TableMessage.LobbySync(
                 matchId = "m-pb-1",
@@ -34,26 +34,11 @@ class WireCodecAndPersistenceProtobufTest {
             TableMessage.SeatMove("m-pb-1", 42, 3, "PLAY:3:17")
         )
 
-        var totalPbBytes = 0
-        var totalJsonBytes = 0
-        for (msg in messages) {
-            val pb = WireCodec.encode(msg)
-            val json = WireCodec.encodeLegacyJson(msg)
-            totalPbBytes += pb.size
-            totalJsonBytes += json.size
-
-            assertEquals(msg, WireCodec.decode(pb))
-            assertEquals(msg, WireCodec.decode(json))
-            assertTrue(
-                "Expected Protobuf (${pb.size}B) to be smaller than JSON (${json.size}B) for ${msg::class.simpleName}",
-                pb.size < json.size
-            )
-        }
-        assertTrue("Expected significant total wire size savings ($totalPbBytes vs $totalJsonBytes)", totalPbBytes < totalJsonBytes)
+        for (msg in messages) assertEquals(msg, WireCodec.decode(WireCodec.encode(msg)))
     }
 
     @Test
-    fun localPersistenceSavesPausedMatchesAsProtobufAndReadsLegacyJsonFallback() {
+    fun localPersistenceSavesPausedMatchesAsProtobuf() {
         val tmpDir = Files.createTempDirectory("mcg_pb_store_test").toFile()
         try {
             val repo = LocalPersistenceRepository(tmpDir)
@@ -64,7 +49,6 @@ class WireCodecAndPersistenceProtobufTest {
                 presetId = "hearts",
                 fairPlayMode = FairPlayMode.PRIVATE_SHUFFLING,
                 dealNumber = 2,
-                seatScores = mapOf("p0" to 13, "p1" to 0),
                 savedAtEpochMs = 1750000012345L,
                 playMode = PlayMode.LAN_TCP_P2P,
                 seats = listOf(Seat(0, "p0", "Host"), Seat(1, "p1", "Guest")),
@@ -78,18 +62,6 @@ class WireCodecAndPersistenceProtobufTest {
             val pbFile = File(tmpDir, "paused_matches.pb")
             assertTrue("Expected paused_matches.pb binary file to be written", pbFile.exists())
             assertEquals(listOf(snap), repo.loadPausedMatches())
-
-            // Verify legacy JSON fallback when only paused_matches.json is present
-            pbFile.delete()
-            val legacyJson = """
-                [{"matchId":"legacy-1","rulesetCode":"MCG1:spades","familyId":"trick-taking","presetId":"spades",
-                "fairPlayMode":"PRIVATE_SHUFFLING","dealNumber":3,"seatScores":{"p0":50},"savedAtEpochMs":1700000000000}]
-            """.trimIndent()
-            File(tmpDir, "paused_matches.json").writeText(legacyJson, Charsets.UTF_8)
-            val migrated = repo.loadPausedMatches()
-            assertEquals(1, migrated.size)
-            assertEquals("legacy-1", migrated.first().matchId)
-            assertEquals(3, migrated.first().dealNumber)
 
             // Verify custom game names persistence (Issue #34)
             repo.saveCustomGameNames(mapOf("color-shift" to "Color Shift House", "oh-hell" to "Oh Pshaw"))

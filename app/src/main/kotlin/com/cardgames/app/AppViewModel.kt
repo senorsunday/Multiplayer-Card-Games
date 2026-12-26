@@ -570,7 +570,7 @@ class AndroidLiveTransportFactory(
                     val matched = AtomicBoolean(false)
                     lan.startDiscovery(
                         onLobbyFound = { lobby ->
-                            val parsed = LobbyBeaconCodec.parse(lobby.serviceName)
+                            val parsed = LobbyBeaconCodec.parse(lobby.serviceName) ?: return@startDiscovery
                             if (!parsed.roomCode.equals(targetCode, ignoreCase = true)) {
                                 return@startDiscovery
                             }
@@ -612,7 +612,7 @@ class AndroidLiveTransportFactory(
                     val matched = AtomicBoolean(false)
                     nearby.startDiscovery(
                         onEndpointFound = { endpointId, name ->
-                            val parsed = LobbyBeaconCodec.parse(name)
+                            val parsed = LobbyBeaconCodec.parse(name) ?: return@startDiscovery
                             if (!parsed.roomCode.equals(targetCode, ignoreCase = true)) {
                                 return@startDiscovery
                             }
@@ -1624,12 +1624,6 @@ class AppViewModel(
         val preset = registry.getPreset(paused.presetId) ?: return
         val rs = runCatching { RulesetCodec.fromShareCode(paused.rulesetCode) }.getOrDefault(preset.defaultRuleset)
         val profile = _uiState.value.profile
-        val seatCount = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
-        val botNames = BotIdentityCatalog.generateBotNames((seatCount - 1).coerceAtLeast(0))
-        val fallbackSeats = (0 until seatCount).map { idx ->
-            if (idx == 0) Seat(0, profile.publicKeyHex, BotIdentityCatalog.sanitizeHumanName(profile.displayName, "Player"))
-            else Seat(idx, "ai-$idx", botNames[idx - 1], isAi = true, aiDifficultyTier = 6, aiRunnerPeerId = profile.publicKeyHex)
-        }
         val effectivePaused = if (paused.seats.isNotEmpty() && paused.seats.none { !it.isAi && it.peerId == profile.publicKeyHex }) {
             val humans = paused.seats.filter { !it.isAi }
             val rebindTarget = if (humans.size == 1) humans.first() else null
@@ -1651,7 +1645,7 @@ class AppViewModel(
             paused
         }
         val controller = runCatching {
-            TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs, fallbackSeats)
+            TableMatchController.fromPausedSnapshot(effectivePaused, preset, rs)
         }.getOrElse {
             _uiState.update { st ->
                 st.copy(pausedMatchRestoreError = "Could not restore saved match: its move history isn't supported by this version.")

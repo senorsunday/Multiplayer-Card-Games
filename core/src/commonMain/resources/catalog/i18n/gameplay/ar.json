@@ -3196,7 +3196,6 @@
     "expectedAReplyAnswer": "هذا ليس رمز رد. المطلوب رمز الرد على الدعوة",
     "noPendingInviteFound": "لا توجد دعوة معلّقة؛ أنشئ رمز دعوة أولًا",
     "inviteTokenExceedsMax": "رمز الدعوة أكبر من الحجم المسموح به",
-    "legacyWebrtcMcgSdp1": "لم يعد رمز WebRTC القديم MCG-SDP1 مدعومًا؛ يجب تحديث التطبيق على كلا الجهازين.",
     "unrecognizedInviteTokenFormat": "صيغة رمز الدعوة غير معروفة",
     "invalidInvitePeerid": "معرّف الجهاز (peerId) في الدعوة غير صالح",
     "invalidInviteTokenType": "نوع رمز الدعوة غير صالح",
