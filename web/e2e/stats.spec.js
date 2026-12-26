@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { find, expectToSee, press, openHome, openLobby, startTable } = require('./game');
+const { click, find, expectToSee, press, openHome, openLobby, startTable } = require('./game');
 
 const TITLE = 'Local Competitive Stats';
 
@@ -21,7 +21,9 @@ async function playDeal(page, number) {
     for (const move of ['Bet 10', 'Stand', 'No insurance']) {
       if ((await find(page, move)).length) {
         await showButtons(page);
-        await press(page, move);
+        // It may have gone meanwhile, if the last click was slow to show.
+        const button = (await find(page, move)).pop();
+        if (button) await click(page, button);
         break;
       }
     }
