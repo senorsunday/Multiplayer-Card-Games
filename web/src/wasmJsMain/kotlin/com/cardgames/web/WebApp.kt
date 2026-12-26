@@ -227,6 +227,7 @@ class WebAppState {
         if (screen is WebScreen.Table) {
             leftRoom = null
             (screen.session as? HubSession)?.savedMatches = SavedMatches
+            screen.session.records = PlayRecords
         }
         // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
         // opened from it already took the link.
@@ -246,6 +247,7 @@ class WebAppState {
     }
 
     private fun closeTable(session: TableSession) {
+        session.recordLeaving()
         session.close()
         history.forget { it.table === session }
         pausedMatches = SavedMatches.all()

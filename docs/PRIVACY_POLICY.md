@@ -18,6 +18,9 @@ All app data is stored locally in your Android device's private application stor
 
 We do not have access to this data. You can rotate your local Ed25519 identity key or erase all local data at any time in **Profile & Settings → Privacy, Security & Discovery**, or by clearing app storage / uninstalling the app in Android Settings.
 
+### In the Browser and Desktop Versions
+The website and the Windows, Mac and Linux apps keep the same kinds of data in the browser's or app's own storage for the site, on that device only: your Player Profile and its key, favorite and recent games, games you built, unfinished Matches, win/loss statistics, Deal replays, and settings. None of it is sent to us. **Settings → Clear statistics and replays** erases those records; clearing the site's data in your browser erases everything.
+
 ### Optional Android Auto Backup
 The app permits standard Android OS Auto Backup (`android:allowBackup="true"`) for non-secret gameplay files (`mcg_store/`) so your display name, saved rulesets, stats, and paused matches can persist across reinstalls if you have Android Backup enabled in system settings. Device-bound secrets (`mcg_secrets/`, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are **explicitly excluded** from cloud backup and device-to-device transfer via `data_extraction_rules.xml` and `full_backup_content.xml`. You can disable Android Backup anytime in Android system settings.
 

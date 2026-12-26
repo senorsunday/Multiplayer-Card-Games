@@ -8,6 +8,7 @@ import com.cardgames.core.model.PlayerProfile
 import com.cardgames.core.model.Seat
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
+import com.cardgames.core.storage.MatchOutcome
 import com.cardgames.core.storage.PausedMatchSnapshot
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -274,8 +275,9 @@ class LocalPersistenceRecoveryTest {
     @Test
     fun statsCountStreaksAndTheMostPlayedGamesStayWhenFull() {
         val repo = relaunch()
+        var matches = 0
         fun play(preset: String, won: Boolean, pot: Long = 0L, deals: Int = 1) =
-            repo.recordMatchOutcome("poker-vying", preset, listOf("friend"), won, deals, pot)
+            repo.recordMatchOutcome(MatchOutcome("m${matches++}", "poker-vying", preset, listOf("friend"), won, deals, pot, isFinished = true))
         play("texas-holdem", won = true, pot = 50L)
         play("texas-holdem", won = true, pot = 20L)
         play("texas-holdem", won = false)
@@ -288,7 +290,7 @@ class LocalPersistenceRecoveryTest {
 
         val buckets = (1..500).joinToString(",") { "\"g$it\":{\"deals\":${it + 10}}" }
         File(store, "stats.json").writeText("{\"byPreset\":{$buckets}}")
-        relaunch().recordMatchOutcome("f", "newcomer", emptyList(), localWon = true, dealsPlayed = 99, highlightScoreOrPot = 0L)
+        relaunch().recordMatchOutcome(MatchOutcome("n", "f", "newcomer", emptyList(), won = true, dealsPlayed = 99, scoreOrPot = 0L, isFinished = true))
         val full = relaunch().loadStats().byPreset
         assertEquals(500, full.size)
         assertTrue("newcomer" in full && "g1" !in full && "g500" in full)

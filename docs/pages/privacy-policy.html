@@ -92,6 +92,11 @@
       </ul>
       <p>We do not have access to this data. You can rotate your Ed25519 key or erase all local data anytime in <strong>Profile &amp; Settings &rarr; Privacy, Security &amp; Discovery</strong>, or via Android Settings (Clear Data / Uninstall).</p>
 
+      <h3>In the Browser and Desktop Versions</h3>
+      <p>
+        The website and the Windows, Mac and Linux apps keep the same kinds of data in the browser's or app's own storage for the site, on that device only: your Player Profile and its key, favorite and recent games, games you built, unfinished Matches, win/loss statistics, Deal replays, and settings. None of it is sent to us. <strong>Settings &rarr; Clear statistics and replays</strong> erases those records; clearing the site's data in your browser erases everything.
+      </p>
+
       <h3>Optional Android Auto Backup</h3>
       <p>
         The app permits standard Android OS Auto Backup (<code>android:allowBackup="true"</code>) for non-secret gameplay files (<code>mcg_store/</code>) if Android Backup is enabled in system settings. Device-bound secrets (<code>mcg_secrets/</code>, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are <strong>explicitly excluded</strong> from cloud backup and device transfer via <code>data_extraction_rules.xml</code> and <code>full_backup_content.xml</code>.

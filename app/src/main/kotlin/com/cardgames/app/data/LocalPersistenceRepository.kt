@@ -60,14 +60,8 @@ interface AppPersistenceGateway {
     /** The player has seen these recovery [paths]; stop reporting them, and only them. */
     fun acknowledgeReplayRecovery(paths: Collection<String>) {}
     fun loadStats(): LocalStatsSnapshot
-    fun recordMatchOutcome(
-        familyId: String,
-        presetId: String,
-        opponentPeerKeys: Collection<String>,
-        localWon: Boolean,
-        dealsPlayed: Int,
-        highlightScoreOrPot: Long = 0L
-    )
+    /** Adds [outcome] to the statistics. A Match left earlier and gone on with since counts once, as it stands now. */
+    fun recordMatchOutcome(outcome: MatchOutcome)
     fun loadUiPreferences(): UiPreferences
     fun saveUiPreferences(prefs: UiPreferences)
     fun loadNetworkSettings(): NetworkSettings
@@ -129,11 +123,8 @@ class LocalPersistenceRepository(
         private const val MAX_SAVED_RULESETS = 200
         private const val MAX_FAVORITES = 500
         private const val MAX_CUSTOM_NAMES = 500
-        private const val MAX_STAT_ENTRIES = 500
         /** The most saved matches the archive holds; past it, saving another drops the oldest. */
         const val MAX_PAUSED_MATCHES_STORED = 20
-        /** Events kept per stored deal replay; the reader accepts exactly what the writer keeps. */
-        private const val MAX_REPLAY_EVENTS = 2000
         private const val MAX_REPLAY_RECORDS = 100
     }
 
@@ -564,7 +555,7 @@ class LocalPersistenceRepository(
             (0 until count).map { i ->
                 val o = arr.getJSONObject(i)
                 val evArr = o.getJSONArray("events")
-                val events = (0 until minOf(evArr.length(), MAX_REPLAY_EVENTS)).map { evArr.getString(it) }
+                val events = (0 until minOf(evArr.length(), DealReplayRecorder.MAX_STORED_EVENTS)).map { evArr.getString(it) }
                 val redArr = o.optJSONArray("redactedFoldedPeers")
                 val redacted = if (redArr == null) emptySet() else (0 until minOf(redArr.length(), 64)).map { redArr.getString(it) }.toSet()
                 val deltaObj = o.getJSONObject("scoreDeltas")
@@ -590,16 +581,6 @@ class LocalPersistenceRepository(
                 )
             }
         }.getOrElse { throw java.io.IOException("The deal replay archive couldn't be parsed", it) }
-    }
-
-    /**
-     * Keeps at most [MAX_REPLAY_EVENTS] events per replay: the most recent ones (which hold the deal's
-     * result), preceded by an explicit line saying how many earlier events were left out.
-     */
-    private fun boundedReplayEvents(events: List<String>): List<String> {
-        if (events.size <= MAX_REPLAY_EVENTS) return events
-        val kept = events.takeLast(MAX_REPLAY_EVENTS - 1)
-        return listOf("… ${events.size - kept.size} earlier events not stored …") + kept
     }
 
     @Synchronized
@@ -672,7 +653,7 @@ class LocalPersistenceRepository(
                 put("familyId", r.familyId)
                 put("presetId", r.presetId)
                 put("isRealTimeSummaryOnly", r.isRealTimeSummaryOnly)
-                put("events", JSONArray(boundedReplayEvents(r.events)))
+                put("events", JSONArray(DealReplayRecorder.boundedEvents(r.events)))
                 put("shownHandsByPeer", JSONObject().apply {
                     for ((k, v) in r.shownHandsByPeer) put(k, JSONArray(v))
                 })
@@ -686,58 +667,31 @@ class LocalPersistenceRepository(
         return arr.toString().toByteArray(Charsets.UTF_8)
     }
 
-    override fun loadStats(): LocalStatsSnapshot {
-        val raw = readBoundedText(statsFile, MAX_LARGE_FILE_BYTES) ?: return LocalStatsSnapshot()
+    override fun loadStats(): LocalStatsSnapshot = readStats().total()
+
+    private fun readStats(): LocalStatsRecord {
+        val raw = readBoundedText(statsFile, MAX_LARGE_FILE_BYTES) ?: return LocalStatsRecord()
         return runCatching {
             val o = JSONObject(raw)
-            LocalStatsSnapshot(
-                byFamily = decodeStatMap(o.optJSONObject("byFamily")),
-                byPreset = decodeStatMap(o.optJSONObject("byPreset")),
-                headToHeadByPeerKey = decodeStatMap(o.optJSONObject("h2h"))
+            LocalStatsRecord(
+                settled = LocalStatsSnapshot(
+                    byFamily = decodeStatMap(o.optJSONObject("byFamily")),
+                    byPreset = decodeStatMap(o.optJSONObject("byPreset")),
+                    headToHeadByPeerKey = decodeStatMap(o.optJSONObject("h2h"))
+                ),
+                recent = decodeOutcomes(o.optJSONArray("recent"))
             )
-        }.getOrDefault(LocalStatsSnapshot())
+        }.getOrDefault(LocalStatsRecord())
     }
 
-    override fun recordMatchOutcome(
-        familyId: String,
-        presetId: String,
-        opponentPeerKeys: Collection<String>,
-        localWon: Boolean,
-        dealsPlayed: Int,
-        highlightScoreOrPot: Long
-    ) {
-        val prev = loadStats()
-        fun bump(map: Map<String, StatBucket>, key: String): Map<String, StatBucket> {
-            val cur = map[key] ?: StatBucket()
-            val streak = if (localWon) cur.currentWinStreak + 1 else 0
-            val updated = map + (key to StatBucket(
-                dealsPlayed = cur.dealsPlayed + dealsPlayed,
-                matchesWon = cur.matchesWon + if (localWon) 1 else 0,
-                matchesLost = cur.matchesLost + if (localWon) 0 else 1,
-                currentWinStreak = streak,
-                bestWinStreak = maxOf(cur.bestWinStreak, streak),
-                highestScoreOrPot = maxOf(cur.highestScoreOrPot, highlightScoreOrPot)
-            ))
-            return if (updated.size <= MAX_STAT_ENTRIES) {
-                updated
-            } else {
-                updated.entries
-                    .sortedByDescending { it.value.dealsPlayed }
-                    .take(MAX_STAT_ENTRIES)
-                    .associate { it.key to it.value }
-            }
-        }
-        var h2h = prev.headToHeadByPeerKey
-        for (k in opponentPeerKeys.take(32)) h2h = bump(h2h, k)
-        val next = LocalStatsSnapshot(
-            byFamily = bump(prev.byFamily, familyId),
-            byPreset = bump(prev.byPreset, presetId),
-            headToHeadByPeerKey = h2h
-        )
+    @Synchronized
+    override fun recordMatchOutcome(outcome: MatchOutcome) {
+        val next = readStats().with(outcome)
         val root = JSONObject().apply {
-            put("byFamily", encodeStatMap(next.byFamily))
-            put("byPreset", encodeStatMap(next.byPreset))
-            put("h2h", encodeStatMap(next.headToHeadByPeerKey))
+            put("byFamily", encodeStatMap(next.settled.byFamily))
+            put("byPreset", encodeStatMap(next.settled.byPreset))
+            put("h2h", encodeStatMap(next.settled.headToHeadByPeerKey))
+            put("recent", encodeOutcomes(next.recent))
         }
         writeAtomically(statsFile, root.toString())
     }
@@ -885,7 +839,7 @@ class LocalPersistenceRepository(
 
     private fun decodeStatMap(obj: JSONObject?): Map<String, StatBucket> {
         if (obj == null) return emptyMap()
-        return obj.keys().asSequence().take(MAX_STAT_ENTRIES).associateWith { k ->
+        return obj.keys().asSequence().take(LocalStatsRecord.MAX_ENTRIES).associateWith { k ->
             val b = obj.getJSONObject(k)
             StatBucket(
                 dealsPlayed = b.optInt("deals", 0),
@@ -894,6 +848,39 @@ class LocalPersistenceRepository(
                 currentWinStreak = b.optInt("streak", 0),
                 bestWinStreak = b.optInt("best", 0),
                 highestScoreOrPot = b.optLong("high", 0L)
+            )
+        }
+    }
+
+    private fun encodeOutcomes(outcomes: List<MatchOutcome>): JSONArray = JSONArray().apply {
+        for (o in outcomes) {
+            put(JSONObject().apply {
+                put("match", o.matchId)
+                put("family", o.familyId)
+                put("preset", o.presetId)
+                put("opponents", JSONArray(o.opponentPeerKeys))
+                put("won", o.won)
+                put("deals", o.dealsPlayed)
+                put("high", o.scoreOrPot)
+                put("finished", o.isFinished)
+            })
+        }
+    }
+
+    private fun decodeOutcomes(arr: JSONArray?): List<MatchOutcome> {
+        if (arr == null) return emptyList()
+        return (0 until minOf(arr.length(), LocalStatsRecord.MAX_RECENT)).map { i ->
+            val o = arr.getJSONObject(i)
+            val opponents = o.getJSONArray("opponents")
+            MatchOutcome(
+                matchId = o.getString("match"),
+                familyId = o.getString("family"),
+                presetId = o.getString("preset"),
+                opponentPeerKeys = (0 until minOf(opponents.length(), LocalStatsRecord.MAX_OPPONENTS)).map { opponents.getString(it) },
+                won = o.getBoolean("won"),
+                dealsPlayed = o.getInt("deals"),
+                scoreOrPot = o.getLong("high"),
+                isFinished = o.getBoolean("finished")
             )
         }
     }

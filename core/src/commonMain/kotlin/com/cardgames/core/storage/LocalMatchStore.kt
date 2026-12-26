@@ -94,7 +94,20 @@ data class StatBucket(
     val currentWinStreak: Int = 0,
     val bestWinStreak: Int = 0,
     val highestScoreOrPot: Long = 0L
-)
+) {
+    /** This bucket with one more Match in it. */
+    fun plus(won: Boolean, deals: Int, scoreOrPot: Long): StatBucket {
+        val streak = if (won) currentWinStreak + 1 else 0
+        return StatBucket(
+            dealsPlayed = dealsPlayed + deals,
+            matchesWon = matchesWon + if (won) 1 else 0,
+            matchesLost = matchesLost + if (won) 0 else 1,
+            currentWinStreak = streak,
+            bestWinStreak = maxOf(bestWinStreak, streak),
+            highestScoreOrPot = maxOf(highestScoreOrPot, scoreOrPot)
+        )
+    }
+}
 
 data class LocalStatsSnapshot(
     val byFamily: Map<String, StatBucket> = emptyMap(),
@@ -103,6 +116,19 @@ data class LocalStatsSnapshot(
 )
 
 object DealReplayRecorder {
+    /** Events kept per stored replay; readers accept exactly what writers keep. */
+    const val MAX_STORED_EVENTS = 2000
+
+    /**
+     * At most [MAX_STORED_EVENTS] of [events]: the most recent ones (which hold the Deal's result),
+     * preceded by a line saying how many earlier events were left out.
+     */
+    fun boundedEvents(events: List<String>): List<String> {
+        if (events.size <= MAX_STORED_EVENTS) return events
+        val kept = events.takeLast(MAX_STORED_EVENTS - 1)
+        return listOf("… ${events.size - kept.size} earlier events not stored …") + kept
+    }
+
     /**
      * Constructs a privacy-preserving DealReplayRecord guaranteeing folded peers' private cards
      * are stripped even if mistakenly supplied by callers.
@@ -183,10 +209,10 @@ class LocalCardStore {
         dealsPlayed: Int,
         highlightScoreOrPot: Long = 0L
     ) {
-        familyStats[familyId] = updateBucket(familyStats[familyId] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
-        presetStats[presetId] = updateBucket(presetStats[presetId] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
+        familyStats[familyId] = (familyStats[familyId] ?: StatBucket()).plus(localWon, dealsPlayed, highlightScoreOrPot)
+        presetStats[presetId] = (presetStats[presetId] ?: StatBucket()).plus(localWon, dealsPlayed, highlightScoreOrPot)
         for (peerKey in opponentPeerKeys) {
-            h2hStats[peerKey] = updateBucket(h2hStats[peerKey] ?: StatBucket(), localWon, dealsPlayed, highlightScoreOrPot)
+            h2hStats[peerKey] = (h2hStats[peerKey] ?: StatBucket()).plus(localWon, dealsPlayed, highlightScoreOrPot)
         }
     }
 
@@ -195,16 +221,4 @@ class LocalCardStore {
         byPreset = presetStats.toMap(),
         headToHeadByPeerKey = h2hStats.toMap()
     )
-
-    private fun updateBucket(prev: StatBucket, won: Boolean, deals: Int, highlight: Long): StatBucket {
-        val nextStreak = if (won) prev.currentWinStreak + 1 else 0
-        return StatBucket(
-            dealsPlayed = prev.dealsPlayed + deals,
-            matchesWon = prev.matchesWon + if (won) 1 else 0,
-            matchesLost = prev.matchesLost + if (won) 0 else 1,
-            currentWinStreak = nextStreak,
-            bestWinStreak = maxOf(prev.bestWinStreak, nextStreak),
-            highestScoreOrPot = maxOf(prev.highestScoreOrPot, highlight)
-        )
-    }
 }

@@ -115,7 +115,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d giochi • %3$d/%4$d regioni • %5$d/%6$d mazzi",
     "familiesExploredFormat": "Famiglie esplorate: %1$d/%2$d",
     "headToHeadTitle": "Sfide testa a testa",
-    "filterReplaysHint": "Filtra replay per gioco o ID"
+    "filterReplaysHint": "Filtra replay per gioco o ID",
+    "clearRecords": "Cancella statistiche e replay",
+    "clearRecordsQuestion": "Cancellare statistiche e replay?",
+    "clearRecordsExplained": "Le tue vittorie, le serie e le mani registrate verranno eliminate da questo browser. Le partite che puoi ancora riprendere restano. L'operazione è irreversibile.",
+    "clearRecordsConfirm": "Cancella",
+    "recordsNotStored": "Questo browser non salva le tue statistiche e i replay (navigazione privata, oppure memoria piena o disattivata). Restano solo finché questa pagina è aperta."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "Durata stimata: %s",

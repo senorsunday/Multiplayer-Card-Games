@@ -115,7 +115,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d jeux • %3$d/%4$d régions • %5$d/%6$d paquets",
     "familiesExploredFormat": "Familles explorées : %1$d/%2$d",
     "headToHeadTitle": "Face-à-face",
-    "filterReplaysHint": "Filtrer les replays par jeu ou ID"
+    "filterReplaysHint": "Filtrer les replays par jeu ou ID",
+    "clearRecords": "Effacer les statistiques et les replays",
+    "clearRecordsQuestion": "Effacer les statistiques et les replays ?",
+    "clearRecordsExplained": "Vos victoires, vos séries et les donnes enregistrées seront supprimées de ce navigateur. Les parties que vous pouvez encore reprendre sont conservées. Cette action est irréversible.",
+    "clearRecordsConfirm": "Effacer",
+    "recordsNotStored": "Ce navigateur n'enregistre pas vos statistiques ni vos replays (navigation privée, ou stockage plein ou désactivé). Ils disparaîtront à la fermeture de cette page."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "Durée estimée : %s",

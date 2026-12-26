@@ -30,6 +30,7 @@ import com.cardgames.app.ui.ExpandableSettingsGroup
 import com.cardgames.app.ui.HouseRulesGroup
 import com.cardgames.app.ui.LobbyStartBar
 import com.cardgames.app.ui.NumberStepper
+import com.cardgames.app.ui.PlayRecordCard
 import com.cardgames.app.ui.QuickStartGamePickerSheet
 import com.cardgames.app.ui.SeatRosterRow
 import com.cardgames.app.ui.SelectableText
@@ -1147,6 +1148,21 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                     onCheckedChange = { sound = it; WebPrefs.soundEnabled = it }
                 )
             }
+
+            var stats by remember { mutableStateOf(PlayRecords.stats()) }
+            var replays by remember { mutableStateOf(PlayRecords.replays()) }
+            PlayRecordCard(
+                stats = stats,
+                dealHistory = replays,
+                skin = display.skin,
+                registry = app.registry,
+                notice = if (PlayRecords.isStored) null else GameplayLocalization.settings("recordsNotStored", lang),
+                onClear = {
+                    PlayRecords.clear()
+                    stats = PlayRecords.stats()
+                    replays = PlayRecords.replays()
+                }
+            )
 
             ExpandableSettingsGroup(GameplayLocalization.ui("connectionLabel", lang), icon = AppIcons.Wifi) {
                 OutlinedTextField(

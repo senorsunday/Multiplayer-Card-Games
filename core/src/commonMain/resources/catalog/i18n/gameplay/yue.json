@@ -116,7 +116,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d 款遊戲 • %3$d/%4$d 個地區 • %5$d/%6$d 種牌組",
     "familiesExploredFormat": "已體驗玩法類別：%1$d/%2$d",
     "headToHeadTitle": "對戰紀錄",
-    "filterReplaysHint": "按遊戲或對局 ID 篩選重播"
+    "filterReplaysHint": "按遊戲或對局 ID 篩選重播",
+    "clearRecords": "清除戰績同重播",
+    "clearRecordsQuestion": "清除戰績同重播？",
+    "clearRecordsExplained": "會喺呢個瀏覽器刪除你嘅勝場、連勝同已記錄嘅牌局。仲可以繼續嘅對局會留低。做咗就冇得還原。",
+    "clearRecordsConfirm": "清除",
+    "recordsNotStored": "呢個瀏覽器冇儲存你嘅戰績同重播（可能用緊私密瀏覽，或者儲存空間滿咗或者熄咗）。閂咗呢頁就會冇咗。"
   },
   "timeEstimate": {
     "estimatedTimeFormat": "預計時間：%s",
