@@ -204,8 +204,7 @@ fun BalanceMiniRadar(
     val currentColor = MaterialTheme.colorScheme.primary
     val standardColor = MaterialTheme.colorScheme.onSurfaceVariant
     val semanticsModifier = if (describe) {
-        val description = profile.describe(loc)
-        Modifier.clearAndSetSemantics { contentDescription = description }
+        Modifier.spokenAsText(profile.describe(loc))
     } else {
         Modifier.clearAndSetSemantics { }
     }

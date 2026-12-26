@@ -160,9 +160,9 @@ fun GameHistoryAndFactsDialog(
                                         Spacer(Modifier.width(8.dp))
                                         Icon(
                                             imageVector = AppIcons.OpenInNew,
-                                            contentDescription = strings.opensExternalLink,
+                                            contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp)
+                                            modifier = Modifier.size(18.dp).spokenAsText(strings.opensExternalLink)
                                         )
                                     }
                                 }

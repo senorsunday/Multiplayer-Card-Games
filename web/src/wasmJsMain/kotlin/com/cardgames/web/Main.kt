@@ -99,6 +99,7 @@ fun main() {
             )
         }
         val standInClipboard = Browser.installClipboardStandIn()
+        Browser.keepTypedOrder()
         val kept = keptFonts.await()
         document.getElementById("loading")?.remove()
         ComposeViewport(document.body!!) {
