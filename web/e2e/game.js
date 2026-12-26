@@ -121,7 +121,7 @@ async function openLobby(page, name) {
   await search(page, name);
   // The best match for a full name is first, once the list has followed the search field.
   await expect.poll(async () => (await listedGames(page))[0], { message: 'the first game listed' }).toBe(name);
-  const [star] = await find(page, `Save ${name} to favorites`);
+  const [star] = await settled(page, `Save ${name} to favorites`);
   await page.mouse.click(star.x - 220, star.y + star.height / 2);
   await expectToSee(page, 'Start Table');
 }
