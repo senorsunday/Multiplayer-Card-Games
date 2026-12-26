@@ -20,6 +20,8 @@ files:
     filter:
       - "**/*"
       - "!**/*.map"
+  # Made by `npm run fonts`.
+  - fonts/**/*.woff2
 extraResources:
   - from: ../LICENSE
     to: licenses/LICENSE.txt

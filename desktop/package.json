@@ -15,6 +15,7 @@
   "desktopName": "multiplayer-card-games.desktop",
   "scripts": {
     "start": "electron .",
+    "fonts": "node scripts/fetch-fonts.js",
     "test": "node --test test/*.test.js",
     "dist": "electron-builder --publish never"
   },

@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, SOURCE_URL, isExternalUrl } = require('../site');
+const { SITE_URL, FONT_ORIGIN, isSiteUrl, siteFile, fontFile, fontsNamedIn, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, SOURCE_URL, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -31,6 +31,35 @@ test('nothing outside the packaged site is served', () => {
     'not a url',
   ]) {
     assert.strictEqual(siteFile(root, address), null, address);
+  }
+});
+
+test("the app answers for Google's fonts, and for nothing else there", () => {
+  const name = 'notosansjp/v56/-F6j_z-1.0.woff2';
+  assert.strictEqual(fontFile(root, `${FONT_ORIGIN}/s/${name}`), path.join(root, 'notosansjp', 'v56', '-F6j_z-1.0.woff2'));
+  for (const address of [
+    `https://example.com/s/${name}`,
+    `${SITE_URL}s/${name}`,
+    `${FONT_ORIGIN}/${name}`,
+    `${FONT_ORIGIN}/s/notosansjp/v56/`,
+    `${FONT_ORIGIN}/s/../../secret.woff2`,
+    `${FONT_ORIGIN}/s/%2e%2e/v1/secret.woff2`,
+    `${FONT_ORIGIN}/s/a/v1/..%5csecret.woff2`,
+    'not a url',
+  ]) {
+    assert.strictEqual(fontFile(root, address), null, address);
+  }
+});
+
+test('fonts are found in WebAssembly however it keeps its texts', () => {
+  const names = ['notocoloremoji/v39/Yq6P-Kq_x.0.woff2', 'notosans/v42/o-0mIp.woff2'];
+  const text = `Noto Color Emoji 0${names[0]}Noto Sans 0${names[1]}fraunces`;
+  for (const bytes of [
+    Buffer.from(text, 'latin1'),
+    Buffer.from(text, 'utf16le'),
+    Buffer.concat([Buffer.from([7]), Buffer.from(text, 'utf16le')]),
+  ]) {
+    assert.deepStrictEqual([...fontsNamedIn(bytes)], names);
   }
 });
 

@@ -15,6 +15,9 @@ const SITE_PATH = '/Multiplayer-Card-Games/';
 const SITE_URL = SITE_ORIGIN + SITE_PATH;
 const DOWNLOAD_URL = `${SITE_URL}download/`;
 const SOURCE_URL = 'https://github.com/senorsunday/Multiplayer-Card-Games';
+/** Where Compose looks for the letters that the game's own fonts lack. The app carries those fonts and answers for it. */
+const FONT_ORIGIN = 'https://fonts.gstatic.com';
+const FONT_NAME = /^[a-z0-9]+\/v\d+\/[\w-]+(?:\.\d+)?\.woff2$/;
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -29,6 +32,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   // Browsers compile WebAssembly while it loads only with this exact type.
   '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
 };
 
 function parse(address) {
@@ -61,6 +65,24 @@ function siteFile(root, address) {
   const base = path.resolve(root);
   const file = path.resolve(base, relative);
   return file.startsWith(base + path.sep) ? file : null;
+}
+
+/** The packaged font under [root] that answers [address], or null when it isn't one that Compose asks for. */
+function fontFile(root, address) {
+  const url = parse(address);
+  if (!url || url.origin !== FONT_ORIGIN || !url.pathname.startsWith('/s/')) return null;
+  const name = url.pathname.slice('/s/'.length);
+  return FONT_NAME.test(name) ? path.join(path.resolve(root), ...name.split('/')) : null;
+}
+
+/** The fonts that a compiled WebAssembly file names, as in `notosansjp/v56/….woff2`. */
+function fontsNamedIn(bytes) {
+  const names = new Set();
+  // Kotlin keeps its texts with one or two bytes a letter, and two-byte ones may start at an odd place.
+  for (const text of [bytes.toString('latin1'), bytes.toString('utf16le'), bytes.subarray(1).toString('utf16le')]) {
+    for (const [name] of text.matchAll(/noto[a-z0-9]*\/v\d+\/[\w-]+(?:\.\d+)?\.woff2/g)) names.add(name);
+  }
+  return names;
 }
 
 /** True for the page that holds the game, as opposed to a redirect page or a file it fetches. */
@@ -209,4 +231,4 @@ function isExternalUrl(address) {
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, SOURCE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, SOURCE_URL, FONT_ORIGIN, isSiteUrl, siteFile, fontFile, fontsNamedIn, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl };
