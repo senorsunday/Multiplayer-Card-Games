@@ -10,6 +10,7 @@ You need Node.js 22.12 or newer, plus the JDK the web build uses. Each system bu
 ./gradlew :web:wasmJsBrowserDistribution   # from the repository root
 cd desktop
 npm ci
+npm run fonts      # download the fonts for other alphabets to desktop/fonts
 npm test
 npm start          # run the app without packaging it
 npm run dist       # write the installers to desktop/dist
@@ -17,9 +18,11 @@ npm run dist       # write the installers to desktop/dist
 
 Building the `.rpm` also needs `rpmbuild` (`sudo apt install rpm`).
 
+The game's own two fonts cover Latin letters. A browser gets the rest, from ♠ to Japanese, from Google Fonts, but the app loads nothing from other sites. So `npm run fonts` downloads every font that Compose names, about 24 MB, and the app answers those requests from its own files. Without them, those letters show as empty boxes.
+
 `phone-picker.*` is the list of phones shown when a player joins a Bluetooth table, because Electron has none of its own. Web Bluetooth is off in Chromium on Linux, so the Linux app doesn't offer it.
 
-To check that a packaged app opens the game: `node scripts/smoke-test.js <program> [screenshot.png]`.
+To check that a packaged app opens the game and has the letters of every language: `node scripts/smoke-test.js <program> [screenshot.png]`. It also saves a picture of each language that needs those fonts.
 
 ## Publish a version
 

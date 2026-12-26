@@ -91,6 +91,11 @@ The Windows, Mac and Linux apps package the web build above, plus:
 - **License:** MIT License
 - **Includes:** Chromium, Node.js, FFmpeg and their dependencies. Every app ships their full notices as `LICENSES.chromium.html`, next to `LICENSE.electron.txt`.
 
+### Noto fonts (letters that Fraunces and Plus Jakarta Sans lack)
+- **Bundled Assets:** the 148 font families that Compose falls back to (Noto Sans and its scripts, Noto Serif Tibetan, Noto Music, Noto Color Emoji), in the unmodified files that Google Fonts serves, under `fonts/` in the app
+- **Copyright:** Copyright 2022–2025 The Noto Project Authors (https://github.com/notofonts); Copyright 2017–2022 Google Inc. / Google LLC; Copyright 2018–2023 David Corbett (Noto Sans Duployan); (c) 2014–2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Sans HK, JP, KR, SC and TC)
+- **License:** SIL Open Font License, Version 1.1 (OFL-1.1) — https://scripts.sil.org/OFL. The app ships the full text as `licenses/OFL-1.1.txt` with the web build.
+
 ---
 
 ## 3. Build, Test & Server Tooling (Not Shipped in Android APK)
