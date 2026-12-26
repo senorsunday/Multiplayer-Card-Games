@@ -83,16 +83,20 @@ async function expectDrawn(page) {
 
 /** Replaces [held], what the field labelled [label] already holds, with [text]. */
 async function type(page, label, text, held = '') {
-  const field = (await settled(page, label)).pop();
+  let field = (await settled(page, label)).pop();
   const holds = async () => (await find(page, text)).some((e) => Math.abs(e.y - field.y) < 30);
-  // On a busy machine the field can miss a letter or put it in the wrong place: then type it again.
+  // On a busy machine a letter can go missing or land in the wrong place: then type it all again.
   for (let attempt = 1, extra = held.length; attempt <= 3; attempt++, extra = text.length + 1) {
+    // The field can move when what it finds changes. It says its label only while it's empty, but keeps its size.
+    const sameSize = (e) => e.x === field.x && e.width === field.width && e.height === field.height;
+    field = (await find(page, label)).pop() || (await spoken(page)).find(sameSize) || field;
     await click(page, field);
     // The field takes a moment to get the keyboard; keys typed before that are lost.
     await page.waitForTimeout(500);
     await page.keyboard.press('End');
     for (let i = 0; i < extra; i++) await page.keyboard.press('Backspace');
-    await page.keyboard.type(text, { delay: 40 });
+    // About as fast as a person types. The faster it is, the more often that happens.
+    await page.keyboard.type(text, { delay: 120 });
     for (let checks = 0; checks < 20; checks++) {
       if (await holds()) return;
       await page.waitForTimeout(100);
@@ -139,7 +143,8 @@ async function useTestRelay(context) {
 /** Hosts the game called [name] from the Play tab, and returns the room code to share. */
 async function hostTable(page, name) {
   await press(page, 'Host table');
-  await settled(page, 'Choose a game to host');
+  // The list slides up from the bottom. On a busy machine it can seem to stop on the way.
+  await expect.poll(async () => (await find(page, 'Choose a game to host')).some((title) => title.y < 100), { message: 'the list of games all the way up' }).toBe(true);
   await type(page, /^Search/, name);
   // Each game in this list is read out as its balance. The best match for a full name is first.
   const [first] = await settled(page, /^Luck \d+ of 10/);
@@ -169,6 +174,6 @@ async function hand(page, player) {
 }
 
 module.exports = {
-  CARD, LEAVE, spoken, find, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, openLobby, startTable,
+  CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, openLobby, startTable,
   useTestRelay, hostTable, joinRoom, hand,
 };

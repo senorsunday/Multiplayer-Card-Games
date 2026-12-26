@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { CARD, LEAVE, spoken, find, expectToSee, expectDrawn, press, openHome, search, listedGames, openLobby, startTable } = require('./game');
+const { CARD, LEAVE, find, expectToSee, expectDrawn, press, openHome, search, listedGames, openLobby, startTable, hand } = require('./game');
 
 // A script error leaves the page drawn but dead, so any of them fails the test.
 let problems;
@@ -36,8 +36,9 @@ test('a match goes on after the page is reloaded', async ({ page }) => {
   page.on('dialog', (dialog) => { problems.push(`asked: ${dialog.type()}`); dialog.accept(); });
   await openLobby(page, 'Speed / Spit');
   await startTable(page);
-  const cards = async () => (await find(page, CARD)).map((c) => c.text);
-  await expect.poll(async () => (await cards()).length).toBeGreaterThan(5);
+  // Only the player's own cards: the bot plays on to the piles until the page has gone.
+  const cards = async () => (await hand(page, 'Player')).map((c) => c.text);
+  await expect.poll(async () => (await cards()).length).toBeGreaterThan(3);
   const before = await cards();
 
   await page.reload();
@@ -88,9 +89,9 @@ test('a game searched for by name comes first', async ({ page }) => {
 test('a hand of thirteen fits a laptop screen', async ({ page }) => {
   await openLobby(page, 'Hearts');
   await startTable(page);
-  const hand = async () => (await spoken(page)).filter((e) => CARD.test(e.text) && e.y > 500);
-  await expect.poll(async () => (await hand()).length).toBe(13);
-  for (const card of await hand()) {
+  const cards = () => hand(page, 'Player');
+  await expect.poll(async () => (await cards()).length).toBe(13);
+  for (const card of await cards()) {
     expect(card.x, card.text).toBeGreaterThanOrEqual(0);
     expect(card.x + card.width, card.text).toBeLessThanOrEqual(1280);
   }
