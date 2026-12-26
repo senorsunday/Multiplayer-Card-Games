@@ -6,7 +6,7 @@ The website can be added to a home screen or installed from the browser's menu. 
 
 **Only the installed game keeps a copy.** An ordinary visit registers no service worker, so it always gets the site as it is now. That limits a mistake in this code to the people who asked for a copy. On Android and in desktop browsers, tabs share the copy once there is one. The game registers nothing over plain HTTP (a Wi-Fi host's `/play/`) or in the desktop apps, which carry their own files.
 
-**One release at a time.** The build writes every file's SHA-256 into `sw.js`. A copy is filled in a cache of its own, and each file must match its hash. If one is missing, cut off or from another release, nothing changes: the release in use stays, and a later start tries again, with the files that did arrive already in place. Files that are the same in both releases are not downloaded again.
+**One release at a time.** The build writes every file's SHA-256 into `sw.js`. A copy is filled in a cache of its own, and each file must match its hash. If one is missing, cut off or from another release, nothing changes: the release in use stays, and a later start tries again, with the files that did arrive already in place. If the cache turns out to have lost files (Safari's private windows do that after a broken-off install), it is filled again from scratch. Files that are the same in both releases are not downloaded again.
 
 ## How an update arrives
 

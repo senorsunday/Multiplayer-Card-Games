@@ -11,7 +11,12 @@ let problems;
 test.beforeEach(async ({ page }) => {
   site = await startSite();
   problems = [];
-  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('pageerror', (error) => {
+    // How WebKit reports a font that was still downloading when the page was left. fontsKept() below
+    // would notice fonts that can't be downloaded at all.
+    if (/^\/\/?fonts\.gstatic\.com\/.* due to access control checks\.$/.test(error.message)) return;
+    problems.push(error.message);
+  });
 });
 test.afterEach(async () => {
   await site.close();
@@ -23,6 +28,18 @@ async function openFromHomeScreen(page) {
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.goto(site.url);
   await expectToSee(page, SAVED, { timeout: 45_000 });
+}
+
+/** Waits until the copy has the fonts that Compose downloads: none came in while it asked again (KeepFontsFor). */
+async function fontsKept(page) {
+  const count = () => page.evaluate(async () => (await (await caches.open('mcg-fonts')).keys()).length);
+  let last = 0;
+  let since = Date.now();
+  await expect.poll(async () => {
+    const now = await count();
+    if (now !== last) { last = now; since = Date.now(); }
+    return now > 0 && Date.now() - since > 22_000;
+  }, { message: 'fonts kept', timeout: 90_000, intervals: [1000] }).toBe(true);
 }
 
 /** A newer release that says so on its page. */
@@ -37,7 +54,9 @@ test('a visit in the browser keeps no copy', async ({ page }) => {
 });
 
 test('a game on the home screen plays without internet, and says what needs it', async ({ page, context }) => {
+  test.setTimeout(180_000);
   await openFromHomeScreen(page);
+  await fontsKept(page);
   site.goOffline();
   await context.setOffline(true);
   await page.reload();
@@ -50,6 +69,9 @@ test('a game on the home screen plays without internet, and says what needs it',
   // While the message fades out it still takes the clicks.
   await expect.poll(async () => (await find(page, 'OK')).length).toBe(0);
   await page.waitForTimeout(500);
+  // WebKit also reports the German texts that were meant not to load as page errors. Nothing else may fail.
+  expect(problems.filter((text) => text !== 'TypeError: Load failed' && !/\/i18n\/(\w+\/)?de\.json\.$/.test(text))).toEqual([]);
+  problems = [];
   await press(page, 'Join');
   await expectToSee(page, /^You're offline\. Room codes and direct invites need internet\./);
   await openLobby(page, 'Hearts');

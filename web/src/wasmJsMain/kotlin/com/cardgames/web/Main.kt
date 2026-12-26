@@ -7,6 +7,8 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.window.ComposeViewport
 import com.cardgames.app.ui.theme.WebFonts
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
+import com.cardgames.core.model.AdventurousHouseRules
+import com.cardgames.core.model.BotIdentityCatalog
 import com.cardgames.core.platform.CoreResources
 import kotlinx.browser.document
 import kotlinx.coroutines.MainScope
@@ -58,12 +60,14 @@ object CatalogLoader {
         }
     }
 
-    /** Every letter and sign the game shows in [code], English texts and the list of languages included. */
+    /** Every letter and sign the game shows in [code]: its texts and the English ones, the list of languages, AI Players' names and suits. */
     fun lettersOf(code: String): String {
         val all = HashSet<Int>()
         letters["en"]?.let { all += it }
         letters[code]?.let { all += it }
         addLetters(CatalogLocalizationRegistry.supportedLocales.joinToString("") { it.nativeLabel }, all)
+        addLetters(BotIdentityCatalog.BOT_EMOJI, all)
+        addLetters(AdventurousHouseRules.ALL_SUIT_OPTIONS.joinToString("") { it.glyph }, all)
         return buildString {
             for (point in all.sorted()) {
                 if (point < 0x10000) append(point.toChar()) else {
