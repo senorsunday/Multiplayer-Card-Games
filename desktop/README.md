@@ -29,7 +29,7 @@ Pushing a tag such as `v0.1.0` does the same, but also starts the Android releas
 
 Every release that is marked as latest must come from this workflow. The download page and apt both read the latest release, so one without these files breaks them.
 
-The workflow also publishes to apt and the Snap Store, using the repository secrets `APT_SIGNING_KEY` and `SNAPCRAFT_STORE_CREDENTIALS`. Without one of them, it skips that store and says so in a warning.
+The workflow also publishes to apt and the Snap Store, always together with the GitHub release and only from `main` or a `v` tag. The secrets `APT_SIGNING_KEY` and `SNAPCRAFT_STORE_CREDENTIALS` belong in the `stores` environment, limited to `main` and `v*` tags, so that no other branch can use them. Without one of them, the workflow skips that store and says so in a warning.
 
 ## No paid signing
 
