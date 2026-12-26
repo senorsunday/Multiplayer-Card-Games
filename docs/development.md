@@ -7,7 +7,7 @@ How to set up, build, test and release the project. For how the code is organize
 | To work on | Install |
 | :--- | :--- |
 | Game rules (`core`) and the browser version (`web`) | JDK 21 |
-| The Android app (`app`) | JDK 21, and the Android SDK with platform 35. Android Studio includes both. |
+| The Android app (`app`) | JDK 21, and the Android SDK with platform 36. Android Studio includes both. |
 | The Windows, Mac and Linux apps (`desktop`) | JDK 21, and Node.js 22.12 or newer |
 | The relay (`signaling-server`) | Go 1.24 or newer |
 
@@ -22,11 +22,13 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | Run the browser version, with a local server | `./gradlew :web:wasmJsBrowserDevelopmentRun` |
 | Build the website into `web/build/dist/wasmJs/productionExecutable` | `./gradlew :web:wasmJsBrowserDistribution` |
 | Build the Android app into `app/build/outputs/apk/debug` | `./gradlew :app:assembleDebug` |
+| Build the shrunken release version, unsigned without a keystore | `./gradlew :app:assembleRelease` |
 | Install it on a connected device | `./gradlew :app:installDebug` |
 | Test the engine on the JVM | `./gradlew :core:jvmTest` |
 | Run one test class | `./gradlew :core:jvmTest --tests 'com.cardgames.core.GoFishTest'` |
 | Test the engine on the JVM and WebAssembly | `./gradlew :core:allTests` |
 | Test the Android app, with no device needed | `./gradlew :app:testDebugUnitTest` |
+| Play the built website in a browser (needs Node.js) | `cd web/e2e && npm ci && npx playwright install chromium && npm test`, after building the website |
 | Build or run the desktop apps | See the [desktop guide](../desktop/README.md) |
 | Test the relay | `cd signaling-server && go test -race -v ./...` |
 | Report `core` and `app` test coverage into `build/reports/kover/html` | `./gradlew koverHtmlReport` |
@@ -52,6 +54,7 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | :--- | :--- |
 | Rules, catalog or messages in `core/` | `:core:allTests`. Code that passes on the JVM can still fail on WebAssembly. |
 | A shared screen | `:app:testDebugUnitTest` and `:web:wasmJsBrowserDistribution`, because both apps compile it |
+| The browser version | `:web:wasmJsBrowserDistribution`, then `npm test` in `web/e2e` |
 | Android connections or storage | `:app:testDebugUnitTest` |
 | Text or translations | `:core:jvmTest` and `:app:testDebugUnitTest`, which compare all 14 languages |
 | The relay | `go test -race ./...` |
@@ -93,8 +96,8 @@ Without the last option the same test only checks, so CI fails when the guides a
 
 | Workflow | On a pull request to `main` | After merging to `main` |
 | :--- | :--- | :--- |
-| [`android.yml`](../.github/workflows/android.yml) | Tests `core` and `app`, and builds a debug APK you can download from the run | The same |
-| [`pages.yml`](../.github/workflows/pages.yml) | Builds the website and checks that its files are there | Also publishes it to GitHub Pages |
+| [`android.yml`](../.github/workflows/android.yml) | Tests `core` and `app`, checks that the release version builds, and builds a debug APK you can download from the run | The same |
+| [`pages.yml`](../.github/workflows/pages.yml) | Builds the website, checks that its files are there, and plays games on it in a browser | Also publishes it to GitHub Pages |
 | [`desktop.yml`](../.github/workflows/desktop.yml) | Builds and opens the desktop apps, if `desktop/` changed | Nothing. Releases are started by hand or by a `v` tag. |
 | [`signaling-server.yml`](../.github/workflows/signaling-server.yml) | Tests and builds the relay, if it changed | Also publishes a Docker image. GitHub currently refuses the upload, so this step fails. |
 

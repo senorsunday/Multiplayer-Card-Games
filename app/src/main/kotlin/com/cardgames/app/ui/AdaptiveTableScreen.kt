@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.ActiveRuleProposal
 import com.cardgames.app.ui.theme.LocalHighContrast
@@ -1825,49 +1826,57 @@ fun AdaptiveTableScreen(
                             }
                         )
                     }
-                    LazyRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        // Centred when the whole hand fits, as it does on tablets and desktops.
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
-                    ) {
-                        if (handColumns != null) {
-                            // Cards that keep their places: every item is one column of the grid.
-                            items(handColumns, key = { "column-$it" }) { column ->
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    for (idx in column until sortedHand.size step handColumns) handCard(idx, sortedHand[idx], GRID_CARD_SCALE)
-                                }
-                            }
-                        } else if (controls.playsByRank && snapshot.faceDownHandIndices.isEmpty()) {
-                            items(rankStacks(sortedHand), key = { "rank-${it.first().rank}" }) { stack ->
-                                val isLegal = snapshot.canPlayCardsNow &&
-                                    (snapshot.legalCardIds.isEmpty() || stack.first().id in snapshot.legalCardIds)
-                                RankStack(
-                                    cards = stack,
-                                    skin = skin,
-                                    learnerOverlay = learnerOverlay,
-                                    selected = snapshot.canPlayCardsNow && stack.any { it.id in selectedCardIds },
-                                    highlightedLegal = isLegal,
-                                    onSwipeUpToPlay = if (isLegal) {
-                                        {
-                                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                                            onPlaySeatCard(snapshot.viewingSeatIndex, stack.first())
-                                        }
-                                    } else null,
-                                    onClick = {
-                                        if (isLegal) {
-                                            onToggleCardSelection(stack.first())
-                                        } else {
-                                            onExplainIllegalCard(
-                                                snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
-                                            )
+                    val stacksByRank = controls.playsByRank && snapshot.faceDownHandIndices.isEmpty()
+                    val handItems = handColumns ?: if (stacksByRank) sortedHand.distinctBy { it.rank }.size else sortedHand.size
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val tableCard = LocalCardSize.current
+                        val fit = if (handColumns == null) handFitScale(maxWidth, tableCard.width, handItems) else 1f
+                        CompositionLocalProvider(LocalCardSize provides DpSize(tableCard.width * fit, tableCard.height * fit)) {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                // Centred when the whole hand fits, as it does on tablets and desktops.
+                                horizontalArrangement = Arrangement.spacedBy(HAND_GAP, Alignment.CenterHorizontally),
+                                contentPadding = PaddingValues(top = 10.dp, bottom = 4.dp)
+                            ) {
+                                if (handColumns != null) {
+                                    // Cards that keep their places: every item is one column of the grid.
+                                    items(handColumns, key = { "column-$it" }) { column ->
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            for (idx in column until sortedHand.size step handColumns) handCard(idx, sortedHand[idx], GRID_CARD_SCALE)
                                         }
                                     }
-                                )
+                                } else if (stacksByRank) {
+                                    items(rankStacks(sortedHand), key = { "rank-${it.first().rank}" }) { stack ->
+                                        val isLegal = snapshot.canPlayCardsNow &&
+                                            (snapshot.legalCardIds.isEmpty() || stack.first().id in snapshot.legalCardIds)
+                                        RankStack(
+                                            cards = stack,
+                                            skin = skin,
+                                            learnerOverlay = learnerOverlay,
+                                            selected = snapshot.canPlayCardsNow && stack.any { it.id in selectedCardIds },
+                                            highlightedLegal = isLegal,
+                                            onSwipeUpToPlay = if (isLegal) {
+                                                {
+                                                    if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
+                                                    onPlaySeatCard(snapshot.viewingSeatIndex, stack.first())
+                                                }
+                                            } else null,
+                                            onClick = {
+                                                if (isLegal) {
+                                                    onToggleCardSelection(stack.first())
+                                                } else {
+                                                    onExplainIllegalCard(
+                                                        snapshot.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                } else {
+                                    itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card -> handCard(idx, card, 1f) }
+                                }
                             }
-                        } else {
-                            itemsIndexed(sortedHand, key = { _, c -> c.id }) { idx, card -> handCard(idx, card, 1f) }
                         }
                     }
                 }
@@ -2129,6 +2138,20 @@ private fun SwitchGameButton(onOpenSwitchGame: (() -> Unit)?) {
     FilledTonalButton(onClick = onOpenSwitchGame, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
         Text(GameplayLocalization.tableUi("switchGameKeepRoom", LocalAppLocale.current.code))
     }
+}
+
+private val HAND_GAP = 8.dp
+/** Cards aren't made smaller than this share of their size to fit a hand; a longer hand scrolls. */
+private const val MIN_HAND_FIT = 0.8f
+
+/**
+ * How much smaller to draw a hand of [count] cards so that all of it shows in [width] at once. Stays 1
+ * when it fits already, and when it would still have to scroll with smaller cards, as on a phone.
+ */
+internal fun handFitScale(width: Dp, cardWidth: Dp, count: Int): Float {
+    if (count < 1) return 1f
+    val scale = (width - HAND_GAP * (count - 1)) / (cardWidth * count)
+    return if (scale >= 1f || scale < MIN_HAND_FIT) 1f else scale
 }
 
 /** What the next Deal's button says once the Match has a winner; null while it goes on. */

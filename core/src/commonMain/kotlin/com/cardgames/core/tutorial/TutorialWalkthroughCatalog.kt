@@ -227,7 +227,7 @@ class TutorialSessionController(
         }
         return TableMatchController(
             // Unique per practice so a second practice of the same preset never overwrites a paused one.
-            matchId = "tutorial-${preset.id}-${kotlin.uuid.Uuid.random().toString().take(8)}",
+            matchId = "$PRACTICE_MATCH_PREFIX${preset.id}-${kotlin.uuid.Uuid.random().toString().take(8)}",
             preset = preset,
             ruleset = ruleset,
             playMode = PlayMode.SOLO_AI,
@@ -237,6 +237,9 @@ class TutorialSessionController(
     }
 
     companion object {
+        /** What the ids of practice games start with. */
+        const val PRACTICE_MATCH_PREFIX = "tutorial-"
+
         /** True when playing [card] captures at least one card from [pool] under the active preset's capture rule. */
         private fun capturesFromPool(card: Card, pool: List<Card>, ruleset: Ruleset): Boolean {
             if (pool.isEmpty()) return false

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
@@ -124,6 +126,17 @@ fun BrowseCatalogScreen(
             customGameNames = customGameNames,
             localeCode = activeLocale.code
         )
+    }
+
+    val gridState = rememberLazyGridState()
+    // A list in a new order starts at its top; otherwise it stays with the game that was first before.
+    var listedFor by rememberSaveable { mutableStateOf("${filterState.sortOrder}:$debouncedQuery") }
+    LaunchedEffect(filterState.sortOrder, debouncedQuery) {
+        val listing = "${filterState.sortOrder}:$debouncedQuery"
+        if (listing != listedFor) {
+            listedFor = listing
+            gridState.scrollToItem(0)
+        }
     }
 
     val totalCatalogCount = remember(registry) { registry.allPresets().size }
@@ -431,6 +444,7 @@ fun BrowseCatalogScreen(
             // One column on phones; on tablets, foldables and desktops as many columns as fit, so
             // wide screens show more games at once instead of stretching each row.
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Adaptive(minSize = widthForTextScale(400.dp)),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),

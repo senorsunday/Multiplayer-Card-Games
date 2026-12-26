@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1), Apache-2.0 open-source libraries, and Google Play Services Nearby. Independent open-source project; not affiliated with any commercial game publisher.",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License. Includes Fraunces & Plus Jakarta Sans (SIL OFL 1.1) and Apache-2.0 open-source libraries. Independent open-source project; not affiliated with any commercial game publisher.",
     "privacyPolicy": "Privacy Policy",
+    "reportProblem": "Report a problem on GitHub",
     "licensesCopyrightsTrademarks": "Licenses, Copyrights & Trademarks",
     "rotateLocalIdentityKeyQuestion": "Rotate Local Identity Key?",
     "generatesABrandNewEd25519": "Generates a brand-new Ed25519 keypair stored in Android Keystore. Your display name, stats, and saved rulesets stay intact, while future multiplayer peers will see a fresh cryptographic peer ID.",

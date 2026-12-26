@@ -71,6 +71,9 @@ enum class ConnectionKind(
         tempo == PlayTempo.REAL_TIME_REFLEX && bucket == ConnectionBucket.REMOTE
 
     companion object {
+        /** How a Player on the Hub's own screen plays at [tempo] until they choose otherwise. */
+        fun localDefaultFor(tempo: PlayTempo): ConnectionKind = if (PASS_AND_PLAY.isAllowedFor(tempo)) PASS_AND_PLAY else SPLIT_TABLE
+
         fun inBucket(bucket: ConnectionBucket): List<ConnectionKind> = entries.filter { it.bucket == bucket }
 
         fun availableOn(platform: ClientPlatform, tempo: PlayTempo): List<ConnectionKind> =

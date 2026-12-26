@@ -252,6 +252,30 @@ class HubSession(
     /** A tutorial's practice game, played with the coach's hints. */
     var coaches: Boolean = false
 
+    /** Where the Match is kept so that it can go on later; null keeps it nowhere. */
+    var savedMatches: SavedMatches? = null
+        set(value) {
+            field = value
+            keepMatch()
+        }
+    /** True while the Match as it stands is saved, so leaving the table loses nothing. */
+    var isSaved by mutableStateOf(false)
+        private set
+
+    /**
+     * Saves the Match, or drops its saved copy when it can't go on from one: a finished Match, or a table
+     * with Players on other devices, whose connections a saved Match doesn't keep.
+     */
+    private fun keepMatch() {
+        val store = savedMatches ?: return
+        isSaved = if (isNetworked || isMatchOver) {
+            store.remove(controller.matchId)
+            false
+        } else {
+            store.save(controller.exportPausedSnapshot(Browser.nowMs().toLong()))
+        }
+    }
+
     override val isNetworked: Boolean
         get() = switcher.currentConnections().values.any { !it.isLocal }
 
@@ -479,6 +503,7 @@ class HubSession(
                 val mode = playModeFor(switcher.currentConnections())
                 if (mode != controller.playMode) rebuildController(controller.exportResyncState(), mode)
                 applyScreenSeats()
+                keepMatch()
                 if (ev.needsPrivacyHandoff) controller.screenSharingSeats = localSeats()
             }
             is ConnectionEvent.HoldExpired -> {
@@ -801,6 +826,7 @@ class HubSession(
     }
 
     private fun afterChange(dealChanged: Boolean) {
+        keepMatch()
         if (dealChanged || controller.dealNumber != lastDeal) {
             lastDeal = controller.dealNumber
             handle(switcher.onDealBoundary(Browser.nowMs()))
@@ -941,8 +967,8 @@ class HubSession(
 
     private fun otherPlayers(): Int = switcher.currentConnections().filterValues { !it.isLocal }.keys.count(::hasPlayer)
 
-    /** A finished game that nobody else is at has nothing left to lose. */
-    override val asksBeforeLeaving: Boolean get() = !isMatchOver || otherPlayers() > 0
+    /** A saved game, or a finished one that nobody else is at, has nothing to lose. */
+    override val asksBeforeLeaving: Boolean get() = !isSaved && (!isMatchOver || otherPlayers() > 0)
 
     override fun leavingMeans(): String {
         val others = otherPlayers()
@@ -969,7 +995,8 @@ class HubSession(
         fun playModeFor(connections: Map<Int, ConnectionKind>): PlayMode {
             val local = connections.values.filter { it.isLocal }
             return when {
-                local.isNotEmpty() && local.all { it == ConnectionKind.SPLIT_TABLE } -> PlayMode.SPLIT_TABLE
+                // One Player alone on this screen has nobody to split it with.
+                local.size >= 2 && local.all { it == ConnectionKind.SPLIT_TABLE } -> PlayMode.SPLIT_TABLE
                 local.size >= 2 -> PlayMode.PASS_AND_PLAY
                 connections.values.any { !it.isLocal } -> PlayMode.PASS_AND_PLAY
                 else -> PlayMode.SOLO_AI

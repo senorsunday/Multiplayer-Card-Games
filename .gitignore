@@ -16,5 +16,8 @@ google-services.json
 signaling-server/signaling-server
 signaling-server/coverage.out
 desktop/node_modules/
+web/e2e/node_modules/
+web/e2e/test-results/
+web/e2e/playwright-report/
 desktop/dist/
 !desktop/build/

@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License. Містить Fraunces і Plus Jakarta Sans (SIL OFL 1.1), бібліотеки з відкритим кодом за ліцензією Apache 2.0 та Google Play Services Nearby. Незалежний проєкт із відкритим кодом, не пов'язаний із жодним комерційним видавцем ігор.",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License. Містить Fraunces і Plus Jakarta Sans (SIL OFL 1.1) та бібліотеки з відкритим кодом за ліцензією Apache 2.0. Незалежний проєкт із відкритим кодом, не пов'язаний із жодним комерційним видавцем ігор.",
     "privacyPolicy": "Політика приватності",
+    "reportProblem": "Повідомити про проблему на GitHub",
     "licensesCopyrightsTrademarks": "Ліцензії, авторські права й торгові марки",
     "rotateLocalIdentityKeyQuestion": "Змінити локальний ключ ідентичності?",
     "generatesABrandNewEd25519": "Створює нову пару ключів Ed25519 і зберігає її в Android Keystore. Ваше ім'я, статистика та збережені правила не зміняться, але надалі інші гравці бачитимуть ваш новий криптографічний ID.",

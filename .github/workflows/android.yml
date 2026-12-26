@@ -52,6 +52,12 @@ jobs:
       - name: Run Android :app unit tests & assemble Debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
 
+      # Shrinking can break what the debug build does fine, so build the release version for every change
+      # and not first on release day. Without the signing secrets it is unsigned, and nothing publishes it.
+      - name: Assemble the shrunken (R8) release version
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        run: ./gradlew :app:assembleRelease --stacktrace
+
       # The tests above already ran, so this only merges their coverage into one report.
       - name: Report :core and :app test coverage
         run: |

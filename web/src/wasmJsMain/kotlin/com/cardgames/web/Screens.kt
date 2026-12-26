@@ -44,6 +44,7 @@ import com.cardgames.app.ui.connectionLabel
 import com.cardgames.app.ui.widthForTextScale
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.catalog.ProjectLinks
 import com.cardgames.core.model.RegionalSuitSkin
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
@@ -273,6 +274,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     var ruleset by remember(screen) { mutableStateOf(screen.ruleset) }
     val tempo = preset.playTempo
     val options = remember(tempo) { hubConnectionsFor(tempo) }
+    val onThisScreen = ConnectionKind.localDefaultFor(tempo)
     val lastTable = screen.goesOnFrom
     // The people who shared this screen in the last game share it again.
     val sharing = remember { lastTable?.otherLocalPlayers().orEmpty().take(preset.maxPlayers - 1) }
@@ -285,8 +287,8 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     while (seats.size < seatCount) {
         val i = seats.size
         seats += when {
-            i == 0 -> LobbySeat(app.profile.displayName, false, ConnectionKind.PASS_AND_PLAY)
-            i < firstGuestSeat -> LobbySeat(sharing[i - 1], false, ConnectionKind.PASS_AND_PLAY)
+            i == 0 -> LobbySeat(app.profile.displayName, false, onThisScreen)
+            i < firstGuestSeat -> LobbySeat(sharing[i - 1], false, onThisScreen)
             // Hosting means playing with people: each Seat waits for whoever joins with the room code.
             screen.hosting && ConnectionKind.RELAY_ROOM_CODE in options ->
                 LobbySeat(GameplayLocalization.ui("playerNumberFormat", localeCode, i + 1), false, ConnectionKind.RELAY_ROOM_CODE)
@@ -409,7 +411,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                     onSetAi = { ai ->
                         if (ai != seat.isAi) {
                             seat.isAi = ai
-                            seat.kind = if (ai) null else (seat.kind ?: ConnectionKind.PASS_AND_PLAY)
+                            seat.kind = if (ai) null else (seat.kind ?: onThisScreen)
                             seat.name = when {
                                 ai -> BotIdentityCatalog.nextRandomBotName(seats.map { it.name }.toSet())
                                 index == 0 -> app.profile.displayName
@@ -899,7 +901,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },
                 onPauseAndExit = { app.askToLeaveTable(if (app.party != null) ({ app.open(WebScreen.Party()) }) else null) },
-                leavingEndsGame = true,
+                leavingEndsGame = hub?.isSaved != true,
                 turnSecondsRemaining = secondsLeft,
                 turnTimerTotalSeconds = if (timer.enabled) timer.secondsPerTurn else null,
                 onToggleAfkBot = null,
@@ -1209,6 +1211,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                 }
                 TextButton(onClick = { Browser.openUrl("${Browser.siteBase()}download/") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.web("downloadForWindowsMac", lang))
+                    Spacer(Modifier.width(6.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                }
+                TextButton(onClick = { Browser.openUrl(ProjectLinks.REPORT_PROBLEM) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(GameplayLocalization.app("reportProblem", lang))
                     Spacer(Modifier.width(6.dp))
                     Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
                 }

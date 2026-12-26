@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License。包含 Fraunces 同 Plus Jakarta Sans（SIL OFL 1.1）、採用 Apache 2.0 授權嘅開源程式庫，以及 Google Play Services Nearby。呢個係獨立開源項目，同任何商業遊戲發行商都冇關係。",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License。包含 Fraunces 同 Plus Jakarta Sans（SIL OFL 1.1），以及採用 Apache 2.0 授權嘅開源程式庫。呢個係獨立開源項目，同任何商業遊戲發行商都冇關係。",
     "privacyPolicy": "私隱政策",
+    "reportProblem": "喺 GitHub 報告問題",
     "licensesCopyrightsTrademarks": "授權、版權同商標",
     "rotateLocalIdentityKeyQuestion": "更換本機身份密鑰？",
     "generatesABrandNewEd25519": "會產生一對全新嘅 Ed25519 密鑰，儲存喺 Android Keystore。你嘅稱呼、戰績同已儲存規則都唔會變，但之後同你連線嘅玩家會見到一個全新嘅加密身份 ID。",

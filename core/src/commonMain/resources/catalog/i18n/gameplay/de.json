@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License. Enthält Fraunces und Plus Jakarta Sans (SIL OFL 1.1), Open-Source-Bibliotheken unter Apache 2.0 und Google Play Services Nearby. Unabhängiges Open-Source-Projekt ohne Verbindung zu kommerziellen Spieleverlagen.",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License. Enthält Fraunces und Plus Jakarta Sans (SIL OFL 1.1) sowie Open-Source-Bibliotheken unter Apache 2.0. Unabhängiges Open-Source-Projekt ohne Verbindung zu kommerziellen Spieleverlagen.",
     "privacyPolicy": "Datenschutzerklärung",
+    "reportProblem": "Problem auf GitHub melden",
     "licensesCopyrightsTrademarks": "Lizenzen, Urheberrechte & Marken",
     "rotateLocalIdentityKeyQuestion": "Lokalen Identitätsschlüssel erneuern?",
     "generatesABrandNewEd25519": "Erzeugt ein neues Ed25519-Schlüsselpaar im Android Keystore. Anzeigename, Statistiken und gespeicherte Regeln bleiben erhalten; künftige Mitspieler sehen aber eine neue kryptografische ID.",

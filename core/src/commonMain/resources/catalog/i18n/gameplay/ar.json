@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License. يتضمن Fraunces وPlus Jakarta Sans (SIL OFL 1.1) ومكتبات مفتوحة المصدر برخصة Apache 2.0 وGoogle Play Services Nearby. مشروع مستقل مفتوح المصدر، ولا يتبع أي ناشر ألعاب تجاري.",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License. يتضمن Fraunces وPlus Jakarta Sans (SIL OFL 1.1) ومكتبات مفتوحة المصدر برخصة Apache 2.0. مشروع مستقل مفتوح المصدر، ولا يتبع أي ناشر ألعاب تجاري.",
     "privacyPolicy": "سياسة الخصوصية",
+    "reportProblem": "الإبلاغ عن مشكلة على GitHub",
     "licensesCopyrightsTrademarks": "التراخيص وحقوق النشر والعلامات التجارية",
     "rotateLocalIdentityKeyQuestion": "تغيير مفتاح الهوية المحلي؟",
     "generatesABrandNewEd25519": "ينشئ زوج مفاتيح Ed25519 جديدًا يُحفظ في Android Keystore. يبقى اسمك الظاهر وإحصائياتك وقواعدك المحفوظة كما هي، بينما يرى اللاعبون الآخرون لاحقًا معرّف تشفير جديدًا لك.",

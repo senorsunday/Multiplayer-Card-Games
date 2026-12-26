@@ -258,7 +258,9 @@ data class PresetDiscoveryCard(
     val preset: PresetMetadata,
     val fairPlayMode: FairPlayMode,
     val isFavorite: Boolean,
-    val matchedAlias: String? = null
+    val matchedAlias: String? = null,
+    /** How well the name fits the search; lower is better, and 0 when nothing was searched for. */
+    val nameRank: Int = 0
 )
 
 data class CatalogBrowseResult(
@@ -286,6 +288,8 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
     private data class IndexedPreset(
         val preset: PresetMetadata,
         val effectiveTags: Map<String, Set<String>>,
+        /** The game's name in English and in the index's language, each as [searchableName] splits it. */
+        val names: List<List<String>>,
         val primaryTitleNorm: String,
         val primaryTitleCompact: String,
         val baseHaystackNorm: String,
@@ -343,6 +347,7 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
                 searchableTags.values.flatten().forEach { append(it).append(' ') }
             })
             IndexedPreset(
+                names = listOfNotNull(preset.displayName, localized?.displayName).distinct().map(::searchableName),
                 preset = preset,
                 effectiveTags = effectiveTags,
                 primaryTitleNorm = primaryTitleNorm,
@@ -421,6 +426,28 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
     }
 
     companion object {
+        private val NAME_PARTS = Regex("[/()]")
+
+        /** [name] normalized, followed by the separate names in one like "Speed / Spit". */
+        private fun searchableName(name: String): List<String> = (listOf(name) + name.split(NAME_PARTS)).map(::normalizeForSearch)
+
+        /**
+         * How well a game's [names] ([searchableName]) fit a normalized [query]: 0 for a full name; 1 when a name starts with it; 2 when a word does; 3 inside a word; 4 not at all.
+         */
+        private fun nameRank(names: List<List<String>>, query: String): Int {
+            if (query.isEmpty()) return 0
+            return names.minOf { parts ->
+                val whole = parts.first()
+                when {
+                    query in parts -> 0
+                    parts.any { it.startsWith(query) } -> 1
+                    " $query" in whole -> 2
+                    query in whole -> 3
+                    else -> 4
+                }
+            }
+        }
+
         private val COMBINING_MARKS = Regex("\\p{Mn}+")
         private val APOSTROPHES = Regex("['’`\"]")
         private val SEPARATOR_PUNCT = Regex("[-–—/_.,:&()!?]+")
@@ -551,7 +578,8 @@ class CatalogBrowser(private val registry: FamilyRegistry) {
                         preset = preset,
                         fairPlayMode = preset.fairPlayForSeatCount(seatEstimate),
                         isFavorite = preset.id in favoritePresetIds,
-                        matchedAlias = matchedAlias
+                        matchedAlias = matchedAlias,
+                        nameRank = nameRank(item.names + listOfNotNull(filter.customNamesByPreset[preset.id]?.let(::searchableName)), normalizedQuery)
                     )
                 }
             }

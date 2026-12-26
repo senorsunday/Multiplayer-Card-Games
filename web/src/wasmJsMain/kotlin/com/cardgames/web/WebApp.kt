@@ -57,10 +57,13 @@ import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Ruleset
+import com.cardgames.core.model.RulesetCodec
+import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.navigation.BrowserHistory
 import com.cardgames.core.navigation.ScreenHistory
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.protocol.MessageTurnCodec
+import com.cardgames.core.storage.PausedMatchSnapshot
 import com.cardgames.core.tutorial.TutorialSessionController
 
 sealed class WebScreen {
@@ -123,6 +126,10 @@ class WebAppState {
     /** The Player's own games from the Game Builder. */
     var builtGames by mutableStateOf(WebPrefs.builtGames())
         private set
+    /** Unfinished games to go on with, offered on the Play tab. */
+    var pausedMatches by mutableStateOf(SavedMatches.all())
+        private set
+    var resumeError by mutableStateOf<String?>(null)
     var filter by mutableStateOf(BrowseFilterState())
     /** The player asked to host and went on to all the games, so the one they pick opens for hosting. */
     private var browsingToHost = false
@@ -217,7 +224,10 @@ class WebAppState {
         // Any table that stops being shown is closed: its links don't outlive the screen.
         val closing = from.table?.takeIf { it !== screen.table }
         if (closing != null) closeTable(closing)
-        if (screen is WebScreen.Table) leftRoom = null
+        if (screen is WebScreen.Table) {
+            leftRoom = null
+            (screen.session as? HubSession)?.savedMatches = SavedMatches
+        }
         // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
         // opened from it already took the link.
         if (screen !is WebScreen.Join || from is WebScreen.Join) replacePendingGuestLink(null)
@@ -238,6 +248,7 @@ class WebAppState {
     private fun closeTable(session: TableSession) {
         session.close()
         history.forget { it.table === session }
+        pausedMatches = SavedMatches.all()
         val room = (session as? GuestSession)?.takeIf { !it.released }?.roomCode ?: return
         // In a party the party screen offers the way back, and the address belongs to the party.
         if (party != null) return
@@ -411,6 +422,29 @@ class WebAppState {
         open(WebScreen.Table(session))
     }
 
+    /** Goes on with a saved game, from where it was left. */
+    fun resumeMatch(match: PausedMatchSnapshot) {
+        val controller = runCatching {
+            val preset = requireNotNull(registry.getPreset(match.presetId))
+            TableMatchController.fromPausedSnapshot(match, preset, RulesetCodec.fromShareCode(match.rulesetCode))
+        }.getOrNull()
+        if (controller == null) {
+            resumeError = "Could not restore saved match: its move history isn't supported by this version."
+            return
+        }
+        resumeError = null
+        val kind = if (match.playMode == PlayMode.SPLIT_TABLE) ConnectionKind.SPLIT_TABLE else ConnectionKind.localDefaultFor(controller.preset.playTempo)
+        val connections = controller.seats.filter { !it.isAi }.associate { it.seatIndex to kind }
+        val session = HubSession(profile, registry, controller.preset, controller, connections)
+        session.coaches = match.matchId.startsWith(TutorialSessionController.PRACTICE_MATCH_PREFIX)
+        open(WebScreen.Table(session))
+    }
+
+    fun deleteSavedMatch(matchId: String) {
+        SavedMatches.remove(matchId)
+        pausedMatches = SavedMatches.all()
+    }
+
     /** Deep links: `#join=ROOM`, `#rtc=OFFER`, `#turn=MCGT3:…`. */
     fun handleHash() {
         val hash = Browser.hash().removePrefix("#")
@@ -515,8 +549,8 @@ fun WebApp() {
         Browser.keepAwake(app.screen is WebScreen.Tv || (app.party != null && app.screen is WebScreen.Table))
     }
 
-    // Closing or reloading the page ends the table, or the party on this TV, so the browser asks first.
-    val endsSomething = app.screen.table != null || app.tvHasPlayers
+    // Closing or reloading the page ends a table that isn't saved, or the party on this TV, so the browser asks first.
+    val endsSomething = app.screen.table.let { it != null && (it as? HubSession)?.isSaved != true } || app.tvHasPlayers
     LaunchedEffect(endsSomething) { Browser.warnBeforeLeaving(endsSomething) }
     // Each tab keeps its place in its list while another screen is open.
     val places = rememberSaveableStateHolder()
@@ -561,15 +595,17 @@ fun WebApp() {
                                     registry = app.registry,
                                     profile = app.profile,
                                     favoritePresetIds = app.favorites,
-                                    pausedMatches = emptyList(),
+                                    pausedMatches = app.pausedMatches,
                                     recentPresetIds = app.recents,
                                     customGameNames = emptyMap(),
                                     currentLobbySeatCount = null,
                                     hasActiveNotification = false,
                                     preferredSkin = app.skin,
                                     isExpandedWidth = windowLayout.useTwoPanes,
-                                    onResumePausedMatch = {},
-                                    onDeletePausedMatch = {},
+                                    onResumePausedMatch = { app.resumeMatch(it) },
+                                    onDeletePausedMatch = { app.deleteSavedMatch(it) },
+                                    pausedMatchRestoreError = app.resumeError,
+                                    onDismissPausedMatchRestoreError = { app.resumeError = null },
                                     onOpenHostPicker = { quickStart = PlayMode.WEBRTC_P2P },
                                     onOpenJoinLobby = { app.open(WebScreen.Join()) },
                                     onOpenAiPicker = { quickStart = PlayMode.SOLO_AI },

@@ -19,7 +19,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
   - The Pages workflow (`.github/workflows/pages.yml`, Pages source **GitHub Actions**) publishes the browser build with `docs/pages/privacy-policy.html` copied to the site root, so it is served at `https://senorsunday.github.io/Multiplayer-Card-Games/privacy-policy.html`.
   - Confirm the URL returns HTTP `200 OK` without login walls and renders cleanly on mobile.
 - [ ] **Check targetSdk requirement:**
-  - `app/build.gradle.kts` currently targets `targetSdk = 35` (Android 15). Since August 31, 2026, Google Play requires new apps and updates to target Android 16 (API 36), so raise `targetSdk` and `compileSdk` to 36 before submitting. Check the [current requirement](https://developer.android.com/google/play/requirements/target-sdk) first.
+  - `app/build.gradle.kts` targets `targetSdk = 36` (Android 16), which Google Play has required of new apps and updates since August 31, 2026. Check the [current requirement](https://developer.android.com/google/play/requirements/target-sdk) first.
 - [ ] **Configure release signing & Play App Signing:**
   - Generate an upload keystore (store securely outside git) and enroll in **Google Play App Signing**.
   - Provide the keystore path and passwords through an untracked `keystore.properties` file or environment variables. `app/build.gradle.kts` already reads both, and leaves the release build unsigned when they are missing. See [Releasing the Android app](./development.md#releasing-the-android-app).

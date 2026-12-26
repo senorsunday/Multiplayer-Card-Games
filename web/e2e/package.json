@@ -1,0 +1,11 @@
+{
+  "name": "multiplayer-card-games-web-tests",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
