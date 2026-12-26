@@ -103,7 +103,7 @@ The full message is `SignalEnvelope` in [`server.go`](server.go).
 
 ### Fly.io
 
-[`fly.toml`](fly.toml) configures the public relay. For your own, change `app` to a name you own and set your allowed websites, then deploy from this folder:
+[`fly.toml`](fly.toml) configures the public relay. For your own, change `app` to a name you own, set `primary_region` to a [region](https://docs.fly.io/reference/regions) near your players and set your allowed websites, then deploy from this folder:
 
 ```bash
 fly apps create <your-app-name>
@@ -111,7 +111,7 @@ fly secrets set ALLOWED_ORIGINS=https://example.com METRICS_TOKEN=<random-value>
 fly deploy --ha=false
 ```
 
-`--ha=false` stops Fly.io from creating a second machine. Run `fly machine list` afterwards to check that there is only one.
+`--ha=false` stops Fly.io from creating a second machine. Run `fly machine list` afterwards to check that there is only one, and that its region matches `primary_region`. Fly.io keeps a machine running only in the primary region. Anywhere else, it stops the relay when nobody is connected, which ends every room.
 
 CI deploys the public relay when a server change reaches `main`, after the tests pass. **Each deploy closes every open room**, so changes to only tests or Markdown files don't deploy. To retry a deploy, open **Actions → Signaling Server CI & Deploy → Run workflow** on `main`.
 
